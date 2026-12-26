@@ -17,6 +17,8 @@ export type SurfZoneRequest =
   | { type: 'sprayEnabled'; enabled: boolean }
   /** The Particles setting (graphics): the spray's and bubbles' budget. */
   | { type: 'particles'; level: ParticleLevel }
+  /** `?seaOrders=two`: the newest input while an `advance` waits here, with the pushes made since the last message. */
+  | { type: 'input'; input: RideRequest }
   /** `drawnOnce` (`?snapshotPace=once`): what only the picture reads is worked out once for all these steps (`SurfZoneRunner.drawnOnce`). */
   | { type: 'advance'; steps: number; buffers: SurfZoneBuffers; input?: RideRequest; reactions?: Float32Array; drawnOnce?: true };
 
@@ -35,6 +37,16 @@ export function transferables(buffers: SurfZoneBuffers): Transferable[] {
     ...(buffers.groove ? [buffers.groove.buffer] : []), ...(buffers.splash ? [buffers.splash.buffer] : []), ...(buffers.foamSections ? [buffers.foamSections.buffer] : []), ...(buffers.thrownPoints ? [buffers.thrownPoints.buffer] : []), ...(buffers.thrownTriangles ? [buffers.thrownTriangles.buffer] : []),
   ];
 }
+
+/** The newer input, and with it the older one's pushes: what is told once, not held, and what no advance has carried yet. */
+export function withPushes(older: RideRequest, newer: RideRequest): RideRequest {
+  const frontPump = Boolean(older.frontPump || newer.frontPump);
+  return { ...newer, popUp: older.popUp || newer.popUp, retry: older.retry || newer.retry, place: newer.place ?? older.place, ...(frontPump ? { frontPump } : {}) };
+}
+
+/** `withPushes` for two messages: a press of the back foot is a push here, since the page has let go of it by the next one. */
+const joined = (older?: RideRequest, newer?: RideRequest): RideRequest | undefined => (older && newer
+  ? { ...withPushes(older, newer), ...(older.backFoot || newer.backFoot ? { backFoot: true } : {}) } : newer ?? older);
 
 /** Makes the device a stage 2 solver steps on (the GPU), or none. */
 export type SolverDeviceFactory = (solver: BoussinesqSolver) => Promise<SolverDevice | undefined>;
@@ -60,6 +72,10 @@ export class SurfZoneWorkerCore {
   private soloRunner?: SurfZoneRunner;
   private generation = 0;
   private retirement?: Promise<void>;
+  /** `?seaOrders=two`: the last advance here, while its input can still be renewed. */
+  private waiting?: { input?: RideRequest };
+  /** A renewed input that came when no advance waited: it goes with the next. */
+  private late?: RideRequest;
 
   constructor(
     private readonly post: (reply: SurfZoneReply, transfer: Transferable[]) => void,
@@ -82,7 +98,13 @@ export class SurfZoneWorkerCore {
       this.runner?.setParticleLevel(request.level);
       return;
     }
+    if (request.type === 'input') {
+      if (this.waiting) this.waiting.input = joined(this.waiting.input, request.input);
+      else this.late = joined(this.late, request.input);
+      return;
+    }
     if (request.type === 'start') {
+      this.waiting = this.late = undefined;
       const { config, options, sea } = request;
       const generation = ++this.generation;
       const previous = this.soloRunner;
@@ -130,25 +152,35 @@ export class SurfZoneWorkerCore {
     const { runner } = this;
     if (!runner) return;
     if (request.type === 'exportState') return this.exportState(runner, request.id);
-    if (request.type === 'restore') return this.restore(runner, request.sea);
+    if (request.type === 'restore') {
+      // What is asked for from now on is meant for the restored sea, and an advance that waits comes before it.
+      this.waiting = undefined;
+      return this.restore(runner, request.sea);
+    }
+    const order = { input: joined(this.late, request.input) };
+    this.late = undefined;
     if (runner === this.soloRunner) {
+      this.waiting = order;
       const generation = this.generation;
       return this.queueSolo(async () => {
         if (generation !== this.generation || runner !== this.runner) return;
         runner.drawnOnce = request.drawnOnce === true;
-        await runner.advanceAsync(request.steps, request.input, request.reactions);
+        await runner.advanceAsync(request.steps, () => {
+          if (this.waiting === order) this.waiting = undefined;
+          return order.input;
+        }, request.reactions);
         if (generation === this.generation && runner === this.runner) this.reply(runner, request.buffers);
       });
     }
     if (runner.simulation.device) {
-      const step = runner.advanceAsync(request.steps, request.input, request.reactions).then(() => this.reply(runner, request.buffers));
+      const step = runner.advanceAsync(request.steps, order.input, request.reactions).then(() => this.reply(runner, request.buffers));
       this.stepping = step.finally(() => {
         if (this.stepping === settled) this.stepping = undefined;
       });
       const settled = this.stepping;
       return step;
     }
-    runner.advance(request.steps, request.input, request.reactions);
+    runner.advance(request.steps, order.input, request.reactions);
     this.reply(runner, request.buffers);
   }
 

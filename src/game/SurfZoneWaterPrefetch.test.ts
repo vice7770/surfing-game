@@ -314,6 +314,128 @@ describe('ordinary solo water prefetch lifecycle', () => {
     waiting.devices.forEach((device) => device.dispose()); single.device.dispose();
   });
 
+  // `?seaOrders=two`: the page's side and the worker's together, the card's waters let go one by one, the answers read when the test says.
+  describe('an order that waits takes the newest input, and each push goes to the ride once', () => {
+    type Key = 'popUp' | 'retry' | 'place' | 'frontPump' | 'backFoot';
+    const tick = async () => { for (let k = 0; k < 6; k += 1) await new Promise((done) => setImmediate(done)); };
+    const open = async () => {
+      const waters: ReturnType<typeof gate>[] = [], answers: SurfZoneReply[] = [];
+      let device!: TransportDevice, reads = 0;
+      const core = new SurfZoneWorkerCore((reply) => answers.push(reply), async (solver) => {
+        const memory = new SurfZoneSimulation(canyon, 'warm').solver;
+        device = new TransportDevice(solver as unknown as Solver, memory as unknown as Solver, []);
+        return device;
+      });
+      const port: WorkerPort = { onmessage: null, onerror: null, postMessage: (request) => { void core.handle(request); }, terminate: vi.fn() };
+      const host = new WorkerSurfZone(canyon, port, { rider: true, renderSpacing: 2 });
+      const read = () => port.onmessage!({ data: answers.shift()! } as MessageEvent<SurfZoneReply>);
+      while (!answers.length) await tick();
+      read();
+      await host.ready;
+      host.stepTogether(2, true);
+      host.orderAhead(true);
+      const water = (k: number) => (waters[k] ??= gate());
+      // The stand-in reads `wait` twice for each water: is there one, and then the wait itself.
+      Object.defineProperty(device, 'wait', { get: () => water(Math.floor(reads++ / 2)).promise });
+      const runner = (core as unknown as { runner: SurfZoneRunner }).runner;
+      // What each order's bodies get, as the ride's first step sees it.
+      const got: RideRequest[] = [];
+      const inner = runner as unknown as { stepBodies(step: number, input: RideRequest): void }, step = inner.stepBodies.bind(runner);
+      inner.stepBodies = (k, input) => { if (k === 0) got.push(input); step(k, input); };
+      const drain = async () => {
+        for (let k = 0; k < 40 && (host.outstandingSteps || k < 20); k += 1) {
+          water(k).release();
+          await tick();
+          while (answers.length) read();
+          if (got.length < 5) host.advance(2, { ...idle, steer: 0.9 });
+        }
+        waters.forEach((each) => each.release());
+        await runner.simulation.discardWaterPrefetch(); device.dispose(); host.dispose();
+      };
+      return { host, runner, water, answers, read, got, drain };
+    };
+    const place = { x: 0, z: -60, heading: 0, speed: 1, phase: 'prone' as const };
+    const push = (key: Key): Partial<RideRequest> => (key === 'place' ? { place } : { [key]: true });
+    // The card's water 0 belongs to the second step of the first order, 1 and 2 to the second order's, 3 to the third's first.
+    const places = {
+      'before the order goes': 1, 'while it waits': 1, 'just before its work begins': 1, 'just after its work has begun': 2, 'in its second step': 2,
+      'while it waits, its answer never shown': 1,
+    };
+    const run = async (key: Key, where: keyof typeof places) => {
+      const ride = await open(), { host, water, answers, read, got } = ride, pushed = push(key);
+      host.advance(2, { ...idle, steer: 0.1 });
+      await tick();
+      host.advance(2, { ...idle, steer: 0.2, ...(where === 'before the order goes' ? pushed : {}) });
+      await tick();
+      host.advance(2, { ...idle, steer: 0.3, ...(where.startsWith('while it waits') ? pushed : {}) });
+      host.advance(0, { ...idle, steer: 0.4 });
+      water(0).release();
+      await tick();
+      expect([answers.length, got.length]).toEqual([1, 1]); // The first is answered; the second waits for its water.
+      if (where === 'just before its work begins') { water(1).release(); host.advance(0, { ...idle, steer: 0.5, ...pushed }); }
+      water(1).release();
+      await tick();
+      expect(got).toHaveLength(2);
+      if (where === 'just after its work has begun') host.advance(0, { ...idle, steer: 0.6, ...pushed });
+      if (where === 'in its second step') { await tick(); host.advance(0, { ...idle, steer: 0.6, ...pushed }); }
+      water(2).release();
+      await tick();
+      expect(answers).toHaveLength(2);
+      read();
+      if (where !== 'while it waits, its answer never shown') host.advance(0, { ...idle, steer: 0.7 });
+      read();
+      host.advance(2, { ...idle, steer: 0.8 });
+      await ride.drain();
+      return got;
+    };
+    for (const where of Object.keys(places) as (keyof typeof places)[]) {
+      it(where, async () => {
+        for (const key of ['popUp', 'retry', 'place', 'frontPump', 'backFoot'] as const) {
+          const got = await run(key, where);
+          const at = got.flatMap((input, k) => (input[key] ? [k] : []));
+          expect(got.length).toBeGreaterThan(4);
+          expect(at[0], key).toBe(places[where]);
+          // The back foot's button is held: down once more in the message after, as ever, and never pressed a second time.
+          expect(at, key).toEqual(at.map((_, k) => at[0] + k));
+          expect(at.length, key).toBeLessThanOrEqual(key === 'backFoot' ? 2 : 1);
+          expect(got.slice(0, 2).map(({ steer }) => steer)).toEqual([0.1, where === 'just before its work begins' ? 0.5 : 0.4]);
+        }
+      });
+    }
+
+    it('puts the surfer on the restored sea, not on the one before it, when a restart meets an order that waits', async () => {
+      const ride = await open(), { host, water, got, runner } = ride;
+      const sea = encodeSurfZoneState(runner.simulation.exportState());
+      const restored: number[] = [];
+      const importState = runner.simulation.importState.bind(runner.simulation);
+      runner.simulation.importState = (state) => { restored.push(got.length); importState(state); };
+      host.advance(2, idle);
+      host.advance(2, idle);
+      host.restore(sea);
+      host.advance(2, { ...idle, place });
+      water(0).release();
+      await ride.drain();
+      expect(restored).toEqual([2]);
+      expect(got.flatMap((input, k) => (input.place ? [k] : []))).toEqual([2]);
+    });
+
+    it('steps the same sea and ride as an order that had the newest input from the start', async () => {
+      const ride = await open(), { host, water, got, runner } = ride;
+      const single = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+      host.advance(2, { ...idle, paddle: true });
+      host.advance(2, { ...idle, paddle: true, steer: 0.2 });
+      host.advance(0, { ...idle, steer: -0.7, retry: true });
+      water(0).release(); await tick(); water(1).release(); await tick(); water(2).release(); await tick();
+      for (const input of got) await single.core.handle({ type: 'advance', steps: 2, buffers: single.runner.createBuffers(), input, drawnOnce: true });
+      expect(got.map(({ steer, retry }) => [steer, retry])).toEqual([[0, false], [-0.7, true]]);
+      sameSea(runner.simulation.exportState(), single.runner.simulation.exportState());
+      const [x, y] = [ride.answers.at(-1)!, single.replies.at(-1)!].map((reply) => { if (reply.type !== 'snapshot') throw new Error('no snapshot'); return reply.snapshot; });
+      for (const key of ['surface', 'board', 'rider', 'lip'] as const) exact(x[key], y[key], key);
+      await ride.drain();
+      await single.runner.simulation.discardWaterPrefetch(); single.device.dispose();
+    });
+  });
+
   // `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): what only the picture reads, once for the two steps.
   it('works out what is only drawn once for a pair, beside the second water; the water, the air, the ride, the lip and the sounds as ever; no stroke or landing lost', async () => {
     const opts = { rider: true, renderSpacing: 2 }, sea: SurfZoneConfig = { ...canyon, boardSplash: 'engine' };

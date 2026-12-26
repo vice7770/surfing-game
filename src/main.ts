@@ -24,7 +24,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { drawnOnceSwitch, foamPaceSwitch, seaOrdersSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
+import { drawnOnceSwitch, foamPaceSwitch, ordersAhead, seaOrdersSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
@@ -1183,7 +1183,7 @@ class SurfGame {
       return;
     }
     if (snapshotPaceRequested) this.physicalMode.host?.stepTogether?.(stepsPerPicture(this.frameInterval()), drawnOnceRequested);
-    if (seaOrdersRequested) this.physicalMode.host?.orderAhead?.(true);
+    if (seaOrdersRequested) this.physicalMode.host?.orderAhead?.(ordersAhead(this.frameInterval()));
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;

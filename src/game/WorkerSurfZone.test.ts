@@ -50,7 +50,7 @@ class ControlledPort implements WorkerPort {
   onerror: ((event: ErrorEvent) => void) | null = null;
   readonly requests: SurfZoneRequest[] = [];
   terminated = false;
-  private readonly queued: Extract<SurfZoneRequest, { type: 'advance' }>[] = [];
+  private readonly queued: Extract<SurfZoneRequest, { type: 'advance' | 'input' }>[] = [];
   /** Whether a second advance may lie here (`orderAhead`). */
   waiting = false;
   private readonly replies: SurfZoneReply[] = [];
@@ -64,7 +64,7 @@ class ControlledPort implements WorkerPort {
 
   postMessage(request: SurfZoneRequest): void {
     this.requests.push(request);
-    if (request.type === 'advance') this.queued.push(request);
+    if (request.type === 'advance' || request.type === 'input') this.queued.push(request);
     else this.core.handle(request);
   }
 
@@ -73,9 +73,10 @@ class ControlledPort implements WorkerPort {
   }
 
   completeAdvance(): void {
-    const request = this.queued.shift();
+    let request = this.queued.shift();
+    for (; request?.type === 'input'; request = this.queued.shift()) this.core.handle(request);
     if (!request) throw new Error('No advance in flight');
-    expect(this.queued.length).toBeLessThanOrEqual(this.waiting ? 1 : 0);
+    expect(this.queued.filter(({ type }) => type === 'advance').length).toBeLessThanOrEqual(this.waiting ? 1 : 0);
     this.core.handle(request);
     this.deliver();
   }
@@ -423,6 +424,39 @@ describe('WorkerSurfZone', () => {
       host.dispose();
     });
 
+    it('renews the input at each picture while an order waits, with no buffers, and not when none waits', async () => {
+      const { port, host } = await open();
+      const messages = () => port.requests.slice(1).map((request) => (request.type === 'advance' || request.type === 'input' ? [request.type, request.input!.steer] : [request.type]));
+      host.advance(2, { ...idle, steer: 0.1 });
+      host.advance(1, { ...idle, steer: 0.2 }); // One under way, half a pair here: nothing waits there.
+      host.advance(1, { ...idle, steer: 0.3 });
+      host.advance(0, { ...idle, steer: 0.4 });
+      host.advance(2, { ...idle, steer: 0.5 });
+      host.advance(2); // Nobody steers: nothing to renew.
+      expect(messages()).toEqual([['advance', 0.1], ['advance', 0.3], ['input', 0.4], ['input', 0.5]]);
+      expect(port.requests.filter(({ type }) => type === 'input').map((request) => Object.keys(request))).toEqual([['type', 'input'], ['type', 'input']]);
+      while (host.outstandingSteps) port.completeAdvance();
+      host.dispose();
+    });
+
+    it('goes back to one order at a time when the pictures\' limit goes from 30 to 60, and loses no push', async () => {
+      const { port, host } = await open();
+      const messages = () => port.requests.slice(1).map((request) => (request.type === 'advance' || request.type === 'input' ? [request.type, request.input!.steer, request.input!.popUp] : [request.type]));
+      host.advance(2, { ...idle, steer: 0.1 });
+      host.advance(2, { ...idle, steer: 0.2 });
+      host.stepTogether(1, true);
+      host.orderAhead(false);
+      host.advance(1, { ...idle, steer: 0.3, popUp: true }); // The one that waits already still takes it.
+      port.completeAdvance();
+      host.advance(1, { ...idle, steer: 0.4 });
+      port.completeAdvance();
+      host.advance(1, { ...idle, steer: 0.5 });
+      expect(messages()).toEqual([['advance', 0.1, false], ['advance', 0.2, false], ['input', 0.3, true], ['advance', 0.4, false]]);
+      while (host.outstandingSteps) port.completeAdvance();
+      expect(messages().slice(4).every(([type]) => type === 'advance')).toBe(true);
+      host.dispose();
+    });
+
     it('lends no buffers twice, answers in order and carries each press once, in the order they were made', async () => {
       const { port, host } = await open();
       const lent = new Set<ArrayBufferLike>();
@@ -449,10 +483,14 @@ describe('WorkerSurfZone', () => {
       expect(most).toBe(2);
       expect(times).toEqual([...times].sort((a, b) => a - b));
       expect(new Set(times).size).toBe(times.length);
-      const made = sent(port).map(({ input }) => input!);
+      // In an order or in a renewal: each is one message.
+      const made = port.requests.flatMap((request) => (request.type === 'advance' || request.type === 'input' ? [request.input!] : []));
+      expect(port.requests.some(({ type }) => type === 'input')).toBe(true);
       const with_ = (key: keyof (typeof made)[number]) => made.flatMap((input, k) => (input[key] ? [k] : []));
       expect(with_('popUp')).toHaveLength(2);
-      for (const key of ['retry', 'place', 'frontPump', 'backFoot'] as const) expect(with_(key), key).toHaveLength(1);
+      for (const key of ['retry', 'place', 'frontPump'] as const) expect(with_(key), key).toHaveLength(1);
+      // Held, as ever: down in the message it was down for, and once more after it.
+      expect(with_('backFoot')).toEqual([with_('backFoot')[0], with_('backFoot')[0] + 1]);
       const order = [with_('popUp')[0], with_('retry')[0], with_('place')[0], with_('frontPump')[0], with_('backFoot')[0], with_('popUp')[1]];
       expect(order).toEqual([...order].sort((a, b) => a - b));
       host.dispose();
@@ -500,6 +538,7 @@ describe('WorkerSurfZone', () => {
         port.waiting = false;
         [2, 1, 3, 2, 0, 5, 1].forEach((steps, k) => { host.advance(steps, { ...idle, steer: k / 10, popUp: k === 2 }); if (k % 2) port.completeAdvance(); });
         while (host.outstandingSteps) port.completeAdvance();
+        expect(port.requests.some(({ type }) => type === 'input')).toBe(false);
         const list = sent(port).map(({ steps, input, drawnOnce }) => [steps, input!.steer, input!.popUp, drawnOnce ?? false]);
         host.dispose();
         return list;

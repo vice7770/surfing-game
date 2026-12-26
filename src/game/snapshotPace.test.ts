@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawnOnceSwitch, foamPaceSwitch, seaOrdersSwitch, snapshotPaceSwitch, stepsPerPicture } from './snapshotPace';
+import { drawnOnceSwitch, foamPaceSwitch, ordersAhead, seaOrdersSwitch, snapshotPaceSwitch, stepsPerPicture } from './snapshotPace';
 
 describe('snapshotPace', () => {
   it('is on only when the address says picture', () => {
@@ -18,6 +18,10 @@ describe('snapshotPace', () => {
 
   it('sends an order ahead only when the address says two', () => {
     expect(['?seaOrders=two', '?seaOrders=one', ''].map((search) => seaOrdersSwitch(search))).toEqual([true, false, false]);
+  });
+
+  it('sends an order ahead at the 30 limit only, whatever the address says', () => {
+    expect([1000 / 30, 1000 / 60, 0, 1000 / 20, 1000 / 120].map(ordersAhead)).toEqual([true, false, false, false, false]);
   });
 
   it('puts two steps together at the 30 limit only', () => {

@@ -755,12 +755,16 @@ export class SurfZoneRunner {
     return true;
   }
 
-  /** `advance` with the water stepped on the simulation's device, when it has one (plan P6). */
-  async advanceAsync(steps: number, input: RideRequest = IDLE, reactions?: ArrayLike<number>): Promise<void> {
+  /**
+   * `advance` with the water stepped on the simulation's device, when it has one (plan P6). `asked`: the input, or who to ask for it when the bodies
+   * first need it, after the wait for the first water (`?seaOrders=two`).
+   */
+  async advanceAsync(steps: number, asked: RideRequest | (() => RideRequest | undefined) = IDLE, reactions?: ArrayLike<number>): Promise<void> {
     const batchStart = performance.now();
     if ((reactions !== undefined || steps < 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
     this.applyRemote(reactions);
-    this.takeRemoteSheets(input.boardSheets);
+    let input = typeof asked === 'function' ? undefined : asked;
+    this.takeRemoteSheets(input?.boardSheets);
     // How long the picture has waited for the last step, s, and whether what is only drawn is worked out for that one already (`drawnOnce`).
     let waited = 0, drawn = false;
     for (let step = 0; step < steps; step += 1) {
@@ -768,6 +772,7 @@ export class SurfZoneRunner {
       const ahead = reactions === undefined;
       await this.simulation.stepAsync(SURF_ZONE_STEP, ahead);
       this.countDeviceStep();
+      input ??= (typeof asked === 'function' ? asked() : asked) ?? IDLE;
       this.stepBodies(step, input);
       // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.

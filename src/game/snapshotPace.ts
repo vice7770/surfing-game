@@ -32,3 +32,8 @@ export function foamPaceSwitch(search?: string): boolean {
 export function stepsPerPicture(interval: number): 1 | 2 {
   return Math.abs(interval - 2000 * SURF_ZONE_STEP) < 1 ? 2 : 1;
 }
+
+/** Whether an order goes ahead under a limit of `interval` ms (`?seaOrders=two`): at 30 pictures a second only; at 60 the sea keeps its pace without it. */
+export function ordersAhead(interval: number): boolean {
+  return stepsPerPicture(interval) === 2;
+}
