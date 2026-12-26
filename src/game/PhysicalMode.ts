@@ -851,6 +851,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardSpraySwitch(),
     // `?lipVeil=on`: a plunging lip throws Erinin's veil and the breaker's air carries it (C2 step 5g), opt-in, to look at.
     ...lipVeilSwitch(),
+    // `?sprayMist=thin`: mist thins as it spreads, and no drop stands before the lens as a cluster of dots; drawn only, opt-in, to look at.
+    ...sprayMistSwitch(),
     // `?spraySheet=off`: the boards' spray leaving the hull as drops, without the curtain, as before spray-sheet.
     ...spraySheetSwitch(),
     // `?snapFan=old`: the boards' spray as before snap-fan (a steep jet's exit; other players' spin is the page's), for A/Bs.
@@ -2344,6 +2346,11 @@ export function lipVeilSwitch(search?: string): { lipVeil?: 'on' } {
   return devParam('lipVeil', search)?.trim().toLowerCase() === 'on' ? { lipVeil: 'on' } : {};
 }
 
+/** The `?sprayMist=thin` dev switch (`SurfZoneConfig.sprayMist`, opt-in, drawn only): no white ball of mist behind a wave, and no dots before the lens. */
+export function sprayMistSwitch(search?: string): { sprayMist?: 'thin' } {
+  return devParam('sprayMist', search)?.trim().toLowerCase() === 'thin' ? { sprayMist: 'thin' } : {};
+}
+
 /**
  * The `?duckBody=old` dev switch (`SurfZoneConfig.duckBody`, duck-two-body 2026-10-31): the board under water meets it
  * with the planing hull's law, and the ducking rider is the single rigid body on the deck, as before.
@@ -2912,6 +2919,7 @@ export class PhysicalMode {
     const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
     this.fan.setPeelingPool(config.peelingPool === true);
     this.spray.setPoolImpact(config.peelingPool === true);
+    this.spray.setClearLens(config.sprayMist === 'thin');
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {
