@@ -237,7 +237,8 @@ export class SteepPatch {
   /**
    * `?steepPace=face`, with `halfPace`: and never faster than a real face runs, the flow at its foot and the root of g times all the water under its crest. Once the crest
    * stands more than 0.8 of the still depth over still water the solver runs it in as a bore, at half its height by 1 to 2 m/s too fast, and so much more water climbed the
-   * wall (the water adviser, 2026-12-26: two computed waves over 1.70 m keep to this within 0.3 m/s up to 0.9 of the height). The wall itself travels as it did.
+   * wall (the water adviser, 2026-12-26: two computed waves over 1.70 m keep to this within 0.3 m/s up to 0.9 of the height). The wall itself travels as it did, and
+   * square to it the water goes exactly as the wall does with either pace: the switch changes only how fast the water runs along the wall.
    */
   facePace = false;
   readonly map: SteepMap;

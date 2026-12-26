@@ -134,11 +134,13 @@ describe('the steep face as a body feels it', () => {
     REAL.forEach(([share, real], i) => expect(Math.abs(face[i].up - real), `at ${share} of the height`).toBeLessThan(0.3));
     expect(half[4].up - face[4].up).toBeGreaterThan(2);
     expect(face[0].runs).toBeCloseTo(-0.3 + Math.sqrt(9.81 * 3.46), 9);
-    // The wall is where it was, travels as it did, and square to it the water still goes with it.
-    face.forEach((t, i) => {
-      expect([t.y, t.z, t.pace, t.square, t.bend, t.normalY, t.normalZ]).toEqual([half[i].y, half[i].z, half[i].pace, half[i].square, half[i].bend, half[i].normalY, half[i].normalZ]);
+    // The wall is where it was and travels as it did.
+    face.forEach((t, i) => expect([t.y, t.z, t.pace, t.square, t.bend, t.normalY, t.normalZ]).toEqual([half[i].y, half[i].z, half[i].pace, half[i].square, half[i].bend, half[i].normalY, half[i].normalZ]));
+    // Square to this fast wall the water goes exactly as the wall does, with the one pace and with the other: only how fast it runs along the wall changes.
+    for (const t of [...half, ...face]) {
+      expect(t.square).toBeGreaterThan(2);
       expect(t.flowX * t.normalX + t.flowY * t.normalY + t.flowZ * t.normalZ).toBeCloseTo(t.square, 12);
-    });
+    }
     // A low one: under 0.8 of the still depth the sea runs its waves in like real ones, this one a tenth of a metre a second faster.
     // (At 0.9 of the height, where the water has hardly any speed left, that tenth is 0.4 m/s.)
     const low = { crest: 0.95, high: 1.4, flow: -1.1, runs: 4.1, still: 1.7 }, was = climbs(false, low);
