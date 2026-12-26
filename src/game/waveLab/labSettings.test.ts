@@ -9,10 +9,6 @@ const memory = () => {
 };
 
 describe('lab settings', () => {
-  it('keeps a saved 3.8 m swell at Padang Padang, its Big (wave sizes)', () => {
-    expect(sanitizeLabSettings({ physical: { spot: 'padang', significantHeight: 3.8 } }).physical.significantHeight).toBe(3.8);
-  });
-
   // The 2026-10-21 playtest: the slider and forecast said 4.0 m at the Canyon, the run 3.0 m, and it broke in rows.
   it('loads a sea saved above its spot’s limit clamped to it, the spot’s Big', () => {
     for (const spot of SURF_SPOTS) {
@@ -20,7 +16,6 @@ describe('lab settings', () => {
     }
     expect(sanitizeLabSettings({ physical: { spot: 'canyon', significantHeight: 4 } }).physical.significantHeight).toBe(2.4);
     expect(sanitizeLabSettings({ physical: { spot: 'canyon', significantHeight: 3 } }).physical.significantHeight).toBe(2.4);
-    expect(sanitizeLabSettings({ physical: { spot: 'padang', significantHeight: 4 } }).physical.significantHeight).toBe(3.8);
     expect(sanitizeLabSettings({ physical: { spot: 'canyon', significantHeight: 1.8 } }).physical.significantHeight).toBe(1.8);
     const store = new LabStore(memory());
     store.save({ ...defaultLabSettings(), physical: { ...defaultLabSettings().physical, spot: 'canyon', source: 'buoy', significantHeight: 4 } });
@@ -42,9 +37,9 @@ describe('lab settings', () => {
 
   it('cleans stored values: unknown enums fall back, numbers are kept in range', () => {
     const lab = sanitizeLabSettings({ physical: { spot: 'moon', source: 'storm', significantHeight: 99, tide: -7, stage: 3 }, sunHeight: 'x', waterLook: 'neon' });
-    expect(lab.physical.spot).toBe('canyon');
+    expect(lab.physical.spot).toBe('pool');
     expect(lab.physical.source).toBe('storm');
-    expect(lab.physical.significantHeight).toBe(2.4);
+    expect(lab.physical.significantHeight).toBe(labHeightLimit('pool'));
     expect(lab.physical.tide).toBe(-1);
     expect(lab.physical.stage).toBe(2);
     expect(lab.sunHeight).toBe(defaultLabSettings().sunHeight);
@@ -55,7 +50,7 @@ describe('lab settings', () => {
     const lab = defaultLabSettings();
     expect(needsRebuild(lab, { ...lab, sunHeight: 0.2, waterLook: 'classic' })).toBe(false);
     expect(needsRebuild(lab, { ...lab, physical: { ...lab.physical, tide: 0.5 } })).toBe(true);
-    expect(needsRebuild(lab, { ...lab, physical: { ...lab.physical, spot: 'reef' } })).toBe(true);
+    expect(needsRebuild(lab, { ...lab, physical: { ...lab.physical, spot: 'pool' } })).toBe(true);
     expect(needsRebuild(lab, { ...lab, water: 'chosen' })).toBe(true);
   });
 
@@ -79,18 +74,22 @@ describe('lab settings', () => {
   it('store keeps applied settings only, and survives broken storage', () => {
     const storage = memory();
     const store = new LabStore(storage);
-    const applied = { ...defaultLabSettings(), physical: { ...defaultLabSettings().physical, spot: 'reef' as const } };
+    const applied = { ...defaultLabSettings(), physical: { ...defaultLabSettings().physical, spot: 'pool' as const } };
     store.save(applied);
-    expect(new LabStore(storage).value.physical.spot).toBe('reef');
+    expect(new LabStore(storage).value.physical.spot).toBe('pool');
     storage.data.set(LAB_KEY, '{not json');
     expect(new LabStore(storage).value.physical.spot).toBe('canyon');
     const failing = new LabStore({ getItem: () => { throw new Error('private'); }, setItem: () => { throw new Error('full'); } });
     failing.save(applied);
-    expect(failing.value.physical.spot).toBe('reef');
+    expect(failing.value.physical.spot).toBe('pool');
   });
 
-  it('keeps a saved Padang Padang spot, and still falls back from an unknown one', () => {
-    expect(sanitizeLabSettings({ physical: { spot: 'padang' } }).physical.spot).toBe('padang');
-    expect(sanitizeLabSettings({ physical: { spot: 'bells' } }).physical.spot).toBe('canyon');
+  it('opens a sea saved at a place that left the game at the Wave Pool, within its limits, and one without a place at the Canyon', () => {
+    for (const spot of ['beach', 'point', 'reef', 'padang', 'bells']) {
+      const { physical } = sanitizeLabSettings({ physical: { spot, source: 'buoy', significantHeight: 3.8, tide: 0.4 } });
+      expect(physical).toMatchObject({ spot: 'pool', source: 'buoy', significantHeight: labHeightLimit('pool'), tide: 0.4 });
+    }
+    expect(sanitizeLabSettings({ physical: { spot: 'canyon' } }).physical.spot).toBe('canyon');
+    expect(sanitizeLabSettings({ physical: {} }).physical.spot).toBe('canyon');
   });
 });

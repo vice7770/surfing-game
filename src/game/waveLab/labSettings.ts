@@ -1,7 +1,6 @@
-import type { SpotName } from '../../wave/Bathymetry';
 import type { WaterLook } from '../../scene/water/waterLook';
 import { DEFAULT_PHYSICAL_SETTINGS, TANK_SWELL_LIMITS, labHeightLimit, type PhysicalSettings } from '../PhysicalMode';
-import { SURF_SPOTS, TIMES, type TimeOfDay } from '../SurfConditions';
+import { TIMES, spotNamed, type TimeOfDay } from '../SurfConditions';
 
 /** The Wave Lab's settings (spec L1): the sea, the light and the water look, remembered between visits. */
 export interface WaveLabSettings {
@@ -36,15 +35,16 @@ const within = (value: unknown, min: number, max: number, fallback: number): num
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
 /**
- * Stored lab settings made safe: unknown choices fall back to the defaults, numbers stay on the sliders' ranges, and
- * the height under the spot's limit (its Big), so a sea saved bigger loads as the lab runs it.
+ * Stored lab settings made safe: unknown choices fall back to the defaults, a sea saved at a place that left the game
+ * opens at the Wave Pool (`spotNamed`), numbers stay on the sliders' ranges, and the height under the spot's limit (its
+ * Big), so a sea saved bigger loads as the lab runs it.
  */
 export function sanitizeLabSettings(value: unknown): WaveLabSettings {
   const base = defaultLabSettings();
   const raw = record(value);
   const p = record(raw.physical);
   const d = base.physical;
-  const spot = oneOf<SpotName>(p.spot, SURF_SPOTS, d.spot);
+  const spot = spotNamed(p.spot, d.spot);
   const heightLimit = labHeightLimit(spot);
   return {
     physical: {
