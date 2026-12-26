@@ -14,6 +14,129 @@
    }
   },
   {
+   "id": "top.snapwalk.w16early.today",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "62",
+    "KEEPWAVE": "@57",
+    "COME": "big:1:41:@33.7",
+    "SEEKJOB": "{files}/top-walk-w16-first.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.w16early.face",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "62",
+    "KEEPWAVE": "@57",
+    "COME": "big:1:41:@33.7",
+    "SLOWWALL": "face",
+    "SEEKJOB": "{files}/top-walk-w16-first-face.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.more.a",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "40",
+    "KEEPWAVE": "@33.7",
+    "SLOWWALL": "more",
+    "SEEKJOB": "{files}/top-walk-over-a.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.w19.today",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "76",
+    "KEEPWAVE": "@71",
+    "COME": "big:1:41:@33.7",
+    "SEEKJOB": "{files}/top-walk-w19-first.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.w19.face",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "76",
+    "KEEPWAVE": "@71",
+    "COME": "big:1:41:@33.7",
+    "SLOWWALL": "face",
+    "SEEKJOB": "{files}/top-walk-w19-first-face.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.w16late.today",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "68",
+    "KEEPWAVE": "@61.4",
+    "COME": "big:1:41:@33.7",
+    "SEEKJOB": "{files}/top-walk-w16-late.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.w16late.face",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "68",
+    "KEEPWAVE": "@61.4",
+    "COME": "big:1:41:@33.7",
+    "SLOWWALL": "face",
+    "SEEKJOB": "{files}/top-walk-w16-late-face.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
+   "id": "top.snapwalk.more.b",
+   "program": "top-top-snap-5.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "START": "game",
+    "TO": "40",
+    "KEEPWAVE": "@33.7",
+    "SLOWWALL": "more",
+    "SEEKJOB": "{files}/top-walk-over-b.json",
+    "BASE": "{files}/top-snap-base3.jsonl"
+   }
+  },
+  {
    "id": "top.wait.big1",
    "program": "top-top-wait.mjs",
    "settings": {
