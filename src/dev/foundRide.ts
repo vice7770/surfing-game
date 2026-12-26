@@ -73,7 +73,10 @@ export class FoundHand extends SurfHand {
     // The bench builds a new surfer for every ride, with the ride's switches on top of the player's.
     const session = new RideSession({ ...R.rideOptions, ...options }), side = wave.way, x = wave.front + side * (spec.along ?? 1), at = { x, z: face.crestAt(0, x) + spec.ahead };
     R.session = session; R.board = session.board; water.setSampleTime?.(0);
+    // Put on the water as the ride's finder did it: the cells of the steep face's answers still hold what another board asked for, and a hair at the start is 0.9 m two seconds after the turn.
+    const { steepCell } = water; water.steepCell = 0;
     session.place(placementOf(found, at.x, at.z, side), water);
+    water.steepCell = steepCell;
     super(runner, { placed: found.at.moment, start: at, hand: {} });
     this.wall = wall; this.body = body; this.S = found.table && Float64Array.from(found.table.S); this.dx = new Float64Array(found.table?.n ?? Z);
     const ride: Any = this.ride = { session, water, face, side, drive: new FaceDrive(spec, spec.heading, side) }, self = this;
