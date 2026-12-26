@@ -3,17 +3,18 @@
  * the start are chosen by the spread of the better half of each round (CMA-ES, Hansen 2016, with a spread of its own for every number and none between them: Ros and Hansen 2008). All rides of a round are ridden at the same time by the helpers (`helpers.ts`).
  *   env ADDRESS=<file> SEEKJOB=<json> OUT=<jsonl> [WAVEGZ=<file.wave.gz>] [SLOWWALL=face] [CREW= CREWS=] node dist/wall-turn/seek.mjs
  * SEEKJOB: `{ file, line, to (the wall: as in walk.ts, none: the ride's own; from another recorded wave, WAVEGZ0's, too), top (when the highest nose was, s, where the wave that it comes from isn't here), terms (what a ride costs, `Term`), snap (the lines asked for, less than SNAP's), set: [{ part, from, till, to }] (numbers of the ride put to another value first, s from its highest nose), shift: { speed, heading, ahead, along } (put on top of where the ride starts, and it stays there: a ride for another start), ends (the body's plan ends so many s after the highest nose, the game's own balance rides from there), then: [[s after the highest nose, stick (+ toward the wave), stance]] (what the hands do there), hand: { time, stick } (what 1 is where these are looked for, too), room: { share, from } (from so many s after the highest nose on the body's numbers use only that share of what they may, so the answers have the rest), table (the ride's table of answers, `tableOf.ts`: every try is ridden with it), views: { n, speed (%), heading (deg), along, ahead (m), seed } (so many more starts, each anywhere within that; a try costs the mean of all, its own start counting `firstCounts` times, 2), loud: { from, till, every, size } (each number's answers may be louder or quieter by e to the size, at knots; what comes out stands in OUT's .table.json, whose way is still the old table's: ride and table belong together), from, till, every (the knots, s from the highest nose the ride has where it comes from), size: { part: how much 1 is, or { size, from, till, every } where its knots are others }, warp (how much 1 is for the sequence's time, s; none: 0.04; knots every `slow` s, 0.3), start: [m/s, degrees, m ahead, m along: how much 1 is], keep (s after the highest nose: nothing changes before it, and the rides begin there; `warp` 0, no `start`, the first knot a step later), sigma, seed, tries (rides a round), quiet (16: so many rounds without anything better, and it goes on round the best one with half the spread), halves (3: so often), minutes, stay, watch, stop (a cost at which it is good enough), hops: [{ … }, …] (walls one after the other, each from the best ride of the one before, with whatever of all this is another there; `each`: so many minutes at the most on one) }`.
- * walk: `{ of: 'share' | 'water', from, till, step, least, most }` in place of `hops`: the turn walked to another wall or into other water in steps, each looked for with the job's own numbers.
+ * walk: `{ of: 'share' | 'water', from, till, step, least, most }` in place of `hops`: the turn walked to another wall or into other water in steps, each looked for with the job's own numbers. remake: `{ up, price }`: after each step what was really sent becomes the ride, with a table of its own measured there, which then holds it on the next step.
  * OUT: the best ride each time it got better, with what the six lines say of it.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Part } from '../../../../src/dev/bodyPlan';
-import { CARE, LIMITS, WATCH, answered, asRidden, costOf, keptAt, louder, many, share, shared, stretched, watchFor, type Answers, type Care, type Loud, type Told } from './answers';
+import { ALL, CARE, LIMITS, LOT, WATCH, answered, asRidden, costOf, keptAt, louder, many, pathOf, rulesOf, share, shared, solveFor, stretched, watchFor, type Answers, type Care, type Loud, type Told } from './answers';
 import { answerOf, ask, callHelpers, help, helped } from './helpers';
 import { waterShare } from './slowWall';
 import { exactSea } from './exactSea';
 import { SNAP, snapOf, told as snapTold } from './snap';
-import { STEP, cameFrom, clamp, highOf, mixed, r, recorded, rideOf, specOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
+import { STEP, cameFrom, clamp, highOf, mixed, r, recorded, rideOf, specOf, wallOf, wave, type Any, type Ride, type Wall } from './wholeRide';
+import { emptyTouch } from '../../../../src/physics/SteepPatch';
 
 export interface Found { x: Float64Array; cost: number }
 /** The least of what `all` says of a round of tries, from `x0` with the spread `sigma`; one spread for each number. */
@@ -32,6 +33,11 @@ export function spread(n: number, all: (xs: Float64Array[]) => number[], o: { si
   return best;
 }
 
+/** How many m/s run over the crest above the board, as the wall sees it, every tenth of a second from 0.3 s before the highest nose to 0.5 s after it; less than 0: how many it is short of there (the root of what is missing). On a recorded wave alone. */
+function overCrest(o: Ride, w: Wall): number[] {
+  const g = answered(o, w, undefined, { soft: true, stay: 0.6 }), top = snapOf(g.rows, undefined)!.t, spot = emptyTouch(), W = wave as Any;
+  return [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5].map((d) => { const q = g.rows.reduce((a, x) => (Math.abs(x.t - top - d) < Math.abs(a.t - top - d) ? x : a)); W.seek(((w as Any).moment as number) + q.t); const x = W.front + W.way * q.s, z = W.crestAt(x) + 0.02; return W.patch.touch(x, W.surfaceAt(x, z) - 0.01, z, W.offset, spot) ? r(Math.sign(spot.energy) * Math.sqrt(Math.abs(spot.energy)), 1) : NaN; });
+}
 export function seek(): void {
   const job = JSON.parse(readFileSync(process.env.SEEKJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => (Date.now() - began) / 60000, write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
   const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1]; exactSea(); if (process.env.CREW) callHelpers(process.env.CREW, Number(process.env.CREWS ?? 3));
@@ -40,18 +46,24 @@ export function seek(): void {
   let tableNow = (job.table ?? undefined) as string | undefined;
   /** A walk (`walk`): the snap of one wall is looked for again on walls a step further on, from `from` to `till` of what `of` names: the share of the other wave (`to`), or how much of the trial's water (`water`). A step is there when the turn is (`snap`'s lines, with the job's own numbers); then the next one is half as long again, else half as long, and it goes on from the last ride that is there. */
   if (job.walk) {
-    const k = job.walk as { of: 'share' | 'water'; from: number; till: number; step: number; least: number; most?: number }; let at = k.from, step = k.step, n = 0, whole: { ride: Ride; at: Wall } = { ride: come, at: stood };
+    const k = job.walk as { of: 'share' | 'water'; from: number; till: number; step: number; least: number; most?: number }; let at = k.from, step = k.step, n = 0; const anew = job.remake as { up: number; price: number } | undefined; if (anew) remade(come, stood, anew); let whole: { ride: Ride; at: Wall } = { ride: come, at: stood }, table = tableNow;
     while (at < k.till - 1e-6 && step >= k.least - 1e-9 && minutes() < (job.minutes ?? 15)) {
-      const next = r(Math.min(k.till, at + step), 4), b = one({ ...job, seed: (job.seed ?? 1) + 1000 * n, ...(k.of === 'share' ? { to: { ...(job.to as Any), share: next } } : { water: next }) }, whole.ride, whole.at); n += 1; const yes = b.whole; if (yes) { whole = b; at = next; }
-      write({ walk: k.of, at: next, there: yes, last: at, minutes: r(minutes(), 1), told: b.told, start: b.ride.start, snap: b.snap, spec: specOf(b.ride, b.at), water: waterShare() }); say(`WALK ${k.of} ${next}: ${yes ? 'THERE' : 'not there'} after ${r(minutes(), 1)} min; ${b.told}; start ${JSON.stringify(b.ride.start)}`);
+      tableNow = table; const next = r(Math.min(k.till, at + step), 4), b = one({ ...job, seed: (job.seed ?? 1) + 1000 * n, ...(k.of === 'share' ? { to: { ...(job.to as Any), share: next } } : { water: next }) }, whole.ride, whole.at); n += 1; const yes = b.whole; if (yes) { whole = { ride: b.sent, at: b.at }; at = next; if (anew) { remade(b.sent, b.at, anew); table = tableNow; } }
+      const over = !(b.at as Any).from && recorded(b.at) ? overCrest(b.ride, b.at) : undefined;
+      write({ walk: k.of, at: next, there: yes, ...(over ? { over } : {}), last: at, minutes: r(minutes(), 1), told: b.told, start: b.ride.start, snap: b.snap, spec: specOf(b.sent, b.at), water: waterShare() }); say(`WALK ${k.of} ${next}: ${yes ? 'THERE' : 'not there'} after ${r(minutes(), 1)} min; ${b.told}; start ${JSON.stringify(b.ride.start)}${over ? `; over the crest above the board, m/s, from 0.3 s before the highest nose to 0.5 s after it: ${over.join(' ')}` : ''}`);
       step = yes ? Math.min(k.most ?? 1e9, 1.5 * step) : step / 2;
     }
     say(`the walk ends at ${k.of} ${at} of ${k.till}, ${r(minutes(), 1)} min${step < k.least ? ': not found by this search further on' : at < k.till ? ': no time for more' : ': all the way'}`); write({ done: true, walk: k.of, at, till: k.till, minutes: r(minutes(), 1) }); return;
   }
   for (const [hop, h] of ((job.hops ?? [{}]) as Any[]).entries()) { if (h.table !== undefined) tableNow = h.table ?? undefined; const b = one({ ...job, ...h }, come, stood); come = b.ride; stood = b.at; if (minutes() > (job.minutes ?? 15)) { say(`no time for what comes after wall ${hop}`); break; } }
   say(`${r(minutes(), 1)} min`);
+  /** The table of a ride that was sent like this, measured anew on its wall (as `tableOf.ts` does it), from the plan's beginning to `up` s after its highest nose: from now on the answers of what is ridden (`remake`). */
+  function remade(o: Ride, w: Wall, k: { up: number; price: number }): void {
+    watchFor(1.2); keptAt(); const s = snapOf(answered(o, w, undefined, { soft: true, stay: 1.2 }).rows)!, from = Math.round(o.plan.from / STEP), last = Math.min(3 * Math.floor(((o.plan.till ?? 4) - o.plan.from) / STEP / 3), 3 * Math.ceil((s.t + k.up - o.plan.from) / STEP / 3)), short = { ...o, plan: { ...o.plan, till: (from + last) * STEP } }, { rules } = rulesOf(short, w, {}), S = pathOf(short, w, rules), T = solveFor(rules, k.price);
+    tableNow = OUT.replace(/\.jsonl$/, '.now.table.json'); writeFileSync(tableNow, JSON.stringify({ from: T.from, ticks: T.ticks, hold: T.hold, parts: T.parts, price: T.price, high: T.high, entry: T.entry, S: Array.from(S, (x) => Number(x.toPrecision(10))), K: Array.from(T.K, (x) => Number(x.toPrecision(7))), names: ALL.map(([k, a]) => [k, a]), lots: T.parts.map((p) => LOT[p]) })); say(`${r(minutes(), 1)} min: a table of its own, ${T.ticks} ticks`);
+  }
   /** One wall: from the ride `ride`, whole on `home`. */
-  function one(job: Any, ride: Ride, home: Wall): { ride: Ride; at: Wall; whole: boolean; told: string; snap: unknown } {
+  function one(job: Any, ride: Ride, home: Wall): { ride: Ride; sent: Ride; at: Wall; whole: boolean; told: string; snap: unknown } {
   const w: Wall = job.to ? (job.to.from !== undefined && job.to.share !== undefined ? { ...(mixed(home) ? { strip: home.strip, first: home.first } : recorded(home) ? { first: { moment: home.moment, high: home.high! } } : { strip: home }), ...job.to } : job.to) : home, begun = minutes(); watchFor(3); const from = Math.round(ride.plan.from / STEP), end = Math.round((job.plan ?? ride.plan.till ?? 4) / STEP); if (ride.plan.every > 0.017 || end > Math.round((ride.plan.till ?? 4) / STEP)) ride = stretched(ride, home, from, end);
   // The highest nose where the ride comes from is what its knots are counted from.
   // A recorded wave that it leaves is the one of WAVEGZ0: that one with nothing of the new one in it. Where that wave isn't here, the job says when the highest nose was (`top`).
@@ -103,7 +115,7 @@ export function seek(): void {
       over: (b) => over() || b.cost <= (job.stop ?? 0) || quiet > (job.quiet ?? 16) });
     best = was && was.cost <= b.cost ? was : b;
   }
-  least = Infinity; tell(best!, -1, -1, 0, [best!.cost], true); const last = made(best!.x), g = answered(last, w, tableNow ? T : undefined, told(best!.x)), s = snapOf(g.rows.filter((_, k) => g.fell === undefined || g.rows[k].t < g.fell - 1e-6), g.fell, want); return { ride: last, at: w, whole: !!s?.snap, told: snapTold(s), snap: s };
+  least = Infinity; tell(best!, -1, -1, 0, [best!.cost], true); const last = made(best!.x), g = answered(last, w, T, told(best!.x, T ? { stay: 2.4 } : {})), s = snapOf(g.rows.filter((_, k) => g.fell === undefined || g.rows[k].t < g.fell - 1e-6), g.fell, want); return { ride: last, sent: T ? asRidden(last, T, g.numbers!) : last, at: w, whole: !!s?.snap, told: snapTold(s), snap: s };
   }
 }
 if (process.env.HELPER) {

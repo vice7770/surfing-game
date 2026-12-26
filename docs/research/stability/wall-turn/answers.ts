@@ -365,7 +365,7 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
   const numbers = T && (Object.fromEntries(T.parts.map((p) => [p, [r(valueAt(body[p], body, T.from * STEP) ?? 0, 5)]])) as Partial<Record<Part, number[]>>);
   let row = 0, ahead: Float64Array | undefined;
   if (known) { seen.set(known.seen); rows.push(...known.rows); most = known.most; at = known.at; if (T) for (const p of T.parts) { if (known.sent?.[p]) numbers![p] = known.sent[p]!.slice(); else for (let k = T.from; k < known.tick; k += 1) numbers![p]!.push(r(valueAt(body[p], body, (k + 1) * STEP) ?? 0, 5)); } }
-  for (let k = known?.tick ?? 0; k < Math.round(((body.till ?? 4) + 3) / STEP); k += 1) {
+  for (let k = known?.tick ?? 0; k < Math.round(((body.till ?? 4) + Math.max(3, (told.stay ?? STAY) + 0.6)) / STEP); k += 1) {
     if (k === told.at?.tick) told.at.change(run);
     const t = T ? k - T.from : -1;
     if (T && t >= 0 && row < T.ticks) {
