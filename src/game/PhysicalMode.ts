@@ -926,12 +926,12 @@ export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
  * slanted reef the wave's face stands up to 80 degrees near its top. Off by default; it needs `?canyonLine=reef`, where
  * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
  * `&canyonFaceTop=65,80` with it: the steepest angle on a low face and on a high one, degrees (`steepTop`).
- * `&steepPace=half` with it: the wall's water comes at the pace of its half height (`SteepPatch.halfPace`).
+ * `&steepPace=half` with it: the wall's water comes at the pace of its half height (`SteepPatch.halfPace`); `=face`: and never faster than a real face runs (`facePace`).
  */
-export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half' } {
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half' | 'face' } {
   if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
-  const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
-  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}) };
+  const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number), pace = devParam('steepPace', search)?.trim().toLowerCase();
+  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(pace === 'half' || pace === 'face' ? { steepPace: pace } : {}) };
 }
 
 /**

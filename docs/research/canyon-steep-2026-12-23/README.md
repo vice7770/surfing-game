@@ -220,6 +220,15 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
 - **The limit was 0.1 ms, and it was passed at Medium 3, 33 s, by 0.13 to 0.14.** The coordinator accepted that: it is 1.3 to 1.9 % of a picture, for the seconds in which two walls stand close together, and it buys water without a hole.
 - **On the processor nearly nothing** (Medium 3, 29 to 40 s, 1,242 steps): the ride's step takes 0.38 more with the wall (0.37 before), the gauge 0.19 (0.17), the follower 0.28 (0.27).
+- **The follower's dear minutes, gone** (26 December). In the page it took 0.70 ms a step where it had taken 0.27 (Medium 3, 32 to 33 s, a quiet machine), for hardly more work. A branch that is asked for about twice a second stood inside `measure`, and each time V8 threw the whole of `measure` back to its slow code and built it anew, without an end: 162 times in 80 s of Big 1. The branch is a function of its own now (`keeps`). The five seas from 1 to 140 s, each step of 41,705 the same to the last bit; the three followers by turns, step by step, on a busy machine, so only the share counts, ms in the mean:
+
+  | | Before (6567c73ca) | f574216b0 | Now |
+  |---|---|---|---|
+  | Big 1 | 0.72 | 0.81 | 0.41 |
+  | Big 2 | 0.43 | 0.44 | 0.29 |
+  | Big 3 | 0.63 | 0.71 | 0.42 |
+  | Medium 2 | 0.25 | 0.29 | 0.29 |
+  | Medium 3 | 0.23 | 0.27 | 0.27 |
 
 **Measured** (`probe/insea.ts`, Big seed 1, 56 to 68 s, the owner's address with `canyonLine=reef` and `canyonFace=steep`, cells of 10 cm, 35,594 places on the wall and round it; taken before the cells went with the board):
 
@@ -265,8 +274,19 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
 - **How it shakes** from step to step, speed up the wall, 95 of 100 against today's: Big 0.60 to 1.19 times, Medium 0.61 to 1.24, and 1.41 at one place (4 m, nine tenths up: 0.086 against 0.061 m/s). Read over one step alone it was up to 1.40 on Big.
 - **Water too slow for the top.** Where the law leaves the water less than that, it goes up at 0.17 of the half height's pace (`STEEP_CONTACT.leastHalf`; 0.10 of the pace without the switch). The water adviser's number: in five real breakers the water is too slow for the top in 79 % of the pictures, and there it goes nearly with the wall. Through the crest that gives 1.5 m/s on Medium (31.1 to 34.2 s, beside the white) and 3.0 on Big (67.1 to 67.8 s).
+- **A real face's pace (`?steepPace=face`, off by default; everything of `half`, and one more hold).** Once the crest stands more than 0.8 of the still depth over still water the solver runs the wave in as a bore, and the half height comes 1 to 2 m/s too fast (the water adviser, 26 December, `notes/2026-12-26-wall-pace.md` on `claude/canyon-tube`). So the pace is held to the flow at the foot plus the root of g times all the water under the crest (`SteepPatch.faceRuns`). The wall's shape and travel, the movement square to it and the picture don't change.
+
+| Up the wall, middle, m/s, by share of the height | 0.1 | 0.3 | 0.5 | 0.7 | 0.8 | 0.9 | top |
+|---|---|---|---|---|---|---|---|
+| Two real waves over 1.70 m (computed) | 5.6 | 4.7 | 3.6 | 2.5 | 1.8 | 1.0 | 0 to 0.6 |
+| The recorded Big wave, crest 1.0 to 1.1 of the still depth, `half` | 6.6 | 6.0 | 5.4 | 4.6 | 4.2 | 3.8 | 3.3 |
+| The same, `face` | 5.4 | 4.7 | 3.8 | 2.7 | 1.9 | 1.0 | 1.0 |
+| The recorded Medium wave, crest under 0.8, `half` | 4.7 | 4.1 | 3.5 | 2.8 | 2.3 | 1.7 | 0.9 |
+| The same, `face` | 4.7 | 4.1 | 3.5 | 2.7 | 2.2 | 1.4 | 0.8 |
+
+  On those low walls the middle change is 0.03 m/s at most, but 1 in 10 readings changes by more than 0.46 m/s at 0.8 of the height and 0.64 at 0.9: there the water has hardly any speed left, and a tenth of a metre a second in the pace is 0.4 in the climb. Most of Medium's walls aren't low by this measure: 12,071 of 13,209 readings stand over 0.8 of the still depth, and there `face` holds too, by 0.15 to 0.8 m/s in the middle. From one step to the next the pace changes less than with `half`: by 0.063 for 0.212 m/s at most on Big and 0.031 for 0.170 on Medium.
 - **How often**, counted 60 times a second where the wall has 0.8 or more of its shape, at 2 m / 4 m from the white, as the steps in which the law holds a tenth of the pace somewhere on the wall: Big 0 / 6 %, from 0.94 of the height upward (middle; 9 of 10 start above 0.92), the top 11 cm. Medium 18 / 23 %, from 0.93 / 0.91 upward (above 0.89), the top 11 / 14 cm. With the crest's travel only Medium at 4 m, 3 %, from 0.96 upward.
-- **The recorded waves with this water:** `node probe/half.mjs <out> waves/big.wave.gz waves/medium.wave.gz` writes `pace: 'half'` into their head; `SteepWave` reads it.
+- **The recorded waves with this water:** `node probe/half.mjs <out> waves/big.wave.gz waves/medium.wave.gz` writes `pace: 'half'` into their head, with `PACE=face` before it `'face'`; `SteepWave` reads it.
 - **Still to look at:** the 14 mm from one step to the next, at 59.11 s, x -54.9, 4.6 m ahead of the crest, where the shape has a share of 0.01.
 
 ## The wall in the new light (`?waterMood=bold`)
@@ -290,6 +310,31 @@ From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
 **What is under the water (`?seeThrough=smooth`).** The rider's and the board's parts under the water are drawn into a layer that the water looks into. On the wall that layer went by the sea's own height, which at the wall's foot is still half way up its face: the whole board counted as under water there, and a second, sand-coloured one lay 2.5 m beside it. The layer now takes the drawn wall's height and slope, and a pixel of the strip looks into it from where it is drawn (`withSteepLayer`).
 
+**Where it is seen (26 December).** Refraction shows what is under the water nearer than it is, so the layer lifts each of its points. It read the water straight above a point. Behind a steep face that is the crest's level top, about twice as far off as the face, and square to the wrong side: on the sharp turn tail, pad and fins hung at the crest, away from the board (a dark box above the knee at 3.2 and 3.3 s). The lift on the wall now follows the line of sight to the place where it leaves the drawn water, goes square to the face there, and does so once more from where that puts the point (`steepLeaves`, `steepLift`; `bendBehindFace` is the same in TypeScript, for the tests).
+
+Measured on the found ride of the sharp turn, picture 1920 wide, as the distance from where the bent ray shows the point; half of the points, before and now:
+
+| s of the ride | 2.2 | 2.3 | 2.7 | 3.0 | 3.1 | 3.2 | 3.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tail pad, the game's camera | 2.9 to 0.1 | 32.7 to 0.1 | 20.2 to 1.0 | 13.7 to 0.5 | 20.9 to 0.2 | 22.8 to 0.1 | 1.4 to 0.0 |
+| centre fin, the game's camera | 6.5 to 0.1 | 70.5 to 0.1 | 33.5 to 0.2 | 17.8 to 3.3 | 24.1 to 0.9 | 28.4 to 0.1 | 49.6 to 0.1 |
+| right fin, the game's camera | 19.8 to 0.1 | 57.8 to 0.1 | **0.7 to 19.2** | **0.3 to 7.6** | 23.2 to 0.4 | 33.1 to 0.1 | 15.6 to 0.0 |
+| centre fin, a camera low in front | 44.6 to 1.1 | 204 to 1.5 | 125 to 3.1 | 104 to 1.7 | 98.6 to 2.7 | 101 to 0.6 | 161 to 0.9 |
+
+- **The crest's edge: two images, not a fault to hunt again.** At 2.7 s the game's camera sees the middle of the tail pad and the centre fin twice, through the face (75 degrees) and through the crest's level top (1 degree), 22 and 29 pixels apart, as at the corner of a fish tank. The layer draws one, the one through the face. The right fin is seen only through the top there, and its line of sight leaves through the face: two rounds end between the two (19 and 8 pixels off), seven would find it. It wanders there without a jump: against the fin itself its image moves by 2.1 pixels at most from one step of 1/60 s to the next, where the old lift moved by up to 10.6.
+- **What it costs.** 14 looks at the drawn wall for a point instead of 1, 16 at most, and only for points under the water that have a share of a wave's steep shape. With no wall in the lanes under the rider and the board (`wallUnder`) the layer's program reads the sea once, as without the switch. Two looks fewer (two closing steps for three) are up to 36 pixels off at the crest's edge. Not measured in a quiet window yet.
+- **An ordinary ride** (Medium 2, wave 11, 6.7 to 10 s, the wall drawn elsewhere in its sea): 0 of its 1,059 to 5,807 points under the water ask for the wall, and the picture is the same to the pixel at five moments from both cameras. On the sharp turn all of them do: 8,444 at 2.2 s, 4,110 at 3.2 s, of 43,107.
+- **Left as it was:** the light on what is under the water still goes by the water straight above it.
+
+**The surfer's shadow, and a leg seen through the wall** (`steepLimbs.ts`, called from `waterMood.ts`). In the turn at the top a forearm and a lower leg were black, and the deck was green. Two causes, neither of them the depth:
+
+- **The shadow was black.** What lights the wall comes through the wave from behind, but it stands in the program on the sun's line, which carries the shadow. So the surfer's shadow took it away: 0.20 to 0.24 of the lit water's brightness, where the open face has 0.68. The black forearm and the black lower leg were this shadow. It now goes out as the drawn face turns from the sun: whole up to 16 degrees of slope, gone from 32.
+- **What is seen through the water was lit twice**, once by its own layer and again by the light in the wave: the deck by 3 to 5 instead of 0.5. Its share of the colour now has level water's sun and sky. It comes in by the same slope.
+
+On flat water before the foot not one pixel round the board changes, and a program without the strip has none of it (Big 1, the turn of `wall-turn/rides/big1-game-33.7-whole`, eight pictures from two cameras).
+
+**The same light everywhere in the sea, a switch (`?limbLight=once`, off by default, with `?waterMood=bold` only).** Off the wall too, what is seen through the water gets level water's sun and the surfer's sky, once. Seen best in a fall under water: the body was green, now it is skin and red cloth; lying, paddling and in the dive the legs are lighter and the body's own shadow on them is weaker; on a ride only the board's edge changes. Measured in the game's camera at eight held moments (Medium 2): where nothing is seen through the water 0 pixels change in six, 14 and 1 in the other two, by at most 2 levels of 255. In a fall behind a lit slope part of the body gets darker, down to 0.69: the wave's own light was on it a second time. The shadow off the wall is as it was.
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
@@ -298,6 +343,14 @@ The engine's pieces, its line and its flat white follow the wall only where the 
 - **Where a piece ends** (`steepHeights.ts`). A piece is cut off at the water. By the sea's own height the pieces on the wall were all under water, and the wall stood bare. They now go by the drawn wall's height, found by ten halvings (3 cm). It costs about 0.17 ms a picture: the pieces 0.04 (between -0.03 and 0.18), their light 0.125 (0.117 to 0.138); 300 rounds in turns, 1920 x 1080, Big 1 at 60.5 s, other work on the card.
 - **The flat white's light** (`steepLace.ts`). Between the pieces it was brown and violet. Brown: it had the sun's warm light where the pieces are in the wall's shade. It now follows the pieces' own light law by the wall's slope: 0.09 of the sun and 0.76 of the sky, where the pieces beside it have 0.05 to 0.15 and 0.6 to 0.8. Violet: the big-wave light tells foam from water colour by colour, and the hollows' blue counted as water lit from behind. Both cures come in from 14 to 31 degrees of slope and end at the strip's rim: the flat water ahead keeps the light of the sea round it.
 - **The sea's own thrown lip** (`steepLip.ts`, `LIP_GOES`). The wall throws its own lip as pieces, so the sea's is let go there: whole up to a share of 0.02 of the wall's shape, gone from 0.10. Until 25 December it was gone only from 0.3, and on a wall with a small share it hung from the face, up to 1.1 m under the crest it belongs to: a pale sheet of glass with a jagged edge (Big 3, 100.9 and 101.4 s, shares of 0.10 to 0.18 in every column of it). It goes within about 0.1 s, three pictures. With no wall it is today's lip, to the bit.
+
+## The wall's own programs, and what is sent of it
+
+- **Solid.** A wave's strip is solid water while it lies in water deeper than 0.4 m, and see-through from there on. Checked in pictures against the see-through wall.
+- **Two programs of its own** (`withSteepPart` in `steepGlsl.ts`), one solid and one see-through. The sea's programs only leave the wall its place. `pocketPrograms.test.ts` holds the text of the two lines that do it, because other savings look for them.
+- **Out of the picture** (`SteepStripMesh.fit`) a wave sends no triangles. The hole in the sea, the foam and the layer under the water are told of it all the same.
+- **Far away, tried and taken out.** From about 43 m at the ride's lens a wave was drawn from every second station and row. On the recorded seas Big 1, Medium 3 and Big 3 the drawn crest moved by up to 77 to 82 mm for 99 of 100 corners, about 3 pixels at that distance in a picture 1440 lines high; the line was 1 pixel. Seen from afar it also opened a few pixels to the sand beside it: 125 in 88 pictures of Big 1, none with all triangles. The rows behind the crest do the harm: with only every second of those left out the crest is off by 64 mm (99 of 100 corners, five recorded seas from 28 s on). With only every third row of the face kept and all else whole it is off by 2.7 mm at most, and the face by 13 mm (99 of 100; 96 mm at most, one place on Big 3), for 39 % fewer triangles. That isn't built, and neither its pictures nor its price are checked.
+- **Not measured yet:** the price on a quiet machine.
 
 ## A gentler climb onto the reef, tried and closed
 

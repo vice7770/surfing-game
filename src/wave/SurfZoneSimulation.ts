@@ -999,8 +999,11 @@ export interface SurfZoneConfig {
   canyonFace?: 'steep';
   /** With it: the steepest angle on a low face and on a high one, degrees (`steepTop`, 65 and 80; `?canyonFaceTop=`). */
   canyonFaceTop?: [number, number];
-  /** With it: the wall's water comes at the pace of its half height, not of its crest (`SteepPatch.halfPace`; `?steepPace=half`). */
-  steepPace?: 'half';
+  /**
+   * With it: the wall's water comes at the pace of its half height, not of its crest (`SteepPatch.halfPace`; `?steepPace=half`); 'face': and never faster than a
+   * real face runs over that water (`SteepPatch.facePace`).
+   */
+  steepPace?: 'half' | 'face';
   /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
@@ -1288,6 +1291,11 @@ export interface SurfZoneConfig {
    * reads it, and the felt water is untouched. Absent: as before. Online rooms pin it absent.
    */
   waterMood?: 'bold';
+  /**
+   * With `waterMood`: what is seen through the water, the surfer's limbs and the board, is lit once everywhere in the sea
+   * (`?limbLight=once`, `src/scene/water/steepLimbs.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  limbLight?: 'once';
   /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
@@ -2405,7 +2413,8 @@ export class SurfZoneSimulation {
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE;
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
-      this.steep.halfPace = config.steepPace === 'half';
+      this.steep.halfPace = config.steepPace !== undefined;
+      this.steep.facePace = config.steepPace === 'face';
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);

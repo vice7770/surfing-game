@@ -4,6 +4,7 @@ import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
 import { faceLightOn, onFaceLightChange } from './faceLight';
 import { glitterMode, onGlitterChange } from './glitter';
+import { withSteepLimbs } from './steepLimbs';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
 /**
@@ -77,12 +78,17 @@ export function waterMoodSwitch(search?: string): WaterMoodMode {
 }
 
 /** The switch as a sea's config spreads it (`SurfZoneConfig.waterMood`): absent when off and anywhere but the Canyon. */
-export function waterMoodConfig(spot: string, search?: string): { waterMood?: 'bold' } {
-  return spot === 'canyon' && waterMoodSwitch(search) === 'bold' ? { waterMood: 'bold' } : {};
+export function waterMoodConfig(spot: string, search?: string): { waterMood?: 'bold'; limbLight?: 'once' } {
+  return spot === 'canyon' && waterMoodSwitch(search) === 'bold' ? { waterMood: 'bold', ...(limbLightSwitch(search) ? { limbLight: 'once' as const } : {}) } : {};
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `version` and `rewrite`: a dev page's, to tune the program live. */
-export const waterMood: { on: boolean; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, version: '', rewrite: moodRewrite };
+/** `?limbLight=once`, off by default: what is seen through the water is lit once everywhere in the sea, not only on the steep face (`steepLimbs.ts`). It acts on this light alone. */
+function limbLightSwitch(search?: string): boolean {
+  return devParam('limbLight', search)?.trim().toLowerCase() === 'once';
+}
+
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `version` and `rewrite`: a dev page's, to tune the program live. */
+export const waterMood: { on: boolean; limbs: boolean; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
 /** Called whenever the switch changes: the water's Rich programs compile again. */
@@ -92,24 +98,26 @@ export function onWaterMoodChange(listener: () => void): () => void {
 }
 
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
-let asked = false, wanted = true;
+let asked = false, limbsAsked = false, wanted = true;
 
 /**
  * On where the sea and the player both want it, and the water's program has what it is built on: the whole glitter (the
  * rich sea, so High and Ultra) and `?faceLight=midday`. Without those the sky alone would change, over today's water.
  */
 function refresh(): void {
-  const on = asked && wanted && glitterMode.on && faceLightOn();
-  if (waterMood.on === on) return;
+  const on = asked && wanted && glitterMode.on && faceLightOn(), limbs = on && limbsAsked;
+  if (waterMood.on === on && waterMood.limbs === limbs) return;
   waterMood.on = on;
+  waterMood.limbs = limbs;
   for (const listener of listeners) listener();
 }
 onGlitterChange(refresh);
 onFaceLightChange(refresh);
 
 /** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold' } | undefined): void {
+export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once' } | undefined): void {
   asked = config?.waterMood === 'bold';
+  limbsAsked = config?.limbLight === 'once';
   refresh();
 }
 
@@ -121,7 +129,7 @@ export function setWaterMoodWanted(on: boolean): void {
 
 /** A Rich program's cache-key part: empty with the switch off. */
 export function waterMoodProgramKey(): string {
-  return waterMood.on ? `-mood${waterMood.version}` : '';
+  return waterMood.on ? `-mood${waterMood.version}${waterMood.limbs ? '-limbs' : ''}` : '';
 }
 
 /** The switch on a Rich program, after every other rewrite; off, the program is left as it is. */
@@ -584,6 +592,8 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
     }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
     f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
+    // The Canyon's steep face (`?canyonFace=steep`): no black shadow on it, and what is seen through it in its own light.
+    if (waterMood.limbs || f.includes('varying float vSteepWeight;')) f = withSteepLimbs(f, waterMood.limbs);
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
     f = once(f, SKY_READ, `vec3 moodMirror = textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;
   vec3 moodUp = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );

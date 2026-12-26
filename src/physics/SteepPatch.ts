@@ -33,6 +33,8 @@ export interface SteepUnder {
   surface(x: number, z: number, out: SteepUnderPoint): void;
   /** The mean flow under the surface, m/s. */
   flow(x: number, z: number, out: { x: number; z: number }): void;
+  /** How high the floor stands there, m, counted as the surface is. */
+  bed(x: number, z: number): number;
 }
 
 /** The contact's rules. */
@@ -232,6 +234,13 @@ export class SteepPatch {
    * second, up to 9 m/s on a wave that comes in at 7; read as the wave's own pace that sent too much water through the crest.
    */
   halfPace = false;
+  /**
+   * `?steepPace=face`, with `halfPace`: and never faster than a real face runs, the flow at its foot and the root of g times all the water under its crest. Once the crest
+   * stands more than 0.8 of the still depth over still water the solver runs it in as a bore, at half its height by 1 to 2 m/s too fast, and so much more water climbed the
+   * wall (the water adviser, 2026-12-26: two computed waves over 1.70 m keep to this within 0.3 m/s up to 0.9 of the height). The wall itself travels as it did, and
+   * square to it the water goes exactly as the wall does with either pace: the switch changes only how fast the water runs along the wall.
+   */
+  facePace = false;
   readonly map: SteepMap;
   private readonly now: Float64Array;
   private readonly before: Float64Array;
@@ -318,7 +327,7 @@ export class SteepPatch {
     if (this.halfPace) this.halves(past > 0 ? earlier : undefined, past);
   }
 
-  /** How fast each lane's half height comes in, put where the change of its pace `c` would stand, which nothing asks for. */
+  /** How fast each lane's half height comes in, with `facePace` no faster than a real face, put where the change of its pace `c` would stand, which nothing asks for. */
   private halves(earlier: ArrayLike<number> | undefined, past: number): void {
     const { now, rates } = this;
     for (let head = 0; head < now.length; head += STEEP_SLOT_FLOATS) {
@@ -327,8 +336,17 @@ export class SteepPatch {
       for (let n = 0; n < now[head + 1]; n += 1) {
         const o = head + STEEP_HEAD + n * STEEP_LANE_STRIDE, k = old < 0 ? -1 : n + Math.round((now[head] - earlier![old]) / STEEP_LANE_SPACING), from = old + STEEP_HEAD + k * STEEP_LANE_STRIDE;
         rates[o + 7] = k >= 0 && k < earlier![old + 1] ? (now[o] + now[o + 2] - earlier![from] - earlier![from + 2]) / past : rates[o] + rates[o + 2];
+        if (this.facePace) rates[o + 7] = Math.min(rates[o + 7], this.faceRuns(head / STEEP_SLOT_FLOATS, now[head] + n * STEEP_LANE_SPACING, o));
       }
     }
+  }
+
+  /** How fast a real face runs in at x, m/s, with the crest and the foot of the lane at `o` of the wave in `slot`: the water at its foot as `fill` asks for it. */
+  private faceRuns(slot: number, x: number, o: number): number {
+    const { now, foot } = this;
+    this.slot = slot;
+    this.flowAt(x, now[o] + now[o + 1], foot);
+    return foot.z + Math.sqrt(G * Math.max(0, now[o + 3] - this.under.bed(x, now[o])));
   }
 
   /** The step's own numbers: how fast each lane changes against the same wave's lane there `dt` s ago; one that is new only runs in. */
