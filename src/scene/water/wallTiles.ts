@@ -65,6 +65,10 @@ const ROWS = Array.from({ length: STRIP_ROWS }, (_, row) => { const u = stripRow
 /** So many tiles can go cell by cell at once (the board's water is some 3 by 8 m); any more are whole. */
 const NEAR = 40;
 
+/** The bands that one box holds: each beside the face by itself, and those on it together, for a steep wall is a few metres of the picture deep. */
+const PARTS = [[0, 1], [1, 2], [2, DEEP - 2], [DEEP - 2, DEEP - 1], [DEEP - 1, DEEP]] as const, FACE = 2;
+const partOf = (band: number): number => (band < FACE ? band : band < DEEP - 2 ? FACE : band - (DEEP - 2) + FACE + 1);
+
 /** Corners in the list of triangles before band `band` of a wave, with the foot's rows first or the back's. */
 const before = (band: number, footFirst: boolean): number => 6 * (STRIP.stations - 1) * (footFirst ? STRIP_ROWS - 1 - BANDS[band + 1] : BANDS[band]);
 const cornersOf = (band: number): number => 6 * ALONG * (BANDS[band + 1] - BANDS[band]);
@@ -160,15 +164,20 @@ export class WallTiles {
   private readonly holds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
   /** 0 not asked, 1 deep, 2 thin. */
   private readonly depth = new Uint8Array(STEEP_SLOTS * WALL_TILES);
-  /** The place of each tile's own water, z, and of the water as drawn (x is the same): z, y; low and high. */
+  /** The place of each tile's own water, z; and of the water as drawn (x is the same), for the tiles of a part together: z, y; low and high. */
   private readonly own = new Float64Array(2 * STEEP_SLOTS * WALL_TILES);
-  private readonly drawn = new Float64Array(4 * STEEP_SLOTS * WALL_TILES);
+  private readonly drawn = new Float64Array(4 * STEEP_SLOTS * PARTS.length * WIDE);
   private readonly kinds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
+  /** Which parts of the wave that is asked now the picture can hold. */
+  private readonly inView = new Uint8Array(PARTS.length * WIDE);
+  /** Where the foot of the face is drawn at each station, z. */
+  private readonly feet = new Float64Array(STEEP_SLOTS * STRIP.stations);
   /** Each wave's lanes at its stations. */
   private readonly lanes = Array.from({ length: STEEP_SLOTS * STRIP.stations }, emptyLane);
   private readonly known = new Uint8Array(STEEP_SLOTS * STRIP.stations);
   private readonly other = emptyLane();
   private readonly heights = { low: 0, high: 0 };
+  private readonly over = { b0: 0, c0: 0, b1: 0, c1: 0 };
   private readonly rect: PatchRect = { x0: 0, z0: 0, x1: 0, z1: 0 };
   private blocks?: CalmBlocks;
   private grid?: SurfaceGrid;
@@ -191,7 +200,11 @@ export class WallTiles {
   /** Where the tiles of a wave have their own water: by their stations, where the shader reads it too. */
   private lay(slot: number): void {
     const { lanes, known, own } = this;
-    for (let s = 0, k = slot * STRIP.stations; s < STRIP.stations; s += 1, k += 1) known[k] = this.map.laneAt(slot, this.xOf(slot, s), lanes[k]) ? 1 : 0;
+    for (let s = 0, k = slot * STRIP.stations; s < STRIP.stations; s += 1, k += 1) {
+      known[k] = this.map.laneAt(slot, this.xOf(slot, s), lanes[k]) ? 1 : 0;
+      if (known[k]) this.feet[k] = steepPlace(lanes[k], lanes[k].L, at).z;
+    }
+    this.drawn.fill(Number.NaN, 4 * slot * PARTS.length * WIDE, 4 * (slot + 1) * PARTS.length * WIDE);
     for (let tile = 0, t = slot * WALL_TILES; tile < WALL_TILES; tile += 1, t += 1) {
       const band = Math.floor(tile / WIDE), from = slot * STRIP.stations + (tile % WIDE) * ALONG, [near, far] = [ROW[band], ROW[band + 1]];
       let z0 = Infinity, z1 = -Infinity;
@@ -204,7 +217,6 @@ export class WallTiles {
       }
       own[2 * t] = z0 - 0.01;
       own[2 * t + 1] = z1 + 0.01;
-      this.drawn[4 * t] = Number.NaN;
     }
   }
 
@@ -230,7 +242,7 @@ export class WallTiles {
         const lost = !Number.isFinite(z0) || lie.some(([low, high]) => z1 > low && z0 < high);
         this.holds[t] = lost ? SHARED : UNREAD;
         // Two shapes one on the other: where it stands is not worked out here.
-        if (lost || (z1 > span[0] && z0 < span[1])) this.drawn.set([-Infinity, Infinity, -Infinity, Infinity], 4 * t);
+        if (lost || (z1 > span[0] && z0 < span[1])) this.drawn.set([-Infinity, Infinity, -Infinity, Infinity], 4 * ((slot * PARTS.length + partOf(band)) * WIDE + tile));
       }
     }
   }
@@ -239,7 +251,8 @@ export class WallTiles {
   private on(slot: number, tile: number): number {
     const t = slot * WALL_TILES + tile;
     if (this.holds[t] === UNREAD) {
-      const [b0, c0, b1, c1] = this.under(slot, tile), blocks = this.blocks!;
+      this.lieOver(t, t, this.xOf(slot, (tile % WIDE) * ALONG));
+      const { b0, c0, b1, c1 } = this.over, blocks = this.blocks!;
       let on = PLAIN;
       // Off the grid the sea is its mirror.
       if (b0 < 0 || c0 < 0 || b1 >= blocks.nx || c1 >= blocks.nz) on = WHITE;
@@ -249,11 +262,13 @@ export class WallTiles {
     return this.holds[t];
   }
 
-  /** The blocks a tile's own water lies over. */
-  private under(slot: number, tile: number): [number, number, number, number] {
-    const { xMin, zMin, spacing } = this.grid!, t = slot * WALL_TILES + tile, x = this.xOf(slot, (tile % WIDE) * ALONG);
-    const block = (place: number, first: number) => (place - first) / spacing / BLOCK;
-    return [Math.floor(block(x, xMin) + 1e-6), Math.floor(block(this.own[2 * t], zMin)), Math.ceil(block(x + STEEP_LANE_SPACING, xMin) - 1e-6) - 1, Math.ceil(block(this.own[2 * t + 1], zMin)) - 1];
+  /** The blocks the own water of tile t lies over, or of all the bands down to tile `last`, into `over`. */
+  private lieOver(t: number, last: number, x: number): void {
+    const { over, own } = this, { xMin, zMin, spacing } = this.grid!, block = spacing * BLOCK;
+    over.b0 = Math.floor((x - xMin) / block + 1e-6);
+    over.c0 = Math.floor((own[2 * t] - zMin) / block);
+    over.b1 = Math.ceil((x + STEEP_LANE_SPACING - xMin) / block - 1e-6) - 1;
+    over.c1 = Math.ceil((own[2 * last + 1] - zMin) / block) - 1;
   }
 
   private isThin(slot: number, tile: number): boolean {
@@ -267,34 +282,41 @@ export class WallTiles {
     return this.depth[t] === 2;
   }
 
-  /** Where a tile's water is drawn, into `box`: a wave's shape folds none, so its first and last row hold the rest; its height is the lane's, the sea's, or between them. */
-  private stands(slot: number, tile: number): void {
-    const t = slot * WALL_TILES + tile, { drawn, heights } = this, x = this.xOf(slot, (tile % WIDE) * ALONG);
-    if (Number.isNaN(drawn[4 * t])) {
-      const band = Math.floor(tile / WIDE), from = slot * STRIP.stations + (tile % WIDE) * ALONG, [b0, c0, b1, c1] = this.under(slot, tile), blocks = this.blocks!;
-      let z0 = Infinity, z1 = -Infinity;
+  /**
+   * Where the water of part `n` of a wave is drawn from station to station of a tile, into `box`. The map folds none of a wave: its face lies between the crest's
+   * place and the foot's, and beside them the water is moved by no more than they are. Its height is the lane's, the sea's, or between them.
+   */
+  private stands(slot: number, n: number, tile: number): void {
+    const { drawn, heights, lanes, feet, over } = this, k = 4 * ((slot * PARTS.length + n) * WIDE + tile), x = this.xOf(slot, tile * ALONG);
+    if (Number.isNaN(drawn[k])) {
+      const first = slot * WALL_TILES + PARTS[n][0] * WIDE + tile, last = slot * WALL_TILES + (PARTS[n][1] - 1) * WIDE + tile, from = slot * STRIP.stations + tile * ALONG, blocks = this.blocks!;
+      let z0 = this.own[2 * first], z1 = this.own[2 * last + 1], down = 0, up = 0;
+      this.lieOver(first, last, x);
       heights.low = Infinity;
       heights.high = -Infinity;
-      if (b0 < 0 || c0 < 0 || b1 >= blocks.nx || c1 >= blocks.nz) [heights.low, heights.high] = [-Infinity, Infinity];
-      else for (let c = c0; c <= c1; c += 1) for (let b = b0; b <= b1; b += 1) blocks.heights(b, c, heights);
-      for (let k = from; k <= from + ALONG; k += 1) for (const [base, share] of [ROW[band], ROW[band + 1]]) {
-        const lane = this.lanes[k], point = steepPlace(lane, base + share * lane.L, at);
-        z0 = Math.min(z0, point.z);
-        z1 = Math.max(z1, point.z);
-        if (!(point.w > 0)) continue;
-        const y = lane.low + (lane.top - lane.low) * point.q;
-        heights.low = Math.min(heights.low, y);
-        heights.high = Math.max(heights.high, y);
+      if (over.b0 < 0 || over.c0 < 0 || over.b1 >= blocks.nx || over.c1 >= blocks.nz) { heights.low = -Infinity; heights.high = Infinity; }
+      else for (let c = over.c0; c <= over.c1; c += 1) for (let b = over.b0; b <= over.b1; b += 1) blocks.heights(b, c, heights);
+      if (n === FACE) { z0 = Infinity; z1 = -Infinity; }
+      for (let s = from; s <= from + ALONG; s += 1) {
+        const { zc, L, top, low, d, g } = lanes[s], crest = g > 0 ? zc + d : zc, moved = n < FACE ? crest - zc : feet[s] - zc - L;
+        // (A lane without a share leaves its water where it is: `feet` knows that, the crest's place does not.)
+        if (n === FACE) { z0 = Math.min(z0, zc, crest); z1 = Math.max(z1, feet[s]); }
+        else { down = Math.min(down, moved); up = Math.max(up, moved); }
+        heights.low = Math.min(heights.low, n < FACE ? top : low);
+        heights.high = Math.max(heights.high, n <= FACE ? top : low);
       }
-      drawn.set([z0 - ROOM, z1 + ROOM, heights.low - ROOM, heights.high + ROOM], 4 * t);
+      drawn[k] = z0 + down - ROOM;
+      drawn[k + 1] = z1 + up + ROOM;
+      drawn[k + 2] = heights.low - ROOM;
+      drawn[k + 3] = heights.high + ROOM;
     }
-    box.min.set(x - ROOM, drawn[4 * t + 2], drawn[4 * t]);
-    box.max.set(x + STEEP_LANE_SPACING + ROOM, drawn[4 * t + 3], drawn[4 * t + 1]);
+    box.min.set(x - ROOM, drawn[k + 2], drawn[k]);
+    box.max.set(x + STEEP_LANE_SPACING + ROOM, drawn[k + 3], drawn[k + 1]);
   }
 
   /** The runs for one picture. `reach`: where the water of the wave in a slot can be at all. */
   look(seen: WallView, reach: (slot: number) => Box3): void {
-    const { camera } = seen, { told, runs, thin, kinds } = this;
+    const { camera } = seen, { told, runs, thin, kinds, inView } = this;
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
     told.whole = told.calm = told.white = told.open = told.board = told.rim = told.shared = told.runs = 0;
     for (const one of runs) one.clear();
@@ -306,12 +328,15 @@ export class WallTiles {
       if (!(this.map.count(slot) > 0)) continue;
       const all = reach(slot);
       if (!seen.all && !view.intersectsBox(all)) continue;
+      inView.fill(1);
+      if (!seen.all) for (let part = 0; part < PARTS.length; part += 1) for (let n = 0; n < WIDE; n += 1) {
+        this.stands(slot, part, n);
+        inView[part * WIDE + n] = view.intersectsBox(box.intersect(all)) ? 1 : 0;
+      }
       // Foot first.
       for (let band = DEEP - 1; band >= 0; band -= 1) for (let n = 0; n < WIDE; n += 1) {
         const tile = band * WIDE + n, t = slot * WALL_TILES + tile;
-        this.stands(slot, tile);
-        box.intersect(all);
-        if (!seen.all && !view.intersectsBox(box)) continue;
+        if (inView[partOf(band) * WIDE + n] === 0) continue;
         const kind = !seen.deep(slot) && this.isThin(slot, tile) ? OPEN : this.kind(slot, tile, seen);
         if (kind === NONE) continue;
         if (kind === CUT) { kinds[t] = CUT; this.cut(slot, tile, seen); continue; }
@@ -404,10 +429,9 @@ const KINDS = ['whole', 'calm', 'white', 'open'] as const;
 
 /** Whether the board's piece of water has this water: 0 none of it, 1 some, 2 all. */
 export function onFine({ x, z, cos, sin, across, along }: FinePiece, x0: number, z0: number, x1: number, z1: number): number {
-  const [cx, cz, hx, hz] = [(x0 + x1) / 2 - x, (z0 + z1) / 2 - z, (x1 - x0) / 2, (z1 - z0) / 2];
+  const cx = (x0 + x1) / 2 - x, cz = (z0 + z1) / 2 - z, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
   // Two rectangles, one of them turned: apart where one of their four sides says so.
-  const [c, s] = [Math.abs(cos), Math.abs(sin)];
-  const [a, b] = [Math.abs(cx * cos - cz * sin), Math.abs(cx * sin + cz * cos)], [wide, long] = [hx * c + hz * s, hx * s + hz * c];
+  const c = Math.abs(cos), s = Math.abs(sin), a = Math.abs(cx * cos - cz * sin), b = Math.abs(cx * sin + cz * cos), wide = hx * c + hz * s, long = hx * s + hz * c;
   if (a > wide + across || b > long + along || Math.abs(cx) > hx + across * c + along * s || Math.abs(cz) > hz + across * s + along * c) return 0;
   return a + wide < across - INSIDE && b + long < along - INSIDE ? 2 : 1;
 }
