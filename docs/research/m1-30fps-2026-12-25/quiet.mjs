@@ -1,12 +1,12 @@
 // Runs one heavy command (tests, a build, a picture sheet) beside the others on this machine, and asleep while somebody measures:
 //   node quiet.mjs npx vitest run --testTimeout=600000 src/scene/BeachWalker.test.ts
-// A measurement is one of this folder's tools that has the machine, or waits for another that measures. At most two heavy commands work at once; with more they
-// take turns of 90 s. A command that slept 4 minutes in a row for measurements stands in their line, and its turn is 3 minutes, for a second command too (90 s until 26 December, 16:55:
-// with six measurements in the row a comparison had worked 3 of its first 19 minutes). So give tests a
-// long `--testTimeout`: the time asleep counts for them. Beside night rides the command gets the lowest priority (`nice -n 20`).
+// It sleeps while a tool of this folder measures (from its `holdRides` to its `release`; a tool started before 26 December, 17:00, or with an older lib.mjs: as long as it has the machine). At most
+// two heavy commands work at once; with more they take turns of 90 s. A command that slept 4 minutes in a row for measurements stands in their line, and its turn is 3 minutes, for a second
+// command too. So give tests a long `--testTimeout`: the time asleep counts for them, and for a limit written in the test itself too (260 tests have one: such a failure may be the sleep).
+// Beside night rides the command gets the lowest priority (`nice -n 20`).
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { LOCK, standInLine } from './lib.mjs';
+import { LOCK, STILL, TELLS, standInLine } from './lib.mjs';
 
 process.setMaxListeners(0);
 const [command, ...args] = process.argv.slice(2);
@@ -16,8 +16,11 @@ const AT_ONCE = 2, ROUND_MS = 90000, LINE_MS = 180000, LONGEST_SLEEP_MS = 240000
 const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*node [^ ]*m1-30fps-2026-12-25/([a-z-]+/)?(${names})\\.mjs`], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { return []; } };
 /** Who has the machine now, where that is known. */
 const holder = () => { try { return existsSync(LOCK) ? Number(readFileSync(`${LOCK}.who`, 'utf8')) : 0; } catch { return 0; } };
-/** Whether somebody measures: a tool runs or waits, and the machine is not lent just now to one that needs no quiet (two clicks in a browser, or a heavy command that has its turn). */
-const measuring = () => { const tools = programs('bench|price|held|look|moments|long|menu|order|weaker|firsts'), has = holder(); return tools.length > 0 && (has === 0 || tools.includes(has)); };
+const says = (file) => { try { return Number(readFileSync(file, 'utf8')); } catch { return 0; } };
+/** Whether somebody measures. A tool with an older lib.mjs doesn't say so itself: then as long as it has the machine, and one that needs no quiet (two clicks in a browser, or a heavy command that has its turn) lends it. */
+const measuring = () => { const has = holder(); if (has === 0) return false; if (says(TELLS) === has) return says(STILL) === has; return programs('bench|price|held|look|moments|long|menu|order|weaker|firsts').includes(has); };
+/** The same without asking for programs: for the moment a measurement begins. */
+const beginsNow = () => { const has = says(STILL); return has !== 0 && has === holder(); };
 /** Whether this command is one of the two that may work in this round; one that took its turn from the measurements is always one of them. (`pgrep` leaves out who asks: until 26 December, 14:55,
  * nobody found itself in the row, so all of them worked in the same rounds and slept in the same.) */
 const myRound = () => {
@@ -59,5 +62,5 @@ while (!over) {
     }
   }
   if (awake && line) { line.leave(); line = undefined; }
-  await sleep(500);
+  for (let k = 0; k < 5 && !(awake && beginsNow()); k += 1) await sleep(100);
 }

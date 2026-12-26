@@ -1,7 +1,7 @@
 // Shared by bench.mjs and price.mjs (dev only): the presets' values, the night rides held still, and a plain file server.
 import { createServer } from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readdirSync, rmdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 export const PRESET_VALUES = {
@@ -32,8 +32,12 @@ const processes = () => { try { return execFileSync('ps', ['-axo', 'pid=,ppid=,c
 /** One quiet machine for everybody: a folder that only one script can make. A lock nobody renewed for 4 minutes is dead. `LOCK.who`: the program that has it. */
 export const LOCK = '/tmp/breakline-quiet.lock';
 const QUEUE = `${LOCK}.queue`;
+/** `.tells`: the holder says itself when it measures; `.still`: it measures now, from `holdRides` to its `release`. `quiet.mjs` puts heavy commands to sleep for that long only, and no longer
+ * while a tool loads the game and plays on to its moment (until 26 December, 17:00: a comparison had worked 209 s of its first 30 minutes). */
+export const TELLS = `${LOCK}.tells`, STILL = `${LOCK}.still`;
 function hold() {
   try { writeFileSync(`${LOCK}.who`, String(process.pid)); } catch { /* without it everybody takes this for a measurement */ }
+  try { writeFileSync(TELLS, String(process.pid)); } catch { /* then heavy commands sleep as long as this has the machine */ }
   const alone = processes().filter((p) => p.parent === 1 && /--headless/.test(p.command) && !/--type=/.test(p.command));
   if (alone.length) console.log(`WARNING: a browser whose tool is gone still plays beside this measurement: ${alone.map((p) => `${p.pid} (${p.command.match(/--remote-debugging-port=\d+/)?.[0] ?? 'no port'})`).join(', ')}`);
   const renew = setInterval(() => { try { const now = new Date(); utimesSync(LOCK, now, now); } catch { /* gone */ } }, 30000);
@@ -79,14 +83,17 @@ export const BUSY_SUM = 16;
 
 /** The night rides (breakline-night), and any other long work whose command carries the word `--may-pause`, stand still until `release` (or this script's end, or `minutes`, whatever happens to it). */
 export function holdRides(minutes = 25, give = takeTurn()) {
-  let held = [];
+  let held = [], heavy = false;
+  try { writeFileSync(STILL, String(process.pid)); } catch { /* they work beside it, and the fixed sum shows it */ }
   try {
     // What a `quiet.mjs` runs it puts to sleep itself; woken here at the end, it worked beside the next measurement (26 December, 14:38).
-    const all = processes(), by = new Map(all.map((p) => [p.pid, p])), kept = (p) => p !== undefined && (/\/quiet\.mjs /.test(p.command) || kept(by.get(p.parent)));
+    const all = processes(), by = new Map(all.map((p) => [p.pid, p])); heavy = all.some((p) => /\/quiet\.mjs /.test(p.command)); const kept = (p) => p !== undefined && (/\/quiet\.mjs /.test(p.command) || kept(by.get(p.parent)));
     held = all.filter((p) => /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(p.command) && !/\/bin\/(zsh|sh|bash)|^sh /.test(p.command) && !kept(p)).map((p) => p.pid);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
   let waker;
+  // Time for them to notice.
+  if (heavy) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 600);
   if (held.length) {
     signal('SIGSTOP');
     // Wakes them when this script is gone, however it ended, or hangs. It ends with `release`: left behind (until 26 December, 05:40) it woke the
@@ -95,7 +102,7 @@ export function holdRides(minutes = 25, give = takeTurn()) {
     waker.unref();
   }
   const count = held.length;
-  const release = () => { if (held.length) { try { process.kill(-waker.pid); } catch { /* it has ended */ } signal('SIGCONT'); held = []; } give(); };
+  const release = () => { try { if (readFileSync(STILL, 'utf8') === String(process.pid)) unlinkSync(STILL); } catch { /* gone */ } if (held.length) { try { process.kill(-waker.pid); } catch { /* it has ended */ } signal('SIGCONT'); held = []; } give(); };
   for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { release(); process.exit(1); });
   process.on('exit', release);
   /** How many of the rides run although they should stand still: asked during a measurement, which is thrown away when any does. */
