@@ -9,7 +9,8 @@
  * view and for every wave with the shape: those that show with the steep face and not without it are holes in the water. View `top`: straight down from 45 m.
  * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
  * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
- * `&filmPrice=parts`: where that price comes from (`steepParts.ts`). `&filmPrice=same`: the picture with the wall solid held to the see-through one (`steepSame.ts`).
+ * `&filmPrice=parts`: where that price comes from (`steepParts.ts`). `&filmPrice=same`: the picture with the wall solid held to the see-through one;
+ * `&filmPrice=made`: how long the sea's programs take to be made, and the wall's own (`steepSame.ts`).
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
@@ -40,7 +41,7 @@ import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import { PARTS, priceParts, type PartsPage } from './steepParts';
-import { sameWall } from './steepSame';
+import { makeAnew, sameWall } from './steepSame';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -349,6 +350,13 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
             game.water.setBeachShoreline('surf');
             draw(true);
             await sameWall({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture) }, { [view]: camera }, `${name}-${solver.time.toFixed(2)}`, Number(params.get('filmKeep') ?? Infinity), { time: Number(solver.time.toFixed(2)) });
+            continue;
+          }
+          if (params.get('filmPrice') === 'made') {
+            const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
+            game.water.setBeachShoreline('surf');
+            strip?.clear();
+            await makeAnew({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log }, camera, Number(params.get('filmRounds') ?? 7));
             continue;
           }
           if (params.get('filmPrice') === 'parts' && strip) {

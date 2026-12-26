@@ -105,3 +105,32 @@ export function rideCameras(mode: PhysicalMode, aspect: number, way: number): Re
   look('underboard', [0.5, over(0.5, 3, -0.8), 3], [0, y + 0.5, -1], 75);
   return cameras;
 }
+
+/** How long the first picture of a look waits for the sea's programs, each time anew: with the steep face's own two (`wall`), and without. Over a sea without a wall. */
+export async function makeAnew({ renderer, water, draw, log }: Pick<SamePage, 'renderer' | 'water' | 'draw' | 'log'>, camera: PerspectiveCamera, rounds: number): Promise<void> {
+  const gl = renderer.getContext(), pixel = new Uint8Array(4), { material } = water.mesh, strip = water['strip']!, { onBeforeCompile, customProgramCacheKey } = material, took: Record<string, number[]> = { sea: [], wall: [], again: [] };
+  let made = 0;
+  const picture = () => { const t = performance.now(); draw(camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); return performance.now() - t; };
+  // Another number in each, or the driver would know them again.
+  material.onBeforeCompile = function (shader, by) {
+    onBeforeCompile.call(this, shader, by);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', () => `#include <dithering_fragment>\ngl_FragColor.r += ${(made * 1e-7).toFixed(9)};`);
+  };
+  material.customProgramCacheKey = () => `${customProgramCacheKey.call(material)}-${made}`;
+  for (let n = 0; n < rounds; n += 1) {
+    made += 1;
+    material.needsUpdate = true;
+    const programs = () => renderer.info.programs?.length ?? 0, before = programs();
+    strip.mesh.visible = false;
+    took.sea.push(picture());
+    const sea = programs();
+    strip.tryOn(new Set());
+    took.wall.push(picture());
+    if (n === 0) await log({ made: 'programs', sea: sea - before, wall: programs() - sea });
+    strip.mesh.visible = false;
+    took.again.push(picture());
+  }
+  const middle = (list: number[]) => Math.round(list.sort((p, q) => p - q)[list.length >> 1]);
+  await log({ made: 'all', rounds, ms: Object.fromEntries(Object.entries(took).map(([kind, list]) => [kind, [middle(list), Math.round(list[0]), Math.round(list[list.length - 1])]])) });
+  Object.assign(material, { onBeforeCompile, customProgramCacheKey, needsUpdate: true });
+}

@@ -765,6 +765,43 @@ describe('the ride\'s deep water, solid and first', () => {
     water.dispose();
   });
 
+  it('makes the strip\'s two programs before the first wall stands, once a look, with nothing in it', () => {
+    let waves: Parameters<typeof walls>[0] = [undefined];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    water.update();
+    const { open, hard, waves: drawn } = stripOf(water), renderer = { properties: { get: () => ({}) } }, camera = new PerspectiveCamera(), keys = [open, hard!].map((mesh) => mesh.material[0].customProgramCacheKey());
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); };
+    const draw = () => {
+      if (open.visible) for (const mesh of [open, hard!]) for (const _wave of mesh.geometry.groups) mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[0], null as never);
+      water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+    };
+    const [coarse] = solid(water), sea = [water.mesh.material, coarse!.material[0]].map((material) => material.customProgramCacheKey());
+    expect(keys).toEqual([sea[0].replace('-steep', '-steep-wall'), sea[1].replace('-steep', '-steep-wall')]);
+    // After the sea itself.
+    expect(open.visible).toBe(false);
+    next();
+    expect(open.visible).toBe(false);
+    draw();
+    for (let again = 0; again < 2; again += 1) { next(); expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]); }
+    draw();
+    next();
+    expect(open.visible).toBe(false);
+    // With a wall the waves are its own.
+    next(undefined, [1, -80]);
+    expect([open.visible, ...drawn()]).toEqual([true, [], [1]]);
+    next(undefined);
+    expect(open.visible).toBe(false);
+    water.mesh.material.needsUpdate = true;
+    next();
+    expect(open.visible).toBe(false);
+    draw();
+    next();
+    expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]);
+    water.dispose();
+  });
+
   it('draws the bands the drawing camera sees, in that same draw, and all of them without the switch', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');

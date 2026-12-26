@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Color, MeshStandardMaterial, ShaderLib, type Material, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, MeshStandardMaterial, ShaderLib, type Material, type Mesh, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -8,7 +8,7 @@ import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refr
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyLookSwitches, lookSwitchState, lookSwitches, seeThroughKey, seeThroughSmooth, seeThroughSwitch, setLookSwitch, setSeeThroughSmooth } from './lookSwitches';
 import { PLUME_DENSITY } from './richWaterGlsl';
-import { ON_STRIP, steepLook } from './steepGlsl';
+import { steepLook } from './steepGlsl';
 import {
   RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendPoint, layerFragment, layerFragmentSmooth,
   layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, submergedLight,
@@ -225,13 +225,15 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
         water.setLook('rich');
         const programs = layer as unknown as { layerMaterial(source: Material, smooth: boolean): ShaderMaterial }, skin = new MeshStandardMaterial();
         const material = programs.layerMaterial(skin, smooth);
-        const { fragment } = compiled(water.mesh.material), lanes = (water.causticSource as unknown as Record<string, unknown>).steepLane;
+        // The steep face's own program (its strip's first material) beside the sea's.
+        const face = (water.mesh.children.find(({ name }) => name === 'steep face') as Mesh | undefined)?.material as MeshStandardMaterial[] | undefined;
+        const { fragment } = compiled(water.mesh.material), ofFace = face && compiled(face[0]).fragment, lanes = (water.causticSource as unknown as Record<string, unknown>).steepLane;
         // The same layer on another spot, without the wall.
         steepLook.on = false;
         const after = programs.layerMaterial(skin, smooth).vertexShader;
         layer.dispose();
         water.dispose();
-        return { vertex: material.vertexShader, uniforms: material.uniforms, fragment, lanes, after };
+        return { vertex: material.vertexShader, uniforms: material.uniforms, fragment, ofFace, lanes, after };
       } finally { steepLook.on = false; }
     };
     for (const smooth of [false, true]) {
@@ -242,8 +244,11 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
       expect(on.vertex.indexOf('vec3 waterCubic(')).toBeLessThan(on.vertex.indexOf('vec3 steepCubic('));
       expect(on.uniforms.steepLane).toBe(on.lanes);
       expect(on.after).toBe(off.vertex);
-      expect(on.fragment).toContain(`vec4 clip = waterSeeThroughView * vec4( ( vPatch > ${ON_STRIP} ? vSteepAt : vWaterWorld ), 1.0 );`);
-      expect(on.fragment.indexOf('varying vec3 vSteepAt;')).toBeLessThan(on.fragment.indexOf('vec4 clip = waterSeeThroughView'));
+      // The sea never asks whether a pixel is the wall's: the wall's own program answers for it.
+      for (const [program, wall] of [[on.fragment, 'false'], [on.ofFace!, '4.0 > 3.5']] as const) {
+        expect(program).toContain(`vec4 clip = waterSeeThroughView * vec4( ( ${wall} ? vSteepAt : vWaterWorld ), 1.0 );`);
+        expect(program.indexOf('varying vec3 vSteepAt;')).toBeLessThan(program.indexOf('vec4 clip = waterSeeThroughView'));
+      }
     }
   });
 

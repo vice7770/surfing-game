@@ -246,12 +246,12 @@ export function createDeepMaterial(original: MeshPhysicalMaterial, open: <T>(mak
   return material;
 }
 
-/** The water's own look and program, see-through where it is, for a mesh with places of its own in the order of drawing. */
-export function createOwnMaterial(original: MeshPhysicalMaterial): MeshPhysicalMaterial {
+/** The water's own look, see-through where it is, in a program of its own: `own` makes the one that `original` has for it. */
+export function createOwnMaterial(original: MeshPhysicalMaterial, own: <T>(make: () => T) => T): MeshPhysicalMaterial {
   const material = original.clone();
-  material.onBeforeCompile = (shader, renderer) => original.onBeforeCompile(shader, renderer);
+  material.onBeforeCompile = (shader, renderer) => own(() => original.onBeforeCompile(shader, renderer));
   keepCompiledUniforms(material);
-  material.customProgramCacheKey = () => original.customProgramCacheKey();
+  material.customProgramCacheKey = () => own(() => original.customProgramCacheKey());
   return material;
 }
 

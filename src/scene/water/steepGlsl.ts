@@ -471,6 +471,32 @@ export function withSteepMood(shader: { vertexShader: string; fragmentShader: st
       }`);
 }
 
+const ON_LINE = `bool onSteep = onPatch > ${ON_STRIP};`;
+/** What only the strip's corners say, and what it is everywhere else. */
+const STRIP_ONLY = [['vec3', 'vSteepNormal', 'vec3( 0.0, 1.0, 0.0 )'], ['vec3', 'vSteepAt', 'vec3( 0.0 )'], ['float', 'vSteepWeight', '0.0']] as const;
+const PATCH_LINE = 'varying float vPatch;', SKIRT_PARS = 'varying float vWaterSkirt;';
+
+/**
+ * After all the water's rewrites: the program of the strip alone (`wall`), or of all the sea but the strip. Each has what asks which of the two it is answered,
+ * so the sea leaves the wall its place and knows no more of it, and the wall works out nothing that only the sea's meshes need. The same picture, for less.
+ */
+export function withSteepPart(shader: { vertexShader: string; fragmentShader: string }, wall: boolean): void {
+  shader.vertexShader = once(shader.vertexShader, ON_LINE, `const bool onSteep = ${wall};`);
+  const { fragmentShader } = shader;
+  if (!wall) {
+    shader.fragmentShader = fragmentShader.split(`vPatch > ${ON_STRIP}`).join('false').split(`vPatch < ${ON_STRIP}`).join('true');
+    // What its corners would only hand on empty.
+    for (const [kind, name, empty] of STRIP_ONLY) {
+      shader.vertexShader = once(shader.vertexShader, `varying ${kind} ${name};`, `${kind} ${name};`);
+      shader.fragmentShader = once(shader.fragmentShader, `varying ${kind} ${name};`, `const ${kind} ${name} = ${empty};`);
+    }
+    return;
+  }
+  // Whose strip it is stays a question.
+  const own = once(fragmentShader, `int( vPatch - ${ON_STRIP} )`, `int( steepWhose - ${ON_STRIP} )`).replace(/\bvPatch\b/g, f(STRIP_FLAG)).replace(/\bvWaterSkirt\b/g, '0.0');
+  shader.fragmentShader = once(once(own, PATCH_LINE.replace('vPatch', f(STRIP_FLAG)), `${PATCH_LINE}\n#define steepWhose vPatch`), SKIRT_PARS.replace('vWaterSkirt', '0.0'), SKIRT_PARS);
+}
+
 const LAYER_LINE = 'vec3 surface = waterCubic( world.xz );';
 /**
  * The layer of the rider's and the board's parts under the water (`seeThrough.ts`): the water they are under is the drawn wall's. By the sea's own height, which at

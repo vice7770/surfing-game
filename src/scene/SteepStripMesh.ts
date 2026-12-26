@@ -57,7 +57,8 @@ const SOLID_ORDER = -2;
 
 /**
  * The Canyon's steep face as drawn (`?canyonFace=steep`): a mesh of its own over the water that `SteepMap` moves, in the
- * water's own look and program, so its light, its colour and its foam are the sea's. One-metre rows are far too coarse for a face of 80 degrees; and later this mesh can hang over, as a
+ * water's own look (its program is the water's with only the wall in it, `withSteepPart`), so its light, its colour and its
+ * foam are the sea's. One-metre rows are far too coarse for a face of 80 degrees; and later this mesh can hang over, as a
  * grid of heights cannot.
  *
  * The ride's water is see-through for the wash's sake, and a see-through wall drawn from its back to its foot had all the
@@ -76,7 +77,7 @@ export class SteepStripMesh {
   private readonly open: Part;
   private solid?: Part;
 
-  /** `material`: the see-through water's (`createOwnMaterial`). */
+  /** `material`: the see-through water's, in the wall's own program (`createOwnMaterial`). */
   constructor(material: MeshPhysicalMaterial, private readonly uniforms: SteepUniforms) {
     this.open = part(material, createStripGeometry());
     this.mesh = this.open.mesh;
@@ -121,6 +122,17 @@ export class SteepStripMesh {
       one.mesh.receiveShadow = water.receiveShadow;
       one.version = followMaterial(one.material, water.material, one.version);
     }
+  }
+
+  /** A part whose program none of `made` has yet, with no wall on the sea: one picture of a wave that is not there, all its corners in one place. */
+  tryOn(made: ReadonlySet<object>): boolean {
+    this.mesh.visible = false;
+    for (const one of [this.open, this.solid]) if (one) {
+      const still = !made.has(one.material);
+      one.mesh.geometry.groups = still ? [one.waves[0]] : [];
+      this.mesh.visible ||= still;
+    }
+    return this.mesh.visible;
   }
 
   /** Shares the waves out: the ones in deep water to the solid part, unless `open` says that all are see-through. */
