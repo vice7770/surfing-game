@@ -3,6 +3,10 @@
 A garment is a set of panels. Each panel is a grid of points at rest (rows, columns, 3) with its flat pattern (rows, columns, 2);
 the flat pattern is the texture layout, so cloth, prints and stitches keep their true size.
 """
+import json
+import os
+import struct
+
 import bmesh
 import bpy
 import numpy as np
@@ -87,6 +91,15 @@ class Garment:
         paint = np.clip(paint - np.clip(blurred(low, 6) - low, 0, 0.002)[..., None] * [130, 0, 0], 0, 1)
         self.panels[name] = dict(rest=rest, dye=paint, flat=flat, weights=weights, flip=flip, ids=ids, flat_fine=flat_fine, fine=fine + n * h[..., None],
                                  sharp=fine + n * low[..., None])
+
+    def again(self, name, relief, dye):
+        """The same cloth with another make-up: new seams and colours for its pictures alone; the mesh that is built already stays.
+        Two sets of `maps` lie on one mesh this way."""
+        p = self.panels[name]
+        fine = spline(p["rest"], self.FINE)
+        h = relief(p["flat_fine"])
+        p["dye"] = np.clip(dye(p["flat_fine"]) - np.clip(blurred(h, 6) - h, 0, 0.002)[..., None] * [130, 0, 0], 0, 1)
+        p["sharp"] = fine + normals(fine, p["flip"]) * h[..., None]
 
     def layout(self, gap=0.012):
         """Places the flat panels side by side in one square; returns metres per texture width."""
@@ -215,11 +228,12 @@ class Garment:
     def maps(self, path, tints):
         """The fine surface's normals in the light mesh's own frame, one texel at a time, straight from the pattern.
         Beside it (`-colour` for `-normal`) the colour map: its alpha says how much of the player's
-        colour the cloth takes (`clothMaterial.ts`), the trim keeps its own; returns both images."""
+        colour the cloth takes (`clothMaterial.ts`), the trim keeps its own; returns both images. `tints`: how pale the cloth is, and its second
+        colour, then the trim's own colour. With a fourth, the second share turns the trim into that one instead."""
         S, F = self.size, self.FINE
         dyes = np.zeros((S, S, 4), np.float32)
         dyes[..., 0] = 0.5
-        plain, second, trim = tints
+        plain, second, trim, *bright = tints
         dyes[..., 3] = 1
         out = np.zeros((S, S, 4), np.float32)
         out[..., :3] = (0.5, 0.5, 1.0)
@@ -281,8 +295,12 @@ class Garment:
         # Another is dark whatever colour the cloth has, for the liner in the legs.
         out[:8, -24:], dyes[:8, -24:] = (0.5, 0.5, 1, 1), (0.045, 0, 1, 1)
         shade, two, edge = dyes[..., 0:1], dyes[..., 1:2], dyes[..., 2:3]
+        own = np.array(trim)
+        if bright:
+            own, two = own + (np.array(bright[0]) - own) * two, 0 * two
         tint = plain + (second - plain) * two
-        tint = (tint + (np.array(trim) - tint) * edge) * np.clip(2 * shade, 0, 1.3)
+        # Half pale cloth and half dark trim is dark: their mean would draw a light line between the two.
+        tint = (tint ** (1 - edge) * own ** edge if bright else tint + (own - tint) * edge) * np.clip(2 * shade, 0, 1.3)
         tint = np.where(tint <= 0.0031308, tint * 12.92, 1.055 * np.maximum(tint, 1e-9) ** (1 / 2.4) - 0.055)
         # Nowhere quite 0: the picture's packer throws the colour away under clear texels.
         dyes = np.concatenate([np.clip(tint, 0, 1), np.maximum(1 - edge, 0.03)], -1).astype(np.float32)
@@ -389,6 +407,31 @@ def cling(o, fig, share=0.5, most=0.014):
     o.shape_key_add(name="Soaked").data.foreach_set("co", (x + move).ravel())
     mesh.shape_keys.key_blocks["Soaked"].value = 0
     print(o.name, "wet cloth moves", (1000 * np.percentile(np.linalg.norm(move, axis=1), [50, 90, 100])).round(1), "mm")
+
+
+def pictures_only(path, name, normal, colour, quality=90):
+    """A file with one material and its two pictures, no mesh: what the game puts on cloth it has already."""
+    data, views = b"", []
+    for image in (normal, colour):
+        image.pixels[0]  # Until its pixels are read, Blender copies the file as it is.
+        image.file_format = "WEBP"
+        image.save(filepath=path + ".webp", quality=quality)
+        with open(path + ".webp", "rb") as f:
+            new = f.read()
+        os.remove(path + ".webp")
+        views.append({"buffer": 0, "byteOffset": len(data), "byteLength": len(new)})
+        data += new + b"\0" * (-len(new) % 4)
+    texture = lambda i: {"sampler": 0, "extensions": {"EXT_texture_webp": {"source": i}}}
+    head = json.dumps({
+        "asset": {"version": "2.0"}, "extensionsUsed": ["EXT_texture_webp"], "extensionsRequired": ["EXT_texture_webp"],
+        "materials": [{"name": name, "normalTexture": {"index": 0}, "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}, "metallicFactor": 0}}],
+        "textures": [texture(0), texture(1)], "samplers": [{"magFilter": 9729, "minFilter": 9987}],
+        "images": [{"mimeType": "image/webp", "bufferView": i} for i in (0, 1)], "bufferViews": views, "buffers": [{"byteLength": len(data)}],
+    }, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    with open(path, "wb") as f:
+        f.write(b"glTF" + struct.pack("<II", 2, 28 + len(head) + len(data)) + struct.pack("<I", len(head)) + b"JSON" + head + struct.pack("<I", len(data)) + b"BIN\0" + data)
+    print("PICTURES", os.path.basename(path), [v["byteLength"] for v in views])
 
 
 def distant(o, rig, triangles, out=0.005):

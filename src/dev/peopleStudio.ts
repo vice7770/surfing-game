@@ -144,6 +144,7 @@ export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas:
       surfer.resetMotion();
       surfer.resetOcean();
       surfer.setOutfit(outfit, { accent });
+      await surfer.clothesReady;
       surfer.lodDistance = view.far ? 0 : Infinity;
       surfer.setSmile(!!view.smile, view.smile === 'sun');
       const target = new Vector3();

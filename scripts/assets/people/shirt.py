@@ -352,6 +352,98 @@ def dye(cut, key, raglan):
     return colours
 
 
+# The jacket on the rash guard's own cloth: half the zip's white, where its tape's seams run, how broad the side panel is.
+# Metres on the flat panel.
+JACKET = dict(zip=0.0031, tape=0.0125, panel=dict(front=0.084, back=0.066))
+NAVY, WHITE = (0.011, 0.018, 0.050), (0.78, 0.78, 0.76)
+
+
+def jacket_lines(cut, key, raglan):
+    """For a point of the fine flat panel: distance to the zip (front), how far inside the side panel it lies, to the seam, to the collar's
+    edge and to the hem; the last says how much of the slider lies there."""
+    name = key[1]
+    sleeve = name.startswith("sleeve")
+
+    def lines(f):
+        x, y = f[..., 0], f[..., 1]
+        end = y[-1, 0] - y
+        seam = x - f[:, :1, 0] if sleeve else f[:, -1:, 0] - x
+        far = np.full(x.shape, 1.0)
+        if sleeve:
+            return dict(zip=far, panel=-far, seam=seam, y=y, end=end, slider=0 * far, tab=0 * far)
+        # The panel comes up from the hem to the sleeve's seam, curving toward the arm there, and is a little narrower at the waist.
+        arm = raglan * W.Garment.FINE
+        pit, side = y[arm, 0], x[arm, -1]
+        t = np.clip((y - pit) / (y[-1, 0] - pit), 0, 1)
+        broad = JACKET["panel"][name] * (1 - 0.16 * np.sin(np.pi * np.clip(t * 1.3, 0, 1)) ** 2) - 4 * np.maximum(0, pit + 0.02 - y) ** 2
+        inside = broad - np.where(y < pit, np.maximum(side - x, seam), seam)
+        zip_ = x if name == "front" else far
+        slider = W.ridge(0.0058 - zip_, 1.0, 0.0008) * W.ridge(y - 0.020, 0.013, 0.0010)
+        tab = W.ridge(0.0042 - zip_, 1.0, 0.0008) * W.ridge(y - 0.034, 0.026, 0.0010)
+        return dict(zip=zip_, panel=inside, seam=seam, y=y, end=end, slider=slider, tab=tab)
+    return lines
+
+
+def jacket_relief(cut, key, raglan):
+    """The rash guard's folds, less of them beside the zip, and the jacket's own seams."""
+    sleeve = key[1].startswith("sleeve")
+    seed = cut["seed"] * 5 + 3 * (key[0] == "right") + len(key[1]) + 40
+    lines, FINE = jacket_lines(cut, key, raglan), W.Garment.FINE
+
+    def heights(f):
+        d = lines(f)
+        x, y, end, seam, zip_ = f[..., 0], d["y"], d["end"], d["seam"], d["zip"]
+        stiff = np.exp(-(np.maximum(0, zip_ - 0.006) / 0.026) ** 2)
+        h = 1.25 * fine_folds(f, key, raglan, cut) * (1 - 0.85 * stiff)
+        band = cut["cuff_band"] if sleeve else cut["hem_band"]
+        # Collar, cuffs and hem: double cloth with two rows of stitches.
+        h += 0.0013 * W.ridge(cut["collar"] - y, 1.0) + 0.0009 * W.groove(y - cut["collar"] - 0.0008, 0.0013)
+        h += 0.0004 * (W.groove(y - 0.004) + W.groove(y - cut["collar"] + 0.0040))
+        h += (0.0014 if sleeve else 0.0012) * W.ridge(band - end, 1.0) + 0.0009 * W.groove(end - band - 0.0006, 0.0013)
+        h += 0.0004 * (W.groove(end - 0.004) + W.groove(end - band + 0.0040))
+        h += 0.0010 * W.groove(seam, 0.0012) + 0.0008 * W.ridge(seam - 0.0015, 0.0042, 0.0009) + 0.0004 * W.groove(seam - 0.0066)
+        h += 0.00035 * np.exp(-abs(seam) / 0.012) * W.noise(x.shape, 1.5 * FINE, seed, 6)
+        # The side panel is let in: a groove with a stitched strip on the body's side.
+        p = d["panel"]
+        h += 0.0010 * W.groove(p, 0.0013) + 0.0008 * W.ridge(-p - 0.0012, 0.0050, 0.0009) + 0.0004 * W.groove(-p - 0.0070)
+        h += 0.0003 * np.exp(-abs(p) / 0.010) * W.noise(x.shape, 1.5 * FINE, seed + 3, 5)
+        # The zip lies between two turned-in edges; two rows of stitches hold its tape. The strip bears its own slow waves down the front.
+        tape = JACKET["tape"]
+        h += 0.0012 * W.ridge(JACKET["zip"] - zip_, 1.0, 0.0010) - 0.0011 * np.exp(-((zip_ - JACKET["zip"] - 0.0013) / 0.0012) ** 2)
+        h += 0.0010 * W.ridge(zip_ - JACKET["zip"] - 0.0022, tape - JACKET["zip"] - 0.0022, 0.0012) + 0.0005 * W.groove(zip_ - tape + 0.0025)
+        h += 0.0011 * np.exp(-(zip_ / 0.022) ** 2) * np.sin(2 * np.pi * y / 0.058 + 1.4 * np.sin(y / 0.045)) * np.clip((y - 0.05) / 0.04, 0, 1)
+        h += 0.0022 * d["slider"] + 0.0012 * d["tab"]
+        h += 0.0002 * W.noise(x.shape, 7 * FINE, seed + 2, 1.0)
+        return h
+    return heights
+
+
+def jacket_dye(cut, key, raglan):
+    """Shade, share of white (the zip), share of the jacket's own colour: all but the side panels, which take the player's."""
+    sleeve = key[1].startswith("sleeve")
+    lines = jacket_lines(cut, key, raglan)
+
+    def colours(f):
+        d = lines(f)
+        line = lambda s, half=0.0008: np.exp(-(s / half) ** 2)
+        band = cut["cuff_band"] if sleeve else cut["hem_band"]
+        y, end, seam, p, zip_ = d["y"], d["end"], d["seam"], d["panel"], d["zip"]
+        teeth = W.ridge(JACKET["zip"] - zip_, 1.0, 0.0010)
+        white = np.maximum(np.maximum(teeth, d["slider"]), d["tab"])
+        shade = 0.5 + 0.20 * (line(seam - 0.0066) + line(p + 0.0070) + line(y - cut["collar"] + 0.0040) + line(end - band + 0.0040) + line(zip_ - JACKET["tape"] + 0.0025))
+        shade = shade - 0.10 * np.maximum(W.ridge(cut["collar"] - y, 1.0, 0.0008), W.ridge(band - end, 1.0, 0.0008)) * (1 - white)
+        # Teeth, one every 5 mm: the picture holds no finer ones. The slider and its tab are greyer, with a dark line round them.
+        metal = np.maximum(d["slider"], d["tab"])
+        shade = shade - teeth * (1 - metal) * (0.09 + 0.09 * np.cos(2 * np.pi * y / 0.005))
+        shade = shade - 0.15 * metal - 0.26 * np.maximum(line(d["slider"] - 0.4, 0.25), line(d["tab"] - 0.4, 0.25) * (1 - d["slider"])) * (metal > 0.02)
+        # The panel darkens into its seam before the player's colour ends: half of each, as mip levels mix them, would be a light line.
+        edge = np.minimum(p, end - band)
+        shade = shade - 0.45 * line(edge - 0.0014, 0.0019)
+        inside = W.ridge(edge + 0.0004, 1.0, 0.0008)
+        return np.stack([shade, white, 1 - inside * (1 - white)], -1)
+    return colours
+
+
 def tailor(fig, cut, out, folder, name="man"):
     g = W.Garment("Shirt")
     for k, i in out["ids"].items():
@@ -369,4 +461,9 @@ def tailor(fig, cut, out, folder, name="man"):
     W.cling(o, fig)
     W.cling(far, fig)
     print("shirt triangles", 2 * len(g.q))
+    # The zip jacket is this same cloth with pictures of its own (`<name>-jacket.glb`); the game loads them when it is worn.
+    for k in out["ids"]:
+        turned = lambda f, s=k[0]: f * [-1, 1] if s == "right" else f
+        g.again(" ".join(k), lambda f, k=k, t=turned: jacket_relief(cut, k, out["raglan"])(t(f)), lambda f, k=k, t=turned: jacket_dye(cut, k, out["raglan"])(t(f)))
+    W.pictures_only(f"{folder}/{name}-jacket.glb", "People.Shirt", *g.maps(f"{folder}/{name}-jacket-normal.png", (0.72, 0.36, NAVY, WHITE)))
     return g, [o, far]

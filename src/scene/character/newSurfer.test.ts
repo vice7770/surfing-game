@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, type MeshPhysicalMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute, Vector3 } from 'three';
+import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, type MeshPhysicalMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Texture, Uint16BufferAttribute, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { STANCE_RECIPES, drawnRecipe } from '../../dev/ridingPoses';
 import { BONES } from '../rig/humanoidBones';
@@ -7,6 +7,7 @@ import { readGlbSkeleton } from '../rig/glbSkeleton';
 import { createTestHumanoid } from '../rig/testHumanoid';
 import { clothScale } from './clothMaterial';
 import { SkinnedSurfer } from './SkinnedSurfer';
+import { jacketFile, surferFile } from './surferFiles';
 
 /** A rebuilt surfer as its GLB loads: the two bodies with the shape `Covered`, and its own clothes and hair, near and far. */
 function rebuilt(shirt: boolean): Group {
@@ -68,6 +69,39 @@ describe('a rebuilt surfer', () => {
     expect(part(man, 'LOD1').geometry.index!.count).toBe(6);
   });
 
+  it('wears the zip jacket as cloth over her shorts, near and far, and fetches its pictures only then', async () => {
+    const own = { map: new Texture({ width: 4, height: 4 }), normalMap: new Texture({ width: 4, height: 4 }) };
+    const zipped = { map: new Texture({ width: 8, height: 8 }), normalMap: new Texture({ width: 8, height: 8 }) };
+    const scene = rebuilt(true);
+    scene.traverse((object) => { const { material } = object as SkinnedMesh; if ((material as MeshStandardMaterial | undefined)?.name === 'People.Shirt') Object.assign(material, own); });
+    let fetched = 0;
+    const woman = SkinnedSurfer.fromScene(scene, async () => { fetched += 1; return zipped; });
+    const cloth = (name: string) => part(woman, name).material as MeshPhysicalMaterial;
+    const worn = () => ['Shirt', 'ShirtFar'].map((name) => (['map', 'normalMap'] as const).map((key) => cloth(name)[key]!.source));
+    const is = (pictures: typeof own) => [0, 1].map(() => [pictures.map.source, pictures.normalMap.source]);
+    for (const outfit of ['rashGuard', 'fullsuit', 'springsuit'] as const) {
+      woman.setOutfit(outfit);
+      await woman.clothesReady;
+      expect([fetched, worn()]).toEqual([0, is(own)]);
+    }
+    woman.setOutfit('rashGuard');
+    const guard = part(woman, 'LOD0').geometry, material = cloth('Shirt'), texture = material.map;
+    woman.setOutfit('zipJacket', { accent: new Color('#ff0000') });
+    await woman.clothesReady;
+    expect([fetched, worn()]).toEqual([1, is(zipped)]);
+    // The same cloth, skin and shorts as with the rash guard.
+    expect([part(woman, 'Shirt').visible, part(woman, 'Shorts').visible]).toEqual([true, true]);
+    expect([part(woman, 'LOD0').geometry, cloth('Shirt'), cloth('Shirt').map]).toEqual([guard, material, texture]);
+    expect((material.userData.cloth as { value: Color }).value.getHexString()).toBe('ff0000');
+    woman.setOutfit('rashGuard');
+    expect(worn()).toEqual(is(own));
+    // Changed her mind before the pictures came.
+    woman.setOutfit('zipJacket');
+    woman.setOutfit('rashGuard');
+    await Promise.resolve();
+    expect(worn()).toEqual(is(own));
+  });
+
   it('cuts a painted suit\'s hems where the stretched suit lies, not where the skin was', () => {
     const man = SkinnedSurfer.fromScene(rebuilt(false));
     man.setOutfit('vestShorts');
@@ -127,6 +161,13 @@ describe('a rebuilt surfer', () => {
     expect(part(woman, 'LOD1').visible).toBe(true);
     expect(part(woman, 'Lashes').visible).toBe(false);
     expect(part(woman, 'LOD0').visible).toBe(false);
+  });
+
+  it.each(['surfer1', 'surfer2'])('%s\'s jacket is two pictures and no mesh, in a file of its own', (id) => {
+    const read = (path: string) => { const bytes = readFileSync(path); return JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))) as { meshes?: unknown[]; images: unknown[]; materials: { name: string }[] }; };
+    const url = surferFile(id, true), jacket = read(`public/${jacketFile(url)}`);
+    expect([jacket.meshes, jacket.images.length, jacket.materials.map(({ name }) => name)]).toEqual([undefined, 2, ['People.Shirt']]);
+    expect(read(`public/${url}`).materials.filter(({ name }) => name === 'People.Shirt')).toHaveLength(1);
   });
 
   it.each(['surfer1', 'surfer2', 'surfer3', 'surfer4', 'surfer5'])('%s keeps today\'s skeleton: the same bones in the same places', (id) => {

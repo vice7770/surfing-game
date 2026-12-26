@@ -13,6 +13,11 @@ export function isRebuilt(id: string, rebuilt = newSurfers()): boolean {
   return rebuilt && REBUILT.includes(id);
 }
 
+/** The zip jacket's pictures on her rash guard's cloth, beside a rebuilt woman's file: colour and normals, no mesh. */
+export function jacketFile(url: string): string {
+  return url.replace(/\.glb$/, '-jacket.glb');
+}
+
 /** A surfer's model, relative to the page: the one place that names the files. */
 export function surferFile(id: string, rebuilt = newSurfers()): string {
   return `assets/surfers/${isRebuilt(id, rebuilt) ? 'new/' : ''}${id}.glb`;
