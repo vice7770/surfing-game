@@ -5,6 +5,7 @@ import { buildBoardShape } from '../../physics/boardShape';
 import { createBoardMesh } from '../BoardMesh';
 import { BOARD_DESIGNS } from '../board/boardDesigns';
 import { PhotoSky, sunElevationFromSlider } from '../PhotoSky';
+import { ReadyPrograms } from '../readyPrograms';
 import { posturePoints } from '../rig/posturePoints';
 import { createRiderVisualState } from '../rig/riderVisualState';
 import { SurferView } from './SurferView';
@@ -37,6 +38,11 @@ export class SurferPreview {
   private angle = 0.7;
   private frame = 0;
   private last = 0;
+  private readonly ready: ReadyPrograms;
+  /** The model and the sky on their way: until both are in there is nothing to draw, or their programs would be made twice. */
+  private coming = 0;
+  /** Something new is in the picture, perhaps with programs of its own. */
+  private changed = true;
 
   private constructor(private readonly canvas: HTMLCanvasElement, private readonly renderer: WebGLRenderer, private readonly reducedMotion: boolean) {
     renderer.outputColorSpace = 'srgb';
@@ -44,6 +50,7 @@ export class SurferPreview {
     renderer.toneMappingExposure = 1.05;
     renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
     this.sky = new PhotoSky(renderer);
+    this.ready = new ReadyPrograms(renderer, this.scene);
     // The preview is a close-up: always the full body, and full-size textures.
     this.view.setDetail(Infinity, 2048);
     posturePoints('standing', 'regular', this.boardPosition, new Quaternion(), this.state);
@@ -65,7 +72,7 @@ export class SurferPreview {
     this.view.dress(outfitFor(choice), { accent: new Color(SUIT_COLORS[choice.color]) });
     if (choice.body !== this.body) {
       this.body = choice.body;
-      void this.view.load(choice.body).then(() => this.view.skinned?.setSmile(true));
+      this.await(this.view.load(choice.body).then(() => { this.view.skinned?.setSmile(true); }));
     }
     if (choice.board !== this.boardDesign) {
       this.boardDesign = choice.board;
@@ -73,13 +80,22 @@ export class SurferPreview {
       this.board = createBoardMesh(this.boardShape, BOARD_DESIGNS.find((design) => design.id === choice.board) ?? BOARD_DESIGNS[0]);
       this.board.position.copy(this.boardPosition);
       this.scene.add(this.board);
+      this.changed = true;
     }
     const { sunHeight, sunDirection } = TIMES[time];
-    void this.sky.select(sunElevationFromSlider(sunHeight), sunDirection).then(() => {
+    this.await(this.sky.select(sunElevationFromSlider(sunHeight), sunDirection).then(() => {
       this.sky.applyTo(this.scene, []);
       this.sun.color.copy(this.sky.sunColor);
       this.sun.intensity = this.sky.sunIntensity;
       this.sun.position.copy(this.sky.sunDirection).multiplyScalar(10);
+    }));
+  }
+
+  private await(part: Promise<void>): void {
+    this.coming += 1;
+    void part.finally(() => {
+      this.coming -= 1;
+      this.changed = true;
     });
   }
 
@@ -104,8 +120,21 @@ export class SurferPreview {
     this.camera.position.set(Math.sin(this.angle) * ORBIT_RADIUS, ORBIT_HEIGHT, Math.cos(this.angle) * ORBIT_RADIUS);
     this.camera.lookAt(0, LOOK_HEIGHT, 0);
     this.view.update(this.state, this.camera.position);
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     this.frame = requestAnimationFrame(this.tick);
+  }
+
+  /** What is new is made ready first, a little in each picture: the screen answers meanwhile, with the last picture or none. */
+  private draw(): void {
+    const picture = () => this.renderer.render(this.scene, this.camera);
+    if (this.changed) {
+      if (this.coming > 0 || this.ready.ask(picture)) return;
+      const left = this.ready.draw(picture);
+      this.canvas.style.visibility = left ? 'hidden' : '';
+      if (left) return;
+      this.changed = false;
+    }
+    picture();
   }
 
   private release(group: Group): void {

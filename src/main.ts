@@ -1456,34 +1456,40 @@ class SurfGame {
     for (const since = performance.now(); !here && performance.now() - since < READY_FILES_MS;) await next();
     await next();
     if (turn !== this.readyTurn) return false;
-    physicalMode.update(0);
-    const { host } = physicalMode, view = this.playCamera, later = play ? this.shownLater : [];
-    // The wet surfer has programs of their own.
-    const surfer = play ? this.drawnSurfer : undefined;
-    const drawAll = async () => {
-      while (turn === this.readyTurn && ready.draw(() => withEverything(this.scene, later, () => this.paint(view)))) await next();
-    };
-    // What one picture makes can ask for more in the next: the steep face's strip comes after the sea itself.
-    for (let before = -1; before !== ready.count && turn === this.readyTurn;) {
-      before = ready.count;
-      this.layWater(view);
-      if (host) surfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
-      this.laySea(view);
-      await drawAll();
-      await next();
-    }
+    const { host } = physicalMode, view = this.playCamera;
+    await ready.make({
+      next, wanted: () => turn === this.readyTurn,
+      lay: () => {
+        physicalMode.update(0);
+        this.layWater(view);
+        // The wet surfer has programs of their own.
+        if (host && play) this.drawnSurfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
+      },
+      picture: () => {
+        if (host?.config.foamEngine === 'on') physicalMode.liveFoam?.rehearse(this.renderer);
+        this.laySea(view);
+        withEverything(this.scene, this.shownLater(play), () => this.paint(view));
+      },
+      whole: () => {
+        physicalMode.liveFoam?.forget();
+        this.laySea(view);
+        this.paint(view);
+      },
+    });
     if (turn !== this.readyTurn) return false;
-    surfer?.dry();
+    if (play) this.drawnSurfer?.dry();
     // The live foam begins with the sea's first step, as if nobody had looked.
     physicalMode.liveFoam?.forget();
     return true;
   }
 
-  /** What a walk or a ride hides until there is some: drops, spray, footprints, and the bar's near and far parts. */
-  private get shownLater(): Object3D[] {
-    if (!this.beachTerrain) return [this.drips.mesh];
+  /** What a scene hides until there is some: the sea's foam and lips, and in a walk or a ride drops, spray, footprints, and the bar's near and far parts. */
+  private shownLater(play: boolean): Object3D[] {
+    const sea = this.physicalMode.shownLater;
+    if (!play) return sea;
+    if (!this.beachTerrain) return [...sea, this.drips.mesh];
     const { beachFootprints, beachSpray, beachBar } = this;
-    return [this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
+    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
   }
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */

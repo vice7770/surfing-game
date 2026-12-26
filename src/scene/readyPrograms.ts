@@ -1,21 +1,40 @@
 import { DefaultLoadingManager, NoBlending, NormalBlending, type BufferGeometry, type GeometryGroup, type InstancedBufferGeometry, type InstancedMesh, type Material, type Object3D, type Scene, type WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { BUILD_ID } from '../net/buildId';
 
+/** Of three.js's program: whether the browser has it made (`KHR_parallel_shader_compile`; without that it says yes, and the drawing waits). */
+interface Program { isReady(): boolean }
+/** What `make` goes through. */
+export interface Making {
+  /** Brings the scene up to date, before each round. */
+  lay(): void;
+  /** Its picture with everything that can show later in it, for the programs. */
+  picture(): void;
+  /** Its picture as it is. */
+  whole(): void;
+  /** The page's next picture. */
+  next(): Promise<void>;
+  /** False once another scene was asked for. */
+  wanted(): boolean;
+}
 type Drawing = Parameters<WebGLRenderer['renderBufferDirect']>;
 /** How long the first drawings in one picture may take, ms: one that takes longer is the last in its picture. */
 const A_PICTURE = 12;
+/** How long nothing may come before it is given up, ms. */
+const PATIENCE = 60000;
 /** Corners of a thing that has none yet. */
 const TRIANGLE = 3;
 
 /**
  * Picture programs made and drawn with before anybody plays. three.js makes a program when a thing is first drawn, and the graphics card builds its own form of
  * it with that drawing, one for every kind of target and of blending. The picture that needs a new one stands still until both are done: for one of the
- * water's one to four seconds on a machine that has never seen it. So behind the loading picture the scene's own picture is drawn with only what was never
- * drawn in it (`draw`), a few things at a time. Such a picture is nothing to look at: the caller draws a whole one after them.
+ * water's one to four seconds on a machine that has never seen it. So behind the loading picture the scene's own picture is gone through twice. First only its
+ * programs are asked for, all of them (`ask`): the browser makes them side by side, away from the page. Then what was never drawn is drawn (`draw`), each thing
+ * once its program is there, a few at a time. Such a picture is nothing to look at: the caller draws a whole one after them.
  */
 export class ReadyPrograms {
   /** The ways each program has been drawn in: the kind of target and the blending. */
   private readonly drawn = new WeakMap<object, Set<string>>();
-  private readonly known = new WeakMap<Material, { needs: string; program: object }>();
+  private readonly known = new WeakMap<Material, { needs: string; program: Program }>();
   /** The scene as the shadows' programs know it: its lights, none of its air. */
   private readonly lights: Scene;
 
@@ -23,20 +42,63 @@ export class ReadyPrograms {
   count = 0;
 
   constructor(private readonly renderer: WebGLRenderer, scene: Scene) {
+    // In a build nobody asks whether a program is good: the answer waits for the browser to have made it. In development and in tests a broken one is told.
+    renderer.debug.checkShaderErrors = BUILD_ID === 'dev';
     this.lights = { traverseVisible: (visit: (object: Object3D) => void) => scene.traverseVisible(visit) } as Scene;
   }
 
   /**
-   * Draws of `picture` what was never drawn, until that has taken `ms`, and nothing else; whether something is left for another picture. A thing with nothing in it
-   * yet (a spray without a drop) draws one triangle.
+   * All that `scene` can show, over as many of the page's pictures as it takes. What one picture makes can ask for more in the next (the steep face's strip comes
+   * after the sea itself), so it ends with the first round that has nothing new. A drawing that fails is told in the console and ends it: the game then makes
+   * what is missing as it plays.
+   */
+  async make({ lay, picture, whole, next, wanted }: Making): Promise<void> {
+    try {
+      for (let before = -1; before !== this.count;) {
+        before = this.count;
+        lay();
+        while (wanted() && this.ask(picture)) await next();
+        let last = this.count, since = performance.now();
+        while (wanted() && this.draw(picture)) {
+          if (this.count !== last) { last = this.count; since = performance.now(); }
+          else if (performance.now() - since > PATIENCE) throw new Error('A picture program never came.');
+          await next();
+        }
+        if (!wanted()) return;
+        whole();
+        await next();
+      }
+    } catch (error) {
+      console.error('Not every picture program could be made ready:', error);
+      this.renderer.setRenderTarget(null);
+    }
+  }
+
+  /** Asks for the programs `picture` draws with, until that has taken `ms`, and draws nothing; whether some were left for another picture. */
+  ask(picture: () => void, ms = A_PICTURE): boolean {
+    const from = performance.now();
+    let left = false, spent = false;
+    this.instead(picture, (_draw, drawing) => {
+      if (spent) { left = true; return; }
+      const program = this.program(drawing);
+      if (this.drawn.has(program)) return;
+      this.waysOf(program);
+      spent = performance.now() - from > ms;
+    });
+    return left;
+  }
+
+  /**
+   * Draws of `picture` what was never drawn and has its program, until that has taken `ms`, and nothing else; whether something is left for another picture. A
+   * thing with nothing in it yet (a spray without a drop) draws one triangle.
    */
   draw(picture: () => void, ms = A_PICTURE): boolean {
     const gl = this.renderer.getContext(), from = performance.now();
     let left = false, spent = false;
     this.instead(picture, (draw, drawing) => {
-      const [, , geometry, material, object, group] = drawing, way = this.way(material), ways = this.waysOf(this.program(drawing));
+      const [, , geometry, material, object, group] = drawing, program = this.program(drawing), way = this.way(material), ways = this.waysOf(program);
       if (ways.has(way)) return;
-      if (spent) { left = true; return; }
+      if (spent || !program.isReady()) { left = true; return; }
       ways.add(way);
       this.count += 1;
       withSomething(geometry, object, group, draw);
@@ -73,14 +135,14 @@ export class ReadyPrograms {
    * The program of a drawing, made if there is none yet. three.js makes it for the side the material has now: a see-through thing seen from both is drawn twice.
    * And it keeps a material's program for all the things that wear it, unless one of them needs another (`needs`), whatever else their corners carry.
    */
-  private program(drawing: Drawing): object {
+  private program(drawing: Drawing): Program {
     const { renderer } = this, [camera, scene, , material, object] = drawing, needs = this.needs(drawing), known = this.known.get(material);
     if (known?.needs === needs) return known.program;
     const thing = Object.create(object, { material: { value: material } }) as Object3D;
     const alone = { traverse: (visit: (object: Object3D) => void) => visit(thing), traverseVisible: () => { /* its lights are the scene's */ } } as unknown as Object3D;
     // The shadows are drawn without a scene.
     renderer.compile(alone, camera, (scene as Scene | null) ?? this.lights);
-    const program = (renderer.properties.get(material) as { currentProgram: object }).currentProgram;
+    const program = (renderer.properties.get(material) as { currentProgram: Program }).currentProgram;
     this.known.set(material, { needs, program });
     return program;
   }

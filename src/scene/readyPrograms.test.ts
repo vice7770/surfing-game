@@ -1,20 +1,22 @@
 import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, Scene, type Material, type Object3D, type WebGLRenderer } from 'three';
-import { describe, expect, it } from 'vitest';
-import { ReadyPrograms, withEverything } from './readyPrograms';
+import { describe, expect, it, vi } from 'vitest';
+import { ReadyPrograms, withEverything, type Making } from './readyPrograms';
 
 const triangle = () => { const geometry = new BufferGeometry(); geometry.setAttribute('position', new Float32BufferAttribute(9, 3)); return geometry; };
 
 /** As much of three's renderer as is asked: a program for each material and side, and a list of what was drawn with how many corners. */
 function renderer() {
   const programs = new Map<string, object>(), current = new Map<object, { currentProgram?: object }>(), drawn: [string, number, number][] = [];
+  /** Names of programs the browser is still at. */
+  const making = new Set<string>();
   let target: object | null = null;
   const get = (material: object) => { let own = current.get(material); if (!own) current.set(material, own = {}); return own; };
   const self = {
-    drawn, programs,
+    drawn, programs, making, debug: { checkShaderErrors: false },
     properties: { get }, getContext: () => ({ getError: () => 0 }), getRenderTarget: () => target, setRenderTarget: (next: object | null) => { target = next; },
     compile: (scene: Object3D) => scene.traverse((object) => {
       const material = (object as Mesh).material as Material, key = `${material.name} ${material.side}`;
-      if (!programs.has(key)) programs.set(key, { isReady: () => true });
+      if (!programs.has(key)) programs.set(key, { isReady: () => !making.has(material.name) });
       get(material).currentProgram = programs.get(key);
     }),
     renderBufferDirect: (_camera: unknown, _scene: unknown, geometry: BufferGeometry, material: Material, object: Object3D, group: { count: number } | null) => {
@@ -47,6 +49,68 @@ describe('the programs made ready', () => {
     expect(three.renderBufferDirect).toBe(draw);
     expect(() => ready.draw(() => { throw new Error('a broken picture'); })).toThrow('broken');
     expect(three.renderBufferDirect).toBe(draw);
+  });
+
+  it('asks for every program before anything is drawn, some in each picture, and draws a thing once its program is made', () => {
+    const three = renderer(), scene = new Scene().add(thing('one'), thing('two'), thing('three')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    expect(three.debug.checkShaderErrors).toBe(true);
+    const picture = () => three.render(scene), after = () => three.drawn.map(([name]) => name);
+    three.making.add('two');
+    expect(ready.ask(picture, -1)).toBe(true);
+    expect(three.programs.size).toBe(1);
+    expect(ready.ask(picture, -1)).toBe(true);
+    expect(ready.ask(picture, -1)).toBe(false);
+    expect([three.programs.size, after(), ready.count]).toEqual([3, [], 0]);
+    expect(ready.draw(picture, Infinity)).toBe(true);
+    expect(after()).toEqual(['one', 'three']);
+    three.making.clear();
+    expect(ready.draw(picture, Infinity)).toBe(false);
+    expect(after()).toEqual(['one', 'three', 'two']);
+  });
+
+  /** `make` over a scene, with a page that gives every picture at once. */
+  const making = (three: ReturnType<typeof renderer>, scene: Scene, told: Partial<Making> = {}): Making =>
+    ({ lay: () => undefined, picture: () => three.render(scene), whole: () => three.render(scene), next: async () => undefined, wanted: () => true, ...told });
+
+  it('goes on until a round has nothing new, and stops as soon as another scene is asked for', async () => {
+    const three = renderer(), scene = new Scene().add(thing('sea')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    let rounds = 0;
+    await ready.make(making(three, scene, { whole: () => { rounds += 1; if (rounds === 1) scene.add(thing('strip')); } }));
+    expect([rounds, ready.count]).toEqual([3, 2]);
+    scene.add(thing('late'));
+    await ready.make(making(three, scene, { wanted: () => false }));
+    expect(ready.count).toBe(2);
+  });
+
+  it('ends all the same when a drawing fails or a program never comes, with the error in the console', async () => {
+    const told = vi.spyOn(console, 'error').mockImplementation(() => undefined), clock = vi.spyOn(performance, 'now');
+    try {
+      const three = renderer(), scene = new Scene().add(thing('sea')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene), draw = three.renderBufferDirect;
+      three.setRenderTarget({});
+      three.compile = () => { throw new Error('a broken program'); };
+      await ready.make(making(three, scene));
+      expect(told).toHaveBeenCalledTimes(1);
+      expect(String(told.mock.calls[0][1])).toContain('a broken program');
+      expect([three.renderBufferDirect === draw, three.getRenderTarget()]).toEqual([true, null]);
+
+      const slow = renderer(), sea = new Scene().add(thing('sea'));
+      let now = 0;
+      clock.mockImplementation(() => now);
+      slow.making.add('sea');
+      await new ReadyPrograms(slow as unknown as WebGLRenderer, sea).make(making(slow, sea, { next: async () => { now += 1000; } }));
+      expect(String(told.mock.calls[1][1])).toContain('never came');
+    } finally {
+      told.mockRestore();
+      clock.mockRestore();
+    }
+  });
+
+  it('lets three.js draw by the way what a thing needs, the light of a sky for one', () => {
+    const three = renderer(), scene = new Scene().add(thing('sea')), blur = thing('blur'), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    const make = three.compile;
+    three.compile = (alone) => { three.renderBufferDirect(undefined, null, blur.geometry, blur.material, blur, null); make(alone); };
+    ready.ask(() => three.render(scene), Infinity);
+    expect(three.drawn.map(([name]) => name)).toEqual(['blur']);
   });
 
   it('leaves the rest to the next picture once the time is spent', () => {

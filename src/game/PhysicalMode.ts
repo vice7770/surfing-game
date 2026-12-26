@@ -2,7 +2,7 @@ import { pocketLook } from '../scene/water/pocketGlsl';
 import { steepLook } from '../scene/water/steepGlsl';
 import { setSteepTop } from '../wave/steepMap';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
-import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
+import { Color, Mesh, Object3D, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { standRiseGentle, standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
@@ -3453,6 +3453,22 @@ export class PhysicalMode {
   /** The foam engine's live pieces, once their pictures are in, and how the fetch went (the capture tools). */
   get liveFoam(): FoamLive | undefined { return this.foamLive; }
   get liveFoamLoad(): string { return this.foamLoad; }
+
+  /** What this sea hides until there is some: foam, lips, the white at its edges, and the sheets a ridden board throws. */
+  get shownLater(): Object3D[] {
+    const { host, foamLive, rollerFront, spillingCurl, edgeBand } = this;
+    if (!host || !this.shown) return [];
+    const { snapshot: { rollerLook, curl }, config } = host;
+    return [
+      foamLive && this.foamEngineOn && foamLive.pieces.mesh,
+      rollerFrontMode.on && rollerLook?.length && rollerFront?.mesh.mesh,
+      curl?.length && spillingCurl?.mesh.mesh,
+      this.libraryOn ? this.libraryZone?.mesh.mesh : this.swept && this.sweptBarrel?.mesh.mesh,
+      edgeBand?.mesh.visible && this.edgeWhitewater.group,
+      this.surfer.group.visible && this.sprayShown && this.curtains.mesh,
+      this.surfer.group.visible && this.sprayShown && config.boardSpray === undefined && this.fan.group,
+    ].filter((thing) => thing instanceof Object3D);
+  }
 
   /** Fetches the live foam's pictures now, for a sea that has it, and not with its first picture. */
   fetchFoam(): void {

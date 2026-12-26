@@ -5,7 +5,7 @@ import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './f
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
 import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FOAM_STRIP, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
 import {
-  FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars,
+  FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars,
 } from './foamState';
 
 /**
@@ -794,6 +794,19 @@ export class FoamMotion {
       this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
       this.state.swap();
     });
+  }
+
+  /** Runs every pass once, those too that wait for a wave to break or for thrown foam, so that their programs are there (`ReadyPrograms`). Nothing of it stays. */
+  rehearse(renderer: WebGLRenderer): void {
+    const { state, pile } = this;
+    foamPasses(renderer, () => {
+      state.bear(renderer, new Float32Array(FOAM_BIRTH_STRIDE), 1);
+      pile.takeWater(renderer, 0);
+      pile.count(renderer, 0, 0, FOAM_LIVE_WIDTH);
+      this.pass.draw(renderer, state.target, { points: 6 });
+      state.swap();
+    });
+    this.clear(renderer);
   }
 
   /** Another sea: no piece of the last one stays. */
