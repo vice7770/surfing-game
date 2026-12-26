@@ -1302,6 +1302,8 @@ export interface SurfZoneConfig {
    * Absent: as before. Online rooms pin it absent.
    */
   boardGroove?: 'on';
+  /** That groove for a low camera, its older wall broken up (`?grooveWall=broken`, `src/scene/water/grooveWall.ts`). Drawn only. Absent: as before. Online rooms pin it absent. */
+  grooveWall?: 'broken';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**

@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector2, Vector4, type Camera, type MeshPhysicalMaterial } from 'three';
 import { GROOVE, GROOVE_STRIDE } from '../../wave/boardGroove';
+import { grooveWallSeen } from './grooveWall';
 import { PATCH_SPACING } from './richPatch';
 
 /**
@@ -286,6 +287,7 @@ export class GroovePatch {
     const ranges = this.mesh.geometry.userData.ranges as GrooveRange[];
     const { start, count } = ranges.find(({ step }) => step * cell <= GROOVE_PATCH.cell) ?? ranges[ranges.length - 1];
     this.mesh.geometry.setDrawRange(start, count);
+    grooveWallSeen(at[13] - this.level, Math.hypot(dx, dz));
   }
 
   /** No board: not drawn. With the switch on, drawn once at no size, so its program is built before the first groove and not in the ride. */
