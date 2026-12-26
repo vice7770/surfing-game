@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T08:21:14+01:00',
+  updated: '2026-12-26T08:52:06+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,14 +25,15 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 4, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. Its first film is in the chat since 08:16 on 26 December (“sharp-turn-at-the-top”): one of your Big waves, straight up the wall, the nose 48° up, round at the top, down again and away in front of the breaking wave. Your surfer stands until two and a half seconds after the top and then tips over. A computer that knows the whole wave found this ride and moves the body; nobody can do it with a controller yet.',
-      next: 'Three things, in this order. First: how fast a wall the turn can bear, because the walls your surfers ride today run much faster than this one. Then the landing: at the foot of the wall the board runs 14 to 16 centimetres under water for a moment. Then a rule that does the turn with your stick, on many waves. One fault you can see in the film: the tail of the board looks bent where you see it through the wall. That is being mended.',
+      next: 'First: why the walls in your game run so fast. The turn works so far on a wall that runs slower than most of the ones your surfers ride, and a real wave that steep may well be slower too. A water adviser works that out; if it is so, you get a picture and a question before anything changes. Then the landing: at the foot of the wall the board runs 14 to 17 centimetres under water for a moment. Then a rule that does the turn with your stick, on many waves. The bent tail you can see in the film is understood: the pad under the back foot was drawn in the wrong place through the slanting wall. The first try of a cure puts it back.',
       crew: [
         { does: 'Finds the turn on the Canyon’s wall', model: 'Opus 5.6', effort: 'max' },
-        { does: 'Shows it in the game’s own picture', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Cures the black hands at the wall', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Works out how fast a wall that steep should run', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Shows it in the game’s own picture, then films whole rides', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Puts the bent tail right, seen through the wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'mist', area: 'Waves', state: 'you', agents: 0,
@@ -58,7 +59,7 @@ window.LINEUP = {
       now: 'You said yes on 26 December, if the wave is fixed first. It is fixed: the wave runs through from the shoulder into the white, on all five test seas. The sharp corner showed for 22 seconds of 140 on the worst sea, now for about one. The dark streak on the water beside your surfer is gone too. Riding is not changed by it: in the ten of twelve check rides that are back, every ride is the same as without the wall. But the price is higher than I had told you. Where the wall stands close to you it costs 3.5 to 4.2 of the 16.7 milliseconds a picture has, and 1 millisecond everywhere else. My earlier 1.4 came from a test page that drew the water in another way than the ride does.',
       next: 'Built and accepted: the wall is drawn solid and has programs of its own. In a trial it then cost 0.3 to 1.9 milliseconds, and the picture is the same to the eye. A wall far away is drawn with a quarter of its parts now, one out of the picture not at all; that is being checked. Before it goes in: the track behind your board on the wall, the tail that looks bent through the wall, and one reading on a quiet computer. Then I tell you the price.',
       crew: [
-        { does: 'Mends a dark patch at the foot of the wall', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the steep wall cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your videos: how much of them can we rebuild?',
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
