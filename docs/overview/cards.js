@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T18:17:42+01:00',
+  updated: '2026-12-26T18:47:20+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'xhigh',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -137,10 +137,10 @@ window.LINEUP = {
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'The film is in the chat, “wave-pool-tube-new-look”: three whole rides, first from the camera you start with, then from beside, then looking into the tube. The new light and the new foam are on it: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best; on the small wave nobody gets covered yet. The falling lip already taps your surfer but doesn’t lie on her yet, so it passes through her for about a third of a second. If you swing the camera to the side after a fall, the lip’s front edge is a straight cut; your game today has that too.',
       next: 'Both repairs are done and accepted: the board’s tail in the wall of water is no longer green and twisted, and the water seen from below has its blue-green back. Now one reading on a quiet computer, planned for the early afternoon of 26 December. Then I ask you whether it goes into your game, with its price.' },
-    { id: 'main-game', area: 'Waves', state: 'now', agents: 0, title: 'The main version gets your version',
+    { id: 'main-game', area: 'Waves', state: 'done', agents: 0, title: 'The main version has the new water',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
-      now: 'You said yes on 26 December. The two are joined, and the game now opens with the new water by itself, without the long address. Every test is running on it.',
-      next: 'Look at every beach once in the finished game, then update the main version. Online rooms keep the older water.' },
+      now: 'Since 18:47 on 26 December the main version is the same as yours, and it opens with the new water on the Canyon by itself, without the long address. All 5,796 tests passed, and every beach was looked at. The other beaches and online rooms keep the older water.',
+      next: '' },
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
