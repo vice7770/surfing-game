@@ -104,11 +104,10 @@ describe('the steep wall\'s tiles', () => {
         camera.updateMatrixWorld();
         const view = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), heading = 7 * random();
         const fine = look % 2 ? { x: 10 * (random() - 0.5), z: first + 6 * random() - 3, cos: Math.cos(heading), sin: Math.sin(heading), across: 2, along: 4 } : undefined;
-        const layer = look % 3 ? undefined : { place: new Vector4(1200 * random(), 600 * random(), 1440, 810), width: 160, height: 120, view };
         const over = look !== 5, deep = look !== 4;
         const { solid, open } = tiles;
         // Three times: the solid tiles' runs may be too few at first, and then those of the thin ones.
-        for (let again = 0; again < 3; again += 1) tiles.look({ camera, fine, under: layer, over, ready: () => true, deep: (slot) => deep && slot === 0 }, () => everywhere);
+        for (let again = 0; again < 3; again += 1) tiles.look({ camera, fine, over, ready: () => true, deep: (slot) => deep && slot === 0 }, () => everywhere);
         const corners = [solid, open].map((list, which) => {
           const index = indices[which], out = new Map<number, number>();
           // The see-through strip has whole waves first.
@@ -138,10 +137,6 @@ describe('the steep wall\'s tiles', () => {
           expect(over).toBe(true);
           expect(inside).toBeLessThanOrEqual(1e-6);
           for (let next = 0; next < STEEP_SLOTS; next += 1) if (next !== slot && map.laneAt(next, x, one)) expect(own > one.zc - STEEP_BACK && own < one.zc + one.L + STEEP_AHEAD).toBe(false);
-          if (layer && inView) {
-            const [px, py] = [(p.x / p.w / 2 + 0.5) * 1440 - layer.place.x, (p.y / p.w / 2 + 0.5) * 810 - layer.place.y];
-            expect(px >= 0 && px <= 160 && py >= 0 && py <= 120).toBe(false);
-          }
           if (kind === WALL_WHITE) { count.white += 1; continue; }
           expect(kind).toBe(WALL_CALM);
           count.calm += 1;
@@ -220,6 +215,8 @@ describe('the plain wall\'s programs', () => {
         expect(fragmentShader).not.toContain('gl_FrontFacing');
         expect(fragmentShader).toContain('float faceDirection = 1.0;');
         expect(vertexShader).toBe(whole.vertexShader);
+        // What is under the water shows through each.
+        expect(fragmentShader.split('waterSeeThroughMix(').length).toBe(whole.fragmentShader.split('waterSeeThroughMix(').length);
       }
       expect(calm.fragmentShader).toContain('const float vWaterFoam = 0.0;');
       expect(calm.fragmentShader).not.toContain('waterRollerAt( vWaterWorld.xz, waterTime );');

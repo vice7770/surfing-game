@@ -3,7 +3,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_LANE_SPACING, STEEP_SLOTS, SteepMap, emptyLane, steepPlace, type SteepPoint,
 } from '../../wave/steepMap';
 import type { SurfaceGrid } from '../WaterSurface';
-import { BLOCK, NO_FOAM, NO_ROLLER, NO_TUBE, NOBODY, NOTHING, overLayer, sayEndsLeft, type CalmBlocks, type CalmView } from './calmWater';
+import { BLOCK, NO_FOAM, NO_ROLLER, NO_TUBE, NOTHING, sayEndsLeft, type CalmBlocks, type CalmView } from './calmWater';
 import { deepRect } from './deepWater';
 import type { PatchRect } from './richPatch';
 import { MOVED_MOST, STRIP, STRIP_ROWS, stripRow, WALL_ENDS } from './steepGlsl';
@@ -15,15 +15,16 @@ import { MOVED_MOST, STRIP, STRIP_ROWS, stripRow, WALL_ENDS } from './steepGlsl'
  *
  * Two programs are for tiles with less on them (`withPlainWall`), and neither ends a pixel early: the card then leaves out by itself what a nearer one hides. What
  * could end one is told tile by tile instead. The wall's underside is left out by the card (their materials have one side), and an eye under the water has the whole program.
+ * What is under the water both can show: away from its layer that asks of a pixel no more than where it is, and the layer ends none.
  *
  * And a wave in thin water is see-through only where its water is thin: tile by tile, as the sea is row by row.
  */
 
 /** The programs of the solid wall, and their places in its list of materials. */
 export const WALL_WHOLE = 0;
-/** Nothing on the water, nobody under it, and no other mesh in its place. */
+/** Nothing on the water, and no other mesh in its place. */
 export const WALL_CALM = 1;
-/** Foam, air or a roller on it; nobody under it, and no other mesh in its place. */
+/** Foam, air or a roller on it, and no other mesh in its place. */
 export const WALL_WHITE = 2;
 /** Not one of the solid ones: thin water, or all of it out of the picture. */
 const OPEN = 3, NONE = 4;
@@ -32,14 +33,14 @@ const FACING = '#include <normal_fragment_begin>';
 /** Its materials show the side that looks up alone, so that is the side a pixel is of. */
 const FACES_UP = ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0');
 
-/** The solid wall's finished program told what is not there: no early end, no tube, nobody under it, and for `WALL_CALM` no foam, no air and no roller. */
+/** The solid wall's finished program told what is not there: no early end, no tube, and for `WALL_CALM` no foam, no air and no roller. */
 export function withPlainWall(shader: { fragmentShader: string }, kind: typeof WALL_CALM | typeof WALL_WHITE): void {
   let text = shader.fragmentShader;
   for (const [line, told] of kind === WALL_CALM ? [...NO_FOAM, ...NO_ROLLER] : []) {
     if (text.split(line).length !== 2) throw new Error(`The plain wall needs this line of the water's program once: ${line}`);
     text = text.replace(line, () => told);
   }
-  for (const [line, told] of [NO_TUBE, NOBODY, [FACING, FACES_UP]]) text = text.replace(line, () => told);
+  for (const [line, told] of [NO_TUBE, [FACING, FACES_UP]]) text = text.replace(line, () => told);
   for (const end of WALL_ENDS) text = text.replace(end, '');
   shader.fragmentShader = text;
   sayEndsLeft(text, 'The plain wall');
@@ -118,7 +119,7 @@ class Runs {
 /** The fine piece of water round the board as it is drawn now (`groovePatchFrame`, `groovePatchHalf`): its middle, its heading and half its size. */
 export interface FinePiece { x: number; z: number; cos: number; sin: number; across: number; along: number }
 
-export interface WallView extends Pick<CalmView, 'camera' | 'under'> {
+export interface WallView extends Pick<CalmView, 'camera'> {
   /** The board's, where it is drawn. */
   fine?: FinePiece;
   /** Whether the eye is over the water that is drawn there (`steepOver`). */
@@ -137,7 +138,7 @@ export class WallTiles {
   readonly solid: GeometryGroup[] = [];
   readonly open: GeometryGroup[] = [];
   /** How many tiles the last picture drew with each program, and in how many runs. */
-  readonly told = { whole: 0, calm: 0, white: 0, open: 0, board: 0, under: 0, shared: 0, runs: 0 };
+  readonly told = { whole: 0, calm: 0, white: 0, open: 0, board: 0, shared: 0, runs: 0 };
   private readonly runs = [WALL_WHOLE, WALL_CALM, WALL_WHITE].map((program) => new Runs(program));
   private readonly thin = new Runs(0);
   private readonly holds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
@@ -279,7 +280,7 @@ export class WallTiles {
   look(seen: WallView, reach: (slot: number) => Box3): void {
     const { camera } = seen, { told, runs, thin, kinds } = this;
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
-    told.whole = told.calm = told.white = told.open = told.board = told.under = told.shared = told.runs = 0;
+    told.whole = told.calm = told.white = told.open = told.board = told.shared = told.runs = 0;
     for (const one of runs) one.clear();
     thin.clear();
     kinds.fill(NONE);
@@ -328,7 +329,7 @@ export class WallTiles {
     this.open.push(...open);
   }
 
-  private kind(slot: number, tile: number, { over, ready, under, fine }: WallView): number {
+  private kind(slot: number, tile: number, { over, ready, fine }: WallView): number {
     const { told } = this, x0 = this.xOf(slot, (tile % WIDE) * ALONG), t = slot * WALL_TILES + tile;
     if (fine) {
       const lies = onFine(fine, x0, this.own[2 * t], x0 + STEEP_LANE_SPACING, this.own[2 * t + 1]);
@@ -338,7 +339,6 @@ export class WallTiles {
     }
     if (!over) return WALL_WHOLE;
     if (this.holds[t] === SHARED) { told.shared += 1; return WALL_WHOLE; }
-    if (under && overLayer(under, box)) { told.under += 1; return WALL_WHOLE; }
     const kind = this.on(slot, tile) === PLAIN ? WALL_CALM : WALL_WHITE;
     return ready(kind) ? kind : WALL_WHOLE;
   }
