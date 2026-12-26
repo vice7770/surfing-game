@@ -5,10 +5,12 @@ import { withSteepHeights } from './steepHeights';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
+import { steepLook, steepProgramKey } from '../water/steepGlsl';
 import { SPLASH, SPLASH_DENSE, SPLASH_LIES } from '../../wave/boardSplash';
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
+import { withSteepHeights } from './steepHeights';
 
 /**
  * Draws the board's splash (`FoamBoard`) with the foam engine's own pieces: the same sheet of forms, the same light and the same pixel program
@@ -48,15 +50,17 @@ export const BOARD_LOOK = {
   /**
    * What lies: from the first so far eaten away, to the second within the third, s (0 whole, 1 nothing left), each piece a little sooner or later, and toward its rim by the fourth more.
    * It is drawn so many times its radius (`drawn`), for its edge is torn away. Thin foam, where little came down or between the ages of `thins`, is so many times as long to wide (`drawnOut`), covers
-   * only so much (`pale`) and has a soft edge; each lies along the wave's way, up to `wanders` radians off. It grows by a share within so many s; over the last share of its life the rest of it goes.
+   * only so much (`pale`) and has a soft edge; where little came down its pieces are smaller, down to the share `small`. Each lies up to `wanders` radians off the wave's way,
+   * so any way: all alike, and as long as they were (1.6), the low camera pressed them into the teeth of a saw.
+   * They are laid by the kilos on level water: on a wall, whose own surface is longer, they are larger by its slope (`steep`: with 0.5 they cover as much of it), or they hang there one by one. It grows by a share within so many s; over the last share of its life the rest of it goes.
    * So whole it covers the water at first and when it is old.
    */
-  lies: { eaten: [0.28, 0.66, 2] as const, own: 0.2, rim: 0.4, drawn: 1.4, thins: [0.8, 3] as const, wanders: 0.6, drawnOut: 1.6, pale: 0.45, grows: 0.9, within: 1.6, gone: 0.5, cover: [0.95, 0.7] as const, light: 0.86, up: 0.012, near: 0.05, wall: 0.07 },
+  lies: { eaten: [0.28, 0.66, 2] as const, own: 0.2, rim: 0.7, drawn: 1.4, thins: [0.8, 3] as const, wanders: 3.14, drawnOut: 1.2, pale: 0.45, small: 0.45, steep: 0.5, grows: 0.9, within: 1.6, gone: 0.5, cover: [0.95, 0.7] as const, light: 0.86, up: 0.012, near: 0.05, wall: 0.07 },
   /** How soft the cut of what is eaten is, and how wide the lace's own meshes are, m. */
-  eats: 0.14,
+  eats: 0.25,
   mesh: 0.045,
-  /** Of a piece's own light and dark in the sheet so much shows (no pile shades it), and the sheet is read so many levels coarser: its forms are cut hard. */
-  own: 0.9,
+  /** Of a piece's own light and dark in the sheet so much shows: it is flat foam, and with more it read as torn paper on a wall seen face on. The sheet is read so many levels coarser: its forms are cut hard. */
+  own: 0.35,
   soft: 0.8,
   /** Against the sun it glows: this share of the big foam's glow in the dense wall, and where it has opened. */
   glows: [0.2, 0.6] as const,
@@ -196,15 +200,16 @@ if ( spIs.x > 0.5 ) {
       vec3 normal_ = normalize( vec3( falls.x, 0.6, falls.y ) - 0.6 * vec3( move.y, 0.0, spIs.y ) );
       // Seen from under the water it is not there.
       seen = dot( normal_, cameraPosition - at ) > 0.0;
-      // Thin where little came down and where most of it is gone: then it is paler, narrower and drawn out along the wave's way (the shore's), as the face draws it.
-      float thin = max( 1.0 - floor( spIs.w / ${f(SPLASH_LIES)} ) / ${f(SPLASH_DENSE)}, smoothstep( ${f(BOARD_LOOK.lies.thins[0])}, ${f(BOARD_LOOK.lies.thins[1])}, age ) );
+      // Thin where little came down and where most of it is gone: then it is paler and a little drawn out; where little came down it is smaller too.
+      float full = min( 1.0, floor( spIs.w / ${f(SPLASH_LIES)} ) / ${f(SPLASH_DENSE)} );
+      float thin = max( 1.0 - full, smoothstep( ${f(BOARD_LOOK.lies.thins[0])}, ${f(BOARD_LOOK.lies.thins[1])}, age ) );
       float turn = ${f(BOARD_LOOK.lies.wanders)} * ( 2.0 * fract( own * 57.0 ) - 1.0 );
       vec3 along_ = vec3( sin( turn ), 0.0, cos( turn ) );
       along_ = normalize( along_ - normal_ * dot( along_, normal_ ) );
       right = ( viewMatrix * vec4( along_, 0.0 ) ).xyz;
       up = ( viewMatrix * vec4( cross( normal_, along_ ), 0.0 ) ).xyz;
       face = ( viewMatrix * vec4( normal_, 0.0 ) ).xyz;
-      radius = ${f(BOARD_LOOK.lies.drawn)} * move.w * ( 1.0 + ${f(BOARD_LOOK.lies.grows)} * ( 1.0 - exp( - age / ${f(BOARD_LOOK.lies.within)} ) ) ) * mix( 0.75, 1.0, smoothstep( 0.0, 0.1, age ) ) * whole;
+      radius = ${f(BOARD_LOOK.lies.drawn)} * move.w * ( 1.0 + ${f(BOARD_LOOK.lies.grows)} * ( 1.0 - exp( - age / ${f(BOARD_LOOK.lies.within)} ) ) ) * mix( 0.75, 1.0, smoothstep( 0.0, 0.1, age ) ) * mix( ${f(BOARD_LOOK.lies.small)}, 1.0, full ) * pow( max( 0.2, normal_.y ), - ${f(BOARD_LOOK.lies.steep)} ) * whole;
       kind = third < 0.35 ? ${f(PIECE_KIND.strand)} : ${f(PIECE_KIND.clump)};
       out_ = ( third < 0.35 ? 1.25 : 1.0 ) * mix( 1.0, ${f(BOARD_LOOK.lies.drawnOut)}, thin );
       ragged = 2.0 * smoothstep( 0.0, ${f(BOARD_LOOK.lies.eaten[2])}, age );
@@ -344,7 +349,7 @@ export class BoardPieces {
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3( 0.0 );')
         .replace('#include <project_vertex>', project(info));
-      // On the Canyon's steep face the water stands where it is drawn, for the board's splash as for the foam's own pieces (`FoamPieces`).
+      // Beside the Canyon's steep face the foam lies on the wall as it is drawn, not on the sea's own heights.
       if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${pieceFragmentPars}\n${pixelPars}`)

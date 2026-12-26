@@ -201,7 +201,7 @@ large, Full throws all. Until the player picks one it is Full on High and Ultra,
 | Body or spray | The births say how many kilos stand on a square metre of the wall (thrown a second, over the board's speed and the throw's height). From 10 kg the wall is a closed, soft, combed body for up to 0.7 s, its rim fraying first; under 6 kg it breaks into fine drops soon after the board, with a faint haze between them. What is thrown flat over the water (under 0.2 of its speed upward) is no wall either and breaks into drops; with 0.45 and more it is one, as in every turn of the table. A drop is 6 to 22 mm wide, but near the lens never more than 4.5 mm for each metre of distance, so none looks like a snowflake. The number travels as the whole part of a piece's own number |
 | Shape | 0.3 m thick at the root. Its outer pieces open into drops at once, so the sides are frayed; ropes and fingers come from water that leaves near together going alike |
 | A flat board | It presses a film 1 to 3 mm thick out to both sides. Its pieces are as small as that film is thick, and it lays nothing on the water |
-| What lands | It lies as flat foam that goes with the water. How much of the water it covers follows the kilos on a square metre: none under 0.45, all from 1.2. In hard turns 8 to 17 % of the pieces lie down. Dense for a second, then lace, gone after 8 s at most. Where little came down (under 0.7 of the full cover) and from 0.8 to 3 s of age on, it is paler, narrower, drawn out along the wave's way and soft at its edge, and thin foam lives down to 0.4 of the time: so a trail thins out instead of ending in white ovals. How full it lies travels in the piece's own number too, as eights. Its corners lie on the water, so it bends over a crest |
+| What lands | It lies as flat foam that goes with the water. How much of the water it covers follows the kilos on a square metre: none under 0.45, all from 1.2. In hard turns 8 to 17 % of the pieces lie down. Dense for a second, then lace, gone after 8 s at most. Where little came down (under 0.7 of the full cover) and from 0.8 to 3 s of age on, it is paler, a little drawn out and soft at its edge, and thin foam lives down to 0.4 of the time: so a trail thins out instead of ending in white ovals. It is thin at both sides of the trail too: from the middle of the throw to its ends the foam goes down to nothing, in smaller pieces (0.45 of the size). Each lies any way round. How full it lies travels in the piece's own number too, as eights. Its corners lie on the water, so it bends over a crest. It is laid by the kilos on level water, so on a wall it grows by the slope and covers as much of the wall |
 | The groove | The water's own torn foam lies in it behind the tail, fed by the kilos thrown on each metre of way: whole to 1 m, gone at 3.6 m, torn on both edges. Its air is kept out of the water below, or that turns to milk |
 | Mist | From hard turns only |
 
@@ -233,6 +233,8 @@ along the clip's path: a face of 45 degrees, met 25 degrees off straight up, 2.5
 
 At 3024 by 1700 the first moment costs 0.7 ms too. On a quiet machine it was 0.57 ms at the smaller size and 0.55 at the larger. So the line holds at 8 m/s and is missed by about twice at 10.5.
 All of it is the pixel program: without corners, or with every piece moved out of the picture, nothing is left (0 to 0.03 ms), and in one plain colour 0.2 to 0.3 ms.
+The thinner, smaller and any-way-round foam that lies (later the same day) changes nothing there: at 10.5 m/s, 2.4 s, with about 700 pieces lying, 0.54 and 0.61 ms before, 0.56 and 0.60 now
+(game camera, 1600 by 900, by turns in one page, a busy machine).
 
 **What it costs in the running game** (26 December 2026, quiet machine, High, 1512 by 982 at density 2, the sea on the graphics card, the two seconds of a hard turn, medians). The line: the picture's width at most 2 % below Off, the sea at 0.99 of its speed.
 
@@ -254,6 +256,12 @@ twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pic
 - Separate pieces for the drops at the rim, four in ten: nearly half of the splash's price. Now a puff breaks into its own drops where the wall opens.
 - The foam in the groove made of single flat pieces: it looked cut out of paper.
 - Soft puffs in thin spray, whether wide, small or torn: from close by they stay balls of cotton. Thin water has to be its drops.
+- Lying pieces all as dense, drawn out one way (along the wave), 0.12 to 0.2 m: the game's low camera pressed them into the teeth of a saw. Turning them any way
+  round or tearing their rims helped only a little; thin and small at the sides of the trail is what cures it.
+- Lying pieces with their full light and dark on a steep wall: seen face on they read as torn grey paper. Their mean light was right: on one face, in the turn's film,
+  a solid patch of them has 176, 189, 191 of 255 and the wave's own foam 176, 188, 190 (red, green, blue, the brightest third).
+- Cheaper pixels: a program of its own for what flies and one for what lies, with the flying squares 5 % smaller, gains 0.11 ms at 1.2 s of the hard turn, nothing at 2.4 s
+  and 0.04 ms at 3024 by 1700; the light worked out at the corners and the streaks read from a small table gain nothing.
 - Lying pieces cut by their own square: hard straight edges, and hard white ovals at a trail's end.
 - A fixed share of the pieces lying down: single puffs along a straight ride, holes in a hard turn.
 - The water's pressure in the hull's own frame, for more splash in the turn at the top of a steep wall: there the board lies flat on the wall (0 to 5 degrees
@@ -263,9 +271,8 @@ twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pic
 **Known small things, left as they are:** what it lays down is torn patches, less of a sheet than the clip's; a few dark
 holes with a sharp rim right behind the tail, seen only from close by; the lowest quarter of the plume, next to the board, is smooth.
 
-**When this is joined with the Canyon's steep wall (`?canyonFace=steep`):** that wall is drawn by its own surface, and by the sea's own height the foam that lies is cut by it into hard
-white blades. `BoardPieces.ts` needs what the big foam has: `if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);` after the vertex program's
-`project_vertex`, and `steepProgramKey()` at the end of its program's key. Tried with the surf film's ride on Medium: the blades are gone in the seven moments looked at; one short straight edge is left in one of them.
+**On the Canyon's steep wall (`?canyonFace=steep`)** the wall is drawn by its own surface, and by the sea's own height the foam that lies was cut by it into hard white blades. So `BoardPieces.ts`
+reads the height with the drawn wall in it (`withSteepHeights`), as the big foam does.
 
 ## 5. The ride
 

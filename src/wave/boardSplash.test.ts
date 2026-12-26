@@ -123,8 +123,11 @@ describe('the splash of the board from single pieces', () => {
     const thin = landed(little), thick = landed(hard.flux);
     expect(thin.length).toBeGreaterThan(20);
     expect(full(thin)).toBeLessThan(0.45);
-    expect(full(thick)).toBe(1);
+    expect(full(thick)).toBeGreaterThan(1.5 * full(thin));
     expect(stays(thin) / stays(thick)).toBeLessThan(0.75);
+    // And toward both sides of the trail: the slowest and the fastest tenth come down nearest and farthest (the ropes mix them a little with the rest).
+    const far = [...thick].sort((a, b) => Math.hypot(...a.v) - Math.hypot(...b.v)), tenth = Math.floor(far.length / 10), middle = full(far.slice(3 * tenth, 7 * tenth));
+    for (const side of [far.slice(0, tenth), far.slice(-tenth)]) expect(full(side)).toBeLessThan(0.75 * middle);
   });
 
   it('gives the same pieces for the same step, whoever asks and when', () => {
