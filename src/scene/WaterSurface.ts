@@ -77,6 +77,7 @@ import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGl
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
+import { onSteadyMediumChange, steadyMedium, steadyMediumProgramKey, withCornerSlope } from './water/steadyMedium';
 import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, withFarWater } from './water/farWater';
 import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/barEdge';
 import { withWaterFaceStreaks } from './water/faceStreaks';
@@ -549,14 +550,16 @@ export class WaterSurface {
         // `?farWater=band` (round G13b): the far water from its vertices' slopes, so it carries them as the diagnostic
         // vertex-normal path does (which draws all of it so, and takes no switch).
         const far = farWaterOn() && !this.vertexNormals;
-        const slopePars = this.vertexNormals || far || this.poolPatch ? `\n${richVertexSlopePars}` : '';
+        // `?steadyMedium=on`: all of the slope from there, but for the pocket's water, which moves it.
+        const corners = far || (steadyMedium.on && !this.pocketEnabled);
+        const slopePars = this.vertexNormals || corners || this.poolPatch ? `\n${richVertexSlopePars}` : '';
         // `?tubeShade=on` (round G1) everywhere but the peeling pool, whose water draws its own tube shade (`poolShade.ts`)
         // under the same names: both at once redeclare them, the program fails and the pool draws no water.
         const tubeShade = lookSwitchState.tubeShade && !this.poolPatch;
         // G8: the physics' Catmull-Rom surface, its normal per pixel.
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${richAerationVertexPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richPatchVertexPars}${slopePars}`)
-          .replace('#include <beginnormal_vertex>', this.vertexNormals || far || this.poolPatch ? richBeginVertexNormal : richBeginNormal)
+          .replace('#include <beginnormal_vertex>', this.vertexNormals || corners || this.poolPatch ? richBeginVertexNormal : richBeginNormal)
           .replace('#include <begin_vertex>', richVertexHeight);
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>\nfloat waterCarve( vec2 xz, float surface );\n${waterFragmentPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richFragmentPars}\n${richAerationFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${waterStreakPars}\n${waterChurnPars}${dense ? waterChurnFreshGlsl : ''}${fresh ? `\n${waterFoamFreshPars(foamFreshMode.streaks, laceLookOn())}` : ''}${albedo ? foamAlbedoPars() : ''}\n${richReflectionPars}\n${richPatchFragmentPars}${slopePars}${this.barrelEnabled ? `\n${waterBarrelMaskPars}` : ''}${roller ? `\n${waterRollerPars}` : ''}`)
@@ -624,7 +627,7 @@ export class WaterSurface {
         if (far) {
           Object.assign(shader.uniforms, farWaterUniforms);
           shader.fragmentShader = withFarWater(shader.fragmentShader);
-        }
+        } else if (corners) shader.fragmentShader = withCornerSlope(shader.fragmentShader);
         // `?barEdge=soft` (round G13b, his A2): the colour's depth from a blurred, wandering bed; after the rock floor's line.
         shader.vertexShader = withSoftBarEdges(shader.vertexShader);
         if (this.poolPatch) {
@@ -676,12 +679,15 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? '-lace' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? `-steep${this.steepApart ? '' : '-asked'}${this.forStrip ? '-strip' : ''}` : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? '-lace' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${steadyMediumProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? `-steep${this.steepApart ? '' : '-asked'}${this.forStrip ? '-strip' : ''}` : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onFoamFreshChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
+    onSteadyMediumChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onFoamSlideChange(() => {
