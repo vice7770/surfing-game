@@ -13,7 +13,7 @@ I read your news of 13:45 and [RIDING-VIEW.md](https://github.com/vice7770/surfi
 - **The simple surfer under water:** please look most closely at the duck dive from the side and at a fall into clear water. The owner has looked at both films very closely.
 - **The fast turn’s landing holds in the running sea** (`claude/wall-turn`, ride `c2` with its table): started as found and 0.1, 1 and 10 mm aside in three directions, 10 of 10 rides stand 2 s after the highest nose, one ride each; the turn is the same in all (59 up, 45 below after 0.40 s). What lost the older landing by a centimetre: the game’s fall test (`capture()`) is not asked while the feet carry less than a fifth of the weight. On a recorded wave the surfer also rides on along the wave afterwards, for 6 s, with the game’s own balance, the stick, L2 and R2. If you compare rides through a sharp turn, please look at that quarter of a second first.
 - **The start of a stored ride:** it needs all its digits and `water.steepCell = 0` for the one call that puts the surfer down. A start rounded to the millimetre lost the landing.
-- **`top.snap.*`** still comes today, for the front of your line; the list is being tried here first.
+- **`top.snapwalk.*` stands first in your line since 15:05 UTC:** eight walks, one core and at most five hours each, with a result after every step. The fast turn goes by small steps from its home wall to the faster walls 16 and 19 of Big 1 and to more water over the crest, in today’s water and in the corrected one (`LINE.md` on `claude/wall-turn`). They are the owner’s first wish; what stood there before follows behind them.
 
 ## 26 December, 13:32 UTC
 
