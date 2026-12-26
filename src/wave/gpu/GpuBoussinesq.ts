@@ -290,15 +290,17 @@ export class GpuBoussinesq {
   }
 
   private halves?: GPUComputePipeline[];
-  /** The kernels of the mixing's second half (`BoussinesqSolver.mixesTwice`), made when the first step asks for them. */
-  private halfPipelines(): GPUComputePipeline[] {
+  /** The kernels of the mixing's second half (`BoussinesqSolver.mixesTwice`): what each is made from. */
+  private halfKernels(): GPUComputePipelineDescriptor[] {
     const { device, solver } = this;
-    if (!this.halves) {
-      const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests, true) });
-      const layout = device.createPipelineLayout({ bindGroupLayouts: [this.bindLayout] });
-      this.halves = HALF_KERNELS.map((entryPoint) => device.createComputePipeline({ layout, compute: { module, entryPoint } }));
-    }
-    return this.halves;
+    const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests, true) });
+    const layout = device.createPipelineLayout({ bindGroupLayouts: [this.bindLayout] });
+    return HALF_KERNELS.map((entryPoint) => ({ layout, compute: { module, entryPoint } }));
+  }
+
+  /** Makes them before the sea is handed over (`?seaStep=long`), not when a wave first breaks in the middle of a ride. */
+  async prepareHalves(): Promise<void> {
+    this.halves ??= await Promise.all(this.halfKernels().map((kernel) => this.device.createComputePipelineAsync(kernel)));
   }
 
   private bind(): GPUBindGroup {
@@ -526,7 +528,7 @@ export class GpuBoussinesq {
         blocks.set(new Uint8Array(this.paramBytes), s * this.paramStride);
       }
       this.write(this.params, 0, this.paramBlocks, 0, substeps * this.paramStride);
-      const halves = solver.mixesTwice(sub) ? this.halfPipelines() : undefined;
+      const halves = solver.mixesTwice(sub) ? (this.halves ??= this.halfKernels().map((kernel) => device.createComputePipeline(kernel))) : undefined;
       const encoder = device.createCommandEncoder();
       for (let s = 0; s < substeps; s += 1) {
         const pass = encoder.beginComputePass();

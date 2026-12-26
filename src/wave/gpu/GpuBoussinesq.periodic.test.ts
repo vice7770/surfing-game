@@ -167,6 +167,9 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     const cpu = make(), mirrored = make(), whole = breakingSea('open', strong, true, 0.5);
     const device = await GpuBoussinesq.create(mirrored, emulatedGpu());
     if (!device) throw new Error('refused');
+    // Made before the first step: no kernel is left to make when the waves first break.
+    await device.prepareHalves();
+    (device as unknown as { device: GPUDevice }).device.createComputePipeline = () => { throw new Error('made in the middle of a ride'); };
     let halves = 0;
     for (let frame = 0; frame < 30; frame += 1) { const dt = 0.98 * cpu.maxStableStep(); if (cpu.mixesTwice(dt)) halves += 1; cpu.step(dt); whole.step(dt); await device.step(dt); expect(device.lastSubsteps).toBe(1); }
     expect(halves).toBeGreaterThan(5);

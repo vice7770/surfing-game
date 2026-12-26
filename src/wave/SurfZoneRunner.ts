@@ -850,6 +850,7 @@ export class SurfZoneRunner {
       this.simulation.device?.configure?.({
         water: this.config.deviceWater === 'old' ? 'span' : 'runs', plunge: this.config.devicePlunge === 'old' ? 'whole' : 'cells',
       });
+      if (this.config.seaStep === 'long') await this.simulation.device?.prepareHalves?.();
       // Why the water stays on the CPU, for the DEVICE row: a setup the kernels do not cover, or no device at all.
       this.deviceNote = this.simulation.device ? undefined : late ? DEVICE_NOTE.late : deviceStepRefusal(solver) ?? DEVICE_NOTE.none;
     } catch (error) {

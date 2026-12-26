@@ -1561,6 +1561,8 @@ export interface SolverDevice {
   readonly transfer?: DeviceTransfer;
   /** Optional: how it sends the CPU's changes, from its next step (barrel-gpu's switches). */
   configure?(options: SolverDeviceTraffic): void;
+  /** Optional: makes the kernels only `?seaStep=long` needs, before the first step. */
+  prepareHalves?(): Promise<void>;
 }
 
 /**
