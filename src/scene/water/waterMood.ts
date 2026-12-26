@@ -4,6 +4,7 @@ import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
 import { faceLightOn, onFaceLightChange } from './faceLight';
 import { glitterMode, onGlitterChange } from './glitter';
+import { withSteepLimbs } from './steepLimbs';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
 /**
@@ -584,6 +585,8 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
     }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
     f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
+    // The Canyon's steep face (`?canyonFace=steep`): no black shadow on it, and what is seen through it in its own light.
+    if (f.includes('varying float vSteepWeight;')) f = withSteepLimbs(f);
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
     f = once(f, SKY_READ, `vec3 moodMirror = textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;
   vec3 moodUp = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
