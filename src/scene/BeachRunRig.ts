@@ -183,10 +183,18 @@ export class BeachRunRig {
   readonly restTrunkLean: number;
   /** Walk round 8: the free hand at rest on its forearm, and its palm's facing (away from the hand's back) in its own frame. */
   private readonly freeHand: { bone: Bone; rest: Quaternion; palm: Vector3 };
+  /**
+   * Walk round 9: each foot's toe bone, its turn from the foot at rest (before and after the bend about the foot's own
+   * side axis), how far it is bent by the sand (up, rad) and how fast, and its own bend over that (`x`, `v`)
+   * on its way to `aim`.
+   */
+  private readonly toes: Record<Side, { bone: Bone; rest: Quaternion; before: Quaternion; after: Quaternion; sand: number; rate: number; x: number; v: number; aim: number }>;
   private readonly freeFingers: { bone: Bone; rest: Quaternion; human: Quaternion; finger: number; joint: number }[] = [];
   /** Each foot's ankle at rest above the sand, its ball (from the ankle: forward, down) and heel, m. */
   readonly ankleHeight: number;
   readonly ballForward: number;
+  /** Walk round 9: the toes' joint above the sand when the foot is flat (`ballForward` is how far it is ahead of the ankle), m. */
+  readonly toeHeight: number;
   readonly heelBack = 0.055;
   readonly legLength: number;
   readonly hipHeightRest: number;
@@ -244,6 +252,7 @@ export class BeachRunRig {
     this.snapMode = false;
     this.steadyW = 0;
     this.planJerk = 0;
+    for (const side of SIDES) Object.assign(this.toes[side], { sand: 0, rate: 0, x: 0, v: 0, aim: 0 });
   }
   private held = false;
   private snapMode = false;
@@ -318,6 +327,13 @@ export class BeachRunRig {
     const toe = avatar.worldToLocal(bone(BONES.toe.left).getWorldPosition(new Vector3()));
     this.ankleHeight = ankle.y;
     this.ballForward = toe.z - ankle.z;
+    this.toeHeight = toe.y;
+    const toeOf = (side: Side) => {
+      const b = bone(BONES.toe[side]);
+      return { bone: b, rest: b.quaternion.clone(), before: this.legs[side].restEndRotation.clone().invert(),
+        after: toAvatar.clone().multiply(b.getWorldQuaternion(new Quaternion())), sand: 0, rate: 0, x: 0, v: 0, aim: 0 };
+    };
+    this.toes = { left: toeOf('left'), right: toeOf('right') };
     this.legLength = (this.legs.left.upperLength + this.legs.left.lowerLength + this.legs.right.upperLength + this.legs.right.lowerLength) / 2;
     this.hipHeightRest = this.restHips.y;
     this.thighLength = (this.legs.left.upperLength + this.legs.right.upperLength) / 2;
@@ -587,8 +603,10 @@ export class BeachRunRig {
       leg.end.quaternion.copy(leg.end.parent!.getWorldQuaternion(this.parent).invert())
         .multiply(this.footYaw.setFromAxisAngle(UP, foot.heading)).multiply(this.footPitch.setFromAxisAngle(ACROSS, foot.pitch - slope))
         .multiply(leg.restEndRotation);
+      if (pose.human.on > 0 || this.toesBent) this.bendToes(side, pose, planted[side], foot.pitch);
       leg.end.updateMatrixWorld(true);
     }
+    this.toesBent = pose.human.on > 0;
 
     for (const side of SIDES) this.avatar.worldToLocal(this.legs[side].upper.bone.getWorldPosition(this.hipJoints[side]));
 
@@ -628,6 +646,42 @@ export class BeachRunRig {
     this.pole.set(-1, 0, -0.22).applyQuaternion(this.rotation);
     this.solve(right, wrist, this.pole);
     orientBone(this.gripHand.bone, this.gripHand.axis, this.gripHand.hint, pose.gripDirection, this.forward);
+  }
+
+  private toesBent = false;
+  /**
+   * Walk round 9: the toes of a foot whose heel is up stay on the sand: they bend back by as much as the foot is drawn
+   * pitched (along a slope, as the flat foot lies), up to a soft limit. Off the sand, and as the heel lands, they go where
+   * `human` has them, from the bend and the speed they had. At `on` 0 the bone is at rest, as every other walk leaves it.
+   */
+  private bendToes(side: Side, { human, dt }: BeachRunPose, planted: boolean, pitch: number): void {
+    const toe = this.toes[side];
+    if (!(human.on > 0)) {
+      toe.bone.quaternion.copy(toe.rest);
+      toe.sand = toe.rate = toe.x = toe.v = toe.aim = 0;
+      return;
+    }
+    const { toeMost, toeSoft, toeTau } = WALK_HUMAN_TUNING;
+    if (planted) {
+      const sand = pitch > 0 ? toeMost - softplus(toeMost - pitch, toeSoft) : 0;
+      toe.rate = dt > 0 ? (sand - toe.sand) / dt : 0;
+      toe.sand = sand;
+    } else if (toe.sand !== 0) {
+      toe.x += toe.sand;
+      toe.v += toe.rate;
+      toe.sand = toe.rate = 0;
+      // They let go from where they were going, not in a jerk.
+      toe.aim = toe.x + toe.v * toeTau;
+    }
+    // Critically damped behind an aim that eases to its place itself (each exact for a target that holds over the frame).
+    const e = Math.exp(-dt / toeTau);
+    const to = planted ? 0 : human.toes[side];
+    toe.aim = to + (toe.aim - to) * e;
+    const gap = toe.x - toe.aim;
+    const c = toe.v + gap / toeTau;
+    toe.x = toe.aim + (gap + c * dt) * e;
+    toe.v = (toe.v - c * dt / toeTau) * e;
+    toe.bone.quaternion.copy(toe.before).multiply(this.turn.setFromAxisAngle(ACROSS, -(toe.sand + toe.x) * human.on)).multiply(toe.after);
   }
 
   private handTurned = false;
@@ -686,7 +740,9 @@ export class BeachRunRig {
     const foot = feet[side];
     if (foot.pitch < 0) return;
     const leg = this.legs[side];
-    const a = this.ankleHeight;
+    // (Walk round 9: `human` rolls about the toes' joint, `hinge` over the sand, so the bent toes neither sink nor slide.)
+    const h = pose.human.hinge[side];
+    const a = this.ankleHeight - h;
     const b = this.ballForward;
     const fx = Math.sin(foot.heading);
     const fz = Math.cos(foot.heading);
@@ -701,7 +757,7 @@ export class BeachRunRig {
       const back = -b * Math.cos(q) + a * Math.sin(q);
       const x = ballX + fx * back;
       const z = ballZ + fz * back;
-      const y = ground + b * Math.sin(q) + a * Math.cos(q);
+      const y = ground + h + b * Math.sin(q) + a * Math.cos(q);
       return Math.hypot(this.start.x - x, this.start.y - y, this.start.z - z);
     };
     // The distance falls as the foot rolls up (the ankle comes up and forward toward the hip): bisect for the pitch
@@ -718,7 +774,7 @@ export class BeachRunRig {
     const back = -b * Math.cos(q) + a * Math.sin(q);
     foot.x = ballX + fx * back;
     foot.z = ballZ + fz * back;
-    foot.lift = b * Math.sin(q) + a * Math.cos(q) - a;
+    foot.lift = b * Math.sin(q) + a * Math.cos(q) - a; // (from the hinge, at rest and turned: its height cancels)
     foot.pitch = q;
   }
 
