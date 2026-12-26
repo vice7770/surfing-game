@@ -116,6 +116,8 @@ export const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': '
 /** Serves a built game's folder on a free port; `from(dir)` changes the folder; `also`: a folder looked in second. */
 export async function serve(dir, also) {
   let root = resolve(dir);
+  // Built from a worktree without `public/` the game runs too: with a stand-in for the surfer, another sky and black water. Such prices and pictures are worth nothing (26 December, 21:24).
+  if (![root, ...(also ? [resolve(also)] : [])].some((folder) => existsSync(join(folder, 'assets/skies/skies.json')) && existsSync(join(folder, 'assets/surfers')))) throw new Error(`${dir} has no skies and no surfers: put the files of public/ into it first`);
   const server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(root, path === '/' ? 'index.html' : path);
