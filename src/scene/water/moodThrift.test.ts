@@ -9,7 +9,7 @@ import { applyFaceLightConfig, setFaceLight } from './faceLight';
 import { setGlitter } from './glitter';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './mediumLight';
 import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, THRIFT_WAYS, lightThriftSwitch, thriftKey } from './moodThrift';
-import { applyWaterMoodConfig, moodRippleMap, setMoodThrift, setWaterMoodWanted, waterMood } from './waterMood';
+import { applyWaterMoodConfig, moodRippleMap, onWaterMoodChange, setMoodThrift, setWaterMoodWanted, waterMood } from './waterMood';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
 const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {}, writeBedCover: (into) => into.fill(0) };
@@ -37,6 +37,8 @@ function programs() {
   water.dispose();
   return all;
 }
+/** The lines of `after` that `before` hasn't. */
+const added = (before: string, after: string) => { const had = new Set(before.split('\n')); return after.split('\n').filter((line) => !had.has(line)); };
 
 describe('?lightThrift, the cheaper ways of the light on Medium', () => {
   beforeEach(() => { vi.stubGlobal('location', { search: '?waterMood=bold&faceLight=midday&mediumLight=on' }); });
@@ -57,6 +59,7 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(lightThriftSwitch('?lightThrift=all')).toEqual(THRIFT_WAYS);
     expect(thriftKey([])).toBe('');
     expect(thriftKey(['filter'])).toBe('');
+    expect(thriftKey(['filter', 'level'])).toBe('-thrift-level');
   });
 
   it('leaves the light as it is without the switch, and on High with it', () => {
@@ -66,6 +69,7 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(medium.sea.key).not.toContain('thrift');
     setLightThrift('all');
     expect(waterMood.thrift).toEqual(THRIFT_WAYS);
+    expect(programs().sea.key).toContain('-thrift');
     start(true);
     expect(waterMood.thrift).toEqual([]);
     const high = programs();
@@ -73,6 +77,23 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(programs()).toEqual(high);
     expect(high.sea.f).toBe(medium.sea.f);
     expect(high.sea.v).toBe(medium.sea.v);
+  });
+
+  it('changes only what a way names, and tells the programs once', () => {
+    start(false);
+    const whole = programs();
+    let told = 0;
+    const stop = onWaterMoodChange(() => { told += 1; });
+    setLightThrift('level');
+    expect(told).toBe(1);
+    setLightThrift('level');
+    expect(told).toBe(1);
+    stop();
+    const level = programs();
+    expect(level.far.f).toBe(whole.far.f);
+    expect(level.sea.f).toBe(whole.sea.f);
+    expect(added(whole.sea.v, level.sea.v).join('\n')).toContain('?lightThrift=level');
+    expect(added(level.sea.v, whole.sea.v)).toEqual([]);
   });
 
   it('reads the ripple map twice along a flat view with `filter`, eight times without', () => {
