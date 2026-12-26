@@ -276,6 +276,12 @@ function controlsAt(recipe: StanceRecipe, time: number): Omit<Controls, 'at'> {
   return held;
 }
 
+/** What the player holds at `time`, as the game tells the drawn body (`RiderVisualState.held`), for a page that draws the clips' own movements. */
+export function heldControls(recipe: StanceRecipe, stance: StanceName, time: number): { stick: number; crouch: number; compress: number } {
+  const { steer = 0, crouch = 0, compress = 0 } = controlsAt(recipe, time);
+  return { stick: steer * (stance === 'regular' ? -1 : 1), crouch, compress };
+}
+
 interface Run {
   board: BoardBody;
   rider: AttachedRider;

@@ -341,6 +341,8 @@ export class BoardFanMesh {
    * no mist, and a puff the crest covers then has ended.
    */
   ridden = true;
+  /** `?boardSplash=engine`: the foam engine throws the player's water (`FoamBoard`), so no drops, no mist and no white line of theirs; others' stay. */
+  bare = false;
   /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`). */
   lying = false;
   private share = 1;
@@ -506,7 +508,7 @@ export class BoardFanMesh {
     if (dt > 0) {
       const slowBare = boardDrops.on && !this.peeling;
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden, this.lying);
+      if (!this.bare) this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden, this.lying);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, undefined, slowBare);
       }
@@ -532,6 +534,8 @@ export class BoardFanMesh {
     const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
       if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
+      // A falling body's water (`bodySplash.ts`) has no rail that cuts a line.
+      if (packed[o + SHEET_AT.side] === 0) return;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
       const boardX = packed[o + SHEET_AT.boardX];
@@ -561,7 +565,7 @@ export class BoardFanMesh {
       if (line.points.length > CARVE_LINE.points) line.points.shift();
       line.last = now;
     };
-    for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden);
+    if (!this.bare) for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden);
     if (others) for (let n = 0; n + 1 <= others.length / BOARD_SHEET_STRIDE; n += 1) visit(others, n);
   }
 

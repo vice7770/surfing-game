@@ -25,10 +25,11 @@ import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight'
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
-import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
+import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -645,6 +646,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...waterMoodConfig(settings.spot),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
+    // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
+    ...boardSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
@@ -826,6 +829,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
+    // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
+    ...fallUpSwitch(),
+    // `?fallBody=muscles`: the fallen body has muscles, limbs of their own size in the water, and the drawing follows them, opt-in, to test.
+    ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2293,6 +2300,22 @@ export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
 }
 
 /**
+ * The `?fallUp=on` dev switch (`SurfZoneConfig.fallUp`; `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`, step 2): after a fall the get-up button swims up too while the
+ * head is under water, not only for the board. Only the one value, as written; anything else, the button as it ships.
+ */
+export function fallUpSwitch(search?: string): { fallUp?: 'on' } {
+  return devParam('fallUp', search) === 'on' ? { fallUp: 'on' } : {};
+}
+
+/**
+ * The `?fallBody=muscles` dev switch (`SurfZoneConfig.fallBody`; the same design, step 3): the fallen body starts at its parts' own speeds, bends and guards itself with limited
+ * strength (`fallMuscles.ts`) and meets the water limb by limb. Only the one value, as written; anything else, the seven loose points as they ship.
+ */
+export function fallBodySwitch(search?: string): { fallBody?: 'muscles' } {
+  return devParam('fallBody', search) === 'muscles' ? { fallBody: 'muscles' } : {};
+}
+
+/**
  * The `?snapStamp=on` dev switch (`SurfZoneConfig.snapStamp`, snap-stamp 2026-11-08, the owner's "turn less or very
  * sharply with snap"): opt-in, every spot's rider stamps the weight past the tail for a moment on a full steer under Snap,
  * then back over the fins; a partial steer is Snap's carve as before.
@@ -2725,12 +2748,19 @@ export class PhysicalMode {
   constructor(scene: Scene) {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
+    // `?fallUp=on`: fallen, the drawn head is where the physics' head is (every rider this page draws).
+    RIG_SWITCHES.fallUp = fallUpSwitch().fallUp;
+    // `?fallBody=muscles`: fallen, the drawn limbs follow the physics' parts.
+    RIG_SWITCHES.fallBody = fallBodySwitch().fallBody;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).
     RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
+    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(globalThis.location?.search ?? '', DEV_TOOLS).duckDrawn;
+    RIG_SWITCHES.turnOver = turnOverSwitch(globalThis.location?.search ?? '', DEV_TOOLS).turnOver;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
@@ -3221,7 +3251,10 @@ export class PhysicalMode {
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
     const cut = host.snapshot.groove;
-    if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose);
+    setGrooveFoam(this.splashOn);
+    if (cut && this.splashOn && host.snapshot.splash) this.groove.fed.push(host.snapshot.splash, host.snapshot.splashCount ?? 0);
+    if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose,
+      host.snapshot.steep && { lanes: host.snapshot.steep, seaAt: (x, z) => sampleSurfaceHeight(host.snapshot.surface, host.init.grid, x, z) });
     else this.groove.clear();
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
@@ -3230,7 +3263,9 @@ export class PhysicalMode {
     const phase = host.snapshot.rider[RIDER_SNAPSHOT.phase];
     this.fan.ridden = phase !== RIDER_PHASES.indexOf('fallen');
     this.fan.lying = phase === RIDER_PHASES.indexOf('prone');
-    const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
+    this.fan.bare = this.splashOn;
+    this.drawnAt = time;
+    const noSheet = this.poolWave || this.splashOn || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
@@ -3378,7 +3413,26 @@ export class PhysicalMode {
       this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
     } else this.foamLive?.setBody();
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
+    if (this.foamLive) this.foamLive.boardOn = this.splashOn;
+    if (this.foamLive && this.splashOn) {
+      if (!this.foamLive.board) this.scene.add(this.foamLive.takeBoard().mesh);
+      this.foamLive.board!.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
+      this.foamLive.drawnAt = this.drawnAt;
+    }
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+  }
+
+  /** The sea's time the drawn board stands at, s. */
+  private drawnAt = Number.NaN;
+
+  /** The player's row "Splash": off is today's spray. */
+  splashAmount: 'off' | 'less' | 'full' = 'full';
+  private readonly splashAsked = splashAmountSwitch();
+  private get splashSaid(): 'off' | 'less' | 'full' { return this.splashAsked ?? this.splashAmount; }
+
+  /** `?boardSplash=engine`, the row says some, and the engine is there to throw the board's water: today's splash is left out then, and only then. */
+  private get splashOn(): boolean {
+    return this.splashSaid !== 'off' && this.config?.boardSplash === 'engine' && this.foamEngineOn && this.foamLive !== undefined && this.rollerFront?.water.drawnLook === 'rich';
   }
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */

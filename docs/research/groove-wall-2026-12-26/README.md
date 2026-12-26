@@ -1,0 +1,79 @@
+# The groove behind the board, seen from low in front
+
+26 December 2026. `?grooveWall=broken`, off by default, only with `?boardGroove=on` at the Canyon. Drawing only: `src/scene/water/grooveWall.ts`.
+Design of the groove: `../board-splash-2026-12-23/DESIGN.md`.
+
+## The fault
+The surf film's camera stands 16 m in front of the surfer and 1 to 2 m over the water. From there the groove was a thick, smooth, dark rope, 8 to 10 m long.
+
+## The cause
+Each part was switched off alone, in the same second of the same ride. No single one takes the rope away.
+
+- **What is seen** is the wall behind the near edge. Only without the groove's height does the band go, and with it the groove.
+- **Why it is dark:** first the wall's own slope in the light. It is turned toward the camera, so it mirrors little sky. The shade (`shade`, `side`) comes on top.
+- **Why it is smooth:** `calm` and `fresh` take the ripples down to a tenth. With the ripples back and the slope left, they are a row of ticks.
+- **Why it is a rope:** two exact edges, and the same thickness all along. The groove widens by 0.9 m/s on each side as it ages, and that makes up for its getting shallower.
+- **Not the cause:** the lip, the edge's light and the foam. The foam only looked like paint on a pipe. With all the rest off together the rope is all but gone.
+
+## The change
+For a low camera, by the age of the cut: the light sees 0.15 of the wall's slope, no shade, all ripples (whole at 0.12 s); the edges wander by up to 0.2 m; 0.3 of the depth is left after 0.3 s.
+The wave of the edges hangs on the moment a place was cut, so it goes along with the water.
+
+Whole while the camera stands up to 9 degrees over the groove, none from 14: the film's camera 4, the side view 7, the front view 18, behind 33. One number a camera, worked out beside the triangles' choice. The groove's law, the foam engine's own copy of it and the ride are untouched.
+
+**Cost:** no texture sample, draw call or triangle more. In the pixels and points of the groove, three sines and two smooth steps for each piece looked at, up to five times a pixel. Not timed.
+
+## Checked
+- Off: the film's three stills are the same as those of the version before, to the last point.
+- On, front view and behind, hard turns on Medium and Big: at most 11 grey levels apart, nothing to be seen.
+- On, front view while the surfer climbs high (Big, 11.5 s): the camera is low then and part of the change shows. A pale stick on the far wall is broken up.
+- In motion, the film's camera, half a second in calm water and eight pictures in a row between patches of foam (Big): no flicker, crawl or jump by eye.
+
+## Tried and dropped
+- By age alone, for every camera: it wiped the groove out of the front view too.
+- Slope and shade at a third, from 0.35 s: the rope only grew paler.
+- The whole depth kept: the wall stayed as thick as before, with ticks.
+
+## Left
+- The first metre behind the tail is still a short clear, teal piece where no foam lies.
+
+# The groove on the steep wall
+
+26 December 2026, with `?boardGroove=on` and `?canyonFace=steep`. No switch of its own. Drawing only: `src/scene/water/grooveOnWall.ts`.
+
+## The fault
+No groove was drawn where a strip of the steep wall lay, some 40 by 33 m, and a strip's edge moves on in steps of 2 m.
+So the whole groove, its foam and its white line came or went from one picture to the next: on Big between steps 1892 and 1893 of the film's ride, on Medium between 1004 and 1005 of `m2w8c.surf0.2-60-3-r2`.
+A surfer on the wall itself, where the turn at the top is, never had one.
+
+## The change
+The fine patch round the board is drawn on the wall too, and the strip gives way under it as the sea's grids do.
+
+- **Where it lies:** on the sea's own places, each point put where the wall puts that water (`SteepMap`). Its lines stand evenly to the rim there, and at least every second one is drawn.
+- **How the cut is measured:** in the wall's plane, from a slope of 0.6 on and wholly from 1. The way from a slice to a place is the one in space turned level with the wall. Beside the wall nothing changes.
+- **How a mark drifts:** with the sea's own water, as the wall's foam does, and it is drawn where the wall has that water now.
+- **The splash's pieces** in the groove follow the same measure.
+
+## Faults met on the way, and their causes
+- **Upright curtains with a saw for an edge** (old groove): the way was counted in the sea's own metres, which the wall draws together; and marks drifted along the drawn wall, so two marks 5 cm apart stood 30 cm apart in height.
+- **Teeth in the older trail from the low camera:** the wandering edges of `?grooveWall=broken`. That camera sees a trail on the water edge on, but on the wall face on. The wander goes as the wall gets steep; the rest of `broken` stays.
+- **Spikes in the groove's foam:** its edge goes in and out by a share of the groove's width. On the wall by 0.1 m at most.
+- **Stripes at the wall's foot:** triangles of a metre stood up to a decimetre over the hollow. Hence the evenly spaced lines.
+- **A tone darker than the strip, with a stepped rim:** the patch told the light in the wave its height on the wall, the strip tells the sea's own. The values now stand before that light is worked out.
+- **A fan of folded triangles at the crest:** the cut went in square to the water, and the crest's shoulder is tighter than the groove is deep. The direction is taken over 0.8 m to each side.
+
+## Cost
+Read in the page with 29 slices on a loaded machine: 0.08 to 0.10 ms a picture on the wall, 0.01 beside it. The patch has about 3,860 points and 7,480 triangles on the wall, 1,060 and 1,990 before. The graphics card's part is not timed.
+
+## Checked
+- **Wall off:** the text of all 396 water, foam and splash programs is the same as before this change, to the last letter, with the groove and without it.
+- **Wall on, groove off:** of the programs only the splash's two differ. Its pieces now lie on the wall as it is drawn.
+- **The two moments:** eight pictures in a row on Medium (1001 to 1008) and Big (1889 to 1896), the channel's camera and the game's: the trail is there in all of them.
+- **A surfer on the wall** (a found ride of the turn at the top): eight in a row, from low in front and from the game's camera. At the foot of the wall and ahead of the nose nothing shows that is not there without the groove.
+- **The ride:** board's place, speed and tilt the same to the last digit over 169 steps, with 29 slices and with none.
+
+
+## Left
+- Where the groove crosses the crest, a hump of about 10 cm stands beside the cut, with a few thin lines on it from the low camera, close up.
+- The older trail is pale and torn on the wall, and mostly under the splash.
+- **Not from this change:** single stretched pieces of the splash stand on the wall as thin white strokes for a picture or two. They are in the pictures without the groove, and in a film from before this change.

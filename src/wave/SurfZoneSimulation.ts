@@ -749,6 +749,16 @@ export interface SurfZoneConfig {
    */
   climbWater?: 'board';
   /**
+   * 'on': after a fall the get-up button swims up too while the head is under (`RideSessionOptions.fallUp`, `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`). Every spot. The
+   * `?fallUp=on` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  fallUp?: 'on';
+  /**
+   * 'muscles': the fallen body has muscles and limbs of their own size in the water (`RideSessionOptions.fallBody`, the same design, step 3). Every spot. The
+   * `?fallBody=muscles` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  fallBody?: 'muscles';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */
@@ -1286,6 +1296,14 @@ export interface SurfZoneConfig {
    * Absent: as before. Online rooms pin it absent.
    */
   boardGroove?: 'on';
+  /** That groove for a low camera, its older wall broken up (`?grooveWall=broken`, `src/scene/water/grooveWall.ts`). Drawn only. Absent: as before. Online rooms pin it absent. */
+  grooveWall?: 'broken';
+  /**
+   * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
+   * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
+   * felt water are untouched. Absent: as before. Online rooms pin it absent.
+   */
+  boardSplash?: 'engine';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**

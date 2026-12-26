@@ -58,6 +58,11 @@ export interface WaterSample {
    */
   lensShare?: number;
   /**
+   * In a roller lens, how much slower its water rises than `flowY` says, m/s: `flowY` is the rise of the water below, and the lens's, running faster
+   * down the surface's slope, goes along the surface. Read by a fallen body with muscles alone (`SurfWaterBodyField`).
+   */
+  lensRise?: number;
+  /**
    * In a roller lens's footprint, at any depth (S3): the lens's own water velocity along the shore and across it,
    * ū + g·(c·n̂ − ū), m/s, and its scale g. Absent outside a lens's footprint, and wherever the water has none.
    */
@@ -119,7 +124,7 @@ export function createWaterSample(): WaterSample {
     surfaceY: 0, stillDepth: 0, waterDepth: 0, bedY: -Infinity, wet: false, outsideDomain: false, slopeX: 0, slopeZ: 0,
     normalX: 0, normalY: 1, normalZ: 0, flowX: 0, flowY: 0, flowZ: 0, flowAccelX: undefined, flowAccelY: undefined, flowAccelZ: undefined,
     regime: 'outside', breaking: 0, voidFraction: 0, turbulence: 0,
-    bedNormalX: 0, bedNormalY: 1, bedNormalZ: 0, bedMaterial: 'sand', lensShare: undefined, lensFlowX: undefined, lensFlowZ: undefined, lensScale: undefined, lensThickness: undefined, lensReach: undefined, lensSpeedX: undefined, lensSpeedZ: undefined, lensGrip: undefined,
+    bedNormalX: 0, bedNormalY: 1, bedNormalZ: 0, bedMaterial: 'sand', lensShare: undefined, lensRise: undefined, lensFlowX: undefined, lensFlowZ: undefined, lensScale: undefined, lensThickness: undefined, lensReach: undefined, lensSpeedX: undefined, lensSpeedZ: undefined, lensGrip: undefined,
     waterFloorY: undefined, ceilingY: undefined, ceilingTopY: undefined, covered: undefined, clearance: undefined, tube: undefined,
   };
 }

@@ -1,4 +1,5 @@
-import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
+import { Color, CustomBlending, OneFactor, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, ZeroFactor, type MeshStandardMaterial } from 'three';
+import { devParam } from '../../devTools';
 import { applyHairCards } from './hairStrands';
 import { skinDetail } from './skinDetail';
 import { surfPrint } from './surfPrint';
@@ -12,6 +13,29 @@ export interface OutfitColors {
 
 /** Black neoprene with a teal yoke; coral swimwear. */
 export const DEFAULT_COLORS: OutfitColors = { suit: new Color('#121417'), accent: new Color('#1f6f78'), bottoms: new Color('#c8553d') };
+
+/**
+ * `?wetLook=once`: a wet surfer mirrors the sky once, in the film of water. Without it the skin and the cloth under the film mirror it
+ * as well, as if they stood in air: a black suit comes out of the sea silver, and wet skin has a pale veil. Off, the programs are as
+ * they were, byte for byte.
+ */
+export function wetLookOnce(search?: string): boolean {
+  return devParam('wetLook', search) === 'once';
+}
+
+/**
+ * What the surface under a film of water keeps of its own mirror. Between water and skin or neoprene (n 1.33 and 1.5) there is hardly
+ * one: 0.0036 of the light at right angles, 0.09 of what the same surface throws back in air. Dry (`wet` 0) it is a factor of 1.
+ * `film` is how much of the surface has the film: where the water breaks up, the surface keeps its mirror.
+ */
+const underFilm = (film: string) => `
+              float underWater = mix(1.0, 0.09, ${film});
+              material.specularColor *= underWater;
+              material.specularColorBlended *= underWater;
+              material.specularF90 *= underWater;`;
+/** After these lines the film of water is on: over all of a surfer, and in runs over the rebuilt surfers' skin. */
+const FILM_ON = 'material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));';
+const RUNS_ON = 'material.clearcoatRoughness += bareWet * (0.18 - 0.12 * runs);';
 
 /** The woven outer layer scatters highlights more broadly than wet skin. */
 const FABRIC_ROUGHNESS = 0.53;
@@ -150,7 +174,7 @@ const garmentRelief = (shell: boolean) => `
 // RG: tangent slopes, B: roughness, A: luminance and occlusion, centred at 128.
 let fabricMap: Texture | undefined;
 let fabricReady: Promise<void> | undefined;
-function stretchFabric(): Texture {
+export function stretchFabric(): Texture {
   if (fabricMap) return fabricMap;
   const url = new URL('./stretch-fabric.webp', import.meta.url).href;
   if (typeof document === 'undefined') return fabricMap = new Texture();
@@ -170,10 +194,11 @@ export async function waitForFabric(): Promise<void> {
 }
 
 export type SurfaceRole = 'skin' | 'cards' | 'eyes';
-type Portrait = 'surfer1' | 'surfer2' | 'kai' | 'default';
+/** `new`: the rebuilt surfers, whose skin, face and eyes are in their own pictures: nothing is painted here at places of a face. */
+type Portrait = 'surfer1' | 'surfer2' | 'kai' | 'default' | 'new';
 const irisColors = {
   default: 'vec3(0.54, 0.32, 0.17)', kai: 'vec3(0.31, 0.41, 0.34)',
-  surfer1: 'vec3(0.84, 0.40, 0.19)', surfer2: 'vec3(0.52, 0.68, 0.51)',
+  surfer1: 'vec3(0.84, 0.40, 0.19)', surfer2: 'vec3(0.52, 0.68, 0.51)', new: '',
 };
 
 /**
@@ -188,9 +213,11 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     roughnessMap: source.roughnessMap, color: source.color.clone(),
   });
   if (role === 'skin') {
+    if (source.userData.skinMask) material.userData.skinMask = true;
     if (portrait === 'kai') material.color.multiply(new Color('#f6daca'));
     if (portrait === 'surfer1') material.color.multiply(new Color(1.54, 1.72, 1.58));
     if (portrait === 'surfer2') material.color.multiply(new Color(0.82, 0.611, 0.426));
+    if (portrait === 'new' && !source.map) material.color.set('#bf8a68');
     material.roughness = 0.58;
     // A thin water film catches the sky above the skin's broad, rough response.
     material.clearcoat = tied ? 0.14 : 0.24;
@@ -199,6 +226,30 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
     const style = strandStyles[source.name];
+    if (style?.baked) {
+      // The mesh's tangent runs along the hair, so the strands of the normal
+      // map and the band of light across the locks follow every wave of it.
+      material.roughness = 0.50;
+      material.anisotropy = 0.62;
+      material.anisotropyRotation = Math.PI / 2;
+      material.specularIntensity = style.specular;
+      material.clearcoat = 0.05;
+      material.clearcoatRoughness = 0.4;
+      // Solid but for the tiles of fine loose hairs at the foot of its texture.
+      material.alphaTest = 0.35;
+      material.alphaToCoverage = true;
+      // A hair's alpha says how many samples it covers. Left in the canvas it made the picture itself see-through there: the page's
+      // or the viewer's white shone through as golden dots. The colour replaces, the alpha only adds up to a full one.
+      material.blending = CustomBlending;
+      material.blendSrc = OneFactor;
+      material.blendDst = ZeroFactor;
+      material.blendSrcAlpha = OneFactor;
+      material.blendDstAlpha = OneFactor;
+      // Single hairs beside the head are seen aslant: from the smaller copies of the picture only dots of them would be left.
+      if (style.singles && material.map) material.map.anisotropy = 8;
+      material.userData.underWater = new Color(0.43, 0.39, 0.36);
+      return hairFinish(material, true);
+    }
     if (style) {
       // Its colour is in its shader only: the see-through layer (`water/seeThrough.ts`) draws it wet, between root and tip.
       material.userData.underWater = new Color(...style.root).lerp(new Color(...style.tip), 0.28).multiply(new Color(0.43, 0.39, 0.36));
@@ -308,6 +359,29 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
         `);
       };
     }
+  } else if (portrait === 'new') {
+    // The eye's own picture, seen from the front: a wet ball in the shade of its lids.
+    material.roughness = 0.3;
+    material.clearcoat = 0.8;
+    material.clearcoatRoughness = 0.06;
+    material.customProgramCacheKey = () => 'eyes-new';
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        #ifdef USE_MAP
+          vec2 eye = vec2(2.0, -2.0) * vMapUv + vec2(-1.0, 1.0);
+          // A brown iris keeps its colour, or the sky in the wet eye turns it grey.
+          float brown = smoothstep(1.4, 2.0, diffuseColor.r / max(diffuseColor.g, 0.0001));
+          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, mix(0.62, 1.0, brown));
+          float ring = length(eye);
+          // The whites are warm, not paper; a dark iris still shows its brown in the light.
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.93, 0.85), smoothstep(0.49, 0.56, ring));
+          float iris = smoothstep(0.17, 0.24, ring) * (1.0 - smoothstep(0.44, 0.50, ring));
+          diffuseColor.rgb *= 1.0 + iris * 1.3 * (1.0 - smoothstep(0.03, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));
+          diffuseColor.rgb *= 1.0 - 0.62 * smoothstep(0.36, 0.47, ring) * (1.0 - smoothstep(0.50, 0.55, ring));
+          diffuseColor.rgb *= 0.86 * mix(1.0, 0.36, smoothstep(0.02, 0.52, eye.y)) * (1.0 - 0.42 * smoothstep(0.42, 0.86, length(eye)));
+        #endif
+      `);
+    };
   } else {
     material.roughness = 0.34;
     material.clearcoat = tied ? 0.22 : 0.65;
@@ -344,11 +418,25 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
   return material;
 }
 
+/** The rebuilt surfers' lashes: hairs of a third of a millimetre. Thinner than a pixel they fade, and the line painted on the lid is left. */
+export function lashMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
+  // Dark hairs too thin to mirror the sky.
+  const material = Object.assign(source.clone(), { envMapIntensity: 0.25, roughness: 1, transparent: true, depthWrite: false });
+  material.customProgramCacheKey = () => 'lashes-new';
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      float pixel = max(abs(dFdx(vViewPosition.x)), 1e-7);
+      diffuseColor.a *= smoothstep(0.8, 2.2, 0.00034 / pixel);
+      if (diffuseColor.a < 0.02) discard;`);
+  };
+  return material;
+}
+
 /** Dry hair scatters light, saturated locks darken and catch narrow highlights.
  * The uniform volume follows the actual cut, including the moving tips. */
-function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
+export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
   const before = material.onBeforeCompile;
-  const tied = strandStyles[material.name]?.tied;
+  const { tied, baked } = strandStyles[material.name] ?? {};
   material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
@@ -364,6 +452,27 @@ function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
             material.clearcoat = mix(0.025, ${tied ? 0.052 : layered ? 0.11 : 0.32}, soaked * soaked);
           material.clearcoatRoughness = mix(0.48, ${layered ? 0.33 : 0.19}, soaked);
         #endif`);
+    // The single hairs at the hairline read the foot of the baked texture (`FOOT` in hairpaint.py). Thinner than a pixel they fade
+    // instead of breaking up into dots, and they do not shine: single bright pixels glitter.
+    if (baked) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <alphatest_fragment>', `float single = 0.0;
+        #ifdef USE_MAP
+          single = step(0.9302, vMapUv.y);
+        #endif
+        if (single > 0.5) {
+          diffuseColor.a = smoothstep(0.24, 0.85, diffuseColor.a);
+          if (diffuseColor.a < 0.02) discard;
+        } else {
+          #include <alphatest_fragment>
+        }`)
+      .replace('#include <lights_fragment_begin>', `if (single > 0.5) {
+          material.specularColor = material.specularColorBlended = vec3(0.0);
+          material.specularF90 = 0.0;
+          #ifdef USE_CLEARCOAT
+            material.clearcoat = 0.0;
+          #endif
+        }
+        #include <lights_fragment_begin>`);
   };
   return material;
 }
@@ -375,6 +484,9 @@ function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
  */
 export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColors, eyeCentre = new Vector3(), portrait: Portrait = 'default'): MeshPhysicalMaterial {
   const tied = portrait === 'surfer1' || portrait === 'surfer2';
+  const rebuilt = portrait === 'new';
+  // Dark skin is darker than fair brows: there the picture itself says where hair lies on the skin.
+  const masked = rebuilt && material.userData.skinMask === true;
   // Use Three's tangent frame on the body's UVs, keeping any authored skin normal.
   const shell = material.name === 'Human.surfwear';
   const weave = stretchFabric();
@@ -382,11 +494,12 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
   const hasSkinNormal = material.normalMap !== weave;
   const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() }, uRashGuard: { value: false }, uZipJacket: { value: false } };
   material.userData.outfit = uniforms;
+  const once = wetLookOnce();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uEyeCentre = { value: eyeCentre };
     shader.uniforms.uWeave = { value: weave };
-    if (tied && !shell) shader.uniforms.uSkin = { value: skinDetail() };
+    if (rebuilt || tied && !shell) shader.uniforms.uSkin = { value: skinDetail() };
     if (tied) shader.uniforms.uPrint = { value: surfPrint() };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 outfitCoverage;\nuniform vec3 uEyeCentre;\nvarying vec3 vFace;\nvarying vec4 vCoverage;')
@@ -428,7 +541,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         // Millimetres in the bind pose, relative to each avatar's eye line.
         // Fine skin breakup fades away once a pixel covers several millimetres.
         float skinDetail = 1.0 - smoothstep(0.6, 3.8, length(fwidth(vFace.xy)));
-        if (vFace.y > -130.0 && vFace.z > -60.0 && skinDetail > 0.0) {
+        ${portrait === 'new' ? '' : `if (vFace.y > -130.0 && vFace.z > -60.0 && skinDetail > 0.0) {
           vec2 face = vec2(abs(vFace.x), vFace.y);
           float grain = fract(52.982 * fract(dot(floor(vFace.xy * 1.65),vec2(0.06711,0.00584))));
           float cheek = 1.0 - smoothstep(3.0, 29.0, length((face - vec2(44.0,-25.0)) * vec2(0.82,1.14)));
@@ -497,8 +610,28 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             tone *= 1.0 - cheek * 0.30 * smoothstep(0.91,0.995,grain);
           ` : ''}
           diffuseColor.rgb *= mix(vec3(1.0), tone, skinDetail * smoothstep(-60.0,-28.0,vFace.z));
-        }
+        }`}
         float fabric = garmentA + garmentB;
+        ${rebuilt ? `
+          // Skin deep under the shorts is as dark as their inside while they are worn (SkinnedSurfer, setOutfit).
+          float under = clamp(vCoverage.w - 1.0, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.013, 0.015), under);
+          ${masked ? 'diffuseColor.a = mix(diffuseColor.a, 0.2, under);' : ''}
+          // The skin's own picture holds everything that sits at a place of the body; here only its finest grain, near.
+          vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
+          float detailFade = (1.0 - fabric) * (1.0 - smoothstep(1.0, 4.5, length(fwidth(vFace))));
+          vec4 micro = texture2D(uSkin, skinUV / 92.0);
+          vec2 pores = (micro.rg - 0.5) * detailFade * 2.0;
+          diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
+          // Brows, beard and lashes, ${masked ? "by the picture's fourth channel (`skin.py`)" : 'by how dark the picture is there'}.
+          float bristle = (1.0 - ${masked ? 'smoothstep(0.62, 0.97, diffuseColor.a)' : 'smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
+          float hairy = (1.0 - ${masked ? 'smoothstep(0.55, 0.85, diffuseColor.a)' : 'smoothstep(0.07, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
+          // Inside the nostrils and between the lips: no sky and no wet shine.
+          float hole = (1.0 - ${masked ? 'smoothstep(0.22, 0.42, diffuseColor.a)' : 'smoothstep(0.019, 0.030, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
+          #ifdef OCEAN_CONTACT
+            diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
+          #endif
+        ` : ''}
         ${tied ? `
           // Skin grain in millimetres. Fade the tiny specular highlights
           // before the pores fall below a pixel, including in profile.
@@ -573,6 +706,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           float faceSheen = (0.046 + 0.057 * tZone) * smoothstep(-118.0, -76.0, vFace.y);
           roughnessFactor += 0.052 * pores.y - 0.058 * lowerLeg - 0.038 * knee - faceSheen;
         ` : ''}
+        ${rebuilt ? 'roughnessFactor += 0.07 * pores.y + 0.16 * bristle - 0.05 * (1.0 - smoothstep(9.0, 34.0, abs(vFace.x))) * smoothstep(-95.0, -60.0, vFace.y) * (1.0 - bristle);' : ''}
         if (uRashGuard) clothRoughness += 0.095;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);
         #ifdef OCEAN_CONTACT
@@ -590,8 +724,12 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           vec3 relief = dFdx(foldHeight) * rx + dFdy(foldHeight) * ry;
           normal = normalize(normal - sign(det) * relief / max(abs(det), 1e-10));
         ` : ''}
+        ${rebuilt ? `
+          // The wetsuit lies over the skin's small forms.
+          normal = normalize(mix(normal, normalize(nonPerturbedNormal + tbn * vec3(weave.xy, 0.0)), 0.85 * fabric));
+        ` : ''}
         #ifdef OCEAN_CONTACT
-          normal = normalize(normal + tbn * vec3(radial * bead * 1.7, 0.0));
+          normal = normalize(normal + tbn * vec3(radial * bead * ${rebuilt ? '(0.35 + 1.35 * fabric)' : '1.7'}, 0.0));
         #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         ${tied && !shell ? `
@@ -600,6 +738,14 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           float rim = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
           float wrap = (1.0 - fabric) * (0.14 + 0.33 * rim * rim);
           reflectedLight.indirectDiffuse *= 1.0 + wrap * vec3(1.0, 0.58, 0.31);
+        ` : ''}
+        ${rebuilt ? `
+          // Light goes a little way through living skin: the edge of the sun's shadow is warm, and the dark side less grey.
+          float bare = (1.0 - fabric) * (1.0 - bristle);
+          float sunlit = dot(reflectedLight.directDiffuse, vec3(0.33)) / max(dot(material.diffuseColor, vec3(0.33)), 0.01);
+          reflectedLight.directDiffuse *= mix(vec3(1.0), mix(vec3(1.32, 0.94, 0.84), vec3(1.0), smoothstep(0.05, 0.55, sunlit)), bare);
+          float rim = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
+          reflectedLight.indirectDiffuse *= 1.0 + bare * (0.10 + 0.22 * rim * rim) * vec3(1.0, 0.55, 0.36);
         ` : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
@@ -611,6 +757,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             clamp(0.26 + 0.38 * weave.b + 0.06 * side - 0.07 * seam, 0.16, 0.42), garmentA);
           material.clearcoat *= 1.0 - 0.65 * garmentB;
           material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, garmentB);
+          ${rebuilt ? 'clearcoatNormal = normalize(mix(clearcoatNormal, nonPerturbedNormal, 0.9 * fabric));' : ''}
           #ifdef OCEAN_CONTACT
             material.clearcoat = clamp(0.045 + material.clearcoat * wet + 0.28 * surfaceFilm + 0.24 * bead, 0.0, 0.89);
             material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));
@@ -618,14 +765,40 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
               material.clearcoat *= 1.0 - 0.37 * wet;
               material.clearcoatRoughness += 0.09 * wet;
             ` : ''}
+            ${rebuilt ? `
+              // Water runs off skin in sheets and breaks up: no closed varnish.
+              vec2 sheet = skinUV * vec2(1.0, 0.45) / 13.0;
+              vec2 low = floor(sheet), part = smoothstep(0.0, 1.0, fract(sheet));
+              vec4 corner = fract(sin(vec4(dot(low, vec2(12.99, 78.23)), dot(low + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(low + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(low + 1.0, vec2(12.99, 78.23)))) * 4371.5);
+              float runs = mix(mix(corner.x, corner.y, part.x), mix(corner.z, corner.w, part.x), part.y);
+              float bareWet = wet * (1.0 - fabric);
+              material.clearcoat *= 1.0 - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs));
+              material.clearcoatRoughness += bareWet * (0.18 - 0.12 * runs);
+            ` : ''}
           #endif
           if (uRashGuard) {
             material.clearcoat *= 1.0 - 0.59 * fabric;
             material.clearcoatRoughness = max(material.clearcoatRoughness, 0.46 * fabric);
           }
-        #endif`);
+        #endif
+        ${rebuilt ? `
+          material.specularColor *= 1.0 - hole;
+          material.specularColorBlended *= 1.0 - hole;
+          material.specularF90 *= 1.0 - hole;
+          #ifdef USE_CLEARCOAT
+            material.clearcoat *= 1.0 - hole;
+            // Hair breaks the film of water up: brows and beard don't take the wet skin's shine.
+            material.clearcoat *= 1.0 - hairy;
+          #endif
+          material.specularColorBlended *= 1.0 - 0.94 * hairy;
+          material.specularF90 *= 1.0 - 0.94 * hairy;
+        ` : ''}`);
+    if (once) {
+      const [on, film] = rebuilt ? [RUNS_ON, 'wet - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs))'] : [FILM_ON, 'wet'];
+      shader.fragmentShader = shader.fragmentShader.replace(on, () => on + underFilm(film));
+    }
   };
-  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}`;
+  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}${masked ? '-masked' : ""}-${shell}${once ? '-once' : ''}`;
   material.needsUpdate = true;
   return material;
 }
