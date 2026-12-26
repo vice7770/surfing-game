@@ -27,6 +27,9 @@ const BEFORE = `(() => {
   const H = window.__hold = { on: false, waiting: [], texts: new Set() };
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (callback) => (H.on ? (H.waiting.push(callback), 0) : raf((time) => { if (H.on) H.waiting.push(callback); else callback(time); }));
+  // The programs a run of pictures draws with: three.js keeps a material's older ones too, so "alive" is not "drawn".
+  const use = WebGL2RenderingContext.prototype.useProgram;
+  WebGL2RenderingContext.prototype.useProgram = function (program) { if (program) H.used?.add(program); return use.call(this, program); };
   const source = WebGL2RenderingContext.prototype.shaderSource;
   WebGL2RenderingContext.prototype.shaderSource = function (shader, text) { H.texts.add(text); return source.call(this, shader, text); };
 })();`;
@@ -42,6 +45,8 @@ const IN_PAGE = String.raw`(() => {
   H.picture = () => { clock += 1000 / 60; for (const f of H.waiting.splice(0)) f(clock); };
   H.step = async () => { const host = mode.host, shown = host.snapshot, from = performance.now(); do { H.picture(); while ((host.inFlight || host.pending > 0) && performance.now() - from < 5000) await rest(); } while (host.snapshot === shown && performance.now() - from < 5000); };
   H.until = async (second) => { while (H.at() < Math.round(second * 60)) await H.step(); return H.at() / 60; };
+  // The texts of what is drawn in the next pictures, once each.
+  H.drawn = async (ms = 1500) => { H.used = new Set(); await new Promise((done) => setTimeout(done, ms)); const used = H.used, gl = R.getContext(); H.used = undefined; return [...new Set([...used].flatMap((p) => (gl.isProgram(p) ? gl.getAttachedShaders(p).map((s) => gl.getShaderSource(s)) : [])))]; };
   // The camera the game draws with: the last picture's of the scene with the most in it.
   H.camera = () => { H.log = []; H.picture(); const last = [...H.log].reverse().find((p) => p.scene.children.length > 3); H.log = null; return last?.camera; };
   H.shot = (camera, type = 'image/png', quality) => { D.renderView(camera); return R.domElement.toDataURL(type, quality); };
@@ -100,14 +105,19 @@ export async function serve(dir) {
 }
 
 /** The page at its menu, with an arm's settings and address ({ preset, graphics, address }). */
-export async function openMenu(server, arm, { port = 9790, width = 1440, height = 810 } = {}) {
+export async function openMenu(server, arm, { port = 9790, width = 1440, height = 810, sameSea = false } = {}) {
   const page = await launch({ url: `${server.origin}build.json`, width, height, port, args: ['--mute-audio', '--headless=new', '--force-device-scale-factor=2', '--hide-scrollbars'] });
   // A tool that is stopped takes its own browser with it, or that would go on playing beside everybody's measurements.
   for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(event, () => { void page.close().finally(() => process.exit(1)); });
+  // Its folder may still be busy when the browser is gone: not this tool's end.
+  const close = page.close;
+  page.close = async () => { try { await close(); } catch (error) { console.log(`(the browser's folder stays: ${error.code})`); } };
   page.said = [];
   page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => page.said.push(`exception: ${e.exception?.description ?? e.text}`.slice(0, 300)));
   page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error' || type === 'warning') page.said.push(`${type}: ${args.map((a) => a.value ?? a.description ?? '').join(' ')}`.slice(0, 300)); });
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: BEFORE });
+  // High and Ultra make a sea of 64 waves where the page sees WebGPU, another sea than Medium's 24. `sameSea`: as on a browser without it, so both draw one sea.
+  if (sameSea) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true });" });
   await page.eval(`localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settingsOf(arm)))}); location.href = ${JSON.stringify(`${server.origin}?diagnostics&${arm.address.replace(/^\?/, '')}`)}; true`).catch(() => {});
   await sleep(1200);
   await page.waitFor(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 180000);

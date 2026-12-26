@@ -1,4 +1,4 @@
-// The light's parts taken out one by one in the running page (dev only): run by the M1's `moments.mjs --script=parts.js`, whose arm then names the tests of `arms-parts.mjs`.
+// The light's parts taken out one by one in the running page (dev only): run by the M1's `moments.mjs --script=parts.js`, whose arms and tests are `arms-parts.json`.
 // `H.water(name, edit)`: one change of the text of every program that carries the big-wave light (tank, wall, calm tiles, edge band, far sea); undone by the function it gives back.
 if (!H.water) {
   const seen = new Set(), lit = new Set();
@@ -25,11 +25,11 @@ if (!H.water) {
   D.renderView(H.camera);
   const again = () => { for (const m of lit) m.needsUpdate = true; };
   H.water = (name, edit) => { change = edit; label = `#${name}`; H.changed = 0; again(); return () => { change = undefined; label = ''; again(); }; };
-  // The programs' texts, as they are and with the change: how many of them it reached.
-  H.reach = (test) => { const undo = test(); D.renderView(H.camera); const n = H.changed; undo(); D.renderView(H.camera); return n; };
   const text = (from, to, part = 'fragmentShader') => (s) => { s[part] = s[part].split(from).join(to); };
-  const both = (...edits) => (s) => { for (const e of edits) e(s); };
-  const map = () => { for (const m of lit) { const u = R.properties?.get?.(m)?.uniforms; if (u?.moodRippleTile) return u.moodRippleTile.value; } return undefined; };
+  // How finely the ripple map is read along a flat view: a value of the map itself, so no program changes.
+  let map;
+  { const change_ = change; change = (shader) => { map ??= shader.uniforms.moodRippleTile?.value; }; label = '#map'; again(); D.renderView(H.camera); change = change_; label = ''; again(); D.renderView(H.camera); }
+  H.sharp = (n) => { const was = map.anisotropy; map.anisotropy = n; map.needsUpdate = true; return () => { map.anisotropy = was; map.needsUpdate = true; }; };
   H.parts_ = {
     'one phase of the ripples': () => H.water('phase', (s) => { s.fragmentShader = s.fragmentShader.replace(/vec4 y = textureGrad\([^;]*;/, 'vec4 y = x;'); }),
     'two ripple layers': () => H.water('two', text('for ( int k = 0; k < 3; k ++ )', 'for ( int k = 0; k < 2; k ++ )')),
@@ -41,4 +41,14 @@ if (!H.water) {
       s.vertexShader = s.vertexShader.replace(/moodCorner\( moodInto\( moodSlope \+ [^;]*;/, 'vMoodSunTilt = vMoodSun; vMoodBackTilt = vMoodBack;').replace('if ( moodPast < 0.0 )', 'if ( false )'); }),
   };
 }
-return Object.fromEntries(Object.entries(H.parts_).map(([name, test]) => [name, H.reach(test)]));
+// How many programs each part's change reached (0: it did nothing), and what the picture differs by at the most and in the mean, of 255.
+const whole = H.pixels(), reach = {};
+for (const [name, test] of [...Object.entries(H.parts_), ['anisotropy 2', () => H.sharp(2)]]) {
+  H.changed = 0;
+  const undo = test(), { most, mean } = H.differ(whole, H.pixels());
+  reach[name] = { programs: H.changed, most, mean };
+  undo();
+}
+reach['all as before'] = H.differ(whole, H.pixels()).any;
+reach.broken = R.info.programs.filter((p) => p.diagnostics && !p.diagnostics.runnable).length;
+return reach;

@@ -1,4 +1,4 @@
-import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { DataUtils, ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -8,7 +8,7 @@ import { SPOT_OPTICS } from '../waterOptics';
 import { applyFaceLightConfig, setFaceLight } from './faceLight';
 import { setGlitter } from './glitter';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './mediumLight';
-import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, THRIFT_WAYS, lightThriftSwitch, thriftKey } from './moodThrift';
+import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, THRIFT_WAYS, bakedRipples, lightThriftSwitch, thriftKey } from './moodThrift';
 import { applyWaterMoodConfig, moodRippleMap, onWaterMoodChange, setMoodThrift, setWaterMoodWanted, waterMood } from './waterMood';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
@@ -115,5 +115,38 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(map.version).toBe(version + 1);
     start(true);
     expect(map.anisotropy).toBe(MOOD_ANISOTROPY);
+  });
+
+  it('adds the three layers up in one map with `baked`, as steep as they are and closed on itself', () => {
+    const began = performance.now(), map = bakedRipples(moodRippleMap().image.data as Uint16Array, 256), took = performance.now() - began;
+    const { data, width } = map.image as unknown as { data: Uint16Array; width: number }, at = (i: number, j: number, c: number) => DataUtils.fromHalfFloat(data[4 * (((j + width) % width) * width + ((i + width) % width)) + c]);
+    let square = 0, second = 0, inside = 0, over = 0;
+    for (let k = 0; k < 40000; k += 1) {
+      const i = (k * 7919) % width, j = (k * 104729) % width;
+      square += at(i, j, 0) ** 2 + at(i, j, 1) ** 2;
+      second += at(i, j, 2) + at(i, j, 3);
+      inside += Math.abs(at(i + 1, j, 0) - at(i, j, 0));
+      over += Math.abs(at(width, j, 0) - at(width - 1, j, 0));
+    }
+    // A layer's slope is 0.1 an axis, so the three together 0.1 x sqrt(1 + 0.81 + 1), give or take what they share by chance.
+    expect(Math.sqrt(second / 80000) / (0.1 * Math.sqrt(2.81))).toBeGreaterThan(0.93);
+    expect(Math.sqrt(second / 80000) / (0.1 * Math.sqrt(2.81))).toBeLessThan(1.07);
+    expect(square).toBeGreaterThan(0.8 * second);
+    expect(square).toBeLessThan(second);
+    expect(over / inside).toBeLessThan(1.5);
+    expect(took).toBeLessThan(3000);
+    console.info(`the baked map took ${took.toFixed(0)} ms`);
+    map.dispose();
+
+    start(false);
+    const whole = programs();
+    setLightThrift('baked');
+    const baked = programs();
+    for (const part of ['sea', 'far'] as const) {
+      expect(baked[part].v).toBe(whole[part].v);
+      expect(whole[part].f.match(/textureGrad\( moodRippleTile/g)).toHaveLength(2);
+      expect(baked[part].f).not.toContain('layers[ layer ]');
+      expect(baked[part].f.match(/textureGrad\( moodRippleTile/g)).toHaveLength(3);
+    }
   });
 });

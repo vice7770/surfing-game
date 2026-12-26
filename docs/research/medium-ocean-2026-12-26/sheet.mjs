@@ -2,12 +2,15 @@
 //   node docs/research/medium-ocean-2026-12-26/sheet.mjs <sheet.json> <out.jpg> [--width=640] [--quality=90] [--port=9791]
 // sheet.json: { "columns": ["Medium today", …], "rows": [{ "name": "The ride", "files": ["a.png", …], "crop"?: [x, y, width, height] in the picture's own points }] }.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { launch } from '../../../scripts/browser/cdp.mjs';
 
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
 const [SHEET, OUT] = argv.filter((a) => !a.startsWith('--'));
 const { columns, rows } = JSON.parse(readFileSync(SHEET, 'utf8')), wide = Number(flags.width ?? 640);
-const page = await launch({ url: 'about:blank', width: 800, height: 600, port: Number(flags.port ?? 9791), args: ['--mute-audio', '--headless=new', '--force-device-scale-factor=1', '--hide-scrollbars'] });
+const server = createServer((_, answer) => answer.end('<!doctype html><title>sheet</title>'));
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const page = await launch({ url: `http://127.0.0.1:${server.address().port}/`, width: 800, height: 600, port: Number(flags.port ?? 9791), args: ['--mute-audio', '--headless=new', '--force-device-scale-factor=1', '--hide-scrollbars'] });
 try {
   await page.eval(`window.S = { rows: ${JSON.stringify(rows.map(({ name, crop }) => ({ name, crop, files: [] })))} }; true`);
   for (const [r, row] of rows.entries()) for (const [c, file] of row.files.entries()) await page.eval(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${readFileSync(file).toString('base64')}'; await i.decode(); S.rows[${r}].files[${c}] = i; return true; })()`);
@@ -24,5 +27,5 @@ try {
     return canvas.toDataURL('image/jpeg', ${Number(flags.quality ?? 90) / 100});
   })()`);
   writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64'));
-} finally { await page.close(); }
+} finally { await page.close(); server.close(); }
 process.exit(0);

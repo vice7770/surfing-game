@@ -4,7 +4,7 @@ import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
 import { faceLightOn, onFaceLightChange } from './faceLight';
 import { glitterMode, onGlitterChange } from './glitter';
-import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, thriftKey, thriftRewrite, type ThriftWay } from './moodThrift';
+import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, bakedRipples, thriftKey, thriftRewrite, type ThriftWay } from './moodThrift';
 import { withSteepLimbs } from './steepLimbs';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
@@ -65,7 +65,7 @@ export const waterMoodUniforms = {
   waterMoodSea: { value: new Vector3(0.23, 0.33, 0.41) },
   moodChop: { value: 0.7 },
   moodUnresolved: { value: new Vector2(0.0002, 0.0035) },
-  moodRippleTile: { get value() { return moodRippleMap(); } },
+  moodRippleTile: { get value() { return waterMood.thrift.includes('baked') ? bakedMap() : moodRippleMap(); } },
 };
 
 /** The game's uniforms the mood reads its own values for. */
@@ -152,7 +152,7 @@ export function setWaterMoodWanted(on: boolean): void {
 export function setMoodThrift(ways: readonly ThriftWay[]): void {
   if (waterMood.thrift.join() === ways.join()) return;
   waterMood.thrift = ways;
-  if (ripples) sharpen(ripples);
+  for (const map of [ripples, baked]) if (map) sharpen(map);
   if (waterMood.on) for (const listener of listeners) listener();
 }
 
@@ -394,7 +394,7 @@ const farLight = /* glsl */ `
     }`;
 
 const RIPPLE_SIZE = 256;
-let ripples: DataTexture | undefined;
+let ripples: DataTexture | undefined, baked: DataTexture | undefined;
 /**
  * The mood's ripple map, in the place of `rippleTexture` (the same four channels: slope along and across, their squares):
  * 140 waves of 5 to 60 to a tile, each octave as steep as the next. The game's map falls off with the wave's length, so
@@ -438,6 +438,14 @@ export function moodRippleMap(seed = 7): DataTexture {
   ripples.generateMipmaps = true; ripples.needsUpdate = true;
   sharpen(ripples);
   return ripples;
+}
+
+/** The three layers added up (`?lightThrift=baked`). */
+function bakedMap(): DataTexture {
+  if (baked) return baked;
+  baked = bakedRipples(moodRippleMap().image.data as Uint16Array, RIPPLE_SIZE);
+  sharpen(baked);
+  return baked;
 }
 
 /** How finely the map is read along a flat view: eight times, or as the level's thrift has it. */

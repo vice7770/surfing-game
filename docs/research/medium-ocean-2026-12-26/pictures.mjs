@@ -1,5 +1,6 @@
 // One arm of the comparison in pictures (dev only): the same seconds of the same sea at six places, each held picture with the light and, with --both, without it.
-//   node docs/research/medium-ocean-2026-12-26/pictures.mjs <build> <folder> --name=light --address=<file> [--add=&mediumLight=on] [--preset=medium] [--graphics={"nativePixelDensity":false}] [--both] [--waves=Medium] [--places=menu,lineup,dive,under,ride,crest,walk] [--at=177] [--ride-at=186] [--port=9790]
+//   node docs/research/medium-ocean-2026-12-26/pictures.mjs <build> <folder> --name=light --address=<file> [--add=&mediumLight=on] [--preset=medium] [--graphics={"nativePixelDensity":false}] [--both] [--sameSea] [--waves=Medium] [--places=menu,lineup,dive,under,ride,crest,walk] [--at=177] [--ride-at=186] [--port=9790]
+// `--sameSea`: High and Ultra over Medium's 24 waves (page.mjs).
 // `--both`: the row "Big-wave light" off for a second picture of the held moment (`<place>-<name>-off.png`): today's Medium.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -31,7 +32,7 @@ const shoot = async (place, eye = '') => {
 const end = async () => { const said = await complaints(page); if (said.length) { notes.said = [...(notes.said ?? []), ...said]; console.log('SAID', said.slice(0, 6)); } await page.close(); };
 try {
   if (places.some((p) => p !== 'walk')) {
-    page = await openMenu(server, arm, { port: Number(flags.port ?? 9790) });
+    page = await openMenu(server, arm, { port: Number(flags.port ?? 9790), sameSea: Boolean(flags.sameSea) });
     if (places.includes('menu')) { await sleep(1500); await hold(page); await inPage(page, 'return H.until(Math.ceil(H.at() / 60) + 2);'); await shoot('menu'); await letGo(page); }
     if (places.some((p) => ['lineup', 'dive', 'under', 'ride', 'crest'].includes(p))) {
       await go(page, 'ride', { waves: flags.waves ?? 'Medium' });
@@ -54,7 +55,7 @@ try {
     await end();
   }
   if (places.includes('walk')) {
-    page = await openMenu(server, arm, { port: Number(flags.port ?? 9790) });
+    page = await openMenu(server, arm, { port: Number(flags.port ?? 9790), sameSea: Boolean(flags.sameSea) });
     await go(page, 'walk', { waves: flags.waves ?? 'Medium' });
     await hold(page);
     await inPage(page, 'await H.step(); return H.until(Math.ceil(H.at() / 60) + 6);');
