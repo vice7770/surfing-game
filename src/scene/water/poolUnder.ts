@@ -1,4 +1,5 @@
 import { POOL_LEVEL } from './poolLight';
+import { PEELING_LIGHT } from './waterLight';
 import { WATER_MOOD } from './waterMood';
 
 /**
@@ -10,6 +11,8 @@ import { WATER_MOOD } from './waterMood';
  *   the same text on both branches. Only what they ask for the drawn water is the pool's: the machine's cross-section (`PoolLanes`).
  * - **How it is lit** (`withPoolLimbs`): the Canyon's `limbsAlone` in `steepLimbs.ts` (branch claude/steep-limbs, 26fb2966e, `?limbLight=once`),
  *   line for line and with its names. Once both are in one build, `withSteepLimbs( fragment, true )` takes its place.
+ *
+ * And the surface itself from below, for an eye under the water (`withPoolBelow`): the game's day.
  */
 const f = (value: number) => value.toFixed(6);
 
@@ -113,4 +116,37 @@ export function withPoolLimbs(fragment: string): string {
   out = once(out, foamSun, `${foamSun}\n  ${UNDER_ALL}`);
   out = once(out, SUN, `if ( ${LIT} ) ${LEVEL_SUN}\n  ${SUN}`);
   return once(out, SKY, `${SKY}\n  if ( ${LIT} ) ${levelSky()}`);
+}
+
+/** The game's day on the pool's surface from below, read there at 28.3 s on Big's first sea, as this light's curve shows it. */
+export const POOL_BELOW = {
+  /** The light on the water and on its foam from below, a share of white. */
+  light: [0.17, 0.225, 0.275],
+  /** What is left of this light's low sun, which stands behind the wave and shone on the wall from inside. */
+  sun: 0.3,
+} as const;
+const SHORE = 'mix( waterMoodShore.x, waterMoodShore.y, smoothstep( waterMoodShore.z, waterMoodShore.w, depth ) ) * waterDiffuseAttenuation';
+const SHORE_PARS = 'uniform vec4 waterMoodShore;';
+const BODY = 'vec3 waterBody = waterDeepReflectance;';
+const BODY_GAIN = 'waterBody * waterBodyGain';
+const LIGHTS_END = '#include <lights_fragment_end>';
+
+/**
+ * The big-wave light is for the water seen from above. From below the surface was black: only the dark lower half of its sky fell on it, where the day has
+ * the light the pale pool throws back (`applyPoolBounce`, `main.ts`); and the pool's floor, whose light the day's water carries, was lost on the way. For
+ * that side the water's colour is the day's again, and the light on it one colour.
+ */
+export function withPoolBelow(fragment: string): string {
+  for (const line of [SHORE, BODY_GAIN]) if (!fragment.includes(line)) throw new Error(`The pool's surface from below needs this line of the program: ${line}`);
+  let out = once(fragment, SHORE_PARS, `${SHORE_PARS}\nfloat poolSide = 1.0;`);
+  out = out.replaceAll(SHORE, `( poolSide < 0.0 ? 1.0 : ${SHORE.replace(' * waterDiffuse', ' ) * waterDiffuse')}`);
+  out = once(out, BODY, `poolSide = faceDirection;\n  ${BODY}`);
+  // The live foam's lace mixes it a second time.
+  out = out.replaceAll(BODY_GAIN, `waterBody * ( faceDirection < 0.0 ? ${PEELING_LIGHT.bodyGain.toFixed(1)} : waterBodyGain )`);
+  return once(out, LIGHTS_END, `if ( faceDirection < 0.0 ) {
+  irradiance = PI * vec3( ${POOL_BELOW.light.map(f).join(', ')} );
+  iblIrradiance = vec3( 0.0 );
+  reflectedLight.directDiffuse *= ${f(POOL_BELOW.sun)};
+}
+${LIGHTS_END}`);
 }

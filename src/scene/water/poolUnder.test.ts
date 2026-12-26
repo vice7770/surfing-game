@@ -9,7 +9,7 @@ import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { applyLookSwitches } from './lookSwitches';
 import { applyPoolLight } from './poolLight';
-import { withPoolLayer, withPoolLimbs } from './poolUnder';
+import { withPoolBelow, withPoolLayer, withPoolLimbs } from './poolUnder';
 import { FACE_SEARCH, SeeThroughLayer, bendBehindFace, bendPoint, layerVertex, layerVertexSmooth, type DrawnWater } from './seeThrough';
 import { applyWaterMoodConfig } from './waterMood';
 
@@ -137,5 +137,32 @@ describe('the surfer and the board seen through the wall of the Peeling tube (`?
     expect(compiled(water.mesh.material).fragment).not.toContain('steepLimb');
     water.dispose();
     expect(() => withPoolLimbs('waterSeeThroughProbe = vec4( seen, cover );')).toThrow('the foam\'s sun');
+  });
+
+  it('gives the surface seen from below the day\'s colours, and changes nothing on the side seen from above', () => {
+    for (const [looks, foam] of [[{ seeThrough: 'smooth', thinFoam: 'on' }, true], [{ seeThrough: 'smooth', thinFoam: 'on' }, false], [{}, false]] as const) {
+      applyLookSwitches(looks);
+      applyWaterMoodConfig({ waterMood: 'bold' });
+      const water = new WaterSurface(sea);
+      water.useSeeThrough({});
+      water.setLook('rich');
+      const canyon = compiled(water.mesh.material).fragment;
+      expect(canyon).not.toContain('poolSide');
+      water.setPoolWave(new PoolWave({ x: 20, z: -140 }, POOL_BARREL_FACES.big), 26);
+      water.setPoolFoam(foam);
+      const { fragment } = compiled(water.mesh.material);
+      const count = (piece: string) => fragment.split(piece).length - 1;
+      expect(count('float poolSide = 1.0;')).toBe(1);
+      expect(fragment.indexOf('poolSide = faceDirection;')).toBeLessThan(fragment.indexOf('waterBody = waterBodyReflectance'));
+      // Every reading of the bed's light, and no other line, asks which side it is.
+      expect(count('( poolSide < 0.0 ? 1.0 : mix( waterMoodShore.x,')).toBe(canyon.split('mix( waterMoodShore.x,').length - 1);
+      // The live foam's lace mixes the water's colour a second time.
+      expect(count('waterBody * ( faceDirection < 0.0 ? 2.0 : waterBodyGain )')).toBe(foam ? 2 : 1);
+      expect(count('waterBody * waterBodyGain')).toBe(0);
+      const last = fragment.slice(fragment.lastIndexOf('if ( faceDirection < 0.0 ) {'), fragment.indexOf('#include <lights_fragment_end>'));
+      expect(last).toMatch(/^if \( faceDirection < 0\.0 \) \{\n {2}irradiance = PI \* vec3\([^;]+;\n {2}iblIrradiance = vec3\( 0\.0 \);\n {2}reflectedLight\.directDiffuse \*= 0\.300000;\n\}\n$/);
+      water.dispose();
+    }
+    expect(() => withPoolBelow('void main() {}')).toThrow('from below');
   });
 });

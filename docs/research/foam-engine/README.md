@@ -458,6 +458,16 @@ What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is 
   That guard left the point the camera follows jumping from the board to the body, half a metre in one picture. At the first ride's fall
   the picture changed by 19.9 of 255 in one step (8 to 10 is usual there); now nothing stands out. Without the switch the pool's camera is as it was.
 
+Under the water and through it, with the new light (`poolUnder.ts`):
+
+- **The tail and the back leg in the wall** were bent out of shape and green. The page's metre-wide map misses this crest by up to 20 cm, and
+  their light, worked out already, was lit a second time as water. Now they stand under the wave the pool draws, are lifted square to the
+  face where the line of sight leaves it, and are lit once. At the two filmed moments (27.5 and 27.83 s, 8 to 35 cm behind the face) a point is
+  shown within 0.05 degrees of the exact bent ray; before, up to more than half a degree beside it. Both cures come from the Canyon's steep wall.
+- **The surface seen from below** was almost black and has the day's blue-green again (`withPoolBelow`): the pool's bounced light and its
+  floor's had been left out for that side. The mean of the upper part of a held picture inside the wave at 28.33 s: about 24, 74, 86 of 255 by day; 22, 33, 38 before; 24, 74, 85 now, with the light alone.
+- Known, and the same in today's look: a bubble close to the eye under water is a pale grey square (`BubblePoints` draws points without a picture).
+
 What the look costs and what was saved on it is in `COST.md`, "On the Wave Pool's Peeling tube". The graphics card's timer adds up
 work that overlaps: never use it for a total, nor for `?foamPile=two`.
 
