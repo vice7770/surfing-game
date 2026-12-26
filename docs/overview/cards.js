@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T23:23:18+01:00',
+  updated: '2026-12-27T00:15:01+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'You said about the film on 26 December, 22:34: the concept is right, but the snap has to be faster and more explosive, started by the back foot and a fast turn at the right moment on top of the wave; at a wrong moment the surfer may fall. Measured: in its quickest quarter second the board in our film turns 81 degrees, the board of the surfer in your clip 117. What holds ours back is found: the surfer’s own weight. It presses on the tail while the board comes round, and that takes away about half of the push that hips and fins give. The computer still moves the body itself; nobody can do it with a controller yet.',
-      next: 'Now the surfer tries to be light on the feet at the top, with the weight further forward. The best so far is 91 degrees. By 8 in the morning: the fastest turn found, and what comes of it when it starts a little too early or too late. Then a film for you. The landing comes after your yes to the faster turn. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, so the surfer has to let the white come closer first. The other computer tries 84 ways of that; on the first three of four seas one of them worked on one wave of eight, so this needs work of its own.',
+      now: 'You said about the film on 26 December, 22:34: the concept is right, but the snap has to be faster and more explosive, started by the back foot and a fast turn at the right moment on top of the wave; at a wrong moment the surfer may fall. The faster snap is found, and it comes out the same in the running sea: in its quickest quarter second the nose turns 120 degrees, seen from the beach. In the last film it was 81, in your clip 117. Nothing about the body’s strength was changed for it; the surfer is light on the feet at the top and pushes with the hips as well. The surfer still falls 0.9 seconds after the top. The computer moves the body itself; nobody can do it with a controller yet.',
+      next: 'The film of it is being made, for you with one question: is it fast enough? At the same time the search for a landing goes on, also with a turn a little slower than this one. By 8 in the morning you hear what comes of it when it starts a little too early or too late. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, so the surfer has to let the white come closer first. The other computer tries 84 ways of that; on the first three of four seas one of them worked on one wave of eight, so this needs work of its own.',
       crew: [
         { does: 'Teaches the landing after the fast turn', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -72,8 +72,8 @@ window.LINEUP = {
       next: 'First in line this evening: 84 ways of letting the white come closer, so that a surfer reaches the steep part of the wall. Then the fast turn on faster waves, the ones you meet when you paddle out; the corrected water inside high walls; the last count of the lying body; the new fall; and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 0, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'All five are ready on their own branch, joined with your game of 26 December, zip jackets for the two women included. The hands of the sitting men lie on their thighs now. The gap I saw at the men’s waistband was only the water drawing it shifted; the band lies on the skin.',
-      next: 'When the old beaches are out of the code: every test, what the five cost, then all five shown to you in the game, with one question.' },
+      now: 'All five are ready on their own branch, zip jackets for the two women included. They cost nothing: on High in Big waves the picture is as sharp with them as with today’s surfers, 95 percent on the ride and 77 at a breaking wave, at 59 to 60 pictures a second.',
+      next: 'When the old beaches are out of the code: every test once more on the joined version, then all five shown to you in the game, with one question.' },
     { id: 'round-back', area: 'Movement', state: 'done', agents: 0,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
@@ -141,7 +141,7 @@ window.LINEUP = {
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'The film is in the chat, “wave-pool-tube-new-look”: three whole rides, first from the camera you start with, then from beside, then looking into the tube. The new light and the new foam are on it: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best; on the small wave nobody gets covered yet. The falling lip already taps your surfer but doesn’t lie on her yet, so it passes through her for about a third of a second. If you swing the camera to the side after a fall, the lip’s front edge is a straight cut; your game today has that too.',
-      next: 'Both repairs are done and accepted: the board’s tail in the wall of water is no longer green and twisted, and the water seen from below has its blue-green back. Now one reading on a quiet computer, planned for the early afternoon of 26 December. Then I ask you whether it goes into your game, with its price.' },
+      next: 'Both repairs are done: the board’s tail in the wall of water is no longer green and twisted, and the water seen from below has its blue-green back. The price is known now: 60 pictures a second at full sharpness on whole rides, in the tube too. Next: one question to you, whether it goes into your game. Its branch is older than your game, so it has to be joined first.' },
     { id: 'two-beaches', area: 'Waves', title: 'Only the Wave Pool and the Canyon', state: 'now',
       agents: 1,
       what: 'You said on 26 December at 22:05: get rid of all the other beaches, keep only the pool and the Canyon. Beach, Point, Reef and Padang Padang leave the game.',
