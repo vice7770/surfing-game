@@ -2,13 +2,13 @@
  * A turn looked for on a wall by many tries (order 24, "The turn has to be a snap"): a ride of another wall is put on this one, and what is added to the body's numbers at knots, how far the whole sequence is drawn together or apart in time, and
  * the start are chosen by the spread of the better half of each round (CMA-ES, Hansen 2016, with a spread of its own for every number and none between them: Ros and Hansen 2008). All rides of a round are ridden at the same time by the helpers (`helpers.ts`).
  *   env ADDRESS=<file> SEEKJOB=<json> OUT=<jsonl> [WAVEGZ=<file.wave.gz>] [SLOWWALL=face] [CREW= CREWS=] node dist/wall-turn/seek.mjs
- * SEEKJOB: `{ file, line, to (the wall: as in walk.ts, none: the ride's own), terms (what a ride costs, `Term`), snap (the lines asked for, less than SNAP's), from, till, every (the knots, s from the highest nose the ride has where it comes from), size: { part: how much 1 is }, warp (how much 1 is for the sequence's time, s; none: 0.04; knots every `slow` s, 0.3), start: [m/s, degrees, m ahead, m along: how much 1 is], sigma, seed, tries (rides a round), minutes, stay, watch, stop (a cost at which it is good enough), hops: [{ … }, …] (walls one after the other, each from the best ride of the one before, with whatever of all this is another there; `each`: so many minutes at the most on one) }`.
+ * SEEKJOB: `{ file, line, to (the wall: as in walk.ts, none: the ride's own), terms (what a ride costs, `Term`), snap (the lines asked for, less than SNAP's), from, till, every (the knots, s from the highest nose the ride has where it comes from), size: { part: how much 1 is, or { size, from, till, every } where its knots are others }, warp (how much 1 is for the sequence's time, s; none: 0.04; knots every `slow` s, 0.3), start: [m/s, degrees, m ahead, m along: how much 1 is], keep (s after the highest nose: nothing changes before it, and the rides begin there; `warp` 0, no `start`, the first knot a step later), sigma, seed, tries (rides a round), minutes, stay, watch, stop (a cost at which it is good enough), hops: [{ … }, …] (walls one after the other, each from the best ride of the one before, with whatever of all this is another there; `each`: so many minutes at the most on one) }`.
  * OUT: the best ride each time it got better, with what the six lines say of it.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Part } from '../../../../src/dev/bodyPlan';
-import { CARE, LIMITS, answered, costOf, many, stretched, watchFor, type Care } from './answers';
-import { callHelpers, help, helped } from './helpers';
+import { CARE, LIMITS, answered, costOf, keptAt, many, stretched, watchFor, type Care } from './answers';
+import { answerOf, ask, callHelpers, help, helped } from './helpers';
 import { waterShare } from './slowWall';
 import { SNAP, snapOf, told as snapTold } from './snap';
 import { STEP, clamp, mixed, r, recorded, rideOf, specOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
@@ -41,15 +41,21 @@ export function seek(): void {
   const w: Wall = job.to ? (job.to.from !== undefined && job.to.share !== undefined ? { ...(mixed(home) ? { strip: home.strip, first: home.first } : recorded(home) ? { first: { moment: home.moment, high: home.high! } } : { strip: home }), ...job.to } : job.to) : home, begun = minutes(); watchFor(3); const from = Math.round(ride.plan.from / STEP), end = Math.round((job.plan ?? ride.plan.till ?? 4) / STEP); if (ride.plan.every > 0.017 || end > Math.round((ride.plan.till ?? 4) / STEP)) ride = stretched(ride, home, from, end);
   // The highest nose where the ride comes from is what its knots are counted from.
   const own = snapOf(answered(ride, home, undefined, { soft: true, stay: 1.2 }).rows), top = (job.top ?? own!.t) as number; say(`where it comes from: highest nose at ${top} s; ${snapTold(own)}`);
-  const size = job.size as Record<string, number>, parts = Object.keys(size) as Part[], q = { from: job.from as number, till: job.till as number, every: (job.every ?? 0.1) as number }, K = Math.round((q.till - q.from) / q.every) + 1, warp = (job.warp ?? 0.04) as number, slow = (job.slow ?? 0.3) as number, Q = warp ? Math.round((q.till - q.from) / slow) + 1 : 0, start = (job.start ?? [0, 0, 0, 0]) as number[], moving = [0, 1, 2, 3].filter((i) => start[i] > 0), n = parts.length * K + Q + moving.length;
+  const q = { from: job.from as number, till: job.till as number, every: (job.every ?? 0.1) as number }, warp = (job.warp ?? 0.04) as number, slow = (job.slow ?? 0.3) as number, Q = warp ? Math.round((q.till - q.from) / slow) + 1 : 0, start = (job.start ?? [0, 0, 0, 0]) as number[], moving = [0, 1, 2, 3].filter((i) => start[i] > 0);
+  // Each part's knots: how much 1 is, and from when until when and how often, where that is another than the job's own.
+  let n = 0; const parts = Object.entries(job.size as Record<string, number | { size: number; from?: number; till?: number; every?: number }>).map(([part, v]) => { const k = { ...q, ...(typeof v === 'number' ? { size: v } : v) }, count = Math.round((k.till - k.from) / k.every) + 1, o = n; n += count; return { ...k, part: part as Part, count, o }; }), W0 = n; n += Q + moving.length;
+  for (const p of parts) if (!ride.plan[p.part]) ride = { ...ride, plan: { ...ride.plan, [p.part]: ride.plan[(Object.keys(LIMITS) as Part[]).find((k) => ride.plan[k])!]!.map(() => 0) } };
   const line = (x: ArrayLike<number>, o: number, count: number, u: number): number => { if (u <= -1 || u >= count) return 0; const k = Math.floor(u), f = u - k, v = (m: number): number => (m < 0 || m >= count ? 0 : x[o + m]); return (1 - f) * v(k) + f * v(k + 1); };
   /** The ride with these numbers: each part read a little earlier or later (`warp`, the same for all; after its last knot the sequence stays as far shifted as there), and the knots' own on top. */
   const made = (x: ArrayLike<number>): Ride => {
-    const plan = { ...ride.plan } as Any, last = Q ? x[parts.length * K + Q - 1] : 0, late = (t: number): number => { if (!Q) return 0; const u = (t - q.from) / slow; return warp * (u >= Q - 1 ? last : line(x, parts.length * K, Q, u)); };
-    for (const p of Object.keys(LIMITS) as Part[]) { const l = ride.plan[p]; if (!l) continue; const i = parts.indexOf(p), [lo, hi] = LIMITS[p];
-      plan[p] = l.map((_, j) => { const t = ride.plan.from + j * STEP - top, u = Math.max(0, Math.min(l.length - 1, j + late(t) / STEP)), a = Math.floor(u), b = Math.min(l.length - 1, a + 1), was = l[a] + (l[b] - l[a]) * (u - a); return r(clamp(i < 0 ? was : was + size[p] * line(x, i * K, K, (t - q.from) / q.every), lo, hi), 5); }); }
-    const s = { ...ride.start } as Any; moving.forEach((i, k) => { const name = ['speed', 'heading', 'ahead', 'along'][i]; s[name] = r(s[name] + start[i] * x[parts.length * K + Q + k], 4); }); return { ...ride, plan, start: s } as Ride;
+    const plan = { ...ride.plan } as Any, last = Q ? x[W0 + Q - 1] : 0, late = (t: number): number => { if (!Q) return 0; const u = (t - q.from) / slow; return warp * (u >= Q - 1 ? last : line(x, W0, Q, u)); };
+    for (const p of Object.keys(LIMITS) as Part[]) { const l = ride.plan[p]; if (!l) continue; const c = parts.find((k) => k.part === p), [lo, hi] = LIMITS[p];
+      plan[p] = l.map((_, j) => { const t = ride.plan.from + j * STEP - top, u = Math.max(0, Math.min(l.length - 1, j + late(t) / STEP)), a = Math.floor(u), b = Math.min(l.length - 1, a + 1), was = l[a] + (l[b] - l[a]) * (u - a); return r(clamp(c ? was + c.size * line(x, c.o, c.count, (t - c.from) / c.every) : was, lo, hi), 5); }); }
+    const s = { ...ride.start } as Any; moving.forEach((i, k) => { const name = ['speed', 'heading', 'ahead', 'along'][i]; s[name] = r(s[name] + start[i] * x[W0 + Q + k], 4); }); return { ...ride, plan, start: s } as Ride;
   };
+  // What comes before `keep` stays to the last digit, so it is ridden only once, by every process.
+  if (job.keep !== undefined) { const tick = from + 3 * Math.floor((Math.round((top + job.keep) / STEP) - from) / 3); if (warp || moving.length || parts.some((p) => top + p.from - p.every < tick * STEP - 1e-6)) throw new Error('something would change before the moment the rides are kept at'); for (let i = 1; i <= helped(); i += 1) ask(i, { kind: 'keep', o: ride, w, tick, state: { share: waterShare(), stay: 0 } }); keptAt(ride, w, tick); for (let i = 1; i <= helped(); i += 1) answerOf(i); }
+  else keptAt();
   const care: Care = { ...CARE, terms: job.terms, first: true }, want = { ...SNAP, ...job.snap }, told = { soft: true }; watchFor(job.watch ?? 0.7); say(`${n} numbers, ${helped() + 1} processes, on ${JSON.stringify(w).slice(0, 160)}`);
   let shown = 0, least = Infinity; const tell = (b: Found, round: number, tries: number, sigma: number, costs: number[], now = false): void => {
     if (!(b.cost < least - 1e-9) && !now) return; const big = b.cost < 0.97 * least; least = b.cost; if (!big && !now && minutes() - shown < 0.5) return; shown = minutes();
@@ -61,5 +67,12 @@ export function seek(): void {
   least = Infinity; tell(best, -1, -1, 0, [best.cost], true); return { ride: made(best.x), at: w };
   }
 }
-if (process.env.HELPER) help(process.env.CREW!, Number(process.env.HELPER), (x: Any) => { waterShare(x.state.share); watchFor(x.state.stay, x.state.late); return many(x.list, x.w, x.T, x.care); });
+if (process.env.HELPER) {
+  let kept: { w: Wall; key: string } | undefined;
+  help(process.env.CREW!, Number(process.env.HELPER), (x: Any) => {
+    waterShare(x.state.share); if (x.kind === 'keep') { keptAt(x.o, x.w, x.tick); kept = { w: x.w, key: JSON.stringify(x.w) }; return true; }
+    // The kept ride is found by its wall, the same one and not only one like it.
+    watchFor(x.state.stay, x.state.late); return many(x.list, kept && JSON.stringify(x.w) === kept.key ? kept.w : x.w, x.T, x.care);
+  });
+}
 else if (/seek\w*\.mjs$/.test(process.argv[1] ?? '')) seek();
