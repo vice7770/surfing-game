@@ -54,10 +54,12 @@ export const SPLASH = {
    * these sizes, m, that hide it `cover` times over. Between the two they lie in patches of `patch` m, touching inside and none outside, never one by one. They are
    * those of the middle of the throw (`pace`, the share of the births they are chosen from), so that they come down together. They lie between `short` s, and by the
    * cube of chance up to `last` s: dense for the first second, a few of them lace for eight.
-   * Where less is covered than the second of `thin` the foam is thin: a piece knows it (`SPLASH_LIES`), is drawn paler and narrower and stays down to `stays` of its time; and
+   * Where less is covered than the second of `thin` the foam is thin: a piece knows it (`SPLASH_LIES`), is drawn paler and smaller and stays down to `stays` of its time; and
    * more of them lie there, as if so many times (the first) as much were covered, so that the trail thins out and doesn't end in single white patches.
+   * It is thin at the sides of the trail too: from the middle of the throw it goes down to nothing at both its ends (over the share `fringe` of it at each). All as full,
+   * the outermost pieces stood out of the trail like the teeth of a saw.
    */
-  lands: { kilos: [0.45, 1.2] as const, cover: 1.3, patch: 0.7, size: [0.12, 0.2] as const, pace: [0.5, 0.86] as const, thin: [2.5, 0.7] as const, stays: 0.4 },
+  lands: { kilos: [0.45, 1.2] as const, cover: 1.3, patch: 0.7, size: [0.08, 0.15] as const, pace: [0.5, 0.86] as const, thin: [2.5, 0.7] as const, stays: 0.4, fringe: 0.5 },
   lies: { short: 0.9, last: 8 },
   /**
    * The foam in the groove behind the tail comes with the water that is thrown (`splashFeed`): none up to the first of these speeds (m/s) and tilts
@@ -275,7 +277,7 @@ export function splashBirths(
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
     const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean)));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
-    const patched = Math.min(1, SPLASH.lands.thin[0] * cover), full = Math.round(SPLASH_DENSE * Math.min(1, cover / SPLASH.lands.thin[1]));
+    const patched = Math.min(1, SPLASH.lands.thin[0] * cover), most_ = Math.min(1, cover / SPLASH.lands.thin[1]), [nearest, farthest] = SPLASH.lands.pace;
     // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
     const lands = Math.min(1, rate / births / (SPLASH.lands.pace[1] - SPLASH.lands.pace[0]) / Math.max(0.05, fits * kept));
     const over = Math.hypot(bx, bz) / SPLASH.lands.patch, wide = Math.hypot(mean[0], mean[2]) * mean[1] * 0.2 / SPLASH.lands.patch;
@@ -298,6 +300,7 @@ export function splashBirths(
       // The fastest open into drops first: fract(47 own) says when (`BoardPieces`), the rest of the number is chance.
       const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random()) * (1 - side)) / 47, tau = splashDrag(own);
       const lies = u > SPLASH.lands.pace[0] && u < SPLASH.lands.pace[1] && random() < lands && patchy(n, (time - early) * over, u * wide) < 0.1 + 0.9 * patched;
+      const full = lies ? Math.round(SPLASH_DENSE * most_ * smooth(0, Math.max(1e-3, SPLASH.lands.fringe), Math.min(u - nearest, farthest - u) / (farthest - nearest))) : 0;
       const surface = surfaceAt(x, z);
       const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
       put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + own);
