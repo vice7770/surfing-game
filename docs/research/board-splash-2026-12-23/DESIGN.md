@@ -197,22 +197,63 @@ large, Full throws all. Until the player picks one it is Full on High and Ultra,
 | Part | As built |
 | --- | --- |
 | Births | One row for each step of the ride, so the splash is the same at any picture rate. At most 160 pieces a step and 8,192 places of its own; with few places left, fewer and larger pieces are born |
-| Amount of water, speed and height | The hull's law, unchanged. A part leaves slowly, a part fast (0.35 to 1.1 of the law's speed), so the wall has its foot on the water |
+| Amount of water, speed and height | The hull's law, unchanged. Water leaves at every speed from 0.05 to 1.1 of the law's, so the wall has its foot on the water all the time |
+| Body or spray | The births say how many kilos stand on a square metre of the wall (thrown a second, over the board's speed and the throw's height). From 10 kg the wall is a closed, soft, combed body for up to 0.7 s, its rim fraying first; under 6 kg it breaks into fine drops soon after the board, with a faint haze between them. A drop is 6 to 22 mm wide, but near the lens never more than 4.5 mm for each metre of distance, so none looks like a snowflake. The number travels as the whole part of a piece's own number |
 | Shape | 0.3 m thick at the root. Its outer pieces open into drops at once, so the sides are frayed; ropes and fingers come from water that leaves near together going alike |
 | A flat board | It presses a film 1 to 3 mm thick out to both sides. Its pieces are as small as that film is thick, and it lays nothing on the water |
-| What lands | It lies as flat foam that goes with the water. How much of the water it covers follows the kilos on a square metre: none under 0.45, all from 1.2. In hard turns 8 to 17 % of the pieces lie down. Dense for a second, then lace, gone after 8 s at most |
+| What lands | It lies as flat foam that goes with the water. How much of the water it covers follows the kilos on a square metre: none under 0.45, all from 1.2. In hard turns 8 to 17 % of the pieces lie down. Dense for a second, then lace, gone after 8 s at most. Where little came down (under 0.7 of the full cover) and from 0.8 to 3 s of age on, it is paler, narrower, drawn out along the wave's way and soft at its edge, and thin foam lives down to 0.4 of the time: so a trail thins out instead of ending in white ovals. How full it lies travels in the piece's own number too, as eights. Its corners lie on the water, so it bends over a crest |
 | The groove | The water's own torn foam lies in it behind the tail, fed by the kilos thrown on each metre of way: whole to 1 m, gone at 3.6 m, torn on both edges. Its air is kept out of the water below, or that turns to milk |
 | Mist | From hard turns only |
 
+**Against clip 56 (a closed white wall that stands on the wave).** The clip's turn can't be ridden in the game yet, so a board was driven through the hull's own law
+along the clip's path: a face of 45 degrees, met 25 degrees off straight up, 2.5 body weights asked. The law is as it was, and no water was added.
+
+| Seconds after the first water | 0.2 | 0.4 | 0.6 | 0.85 |
+| --- | --- | --- | --- | --- |
+| Height, clip (m) | 1.0 to 1.1 | 1.3 | 1.3 to 1.7 | 1.2 to 1.5 |
+| Height, ours (m; 95 % of the pieces in the air are lower, over the place they left) | 0.95 | 1.4 | 1.3 | 0.95 |
+| Its highest drops (m) | 1.2 | 1.9 | 2.0 | 1.7 |
+| Closed share of the height, clip | a third to a half | two thirds | 70 % | a third |
+| Closed share of the height, ours | 0.61 | 0.78 | 0.76 | 0.64 |
+
+- Closed means that less than 15 % of the light behind shows through; the clip's shares were read by eye.
+- 221 kg are thrown, the wall is 4.3 m long at 0.6 s and all is down at 1.5 s (the clip: 1.3 s).
+- **The height hangs on how the board meets the face,** and the clip doesn't show that: 15 degrees off straight up gives 1.6 m at its highest, 25 gives 1.4, 35 gives 1.2 and 40 gives 0.5 m.
+- **A turn the player can ride today throws less.** A hard turn on the Canyon stands with about 7 kg on a square metre, the driven one with 10 to 100. So it is
+  closed near the board and spray behind it. That is the hull's water, not the drawing.
+
+**What it costs (rough, 26 December 2026):** the picture with the splash less the same held picture without it, game camera, 1600 by 900, each the median of three runs. The line was 0.3 ms in a hard turn.
+
+| Moment of a ridden hard turn | Pieces in the air | Before clip 56 | Now |
+| --- | --- | --- | --- |
+| 10.5 m/s, 1.2 s after its start | 2,151 | 1.55 ms | 0.7 ms |
+| 10.5 m/s, 1.6 s | 1,811 | 0.85 ms | about 0.6 ms (noisy) |
+| 8 m/s, 1.2 s | 954 | 0.32 ms | 0.2 ms |
+| 8 m/s, 1.5 s | 1,103 | not measured | 0.3 ms |
+
+At 3024 by 1700 the first moment costs 0.7 ms too. So the line holds at 8 m/s and is missed by a little more than twice at 10.5.
+
+**Checking that Off changes nothing.** The version this branch was joined with doesn't give the same picture each time it is filmed: it has two forms. They differ by up to
+128 of 255 levels on at most 0.043 % of the picture's points (far right edge, game camera), and up to 2.3 % of them in the first picture from close by. So film the reference
+twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pictures differ, by 1 to 17 levels on a few points. The cause was not looked for.
+
 **Tried and closed**
+- One soft puff for every amount of water: it closes the wall of clip 56, but in the turns a player rides the puffs stand apart like balls of cotton.
+- Separate pieces for the drops at the rim, four in ten: nearly half of the splash's price. Now a puff breaks into its own drops where the wall opens.
 - The foam in the groove made of single flat pieces: it looked cut out of paper.
+- Soft puffs in thin spray, whether wide, small or torn: from close by they stay balls of cotton. Thin water has to be its drops.
+- Lying pieces cut by their own square: hard straight edges, and hard white ovals at a trail's end.
 - A fixed share of the pieces lying down: single puffs along a straight ride, holes in a hard turn.
 - The water's pressure in the hull's own frame, for more splash in the turn at the top of a steep wall: there the board lies flat on the wall (0 to 5 degrees
   to the water, 1.2 to 5 m/s through it, 2.2 to 2.45 s into the turn on the test wall), so no edge digs in. The flow rose at one moment only (8 to 20 kg/s) and
   the splash stayed about 1.2 m high. No splash is the true answer there.
 
-**Known small things, left as they are:** four or five separate patches at the upper end of what lies on a Big wave, from the first tenths of a turn; a few dark
+**Known small things, left as they are:** a few round puffs ahead of the nose at 0.85 s of the driven turn; what it lays down is torn patches, less of a sheet than the clip's; a few dark
 holes with a sharp rim right behind the tail, seen only from close by; the lowest quarter of the plume, next to the board, is smooth.
+
+**When this is joined with the Canyon's steep wall (`?canyonFace=steep`):** that wall is drawn by its own surface, and by the sea's own height the foam that lies is cut by it into hard
+white blades. `BoardPieces.ts` needs what the big foam has: `if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);` after the vertex program's
+`project_vertex`, and `steepProgramKey()` at the end of its program's key. Tried with the surf film's ride on Medium: the blades are gone in the seven moments looked at; one short straight edge is left in one of them.
 
 ## 5. The ride
 
