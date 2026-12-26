@@ -4,6 +4,7 @@
  *  - ten times a second as a small file for `src/dev/steepWave.ts`, for every wave whose wall stands.
  * The recordings that the table of the walls was read from hold no flow; these do.
  *   env SWELL=big SEED=1 ADDRESS=<file> TO=46.7 OUT=<folder/name> WAVES='[{"name":"a","from":27,"to":46.5,"x":[lo,hi],"z":[[t,z],...]}]' node dist/wall-turn/keep.mjs
+ * START=game: the sea is spun up as the game does it (`seaOf`).
  * WAVES: from when to when, s of the sea; how much of the shore, m; and where the wave's crest is, by the time: the window goes from BEHIND m seaward of it to AHEAD m toward the beach.
  */
 import '../../../../scripts/stability-location';
@@ -14,7 +15,7 @@ import { Keeper } from './seaKeep';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const E = process.env, STEP = 1 / 60, SWELL = E.SWELL ?? 'medium', SEED = Number(E.SEED ?? 1), TO = Number(E.TO), OUT = E.OUT!, BEHIND = Number(E.BEHIND ?? 26), AHEAD = Number(E.AHEAD ?? 44);
-const sim = seaOf(SWELL, SEED, readFileSync(E.ADDRESS!, 'utf8').trim()), s = sim.solver as Any, small = new WaveKeeper(sim, SWELL, SEED);
+const sim = seaOf(SWELL, SEED, readFileSync(E.ADDRESS!, 'utf8').trim(), E.START === 'game' ? 'spun-up' : 'warm'), s = sim.solver as Any, small = new WaveKeeper(sim, SWELL, SEED);
 interface Wanted { name: string; from: number; to: number; x: [number, number]; z: [number, number][]; keeper?: Keeper }
 const wanted = JSON.parse(E.WAVES ?? '[]') as Wanted[];
 const along = (list: [number, number][], t: number): number => { let i = 1; while (i < list.length - 1 && list[i][0] < t) i += 1; const [t0, a] = list[i - 1], [t1, b] = list[i]; return a + ((b - a) * Math.max(0, Math.min(1, (t - t0) / (t1 - t0)))); };

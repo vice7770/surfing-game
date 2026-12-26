@@ -21,7 +21,7 @@ import { createWaterSample } from '../../../../src/physics/SurfWater';
 import { ALL, FELT, LIMITS, LOAD, LOT, PLACE, RAW, UNDER_WAY, W, Z, answer, lowAt, off, orders, sense } from '../../../../src/dev/rideTable';
 import { EASIER, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Ride, type Wall } from './wholeRide';
 
-export { ALL, LOT, W, Z, off, sense };
+export { ALL, LIMITS, LOT, W, Z, off, sense };
 const F = FELT.length, F2 = F + PLACE.length;
 /** How far off its posture the game lets the body go, m (`AttachedRider`, RECOVERABLE_ERROR). */
 const RECOVER = 0.25;
@@ -64,6 +64,12 @@ export function change(run: FaceRide, speed: number, way: number, white: number,
   if (rough) act(); else gently(run, act);
 }
 
+/** Another version of the same meeting of surfer and wave: speed (share), way (deg), the white so much farther off along the wave and the crest so much farther behind, m, put in at a moment without a blow. */
+export function another(run: FaceRide, d: { speed?: number; way?: number; white?: number; crest?: number }): void {
+  if (d.speed || d.way || d.white) change(run, d.speed ?? 0, d.way ?? 0, d.white ?? 0);
+  if (d.crest) gently(run, () => { const water = run.water as Any, c = run.session.board.centerOfMass; carry(run, 0, water.surfaceAt(c.x, c.z + d.crest!) - water.surfaceAt(c.x, c.z), d.crest!); });
+}
+
 /** An arrival: how fast the board goes through the water, m/s, where its nose points, deg off the beach, and how much green there is to the white, m. */
 export interface Arrival { speed: number; way: number; green: number }
 /** How the surfer comes now. */
@@ -74,17 +80,20 @@ export function arrivalOf(run: FaceRide): Arrival {
 /** Makes it another arrival, posture and muscles as they are (`change`). */
 export function arrive(run: FaceRide, to: Arrival): void { const now = arrivalOf(run); change(run, to.speed / now.speed - 1, to.way - now.way, to.green - now.green); }
 
-/** What is watched each tick: `danger` (the game's own fall test: 1 and over is a fall), how far the body is off its posture (1: the game lets go), how light the feet stand (1: without weight), the nose, deg, how far the board is clear of the water, m, how high up the wall it is (0 at the foot, 1 at the crest), and how far along from the white, m. */
-const WATCH = ['danger', 'posture', 'light', 'nose', 'dry', 'high', 'green'] as const, Y = WATCH.length;
-/** Something watched that is to stay under `fine` (over it, with `sign` -1), each `unit` past it counting as one; `when`: at the highest nose only, up to it, or so many seconds after it. */
-export interface Term { of: (typeof WATCH)[number]; sign?: -1; fine: number; unit: number; when?: 'top' | 'climb' | number }
+/** What is watched each tick: `danger` (the game's own fall test: 1 and over is a fall), how far the body is off its posture (1: the game lets go), how light the feet stand (1: without weight), the nose, deg, how far the board is clear of the water, m, how high up the wall it is (0 at the foot, 1 at the crest), and how far along from the white, m; and how near each of the body's numbers is to its limit (1: at it, 0: in the middle of what it may be). */
+export const WATCH = ['danger', 'posture', 'light', 'nose', 'dry', 'high', 'green', 'restAt', 'swingAt', 'legsAt', 'alongAt', 'twistAt'] as const, Y = WATCH.length;
+const NEAR: Part[] = ['rest', 'swing', 'legs', 'along', 'twist'];
+/** The wish for room: every number stays under `fine` of its limit, so that the answers have something left to answer with. */
+export const roomFor = (fine: number, unit: number): Term[] => (['restAt', 'swingAt', 'legsAt', 'alongAt', 'twistAt'] as const).map((of) => ({ of, fine, unit }));
+/** Something watched that is to stay under `fine` (over it, with `sign` -1), each `unit` past it counting as one; `when`: at the highest nose only, up to it, from 1.1 s after it on (on the flat), or so many seconds after it. */
+export interface Term { of: (typeof WATCH)[number]; sign?: -1; fine: number; unit: number; when?: 'top' | 'climb' | 'flat' | number }
 /** `tie`: how much it costs to leave the ride, against what coming back to it costs without anything watched; `price`: a change of the numbers; `path`: how much the way of another ride is held on to (`goal`); `start`: a change of the start. */
 export interface Care { terms: Term[]; tie: number; price: number; path: number; start: number }
 export const CARE: Care = { terms: [
   { of: 'danger', fine: 0.5, unit: 0.15 }, { of: 'danger', fine: 0.85, unit: 0.05 }, { of: 'posture', fine: 0.5, unit: 0.15 }, { of: 'posture', fine: 0.85, unit: 0.05 }, { of: 'light', fine: 0.4, unit: 0.5 },
   { of: 'nose', sign: -1, fine: 48.5, unit: 1.5, when: 'top' }, { of: 'nose', fine: -20, unit: 5, when: 0.9 }, { of: 'dry', fine: 0.06, unit: 0.03, when: 'climb' }, { of: 'green', sign: -1, fine: 0.8, unit: 1 },
 ], tie: 0.1, price: 10, path: 0.01, start: 3 };
-export const over = (t: Term, value: number, tick: number, top: number): number => (t.when !== undefined && (t.when === 'top' ? tick !== top : t.when === 'climb' ? tick > top : tick !== top + Math.round(t.when / STEP)) ? -9 : ((t.sign ?? 1) * (value - t.fine)) / t.unit);
+export const over = (t: Term, value: number, tick: number, top: number): number => (t.when !== undefined && (t.when === 'top' ? tick !== top : t.when === 'climb' ? tick > top : t.when === 'flat' ? tick <= top + 66 : tick !== top + Math.round(t.when / STEP)) ? -9 : ((t.sign ?? 1) * (value - t.fine)) / t.unit);
 
 /**
  * `A`, `B`: what each stretch makes of what is off and of a change of the numbers; `P`: what it costs from there on to be off, at the beginning of each stretch and at the end; `n`: how many things are told, with the wall one more;
@@ -101,7 +110,7 @@ export interface Rules { from: number; ticks: number; hold: number; parts: Part[
   views?: { seen: Float64Array; top: number; weight: number }[] }
 interface Bench { run: FaceRide; body: BodyPlan; held: Any; now: () => { at: Kept; time: number }; back: (p: { at: Kept; time: number }) => void; fell: () => string; downs: () => number; step: (out?: Float64Array, o?: number) => void }
 export function bench(o: Ride, w: Wall): Bench {
-  const { run, held, body } = begin(o, w), rider = run.session.rider as Any; let why = '', downs = 0; rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
+  const { run, held, body } = begin(o, w), rider = run.session.rider as Any, used: Partial<Record<Part, number>> = {}; held.used = used; let why = '', downs = 0; rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
   const wave = waveOf(w), leave = new Set<object>([run.face, run.session.board.shape as object, run.spec as object, ...(wave ? [wave] : [])]);
   let danger = 0; const { human } = rider, test = human.capture.bind(human);
   human.capture = (offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number, load: number, h: number): Any => {
@@ -111,6 +120,7 @@ export function bench(o: Ride, w: Wall): Bench {
   const step = (out?: Float64Array, o = 0): void => {
     danger = 0; run.step(); if (!out) return; const { board } = run.session, c = board.centerOfMass, u = run.water.sampleAt(c.x, c.y, c.z, wet), f = rider.contact?.force; n0.set(0, 0, 1).applyQuaternion(board.orientation);
     out[o] = Math.min(3, danger); out[o + 1] = Math.min(3, rider.postureError / RECOVER); out[o + 2] = 1 - Math.min(1, (f ? Math.hypot(f.x, f.y, f.z) : 0) / (rider.mass * 9.81)); out[o + 3] = (Math.asin(clamp(n0.y, -1, 1)) * 180) / Math.PI; out[o + 4] = board.wettedArea > 0.05 ? 0 : Math.max(0, (c.y - u.surfaceY) / Math.max(0.05, u.normalY)); out[o + 5] = run.highOf(c.x, c.y); out[o + 6] = Math.max(run.along, run.ahead - 3);
+    NEAR.forEach((p, i) => { const x = used[p], [lo, hi] = LIMITS[p]; out[o + 7 + i] = x === undefined ? 0 : Math.abs((2 * (x - lo)) / (hi - lo) - 1); });
   };
   return { run, body, held, step, downs: () => downs, now: () => ({ at: keep([run], leave), time: run.face.time }), back: (p) => { putBack(p.at); run.face.time = p.time; run.water.setSampleTime?.(0); why = ''; }, fell: () => why };
 }
@@ -120,6 +130,8 @@ const turned = (a: Float64Array, n: number, m: number): Float64Array => { const 
 export interface Making { prices?: number[]; hold?: number; small?: number;
   /** From 0.6 s after the highest nose on only every third stretch is measured, and its rules count for its neighbours too: a third less to ride. */
   thin?: boolean;
+  /** For a round of mending: up to there only every second stretch is measured, and every difference to one side only. A quarter of the work, and rules that are good enough to say which way to go. */
+  quick?: boolean;
   /** The wall a little further on and, where there is one, as much back, when the answers are to say what another wall asks for: "off by 1" is the first of them. */
   toward?: Wall[];
   /** Something that happens on the way (an arrival that is not the ride's own): the rules begin there, and what was before it stays as it is. */
@@ -136,12 +148,13 @@ export function rulesOf(o: Ride, w: Wall, job: Making = {}): { rules: Rules; sam
   const others = (job.toward ?? []).map((x) => { const c = begin(o, x).run; return { face: c.face as Any, water: c.water, q: highOf(x) / highOf(w) }; });
   let same = 0, moved = 0; const A: Float64Array[] = [], B: Float64Array[] = [], C: Float64Array[] = [], E: Float64Array[] = [];
   for (let j = 0; j < J; j += 1) {
-    if (job.thin && j > 0 && j * hold > top + 36 && j % 3 !== 1) { A.push(A[j - 1]); B.push(B[j - 1]); C.push(C[j - 1]); E.push(E[j - 1]); continue; }
+    if (j > 0 && ((job.thin && j * hold > top + 36 && j % 3 !== 1) || (job.quick && j * hold <= top + 36 && j % 2 === 1))) { A.push(A[j - 1]); B.push(B[j - 1]); C.push(C[j - 1]); E.push(E[j - 1]); continue; }
     d.fill(0); after(j, a1, y1); for (const x of a1) same = Math.max(same, Math.abs(x));
     b.back(places[j]); for (let i = 0; i < Z; i += 1) d[i] = i === LOAD ? 0 : 0.3 * Math.cos(7 * i + j); move(run, d); sense(run, here, 0); off(here, S, j * hold * W, a1); for (let i = 0; i < Z; i += 1) if (i !== LOAD) moved = Math.max(moved, Math.abs(a1[i] - d[i])); d.fill(0);
     const a = new Float64Array(n * n), c = new Float64Array(n * M), e = new Float64Array(hold * Y * n), f = new Float64Array(hold * Y * M);
     for (let i = 0; i < Z + M; i += 1) {
       if (i === LOAD) continue; const size = i < F ? 0.1 : i === F ? 0.5 : i < F2 ? small : i < Z ? 0.1 : 0.05, put = (x: number): void => { if (i < Z) d[i] = x; else more[parts[i - Z]] = x * LOT[parts[i - Z]]; };
+      if (job.quick) { put(size); after(j, a1, y1); put(0); for (let l = 0; l < Z; l += 1) { const g = a1[l] / size; if (i < Z) a[l * n + i] = g; else c[l * M + i - Z] = g; } for (let l = 0; l < hold * Y; l += 1) { const g = (y1[l] - seen[(j * hold + 1) * Y + l]) / size; if (i < Z) e[l * n + i] = g; else f[l * M + i - Z] = g; } continue; }
       put(size); after(j, a1, y1); put(-size); after(j, a2, y2); put(0); for (let l = 0; l < Z; l += 1) { const g = (a1[l] - a2[l]) / (2 * size); if (i < Z) a[l * n + i] = g; else c[l * M + i - Z] = g; } for (let l = 0; l < hold * Y; l += 1) { const g = (y1[l] - y2[l]) / (2 * size); if (i < Z) e[l * n + i] = g; else f[l * M + i - Z] = g; }
     }
     if (others.length) {
@@ -201,14 +214,16 @@ export interface Told {
   /** A fall doesn't end the ride: the surfer stays on and it is only written down. */
   soft?: boolean;
   /** Which row of the table is read: the one of this moment (`clock`, the way if none is said), or the one whose place on the wall, way of the nose and speed fit best (`place`), only forward, three rows a tick at the most. */
-  by?: 'clock' | 'place' }
+  by?: 'clock' | 'place';
+  /** In place of the table's rows: what to change the numbers by over the stretch `j`, for what is off at its beginning (`foresight.ts`). */
+  foresee?: (j: number, dx: Float64Array) => Float64Array }
 /** What the row is looked for by: the place along (0.3 m counts as 1), up and out from the crest (0.1 m), how the nose points (0.1 rad), the speed through the water (0.2 m/s). */
 const FIT: [number, number][] = [[F, 1 / 3], [F + 1, 1 / 2], [F + 2, 1 / 2], [0, 1 / 2], [1, 1 / 2], [14, 1]];
 /** Rides `o` on `w` with the answers `T` (or with none). `numbers`: what the body was sent in the end, tick by tick from the plan's beginning. */
 export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows: Row[]; fell?: number; why: string; numbers?: Partial<Record<Part, number[]>>; row: number; seen: Float64Array; downs: number } {
   const seen = new Float64Array(Y * 1200), b = bench(o, w), { run, body, held } = b, { read } = judgeOf(run, {}), rows: Row[] = [], here = new Float64Array(W), dx = new Float64Array(T?.n ?? Z), put: Partial<Record<Part, number>> = {}, q = T ? highOf(w) / T.high : 1; held.put = (k: Part): number | undefined => put[k]; let most = -90, at = 0, fell: number | undefined, why = '';
   const numbers = T && (Object.fromEntries(T.parts.map((p) => [p, [r(valueAt(body[p], body, T.from * STEP) ?? 0, 5)]])) as Partial<Record<Part, number[]>>);
-  let row = 0;
+  let row = 0, ahead: Float64Array | undefined;
   for (let k = 0; k < Math.round(((body.till ?? 4) + 3) / STEP); k += 1) {
     if (k === told.at?.tick) told.at.change(run);
     const t = T ? k - T.from : -1;
@@ -222,7 +237,10 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
     }
     if (T && t >= 0 && row < T.ticks) {
       off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0;
-      answer(T, row, dx, (p) => valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, (p, to) => { put[p] = to; numbers![p]!.push(to); }, told.safer ?? 0);
+      const give = (p: Part, to: number): void => { put[p] = to; numbers![p]!.push(to); }, mine = (p: Part): number => valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, j = Math.floor(row / T.hold), M = T.parts.length;
+      if (told.foresee && row % T.hold === 0) ahead = told.foresee(j, dx);
+      if (told.foresee && ahead) T.parts.forEach((p, i) => { const [lo, hi] = LIMITS[p]; give(p, r(clamp(mine(p) + ((told.safer ?? 0) * (T.own?.[j * M + i] ?? 0) + ahead![i]) * LOT[p], lo, hi), 5)); });
+      else answer(T, row, dx, mine, give, told.safer ?? 0);
     } else for (const p of Object.keys(put) as Part[]) delete put[p];
     b.step(seen, rows.length * Y); if (b.fell()) { fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
     if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2) break;
@@ -247,6 +265,15 @@ export function stretched(o: Ride, w: Wall, from: number, till: number, old = fa
 }
 /** How long after its highest nose a ride is watched, s: half a second longer than the line asks for, so that it doesn't end in a fall just behind the line (`watchFor`). */
 let STAY = 2.5;
+/** Whether a round of mending measures its rules quickly (`Making.quick`). */
+let QUICK = false, THIN = true;
+/** `whole`: what comes later than 0.6 s after the highest nose is measured stretch by stretch as well (a ride that falls on the flat after the turn needs that). */
+export const quickly = (on: boolean, whole = false): void => { QUICK = on; THIN = !whole; };
+/** The rules of a ride that a round of mending has just made out of another one: the way it goes now, and the rest as it was measured of the other. */
+export function passedOn(R: Rules, o: Ride, w: Wall, enter?: Making['enter']): Rules {
+  const { run, body } = bench(o, w), S = new Float64Array((R.ticks + 1) * W), M = R.parts.length, numbers = new Float64Array(R.numbers.length); for (let k = 0; k < R.from; k += 1) run.step(); enter?.change(run); sense(run, S, 0); for (let k = 1; k <= R.ticks; k += 1) { run.step(); sense(run, S, k * W); }
+  for (let j = 0; j < R.A.length; j += 1) R.parts.forEach((p, i) => { numbers[j * M + i] = valueAt(body[p], body, (R.from + j * R.hold + (R.hold + 1) / 2) * STEP) ?? 0; }); return { ...R, S, numbers };
+}
 /** Rides are watched for so long after their highest nose from now on, s. */
 export const watchFor = (seconds: number): void => { STAY = seconds; };
 /** What a ride costs by `care`: everything watched that is over what is fine, over the ride to `STAY` after its highest nose, much for every tick it doesn't last, and for every time the game would have let go. */
@@ -256,10 +283,10 @@ export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; down
   return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - rows.length) + 2 * Math.min(200, g.downs), danger, parts: parts.map((x) => r(x, 1)) };
 }
 /** The start's own numbers and what a change of 1 is for each: the speed, m/s, the way, deg, and the place ahead of the crest and along from the white, m. */
-const START: ['speed' | 'heading' | 'ahead' | 'along', number][] = [['speed', 0.3], ['heading', 3], ['ahead', 0.3], ['along', 0.3]];
-const moved = (o: Ride, d: ArrayLike<number>, f = 1): Ride => ({ ...o, start: { ...o.start, ...Object.fromEntries(START.map(([k, lot], i) => [k, o.start[k] + f * d[i] * lot])) } });
+export const START: ['speed' | 'heading' | 'ahead' | 'along', number][] = [['speed', 0.3], ['heading', 3], ['ahead', 0.3], ['along', 0.3]];
+export const moved = (o: Ride, d: ArrayLike<number>, f = 1): Ride => ({ ...o, start: { ...o.start, ...Object.fromEntries(START.map(([k, lot], i) => [k, o.start[k] + f * d[i] * lot])) } });
 /** What is off where the plan begins, by each of the start's numbers (Z x 4). */
-function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
+export function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
   const D = new Float64Array(Z * START.length), here = new Float64Array(W), a = new Float64Array(Z), one = (i: number, x: number, out: Float64Array): void => { const { run } = bench(moved(o, START.map((_, q) => (q === i ? x : 0))), w); for (let k = 0; k < R.from; k += 1) run.step(); sense(run, here, 0); off(here, R.S, 0, out); };
   START.forEach((_, i) => { const b = new Float64Array(Z); one(i, 0.15, a); one(i, -0.15, b); for (let l = 0; l < Z; l += 1) D[l * START.length + i] = (a[l] - b[l]) / 0.3; }); return D;
 }
@@ -269,7 +296,7 @@ function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
  */
 export function mended(o: Ride, w: Wall, care: Care, given?: Rules, goal?: Rules, enter?: Making['enter']): { ride: Ride; share: number; was: number; cost: number; danger: number; parts: number[]; rules: Rules; start: number[] } {
   // With an arrival of its own (`enter`) the start stays as it is.
-  const rules = given ?? rulesOf(o, w, { thin: true, enter }).rules;
+  const rules = given ?? rulesOf(o, w, { thin: THIN, enter, quick: QUICK }).rules;
   const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care), N = START.length, D = enter ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
   for (const price of [care.price, care.price * 6, care.price * 36]) {
     const T = solveFor(rules, price, care, true, goal), n = T.n, P0 = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l];
@@ -280,23 +307,28 @@ export function mended(o: Ride, w: Wall, care: Care, given?: Rules, goal?: Rules
   return best;
 }
 /** How everything goes along a ride, tick by tick from the plan's beginning, as the rules have it (`S`). */
-function pathOf(o: Ride, w: Wall, R: Rules): Float64Array { const { run } = bench(o, w), S = new Float64Array((R.ticks + 1) * W); for (let k = 0; k < R.from; k += 1) run.step(); sense(run, S, 0); for (let k = 1; k <= R.ticks; k += 1) { run.step(); sense(run, S, k * W); } return S; }
+export function pathOf(o: Ride, w: Wall, R: Rules): Float64Array { const { run } = bench(o, w), S = new Float64Array((R.ticks + 1) * W); for (let k = 0; k < R.from; k += 1) run.step(); sense(run, S, 0); for (let k = 1; k <= R.ticks; k += 1) { run.step(); sense(run, S, k * W); } return S; }
 /** A start off the ride's own: shares of 5 % of the speed, 5 degrees of the way and 0.3 m of the white's place, put in at a tick. */
 export const offBy = (z: number[], share: number, tick: number): NonNullable<Told['at']> => ({ tick, change: (run) => change(run, 0.05 * share * z[0], 5 * share * z[1], 0.3 * share * z[2]) });
 /**
  * One round of making a ride better for many starts at once: one list of numbers for all of them, each held by the same answers (the way back at `hold`). The rides that are nearly fine count most: a ride whose cost is `C0` counts half.
  */
 const C0 = 40;
-export function widened(o: Ride, w: Wall, care: Care, ats: NonNullable<Told['at']>[], rules = rulesOf(o, w).rules, hold = 10): { ride: Ride; share: number; was: number; cost: number; costs: number[]; before: number[]; own: { cost: number; danger: number; parts: number[] } } {
-  const T = solveFor(rules, hold), sum = (l: number[]): number => l.reduce((a, c) => a + C0 * Math.log(1 + c / C0), 0), all = (n: Ride, A: Answers): ReturnType<typeof answered>[] => [undefined, ...ats].map((at) => answered(n, w, A, { at, soft: true }));
-  const was = all(o, T), costs = was.map((g) => costOf(g, care).cost), first = costOf(was[0], care); let best = { ride: o, share: 0, was: sum(costs), cost: sum(costs), costs, before: costs, own: first };
+/** One of the meetings that are worked on: something that happens on the way (`at`), or another water (`w`). */
+export interface Version { at?: Told['at']; w?: Wall; name?: string }
+export function widened(o: Ride, w: Wall, care: Care, ats: Version[], rules = rulesOf(o, w).rules, hold = 10): { ride: Ride; share: number; was: number; cost: number; costs: number[]; before: number[]; own: { cost: number; danger: number; parts: number[] } } {
+  const T = solveFor(rules, hold), sum = (l: number[]): number => l.reduce((a, c) => a + C0 * Math.log(1 + c / C0), 0), list = (n: Ride, A: Answers, most = Infinity): { g: ReturnType<typeof answered>; cost: ReturnType<typeof costOf> }[] | undefined => {
+    // As soon as the rides ridden so far cost more than the best try, the others need not be ridden.
+    const out: { g: ReturnType<typeof answered>; cost: ReturnType<typeof costOf> }[] = []; let c = 0; for (const x of [{} as Version, ...ats]) { const g = answered(n, x.w ?? w, A, { at: x.at, soft: true }), cost = costOf(g, care); out.push({ g, cost }); c += C0 * Math.log(1 + cost.cost / C0); if (c >= most) return undefined; } return out;
+  };
+  const own = list(o, T)!, was = own.map((x) => x.g), costs = own.map((x) => x.cost.cost), first = own[0].cost; let best = { ride: o, share: 0, was: sum(costs), cost: sum(costs), costs, before: costs, own: first };
   const topOf = (g: { rows: Row[] }): number => { let top = 0, most = -90; g.rows.forEach((q, k) => { if (q.high <= 1.05 && q.high > 0.2 && q.pitch > most) { most = q.pitch; top = k; } }); return top + 1 - rules.from; };
   const seen: Rules = { ...rules, views: was.map((g, i) => ({ seen: g.seen.subarray((rules.from - 1) * Y), top: topOf(g), weight: 1 / (1 + costs[i] / C0) })) };
   for (const price of [care.price, care.price * 6, care.price * 36]) {
     const N = solveFor(seen, price, care, true);
     for (const share of [1, 0.6, 0.35, 0.2, 0.1, 0.05]) {
-      const g = answered(o, w, N, { safer: share, soft: true }), ride = asRidden(o, N, g.numbers!), A: Answers = { ...T, S: pathOf(ride, w, rules) }, list = all(ride, A).map((x) => costOf(x, care)), c = sum(list.map((x) => x.cost));
-      if (c < best.cost) best = { ...best, ride, share, cost: c, costs: list.map((x) => x.cost), own: list[0] };
+      const g = answered(o, w, N, { safer: share, soft: true }), ride = asRidden(o, N, g.numbers!), A: Answers = { ...T, S: pathOf(ride, w, rules) }, all = list(ride, A, best.cost); if (!all) continue;
+      best = { ...best, ride, share, cost: sum(all.map((x) => x.cost.cost)), costs: all.map((x) => x.cost.cost), own: all[0].cost };
     }
     if (best.share >= 0.35 && best.cost < 0.9 * best.was) break;
   }

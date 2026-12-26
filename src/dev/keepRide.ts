@@ -12,7 +12,7 @@ export function keep(roots: object[], leave: ReadonlySet<object>): Kept {
   while (stack.length) {
     const x = stack.pop()!;
     if (ArrayBuffer.isView(x)) kept.numbers.push([x as Float64Array, (x as Float64Array).slice()]);
-    else if (Array.isArray(x)) { kept.arrays.push([x, x.slice()]); if (typeof x[0] === 'object' || x.length < 64) x.forEach(add); }
+    else if (Array.isArray(x)) { kept.arrays.push([x, x.slice()]); if (x.length < 64 || x.some((v) => v !== null && typeof v === 'object')) x.forEach(add); }
     else if (x instanceof Set) { kept.sets.push([x, [...x]]); x.forEach(add); }
     else if (x instanceof Map) { kept.sets.push([x, [...x]]); x.forEach((v, k) => { add(v); add(k); }); }
     else {

@@ -36,6 +36,20 @@ What is known before it: one ride found by a search, carried from the test wall 
 - **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped him (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
 - **If Medium's walls (1.3 to 1.4 m) carry nobody**, walls between them and Big's are searched the same way, to say how high a wall has to be. The wall itself is not changed.
 
+- **Changed on 26 December, 03:54 UTC, still before any counted ride: only waves a player can meet.** The game takes a sea's first two periods (28 s on Big, 22 s on Medium) before it shows anything. Big 2's wave 1 lies in them. In its place comes Big 2 wave 27 (133 to 139 s, walls of 1.70 to 1.79 m), the kindest of that sea after them.
+
+## Step B on the surfers that really come (26 December, 03:54 UTC, before any of them is taken over)
+
+The drawn arrivals above say nothing about the body a surfer brings with him. This count takes the surfers of step A's runs themselves.
+
+- **Who:** every surfer of step A's runs (each wave, start and hand is one) who comes within reach of a known whole ride: at some moment while the wall stands he is at most 2.5 m along and 1.6 m out from where that ride was at some moment before its foot, his board pointing less than about 40 degrees another way. How many of all come within reach is told beside it.
+- **When:** at the moment at which the known rides' own tables give the least value (what it costs from there on to be off the ride as he is off it). That is chosen by the table alone, before anything is ridden.
+- **How:** he is put on the recording of his own wave as he stood and moved then, everything that is told of him (37 things), and from there on the body's numbers go by the table.
+- **Which are ridden:** ten of each wave, drawn by the computer from a fixed seed (the sea's number), or all where there are fewer.
+- **The search:** the tables of the four rides that like him best, then a ride of his own with at most ten tables. What isn't found with that counts as not ridden.
+- **The line: a third of them with the easier turn**, Big and Medium apart, and the three kinds of starts told apart. The owner's own test is counted beside it.
+- This says whether the body could go on from there. It doesn't say how often a hand comes there; that is step A's count.
+
 ## Step A: hands that bring the surfer to the wall (26 December, 02:53 UTC, before any ride)
 
 - **The foot** is the last moment before the highest nose, or before the ride ends, at which the board's middle lies 0.12 of the wall's height or less above the foot line, at a place where the wall has 0.8 or more of its full shape.
@@ -43,3 +57,48 @@ What is known before it: one ride found by a search, carried from the test wall 
 - **The waves that count** are those on which the wall stands (first section of this file) for 2.5 s or more while the surfer is up. Medium and Big are told apart.
 - **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
 - **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.
+- **A third kind of start, told apart too** (added 26 December, 03:49 UTC, before any ride from there): a take-off beside the wall, 60 to 80 m further along and 65 to 90 m further in than today's, some with the board 30 or 45 degrees off the beach while the surfer still paddles. The reason: today's surfer stands up about 90 m further out than the place where the wall begins to stand (z -207 against -119, Big 1, one wave), rides some eleven seconds before there is a wall, and has lost by then what the drop gave him. The same line holds for these starts. They only say what another start would bring; where the game starts is the owner's decision.
+
+## Several versions of one meeting (26 December, 04:50 UTC, before any ride is counted by it)
+
+Why: a ride found on one recording of a wave sat at an edge. With its table it was whole from 17 of 30 starts a tenth of the spread off, from 8 of 30 a third off, and on another run of the same sea (the white's end up to 0.23 m, the crest up to 0.15 m elsewhere) from none of ten tries. What a player brings differs by more than that.
+
+- **The versions**, one plan and one table (price 30) for all: the wave the ride was made on; the other recording of the same wave; the crest 0.15 m nearer and 0.15 m farther; the white's end 0.2 m nearer and 0.2 m farther. Six, the ride's own among them. The four shifts are put in at the table's first tick.
+- **A version holds** when the ride is whole there by the easier turn above.
+- **Beside it** the 30 starts of `../vertical-turn/step3-fresh.json` at a tenth and at a third of the spread, put in at the table's first tick, and how many of them come 45 degrees up (a nose of 44 is not whole by the line, but it is no fall).
+- **A change of the plan or the table is a gain** when more versions hold than before and the starts at a third don't lose more than two; or as many versions hold and the starts at a third gain five or more.
+- **The coordinator's idea of 04:46 UTC is tried by the same count, on the same ride before and after:** the plan may use about 80 percent of what ankles, upper body, legs and hips can give, the table all of it.
+
+## The nose first (26 December, 05:33 UTC, before any ride)
+
+Why: in the last half second before the highest nose the found ride stands at its muscles' limits for 37 to 40 percent of the time (the ride on the 2.0 m test wall 7 to 23). What stands at its limit can't answer a mistake. The board has to come from 60 to 84 degrees off the beach in 0.3 s there. The coordinator's idea (05:19 UTC): come to the foot with the nose further round already.
+
+- **What is done** (`later.ts`): the found ride's start is moved in steps: its beginning on the flat is left out, 0.3 s at a time, then the board starts 5, 10, 15 degrees further round. After each step the ride is made whole again with that start held.
+- **What is measured:** for each of the five numbers the share of the thirty ticks before the highest nose at one of its limits, and the mean of the five. And the door: the 30 starts at a tenth and at a third of the spread, put in at the wall's foot and, apart, where the plan begins.
+- **The line for going on with a start:** the ride is whole and the mean share is 23 percent or less.
+- **A gain** is five or more of the 30 starts more at a tenth, put in at the foot, than the found ride has by the same count.
+
+## Answers that know the body's limits (26 December, 05:33 UTC, before any ride)
+
+Why: the table answers as if a muscle could always give what is asked; what is asked past a limit is cut off. The same starts are ridden three ways (`own.ts`).
+
+- **By the table** (price 30), as until now.
+- **With foresight** (`foresight.ts`): every 0.05 s the next one to two seconds are worked out anew inside the limits, by the ride's own measured rules. On the ride's own wave these rules know the water ahead, as the table does; a rule for the game may not. So the six versions of the meeting (the section before) are counted with it apart: in five of them the water is not the one the rules know. **The line:** at a third of the spread eight or more of the 30 starts more are whole than by the table, and at a tenth not fewer. On the found ride on the game's wave, and then on one other whole ride.
+- **With a plan of its own for each start** (at most eight tables). This is no rule for the game, it only says what the body can do from there. If fewer than half of the starts at a third can be ridden that way, the limit is the body and the wave, not the rule.
+
+## How fast a wall the turn can bear (26 December, 05:46 UTC, before any of these rides was read)
+
+What was measured first, 2.5 m along from the white's end, seen from the wave (`steepPace=half`, the final wall):
+
+| Wave of Big 1, the game's start | when | height | pace of the crest | water over the crest | who is there |
+| --- | --- | --: | --: | --: | --- |
+| 7 | 33.5 to 38 s | 1.77 to 1.89 m | 3.9 to 4.8 m/s | 0.8 to 1.3 m/s | the found ride, put in by the computer; nobody who paddles |
+| 16 | 55.5 to 60.5 s | 1.82 to 2.08 m | 7.7 to 9.1 m/s | 4.2 to 6.8 m/s | the game's surfers after 10 to 15 s |
+| 16 | 61.5 to 63 s | 2.03 to 1.88 m | 6.5 to 6.6 m/s | 2.8 to 3.3 m/s | the same after 16 s and more |
+| 19 | 70.5 to 76 s | 2.09 to 2.24 m | 7.4 to 7.9 m/s | 4.2 to 5.7 m/s | the game's surfers after 9 to 15 s |
+
+The wall's water keeps its speed as the wave sees it, less what it climbs: water over the crest squared = pace squared - 2 g height. So a wall that runs fast for its height sends much water over its top, and who has turned up there has to come down against it.
+
+- **The question:** how much water over the crest can this body bear in the turn?
+- **The walks:** the ride of the 2.0 m wall (0.77 m/s over it) is walked to faster walls of the same height, up to 5 m/s over the crest: once with the white's end going along at 6 m/s all the way, once with 8 m/s at the end, as the fast waves have it; then at 2.3 m. A wall counts as ridden when the easier turn is whole there. **The limit** is the most water over the crest that either walk reaches; a walk that stops says "not found by this search".
+- **What follows.** At 4.5 m/s or more the walls where the game's surfers are today can be ridden, and the surfers who came by themselves are next (`join.ts`). Under that an arrival counts for the turn only where the wall sends less over its crest than the limit, and step A is counted again with that beside its own line. The numbers for the owner are then: at the pace the waves have, how high the wall has to be, and at the height it has, how slow.
