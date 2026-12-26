@@ -1,6 +1,9 @@
 import { SEA_KERNELS } from './seaKernelsWasm';
 
-/** The functions of seaKernels.c; every pointer is a byte offset in the memory (`SeaFields.at`), 0 for an array left out. */
+/**
+ * The functions of seaKernels.c; every pointer is a byte offset in the memory (`SeaFields.at`), 0 for an array left out. One with a
+ * question mark is newer than the module may be (`seaKernelsWasm.ts`): its caller asks for it, and has another way.
+ */
 export interface SeaKernels {
   positive(values: number, n: number, out: number): number;
   snapshot_cells(nx: number, nz: number, h: number, qx: number, qz: number, dense: number, residual: number, air: number, plume: number,
@@ -11,9 +14,15 @@ export interface SeaKernels {
   foam_row(iz: number, nx: number, nz: number, dt: number, dx: number, xs: number, zs: number, h: number, qx: number, qz: number, drift: number,
     dense: number, residual: number, source: number, keepDense: number, keepLace: number, laceShare: number, trace: number,
     indices: number, values: number, nextDense: number, nextResidual: number): void;
+  foam_sweep?(nx: number, nz: number, dt: number, dx: number, xs: number, zs: number, h: number, qx: number, qz: number, drift: number,
+    dense: number, residual: number, source: number, keepDense: number, keepLace: number, laceShare: number, trace: number,
+    held: number, spans: number, nextDense: number, nextResidual: number): void;
   air_row(iz: number, nx: number, nz: number, dt: number, dx: number, xs: number, zs: number, h: number, qx: number, qz: number,
     indices: number, values: number, air: number, plume: number, turbulence: number, stirred: number,
     fade: number, sink: number, minDepth: number, peak: number, trace: number, nextAir: number, nextPlume: number, nextTurbulence: number): void;
+  air_sweep?(nx: number, nz: number, dt: number, dx: number, xs: number, zs: number, h: number, qx: number, qz: number,
+    air: number, plume: number, turbulence: number, stirred: number, fade: number, sink: number, minDepth: number, peak: number, trace: number,
+    held: number, spans: number, nextAir: number, nextPlume: number, nextTurbulence: number): void;
   row_reach(nx: number, h: number, qx: number, qz: number, out: number): number;
   row_drift(nx: number, h: number, drift: number, dt: number): number;
   field_rows(nx: number, nz: number, a: number, b: number, c: number, prefix: number): void;

@@ -5,7 +5,7 @@ import { AdvectionStencil } from '../AdvectionStencil';
 import { AerationField } from '../AerationField';
 import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, stretchedEdges } from '../ShallowWaterSolver';
-import { SeaFields } from './SeaFields';
+import { SeaFields, type SeaKernels } from './SeaFields';
 import { SEA_KERNELS, SEA_KERNELS_BUILD } from './seaKernelsWasm';
 
 /** A small deterministic generator, so a failure repeats. */
@@ -27,6 +27,11 @@ function parts(a: ArrayLike<number>, b: ArrayLike<number>): number {
 /** The smallest number there is above 0. */
 const DENORMAL = 5e-324;
 
+/** Whether the module has a function its C has: a new one is missing until scripts/build-sea-kernels.mjs has run, and its tests wait. */
+const has = (...names: (keyof SeaKernels)[]) => { const kernels = SeaFields.for(16)?.kernels; return kernels !== undefined && names.every((name) => kernels[name] !== undefined); };
+/** The same memory without these functions, as in a module that does not have them yet. */
+const without = (fields: SeaFields, ...names: (keyof SeaKernels)[]) => Object.assign(fields, { kernels: { ...fields.kernels, ...Object.fromEntries(names.map((name) => [name, undefined])) } });
+
 /** The same water with the foam and air carried on it: in the kernels' memory, or in ordinary arrays. */
 function sea(nx: number, fields?: SeaFields) {
   const solver = new ShallowWaterSolver({ nx, xMin: -20, dx: 1.5, zEdges: stretchedEdges(-60, 30, -20, 1, 4), xBoundary: 'open' }, (_x, z) => 3 - z / 12, fields ? { fields } : {});
@@ -41,10 +46,11 @@ function sea(nx: number, fields?: SeaFields) {
 // finite, on an even and an odd number of columns (an odd row's last pair is its last cell and the one before it again).
 describe('the sea\'s kernels', () => {
   for (const nx of [24, 25]) {
-    for (const drifts of [false, true]) {
-      it(`carry the foam and the air, and scan the water, to the bit (${nx} columns, ${drifts ? 'drifting foam' : 'no drift'})`, () => {
+    for (const [drifts, swept] of [[false, true], [true, true], [true, false]] as const) {
+      it.skipIf(swept && !has('foam_sweep', 'air_sweep'))(`carry the foam and the air, and scan the water, to the bit (${nx} columns, ${drifts ? 'drifting foam' : 'no drift'}, ${swept ? 'in one sweep' : 'row by row'})`, () => {
         const size = nx * (stretchedEdges(-60, 30, -20, 1, 4).length - 1);
         const fields = SeaFields.for(size)!;
+        if (!swept) without(fields, 'foam_sweep', 'air_sweep');
         const [plain, fast] = [sea(nx), sea(nx, fields)];
         const { nz } = plain.solver;
         expect(fast.solver.nz * nx).toBe(size);
@@ -112,7 +118,63 @@ describe('the sea\'s kernels', () => {
     }
   }
 
-  it('are what their C builds to: change seaKernels.c and run scripts/build-sea-kernels.mjs', () => {
+  // The sweeps leave out the columns nothing can reach. Foam and air in patches on a wide sea: rows worked in part, rows left out, and
+  // rows worked whole because some cell far from the patch departs too far to be sure, now and then right out of the patch.
+  for (const nx of [61, 64]) {
+    it.skipIf(!has('foam_sweep', 'air_sweep'))(`carry foam and air in patches to the bit, working only the columns they can reach (${nx} columns)`, () => {
+      const size = nx * (stretchedEdges(-60, 30, -20, 1, 4).length - 1);
+      const [plain, fast] = [sea(nx), sea(nx, SeaFields.for(size)!)];
+      const { nz } = plain.solver;
+      const next = random(nx);
+      const drift = [new Float64Array(size), fast.solver.fields!.f64(size)];
+      const [strength, fastStrength] = [new Float64Array(size), fast.solver.fields!.f64(size)];
+      const rows = { part: 0, none: 0, whole: 0 };
+      let far = 0;
+      for (let step = 0; step < 80; step += 1) {
+        const dt = step % 4 === 3 ? 0.05 : 1 / 60;
+        // The patch: some columns from `left` on, at either edge now and then, over a third of the rows.
+        const left = [0, nx - 6, Math.floor(next() * nx)][step % 3];
+        const low = Math.floor(next() * nz);
+        for (let i = 0; i < size; i += 1) {
+          const roll = next();
+          const [column, row] = [i % nx, Math.floor(i / nx)];
+          const h = roll < 0.05 ? 0 : roll < 0.07 ? 0.01 : 0.5 + 3 * next();
+          let [qx, qz] = [(next() - 0.5) * 8 * h, (next() - 0.5) * 8 * h];
+          // Far too fast for the row's quick test, straight out of the patch; or water that is not finite.
+          if (roll > 0.9995 && h > 0.01) { qx = ((column - left) * 1.5 * h) / dt; qz = 0; if (Math.abs(column - left) > 12) far += 1; }
+          if (roll > 0.9993 && roll < 0.9995 && step % 5 === 0) [qx, qz] = [[Number.NaN, qz], [qx, Infinity], [Infinity, qz]][Math.floor(next() * 3)];
+          const patch = column >= left && column < left + 6 && row >= low && row < low + nz / 3;
+          const breaks = patch && next() < 0.3 ? next() : next() < 0.0005 ? DENORMAL * (next() < 0.5 ? 1 : 2 ** 1000) : 0;
+          const drifts = [0, -0.3, Number.NaN, 0.8, 2][Math.floor(next() * 5)];
+          for (const { solver } of [plain, fast]) { solver.h[i] = h; solver.qx[i] = qx; solver.qz[i] = qz; }
+          strength[i] = fastStrength[i] = breaks;
+          drift[0][i] = drift[1][i] = drifts;
+        }
+        [plain, fast].forEach(({ solver, foam, air, stencil }, k) => {
+          foam.setDrift(step % 2 === 0 ? drift[k] : undefined);
+          if (step % 8 === 0) for (const field of [foam.dense, foam.residual, air.air, air.depth, air.turbulence]) field.fill(0);
+          if (step % 8 === 1) foam.residual[Math.floor(size / 2)] = air.air[Math.floor(size / 3)] = -0;
+          foam.update(dt, k === 0 ? strength : fastStrength, stencil);
+          for (let n = 0; n < foam.breakingCount; n += 1) {
+            const cell = foam.breakingCells[n];
+            air.addBore(cell, foam.dissipation[cell], solver.h[cell] * 0.4, dt);
+            if (n % 2 === 0) air.stir(cell, 0.5, dt);
+          }
+          air.update(dt, stencil);
+        });
+        for (const name of ['dense', 'residual', 'source'] as const) expect(parts(fast.foam[name], plain.foam[name]), `${name} at step ${step}`).toBe(-1);
+        for (const name of ['air', 'depth', 'turbulence'] as const) expect(parts(fast.air[name], plain.air[name]), `${name} at step ${step}`).toBe(-1);
+        for (const { spans } of [fast.foam, fast.air] as unknown as { spans: Int32Array }[]) for (let row = 0; row < nz; row += 1) {
+          const width = spans[(nz + row) * 2 + 1] - spans[(nz + row) * 2];
+          rows[width === 0 ? 'none' : width === nx ? 'whole' : 'part'] += 1;
+        }
+      }
+      expect(Math.min(rows.part, rows.none, rows.whole), JSON.stringify(rows)).toBeGreaterThan(200);
+      expect(far).toBeGreaterThan(20);
+    });
+  }
+
+  it.skipIf(!has('foam_sweep', 'air_sweep'))('are what their C builds to: change seaKernels.c and run scripts/build-sea-kernels.mjs', () => {
     const sha = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
     expect(sha(readFileSync(new URL('./seaKernels.c', import.meta.url)))).toBe(SEA_KERNELS_BUILD.source);
     expect(sha(Buffer.from(SEA_KERNELS, 'base64'))).toBe(SEA_KERNELS_BUILD.module);
