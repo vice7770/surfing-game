@@ -11,6 +11,8 @@ import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRolle
 import type { SurfaceSource } from './WaterSurface';
 import { PATCH_SIZE } from './water/richPatch';
 import { INDICES } from './SteepStripMesh';
+import { ReadyPrograms } from './readyPrograms';
+import { SPOT_OPTICS } from './waterOptics';
 import { STRIP_ROWS } from './water/steepGlsl';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, writeLane } from '../wave/steepMap';
 
@@ -919,18 +921,74 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [1, INDICES]]]);
     next([1, -80]);
     expect(draw()).toEqual([[], []]);
-    // Another look: the sea first. A wall in every slot leaves no room until one has gone.
+    // Another look: the sea first. With a wall in every slot it is a piece without corners, last: asked for, not drawn, and so again until one has gone.
     water.mesh.material.needsUpdate = true;
     next([1, -80], [2, -78], [3, -76]);
     expect(draw()).toEqual([[], []]);
     next([1, -80], [2, -78], [3, -76]);
-    expect(draw()).toEqual([[], []]);
+    expect(draw()).toEqual([[[0, 0]], [[0, 0], [1, 0], [2, 0], [0, 0]]]);
     next([1, -80], undefined, [3, -76]);
     expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [2, 0], [1, INDICES]]]);
     // Then the wall alone.
     look(-10);
     next([1, -80], undefined, [3, -76]);
     expect(draw()).toEqual([[], [[0, INDICES], [2, INDICES]]]);
+    water.dispose();
+  });
+
+  it.each([0, 1, 2, 3])('has every program of the ride\'s water made behind the loading picture, with %i walls standing', async (standing) => {
+    const more = {
+      ...walls([[1, -80], [2, -78], [3, -76]].slice(0, standing) as Parameters<typeof walls>[0]),
+      writeAeration: (out: Float32Array) => out.fill(0), writeFlow: (out: Float32Array) => out.fill(0),
+    };
+    const water = new WaterSurface(source(more)), scene = new Scene().add(water.mesh);
+    water.setLook('rich');
+    water.setOptics(SPOT_OPTICS.canyon);
+    water.setFoamLace(true);
+    // The menu first, as in play: its sea has no wash, and the wall wears that program until it gets its own.
+    const drawnWith = new Set<string>(), held = new Map<object, { currentProgram?: object }>(), programs = new Map<string, object>();
+    const get = (material: object) => held.get(material) ?? held.set(material, {}).get(material)!;
+    const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    camera.position.set(0, 3, -30);
+    camera.lookAt(0, 3, -130);
+    camera.updateMatrixWorld();
+    const gl = { getError: () => 0, isContextLost: () => false, getProgramParameter: () => true, getShaderSource: () => '#define FLAT_SHADED' };
+    const renderer = {
+      debug: {}, info: { render: { frame: 0 } }, properties: { get }, getContext: () => gl, getRenderTarget: () => null, setRenderTarget: () => { /* the screen */ },
+      compile: (one: { traverse: Scene['traverse'] }) => one.traverse((object) => {
+        const { material } = object as Mesh<BufferGeometry, MeshPhysicalMaterial>, cacheKey = material.customProgramCacheKey();
+        get(material).currentProgram = programs.get(cacheKey) ?? programs.set(cacheKey, { isReady: () => true, program: {}, name: '', cacheKey }).get(cacheKey);
+      }),
+      // As three does: a piece without corners has its program all the same, but nothing is drawn with it.
+      renderBufferDirect: (_camera: unknown, _scene: unknown, _geometry: unknown, material: MeshPhysicalMaterial, _object: unknown, piece: { count: number } | null) => {
+        if (piece?.count !== 0) drawnWith.add(material.customProgramCacheKey());
+      },
+    };
+    const picture = () => {
+      renderer.info.render.frame += 1;
+      scene.traverseVisible((object) => {
+        const mesh = object as Mesh<BufferGeometry, MeshPhysicalMaterial | MeshPhysicalMaterial[]>, { geometry, material } = mesh;
+        if (!material) return;
+        const pieces = Array.isArray(material) ? geometry.groups.map((piece) => [material[piece.materialIndex!], piece] as const) : [[material, null] as const];
+        for (const [one, piece] of pieces) {
+          mesh.onBeforeRender(renderer as never, scene, camera, geometry, one, piece as never);
+          renderer.renderBufferDirect(camera, scene, geometry, one, mesh, piece);
+        }
+      });
+    };
+    const ready = new ReadyPrograms(renderer as unknown as WebGLRenderer, scene), told = vi.spyOn(console, 'error');
+    const make = () => ready.make({ lay: () => { water.setSource(source(more) as SurfaceSource); water.update(); }, picture, whole: picture, next: async () => { /* at once */ }, wanted: () => true });
+    await make();
+    drawnWith.clear();
+    water.setBeachShoreline('surf');
+    await make();
+    expect(told.mock.calls).toEqual([]);
+    told.mockRestore();
+    expect([...drawnWith].map((key) => key.replace(/.*?(-beach-shoreline-surf)?(-steep.*)$/, '$1$2')).sort()).toEqual([
+      // The see-through sea and the wall in it; then the deep water's, all solid: near the eye, away from it in its three kinds, and the wall's.
+      '-beach-shoreline-surf-steep', '-beach-shoreline-surf-steep-wall',
+      '-steep', '-steep-deep-whole', '-steep-deep-whole-calm', '-steep-deep-whole-foamy', '-steep-deep-whole-under', '-steep-wall',
+    ]);
     water.dispose();
   });
 
