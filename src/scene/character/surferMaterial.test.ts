@@ -37,6 +37,17 @@ describe('surfer materials', () => {
     expect(lashes.clearcoat).toBe(0);
   });
 
+  it('takes the sky’s mirror from the rebuilt surfers’ skin where it looks down, before the lights, and from nobody else', () => {
+    const source = (portrait: 'surfer1' | 'kai' | 'default' | 'new') => compile(dressMaterial(wetMaterial(new MeshStandardMaterial(), 'skin', portrait), DEFAULT_COLORS, undefined, portrait)).fragmentShader;
+    const rebuilt = source('new'), from = rebuilt.indexOf('float looksDown ='), upTo = rebuilt.indexOf('#include <lights_fragment_begin>');
+    expect(from).toBeGreaterThan(rebuilt.indexOf('PhysicalMaterial material;'));
+    expect(from).toBeLessThan(upTo);
+    // Skin only: cloth keeps its own.
+    expect(rebuilt.slice(from, upTo)).toContain('(1.0 - fabric)');
+    for (const taken of ['specularColor', 'specularColorBlended', 'specularF90', 'clearcoat']) expect(rebuilt.slice(from, upTo)).toContain(`material.${taken} *= 1.0 - looksDown;`);
+    for (const other of ['surfer1', 'kai', 'default'] as const) expect(source(other)).not.toContain('looksDown');
+  });
+
   describe('?wetLook=once', () => {
     afterEach(() => { vi.unstubAllGlobals(); });
     const dressed = (search: string, portrait: 'surfer1' | 'kai' | 'default' | 'new', name = '') => {

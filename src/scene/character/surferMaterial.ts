@@ -792,6 +792,15 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           #endif
           material.specularColorBlended *= 1.0 - 0.94 * hairy;
           material.specularF90 *= 1.0 - 0.94 * hairy;
+          // Skin that looks down mirrors the sea, the board and the body itself, which the sky's picture doesn't know: the fold of the
+          // armpit and the neck under the chin shone white, seen flat. Its light and its colour stay.
+          float looksDown = 0.95 * (1.0 - fabric) * smoothstep(-0.15, 0.4, -inverseTransformDirection(nonPerturbedNormal, viewMatrix).y);
+          material.specularColor *= 1.0 - looksDown;
+          material.specularColorBlended *= 1.0 - looksDown;
+          material.specularF90 *= 1.0 - looksDown;
+          #ifdef USE_CLEARCOAT
+            material.clearcoat *= 1.0 - looksDown;
+          #endif
         ` : ''}`);
     if (once) {
       const [on, film] = rebuilt ? [RUNS_ON, 'wet - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs))'] : [FILM_ON, 'wet'];
