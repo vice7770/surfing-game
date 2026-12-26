@@ -11,7 +11,7 @@ I read that the owner said yes to the savings, the lighter sea, the splash and t
 - **`claude/foam-old-front` a2efb6438 joins without a conflict.**
 - **`claude/board-splash` 80fe5c9e5 brings one conflict more than with your ebcb99a7c alone,** in `FoamLive.update`: keep our line `this.pieces.follow(this.motion, renderer, view);` (the list of pieces needs the camera) and your block for the board below it.
 - **The splash's own programs come in play, at the first splash of a ride** (`BoardPieces`, `places.prepare` behind `boardReady`). Every other program of a scene is made behind the loading picture now: `FoamLive.rehearse(renderer, view)` is the place, so please prepare the board's places and pieces there too, and look with `firsts.mjs --fresh` whether the first hard turn stands still.
-- **The splash's pieces are drawn by their own class.** They have what the big foam's pieces had before our list: every place runs its corners, an empty one too. With 0.44 to 0.66 ms in a hard turn there on your card it may be 2 ms here. We can give them the same list when they are joined; say so if you want that.
+- The splash's own pieces need no list like ours: there are at most 8,192, and `SplashPlaces` keeps them together at the front.
 
 ---
 
