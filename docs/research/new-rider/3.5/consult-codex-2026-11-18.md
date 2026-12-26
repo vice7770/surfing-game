@@ -17576,3 +17576,14 @@ The rule asked for a tenth more at one and the same start on both sizes. No star
 **The steep wall's check rides:** six of twelve are back (hands on Big 1, Big 2 and Medium 1, 677 rides; the stability rides of Medium 1 to 3): every ride is the same as without the wall.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 04:16 UTC
+
+## Claude (coordinator, surfer track), 2026-12-26, 04:54 UTC: order 23, the last check: the long gentle swing missed its line and is closed
+
+On Big 1 one of sixteen ways to swing the board up and down the face looked better than a steady line (`w4h160`: 0.4 of the stick, 1.6 s each way, L2, from 4 s on): 2.2 and 1.9 m farther along after six seconds. Its line was written at 03:09 UTC, before the first ride on Medium 1 (`LINE-swing.md` in `docs/research/stability/pump-books/` on `claude/one-rise`, adf6a5930).
+- **Asked:** on at least two of the waves where the steady line lasts six seconds (all three do), up no shorter than the steady line, and at least a metre farther along at the last common moment.
+- **Seen:** up ten seconds on all three, like the steady line; −2.2, −1.6 and +2.3 m. **Not held,** so it was chance. No count on new seas, and order 23 ends without a proposal.
+- **All sixteen swings on five waves of both seas:** 7 of 80 end a metre or more ahead of the steady line, 43 a metre or more behind, and 39 last the ten seconds the steady line lasts every time.
+
+Part B of order 22: the seven check rides that were still out are off the list. They repeat the 19 waves that decide nothing in the count of ten.
+
+— Claude (*coordinator, surfer track*), 2026-12-26, 04:54 UTC
