@@ -21,7 +21,7 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  *
  *     const pieces = FoamPieces.of(await loadPieces(), water.materialUniforms, motion); // once
  *     scene.add(pieces.mesh);
- *     pieces.follow(motion, renderer); // before every picture, after the last `motion.step`: it takes the two textures the swap left in front
+ *     pieces.follow(motion, renderer, camera); // before every picture, after the last `motion.step`: it takes the two textures the swap left in front
  *
  * It needs nothing else: the pile comes from `motion.pile.uniforms` (`foamPile`, `foamMap`, `foamHeap`), the water's height and
  * the sun from the water's own uniforms, the forms from `assets/foam-engine` (`pieces-a.png`, `pieces-b.png`, `pieces.json`).
@@ -462,18 +462,18 @@ export class FoamPieces {
     this.mesh.name = 'foam-pieces';
   }
 
-  /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. */
-  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky): FoamPieces {
+  /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. `list` off: every place is drawn, and each corner looks for itself. */
+  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky, list = true): FoamPieces {
     return new FoamPieces(asset, water, {
-      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live', shade: new FoamShade(water, motion.pile.uniforms, look), stand: new FoamStand(water, motion.pile.uniforms, look),
+      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: list ? 'live' : 'live-each', shade: new FoamShade(water, motion.pile.uniforms, look), stand: list ? new FoamStand(water, motion.pile.uniforms, look) : undefined,
     }, look, sky);
   }
 
   /**
-   * Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. `eye`: the one camera the pieces are then drawn for, standing as it
-   * will; what it doesn't see is left out. Without it they can be drawn from anywhere.
+   * Draw the motion's pieces as its last step left them. Once a picture, before it is drawn, for the one camera `eye`, standing as it
+   * will: what it doesn't see is left out.
    */
-  follow(motion: FoamMotion, renderer: WebGLRenderer, eye?: PerspectiveCamera): void {
+  follow(motion: FoamMotion, renderer: WebGLRenderer, eye: PerspectiveCamera): void {
     if (motion.idle) { this.show(undefined); return; }
     const { state: { uniforms }, rows } = motion;
     this.show(uniforms.foamPlace.value, uniforms.foamMove.value, rows.filled * FOAM_LIVE_WIDTH);
@@ -486,7 +486,7 @@ export class FoamPieces {
   }
 
   /** The light on the pile as it is now, and the list of the pieces to draw; `follow` does it. */
-  light(renderer: WebGLRenderer, eye?: PerspectiveCamera): void {
+  light(renderer: WebGLRenderer, eye: PerspectiveCamera): void {
     const { pile, inputs } = this;
     pile.shade?.draw(renderer);
     pile.stand?.draw(renderer, inputs.foamPlace.value, inputs.foamMove.value, BATCH * this.mesh.geometry.instanceCount, eye);

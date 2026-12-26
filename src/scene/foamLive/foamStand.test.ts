@@ -31,7 +31,10 @@ describe('the list of the pieces a picture draws', () => {
   const { place, move, alive } = ring(), card = foamCard(), water = sea(), front = { foamFront: { value: null }, foamFrontRows: { value: 0 } };
   const stand = new FoamStand(water, new FoamPile(new FoamState(), water, front).uniforms, PIECES_LOOK);
   const [placed, moves] = [place, move].map((data) => picture(data, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT));
-  const listed = (eye?: PerspectiveCamera) => {
+  /** One that sees the whole sea. */
+  const afar = new PerspectiveCamera(60, 1, 0.1, 4000);
+  afar.position.set(0, 1, 80);
+  const listed = (eye = afar) => {
     stand.draw(card.renderer, placed, moves, FOAM_LIVE_PLACES, eye);
     const [foam, runs] = stand.targets.stand.textures.map((texture) => card.read(texture)), slots: number[] = [];
     while (runs[4 * slots.length + 3] > 0) slots.push(runs[4 * slots.length + 3] - 1);
@@ -40,9 +43,10 @@ describe('the list of the pieces a picture draws', () => {
     return { slots, foam };
   };
 
-  it('has every living piece once, in the ring\'s order, with the water\'s height where it is', () => {
+  it('has every piece that is drawn once, in the ring\'s order, with the water\'s height where it is', () => {
     const { slots, foam } = listed();
-    expect(slots).toEqual(alive);
+    // Mist isn't drawn.
+    expect(slots).toEqual(alive.filter((slot) => Math.floor(move[4 * slot + 3]) !== 4));
     let off = 0;
     slots.forEach((slot, n) => { off = Math.max(off, Math.abs(foam[4 * n + 3] - 0.01 * (place[4 * slot] + 32))); });
     expect(off).toBeLessThan(1e-5);
@@ -63,8 +67,6 @@ describe('the list of the pieces a picture draws', () => {
       if (away > PIECES_LOOK.near[0] + 0.01 && kind !== 4 && Math.abs(x) < 1 && Math.abs(y) < 1 && !has.has(slot)) missed += 1;
     }
     expect(missed).toBe(0);
-    // Mist isn't drawn.
-    expect(slots.filter((slot) => Math.floor(move[4 * slot + 3]) === 4)).toEqual([]);
   });
 
   it('is empty without any piece', () => {

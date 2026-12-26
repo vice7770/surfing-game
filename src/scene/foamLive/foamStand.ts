@@ -74,8 +74,6 @@ uniform sampler2D foamPlace;
 uniform sampler2D foamMove;
 uniform mat4 eyeView;
 uniform mat4 eyeProjection;
-/** 0: for any eye; then only the empty places are left out. */
-uniform bool eyeKnown;
 ${foamPiecePars}
 ${foamSeenWords(L)}
 out vec4 bits;
@@ -87,7 +85,7 @@ void main() {
     vec4 place = texelFetch( foamPlace, slot, 0 );
     if ( place.w < 0.0 ) continue;
     float whole, lived;
-    if ( eyeKnown && fpRadius( place, texelFetch( foamMove, slot, 0 ), eyeView * vec4( place.xyz, 1.0 ), eyeProjection, whole, lived ) <= 0.0 ) continue;
+    if ( fpRadius( place, texelFetch( foamMove, slot, 0 ), eyeView * vec4( place.xyz, 1.0 ), eyeProjection, whole, lived ) <= 0.0 ) continue;
     drawn |= 1 << k;
   }
   bits = vec4( float( drawn ), 0.0, 0.0, 0.0 );
@@ -189,17 +187,17 @@ export class FoamStand {
   private readonly ring = foamTarget(FOAM_LIVE_HEIGHT + 1, 1, 1);
   private readonly target = foamTarget(FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, 2);
   private readonly passes: [FoamPass, WebGLRenderTarget, number?][];
-  private readonly inputs: { foamPlace: IUniform<Texture | null>; foamMove: IUniform<Texture | null>; rows: IUniform<number>; eyeKnown: IUniform<boolean> } = { foamPlace: { value: null }, foamMove: { value: null }, rows: { value: 0 }, eyeKnown: { value: false } };
+  private readonly inputs: { foamPlace: IUniform<Texture | null>; foamMove: IUniform<Texture | null>; rows: IUniform<number> } = { foamPlace: { value: null }, foamMove: { value: null }, rows: { value: 0 } };
   private readonly view = new Matrix4();
   private readonly projection = new Matrix4();
   readonly uniforms: Record<'foamStandFoam' | 'foamStandRuns', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: FoamPile['uniforms'], look: SeenLook) {
     const { waterSurface, waterGrid, waterGridSize, steepHead, steepLane, steepShown, steepTop } = water, steep = steepLook.on && steepHead !== undefined;
-    const { foamPlace, foamMove, rows, eyeKnown } = this.inputs, foamBlocks = { value: this.blocks.texture };
+    const { foamPlace, foamMove, rows } = this.inputs, foamBlocks = { value: this.blocks.texture };
     const inputs = { waterSurface, waterGrid, waterGridSize, ...pile, foamPlace, foamBlocks, foamRing: { value: this.ring.texture }, rows };
     this.passes = [
-      [new FoamPass({ foamPlace, foamMove, eyeKnown, eyeView: { value: this.view }, eyeProjection: { value: this.projection } }, BITS_FRAGMENT(look)), this.bits],
+      [new FoamPass({ foamPlace, foamMove, eyeView: { value: this.view }, eyeProjection: { value: this.projection } }, BITS_FRAGMENT(look)), this.bits],
       [new FoamPass({ foamBits: { value: this.bits.texture } }, ROW_FRAGMENT), this.blocks],
       [new FoamPass({ foamBlocks }, RING_FRAGMENT), this.ring],
       [steep
@@ -210,20 +208,16 @@ export class FoamStand {
   }
 
   /**
-   * Once a picture, after the last step and before the pieces are drawn. At most `most` places of the ring hold a piece. `eye`: the only one that this picture is
-   * drawn for, as it stands then; without it the pieces outside the picture are kept, too.
+   * Once a picture, after the last step and before the pieces are drawn, for the one camera `eye` as it stands then. At most `most` places of the ring hold a piece.
    */
-  draw(renderer: WebGLRenderer, place: Texture, move: Texture, most: number, eye?: PerspectiveCamera): void {
+  draw(renderer: WebGLRenderer, place: Texture, move: Texture, most: number, eye: PerspectiveCamera): void {
     const { inputs } = this;
     inputs.foamPlace.value = place;
     inputs.foamMove.value = move;
     inputs.rows.value = Math.min(FOAM_LIVE_HEIGHT, Math.ceil(most / FOAM_LIVE_WIDTH));
-    inputs.eyeKnown.value = eye !== undefined;
-    if (eye) {
-      eye.updateWorldMatrix(true, false);
-      this.view.copy(eye.matrixWorldInverse);
-      this.projection.copy(eye.projectionMatrix);
-    }
+    eye.updateWorldMatrix(true, false);
+    this.view.copy(eye.matrixWorldInverse);
+    this.projection.copy(eye.projectionMatrix);
     foamPasses(renderer, () => { for (const [pass, target, points] of this.passes) pass.draw(renderer, target, { points, clear: true }); });
   }
 

@@ -20,6 +20,8 @@ const make = (motion?: FoamMotion) => {
 };
 const places = (width: number, height: number) => new DataTexture(new Float32Array(width * height * 4).fill(-1), width, height, RGBAFormat, FloatType);
 
+const eye = new PerspectiveCamera(50, 16 / 9, 0.1, 4000);
+
 /** A renderer that only notes what is drawn where. */
 const noting = () => {
   const drawn: { into: unknown; pass: string }[] = [];
@@ -112,12 +114,12 @@ describe('the drawing of single pieces', () => {
     const sky = { envMap: new Texture(), envMapIntensity: 0.6, envMapRotation: new Euler(0, 1, 0) };
     const pieces = FoamPieces.of(asset, {}, motion, undefined, sky);
     expect(pieces.mesh.material.envMap).toBeNull();
-    pieces.follow(motion, renderer);
+    pieces.follow(motion, renderer, eye);
     // The scene's sky is the surfer's: under the big-wave light three times the water's.
     const under = pieces.mesh.material;
     expect([under.envMap, under.envMapIntensity, under.envMapRotation.y]).toEqual([sky.envMap, 0.6, 1]);
     Object.assign(sky, { envMap: new Texture(), envMapIntensity: 0.2 });
-    pieces.follow(motion, renderer);
+    pieces.follow(motion, renderer, eye);
     expect([under.envMap, under.envMapIntensity]).toEqual([sky.envMap, 0.2]);
     const { fragmentShader } = make().shader;
     expect(fragmentShader).toContain('* max( 0.1, waterSunDirection.y ) * waterSunRadiance');
@@ -189,12 +191,12 @@ describe('the drawing of single pieces', () => {
   it('follows a motion: its pieces as the last swap left them, lit by its pile', () => {
     const motion = motionOf();
     const { pieces, shader } = make(motion);
-    pieces.follow(motion, noting().renderer);
+    pieces.follow(motion, noting().renderer, eye);
     expect(shader.uniforms.foamPlace.value).toBe(motion.state.present.textures[0]);
     expect(shader.uniforms.foamMove.value).toBe(motion.state.present.textures[1]);
     const before = shader.uniforms.foamPlace.value;
     motion.state.swap();
-    pieces.follow(motion, noting().renderer);
+    pieces.follow(motion, noting().renderer, eye);
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
     for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
     motion.dispose();
@@ -204,7 +206,7 @@ describe('the drawing of single pieces', () => {
     const motion = motionOf();
     const { pieces, shader } = make(motion);
     const { renderer, drawn } = noting();
-    pieces.follow(motion, renderer);
+    pieces.follow(motion, renderer, eye);
     const { pass } = drawn[0] as { pass: string };
     const main = pass.slice(pass.indexOf('void main()'));
     // Before the water's height, the dear part, is asked for, and marked only after.
@@ -240,7 +242,7 @@ describe('the drawing of single pieces', () => {
     const motion = motionOf();
     const { pieces, shader } = make(motion);
     const { renderer, drawn, target } = noting();
-    pieces.follow(motion, renderer);
+    pieces.follow(motion, renderer, eye);
     // After it the list of the pieces that are drawn (`foamStand.ts`).
     expect(drawn).toHaveLength(5);
     const { into, pass } = drawn[0] as { into: { textures: Texture[]; width: number; height: number }; pass: string };
@@ -266,7 +268,7 @@ describe('the drawing of single pieces', () => {
     const { shader } = make();
     const drawn = () => (pieces.mesh.geometry.instanceCount * pieces.mesh.geometry.index!.count) / 6;
     motion.rows.filled = 96;
-    pieces.follow(motion, noting().renderer);
+    pieces.follow(motion, noting().renderer, eye);
     expect(drawn()).toBe(96 * 512 + FOAM_FAR_PLACES);
     expect(uniforms.fpUsed.value).toBe(96 * 512);
     // The shader's own sum: the last of the used places, the first of the far ones, the very last.
@@ -276,12 +278,12 @@ describe('the drawing of single pieces', () => {
     // Without any foam nothing is drawn at all, and no light is worked out.
     motion.idle = true;
     const { renderer, drawn: passes } = noting();
-    pieces.follow(motion, renderer);
+    pieces.follow(motion, renderer, eye);
     expect([pieces.mesh.visible, pieces.mesh.geometry.instanceCount, passes.length]).toEqual([false, 0, 0]);
     motion.idle = false;
     // A full ring is drawn whole, each place once.
     motion.rows.filled = (FOAM_LIVE_PLACES - FOAM_FAR_PLACES) / 512;
-    pieces.follow(motion, noting().renderer);
+    pieces.follow(motion, noting().renderer, eye);
     expect(drawn()).toBe(FOAM_LIVE_PLACES);
     expect(uniforms.fpUsed.value).toBe(FOAM_LIVE_PLACES);
     motion.dispose();
@@ -315,6 +317,17 @@ describe('the drawing of single pieces', () => {
     for (const away of [0.4, 1, 8, 60, 400]) for (const relief of [0, 0.001, 0.02, 0.026 * away]) for (const b of [0, 0.5, 1]) {
       expect(Math.fround(depth(-away + (2 * b - 1) * relief))).toBeGreaterThanOrEqual(Math.fround(depth(-away + 1.01 * relief)));
     }
+  });
+
+  it('draws every place without the list, by a program of its own', () => {
+    const motion = motionOf(), asset = readPieces(info, picture(), picture());
+    const [listed, each] = [true, false].map((list) => FoamPieces.of(asset, {}, motion, undefined, undefined, list));
+    expect(each.mesh.material.customProgramCacheKey()).not.toBe(listed.mesh.material.customProgramCacheKey());
+    const { renderer, drawn } = noting();
+    each.follow(motion, renderer, eye);
+    // The light alone.
+    expect(drawn).toHaveLength(1);
+    motion.dispose();
   });
 
   it('leaves room in the sixteen textures a program may read', () => {
