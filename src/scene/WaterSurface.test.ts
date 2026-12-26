@@ -1,5 +1,6 @@
 import {
   DataTexture, PerspectiveCamera, Scene, ShaderLib, type BufferGeometry, type Mesh, type MeshPhysicalMaterial, type Vector4, type WebGLRenderer,
+  Frustum, Matrix4, Vector3,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { WaterSurface, sampleSurfaceBed } from './WaterSurface';
@@ -9,6 +10,7 @@ import { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { SurfaceSource } from './WaterSurface';
 import { PATCH_SIZE } from './water/richPatch';
+import { FEW, INDICES } from './SteepStripMesh';
 import { STRIP_ROWS } from './water/steepGlsl';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, writeLane } from '../wave/steepMap';
 
@@ -715,7 +717,7 @@ describe('the ride\'s deep water, solid and first', () => {
   /** The see-through strip, the solid one, and each one's waves (slots). */
   const stripOf = (water: WaterSurface) => {
     const open = water.mesh.children.find((child) => child.name === 'steep face') as Strip, hard = open.children[0] as Strip | undefined;
-    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => { expect(count).toBe(mesh.geometry.index!.count / 3); return start / count; });
+    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => { expect(count).toBe(INDICES); return start / INDICES; });
     return { open, hard, waves: () => [waves(open), waves(hard)] };
   };
 
@@ -742,7 +744,7 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(open.renderOrder).toBe(water.mesh.renderOrder);
     // The same corners and the same triangles, the foot's first, wave by wave.
     for (const name of ['position', 'onPatch', 'skirt']) expect(hard!.geometry.getAttribute(name)).toBe(open.geometry.getAttribute(name));
-    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = today.length / 3;
+    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = INDICES / 3;
     for (let slot = 0; slot < 3; slot += 1) expect(now.slice(slot * one, (slot + 1) * one).sort()).toEqual(today.slice(slot * one, (slot + 1) * one).sort());
     expect(hard!.geometry.getAttribute('position').getY(Number(triangles(hard!.geometry)[0].split(' ')[1]))).toBe(STRIP_ROWS - 1);
     // Its flat water ahead of the foot reaches 0.4 m deep at row 101 (z = -19). The other wave is not asked.
@@ -762,6 +764,40 @@ describe('the ride\'s deep water, solid and first', () => {
     water.setBeachShoreline(false);
     expect(drawn()).toEqual([[0, 1], []]);
     expect(open.material[0].transparent).toBe(false);
+    water.dispose();
+  });
+
+  it('draws nothing of a steep face out of the picture, and one that is far away from few triangles with its rim whole', () => {
+    const water = new WaterSurface(source(walls([[1, -80]])));
+    water.setLook('rich');
+    water.update();
+    const { open } = stripOf(water), [piece] = open.geometry.groups, { x0, x1, z0, z1 } = water['strip']!.reach(0)!, middle = new Vector3((x0 + x1) / 2, 1, (z0 + z1) / 2);
+    const seen = (away: number, turned = false) => {
+      const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+      camera.position.copy(middle).add(new Vector3(0, 3, away));
+      if (turned) camera.lookAt(camera.position.x, 3, camera.position.z + 10); else camera.lookAt(middle);
+      camera.updateMatrixWorld();
+      open.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, camera, open.geometry, open.material[0], piece as never);
+      const view = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      return [piece.start, piece.count, view.intersectsObject(open)];
+    };
+    expect(seen(20)).toEqual([0, INDICES, true]);
+    expect(seen(120)).toEqual([3 * INDICES, FEW, true]);
+    expect(seen(60, true)).toEqual([3 * INDICES, 0, false]);
+    expect(seen(20)).toEqual([0, INDICES, true]);
+    // Every corner of the rim and of the line beside it, and no hole: as many edges once as the rim has.
+    const { array } = open.geometry.index!, corners = new Set<number>(), edges = new Map<string, number>(), stations = open.geometry.getAttribute('position');
+    for (let k = 3 * INDICES; k < 3 * INDICES + FEW; k += 3) for (let n = 0; n < 3; n += 1) {
+      const from = array[k + n], to = array[k + (n + 1) % 3];
+      corners.add(from);
+      edges.set(`${to} ${from}`, (edges.get(`${to} ${from}`) ?? 0) + 1);
+    }
+    const alongs = [...new Set([...corners].map((k) => stations.getX(k)))].sort((p, q) => p - q), rows = [...new Set([...corners].map((k) => stations.getY(k)))].sort((p, q) => p - q);
+    expect(alongs.slice(0, 4)).toEqual([0, 1, 2, 4]);
+    expect(rows.slice(-4)).toEqual([STRIP_ROWS - 5, STRIP_ROWS - 3, STRIP_ROWS - 2, STRIP_ROWS - 1]);
+    expect(corners.size).toBe(alongs.length * rows.length);
+    const rim = [...edges.keys()].filter((edge) => !edges.has(edge.split(' ').reverse().join(' ')));
+    expect(rim.length).toBe(2 * (alongs.length + rows.length - 2));
     water.dispose();
   });
 

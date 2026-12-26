@@ -4,7 +4,7 @@
  * `old`: no wall, and every program as it is without `canyonFace`. `strip`: the wall is drawn, all the other programs still know nothing of it (right only where
  * the wall is out of the picture). `foam`: also what lies on the water asks for it (the foam's pieces, the front, the curl, the spray, the layer under water).
  * `blind`: also the sea's programs have the wall's part, but leave it no place. `corner`: a triangle that no wall's place comes near is told so by its corners, and its
- * pixels ask nothing. `now`: the wall as it is built. `open`: the same, all its waves see-through. `none`: no wall, the programs of `now`; `calm`: the sea's of a picture without one.
+ * pixels ask nothing. `now`: the wall as it is built. `few`: every wave from few triangles, near ones too; `whole`: from all of them, far ones and those out of the picture too. `open`: the same, all its waves see-through. `none`: no wall, the programs of `now`; `calm`: the sea's of a picture without one.
  * A name with `-bare`: without the live foam's pieces. (The live foam's own passes keep the wall's part in every form.) `filmForms=old,now,...` picks them.
  */
 import type { Material, Mesh, Object3D, WebGLRenderer } from 'three';
@@ -15,7 +15,7 @@ import { STEEP_LANE_SPACING, STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../wave/stee
 import { breathe } from './devStepping';
 import { apart } from './steepSame';
 
-export const PARTS = ['old', 'strip', 'foam', 'blind', 'corner', 'now', 'open', 'none', 'calm'] as const;
+export const PARTS = ['old', 'strip', 'foam', 'blind', 'now', 'corner', 'few', 'whole', 'open', 'calm'] as const;
 
 export interface PartsPage {
   renderer: WebGLRenderer;
@@ -81,6 +81,7 @@ export async function priceParts(page: PartsPage, forms: readonly string[], roun
     if (ask !== asks) { asks = ask; steepLook.on = ask; for (const one of others) one.needsUpdate = true; }
     if (['old', 'none', 'calm'].includes(name)) strip.clear(); else strip.update((into) => into.set(lanes), true);
     if (!strip.live) water.steepUniforms.steepShown.value = 0;
+    strip.far = name === 'few' ? true : name === 'whole' ? false : undefined;
     strip.draw(name === 'open');
   };
   const time = (form: string): number => {

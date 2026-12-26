@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
+import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap } from '../wave/steepMap';
 import type { SurfaceGrid } from './WaterSurface';
 import { deepRect, followMaterial } from './water/deepWater';
@@ -21,18 +21,21 @@ export function createStripGeometry(): BufferGeometry {
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('skirt', new Float32BufferAttribute(new Float32Array(count), 1));
   geometry.setAttribute('onPatch', new Float32BufferAttribute(patch, 1));
-  geometry.setIndex(stripTriangles());
+  geometry.setIndex(triangles(false));
   return geometry;
 }
 
-/** The strip's triangles, row by row for each wave: from behind the crest to the foot, or with `footFirst` from the foot back. */
-export function stripTriangles(footFirst = false): number[] {
-  const { stations } = STRIP, rows = STRIP_ROWS - 1, indices: number[] = [];
+/** Every `by`-th of `count` lines; the two at each end always, for there the strip crosses the sea's grid (`STRIP.cross`). */
+const lines = (count: number, by: number): number[] => Array.from({ length: count }, (_, n) => n).filter((n) => n < 2 || n > count - 3 || n % by === 0);
+
+/** The strip's triangles, row by row for each wave: from behind the crest to the foot, or with `footFirst` from the foot back. `by`: of every so manieth station and row. */
+export function stripTriangles(footFirst = false, by = 1): number[] {
+  const along = lines(STRIP.stations, by), rows = lines(STRIP_ROWS, by), indices: number[] = [];
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-    for (let row = 0; row < rows; row += 1) {
-      const from = (slot * STRIP_ROWS + (footFirst ? rows - 1 - row : row)) * stations;
-      for (let s = 0; s < stations - 1; s += 1) {
-        const a = from + s, b = a + 1, c = a + stations, d = c + 1;
+    for (let n = 0; n < rows.length - 1; n += 1) {
+      const row = footFirst ? rows.length - 2 - n : n, [upper, lower] = [rows[row], rows[row + 1]].map((r) => (slot * STRIP_ROWS + r) * STRIP.stations);
+      for (let s = 0; s < along.length - 1; s += 1) {
+        const a = upper + along[s], b = upper + along[s + 1], c = lower + along[s], d = lower + along[s + 1];
         indices.push(a, c, b, b, c, d);
       }
     }
@@ -43,12 +46,21 @@ export function stripTriangles(footFirst = false): number[] {
 /** The strip as one of the two waters: a mesh whose pieces are the waves it draws, a list for its one material (three draws a mesh in pieces only then). */
 interface Part { readonly mesh: Mesh<BufferGeometry, MeshPhysicalMaterial[]>; readonly material: MeshPhysicalMaterial; readonly waves: GeometryGroup[]; normals: boolean; version: number }
 
-const INDICES = 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
+/** A wave's triangles from near and from afar, one after the other in the list: all waves' first, then all waves' again with every second station and row. */
+const AFAR = 2;
+export const INDICES = 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
+export const FEW = 6 * (lines(STRIP.stations, AFAR).length - 1) * (lines(STRIP_ROWS, AFAR).length - 1);
+const triangles = (footFirst: boolean): number[] => [...stripTriangles(footFirst), ...stripTriangles(footFirst, AFAR)];
+/** The water of a wave's strip is no higher or lower than this, and stands no further outside its reach, m. */
+const BOX = { low: -8, high: 12, beside: 3 };
+/** From this many metres on, times how much the lens enlarges (2.1 for the ride's 50 degrees), a wave is drawn from few triangles. */
+const FAR = 20;
+const ALL = new Box3(), ONE = new Box3(), VIEW = new Frustum(), CLIP = new Matrix4(), EYE = new Vector3();
 
 function part(material: MeshPhysicalMaterial, geometry: BufferGeometry): Part {
   const mesh = new Mesh(geometry, [material]);
-  mesh.frustumCulled = false;
   geometry.groups = [];
+  geometry.boundingSphere = new Sphere();
   return { mesh, material, waves: Array.from({ length: STEEP_SLOTS }, (_, slot) => ({ start: slot * INDICES, count: INDICES, materialIndex: 0 })), normals: false, version: -1 };
 }
 
@@ -76,6 +88,8 @@ export class SteepStripMesh {
   private readonly waves = Array.from({ length: STEEP_SLOTS }, () => ({ id: Number.NaN, deep: true }));
   private readonly open: Part;
   private solid?: Part;
+  /** For the page that times and compares them: few triangles always, or (false) all of them always, out of the picture too; else by how far away a wave is. */
+  far?: boolean;
 
   /** `material`: the see-through water's, in the wall's own program (`createOwnMaterial`). */
   constructor(material: MeshPhysicalMaterial, private readonly uniforms: SteepUniforms) {
@@ -92,7 +106,7 @@ export class SteepStripMesh {
   harden(material: MeshPhysicalMaterial): void {
     const geometry = new BufferGeometry();
     geometry.attributes = { ...this.mesh.geometry.attributes };
-    geometry.setIndex(stripTriangles(true));
+    geometry.setIndex(triangles(true));
     const { mesh } = this.solid = part(material, geometry);
     mesh.name = 'steep face, solid';
     mesh.renderOrder = SOLID_ORDER;
@@ -129,6 +143,7 @@ export class SteepStripMesh {
     this.mesh.visible = false;
     for (const one of [this.open, this.solid]) if (one) {
       const still = !made.has(one.material);
+      one.mesh.frustumCulled = false;
       one.mesh.geometry.groups = still ? [one.waves[0]] : [];
       this.mesh.visible ||= still;
     }
@@ -143,8 +158,32 @@ export class SteepStripMesh {
       const hard = !open && solid && this.waves[slot].deep ? 1 : 0;
       groups[hard].push((hard ? solid! : this.open).waves[slot]);
     }
-    this.mesh.geometry.groups = groups[0];
-    if (solid) solid.mesh.geometry.groups = groups[1];
+    for (const [n, one] of [this.open, solid].entries()) if (one) {
+      one.mesh.geometry.groups = groups[n];
+      one.mesh.frustumCulled = this.far !== false;
+      ALL.makeEmpty();
+      for (const wave of groups[n]) ALL.union(this.box(one.waves.indexOf(wave)));
+      ALL.getBoundingSphere(one.mesh.geometry.boundingSphere!);
+    }
+  }
+
+  /** Where the water of the strip in `slot` can be. */
+  private box(slot: number): Box3 {
+    const reach = this.reach(slot);
+    if (!reach) return ONE.makeEmpty();
+    ONE.min.set(reach.x0 - BOX.beside, BOX.low, reach.z0 - BOX.beside);
+    ONE.max.set(reach.x1 + BOX.beside, BOX.high, reach.z1 + BOX.beside);
+    return ONE;
+  }
+
+  /** Before a wave's piece is drawn for a camera: none of its triangles where it is out of the picture, and few of them from afar. */
+  fit(camera: Camera, piece: GeometryGroup): void {
+    const slot = Math.max(this.open.waves.indexOf(piece), this.solid?.waves.indexOf(piece) ?? -1);
+    if (slot < 0 || !(this.map.count(slot) > 0)) return;
+    const box = this.box(slot), seen = VIEW.setFromProjectionMatrix(CLIP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth).intersectsBox(box);
+    const few = this.far === true || (this.far === undefined && box.distanceToPoint(EYE.setFromMatrixPosition(camera.matrixWorld)) > FAR * camera.projectionMatrix.elements[5]);
+    piece.start = few ? STEEP_SLOTS * INDICES + slot * FEW : slot * INDICES;
+    piece.count = !seen && this.far !== false ? 0 : few ? FEW : INDICES;
   }
 
   /** Whether the wave in `slot` is drawn solid now. */

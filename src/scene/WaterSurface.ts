@@ -12,6 +12,7 @@ import {
   DataTexture,
   DoubleSide,
   FloatType,
+  type GeometryGroup,
   LinearFilter,
   Mesh,
   MeshPhysicalMaterial,
@@ -1074,8 +1075,9 @@ export class WaterSurface {
       this.strip = undefined;
     } else {
       this.strip = new SteepStripMesh(createOwnMaterial(this.mesh.material, this.ofWall), this.steepUniforms);
-      this.strip.mesh.onBeforeRender = (renderer, _scene, camera, _geometry, material) => {
+      this.strip.mesh.onBeforeRender = (renderer, _scene, camera, _geometry, material, piece) => {
         this.placePatch(camera);
+        this.strip?.fit(camera, piece as unknown as GeometryGroup);
         this.strip?.follow(drawnWithNormals(renderer, this.mesh.material));
         this.wall.made.add(material);
       };
