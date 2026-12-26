@@ -1,7 +1,8 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
 import { DeepBands } from './water/deepBands';
-import { DeepRows, createDeepMaterial, createOwnMaterial, deepCoarseRows, deepPatchRows, drawnWithNormals, followMaterial } from './water/deepWater';
+import { CALM, CALM_TILE, FOAMY, UNDER, CalmBlocks, CalmTiles, withCalmWater, type CalmView } from './water/calmWater';
+import { DeepRows, createDeepMaterial, createOwnMaterial, deepCoarseRows, deepEverywhere, deepPatchRows, drawnWithNormals, followMaterial } from './water/deepWater';
 import { createSteepUniforms, withSteepGroove, withSteepMood, withSteepPart, withSteepWater } from './water/steepGlsl';
 import { SteepStripMesh } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
@@ -26,6 +27,9 @@ import {
   Vector2,
   Vector3,
   Vector4,
+  type Matrix4,
+  type Texture,
+  type WebGLRenderer,
 } from 'three';
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
@@ -78,10 +82,10 @@ import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, wit
 import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/barEdge';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
-import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
+import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeShade';
 import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
-import { GroovePatch } from './water/groovePatch';
+import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
@@ -411,11 +415,14 @@ export class WaterSurface {
   private fallbackPatch?: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   private fallbackSourceVersion = -1;
   /** The ride's deep water, solid and drawn first (`deepWater.ts`): the coarse water's rows and the patch's, made on first use. */
-  private deep?: { coarse: DeepRows; patch: DeepRows; version: number; revision: number; placed: string };
+  private deep?: { coarse: DeepRows; patch: DeepRows; calm: MeshPhysicalMaterial[]; version: number; revision: number; placed: string };
+  /** The deep water's calm tiles in a program of their own (`calmWater.ts`); off draws them all with the whole one: the same picture, dearer. */
+  calmApart = true;
+  private calm?: { blocks: CalmBlocks; coarse: CalmTiles; patch: CalmTiles; nx: number; nz: number };
   /** Only the deep rows in the camera's view are drawn (`deepBands.ts`); off draws them all: the same picture, dearer. */
   bandsInView = true;
   private bands?: DeepBands;
-  /** The draw the bands were chosen for last. */
+  /** The draw the bands or the tiles were chosen for last. */
   private looked?: { pass: number; camera: Camera };
   /** Off draws the whole ride's water see-through again: the same picture, dearer (to hold one against the other). */
   deepFirst = true;
@@ -735,12 +742,12 @@ export class WaterSurface {
     this.mesh.add(this.patch);
     // Both meshes place the patch, and say whether the coarse water gives way under it, from the camera about to draw
     // them, so the answer never depends on draw order.
-    const place = (camera: Camera) => this.placePatch(camera);
-    this.mesh.onBeforeRender = (_renderer, _scene, camera) => {
-      place(camera);
+    this.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      this.placePatch(camera, renderer);
+      if (this.deep?.coarse.mesh.visible && !this.pocketEnabled) this.deep.coarse.lookAtRest(camera, this.source.grid);
       this.wall.sea = true;
     };
-    this.patch.onBeforeRender = (_renderer, _scene, camera) => place(camera);
+    this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
     this.update();
   }
 
@@ -755,8 +762,8 @@ export class WaterSurface {
     }
     if (!this.groovePatch) {
       const fine = this.groovePatch = new GroovePatch(this.patch, grooveMaterial(this.mesh.material));
-      fine.mesh.onBeforeRender = (_renderer, _scene, camera) => {
-        this.placePatch(camera);
+      fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
+        this.placePatch(camera, renderer);
         fine.drawn(camera);
       };
       this.mesh.add(this.groovePatch.mesh);
@@ -781,6 +788,18 @@ export class WaterSurface {
   /** The surface, bed, grid and sun uniforms a caustic pass refracts through: the objects this mesh renders from. */
   get causticSource(): CausticSource {
     return this.uniforms as unknown as CausticSource;
+  }
+
+  /**
+   * Whether the light on the bed can be seen in the water over `rect`: not where all of it is deeper than the spot's bed
+   * is seen through (`bedFade.ts`). The colour's depth is a mix of the water's own and a softer bed's that is asked only
+   * from 1 m down (`barEdge.ts`): it stays past the fade's end wherever the water's own is 8 % past it.
+   */
+  bedLightSeen(rect: PatchRect): boolean {
+    const gone = bedFadeUniforms.waterBedFade.value.y;
+    if (this.effectiveLook !== 'rich' || bedFadeMode.value !== 'on' || !this.source.cubic || gone > 100) return true;
+    if (this.pocketEnabled || this.poolPatch || this.barrelEnabled || this.uniforms.waterTubeCount.value !== 0) return true;
+    return !deepEverywhere(this.surfaceData, this.bedData, this.source.grid, rect, 1.1 * gone);
   }
 
   /** Round G6's layer uniforms (`SeeThroughLayer.uniforms`), read by the water's program with `?seeThrough=on`. */
@@ -911,26 +930,28 @@ export class WaterSurface {
   };
 
   /**
-   * Which rows of the ride's water are deep, after each snapshot. Only where the surface is the nodes' own cubic one: a
+   * Which rows of the ride's and the walk's water are deep, after each snapshot. Only where the surface is the nodes' own cubic one: a
    * flying tube's carve, the steep pocket, the pool's wave and the swept barrel move it or cut it, and stay as they are.
    */
   private syncDeepWater(): void {
-    const plain = this.deepFirst && this.beachShoreline === 'surf' && this.effectiveLook === 'rich' && this.source.cubic === true
+    const plain = this.deepFirst && this.beachShoreline !== false && this.effectiveLook === 'rich' && this.source.cubic === true
       && !this.pocketEnabled && !this.poolPatch && !this.barrelEnabled && this.uniforms.waterTubeCount.value === 0;
     if (plain && !this.deep) {
       const original = this.mesh.material;
-      const place = (camera: Camera) => this.placePatch(camera);
+      const place = (camera: Camera, renderer: WebGLRenderer) => this.placePatch(camera, renderer);
       const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
       this.deep = {
-        coarse: new DeepRows(this.mesh, createDeepMaterial(original, this.withoutWash), () => this.source.grid.nx - 1, (camera, renderer) => {
-          place(camera);
+        coarse: new DeepRows(this.mesh, createDeepMaterial(original, this.withoutWash), () => this.source.grid.nx - 1, () => this.source.grid.nz - 1, (camera, renderer) => {
+          place(camera, renderer);
+          if (this.deep?.coarse.tiles) return;
           // three asks before each piece: once a pass, or the list would change under the pieces still to come.
           const pass = renderer.info.render.frame;
           if (this.looked?.pass === pass && this.looked.camera === camera) return;
           this.looked = { pass, camera };
           this.bands?.look(camera, this.source.grid);
         }),
-        patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, place),
+        patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, () => cells, place),
+        calm: ([[CALM, 'calm'], [UNDER, 'under'], [FOAMY, 'foamy']] as const).map(([kind, key]) => createDeepMaterial(original, this.withoutWash, richPatchDiscard, { key, tell: (shader) => withCalmWater(shader, kind) })),
         version: -1, revision: -1, placed: '',
       };
     }
@@ -958,6 +979,26 @@ export class WaterSurface {
     this.deep.revision = this.dataRevision;
     if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
     const rows = deepCoarseRows(this.surfaceData, this.bedData, nx, nz, this.bands.spans);
+    if (this.canBeCalm()) {
+      if (this.calm?.nx !== nx || this.calm.nz !== nz) {
+        const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
+        this.calm = { blocks: new CalmBlocks({ nx, nz }), coarse: new CalmTiles(nx - 1, CALM_TILE.coarse), patch: new CalmTiles(cells, CALM_TILE.patch), nx, nz };
+      }
+      const { blocks } = this.calm;
+      blocks.read(this.surfaceData, this.aerationData, this.bands.spans, rows);
+      if (this.strip) blocks.markSteep(this.strip.lanes, this.source.grid);
+      const { uniforms } = this;
+      blocks.markRoller(this.rollerData, uniforms.waterRollerColumns.value as number, uniforms.waterRollerColumn0.value as number, uniforms.waterRollerColumnWidth.value as number, this.source.grid);
+      coarse.tile(this.calm.coarse, this.deep.calm);
+      patch.tile(this.calm.patch, this.deep.calm);
+      coarse.set(rows);
+      this.deep.placed = '';
+      this.looked = undefined;
+      return;
+    }
+    if (coarse.tiles) this.deep.placed = '';
+    coarse.tile();
+    patch.tile();
     coarse.set(rows);
     if (!this.bandsInView) {
       coarse.draw();
@@ -968,18 +1009,53 @@ export class WaterSurface {
     coarse.draw(this.bands.pieces);
   }
 
+  /** Whether calm water has a program of its own: where the foam is the lace, which says where there is none (`foamLace.ts`), and no lip shades the water. */
+  private canBeCalm(): boolean {
+    return this.calmApart && this.bandsInView && this.laced && this.canyonFoam && this.source.writeAeration !== undefined
+      && !(lookSwitchState.seeThrough && !seeThroughSmooth.value) && !(lookSwitchState.tubeShade && tubeShadeHangs());
+  }
+
+  /** What stands in the calm water's way for `camera`: the rider's parts under the water, and the fine water round the board. */
+  private calmView(camera: Camera): CalmView {
+    const seen: CalmView = { camera };
+    const layer = lookSwitchState.seeThrough ? this.seeThroughUniforms : undefined;
+    if (layer) {
+      const { width, height } = (layer.waterSeeThrough.value as Texture).image as { width: number; height: number };
+      seen.under = { place: layer.waterSeeThroughPlace.value as Vector4, width, height, view: layer.waterSeeThroughView.value as Matrix4 };
+    }
+    if (this.groovePatch?.wanted) {
+      const { groovePatchFrame: { value: { x, y } }, groovePatchHalf: { value: half } } = groovePatchUniforms;
+      seen.board = { x, z: y, half: half.length() + 1 };
+    }
+    return seen;
+  }
+
   /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
-  private placeDeepWater(rect: PatchRect): void {
+  private placeDeepWater(rect: PatchRect, camera: Camera, renderer: WebGLRenderer): void {
     if (!this.deep?.coarse.mesh.visible) return;
     const { coarse, patch } = this.deep;
     const original = this.mesh.material;
     const version = this.deep.version;
     followMaterial(coarse.material, original, version);
+    for (const calm of this.deep.calm) followMaterial(calm, original, version);
     this.deep.version = followMaterial(patch.material, original, version);
     const placed = `${this.dataRevision} ${rect.x0} ${rect.z0} ${rect.x1} ${rect.z1}`;
-    if (placed === this.deep.placed) return;
-    this.deep.placed = placed;
-    patch.set(deepPatchRows(this.surfaceData, this.bedData, this.source.grid, rect, Math.round(PATCH_SIZE / PATCH_SPACING)));
+    const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
+    const { grid } = this.source;
+    if (placed !== this.deep.placed) {
+      this.deep.placed = placed;
+      patch.set(deepPatchRows(this.surfaceData, this.bedData, grid, rect, cells));
+    }
+    if (!this.calm || !coarse.tiles) return;
+    // three asks before each piece: once a pass, or the list would change under the pieces still to come.
+    const pass = renderer.info.render.frame;
+    if (this.looked?.pass === pass && this.looked.camera === camera) return;
+    this.looked = { pass, camera };
+    const { blocks } = this.calm;
+    const seen = this.calmView(camera);
+    this.calm.patch.look(blocks, grid, rect, cells, patch.deep, seen);
+    const whole = { x0: grid.xMin, z0: grid.zMin, x1: grid.xMin + (grid.nx - 1) * grid.spacing, z1: grid.zMin + (grid.nz - 1) * grid.spacing };
+    this.calm.coarse.look(blocks, grid, whole, grid.nz - 1, coarse.deep, { ...seen, patch: rect });
   }
 
   /**
@@ -1076,7 +1152,7 @@ export class WaterSurface {
     } else {
       this.strip = new SteepStripMesh(createOwnMaterial(this.mesh.material, this.ofWall), this.steepUniforms);
       this.strip.mesh.onBeforeRender = (renderer, _scene, camera, _geometry, material, piece) => {
-        this.placePatch(camera);
+        this.placePatch(camera, renderer);
         this.strip?.fit(camera, piece as unknown as GeometryGroup);
         this.strip?.follow(drawnWithNormals(renderer, this.mesh.material));
         this.wall.made.add(material);
@@ -1388,7 +1464,7 @@ export class WaterSurface {
     return patchRect({ x: this.patchCamera.x, z: this.patchCamera.z, dirX: this.patchDirection.x, dirZ: this.patchDirection.z }, this.source.grid, size);
   }
 
-  private placePatch(camera: Camera): void {
+  private placePatch(camera: Camera, renderer: WebGLRenderer): void {
     // The coarse water gives way only under a patch this camera draws (the Rich look, shown, in its layers): never a
     // hole to the seabed where no patch draws.
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
@@ -1402,7 +1478,7 @@ export class WaterSurface {
     const size = this.poolPatch ? POOL_PATCH_SIZE : PATCH_SIZE;
     const rect = this.poolPatch?.rect ?? this.cameraRect(camera, size);
     (this.uniforms.waterPatchRect.value as Vector4).set(rect.x0, rect.z0, rect.x1, rect.z1);
-    this.placeDeepWater(rect);
+    this.placeDeepWater(rect, camera, renderer);
     this.patch.position.set((rect.x0 + rect.x1) / 2 - this.mesh.position.x, 0, (rect.z0 + rect.z1) / 2 - this.mesh.position.z);
     this.patch.scale.set((rect.x1 - rect.x0) / size, 1, (rect.z1 - rect.z0) / size);
     this.patch.updateMatrixWorld();
@@ -1528,6 +1604,7 @@ export class WaterSurface {
       rows.mesh.geometry.dispose();
       rows.material.dispose();
     }
+    for (const calm of this.deep?.calm ?? []) calm.dispose();
     this.mesh.geometry.dispose();
     this.groovePatch?.dispose();
     this.patch.geometry.dispose();

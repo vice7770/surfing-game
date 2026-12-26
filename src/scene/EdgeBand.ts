@@ -1,5 +1,5 @@
 import { keepCompiledUniforms } from './water/keptUniforms';
-import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderChunk, Uint8BufferAttribute, type MeshPhysicalMaterial } from 'three';
+import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, ShaderChunk, Uint8BufferAttribute, Vector3, type Camera, type MeshPhysicalMaterial } from 'three';
 import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
 import { FAR_WATER_FINE_LINE, bandFarWater } from './water/farWater';
@@ -57,9 +57,8 @@ export function edgeBandGeometry(grid: SurfaceGrid, fade: number = EDGE_BAND.fad
   ];
   const positions: number[] = [];
   const edge: number[] = [];
-  const indices: number[] = [];
   const zs = Array.from({ length: grid.nz }, (_, j) => grid.zMin + j * grid.spacing);
-  for (const xs of strips) {
+  const firsts = strips.map((xs) => {
     const first = positions.length / 3;
     for (const z of zs) {
       for (const x of xs) {
@@ -67,16 +66,8 @@ export function edgeBandGeometry(grid: SurfaceGrid, fade: number = EDGE_BAND.fad
         edge.push(BAND_SURFACE);
       }
     }
-    for (let j = 0; j + 1 < zs.length; j += 1) {
-      for (let i = 0; i + 1 < xs.length; i += 1) {
-        const a = first + j * xs.length + i;
-        const b = a + 1;
-        const c = a + xs.length;
-        const d = c + 1;
-        indices.push(a, c, b, b, c, d);
-      }
-    }
-  }
+    return first;
+  });
   // The skirts: each rim point twice, its top on the surface and its bottom hung EDGE_BAND.skirt under it.
   const skirt = (points: [number, number][]) => {
     const first = positions.length / 3;
@@ -84,16 +75,42 @@ export function edgeBandGeometry(grid: SurfaceGrid, fade: number = EDGE_BAND.fad
       positions.push(x, 0, z, x, 0, z);
       edge.push(BAND_SKIRT_TOP, BAND_SKIRT_BOTTOM);
     }
-    for (let k = 0; k + 1 < points.length; k += 1) {
-      const top = first + 2 * k;
-      indices.push(top, top + 1, top + 2, top + 2, top + 1, top + 3);
-    }
+    return first;
   };
-  skirt(zs.map((z) => [grid.xMin - fade, z]));
-  skirt(zs.map((z) => [xMax + fade, z]));
+  const rims = [skirt(zs.map((z) => [grid.xMin - fade, z])), skirt(zs.map((z) => [xMax + fade, z]))];
   const tank = Array.from({ length: grid.nx }, (_, i) => grid.xMin + i * grid.spacing);
   const offshore = [...strips[0].slice(0, -1), ...tank, ...strips[1].slice(1)];
-  skirt(offshore.map((x) => [x, grid.zMin]));
+  const outer = skirt(offshore.map((x) => [x, grid.zMin]));
+  // One walk round the tank: in along the first side to the offshore rim, across it, and back along the other side, so that
+  // what a camera sees of the band is mostly one short run of it (`bandInView`). Each row carries its bit of the skirt.
+  const indices: number[] = [];
+  const parts: BandPart[] = [];
+  const hung = (first: number, k: number) => {
+    const top = first + 2 * k;
+    indices.push(top, top + 1, top + 2, top + 2, top + 1, top + 3);
+  };
+  const side = (n: number, j0: number) => {
+    const xs = strips[n];
+    const j1 = Math.min(zs.length - 1, j0 + BAND_ROWS);
+    const start = indices.length;
+    for (let j = j0; j < j1; j += 1) {
+      for (let i = 0; i + 1 < xs.length; i += 1) {
+        const a = firsts[n] + j * xs.length + i;
+        const b = a + 1;
+        const c = a + xs.length;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+      hung(rims[n], j);
+    }
+    parts.push({ start, count: indices.length - start, box: new Box3(new Vector3(xs[0], -BAND_TALL, zs[j0]), new Vector3(xs[xs.length - 1], BAND_TALL, zs[j1])) });
+  };
+  const starts = zs.slice(0, -1).map((_, j) => j).filter((j) => j % BAND_ROWS === 0);
+  for (const j of [...starts].reverse()) side(0, j);
+  const across = indices.length;
+  for (let k = 0; k + 1 < offshore.length; k += 1) hung(outer, k);
+  parts.push({ start: across, count: indices.length - across, box: new Box3(new Vector3(grid.xMin - fade, -BAND_TALL, grid.zMin), new Vector3(xMax + fade, BAND_TALL, grid.zMin)) });
+  for (const j of starts) side(1, j);
   const count = positions.length / 3;
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
@@ -106,7 +123,31 @@ export function edgeBandGeometry(grid: SurfaceGrid, fade: number = EDGE_BAND.fad
   geometry.setAttribute('skirt', new Uint8BufferAttribute(new Uint8Array(count), 1));
   geometry.setAttribute('onPatch', new Uint8BufferAttribute(new Uint8Array(count).fill(1), 1));
   geometry.setIndex(indices);
+  geometry.userData.parts = parts;
   return geometry;
+}
+
+/** Rows of the band's cells in a part of it. */
+const BAND_ROWS = 16;
+/** No sea of the game stands higher, or a trough lies lower, m: a part's box is so tall both ways. */
+const BAND_TALL = 30;
+/** A run of the band's triangles, and the place its water can take. */
+interface BandPart { start: number; count: number; box: Box3 }
+
+const view = new Frustum();
+const clip = new Matrix4();
+
+/** Only the run of the band from the first part in the camera's view to the last is drawn. */
+export function bandInView(geometry: BufferGeometry, camera: Camera): void {
+  view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+  let from = Infinity;
+  let to = 0;
+  for (const { start, count, box } of geometry.userData.parts as BandPart[]) {
+    if (!view.intersectsBox(box)) continue;
+    from = Math.min(from, start);
+    to = Math.max(to, start + count);
+  }
+  geometry.setDrawRange(to ? from : 0, to ? to - from : 0);
 }
 
 /** Replace `target` in `source` exactly once, or throw: the band needs the water's own line, once. */
@@ -363,7 +404,10 @@ export class EdgeBand {
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     // The water's own program follows its look and settings: so does the band's, before each draw.
-    this.mesh.onBeforeRender = () => this.sync();
+    this.mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      this.sync();
+      bandInView(this.mesh.geometry, camera);
+    };
     water.mesh.add(this.mesh);
     const uniforms = water.materialUniforms;
     this.rimUniforms = {

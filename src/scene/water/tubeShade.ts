@@ -44,6 +44,13 @@ export function clearTubeShade(): void {
   tubeShadeUniforms.tubeShadeTips.value.fill(-1);
 }
 
+/** Whether a sheet shades any water now. */
+export function tubeShadeHangs(): boolean {
+  const tips = tubeShadeUniforms.tubeShadeTips.value;
+  for (let k = 3; k < tips.length; k += 4) if (tips[k] >= 0) return true;
+  return false;
+}
+
 /**
  * The bins from the thrown sheet's points (x, y, z, thickness, `stride` floats a point), about `focus` (x, z), with the
  * slices' ray (x, z), unit: the direction the lip is thrown.

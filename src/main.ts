@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
   WebGLCubeRenderTarget,
   WebGLRenderTarget,
+  Vector2,
   Vector3,
   type Mesh,
   type Texture,
@@ -245,6 +246,7 @@ class SurfGame {
   private demoDone = 0;
   private readonly fixedStep = 1 / 60;
   private isBelowSurface = false;
+  private readonly causticFocus = new Vector2();
   private readonly underwaterFog = new FogExp2(UNDERWATER, 0.035);
   private readonly underwaterColor = new Color(UNDERWATER);
   /**
@@ -1470,6 +1472,8 @@ class SurfGame {
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
+    // An eye less than a hand's breadth over the water may be under a ripple of it.
+    this.physicalMode.farField.seeFrom(!this.isBelowSurface && !this.physicalMode.cameraBelowSurface(-0.2, view.position));
     // Caustics where the view looks: a window a third of its width ahead of the camera.
     const ahead = view.getWorldDirection(this.causticAhead).setY(0);
     if (ahead.lengthSq() > 1e-6) ahead.normalize();
@@ -1480,8 +1484,9 @@ class SurfGame {
     } else {
       this.fftChop.disable();
     }
-    if (this.graphics?.caustics === false) this.caustics.disable();
-    else this.caustics.render(this.renderer, view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    const lit = this.causticFocus.set(view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    if (this.graphics?.caustics === false || !this.causticsSeen(lit)) this.caustics.disable();
+    else this.caustics.render(this.renderer, lit.x, lit.y);
     if (this.beachTerrain && this.beachWalker) {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
@@ -1529,6 +1534,13 @@ class SurfGame {
       this.renderer.render(this.scene, view);
     }
     this.scene.background = background;
+  }
+
+  /** Whether the picture shows a bed, or water that takes light from one, in the caustics' window round `lit` (x, z): the Canyon's rides mostly show none. */
+  private causticsSeen(lit: Vector2): boolean {
+    if (this.isBelowSurface) return true;
+    const reach = CausticMap.reach(lit.x, lit.y);
+    return this.water.bedLightSeen(reach) || (this.physicalMode.curlMesh?.over(reach) ?? false);
   }
 
   /** Round G6: the layer of the rider's submerged parts, from `view` (made, and given to the water, on first use). */
