@@ -377,6 +377,15 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 - **What comes next: a rule in place of a plan** (15:16 UTC, on the bench only). Press, drive, fall and catch, each begun by something the surfer feels; the player says when and to which side. First gate: on the home wall, 30 starts nobody has used, the turn in 24 and two seconds standing in 15. Only then other walls.
 - **The first gate, 18:30 UTC, 26 December: the turn in 25 of 30 new starts, nobody standing two seconds later** (one wave, on the bench). All fall within 0.82 s of the highest nose, half because body and board come apart in the air, half by the balance. The rule had only been made for the turn. Next: the landing (what the body can still change in the air; or a turn whose release already lands), then the same line on 30 new starts.
 
+**2026-12-26, about 21:34 UTC: too slow.** The owner on the film of the ride that goes on: the concept is right and a good direction, the snap has to be faster and more explosive, pressed with the back foot and turned fast at the right moment (section 5, 12 to 14). Both read alike, the nose as seen from the beach, from its highest:
+
+| | highest | after 0.1 s | 0.2 s | 0.3 s | 0.4 s | 45 below after | 30 above to 30 below | quickest quarter second |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| our film (`r2`) | 59 | 49 | 20 | -17 | -50 | 0.40 s | 0.17 s | 81 degrees |
+| clip 53 | 83 | 55 | 12 | -45 | -63 | under 0.30 s | 0.12 s | 117 degrees |
+
+The clip's slow motion is taken as 4.5 times, a fifth either way. **The test that closes the speed:** 45 below in 0.30 s, 30 above to 30 below in 0.13 s, 110 degrees in the quickest quarter second, then standing for two seconds. What holds the turn back is being measured (order 24, third part).
+
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 
 The owner, 15:02 UTC: "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
@@ -446,6 +455,14 @@ A quicker turn back is built as a switch since 2026-12-17 (`?waterPicture=face`,
 9. **The balance bar** shows only how close the surfer is to falling. A sliding tail alone doesn't turn it red.
 10. **The back leg pushes on its own** (today one leg force serves both feet): built in the same step as the press. (Tried on the bench on 2026-12-17 as the legs stretching in the press: no gain, see G2.)
 11. **The start:** G1 now, on the bench, as a switch on top of the next balance. The owner's game doesn't change by it.
+
+**Added on 2026-12-26, at about 21:34 UTC**, the owner on the film of the turn at the top (`r2`, G13), in their words:
+
+> "to work later, the video the snap on top is correct concept and a good direction right now. But the snap is faster and more explosive it is a result of the player perfect timing on the top of the wave the player might fall or leave the wave if not done. The player should press the back foot and do a fast turn to result in the snap. Its too slow right now"
+
+12. **How the Snap at the top is done:** the back foot pressed (X, R5 or Q) and a fast turn of the stick. No button of its own, and nothing the game starts by itself.
+13. **The timing is the player's.** At the right moment at the top it is a snap. At a wrong one the surfer may fall or leave the wave: that is wanted, not a fault. (Item 6 stays for a short press alone, without the fast turn.)
+14. **It has to be faster and more explosive** than that film: 81 degrees in the quickest quarter second there, 117 in clip 53.
 
 **What B and X do today** (`src/game/Bindings.ts`): B sends "Nice one!" and X "Party wave!", both online only; riding alone they do nothing. They are on or off, so a press can be short or long but not light. The right thumb leaves the
 right stick to reach them; X is the nearer of the two. The owner's Steam Controller also has two grip buttons at the back that nothing uses (L5 and R5); R5 would leave the thumb on the stick.
