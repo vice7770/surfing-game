@@ -117,7 +117,14 @@ The largest corners left lie where the share is small and a second crest of 0.1 
 
 **A known weak place**, left as it is: on Big 2 at 122 s the small crest ahead of the wall has a soft bend there for about half a second. It shows from straight above, and from the shoulder hardly (a flat dent, no edge). A harder `TERRACE` would cost wall everywhere.
 
-**The dark patch beside the board** on Big 3 at 119.4 and 120.2 s (left as it is) is the wave mirrored in the flat water at the foot of the wall (`moodHidden` on the strip, left on where the wall is whole, `MIRRORS`). Without that mirror on the strip the patch is gone, and at 119.4 s nothing else in the picture changes (2,795 pixels, all inside the patch). It is no shadow, and the board's groove is not in it.
+**The dark streak beside the board, gone.** On Big 3 from 119.4 to 120.2 s a dark, smooth streak of some metres lay beside the surfer at the foot of the wall. It was the wave mirrored in the flat water there (`moodHidden`): the light looks for the wave by the sea's own heights, and the drawn wall stands elsewhere. The strip now mirrors the sky alone, and toward its edges the wave comes back in the mirror as the strip's own slope goes out (`vSteepWeight`, one line in `withSteepMood`; the older rule by the wall's share, `MIRRORS`, went out with it). Same instant, before beside after, pictures of 1280 x 720, pixels that change by 4 of 255 or more:
+
+| | From the shoulder | The game's front camera | 16 m in front, 1.35 m up, long lens |
+| --- | --- | --- | --- |
+| Big 3, 119.4, 119.8, 120.2 s | 3,676, 4,348, 3,490 | 14,139, 14,777, 12,343 | 34,786, 33,789, 25,290 |
+| Big 1, 105, 106, 107, 108 s; Big 2, 73.5, 74.2 s; Medium 2, 40, 52 s; Medium 3, 33, 47.4 s | 0 | 0 | 0, and one single pixel on Medium 2 at 40 s (on Big 1 at 105.5 and 107 s; not looked at on Medium 3) |
+
+On Big 3 all of them lie in the streak, and the wall keeps its dark foot, which is its own shade. Through half a second in motion there (15 pictures from 119.4 s, two cameras) the picture is the one with no wave in the mirror anywhere, on the strip or beside it: nothing of the mirror is left that could begin with a line at the strip's edge. The dark stripe on Big 1 (105 to 108 s) has not come back.
 
 ## The wall as a board feels it (3a)
 
@@ -268,7 +275,7 @@ The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it 
 
 - **Black dashes on the upper wall.** The sun's glitter gives up on a pixel whose ripple leans past upright, and the light in the wave then fell back to three's own, which has no sun on this side of a wave. On the strip such a ripple now has no glint and keeps the light in the wave.
 - **A grainy wall.** The new light bends the light in the wave by how far a ripple leans off the surface, counted in slope. At 75 degrees one degree is a slope of 0.3, so every ripple went to one end of the scale or the other. Counted by its angle now (`withSteepMood`).
-- **Square notches in the dark band at the wall's foot.** The band itself is right: flat water in front of a wall mirrors the wall. The light looks for the wave along the eye's way to the water, and took the place the strip's water is from, which may lie past the eye: there it looked toward the beach and found none. It takes the place where the strip stands now, as the strip's other looks at the eye do.
+- **Square notches in the dark band at the wall's foot.** (Since 26 December the strip mirrors the sky alone, and the band is gone with the dark streak.) The light looks for the wave along the eye's way to the water, and took the place the strip's water is from, which may lie past the eye: there it looked toward the beach and found none. It takes the place where the strip stands now, as the strip's other looks at the eye do.
 
 **The view that shows it is steep** (`steepFilm=film&filmViews=swimmer&filmSurfer=4.5`): the camera 5.5 m in front of the wall's foot and 0.7 m over the water, 25 degrees to the wall, the game's surfer held at the foot. From the beach side and from the shoulder nobody saw how steep it is.
 
