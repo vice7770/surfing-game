@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { buildBoardShape } from '../../physics/boardShape';
 import { SHEET_AT } from '../../physics/boardSpray';
 import { SPLASH_AT, SPLASH_STEPS, SPLASH_STRIDE } from '../../wave/boardSplash';
-import { groovePars } from './boardGrooveGlsl';
+import { BoardGrooveView, groovePars, setGrooveFoam } from './boardGrooveGlsl';
 import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, withDeepAir } from './grooveFoam';
 import { RICH_FOAM_FRESH } from './richWaterGlsl';
 
@@ -45,6 +46,22 @@ describe('the foam a turn leaves in its groove', () => {
     const foam = new GrooveFoam();
     for (let n = 1; n <= 600; n += 1) foam.push(...rows(n));
     expect(foam['times'].length).toBeLessThanOrEqual(GROOVE_FOAM.keeps * 60 + 2);
+  });
+
+  it('fades with its marks once the board has left the water, so none goes with its foam still whole', () => {
+    setGrooveFoam(true);
+    const groove = new BoardGrooveView(buildBoardShape());
+    for (let n = 1; n <= 600; n += 1) groove.fed.push(...rows(n));
+    // The board is out; its last marks lie half a metre apart, the oldest about to go.
+    const ages = [0.3, 0.45, 0.6, 0.8, 0.99], packed = ages.flatMap((age, i) => [0, -0.5 * i, 0, 1, 0.15, 0.15, 0.45, 1, 0.05, 0.05, 0, age]);
+    groove.update(packed, ages.length, 600 * DT, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+    setGrooveFoam(false);
+    const lies = ages.map((_, i) => groove.lies[2 * i]);
+    expect(lies[0]).toBe(0);
+    expect(lies[2]).toBeGreaterThan(0.85);
+    expect(lies[3]).toBeGreaterThan(0.3);
+    expect(lies[3]).toBeLessThan(0.6);
+    expect(lies[4]).toBeLessThan(0.01);
   });
 
   it('finds its place in the groove\'s program, which has nothing of it by itself', () => {
