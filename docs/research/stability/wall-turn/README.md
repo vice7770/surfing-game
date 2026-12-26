@@ -244,6 +244,23 @@ In the snap the shoulders go up the wave with them, fly over while the feet stil
 
 **The other way round it can't be told**: in the float one step moved at a time (tail pressed from -0.4 s; shoulders 0.1, 0.2, 0.3 and 0.4 s earlier; legs open from -0.2 s; lean 0.05 and 0.1 s earlier; three steps together) made no turn quicker (the quickest quarter second 15 to 39 degrees, 39 without a change) and the surfer lost their balance 0.1 to 0.9 s after the top. The shoulders are on the other side there, so there is nothing to throw. The game's own press of the back foot changes nothing in these rides, because the plan stands in the place of the balance that it works through.
 
+**How few numbers would do** (`few.ts`; `b2`, below, on its own recorded wave, 26 December, 14:16 UTC). From 0.6 s before to 0.5 s after the highest nose one list at a time is told by a few numbers with straight lines between them, the others stay as found, and the ride's table answers for what is missed. One ride each. "Kept" is lines 2, 3 and 5.
+
+| the list | the fewest numbers that keep the turn | the row then: nose, 45 below after, quickest as the board turns | one step fewer |
+| --- | --: | --- | --- |
+| ankles, tail or nose | 1 (its mean) | 58, 0.38 s, 87 | |
+| hips' twist | 1 (its mean) | 59, 0.40 s, 80 | |
+| legs | 5 (every 0.275 s) | 60, 0.40 s, 85 | 3: never 45 below |
+| ankles, across | 6 to 7 (every 0.2 s) | 58, 0.40 s, 82 | 5: falls after 0.37 s |
+| the body's lean | 6 to 7 (every 0.2 s) | 60, 0.42 s, 82 | 5: nose 51, falls after 0.27 s |
+| shoulders | 12 (every 0.1 s) | 58, 0.42 s, 79 | 6 to 7: nose 56, never 45 below |
+| nothing changed | | 59, 0.38 s, 82 | |
+
+- The shoulders are the list that has to be told finest: their throw and the swing back are over in 0.4 s.
+- All six at once, a number every 0.1 s: nose 60, the quickest quarter second 75, but the nose stops at 36 below. The small misses add up; numbers looked for again at these knots weren't tried.
+- None of these rides stands 2 s: they fall 0.3 to 1.3 s after the top. The landing belongs to the turn it was found with.
+- With nothing answering, the lean needs more than a number every 0.1 s (the nose never comes 45 below); each of the other five keeps the turn with a number every 0.1 s, and with the ankles across told like that the ride still stands 2.3 s.
+
 ### The same turn on lower walls and on the game's own wave
 
 "As the beach sees it" is the nose's angle up from the water in the picture that the beach has of it, at 0, 0.05, ... 0.4, 0.5 and 0.6 s after the highest nose. The quickest quarter of a second stands beside it as the beach sees it, and in brackets in space. Each line is one ride.
@@ -310,6 +327,66 @@ They come down with long legs and fold them as the board takes the weight, from 
 | all four, each up to a third | 0 of 24 | 3 | 1 of 24 | 14 |
 
 The table holds the climb (nose 57 to 60 at the top) and about half to most of the turns. It doesn't hold what comes after the top.
+
+### Why a centimetre was enough to lose it: the fall test sleeps while the feet are light
+
+The game asks for a fall with `capture()` in `src/physics/humanBalance.ts`: is the body so far beside the board, and on its way there so fast, that no answer of the feet can catch it (1 is a fall). While the feet carry less than a fifth of the weight it isn't asked and keeps its last answer. In the turn they carry 5 to 20 percent from 0.24 to 0.47 s after the highest nose. `dark.ts` asks it all the same, on a copy: asleep it would have said up to 1.26.
+
+The ride with all six lines (12:47 UTC) went past a fall by a hair there: at 0.39 s its feet carried 0.19 of the weight, the test slept. Started 1 cm aside they carried 0.22, the test woke and called the fall at 0.40 s. So the search now watches what the test would say asleep (`dark` in `answers.ts`, times the load over a fifth) and keeps it under 0.4 from the highest nose to 0.7 s after it. The first ride found that way, `n4b` (13:42 UTC, recorded wave, 5.5 minutes on one process): 59 57 48 35 17 -3 -20 -35 -53 (0.4 s) -68, 45 below after 0.38 s, 0.18 s from 30 above to 30 below, 87 degrees in the quickest quarter of a second as the beach sees it, standing 2.5 s.
+
+| `n4b`, recorded wave, 6 starts a size | 0.1 mm aside | 1 mm | 10 mm |
+| --- | --: | --: | --: |
+| alone: stands 2 s | 3 of 6 | 1 | 0 |
+| with its table: stands 2 s | 6 of 6 | 6 | 6 |
+
+The turn (lines 2, 3 and 5) was kept in all of these 36 rides. By the table's own rules what is off grows at the worst 350,000 times from the highest nose to 2 s after it when nothing answers, and 4 times with the table.
+
+**What the hand has to know for it** (`holds.ts` with `KNOWS=1`; the ride `w4` below with its table, recorded wave, 1 cm aside, 6 starts each, 14:05 UTC). One kind of thing at a time is taken out of what the hand feels:
+
+| the hand doesn't know | stands 2 s | the turn |
+| --- | --: | --: |
+| nothing is missing | 6 of 6 | 6 |
+| the weight on the feet | 6 | 6 |
+| the place on the wall | 4 | 6 |
+| where the body is over the board | 0 | 6 |
+| the way through the water | 0 | 6 |
+| its own muscles (what is under way in them) | 0 | 5 |
+| the board's lie | 0 | 4 |
+| how fast the body moves over the board | 0 | 0 |
+| how fast the board turns | 0 | 0 |
+
+With only one of these kinds nobody stands (0 of 6 each). So a hand can do it with what a surfer feels in their own body and under their feet; where on the wall they are matters little once the turn has begun, for a centimetre.
+
+**Widened for eight starts at once** (`seek.ts` with `views`: the same numbers and one loudness for each part of the table, looked for from eight starts together; `w4`, 13:57 UTC, 3.5 minutes on two processes, recorded wave). Check 2, with the table; stands is 2 s by the strict measure:
+
+| The start is off by | `n4b`: stands | turn | `w4`: stands | turn |
+| --- | --: | --: | --: | --: |
+| up to 1 % of the speed | 0 of 10 | 10 | 6 of 10 | 10 |
+| up to 1 degree of the way | 2 of 10 | 10 | 5 of 10 | 10 |
+| up to 10 cm along the wave | 5 of 10 | 10 | 10 of 10 | 10 |
+| the hand up to 1/60 s late or soon | 0 of 10 | 8 | 0 of 10 | 9 |
+| all four, each up to a third | 3 of 24 | 22 | 10 of 24 | 22 |
+| up to 10 cm from the crest | 1 of 10 | 9 | 4 of 10 | 10 |
+
+### The way back along the wave, with the stick
+
+After the landing the body's plan ends and the game's own balance rides; only the hands ask for something, as a player has them. `wayBack.ts` tries many hands on one ride and tells, for a found one, where the board is every fifth of a second and what takes its speed. What is asked for (the coordinator, 12:52 UTC): from 2 s after the highest nose the board points along the wave again, within 30 degrees of the way it was riding (51 off the beach), at 5 m/s or more, standing 5 s after it, not caught by the white.
+
+- **Hands alone, after a landing that was found without them** (144 hands of two steps each, recorded wave, one ride each). After `land2` nobody stands to 5 s. After the ride with all six lines the best stand 3.7 s, handed over 0.8 s after the top; the board has 9.7 m/s then, 6 at 2 s and 4 at 3 s.
+- **Landing and hands looked for together** (`seek.ts` with `ends`, `then` and `hand`; `b2`, 14:10 UTC, recorded wave, about 7 minutes on one process): the plan ends 1.0 s after the highest nose; from 1.10 s the stick half toward the wave with L2 for an eighth of a second, from 1.22 s on R2 with the stick a quarter away from the wave, from 1.87 s on R2 with the stick let go. They stand to the end of what was watched, 6 s. The turn itself: 59 57 48 35 17 -3 -20 -35 -53 (0.4 s) -69, 45 below after 0.38 s, 0.18 s, 87.
+
+| s after the highest nose | 1.1 | 1.5 | 1.9 | 2.1 | 2.5 | 2.9 | 3.5 | 4.1 | 4.9 | 5.9 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| the nose, degrees off the beach along the wave | 11 | 38 | 50 | 37 | 27 | 32 | 38 | 35 | 32 | 33 |
+| over the ground, m/s | 7.2 | 7.3 | 5.7 | 5.2 | 4.8 | 5.6 | 6.1 | 7.1 | 7.1 | 6.4 |
+| metres in front of the crest | 2.8 | 3.4 | 3.0 | 2.8 | 2.4 | 2.3 | 2.3 | 2.7 | 3.7 | 4.5 |
+| metres behind the white's end, along the wave | 0.9 | 2.0 | 2.1 | 2.4 | 3.3 | 4.1 | 5.2 | 5.9 | 6.7 | 8.2 |
+
+So the way is right from 1.5 s on; the speed misses the 5 m/s for about 0.4 s, by 0.2. The white is never under the board, but it stands behind them: the green face runs away along the wave by 1 to 1.5 m/s.
+
+**What takes the speed** (that ride, from 1 to 2.5 s after the top 7.7 becomes 4.8 m/s): the water's push on the bottom of a board with its nose up takes 1.4 m/s, the weight up the slope 0.4, what drags along the bottom 0.6. The slide is small (at most 11 degrees between the nose and the way through the water, 1.75 s after the top) and costs next to nothing. From 2.7 to 4.3 s the push gives speed back; after that the drag along the bottom is what is left.
+
+**With its table** (up to 0.95 s after the top), 6 starts a size, recorded wave: 6 of 6 stand 2.5 s at 0.1 mm, at 1 mm and at 1 cm aside; alone 5 of 6 at 1 mm and none at 1 cm. The game's balance with these hands holds the time after the landing better than any plan by the clock did.
 
 ## What the surfer does on the flat after the turn
 
