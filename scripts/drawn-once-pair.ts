@@ -78,19 +78,30 @@ async function arm(name: string) {
 }
 type Arm = Awaited<ReturnType<typeof arm>>;
 
-/** Every number an object holds, in full precision, by its path; what belongs to the sea, the water or the clock on the wall is left out. */
+/** Every number an object holds, in full precision, by its path. Left out: the sea and the water, by whatever name (compared by themselves), and the hull's spray. */
 const LEAVE = new Set(['simulation', 'water', 'solver', 'grid', 'fields', 'sprayState', 'options', 'config']);
-function numbersOf(root: Any): Map<string, number> {
-  const found = new Map<string, number>(), seen = new Set<Any>();
-  (function walk(value: Any, path: string): void {
+/**
+ * The scratch vectors of the surfer's drawing (`AttachedRider.renderPoint` and what it calls), written before each reading. A way with more
+ * snapshots has drawn a falling surfer once more, so they may differ until he is drawn again: counted by themselves. Were one of them read by
+ * the ride, a number outside this list would differ in the pictures after it.
+ */
+const DRAWING = /\.(armUp|armAcross|armPlace|handReach|scratch2|localScratch|target|swingPivot|swingTurn|swingAxis|footWorld|handRail)\b/;
+const skipped = new Set<string>();
+function numbersOf(root: Any, runner: Any): Map<string, number> {
+  const { simulation, water } = runner;
+  const found = new Map<string, number>(), seen = new Set<Any>([simulation, water, simulation.solver, simulation.aeration, simulation.foam]);
+  const skip = (path: string, why: string) => { if (!skipped.has(path)) { skipped.add(path); console.log(`not compared, ${why}: ${path}`); } };
+  (function walk(value: Any, path: string, depth: number): void {
     if (typeof value === 'number') { found.set(path, value); return; }
     if (typeof value === 'boolean') { found.set(path, value ? 1 : 0); return; }
     if (!value || typeof value !== 'object' || seen.has(value)) return;
+    if (depth > 12) { skip(path, 'too deep'); return; }
+    if ((value as Any).length > 20000) { skip(path, `${(value as Any).length} long`); return; }
     seen.add(value);
-    if (ArrayBuffer.isView(value) || Array.isArray(value)) { for (let i = 0; i < (value as Any).length; i += 1) walk((value as Any)[i], `${path}[${i}]`); return; }
-    if (value instanceof Map) { for (const [k, v] of value) walk(v, `${path}<${String(k)}>`); return; }
-    for (const key of Object.keys(value)) if (!LEAVE.has(key)) walk(value[key], `${path}.${key}`);
-  })(root, '');
+    if (ArrayBuffer.isView(value) || Array.isArray(value)) { for (let i = 0; i < (value as Any).length; i += 1) walk((value as Any)[i], `${path}[${i}]`, depth + 1); return; }
+    if (value instanceof Map) { for (const [k, v] of value) walk(v, `${path}<${String(k)}>`, depth + 1); return; }
+    for (const key of Object.keys(value)) if (!LEAVE.has(key)) walk(value[key], `${path}.${key}`, depth + 1);
+  })(root, '', 0);
   return found;
 }
 function differ(a: ArrayLike<number>, b: ArrayLike<number>): number {
@@ -107,7 +118,7 @@ async function main(): Promise<void> {
   const drive = driver(option('drive') ?? 'place', 2 * total);
   const wrong = new Map<string, number>();
   const note = (name: string, count: number) => { wrong.set(name, (wrong.get(name) ?? 0) + count); };
-  let stood = 0, numbers = 0;
+  let stood = 0, numbers = 0, scratch = 0, scratched = 0;
   const white = { a: 0, b: 0, either: 0, both: 0, apart: 0, amountA: 0, amountB: 0, far: 0, changes: 0, cells: 0 };
   const sections = { a: 0, b: 0, rolledA: 0, rolledB: 0, met: 0, away: 0 };
   let before: Float64Array | undefined;
@@ -118,6 +129,9 @@ async function main(): Promise<void> {
     else { await one.runner.advanceAsync(2, input); show(); }
   };
   for (let n = 0; n < total; n += 1) {
+    // Lets node clear up: a chain of finished promises alone never gives it the turn.
+    await new Promise((done) => setImmediate(done));
+    if (option('memory') && n % 25 === 0) console.log(n, `${(process.memoryUsage().heapUsed / 1e6).toFixed(0)} MB`, numbers);
     const input = drive(2 * n, a.status, { grid: a.runner.grid, bed: a.runner.bed, surface: a.buffers.surface });
     for (const one of n % 2 === 0 ? [a, b] : [b, a]) { await take(one, input); one.parts.close(n >= settle); }
     if (a.status.ride?.phase === 'standing') stood += 1;
@@ -126,10 +140,16 @@ async function main(): Promise<void> {
     for (const name of ['air', 'depth', 'turbulence']) note(`air ${name}`, differ(p.aeration[name], q.aeration[name]));
     for (const [name, x, y] of [['front', p.spilling.exportState(), q.spilling.exportState()], ['roller', p.roller.exportState(), q.roller.exportState()], ['steep face', p.steep?.map, q.steep?.map],
       ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride]] as [string, Any, Any][]) {
-      const [mine, his] = [numbersOf(x), numbersOf(y)];
+      const [mine, his] = [numbersOf(x, a.runner), numbersOf(y, b.runner)];
       numbers += mine.size;
-      let count = Math.abs(mine.size - his.size);
-      for (const [path, value] of mine) if (!Object.is(value, his.get(path))) { count += 1; if ((wrong.get(name) ?? 0) + count < 4) console.log(`${name}${path} at picture ${n}: ${value} / ${his.get(path)}`); }
+      let count = Math.abs(mine.size - his.size), drawing = 0;
+      for (const [path, value] of mine) {
+        if (Object.is(value, his.get(path))) continue;
+        if (DRAWING.test(path)) { drawing += 1; continue; }
+        count += 1;
+        if ((wrong.get(name) ?? 0) + count < 4) console.log(`${name}${path} at picture ${n}: ${value} / ${his.get(path)}`);
+      }
+      if (drawing > 0) { scratch += drawing; scratched += 1; }
       note(name, count);
     }
     // The drawn white; beside it, how much the first way's own white changes from one picture to the next.
@@ -168,6 +188,7 @@ async function main(): Promise<void> {
     for (let k = 0; k < (y.foamSectionCount ?? 0); k += 1) sections.rolledB += y.foamSections[k * FOAM_SECTION_STRIDE + F.rolled];
   }
   const at = (list: number[], share: number) => { const sorted = [...list].sort((x, y) => x - y); return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]; };
+  if (scratch > 0) console.log(`(scratch vectors of the drawing apart: ${scratch} numbers in ${scratched} comparisons)`);
   const of = (x: number, y: number) => `${((100 * x) / y).toFixed(2)} %`;
   console.log(`${a.name} against ${b.name}, ${size}, ${option('state')!.split('/').pop()}: ${total} pictures of two steps, the surfer standing on ${stood}, sea to ${a.runner.simulation.solver.time.toFixed(1)} s`);
   const bad = [...wrong].filter(([, count]) => count > 0);
