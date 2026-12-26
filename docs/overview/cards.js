@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T20:27:54+01:00',
+  updated: '2026-12-26T20:39:10+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -100,11 +100,10 @@ window.LINEUP = {
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'In your game since 18:14: the foam in the shallow water ends where the breaker ends, and no longer in straight strips 5 to 15 metres too long. Counted by the sea itself: on Big 3,056 places in twenty seconds where the edge of the foam jumped before, on Small 326 and on Practice 158 in under a minute, and none now. Only the drawing changed, not the ride, and it costs 0.02 ms a picture.',
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
-    { id: 'disk-room', area: 'Waves', state: 'you', agents: 0, title: 'Room on the disk',
+    { id: 'disk-room', area: 'Waves', state: 'done', agents: 0, title: 'Room on the disk',
       what: 'The disk of this computer has 14 GB left out of 926. Much of what fills it are test files of finished work.',
-      need: 'Yes or no in the chat: may I delete 67 GB of finished test files? They are the Blender tries of the foam you turned down on 23 December (35 GB), waves recorded for the falls (22 GB) and single pictures of the fall films (11 GB). The finished films and all code stay.',
-      now: 'Nothing is deleted before you say so. Until then the agents write as little as they can.',
-      next: 'After your yes I delete exactly these three and tell you how much room there is.' },
+      now: 'Done at 20:39 on 26 December, at your yes: 66 GB of finished test files are gone, and the disk has 80 GB free instead of 14. Gone are the Blender tries of the foam body you turned down, the waves recorded for testing the falls, and the single pictures of the fall films. All films, results and code stay.',
+      next: '' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 0, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'You said yes on 26 December, 17:32: this is the splash you want. It is joined with the version you have, and all 5,874 tests passed. In a hard turn on Big the sea now keeps its full pace; before the savings it ran at 97 percent there for two seconds. The picture stays as sharp as today. When much water is thrown it stands as a closed white wall on the wave, as in your video; in the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It has its row in Settings, Graphics: Off, Less, Full.',
