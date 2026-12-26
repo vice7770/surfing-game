@@ -1,10 +1,13 @@
 /**
  * Step A of order 24: hands that bring the game's own surfer to the wall, on the running sea. The program of the first turn's counts (`first-turn-new-waves/turn.ts` on `claude/stand-depth`) with other hands and other things written down: one surfer
  * of each wave and start paddles in as the game's does, at the pop-up they become one copy a hand (`hands/fork.ts`); all read the water and nobody pushes it, so one sea serves them all.
- *   env ADDRESS=<file> KEYS=<file> SWELL=big SEED=1 PERIODS=11 STARTS=@-20:0,@-50:0 HANDS=<json file> RIDE=20 [WAVES=2,5] OUT=<jsonl> node dist/wall-turn/climbs.mjs
+ *   env ADDRESS=<file> KEYS=<file> SWELL=big SEED=1 PERIODS=11 STARTS=@-20:0,@-50:0 HANDS=<json file> RIDE=20 [WAVES=2,5] OUT=<jsonl> [FELT=<jsonl>] [KEEP=<folder/name>] node dist/wall-turn/climbs.mjs
+ * FELT: ten times a second everything that `sense` tells of a surfer who is in front of the standing wall, with the wall there (`arrivals.ts` reads which of these moments a known ride can be ridden from). KEEP: the sea's walls as `keep.ts` writes them, from the same run,
+ * so an arrival can be ridden on on the very wave it came on.
  * HANDS: a list of `{ name, hold: 'l2' | 'r2' | 'none', from, drive }`; `drive`: a name of `hands/drives.ts`, or `{ low, green, up, aim, far, near, base }`: the surfer goes down with the nose `low` degrees off the beach until the white's end is `green` m
  * or less away and the crest `up` m behind; then the stick goes all the way over toward the wave until the nose is about to be `aim` degrees round, and that way is held. Whoever is `far` m in front of the crest before the white has come rides along with
  * the hand `base`, and goes down again (`near` m or less in front of the crest) when the white is there and the wall stands. Lengths are told for a wall of 1.95 m.
+ * STARTS: `@<x>:<z>[:<angle>]`: so far from the game's own start, m; `angle`: the board points so many degrees off the beach, toward the side the wave opens to, while the surfer paddles (he keeps that line by himself): a take-off at an angle.
  * Rows: control; stand; foot (each time the board comes up through 0.12 of the wall's height, where the wall has 0.8 of its shape); near (how close the ride came to the place from which the found ride climbs, and the whole surfer there, as `sense` tells
  * them); p (five a second); end; done.
  */
@@ -19,6 +22,7 @@ import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/p
 import { WaveFrameGauge } from '../../../../src/physics/waveFrame';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset } from '../../../../src/wave/SurfZoneSimulation';
 import { W, sense } from './answers';
+import { WaveKeeper } from './keepOne';
 import { SeaRide, SeaWall } from './onSea';
 import { drive, driveStick, type Drive } from './hands/drives';
 import { fork } from './hands/fork';
@@ -33,7 +37,8 @@ const settings = physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind
 const sim = new SurfZoneSimulation(config), s = sim.solver as Any, physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
 const water: SurfWater = { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o: number) => physical.setSampleTime(o) };
 const r = (v: number | undefined, n = 2): number | null => (v === undefined || !Number.isFinite(v) ? null : Number(v.toFixed(n))), clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x)), emit = (o: unknown): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`);
-const focus = sim.breakPoint(), game = { x: focus.x + rideLineupAlong(config), z: focus.z - rideLineupOffset(config) }, starts = (E.STARTS ?? '@0:0').split(',').map((at) => { const [x, z] = at.replace('@', '').split(':').map(Number); return at.startsWith('@') ? { x: game.x + x, z: game.z + z } : { x, z }; });
+const felt: string[] = [], pour = (): void => { if (felt.length) appendFileSync(E.FELT!, `${felt.join('\n')}\n`); felt.length = 0; }, keeper = E.KEEP ? new WaveKeeper(sim, SWELL, SEED) : undefined; if (E.FELT) writeFileSync(E.FELT, '');
+const focus = sim.breakPoint(), game = { x: focus.x + rideLineupAlong(config), z: focus.z - rideLineupOffset(config) }, starts = (E.STARTS ?? '@0:0').split(',').map((at) => { const [x, z, angle = 0] = at.replace('@', '').split(':').map(Number); return at.startsWith('@') ? { x: game.x + x, z: game.z + z, angle } : { x, z, angle }; });
 writeFileSync(OUT, `${JSON.stringify({ kind: 'control', swell: SWELL, seed: SEED, tp: config.peakPeriod, hs: config.significantHeight, starts, hands: HANDS, options: Object.keys(opts).length, scale: q0 })}\n`);
 const col = (x: number): number => clamp(Math.round((x - s.xCenters[0]) / s.dx), 0, s.nx - 1);
 /** How far behind the surfer, against the way the wave runs, the nearest white of this crest lies, m; none within 60 m: Infinity. */
@@ -43,7 +48,7 @@ interface Surfer { start: number; hand: Hand; session: RideSession; gauge: WaveF
 interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, Hand[]> }
 const active: Trial[] = [], under = createWaterSample(), vs = createWaterSample(), SHARED = new Set<unknown>([water, physical, sim, config, opts]), here = new Float64Array(W);
 const place = (wave: number, i: number): Trial => {
-  const session = new RideSession({ ...opts }); session.place({ x: starts[i].x, z: starts[i].z, heading: 0, speed: 0, phase: 'prone' }, water);
+  const session = new RideSession({ ...opts }); session.place({ x: starts[i].x, z: starts[i].z, heading: (way * starts[i].angle) / DEG, speed: 0, phase: 'prone' }, water);
   const first: Surfer = { start: i, hand: HANDS[0], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), wall: new SeaWall(sim), helm: drive(), phase: 0, rate: 0, was: NaN, sprinting: false, seen: false, high: NaN, walled: 0, feet: 9, done: false, best: Infinity, ticks: 0, x0: 0 };
   return { placed: s.time, wave, surfers: [first], rest: new Map([[first, HANDS.slice(1)]]) };
 };
@@ -84,6 +89,11 @@ function step(q: Surfer, trial: Trial): void {
       const h = wall.highAt(wall.front + 2.5 * way) / 1.95, d = ((ahead - 5.5 * h) / (0.8 * h)) ** 2 + ((out - 55) / 6) ** 2 + (Math.min(0, through - 8.5 * Math.sqrt(h)) / (0.4 * Math.sqrt(h))) ** 2 + ((green - 3.8) / 1) ** 2 + (stands ? 0 : 4);
       if (d < q.best) { q.best = d; if (d < 25) sense(new SeaRide(session, water, wall) as Any, here, 0); q.near = { d: r(d, 1), tS: r(tS), at: r(s.time), ahead: r(ahead, 1), nose: r(out, 0), through: r(through), green: r(green, 1), wall: r(1.95 * h), stands, lean: r(way * (session.rider as Any).bank.angle * DEG, 0), ...(d < 25 ? { id: wall.id, all: Array.from(here, (x) => r(x, 4)) } : {}) }; }
     }
+    if (E.FELT && seen && q.ticks % 6 === 0 && ahead > 0.5 && ahead < 9 && green > -0.5 && green < 9 && out > 5 && out < 110 && wall.shareAt(wall.front + 2 * way) >= 0.3) {
+      // The wave's number, the start, the hand, how long he stands, the sea's time, the wall's number and front; crest, height and share of the wall 2 and 3 m from the white and where he is; and he himself.
+      const lane = (x: number): (number | null)[] => [r(wall.crestAt(0, x), 3), r(wall.highAt(x), 3), r(wall.shareAt(x), 2)]; sense(new SeaRide(session, water, wall) as Any, here, 0);
+      felt.push(JSON.stringify([trial.wave, q.start, HANDS.indexOf(hand), r(tS, 3), r(s.time, 4), wall.id, r(wall.front, 3), ...lane(wall.front + 2 * way), ...lane(wall.front + 3 * way), ...lane(p.x), ...Array.from(here, (x) => r(x, 4))]));
+    }
     if (q.ticks % 12 === 0) emit({ kind: 'p', wave: trial.wave, start: q.start, hand: hand.name, p: [r(tS, 1), r(p.x, 1), r(ahead, 1), r(speed, 1), r(through, 1), r(out, 0), r(green, 1), stands ? 1 : 0, q.phase, r(input.steer * way, 1)] }); q.ticks += 1;
   }
   if (!(session.rider as Any).attached && q.fellAt === undefined) { q.fellAt = t; q.done = true; }
@@ -92,14 +102,15 @@ function step(q: Surfer, trial: Trial): void {
   if (q.done) emit({ kind: 'end', wave: trial.wave, start: q.start, hand: hand.name, pop: r(q.popAt), stand: r(q.standAt), up: r(q.standAt === undefined ? undefined : t - q.standAt), fell: q.fellAt !== undefined, cause: session.separation ?? null, test: (session.rider as Any).fallTest ?? null, lost: r(q.lostAt), walled: r(q.walled, 1), far: r(way * (p.x - q.x0), 0), near: q.near ?? null });
 }
 // A wave: a crest of 0.3 Hs or more, 36 m seaward of a start.
-const span = Math.round((0.5 * config.peakPeriod) / STEP), history = starts.map(() => [] as number[]), last = starts.map(() => -1e9), count = starts.map(() => 0), end = s.time + PERIODS * config.peakPeriod, began = Date.now(); let told = 0;
+const span = Math.round((0.5 * config.peakPeriod) / STEP), history = starts.map(() => [] as number[]), last = starts.map(() => -1e9), count = starts.map(() => 0), end = s.time + PERIODS * config.peakPeriod, began = Date.now(); let told = 0, n6 = 0;
 while (s.time < end || active.length) {
-  sim.step(STEP); const t = s.time as number;
+  sim.step(STEP); n6 += 1; if (n6 % 6 === 1) keeper?.look(); const t = s.time as number;
   if (t < end) starts.forEach((at, i) => {
     const h = history[i]; h.push(water.surfaceAt(at.x, at.z - 36)); if (h.length > span) h.shift(); const n = h.length;
     if (n >= 3 && h[n - 2] > h[n - 3] && h[n - 2] >= h[n - 1] && h[n - 2] - Math.min(...h) >= 0.3 * config.significantHeight && t - last[i] > 0.4 * config.peakPeriod) { last[i] = t; count[i] += 1; if (!ONLY || ONLY.includes(count[i])) active.push(place(count[i], i)); }
   });
-  physical.withSurfaceNodeCache(() => { for (let k = active.length - 1; k >= 0; k -= 1) { for (const q of [...active[k].surfers]) if (!q.done) step(q, active[k]); if (active[k].surfers.every((q) => q.done)) active.splice(k, 1); } });
-  if (t > told + 10) { told = t; console.log(`${t.toFixed(0)} s of ${end.toFixed(0)}, ${((Date.now() - began) / 60000).toFixed(1)} min, ${active.length} waves on the way`); }
+  physical.withSurfaceNodeCache(() => { for (let k = active.length - 1; k >= 0; k -= 1) { const all = active[k].surfers; /* the copies made in this step are taken along in it: a step later the water would have gone on without them */ for (let i = 0; i < all.length; i += 1) if (!all[i].done) step(all[i], active[k]); if (active[k].surfers.every((q) => q.done)) active.splice(k, 1); } });
+  if (t > told + 10) { told = t; pour(); console.log(`${t.toFixed(0)} s of ${end.toFixed(0)}, ${((Date.now() - began) / 60000).toFixed(1)} min, ${active.length} waves on the way`); }
 }
+pour(); for (const { id, bytes, from, to } of keeper?.files() ?? []) { writeFileSync(`${E.KEEP}-w${id}.wave.gz`, bytes); console.log(`w${id}: ${from.toFixed(1)} to ${to.toFixed(1)} s, ${(bytes.length / 1024).toFixed(0)} kB`); }
 emit({ kind: 'done', seconds: (Date.now() - began) / 1000, waves: count }); console.log(`${((Date.now() - began) / 60000).toFixed(1)} min`);

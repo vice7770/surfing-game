@@ -6,10 +6,10 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, answered, door, footOf, offBy, rulesOf, solveFor, widened, type Care, type Rules } from './answers';
-import { EASIER, STEP, judge, r, rideOf, shapeOf, specOf, type Any, type Ride, type Wall } from './wholeRide';
+import { EASIER, STEP, judge, r, rideOf, specOf, wallOf, type Any, type Ride } from './wholeRide';
 
 const job = JSON.parse(readFileSync(process.env.WIDENJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (x: Any): void => appendFileSync(OUT, `${JSON.stringify(x)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
-const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], base = line.spec, w: Wall = base.strip ? shapeOf(base.strip) : base.mix ?? { moment: base.moment, along: base.along, high: line.at?.high }, care: Care = { ...CARE, ...job.care }, hold = (job.hold ?? 10) as number;
+const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], base = line.spec, w = wallOf(line), care: Care = { ...CARE, ...job.care }, hold = (job.hold ?? 10) as number;
 const starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [], corners = [1, -1].flatMap((a) => [1, -1].flatMap((b) => [1, -1].map((c) => [a, b, c])));
 let ride: Ride = rideOf(base), rules: Rules | undefined; const foot = footOf(ride, w), tick = (R: Rules): number => Math.max(R.from + 1, foot - Math.round((job.early ?? 0) / STEP));
 function count(R: Rules, note: string): void {

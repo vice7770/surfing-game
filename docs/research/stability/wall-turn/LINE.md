@@ -36,6 +36,20 @@ What is known before it: one ride found by a search, carried from the test wall 
 - **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped him (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
 - **If Medium's walls (1.3 to 1.4 m) carry nobody**, walls between them and Big's are searched the same way, to say how high a wall has to be. The wall itself is not changed.
 
+- **Changed on 26 December, 03:54 UTC, still before any counted ride: only waves a player can meet.** The game takes a sea's first two periods (28 s on Big, 22 s on Medium) before it shows anything. Big 2's wave 1 lies in them. In its place comes Big 2 wave 27 (133 to 139 s, walls of 1.70 to 1.79 m), the kindest of that sea after them.
+
+## Step B on the surfers that really come (26 December, 03:54 UTC, before any of them is taken over)
+
+The drawn arrivals above say nothing about the body a surfer brings with him. This count takes the surfers of step A's runs themselves.
+
+- **Who:** every surfer of step A's runs (each wave, start and hand is one) who comes within reach of a known whole ride: at some moment while the wall stands he is at most 2.5 m along and 1.6 m out from where that ride was at some moment before its foot, his board pointing less than about 40 degrees another way. How many of all come within reach is told beside it.
+- **When:** at the moment at which the known rides' own tables give the least value (what it costs from there on to be off the ride as he is off it). That is chosen by the table alone, before anything is ridden.
+- **How:** he is put on the recording of his own wave as he stood and moved then, everything that is told of him (37 things), and from there on the body's numbers go by the table.
+- **Which are ridden:** ten of each wave, drawn by the computer from a fixed seed (the sea's number), or all where there are fewer.
+- **The search:** the tables of the four rides that like him best, then a ride of his own with at most ten tables. What isn't found with that counts as not ridden.
+- **The line: a third of them with the easier turn**, Big and Medium apart, and the three kinds of starts told apart. The owner's own test is counted beside it.
+- This says whether the body could go on from there. It doesn't say how often a hand comes there; that is step A's count.
+
 ## Step A: hands that bring the surfer to the wall (26 December, 02:53 UTC, before any ride)
 
 - **The foot** is the last moment before the highest nose, or before the ride ends, at which the board's middle lies 0.12 of the wall's height or less above the foot line, at a place where the wall has 0.8 or more of its full shape.
@@ -43,3 +57,4 @@ What is known before it: one ride found by a search, carried from the test wall 
 - **The waves that count** are those on which the wall stands (first section of this file) for 2.5 s or more while the surfer is up. Medium and Big are told apart.
 - **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
 - **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.
+- **A third kind of start, told apart too** (added 26 December, 03:49 UTC, before any ride from there): a take-off beside the wall, 60 to 80 m further along and 65 to 90 m further in than today's, some with the board 30 or 45 degrees off the beach while the surfer still paddles. The reason: today's surfer stands up about 90 m further out than the place where the wall begins to stand (z -207 against -119, Big 1, one wave), rides some eleven seconds before there is a wall, and has lost by then what the drop gave him. The same line holds for these starts. They only say what another start would bring; where the game starts is the owner's decision.

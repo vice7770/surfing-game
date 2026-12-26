@@ -23,9 +23,11 @@ export const G = 9.81, r = (x: number, d = 2): number => Math.round(x * 10 ** d)
 const unpacked = (file?: string): RecordedWave | undefined => { if (!file) return undefined; const b = gunzipSync(readFileSync(file)); return new SteepWave(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 /** The recorded wave of `WAVEGZ` (`keep.ts`), if there is one; and the one of `WAVEGZ0`, from which a ride is walked to it. */
 export let wave: RecordedWave | undefined = unpacked(process.env.WAVEGZ) ?? given;
-const before = unpacked(process.env.WAVEGZ0);
+let before = unpacked(process.env.WAVEGZ0);
 /** Another wave in its place: a file that has just been kept (`keepWalk.ts`), or the game's own water step by step (`seaWalk.ts`). */
 export function useWave(one: string | RecordedWave): void { wave = typeof one === 'string' ? unpacked(one) : one; kept.length = 0; }
+/** The recorded wave the ride comes from, in place of `WAVEGZ0`'s. */
+export function comeFrom(file: string): void { before = unpacked(file); kept.length = 0; }
 
 /** A wall that keeps its shape: its height, the water over its crest seen from the wave, the white's pace along it and the top's angle by the distance from the white. */
 export interface Shape { height: number; through: number; peel: number; points: [number, number][] }
@@ -53,9 +55,11 @@ export const between = (a: Shape, b: Shape, f: number): Shape => ({ height: a.he
 /** A ride: where the surfer comes from, what the hands do and what the body does. `spec`: the rest of its line. */
 export interface Ride { start: { speed: number; heading: number; ahead: number; along: number; moment?: number }; hands: Any; plan: BodyPlan; rest: Any }
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {
-  const { strip: _strip, trials, speed, heading, ahead, along, shape, side, top, contact, moment, ...hands } = spec as Any; void _strip; const { body, ...others } = trials;
+  const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
   return { start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };
 }
+/** The wall a stored ride was ridden on. A ride on a recorded wave itself has its moment; until 26 December, 03:50 UTC, such a line still carried the mixture the ride had come from. */
+export const wallOf = (line: Any): Wall => { const s = line.spec; return s.strip ? shapeOf(s.strip) : s.mix && !s.moment ? s.mix : { moment: s.moment, along: s.along, high: line.at?.high }; };
 /** The same ride made larger or smaller with the wall. */
 export function grown(o: Ride, f: number): Ride {
   const q = Math.sqrt(f), { start: s, hands: h } = o, t = h.two;

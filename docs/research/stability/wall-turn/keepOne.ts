@@ -9,10 +9,13 @@ import { pack, type Frame } from '../../canyon-steep-2026-12-23/probe/pack';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const { w: W, d: D, dx: DX, side: SIDE, behind: BACK } = WAVE, STEP = 1 / 60;
-/** One of the Canyon's seas at the player's address, reckoned on the processor. */
-export function seaOf(swell: string, seed: number, address: string): SurfZoneSimulation {
+/**
+ * One of the Canyon's seas at the player's address, reckoned on the processor. `start`: 'warm' runs from the sea's first second in steps of 1/60 s; 'spun-up' takes the first two periods (28 s on Big) at once in the sea's own shorter steps, as the
+ * game does before it shows anything: no player ever sees a wave of those seconds.
+ */
+export function seaOf(swell: string, seed: number, address: string, start: 'warm' | 'spun-up' = 'warm'): SurfZoneSimulation {
   (globalThis as Any).location = { search: address }; const settings = physicalSettingsFor('canyon', { swell, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any);
-  return new SurfZoneSimulation({ ...surfZoneConfigFor(settings as Any, seed, true), compute: 'cpu' } as Any, 'warm');
+  return new SurfZoneSimulation({ ...surfZoneConfigFor(settings as Any, seed, true), compute: 'cpu' } as Any, start);
 }
 /** Writes down the waves of a sea that have a steep wall: `look` every sixth step (the first, the seventh, …), `files` at the end. */
 export class WaveKeeper {

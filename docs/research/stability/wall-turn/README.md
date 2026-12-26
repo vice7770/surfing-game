@@ -47,6 +47,7 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 
 - **The sea:** the Canyon, swell Big, seed 1, with the player's address and the final wall (`canyonFace=steep`, `steepPace=half`, `claude/canyon-steep-next` 0749d2fc4 or later; this branch has it). The surfer is put in when the sea's clock reads 33.7 s.
 - **The place, in the sea's own metres:** x 18.42, z -105.35. The white's end lies at x 21.55 there, the crest at z -110.90; the wave runs toward -x. He goes 8.60 m/s over the ground, 53.4 degrees off the straight way to the beach, toward -x.
+- **Put him in by the wave, not by the metres:** 3.13 m along from the white's end and 5.55 m in front of the crest there. The game takes the first 28 s of a Big sea (22 s of a Medium one) in steps of its own before it shows anything; reckoned that way the same wave has its white's end up to 0.23 m and its crest up to 0.15 m elsewhere, the height within 2 cm (measured on this wave from 33.5 to 45 s, one sea).
 - **The recording it was ridden on** is that wave ten times a second, made with `keep.ts` on this branch (`SWELL=big SEED=1 TO=47`, wave 9). The game's own sea has every step, so the ride leaves its way by a little from the first tick on: that is what the table is for.
 - **The table** reads from tick 6 to tick 195 (0.1 to 3.25 s after the start), at price 30. `S` tells where he has to be on every one of these ticks.
 - **A ride alone falls sooner.** Nothing answers a mistake in it: a trace of 0.000000005 in the numbers was enough to end a whole ride 1.2 s after its top. In the page it always needs its table.
@@ -56,7 +57,17 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 - **From table to table** (`mended`). Beside the 37 things the table's making also measures what the surfer must not come to: how near the balance is to the game's own fall (`danger`, 1 is a fall), the posture, the weight on the feet, the nose at the top, the board on the water, the white behind him. What is over its limit costs; the change of all numbers and of the start that lowers the cost most is worked out backwards through the ride, inside the muscles' limits, and tried whole and in shares. One round takes 1.5 to 2 minutes on a recorded wave. A ride that falls can be mended too: the test ride goes on after a fall and counts it.
 - **The walk** (`walk.ts`). The ride is ridden on a wall a little further on, held by its table; the best of 24 to 64 starts near by is mended there until it is whole; that is the ride for the next step. From the last two whole rides the next one is guessed as well (`further`).
 - **What it reached on walls that keep their shape:** from 2.4 m whole on nine more walls down to 1.89 m (nose 47, down to 45 below level, danger 0.77). At 1.86 and 1.83 m the surfer fell 1.9 and 1.1 s after the top; not looked for further, the real wave went first.
-- **On the way into the Canyon's own waves** (mixtures of the test wall's shape with the recorded wave, 26 December, 03:05 UTC): Big 1's wave 9 whole with 86 percent of it, Big 3's wave 7 with 44, Big 2's wave 1 with 38 and once with 68. None is whole on a recorded wave itself yet.
+- **On the way into the Canyon's own waves** (mixtures of the test wall's shape with the recorded wave, 26 December, 03:45 UTC). None is whole on a recorded wave itself yet.
+
+| Wave, on the final wall (0749d2fc4) | from | whole with so much of the wave | nose | nearest to a fall (1 is one) |
+| --- | --: | --: | --: | --: |
+| Big 1, wave 9 | 33.7 s | 93 % | 47 | 0.66 |
+| Big 1, wave 9 | 35.0 s | 89 % | 43 | 0.88 |
+| Big 3, wave 7 | 42.2 s | 44 % | 55 | 0.62 |
+| Big 2, wave 1, which no player sees | 6.9 s | 77 % | 48 | 0.79 |
+
+- **Waves nobody can meet.** The game takes the first two periods of a sea before it shows anything: 28 s on Big, 22 s on Medium. Big 2's wave 1 (5.6 to 19.1 s) and Big 1's wave 5 (5.6 to 17.9 s) lie in these seconds. As walls to learn from they are as good as others; a ride for the owner has to come from a later one.
+- **A trace in the last digit is a fall.** With one number a tick each number was read with 0.000000005 of its neighbour, and a ride and its replay were not the same ride any more. Whole rides counted as fallen, so the walks before 03:20 UTC took smaller steps than they had to. Now ride and replay agree to the last digit (4 of 4).
 - **Watched longer.** A ride counts as whole when it is up 2 s after its highest nose. The first walks were watched just as long, and on Big 2 the ride fell at 2.02 s. The newer walks are watched to 2.6 s, or 2.2 s where the way there is the question.
 
 ## What the turn needs, and what it doesn't
@@ -73,9 +84,27 @@ Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is clim
 | 0.9 s before the foot | 26 | 26 | 7 |
 | at the foot | 24 | 23 | 6 |
 
+## What he does on the flat after the turn
+
+Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
+
+| After the highest nose | nose | over the ground | what happens |
+| --- | --: | --: | --- |
+| 0.8 s | 41 below level | 6.0 m/s | he comes down the wall |
+| 1.0 s | 36 below level | 10.6 m/s, straight to the beach | the white's end reaches him: he goes to the beach and it runs along the wave |
+| 1.2 to 1.4 s | from there to 4 up | 10 m/s | on the flat, the nose comes up |
+| 1.6 s | 20 up | 7.9 m/s | the board slows down hard |
+| 2.0 s | 15 up | 5.3 m/s | the feet carry 0.02 of his weight |
+| 2.4 s | | | he falls (lost board, posture) |
+
+So the turn is whole by the line (2 s), and the hop on the flat is what a player would notice next. Nothing has been tried against it yet.
+
 ## The tools
 
 - `wholeRide.ts`: a ride, a wall, when a ride is whole, steering with full knowledge. `answers.ts`: the table, and riding with it. `tables.ts`: the door. `walk.ts`: carries a ride from wall to wall with its table. `search.ts`, `settle.ts`, `grow.ts`: looking for rides and making them safer by steering.
 - `shape.ts`: changes a whole ride wish by wish (a lower turn, less danger). `widen.ts`: one list of numbers made better for many starts at once. `tree.ts`: a family of whole rides over drawn arrivals (step B).
 - `keep.ts`: keeps a recorded sea's steep waves. `keepWalk.ts`: runs a sea, keeps one of its waves and walks a ride into it, for a computer that has no recordings. `mixWave.ts`: a wave between two waves. `seaKeep.ts`: the game's own sea with a kept wave's wall. `walls.ts`, `climber.ts`, `table.mjs`: the walls of a sea and who could climb them. `seaWalk.ts`: the walk on a wave kept digit by digit, read by the game's own water code.
+- `family.ts` (step C): what lies between whole rides. What the surfer sees at the bottom of the drop says how much each known ride counts; their numbers and tables are added up in these shares. Each ride can be left out and ridden by the others.
+- `push.ts`: what another wall does to a whole ride, stretch by stretch, told by that ride's own table, with the water at the board and the wall there on both.
+- `arrivals.ts` (steps A to C): the real surfers of step A's runs, taken over at the moment at which a known ride's table likes them best, on the recording of their own wave. `aim.ts`: looks on the recording for the hand that brings such a surfer from the face of the wave to a ride's beginning; a try costs a second there.
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.

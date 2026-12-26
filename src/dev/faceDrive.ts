@@ -18,6 +18,8 @@ export interface FacePlan {
   /** The stance from the moment the stick is centred on the way up (none: `stance` goes on). */
   climb?: 'R2' | 'L2' | 'tall';
   lip?: AtTheLip;
+  /** The plan's own clock is so many seconds ahead: a ride that begins in the middle of another one. */
+  late?: number;
 }
 
 /**
@@ -48,7 +50,7 @@ export class FaceDrive {
   constructor(readonly plan: FacePlan, heading: number, readonly side: 1 | -1 = 1) { this.turned = heading; }
 
   next(t: number, board: { orientation: import('three').Quaternion }, high: number): { paddle: false; popUp: false; steer: number; compress?: number; crouch?: number; snap?: number; backFoot?: boolean } {
-    const P = this.plan;
+    const P = this.plan; t += P.late ?? 0;
     nose.set(0, 0, 1).applyQuaternion(board.orientation);
     nose.x *= this.side;
     // Straight up a steep face the nose's compass bearing is worth little: over 85 deg it keeps its last value.

@@ -8,11 +8,11 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { ALL, CARE, LOT, answered, answersOf, change, costOf, door, footOf, mended, rulesOf, solveFor, type Care, type Rules } from './answers';
-import { EASIER, STEP, follow, judge, r, rideOf, shapeOf, specOf, wayOf, type Any, type Wall } from './wholeRide';
+import { EASIER, STEP, follow, judge, r, rideOf, specOf, wayOf, wallOf, type Any, type Wall } from './wholeRide';
 
 const job = JSON.parse(readFileSync(process.env.TABLEJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), write = (x: Any): void => appendFileSync(OUT, `${JSON.stringify(x)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
 const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), line = job.line === undefined ? lines.filter((x) => x.out?.whole ?? true).pop() : lines[job.line], base = line.spec;
-const o = rideOf(base), w: Wall = line.at ?? (base.strip ? shapeOf(base.strip) : base.mix ?? { moment: base.moment, along: base.along }), foot = footOf(o, w), starts = (JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][];
+const o = rideOf(base), w: Wall = line.at ?? wallOf(line), foot = footOf(o, w), starts = (JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][];
 say(`the ride: ${JSON.stringify(judge(answered(o, w), EASIER))}, the foot at ${r(foot * STEP)} s`);
 if (job.steer) {
   const way = wayOf(o, w), [a, b] = (job.which ?? [0, starts.length]) as [number, number];

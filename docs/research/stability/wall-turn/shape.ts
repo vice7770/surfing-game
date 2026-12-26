@@ -5,10 +5,10 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, answered, costOf, door, footOf, mended, rulesOf, solveFor, type Care, type Rules } from './answers';
-import { EASIER, judge, r, rideOf, shapeOf, specOf, type Any, type Ride, type Wall } from './wholeRide';
+import { EASIER, judge, r, rideOf, specOf, wallOf, type Any, type Ride } from './wholeRide';
 
 const job = JSON.parse(readFileSync(process.env.SHAPEJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (x: Any): void => appendFileSync(OUT, `${JSON.stringify(x)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
-const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], base = line.spec, w: Wall = base.strip ? shapeOf(base.strip) : base.mix ?? { moment: base.moment, along: base.along, high: line.at?.high }, WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number }, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
+const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], base = line.spec, w = wallOf(line), WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number }, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
 const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}, skid ${o.skid}`;
 let ride: Ride = rideOf(base), rules: Rules | undefined;
 for (const [i, wish] of (job.wishes as Any[]).entries()) {

@@ -7,13 +7,13 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, W, Z, answered, arrivalOf, arrive, asRidden, bench, costOf, footOf, mended, off, rulesOf, sense, solveFor, type Answers, type Arrival, type Care, type Making, type Rules } from './answers';
-import { EASIER, STEP, highOf, judge, mixed, r, recorded, rideOf, shapeOf, specOf, wave, type Any, type Ride, type Wall } from './wholeRide';
+import { EASIER, STEP, highOf, judge, mixed, r, recorded, rideOf, specOf, wave, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 import { PARTS, valueAt, type BodyPlan } from '../../../../src/dev/bodyPlan';
 
 const job = JSON.parse(readFileSync(process.env.TREEJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (x: Any): void => appendFileSync(OUT, `${JSON.stringify(x)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
 const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], care: Care = { ...CARE, ...job.care }, price = (job.price ?? 30) as number, WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, stay: (job.stay ?? 2.5) as number };
 /** The base's own wall: a recorded wave, a mixture on the way to it, or (to try the tool, and to see what an arrival asks of the body) a wall that keeps its shape. */
-const own: Wall = line.spec.strip ? shapeOf(line.spec.strip) : line.spec.mix ?? { moment: line.spec.moment, high: line.at?.high }, began0 = recorded(own) ? own.moment : mixed(own) ? own.from : 0;
+const own = wallOf(line), began0 = recorded(own) ? own.moment : mixed(own) ? own.from : 0;
 /** The wall's height 2 m from the white at a moment of the recording, m. */
 const heightAt = (t: number): number => { if (!recorded(own) && !mixed(own)) return own.height; wave!.seek(t); const high = wave!.highAt(wave!.front + wave!.way * 2); return mixed(own) ? highOf({ ...own, high }) : high; };
 /** An arrival on a wave that runs: with the moment at which the surfer comes to the foot. */
