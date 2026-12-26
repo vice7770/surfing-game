@@ -326,6 +326,41 @@ In the first of these rides the card finishes a picture 26 ms after its last com
 
 **Half as fast in both** (`--as=2x2`, about a laptop of 2018 to 2020), Low at 30, everything joined, `once`, no blur: pictures 29.9 a second, but the sea at **0.80**, and 0.65 while somebody stands. There the processor is the limit, not the card: the card finishes a picture in 13.5 ms, and a hand-over to the sea's worker takes 40 ms where 33 are there (the two bodies 12.3 and 12.2, the waits for the water 2.0 and 7.9, the rest 5.5). The guard makes the picture small all the same, down to half its width, and wins nothing by it (`autoThirty` has the rule against that). What would hold there is work taken off that one worker: the part that is only drawn, about 10 of the 40 ms, in a worker of its own.
 
+## Twelve minutes without a stop: heat takes nothing away (22:27 to 22:39 UTC, `long.mjs --stand --seconds=720`)
+
+The third package on Medium at 30, Medium waves, sea seconds 143 to 865, on a Mac without a fan that had measured all evening. The surfer is put on a wave again after each fall (205 times) and stands 16 % of the time.
+
+**Real FPS over the whole ride 29.3; nine seconds in ten reach 27.6; 21 of 723 seconds are below 25.**
+
+| Minute | real FPS | nine seconds in ten reach | pictures | sea | the picture's width, middle | control sum, ms |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 29.2 | 27.1 | 29.6 | 0.99 | 100 % | 11.2 to 16.9 |
+| 2 | 27.7 | 22.7 | 28.9 | 0.96 | 50 % | 13.3 to 16.3 |
+| 3 | 29.4 | 28.0 | 29.7 | 1.00 | 50 % | 11.2 to 20 |
+| 4 | 29.1 | 27.1 | 29.6 | 0.99 | 61 % | 12.4 to 14.5 |
+| 5 | 29.7 | 29.0 | 29.8 | 1.00 | 52 % | 11.5 to 14.5 |
+| 6 | 29.3 | 27.1 | 29.5 | 0.99 | 72 % | 11.2 to 15.8 |
+| 7 | 29.8 | 29.0 | 29.8 | 1.00 | 61 % | 11.3 to 14.4 |
+| 8 | 29.3 | 27.1 | 29.6 | 0.99 | 100 % | 11.1 to 20 |
+| 9 | 29.7 | 29.0 | 29.7 | 1.00 | 72 % | 13.2 to 14.5 |
+| 10 | 29.3 | 28.0 | 29.6 | 1.00 | 100 % | 13 to 15.7 |
+| 11 | 29.0 | 26.2 | 29.4 | 0.99 | 85 % | 13.1 to 15.8 |
+| 12 | 29.5 | 28.0 | 29.7 | 0.99 | 85 % | 11.2 to 20 |
+
+The worst minute is the second (sea seconds 202 to 260), not one of the last. The control sum (11.2 ms = 3.2 GHz) goes up and down all the time and does not climb. The price is sharpness: for most of minutes 2 and 3 the guard keeps the picture at half its width.
+
+## The beach walk in the owner's game (22:40 to 22:42 UTC, `walk-pace.mjs`, c6440fe61 with the new panel)
+
+The panel's FPS over the first 12 s of the walk at the Canyon, once in every 1.5 s. It was the same as my own count each time (pictures times the sea's pace).
+
+| | FPS on the panel | pictures | sea |
+|---|---|---:|---|
+| Low, limit 30 | 30, 30, 30, 30, 30, 30, 30 | 30 | 0.99 to 1.01 |
+| Medium, limit 30 | 21, 21, 26, 30, 30, 30, 30 | 30 | 0.64, 0.71, 0.88, then 1.00 |
+| High, limit 60 | 1, 1, 2, 3, 4, 4, 4 | 16 to 36 | 0.07 to 0.13 |
+
+On Medium the first five seconds are too slow: the sea guard finds the picture's width step by step. `?guardFind=quick` is made for that. High is far too much for this Mac.
+
 ## Big waves: Medium does not hold yet (19:41 UTC, `--waves=Big`)
 
 The same build as the last line of the table above, Big waves, 69 s, 47 times put on a wave (macOS was busy with work of its own, fixed sum 14.4 to 17.7): sea **0.89**, 27.5 pictures a second, the picture at half its width nearly all the time. It is slowest at the sea seconds 268 to 272 (0.66 and 0.76), and while somebody stands (0.79; not standing 0.92).

@@ -1,0 +1,271 @@
+{
+ "arm": "t3",
+ "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&steadyMedium=on&snapshotPace=once&foamPace=picture",
+ "preset": "medium",
+ "graphics": {
+  "frameLimit": 30
+ },
+ "whole": {
+  "realFps": 29.3,
+  "nineInTen": 27.6,
+  "secondsBelow25": 21,
+  "seconds": 723
+ },
+ "minutes": [
+  {
+   "minute": 1,
+   "seaFrom": 143,
+   "seaTo": 202,
+   "realFps": 29.2,
+   "nineInTen": 27.1,
+   "pictures": 29.6,
+   "sea": 0.989,
+   "stepMs": 9.6,
+   "pageMs": 9.9,
+   "widthMiddle": 100,
+   "standing": 0.13,
+   "controlSum": [
+    12.5,
+    11.6,
+    11.2,
+    12.1,
+    16.9,
+    14.4,
+    16.5
+   ]
+  },
+  {
+   "minute": 2,
+   "seaFrom": 202,
+   "seaTo": 260,
+   "realFps": 27.7,
+   "nineInTen": 22.7,
+   "pictures": 28.9,
+   "sea": 0.962,
+   "stepMs": 12.5,
+   "pageMs": 12.5,
+   "widthMiddle": 50,
+   "standing": 0.19,
+   "controlSum": [
+    14.3,
+    16.3,
+    14.4,
+    14.4,
+    13.4,
+    13.3
+   ]
+  },
+  {
+   "minute": 3,
+   "seaFrom": 260,
+   "seaTo": 320,
+   "realFps": 29.4,
+   "nineInTen": 28.0,
+   "pictures": 29.7,
+   "sea": 0.997,
+   "stepMs": 10.4,
+   "pageMs": 11.5,
+   "widthMiddle": 50,
+   "standing": 0.16,
+   "controlSum": [
+    13.3,
+    15,
+    13.3,
+    20,
+    11.2,
+    11.3
+   ]
+  },
+  {
+   "minute": 4,
+   "seaFrom": 320,
+   "seaTo": 379,
+   "realFps": 29.1,
+   "nineInTen": 27.1,
+   "pictures": 29.6,
+   "sea": 0.992,
+   "stepMs": 11.7,
+   "pageMs": 12.6,
+   "widthMiddle": 61,
+   "standing": 0.3,
+   "controlSum": [
+    14.4,
+    12.4,
+    14.5,
+    14.5,
+    14.3,
+    13.7
+   ]
+  },
+  {
+   "minute": 5,
+   "seaFrom": 379,
+   "seaTo": 439,
+   "realFps": 29.7,
+   "nineInTen": 29.0,
+   "pictures": 29.8,
+   "sea": 0.999,
+   "stepMs": 9.7,
+   "pageMs": 10.9,
+   "widthMiddle": 52,
+   "standing": 0.3,
+   "controlSum": [
+    13.4,
+    13.6,
+    14.5,
+    11.8,
+    13.3,
+    11.5
+   ]
+  },
+  {
+   "minute": 6,
+   "seaFrom": 439,
+   "seaTo": 499,
+   "realFps": 29.3,
+   "nineInTen": 27.1,
+   "pictures": 29.5,
+   "sea": 0.993,
+   "stepMs": 10.2,
+   "pageMs": 10.9,
+   "widthMiddle": 72,
+   "standing": 0.25,
+   "controlSum": [
+    13.2,
+    13.3,
+    11.2,
+    13,
+    15.8,
+    13.3,
+    14.5
+   ]
+  },
+  {
+   "minute": 7,
+   "seaFrom": 499,
+   "seaTo": 559,
+   "realFps": 29.8,
+   "nineInTen": 29.0,
+   "pictures": 29.8,
+   "sea": 1.001,
+   "stepMs": 9,
+   "pageMs": 10.3,
+   "widthMiddle": 61,
+   "standing": 0.07,
+   "controlSum": [
+    14.4,
+    14.4,
+    11.3,
+    11.3,
+    11.9,
+    11.6
+   ]
+  },
+  {
+   "minute": 8,
+   "seaFrom": 559,
+   "seaTo": 618,
+   "realFps": 29.3,
+   "nineInTen": 27.1,
+   "pictures": 29.6,
+   "sea": 0.991,
+   "stepMs": 9.3,
+   "pageMs": 10.2,
+   "widthMiddle": 100,
+   "standing": 0.14,
+   "controlSum": [
+    11.1,
+    11.2,
+    12.5,
+    17.6,
+    13.3,
+    20
+   ]
+  },
+  {
+   "minute": 9,
+   "seaFrom": 618,
+   "seaTo": 678,
+   "realFps": 29.7,
+   "nineInTen": 29.0,
+   "pictures": 29.7,
+   "sea": 1.0,
+   "stepMs": 9.5,
+   "pageMs": 11.5,
+   "widthMiddle": 72,
+   "standing": 0.03,
+   "controlSum": [
+    13.2,
+    14.1,
+    14.4,
+    13.3,
+    14.5,
+    13.4
+   ]
+  },
+  {
+   "minute": 10,
+   "seaFrom": 678,
+   "seaTo": 738,
+   "realFps": 29.3,
+   "nineInTen": 28.0,
+   "pictures": 29.6,
+   "sea": 0.996,
+   "stepMs": 9.5,
+   "pageMs": 10.8,
+   "widthMiddle": 100,
+   "standing": 0.06,
+   "controlSum": [
+    13,
+    13.7,
+    13.4,
+    13.2,
+    14.4,
+    15.7
+   ]
+  },
+  {
+   "minute": 11,
+   "seaFrom": 738,
+   "seaTo": 797,
+   "realFps": 29.0,
+   "nineInTen": 26.2,
+   "pictures": 29.4,
+   "sea": 0.99,
+   "stepMs": 11.4,
+   "pageMs": 12.1,
+   "widthMiddle": 85,
+   "standing": 0.19,
+   "controlSum": [
+    14.7,
+    13.1,
+    14.4,
+    15.8,
+    14.5,
+    13.5,
+    13.3
+   ]
+  },
+  {
+   "minute": 12,
+   "seaFrom": 797,
+   "seaTo": 857,
+   "realFps": 29.5,
+   "nineInTen": 28.0,
+   "pictures": 29.7,
+   "sea": 0.994,
+   "stepMs": 10,
+   "pageMs": 11,
+   "widthMiddle": 85,
+   "standing": 0.13,
+   "controlSum": [
+    12,
+    11.2,
+    11.2,
+    13.4,
+    15,
+    20
+   ]
+  }
+ ]
+}
