@@ -200,6 +200,7 @@ describe('the plain wall\'s programs', () => {
   type Strip = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
   const sea = () => {
     const water = new WaterSurface(source);
+    water.wallApart = true;
     water.setOptics(SPOT_OPTICS.canyon);
     water.setLook('rich');
     water.setBeachShoreline('surf');
