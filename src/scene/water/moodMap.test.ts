@@ -55,6 +55,7 @@ describe('?lightThrift=map', () => {
   it('works the map out in one and the same program, whichever of the sea\'s programs was made last', () => {
     expect(waterMood.on).toBe(true);
     const water = new WaterSurface(source);
+    water.wallApart = true;
     water.useSeeThrough({});
     water.setOptics(SPOT_OPTICS.canyon);
     water.setLook('rich');
