@@ -342,6 +342,14 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ detected: broken }) })).value.detected).toBeUndefined();
   });
 
+  it('keeps the limit of 30 and its mark in a saved result (`?autoThirty=on`), and drops anything else in their place', () => {
+    const old = { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'x' };
+    const load = (detected: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ detected }) })).value.detected;
+    expect(load({ ...old, frameLimit: 30, triedThirty: true })).toEqual({ ...old, frameLimit: 30, triedThirty: true });
+    expect(load({ ...old, frameLimit: 20, triedThirty: 'yes' })).toEqual(old);
+    expect(Object.keys(load(old)!)).toEqual(Object.keys(old));
+  });
+
   // S1: the Audio tab and Mono audio.
   it('starts the Audio tab at full volume with muting out of view on, and Mono off', () => {
     const { audio, accessibility } = new SettingsStore(memory()).value;

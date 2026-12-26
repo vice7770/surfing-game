@@ -195,6 +195,18 @@ describe('settingsModel', () => {
   });
 });
 
+describe('the Auto row', () => {
+  it('says the limit of 30 when the test came to it', () => {
+    const settings = defaultSettings();
+    const auto = (frameLimit?: 30) => {
+      const row = settingsModel('graphics', { ...settings, detected: { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'x', ...(frameLimit ? { frameLimit } : {}) } }, context)[0];
+      return row.kind === 'choice' && row.options[0].label;
+    };
+    expect(auto(30)).toBe('Auto (Medium, 30 fps)');
+    expect(auto()).toBe('Auto (Medium)');
+  });
+});
+
 describe('applyRow', () => {
   it('turns the preset to Custom for a hand-set value, and copies a chosen preset', () => {
     expect(applyRow(defaultSettings(), 'caustics', false)).toEqual({ tab: 'graphics', patch: expect.objectContaining({ preset: 'custom', caustics: false }) });

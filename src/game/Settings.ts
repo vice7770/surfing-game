@@ -145,6 +145,10 @@ export interface Detection {
   water: 'fast' | 'accurate';
   lowPerformance: boolean;
   adapter: string;
+  /** `?autoThirty=on`: the level holds only at this limit of pictures a second; absent, the level's own. */
+  frameLimit?: 30;
+  /** `?autoThirty=on`: the test that knows the limit of 30 was made to its end; without it that test is made once. */
+  triedThirty?: true;
 }
 
 export interface GameSettings {
@@ -264,7 +268,10 @@ function sanitizeDetection(raw: unknown): Detection | undefined {
   if (!['low', 'medium', 'high', 'ultra'].includes(value.preset as string)) return undefined;
   if (!['fast', 'accurate'].includes(value.water as string)) return undefined;
   if (typeof value.lowPerformance !== 'boolean' || typeof value.adapter !== 'string') return undefined;
-  return { preset: value.preset as ConcretePreset, water: value.water as Detection['water'], lowPerformance: value.lowPerformance, adapter: value.adapter };
+  return {
+    preset: value.preset as ConcretePreset, water: value.water as Detection['water'], lowPerformance: value.lowPerformance, adapter: value.adapter,
+    ...(value.frameLimit === 30 ? { frameLimit: 30 as const } : {}), ...(value.triedThirty === true ? { triedThirty: true as const } : {}),
+  };
 }
 
 /** Every field checked against its allowed values; anything invalid falls back to its default, one field at a time. */
