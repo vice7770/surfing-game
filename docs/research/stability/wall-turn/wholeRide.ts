@@ -24,8 +24,8 @@ const unpacked = (file?: string): RecordedWave | undefined => { if (!file) retur
 /** The recorded wave of `WAVEGZ` (`keep.ts`), if there is one; and the one of `WAVEGZ0`, from which a ride is walked to it. */
 export let wave: RecordedWave | undefined = unpacked(process.env.WAVEGZ) ?? given;
 const before = unpacked(process.env.WAVEGZ0);
-/** Another wave in its place (`keepWalk.ts`, which has just kept it). */
-export function useWave(file: string): void { wave = unpacked(file); kept.length = 0; }
+/** Another wave in its place: a file that has just been kept (`keepWalk.ts`), or the game's own water step by step (`seaWalk.ts`). */
+export function useWave(one: string | RecordedWave): void { wave = typeof one === 'string' ? unpacked(one) : one; kept.length = 0; }
 
 /** A wall that keeps its shape: its height, the water over its crest seen from the wave, the white's pace along it and the top's angle by the distance from the white. */
 export interface Shape { height: number; through: number; peel: number; points: [number, number][] }
