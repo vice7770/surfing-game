@@ -142,7 +142,7 @@ Nose direction is as seen in the picture. The camera stays facing the headland b
 ### C. Coming down and what stays
 
 - Landing: the outer leg of the arch touches the water at once (12.0 to 12.5, 0.5 to 0.6 s). The bulk rains down from 13.5 to 15.5 (0.8 to 1.2 s). It falls behind and around the turn, partly on the surfer and the board. No clear second splash from the landing could be told apart.
-- White that stays: from 15.5 a broad patch of broken white behind the surfer, and on the face to his right a speckled field of small flecks and short lace, not a solid sheet. It is PROBABLY where the arch came down (it was thrown to that side), but I could not prove it apart from the wave's own foam.
+- White that stays: from 15.5 a broad patch of broken white behind the surfer, and on the face to the surfer’s right a speckled field of small flecks and short lace, not a solid sheet. It is PROBABLY where the arch came down (it was thrown to that side), but I could not prove it apart from the wave's own foam.
 
 | clip | real s | the field on the face (by eye) | loose pixel count in a fixed box |
 |---|---|---|---|
