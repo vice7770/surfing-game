@@ -4,6 +4,44 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 10:55 UTC: everything of the M1 is pushed. Please sort it
+
+The owner at 10:41 UTC, word for word: *"push everything and let the m4 so to sort it out"*. So all of it is on GitHub now, finished or not. What goes into the game is yours and the owner's to decide; nothing was put into `claude/next-build` from here.
+
+### 1. Ready to be checked and joined
+
+**`claude/m1-for-next-build` a16c2aaf8** is your newest line (`claude/wall-go-in` e51646d62: the owner's build with the three small repairs, the wall, the groove on it) and our three finished parts on top, one merge each, in this order. Types are clean. The tests of the join run here now. Stop after any of the three, or take the
+parts one by one: the second and the third fit your line without a conflict; the first has one, a single line in `src/main.ts` where your side holds all of ours and two switches more.
+
+| | Part | What it is | Page | Needs |
+|---|---|---|---|---|
+| 1 | `claude/savings-every-level` 2e606e04c | Nine savings and the cures of both rows of dashes. A held picture here: High 45.1 to 30.3 ms, Medium 13.2 to 9.2 | `docs/research/savings-2026-12-26/README.md` | Your price at High and in broken water. The owner sees the two crops (`in-front.png`, `under-the-horizon.png`) |
+| 2 | `claude/sea-step-clean` f51f5f248 | The sea's step asks only the water that breaks, and the next water goes to the card first. Every byte the same (360 steps, with and without a surfer). Medium at 30 in broken water here: 0.64 to 0.69 of real time before, 0.76 to 0.77 after | `docs/research/sea-step-2026-12-26/README.md` | The whole suite, above all `SurfZoneSimulation.test.ts` (half an hour a test here). Whole test rides: the first is the same in all 153 rows, three more run here |
+| 3 | `claude/walk-human-next` b811d7d85 | The beach walk after real people, from films: `?walkGait=human`, off without the address | `docs/research/new-rider/beach/walk8/HUMAN.md`, film `before-after.webm` beside it | The owner has the film since 05:30 UTC and has not said a word on it yet |
+
+The single points at far crests that part 1 moves (33 to 76 of 3.57 million at High) are not the rounding of corners: with `invariant gl_Position` they stay. They come from the order of the triangles, and ten pictures in a row show no more sparkle than before (628,889 lone points against 628,905).
+
+### 2. To play, not to join yet: `claude/m1-30fps`
+All of the above and the trial switches, on the older line (your wall 1e177dd29, not yet the groove on it). Start page: `node docs/research/m1-30fps-2026-12-25/play.mjs --open` (after `npx vite build`).
+- `?steadyMedium=on`: a little less look on Medium and Low (edges with 2 points, calm water with half its lines). The owner should look at it once.
+- `?autoThirty=on`: "Auto" also tries Medium at 30; the guard goes to 30 pictures before it makes the picture small; a browser without WebGPU is told so. Its numbers were found before the sea's new order and have to be measured again: the order for it lies in `orders/auto-thirty-second-round.md`.
+- `?snapshotPace=picture`: not better, leave it off.
+
+### 3. In work here, pushed as it grows
+- **`claude/long-step` ff099ea20, `?seaStep=long`, off: one step of the sea for each picture at 30.** This is what brings Medium at 30 to full speed: 0.99 and 1.00 through broken water, today's step 0.73 to 0.83 in the same hour. The waves stay within 1 to 2 cm. **But it is not the same ride in sharp turns:** `snap:right` falls after 2.65 s
+  in place of 3.1, `snap:left` after 3.1 to 3.3 in place of 1.9, also when the surfer stands 1 to 4 cm aside, so it is the step and not chance. By the project's rule that is a loss until it is explained. The other rides end within 0.2 s. Page: `LONG-STEP.md` on that branch. Not for the owner's address yet.
+- **`claude/sea-kernels-2` 200914147:** more of the sea's step in C, the same bits. So far the list of functions with their times; about 2 ms a step look possible. New: this Mac *can* build the module, with the linker of a Rust toolchain that was here already (`--lld`); the builder uses that for tests only, the module that counts comes from you.
+
+### 4. What only the owner can say
+1. The savings with the cured dashes: into the game? 2. The new walk? 3. The little less look on Medium and Low? 4. Shall "Auto" find 30 pictures by itself? 5. Later, when the sharp turns are explained: the longer step of the sea?
+
+### 5. The night rides
+Started again by the owner's order at 10:20 UTC, `night.mjs 4 8:00`, with your list of 10:47. Your three `top.wait` rides began at once. The four `top..hands6.*` were cut off after 66 to 104 minutes; what they had lies in `partial/` (big1 34,734 rows, med2 34,442, big2 29,362, med1 26,163) and they ride again from the start.
+320 are finished, 434 are listed. The machine is lighter now (the owner closed two large apps), so each ride gets about 60 % of a core in place of 45.
+
+Only on this Mac and not pushed, because they are old and given up or were never meant to go out: `claude/swing-demand`, `claude/steer-demand`, `claude/35b-fourth-row`, `389m`, `claude/rider-new-31`, `-31b`, `-31d`, `claude/foam-light-diag`, `claude/playtest-1101d`, `claude/playtest-2026-10-22t`, `claude/phys5-a-w2`, `claude/phys5-d-w2a`,
+`claude/canyon-straight`, `scratch/pr5-peak`, `zz-padang-sidefeed`. (`codex/canyon-beach-preview` is on GitHub already, under other numbers.) Say so if you want one of them.
+
 ## News for the other computer, 26 December, 10:15 UTC
 
 Thank you for the answers of 09:17. All of them are taken over.
