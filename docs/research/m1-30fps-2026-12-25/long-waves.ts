@@ -98,8 +98,17 @@ async function main(): Promise<void> {
 function limits(runner: SurfZoneRunner): void {
   const { solver } = runner.simulation, { nx, nz, dx, dz, xCenters, zCenters } = solver;
   const all: number[] = [];
+  // Read only: the solver's own mixing (its eddy viscosity), and the most of it that a step of 1/30 s may have (`maxStableStep`).
+  const viscosity = (solver as unknown as { viscosity: Float64Array }).viscosity, cap = 0.2 * Math.min(dx, ...dz) ** 2 * 30, mixing = [0, 0, 0, 0, 0, 0];
   for (let s = 1; s <= seconds; s += 1) {
-    for (let n = 0; n < 30; n += 1) { all.push(1000 * solver.maxStableStep()); runner.simulation.step(1 / 30); }
+    for (let n = 0; n < 30; n += 1) {
+      all.push(1000 * solver.maxStableStep());
+      runner.simulation.step(1 / 30);
+      // What a cap on the mixing, so that one step of 1/30 s will do, would take away.
+      let cut = 0;
+      for (const nu of viscosity) { if (nu > 0) mixing[0] += 1; mixing[1] += nu; if (nu > cap) { cut += 1; mixing[3] += nu - cap; mixing[4] = Math.max(mixing[4], nu / cap); } }
+      mixing[2] += cut; if (cut) mixing[5] += 1;
+    }
     let rate = 0, at = 0;
     for (let k = 0; k < nx * nz; k += 1) {
       const h = solver.h[k];
@@ -111,6 +120,8 @@ function limits(runner: SurfZoneRunner): void {
     console.log(`${s}: ${all.at(-1)!.toFixed(1)} ms; the flow alone asks ${(450 / rate).toFixed(1)}: x ${xCenters[at % nx].toFixed(0)}, z ${zCenters[Math.floor(at / nx)].toFixed(0)}, ${h.toFixed(2)} m deep, ${Math.hypot(solver.qx[at] / h, solver.qz[at] / h).toFixed(1)} m/s`);
   }
   all.sort((a, b) => a - b);
+  console.log(`cells ${dx.toFixed(2)} m along the beach, ${Math.min(...dz).toFixed(2)} to ${Math.max(...dz).toFixed(2)} m across`);
+  console.log(`mixing over ${all.length} steps, the cap ${cap.toFixed(2)} m2/s: cells that mix ${(mixing[0] / all.length).toFixed(0)} a step, over the cap ${(mixing[2] / all.length).toFixed(1)} a step (in ${mixing[5]} steps), ${(100 * mixing[3] / mixing[1]).toFixed(2)} % of all mixing cut, the highest ${mixing[4].toFixed(2)} times the cap`);
   console.log(`ms, least, a tenth, a quarter, the middle, most: ${[0, 0.1, 0.25, 0.5, 1].map((q) => all[Math.min(all.length - 1, Math.floor(q * all.length))].toFixed(1)).join(', ')}; under 33.3 in ${all.filter((ms) => ms < 1000 / 30).length} of ${all.length}`);
 }
 void main().catch((error) => { console.error(error); process.exit(1); });
