@@ -511,4 +511,23 @@ Only "two steps" and "one long step" of `claude/foam-near` were read in one page
 | today again | 0.93 | 0.99 | 1.02 | 1.06 | 1.01 | 1.01 |
 | `foamPace=picture` | 0.99 | 0.86 | 0.84 | 0.86 | 0.98 | 0.93 |
 
-It is not seen in the still pictures compared. What I think causes it (not tested): a far front has few empty places that look for a birth, in one step half as many look as in two, and a chance can't go over one. The cure would be as many looks at the far fronts in a long step as in two short ones.
+It is not seen in the still pictures compared. The likely cause: a far front has few empty places that look for a birth, in one step half as many look as in two, and a chance can't go over one. Tested since:
+
+**The cause, and the cure (`claude/foam-far`).** A chance that wants to be over one is the whole cause, and only a nearly full ring shows it. Counted in node at a front 32 m wide, 90 m before the eye, from the same state of the ring; births there for one picture, 60 pictures a line, ± the error of the mean:
+
+| | two steps of 1/60 s | one of 1/30 s, before | one of 1/30 s, cured |
+|---|---|---|---|
+| fronts need 178,000 pieces, front 85 % full | 5.23 ± 0.31 | 5.13 ± 0.34 | not counted |
+| the same, front empty | 11.78 ± 0.48 | 11.10 ± 0.54 | 11.95 ± 0.42 |
+| fronts need 326,000 pieces, front 85 % full | 6.18 ± 0.34 | **4.03 ± 0.35** | 6.40 ± 0.35 |
+| the same, front empty | 8.75 ± 0.43 | **5.88 ± 0.38** | 9.05 ± 0.43 |
+
+In the last line's case 62 % of the long step's looks at that front want a chance over one, and still 39 % of a short step's: there today's foam, too, is born later than it is asked for. (The film's fronts need up to 270,000.) The cure is in the long step only: from 80 m on a front counts twice when the looks are given out, from 40 m on a part of that. The same ride again, foam from 80 to 160 m as a share of today's, the same 45 moments:
+
+| | 175 | 177.5 | 180 | 182.5 | 185 | 187.5 | all |
+|---|---|---|---|---|---|---|---|
+| today again | 0.93 | 1.00 | 1.02 | 1.06 | 1.01 | 1.01 | 1.01 |
+| before | 0.99 | 0.86 | 0.84 | 0.86 | 0.98 | 0.93 | 0.90 |
+| **cured** | **0.98** | **1.03** | **1.00** | **1.03** | **1.01** | **0.99** | **1.01** |
+
+Nearer than 80 m nothing moved: 10 to 20 m 0.97 of today's before and after, 20 to 40 m 0.99 and 0.99, 40 to 80 m 0.99 and 1.01. The price, read in one page, 9 rounds of 8: 4.57 ms against 4.51 without the cure at 177 (65,900 living pieces), 5.34 against 5.31 at 182 (65,800; fixed sum 11 at both). In the same page today's two steps cost 7.65 and 8.65.
