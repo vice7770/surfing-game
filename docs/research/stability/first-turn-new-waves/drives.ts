@@ -5,6 +5,7 @@
  * `pace<t0>-<most>-<per>-<places>`: the course of `line`, with this person's eyes and a stick of three or five places.
  * `fast<t0>-<most>-<pace>-<places>`: only the own speed counts: the course on which a board this fast goes toward the beach at `pace` m/s; slower than that, straight to the beach.
  * A name ending in `e<x>`: a slower hand that decides only every x s and reckons as much further on. Ending in `p<x>`: the first push lasts x s whatever is seen, and only then the hand begins to decide (`pace0.2-70-6-5e0.4p1`).
+ * `pace` and `gap` need the crest: when it wasn't to be seen at the moment they look at, the stick stays as it is until the next decision.
  * `once<t0>-<deg>`: one push, held until the nose is about to be deg round, and then the stick is left alone for good.
  * `gap<t0>-<most>-<per>-<zero>`: only the wave behind the board counts: the nose per deg along the wave for each metre the crest is behind, over the first zero m, 0 to most deg. Five places.
  * `snake<amp>-<half>-<from>` (order 23): `line0.8-50-4`, and from `from` s on the stick `amp` more toward the open face for `half` s, then as much toward the beach, and so on: turns from rail to rail about the same course.
@@ -27,6 +28,7 @@ export function driveStick(name: string, D: Drive, since: number, nose: number, 
     if (D.mode === 0) { D.mode = 1; D.stick = 1; D.from = n + Math.round(Number(Z?.[6] ?? 0) / STEP); } // the first push is decided beforehand
     else if (n >= D.from && (n - D.from) % every === 0 && D.seen.length === LATE + 7) {
       const [then, ahead, path, v, c] = D.seen[6], turning = (then - D.seen[0][0]) / (6 * STEP); // what was to be seen 0.2 s ago, and the turning over the tenth of a second before it
+      if (!Number.isFinite(ahead) && (G || name.startsWith('pace'))) return D.stick; // the crest wasn't to be seen at that moment: the thumb stays where it is (without this line the stick was NaN, and the ride broke off)
       let want = deg, at = (then + on * turning) / RAD;
       if (O) { if (D.mode === 1 && at >= deg) D.mode = 3; D.stick = D.mode === 1 ? 1 : 0; return D.stick; }
       if (Y) {
