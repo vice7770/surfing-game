@@ -290,6 +290,15 @@ From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
 **What is under the water (`?seeThrough=smooth`).** The rider's and the board's parts under the water are drawn into a layer that the water looks into. On the wall that layer went by the sea's own height, which at the wall's foot is still half way up its face: the whole board counted as under water there, and a second, sand-coloured one lay 2.5 m beside it. The layer now takes the drawn wall's height and slope, and a pixel of the strip looks into it from where it is drawn (`withSteepLayer`).
 
+**The surfer's shadow, and a leg seen through the wall** (`steepLimbs.ts`, called from `waterMood.ts`). In the turn at the top a forearm and a lower leg were black, and the deck was green. Two causes, neither of them the depth:
+
+- **The shadow was black.** What lights the wall comes through the wave from behind, but it stands in the program on the sun's line, which carries the shadow. So the surfer's shadow took it away: 0.20 to 0.24 of the lit water's brightness, where the open face has 0.68. The black forearm and the black lower leg were this shadow. It now goes out as the drawn face turns from the sun: whole up to 16 degrees of slope, gone from 32.
+- **What is seen through the water was lit twice**, once by its own layer and again by the light in the wave: the deck by 3 to 5 instead of 0.5. Its share of the colour now has level water's sun and sky. It comes in by the same slope.
+
+On flat water before the foot not one pixel round the board changes, and a program without the strip has none of it (Big 1, the turn of `wall-turn/rides/big1-game-33.7-whole`, eight pictures from two cameras).
+
+**The same light everywhere in the sea, a switch (`?limbLight=once`, off by default, with `?waterMood=bold` only).** Off the wall too, what is seen through the water gets level water's sun and the surfer's sky, once. Seen best in a fall under water: the body was green, now it is skin and red cloth; lying, paddling and in the dive the legs are lighter and the body's own shadow on them is weaker; on a ride only the board's edge changes. Measured in the game's camera at eight held moments (Medium 2): where nothing is seen through the water 0 pixels change in six, 14 and 1 in the other two, by at most 2 levels of 255. In a fall behind a lit slope part of the body gets darker, down to 0.69: the wave's own light was on it a second time. The shadow off the wall is as it was.
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
