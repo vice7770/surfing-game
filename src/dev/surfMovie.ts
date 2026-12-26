@@ -4,6 +4,7 @@
  * it starts from) and `movie.json`: `{name, views: {channel: Shot[], …}, from, to, every, size, scale, encode, bitrate, stills}`.
  * The page rides the hand again in its own physics, compares every step with the scout's, and draws each step from `from` to
  * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera.
+ * `parts` (1 unless given): so many pictures a step, the ones between two steps blended (`betweenSteps.ts`): 4 is a quarter of the speed. The ride goes on by its whole steps.
  * `&foundRide=<file>`: in `ride.json`'s place a stored ride of the turn at the top (`foundRide.ts`, written by `scripts/turn-film/ride.ts`). Its sea runs from its own beginning; there is no `sea.json`.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
@@ -11,6 +12,7 @@ import { PerspectiveCamera } from 'three';
 import type { PhysicalSettings } from '../game/PhysicalMode';
 import { physicalSettingsFor } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
+import { BetweenSteps } from './betweenSteps';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 import type { Shot } from './surfCamera';
@@ -18,7 +20,7 @@ import { SurfHand } from './surfHand';
 
 type Any = any;
 const STEP = 1 / 60;
-interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number }
+interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; parts?: number }
 
 export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSettings, receiver: string): Promise<void> {
   const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
@@ -26,7 +28,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
   for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1200) }); old(...said); }; }
   try {
     const found = new URLSearchParams(window.location.search).get('foundRide'), ride = await get(found ?? 'ride.json'), movie = await get('movie.json') as Movie, kept = found ? undefined : await get('sea.json');
-    const [W, H] = movie.size ?? [1920, 1080], scale = movie.scale ?? 1, every = movie.every ?? 1, mode = hooks.mode as Any;
+    const [W, H] = movie.size ?? [1920, 1080], scale = movie.scale ?? 1, every = movie.every ?? 1, parts = movie.parts ?? 1, mode = hooks.mode as Any;
     await hooks.start(physicalSettingsFor('canyon', { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config);
     (hooks as Any).setTimeOfDay?.('midday');
     const { host } = hooks.mode;
@@ -38,7 +40,9 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     const views = Object.entries(movie.views).map(([key, shots]) => ({ key, shots, camera: new PerspectiveCamera(30, W / H, 0.1, 3000) }));
     const aim = (view: (typeof views)[number], n: number) => {
       if (view.shots === 'play') return undefined;
-      const [x, y, z, tx, ty, tz, fov] = view.shots[Math.max(0, Math.min(view.shots.length - 1, n - movie.from))];
+      const { shots } = view, last = shots.length - 1, own = Math.min(last, n - movie.from), k = Math.max(0, Math.min(last - 1, Math.floor(own))), on = own < -1 ? 0 : own - k, was = shots[k], next = shots[Math.min(last, k + 1)];
+      // The pictures before the first planned step carry its way on backward.
+      const [x, y, z, tx, ty, tz, fov] = was.map((v, i) => v + (next[i] - v) * on);
       if (view.camera.fov !== fov) { view.camera.fov = fov; view.camera.updateProjectionMatrix(); }
       view.camera.position.set(x, y, z); view.camera.lookAt(tx, ty, tz); view.camera.updateMatrixWorld();
       return view.camera;
@@ -68,32 +72,41 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
       encoder.configure({ codec: H > 1088 ? 'avc1.640033' : 'avc1.64002a', width: W, height: H, bitrate: movie.bitrate ?? 40_000_000, framerate: 60 / every });
       return { key: view.key, muxer, encoder };
     }) : [];
+    if (parts > 1 && every > 1) throw new Error('Either steps left out or pictures between them');
+    const steps = parts > 1 ? new BetweenSteps(host.snapshot, mode.liveFoam) : undefined;
     let apart = 0, apartAt = 0, film = 0; const half: number[][] = [];
     for (let n = 0; n <= movie.to; n += 1) {
+      const film0 = n >= movie.from && (n - movie.from) % every === 0, drawn = film0 ? parts : 1;
+      if (drawn > 1) steps!.before();
       hooks.mode.advance(1, { ...hand.last, popUp: false } as Any);
+      if (drawn > 1) steps!.after();
       const mineNow = hand.rows[n], his = ride.rows[n];
       if (his) { const d = Math.hypot(mineNow[2] - his[2], mineNow[3] - his[3], mineNow[4] - his[4]); if (d > apart) { apart = d; apartAt = n; } if (n % 30 === 0) half.push([+(n * STEP).toFixed(1), +(d * 1000).toFixed(2)]); }
       if (n < warmFrom) { if (n % 6 === 0) await breathe(); continue; }
-      const film0 = n >= movie.from && (n - movie.from) % every === 0;
-      hooks.render(STEP, aim(views[0], n));
-      if (!film0) { if (n % 4 === 0) await breathe(); continue; }
-      for (let v = 0; v < views.length; v += 1) {
-        if (v > 0) (hooks as Any).renderView(aim(views[v], n) ?? mode.camera.camera);
-        ctx.drawImage(hooks.canvas, 0, 0, W, H);
-        if (reels[v]) {
-          const frame = new VideoFrame(sheet, { timestamp: Math.round((film * 1e6 * every) / 60), duration: Math.round((1e6 * every) / 60) });
-          reels[v].encoder.encode(frame, { keyFrame: film % 60 === 0 }); frame.close();
-          while (reels[v].encoder.encodeQueueSize > 6) await breathe();
+      for (let part = 1; part <= drawn; part += 1) {
+        const at = n - 1 + part / drawn;
+        if (drawn > 1) steps!.at(part / drawn);
+        hooks.render(STEP / drawn, aim(views[0], at));
+        if (!film0) { if (n % 4 === 0) await breathe(); continue; }
+        for (let v = 0; v < views.length; v += 1) {
+          if (v > 0) (hooks as Any).renderView(aim(views[v], at) ?? mode.camera.camera);
+          ctx.drawImage(hooks.canvas, 0, 0, W, H);
+          if (reels[v]) {
+            const frame = new VideoFrame(sheet, { timestamp: Math.round((film * 1e6 * every) / 60), duration: Math.round((1e6 * every) / 60) });
+            reels[v].encoder.encode(frame, { keyFrame: film % 60 === 0 }); frame.close();
+            while (reels[v].encoder.encodeQueueSize > 6) await breathe();
+          }
+          if (movie.stills && film % movie.stills === 0) {
+            const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', movie.quality ?? 0.9));
+            if (blob) await post(`/upload?name=${movie.name}.${views[v].key}.${String(n).padStart(4, '0')}${drawn > 1 ? `.${part}` : ''}.jpg`, blob);
+          }
         }
-        if (movie.stills && film % movie.stills === 0) {
-          const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', movie.quality ?? 0.9));
-          if (blob) await post(`/upload?name=${movie.name}.${views[v].key}.${String(n).padStart(4, '0')}.jpg`, blob);
-        }
+        film += 1;
+        if (film % 60 === 0) await log({ step: n, of: movie.to });
+        await breathe();
       }
-      film += 1;
-      if (film % 60 === 0) await log({ step: n, of: movie.to });
-      await breathe();
     }
+    steps?.dispose();
     for (const { key, encoder, muxer } of reels) { await encoder.flush(); muxer.finalize(); await post(`/upload?name=${movie.name}.${key}.mp4`, muxer.target.buffer); }
     const r = (v?: number) => (v === undefined ? null : +v.toFixed(3));
     await log({ finished: true, name: movie.name, pictures: film, stand: [r(hand.standAt), r(ride.stand)], fell: [r(hand.fellAt), r(ride.fell)], farthestApartMm: +(apart * 1000).toFixed(3), atSecond: +(apartAt * STEP).toFixed(2), everyHalfSecondMm: half });
