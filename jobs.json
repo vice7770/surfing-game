@@ -14,6 +14,171 @@
    }
   },
   {
+   "id": "top.walk.same",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-same.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.spell",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-spell.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.m2",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-m2.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.big",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-big.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.w37",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-w37.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.fast2",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-fast2.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.fast3",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-fast3.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "start.big3",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium2",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.big1",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium3",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.big2",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium1",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
    "id": "film.b.big1",
    "program": "film-ride.mjs",
    "settings": {
@@ -181,171 +346,6 @@
     "STARTS": "@-20:0,@-35:0,@-50:0",
     "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
     "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "top.walk.same",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-same.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.spell",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-spell.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.m2",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-m2.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.big",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-big.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.w37",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-w37.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.fast2",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-fast2.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "top.walk.fast3",
-   "program": "top-wall-walk.mjs",
-   "settings": {
-    "ADDRESS": "{files}/top-address.txt",
-    "WALLJOB": "{files}/top-fast3.json",
-    "BASE": "{files}/top-whole-chest.line.jsonl"
-   }
-  },
-  {
-   "id": "start.big3",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "start.medium2",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "start.big1",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "start.medium3",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "start.big2",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "start.medium1",
-   "program": "start-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/start-address-owner-1225.txt",
-    "KEYS": "{files}/start-keys-54.txt",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "11",
-    "RIDE": "16",
-    "CAP": "16",
-    "ROWS": "16",
-    "STARTS": "today,@-20:0,@-35:0,@-50:0",
-    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
-    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
    }
   },
   {
@@ -1690,192 +1690,6 @@
    }
   },
   {
-   "id": "wall2.B1",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.M1",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.B2",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.M2",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.B3",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.M3",
-   "program": "wall2-wall-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/wall2-address-54.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
-    "KEYS": "{files}/wall2-keys-54.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.big_s1",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.big_s2",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.big_s3",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.med_s1",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.med_s2",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
-   "id": "wall2.stab.med_s3",
-   "program": "wall2-wall-stab.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/wall2-address-path.txt"
-   }
-  },
-  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -2081,38 +1895,6 @@
     "SWELL": "medium",
     "SEED": "28",
     "PERIODS": "5"
-   }
-  },
-  {
-   "id": "steep2.big1",
-   "program": "steep2-steep2-rides.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep2-address.txt",
-    "KEYS": "{files}/steep2-keys.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "11",
-    "STARTS": "60:-186,54:-186,66:-186",
-    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
-   }
-  },
-  {
-   "id": "steep2.big3",
-   "program": "steep2-steep2-rides.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep2-address.txt",
-    "KEYS": "{files}/steep2-keys.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "60:-186,54:-186,66:-186",
-    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
    }
   },
   {
