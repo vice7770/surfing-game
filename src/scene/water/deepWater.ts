@@ -1,4 +1,4 @@
-import { type BufferAttribute, BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { Box3, type BufferAttribute, BufferGeometry, Frustum, Matrix4, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
 import type { CalmTiles } from './calmWater';
 import { keepCompiledUniforms } from './keptUniforms';
@@ -115,6 +115,12 @@ export function deepEverywhere(heights: Float32Array, bed: Float32Array, grid: S
   return true;
 }
 
+const view = new Frustum();
+const clip = new Matrix4();
+const box = new Box3();
+/** Room round the rows left to the water's own mesh, m. */
+const REST_ROOM = 2;
+
 type Water = Mesh<BufferGeometry, MeshPhysicalMaterial>;
 /** One entry: three draws a mesh in pieces only where its material is a list. */
 type Solid = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
@@ -146,7 +152,7 @@ export class DeepRows {
   private readonly whole = { start: 0, count: 0, materialIndex: 0 };
   /** The rows in tiles, and the calm ones' own program (`calmWater.ts`); without, row by row. */
   tiles?: CalmTiles;
-  private calm?: MeshPhysicalMaterial;
+  private calm: readonly MeshPhysicalMaterial[] = [];
   private tiled?: { source: BufferGeometry; tiles: CalmTiles; index: BufferAttribute };
 
   /** `material`: the solid water; `columns`, `meshRows`: the cells in a row, and the rows; `place`: the water's own work before a draw. */
@@ -163,12 +169,12 @@ export class DeepRows {
     water.add(this.mesh);
   }
 
-  /** Draws its rows tile by tile, the calm ones with `calm`; without `tiles` row by row, all with the one program. */
-  tile(tiles?: CalmTiles, calm?: MeshPhysicalMaterial): void {
+  /** Draws its rows tile by tile, those with less on them with `calm`'s programs (`calmWater.ts`: `CALM`, `UNDER`, `FOAMY`); without `tiles` row by row, all with the one program. */
+  tile(tiles?: CalmTiles, calm: readonly MeshPhysicalMaterial[] = []): void {
     if (tiles === this.tiles) return;
     this.tiles = tiles;
     this.calm = calm;
-    this.mesh.material = tiles && calm ? [this.material, calm] : [this.material];
+    this.mesh.material = tiles ? [this.material, ...calm] : [this.material];
     // At once, not in the next draw: three has taken the geometry by then.
     const rows = this.rows;
     if (!this.source) return;
@@ -197,6 +203,19 @@ export class DeepRows {
     source.setDrawRange(count, Infinity);
   }
 
+  /**
+   * The rows left to the water's own mesh, over `grid`: none of them where they lie outside `camera`'s view, as when it looks out to sea
+   * from the wave. Before each draw of that mesh.
+   */
+  lookAtRest(camera: Camera, { xMin, zMin, nx, nz, spacing }: SurfaceGrid): void {
+    if (!(this.rows > 0)) return;
+    view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+    // Higher and lower than any sea's water.
+    box.min.set(xMin - REST_ROOM, -50, zMin + this.rows * spacing - REST_ROOM);
+    box.max.set(xMin + (nx - 1) * spacing + REST_ROOM, 50, zMin + (nz - 1) * spacing + REST_ROOM);
+    this.water.geometry.setDrawRange(6 * this.columns() * this.rows, view.intersectsBox(box) ? Infinity : 0);
+  }
+
   /** The water's triangles in the tiles' order, made once for a geometry and these tiles: others may have more in their list (`thinTile.ts`). */
   private inTiles(source: BufferGeometry, tiles: CalmTiles): BufferAttribute {
     if (this.tiled?.source !== source || this.tiled.tiles !== tiles) this.tiled = { source, tiles, index: tiles.index(source, this.meshRows()) };
@@ -214,7 +233,7 @@ export class DeepRows {
     this.normals = normals;
     this.dress();
     this.material.needsUpdate = true;
-    if (this.calm) this.calm.needsUpdate = true;
+    for (const calm of this.calm) calm.needsUpdate = true;
   }
 
   /** three picks the program by whether the mesh has normals. The water's shader works its own out, so any floats do. */

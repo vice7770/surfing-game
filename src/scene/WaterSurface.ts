@@ -1,7 +1,7 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
 import { DeepBands } from './water/deepBands';
-import { CALM_TILE, CalmBlocks, CalmTiles, withCalmWater, type CalmView } from './water/calmWater';
+import { CALM, CALM_TILE, FOAMY, UNDER, CalmBlocks, CalmTiles, withCalmWater, type CalmView } from './water/calmWater';
 import { DeepRows, createDeepMaterial, deepCoarseRows, deepEverywhere, deepPatchRows, followMaterial } from './water/deepWater';
 import { createSteepUniforms, steepFor, withSteepGroove, withSteepMood, withSteepWater } from './water/steepGlsl';
 import { SteepStripMesh, createStripMaterial } from './SteepStripMesh';
@@ -415,7 +415,7 @@ export class WaterSurface {
   private fallbackPatch?: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   private fallbackSourceVersion = -1;
   /** The ride's deep water, solid and drawn first (`deepWater.ts`): the coarse water's rows and the patch's, made on first use. */
-  private deep?: { coarse: DeepRows; patch: DeepRows; calm: MeshPhysicalMaterial; version: number; revision: number; placed: string };
+  private deep?: { coarse: DeepRows; patch: DeepRows; calm: MeshPhysicalMaterial[]; version: number; revision: number; placed: string };
   /** The deep water's calm tiles in a program of their own (`calmWater.ts`); off draws them all with the whole one: the same picture, dearer. */
   calmApart = true;
   private calm?: { blocks: CalmBlocks; coarse: CalmTiles; patch: CalmTiles; nx: number; nz: number };
@@ -743,7 +743,11 @@ export class WaterSurface {
     this.mesh.add(this.patch);
     // Both meshes place the patch, and say whether the coarse water gives way under it, from the camera about to draw
     // them, so the answer never depends on draw order.
-    this.mesh.onBeforeRender = this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
+    this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
+    this.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      this.placePatch(camera, renderer);
+      if (this.deep?.coarse.mesh.visible && !this.pocketEnabled) this.deep.coarse.lookAtRest(camera, this.source.grid);
+    };
     this.update();
   }
 
@@ -940,7 +944,7 @@ export class WaterSurface {
           this.bands?.look(camera, this.source.grid);
         }),
         patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, () => cells, place),
-        calm: createDeepMaterial(original, this.withoutWash, richPatchDiscard, { key: 'calm', tell: withCalmWater }),
+        calm: ([[CALM, 'calm'], [UNDER, 'under'], [FOAMY, 'foamy']] as const).map(([kind, key]) => createDeepMaterial(original, this.withoutWash, richPatchDiscard, { key, tell: (shader) => withCalmWater(shader, kind) })),
         version: -1, revision: -1, placed: '',
       };
     }
@@ -1019,7 +1023,7 @@ export class WaterSurface {
     const original = this.mesh.material;
     const version = this.deep.version;
     followMaterial(coarse.material, original, version);
-    followMaterial(this.deep.calm, original, version);
+    for (const calm of this.deep.calm) followMaterial(calm, original, version);
     this.deep.version = followMaterial(patch.material, original, version);
     const placed = `${this.dataRevision} ${rect.x0} ${rect.z0} ${rect.x1} ${rect.z1}`;
     const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
@@ -1150,6 +1154,7 @@ export class WaterSurface {
       const strip = this.strip = new SteepStripMesh(this.mesh.material, createStripMaterial(this.mesh.material, this.asStrip), this.steepUniforms);
       strip.mesh.onBeforeRender = (renderer, _scene, camera) => {
         this.placePatch(camera, renderer);
+        strip.look(camera);
         strip.drawn();
       };
       this.strip.mesh.renderOrder = this.mesh.renderOrder;
@@ -1585,7 +1590,7 @@ export class WaterSurface {
       rows.mesh.geometry.dispose();
       rows.material.dispose();
     }
-    this.deep?.calm.dispose();
+    for (const calm of this.deep?.calm ?? []) calm.dispose();
     this.mesh.geometry.dispose();
     this.groovePatch?.dispose();
     this.patch.geometry.dispose();
