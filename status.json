@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T00:01:56.812Z",
+ "time": "2026-12-26T00:06:04.767Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,23 @@
  "riding": [
   {
    "id": "film.b.big3",
-   "minutes": 43,
-   "lines": 6751
+   "minutes": 47,
+   "lines": 10187
   },
   {
    "id": "film.c.big1",
-   "minutes": 32,
-   "lines": 9048
+   "minutes": 36,
+   "lines": 10895
   },
   {
    "id": "film.c.big2",
-   "minutes": 14,
-   "lines": 10
+   "minutes": 19,
+   "lines": 3590
+  },
+  {
+   "id": "film.c.medium3",
+   "minutes": 4,
+   "lines": 1
   }
  ],
  "done": [
