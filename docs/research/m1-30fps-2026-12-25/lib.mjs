@@ -10,6 +10,23 @@ export const PRESET_VALUES = {
   high: { beachDetail: 'high', renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high' },
 };
 
+/** The wave every sample rides: the menu draws its number from chance (`App.seed`), 1 to 9999. */
+export const WAVE = 7232;
+/**
+ * In the page: chance the same each time, and the same wave whatever the game makes before its menu. three.js names every object
+ * with four calls of `Math.random`, so one mesh more at the start gave another wave, and two builds were held against each other
+ * on two seas. Until the first click every call answers with a number that means `WAVE` (all different, for the names); then a fixed run.
+ */
+export const CHANCE = `(() => {
+  let a = 0x5eed, names = 0, menu = true;
+  addEventListener('pointerdown', () => { menu = false; }, { capture: true, once: true });
+  addEventListener('click', () => { menu = false; }, { capture: true, once: true });
+  Math.random = () => {
+    if (menu) return (${WAVE} - 1 + 0.1) / 9999 + (names++ % 300000) / 4294967296;
+    a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+})();`;
+
 /** One quiet machine for everybody: a folder that only one script can make. Waits its turn; a lock nobody renewed for 4 minutes is dead. */
 const LOCK = '/tmp/breakline-quiet.lock';
 export function takeTurn(who = 'a measurement') {

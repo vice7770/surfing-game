@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { join, resolve } from 'node:path';
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
-import { HEADLESS, holdRides, serve, settingsOf } from './lib.mjs';
+import { CHANCE, HEADLESS, holdRides, serve, settingsOf } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
@@ -26,11 +26,10 @@ if (rides.count) console.log(`${rides.count} night rides held still`);
 const server = await serve(DIR), ORIGIN = server.origin;
 
 // ---- what the page records of itself
-const INSTRUMENT = `(() => {
+const INSTRUMENT = `${CHANCE}
+(() => {
   if (window.__m1) return;
-  let a = 0x5eed;
-  Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const P = window.__m1 = { on: false, frames: [], gpu: [], sea: [], errors: [], draws: 0, tris: 0, work: 0 };
+  const P = window.__m1 = { on: false, frames: [], gpu: [], sea: [], errors: [], draws: 0, tris: 0, work: 0, sizes: {}, picture: {} };
   P.start = () => { P.frames = []; P.gpu = []; P.sea = []; P.on = true; };
   P.stop = () => { P.on = false; };
   addEventListener('error', (e) => P.errors.push(String(e.message)));
@@ -44,7 +43,7 @@ const INSTRUMENT = `(() => {
   HTMLCanvasElement.prototype.getContext = function (type, ...rest) { const gl = get.call(this, type, ...rest); if (gl && type === 'webgl2' && !game) { game = gl; ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); } return gl; };
   const proto = WebGL2RenderingContext.prototype;
   const wrap = (name, fn) => { const old = proto[name]; proto[name] = function (...args) { if (this === game) fn(args); return old.apply(this, args); }; };
-  const count = (mode, n, i = 1) => { P.draws += 1; if (mode === 4) P.tris += (n / 3) * i; };
+  const count = (mode, n, i = 1) => { P.draws += 1; if (mode === 4) P.tris += (n / 3) * i; const k = mode + ':' + Math.round(n * i); P.sizes[k] = (P.sizes[k] ?? 0) + 1; };
   wrap('drawArrays', ([m, , n]) => count(m, n)); wrap('drawElements', ([m, n]) => count(m, n));
   wrap('drawArraysInstanced', ([m, , n, i]) => count(m, n, i)); wrap('drawElementsInstanced', ([m, n, , , i]) => count(m, n, i));
   wrap('drawRangeElements', ([m, , , n]) => count(m, n));
@@ -57,7 +56,7 @@ const INSTRUMENT = `(() => {
   const loop = (time) => {
     while (pending.length && game.getQueryParameter(pending[0], game.QUERY_RESULT_AVAILABLE)) { const q = pending.shift(); const ns = game.getQueryParameter(q, game.QUERY_RESULT); game.deleteQuery(q); if (P.on && !game.getParameter(ext.GPU_DISJOINT_EXT)) P.gpu.push(ns / 1e6); }
     if (P.on) P.frames.push([time, P.draws, P.tris, P.work]);
-    P.draws = 0; P.tris = 0; P.work = 0; raf(loop);
+    if (P.draws) P.picture = P.sizes; P.sizes = {}; P.draws = 0; P.tris = 0; P.work = 0; raf(loop);
   };
   raf(loop);
 })();`;
@@ -69,11 +68,13 @@ const SUMMARY = `(() => {
   for (const key of Object.keys(sea.find((s) => s[2])?.[2] ?? {})) pipe[key] = r(q(sea.map((s) => s[2]?.[key]).filter(Number.isFinite), 0.5));
   const slowest = [...gaps].sort((x, y) => y - x), one = slowest.slice(0, Math.max(1, Math.round(gaps.length / 100)));
   const c = document.querySelector('canvas'), g = window.breaklineSeaGuard;
-  return { fps: r(span ? (t.length - 1) / span : 0, 1), low1: r(one.length ? 1000 / (one.reduce((s, x) => s + x, 0) / one.length) : 0, 1), gapP50: r(q(gaps, 0.5)), gapP95: r(q(gaps, 0.95)), gapMax: r(q(gaps, 1), 1),
+  // What each second of the sea was drawn with: two samples are alike only where they show the same sea.
+  const bySea = {}; let at = 0; for (const f of drawn) { while (at + 1 < sea.length && sea[at + 1][0] <= f[0]) at += 1; if (sea[at]) (bySea[Math.floor(sea[at][1])] ??= []).push(f[2] / 1000); }
+  return { trisBySeaSecond: Object.entries(bySea).map(([k, v]) => k + ':' + Math.round(q(v, 0.5))).join(' '), fps: r(span ? (t.length - 1) / span : 0, 1), low1: r(one.length ? 1000 / (one.reduce((s, x) => s + x, 0) / one.length) : 0, 1), gapP50: r(q(gaps, 0.5)), gapP95: r(q(gaps, 0.95)), gapMax: r(q(gaps, 1), 1),
     under30: r(100 * gaps.filter((x) => x > 34.5).length / Math.max(1, gaps.length), 1), gpuP50: r(q(P.gpu, 0.5)), gpuP95: r(q(P.gpu, 0.95)), workP50: r(q(drawn.map((f) => f[3]), 0.5)), workP95: r(q(drawn.map((f) => f[3]), 0.95)),
     draws: q(drawn.map((f) => f[1]), 0.5), ktris: Math.round((q(drawn.map((f) => f[2]), 0.5) ?? 0) / 1000),
     seaRate: sea.length > 1 ? r((sea.at(-1)[1] - sea[0][1]) / ((sea.at(-1)[0] - sea[0][0]) / 1000), 3) : null, stepMs: r(q(sea.map((s) => s[3]).filter(Number.isFinite), 0.5)), pipe,
-    canvas: c ? c.width + 'x' + c.height : null, guard: g ? r(g.level.scale) : null, screen: document.querySelector('#app')?.dataset.screen, seaTime: r(sea.at(-1)?.[1], 0), errors: P.errors.slice(0, 3), hidden: document.hidden };
+    canvas: c ? c.width + 'x' + c.height : null, guard: g ? r(g.level.scale) : null, screen: document.querySelector('#app')?.dataset.screen, seaTime: r(sea.at(-1)?.[1], 0), wave: window.breaklineDiagnostics?.mode?.config?.seed ?? null, errors: P.errors.slice(0, 3), hidden: document.hidden };
 })()`;
 
 mkdirSync(join(resolve(OUT), '..'), { recursive: true });
@@ -114,7 +115,9 @@ async function sample(arm, place, during) {
   run.samples.push({ arm: arm.name, place, ...stats, load: loadavg().map((v) => +v.toFixed(1)) });
   save();
   const p = stats.pipe ?? {};
-  console.log(`${arm.name.padEnd(26)} ${place.padEnd(5)} fps ${String(stats.fps).padStart(5)} low1 ${String(stats.low1).padStart(5)} under30 ${String(stats.under30).padStart(5)}% | card ${stats.gpuP50}/${stats.gpuP95} ms | page ${stats.workP50}/${stats.workP95} ms | sea ${stats.seaRate} step ${p.total ?? stats.stepMs} ms (water ${p.water ?? '-'}, foam ${p.foam ?? '-'}, board ${p.board ?? '-'}) | ${stats.draws} draws ${stats.ktris}k tris | ${stats.canvas} guard ${stats.guard}${stats.errors.length ? ` ERR ${stats.errors[0]}` : ''}`);
+  console.log(`${arm.name.padEnd(26)} ${place.padEnd(5)} fps ${String(stats.fps).padStart(5)} low1 ${String(stats.low1).padStart(5)} under30 ${String(stats.under30).padStart(5)}% | card ${stats.gpuP50}/${stats.gpuP95} ms | page ${stats.workP50}/${stats.workP95} ms | sea ${stats.seaRate} step ${p.total ?? stats.stepMs} ms (water ${p.water ?? '-'}, foam ${p.foam ?? '-'}, board ${p.board ?? '-'}) | ${stats.draws} draws ${stats.ktris}k tris | wave ${stats.wave} from ${stats.trisBySeaSecond.split(':')[0]} s | ${stats.canvas} guard ${stats.guard}${stats.errors.length ? ` ERR ${stats.errors[0]}` : ''}`);
+  if (flags.tally) console.log(`  thousand triangles by the sea's second: ${stats.trisBySeaSecond}`);
+  if (flags.tally) console.log(`  one picture's draws (mode:corners x times): ${JSON.stringify(await page.eval('window.__m1.picture'))}`);
   if (flags.shots) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 72 }); writeFileSync(OUT.replace(/\.json$/, `-${arm.name}-${place}.jpg`.replace(/[^a-zA-Z0-9.\-/]+/g, '_')), Buffer.from(data, 'base64')); }
 }
 

@@ -1,10 +1,10 @@
 // The game brought to a place and held there (dev only), shared by price.mjs and look.mjs.
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
-import { HEADLESS, settingsOf } from './lib.mjs';
+import { CHANCE, HEADLESS, settingsOf } from './lib.mjs';
 
-const HOLD = `(() => {
+const HOLD = `${CHANCE}
+(() => {
   const H = window.__hold = { on: false, waiting: [], passes: [], recording: false };
-  let a = 0x5eed; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (callback) => (H.on ? (H.waiting.push(callback), 0) : raf((time) => { if (H.on) H.waiting.push(callback); else callback(time); }));
 })();`;
