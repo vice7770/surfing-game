@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>swap</title>
+<style>html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#b8e3e5}#app{position:relative}#app.isolate{isolation:isolate}#scene{position:absolute;inset:0}#app.isolate #scene{z-index:-1}canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:40%;top:16px;padding:8px 20px;font:20px sans-serif;color:#fff}#hud.plain{background:rgba(23,63,67,.45);border-radius:14px}#hud.flat{background:rgba(23,63,67,.45)}#hud.blur{background:rgba(23,63,67,.45);border-radius:14px;backdrop-filter:blur(8px)}</style>
+<div id=app><div id=scene><canvas id=c></canvas></div></div>
+<script type=module>
+const q = new URLSearchParams(location.search), hudKind = q.get('hud') ?? 'none', want = Number(q.get('ms') ?? 14), size = Number(q.get('size') ?? 1);
+const app = document.getElementById('app'), canvas = document.getElementById('c'); if (q.get('isolate') === 'on') app.classList.add('isolate');
+canvas.width = 1440 * size; canvas.height = 810 * size;
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: true, powerPreference: 'high-performance', desynchronized: q.get('desync') === 'on', preserveDrawingBuffer: false });
+const make = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, program = gl.createProgram();
+gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));
+gl.attachShader(program, make(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;uniform int n;uniform float t;out vec4 c;void main(){float x=gl_FragCoord.x*.001+t;for(int i=0;i<n;i++)x=sin(x)*1.7+.31;c=vec4(fract(x),gl_FragCoord.xy/1500.,1.);}'));
+gl.linkProgram(program); gl.useProgram(program); const N = gl.getUniformLocation(program, 'n'), TT = gl.getUniformLocation(program, 't');
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.viewport(0, 0, canvas.width, canvas.height);
+const draw = (n) => { gl.uniform1i(N, n); gl.uniform1f(TT, performance.now() % 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+const px = new Uint8Array(4), timed = (n) => { const v = []; for (let k = 0; k < 6; k += 1) { const t = performance.now(); draw(n); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); v.push(performance.now() - t); } return v.sort((a, b) => a - b)[2]; };
+timed(50); let n = 60; for (let k = 0; k < 5; k += 1) n = Math.max(5, Math.min(4000, Math.round(n * want / timed(n)))); const alone = timed(n);
+if (hudKind !== 'none') { const h = document.createElement('div'); h.id = 'hud'; h.className = hudKind; h.textContent = 'Balance 0.50'; app.append(h); if (q.get('text') === 'on') setInterval(() => { h.textContent = `Balance ${Math.random().toFixed(2)}`; }, 50); }
+const worker = new Worker('worker.js', { type: 'module' }); let flight = false, owed = 0, pairs = [], pictures = 0, held = 0, on = false, fresh = true;
+const waitFor = (what) => new Promise((done) => { const l = (e) => { if (e.data.type === what) { worker.removeEventListener('message', l); done(e.data); } }; worker.addEventListener('message', l); });
+const ready = waitFor('ready'); worker.postMessage({ type: 'start', ms: Number(q.get('step') ?? 3.6), bodies: Number(q.get('bodies') ?? 7) }); const step = await ready;
+const ask = () => { if (!flight && owed > 0) { owed -= 1; flight = true; worker.postMessage({ type: 'pair', at: performance.now() }); } };
+worker.addEventListener('message', ({ data }) => { if (data.type !== 'answer') return; flight = false; fresh = true; if (on) pairs.push(data.t); ask(); });
+let tick = 0, last = false; const frame = () => { requestAnimationFrame(frame); tick += 1; if (tick % 2 && !last) return; last = false; if (!(tick % 2)) { owed = Math.min(2, owed + 1); } ask(); if (!fresh) { held += 1; last = true; return; } fresh = false; const until = performance.now() + 6; while (performance.now() < until); draw(n); if (on) pictures += 1; }; requestAnimationFrame(frame);
+window.measure = async (ms) => { await new Promise((r) => setTimeout(r, 800)); pairs = []; pictures = 0; held = 0; on = true; const t = performance.now(); await new Promise((r) => setTimeout(r, ms)); on = false; const s = (performance.now() - t) / 1000;
+  const mean = (i) => +(pairs.reduce((a, p) => a + p[i], 0) / pairs.length).toFixed(1); return { hud: hudKind, picture: +alone.toFixed(1), step: +step.alone.toFixed(1), seaSpeed: +(pairs.length / s / 30).toFixed(3), pictures: +(pictures / s).toFixed(1), handover: mean(0), wait1: mean(1), wait2: mean(2) }; };
+window.ready = true;
+</script>
