@@ -241,7 +241,8 @@ describe('the drawing of single pieces', () => {
     const { pieces, shader } = make(motion);
     const { renderer, drawn, target } = noting();
     pieces.follow(motion, renderer);
-    expect(drawn).toHaveLength(1);
+    // The second is what each piece finds round itself (`foamStand.ts`).
+    expect(drawn).toHaveLength(2);
     const { into, pass } = drawn[0] as { into: { textures: Texture[]; width: number; height: number }; pass: string };
     // As many cells as the pile has, whatever the number of pieces, and the renderer is left as it was.
     const pile = motion.pile.uniforms.foamPile.value.image as { width: number; height: number };
@@ -289,7 +290,7 @@ describe('the drawing of single pieces', () => {
     const body = vertexShader.slice(vertexShader.indexOf('vec4 mvPosition = viewMatrix'));
     const asks = body.indexOf('if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 )');
     expect(asks).toBeGreaterThan(0);
-    expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(/)).toBeGreaterThan(asks);
+    expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(|foamStand/)).toBeGreaterThan(asks);
     // The room it is given holds the largest handful of spray, drawn out as far as it goes, and a piece that sinks.
     const [, times, more] = /float room = ([\d.]+) \* radius \+ ([\d.]+);/.exec(body)!.map(Number);
     const far = Math.hypot(Math.sqrt(PIECES_LOOK.long[1]), 1 / Math.sqrt(PIECES_LOOK.long[0]));
@@ -320,6 +321,6 @@ describe('the drawing of single pieces', () => {
     // What three's own text could read stands behind its switches, which this material leaves off; the sky is one more.
     const threes = new Set(named(`${ShaderLib.standard.vertexShader}\n${ShaderLib.standard.fragmentShader}`));
     const ours = new Set(named(`${vertexShader}\n${fragmentShader}`).filter((name) => !threes.has(name)));
-    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'foamShadeLies', 'foamShadeSun', 'fpSheetA', 'fpSheetB', 'waterSurface']);
+    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'foamShadeLies', 'foamShadeSun', 'foamStandFoam', 'foamStandRuns', 'fpSheetA', 'fpSheetB', 'waterSurface']);
   });
 });
