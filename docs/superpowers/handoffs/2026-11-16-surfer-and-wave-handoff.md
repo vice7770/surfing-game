@@ -1480,6 +1480,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The black line on the crest is cured** (3b76b3b98, 11:38 UTC, 26 December): an eye over the water no longer sees the under side of the wall’s strip; for an eye under water it is drawn as before. Every tenth step of the film’s three rides: 45 stills with a line before, none after; without a
      wall 32 of 32 pictures are the same to the pixel. The cure is in both versions for the owner’s game: `claude/wall-go-in` 80dd4056a (the steep wall and the groove on it) and `claude/next-wall-savings` 5a4dd8952 (the same with the other computer’s three parts, only at the owner’s yes). The whole
      test suite runs on 5a4dd8952; the long sea test passed 88 of 88 on a16c2aaf8, and no file of the wave or the physics has changed since.
+   - **A standstill found before the wall goes in, and cured** (the other computer, 11:30 and 11:42 UTC, 26 December): on a first visit the game there stood still for about 5 s when the first steep wave came into the picture. The wall’s two programs were made ahead only while no wall stood, and in
+     the running game one stands out of view from the first picture on. The cure e0094af45 makes them beside a standing wall too. It is in both versions for the owner’s game since 12:13 UTC: `claude/wall-go-in` 4ef593190 and `claude/next-wall-savings` f0dfbe698 (types clean; 351 and 362 tests of the
+     touched parts pass). Our own page checks could not show the fault: macOS keeps every finished program, so only `firsts.mjs --fresh` shows a first visit.
+   - **The whole test suite passed on 5a4dd8952** (12:04 UTC, 26 December): 541 files passed, 39 left out, 5,792 tests passed, none failed.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2756,6 +2760,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **10:47 UTC, 26 December: the coordinator there sends its finished parts,** at the owner’s word to it ("push everything and let the m4 so to sort it out"), and the owner to me at 10:50: "m1 has pushed something, go review it". `claude/m1-for-next-build` a16c2aaf8 = `claude/wall-go-in` and three
      parts: nine savings and the cures of two rows of dark dashes (`claude/savings-every-level` 2e606e04c), a lighter step of the sea (`claude/sea-step-clean` f51f5f248), the beach walk after real people (`?walkGait=human`, off; `claude/walk-human-next` b811d7d85). Read whole on this Mac, no fault
      found; the lighter step gives the same sea to the last digit here too (Big and Medium, 720 steps each with a surfer on the wave, 920 with one paddling), and the running game keeps the sea’s pace. The owner’s word for the game is asked on 26 December. For playing only: `claude/m1-30fps`. Not ready: `?seaStep=long`, sharp turns end differently with it. The rides there run until 07:00 UTC on 27 December.
+   - **The kernels are built here** (12:10 UTC, 26 December): `claude/sea-kernels-2-m4` 0ee957ed0 is the other computer’s d2c142605 with the module built on this Mac. Foam and air are worked out only in the columns they can reach; every byte is the same (13 of 13 exact tests, 85 of 85 with the
+     neighbours). About 1.5 ms a step less on the M1. It is in no version for the owner yet.
+   - **`claude/ready-programs` 63979d775** makes every program of a scene behind the loading picture, so that nothing is made while somebody plays. Read, no fault found. It comes after the wall and the savings, when pictures with and without it are compared and the loading time is read on both
+     computers.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -2995,6 +3003,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **10:15 UTC, 26 December:** the film’s version (`claude/turn-film`) takes in the wall’s newest version, the groove on the wall and `?boardStep=water`; then a sheet of stills for each of the three rides, my look at them, and the whole film.
    - **The film’s version is ready but for the black line on the crest (item 36):** `claude/turn-film` 7f708750b, local only. I looked at stills of all three rides, one every quarter second: Medium 2 wave 11 (ends at step 1543), Medium 2 wave 6 (1536), Big 3 wave 2 (1885). After the cure a count of
      the line in 43 stills, then the film.
+   - **The whole surf film is with the owner** since 12:10 UTC, 26 December (`reports/surf-film-2026-12-26.mp4`, 65.5 s, 1920 x 1080, 60 pictures a second, no labels): Medium 2 wave 11, Medium 2 wave 6, Big 3 wave 2, whole rides with a half-second dissolve between them, from `claude/turn-film`
+     a6f231d58. In it and not in the owner’s game: the steep wall, the five new surfers, wet skin and suit, the splash, the looser spray, the groove’s torn wall. A computer that watches the wave steers. The first ride ends half a second sooner than planned: at its fall the surfer drops into a heap
+     on the board within about 0.15 s, which looks wrong and is worth a look in the new fall. The round dots beside the surfer on the Big ride are the splash’s and are being changed.
 
 ## Surfer track — where it actually is
 
