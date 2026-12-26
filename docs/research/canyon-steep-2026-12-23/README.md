@@ -220,6 +220,15 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
 - **The limit was 0.1 ms, and it was passed at Medium 3, 33 s, by 0.13 to 0.14.** The coordinator accepted that: it is 1.3 to 1.9 % of a picture, for the seconds in which two walls stand close together, and it buys water without a hole.
 - **On the processor nearly nothing** (Medium 3, 29 to 40 s, 1,242 steps): the ride's step takes 0.38 more with the wall (0.37 before), the gauge 0.19 (0.17), the follower 0.28 (0.27).
+- **The follower's dear minutes, gone** (26 December). In the page it took 0.70 ms a step where it had taken 0.27 (Medium 3, 32 to 33 s, a quiet machine), for hardly more work. A branch that is asked for about twice a second stood inside `measure`, and each time V8 threw the whole of `measure` back to its slow code and built it anew, without an end: 162 times in 80 s of Big 1. The branch is a function of its own now (`keeps`). The five seas from 1 to 140 s, each step of 41,705 the same to the last bit; the three followers by turns, step by step, on a busy machine, so only the share counts, ms in the mean:
+
+  | | Before (6567c73ca) | f574216b0 | Now |
+  |---|---|---|---|
+  | Big 1 | 0.72 | 0.81 | 0.41 |
+  | Big 2 | 0.43 | 0.44 | 0.29 |
+  | Big 3 | 0.63 | 0.71 | 0.42 |
+  | Medium 2 | 0.25 | 0.29 | 0.29 |
+  | Medium 3 | 0.23 | 0.27 | 0.27 |
 
 **Measured** (`probe/insea.ts`, Big seed 1, 56 to 68 s, the owner's address with `canyonLine=reef` and `canyonFace=steep`, cells of 10 cm, 35,594 places on the wall and round it; taken before the cells went with the board):
 
