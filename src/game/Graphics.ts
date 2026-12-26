@@ -112,9 +112,12 @@ export function ownSurferDetail(resolved: ResolvedGraphics): { lodDistance: numb
   return { lodDistance: Infinity, textureCap: resolved.textureCap };
 }
 
-/** Whether the big-wave light shows on these settings: it is built on the Rich water and the rich sea's glitter (High, Ultra). */
-export function bigWaveLightFits(graphics: Pick<GraphicsSettings, 'waterLook' | 'seaDetail'>): boolean {
-  return graphics.waterLook === 'rich' && graphics.seaDetail === 'rich';
+/**
+ * Whether the big-wave light shows on these settings: it is built on the Rich water and the rich sea's glitter (High, Ultra); with
+ * `?mediumLight=on` (`everySea`) the light brings that glitter itself, so the Rich water is enough (Medium too).
+ */
+export function bigWaveLightFits(graphics: Pick<GraphicsSettings, 'waterLook' | 'seaDetail'>, everySea = false): boolean {
+  return graphics.waterLook === 'rich' && (everySea || graphics.seaDetail === 'rich');
 }
 
 export type SplashAmountLevel = Exclude<SplashSetting, 'auto'>;

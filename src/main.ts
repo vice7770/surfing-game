@@ -53,7 +53,7 @@ import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
 import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
-import { setGlitterForGraphics } from './scene/water/glitter';
+import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -62,7 +62,6 @@ import { PICTURE_SAMPLES, setSteadyMediumWanted, steadyAsked, steadyMedium } fro
 import { setFoamEngineWanted } from './scene/water/foamEngine';
 import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
-import { setFoamStreaksForGraphics } from './scene/water/foamFreshness';
 import type { RideView } from './scene/SpectatorCamera';
 import { RIDER_SNAPSHOT, SURF_ZONE_STEP, SWIM_BITS, type SurfZoneStatus } from './wave/SurfZoneRunner';
 import { rideLineupOffset, withoutOldTubes, type SurfZoneConfig } from './wave/SurfZoneSimulation';
@@ -468,6 +467,14 @@ class SurfGame {
       renderer: this.renderer,
       /** G8's water sheet: the look, the time of day (resolved once its sky is in), and a render from any camera. */
       setWaterLook: (look: WaterLook) => this.applyWaterLook(look),
+      /** Dev A/B: the Canyon's big-wave light as its row in Settings > Graphics says it, over a held picture too; resolved once its sky is in. */
+      setBigWaveLight: (on: boolean) => {
+        setWaterMoodWanted(on);
+        if (this.drawnLook) this.applyWaterLook(this.drawnLook);
+        return this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction });
+      },
+      /** Dev A/B: Medium's cheaper ways to draw that light (`?lightThrift`), by name, 'all' or ''; undefined: the address's. */
+      setLightThrift: (ways?: string) => setLightThrift(ways),
       setTimeOfDay: (time: TimeOfDay) => this.applySun(TIMES[time]),
       /** Any sun (the slider's height, and its azimuth, degrees): the water sheet's lighting checks. */
       setSun: (sun: { sunHeight: number; sunDirection: number }) => this.applySun(sun),
@@ -534,8 +541,10 @@ class SurfGame {
     this.online?.views.setDetail(resolved.surferLodDistance, resolved.textureCap);
     this.glowWanted = resolved.glow;
     this.glowAntialias = resolved.glowSamples;
-    // The sun's glitter comes with the rich sea (High, Ultra); Medium draws its road lite (the M1's frame budget).
-    setGlitterForGraphics(resolved.richSea);
+    // The sun's glitter comes with the rich sea (High, Ultra); Medium draws its road lite (the M1's frame budget). Aged foam's
+    // streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only. `?mediumLight=on`: the
+    // Canyon's big-wave light brings its whole glitter to Medium, and the streaks go there.
+    setWaterDetailForGraphics(resolved.richSea);
     // The Canyon's big-wave light, on or off at once (its row in Settings > Graphics); nothing without `?waterMood=bold`.
     setWaterMoodWanted(resolved.bigWaveLight);
     // The groove, the drops and the white line round the board, the same way ("Water round the board").
@@ -547,8 +556,6 @@ class SurfGame {
     this.physicalMode.splashAmount = resolved.splash;
     // Low and Medium: the savings that change the picture a little; nothing without `?steadyMedium=on`.
     setSteadyMediumWanted(resolved.steady);
-    // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
-    setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);
   }
 
@@ -1761,6 +1768,7 @@ class SurfGame {
 
   /** The water look (G8) on every water drawing: the tank, the far ocean and the spray. */
   private applyWaterLook(look: WaterLook): void {
+    setMediumLightLook(look);
     this.water.setLook(look);
     this.physicalMode.farField.setLook(look);
     this.physicalMode.spray.setLook(look);

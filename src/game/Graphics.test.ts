@@ -347,6 +347,10 @@ describe('graphics', () => {
     expect(resolveGraphics(withPreset(defaultSettings().graphics, 'high'), undefined, 2).bigWaveLight).toBe(true);
     expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => bigWaveLightFits(PRESETS[preset]))).toEqual([false, false, true, true]);
     expect(bigWaveLightFits(withAdvanced({ ...off, ...PRESETS.high }, { waterLook: 'classic' }))).toBe(false);
+    // `?mediumLight=on`: the Rich water is enough.
+    expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => bigWaveLightFits(PRESETS[preset], true))).toEqual([false, true, true, true]);
+    expect(bigWaveLightFits(withAdvanced({ ...off, ...PRESETS.high }, { seaDetail: 'standard' }), true)).toBe(true);
+    expect(bigWaveLightFits(withAdvanced({ ...off, ...PRESETS.high }, { waterLook: 'classic' }), true)).toBe(false);
   });
 
   // `?boardGroove=on&boardDrops=on`: the water round the board, on by default, no preset's; drawn on Rich water only.

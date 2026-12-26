@@ -1,0 +1,10 @@
+// How far a row's ripples move sideways from one picture to the next, from the time slices: the shift at which two neighbouring pictures fit best, px a picture.
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+const png = (file) => { const b = readFileSync(file); let at = 8, w, h, type; const parts = []; while (at < b.length) { const n = b.readUInt32BE(at), t = b.toString('latin1', at + 4, at + 8), d = b.subarray(at + 8, at + 8 + n); if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); type = d[9]; } if (t === 'IDAT') parts.push(d); at += 12 + n; }
+  const c = type === 6 ? 4 : 3, raw = inflateSync(Buffer.concat(parts)), out = new Uint8Array(w * h * c), row = w * c;
+  for (let y = 0; y < h; y += 1) { const f = raw[y * (row + 1)]; for (let x = 0; x < row; x += 1) { const v = raw[y * (row + 1) + 1 + x], l = x >= c ? out[y * row + x - c] : 0, u = y ? out[(y - 1) * row + x] : 0, q = x >= c && y ? out[(y - 1) * row + x - c] : 0; let p = 0; if (f === 1) p = l; else if (f === 2) p = u; else if (f === 3) p = (l + u) >> 1; else if (f === 4) { const e = l + u - q, a = Math.abs(e - l), bb = Math.abs(e - u), cc = Math.abs(e - q); p = a <= bb && a <= cc ? l : bb <= cc ? u : q; } out[y * row + x] = (v + p) & 255; } }
+  return { w, h, c, out }; };
+const names = ['whole', 'filter', 'baked', 'all'];
+for (const y of ['325', '430', '640']) { const { w, h, c, out } = png(`${process.argv[2]}/slice-${y}.png`), T = h / 2;
+  for (const [from, to] of [[0, Math.floor(T / 2)], [Math.floor(T / 2), T]]) { const told = names.map((name, n) => { const x0 = n * 428, at = (k, x) => out[(2 * k * w + x0 + x) * c + 1]; const fit = []; for (let s = -8; s <= 8; s += 1) { let e = 0; for (let k = from; k < to - 1; k += 1) for (let x = 8; x < 412; x += 1) e += Math.abs(at(k, x) - at(k + 1, x + s)); fit.push(e); } let m = fit.indexOf(Math.min(...fit)); if (m > 0 && m < 16) { const [a, b, d] = [fit[m - 1], fit[m], fit[m + 1]]; m += 0.5 * (a - d) / (a - 2 * b + d); } return `${name} ${(m - 8).toFixed(2)}`; }); console.log(`row ${y}, pictures ${from} to ${to}: ${told.join(', ')}`); } }

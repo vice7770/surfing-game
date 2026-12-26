@@ -4,6 +4,7 @@ import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
 import { faceLightOn, onFaceLightChange } from './faceLight';
 import { glitterMode, onGlitterChange } from './glitter';
+import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, bakedRipples, thriftKey, thriftRewrite, type ThriftWay } from './moodThrift';
 import { withSteepLimbs } from './steepLimbs';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
@@ -64,7 +65,7 @@ export const waterMoodUniforms = {
   waterMoodSea: { value: new Vector3(0.23, 0.33, 0.41) },
   moodChop: { value: 0.7 },
   moodUnresolved: { value: new Vector2(0.0002, 0.0035) },
-  moodRippleTile: { get value() { return moodRippleMap(); } },
+  moodRippleTile: { get value() { return waterMood.thrift.includes('baked') ? bakedMap() : moodRippleMap(); } },
 };
 
 /** The game's uniforms the mood reads its own values for. */
@@ -87,8 +88,8 @@ function limbLightSwitch(search?: string): boolean {
   return devParam('limbLight', search)?.trim().toLowerCase() === 'once';
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `version` and `rewrite`: a dev page's, to tune the program live. */
-export const waterMood: { on: boolean; limbs: boolean; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, version: '', rewrite: moodRewrite };
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `version` and `rewrite`: a dev page's, to tune the program live. `thrift`: the cheaper ways a level draws it in (`moodThrift.ts`), none on High and Ultra. */
+export const waterMood: { on: boolean; limbs: boolean; thrift: readonly ThriftWay[]; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, thrift: [], version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
 /** Called whenever the switch changes: the water's Rich programs compile again. */
@@ -100,12 +101,32 @@ export function onWaterMoodChange(listener: () => void): () => void {
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
 let asked = false, limbsAsked = false, wanted = true;
 
+const askedListeners = new Set<() => void>();
+let wasAsked = false;
+
+/** Whether the sea, the player and the address ask for it, whatever the graphics can draw (`mediumLight.ts`). */
+export function waterMoodAsked(): boolean {
+  return asked && wanted && faceLightOn();
+}
+
+/** Called whenever that changes, before the programs are told. */
+export function onWaterMoodAsked(listener: () => void): () => void {
+  askedListeners.add(listener);
+  return () => askedListeners.delete(listener);
+}
+
 /**
  * On where the sea and the player both want it, and the water's program has what it is built on: the whole glitter (the
- * rich sea, so High and Ultra) and `?faceLight=midday`. Without those the sky alone would change, over today's water.
+ * rich sea, so High and Ultra; with `?mediumLight=on` every level's Rich water) and `?faceLight=midday`. Without those the
+ * sky alone would change, over today's water.
  */
 function refresh(): void {
-  const on = asked && wanted && glitterMode.on && faceLightOn(), limbs = on && limbsAsked;
+  const asks = waterMoodAsked();
+  if (asks !== wasAsked) {
+    wasAsked = asks;
+    for (const listener of askedListeners) listener();
+  }
+  const on = asks && glitterMode.on, limbs = on && limbsAsked;
   if (waterMood.on === on && waterMood.limbs === limbs) return;
   waterMood.on = on;
   waterMood.limbs = limbs;
@@ -127,9 +148,17 @@ export function setWaterMoodWanted(on: boolean): void {
   refresh();
 }
 
+/** The cheaper ways this level draws the light in; from the next picture (`mediumLight.ts`). */
+export function setMoodThrift(ways: readonly ThriftWay[]): void {
+  if (waterMood.thrift.join() === ways.join()) return;
+  waterMood.thrift = ways;
+  for (const map of [ripples, baked]) if (map) sharpen(map);
+  if (waterMood.on) for (const listener of listeners) listener();
+}
+
 /** A Rich program's cache-key part: empty with the switch off. */
 export function waterMoodProgramKey(): string {
-  return waterMood.on ? `-mood${waterMood.version}${waterMood.limbs ? '-limbs' : ''}` : '';
+  return waterMood.on ? `-mood${waterMood.version}${thriftKey(waterMood.thrift)}${waterMood.limbs ? '-limbs' : ''}` : '';
 }
 
 /** The switch on a Rich program, after every other rewrite; off, the program is left as it is. */
@@ -365,7 +394,7 @@ const farLight = /* glsl */ `
     }`;
 
 const RIPPLE_SIZE = 256;
-let ripples: DataTexture | undefined;
+let ripples: DataTexture | undefined, baked: DataTexture | undefined;
 /**
  * The mood's ripple map, in the place of `rippleTexture` (the same four channels: slope along and across, their squares):
  * 140 waves of 5 to 60 to a tile, each octave as steep as the next. The game's map falls off with the wave's length, so
@@ -406,8 +435,25 @@ export function moodRippleMap(seed = 7): DataTexture {
   }
   ripples = new DataTexture(data, RIPPLE_SIZE, RIPPLE_SIZE, RGBAFormat, HalfFloatType);
   ripples.wrapS = ripples.wrapT = RepeatWrapping; ripples.magFilter = LinearFilter; ripples.minFilter = LinearMipmapLinearFilter;
-  ripples.generateMipmaps = true; ripples.anisotropy = 8; ripples.needsUpdate = true;
+  ripples.generateMipmaps = true; ripples.needsUpdate = true;
+  sharpen(ripples);
   return ripples;
+}
+
+/** The three layers added up (`?lightThrift=baked`). */
+function bakedMap(): DataTexture {
+  if (baked) return baked;
+  baked = bakedRipples(moodRippleMap().image.data as Uint16Array, RIPPLE_SIZE);
+  sharpen(baked);
+  return baked;
+}
+
+/** How finely the map is read along a flat view: eight times, or as the level's thrift has it. */
+function sharpen(map: DataTexture): void {
+  const times = waterMood.thrift.includes('filter') ? THRIFT_ANISOTROPY : MOOD_ANISOTROPY;
+  if (map.anisotropy === times) return;
+  map.anisotropy = times;
+  map.needsUpdate = true;
 }
 
 /** The ripples: three layers of the ripple map (tile m, turn, own speed m/s; their weights `waterMoodLayers`), each carried by the current in two phases as today's are. */
@@ -611,6 +657,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
     v = once(v, WORLD, `${WORLD}${cornerLight}`);
   }
   shader.vertexShader = withMoodValues(v);
+  if (waterMood.thrift.length) thriftRewrite(shader, part, waterMood.thrift);
 }
 
 /** The mood's own values in a program's text: its uniforms by their own names. */

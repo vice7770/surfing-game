@@ -33,6 +33,8 @@ export interface SettingsContext {
   bodyMoves?: boolean;
   /** `?waterMood=bold`: the row that turns the Canyon's big-wave light on or off is shown, where the settings can draw it; without the switch it is not listed. */
   bigWaveLight?: boolean;
+  /** `?mediumLight=on`: Rich water is enough for that light, whatever the sea's detail, so its row is listed on Medium too. */
+  mediumLight?: boolean;
   /** `?boardGroove=on` or `?boardDrops=on`: the row that turns the water round the board on or off is shown; without them it is not listed. */
   boardWater?: boolean;
   /** `?foamEngine=on`: the row that turns the Canyon's new foam on or off is shown; without the switch it is not listed. */
@@ -68,7 +70,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     { kind: 'choice', id: 'waterSimulation', label: t('settings.waterSimulation'), value: g.waterSimulation, options: options('settings.water', ['auto', 'fast', 'accurate']), nextWave: nextWave('waterSimulation') },
     { kind: 'choice', id: 'seaDetail', label: t('settings.seaDetail'), value: g.seaDetail, options: options('settings.sea', ['standard', 'rich']), nextWave: nextWave('seaDetail') },
     { kind: 'choice', id: 'waterLook', label: t('settings.waterLook'), value: g.waterLook, options: options('settings.waterLook', ['classic', 'rich']) },
-    ...(context.bigWaveLight && bigWaveLightFits(g) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
+    ...(context.bigWaveLight && bigWaveLightFits(g, context.mediumLight) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
     // On every graphics level, since its help says which of them draw it.
     ...(context.boardWater ? [{ kind: 'toggle' as const, id: 'boardWater', label: t('settings.boardWater'), help: t('settings.boardWater.help'), value: g.boardWater }] : []),
     ...(context.newFoam ? [{ kind: 'toggle' as const, id: 'newFoam', label: t('settings.newFoam'), help: t('settings.newFoam.help'), value: g.newFoam, nextWave: true }] : []),
