@@ -1,11 +1,13 @@
 // One ride held at several moments of the sea (dev only): what the picture costs at each, and what an arm's own tests save there.
 //   node docs/research/m1-30fps-2026-12-25/moments.mjs <arms.json> <out.json> --only=<arm> --at=189,201 [--place=ride|walk] [--rounds=3] [--pictures=6] [--script=<file.js>] [--shots=<folder>] [--parts]
+// `--stand`: a surfer is put standing on a wave 0.8 s before each moment (stand.mjs); by then the camera rides behind, as in play.
 // `--at`: seconds of the sea. `--script`: run in the page at each moment first, off the clock (as look.mjs's); what it returns is printed. `--rounds=0`: only that. `--parts`: the scene's own parts as well.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sleep } from '../../../scripts/browser/cdp.mjs';
 import { openHeld } from './held.mjs';
 import { BUSY_SUM, FIXED_SUM, holdRides, serve, takeTurn } from './lib.mjs';
+import { STAND } from './stand.mjs';
 
 const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
@@ -22,11 +24,17 @@ const told = [];
 try {
   for (const at of flags.at.split(',').map(Number)) {
     await inPage('H.on = false; for (const f of H.waiting.splice(0)) requestAnimationFrame(f);');
-    while (await page.eval(SEA) < at) await sleep(200);
-    await inPage('H.find();'); await sleep(500); await inPage('H.on = true;'); await sleep(150); await inPage('H.main();');
+    if (!flags.stand) while (await page.eval(SEA) < at) await sleep(200);
+    else {
+      // Twice, so that the camera has come near before the second time.
+      await page.eval(STAND);
+      for (const before of [1.8, 0.8]) { while (await page.eval(SEA) < at - before) await sleep(20); await page.eval(`(() => { const S = window.__stand, f = S.face(); if (f) S.put_(${SEA}, f); return true; })()`); }
+      while (await page.eval(SEA) < at) await sleep(20);
+    }
+    await inPage('H.find();'); await sleep(flags.stand ? 120 : 500); await inPage('H.on = true;'); await sleep(150); await inPage('H.main();');
     const sea = await page.eval(SEA);
     if (flags.shots) { mkdirSync(resolve(flags.shots), { recursive: true }); writeFileSync(join(resolve(flags.shots), `${arm.name}-${sea.toFixed(0)}.png`), Buffer.from((await page.eval('window.__hold.shot()')).split(',')[1], 'base64')); }
-    console.log(`\nsea second ${sea.toFixed(1)}`);
+    console.log(`\nsea second ${sea.toFixed(1)}${flags.stand ? `, ${await page.eval("(() => { const r = window.breaklineDiagnostics.mode.host.snapshot.status.ride; return r.phase + ', ' + r.speed.toFixed(1) + ' m/s'; })()")}` : ''}`);
     if (flags.script) for (const [name, value] of Object.entries((await inPage(readFileSync(flags.script, 'utf8'))) ?? {})) {
       if (typeof value === 'string' && value.startsWith('data:image/')) writeFileSync(join(resolve(flags.shots), `${sea.toFixed(0)}-${name}`), Buffer.from(value.split(',')[1], 'base64')); else console.log(' ', name, JSON.stringify(value));
     }

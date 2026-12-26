@@ -88,10 +88,11 @@ export const IN_PAGE = `${CHANCE}
     if (!gl || !info || info.frame === before) return;
     if (!K.hooked) { K.hooked = true; const R = window.breaklineDiagnostics.renderer, was = R.render.bind(R); R.render = (scene, camera) => { if (scene.children.length > (K.scene?.children.length ?? 3)) K.scene = scene; was(scene, camera); }; }
     if (K.loops > 0) extra(K.loops);
+    if (K.standing) window.__stand.stand(window.breaklineDiagnostics.mode.host.snapshot.status);
     if (!K.on) { last = 0; return; }
     if (last) K.gaps.push(time - last);
     last = time;
-    const status = window.breaklineDiagnostics.mode.host.snapshot.status, p = [Math.round(time), 0, +work.toFixed(1), Math.round(corners / 3000), draws, +status.seaTime.toFixed(3), +(status.pipelineMs?.total ?? 0).toFixed(1), +(status.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * (globalThis.breaklineSeaGuard?.level.scale ?? 1))]; K.pictures.push(p);
+    const status = window.breaklineDiagnostics.mode.host.snapshot.status, p = [Math.round(time), 0, +work.toFixed(1), Math.round(corners / 3000), draws, +status.seaTime.toFixed(3), +(status.pipelineMs?.total ?? 0).toFixed(1), +(status.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * (globalThis.breaklineSeaGuard?.level.scale ?? 1)), status.ride?.phase === 'standing' ? 1 : 0]; K.pictures.push(p);
     fences.push({ s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t: performance.now(), p });
     if (K.pictures.length % 15 === 0) K.marks.push([Math.round(time), K.look()]);
     if (fences.length === 1) soon(look);

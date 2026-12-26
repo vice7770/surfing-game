@@ -62,7 +62,7 @@ export function holdRides(minutes = 25, give = takeTurn()) {
   let held = [];
   try {
     held = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
-      .filter((line) => /breakline-night\/bundles\/|--may-pause/.test(line) && !/\/bin\/(zsh|sh|bash)/.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
+      .filter((line) => /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(line) && !/\/bin\/(zsh|sh|bash)/.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
   let waker;

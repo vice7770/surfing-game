@@ -1,0 +1,12 @@
+const W = D.water, out = {};
+const rows = [];
+const walk = (o, d) => { const g = o.geometry, m = o.material; const mats = Array.isArray(m) ? m : m ? [m] : []; const n = g ? (g.index?.count ?? g.attributes.position?.count ?? 0) : 0;
+  rows.push('  '.repeat(d) + (o.name || o.type) + ' vis ' + o.visible + ' order ' + o.renderOrder + ' tris ' + Math.round(Math.min(n, g?.drawRange?.count ?? Infinity) / 3000) + 'k' + (o.isInstancedMesh ? ' x' + o.count : g?.isInstancedBufferGeometry ? ' x' + g.instanceCount : '') + ' mats ' + mats.map((x) => (x.name || x.type) + (x.transparent ? '~' : '') + (x.visible ? '' : '(off)') + (x.side === 2 ? '(2)' : '')).join(',') + (g?.groups?.length ? ' groups ' + g.groups.filter((k) => k.count).map((k) => k.materialIndex + ':' + Math.round(k.count / 3000) + 'k').join(' ') : ''));
+  for (const c of o.children) walk(c, d + 1); };
+walk(W.mesh, 0);
+H.scene.children.forEach((c, i) => { if (c !== W.mesh && c.visible) rows.push('[' + i + '] ' + (c.name || c.type) + ' ' + ((Array.isArray(c.material) ? c.material[0] : c.material)?.name || '') + (c.renderOrder ? ' order ' + c.renderOrder : '') + ' children ' + c.children.length); });
+rows.forEach((r, i) => { out[String(i).padStart(2, '0')] = r; });
+out.passes = H.passes;
+out.pixels = [R.getContext().drawingBufferWidth, R.getContext().drawingBufferHeight, R.getPixelRatio()];
+out.told = Object.fromEntries(Object.entries(W).filter(([k, v]) => v && typeof v === 'object' && v.told).map(([k, v]) => [k, v.told]));
+return out;

@@ -1,0 +1,290 @@
+[
+ {
+  "sea": 177.15143748695806,
+  "all": 27.279999995231627,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 27.18,
+    "saves": 0.1,
+    "reads": [
+     26.7,
+     27.5,
+     27.2
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 27.28,
+    "saves": 0,
+    "reads": [
+     27.3,
+     27,
+     27.6
+    ]
+   },
+   {
+    "id": "no wall at all",
+    "ms": 17.18,
+    "saves": 10.1,
+    "reads": [
+     17.3,
+     17,
+     17.2
+    ]
+   },
+   {
+    "id": "cheap pixels at once",
+    "ms": 18.16,
+    "saves": 9.12,
+    "reads": [
+     18.2,
+     18.6,
+     18.1
+    ]
+   },
+   {
+    "id": "cheap pixels after the discards",
+    "ms": 19.42,
+    "saves": 7.86,
+    "reads": [
+     19.1,
+     19.4,
+     19.4
+    ]
+   },
+   {
+    "id": "no discards",
+    "ms": 25.8,
+    "saves": 1.48,
+    "reads": [
+     25.4,
+     25.9,
+     25.8
+    ]
+   },
+   {
+    "id": "a quarter of the triangles",
+    "ms": 26.02,
+    "saves": 1.26,
+    "reads": [
+     25.2,
+     26,
+     26.2
+    ]
+   },
+   {
+    "id": "clear wall not blended",
+    "ms": 26.84,
+    "saves": 0.44,
+    "reads": [
+     26.8,
+     27.1,
+     26.7
+    ]
+   },
+   {
+    "id": "no foam pieces",
+    "ms": 21.02,
+    "saves": 6.26,
+    "reads": [
+     20.9,
+     21.1,
+     21
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 182.06810415362443,
+  "all": 31.9,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 32.02,
+    "saves": -0.12,
+    "reads": [
+     31.8,
+     32.1,
+     32
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 31.88,
+    "saves": 0.02,
+    "reads": [
+     31.9,
+     31.9,
+     31
+    ]
+   },
+   {
+    "id": "no wall at all",
+    "ms": 18.88,
+    "saves": 13.02,
+    "reads": [
+     18.5,
+     18.9,
+     18.9
+    ]
+   },
+   {
+    "id": "cheap pixels at once",
+    "ms": 23.08,
+    "saves": 8.82,
+    "reads": [
+     23.1,
+     23.1,
+     23
+    ]
+   },
+   {
+    "id": "cheap pixels after the discards",
+    "ms": 23.32,
+    "saves": 8.58,
+    "reads": [
+     23.3,
+     23.1,
+     23.3
+    ]
+   },
+   {
+    "id": "no discards",
+    "ms": 30.16,
+    "saves": 1.74,
+    "reads": [
+     30.2,
+     30.2,
+     29.6
+    ]
+   },
+   {
+    "id": "a quarter of the triangles",
+    "ms": 30.22,
+    "saves": 1.68,
+    "reads": [
+     29.7,
+     30.3,
+     30.2
+    ]
+   },
+   {
+    "id": "clear wall not blended",
+    "ms": 31.72,
+    "saves": 0.18,
+    "reads": [
+     31,
+     31.7,
+     31.9
+    ]
+   },
+   {
+    "id": "no foam pieces",
+    "ms": 22.46,
+    "saves": 9.44,
+    "reads": [
+     22.5,
+     22.4,
+     22.6
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 186.18477082029085,
+  "all": 18.760000002384185,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 18.58,
+    "saves": 0.18,
+    "reads": [
+     18.6,
+     18.8,
+     18.5
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 18.9,
+    "saves": -0.14,
+    "reads": [
+     18.7,
+     18.9,
+     19.1
+    ]
+   },
+   {
+    "id": "no wall at all",
+    "ms": 14.18,
+    "saves": 4.58,
+    "reads": [
+     13.9,
+     14.2,
+     14.7
+    ]
+   },
+   {
+    "id": "cheap pixels at once",
+    "ms": 10.34,
+    "saves": 8.42,
+    "reads": [
+     10.2,
+     10.4,
+     10.3
+    ]
+   },
+   {
+    "id": "cheap pixels after the discards",
+    "ms": 11.96,
+    "saves": 6.8,
+    "reads": [
+     11.4,
+     12.2,
+     12
+    ]
+   },
+   {
+    "id": "no discards",
+    "ms": 17.52,
+    "saves": 1.24,
+    "reads": [
+     16.8,
+     17.7,
+     17.5
+    ]
+   },
+   {
+    "id": "a quarter of the triangles",
+    "ms": 17.62,
+    "saves": 1.14,
+    "reads": [
+     17.2,
+     17.6,
+     17.8
+    ]
+   },
+   {
+    "id": "clear wall not blended",
+    "ms": 18.6,
+    "saves": 0.16,
+    "reads": [
+     18,
+     19.2,
+     18.6
+    ]
+   },
+   {
+    "id": "no foam pieces",
+    "ms": 16.26,
+    "saves": 2.5,
+    "reads": [
+     15.6,
+     16.6,
+     16.3
+    ]
+   }
+  ]
+ }
+]
