@@ -144,7 +144,7 @@ Both cuts are being built (`orders/two-small-cuts.md`).
 
 Held pictures at 177 and 186 with the classic water, 1440 x 810: the owner's version of today (c0b697233), the steep wall alone (`claude/wall-go-in` 80dd4056a) and `claude/m1-next` 14e0f95c6 look alike. Nothing of the savings is seen, but for one thing:
 
-**Dark dashes on the crests, one pixel high.** An old fault of the simple water: on a pixel that a crest's triangle only touches, the light is worked out at a point outside the triangle. With 4 samples a point one has to look for them; with the 2 samples of `steadyMedium` they are plain; at half the width, where the sea guard sends a weak computer, the whole crest is a dashed line, and the horizon too. Every Low picture has this water. It is being mended (`claude/two-small-cuts`), because a weak computer sees it most.
+**Dark dashes on the crests, one pixel high.** An old fault of the simple water: along a crest the shading normal can tip a little past the eye, on water that is in view, and the simple water then falls back to the deep water's navy. (Here stood another cause, "the light is worked out at a point outside the triangle". That was a guess of mine, and it was wrong.) At half the width, where the sea guard sends a weak computer, the whole crest was a dashed line. Every Low picture has this water. The rich water has had a cure for long; now the simple one has it too (`claude/two-small-cuts` 52e63b5e7, `TWO-SMALL-CUTS.md`). At the horizon some short lines stay.
 
 (All the settings rides above were ridden with `claude/m1-next`, the steep wall in it.)
 
@@ -161,3 +161,57 @@ Held pictures at 177 and 186 with the classic water, 1440 x 810: the owner's ver
 The same seconds with `claude/m1-next` 14e0f95c6 (the steep wall and the savings, before today's cuts): Low 1.00, Medium classic 1.00 at the full width, Medium 0.57 at half the width.
 
 So on a Mac like this one **Low at 30 is the setting for the version of today**; Medium with the classic water gets small when the waves break.
+
+## All cuts together, in whole rides (16:00 to 16:48 UTC)
+
+Build: `claude/m1-next` with both small cuts and the list of foam pieces (without the wall's tiles). One held picture takes 18.9 / 20.8 / 16.1 / 20.1 ms at 177 / 182 / 186 / 190; the version of this morning, read in the same hour, 25.2 / 32.0 / 18.6 / 25.9.
+
+Whole rides at Medium, 30 pictures a second, sea guard on, a standing surfer put on the wave again after each fall, sea seconds 171 to 197 (`rides.py`), one ride each:
+
+| | sea | pictures a second | late | a step, ms (its wait for the card) |
+|---|---|---|---|---|
+| this morning's version | 0.57 | 28.4 | 10 % | 29.5 (20.3) |
+| **with the cuts** | **0.76** | **29.8** | 1 % | 17.1 (9.4) |
+| ... at the full width, no guard (disturbed, to be ridden again) | 0.45 | 26.1 | 29 % | 36.3 (25.1) |
+| ... and `foamPace=picture` | 0.77 | 29.6 | 2 % | 16.1 (8.6) |
+| ... and `snapshotPace=once` | 0.75 | 26.0 | 30 % | 19.9 (10.0) |
+| **... and both** | **0.875** | 27.6 | 16 % | 16.5 (5.3) |
+
+**Neither switch helps alone, both together do,** and in each stretch of six sea seconds, not only on the whole:
+
+| sea seconds | cuts | `foamPace` | `once` | both |
+|---|---|---|---|---|
+| 173 to 179 | 0.65 | 0.61 | 0.66 | 0.75 |
+| 179 to 185 | 0.70 | 0.72 | 0.70 | 0.84 |
+| 185 to 191 | 0.81 | 0.89 | 0.77 | 0.95 |
+| 191 to 197 | 0.85 | 0.84 | 0.80 | 0.96 |
+| 197 to 203 | 0.68 | 0.69 | 0.69 | 0.87 |
+| 203 to 209 | 0.69 | 0.78 | 0.72 | 0.94 |
+
+What I take from it (not proven): with `once` a pair of steps is one chain, and its second water is asked for just when the page's foam steps and picture reach the card, so it waits behind them. With one foam step fewer the wait halves (10.0 to 5.3 ms). So the second water has to be asked for sooner, and that is the worker's own time before it. Hence [orders/pair-in-time.md](orders/pair-in-time.md).
+
+## Where a standing surfer's time goes in the sea's worker (first table, 16:40 UTC, `claude/standing-cost`)
+
+Chrome's profiler in the sea's worker, sea seconds 171 to 197, one ride with a standing surfer and one without. The machine was not quiet and the profiler slows the worker, so the shares count, not the ms.
+
+| part, with what it calls (ms a step in this run) | standing | no surfer |
+|---|---|---|
+| all the worker's own work | 31.5 | 17.7 |
+| the board's step | 9.9 | 0.8 |
+| in it: asking the water (`sampleAt`) | 6.1 | 0.4 |
+| of that: the steep wall worked out (`SteepPatch.touch`) | 3.2 | 0 |
+| of that: the sea's own water | 2.0 | 0.5 |
+| in it: the rider made ready, the lean's plan with it | 2.9 | 0.2 |
+| in it: the fins | 2.0 | 0.2 |
+
+## The steep wall in tiles: the cut was free, a list sent in part was not (`claude/wall-pixels`)
+
+160 tiles a wave, each with the program that fits what lies on its water. Beside the quicker search the first form saved only 0.3 / -0.4 / 1.3 / 0.7 ms at 177 / 182 / 186 / 190, and tiles with nothing but the whole program cost a millisecond MORE than the wall in one piece. The reason was not the cut: the list of cells at the board was sent to the card in part for each picture, and that costs 1.5 ms. Sent whole (`wall/price-E.json`, 5 rounds, fixed sum 11 ms):
+
+| ms, one held picture | 177 | 182 | 186 | 190 |
+|---|---|---|---|---|
+| the wall in one piece | 23.37 | 27.38 | 17.33 | 21.20 |
+| **tiles, the list sent whole** | **21.07** | **25.00** | **14.72** | **18.58** |
+| no wall at all | 16.93 | 19.20 | 13.67 | 16.13 |
+
+Others send parts of lists for each picture too (the curls, the spray, the bubbles). A held picture doesn't show that; it is being counted now.
