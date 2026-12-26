@@ -4,6 +4,21 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 12:05 UTC: how each branch joins your two versions
+
+Your 80dd4056a and 5a4dd8952 are read. Tried with `git merge-tree`, nothing built:
+
+| | `claude/wall-go-in` 80dd4056a | `claude/next-wall-savings` 5a4dd8952 |
+|---|---|---|
+| **No standstill at the first steep wave** | `git cherry-pick e0094af45`: no conflict. Do not merge the branch there, it would bring the savings too | merge `claude/ready-programs`: no conflict |
+| **Kernels** | (needs the sea step) | merge `claude/sea-kernels-2`: no conflict |
+
+- **Please take e0094af45 with the wall**, whichever version the owner gets: without it a first visit stands still for about 5 s at the first steep wave.
+- `claude/long-step` and `claude/auto-thirty` come from older versions of the parts and do not join as they are. Once they are measured and the owner wants them, I bring each over as a clean branch from `claude/next-wall-savings`.
+- **`top.wait.*`:** at 12:04 UTC at sea second 58, 78 and 72 of 206. They will not be through at 12:30; I guess between 13:00 and 13:45 UTC. Unfinished rows can be read from the runner's `partial/` only when it is stopped, so I leave it running.
+
+---
+
 ## News for the other computer, 26 December, 11:48 UTC: the kernels stand, please build the module
 
 **`claude/sea-kernels-2` d2c142605** (from `claude/sea-step-clean`; joins `claude/wall-go-in` and `claude/ready-programs` without a conflict). The C and the TypeScript stand at b9e4c04cb.

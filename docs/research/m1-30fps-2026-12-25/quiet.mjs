@@ -2,7 +2,7 @@
 //   node quiet.mjs npx vitest run --testTimeout=600000 src/scene/BeachWalker.test.ts
 // A measurement is a tool of this folder, or order, long, weaker .mjs. At most two heavy commands work at once; with more they take turns of
 // 90 s. A command that slept 4 minutes in a row for measurements takes the next turn of 90 s from them. So give tests a long `--testTimeout`: the
-// time asleep counts for them. Beside night rides the command works on the Mac's slow cores (`taskpolicy -b`), about three times slower.
+// time asleep counts for them. Beside night rides the command gets the lowest priority (`nice -n 20`).
 import { execFileSync, spawn } from 'node:child_process';
 import { takeTurn } from './lib.mjs';
 
@@ -18,8 +18,11 @@ const myRound = () => {
   const heavy = programs('quiet').sort((a, b) => a - b), rank = heavy.indexOf(process.pid);
   return heavy.length <= AT_ONCE || (rank + Math.floor(Date.now() / ROUND_MS)) % heavy.length < AT_ONCE;
 };
-/** Night rides keep the four fast cores of the M1: beside three heavy commands each got 56 % of a core, with those on the slow cores 98 % (26 December). */
+/** Night rides come first. Beside heavy commands at 5 to 17 each got 56 % of a core, with those at 20 about 90 %. (`taskpolicy -b` gives the rides 98 %, and leaves the commands a tenth of their speed. 26 December.) */
 const besideRides = () => { try { return process.platform === 'darwin' && execFileSync('pgrep', ['-f', 'breakline-night/bundles/'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
+/** A type check takes 1.5 GB: two at once fill the 8 GB of this Mac, and everything waits for the disk. So one after the other (it is not put to sleep once it runs). */
+const TYPES = [command, ...args].some((word) => /(^|\/)tsc$/.test(word));
+const otherTypes = () => { try { return execFileSync('pgrep', ['-f', '^[^ ]*node [^ ]*/tsc( |$)'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let child, over = false, awake = false, since = Date.now();
@@ -27,7 +30,7 @@ const all = (signal) => { try { process.kill(-child.pid, signal); } catch { /* g
 const wake = () => {
   awake = true;
   if (child) { all('SIGCONT'); return; }
-  const [program, ...rest] = besideRides() ? ['/usr/sbin/taskpolicy', '-b', command, ...args] : [command, ...args];
+  const [program, ...rest] = besideRides() ? ['/usr/bin/nice', '-n', '20', command, ...args] : [command, ...args];
   child = spawn(program, rest, { stdio: 'inherit', detached: true });
   child.on('exit', (code) => { over = true; process.exit(code ?? 1); }).on('error', (error) => { over = true; console.error(error.message); process.exit(1); });
 };
@@ -36,7 +39,7 @@ for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { i
 
 if (measuring()) console.log(`${command} waits for a measurement`);
 while (!over) {
-  const may = !measuring() && myRound();
+  const may = !measuring() && myRound() && !(TYPES && !child && otherTypes());
   if (may && !awake) wake();
   else if (!may && awake) rest();
   else if (!awake && Date.now() - since > LONGEST_SLEEP_MS) {
