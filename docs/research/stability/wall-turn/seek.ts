@@ -41,6 +41,8 @@ export function seek(): void {
   const w: Wall = job.to ? (job.to.from !== undefined && job.to.share !== undefined ? { ...(mixed(home) ? { strip: home.strip, first: home.first } : recorded(home) ? { first: { moment: home.moment, high: home.high! } } : { strip: home }), ...job.to } : job.to) : home, begun = minutes(); watchFor(3); const from = Math.round(ride.plan.from / STEP), end = Math.round((job.plan ?? ride.plan.till ?? 4) / STEP); if (ride.plan.every > 0.017 || end > Math.round((ride.plan.till ?? 4) / STEP)) ride = stretched(ride, home, from, end);
   // The highest nose where the ride comes from is what its knots are counted from.
   const own = snapOf(answered(ride, home, undefined, { soft: true, stay: 1.2 }).rows), top = (job.top ?? own!.t) as number; say(`where it comes from: highest nose at ${top} s; ${snapTold(own)}`);
+  // On the recorded wave itself the ride begins at the wall's own moment.
+  if (recorded(w)) ride = { ...ride, start: { ...ride.start, moment: w.moment } };
   for (const e of (job.set ?? []) as { part: Part; from: number; till: number; to: number }[]) { const l = ride.plan[e.part]; if (l) ride = { ...ride, plan: { ...ride.plan, [e.part]: l.map((x, j) => { const t = ride.plan.from + j * STEP - top; return t >= e.from && t < e.till ? e.to : x; }) } }; }
   const q = { from: job.from as number, till: job.till as number, every: (job.every ?? 0.1) as number }, warp = (job.warp ?? 0.04) as number, slow = (job.slow ?? 0.3) as number, Q = warp ? Math.round((q.till - q.from) / slow) + 1 : 0, start = (job.start ?? [0, 0, 0, 0]) as number[], moving = [0, 1, 2, 3].filter((i) => start[i] > 0);
   // Each part's knots: how much 1 is, and from when until when and how often, where that is another than the job's own.
