@@ -52,17 +52,17 @@ export const CALM_TILE = { patch: { x: 16, z: 16 }, coarse: { x: 40, z: 32 } } a
 /** Room round a tile's water, m (the coarse bands'). */
 const ROOM = 0.5;
 
-const NO_FOAM: readonly (readonly [string, string])[] = [
+export const NO_FOAM: readonly (readonly [string, string])[] = [
   ['varying float vWaterFoam;', 'const float vWaterFoam = 0.0;'],
   ['varying float vWaterAir;', 'const float vWaterAir = 0.0;'],
   ['varying float vWaterPlumeDepth;', 'const float vWaterPlumeDepth = 0.0;'],
 ];
-const NO_ROLLER: readonly (readonly [string, string])[] = [
+export const NO_ROLLER: readonly (readonly [string, string])[] = [
   ['waterRollerAt( vWaterWorld.xz, waterTime );', 'waterRollerCover = 0.0;\nwaterRollerFresh = 1.0;\nwaterRollerPresence = 0.0;\nwaterRollerFlow = vec2( 0.0 );'],
 ];
 /** Lines only some switches put there. */
-const NO_TUBE = ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'] as const;
-const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
+export const NO_TUBE = ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'] as const;
+export const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
 const HOLE = /if \( steepShown > 0\.5 && true && steepHole\( vSteepOwn \) \) discard;\n?/;
 /** The groove's, as `withSteepGroove` and `withSteepPart` leave it in the sea of a wall. */
 const GROOVE = groovePatchDiscard.replace('vWaterWorld.xz', 'false ? vSteepOwn : vWaterWorld.xz');
@@ -80,12 +80,15 @@ export function withCalmWater(shader: { fragmentShader: string }, kind: Told = C
   }
   for (const [line, told] of kind === UNDER ? [NO_TUBE] : [NO_TUBE, NOBODY]) text = text.replace(line, () => told);
   shader.fragmentShader = text.replace(richPatchDiscard, '').replace(HOLE, '').replace(APART, '').replace(groovePatchDiscard, '').replace(GROOVE, '');
-  // A switch's early end whose text has changed stays, and the card works out what a nearer tile hides: the same picture for more work, so it stops no game.
-  const left = /^.*\bdiscard;/m.exec(shader.fragmentShader)?.[0].trim();
-  if (left && !endsLeft.has(left)) {
-    endsLeft.add(left);
-    console.error(`The calm water has an early end left: ${left}`);
-  }
+  sayEndsLeft(shader.fragmentShader, 'The calm water');
+}
+
+/** A switch's early end whose text has changed stays, and the card works out what a nearer tile hides: the same picture for more work, so it stops no game. */
+export function sayEndsLeft(program: string, who: string): void {
+  const left = /^.*\bdiscard;/m.exec(program)?.[0].trim();
+  if (!left || endsLeft.has(left)) return;
+  endsLeft.add(left);
+  console.error(`${who} has an early end left: ${left}`);
 }
 
 /** How much a block bends is worked out for one snapshot in so many: a wave goes half a metre in that time. */
@@ -102,6 +105,9 @@ export class CalmBlocks {
   readonly nx: number;
   readonly nz: number;
   private readonly state: Uint8Array;
+  /** What the water itself has in each block, whatever stands in the grids' place there, and where a roller is (`holds`). */
+  private readonly water: Uint8Array;
+  private readonly rolled: Uint8Array;
   /** How much the water bends in each block, and the snapshot that was looked at (`bend`). */
   private readonly bends: Float32Array;
   private readonly bentAt: Int32Array;
@@ -118,6 +124,8 @@ export class CalmBlocks {
     this.nx = Math.ceil((nodes.nx - 1) / BLOCK);
     this.nz = Math.ceil((nodes.nz - 1) / BLOCK);
     this.state = new Uint8Array(this.nx * this.nz);
+    this.water = new Uint8Array(this.state.length);
+    this.rolled = new Uint8Array(this.state.length);
     this.bends = new Float32Array(this.state.length);
     this.bentAt = new Int32Array(this.state.length).fill(-BEND_EVERY);
     this.levels = new Float32Array(2 * this.state.length);
@@ -131,14 +139,27 @@ export class CalmBlocks {
   read(surface: Float32Array, air: Float32Array, spans: Float32Array, rows: number): void {
     Object.assign(this, { surface, air, spans, rows });
     this.state.fill(UNREAD);
+    this.water.fill(UNREAD);
+    this.rolled.fill(0);
     this.snapshot += 1;
   }
 
   /** What is on block (bx, bz): its edge nodes count, for a cell takes its foam from its four corners. */
   on(bx: number, bz: number): number {
     const b = bz * this.nx + bx;
-    if (this.state[b] === UNREAD) this.state[b] = this.reads(bx * BLOCK, bz * BLOCK) ? FOAM : NOTHING;
+    if (this.state[b] === UNREAD) this.state[b] = bz * BLOCK >= this.rows ? FOAM : this.own(b, bx, bz);
     return this.state[b];
+  }
+
+  /** What the water of block (bx, bz) has on it, in thin water too: a wall that stands there draws that same water (`wallTiles.ts`), and is not asked. */
+  holds(bx: number, bz: number): number {
+    const b = bz * this.nx + bx;
+    return this.rolled[b] ? MARKED : this.own(b, bx, bz);
+  }
+
+  private own(b: number, bx: number, bz: number): number {
+    if (this.water[b] === UNREAD) this.water[b] = this.reads(bx * BLOCK, bz * BLOCK) ? FOAM : NOTHING;
+    return this.water[b];
   }
 
   busy(bx: number, bz: number): boolean {
@@ -148,7 +169,6 @@ export class CalmBlocks {
   private reads(i0: number, j0: number): boolean {
     const { nx, nz } = this.nodes;
     const { surface, air } = this;
-    if (j0 >= this.rows) return true;
     const i1 = Math.min(nx - 1, i0 + BLOCK);
     for (let j = j0; j <= Math.min(nz - 1, j0 + BLOCK); j += 1) {
       for (let k = 2 * (j * nx + i0), end = 2 * (j * nx + i1); k <= end; k += 2) if (!(surface[k + 1] <= FOAM_LEAST) || !(air[k] <= AIR_LEAST)) return true;
@@ -219,11 +239,11 @@ export class CalmBlocks {
   }
 
   /** Something is on the water between these places, m from the grid's first node, in cells. */
-  mark(x0: number, z0: number, x1: number, z1: number): void {
+  mark(x0: number, z0: number, x1: number, z1: number, into = this.state): void {
     const b0 = Math.max(0, Math.floor(x0 / BLOCK));
     const b1 = Math.min(this.nx - 1, Math.floor(x1 / BLOCK));
     for (let bz = Math.max(0, Math.floor(z0 / BLOCK)); bz <= Math.min(this.nz - 1, Math.floor(z1 / BLOCK)); bz += 1) {
-      for (let bx = b0; bx <= b1; bx += 1) this.state[bz * this.nx + bx] = MARKED;
+      for (let bx = b0; bx <= b1; bx += 1) into[bz * this.nx + bx] = MARKED;
     }
   }
 
@@ -246,7 +266,7 @@ export class CalmBlocks {
         if (!(live > 0)) continue;
         // Between two columns the band is a mix of theirs: a metre more on each side of its own.
         const x = (column0 + c * width - xMin) / spacing;
-        this.mark(x - width / spacing, (z - 0.3 * length - zMin) / spacing - 1, x + width / spacing, (z + length + 6 * rough - zMin) / spacing + 1);
+        for (const into of [this.state, this.rolled]) this.mark(x - width / spacing, (z - 0.3 * length - zMin) / spacing - 1, x + width / spacing, (z + length + 6 * rough - zMin) / spacing + 1, into);
       }
     }
   }
@@ -448,7 +468,7 @@ export class CalmTiles {
 }
 
 /** Whether something in `box` can lie over the see-through layer on the picture: some of it before the eye, and inside each of the four planes through the eye and an edge of the layer. */
-function overLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>, { min, max }: Box3): boolean {
+export function overLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>, { min, max }: Box3): boolean {
   if (!(place.z > 0)) return false;
   // Two texels of room.
   const left = (2 * (place.x - 2)) / place.z - 1;

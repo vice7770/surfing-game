@@ -48,7 +48,7 @@ export function uploadSteep(uniforms: SteepUniforms, lanes?: Float32Array): void
 
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 /** One shape moves the water by less than this, m: a wave further off than that from the place asked about has nothing to say there. */
-const MOVED_MOST = 12;
+export const MOVED_MOST = 12;
 /** What `onPatch` says on the strip of slot 0, and one more for each slot on: over the 96 m patch's 1, the pool's 2 and the groove's 3 (`GROOVE_PATCH.flag`). */
 export const STRIP_FLAG = 4;
 /** Over this it is a strip's. */
@@ -469,6 +469,14 @@ const PATCH_LINE = 'varying float vPatch;', SKIRT_PARS = 'varying float vWaterSk
  */
 const UNDERSIDE = 'if ( steepOver > 0.5 && ! gl_FrontFacing ) discard;', OTHER_STRIP = `if ( vPatch > ${ON_STRIP} && steepOther(`;
 
+/** A line of the water's program as the wall's has it: the wall is on its strip, and has no skirt. */
+const inWall = (line: string): string => line.replace(/\bvPatch\b/g, f(STRIP_FLAG)).replace(/\bvWaterSkirt\b/g, '0.0');
+/** Every early end the wall's program has, in its words. */
+export const WALL_ENDS: readonly string[] = [
+  groovePatchDiscard.replace('vWaterWorld.xz', `vPatch > ${ON_STRIP} ? vSteepOwn : vWaterWorld.xz`), richPatchDiscard,
+  `if ( steepShown > 0.5 && vPatch < ${ON_STRIP} && steepHole( vSteepOwn ) ) discard;\n`, `${UNDERSIDE}\n`,
+].map(inWall).concat(`if ( ${f(STRIP_FLAG)} > ${ON_STRIP} && steepOther( int( steepWhose - ${ON_STRIP} ), vSteepOwn ) ) discard;\n`);
+
 /**
  * After all the water's rewrites: the program of the strip alone (`wall`), or of all the sea but the strip. Each has what asks which of the two it is answered,
  * so the sea leaves the wall its place and knows no more of it, and the wall works out nothing that only the sea's meshes need. The same picture, for less.
@@ -488,7 +496,7 @@ export function withSteepPart(shader: { vertexShader: string; fragmentShader: st
     return;
   }
   // Whose strip it is stays a question.
-  const own = once(once(fragmentShader, OTHER_STRIP, `${UNDERSIDE}\n${OTHER_STRIP}`), `int( vPatch - ${ON_STRIP} )`, `int( steepWhose - ${ON_STRIP} )`).replace(/\bvPatch\b/g, f(STRIP_FLAG)).replace(/\bvWaterSkirt\b/g, '0.0');
+  const own = inWall(once(once(fragmentShader, OTHER_STRIP, `${UNDERSIDE}\n${OTHER_STRIP}`), `int( vPatch - ${ON_STRIP} )`, `int( steepWhose - ${ON_STRIP} )`));
   shader.fragmentShader = once(once(own, PATCH_LINE.replace('vPatch', f(STRIP_FLAG)), `${PATCH_LINE}\n#define steepWhose vPatch\nuniform float steepOver;`), SKIRT_PARS.replace('vWaterSkirt', '0.0'), SKIRT_PARS);
 }
 
