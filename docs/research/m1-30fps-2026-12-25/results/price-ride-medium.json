@@ -1,0 +1,703 @@
+{
+ "arm": "all-medium",
+ "place": "ride",
+ "canvas": "1440x810",
+ "passes": [
+  {
+   "name": "Scene:Mesh:1274",
+   "target": "256x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:0507",
+   "target": "512x512",
+   "samples": 0
+  },
+  {
+   "name": "Group:Group:d166",
+   "target": "192x128",
+   "samples": 4
+  },
+  {
+   "name": "Scene:Group:8e22",
+   "target": "screen",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:5118",
+   "target": "401x511",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Points:9385",
+   "target": "256x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:3447",
+   "target": "256x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Points:b7ac",
+   "target": "512x1024",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:a9a5",
+   "target": "256x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:e504",
+   "target": "256x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:aa92",
+   "target": "512x1024",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Mesh:98b4",
+   "target": "512x256",
+   "samples": 0
+  },
+  {
+   "name": "Scene:Points:f210",
+   "target": "512x256",
+   "samples": 0
+  }
+ ],
+ "parts": [
+  {
+   "i": 1,
+   "name": "PhotoBackground",
+   "visible": true,
+   "objects": 1,
+   "tris": 12,
+   "names": [
+    "PhotoBackground/PhotoBackground:12"
+   ]
+  },
+  {
+   "i": 5,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 6,
+   "tris": 1088444,
+   "names": [
+    "Mesh/MeshPhysicalMaterial:408000",
+    "Mesh/MeshPhysicalMaterial:75264",
+    "deep-water/MeshPhysicalMaterial:75264",
+    "edge-band/MeshPhysicalMaterial:82556",
+    "steep face/MeshPhysicalMaterial:39360",
+    "deep-water/MeshPhysicalMaterial:408000"
+   ]
+  },
+  {
+   "i": 8,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 1,
+   "tris": 277978,
+   "names": [
+    "Mesh/MeshBasicMaterial:277978"
+   ]
+  },
+  {
+   "i": 9,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 1,
+   "tris": 51674,
+   "names": [
+    "Mesh/MeshPhysicalMaterial:51674"
+   ]
+  },
+  {
+   "i": 10,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 1,
+   "tris": 0,
+   "names": [
+    "Mesh/MeshPhysicalMaterial:0"
+   ]
+  },
+  {
+   "i": 11,
+   "name": "Points",
+   "visible": true,
+   "objects": 1,
+   "tris": 2048,
+   "names": [
+    "Points/PointsMaterial:2048"
+   ]
+  },
+  {
+   "i": 12,
+   "name": "Points",
+   "visible": true,
+   "objects": 1,
+   "tris": 941,
+   "names": [
+    "Points/ShaderMaterial:941"
+   ]
+  },
+  {
+   "i": 13,
+   "name": "edge-whitewater",
+   "visible": true,
+   "objects": 2,
+   "tris": 199,
+   "names": [
+    "Points/ShaderMaterial:78",
+    "Points/ShaderMaterial:121"
+   ]
+  },
+  {
+   "i": 14,
+   "name": "Group",
+   "visible": true,
+   "objects": 5,
+   "tris": 2924,
+   "names": [
+    "Mesh/MeshPhysicalMaterial:1760",
+    "pad/MeshStandardMaterial:1032",
+    "left/MeshPhysicalMaterial:44",
+    "right/MeshPhysicalMaterial:44",
+    "centre/MeshPhysicalMaterial:44"
+   ]
+  },
+  {
+   "i": 15,
+   "name": "Group",
+   "visible": true,
+   "objects": 6,
+   "tris": 59902,
+   "names": [
+    "Hair/People.knot:14838",
+    "Humanhigh-poly/Human.high-poly:1200",
+    "Lashes/People.Lashes:588",
+    "LOD0/Human.body:25608",
+    "Shirt/People.Shirt:8916",
+    "Shorts/People.Shorts:8752"
+   ]
+  },
+  {
+   "i": 16,
+   "name": "leash",
+   "visible": true,
+   "objects": 1,
+   "tris": 120,
+   "names": [
+    "leash/MeshStandardMaterial:120"
+   ]
+  },
+  {
+   "i": 17,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 1,
+   "tris": 0,
+   "names": [
+    "Mesh/ShaderMaterial:0"
+   ]
+  },
+  {
+   "i": 18,
+   "name": "Group",
+   "visible": true,
+   "objects": 3,
+   "tris": 66560,
+   "names": [
+    "Mesh/ShaderMaterial:0",
+    "Mesh/ShaderMaterial:65536",
+    "Mesh/ShaderMaterial:1024"
+   ]
+  },
+  {
+   "i": 22,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 2,
+   "tris": 1566,
+   "names": [
+    "Mesh/MeshPhysicalMaterial:986",
+    "Canyon crest spray/ShaderMaterial:580"
+   ]
+  },
+  {
+   "i": 23,
+   "name": "Mesh",
+   "visible": true,
+   "objects": 2,
+   "tris": 150024,
+   "names": [
+    "Mesh/MeshStandardMaterial:121296",
+    "Canyon whitewater/ShaderMaterial:28728"
+   ]
+  },
+  {
+   "i": 24,
+   "name": "foam-pieces",
+   "visible": true,
+   "objects": 1,
+   "tris": 65536,
+   "names": [
+    "foam-pieces/MeshStandardMaterial:65536"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "id": "without Mesh [5] Mesh/MeshPhysicalMaterial (1088k)",
+   "ms": 5.48,
+   "cpu": 1.45,
+   "saves": 13.45,
+   "reads": [
+    5.5,
+    5.4,
+    5.4,
+    5.6
+   ]
+  },
+  {
+   "id": "Classic look",
+   "ms": 8.22,
+   "cpu": 1.37,
+   "saves": 10.72,
+   "reads": [
+    8.1,
+    8.2,
+    8.3,
+    8.1,
+    8.7,
+    8.2
+   ]
+  },
+  {
+   "id": "half the width and height",
+   "ms": 12.55,
+   "cpu": 1.8,
+   "saves": 6.38,
+   "reads": [
+    13.1,
+    12.3,
+    12.3,
+    12.6
+   ]
+  },
+  {
+   "id": "water: every 4th line, patch 2nd",
+   "ms": 15.92,
+   "cpu": 2.23,
+   "saves": 3.02,
+   "reads": [
+    15.8,
+    15.7,
+    16.1,
+    15.9
+   ]
+  },
+  {
+   "id": "water: every 2nd line, patch too",
+   "ms": 16.95,
+   "cpu": 2.1,
+   "saves": 1.98,
+   "reads": [
+    16.7,
+    17,
+    17.1,
+    16.8
+   ]
+  },
+  {
+   "id": "water: every 2nd line",
+   "ms": 16.97,
+   "cpu": 2.45,
+   "saves": 1.97,
+   "reads": [
+    16.9,
+    17,
+    16.4,
+    17
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:1274 256x256",
+   "ms": 17.4,
+   "cpu": 2.52,
+   "saves": 1.53,
+   "reads": [
+    17.7,
+    17.2,
+    17.4,
+    17.2
+   ]
+  },
+  {
+   "id": "without foam-pieces [24] foam-pieces/MeshStandardMaterial (66k)",
+   "ms": 17.77,
+   "cpu": 2.62,
+   "saves": 1.17,
+   "reads": [
+    19.1,
+    17.6,
+    17.8,
+    17.6
+   ]
+  },
+  {
+   "id": "without Mesh [9] Mesh/MeshPhysicalMaterial (52k)",
+   "ms": 17.93,
+   "cpu": 2.3,
+   "saves": 1,
+   "reads": [
+    18.7,
+    17.9,
+    17.4,
+    17.9
+   ]
+  },
+  {
+   "id": "without Group [15] Hair/People.knot (60k)",
+   "ms": 18.07,
+   "cpu": 1.82,
+   "saves": 0.87,
+   "reads": [
+    17.6,
+    18.1,
+    17.5,
+    18.1
+   ]
+  },
+  {
+   "id": "without Mesh [8] Mesh/MeshBasicMaterial (278k)",
+   "ms": 18.27,
+   "cpu": 1.77,
+   "saves": 0.67,
+   "reads": [
+    18.3,
+    17.9,
+    17.9,
+    18.4
+   ]
+  },
+  {
+   "id": "Rich look, same turns",
+   "ms": 18.52,
+   "cpu": 2.08,
+   "saves": 0.42,
+   "reads": [
+    18.5,
+    18.6,
+    18.4,
+    18.3,
+    18.8,
+    18.5
+   ]
+  },
+  {
+   "id": "no shadow maps",
+   "ms": 18.65,
+   "cpu": 2.2,
+   "saves": 0.28,
+   "reads": [
+    18.7,
+    18.6,
+    18.3,
+    18.6
+   ]
+  },
+  {
+   "id": "without Group [14] Mesh/MeshPhysicalMaterial (3k)",
+   "ms": 18.75,
+   "cpu": 2.02,
+   "saves": 0.18,
+   "reads": [
+    18.8,
+    18.6,
+    18.7,
+    18.8
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:0507 512x512",
+   "ms": 18.77,
+   "cpu": 2.28,
+   "saves": 0.17,
+   "reads": [
+    18.8,
+    18.6,
+    18.4,
+    18.8
+   ]
+  },
+  {
+   "id": "without PhotoBackground [1] PhotoBackground/PhotoBackground (0k)",
+   "ms": 18.82,
+   "cpu": 2.5,
+   "saves": 0.12,
+   "reads": [
+    18.6,
+    18.8,
+    18.8,
+    18.8
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:5118 401x511",
+   "ms": 18.82,
+   "cpu": 2.28,
+   "saves": 0.12,
+   "reads": [
+    18.8,
+    18.8,
+    19,
+    18.7
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:e504 256x256",
+   "ms": 18.82,
+   "cpu": 2.37,
+   "saves": 0.12,
+   "reads": [
+    19.1,
+    18.8,
+    18.6,
+    18.4
+   ]
+  },
+  {
+   "id": "without Mesh [22] Mesh/MeshPhysicalMaterial (2k)",
+   "ms": 18.83,
+   "cpu": 2.3,
+   "saves": 0.1,
+   "reads": [
+    18.8,
+    18.9,
+    18.8,
+    18.6
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:3447 256x256",
+   "ms": 18.87,
+   "cpu": 2.28,
+   "saves": 0.07,
+   "reads": [
+    18.9,
+    18.8,
+    19,
+    18.8
+   ]
+  },
+  {
+   "id": "without pass Scene:Points:f210 512x256",
+   "ms": 18.87,
+   "cpu": 2.33,
+   "saves": 0.07,
+   "reads": [
+    18.9,
+    18.8,
+    18.9,
+    18.8
+   ]
+  },
+  {
+   "id": "without Mesh [10] Mesh/MeshPhysicalMaterial (0k)",
+   "ms": 18.88,
+   "cpu": 2.37,
+   "saves": 0.05,
+   "reads": [
+    19.1,
+    18.9,
+    18.8,
+    18.8
+   ]
+  },
+  {
+   "id": "without Mesh [17] Mesh/ShaderMaterial (0k)",
+   "ms": 18.88,
+   "cpu": 1.8,
+   "saves": 0.05,
+   "reads": [
+    19.6,
+    18.9,
+    18.4,
+    18.7
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:aa92 512x1024",
+   "ms": 18.88,
+   "cpu": 2.77,
+   "saves": 0.05,
+   "reads": [
+    19.8,
+    18.9,
+    18.7,
+    18.9
+   ]
+  },
+  {
+   "id": "without Points [12] Points/ShaderMaterial (1k)",
+   "ms": 18.9,
+   "cpu": 2.52,
+   "saves": 0.03,
+   "reads": [
+    19.1,
+    18.3,
+    18.3,
+    18.9
+   ]
+  },
+  {
+   "id": "without Group [18] Mesh/ShaderMaterial (67k)",
+   "ms": 18.9,
+   "cpu": 2.4,
+   "saves": 0.03,
+   "reads": [
+    19,
+    18.9,
+    18.9,
+    18.8
+   ]
+  },
+  {
+   "id": "without Mesh [23] Mesh/MeshStandardMaterial (150k)",
+   "ms": 18.9,
+   "cpu": 2.2,
+   "saves": 0.03,
+   "reads": [
+    18.9,
+    19,
+    18.9,
+    18.5
+   ]
+  },
+  {
+   "id": "without leash [16] leash/MeshStandardMaterial (0k)",
+   "ms": 18.92,
+   "cpu": 2.5,
+   "saves": 0.02,
+   "reads": [
+    18.9,
+    18.8,
+    19.1,
+    18.8
+   ]
+  },
+  {
+   "id": "without pass Scene:Points:b7ac 512x1024",
+   "ms": 18.92,
+   "cpu": 2.57,
+   "saves": 0.02,
+   "reads": [
+    19,
+    18.4,
+    18.8,
+    18.9
+   ]
+  },
+  {
+   "id": "all",
+   "ms": 18.93,
+   "cpu": 2.47,
+   "saves": 0,
+   "reads": [
+    18.7,
+    18.9,
+    19.1,
+    18.9
+   ]
+  },
+  {
+   "id": "without edge-whitewater [13] Points/ShaderMaterial (0k)",
+   "ms": 18.93,
+   "cpu": 2.38,
+   "saves": 0,
+   "reads": [
+    19.2,
+    18.9,
+    18.9,
+    18.5
+   ]
+  },
+  {
+   "id": "without pass Scene:Points:9385 256x256",
+   "ms": 18.93,
+   "cpu": 2.32,
+   "saves": 0,
+   "reads": [
+    18.6,
+    18.9,
+    19,
+    18.9
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:98b4 512x256",
+   "ms": 18.93,
+   "cpu": 2.45,
+   "saves": 0,
+   "reads": [
+    19,
+    18.9,
+    18.8,
+    18.8
+   ]
+  },
+  {
+   "id": "all again",
+   "ms": 18.95,
+   "cpu": 2.32,
+   "saves": -0.02,
+   "reads": [
+    18.7,
+    19,
+    19,
+    18.9
+   ]
+  },
+  {
+   "id": "without pass Scene:Mesh:a9a5 256x256",
+   "ms": 18.95,
+   "cpu": 2.32,
+   "saves": -0.02,
+   "reads": [
+    19.5,
+    18.6,
+    18.9,
+    18.9
+   ]
+  },
+  {
+   "id": "without pass Group:Group:d166 192x128",
+   "ms": 18.98,
+   "cpu": 2.17,
+   "saves": -0.05,
+   "reads": [
+    18.4,
+    18.9,
+    19,
+    19
+   ]
+  },
+  {
+   "id": "without Points [11] Points/PointsMaterial (2k)",
+   "ms": 19.12,
+   "cpu": 2.37,
+   "saves": -0.18,
+   "reads": [
+    19.3,
+    18.9,
+    19.1,
+    18.8
+   ]
+  }
+ ]
+}

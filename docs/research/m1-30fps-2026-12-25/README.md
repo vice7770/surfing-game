@@ -1,0 +1,108 @@
+# 30 pictures a second for everyone: what an M1 can draw
+
+*Claude coordinator on the M1 (Opus 5.6), 26 December 2026, first version 00:20 UTC. For the owner and for the coordinator on the M4 Pro.*
+
+The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
+
+**In short**
+- **Low is there already.** With all new graphics it draws 60 pictures a second on this M1 and the sea keeps real time, riding and walking.
+- **Medium is not.** With the 30 limit it draws 30 pictures, but the sea runs at half speed, so the game is slow motion. Without a limit it is worse.
+- **The water's picture is the cause.** It takes 13 of the 19 ms of a Medium picture. The Rich look alone costs 11 ms more than the Classic one.
+- **The steep wall costs about 4 ms a picture on this machine** (see "New parts"). Please read that before it goes into the owner's game.
+- A builder makes Medium's water cheaper now (`claude/steady-30`).
+
+## What was joined
+
+`claude/m1-30fps` is the owner's build e150d832e with these branches, for measuring only: people-clothes, wet-skin, canyon-steep-next (4e1882975), board-splash, fall-next, duck-dive. Left out: lying-body, pool-tube-look, canyon-tube-near, wall-turn, one-rise, stand-depth. Conflicts were solved by keeping both sides. The types are clean, the page runs without errors on Low and Medium, riding and walking. The tests around the joined files are running.
+
+`address-owner.txt` is the owner's address, `address-all.txt` the joined one.
+
+## How it was measured
+
+MacBook Air M1 (7 graphics cores, 8 GB, no fan), macOS 15, Chrome without a window on Metal, production build, window 1440 x 810, Canyon, Medium swell. The four night rides stood still while measuring (`holdRides`) and went on after. The machine was warm from the rides, so a cool one may do a little better. One sample lasts 4 to 10 s; the number of samples is in the tables. "Sea" is sea seconds per real second: 1.00 is right, 0.50 is slow motion.
+
+## The running game
+
+| Level | Limit | Place | Pictures a second | Slowest 1 % | Card, ms a picture | Sea | Drawn at | Samples |
+|---|---|---|---|---|---|---|---|---|
+| Low | 60 | walk | 59.8 | 44.8 | 7.4 | 1.00 | full (1080 x 607) | 1 |
+| Low | 60 | ride | 59.8 | 44.8 | 7.7 | 1.00 | full | 1 |
+| Low | 30 | ride | 30 | 29.9 | 8.6 to 9.0 | 1.01 | full | 3 |
+| Low | 30 | ride, right after the "Fast" run | 30 | 29.9 | 8.4 | 0.89 | guard 0.61 | 1 |
+| Medium | 60 | walk | 45.1 | 6 | 17.5 | 0.16 | the sea guard took it to 0.72 | 1 |
+| Medium | 60 | ride | 42.5 | 26.6 | 17.2 | 0.62 | guard 0.5 | 1 |
+| Medium | 30 | walk | 29 to 30 | 6 to 29.9 | 21.7 to 22.1 | 0.74 to 0.77 | guard 0.61 | 2 |
+| Medium | 30 | ride, guard on | 29.5 to 30 | 20 to 29.9 | 19.3 to 21.4 | 0.49 to 0.90 | guard 0.5 to 0.72 | 4 |
+| Medium | 30 | ride, guard off | 30 | 20 to 29.9 | 23.0 to 24.0 | 0.50 | full (1440 x 810) | 5 |
+| Medium, Classic water, size 0.75 | 30 | ride, guard off | 30 | 29.9 | 9.4 | 1.01 | 1080 x 607 | 1 |
+| Medium, water "Fast" (sea on the processor) | 30 | ride | 22.5 | 8 | 19.5 | 0.19 | guard 0.72 | 1 |
+
+**Why exactly half speed.** The sea needs two steps for each picture at 30. A step has to wait until the card has finished the picture it is drawing. With a picture of 23 ms only one step fits beside it (33 ms), so the sea runs at 0.50. Two fit when the picture takes about 13 ms or less. That is the target for Medium.
+
+**The guard cannot mend this.** It makes the picture smaller, down to half. In one ride, only the size changed: 1440 x 810 took 23.9 ms, 1080 x 607 20.4, 720 x 405 still 15.8. A large part does not depend on the size.
+
+**Never choose "Fast" for such a machine.** The sea on the processor runs at a fifth of real time and takes 49 s to load. A computer without WebGPU gets exactly that today.
+
+## New parts
+
+Medium, 30 limit, guard off, ride:
+
+| Version | Card, ms a picture | Sea | Samples |
+|---|---|---|---|
+| The owner's build e150d832e, the owner's address | 17.7, 17.9 | 0.60, 0.75 | 2 |
+| Joined, all new parts | 23.0, 23.0 | 0.50, 0.50 | 2 |
+| Joined without the steep wall (`canyonFace`, `steepPace`) | 19.0 | 0.74 | 1 |
+| Joined without the new surfers and the wet skin | 22.7 | 0.50 | 1 |
+| Joined without the splash engine | 23.9 | 0.48 | 1 |
+
+So of the 5 ms that the new parts add, about 4 are the steep wall's drawing. The new surfers and the splash cost nothing that shows here.
+
+## What one Medium picture is made of
+
+One picture held and drawn again and again, leaving out one part (`price.mjs`; the middle of 3 to 6 rounds, ms saved):
+
+| Left out | Ride (18.9 ms) | Walk (19.3 ms) |
+|---|---|---|
+| All the water near the camera | 13.5 | 11.8 |
+| Classic look in place of Rich | 10.7 | 11.7 |
+| Half the width and height | 6.4 | 6.4 |
+| Every 4th line of the water's grid | 3.0 | 1.3 |
+| Every 2nd line | 2.0 | 1.1 |
+| See-through water | 2.2 | not measured |
+| Tube shade | 1.6 | not measured |
+| The light on the sea floor (caustics pass) | 1.5 | 2.2 |
+| Single pieces of foam | 1.2 | 2.7 |
+| Thin foam | 1.1 | not measured |
+| Sand | 1.0 | 0.5 |
+| Surfer | 0.9 | 0.6 |
+| Beach bar and dunes | - | 0.7 |
+
+The parts overlap and don't add up. All seven look switches together give only 2.4 ms, so about 8 ms of the Rich water have no switch. Finding them is the builder's first job.
+
+A Low picture takes 5.5 ms riding and 4.7 walking.
+
+## Tried, and no gain
+
+- **Two sea steps in one message** (`MAX_BATCH_STEPS` 2, the head start kept): on Low 12.8 to 12.9 ms a step against 13.8 to 14.0, on Medium 24 pictures a second in place of 30. Two samples each. Not built in.
+- **`farWater=band`**: saves nothing here.
+
+## Strategies
+
+In the order I would take them. Each needs the owner's yes before it changes the owner's game.
+
+1. **A cheaper Rich water on Medium**, from 23 to about 13 ms. Being built (`claude/steady-30`).
+2. **Medium at a steady 30 on weaker machines.** Today "Auto" knows only 60: a machine that misses it falls to Low. A middle answer, "Medium at 30", fits this goal.
+3. **A guard that takes away the dear parts first.** At a slow sea it only makes the picture smaller. Taking the Rich parts away one by one would help more and look better.
+4. **The steep wall's drawing made cheaper** before it goes in, or left out on Medium and Low.
+5. **A way for computers without WebGPU.** They get the sea on the processor, five times too slow even on an M1. A smaller sea would work, but it changes the waves, so that is the owner's decision.
+6. **The sea's own step on slower processors.** On Low it takes 12.7 of the 16.7 ms there are, about 7 of them on the processor. A laptop with half the M1's speed would not keep real time on any level. To be measured next.
+
+## To repeat it
+
+```
+npx vite build --logLevel error
+node docs/research/m1-30fps-2026-12-25/bench.mjs <arms.json> <out.json> --places=ride --seconds=4 --warm=4
+node docs/research/m1-30fps-2026-12-25/price.mjs <arms.json> <out.json> --only=<arm> --place=ride
+```
+
+`quiet.mjs` runs one heavy command when nobody measures. The raw numbers are in `results/`.
