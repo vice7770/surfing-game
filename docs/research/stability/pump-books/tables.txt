@@ -1,0 +1,1246 @@
+## 1. Do the books close?
+
+B1along.jsonl: largest gap as a share of what was turned over, over all 75 rides: 0.0007
+B1down.jsonl: largest gap as a share of what was turned over, over all 51 rides: 0.0006
+B1snake.jsonl: largest gap as a share of what was turned over, over all 75 rides: 0.0038
+B1tall.jsonl: largest gap as a share of what was turned over, over all 54 rides: 0.0015
+B1weave.jsonl: largest gap as a share of what was turned over, over all 42 rides: 0.0035
+B4dry.jsonl: largest gap as a share of what was turned over, over all 44 rides: 0.0015
+B4slow.jsonl: largest gap as a share of what was turned over, over all 72 rides: 0.0017
+B4then.jsonl: largest gap as a share of what was turned over, over all 56 rides: 0.0021
+M5dry.jsonl: largest gap as a share of what was turned over, over all 77 rides: 0.004
+M5slow.jsonl: largest gap as a share of what was turned over, over all 126 rides: 0.0038
+M5then.jsonl: largest gap as a share of what was turned over, over all 98 rides: 0.0033
+
+## 2. One cycle by hand: Big 1, wave 8, 5.1 to 6.2 s
+
+B1along.jsonl wave 8: pb beside st, 5.1 to 6.2 s
+   tS  R2 | legs m  load  legs J | legs m  load  legs J | speed  height of the board
+ 5.10   0 | 0.500  1.06    0.0  | 0.666  0.87    0.0  |  6.70  6.40   0.407  0.522
+ 5.20   1 | 0.527  0.78   18.1  | 0.673  0.78    3.7  |  7.09  7.13   0.460  0.588
+ 5.30   1 | 0.540  0.65   23.8  | 0.676  0.84    3.1  |  6.93  7.23   0.490  0.628
+ 5.40   1 | 0.541  0.86   23.8  | 0.675  0.83    0.9  |  7.41  7.36   0.499  0.643
+ 5.50   1 | 0.543  0.86   23.0  | 0.669  0.90   -4.7  |  7.49  7.51   0.496  0.646
+ 5.60   1 | 0.544  0.95   22.1  | 0.665  0.94   -8.2  |  7.84  7.84   0.483  0.633
+ 5.70   0 | 0.535  0.69   17.3  | 0.660  0.92  -12.8  |  7.67  7.87   0.459  0.611
+ 5.80   0 | 0.507  0.81    3.1  | 0.656  1.00  -14.6  |  8.09  8.33   0.420  0.577
+ 5.90   0 | 0.481  1.10  -15.3  | 0.655  0.94  -14.8  |  8.67  8.35   0.356  0.528
+ 6.00   0 | 0.473  1.06  -21.8  | 0.655  0.83  -14.1  |  8.98  8.60   0.283  0.463
+ 6.10   0 | 0.473  1.02  -20.5  | 0.656  0.89  -13.4  |  9.10  9.16   0.214  0.378
+ 6.20   0 | 0.474  1.00  -19.1  | 0.656  0.93  -12.7  |  9.14  9.53   0.140  0.283
+J, seen from the crest            pb        st difference
+shorten                        -45.8    -19.5    -26.3
+stretch                         26.6      6.8    +19.9
+legs                           -19.1    -12.7     -6.4
+pressure                        24.2     15.1     +9.1
+buoyancy                         1.7      0.7     +0.9
+friction                       -91.5    -83.3     -8.2
+fins                           -60.8    -61.4     +0.6
+radiation                        5.8      6.8     -1.0
+addedMass                       -2.1      1.4     -3.5
+hand                             0.0      0.0     +0.0
+crest changes pace              -5.3     -5.9     +0.5
+gain                          -141.9   -135.3     -6.6
+speed                           26.4    -14.6    +40.9
+height                        -168.3   -120.7    -47.6
+head, m/s: -0.765 | speed past the crest 5.47
+
+## 3. Cycles that really close, along the face
+
+B1along
+('B1', 1) 17 closed cycles, starting at 5.50 5.55 5.60 5.65 5.70 5.75 6.15 6.20 6.25 6.70 6.75 6.80 6.85 7.25 7.30 7.35 7.40
+('B1', 8) 27 closed cycles, starting at 4.80 7.10 7.25 7.30 7.50 7.55 7.70 7.75 7.80 7.85 7.90 7.95 8.00 8.05 8.10 8.15 8.20 8.25 8.30 8.35 8.40 8.45 8.50 8.55 
+pb beside st, 1.1 s a cycle, 2 waves; J a cycle:   pump   steady   difference
+   legs               2.4     -0.7     +3.2
+   pressure         170.6    103.4    +67.2
+   friction        -207.5   -201.7     -5.8
+   fins             -79.0    -86.1     +7.1
+   radiation          3.7      6.4     -2.6
+   buoyancy           4.9      4.4     +0.5
+   addedMass         -0.4      1.0     -1.4
+   froth              0.0      0.0     +0.0
+   body in water    -12.1      0.0    -12.1
+   crest pace       -39.0     23.7    -62.6
+   sum             -158.2   -151.2     -6.9
+   gain            -153.0   -151.3     -1.7
+   speed             70.5     88.3    -17.9
+   height          -223.4   -239.7    +16.2
+   turned over      482.0    418.5    +63.5
+   stroke 10.9 cm (steady 0.4); 9.12 m/s (steady 9.13); gain a cycle -0.002 m/s at the speed of the ride
+('B1', 1) 3 closed cycles, starting at 6.55 6.60 6.65
+('B1', 8) 11 closed cycles, starting at 4.70 4.75 7.20 7.25 7.30 7.35 7.45 7.50 7.55 7.75 7.80
+pa beside st, 1.3 s a cycle, 2 waves; J a cycle:   pump   steady   difference
+   legs               8.8     -2.1    +11.0
+   pressure         261.6    140.3   +121.3
+   friction        -278.8   -268.8    -10.0
+   fins            -117.2   -120.6     +3.4
+   radiation         -0.5      3.7     -4.2
+   buoyancy           5.6      5.6     +0.0
+   addedMass         -2.8     -0.2     -2.6
+   froth              0.0      0.0     +0.0
+   body in water      0.0      0.0     +0.0
+   crest pace       -42.5     16.8    -59.4
+   sum             -167.8   -226.1    +58.2
+   gain            -168.0   -226.3    +58.2
+   speed            226.3    246.5    -20.2
+   height          -394.4   -472.8    +78.4
+   turned over      717.2    581.6   +135.6
+   stroke 10.5 cm (steady 0.7); 9.65 m/s (steady 9.72); gain a cycle +0.079 m/s at the speed of the ride
+('B1', 1) 10 closed cycles, starting at 5.85 5.90 6.25 6.90 6.95 7.00 7.60 8.10 8.35 8.45
+('B1', 8) 8 closed cycles, starting at 7.40 7.65 8.05 8.35 8.40 8.45 9.05 9.10
+pc beside st, 0.7 s a cycle, 2 waves; J a cycle:   pump   steady   difference
+   legs              14.6      1.7    +12.9
+   pressure         178.9    117.2    +61.7
+   friction        -130.7   -138.6     +7.9
+   fins             -51.8    -60.2     +8.4
+   radiation         -2.2      2.9     -5.2
+   buoyancy           3.4      3.5     -0.0
+   addedMass         -3.0     -0.2     -2.8
+   froth              0.0      0.0     +0.0
+   body in water    -16.0      0.0    -16.0
+   crest pace         5.2      2.0     +3.2
+   sum               -4.8    -74.4    +69.5
+   gain               1.3    -74.4    +75.7
+   speed            102.3     48.9    +53.4
+   height          -101.0   -123.3    +22.3
+   turned over      436.7    337.7    +98.9
+   stroke 8.9 cm (steady 0.4); 9.01 m/s (steady 9.22); gain a cycle +0.109 m/s at the speed of the ride
+what the legs take and give back in such cycles:
+wave 1 17 cycles: shorter -77.4 J over 10.9 cm; longer +77.9 J over 10.9 cm
+wave 8 27 cycles: shorter -76.9 J over 10.9 cm; longer +81.3 J over 10.8 cm
+pb: shorter -77.2 J over 10.9 cm, longer +79.6 J over 10.8 cm; together +2.4 J
+wave 1 3 cycles: shorter -57.6 J over 10.0 cm; longer +64.6 J over 10.2 cm
+wave 8 11 cycles: shorter -81.8 J over 12.0 cm; longer +92.4 J over 12.0 cm
+pa: shorter -69.7 J over 11.0 cm, longer +78.5 J over 11.1 cm; together +8.8 J
+wave 1 10 cycles: shorter -51.4 J over 7.4 cm; longer +59.5 J over 7.5 cm
+wave 8 8 cycles: shorter -72.3 J over 10.3 cm; longer +93.5 J over 10.2 cm
+pc: shorter -61.9 J over 8.9 cm, longer +76.5 J over 8.9 cm; together +14.6 J
+
+## 3b. The legs once more by another way: load times change of length
+
+B1along pb: 59 cycles on waves [1, 8]: shorter -79 J, longer +81 J, together +2 J
+B1along pa: 36 cycles on waves [1, 8]: shorter -78 J, longer +83 J, together +5 J
+B1along pc: 46 cycles on waves [1, 8]: shorter -69 J, longer +80 J, together +11 J
+B1down pb: 172 cycles on waves [1, 3, 8]: shorter -83 J, longer +86 J, together +4 J
+B1tall tp0: 33 cycles on waves [1, 8]: shorter -177 J, longer +193 J, together +16 J
+B1tall tp1: 24 cycles on waves [1, 8]: shorter -189 J, longer +215 J, together +26 J
+B1tall tp2: 48 cycles on waves [1, 8]: shorter -178 J, longer +213 J, together +35 J
+B1tall tp3: 17 cycles on waves [1, 8]: shorter -176 J, longer +195 J, together +19 J
+
+## 4. Along the face over whole cycles, from 4 s on, beside L2 held (st) and R2 held (cr)
+
+B1along
+2 waves, from 4.0 to 6.2 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pb       cr
+gain             -159     -216     -250
+speed           -1173      +34      +35
+height           1014     -250     -285
+legs               -4      -65     -103
+drag             -137     -152     -146
+pressure           51     -126     -122
+buoyancy            2       +0       +0
+friction         -200       -6       -7
+fins              -21       -9       -8
+froth               0       +0       +0
+radiation          14       -8       -8
+addedMass           2       -4       -2
+hand,water          0       +0       -4
+head, m/s                -0.55    -0.64
+speed, m/s       9.20    +0.23    +0.24
+ahead, m          3.5     +0.7     +0.7
+2 waves, from 4.0 to 7.3 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pb       cr
+gain             -400     -113     -234
+speed            -800      +65      +25
+height            400     -178     -258
+legs              -13      +11      -75
+drag             -367     -120     -139
+pressure          125      -75     -106
+buoyancy            3       +1       +0
+friction         -413      -33      -38
+fins             -119       +4      +17
+froth               0       +0       +0
+radiation          18      -12      -10
+addedMass           4       -7       -4
+hand,water          0      -12      -40
+head, m/s                -0.24    -0.51
+speed, m/s      10.59    -0.07    -0.09
+ahead, m          6.2     +0.7     +0.8
+2 waves, from 4.0 to 8.4 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pb       cr
+gain             -725       +8     -110
+speed            -710      +35      -14
+height            -14      -27      -95
+legs              -10      +11      -72
+drag             -668      +32      -16
+pressure          308      +27      -40
+buoyancy            7       +2       +2
+friction         -758       -0       -5
+fins             -261      +26      +39
+froth               0       +0       +0
+radiation          19      -16      -10
+addedMass           3       -7       -4
+hand,water          0      -39      -68
+head, m/s                +0.01    -0.23
+speed, m/s       9.82    -0.49    -0.50
+ahead, m          9.2     +0.1     +0.3
+2 waves, from 4.0 to 6.6 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pa       cr
+gain             -195     -199     -247
+speed           -1016      +56      +39
+height            821     -255     -286
+legs               -5      -55     -100
+drag             -169     -149     -146
+pressure           95     -117     -122
+buoyancy            3       +1       +1
+friction         -254      -17      -14
+fins              -47       -3       +1
+froth               0       +0       +0
+radiation          17      -10       -9
+addedMass           3       -6       -3
+hand,water          0       +0       -8
+head, m/s                -0.47    -0.59
+speed, m/s       9.96    +0.20    +0.16
+ahead, m          4.2     +0.8     +0.7
+2 waves, from 4.0 to 7.9 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pa       cr
+gain             -597      -46     -213
+speed            -689      +31      -65
+height             92      -76     -148
+legs              -12      +10      -72
+drag             -562      -66     -136
+pressure          195      -43     -108
+buoyancy            5       +1       +1
+friction         -601      -26      -43
+fins             -195      +23      +26
+froth               0       +0       +0
+radiation          16      -14      -10
+addedMass           3       -9       -4
+hand,water          0      -43      -68
+head, m/s                -0.10    -0.44
+speed, m/s      10.43    -0.47    -0.42
+ahead, m          8.0     +0.5     +0.6
+2 waves, from 4.0 to 6.15 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pc       cr
+gain             -151     -225     -256
+speed           -1184      +23      +28
+height           1034     -247     -284
+legs               -4      -61     -103
+drag             -131     -164     -153
+pressure           49     -128     -129
+buoyancy            2       +0       -0
+friction         -195       -8       -7
+fins              -18      -17       -8
+froth               0       +0       +0
+radiation          14       -9       -8
+addedMass           2       -4       -2
+hand,water          0       +0       +0
+head, m/s                -0.59    -0.67
+speed, m/s       9.09    +0.22    +0.24
+ahead, m          3.4     +0.7     +0.7
+2 waves, from 4.0 to 7.6 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pc       cr
+gain             -481      -97     -247
+speed            -702      +17      -45
+height            221     -114     -202
+legs              -14      +21      -71
+drag             -478      -87     -128
+pressure          144      -40      -97
+buoyancy            3       +1       +1
+friction         -506      -24      -38
+fins             -155       +1      +19
+froth               0       +0       +0
+radiation          17      -17      -10
+addedMass           3       -8       -3
+hand,water          0      -12      -56
+head, m/s                -0.20    -0.52
+speed, m/s      10.59    -0.30    -0.26
+ahead, m          7.3     +0.5     +0.6
+2 waves, from 4.0 to 8.3 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account            st       pc       cr
+gain             -713      +68     -147
+speed            -710     +100      -44
+height             -3      -32     -103
+legs              -10      +31      -73
+drag             -646      +64      -39
+pressure          285      +78      -51
+buoyancy            7       +2       +2
+friction         -726       +6      -13
+fins             -247      +10      +37
+froth               0       +0       +0
+radiation          18      -20      -10
+addedMass           3      -12       -4
+hand,water          0      -12      -68
+head, m/s                +0.13    -0.31
+speed, m/s       9.98    -0.53    -0.50
+ahead, m          9.0     -0.1     +0.2
+
+## 5. Straight toward the beach over whole cycles, from 1 s on
+
+B1down
+3 waves, from 1.0 to 2.1 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pb       cr
+gain            -1016       +9      -73
+speed            -312       +7       -0
+height           -704       +3      -73
+legs               -8       +5      -84
+drag             -810       +2       +7
+pressure         -320       -2       +0
+buoyancy           -3       +1       +0
+friction         -355       +5       +6
+fins             -136       +2       +1
+froth               0       +0       +0
+radiation          -1       -2       -0
+addedMass           4       -2       -0
+hand,water          0       +0       +0
+head, m/s                +0.04    -0.28
+speed, m/s      10.67    -0.01    -0.01
+ahead, m         11.6     -0.0     -0.0
+3 waves, from 1.0 to 3.2 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pb       cr
+gain            -1318       -7      -72
+speed            -561       -9       +2
+height           -757       +2      -73
+legs                2       +3      -86
+drag            -1282       -2      +12
+pressure         -499       -9       +0
+buoyancy           -5       +1       +0
+friction         -570      +13      +11
+fins             -215       +4       +2
+froth               0       +0       +0
+radiation           1       -8       -0
+addedMass           6       -3       +0
+hand,water          0       +0       +0
+head, m/s                -0.03    -0.45
+speed, m/s       8.79    -0.04    +0.01
+ahead, m         15.0     -0.1     -0.0
+3 waves, from 1.0 to 4.3 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pb       cr
+gain            -1503       -6      -73
+speed            -783       -9       -0
+height           -720       +3      -73
+legs                2       +8      -86
+drag            -1471       +2      +11
+pressure         -584       -4       +0
+buoyancy           -3       +1       +0
+friction         -645      +14      +10
+fins             -246       +6       +1
+froth               0       +0       +0
+radiation           1      -11       -0
+addedMass           6       -4       -0
+hand,water          0       +0       +0
+head, m/s                -0.07    -1.05
+speed, m/s       6.85    -0.08    +0.02
+ahead, m         16.9     -0.2     -0.0
+3 waves, from 1.0 to 5.4 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pb       cr
+gain            -1365      +37      -76
+speed            -674      +33       -4
+height           -691       +3      -72
+legs                3      +17      -86
+drag            -1361      +28       +9
+pressure         -488      +26       -2
+buoyancy            0       +1       +0
+friction         -638      +13      +10
+fins             -244       +6       +1
+froth               0       +0       +0
+radiation           2      -14       +0
+addedMass           6       -4       -0
+hand,water          0       +0       +0
+head, m/s                +0.23    -0.66
+speed, m/s       4.69    -0.21    +0.03
+ahead, m         16.0     -0.4     -0.0
+3 waves, from 1.0 to 2.3 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pa       cr
+gain            -1199      -11      -73
+speed            -466       -4       +2
+height           -733       -7      -75
+legs               -3       -6      -85
+drag             -921      -11       +8
+pressure         -370      -19       -0
+buoyancy           -5       +0       +0
+friction         -400       +7       +7
+fins             -152       +1       +1
+froth               0       +0       +0
+radiation           1       -1       -0
+addedMass           5       +0       -0
+hand,water          0       +0       +0
+head, m/s                -0.05    -0.56
+speed, m/s      10.35    -0.04    +0.00
+ahead, m         11.9     -0.0     -0.0
+3 waves, from 1.0 to 3.6 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pa       cr
+gain            -1459      -25      -72
+speed            -711      -11       +1
+height           -748      -14      -74
+legs                2       -3      -86
+drag            -1382      -26      +11
+pressure         -540      -32       -1
+buoyancy           -5       +0       +0
+friction         -612      +19      +10
+fins             -232       +3       +2
+froth               0       +0       +0
+radiation           1      -10       -0
+addedMass           6       -5       +0
+hand,water          0       +0       +0
+head, m/s                -0.22    -0.72
+speed, m/s       8.10    -0.14    +0.01
+ahead, m         15.8     -0.1     -0.0
+3 waves, from 1.0 to 4.9 s after the stand, seen from the crest; J, the others as the difference to st [(('B1', 1), 2.55, 73.0), (('B1', 3), 2.55, 73.0)]
+account            st       pa       cr
+gain            -1510       -0      -73
+speed            -809      +28       -1
+height           -701      -29      -73
+legs                2      +16      -86
+drag            -1472      -22      +10
+pressure         -580      -16       -0
+buoyancy           -2       -1       +0
+friction         -650      +20       +9
+fins             -248       +4       +1
+froth               0       +0       +0
+radiation           2      -21       -0
+addedMass           6       -9       -0
+hand,water          0       +0       +0
+head, m/s                -0.05    -0.68
+speed, m/s       5.73    -0.34    +0.02
+ahead, m         16.8     -0.2     -0.0
+('B1', 1) 51 closed cycles, starting at 1.75 1.80 2.00 2.05 2.10 2.15 2.20 2.25 2.30 2.35 2.40 2.45 2.50 2.55 2.60 2.65 2.70 2.75 2.80 2.85 2.90 2.95 3.00 3.05 
+('B1', 3) 42 closed cycles, starting at 2.25 2.30 2.45 2.50 2.55 2.60 2.65 2.70 2.75 2.80 2.85 2.90 2.95 3.00 3.05 3.10 3.15 3.20 3.25 3.30 3.35 3.40 3.45 3.50 
+('B1', 8) 54 closed cycles, starting at 1.65 1.70 1.75 1.80 1.95 2.00 2.05 2.10 2.15 2.20 2.25 2.30 2.35 2.40 2.45 2.50 2.55 2.60 2.65 2.70 2.75 2.80 2.85 2.90 
+pb beside st, 1.1 s a cycle, 3 waves; J a cycle:   pump   steady   difference
+   legs               6.7      1.6     +5.1
+   pressure         -62.8    -70.3     +7.6
+   friction         -92.9    -96.3     +3.4
+   fins             -35.2    -37.0     +1.8
+   radiation         -3.1      0.2     -3.3
+   buoyancy           1.8      2.0     -0.2
+   addedMass         -1.1     -0.0     -1.1
+   froth              0.0      0.0     +0.0
+   body in water      0.0      0.0     +0.0
+   crest pace        37.4     40.1     -2.7
+   sum             -149.3   -159.9    +10.6
+   gain            -149.2   -159.9    +10.6
+   speed           -162.9   -176.5    +13.6
+   height            13.7     16.6     -2.9
+   turned over      243.6    235.0     +8.6
+   stroke 11.1 cm (steady 0.2); 7.74 m/s (steady 7.82); gain a cycle +0.018 m/s at the speed of the ride
+('B1', 1) 41 closed cycles, starting at 1.70 1.75 1.80 2.05 2.10 2.15 2.20 2.25 2.30 2.35 2.40 2.45 2.50 2.55 2.60 2.65 2.70 2.75 2.80 2.95 3.00 3.05 3.25 3.30 
+('B1', 3) 26 closed cycles, starting at 2.25 2.30 2.45 2.50 2.55 2.60 2.65 2.70 2.95 3.20 3.25 3.45 3.50 3.55 3.60 3.65 3.70 3.75 3.80 3.85 3.90 3.95 4.00 4.05 
+('B1', 8) 38 closed cycles, starting at 1.60 1.65 1.70 2.05 2.10 2.15 2.20 2.25 2.30 2.35 2.45 2.50 2.55 2.60 2.65 2.70 2.75 3.00 3.25 3.30 3.35 3.40 3.45 3.50 
+pa beside st, 1.3 s a cycle, 3 waves; J a cycle:   pump   steady   difference
+   legs              16.8      2.1    +14.8
+   pressure         -79.5    -76.0     -3.5
+   friction        -101.3   -108.2     +6.9
+   fins             -39.4    -41.4     +2.0
+   radiation        -10.0      0.3    -10.2
+   buoyancy           2.3      2.3     +0.0
+   addedMass         -4.6     -0.0     -4.6
+   froth              0.0      0.0     +0.0
+   body in water     -0.0      0.0     -0.0
+   crest pace        66.5     64.9     +1.6
+   sum             -149.2   -156.1     +6.9
+   gain            -149.2   -156.1     +6.9
+   speed           -163.8   -174.5    +10.7
+   height            14.6     18.4     -3.8
+   turned over      283.5    258.0    +25.6
+   stroke 10.8 cm (steady 0.2); 7.63 m/s (steady 7.75); gain a cycle +0.012 m/s at the speed of the ride
+wave 1 54 cycles: shorter -77.7 J over 11.0 cm; longer +84.1 J over 11.1 cm
+wave 3 48 cycles: shorter -79.1 J over 11.2 cm; longer +85.0 J over 11.2 cm
+wave 8 55 cycles: shorter -77.0 J over 11.1 cm; longer +84.1 J over 11.1 cm
+pb: shorter -77.9 J over 11.1 cm, longer +84.4 J over 11.1 cm; together +6.5 J
+
+## 6. One press at a time
+
+B1along
+wave       press at  ahead   load down, up    head after 1.2, 2, 3 s    legs J
+('B1', 1)   3.0   10.2    1.08  1.10     -0.34  -0.43  -0.35    -16
+('B1', 1)   3.3    9.6    1.07  1.15     -0.24  -0.19  -0.16     +3
+('B1', 1)   3.6    8.8    1.11  1.18     -0.98  -0.60  -0.49     -7
+('B1', 1)   3.9    7.7    1.16  1.03     -0.68  -0.38  -0.34    -10
+('B1', 1)   4.2    6.5    1.17  0.77     -0.21  -0.14  -0.16     -6
+('B1', 1)   4.5    5.1    0.96  0.94     -0.14  -0.12  -0.12     +9
+('B1', 1)   4.8    3.9    0.79  0.97     -0.07  -0.06  -0.04     +6
+('B1', 1)   5.1    3.1    0.96  0.95     -0.04  -0.03  -0.01     +3
+('B1', 1)   5.4    2.6    0.97  0.97     -0.03  -0.01  -0.01     +5
+('B1', 1)   5.7    2.4    0.96  0.94     -0.02  -0.01  -0.03     +3
+('B1', 1)   6.0    2.3    0.97  0.92     -0.02  -0.00  +0.00     +3
+('B1', 1)   6.3    2.5    0.93  0.90     -0.27  -0.09  -0.13    +27
+('B1', 1)   6.6    2.8    0.91  0.95     -0.18  -0.12  +0.26    +31
+('B1', 1)   6.9    3.4    0.92  1.04     -0.05  -0.05  +0.11    +13
+('B1', 1)   7.2    4.3    0.97  1.14     -0.09  -0.06    -      +10
+('B1', 1)   7.5    5.3    1.07  1.14     -0.04  -0.06    -       +0
+('B1', 1)   7.8    6.5    1.13  1.16     -0.17  +0.05    -       +4
+('B1', 1)   8.1    7.7    1.15  1.12     -0.09    -      -   
+('B1', 1)   8.4    8.8    1.15  1.06     -0.30    -      -   
+('B1', 1)   8.7   10.3    1.11  0.95     -0.14    -      -   
+('B1', 8)   3.0   10.5    1.07  1.09     -0.16  -0.15  -0.17     +1
+('B1', 8)   3.3    9.9    1.06  1.08     +0.03  +0.00  +0.04     -1
+('B1', 8)   3.6    9.1    1.09  1.17     +0.16  +0.22  +0.13    +12
+('B1', 8)   3.9    8.1    1.09  1.15     -0.85  -0.78  -0.19     -9
+('B1', 8)   4.2    7.1    1.18  0.98     -0.15  -0.13  +0.05     -8
+('B1', 8)   4.5    5.9    1.13  0.83     -0.26  -0.05  +0.08     -6
+('B1', 8)   4.8    4.8    0.93  0.87     -0.12  -0.07  +0.02    +11
+('B1', 8)   5.1    4.0    0.82  0.95     -0.01  +0.01  -0.01     +8
+('B1', 8)   5.4    3.8    0.90  0.89     -0.31  -0.06  +0.01    +28
+('B1', 8)   5.7    3.9    0.93  1.05     -0.08  +0.12  -0.07    +33
+('B1', 8)   6.0    4.2    0.91  1.05     -0.04  -0.04  -0.04     +5
+('B1', 8)   6.3    4.9    1.07  1.06     -0.08  -0.05  -0.03     +6
+('B1', 8)   6.6    5.7    1.03  1.11     -0.21  -0.14  -0.10     +1
+('B1', 8)   6.9    6.5    1.11  1.15     -0.11  -0.05  -0.05     +6
+('B1', 8)   7.2    7.5    1.09  1.04     -0.10  -0.07    -       -1
+('B1', 8)   7.5    8.4    1.12  1.02     -0.06  -0.07    -       +2
+('B1', 8)   7.8    9.0    1.03  1.03     +0.01  +0.03    -       +6
+('B1', 8)   8.1    9.3    1.02  1.01     +0.02    -      -   
+('B1', 8)   8.4    9.6    1.03  1.00     -0.01    -      -   
+('B1', 8)   8.7    9.3    1.00  1.09     +0.03    -      -   
+34 presses; middle head after 2 s: -0.06 | better than without on 6 | legs J mean 5 | correlation of the head with (load up - load down): 0.05 , of the legs' work with it: 0.35
+B1down
+wave       press at  ahead   load down, up    head after 1.2, 2, 3 s    legs J
+('B1', 1)   0.6    4.7    0.96  1.13     +0.01  +0.01  +0.01     +7
+('B1', 1)   0.9    5.7    1.05  1.14     -0.04  -0.01  -0.02     +5
+('B1', 1)   1.2    6.9    1.14  1.07     -0.05  -0.03  -0.16     +1
+('B1', 1)   1.5    8.3    1.12  1.05     -0.06  -0.06  +0.04     +1
+('B1', 1)   1.8    9.7    1.06  1.03     -0.05  -0.08  +0.02     +4
+('B1', 1)   2.1   10.9    1.04  1.01     -0.04  -0.11  +0.10     +3
+('B1', 1)   2.4   12.1    1.03  1.03     -0.06  -0.08  +0.08     +5
+('B1', 1)   2.7   13.1    1.01  1.00     -0.04  -0.07  +0.13     +6
+('B1', 1)   3.0   13.9    1.04  1.03     -0.16  +0.03  +0.07     +7
+('B1', 1)   3.3   14.6    1.00  1.02     -0.04  +0.01  +0.15     +8
+('B1', 1)   3.6   15.2    1.03  1.02     -0.06  +0.22  +0.12     +9
+('B1', 1)   3.9   16.0    1.02  1.02     +0.04  +0.33  -0.10    +13
+('B1', 3)   0.6    6.4    0.93  0.69     -0.01  +0.02  -0.00    +10
+('B1', 3)   0.9    7.6    0.72  1.06     +0.07  -0.00  -0.00     +2
+('B1', 3)   1.2    8.8    0.75  1.28     -0.21  +0.02  -0.02    +31
+('B1', 3)   1.5   10.1    1.14  1.17     -0.18  -0.09  -0.13     +1
+('B1', 3)   1.8   11.5    1.29  1.04     -0.06  -0.02  -0.05     -6
+('B1', 3)   2.1   12.3    1.11  1.05     -0.07  -0.01  -0.03     +2
+('B1', 3)   2.4   11.7    1.05  1.02     -0.06  -0.07  +0.04     +2
+('B1', 3)   2.7   13.5    1.05  1.00     -0.07  -0.04  +0.08     +3
+('B1', 3)   3.0   14.9    1.00  1.01     -0.07  +0.02  +0.06     +7
+('B1', 3)   3.3   15.9    1.01  1.02     -0.08  +0.02  +0.08     +6
+('B1', 3)   3.6   16.6    1.02  1.02     -0.07  +0.06  +0.14     +5
+('B1', 3)   3.9   17.1    1.02  1.01     -0.07  +0.05  +0.11     +6
+('B1', 8)   0.6    4.3    1.02  1.23     -0.04  +0.02  -0.01     -4
+('B1', 8)   0.9    5.7    1.26  1.06     -0.05  -0.02  -0.07     -5
+('B1', 8)   1.2    7.3    1.18  1.05     -0.02  -0.02  -0.10     +1
+('B1', 8)   1.5    8.8    1.05  1.06     -0.05  -0.00  -0.09     +5
+('B1', 8)   1.8   10.2    1.05  1.03     -0.06  -0.09  -0.12     +3
+('B1', 8)   2.1   11.5    1.05  1.02     -0.06  -0.10  +0.03     +3
+('B1', 8)   2.4   12.7    1.03  1.01     -0.08  -0.09  +0.04     +5
+('B1', 8)   2.7   13.7    1.01  1.03     -0.16  -0.09  +0.09     +7
+('B1', 8)   3.0   14.6    1.02  1.02     -0.05  +0.03  +0.11     +5
+('B1', 8)   3.3   15.2    1.03  1.01     -0.06  +0.06  +0.21     +6
+('B1', 8)   3.6   15.5    1.02  1.00     -0.08  +0.11  +0.02     +9
+('B1', 8)   3.9   15.8    1.01  1.01     +0.03  +0.25  -0.21    +15
+36 presses; middle head after 2 s: -0.0 | better than without on 16 | legs J mean 5 | correlation of the head with (load up - load down): 0.07 , of the legs' work with it: 0.53
+
+## 6b. What one press costs the balance
+
+B1along
+40 presses on 2 waves
+the most the body leans while it lasts, deg
+   5 to 10:   1 presses; lowest reserve without 0.53, with 0.38, middle change -0.15; more than 0.10 lower on 1; falls within 2 s 0
+  10 to 15:  15 presses; lowest reserve without 0.49, with 0.35, middle change -0.16; more than 0.10 lower on 14; falls within 2 s 0
+  15 to 20:  11 presses; lowest reserve without 0.48, with 0.36, middle change -0.16; more than 0.10 lower on 10; falls within 2 s 0
+  20 to 25:   8 presses; lowest reserve without 0.47, with 0.36, middle change -0.15; more than 0.10 lower on 6; falls within 2 s 0
+  25 to 35:   5 presses; lowest reserve without 0.48, with 0.41, middle change -0.09; more than 0.10 lower on 2; falls within 2 s 0
+s after the stand
+   3 to  4:   8 presses; lowest reserve without 0.47, with 0.36, middle change -0.11; more than 0.10 lower on 7; falls within 2 s 0
+   4 to  5:   6 presses; lowest reserve without 0.49, with 0.39, middle change -0.09; more than 0.10 lower on 2; falls within 2 s 0
+   5 to  6:   6 presses; lowest reserve without 0.54, with 0.39, middle change -0.16; more than 0.10 lower on 5; falls within 2 s 0
+   6 to  7:   8 presses; lowest reserve without 0.47, with 0.36, middle change -0.14; more than 0.10 lower on 8; falls within 2 s 0
+   7 to  8:   6 presses; lowest reserve without 0.48, with 0.29, middle change -0.20; more than 0.10 lower on 6; falls within 2 s 0
+   8 to  9:   6 presses; lowest reserve without 0.49, with 0.36, middle change -0.15; more than 0.10 lower on 5; falls within 2 s 0
+B1down
+36 presses on 3 waves
+the most the body leans while it lasts, deg
+   0 to  5:  36 presses; lowest reserve without 0.53, with 0.32, middle change -0.20; more than 0.10 lower on 31; falls within 2 s 0
+s after the stand
+   0 to  1:   6 presses; lowest reserve without 0.42, with 0.37, middle change -0.07; more than 0.10 lower on 1; falls within 2 s 0
+   1 to  2:   9 presses; lowest reserve without 0.48, with 0.28, middle change -0.21; more than 0.10 lower on 9; falls within 2 s 0
+   2 to  3:   9 presses; lowest reserve without 0.53, with 0.32, middle change -0.21; more than 0.10 lower on 9; falls within 2 s 0
+   3 to  4:  12 presses; lowest reserve without 0.55, with 0.35, middle change -0.20; more than 0.10 lower on 12; falls within 2 s 0
+
+after the first turn (Big 19 to 30):
+318 presses after the turn on 48 waves; the surfer falls before the next one in 116
+how far the body leans when the press begins
+  0 to 5 deg                           45 presses, falls  16 ( 36 in 100), lowest reserve 0.16 | without a press, same state:    5, falls   0 (  0), 0.50
+  5 to 10 deg                          75 presses, falls  24 ( 32 in 100), lowest reserve 0.24 | without a press, same state:   49, falls   3 (  6), 0.33
+  10 to 15 deg                        120 presses, falls  24 ( 20 in 100), lowest reserve 0.24 | without a press, same state:  112, falls  19 ( 17), 0.27
+  15 to 20 deg                         26 presses, falls  13 ( 50 in 100), lowest reserve 0.04 | without a press, same state:   14, falls   1 (  7), 0.48
+  20 to 30 deg                         27 presses, falls  18 ( 67 in 100), lowest reserve 0.00 | without a press, same state:   11, falls   6 ( 55), 0.00
+  30 to 90 deg                         25 presses, falls  21 ( 84 in 100), lowest reserve 0.00 | without a press, same state:    5, falls   3 ( 60), 0.00
+and the stick in the second after it
+  0 to 10 deg, stick over             120 presses, falls  40 ( 33 in 100), lowest reserve 0.20 | without a press, same state:   54, falls   3 (  6), 0.34
+  10 to 20 deg, stick over            146 presses, falls  37 ( 25 in 100), lowest reserve 0.23 | without a press, same state:  126, falls  20 ( 16), 0.27
+  20 to 90 deg, stick over             52 presses, falls  39 ( 75 in 100), lowest reserve 0.00 | without a press, same state:   16, falls   9 ( 56), 0.00
+seconds since the stick was let go
+  0.5 to 1 s                          137 presses, falls  16 ( 12 in 100), lowest reserve 0.26 | without a press, same state:  137, falls  14 ( 10), 0.28
+  2 to 3 s                            122 presses, falls  76 ( 62 in 100), lowest reserve 0.04 | without a press, same state:   44, falls  11 ( 25), 0.26
+  3 to 4 s                             47 presses, falls  22 ( 47 in 100), lowest reserve 0.00 | without a press, same state:   12, falls   7 ( 58), 0.00
+  4 to 6 s                             12 presses, falls   2 ( 17 in 100), lowest reserve 0.38 | without a press, same state:    3, falls   0 (  0), 0.47
+how fast
+  0 to 4 m/s                           20 presses, falls  17 ( 85 in 100), lowest reserve 0.00 | without a press, same state:    8, falls   7 ( 88), 0.04
+  4 to 5 m/s                           18 presses, falls  15 ( 83 in 100), lowest reserve 0.00 | without a press, same state:   11, falls  10 ( 91), 0.00
+  5 to 6 m/s                           50 presses, falls  33 ( 66 in 100), lowest reserve 0.00 | without a press, same state:   29, falls  13 ( 45), 0.15
+  6 to 8 m/s                          176 presses, falls  35 ( 20 in 100), lowest reserve 0.25 | without a press, same state:  118, falls   2 (  2), 0.33
+  8 to 20 m/s                          54 presses, falls  16 ( 30 in 100), lowest reserve 0.23 | without a press, same state:   30, falls   0 (  0), 0.27
+how fast, body within 10 deg of upright and the stick in the middle
+
+## 7. The first turn at the same angle
+
+Medium 1 to 3
+16 waves in the files
+r2-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     15 |  1.33   8.09   8.03  -0.56   32 | -0.05  -0.14 (9)  -0.18 (10)  +0.02   -0.2  -0.11 (9 of 15, 0.607)
+   30     14 |  1.62   8.04   8.15  -0.63   32 | -0.05  -0.19 (11)  -0.20 (11)  +0.01   -0.1  -0.18 (11 of 14, 0.057)
+   40     13 |  1.84   7.72   7.89  -0.66   35 | -0.02  -0.20 (11)  -0.22 (11)  -0.01   -0.1  -0.21 (11 of 13, 0.022)
+   50     13 |  2.08   7.39   7.55  -0.66   36 | -0.01  -0.39 (12)  -0.42 (12)  +0.01   -0.1  -0.38 (12 of 13, 0.003)
+   60     12 |  2.19   7.36   7.56  -0.71   34 | +0.09  -0.54 (12)  -0.59 (12)  +0.03   -0.4  -0.50 (12 of 12, 0.000)
+   70     11 |  2.31   6.96   7.12  -0.67   30 | +0.09  -0.64 (11)  -0.69 (11)  +0.04   -0.4  -0.57 (11 of 11, 0.001)
+   80      6 |  2.23   6.35   6.53  -0.55   27 | +0.02  -0.56 (6)  -0.58 (6)  +0.03   -0.4  -0.51 (6 of 6, 0.031)
+p3i-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     15 |  1.33   8.09   8.03  -0.56   32 | -0.10  +0.04 (5)  -0.02 (6)  +0.02   -0.2  +0.07 (4 of 15, 0.118)
+   30     15 |  1.61   7.77   7.81  -0.60   32 | -0.17  -0.01 (8)  -0.06 (8)  +0.02   -0.3  +0.02 (7 of 15, 1.000)
+   40     13 |  1.84   7.72   7.89  -0.66   35 | -0.17  +0.06 (6)  +0.03 (7)  +0.01   -0.2  +0.07 (6 of 13, 1.000)
+   50     13 |  2.08   7.39   7.55  -0.66   36 | -0.19  -0.09 (8)  -0.13 (8)  +0.03   -0.2  -0.06 (7 of 13, 1.000)
+   60     12 |  2.19   7.36   7.56  -0.71   34 | -0.08  -0.20 (8)  -0.25 (8)  +0.05   -0.4  -0.14 (6 of 12, 1.000)
+   70     12 |  2.35   6.99   7.14  -0.68   29 | -0.02  -0.42 (8)  -0.47 (8)  +0.09   -0.6  -0.27 (8 of 12, 0.388)
+   80      6 |  2.23   6.35   6.53  -0.55   27 | -0.12  +0.02 (2)  +0.01 (3)  -0.01   -0.1  +0.01 (2 of 6, 0.688)
+Big 1 to 3
+13 waves in the files
+r2-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      9 |  1.69  10.63  10.68  -1.44   31 | -0.16  -0.21 (7)  -0.29 (7)  +0.07   -0.6  -0.15 (7 of 9, 0.180)
+   30      8 |  2.11  10.53  10.91  -1.63   35 | -0.20  -0.06 (4)  -0.16 (6)  +0.05   -0.8  -0.00 (4 of 8, 1.000)
+   40      8 |  2.47   9.94  10.36  -1.63   37 | -0.22  +0.03 (1)  -0.06 (3)  +0.06   -0.9  +0.10 (1 of 8, 0.070)
+   50      7 |  2.64   9.56  10.05  -1.68   39 | -0.20  +0.21 (2)  +0.20 (2)  +0.00   -0.6  +0.21 (2 of 7, 0.453)
+   60      7 |  2.86   9.17   9.55  -1.67   38 | -0.21  +0.13 (1)  +0.12 (1)  -0.00   -0.6  +0.12 (2 of 7, 0.453)
+   70      7 |  3.06   8.54   8.81  -1.66   30 | -0.21  +0.07 (2)  +0.05 (2)  +0.01   -0.6  +0.07 (2 of 7, 0.453)
+   80      3 |  2.95   7.90   8.18  -1.51   23 | -0.24  +0.27 (1)  +0.27 (1)  -0.02   -0.4  +0.23 (1 of 3, 1.000)
+p3i-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      9 |  1.69  10.63  10.68  -1.44   31 | -0.20  -0.17 (6)  -0.26 (7)  +0.07   -0.6  -0.10 (7 of 9, 0.180)
+   30      7 |  2.10  10.42  10.78  -1.61   35 | -0.27  +0.04 (3)  -0.05 (4)  +0.07   -1.0  +0.11 (2 of 7, 0.453)
+   40      6 |  2.50   9.84  10.03  -1.60   37 | -0.25  -0.02 (1)  -0.09 (2)  +0.08   -1.0  +0.08 (1 of 6, 0.219)
+   50      5 |  2.61   9.53   9.83  -1.68   39 | -0.11  +0.24 (0)  +0.27 (0)  -0.01   -0.4  +0.23 (0 of 5, 0.062)
+   60      5 |  2.83   9.07   9.28  -1.67   38 | -0.13  +0.30 (0)  +0.33 (1)  -0.02   -0.4  +0.28 (0 of 5, 0.062)
+   70      5 |  3.03   8.47   8.60  -1.66   31 | -0.14  +0.16 (2)  +0.18 (2)  -0.01   -0.3  +0.14 (2 of 5, 1.000)
+Big 19 to 30, stick at 0.2 s
+53 waves in the files
+r2-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     46 |  1.80  10.77  10.74  -1.41   33 | -0.20  -0.36 (34)  -0.62 (39)  +0.17   -0.8  -0.18 (32 of 46, 0.007)
+   30     45 |  2.17  10.30  10.48  -1.48   35 | -0.16  -0.33 (31)  -0.55 (33)  +0.14   -0.8  -0.18 (31 of 45, 0.016)
+   40     43 |  2.47   9.87  10.14  -1.50   37 | -0.12  -0.30 (27)  -0.44 (28)  +0.09   -0.8  -0.20 (26 of 43, 0.222)
+   50     40 |  2.67   9.32   9.55  -1.45   38 | -0.06  -0.21 (21)  -0.29 (21)  +0.04   -0.6  -0.16 (21 of 40, 0.875)
+   60     36 |  2.80   8.88   9.09  -1.41   36 | -0.04  -0.27 (19)  -0.31 (21)  +0.01   -0.5  -0.26 (22 of 36, 0.175)
+   70     25 |  2.93   8.33   8.55  -1.44   32 | -0.10  -0.11 (12)  -0.13 (13)  -0.00   -0.5  -0.12 (13 of 25, 1.000)
+   80     15 |  2.71   7.55   7.64  -1.17   26 | -0.12  -0.02 (6)  -0.01 (6)  -0.03   -0.3  -0.06 (6 of 15, 0.607)
+p3i-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     45 |  1.78  10.60  10.50  -1.34   33 | -0.24  -0.36 (29)  -0.63 (39)  +0.18   -0.8  -0.16 (25 of 45, 0.551)
+   30     41 |  2.09  10.21  10.35  -1.40   35 | -0.25  -0.11 (16)  -0.33 (22)  +0.13   -0.9  +0.03 (15 of 41, 0.117)
+   40     39 |  2.39   9.65   9.84  -1.37   37 | -0.19  -0.08 (15)  -0.25 (18)  +0.12   -0.9  +0.07 (11 of 39, 0.014)
+   50     36 |  2.64   9.22   9.43  -1.38   38 | -0.16  +0.11 (8)  -0.02 (11)  +0.08   -0.8  +0.20 (6 of 36, 0.000)
+   60     34 |  2.78   8.85   9.02  -1.36   36 | -0.11  +0.06 (11)  -0.01 (15)  +0.03   -0.5  +0.09 (11 of 34, 0.058)
+   70     22 |  2.82   8.25   8.44  -1.32   32 | -0.11  +0.06 (9)  +0.03 (11)  -0.01   -0.4  +0.05 (11 of 22, 1.000)
+   80     12 |  2.61   7.45   7.54  -1.04   27 | -0.08  -0.08 (7)  -0.10 (8)  -0.03   -0.5  -0.12 (8 of 12, 0.388)
+Big 19 to 30, 1.0 s
+53 waves in the files
+r2-1 against l2-1
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     45 |  2.17  10.39  10.57  -1.46   36 | -0.12  -0.09 (21)  -0.20 (25)  +0.06   -0.5  -0.03 (19 of 45, 0.542)
+   30     42 |  2.48   9.89  10.19  -1.48   38 | -0.13  -0.01 (16)  -0.09 (17)  +0.04   -0.5  +0.04 (16 of 42, 0.164)
+   40     42 |  2.77   9.31   9.64  -1.48   39 | -0.11  -0.02 (13)  -0.07 (14)  +0.03   -0.6  +0.02 (14 of 42, 0.060)
+   50     39 |  2.95   8.75   9.06  -1.45   39 | -0.12  +0.02 (15)  -0.00 (14)  +0.01   -0.5  +0.03 (14 of 39, 0.188)
+   60     36 |  3.08   8.26   8.53  -1.42   37 | -0.13  +0.04 (13)  +0.03 (13)  -0.00   -0.4  +0.04 (14 of 36, 0.243)
+   70     34 |  3.25   7.71   7.95  -1.41   32 | -0.13  -0.06 (16)  -0.08 (16)  +0.01   -0.4  -0.06 (16 of 34, 0.864)
+   80     16 |  3.15   6.76   6.92  -1.26   28 | -0.17  +0.26 (1)  +0.27 (1)  -0.03   -0.3  +0.21 (2 of 16, 0.004)
+p3i-1 against l2-1
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     33 |  2.15  10.05  10.13  -1.31   37 | -0.01  -0.11 (22)  -0.14 (22)  +0.03   -0.1  -0.07 (20 of 33, 0.215)
+   30     32 |  2.42   9.51   9.68  -1.31   38 | -0.00  -0.07 (20)  -0.10 (19)  +0.02   -0.1  -0.05 (18 of 32, 0.473)
+   40     32 |  2.69   8.93   9.14  -1.30   39 | -0.03  -0.07 (20)  -0.10 (21)  +0.02   -0.2  -0.05 (20 of 32, 0.215)
+   50     29 |  2.85   8.49   8.72  -1.29   39 | -0.04  +0.07 (10)  +0.05 (12)  +0.01   -0.1  +0.09 (10 of 29, 0.136)
+   60     26 |  2.93   7.97   8.19  -1.24   38 | -0.08  +0.11 (10)  +0.11 (9)  -0.01   +0.1  +0.10 (10 of 26, 0.327)
+   70     22 |  3.09   7.46   7.70  -1.26   33 | -0.07  -0.18 (12)  -0.17 (12)  +0.00   +0.0  -0.16 (17 of 22, 0.017)
+   80     11 |  3.04   6.57   6.75  -1.13   29 | -0.08  -0.20 (8)  -0.20 (8)  -0.01   +0.1  -0.21 (8 of 11, 0.227)
+Big 19 to 30, 1.3 s
+53 waves in the files
+r2-1.3 against l2-1.3
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     42 |  2.39  10.19  10.44  -1.47   38 | -0.08  -0.03 (20)  -0.07 (23)  +0.02   -0.3  -0.01 (20 of 42, 1.000)
+   30     40 |  2.69   9.61   9.89  -1.47   39 | -0.09  -0.01 (17)  -0.02 (17)  +0.01   -0.4  +0.00 (17 of 40, 0.430)
+   40     39 |  2.93   9.00   9.28  -1.45   39 | -0.09  -0.00 (13)  -0.01 (13)  +0.00   -0.4  -0.00 (14 of 39, 0.108)
+   50     36 |  3.11   8.37   8.63  -1.41   39 | -0.11  +0.04 (9)  +0.04 (11)  -0.00   -0.4  +0.04 (11 of 36, 0.029)
+   60     35 |  3.27   7.91   8.15  -1.39   37 | -0.10  -0.03 (12)  -0.03 (12)  +0.00   -0.4  -0.03 (12 of 35, 0.121)
+   70     29 |  3.35   7.20   7.41  -1.31   32 | -0.13  -0.01 (11)  -0.01 (11)  -0.00   -0.3  -0.02 (12 of 29, 0.701)
+   80     17 |  3.39   6.52   6.72  -1.33   27 | -0.16  +0.15 (5)  +0.16 (5)  -0.02   -0.2  +0.12 (5 of 17, 0.143)
+p3i-1.3 against l2-1.3
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20     42 |  2.38  10.03  10.24  -1.44   38 | +0.01  -0.10 (32)  -0.11 (31)  +0.01   -0.0  -0.09 (30 of 42, 0.004)
+   30     41 |  2.66   9.44   9.72  -1.43   39 | -0.01  -0.10 (28)  -0.12 (25)  +0.01   -0.1  -0.09 (28 of 41, 0.017)
+   40     39 |  2.91   8.95   9.25  -1.44   39 | -0.05  -0.00 (17)  -0.01 (16)  +0.00   -0.1  +0.00 (17 of 39, 0.522)
+   50     38 |  3.12   8.39   8.66  -1.43   39 | -0.07  +0.08 (12)  +0.08 (11)  -0.00   -0.1  +0.08 (12 of 38, 0.034)
+   60     37 |  3.29   7.93   8.17  -1.40   37 | -0.08  +0.06 (17)  +0.07 (16)  -0.00   -0.1  +0.06 (16 of 37, 0.618)
+   70     31 |  3.38   7.32   7.54  -1.38   32 | -0.09  -0.01 (17)  -0.01 (16)  -0.01   -0.0  -0.02 (17 of 31, 0.585)
+   80     15 |  3.38   6.42   6.64  -1.30   27 | -0.04  -0.18 (12)  -0.18 (12)  +0.00   -0.1  -0.18 (12 of 15, 0.035)
+Medium 5
+7 waves in the files
+r2-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.31   8.42   8.20  -0.54   32 | -0.02  -0.17 (5)  -0.20 (5)  +0.02   -0.1  -0.15 (4 of 7, 0.688)
+   30      7 |  1.59   8.27   8.18  -0.60   32 | -0.05  -0.20 (6)  -0.22 (7)  +0.03   -0.1  -0.16 (5 of 7, 0.453)
+   40      7 |  1.90   7.90   7.90  -0.64   32 | -0.09  -0.45 (7)  -0.50 (7)  +0.06   -0.2  -0.38 (7 of 7, 0.016)
+   50      7 |  2.17   7.57   7.57  -0.63   31 | -0.11  -0.55 (7)  -0.60 (7)  +0.07   -0.2  -0.45 (7 of 7, 0.016)
+   60      6 |  2.21   7.12   7.21  -0.59   30 | +0.02  -0.48 (5)  -0.49 (5)  +0.02   -0.2  -0.45 (6 of 6, 0.031)
+   70      5 |  2.27   6.96   7.14  -0.65   30 | +0.12  -0.65 (5)  -0.67 (5)  +0.04   -0.4  -0.58 (5 of 5, 0.062)
+   80      5 |  2.43   6.45   6.60  -0.59   23 | +0.13  -0.80 (5)  -0.80 (5)  +0.07   -0.5  -0.67 (5 of 5, 0.062)
+p3i-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.31   8.42   8.20  -0.54   32 | -0.10  -0.00 (3)  -0.06 (4)  +0.02   -0.2  +0.02 (2 of 7, 0.453)
+   30      7 |  1.59   8.27   8.18  -0.60   32 | -0.15  -0.30 (7)  -0.36 (7)  +0.05   -0.2  -0.24 (7 of 7, 0.016)
+   40      7 |  1.90   7.90   7.90  -0.64   32 | -0.23  -0.10 (4)  -0.17 (5)  +0.07   -0.3  -0.01 (4 of 7, 1.000)
+   50      7 |  2.17   7.57   7.57  -0.63   31 | -0.25  -0.19 (5)  -0.25 (5)  +0.08   -0.3  -0.08 (4 of 7, 1.000)
+   60      6 |  2.21   7.12   7.21  -0.59   30 | -0.14  -0.18 (4)  -0.20 (4)  +0.01   -0.2  -0.16 (4 of 6, 0.688)
+   70      5 |  2.27   6.96   7.14  -0.65   30 | -0.03  -0.38 (4)  -0.41 (4)  +0.03   -0.3  -0.33 (4 of 5, 0.375)
+   80      5 |  2.43   6.45   6.60  -0.59   23 | -0.03  -0.44 (5)  -0.47 (5)  +0.05   -0.3  -0.37 (5 of 5, 0.062)
+Big 4
+4 waves in the files
+r2-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.78  11.39  11.93  -1.83   33 | -0.14  -0.09 (3)  -0.25 (4)  +0.07   -0.7  -0.03 (2 of 4, 1.000)
+   30      3 |  2.20  10.56  11.36  -1.83   35 | -0.13  +0.04 (1)  -0.06 (1)  +0.04   -0.7  +0.07 (1 of 3, 1.000)
+   40      3 |  2.54  10.02  10.86  -1.85   37 | -0.15  +0.12 (1)  +0.05 (1)  +0.02   -0.7  +0.15 (1 of 3, 1.000)
+   50      3 |  2.84   9.61  10.38  -1.85   38 | -0.17  +0.06 (1)  +0.01 (1)  +0.02   -0.7  +0.08 (1 of 3, 1.000)
+   60      3 |  3.06   9.22   9.86  -1.85   38 | -0.17  +0.02 (1)  -0.03 (1)  +0.01   -0.7  +0.03 (1 of 3, 1.000)
+   70      3 |  3.27   8.59   9.06  -1.84   31 | -0.15  -0.12 (1)  -0.18 (1)  +0.03   -0.8  -0.08 (1 of 3, 1.000)
+p3i-0.2 against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.78  11.39  11.93  -1.83   33 | -0.20  +0.08 (1)  -0.18 (1)  +0.11   -1.0  +0.18 (0 of 4, 0.125)
+   30      3 |  2.20  10.56  11.36  -1.83   35 | -0.21  +0.20 (0)  -0.00 (1)  +0.07   -0.9  +0.26 (0 of 3, 0.250)
+   40      3 |  2.54  10.02  10.86  -1.85   37 | -0.19  +0.26 (0)  +0.10 (1)  +0.03   -0.9  +0.29 (0 of 3, 0.250)
+   50      3 |  2.84   9.61  10.38  -1.85   38 | -0.16  +0.25 (0)  +0.14 (1)  +0.02   -0.8  +0.27 (0 of 3, 0.250)
+   60      3 |  3.06   9.22   9.86  -1.85   38 | -0.16  +0.39 (0)  +0.29 (1)  +0.02   -0.8  +0.41 (0 of 3, 0.250)
+   70      3 |  3.27   8.59   9.06  -1.84   31 | -0.16  +0.27 (0)  +0.18 (0)  +0.03   -0.7  +0.30 (0 of 3, 0.250)
+
+## 7b. The same at 50 degrees by other code, without the books
+
+Medium 1 to 3  r2-0.2        against l2-0.2  : 13 waves, -0.38 m/s, slower on 12, faster on 1; -0.01 s
+Medium 1 to 3  p3i-0.2       against l2-0.2  : 13 waves, -0.06 m/s, slower on 7, faster on 6; -0.19 s
+Big 19 to 30   r2-0.2        against l2-0.2  : 42 waves, -0.17 m/s, slower on 22, faster on 20; +0.10 s
+Big 19 to 30   p3i-0.2       against l2-0.2  : 37 waves, +0.18 m/s, slower on 7, faster on 30; -0.16 s
+Medium 5       r2-0.2        against l2-0.2  : 7 waves, -0.45 m/s, slower on 7, faster on 0; -0.11 s
+Medium 5       p3i-0.2       against l2-0.2  : 7 waves, -0.08 m/s, slower on 4, faster on 3; -0.25 s
+Medium 5 dry   r2-0.2-dry    against r2-0.2  : 7 waves, +0.37 m/s, slower on 0, faster on 7; -0.12 s
+Medium 5 dry   p3i-0.2-dry   against p3i-0.2 : 7 waves, +0.17 m/s, slower on 2, faster on 5; -0.05 s
+Big 4 dry      r2-0.2-dry    against r2-0.2  : 3 waves, +0.23 m/s, slower on 0, faster on 2; -0.06 s
+Big 4 dry      p3i-0.2-dry   against p3i-0.2 : 3 waves, +0.02 m/s, slower on 0, faster on 1; +0.01 s
+Medium 5 dry r2-0.2-dry 1: +0.566 4: +0.534 5: +0.268 6: +0.274 7: +0.247 11: +0.264 12: +0.445
+Medium 5 dry p3i-0.2-dry 1: +0.236 4: +0.241 5: +0.334 6: +0.154 7: -0.011 11: +0.206 12: -0.004
+Big 4 dry r2-0.2-dry 5: +0.679 11: +0.000 12: +0.000
+Big 4 dry p3i-0.2-dry 5: +0.067 11: +0.000 12: +0.000
+
+## 8. What takes the difference, up to the same angle
+
+r2-0.2 against l2-0.2 at 30 deg, 7 waves, at 1.59 s (-0.05); gain -499 J (speed -41, height -458), the forces add up to -499; difference: gain -174 (speed -127, height -47), the forces -174; -0.29 m/s; without the body's height over the board (it is paid back when the legs bend) -108 J = -0.18 m/s
+    body water +0 (-79); legs +49 (-55); pressure -188 (-39); radiation +111 (-13); buoyancy +117 (-9); fins -165 (-0); addedMass -9 (+4); friction -414 (+18)
+r2-0.2 against l2-0.2 at 50 deg, 7 waves, at 2.17 s (-0.11); gain -928 J (speed -442, height -486), the forces add up to -928; difference: gain -284 (speed -274, height -10), the forces -284; -0.51 m/s; without the body's height over the board (it is paid back when the legs bend) -222 J = -0.40 m/s
+    body water +0 (-155); pressure -473 (-93); legs +51 (-53); radiation +128 (-22); buoyancy +156 (-17); fins -227 (+4); addedMass -7 (+4); friction -557 (+47)
+r2-0.2 against l2-0.2 at 70 deg, 5 waves, at 2.27 s (+0.12); gain -1408 J (speed -914, height -494), the forces add up to -1408; difference: gain -267 (speed -247, height -20), the forces -267; -0.54 m/s; without the body's height over the board (it is paid back when the legs bend) -218 J = -0.44 m/s
+    body water +0 (-204); legs +56 (-52); pressure -789 (-25); fins -255 (-9); radiation +106 (-8); buoyancy +134 (+4); addedMass -18 (+5); friction -641 (+22)
+p3i-0.2 against l2-0.2 at 30 deg, 7 waves, at 1.59 s (-0.15); gain -499 J (speed -41, height -458), the forces add up to -499; difference: gain -129 (speed -124, height -6), the forces -130; -0.21 m/s; without the body's height over the board (it is paid back when the legs bend) -88 J = -0.15 m/s
+    pressure -188 (-89); body water +0 (-53); legs +49 (-14); buoyancy +117 (-13); radiation +111 (-9); fins -165 (+11); friction -414 (+38)
+p3i-0.2 against l2-0.2 at 50 deg, 7 waves, at 2.17 s (-0.25); gain -928 J (speed -442, height -486), the forces add up to -928; difference: gain -153 (speed -148, height -5), the forces -153; -0.28 m/s; without the body's height over the board (it is paid back when the legs bend) -86 J = -0.16 m/s
+    body water +0 (-80); pressure -473 (-66); legs +51 (-55); buoyancy +156 (-22); radiation +128 (-20); fins -227 (+20); friction -557 (+69)
+p3i-0.2 against l2-0.2 at 70 deg, 5 waves, at 2.27 s (-0.03); gain -1408 J (speed -914, height -494), the forces add up to -1408; difference: gain -166 (speed -126, height -40), the forces -166; -0.33 m/s; without the body's height over the board (it is paid back when the legs bend) -103 J = -0.21 m/s
+    body water +0 (-128); legs +56 (-70); pressure -789 (-5); radiation +106 (-3); addedMass -18 (+0); buoyancy +134 (+1); fins -255 (+3); friction -641 (+35)
+r2-0.2 against l2-0.2 at 30 deg, 3 waves, at 2.20 s (-0.13); gain -442 J (speed +924, height -1366), the forces add up to -443; difference: gain +9 (speed +57, height -48), the forces +9; +0.01 m/s; without the body's height over the board (it is paid back when the legs bend) +83 J = +0.11 m/s
+    body water +0 (-118); legs +44 (-68); radiation +296 (-19); buoyancy +110 (-1); addedMass +33 (+14); fins -451 (+40); pressure +331 (+42); friction -807 (+118)
+r2-0.2 against l2-0.2 at 50 deg, 3 waves, at 2.84 s (-0.17); gain -1289 J (speed +128, height -1417), the forces add up to -1290; difference: gain +32 (speed +90, height -58), the forces +32; +0.05 m/s; without the body's height over the board (it is paid back when the legs bend) +100 J = +0.14 m/s
+    body water +0 (-159); legs +45 (-64); radiation +293 (-20); buoyancy +118 (+3); addedMass +33 (+14); fins -579 (+55); pressure -153 (+62); friction -1046 (+142)
+r2-0.2 against l2-0.2 at 60 deg, 3 waves, at 3.06 s (-0.17); gain -1580 J (speed -166, height -1414), the forces add up to -1581; difference: gain +19 (speed +66, height -48), the forces +18; +0.03 m/s; without the body's height over the board (it is paid back when the legs bend) +72 J = +0.11 m/s
+    body water +0 (-195); legs +44 (-63); radiation +293 (-21); buoyancy +120 (+5); addedMass +33 (+13); fins -614 (+58); pressure -335 (+74); friction -1120 (+146)
+p3i-0.2 against l2-0.2 at 30 deg, 3 waves, at 2.20 s (-0.21); gain -442 J (speed +924, height -1366), the forces add up to -443; difference: gain +209 (speed +160, height +48), the forces +209; +0.27 m/s; without the body's height over the board (it is paid back when the legs bend) +213 J = +0.27 m/s
+    radiation +296 (-14); body water +0 (-13); buoyancy +110 (-1); addedMass +33 (+2); legs +44 (+9); pressure +331 (+21); fins -451 (+65); friction -807 (+140)
+p3i-0.2 against l2-0.2 at 50 deg, 3 waves, at 2.84 s (-0.16); gain -1289 J (speed +128, height -1417), the forces add up to -1290; difference: gain +263 (speed +178, height +85), the forces +263; +0.38 m/s; without the body's height over the board (it is paid back when the legs bend) +193 J = +0.28 m/s
+    radiation +293 (-17); body water +0 (-13); addedMass +33 (+0); buoyancy +118 (+7); pressure -153 (+26); fins -579 (+53); legs +45 (+93); friction -1046 (+113)
+p3i-0.2 against l2-0.2 at 60 deg, 3 waves, at 3.06 s (-0.16); gain -1580 J (speed -166, height -1414), the forces add up to -1581; difference: gain +300 (speed +208, height +92), the forces +299; +0.45 m/s; without the body's height over the board (it is paid back when the legs bend) +223 J = +0.33 m/s
+    radiation +293 (-17); body water +0 (-13); addedMass +33 (-0); buoyancy +120 (+9); fins -614 (+51); pressure -335 (+58); legs +44 (+102); friction -1120 (+109)
+
+## 9. Slower or only turned less? One second of stick, Medium 5
+
+at s  hand            waves  ground  through  along  beachward  crest  travel  nose  lean  in front  height  y of the body  past the crest
+ 1.2  one-l2             7    8.32    8.25   2.38     7.96    5.80     17    21    32     6.8    0.19    0.75    3.22
+ 1.2  one-r2             7    8.18    7.96   2.34     7.83    5.80     17    21    34     6.7    0.21    0.69    3.11
+ 1.2  one-pump           7    8.14    8.08   2.69     7.67    5.80     20    26    35     6.8    0.19    0.65    3.28
+ 1.6  one-l2             7    7.79    7.97   4.00     6.64    5.94     35    39    29     7.4    0.12    0.70    4.08
+ 1.6  one-r2             7    7.57    7.75   3.90     6.47    5.94     35    41    30     7.3    0.13    0.61    3.99
+ 1.6  one-pump           7    7.39    7.26   3.90     6.26    5.93     38    44    12     7.1    0.14    0.71    3.96
+ 2.0  one-l2             7    7.15    6.93   4.58     5.39    5.90     45    49     9     7.3    0.12    0.79    4.66
+ 2.0  one-r2             7    6.86    6.50   4.31     5.29    5.91     42    49     7     7.1    0.16    0.73    4.41
+ 2.0  one-pump           7    7.07    7.04   3.84     5.92    5.90     33    38     0     7.1    0.16    0.75    3.89
+ 2.5  one-l2             7    6.84    7.01   4.37     5.14    5.90     42    45    -0     6.9    0.14    0.82    4.53
+ 2.5  one-r2             7    6.54    6.45   4.04     5.09    5.89     39    43    -2     6.7    0.19    0.75    4.19
+ 2.5  one-pump           7    6.78    6.64   3.51     5.78    5.91     32    34    -3     7.1    0.16    0.73    3.55
+ 3.0  one-l2             7    6.52    6.37   3.95     5.06    5.90     40    43    -2     6.5    0.17    0.84    4.25
+ 3.0  one-r2             7    6.25    6.05   3.62     5.05    5.91     36    40    -3     6.3    0.23    0.79    3.87
+ 3.0  one-pump           7    6.49    5.97   3.12     5.66    5.92     29    31    -3     7.0    0.16    0.81    3.22
+ 4.0  one-l2             7    5.90    5.65   3.02     4.97    5.94     33    40    -4     5.6    0.29    0.94    3.59
+ 4.0  one-r2             7    5.71    5.33   2.65     5.01    5.91     29    36    -5     5.5    0.30    0.83    3.29
+ 4.0  one-pump           7    5.99    6.16   2.13     5.57    5.89     21    23    -5     6.8    0.08    0.68    2.49
+
+## 10. The hand kept out of the water
+
+M5dry
+
+Medium, l2-0.2: 7 waves
+  1.5 s, 7 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  2 s, 7 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  3 s, 7 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  4 s, 7 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body -4 J wet, -4 dry
+  5 s, 2 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  time up: wet 5.50 s, dry 5.50; longer on 0, shorter on 0 (chance 1.00); along 21.1 -> 21.1 m; down by 5 s 5 -> 5
+  lean at the fall: wet [-51, -43, -50, 35, -66, 36] dry [-51, -43, -50, 35, -66, 36] ; by wave, s: M5/1 4.4->4.4 M5/4 4.9->4.9 M5/5 10.0->10.0 M5/7 4.0->4.0 M5/6 4.5->4.5 M5/12 4.2->4.2 M5/11 6.5->6.5
+
+Medium, p3i-0.2: 7 waves
+  1.5 s, 7 waves: dry is +0.07 m/s through the water (faster on 5), over the ground +0.06; energy past the crest +1.02 J/kg; nose +3 deg round, lean +1, reserve -0.04; the water took from the body -52 J wet, 0 dry
+  2 s, 7 waves: dry is +0.12 m/s through the water (faster on 7), over the ground +0.13; energy past the crest +2.30 J/kg; nose +3 deg round, lean +1, reserve -0.03; the water took from the body -88 J wet, 0 dry
+  3 s, 6 waves: dry is -0.11 m/s through the water (faster on 2), over the ground -0.12; energy past the crest +0.75 J/kg; nose +3 deg round, lean -1, reserve +0.00; the water took from the body -139 J wet, -7 dry
+  4 s, 4 waves: dry is -0.03 m/s through the water (faster on 2), over the ground -0.01; energy past the crest +1.14 J/kg; nose +1 deg round, lean -12, reserve -0.08; the water took from the body -175 J wet, -22 dry
+  time up: wet 4.24 s, dry 3.99; longer on 0, shorter on 7 (chance 0.02); along 12.8 -> 12.3 m; down by 5 s 6 -> 7
+  lean at the fall: wet [70, 66, 19, -70, -62, -51, 37] dry [70, -68, 10, -52, -54, -70, 40] ; by wave, s: M5/1 4.5->4.5 M5/4 6.1->4.8 M5/5 4.4->4.3 M5/7 3.8->3.7 M5/6 3.9->3.9 M5/12 4.2->4.1 M5/11 2.7->2.6
+
+Medium, r2-0.2: 7 waves
+  1.5 s, 7 waves: dry is +0.02 m/s through the water (faster on 4), over the ground +0.02; energy past the crest +0.41 J/kg; nose +2 deg round, lean +2, reserve -0.02; the water took from the body -69 J wet, 0 dry
+  2 s, 7 waves: dry is +0.26 m/s through the water (faster on 6), over the ground +0.24; energy past the crest +3.46 J/kg; nose +5 deg round, lean +4, reserve -0.07; the water took from the body -143 J wet, 0 dry
+  3 s, 6 waves: dry is -0.43 m/s through the water (faster on 0), over the ground -0.58; energy past the crest +1.02 J/kg; nose +7 deg round, lean -6, reserve +0.04; the water took from the body -224 J wet, -24 dry
+  4 s, 4 waves: dry is +0.34 m/s through the water (faster on 3), over the ground +0.11; energy past the crest +3.62 J/kg; nose +1 deg round, lean -15, reserve +0.07; the water took from the body -275 J wet, -34 dry
+  5 s, 2 waves: dry is -0.05 m/s through the water (faster on 1), over the ground -0.10; energy past the crest +12.16 J/kg; nose +23 deg round, lean +4, reserve -0.09; the water took from the body -311 J wet, -0 dry
+  time up: wet 4.92 s, dry 4.88; longer on 2, shorter on 4 (chance 0.69); along 15.6 -> 17.2 m; down by 5 s 5 -> 5
+  lean at the fall: wet [70, 58, -70, -58, -70, 39] dry [-51, 69, -70, -70, -69, 37] ; by wave, s: M5/1 4.5->4.1 M5/4 5.5->6.0 M5/5 10.0->10.0 M5/7 3.5->3.5 M5/6 4.2->4.3 M5/12 3.9->3.6 M5/11 2.9->2.7
+7 waves in the files
+r2-0.2-dry against r2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.29   8.24   8.00  -0.52   34 | -0.02  +0.16 (0)  +0.15 (0)  -0.00   -0.0  +0.16 (0 of 7, 0.016)
+   30      7 |  1.55   8.07   7.96  -0.57   34 | -0.05  +0.13 (1)  +0.13 (1)  +0.00   -0.0  +0.13 (1 of 7, 0.125)
+   40      7 |  1.81   7.45   7.40  -0.58   33 | -0.08  +0.28 (0)  +0.27 (0)  -0.00   +0.0  +0.27 (0 of 7, 0.016)
+   50      7 |  2.07   7.02   6.97  -0.56   32 | -0.12  +0.39 (0)  +0.40 (0)  -0.01   +0.1  +0.37 (0 of 7, 0.016)
+   60      7 |  2.26   6.62   6.57  -0.53   29 | -0.14  +0.45 (0)  +0.47 (0)  -0.03   +0.2  +0.41 (0 of 7, 0.016)
+   70      6 |  2.40   6.20   6.27  -0.53   25 | -0.16  +0.59 (0)  +0.60 (0)  -0.04   +0.3  +0.52 (0 of 6, 0.031)
+   80      5 |  2.55   5.65   5.80  -0.53   17 | -0.19  +0.86 (0)  +0.86 (0)  -0.07   +0.5  +0.74 (0 of 5, 0.062)
+r2-0.2-dry against r2-0.2 at 30 deg, 7 waves, at 1.55 s (-0.05); gain -673 J (speed -168, height -505), the forces add up to -673; difference: gain +71 (speed +79, height -9), the forces +70; +0.12 m/s; without the body's height over the board (it is paid back when the legs bend) +81 J = +0.14 m/s
+    pressure -227 (-24); buoyancy +108 (-3); radiation +98 (+0); friction -396 (+6); fins -165 (+10); body water -79 (+79)
+r2-0.2-dry against r2-0.2 at 50 deg, 7 waves, at 2.07 s (-0.12); gain -1212 J (speed -716, height -496), the forces add up to -1212; difference: gain +142 (speed +167, height -25), the forces +142; +0.28 m/s; without the body's height over the board (it is paid back when the legs bend) +159 J = +0.31 m/s
+    pressure -565 (-41); buoyancy +140 (-7); radiation +106 (-1); friction -510 (+14); fins -222 (+22); body water -155 (+155)
+r2-0.2-dry against r2-0.2 at 60 deg, 7 waves, at 2.26 s (-0.14); gain -1389 J (speed -922, height -467), the forces add up to -1389; difference: gain +146 (speed +184, height -38), the forces +146; +0.30 m/s; without the body's height over the board (it is paid back when the legs bend) +165 J = +0.34 m/s
+    pressure -697 (-54); buoyancy +153 (-10); radiation +113 (-3); friction -547 (+13); fins -240 (+25); body water -172 (+172)
+7 waves in the files
+p3i-0.2-dry against p3i-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.20   8.41   8.14  -0.52   36 | +0.00  +0.08 (2)  +0.08 (2)  -0.00   +0.0  +0.08 (2 of 7, 0.453)
+   30      7 |  1.45   7.96   7.82  -0.55   36 | -0.04  +0.21 (0)  +0.21 (0)  -0.01   -0.0  +0.21 (0 of 7, 0.016)
+   40      7 |  1.67   7.81   7.72  -0.56   34 | -0.05  +0.05 (0)  +0.05 (0)  +0.00   -0.0  +0.05 (0 of 7, 0.016)
+   50      7 |  1.92   7.38   7.32  -0.55   33 | -0.05  +0.16 (2)  +0.16 (2)  +0.00   -0.0  +0.17 (1 of 7, 0.219)
+   60      6 |  2.07   6.93   7.02  -0.58   32 | -0.06  +0.33 (0)  +0.33 (0)  -0.01   +0.0  +0.32 (0 of 6, 0.031)
+   70      6 |  2.23   6.43   6.50  -0.54   27 | -0.08  +0.39 (0)  +0.40 (0)  -0.02   +0.1  +0.35 (0 of 6, 0.031)
+   80      5 |  2.40   6.01   6.13  -0.55   20 | -0.10  +0.47 (0)  +0.47 (0)  -0.04   +0.2  +0.40 (0 of 5, 0.062)
+p3i-0.2-dry against p3i-0.2 at 30 deg, 7 waves, at 1.45 s (-0.04); gain -629 J (speed -165, height -464), the forces add up to -629; difference: gain +49 (speed +72, height -23), the forces +49; +0.08 m/s; without the body's height over the board (it is paid back when the legs bend) +68 J = +0.11 m/s
+    legs +35 (-11); pressure -277 (-6); buoyancy +104 (-3); radiation +102 (+2); friction -376 (+6); fins -154 (+6); body water -53 (+53)
+p3i-0.2-dry against p3i-0.2 at 50 deg, 7 waves, at 1.92 s (-0.05); gain -1080 J (speed -590, height -490), the forces add up to -1080; difference: gain +81 (speed +82, height -1), the forces +81; +0.15 m/s; without the body's height over the board (it is paid back when the legs bend) +84 J = +0.16 m/s
+    pressure -539 (-31); buoyancy +134 (-2); radiation +108 (-2); friction -488 (+7); fins -206 (+11); legs -5 (+17); body water -80 (+80)
+p3i-0.2-dry against p3i-0.2 at 60 deg, 6 waves, at 2.07 s (-0.06); gain -1342 J (speed -823, height -519), the forces add up to -1342; difference: gain +113 (speed +125, height -12), the forces +113; +0.23 m/s; without the body's height over the board (it is paid back when the legs bend) +120 J = +0.24 m/s
+    pressure -676 (-26); buoyancy +136 (-3); radiation +105 (-1); friction -545 (+9); fins -230 (+12); legs -17 (+16); body water -103 (+103)
+7 waves in the files
+r2-0.2-dry against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.31   8.42   8.20  -0.54   32 | -0.04  -0.02 (3)  -0.05 (3)  +0.02   -0.1  +0.00 (3 of 7, 1.000)
+   30      7 |  1.59   8.27   8.18  -0.60   32 | -0.09  -0.06 (4)  -0.09 (4)  +0.03   -0.1  -0.03 (3 of 7, 1.000)
+   40      7 |  1.90   7.90   7.90  -0.64   32 | -0.17  -0.18 (5)  -0.23 (6)  +0.05   -0.2  -0.11 (5 of 7, 0.453)
+   50      7 |  2.17   7.57   7.57  -0.63   31 | -0.22  -0.16 (5)  -0.20 (5)  +0.06   -0.2  -0.09 (4 of 7, 0.688)
+   60      6 |  2.21   7.12   7.21  -0.59   30 | -0.11  -0.01 (4)  -0.01 (4)  -0.01   -0.0  -0.02 (4 of 6, 0.688)
+   70      5 |  2.27   6.96   7.14  -0.65   30 | -0.04  -0.07 (4)  -0.08 (5)  +0.01   -0.1  -0.06 (4 of 5, 0.375)
+   80      5 |  2.43   6.45   6.60  -0.59   23 | -0.07  +0.07 (1)  +0.06 (2)  -0.01   -0.0  +0.06 (1 of 5, 0.375)
+p3i-0.2-dry against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      7 |  1.31   8.42   8.20  -0.54   32 | -0.10  +0.07 (1)  +0.02 (3)  +0.02   -0.2  +0.10 (1 of 7, 0.125)
+   30      7 |  1.59   8.27   8.18  -0.60   32 | -0.18  -0.09 (5)  -0.15 (5)  +0.04   -0.2  -0.04 (4 of 7, 1.000)
+   40      7 |  1.90   7.90   7.90  -0.64   32 | -0.28  -0.05 (2)  -0.13 (5)  +0.07   -0.3  +0.04 (1 of 7, 0.219)
+   50      7 |  2.17   7.57   7.57  -0.63   31 | -0.30  -0.03 (1)  -0.09 (2)  +0.09   -0.3  +0.09 (1 of 7, 0.125)
+   60      6 |  2.21   7.12   7.21  -0.59   30 | -0.19  +0.14 (1)  +0.13 (1)  +0.01   -0.2  +0.15 (0 of 6, 0.062)
+   70      5 |  2.27   6.96   7.14  -0.65   30 | -0.11  -0.00 (3)  -0.03 (3)  +0.01   -0.2  +0.01 (2 of 5, 1.000)
+   80      5 |  2.43   6.45   6.60  -0.59   23 | -0.13  +0.02 (3)  +0.01 (3)  +0.00   -0.1  +0.02 (2 of 5, 1.000)
+l2-0.2       7 waves: down by 5 s 5 -> 5; up 5.50 -> 5.50 s (longer on 0, shorter on 0, 1.00); along 21.1 -> 21.1 m | M5/1:4.4>4.4 M5/4:4.9>4.9 M5/5:10.0>10.0 M5/6:4.5>4.5 M5/7:4.0>4.0 M5/11:6.5>6.5 M5/12:4.2>4.2
+one-pump     7 waves: down by 5 s 0 -> 0; up 7.08 -> 7.21 s (longer on 3, shorter on 4, 1.00); along 13.3 -> 15.5 m | M5/1:5.8>6.1 M5/4:6.0>5.9 M5/5:5.4>6.1 M5/6:9.3>10.0 M5/7:5.8>5.6 M5/11:7.6>7.3 M5/12:9.8>9.5
+one-r2       7 waves: down by 5 s 1 -> 1; up 7.30 -> 8.24 s (longer on 5, shorter on 1, 0.22); along 15.5 -> 18.1 m | M5/1:6.2>10.0 M5/4:6.9>9.3 M5/5:10.0>10.0 M5/6:9.7>10.0 M5/7:4.7>4.8 M5/11:7.6>8.2 M5/12:6.0>5.3
+p3i-0.2      7 waves: down by 5 s 6 -> 7; up 4.24 -> 3.99 s (longer on 0, shorter on 6, 0.03); along 12.8 -> 12.3 m | M5/1:4.5>4.5 M5/4:6.1>4.8 M5/5:4.4>4.3 M5/6:3.9>3.9 M5/7:3.8>3.7 M5/11:2.7>2.6 M5/12:4.2>4.1
+p70-6-pump   7 waves: down by 5 s 3 -> 4; up 6.47 -> 5.97 s (longer on 4, shorter on 2, 0.69); along 21.0 -> 19.1 m | M5/1:5.1>8.1 M5/4:10.0>8.7 M5/5:10.0>3.9 M5/6:4.2>4.2 M5/7:3.7>3.9 M5/11:8.0>8.6 M5/12:4.3>4.4
+p70-6-r2     7 waves: down by 5 s 2 -> 2; up 6.29 -> 6.84 s (longer on 5, shorter on 1, 0.22); along 18.6 -> 20.8 m | M5/1:5.3>8.4 M5/4:5.8>7.6 M5/5:10.0>10.0 M5/6:10.0>6.6 M5/7:3.7>4.2 M5/11:5.0>6.2 M5/12:4.2>4.8
+r2-0.2       7 waves: down by 5 s 5 -> 5; up 4.92 -> 4.88 s (longer on 2, shorter on 4, 0.69); along 15.6 -> 17.2 m | M5/1:4.5>4.1 M5/4:5.5>6.0 M5/5:10.0>10.0 M5/6:4.2>4.3 M5/7:3.5>3.5 M5/11:2.9>2.7 M5/12:3.9>3.6
+all hands with R2, 42 pairs on 7 waves: down by 5 s 17 -> 19; time up +0.14 s by wave (longer on 4, shorter on 3, 1.00); along +1.0 m (farther on 4, less on 3)
+B4dry
+
+Big, l2-0.2: 4 waves
+  1.5 s, 4 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  2 s, 4 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  3 s, 3 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  4 s, 3 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  5 s, 3 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest +0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body 0 J wet, 0 dry
+  time up: wet 6.32 s, dry 6.32; longer on 0, shorter on 0 (chance 1.00); along 25.0 -> 25.0 m; down by 5 s 1 -> 1
+  lean at the fall: wet [33, 36, 62, 56] dry [33, 36, 62, 56] ; by wave, s: B4/4 2.5->2.5 B4/5 7.1->7.1 B4/12 6.0->6.0 B4/11 9.7->9.7
+
+Big, p3i-0.2: 4 waves
+  1.5 s, 4 waves: dry is +0.00 m/s through the water (faster on 0), over the ground +0.00; energy past the crest -0.00 J/kg; nose +0 deg round, lean +0, reserve +0.00; the water took from the body -0 J wet, 0 dry
+  2 s, 3 waves: dry is +0.01 m/s through the water (faster on 1), over the ground +0.01; energy past the crest +0.27 J/kg; nose +0 deg round, lean +0, reserve +0.01; the water took from the body -13 J wet, 0 dry
+  3 s, 3 waves: dry is +0.05 m/s through the water (faster on 1), over the ground +0.05; energy past the crest +0.06 J/kg; nose -0 deg round, lean -0, reserve -0.01; the water took from the body -13 J wet, 0 dry
+  4 s, 3 waves: dry is +0.07 m/s through the water (faster on 1), over the ground +0.06; energy past the crest +0.87 J/kg; nose +1 deg round, lean +1, reserve -0.01; the water took from the body -26 J wet, 0 dry
+  5 s, 3 waves: dry is +0.07 m/s through the water (faster on 2), over the ground +0.04; energy past the crest +2.19 J/kg; nose +3 deg round, lean +0, reserve -0.03; the water took from the body -55 J wet, -0 dry
+  time up: wet 5.23 s, dry 4.50; longer on 0, shorter on 3 (chance 0.25); along 22.3 -> 18.2 m; down by 5 s 1 -> 1
+  lean at the fall: wet [33, 17, 66, 69] dry [33, 35, 62, 69] ; by wave, s: B4/4 1.7->1.7 B4/5 8.4->5.7 B4/12 5.5->5.3 B4/11 5.3->5.2
+
+Big, r2-0.2: 4 waves
+  1.5 s, 4 waves: dry is +0.03 m/s through the water (faster on 1), over the ground +0.03; energy past the crest +0.10 J/kg; nose -0 deg round, lean +0, reserve -0.00; the water took from the body -9 J wet, 0 dry
+  2 s, 3 waves: dry is +0.08 m/s through the water (faster on 1), over the ground +0.07; energy past the crest +0.39 J/kg; nose +0 deg round, lean +1, reserve -0.03; the water took from the body -55 J wet, 0 dry
+  3 s, 3 waves: dry is +0.09 m/s through the water (faster on 3), over the ground +0.14; energy past the crest +2.39 J/kg; nose +2 deg round, lean +2, reserve -0.02; the water took from the body -149 J wet, 0 dry
+  4 s, 3 waves: dry is +0.01 m/s through the water (faster on 2), over the ground +0.12; energy past the crest +3.39 J/kg; nose +4 deg round, lean -7, reserve +0.01; the water took from the body -250 J wet, 0 dry
+  5 s, 3 waves: dry is +0.35 m/s through the water (faster on 2), over the ground +0.47; energy past the crest +2.94 J/kg; nose +3 deg round, lean +3, reserve -0.04; the water took from the body -274 J wet, 0 dry
+  time up: wet 5.17 s, dry 5.79; longer on 2, shorter on 1 (chance 1.00); along 19.5 -> 22.9 m; down by 5 s 1 -> 1
+  lean at the fall: wet [48, 70, 64, -70] dry [48, 30, 63, 70] ; by wave, s: B4/4 1.9->1.9 B4/5 7.2->8.2 B4/12 5.8->5.6 B4/11 5.8->7.5
+4 waves in the files
+r2-0.2-dry against r2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.64  11.30  11.68  -1.76   37 | -0.02  +0.07 (0)  +0.04 (0)  +0.02   -0.1  +0.09 (0 of 4, 1.000)
+   30      3 |  2.08  10.60  11.30  -1.79   39 | -0.06  +0.16 (0)  +0.09 (0)  +0.02   -0.1  +0.17 (0 of 3, 1.000)
+   40      3 |  2.40  10.14  10.91  -1.83   41 | -0.06  +0.18 (0)  +0.12 (0)  +0.01   -0.1  +0.19 (0 of 3, 1.000)
+   50      3 |  2.67   9.68  10.39  -1.84   42 | -0.06  +0.22 (0)  +0.18 (0)  +0.01   -0.1  +0.23 (0 of 3, 1.000)
+   60      3 |  2.88   9.24   9.83  -1.84   39 | -0.08  +0.33 (1)  +0.30 (0)  +0.00   -0.0  +0.34 (1 of 3, 1.000)
+   70      3 |  3.12   8.47   8.88  -1.81   27 | -0.10  +0.35 (0)  +0.34 (0)  -0.00   +0.1  +0.35 (0 of 3, 0.500)
+r2-0.2-dry against r2-0.2 at 30 deg, 3 waves, at 2.08 s (-0.06); gain -433 J (speed +981, height -1415), the forces add up to -434; difference: gain +119 (speed +108, height +11), the forces +119; +0.15 m/s; without the body's height over the board (it is paid back when the legs bend) +123 J = +0.16 m/s
+    pressure +374 (-36); buoyancy +109 (-3); addedMass +47 (-1); legs -23 (+0); radiation +277 (+0); friction -689 (+20); fins -411 (+21); body water -118 (+118)
+r2-0.2-dry against r2-0.2 at 50 deg, 3 waves, at 2.67 s (-0.06); gain -1257 J (speed +218, height -1475), the forces add up to -1258; difference: gain +150 (speed +149, height +0), the forces +150; +0.21 m/s; without the body's height over the board (it is paid back when the legs bend) +155 J = +0.22 m/s
+    pressure -91 (-45); buoyancy +121 (-2); addedMass +46 (-1); radiation +273 (+0); legs -20 (+0); friction -904 (+19); fins -524 (+20); body water -159 (+159)
+r2-0.2-dry against r2-0.2 at 60 deg, 3 waves, at 2.88 s (-0.08); gain -1562 J (speed -99, height -1462), the forces add up to -1563; difference: gain +179 (speed +186, height -7), the forces +179; +0.27 m/s; without the body's height over the board (it is paid back when the legs bend) +190 J = +0.28 m/s
+    pressure -261 (-54); buoyancy +124 (-3); addedMass +46 (-1); radiation +272 (+1); legs -19 (+1); fins -556 (+20); friction -974 (+21); body water -195 (+195)
+4 waves in the files
+p3i-0.2-dry against p3i-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.58  11.47  11.75  -1.71   36 | -0.01  -0.00 (1)  -0.02 (1)  +0.01   -0.0  +0.01 (0 of 4, 1.000)
+   30      3 |  2.00  10.76  11.36  -1.76   36 | -0.01  +0.00 (0)  -0.01 (1)  +0.00   -0.0  +0.01 (0 of 3, 1.000)
+   40      3 |  2.36  10.27  10.96  -1.82   36 | +0.00  -0.01 (1)  -0.01 (1)  -0.00   +0.0  -0.01 (1 of 3, 1.000)
+   50      3 |  2.68   9.86  10.52  -1.83   36 | +0.01  +0.03 (0)  +0.03 (0)  -0.00   +0.0  +0.02 (0 of 3, 1.000)
+   60      3 |  2.90   9.61  10.15  -1.83   35 | +0.02  -0.03 (1)  -0.03 (1)  +0.00   +0.0  -0.03 (1 of 3, 1.000)
+   70      3 |  3.11   8.85   9.24  -1.81   27 | +0.04  -0.06 (1)  -0.07 (1)  +0.00   -0.0  -0.06 (1 of 3, 1.000)
+p3i-0.2-dry against p3i-0.2 at 30 deg, 3 waves, at 2.00 s (-0.01); gain -233 J (speed +1085, height -1318), the forces add up to -234; difference: gain +24 (speed +9, height +15), the forces +24; +0.03 m/s; without the body's height over the board (it is paid back when the legs bend) +12 J = +0.02 m/s
+    pressure +352 (-7); radiation +281 (-1); addedMass +35 (-0); buoyancy +109 (-0); friction -667 (+2); fins -386 (+3); body water -13 (+13); legs +53 (+14)
+p3i-0.2-dry against p3i-0.2 at 50 deg, 3 waves, at 2.68 s (+0.01); gain -1026 J (speed +306, height -1331), the forces add up to -1027; difference: gain +6 (speed +9, height -2), the forces +6; +0.01 m/s; without the body's height over the board (it is paid back when the legs bend) +6 J = +0.01 m/s
+    friction -933 (-6); legs +137 (-4); radiation +276 (-1); fins -526 (-1); addedMass +33 (-1); buoyancy +125 (+0); pressure -126 (+5); body water -13 (+13)
+p3i-0.2-dry against p3i-0.2 at 60 deg, 3 waves, at 2.90 s (+0.02); gain -1280 J (speed +42, height -1323), the forces add up to -1281; difference: gain -11 (speed -4, height -8), the forces -11; -0.02 m/s; without the body's height over the board (it is paid back when the legs bend) -2 J = -0.00 m/s
+    legs +146 (-16); friction -1011 (-7); fins -564 (-3); radiation +276 (-2); addedMass +33 (-1); buoyancy +128 (+1); pressure -277 (+3); body water -13 (+13)
+4 waves in the files
+r2-0.2-dry against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.78  11.39  11.93  -1.83   33 | -0.16  -0.02 (3)  -0.21 (4)  +0.09   -0.8  +0.06 (1 of 4, 0.625)
+   30      3 |  2.20  10.56  11.36  -1.83   35 | -0.18  +0.20 (0)  +0.03 (1)  +0.06   -0.8  +0.25 (0 of 3, 0.250)
+   40      3 |  2.54  10.02  10.86  -1.85   37 | -0.21  +0.30 (0)  +0.17 (1)  +0.04   -0.8  +0.34 (0 of 3, 0.250)
+   50      3 |  2.84   9.61  10.38  -1.85   38 | -0.23  +0.28 (0)  +0.19 (1)  +0.02   -0.8  +0.31 (0 of 3, 0.250)
+   60      3 |  3.06   9.22   9.86  -1.85   38 | -0.25  +0.35 (0)  +0.27 (0)  +0.01   -0.7  +0.36 (0 of 3, 0.250)
+   70      3 |  3.27   8.59   9.06  -1.84   31 | -0.24  +0.24 (0)  +0.16 (1)  +0.03   -0.7  +0.26 (0 of 3, 0.250)
+p3i-0.2-dry against l2-0.2
+ angle  waves | base: at s, m/s over ground, through water, up, lean | difference: s, over ground (less on), through water (less on), up m, in front m, speed and height together m/s (less on, chance)
+   20      4 |  1.78  11.39  11.93  -1.83   33 | -0.21  +0.08 (1)  -0.20 (1)  +0.12   -1.0  +0.18 (0 of 4, 0.125)
+   30      3 |  2.20  10.56  11.36  -1.83   35 | -0.21  +0.20 (0)  -0.01 (1)  +0.07   -1.0  +0.27 (0 of 3, 0.250)
+   40      3 |  2.54  10.02  10.86  -1.85   37 | -0.18  +0.24 (0)  +0.09 (1)  +0.03   -0.9  +0.27 (0 of 3, 0.250)
+   50      3 |  2.84   9.61  10.38  -1.85   38 | -0.15  +0.28 (0)  +0.16 (0)  +0.02   -0.8  +0.29 (0 of 3, 0.250)
+   60      3 |  3.06   9.22   9.86  -1.85   38 | -0.14  +0.36 (0)  +0.26 (1)  +0.02   -0.8  +0.38 (0 of 3, 0.250)
+   70      3 |  3.27   8.59   9.06  -1.84   31 | -0.12  +0.20 (0)  +0.11 (1)  +0.03   -0.8  +0.24 (0 of 3, 0.250)
+l2-0.2       4 waves: down by 5 s 1 -> 1; up 6.32 -> 6.32 s (longer on 0, shorter on 0, 1.00); along 25.0 -> 25.0 m | B4/4:2.5>2.5 B4/5:7.1>7.1 B4/11:9.7>9.7 B4/12:6.0>6.0
+one-pump     4 waves: down by 5 s 0 -> 0; up 6.50 -> 6.49 s (longer on 1, shorter on 2, 1.00); along 11.4 -> 11.6 m | B4/4:6.6>7.1 B4/5:7.5>7.0 B4/11:5.2>5.2 B4/12:6.7>6.6
+one-r2       4 waves: down by 5 s 0 -> 0; up 6.54 -> 6.53 s (longer on 0, shorter on 1, 1.00); along 15.4 -> 15.5 m | B4/4:7.5>7.4 B4/5:7.0>7.0 B4/11:5.4>5.4 B4/12:6.3>6.3
+p3i-0.2      4 waves: down by 5 s 1 -> 1; up 5.23 -> 4.50 s (longer on 0, shorter on 2, 0.50); along 22.3 -> 18.2 m | B4/4:1.7>1.7 B4/5:8.4>5.7 B4/11:5.3>5.2 B4/12:5.5>5.3
+p70-6-pump   4 waves: down by 5 s 1 -> 1; up 5.77 -> 5.58 s (longer on 1, shorter on 1, 1.00); along 22.0 -> 20.6 m | B4/4:1.7>1.7 B4/5:7.4>6.1 B4/11:7.8>8.4 B4/12:6.0>6.0
+p70-6-r2     4 waves: down by 5 s 1 -> 1; up 5.92 -> 4.89 s (longer on 0, shorter on 3, 0.25); along 24.1 -> 19.8 m | B4/4:1.9>1.9 B4/5:5.6>5.2 B4/11:6.2>6.2 B4/12:10.0>6.3
+r2-0.2       4 waves: down by 5 s 1 -> 1; up 5.17 -> 5.79 s (longer on 2, shorter on 1, 1.00); along 19.5 -> 22.9 m | B4/4:1.9>1.9 B4/5:7.2>8.2 B4/11:5.8>7.5 B4/12:5.8>5.6
+all hands with R2, 24 pairs on 4 waves: down by 5 s 4 -> 4; time up -0.22 s by wave (longer on 2, shorter on 2, 1.00); along -1.0 m (farther on 2, less on 2)
+both seas together
+l2-0.2       11 waves: down by 5 s 6 -> 6; up 5.80 -> 5.80 s (longer on 0, shorter on 0, 1.00); along 22.6 -> 22.6 m | B4/4:2.5>2.5 B4/5:7.1>7.1 B4/11:9.7>9.7 B4/12:6.0>6.0 M5/1:4.4>4.4 M5/4:4.9>4.9 M5/5:10.0>10.0 M5/6:4.5>4.5 M5/7:4.0>4.0 M5/11:6.5>6.5 M5/12:4.2>4.2
+one-pump     11 waves: down by 5 s 0 -> 0; up 6.86 -> 6.95 s (longer on 4, shorter on 6, 0.75); along 12.6 -> 14.1 m | B4/4:6.6>7.1 B4/5:7.5>7.0 B4/11:5.2>5.2 B4/12:6.7>6.6 M5/1:5.8>6.1 M5/4:6.0>5.9 M5/5:5.4>6.1 M5/6:9.3>10.0 M5/7:5.8>5.6 M5/11:7.6>7.3 M5/12:9.8>9.5
+one-r2       11 waves: down by 5 s 1 -> 1; up 7.02 -> 7.61 s (longer on 5, shorter on 2, 0.45); along 15.5 -> 17.2 m | B4/4:7.5>7.4 B4/5:7.0>7.0 B4/11:5.4>5.4 B4/12:6.3>6.3 M5/1:6.2>10.0 M5/4:6.9>9.3 M5/5:10.0>10.0 M5/6:9.7>10.0 M5/7:4.7>4.8 M5/11:7.6>8.2 M5/12:6.0>5.3
+p3i-0.2      11 waves: down by 5 s 7 -> 8; up 4.60 -> 4.18 s (longer on 0, shorter on 8, 0.01); along 16.3 -> 14.5 m | B4/4:1.7>1.7 B4/5:8.4>5.7 B4/11:5.3>5.2 B4/12:5.5>5.3 M5/1:4.5>4.5 M5/4:6.1>4.8 M5/5:4.4>4.3 M5/6:3.9>3.9 M5/7:3.8>3.7 M5/11:2.7>2.6 M5/12:4.2>4.1
+p70-6-pump   11 waves: down by 5 s 4 -> 5; up 6.21 -> 5.83 s (longer on 5, shorter on 3, 0.73); along 21.4 -> 19.7 m | B4/4:1.7>1.7 B4/5:7.4>6.1 B4/11:7.8>8.4 B4/12:6.0>6.0 M5/1:5.1>8.1 M5/4:10.0>8.7 M5/5:10.0>3.9 M5/6:4.2>4.2 M5/7:3.7>3.9 M5/11:8.0>8.6 M5/12:4.3>4.4
+p70-6-r2     11 waves: down by 5 s 3 -> 3; up 6.15 -> 6.13 s (longer on 5, shorter on 4, 1.00); along 20.6 -> 20.4 m | B4/4:1.9>1.9 B4/5:5.6>5.2 B4/11:6.2>6.2 B4/12:10.0>6.3 M5/1:5.3>8.4 M5/4:5.8>7.6 M5/5:10.0>10.0 M5/6:10.0>6.6 M5/7:3.7>4.2 M5/11:5.0>6.2 M5/12:4.2>4.8
+r2-0.2       11 waves: down by 5 s 6 -> 6; up 5.01 -> 5.21 s (longer on 4, shorter on 5, 1.00); along 17.0 -> 19.3 m | B4/4:1.9>1.9 B4/5:7.2>8.2 B4/11:5.8>7.5 B4/12:5.8>5.6 M5/1:4.5>4.1 M5/4:5.5>6.0 M5/5:10.0>10.0 M5/6:4.2>4.3 M5/7:3.5>3.5 M5/11:2.9>2.7 M5/12:3.9>3.6
+all hands with R2, 66 pairs on 11 waves: down by 5 s 21 -> 23; time up +0.01 s by wave (longer on 6, shorter on 5, 1.00); along +0.3 m (farther on 6, less on 5)
+
+## 11. What speed is worth at the end
+
+1453 rides that end; 416 on a slow board outside the white, later than 3.5 s
+Medium 178 rides on 14 waves: 3 s before the end 7.2 m/s, 1.5 s before 4.8 , at the end 2.2 ; loss 1.77 m/s a second; half a metre per second is worth 0.28 s
+Big 238 rides on 47 waves: 3 s before the end 8.8 m/s, 1.5 s before 6.5 , at the end 3.2 ; loss 1.97 m/s a second; half a metre per second is worth 0.25 s
+
+## 12. The best a pump could do
+
+a line near the crest, 4 to 9.5 s:
+('B4', 4) load: middle 1.04, a tenth under 0.93, a tenth over 1.14 body weights; best 6 pumps in 5.5 s; stroke 10.5 cm:   30 J = 0.04 m/s; stroke 30.0 cm:   86 J = 0.12 m/s
+('B4', 5) load: middle 1.01, a tenth under 0.85, a tenth over 1.17 body weights; best 5 pumps in 5.5 s; stroke 10.5 cm:   60 J = 0.10 m/s; stroke 30.0 cm:  171 J = 0.27 m/s
+('B4', 11) load: middle 1.01, a tenth under 0.94, a tenth over 1.07 body weights; best 6 pumps in 5.5 s; stroke 10.5 cm:   32 J = 0.05 m/s; stroke 30.0 cm:   91 J = 0.14 m/s
+('B4', 12) load: middle 1.06, a tenth under 0.88, a tenth over 1.16 body weights; best 7 pumps in 5.5 s; stroke 10.5 cm:   40 J = 0.06 m/s; stroke 30.0 cm:  116 J = 0.17 m/s
+('M5', 1) load: middle 1.02, a tenth under 0.93, a tenth over 1.07 body weights; best 7 pumps in 5.5 s; stroke 10.5 cm:   32 J = 0.06 m/s; stroke 30.0 cm:   91 J = 0.17 m/s
+('M5', 4) load: middle 1.02, a tenth under 0.95, a tenth over 1.04 body weights; best 6 pumps in 5.5 s; stroke 10.5 cm:   19 J = 0.03 m/s; stroke 30.0 cm:   54 J = 0.09 m/s
+('M5', 5) load: middle 1.03, a tenth under 0.87, a tenth over 1.07 body weights; best 8 pumps in 5.5 s; stroke 10.5 cm:   47 J = 0.08 m/s; stroke 30.0 cm:  133 J = 0.22 m/s
+('M5', 6) load: middle 1.00, a tenth under 0.96, a tenth over 1.03 body weights; best 7 pumps in 5.5 s; stroke 10.5 cm:   10 J = 0.02 m/s; stroke 30.0 cm:   29 J = 0.06 m/s
+mean of 8 waves: stroke 10.5 cm 34 J, 0.05 m/s in 5.5 s, 5 J a pump; stroke 30.0 cm 96 J, 0.16 m/s in 5.5 s, 15 J a pump
+the first turn, 0.4 to 3.8 s:
+('B4', 5) load: middle 1.17, a tenth under 0.90, a tenth over 1.31 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   51 J = 0.07 m/s; stroke 30.0 cm:  147 J = 0.20 m/s
+('B4', 11) load: middle 1.18, a tenth under 1.00, a tenth over 1.34 body weights; best 6 pumps in 3.4 s; stroke 10.5 cm:   93 J = 0.13 m/s; stroke 30.0 cm:  265 J = 0.38 m/s
+('B4', 12) load: middle 1.16, a tenth under 0.92, a tenth over 1.40 body weights; best 5 pumps in 3.4 s; stroke 10.5 cm:   98 J = 0.13 m/s; stroke 30.0 cm:  279 J = 0.36 m/s
+('M5', 1) load: middle 1.13, a tenth under 0.84, a tenth over 1.40 body weights; best 3 pumps in 3.4 s; stroke 10.5 cm:   63 J = 0.13 m/s; stroke 30.0 cm:  179 J = 0.38 m/s
+('M5', 4) load: middle 1.18, a tenth under 0.84, a tenth over 1.37 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   60 J = 0.11 m/s; stroke 30.0 cm:  170 J = 0.33 m/s
+('M5', 5) load: middle 1.19, a tenth under 0.89, a tenth over 1.40 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   68 J = 0.11 m/s; stroke 30.0 cm:  194 J = 0.33 m/s
+('M5', 6) load: middle 1.08, a tenth under 0.92, a tenth over 1.14 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   29 J = 0.06 m/s; stroke 30.0 cm:   82 J = 0.16 m/s
+('M5', 7) load: middle 1.11, a tenth under 0.83, a tenth over 1.27 body weights; best 3 pumps in 3.4 s; stroke 10.5 cm:   38 J = 0.09 m/s; stroke 30.0 cm:  108 J = 0.24 m/s
+('M5', 11) load: middle 1.05, a tenth under 0.94, a tenth over 1.13 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   30 J = 0.05 m/s; stroke 30.0 cm:   85 J = 0.14 m/s
+('M5', 12) load: middle 1.10, a tenth under 0.83, a tenth over 1.30 body weights; best 4 pumps in 3.4 s; stroke 10.5 cm:   37 J = 0.08 m/s; stroke 30.0 cm:  106 J = 0.23 m/s
+mean of 10 waves: stroke 10.5 cm 57 J, 0.10 m/s in 3.4 s, 14 J a pump; stroke 30.0 cm 162 J, 0.28 m/s in 3.4 s, 39 J a pump
+
+## 13. Where the feet are heavy
+
+Big 13 waves; load by metres in front of the crest
+  falls back  2-4 m 0.89 ( 7 waves)   4-6 m 1.04 ( 8 waves)   6-8 m 1.14 ( 8 waves)   8-10 m 1.06 ( 8 waves)  10-12 m 1.13 ( 7 waves)
+  keeps pace  2-4 m 0.99 ( 5 waves)   4-6 m 0.95 ( 5 waves)   6-8 m 1.01 ( 6 waves)  10-12 m 1.13 ( 6 waves)
+  runs out    2-4 m 0.95 ( 7 waves)   4-6 m 1.01 ( 8 waves)   6-8 m 1.18 ( 8 waves)   8-10 m 1.23 ( 8 waves)  10-12 m 1.14 ( 7 waves)
+  all: a tenth under 0.89 middle 1.07 a tenth over 1.28 , seconds 115
+Medium 16 waves; load by metres in front of the crest
+  falls back  0-2 m 0.96 ( 7 waves)   2-4 m 0.96 (14 waves)   4-6 m 1.10 (13 waves)   6-8 m 1.14 (11 waves)   8-10 m 1.21 ( 6 waves)
+  keeps pace  2-4 m 0.99 (11 waves)   6-8 m 1.09 ( 9 waves)   8-10 m 1.17 ( 6 waves)
+  runs out    2-4 m 1.00 ( 9 waves)   4-6 m 1.04 (11 waves)   6-8 m 1.19 (11 waves)   8-10 m 1.26 ( 6 waves)
+  all: a tenth under 0.94 middle 1.04 a tenth over 1.24 , seconds 135
+
+## 14. How much the face's own curve presses
+
+Medium
+14 waves
+ 0 to 2 m in front: slope    6.80 (14 waves), radius    12 m, crossed at 2.3 m/s, nine in ten under 3.3: presses 0.044 and at most 0.090 body weights
+ 2 to 4 m in front: slope   15.97 (11 waves), radius    30 m, crossed at 2.3 m/s, nine in ten under 4.2: presses 0.019 and at most 0.059 body weights
+ 4 to 6 m in front: slope   12.16 (12 waves), radius    17 m, crossed at 3.5 m/s, nine in ten under 5.4: presses 0.073 and at most 0.174 body weights
+ 6 to 8 m in front: slope    5.35 (13 waves), radius    47 m, crossed at 3.0 m/s, nine in ten under 5.5: presses 0.019 and at most 0.066 body weights
+ 8 to 10 m in front: slope    2.91 (11 waves), radius    71 m, crossed at 2.7 m/s, nine in ten under 4.8: presses 0.011 and at most 0.034 body weights
+10 to 12 m in front: slope    1.29 (9 waves), radius   106 m, crossed at 1.5 m/s, nine in ten under 3.4: presses 0.002 and at most 0.011 body weights
+12 to 14 m in front: slope    0.21 (4 waves), 
+lean after 2.5 s: middle 15 deg, nine in ten under 33: presses 0.04 and 0.20 body weights
+Big
+63 waves
+ 0 to 2 m in front: slope    7.84 (46 waves), radius    12 m, crossed at 1.8 m/s, nine in ten under 4.5: presses 0.027 and at most 0.169 body weights
+ 2 to 4 m in front: slope   17.08 (48 waves), radius   292 m, crossed at 1.8 m/s, nine in ten under 5.0: presses 0.001 and at most 0.009 body weights
+ 4 to 6 m in front: slope   16.69 (52 waves), radius    21 m, crossed at 1.7 m/s, nine in ten under 4.6: presses 0.014 and at most 0.100 body weights
+ 6 to 8 m in front: slope   11.35 (56 waves), radius    21 m, crossed at 2.0 m/s, nine in ten under 4.8: presses 0.020 and at most 0.112 body weights
+ 8 to 10 m in front: slope    5.81 (60 waves), radius    34 m, crossed at 3.6 m/s, nine in ten under 5.8: presses 0.039 and at most 0.103 body weights
+10 to 12 m in front: slope    2.39 (60 waves), radius    75 m, crossed at 2.7 m/s, nine in ten under 5.6: presses 0.010 and at most 0.042 body weights
+12 to 14 m in front: slope    0.86 (60 waves), 
+lean after 2.5 s: middle 25 deg, nine in ten under 39: presses 0.10 and 0.28 body weights
+
+## 15. Steering up and down the face, from 4 s on (wA h B: A tenths of the stick, B hundredths of a second each way, u = first toward the wave; pN: with R2, N quarters of a swing later)
+
+B1weave
+hand       wave 1: up s, along m; most ahead m at s, at the last common moment; m in front of the crest; nose | wave 8: up s, along m; most ahead m at s, at the last common moment; m in front of the crest; nose
+st         10.0  52; +0.0 at 10.0,  +0.0; +2.3 to 10.3;   29 to  87 | 10.0  53; +0.0 at 10.0,  +0.0; +3.8 to  9.6;   32 to  74
+w4h55      10.0  53; +1.1 at  9.9,  +1.0; +2.6 to 10.3;   22 to  88 |  9.9  53; +1.0 at  9.8,  +1.0; +3.8 to  9.7;   19 to 108
+w4h80       7.0  34; +0.1 at  6.2,  -0.0; +2.5 to  7.3;   34 to  89 | 10.0  53; +0.8 at  7.5,  -0.1; +3.5 to  8.9;   18 to  78
+w7h55      10.0  48; +0.4 at  6.8,  -4.7; +1.6 to 12.5;    9 to  87 | 10.0  48; +0.8 at  6.6,  -4.6; +3.2 to 10.2;    9 to  83
+w7h80       7.0  35; +0.2 at  5.8,  -0.2; -2.0 to  7.3;   55 to 103 | 10.0  51; +0.7 at  7.7,  -1.8; +3.9 to  9.3;   12 to  78
+w10h55      7.5  36; +0.3 at  6.5,  -1.0; -2.0 to  7.3;   47 to  92 | 10.0  43; +0.8 at  6.7, -10.0; +3.0 to 11.7;   -9 to  83
+w10h80      5.5  26; +0.0 at  4.3,  -0.3; +3.4 to  7.3;   54 to  89 | 10.0  46; +0.5 at  6.3,  -7.5; +4.3 to 11.4;  -10 to  78
+w7h80u      5.4  24; +0.3 at  4.8,  -0.9; +1.0 to  7.3;   61 to 125 |  5.0  25; +0.4 at  4.9,  +0.4; +3.1 to  7.8;   62 to 139
+w4h120      7.9  38; +0.9 at  7.0,  -0.9; +1.5 to  7.3;   18 to  89 |  7.8  40; +0.8 at  7.2,  +0.3; +2.2 to  7.8;   33 to  83
+w7h80p0     6.7  32; +0.2 at  5.6,  -0.5; -0.0 to  7.3;   17 to 105 |  6.0  30; +0.1 at  5.8,  -0.0; +3.6 to  7.8;   38 to  78
+w7h80p1     8.4  35; +0.2 at  6.2,  -7.2; +0.9 to  7.3;  -10 to 100 | 10.0  48; +0.4 at  6.3,  -5.0; +3.9 to  9.3;    4 to  78
+w7h80p2     7.8  36; +0.2 at  5.8,  -2.1; -1.9 to  7.3;   12 to 100 | 10.0  50; +0.8 at  7.6,  -2.7; +2.1 to  9.0;   13 to  86
+w7h80p3     7.2  35; +0.2 at  5.8,  -0.8; -2.0 to  7.3;   55 to 106 |  8.2  42; +1.1 at  7.8,  +0.1; +4.0 to  8.7;   13 to  78
+w7h120      6.1  30; +0.4 at  6.0,  +0.3; +1.9 to  7.3;   50 to 116 |  6.7  34; +0.6 at  6.5,  +0.6; +2.9 to  7.8;   32 to 102
+w7h160      7.9  41; +1.1 at  7.5,  +0.7; -2.0 to  7.3;   44 to  94 |  7.1  36; +0.8 at  7.1,  +0.8; +2.5 to  7.8;   24 to 115
+w7h120u     5.3  24; +0.3 at  4.8,  -0.5; +1.3 to  7.3;   72 to 127 |  5.0  25; +0.5 at  4.9,  +0.5; +3.5 to  7.8;   62 to 131
+w7h160u     5.3  24; +0.3 at  4.8,  -0.5; +1.3 to  7.3;   72 to 127 |  5.0  25; +0.5 at  5.0,  +0.5; +3.5 to  7.8;   62 to 131
+w4h160     10.0  55; +2.2 at 10.0,  +2.2; +2.6 to  8.9;   19 to  89 | 10.0  55; +1.9 at 10.0,  +1.9; +2.1 to  8.3;   25 to  88
+w4h160u     6.1  30; +0.2 at  4.8,  -0.6; -2.0 to  7.3;   57 to 112 |  5.6  27; +0.3 at  5.0,  -0.9; +1.2 to  7.8;   64 to 112
+w4h240      6.5  31; +0.0 at  4.3,  -0.4; +3.1 to  7.3;   38 to  89 |  9.9  53; +1.8 at  8.8,  +0.3; -2.0 to  7.8;   20 to  90
+w10h120u    4.9  23; +0.4 at  4.8,  +0.4; +3.7 to  7.3;   72 to 131 |  4.9  25; +0.5 at  4.8,  +0.5; +4.4 to  7.8;   62 to 118
+wave 1: without a pump 16 hands, 3 last 9.9 s or longer (steady 10.0), 7 end before 6.5 s; most metres ahead at any moment +2.2
+wave 8: without a pump 16 hands, 7 last 9.9 s or longer (steady 10.0), 5 end before 6.5 s; most metres ahead at any moment +1.9
+
+
+w7h80, one period 1.6 s
+  wave 1: up 7.0 s (steady 10.0); 3.0 to 7.3 m in front of the crest, lean -25 to +26 deg, load a tenth under 0.83, a tenth over 1.24; against the steady line after 1 periods +0.61 m/s
+  wave 8: up 10.0 s (steady 10.0); 3.9 to 9.3 m in front of the crest, lean -27 to +39 deg, load a tenth under 0.80, a tenth over 1.43; against the steady line after 3 periods -0.05 m/s
+  first press at 4.40 s: wave 1 after 1 periods -0.28 m/s, legs -91 J a period, load bending 0.90 stretching 0.78, up -0.3 s | mean -0.28 m/s
+  first press at 4.80 s: wave 1 after 1 periods -1.59 m/s, legs +7 J a period, load bending 0.96 stretching 0.88, up +1.4 s; wave 8 after 3 periods -1.36 m/s, legs +10 J a period, load bending 1.00 stretching 1.11, up +0.0 s | mean -1.48 m/s
+  first press at 5.20 s: wave 1 after 1 periods -0.42 m/s, legs +13 J a period, load bending 1.09 stretching 1.08, up +0.8 s; wave 8 after 2 periods +0.31 m/s, legs -62 J a period, load bending 1.08 stretching 0.93, up +0.0 s | mean -0.05 m/s
+  first press at 5.60 s: wave 8 after 1 periods +0.42 m/s, legs -12 J a period, load bending 0.96 stretching 1.24, up -1.8 s | mean +0.42 m/s
+
+## 16. From standing tall: 26 cm of stroke
+
+B1tall
+2 waves, from 4.0 to 6.2 s after the stand, seen from the crest; J, the others as the difference to tall [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account          tall       st   tallcr      tp0      tp1      tp2      tp3
+gain             -442     +283     -187      -97      -90      +58     +123
+speed           -1591     +419     +357     +353     +209     +157      +81
+height           1149     -135     -544     -450     -299     -100      +42
+legs               12      -17     -260     -162     -160      -86      +14
+drag             -433     +296      +74      +61      +68     +143     +107
+pressure         -221     +272     +118     +111     +106     +171     +116
+buoyancy            4       -2       -0       -0       -1       -1       +0
+friction         -177      -24      -31      -34      -19       -8       +2
+fins              -51      +30      -13      -15      -13       -2       +4
+froth               0       +0       +0       +0       +0       +0       +0
+radiation           3      +11       -1       -0       +0       -6       -5
+addedMass          -1       +4       -2       -4       -5       -9       -5
+hand,water          0       +0       -8       +0       +0       +0       +0
+head, m/s                +0.21    -0.53    -0.26    -0.22    +0.20    +0.37
+speed, m/s       8.69    +0.50    +0.82    +0.84    +0.37    -0.21    -0.30
+ahead, m          2.8     +0.7     +1.3     +1.3     +0.5     -0.2     -0.3
+2 waves, from 4.0 to 7.3 s after the stand, seen from the crest; J, the others as the difference to tall [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account          tall       st   tallcr      tp0      tp1      tp2      tp3
+gain             -714     +314     -162      +97      -45     -148      -79
+speed           -1304     +504     +419     +491     +207     -174     -153
+height            590     -189     -581     -394     -252      +26      +74
+legs                4      -17     -233      -43     -156      -98      -48
+drag             -697     +330      +77     +145     +115      -40      -28
+pressure         -215     +339     +176     +232     +136       -2      -18
+buoyancy            7       -4       -2       -1       -1       +2       +2
+friction         -375      -38      -79      -66      -13       -6      +21
+fins             -140      +21       -8       -4       +7       +4       +6
+froth               0       +0       +0       +0       +0       +0       +0
+radiation          12       +6       -8      -10       -5      -19      -18
+addedMass          -0       +4       -3       -7       -8      -18      -16
+hand,water          0       +0      -21      -17      -13       -8       +0
+head, m/s                +0.28    -0.35    +0.31    -0.06    -0.35    -0.18
+speed, m/s      10.05    +0.54    +0.50    +0.50    +0.18    -0.76    -0.59
+ahead, m          5.5     +0.6     +1.5     +1.4     +0.3     -0.8     -0.8
+2 waves, from 4.0 to 8.4 s after the stand, seen from the crest; J, the others as the difference to tall [(('B1', 1), 2.55, 73.0), (('B1', 8), 2.53, 73.0)]
+account          tall       st   tallcr      tp0      tp1      tp2      tp3
+gain             -945     +221     -119     +238      -40     -143       -2
+speed           -1028     +317     +196     +340     +135     -240     -164
+height             82      -97     -315     -102     -175      +97     +162
+legs               10      -20     -233      +14      -61      -81      +53
+drag             -917     +249      +99     +319      +96      -83      -77
+pressure          -43     +351     +243     +481     +157     -135     -135
+buoyancy           14       -6       -2       -2       -3       -1       -1
+friction         -651     -107     -117     -108      -44      +78      +91
+fins             -254       -6      -20      -36       +1      +29      +19
+froth               0       +0       +0       +0       +0       +0       +0
+radiation           9      +10       -5       -9       -5      -26      -23
+addedMass          -3       +6       -2       -5       -9      -26      -22
+hand,water          0       +0      -46      -17      -39       -8       +0
+head, m/s                -0.01    -0.28    +0.49    -0.09    -0.33    -0.01
+speed, m/s       9.79    +0.03    -0.47    -0.45    +0.00    -0.31    -0.10
+ahead, m          8.8     +0.4     +1.0     +0.5     +0.1     -1.4     -1.1
+wave 1 1 cycles: shorter -177.7 J over 26.7 cm; longer +184.1 J over 27.1 cm
+wave 8 21 cycles: shorter -175.4 J over 24.8 cm; longer +198.8 J over 24.8 cm
+tp0: shorter -176.5 J over 25.8 cm, longer +191.5 J over 25.9 cm; together +14.9 J
+wave 1 2 cycles: shorter -175.3 J over 26.9 cm; longer +193.3 J over 26.8 cm
+wave 8 10 cycles: shorter -192.4 J over 27.5 cm; longer +222.2 J over 27.4 cm
+tp1: shorter -183.9 J over 27.2 cm, longer +207.7 J over 27.1 cm; together +23.8 J
+wave 1 19 cycles: shorter -157.8 J over 24.7 cm; longer +204.2 J over 24.7 cm
+wave 8 8 cycles: shorter -184.2 J over 27.4 cm; longer +212.6 J over 27.2 cm
+tp2: shorter -171.0 J over 26.0 cm, longer +208.4 J over 26.0 cm; together +37.4 J
+wave 1 2 cycles: shorter -173.7 J over 26.9 cm; longer +196.7 J over 27.0 cm
+wave 8 4 cycles: shorter -171.2 J over 26.5 cm; longer +190.6 J over 26.7 cm
+tp3: shorter -172.4 J over 26.7 cm, longer +193.7 J over 26.9 cm; together +21.2 J
+tp0       wave 1: up 10.0 s (steady 10.0), 54 m along in all (46)
+             after 1: +0.0 m, 5.9 m/s along (6.0), 6.6 through water (6.1), course 48 (58), 3.2 m in front (2.4)
+             after 2: +0.9 m, 5.4 m/s along (3.8), 7.9 through water (5.9), course 34 (28), 3.1 m in front (1.4)
+             after 3: +3.7 m, 6.1 m/s along (2.4), 11.0 through water (8.2), course 32 (14), 5.9 m in front (3.4)
+             after 4: +7.2 m, 7.2 m/s along (4.6), 11.8 through water (11.4), course 40 (24), 9.5 m in front (7.8)
+             after 5: +8.5 m, 5.7 m/s along (6.6), 8.6 through water (10.2), course 41 (41), 7.7 m in front (11.4)
+          wave 8: up 10.0 s (steady 10.0), 52 m along in all (52)
+             after 1: +0.1 m, 4.7 m/s along (4.9), 5.7 through water (5.6), course 47 (48), 4.1 m in front (3.5)
+             after 2: +0.2 m, 4.9 m/s along (4.1), 8.9 through water (8.5), course 32 (26), 5.1 m in front (4.2)
+             after 3: +0.2 m, 5.9 m/s along (5.8), 11.3 through water (11.5), course 36 (35), 7.9 m in front (7.7)
+             after 4: +0.3 m, 6.6 m/s along (6.1), 9.6 through water (9.9), course 54 (48), 9.1 m in front (9.7)
+             after 5: +0.3 m, 5.6 m/s along (5.6), 5.5 through water (6.8), course 74 (60), 6.5 m in front (7.8)
+tp1       wave 1: up 10.0 s (steady 10.0), 50 m along in all (46)
+             after 1: +0.1 m, 5.8 m/s along (6.0), 6.2 through water (6.1), course 51 (58), 2.6 m in front (2.4)
+             after 2: +0.7 m, 5.1 m/s along (3.8), 7.0 through water (5.9), course 34 (28), 1.9 m in front (1.4)
+             after 3: +2.4 m, 4.5 m/s along (2.4), 9.3 through water (8.2), course 25 (14), 3.8 m in front (3.4)
+             after 4: +3.8 m, 4.9 m/s along (4.6), 12.1 through water (11.4), course 25 (24), 8.2 m in front (7.8)
+             after 5: +3.8 m, 6.5 m/s along (6.6), 9.9 through water (10.2), course 41 (41), 11.1 m in front (11.4)
+          wave 8: up 10.0 s (steady 10.0), 52 m along in all (52)
+             after 1: +0.2 m, 4.4 m/s along (4.9), 5.6 through water (5.6), course 42 (48), 3.9 m in front (3.5)
+             after 2: -0.0 m, 4.7 m/s along (4.1), 9.1 through water (8.5), course 29 (26), 4.8 m in front (4.2)
+             after 3: +0.0 m, 5.4 m/s along (5.8), 11.3 through water (11.5), course 34 (35), 7.9 m in front (7.7)
+             after 4: -0.1 m, 6.1 m/s along (6.1), 9.3 through water (9.9), course 50 (48), 9.7 m in front (9.7)
+             after 5: +0.1 m, 5.6 m/s along (5.6), 6.4 through water (6.8), course 64 (60), 7.3 m in front (7.8)
+tp2       wave 1: up 9.0 s (steady 10.0), 38 m along in all (46)
+             after 1: -0.1 m, 5.7 m/s along (6.0), 5.8 through water (6.1), course 57 (58), 2.5 m in front (2.4)
+             after 2: +0.4 m, 4.1 m/s along (3.8), 5.6 through water (5.9), course 32 (28), 1.0 m in front (1.4)
+             after 3: +0.7 m, 2.5 m/s along (2.4), 6.2 through water (8.2), course 17 (14), 1.8 m in front (3.4)
+             after 4: -0.7 m, 2.4 m/s along (4.6), 9.9 through water (11.4), course 13 (24), 4.9 m in front (7.8)
+          wave 8: up 10.0 s (steady 10.0), 52 m along in all (52)
+             after 1: +0.1 m, 5.3 m/s along (4.9), 6.1 through water (5.6), course 50 (48), 3.6 m in front (3.5)
+             after 2: +0.3 m, 4.4 m/s along (4.1), 8.6 through water (8.5), course 28 (26), 4.2 m in front (4.2)
+             after 3: +0.3 m, 5.7 m/s along (5.8), 11.5 through water (11.5), course 34 (35), 7.7 m in front (7.7)
+             after 4: +0.1 m, 6.0 m/s along (6.1), 10.3 through water (9.9), course 44 (48), 9.9 m in front (9.7)
+             after 5: +0.2 m, 5.9 m/s along (5.6), 7.2 through water (6.8), course 58 (60), 7.8 m in front (7.8)
+tp3       wave 1: up 10.0 s (steady 10.0), 44 m along in all (46)
+             after 1: -0.0 m, 5.8 m/s along (6.0), 5.9 through water (6.1), course 56 (58), 2.4 m in front (2.4)
+             after 2: +0.3 m, 4.7 m/s along (3.8), 6.2 through water (5.9), course 34 (28), 1.0 m in front (1.4)
+             after 3: +0.5 m, 2.6 m/s along (2.4), 6.8 through water (8.2), course 16 (14), 2.0 m in front (3.4)
+             after 4: -0.8 m, 3.1 m/s along (4.6), 10.6 through water (11.4), course 16 (24), 5.6 m in front (7.8)
+             after 5: -1.7 m, 5.7 m/s along (6.6), 10.8 through water (10.2), course 32 (41), 10.2 m in front (11.4)
+          wave 8: up 10.0 s (steady 10.0), 52 m along in all (52)
+             after 1: -0.0 m, 5.1 m/s along (4.9), 6.0 through water (5.6), course 48 (48), 3.5 m in front (3.5)
+             after 2: +0.2 m, 4.3 m/s along (4.1), 8.1 through water (8.5), course 28 (26), 4.0 m in front (4.2)
+             after 3: +0.1 m, 5.6 m/s along (5.8), 11.5 through water (11.5), course 34 (35), 7.5 m in front (7.7)
+             after 4: -0.1 m, 6.2 m/s along (6.1), 10.3 through water (9.9), course 45 (48), 9.8 m in front (9.7)
+             after 5: -0.2 m, 6.0 m/s along (5.6), 7.2 through water (6.8), course 61 (60), 8.0 m in front (7.8)
+tallcr    wave 1: up 10.0 s (steady 10.0), 53 m along in all (46)
+             after 1: +0.0 m, 5.8 m/s along (6.0), 6.5 through water (6.1), course 48 (58), 3.2 m in front (2.4)
+             after 2: +0.9 m, 5.4 m/s along (3.8), 7.9 through water (5.9), course 34 (28), 3.1 m in front (1.4)
+             after 3: +3.6 m, 5.6 m/s along (2.4), 11.2 through water (8.2), course 29 (14), 6.1 m in front (3.4)
+             after 4: +6.4 m, 6.4 m/s along (4.6), 11.6 through water (11.4), course 36 (24), 10.3 m in front (7.8)
+             after 5: +7.3 m, 6.0 m/s along (6.6), 8.3 through water (10.2), course 45 (41), 8.5 m in front (11.4)
+          wave 8: up 10.0 s (steady 10.0), 52 m along in all (52)
+             after 1: +0.1 m, 4.6 m/s along (4.9), 5.6 through water (5.6), course 46 (48), 4.1 m in front (3.5)
+             after 2: +0.2 m, 5.2 m/s along (4.1), 8.8 through water (8.5), course 34 (26), 5.1 m in front (4.2)
+             after 3: +0.2 m, 5.7 m/s along (5.8), 11.2 through water (11.5), course 36 (35), 8.0 m in front (7.7)
+             after 4: +0.1 m, 6.0 m/s along (6.1), 9.5 through water (9.9), course 49 (48), 9.3 m in front (9.7)
+             after 5: +0.0 m, 5.7 m/s along (5.6), 6.4 through water (6.8), course 64 (60), 6.9 m in front (7.8)
+st        wave 1: up 10.0 s (steady 10.0), 52 m along in all (46)
+             after 1: +0.1 m, 5.9 m/s along (6.0), 6.3 through water (6.1), course 52 (58), 3.1 m in front (2.4)
+             after 2: +0.9 m, 5.3 m/s along (3.8), 7.0 through water (5.9), course 36 (28), 2.4 m in front (1.4)
+             after 3: +3.4 m, 5.2 m/s along (2.4), 10.1 through water (8.2), course 28 (14), 4.6 m in front (3.4)
+             after 4: +5.8 m, 6.2 m/s along (4.6), 12.2 through water (11.4), course 32 (24), 8.8 m in front (7.8)
+             after 5: +6.7 m, 6.4 m/s along (6.6), 9.2 through water (10.2), course 43 (41), 8.6 m in front (11.4)
+          wave 8: up 10.0 s (steady 10.0), 53 m along in all (52)
+             after 1: +0.3 m, 4.9 m/s along (4.9), 5.7 through water (5.6), course 51 (48), 4.0 m in front (3.5)
+             after 2: +0.7 m, 4.7 m/s along (4.1), 8.8 through water (8.5), course 29 (26), 4.6 m in front (4.2)
+             after 3: +0.9 m, 5.9 m/s along (5.8), 11.4 through water (11.5), course 36 (35), 7.7 m in front (7.7)
+             after 4: +1.1 m, 6.4 m/s along (6.1), 10.0 through water (9.9), course 49 (48), 9.6 m in front (9.7)
+             after 5: +1.2 m, 5.9 m/s along (5.6), 6.6 through water (6.8), course 63 (60), 7.2 m in front (7.8)
+Tw7h80    wave 1: up 6.1 s (steady 10.0), 29 m along in all (46)
+             after 1: -0.0 m, 4.2 m/s along (4.7), 4.3 through water (5.7), course 68 (38), 0.8 m in front (1.6)
+          wave 8: up 8.9 s (steady 10.0), 46 m along in all (52)
+             after 1: +0.4 m, 5.5 m/s along (3.8), 5.7 through water (6.0), course 58 (32), 2.9 m in front (3.4)
+             after 2: +0.9 m, 5.6 m/s along (5.8), 5.9 through water (11.7), course 48 (34), 1.7 m in front (7.4)
+             after 3: +0.1 m, 5.9 m/s along (6.1), 13.6 through water (8.8), course 28 (54), 4.8 m in front (9.5)
+Tw7h80p0  wave 1: up 7.0 s (steady 10.0), 31 m along in all (46)
+             after 1: -0.0 m, 5.5 m/s along (4.7), 5.5 through water (5.7), course 57 (38), 1.0 m in front (1.6)
+          wave 8: up 7.7 s (steady 10.0), 39 m along in all (52)
+             after 1: +0.6 m, 5.5 m/s along (3.8), 5.5 through water (6.0), course 68 (32), 2.7 m in front (3.4)
+             after 2: +1.0 m, 5.6 m/s along (5.8), 7.1 through water (11.7), course 39 (34), 2.3 m in front (7.4)
+Tw7h80p1  wave 1: up 6.8 s (steady 10.0), 32 m along in all (46)
+             after 1: -0.1 m, 5.2 m/s along (4.7), 5.1 through water (5.7), course 59 (38), 0.8 m in front (1.6)
+          wave 8: up 7.8 s (steady 10.0), 38 m along in all (52)
+             after 1: +0.4 m, 5.1 m/s along (3.8), 5.2 through water (6.0), course 60 (32), 2.7 m in front (3.4)
+             after 2: +0.2 m, 6.3 m/s along (5.8), 9.9 through water (11.7), course 36 (34), 4.0 m in front (7.4)
+Tw7h80p2  wave 1: up 6.6 s (steady 10.0), 31 m along in all (46)
+             after 1: -0.1 m, 4.2 m/s along (4.7), 4.2 through water (5.7), course 65 (38), 0.8 m in front (1.6)
+          wave 8: up 7.4 s (steady 10.0), 37 m along in all (52)
+             after 1: +0.3 m, 5.1 m/s along (3.8), 5.4 through water (6.0), course 54 (32), 2.9 m in front (3.4)
+             after 2: +0.9 m, 5.9 m/s along (5.8), 6.5 through water (11.7), course 46 (34), 2.0 m in front (7.4)
+Tw7h80p3  wave 1: up 6.1 s (steady 10.0), 29 m along in all (46)
+             after 1: -0.0 m, 4.2 m/s along (4.7), 4.3 through water (5.7), course 68 (38), 0.8 m in front (1.6)
+          wave 8: up 7.7 s (steady 10.0), 39 m along in all (52)
+             after 1: +0.4 m, 5.5 m/s along (3.8), 5.7 through water (6.0), course 58 (32), 2.9 m in front (3.4)
+             after 2: +0.9 m, 5.9 m/s along (5.8), 6.4 through water (11.7), course 47 (34), 1.5 m in front (7.4)
