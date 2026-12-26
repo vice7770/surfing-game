@@ -51,7 +51,7 @@ for (let begin = start; begin < start + best - 1.6; begin += 0.8) for (const ahe
 console.log(`${offs.length} masses up and down: seen from the white they keep what they have (against half its pace squared) within ${f(med(steady), 1)} % (half of them), ${f(Math.max(...steady), 1)} % at most; with the wave's own changes counted in, ${f(med(offs), 1)} %, ${f(Math.max(...offs), 1)} % at most`);
 
 // The wall 0.3 s on.
-const guess = new SteepPatch({ surface: (x, z, out) => wave.surface(x, z - wave.pace * 0.3, out), flow: (x, z, out) => wave.flow(x, z - wave.pace * 0.3, out) }), lanes = new Float64Array(STEEP_FLOATS), miss: number[] = [], turned: number[] = [], other = emptyTouch();
+const guess = new SteepPatch({ surface: (x, z, out) => wave.surface(x, z - wave.pace * 0.3, out), flow: (x, z, out) => wave.flow(x, z - wave.pace * 0.3, out), bed: (x, z) => wave.bed(x, z) }), lanes = new Float64Array(STEEP_FLOATS), miss: number[] = [], turned: number[] = [], other = emptyTouch();
 for (let t = start; t < start + best - 0.4; t += 0.1) {
   wave.seek(t); guess.set(wave.patch.ahead(0.3, lanes), lanes, 0);
   const said: [number, number, number, number][] = [];

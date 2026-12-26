@@ -387,6 +387,8 @@ export class SteepFaceTracker {
    */
   /** What the wall's water is reckoned from (`SteepPatch.halfPace`): then the lanes of the last fifth of a second are kept, and `earlier` are those from `past` s ago. */
   halfPace = false;
+  /** With it, `SteepPatch.facePace`. */
+  facePace = false;
   earlier: Float32Array = this.before;
   past = 0;
   private readonly kept: { lanes: Float32Array; since: number }[] = [];
@@ -530,6 +532,21 @@ export class SteepFaceTracker {
     sea.column(x, this.nodeFrom, this.node);
   }
 
+  /**
+   * The crest of a lane whose highest water lies at its window's seaward end, z: there, or if that is another wave's slope the highest crest within the window, and on a
+   * shoulder that has none where its crest is due. (Outside `measure`: it is seldom asked, and inside, V8 threw the whole of `measure` back to its slow code each time it
+   * was, two times a second on Big 1, for the same answer.)
+   */
+  private keeps(due: number, lane: Lane): number {
+    if (!(this.eta(due - BEHIND.off) > this.eta(due - BEHIND.off + 0.5) && this.eta(due) > lane.low + BEHIND.stands * (lane.top - lane.low))) return due - 2.5;
+    let best = -Infinity, crest = due;
+    for (let j = -4; j <= 4; j += 1) {
+      const at = due + 0.5 * j, v = this.eta(at);
+      if (v > best && v > this.eta(at - 0.5) && v >= this.eta(at + 0.5)) { best = v; crest = at; }
+    }
+    return crest;
+  }
+
   /** From a place on the lane at hand up to the highest one ahead of it (`CLIMBS`), z; the place itself where the water ahead goes down. */
   private climbs(from: number, dip: number): number {
     const here = this.eta(from);
@@ -598,15 +615,7 @@ export class SteepFaceTracker {
       const v = this.eta(due + 0.5 * j);
       if (v > best) { best = v; z1 = due + 0.5 * j; }
     }
-    if (!fresh && z1 === due - 2.5 && this.eta(due - BEHIND.off) > this.eta(due - BEHIND.off + 0.5) && this.eta(due) > lane.low + BEHIND.stands * (lane.top - lane.low)) {
-      // Another wave's slope: the lane keeps the highest crest within the window, and on a shoulder that has none it goes on where its crest is due.
-      best = -Infinity;
-      z1 = due;
-      for (let j = -4; j <= 4; j += 1) {
-        const at = due + 0.5 * j, v = this.eta(at);
-        if (v > best && v > this.eta(at - 0.5) && v >= this.eta(at + 0.5)) { best = v; z1 = at; }
-      }
-    }
+    if (!fresh && z1 === due - 2.5) z1 = this.keeps(due, lane);
     if (this.settled) z1 = this.climbs(z1, CLIMBS.dip * Math.max(CLIMBS.least, lane.top - lane.low));
     const a = this.eta(z1 - 1), b = this.eta(z1), e = this.eta(z1 + 1), bend = a - 2 * b + e;
     const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
