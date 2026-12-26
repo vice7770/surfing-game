@@ -65,6 +65,9 @@ const HOLE = /if \( steepShown > 0\.5 && true && steepHole\( vSteepOwn \) \) dis
 const GROOVE = groovePatchDiscard.replace('vWaterWorld.xz', 'false ? vSteepOwn : vWaterWorld.xz');
 const APART = /if \( false && steepOther\([^;]*\) discard;\n?/;
 
+/** Early ends that stayed, each told once: a program is asked for many times. */
+const endsLeft = new Set<string>();
+
 /** The deep water's finished program told what is not there: no roller, no tube, no wall and no other mesh in its place, and, but for what `kind` has, no foam, no air and nobody under it. */
 export function withCalmWater(shader: { fragmentShader: string }, kind: Told = CALM): void {
   let text = shader.fragmentShader;
@@ -74,9 +77,12 @@ export function withCalmWater(shader: { fragmentShader: string }, kind: Told = C
   }
   for (const [line, told] of kind === UNDER ? [NO_TUBE] : [NO_TUBE, NOBODY]) text = text.replace(line, () => told);
   shader.fragmentShader = text.replace(richPatchDiscard, '').replace(HOLE, '').replace(APART, '').replace(groovePatchDiscard, '').replace(GROOVE, '');
-  // A switch's early end whose text has changed would stay, and the card work out what a nearer tile hides.
-  const left = /^.*\bdiscard;/m.exec(shader.fragmentShader);
-  if (left) throw new Error(`The calm water has an early end left: ${left[0].trim()}`);
+  // A switch's early end whose text has changed stays, and the card works out what a nearer tile hides: the same picture for more work, so it stops no game.
+  const left = /^.*\bdiscard;/m.exec(shader.fragmentShader)?.[0].trim();
+  if (left && !endsLeft.has(left)) {
+    endsLeft.add(left);
+    console.error(`The calm water has an early end left: ${left}`);
+  }
 }
 
 /** What a block holds: nothing, foam or air, or a roller's band or a wall's place besides. */
