@@ -1,0 +1,43 @@
+node docs/research/m1-30fps-2026-12-25/wall-search/bench.mjs ../m1-ready --built=../two-small-cuts     (26 December 2026, 14:49 UTC, fixed sum 11 ms)
+sea second 177.2, ms for 524,288 corners
+    0.27  nothing asked
+    0.27  today: the lanes only
+    1.00  today: lanes and search
+    1.17  today: all
+    0.63  quick: all
+    0.28  ranked: the lanes only
+    0.97  ranked: lanes and search
+    1.10  ranked: all
+    0.45  both: lanes and search
+    0.57  both: all
+    0.40  built: lanes and search
+    0.60  built: all
+    0.52  built and ranked: all
+sea second 182.1, ms for 524,288 corners
+    0.30  nothing asked
+    0.30  today: the lanes only
+    0.93  today: lanes and search
+    1.08  today: all
+    0.67  quick: all
+    0.32  ranked: the lanes only
+    0.92  ranked: lanes and search
+    1.00  ranked: all
+    0.48  both: lanes and search
+    0.57  both: all
+    0.42  built: lanes and search
+    0.58  built: all
+    0.52  built and ranked: all
+sea second 190.2, ms for 524,288 corners
+    0.28  nothing asked
+    0.30  today: the lanes only
+    0.80  today: lanes and search
+    0.93  today: all
+    0.57  quick: all
+    0.28  ranked: the lanes only
+    0.77  ranked: lanes and search
+    0.87  ranked: all
+    0.45  both: lanes and search
+    0.55  both: all
+    0.43  built: lanes and search
+    0.53  built: all
+    0.52  built and ranked: all

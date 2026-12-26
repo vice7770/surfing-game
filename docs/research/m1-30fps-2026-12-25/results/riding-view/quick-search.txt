@@ -1,0 +1,51 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+sea second 177.2, fallen, 2.4 m/s
+fixed sum 11 ms
+  programs 13
+  two pictures without a change "{\"points\":1166400,\"any\":0,\"over2\":0,\"over8\":0,\"most\":0,\"mean\":0}"
+  with the quick search "{\"points\":1166400,\"any\":435,\"over2\":218,\"over8\":40,\"most\":69,\"mean\":0.002}"
+  a foam step, today "4.97 ms with new water, 4.13 with the same"
+  a foam step, quick "4.49 ms with new water, 4.17 with the same"
+fixed sum 11 ms
+ 20.03 ms  saves   5.20  no foam pieces
+ 23.98 ms  saves   1.25  quick search
+ 25.10 ms  saves   0.13  all again
+ 25.38 ms  saves  -0.15  all
+sea second 182.1, fallen, 3.6 m/s
+fixed sum 10.9 ms
+  programs 13
+  two pictures without a change "{\"points\":1166400,\"any\":612555,\"over2\":372828,\"over8\":222251,\"most\":223,\"mean\":7.103}"
+  with the quick search "{\"points\":1166400,\"any\":612884,\"over2\":372892,\"over8\":222292,\"most\":223,\"mean\":7.104}"
+  a foam step, today "5.56 ms with new water, 4.52 with the same"
+  a foam step, quick "5.24 ms with new water, 4.42 with the same"
+fixed sum 11 ms
+ 22.20 ms  saves   8.10  no foam pieces
+ 28.30 ms  saves   2.00  quick search
+ 30.27 ms  saves   0.03  all
+ 30.30 ms  saves   0.00  all again
+sea second 186.2, standing, 9.1 m/s
+fixed sum 12.5 ms
+  programs 13
+  two pictures without a change "{\"points\":1166400,\"any\":0,\"over2\":0,\"over8\":0,\"most\":0,\"mean\":0}"
+  with the quick search "{\"points\":1166400,\"any\":217,\"over2\":59,\"over8\":1,\"most\":56,\"mean\":0}"
+  a foam step, today "3.40 ms with new water, 2.68 with the same"
+  a foam step, quick "3.07 ms with new water, 2.65 with the same"
+fixed sum 11 ms
+ 16.15 ms  saves   1.32  no foam pieces
+ 17.38 ms  saves   0.10  all again
+ 17.45 ms  saves   0.02  quick search
+ 17.48 ms  saves   0.00  all
+sea second 190.2, fallen, 2.8 m/s
+fixed sum 11 ms
+  programs 13
+  two pictures without a change "{\"points\":1166400,\"any\":0,\"over2\":0,\"over8\":0,\"most\":0,\"mean\":0}"
+  with the quick search "{\"points\":1166400,\"any\":595,\"over2\":167,\"over8\":2,\"most\":55,\"mean\":0.001}"
+  a foam step, today "3.83 ms with new water, 3.17 with the same"
+  a foam step, quick "3.81 ms with new water, 3.00 with the same"
+fixed sum 11 ms
+ 19.72 ms  saves   3.23  no foam pieces
+ 22.15 ms  saves   0.80  quick search
+ 22.95 ms  saves   0.00  all
+ 23.23 ms  saves  -0.27  all again
+[exited with code 0]

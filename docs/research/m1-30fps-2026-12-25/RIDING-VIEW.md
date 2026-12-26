@@ -88,16 +88,22 @@ Every part left out once more in a picture of 720 x 405 (`results/riding-view/ha
 
 **The foam pieces cost the same at a quarter of the pixels: it is all corners.**
 
-## One question makes the pieces dear: which of the wall's water stands here?
+## The pieces: which of the wall's water stands here, and what else a corner works out
 
-The wall moves the water sideways, so whoever knows a place in the picture has to search for the water that stands there (`steepOwnOf`, `steepGlsl.ts`): ten halvings, each the whole shape of the wall. Every corner of every piece asks it twice, eight times for a piece. The foam's motion asks it for every piece too, and the surfer's parts under water up to dozens of times for each corner.
+The wall moves the water sideways, so whoever knows a place in the picture has to search for the water that stands there (`steepOwnOf`, `steepGlsl.ts`): ten halvings, each the whole shape of the wall. Every corner of every piece asks it twice, eight times for a piece. The foam's motion asks it for every piece too, and the surfer's parts under water for each corner.
 
-| ms saved (14:11 UTC) | 177, standing | 182, fallen | 186, riding |
+**A quicker search with a better answer** is built (`claude/two-small-cuts` adcf6865a): the shape has three parts whose ends are known without a search, and inside each the shape's own slope leads there in three steps. On the 123 walls of a ride it is at most 0.11 mm off, on 5,000 made-up walls 2.2 mm; the ten halvings 7.9 and 17.5 mm.
+
+The question alone, on the card, with the real walls and pieces (`wall-search/bench.mjs`, ms for the 524,288 corners of all pieces, 0.3 of it an empty program):
+
+| | 177 | 182 | 190 |
 |---|---|---|---|
-| no foam pieces at all | 8.6 | 8.6 | 2.1 |
-| **the same pieces, but they don't ask for the wall** | **4.8** | **4.3** | 0.3 |
+| ten halvings | 1.17 | 1.08 | 0.93 |
+| **three steps** | **0.60** | **0.58** | **0.53** |
 
-**A quicker search with a better answer** (`wall-search/`, `node real.mjs`): the shape has three parts whose ends are known without a search, and inside each the shape's own slope leads there in three steps. On the real walls of a ride, 80,000 to 100,000 places at each of four moments, it is at most 0.12 mm off; today's is up to 7.6 mm off.
+In the running game (`quick-wall.js`, 14:27 UTC) the quicker search saves 1.3 / 2.0 / 0.0 / 0.8 ms of a picture at 177 / 182 / 186 / 190, and 0.0 to 0.5 ms of a foam step.
+
+**A correction (14:50 UTC).** Here stood "the same pieces, but they don't ask for the wall, save 4.8 and 4.3 ms". That was too much: without the question the pieces on the wall lie under the grid's water and are not drawn at all. The question costs about 1.8 ms of the pieces' 6.5 to 9.6. **The larger part is what each piece works out four times, once for each corner, with the same answer:** how deep the foam lies, how large the piece is, which picture it shows, how the sun and the sky fall on it. The foam's builder is on that now (once a piece).
 
 ## The surfer's parts under water are drawn from 50,778 corners
 
@@ -119,5 +125,7 @@ Both cuts are being built (`orders/two-small-cuts.md`).
 | Medium, 30, sea guard | 0.52 to 0.55 | 28.2 | 17.8 | 50 % for three quarters of the time |
 | Medium, 30, full width | 0.36 | 25.6 | 12.0 | 100 % |
 | Medium, 30, sea guard, "Foam: simple" | 0.53 | 27.6 | 15.2 | 50 % for 70 % of the time. The row doesn't touch the new foam (that is "New foam"), so nothing is won |
+| Medium, 30, sea guard, three quarters of the picture's width from the start | 0.59 | 28.5 | 17.6 | 50 % for 65 % of the time (one ride, to second 199) |
+| Medium, 30, sea guard, "New foam" off | 0.86 | 29.9 | 22.5 | 50 % for 58 % of the time (one ride, to second 212, processor disturbed) |
 | **Medium, 30, sea guard, "Water look: Classic"** | **0.99** | **30.0** | **27.4** | 100 % for 63 %, 85 % for the rest. It takes the new foam and the water round the board away too: Low's water with more points |
 

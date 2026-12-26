@@ -29,35 +29,47 @@ export const CHANCE = `(() => {
 
 const processes = () => { try { return execFileSync('ps', ['-axo', 'pid=,ppid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean).map(([, pid, parent, command]) => ({ pid: +pid, parent: +parent, command })); } catch { return []; } };
 
-/** One quiet machine for everybody: a folder that only one script can make. Waits its turn; a lock nobody renewed for 4 minutes is dead. */
-const LOCK = '/tmp/breakline-quiet.lock';
-export function takeTurn(who = 'a measurement', wait = true) {
-  const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-  // First come, first served: a ticket for each that waits. A list of rides took the machine again a moment after it gave it back, and nobody else came in.
-  const queue = `${LOCK}.queue`, ticket = `${String(Date.now()).padStart(15, '0')}-${process.pid}`;
-  const renewed = () => { try { mkdirSync(queue, { recursive: true }); writeFileSync(`${queue}/${ticket}`, ''); } catch { /* without a ticket it is as before */ } };
-  const leave = () => { try { unlinkSync(`${queue}/${ticket}`); } catch { /* gone */ } };
-  const first = () => { try { return !readdirSync(queue).some((other) => other < ticket && Date.now() - statSync(`${queue}/${other}`).mtimeMs < 15000); } catch { return true; } };
-  process.on('exit', leave);
-  for (let waited = 0; ; waited += 1) {
-    if (wait) renewed();
-    if (!wait || first()) try { mkdirSync(LOCK); leave(); break; } catch { /* taken */ }
-    try { if (Date.now() - statSync(LOCK).mtimeMs > 240000) { rmdirSync(LOCK); continue; } } catch { /* free: the next in the row takes it */ }
-    if (!wait) return undefined;
-    if (waited === 0) console.log(`${who} waits for a quiet machine`);
-    nap(500);
-  }
+/** One quiet machine for everybody: a folder that only one script can make. A lock nobody renewed for 4 minutes is dead. `LOCK.who`: the program that has it. */
+export const LOCK = '/tmp/breakline-quiet.lock';
+const QUEUE = `${LOCK}.queue`;
+function hold() {
+  try { writeFileSync(`${LOCK}.who`, String(process.pid)); } catch { /* without it everybody takes this for a measurement */ }
   const alone = processes().filter((p) => p.parent === 1 && /--headless/.test(p.command) && !/--type=/.test(p.command));
   if (alone.length) console.log(`WARNING: a browser whose tool is gone still plays beside this measurement: ${alone.map((p) => `${p.pid} (${p.command.match(/--remote-debugging-port=\d+/)?.[0] ?? 'no port'})`).join(', ')}`);
   const renew = setInterval(() => { try { const now = new Date(); utimesSync(LOCK, now, now); } catch { /* gone */ } }, 30000);
   renew.unref();
   let mine = true;
-  const give = () => { if (!mine) return; mine = false; clearInterval(renew); try { rmdirSync(LOCK); } catch { /* gone */ } };
+  const give = () => { if (!mine) return; mine = false; clearInterval(renew); for (const gone of [() => unlinkSync(`${LOCK}.who`), () => rmdirSync(LOCK)]) try { gone(); } catch { /* gone */ } };
   process.on('exit', give);
   // A tool that is stopped takes its own browser with it, or that would go on playing beside everybody's measurements.
   const stop = () => { for (const p of processes()) if (p.parent === process.pid && /--headless/.test(p.command)) { try { process.kill(p.pid); } catch { /* gone */ } } give(); process.exit(1); };
   for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, stop);
   return give;
+}
+/** A place in the row, first come, first served (a list of rides took the machine again a moment after it gave it back, and nobody else came in). `ask` renews the place, and gives the machine, as
+ * a function that gives it back, once it is free and nobody waits longer. Ask every half second: a place nobody renewed for 15 s is lost. */
+export function standInLine() {
+  const ticket = `${String(Date.now()).padStart(15, '0')}-${process.pid}`;
+  const leave = () => { try { unlinkSync(`${QUEUE}/${ticket}`); } catch { /* gone */ } };
+  const waits = (other) => { try { return Date.now() - statSync(`${QUEUE}/${other}`).mtimeMs < 15000; } catch { return false; } };
+  process.on('exit', leave);
+  const ask = () => {
+    try { mkdirSync(QUEUE, { recursive: true }); writeFileSync(`${QUEUE}/${ticket}`, ''); } catch { /* without a ticket it is as before */ }
+    if (!readdirSync(QUEUE).some((other) => other < ticket && waits(other))) try { mkdirSync(LOCK); leave(); return hold(); } catch { /* taken */ }
+    try { if (Date.now() - statSync(LOCK).mtimeMs > 240000) rmdirSync(LOCK); } catch { /* free: the next in the row takes it */ }
+    return undefined;
+  };
+  return { ask, leave };
+}
+/** Waits for the machine; gives the function that gives it back. */
+export function takeTurn(who = 'a measurement') {
+  const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), line = standInLine();
+  for (let waited = 0; ; waited += 1) {
+    const give = line.ask();
+    if (give) return give;
+    if (waited === 0) console.log(`${who} waits for a quiet machine`);
+    nap(500);
+  }
 }
 
 /** In the page: one and the same sum on the processor, ms, best of 8. On a quiet M1 with the game running 13.3; `BUSY_SUM` and more: something else had the machine. */
@@ -68,8 +80,9 @@ export const BUSY_SUM = 16;
 export function holdRides(minutes = 25, give = takeTurn()) {
   let held = [];
   try {
-    held = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
-      .filter((line) => /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(line) && !/\/bin\/(zsh|sh|bash)/.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
+    // What a `quiet.mjs` runs it puts to sleep itself; woken here at the end, it worked beside the next measurement (26 December, 14:38).
+    const all = processes(), by = new Map(all.map((p) => [p.pid, p])), kept = (p) => p !== undefined && (/\/quiet\.mjs /.test(p.command) || kept(by.get(p.parent)));
+    held = all.filter((p) => /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(p.command) && !/\/bin\/(zsh|sh|bash)|^sh /.test(p.command) && !kept(p)).map((p) => p.pid);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
   let waker;
