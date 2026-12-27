@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T19:39:39+00:00',
+  updated: '2026-12-27T19:46:54+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,18 +25,19 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'every-video', area: 'Movement', state: 'now', agents: 6,
+    { id: 'every-video', area: 'Movement', state: 'now', agents: 7,
       title: 'Every video you sent: moves, water, speed and force',
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
       now: 'Your order of 27 December: go through every video and measure it like the snap. There are 55 clips. Each move gets its seconds, the water it throws, how fast the surfer goes and how hard the feet push. The water of the four snaps is read twice, by readers who don’t know each other’s numbers, and they agree within about a tenth of a second: the water starts between 0.1 seconds before and 0.16 seconds after the highest nose, stands as a closed wall 0.02 to 0.22 seconds after it, and is highest, 1.7 to 2.8 metres, after 0.3 to 0.9 seconds.',
-      next: 'The other 50 clips, four to a reader; 24 of them are being read now. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
+      next: 'The other 50 clips, four to a reader: 14 are read, 18 are being read now, 18 wait. I check a sample of every reader’s numbers against the pictures. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
       crew: [
         { does: 'Clips 41, 42, 43 and 49', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 47, 48, 50 and 51', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 31, 44, 45 and 46', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 11, 12, 13 and 14', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 15, 16, 17 and 18', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 19, 20, 21 and 22', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 23, 24, 25 and 26', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 27, 28, 29 and 30', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
