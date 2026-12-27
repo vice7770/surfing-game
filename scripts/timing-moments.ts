@@ -66,7 +66,7 @@ export const RULES = {
   stopped: 45, still: 0.1,
   /** How long after the highest nose its end is looked for, s. */
   after: 2,
-  /** The hips have risen again, or a pump's stroke counts: this far over the deck from the low, m. */
+  /** The hips have risen again, or a pump's stroke counts: the legs this much longer than at the low, m. */
   risen: 0.1, stroke: 0.08,
   /** Speeds and pushes come from a curve laid through this many seconds before and after, for clips and rides alike. */
   half: 0.1,
@@ -78,11 +78,17 @@ export const wrap = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 1
 /** The board's nose and its deck's upright, in the world. */
 export function noseOf([x, y, z, w]: Row['lie']): V3 { return [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; }
 export function deckUp([x, y, z, w]: Row['lie']): V3 { return [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]; }
-/** How far the hips are over the deck, m, square to it (over the board's middle, which lies a few centimetres under the deck). */
-export function overDeck(r: Row): number {
-  const u = deckUp(r.lie);
-  return (r.hips[0] - r.board[0]) * u[0] + (r.hips[1] - r.board[1]) * u[1] + (r.hips[2] - r.board[2]) * u[2];
-}
+/** The point of the deck between the two feet, in the board's own frame, m: the game's stance (`stanceFeet`) on its one board. */
+export const FEET: V3 = [0, 0.068, -0.274];
+/** How long the legs are, m: from the hips to the deck between the feet. Folded it is about 0.5, standing up tall about 0.8. */
+export function legsOf(r: Row): number { const f = feetOf(r); return Math.hypot(...r.hips.map((h, i) => h - f[i])); }
+/** That point in the world. */
+export function feetOf(r: Row): V3 { const u = deckUp(r.lie), n = noseOf(r.lie); return [0, 1, 2].map((i) => r.board[i] + FEET[1] * u[i] + FEET[2] * n[i]) as unknown as V3; }
+/**
+ * The line from the feet to the body's middle against straight up, deg: 0 the body stands over the board, 90 it hangs beside it. `across` is what lies between them level with the water, m:
+ * for the clips and the comparison only what the beach sees, along the wave. `null`: the two lie nearly on one point (under 0.2 m), where a picture says nothing.
+ */
+export function hangs(across: number, up: number): number | null { return Math.hypot(across, up) < 0.2 ? null : Math.atan2(Math.abs(across), up) * DEG; }
 /**
  * The nose as a camera on the beach sees it, deg, going on through 180 without a jump; while it points at the camera (`RULES.seen`) the last angle is kept.
  * `view`: the camera that many deg to the side, + ahead of the surfer: only to see how much a time depends on where the camera stands.
@@ -163,20 +169,21 @@ const indexAt = (rows: readonly Row[], t: number): number => { let i = 0; while 
 /** What each moment is in a ride's numbers, one line each: the protocol's picture beside it is in PROTOCOL.md, section 2. */
 export const HOW: Record<string, string> = {
   B0: 'going back from the nose 20 up: the last moment within 3 deg of where the nose, from above, stood before it swung toward the wave, or of how the board lay before it tilted that way, if that came up to 0.5 s sooner',
-  B1: 'the hips square over the deck: first within 2 cm of their nearest, from the turn\'s beginning (or half a second before the hips leave the bottom, if that is earlier) to the longest legs',
+  B1: 'the hips to the feet, first within 2 cm of the shortest, from the turn\'s beginning (or half a second before the hips leave the bottom, if that is earlier) to the longest legs',
   B2: 'the nose, as the beach sees it, goes up through 20', B3: 'the same through 45',
   C0: 'the hips\' height over still water: the last moment within 5 cm of the low point the climb starts from',
-  C1: 'the hips square over the deck: first within 2 cm of their furthest, from C0 to the highest point of the hips; none if they gain less than 5 cm',
+  C1: 'the hips to the feet, first within 2 cm of the longest, from C0 to the highest point of the hips (that may be after T1); none if they gain less than 5 cm',
+  Cx: 'the hips to the feet: the longest anywhere from the lowest point to the landing (or to the fall, or 2 s after T1)',
   S0: 'the shoulders against the board: the last moment within 5 deg of their furthest turn toward the wave, from C0 to the nose level again',
   T1: 'the nose\'s highest, as the beach sees it, if 20 up or more, and it was and gets 25 lower',
   T2: 'after T1 the nose goes down through 30', T3: 'the same through 0', T4: 'the same through 30 below', T5: 'the same through 45 below',
   T6: 'after the quickest turning since T1: the nose goes round slower than 45 deg/s for 0.1 s',
-  L1: 'the hips square over the deck: first within 2 cm of their nearest after the nose is level, up to the next turn, the fall or 2 s',
-  L2: 'the hips are 10 cm further from the deck than at L1, or the next bottom turn begins',
+  L1: 'the hips to the feet, first within 2 cm of the shortest in the first fold of 10 cm or more that ends after the nose is level, up to the next turn, the fall or 2 s',
+  L2: 'the hips are 10 cm further from the feet than at L1, or the next bottom turn begins',
   F: 'the first row in which the surfer is off the board',
   Lo: 'the hips\' lowest point over still water before the climb', Hi: 'the hips\' highest point round the turn at the top',
 };
-interface Lines { seen: number[]; round: number[]; tilt: number[]; deck: number[]; high: number[]; rate: number[]; shoulders: number[] | null; standing: [number, number] | null; fall: number | null }
+interface Lines { seen: number[]; round: number[]; tilt: number[]; legs: number[]; high: number[]; rate: number[]; shoulders: number[] | null; standing: [number, number] | null; fall: number | null }
 export function linesOf(rows: readonly Row[], way: number, view = 0): Lines {
   const up = (r: Row): boolean => r.phase === 'standing';
   const a = rows.findIndex(up);
@@ -184,7 +191,7 @@ export function linesOf(rows: readonly Row[], way: number, view = 0): Lines {
   while (a >= 0 && b + 1 < rows.length && up(rows[b + 1])) b += 1;
   const shoulders = rows.some((r) => typeof r.shoulders === 'number') ? rows.map((r) => (typeof r.shoulders === 'number' ? way * r.shoulders : Number.NaN)) : null;
   return {
-    seen: noseSeen(rows, way, view), round: noseRound(rows, way), tilt: tiltIn(rows, way), deck: rows.map(overDeck), high: rows.map((r) => r.hips[1]), rate: noseRate(rows), shoulders,
+    seen: noseSeen(rows, way, view), round: noseRound(rows, way), tilt: tiltIn(rows, way), legs: rows.map(legsOf), high: rows.map((r) => r.hips[1]), rate: noseRate(rows), shoulders,
     standing: a < 0 ? null : [a, b], fall: a >= 0 && b + 1 < rows.length && rows[b + 1].phase === 'fallen' ? b + 1 : null,
   };
 }
@@ -214,6 +221,16 @@ function turnBegan(rows: readonly Row[], L: Lines, k: number, a: number): number
   const s = riseTo(rows, L.round, k, a), swing = left(L.round, s.low, s.high), t = riseTo(rows, L.tilt, swing, a), tilt = left(L.tilt, t.low, t.high);
   const begin = tilt < swing && rows[swing].t - rows[tilt].t <= RULES.follows && L.tilt[swing] - L.tilt[t.low] >= RULES.begun ? tilt : swing;
   return begin <= a + 1 ? null : begin;
+}
+/** The first fold of the legs from row `a` on that is still going, or ends, at row `land` or later: from there to where they are 10 cm longer again (or row `end`). */
+function foldAfter(legs: readonly number[], a: number, land: number, end: number): { from: number; to: number } | null {
+  let long = legs[a], low: number | null = null;
+  for (let i = a; i <= end; i += 1) {
+    if (low === null) { if (legs[i] > long) long = legs[i]; else if (legs[i] <= long - RULES.risen) low = legs[i]; continue; }
+    if (legs[i] < low) low = legs[i];
+    else if (legs[i] >= low + RULES.risen) { if (i > land) return { from: land, to: i }; long = legs[i]; low = null; }
+  }
+  return low === null ? null : { from: land, to: end };
 }
 /** The way of the hips over still water round the highest nose (row `k`): the low point the climb starts from, not before row `since`, and the high point. */
 function hipsWay(rows: readonly Row[], L: Lines, k: number, since: number, b0: number): { lo: number; hi: number } {
@@ -269,9 +286,9 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     }
 
     // The legs.
-    const high = Math.max(c0, hi), deep = Math.max(since, Math.min(began ?? c0, indexAt(rows, rows[c0].t - 0.5))), longest = argmax(L.deck, c0, high);
-    at('B1', firstLow(L.deck, deep, longest, RULES.held));
-    if (L.deck[longest] - L.deck[argmin(L.deck, deep, longest)] < RULES.left) no('C1', 'legs never stretch'); else at('C1', firstHigh(L.deck, c0, high, RULES.held));
+    const high = Math.max(c0, hi), deep = Math.max(since, Math.min(began ?? c0, indexAt(rows, rows[c0].t - 0.5))), longest = argmax(L.legs, c0, high);
+    at('B1', firstLow(L.legs, deep, longest, RULES.held));
+    if (L.legs[longest] - L.legs[argmin(L.legs, deep, longest)] < RULES.left) no('C1', 'legs never stretch'); else at('C1', firstHigh(L.legs, c0, high, RULES.held));
 
     // The shoulders.
     const level = m.T3 ? indexAt(rows, m.T3.t) : Math.min(ends, indexAt(rows, rows[k].t + 0.5));
@@ -290,15 +307,21 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     for (let i = argmax(L.rate, k, end); i + few - 1 <= end && stop === null; i += 1) { let still = true; for (let j = 0; j < few; j += 1) if (L.rate[i + j] >= RULES.stopped) { still = false; break; } if (still) stop = i; }
     if (stop === null) no('T6', short ?? 'still turning'); else at('T6', stop, true);
     no('W1', 'the ride\'s numbers have no spray');
-    // The deepest is only known once the legs come up again: a crouch still going down as the surfer falls or the ride ends has no deepest.
-    const land = m.T3 ? indexAt(rows, m.T3.t) : end;
+    // The landing is the first fold of the legs (10 cm or more) that ends after the nose is level. How deep it goes is only known once they come up again, or stay for a row or two:
+    // legs still folding as the surfer falls or the ride ends have no deepest.
     if (!m.T3) no('L1', why.T3);
-    else if (end - land < 2 || (short !== null && argmin(L.deck, land, end) >= end - 1)) no('L1', short ?? 'next turn at once'); else at('L1', firstLow(L.deck, land, end, RULES.held));
+    else {
+      const land = indexAt(rows, m.T3.t), fold = foldAfter(L.legs, Math.min(k, longest), land, end);
+      if (fold === null) no('L1', short ?? (next && ends < indexAt(rows, rows[k].t + RULES.after) ? 'next turn at once' : 'legs never fold'));
+      else if (short !== null && argmin(L.legs, fold.from, fold.to) >= end - 1) no('L1', short);
+      else at('L1', firstLow(L.legs, fold.from, fold.to, RULES.held));
+    }
+    at('Cx', argmax(L.legs, lo, m.L1 ? indexAt(rows, m.L1.t) : end));
     if (!m.L1) no('L2', why.L1);
     else {
       const l1 = indexAt(rows, m.L1.t);
       let up = l1;
-      while (up <= end && L.deck[up] < L.deck[l1] + RULES.risen) up += 1;
+      while (up <= end && L.legs[up] < L.legs[l1] + RULES.risen) up += 1;
       if (up <= end) at('L2', up); else if (next && ends - l1 >= 1) at('L2', ends); else no('L2', short ?? 'stays low');
     }
     if (fell) at('F', L.fall!); else no('F', 'no fall');
@@ -395,7 +418,7 @@ export interface GetUpTimes { handsDown: number; armsStraight: number; rearFoot:
 export const HOW_STAND: Record<string, string> = {
   P0: 'the last row of paddling before the push', P1: 'the push\'s beginning and the drawn hands\' way down (0.30 s)', P2: 'the same, the drawn arms straight (0.60 s)',
   P3: 'the landing begins: the feet leave the deck', P4: 'the drawn rear foot is down (0.62 of the landing)', P5: 'the drawn front foot is down (0.78 of the landing)', P6: 'the drawn hands leave the deck (1.16 s after the push began)',
-  P7: 'the hips square over the deck: first within 2 cm of their nearest in the 1.5 s after the second foot', P8: 'the same, first within 2 cm of their furthest after that, up to the first turn or 2.5 s',
+  P7: 'the hips to the feet, first within 2 cm of the shortest in the 1.5 s after the second foot', P8: 'the same, first within 2 cm of their furthest after that, up to the first turn or 2.5 s',
   B0: 'the board begins to swing toward the wave or away from it (15 deg/s or more, 20 deg in all)',
 };
 export function standUp(rows: readonly Row[], way: number, drawn: GetUpTimes): Move | null {
@@ -416,13 +439,13 @@ export function standUp(rows: readonly Row[], way: number, drawn: GetUpTimes): M
       let turn: number | null = null;
       for (const z of zigzag(L.round.slice(0, b + 1).map((y, i) => (i < a ? Number.NaN : y)), 20).slice(0, 1)) turn = z.i;
       const began = turn === null ? null : (() => { let i = turn; while (i + 1 <= b && Math.abs(L.round[i + 1] - L.round[turn]) < 3) i += 1; return i; })();
-      const low = firstLow(L.deck, a, Math.min(b, indexAt(rows, m.P5.t + 1.5)), RULES.held), deepest = argmin(L.deck, a, Math.min(b, indexAt(rows, m.P5.t + 1.5)));
+      const low = firstLow(L.legs, a, Math.min(b, indexAt(rows, m.P5.t + 1.5)), RULES.held), deepest = argmin(L.legs, a, Math.min(b, indexAt(rows, m.P5.t + 1.5)));
       if (L.fall !== null && deepest >= b - 1) no('P7', 'fell first'); else m.P7 = { t: rows[low].t };
       const end = Math.min(b, indexAt(rows, m.P5.t + 2.5), began !== null && began > low ? began : b);
       if (!m.P7) no('P8', why.P7);
       else {
-        const high = firstHigh(L.deck, low, end, RULES.held);
-        if (L.deck[high] - L.deck[low] < RULES.left) no('P8', 'stays low'); else if (L.fall !== null && end >= b && high >= b - 1) no('P8', 'fell first'); else m.P8 = { t: rows[high].t };
+        const high = firstHigh(L.legs, low, end, RULES.held);
+        if (L.legs[high] - L.legs[low] < RULES.left) no('P8', 'stays low'); else if (L.fall !== null && end >= b && high >= b - 1) no('P8', 'fell first'); else m.P8 = { t: rows[high].t };
       }
       if (began === null) no('B0', 'no turn'); else m.B0 = { t: rows[began].t };
     }
@@ -459,17 +482,17 @@ export function cutbacks(rows: readonly Row[], way: number): Move[] {
   return moves;
 }
 
-export const HOW_PUMP: Record<string, string> = { U: 'the hips square over the deck: a high at least 8 cm over the lows beside it (not the ride\'s first row)', D: 'the same, a low' };
+export const HOW_PUMP: Record<string, string> = { U: 'the hips to the feet: a longest, at least 8 cm over the shortest beside it (not the ride\'s first row)', D: 'the same, a shortest' };
 /** The pump's strokes, one move for every high with the low and the high after it: `U1` up, `D` down, `U2` up again. */
 export function pumps(rows: readonly Row[], way: number): Move[] {
   const L = linesOf(rows, way);
   if (!L.standing) return [];
-  const [a, b] = L.standing, zs = zigzag(L.deck.slice(0, b + 1).map((y, i) => (i < a ? Number.NaN : y)), RULES.stroke), moves: Move[] = [];
+  const [a, b] = L.standing, zs = zigzag(L.legs.slice(0, b + 1).map((y, i) => (i < a ? Number.NaN : y)), RULES.stroke), moves: Move[] = [];
   zs.forEach((z, n) => {
     const low = zs[n + 1], again = zs[n + 2];
     if (!z.high || !z.sure || !low?.sure || z.i === a) return;
     const m: Moments = { U1: { t: rows[z.i].t }, D: { t: rows[low.i].t }, U2: again?.sure ? { t: rows[again.i].t } : null };
-    const measures: Record<string, number | null> = { ...secondsBetween('pump', m), depth: L.deck[z.i] - L.deck[low.i] };
+    const measures: Record<string, number | null> = { ...secondsBetween('pump', m), depth: L.legs[z.i] - L.legs[low.i] };
     moves.push({ move: 'pump', moments: m, why: m.U2 ? {} : { U2: 'ride ended' }, measures });
   });
   return moves;
@@ -483,6 +506,7 @@ export const TIMES: Record<MoveName, { key: string; from: string; to: string; wo
   'bottom-top': [
     { key: 'B0-C0', from: 'B0', to: 'C0', words: 'the low turn begins, to leaving the bottom' },
     { key: 'B1-C1', from: 'B1', to: 'C1', words: 'deepest crouch, to the longest legs' },
+    { key: 'C1-T1', from: 'C1', to: 'T1', words: 'the longest legs before the highest nose (less than 0: after it)' },
     { key: 'B2-B3', from: 'B2', to: 'B3', words: 'the nose from 20 to 45 up' },
     { key: 'C0-T1', from: 'C0', to: 'T1', words: 'leaving the bottom, to the highest nose' },
     { key: 'Lo-Hi', from: 'Lo', to: 'Hi', words: 'the body from its lowest to its highest point' },
@@ -634,6 +658,13 @@ export const RIDE_WORDS: Record<string, { words: string; unit: string }> = {
   feetLowMost: { words: 'the same, the most', unit: 'body weights' },
   feetTop: { words: 'what the feet really carry over the top, on average', unit: 'body weights' },
   feetLight: { words: 'how long that is under half the weight', unit: 's' },
+  legsDeep: { words: 'the legs, hips to feet, in the deepest crouch', unit: 'm' },
+  legsUp: { words: 'the same, at their longest on the way up', unit: 'm' },
+  legsT1: { words: 'the same, at the highest nose', unit: 'm' },
+  legsLong: { words: 'the same, at their longest in the whole move', unit: 'm' },
+  legsLate: { words: 'the longest legs of the whole move, seconds after the highest nose', unit: 's' },
+  hangT1: { words: 'the line from the feet to the body against straight up, at the highest nose, in space', unit: 'deg' },
+  hangT5: { words: 'the same, with the nose 45 below', unit: 'deg' },
   faceTop: { words: 'how high on the wave\'s face the highest nose is (1 the crest)', unit: 'of the face' },
 };
 function rideMeasures(rows: readonly Row[], L: Lines, m: Moments): Record<string, number | null> {
@@ -643,6 +674,16 @@ function rideMeasures(rows: readonly Row[], L: Lines, m: Moments): Record<string
   out.noseUp = m.T1?.angle ?? null;
   out.throughB1 = through('B1'); out.throughC0 = through('C0'); out.throughT1 = through('T1');
   out.groundC0 = ground('C0'); out.groundT1 = ground('T1');
+  const legs = (name: string): number | null => (row(name) ? legsOf(row(name)!) : null);
+  out.legsDeep = legs('B1'); out.legsUp = legs('C1'); out.legsT1 = legs('T1'); out.legsLong = legs('Cx');
+  out.legsLate = m.Cx && m.T1 ? m.Cx.t - m.T1.t : null;
+  const line = (name: string, seen: boolean): number | null => {
+    const r = row(name);
+    if (!r) return null;
+    const f = feetOf(r), [x, y, z] = [0, 1, 2].map((i) => RULES.hips * r.hips[i] + (1 - RULES.hips) * r.head[i] - f[i]);
+    return hangs(seen ? x : Math.hypot(x, z), y);
+  };
+  out.seenT1 = line('T1', true); out.seenT5 = line('T5', true); out.hangT1 = line('T1', false); out.hangT5 = line('T5', false);
   out.faceTop = row('T1')?.face ?? null;
   const carried = (a: Moment | null | undefined, b: Moment | null | undefined): Row[] => (a && b ? rows.filter((r) => r.phase === 'standing' && r.t >= a.t - 1e-9 && r.t <= b.t + 1e-9 && typeof r.load === 'number') : []);
   const mean = (list: Row[]): number => list.reduce((s, r) => s + (r.load as number), 0) / list.length;

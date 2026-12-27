@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { G, RULES, bestNose, bottomTops, curve, cutbacks, noseRound, noseSeen, overDeck, pumps, secondsToNext, standUp, timeUnder, wayMeasures, zigzag, type Row } from './timing-moments';
+import { G, RULES, bestNose, FEET, bottomTops, curve, cutbacks, deckUp, hangs, legsOf, noseOf, noseRound, noseSeen, pumps, secondsToNext, standUp, timeUnder, wayMeasures, zigzag, type Row } from './timing-moments';
 
 /**
  * Made-up rides. `seen` is the nose's height, deg, with the board along the wave (so the beach sees just that angle); `round` its way from above, 0 along the wave, + toward the wave;
- * `tilt` the board on its rail; `hips` the hips' height over still water, m; `legs` how far they are over the deck, m, square to it.
+ * `tilt` the board on its rail; `hips` the hips' height over still water, m; `legs` how far they are over the feet, m, square to the deck.
  */
 interface Made { seconds: number; seen?: (t: number) => number; round?: (t: number) => number; tilt?: (t: number) => number; hips?: (t: number) => number; legs?: (t: number) => number; shoulders?: (t: number) => number; load?: (t: number) => number; phase?: (t: number) => string; way?: 1 | -1; along?: number; crest?: number }
 const RAD = Math.PI / 180, STEP = 1 / 60;
@@ -16,9 +16,9 @@ function made(m: Made): Row[] {
     const t = i * STEP, of = (f: ((t: number) => number) | undefined, none = 0): number => (f ? f(t) : none);
     // From the world's +z: turned to where the nose points from above, then up by its height, then on its rail.
     const heading = way * (90 + of(m.round)), lie = times(times(about(1, heading), about(0, -of(m.seen))), about(2, -way * of(m.tilt)));
-    const [x, y, z, w] = lie, up = [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)], hips = [way * (m.along ?? 5) * t, of(m.hips), 0] as const, legs = of(m.legs, 0.7);
+    const [x, y, z, w] = lie, up = deckUp([x, y, z, w]), nose = noseOf([x, y, z, w]), hips = [way * (m.along ?? 5) * t, of(m.hips), 0] as const, legs = of(m.legs, 0.7), under = (k: number): number => hips[k] - (legs + FEET[1]) * up[k] - FEET[2] * nose[k];
     rows.push({
-      t: 40 + t, phase: m.phase ? m.phase(t) : 'standing', lie, board: [hips[0] - legs * up[0], hips[1] - legs * up[1], hips[2] - legs * up[2]], speed: [way * (m.along ?? 5), 0, 0],
+      t: 40 + t, phase: m.phase ? m.phase(t) : 'standing', lie, board: [under(0), under(1), under(2)], speed: [way * (m.along ?? 5), 0, 0],
       hips, head: [hips[0], hips[1] + 0.6, 0], shoulders: m.shoulders ? way * m.shoulders(t) : null, load: m.load ? m.load(t) : null, through: m.load ? 5 : null, crest: m.crest ?? 0, ahead: 2, face: 0.5,
     });
   }
@@ -61,6 +61,8 @@ describe('the bottom turn and the turn at the top, in rides whose moments are kn
     // The shoulders go back 60 deg in 0.4 s from 1.8 s: 5 deg off is 0.033 s later.
     near('S0', 1.833);
     near('L1', 2.78, 0.03); near('L2', 3.01, 0.03);
+    // The legs are longest from 1.9 to 2.3 s, so before the highest nose and not again after it.
+    expect(at(m.Cx?.t)).toBeGreaterThan(1.89); expect(at(m.Cx?.t)).toBeLessThan(2.31); expect(turns[0].measures['C1-T1']!).toBeGreaterThan(0.08); expect(turns[0].measures.legsLong).toBeCloseTo(0.9, 2);
     expect(m.F).toBeNull(); expect(turns[0].why.F).toBe('no fall');
     expect(m.W1).toBeNull();
   });
@@ -79,6 +81,18 @@ describe('the bottom turn and the turn at the top, in rides whose moments are kn
     const other = bottomTops(made({ ...KNOWN, way: 1 }), 1)[0];
     for (const [name, moment] of Object.entries(m)) if (moment) expect(at(other.moments[name]?.t), name).toBeCloseTo(at(moment.t), 6); else expect(other.moments[name], name).toBeNull();
     for (const [key, value] of Object.entries(turns[0].measures)) if (value !== null) expect(other.measures[key], key).toBeCloseTo(value, 6);
+  });
+
+  it('tells legs that are longest only after the highest nose, and a body that hangs beside the board', () => {
+    const late = bottomTops(made({ ...KNOWN, legs: line([0, 0.8], [0.9, 0.5], [1.1, 0.5], [1.9, 0.65], [2, 0.65], [2.4, 1], [2.8, 0.45], [2.9, 0.45], [3.3, 0.8]) }), -1)[0];
+    expect(at(late.moments.Cx?.t)).toBeCloseTo(2.4, 2); expect(late.measures.legsLate!).toBeCloseTo(0.4, 1); expect(late.measures['C1-T1']!).toBeLessThan(0); expect(late.measures.legsUp!).toBeLessThan(0.76);
+    expect(at(late.moments.L1?.t)).toBeCloseTo(2.78, 1);
+    // Legs that only grow longer until the fall have no landing.
+    const none = made({ ...KNOWN, legs: line([0, 0.8], [0.9, 0.5], [1.1, 0.5], [1.9, 0.65], [2.4, 1], [2.8, 0.95]) }).map((r) => (r.t > 42.8 ? { ...r, phase: 'fallen' } : r)), [turn] = bottomTops(none, -1);
+    expect(turn.moments.L1).toBeNull(); expect(turn.why.L1).toBe('fell first');
+    // Square over the deck of a board that stands 60 up, the hips lean back 60 from straight up; the head stands over them.
+    expect(late.measures.hangT1!).toBeGreaterThan(30); expect(late.measures.hangT1!).toBeLessThan(60); expect(late.measures.seenT1!).toBeLessThanOrEqual(late.measures.hangT1! + 1e-9);
+    expect(hangs(0, 1)).toBe(0); expect(hangs(-1, 0)).toBeCloseTo(90, 9); expect(hangs(1, -1)).toBeCloseTo(135, 9); expect(hangs(0.1, 0.1)).toBeNull();
   });
 
   it('knows the board tilts before the nose swings: the turn begins with the tilt, if the nose follows', () => {
@@ -189,7 +203,7 @@ describe('standing up, the turn back, the pump', () => {
 });
 
 describe('the parts', () => {
-  it('reads the legs square to the deck, however the board lies', () => { for (const r of made({ seconds: 1, seen: (t) => 60 * t, tilt: (t) => 40 * t, legs: () => 0.62 })) expect(overDeck(r)).toBeCloseTo(0.62, 9); });
+  it('reads how long the legs are, however the board lies', () => { for (const r of made({ seconds: 1, seen: (t) => 60 * t, tilt: (t) => 40 * t, legs: () => 0.62 })) expect(legsOf(r)).toBeCloseTo(0.62, 9); });
   it('keeps the last angle while the nose points at the camera', () => {
     const rows = made({ seconds: 2, round: line([0, 0], [1, -180]) }), seen = noseSeen(rows, -1);
     expect(seen[0]).toBeCloseTo(0, 6); expect(seen.every((x) => Number.isFinite(x))).toBe(true); expect(Math.abs(seen[60])).toBeCloseTo(180, 4); expect(noseRound(rows, -1)[60]).toBeCloseTo(-180, 4);

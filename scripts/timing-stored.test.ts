@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { RIDER_PHASES } from '../src/wave/SurfZoneRunner';
-import { bottomTops, type Move } from './timing-moments';
+import { buildBoardShape } from '../src/physics/boardShape';
+import { deckHeight, stanceFeet } from '../src/physics/riderPosture';
+import { FEET, bottomTops, type Move } from './timing-moments';
 import { PHASES, readStored, rowsOf } from './timing-stored';
 
 /** The two snaps of 26 December in the game's running sea. The numbers were worked out apart from this program, straight from the files (speeds over two rows either side). */
@@ -25,6 +27,7 @@ describe('stored rides whose numbers are known', () => {
       expect(Math.abs(move.measures.lowDeg! - 48)).toBeLessThan(3);
     });
   }
+  it('stands the feet where the game does', () => { const shape = buildBoardShape(), { rear, front } = stanceFeet(shape); expect(FEET[2]).toBeCloseTo((rear + front) / 2, 6); expect(FEET[1]).toBeCloseTo(deckHeight(shape, FEET[2]), 2); });
   it('names the phases as the game does', () => { expect(PHASES).toEqual(RIDER_PHASES); });
   it('refuses a file without the columns it reads, and reads a missing number as missing', () => {
     expect(() => rowsOf({ way: -1, columns: ['t'], rows: [[0]] })).toThrow('no column phase');
