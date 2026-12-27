@@ -5,6 +5,7 @@
  * Every time is counted from the highest nose as the beach sees it (`bySeen`). Along: the way the surfer rides along the wave. The ledger: what is left of the body's change of speed when its weight and the feet's push are taken away has to be what the water does to it (`other`).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { Vector3 } from 'three';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
 import type { FaceRide } from '../../../../src/dev/faceRide';
 import { answered, type Answers } from './answers';
@@ -13,16 +14,16 @@ import { SNAP, seen, snapOf, told } from './snap';
 import { STEP, rideOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 
 const G = 9.81, DEG = 180 / Math.PI, r = (x: number, d = 2): number => Math.round(x * 10 ** d) / 10 ** d;
-export interface Tick { t: number; over: number; above: number; board: number; crest: number; up: number; along: number; beach: number; water: number; load: number; push: [number, number, number]; other: number; legs: number; nose: number; path: number; high: number; spin: number; deck: number; lean: number; wet: number; fall: number }
+export interface Tick { t: number; over: number; above: number; board: number; crest: number; up: number; along: number; beach: number; water: number; load: number; push: [number, number, number]; other: number; legs: number; nose: number; path: number; high: number; spin: number; deck: number; lean: number; wet: number; fall: number; front: number; overFront: number }
 /** One ride, every tick from its start; `still`: the still water's height; `T`: with these answers. */
 export function physics(o: Ride, w: Wall, still: number, stay = 1.2, T?: Answers): { ticks: Tick[]; top: number; to45: number | null; from30: number | null; fell?: number; why: string; told: string; snap: Any } {
-  const ticks: Tick[] = [], wet = createWaterSample();
+  const ticks: Tick[] = [], wet = createWaterSample(), ahead = new Vector3();
   const g = answered(o, w, T, { soft: true, stay, at: { tick: 0, change: (run: FaceRide) => {
     const own = run.step.bind(run), rider = run.session.rider as Any, { board } = run.session, was = rider.velocity.clone();
     run.step = (): void => {
-      was.copy(rider.velocity); own(); const v = rider.velocity, p = rider.position, c = board.centerOfMass, s = run.side, f = rider.contact.force, m = rider.mass * G, u = run.water.sampleAt(c.x, c.y, c.z, wet), b = board.velocity, a = board.angularVelocity, feet = rider.baseWorld;
+      was.copy(rider.velocity); own(); const v = rider.velocity, p = rider.position, c = board.centerOfMass, s = run.side, f = rider.contact.force, m = rider.mass * G, u = run.water.sampleAt(c.x, c.y, c.z, wet), b = board.velocity, a = board.angularVelocity, feet = rider.baseWorld, tall = (rider.feet.front - rider.feet.rear) / 2; ahead.set(0, 0, 1).applyQuaternion(board.orientation);
       const speed = Math.hypot(b.x - u.flowX, b.y - u.flowY, b.z - u.flowZ), dx = (v.x - was.x) / STEP, dy = (v.y - was.y) / STEP + G, dz = (v.z - was.z) / STEP;
-      ticks.push({ t: run.time, over: p.y - still, above: p.y - run.water.surfaceAt(p.x, p.z), board: c.y - still, crest: 0, up: v.y, along: s * v.x, beach: v.z, water: speed, load: Math.hypot(f.x, f.y, f.z) / m, push: [f.y / m, (s * f.x) / m, f.z / m], other: Math.hypot(dx - f.x / rider.mass, dy - f.y / rider.mass, dz - f.z / rider.mass) / G, legs: Math.hypot(p.x - feet.x, p.y - feet.y, p.z - feet.z), nose: 0, path: Math.atan2(v.y, s * v.x) * DEG, high: 0, spin: Math.hypot(a.x, a.y, a.z) * DEG, deck: 0, lean: 0, wet: board.wettedArea, fall: dy - G });
+      ticks.push({ t: run.time, over: p.y - still, above: p.y - run.water.surfaceAt(p.x, p.z), board: c.y - still, crest: 0, up: v.y, along: s * v.x, beach: v.z, water: speed, load: Math.hypot(f.x, f.y, f.z) / m, push: [f.y / m, (s * f.x) / m, f.z / m], other: Math.hypot(dx - f.x / rider.mass, dy - f.y / rider.mass, dz - f.z / rider.mass) / G, legs: Math.hypot(p.x - feet.x, p.y - feet.y, p.z - feet.z), nose: 0, path: Math.atan2(v.y, s * v.x) * DEG, high: 0, spin: Math.hypot(a.x, a.y, a.z) * DEG, deck: 0, lean: 0, wet: board.wettedArea, fall: dy - G, front: rider.contact.frontShare, overFront: p.y - feet.y - ahead.y * tall });
     };
   } } }), s = snapOf(g.rows.filter((q) => g.fell === undefined || q.t < g.fell - 1e-6), g.fell, { ...SNAP, bySeen: true })!;
   g.rows.forEach((q, k) => { const x = ticks[k]; if (x) Object.assign(x, { nose: seen(q), high: q.high, deck: q.deck, lean: q.lean }); });

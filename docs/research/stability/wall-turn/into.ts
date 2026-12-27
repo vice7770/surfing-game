@@ -2,12 +2,12 @@
  * Another speed or another direction at the wall's foot (LINE.md, "What more speed into the wall does", "The same speed in other directions"): a stored ride goes to a tick near the foot with its own numbers; there body and board get this speed and this way (`Enter.as`), and what the body
  * does from there on is looked for anew. First a grid over the tick, the place in front of the crest and along from the white, and how far ahead the ride's own numbers are read; then many tries (`tries.ts`) from the best of the grid, stage after stage, each with wishes of its own. Bench only.
  *   env ADDRESS=<file> SEA=… KEEPWAVE=… SWELL=… SEED=… INTOJOB=<json> OUT=<jsonl> [CREW= CREWS=] node into.mjs; helpers: the same with HELPER=1..n
- * INTOJOB: `{ file, line, name, speed (m/s through the water), way (deg from above, 0 along the wave, + toward it), own: 1 (in place of both: the ride's own at that tick), ticks, crests, whites (m), ahead (s: how far ahead the numbers are read), few (so many of the grid's best each get `short` rides first), short,
+ * INTOJOB: `{ file, line, name, legs ('clips': pushed long before the highest nose and folded through the turn; none: the ride's own), top (when the ride's own highest nose is, s), speed (m/s through the water), way (deg from above, 0 along the wave, + toward it), own: 1 (in place of both: the ride's own at that tick), ticks, crests, whites (m), ahead (s: how far ahead the numbers are read), few (so many of the grid's best each get `short` rides first), short,
  * every (knots, s), size: { part: how much 1 is }, place: [crest, white: how much 1 is, m], tries, seed, stages: [{ name, terms, watch, till (knots until so many s after the tick), rides, sigma, ends (the body's numbers end so many s after the highest nose, the game's own balance rides from there) }] }`.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Part } from '../../../../src/dev/bodyPlan';
-import { CARE, LIMITS, WATCH, answered, costOf, keptAt, watchFor, type Care } from './answers';
+import { CARE, LIMITS, WATCH, answered, costOf, keptAt, watchFor, type Care, type Term } from './answers';
 import { exactSea } from './exactSea';
 import { lineOf } from './faster';
 import { answerOf, ask, callHelpers, help, helped } from './helpers';
@@ -19,9 +19,14 @@ import { STEP, clamp, r, rideOf, specOf, wallOf, type Any, type Ride, type Wall 
 interface Point { tick: number; crest: number; white: number; ahead: number }
 interface Ask { p: Point; stage: number; base?: Ride; xs: Float64Array[] }
 let job: Any, home: Ride, wall: Wall, keptFor = -1; const Y = WATCH.length;
-const care = (stage: Any): Care => ({ ...CARE, terms: stage.terms, first: true });
+const care = (stage: Any): Care => ({ ...CARE, terms: [...stage.terms, ...(job.legs === 'clips' ? CLIPS : [])], first: true });
+/** The clips' legs, held on to: long 0.2 s before the highest nose, folded from 0.3 to 0.5 s after it. */
+const CLIPS: Term[] = [{ of: 'tall', sign: -1, fine: 0.78, unit: 0.04, when: -0.2 }, { of: 'tall', fine: 0.62, unit: 0.05, since: 0.3, to: 0.5 }];
 /** The ride that comes in at this point of the grid, with its own numbers read `ahead` s ahead from there on. */
-function put(p: Point): Ride { const from = home.plan.from, plan = { ...home.plan } as Any; for (const k of Object.keys(LIMITS) as Part[]) { const l = home.plan[k]; if (l) plan[k] = l.map((v, j) => { const t = Math.round(from / STEP) + j; return t <= p.tick ? v : l[Math.min(l.length - 1, j + Math.round((p.ahead * Math.min(1, (t - p.tick) / 6)) / STEP))]; }); else if (job.size[k]) plan[k] = home.plan.legs!.map(() => 0); } return { ...home, plan, enter: { tick: p.tick, as: { speed: job.speed, way: job.way, white: p.white, crest: p.crest } } }; }
+function put(p: Point): Ride { const from = home.plan.from, plan = { ...home.plan } as Any; for (const k of Object.keys(LIMITS) as Part[]) { const l = home.plan[k]; if (l) plan[k] = l.map((v, j) => { const t = Math.round(from / STEP) + j; return t <= p.tick ? v : l[Math.min(l.length - 1, j + Math.round((p.ahead * Math.min(1, (t - p.tick) / 6)) / STEP))]; }); else if (job.size[k]) plan[k] = home.plan.legs!.map(() => 0); }
+  // The clips' legs: folded, pushed long from 0.5 to 0.2 s before the highest nose that these numbers belong to, folded from then on.
+  if (job.legs === 'clips') { const top = job.top - p.ahead; plan.legs = home.plan.legs!.map((_, j) => { const t = from + j * STEP; return t <= p.tick * STEP + 1e-6 || t > top + 0.55 ? plan.legs[j] : t < top - 0.5 || t >= top - 0.2 ? 1 : 0; }); }
+  return { ...home, plan, enter: { tick: p.tick, as: { speed: job.speed, way: job.way, white: p.white, crest: p.crest } } }; }
 /** How the numbers are laid out: knots for every part, then the place. */
 function shapeOf1(stage: Any): { n: number; C: number; parts: [Part, number][] } { const parts = Object.entries(job.size as Record<string, number>) as [Part, number][], C = Math.round(stage.till / job.every) + 1; return { n: parts.length * C + 2, C, parts }; }
 export function made(base: Ride, stage: Any, x: ArrayLike<number>): Ride {
