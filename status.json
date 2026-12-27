@@ -1,5 +1,5 @@
 {
- "time": "2026-12-27T14:02:07.004Z",
+ "time": "2026-12-27T14:02:09.972Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -7,7 +7,7 @@
  "memoryGB": 9,
  "most": 4,
  "until": "2026-12-27T08:00:00.000Z",
- "stopping": false,
+ "stopping": true,
  "riding": [
   {
    "id": "top.snapwalk.more.b",
@@ -16,13 +16,13 @@
   },
   {
    "id": "wall4.M2.half",
-   "minutes": 755,
-   "lines": 24176
+   "minutes": 756,
+   "lines": 24180
   },
   {
    "id": "wall4.M2.face",
    "minutes": 746,
-   "lines": 17223
+   "lines": 17281
   },
   {
    "id": "wall4.M3.half",
