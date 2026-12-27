@@ -65,7 +65,10 @@ A standing surfer, where the waves break, one ride each unless it says more. "To
 - **A build needs the files of `public/`** (skies, surfers, pool tiles). A sparse checkout has none of them: without them the pictures are wrong and too cheap.
 - **An address with one switch of its own is played without the game's own list** (`<meta name="breakline-switches">`), so put the whole list into it.
 - **A valid ride** has a control sum of 11 to 14.5 ms. Above 15.9 `rides.py` says DISTURBED.
+- **To play a build with and without the two waiting words:** `play.mjs --dir=<build> --new='snapshotPace=once&foamPace=picture'`, then http://127.0.0.1:4330/play; its last box takes them out again.
+- **The builders' folders** on this Mac are removed (13 of them, 27 December, 00:48 UTC); every branch is on GitHub. `node_modules` is in the folder `m1-ready`; a new folder links to it.
 - **Somebody plays:** while a game from `play.mjs` is open and in front, all measurements and night rides rest.
+- **Two rows for one film** of a game at 30: `shots.mjs … --rounds=0 --script=every-step.js --pace=30 --before=15 --steps=120 --shots=<folder>` for each arm, then `two-films.mjs … --count=120 --each=2`. Both rows then start with the same step of the sea.
 
 ## Mistakes made here, so nobody makes them again
 

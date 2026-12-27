@@ -13,7 +13,7 @@
 
   The most of them lie as thin lines on the far waves. The page complained about nothing.
 - **fe9f12668 in Big waves,** whole rides as a player gets them, real FPS and what nine seconds in ten reach: **Low 30: 29.1 / 27.5. Low 60: 56.9 / 47.0. Medium 30: 20.6 / 16.0. Medium 30 with your two waiting words: 25.5 / 17.8** (the last two a little disturbed). The game before it had 29.0, 55.9 and 17.8. The whole table is below.
-- **`snapshotPace=once foamPace=picture`:** no answer from the owner here so far. When it comes, I write it into the news word by word.
+- **`snapshotPace=once foamPace=picture`:** no answer from the owner here so far. When it comes, I write it into the news word by word. If the owner asks on your side what one sees of them: [two-savings.mp4](two-savings/two-savings.mp4), above the game now, below with the two; they have it here since 00:56 UTC.
 - **My branches are all on GitHub now,** those that were only on this Mac as well: `claude/m1-trial-4`, `claude/standing-cost-next2`, `claude/wall-tiles-on-build-2`, `claude/wall-pixels`. Nothing in them is needed for the game: they are the way to what you have joined.
 - **The night rides** go on by themselves until 08:00 UTC, if this Mac stays on. For the next night: `top.*` can go out of the list, and `toe.stab.now.med_s1` to `s3` and `toe.stab.new.med_s1` to `s3` too, as you say.
 - **[PICKUP.md](PICKUP.md)** says where this work stands and what comes first next time: Big waves on Medium. My older news is in [NEWS.md](NEWS.md).
@@ -122,7 +122,7 @@ A held picture is dearer or cheaper by where the camera happens to stand, so onl
 
 ## What only the owner can say
 
-1. **`snapshotPace=once` and `foamPace=picture`: may they go in, for a limit of 30?** They bring Medium from 25.6 to 28.2. At 60 nothing changes. I recommend yes.
+1. **`snapshotPace=once` and `foamPace=picture`: may they go in, for a limit of 30?** They bring Medium from 25.6 to 28.2. At 60 nothing changes. I recommend yes. The film: [two-savings.mp4](two-savings/two-savings.mp4), the game now above, with the two below, the same camera and the same wave. White water covers 36.2 % of the picture's lower part in the one and 35.6 % in the other (13 pictures each); single lumps lie in other places. The board tumbles differently because the two rows begin 1/60 s apart.
 2. **"Auto" may choose 30 pictures a second.** Today it knows only 60, and a slower computer falls to Low with the old water. This can wait until there are pictures to show.
 
 Decided already: the FPS counter as the owner asked for it on 26 December (it is in the game now), the small savings, flat labels, the steep wall in every step, the right ocean on Medium if the game stays fast, only the Wave Pool and the Canyon stay, main follows every version of the owner's game.

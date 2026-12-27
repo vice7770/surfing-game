@@ -1,5 +1,6 @@
 // Plays the joined version at a chosen level (dev only): serves the finished build and a small start page that sets the level and opens the game.
 //   node docs/research/m1-30fps-2026-12-25/play.mjs [--dir=dist] [--port=4330] [--open] [--new='steadyMedium=on&snapshotPace=once&foamPace=picture']
+// `--title=`, `--without=`: the page's title, and the words of the box that takes the parts of `--new` out again.
 // `--new`: for a build that brings the owner's switches along itself (since 26 December, 17:47 UTC). An address with any word of its own is played as written, WITHOUT those switches, so they are read from the build's page and go into the address too.
 // While somebody plays from here, our tests, measurements and night rides on this Mac stand still (rest.mjs), so that the game shows its real speed.
 // The level is saved for this address only (127.0.0.1:4330), so the settings of the game elsewhere stay as they are.
@@ -29,12 +30,12 @@ const LEVELS = [
 ];
 const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline, all new parts</title>
 <style>body{font:17px/1.5 system-ui;max-width:640px;margin:48px auto;padding:0 20px;background:#0e2230;color:#eef4f7}button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 18px;font:inherit;border:0;border-radius:10px;background:#1f6f8f;color:#fff;cursor:pointer}button:hover{background:#2a88ad}small{display:block;opacity:.8}label{display:block;margin:8px 0}</style>
-<h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
+<h1>${flags.title ?? 'Breakline, all new parts'}</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
 <div id="levels"></div>
 <p><small>While you play from here, all tests on this Mac rest, so the numbers are the game's own.</small></p>
 <label><input type="checkbox" id="numbers" checked> Show the FPS and the speed (the small arrow opens all numbers)</label>
-${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : '<label><input type="checkbox" id="ocean"> On Medium: the deep green ocean of High (first form: slower, and not decided yet)</label>'}
-<label><input type="checkbox" id="before"> ${NEW === undefined ? 'Without the new parts: the version of 25 December' : 'Without the new parts, to compare'}</label>
+${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : /\bmediumLight=on\b/.test(OWN) ? '' : '<label><input type="checkbox" id="ocean"> On Medium: the deep green ocean of High (first form: slower, and not decided yet)</label>'}
+<label><input type="checkbox" id="before"> ${NEW === undefined ? 'Without the new parts: the version of 25 December' : (flags.without ?? 'Without the new parts, to compare')}</label>
 <script>
 const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(NEW === undefined ? address('address-all.txt') : `${OWN}&${NEW}`)}, before = ${JSON.stringify(NEW === undefined ? address('address-owner.txt') : OWN)};
 for (const [title, note, preset, limit] of levels) {

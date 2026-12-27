@@ -1,5 +1,6 @@
 // Two rows of pictures one above the other as one film, 60 pictures a second (dev only): first as fast as the sea, then slower.
 //   node two-films.mjs <out.mp4> <upper folder/prefix> <upper words> <lower folder/prefix> <lower words> [--from=0] [--count=150] [--slow=30x8] [--cut=0x140x1440x540] [--size=1440x1080]
+// `--each=2`: pictures of a game that draws 30 a second, each shown twice.
 // `--slow=30x8`: the last 30 pictures again, each shown 8 times as long. Pictures: <prefix>-000.jpg and on.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -33,7 +34,7 @@ const told = await page.eval(`(async () => {
     c.drawImage(a, ${cut[0]} * sx, ${cut[1]} * sy, ${cut[2]} * sx, ${cut[3]} * sy, 0, 0, W, half - 2); c.drawImage(b, ${cut[0]} * sx, ${cut[1]} * sy, ${cut[2]} * sx, ${cut[3]} * sy, 0, half + 2, W, half - 2);
     c.fillStyle = '#fff'; c.fillRect(0, half - 2, W, 4); words(${JSON.stringify(UPPER)} + note, 0); words(${JSON.stringify(LOWER)} + note, half + 2); a.close(); b.close();
     for (let r = 0; r < repeat; r += 1) { const frame = new VideoFrame(canvas, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); encoder.encode(frame, { keyFrame: n % 60 === 0 }); frame.close(); n += 1; while (encoder.encodeQueueSize > 6) await new Promise((d) => setTimeout(d, 0)); } };
-  for (let round = 0; round < 2; round += 1) for (let k = 0; k < ${count}; k += 1) await show(${from} + k, 1, '');
+  for (let round = 0; round < 2; round += 1) for (let k = 0; k < ${count}; k += 1) await show(${from} + k, ${Number(flags.each ?? 1)}, '');
   for (let k = ${count - slow}; k < ${count}; k += 1) await show(${from} + k, ${times}, ', ${times} times slower');
   await encoder.flush(); muxer.finalize(); await fetch('/film', { method: 'POST', body: muxer.target.buffer }); return failed || n + ' pictures';
 })()`);
