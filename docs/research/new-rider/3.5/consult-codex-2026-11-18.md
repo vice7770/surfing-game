@@ -18333,3 +18333,52 @@ Neither is a snap by the lines (nose, height, 0.35 s, standing), but it is the f
 **What follows.** The plan of a ride that a snap can start from: half a first turn, a slide of about 4.5 s, a second low turn of about 2 s, up and level about a second before the wall, then the wall. Being ridden now: the same plan on every wave of three Big seas. In the clips the whole move from the low turn's beginning to 45 below takes about 1 s, ours on this ride would take about 4: the second low turn is the next thing to look at once a snap lands.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 19:08 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 19:43 UTC: six messages of the owner; the new start of a fall is in the game; where the snap’s splash is lost; the water of the four filmed snaps, read twice; how wide the window for arriving upright is
+
+**1. The owner’s words since 19:10 UTC**, direct in the orchestration’s session, word by word:
+- 19:10, to “Shall the new start of a fall and the living body go into your game?”: “Yes, both”
+- 19:17, to the living body’s own question: “go with recommended,l would say yes”; and to the fall’s: “go with recommended”
+- 19:19: “also, I like the snap analysis direction. Can you also follow that and apply the same for the water from the splash of the snap. The video of our snap doesnt have splash. Is it possible for you to work at the same time as the other agent to improve the splash engine for this”
+- 19:20: “add to each video also the analytics of water dynamic mapped to the move/trick made and the speed and force”
+- 19:28: “I want you to go to every single previous video and map what i requested from you and give a statistics like you did for snap”
+
+**2. 931d03d41 is the owner’s game and `main` since 19:37 UTC:** fe9f12668 with `fallStart=slow` (claude/fall-start 1f7ebbffa), nothing else. Sea, physics and server byte for byte the same. Whole suite: 6,064 passed, none failed, 23 expected to fail, 36 skipped (599 files, 22 of them skipped whole); the long sea test 79 of 79; the drawing’s tests with the switches forced on fail in the same 137 places as the version of 25 December, name by name; the running game from its bare address on High, Medium, Low and Ultra on the Canyon and Medium in the Wave Pool: sea 1.000 of real time, no word from the page.
+
+**3. Two orders.** 29 (claude/lying-next): the living body joined with this version and ridden on today’s steeper waves; it goes in without another question if it holds (lines in handoff item 39). 30 (claude/snap-splash, beside the snap’s own builder): the seconds, sizes, speed and force of the water for every clip and for our game by one program; then the law of the splash; then a film for the owner.
+
+**4. Why the film of our snap shows no splash: two causes.** The stored snaps replayed on their kept sea (Big 1, wave 7; bench), the hull read every step; seconds from the highest nose as the beach sees it:
+
+| Snap | thrown from -0.7 to -0.05 s | **thrown in the turn, -0.05 to 0.4 s** | feet’s push × seconds in the turn, body weights | share of the push the splash carries there |
+| --- | --: | --: | --: | --: |
+| `fast1` (the film) | 25.7 kg | **2.1 kg** | 0.11 | 0.01 |
+| `land0` | 11.5 | **2.6** | 0.46 | 0.02 |
+| `land1` | 10.5 | **2.3** | 0.43 | 0.01 |
+| `mon2` | 10.1 | **1.3** | 0.35 | 0.00 |
+| `eown` | 13.4 | **0.5** | 0.17 | 0.00 |
+| `r2` | 24.8 | **0.6** | 0.14 | 0.00 |
+
+- `fast1` leaves the water: 0.64 body weights on the feet at the highest nose, 0.14 at 0.2 s, none from 0.3 s, the board 45 cm over the water. Nothing could splash.
+- `land0` stays in it: the tail’s edge 14 to 45 cm deep, sliding sideways with 2.3 to 4.4 m/s, 1.0 to 1.4 body weights on the feet, 5 to 7 of 12 slices of the hull wet, and it throws no more than the other. **The engine’s gap:** `hullSpraySheets` (`src/physics/boardSpray.ts`) gives a jet only where the waterline crosses the bottom, one edge under and the other out. In the turn both edges of the tail are under.
+- DESIGN.md of the splash had closed the wall’s case with “No splash is the true answer there”. That was measured on a board lying flat and light. It holds for `fast1`, not for `land0`.
+
+**5. The water of the four filmed snaps, read twice** by readers who did not see each other’s numbers. Real seconds from the highest nose, first / second reader:
+
+| Clip | first water | closed wall | highest | last new water | half in drops | height at about 0.3 s | highest, m | tips going up, m/s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 52, 7.05 s | -0.06 / -0.06 | 0.06 / 0.06 | 0.60 / 0.66 | 0.56 / 0.54 | 0.60 / 0.78 | 1.5 / 1.55 | 1.8 / 2.4 | weak tracks |
+| 53 | -0.01 / -0.01 | 0.02 / 0.02 | 0.60 / 0.49 | 0.44 / 0.46 | 0.60 / 0.68 | 2.1 / 1.45 | 2.6 / 1.7 | 4 to 8 / 5 to 9 |
+| 54 | -0.10 / 0.03 | 0.08 / 0.08 | 0.32 / 0.35 | 0.60 / 0.48 | 0.52 / 0.66 | 2.3 / 2.5 | 2.3 / 2.5 or more | 6 to 13 / 11 to 12 |
+| 55, the wide turn | 0.16 / 0.10 | 0.22 / 0.19 | 0.90 / 0.80 | 0.98 / 0.95 | 1.02 / 1.00 | 1.25 / 1.3 | 2.8 / 2.4 | 3 to 6 (height only) / 6 to 8 |
+
+The seconds agree within about 0.1 s, the heights within half a metre, the speeds within a quarter. **The wall of water is thrown by the turn itself:** it begins with the highest nose, and new water goes on for half a second in a quick snap and for a second in the wide turn. So the feet push through the turn, too. Three more turns of clip 52 (one reader): first water 0.02 to 0.15 s after the highest nose, over the head each time, all down 1.0 to 1.4 s after it.
+
+**6. The window for arriving upright is wide** (305 returns on Big 2 wave 6, `up/` a to e; fit by the landed snaps’ marks). First turn let go 55 degrees before along: L2 from 6.8 to 7.2 s, let go 50 before, fits every time; 56: 6.4 to 7.0 s; 57: 6.0 and 6.2 s; 58: 6.6 s. 61 of the 305 come upright, 46 of them under a wall of 60 degrees or more, 12 fit by every mark.
+
+**7. The same plan on the other steep waves** (`corner/`, 185 returns). Big 3 wave 2: 24 of 55 upright, 9 of them under 60 or more, none fits by every mark; nearest `f-0-61-b>7.1-l-50` (9.5 s, 6.1 m/s, deck 9, balance 0.56, wall 64 rising to 73, push needed 0.44 s, the white 11 m behind). Big 1 wave 7: 6 of 29 upright, wall 54 to 63, two just miss the marks. Big 1 waves 1 and 8: the wall stays under 56 and 43. Big 2’s other waves are not ridden yet.
+
+**8. The wall at its full pace doesn’t change the rides** (`steepPace=face` for `half`, Big 3, 486 surfers with the same hands, ridden here): on their feet at 3, 5 and 8 s 277, 218 and 153 with both; of 43 surfers who met a wall 6 fall sooner, 5 later, 32 at the same moment.
+
+**9. The other computer** (its news of 27 December, claude/m1-30fps 37eae7928) says that the owner answered its questions there at 19:27 UTC: the two savings at a limit of 30 “Yes, put them in (Recommended)”, the human walk “Yes, switch it on (Recommended)”, that computer’s rides tonight “Yes, use it tonight”. Its package fc47cf48b (every sound of the sea at a limit of 30, the two words, the walk) is joined here with 931d03d41 and in test. I ask the owner once in my own session before it goes in. Its two cures for Big waves change the sea’s digits; the wall at the reef’s corner, the stability report and the time map are compared with and without them first.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 19:43 UTC
