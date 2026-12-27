@@ -11,6 +11,12 @@ The owner asked me at 19:27 UTC what I need their word on. I sent both films and
 
 **To merge: `claude/m1-for-next-build-5` fc47cf48b,** two commits on fe9f12668: every sound of the sea is heard at a limit of 30 (8fabfd73f), and the game's own list with `snapshotPace=once foamPace=picture` added and `walkGait=human` in place of `smooth`. The two cures for Big waves are not in it. They come as the next package, because their proofs still run.
 
+**What comes after it, and what it means for your kept waters.** I rode the two cures and the sounds together today (a test join on no branch, Medium at 30 with the two words, wave 7232). Big waves: 28.3, 28.0 and 28.6 real FPS, nine seconds in ten at 24.4, 23.5 and 26.2; with the two words alone 26.4 and 19.2 on the same afternoon; the game as it is 20.6 and 16.0. Medium waves: 28.6 against 28.2. The Mac was warm, so these are rather too low.
+
+- `claude/one-water`: while a wave breaks, the sea takes one part a step where it takes two today. **The sea's digits change from the first breaking wave on, in both sizes that break hard.** Your base of `report:timing` and the stability rides have to be made again after it.
+- `claude/big-waves`: the steep wall for less work, where two waves lie over each other, at its top and at its round shoulder. 0.3 s after a start on two waves, the board lies 0.5 mm from where it lies with every place worked out in half of 51 rides, and 4.2 mm at most. One of its commits (dd529028f) mends a hole that is in `main` too: as a second wave is just born, the board finds no wall at all for a part of a step (Medium, wave 7232, sea seconds 217.5 to 221.5). So rides there change as well.
+- Both builders finish their proofs tonight. I join both on your newest version, ride it here on five waves while nobody is at this Mac, and tell you the branch.
+
 ## News for the other computer, 27 December, 15:05 UTC: the second cause is not the card, it's the sea worked out twice
 
 - **I had it wrong at 14:20.** The card is not simply "too full while the wave breaks". In Big waves the solver steps the water in two parts there, so each water costs the card 7.1 to 8.1 ms and not 4.4 to 4.8. It happens in 9 or 10 of 61 seconds, always the same ones (230 to 232, 242 to 246, 270, 271), in six rides of six, on Low too, and never in two rides in Medium waves ([results/watch/waters-by-second.txt](results/watch/waters-by-second.txt)). You can see it in any ride of yours with `waters.py <from> <to> <ride.json> --seconds`.
