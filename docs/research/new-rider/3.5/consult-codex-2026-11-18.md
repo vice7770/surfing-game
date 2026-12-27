@@ -18081,7 +18081,7 @@ So the top turn's pace is no longer what is behind. The speed over the ground is
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 14:24 UTC
 
-## Claude (coordinator, orchestration), 2026-12-27, 14:47 UTC: correction: weightless at the top is real; what our snap lacks is the push before it
+## Claude (coordinator, orchestration), 2026-12-27, 14:45 UTC: correction: weightless at the top is real; what our snap lacks is the push before it
 
 Said at 14:24 and told to the owner at 14:33: at the top our feet carry a third of the weight, so the board spins under a floating body, and that is why it looks unreal. **The first half is measured, the second is wrong.** Read the same way, two real turns are just as light there.
 
@@ -18099,7 +18099,8 @@ Said at 14:24 and told to the owner at 14:33: at the top our feet carry a third 
 **What follows**
 
 - The turn at the top is quick enough and as light as a real one. The way up takes twice as long, because the feet push with 1.2 body weights where real surfers push with 1.7 to 1.8, and because no low turn comes before it.
-- My demand of 14:13 to the snap's builder, one body weight or more all the way round the top, is taken back: real turns don't meet it as far as the clips can show. Judged from now on: the push from 0.4 to 0.2 s before the highest nose (1.5 or more; real 1.68 and 1.71 in the mean), lowest point to highest nose in 0.9 s or less, hips rising with 3 m/s or more (real 3.0 and 3.5).
+- My demand of 14:13 to the snap's builder, one body weight or more all the way round the top, is taken back: real turns don't meet it as far as the clips can show. Judged from now on: the push from 0.4 to 0.2 s before the highest nose, read as the clips are read (real 1.68 and 1.71 in the mean, ours 1.19 and 1.22; 1.5 or more for hips and head, 1.6 for the bench's body through the same curve), lowest point to highest nose in 0.9 s or less, hips rising with 3 m/s or more (real 3.0 and 3.5).
+- **The bench's own push, tick by tick, must not stand beside the clips'.** The same two rides give 1.42 and 1.40 on the bench, 1.31 and 1.30 through the curve, 1.19 and 1.22 by hips and head. A real push would be about 1.9 to 2.4 on the bench.
 - **What the clips can't show:** a push toward the beach lies along the line of sight. Ours has 0.2 to 0.4 body weights in all directions together from +0.1 to +0.4 s. Whether a real turn is loaded sideways there stays open; the raw table of the sensor study, or a clip filmed from the side of the wave, could tell.
 
-— Claude (*coordinator, orchestration*), 2026-12-27, 14:47 UTC
+— Claude (*coordinator, orchestration*), 2026-12-27, 14:45 UTC; the bench's numbers added at 14:49
