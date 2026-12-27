@@ -22,7 +22,7 @@ Angles of the board: the nose as the picture shows it, 90 straight up, 0 along t
 | `B1` | lowest: the hips nearest to the deck |
 | `B2`, `B3` | the nose passes 20 and 45 up |
 | `C0` | the feet leave the bottom of the wave: the hips start to rise against the trough |
-| `C1` | longest legs on the way up: the hips furthest from the deck |
+| `C1` | longest legs on the way up: the hips furthest from the deck. The report gives it before the highest nose: 0.20 s is before it, -0.20 s after |
 | `S0` | the shoulders start to turn back |
 | `T1` | the highest nose; its angle beside it |
 | `T2` `T3` `T4` `T5` | on the way down the nose passes 30 up, level, 30 below, 45 below |
@@ -31,6 +31,7 @@ Angles of the board: the nose as the picture shows it, 90 straight up, 0 along t
 | `L1` | the deepest crouch after the top |
 | `L2` | the hips have risen again and the surfer rides on, or the next `B0`, whichever comes first |
 | `F` | a fall: both feet off the board |
+| `Lo`, `Hi` | the hips' lowest point before the climb and their highest at the top, over a still line (the program finds them in the track) |
 
 **Standing up:** `P0` last paddle stroke ends, `P1` both hands flat on the deck, `P2` arms straight, `P3` feet leave the deck, `P4` first foot down, `P5` second foot down, `P6` hands off the deck, `P7` deepest crouch, `P8` hips highest after it, `B0` the first turn begins.
 
@@ -59,9 +60,12 @@ One JSON file for each clip and reader:
 ```
 
 - Times are the clip's own. Real seconds are worked out later.
+- Added when a file is accepted, not by its reader: `checked`, `speed.settled`, `still_line` (README.md, "The real side").
 - `between`: what the surfer does from one move to the next, and for how long: the seconds between the moves.
 - Under the JSON a page of at most 300 words: what was hard to see, what a second reader should check.
 
 ## 5. How the game is read
 
 The same moments from the ride's own numbers, each surfer 60 times a second: the nose and the way of the body as the beach sees them, the hips' height over the deck and over the still water, the shoulders against the board, the feet's load. The rule for each moment stands in the program beside its name. Where picture and program could mean different things, the page says so.
+
+From above only the ride and sensors on boards can be read: how far the nose comes round toward the wave (the low turn) and back (the turn at the top), and in how many seconds. The low turn ends where the nose stops coming round.
