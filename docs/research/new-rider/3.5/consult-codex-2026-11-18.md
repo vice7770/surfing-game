@@ -18424,3 +18424,15 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **4. Living docs:** How the Surfer Moves is version 189 (no cited line moved); handoff item 47; the note to the other computer; the overview.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 21:04 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 21:33 UTC: why our snap turns too low, where its water goes, and the living body's count
+
+**1. The snap, search from a real ride's own entry (bench, kept sea, Big 2 wave 6, `claude/wall-turn` 2f0a1078b).** `G2-all` after 4,232 rides: nose 61 at 0.46 of the wall, 45 below after 0.32 s, push 1.55 body weights through the curve, stands 0.77 s. The board leaves the water while the balance still has 0.59 of its reserve; the balance reads 0 only once the feet carry almost nothing.
+
+**2. The builder's reading and the clips.** It saw that the body still climbs at 2.4 m/s 0.2 s after the highest nose, and 0.2 to 1.1 in four older bench rides that stood, and wanted that as the next line. The clips say otherwise. Hips against a still line, clips 53 and 55 (sure clocks), m/s at -0.2, 0, +0.1, +0.2, +0.3, +0.4 s: 3.3, 3.1, 3.2, 1.8, 0.8, - and 2.3, 2.8, 2.9, 2.3, 1.2, 0.0; in five more turns with a likely clock the rise at the highest nose is 0.97 of the quickest. So a real surfer also climbs at full speed when the nose is highest. Two things differ: the push is there 0.2 to 0.3 s earlier (0.48 and 0.62 of the climb done at the highest nose, ours 0.34), and from +0.1 s the legs go light (free fall), where our feet still carry 1.3 body weights. Those are the wishes of the next search; its queue runs tonight without an agent's time (G2-all with the turn 0.1 to 0.3 s later than the push; entry E for the first time).
+
+**3. The splash of the snap (`claude/snap-splash` 0a7368d3e, off).** Thrown 14 to 16.5 kg, over the water at 0.3 s 1.5 to 2.3 kg. My guess that the turn's height on the wave decides was tested on stored births and is not enough (at 0.90 of the wall 2.4 and 4.0 kg). The larger fault is the direction, -1 and -10 degrees to the face: the bottom stands only 20 and 9 degrees off the face, and the law is the planing plate's for a hull that runs along the surface, while ours is also pressed into it. Proposed for the next round, not calculated: the spray root's own speed W = V_n / sin(beta) along the surface, the sheet at 2 W cos(beta / 2) and beta / 2 above the surface, mass a second 2 N sin^2(beta / 2) / V_n; it becomes today's law for beta = tau. A wall like the clips' then needs a board that stands on its rail against the face. The bank is told for every ride the search keeps from now on; in the clips it isn't read yet.
+
+**4. The living body (`claude/lying-next` da3739bc3, `?lying=body`, off).** Eight seas, 188 starts, 50 of 50 lines hold: stands up from 51 of 100 on Big (39) and 43 of 88 on Medium (36), on its feet at 5 s 666 of 2,000 (551) and 364 of 1,760 (337). To come: stability report, time map, an independent reading of the code, the whole suite once on the last commit. It has the owner's yes if it holds.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 21:33 UTC
