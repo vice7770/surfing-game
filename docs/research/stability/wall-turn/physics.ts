@@ -43,6 +43,18 @@ export function change(ticks: Tick[], from: number, to: number): { s: number; al
 }
 /** What the feet push with between two moments, in the mean, body weights: up, along the wave and to the beach. */
 export function pushed(ticks: Tick[], from: number, to: number): number[] { const some = ticks.filter((x) => x.t >= from - 1e-6 && x.t <= to + 1e-6); return [0, 1, 2].map((i) => some.reduce((a, x) => a + x.push[i], 0) / Math.max(1, some.length)); }
+/** A smooth curve through heights (a weighted square round `t`, bell of 0.13 s), its height and slope there: as the coordinator's reader of the clips has it. */
+function smooth(ts: number[], hs: number[], t: number, w = 0.13): [number, number] | undefined {
+  const some = ts.map((a, i) => [a - t, hs[i], Math.exp(-(((a - t) / w) ** 2))]).filter(([x]) => Math.abs(x) <= 2 * w); if (some.length < 4) return undefined;
+  const S = [0, 1, 2, 3, 4].map((k) => some.reduce((a, [x, , q]) => a + q * x ** k, 0)), Y = [0, 1, 2].map((k) => some.reduce((a, [x, y, q]) => a + q * y * x ** k, 0)), A = [[S[0], S[1], S[2], Y[0]], [S[1], S[2], S[3], Y[1]], [S[2], S[3], S[4], Y[2]]];
+  for (let i = 0; i < 3; i += 1) { if (Math.abs(A[i][i]) < 1e-12) return undefined; for (let q = 0; q < 3; q += 1) if (q !== i) { const f = A[q][i] / A[i][i]; A[q] = A[q].map((v, c) => v - f * A[i][c]); } } return [A[0][3] / A[0][0], A[1][3] / A[1][1]];
+}
+/** What the clips are read for on the way up, read the same way from a ride (the body's middle for the hips): `left`, how long before the highest nose the middle is last within 5 cm of its lowest point; `push`, the feet's push from the lowest point to the quickest rise in the mean, body weights, from the heights alone; the quickest rise, m/s; the climb, m, and its time, s. */
+export function asClips(ticks: Tick[]): { left: number; push: number; rise: number; climb: number; secs: number } | undefined {
+  const some = ticks.filter((x) => x.t >= -1.6 && x.t <= 0.5), ts = some.map((x) => x.t), hs = some.map((x) => x.over), F: number[][] = []; for (let k = 0; k <= 105; k += 1) { const t = -1.6 + 0.02 * k, f = t >= ts[0] && t <= ts[ts.length - 1] ? smooth(ts, hs, t) : undefined; if (f) F.push([t, ...f]); }
+  const before = F.filter((f) => f[0] <= 0.15); if (before.length < 4) return undefined; const low = before.reduce((a, f) => (f[1] < a[1] ? f : a)), after = F.filter((f) => f[0] > low[0] && f[0] <= 0.45); if (after.length < 4) return undefined; const fast = after.reduce((a, f) => (f[2] > a[2] ? f : a)), dt = fast[0] - low[0], top = F.filter((f) => f[0] >= low[0]).reduce((a, f) => (f[1] > a[1] ? f : a));
+  const up = some.filter((x) => x.t <= 0), least = up.reduce((a, x) => (x.over < a.over ? x : a)), last = up.filter((x) => x.t >= least.t && x.over <= least.over + 0.05).reduce((a, x) => (x.t > a.t ? x : a)); return { left: -last.t, push: dt < 0.05 ? NaN : 1 + (fast[2] - Math.max(0, low[2])) / (G * dt), rise: fast[2], climb: top[1] - low[1], secs: top[0] - low[0] };
+}
 /** The upward push as it is read off a clip, body weights: the body's middle's own height through a parabola over 0.18 s to both sides of each tick, in the mean between two moments. */
 export function readUp(ticks: Tick[], from: number, to: number): number {
   let sum = 0, n = 0; for (const x of ticks) if (x.t >= from - 1e-6 && x.t <= to + 1e-6) { const a = ticks.filter((y) => Math.abs(y.t - x.t) <= 0.18 + 1e-6), u = a.map((y) => y.t - a.reduce((q, z) => q + z.t, 0) / a.length), m = a.length, s2 = u.reduce((q, v) => q + v * v, 0), s4 = u.reduce((q, v) => q + v ** 4, 0), h = a.reduce((q, y) => q + y.over, 0), hh = a.reduce((q, y, i) => q + y.over * u[i] * u[i], 0); sum += 1 + (2 * (m * hh - s2 * h)) / (m * s4 - s2 * s2) / G; n += 1; } return sum / Math.max(1, n);
