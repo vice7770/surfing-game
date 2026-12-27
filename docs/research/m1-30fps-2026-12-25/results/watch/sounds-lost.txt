@@ -10,3 +10,7 @@ Lying on the board and paddling
 bw-own: {"answers":2023,"heardAnswers":1349,"lip":0,"lipHeard":0,"stroke":1161,"strokeHeard":771,"phase":"prone"}
 low30-now: {"answers":2564,"heardAnswers":1350,"lip":0,"lipHeard":0,"stroke":1510,"strokeHeard":797,"phase":"prone"}
 low60-now: {"answers":2504,"heardAnswers":2483,"lip":0,"lipHeard":0,"stroke":1448,"strokeHeard":1436,"phase":"prone"}
+
+Lying on the board and paddling, with the repair (claude/all-sounds 8fabfd73f)
+snd-med30: {"answers":2357,"heardAnswers":1349,"lip":0,"lipHeard":0,"stroke":1353,"strokeHeard":1352,"phase":"prone"}
+snd-low30: {"answers":2699,"heardAnswers":1350,"lip":0,"lipHeard":0,"stroke":1578,"strokeHeard":1578,"phase":"prone"}
