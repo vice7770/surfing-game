@@ -479,10 +479,29 @@ After a SECOND low turn the surfer comes back to the foot of today's steep wall 
 - **Lines unchanged.** As the coordinator said at 20:08 UTC, a ride that stands 2 s with 45 below after up to 0.45 s is told at once; it is a landing, but not of the final line of 0.35 s.
 - F's search runs beside it. Both together with the others' stay at 8 processes.
 
-**The coordinator's order of 20:32 UTC, and a hole in my rule for the waits (27 December, 20:34 UTC, before the rides named here).** The 36 waits are read. My rule forgot to ask for the turn: by its letter a ride would go on that falls at 0.25 s without coming round. So what goes on must also come 45 below, with the deck never past 120 degrees. Of those, waiting raises the nose from 0.36 to 0.38 of the wall at most, with 51 degrees, 0.32 s and a push of 1.61. It costs no quickness, and it gives nearly no height.
+**The coordinator's order of 20:32 UTC, and a hole in my rule for the waits (27 December, 20:33 UTC, before the rides named here).** The 36 waits are read. My rule forgot to ask for the turn: by its letter a ride would go on that falls at 0.25 s without coming round. So what goes on must also come 45 below, with the deck never past 120 degrees. Of those, waiting raises the nose from 0.36 to 0.38 of the wall at most, with 51 degrees, 0.32 s and a push of 1.61. It costs no quickness, and it gives nearly no height.
 
 - **First, which of the bench's board readings the snap needs** (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead: 'board'`, `bodyBank: 'hip'`; the game has none of them on). On G's turn each is switched off alone, five rides. **Needed** is a reading without which the ride is no longer the turn: nose lower by more than 5 degrees, or not 45 below within 0.45 s, or the body in the water, or a fall before 45 below. If one or two carry it, the search from the best goes on with only those: then they are part of the snap's own switch. If the ones that seem unneeded don't hold when they are all off together (one ride more), that is told and the readings needed are found by adding them back one at a time.
 - **Second, the change at 1.05 s** on the landing ride: the last numbers held 0.3, 0.6 and 1.0 s longer, and once handed back in the tick in which the feet first carry one body weight again. Four rides. (Already ridden before this order: 0.1, 0.2, 0.3, 0.5 and 0.8 s longer, no change of the fall.)
 - **Third, the climb begun earlier.** The surfer leaves the bottom only 0.23 s before the highest nose, the clips 0.43 s. The turn's own numbers before the highest nose run 1, 1.2, 1.4, 1.6 and 2 times slower, with the highest nose 0.80, 0.85, 0.90, 0.95, 1.00 and 1.10 s after the take-over: 30 rides as they are, with the readings that the first test leaves.
 - **Then one search** from the ride of the looks that turns, stays dry and has the largest share of the wall times the nose in degrees (within 5 percent: the lower cost), in the four steps named above, the numbers running on to 1.8 s after the highest nose. With F's search that is all for tonight.
 - **Told with every ride from here on:** how much of its climb the body has done at the highest nose (clips 0.62) and how long after it the body is highest (clips 0.4 s). A landing at 0.55 of the wall or more that keeps everything else is told at once; the line stays 0.75.
+
+**What the readings and the hand-back said (27 December, 20:36 UTC, before the looks go on).**
+
+| G's turn with these readings on | nose, at share of the wall | 45 below, s | push before / through the turn | what comes of it |
+| --- | --- | --: | --- | --- |
+| all five | 50 at 0.36 | 0.33 | 1.55 / 0.59 | the turn, falls 0.82 s |
+| without `rollRead` | 50 at 0.36 | 0.33 | 1.55 / 0.59 | the same ride |
+| without `ankleRead` | 50 at 0.36 | 0.33 | 1.55 / 0.60 | the turn, 0.80 s |
+| without `bodyBank` | 54 at 0.39 | 0.38 | 1.37 / 0.57 | the turn, 0.85 s |
+| without `swingAxis` | 43 at 0.39 | never | 1.59 / 0.37 | over the crest |
+| without `bodyRead` | 52 at 0.39 | never | 1.60 / 0.29 | falls at 0.15 s |
+| only `swingAxis`, `bodyRead` | 56 at 0.44 | 1.08 | 1.42 / 0.37 | no turn any more |
+| these two and `rollRead` | 54 at 0.39 | 0.38 | 1.37 / 0.57 | the turn, 0.88 s |
+| these two and `ankleRead` | 54 at 0.39 | 0.38 | 1.37 / 0.57 | the turn, 0.82 s |
+| these two and `bodyBank` | 52 at 0.40 | never | 1.61 / 0.37 | falls at 0.25 s |
+
+- **The snap needs three:** `swingAxis`, `bodyRead`, and one of `rollRead` and `ankleRead`. From here on it is searched with `swingAxis`, `bodyRead` and `rollRead`: these three leave a board with a level nose as shipped, `ankleRead` doesn't.
+- **The hand-back isn't the cause of the landing ride's fall:** with its last numbers held 0.3, 0.6 and 1.0 s longer it falls at the same moment (1.4 s). Handed back when the feet first carry one body weight, at 0.73 s, it goes to ruin at once.
+- **The 36 waits are ridden again** with these three readings beside the 30 rides with the earlier climb, so that both looks are judged alike.
