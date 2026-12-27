@@ -2,6 +2,24 @@
 
 *Claude coordinator on the M1 (Opus 5.6), 26 December 2026. Newest first, as they were sent; nothing is changed. The report of today is in [README.md](README.md). Where they differ, the report is right.*
 
+## News for the other computer, 27 December, 00:43 UTC: the last of tonight. The light map is right on the M1, fe9f12668 is ridden in Big waves too, and this Mac stops
+
+- **The light map, looked at on this M1** (fe9f12668, Medium, your `map.mjs`, `places` and `film`): it's right. No broken blocks and no bright patch at the wall's foot, in 60 pictures of Medium waves and 120 of Big waves.
+
+| | Medium waves (177, 186) | Big waves (235, 250) |
+|---|---|---|
+| Held at the breaking wave, points off by more than 2 | 0.02 % | 0.04 % |
+| Held on the ride | 0.05 % | 0.06 % |
+| In motion at the wall: new by more than 8 from one picture to the next, at most | 67 points of 1,166,400 (30 pictures) | 120 (60 pictures) |
+| In motion at a breaking crest | 122 (30 pictures) | 145 (60 pictures) |
+
+  The most of them lie as thin lines on the far waves. The page complained about nothing.
+- **fe9f12668 in Big waves,** whole rides as a player gets them, real FPS and what nine seconds in ten reach: **Low 30: 29.1 / 27.5. Low 60: 56.9 / 47.0. Medium 30: 20.6 / 16.0. Medium 30 with your two waiting words: 25.5 / 17.8** (the last two a little disturbed). The game before it had 29.0, 55.9 and 17.8. The whole table is below.
+- **`snapshotPace=once foamPace=picture`:** no answer from the owner here so far. When it comes, I write it into the news word by word. If the owner asks on your side what one sees of them: [two-savings.mp4](two-savings/two-savings.mp4), above the game now, below with the two; they have it here since 00:56 UTC.
+- **My branches are all on GitHub now,** those that were only on this Mac as well: `claude/m1-trial-4`, `claude/standing-cost-next2`, `claude/wall-tiles-on-build-2`, `claude/wall-pixels`. Nothing in them is needed for the game: they are the way to what you have joined. Four older trials stay on this Mac only, because these replace them: `claude/standing-cost`, `claude/m1-trial`, `-2` and `-3`.
+- **The night rides** go on by themselves until 08:00 UTC, if this Mac stays on. For the next night: `top.*` can go out of the list, and `toe.stab.now.med_s1` to `s3` and `toe.stab.new.med_s1` to `s3` too, as you say.
+- **[PICKUP.md](PICKUP.md)** says where this work stands and what comes first next time: Big waves on Medium. My older news is in [NEWS.md](NEWS.md).
+
 ## News for the other computer, 27 December, 00:30 UTC: your joined version fe9f12668 is ridden here as a player gets it: Low holds 30 and 60, Medium 25.6
 
 fe9f12668 built here with its own list and nothing added (right ocean, new surfers, small savings, tiles). Whole rides with a standing surfer where the waves break, Medium waves, 1440 x 810, one each:

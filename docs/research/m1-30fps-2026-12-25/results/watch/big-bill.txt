@@ -1,0 +1,74 @@
+Big waves (wave 7232), Medium graphics, limit 30, fe9f12668 with snapshotPace=once foamPace=picture, 27 December 2026, 14:12 UTC; moments.mjs --stand --parts --passes, 3 rounds of 6 pictures, full width 1440 x 810
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+sea second 231.2, fallen, 3.1 m/s
+fixed sum 11 ms
+  3.92 ms  saves  23.43  without the helper picture Mesh: screen
+ 15.12 ms  saves  12.23  without Mesh [5] Mesh/MeshPhysicalMaterial (1242k)
+ 20.15 ms  saves   7.20  without foam-pieces [24] foam-pieces/MeshStandardMaterial (262k)
+ 21.17 ms  saves   6.18  without the helper picture Scene:Mesh 257x1
+ 21.18 ms  saves   6.17  without the helper picture Scene:Mesh 512x256
+ 21.20 ms  saves   6.15  without the helper picture Scene:Mesh 32x256
+ 21.20 ms  saves   6.15  without the helper picture Scene:Mesh 32x256
+ 25.58 ms  saves   1.77  without Group [15] Hair/People.knot (60k)
+ 26.22 ms  saves   1.13  without Mesh [22] Mesh/MeshPhysicalMaterial (4k)
+ 26.32 ms  saves   1.03  without the helper picture Group:Group 256x192 x4
+ 26.43 ms  saves   0.92  without the helper picture Scene:Mesh 594x511
+ 26.68 ms  saves   0.67  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 26.72 ms  saves   0.63  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 26.82 ms  saves   0.53  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 26.82 ms  saves   0.53  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 26.97 ms  saves   0.38  without Group [18] Mesh/ShaderMaterial (67k)
+ 27.23 ms  saves   0.12  without the helper picture Scene:Mesh 512x512
+ 27.28 ms  saves   0.07  without Points [12] Points/ShaderMaterial (2k)
+ 27.32 ms  saves   0.03  all
+ 27.35 ms  saves   0.00  all again
+ 27.77 ms  saves  -0.42  without Points [11] Points/PointsMaterial (2k)
+ 46.42 ms  saves -19.07  without the helper picture Scene:Mesh 256x256
+sea second 244.2, fallen, 5.1 m/s
+fixed sum 10.9 ms
+  4.05 ms  saves  21.82  without the helper picture Mesh: screen
+ 13.82 ms  saves  12.05  without Mesh [5] Mesh/MeshPhysicalMaterial (1244k)
+ 18.93 ms  saves   6.93  without foam-pieces [24] foam-pieces/MeshStandardMaterial (262k)
+ 20.37 ms  saves   5.50  without the helper picture Scene:Mesh 257x1
+ 20.60 ms  saves   5.27  without the helper picture Scene:Mesh 32x256
+ 20.60 ms  saves   5.27  without the helper picture Scene:Mesh 32x256
+ 20.65 ms  saves   5.22  without the helper picture Scene:Mesh 512x256
+ 24.32 ms  saves   1.55  without Group [15] Hair/People.knot (60k)
+ 24.68 ms  saves   1.18  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 24.75 ms  saves   1.12  without the helper picture Group:Group 256x256 x4
+ 24.87 ms  saves   1.00  without the helper picture Scene:Mesh 594x511
+ 25.28 ms  saves   0.58  without Mesh [22] Mesh/MeshPhysicalMaterial (2k)
+ 25.48 ms  saves   0.38  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 25.62 ms  saves   0.25  all
+ 25.77 ms  saves   0.10  without Points [11] Points/PointsMaterial (2k)
+ 25.78 ms  saves   0.08  without Points [12] Points/ShaderMaterial (2k)
+ 25.80 ms  saves   0.07  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 25.83 ms  saves   0.03  without Group [18] Mesh/ShaderMaterial (67k)
+ 25.87 ms  saves   0.00  all again
+ 26.00 ms  saves  -0.13  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 26.05 ms  saves  -0.18  without the helper picture Scene:Mesh 512x512
+ 39.87 ms  saves -14.00  without the helper picture Scene:Mesh 256x256
+sea second 271.3, fallen, 7.6 m/s
+fixed sum 11 ms
+  3.85 ms  saves  16.55  without the helper picture Mesh: screen
+ 10.12 ms  saves  10.28  without Mesh [5] Mesh/MeshPhysicalMaterial (1241k)
+ 16.70 ms  saves   3.70  without foam-pieces [24] foam-pieces/MeshStandardMaterial (262k)
+ 18.20 ms  saves   2.20  without the helper picture Scene:Mesh 257x1
+ 18.28 ms  saves   2.12  without the helper picture Scene:Mesh 512x256
+ 18.32 ms  saves   2.08  without the helper picture Scene:Mesh 32x256
+ 18.32 ms  saves   2.08  without the helper picture Scene:Mesh 32x256
+ 18.70 ms  saves   1.70  without Group [15] Hair/People.knot (60k)
+ 19.18 ms  saves   1.22  without the helper picture Group:Group 256x256 x4
+ 19.30 ms  saves   1.10  without board-splash [25] board-splash/MeshStandardMaterial (4k)
+ 19.52 ms  saves   0.88  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 19.60 ms  saves   0.80  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 19.82 ms  saves   0.58  without the helper picture Scene:Mesh 594x511
+ 19.92 ms  saves   0.48  without the helper picture Scene:Mesh 512x512
+ 19.93 ms  saves   0.47  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 20.08 ms  saves   0.32  without Group [18] Mesh/ShaderMaterial (67k)
+ 20.20 ms  saves   0.20  without Points [12] Points/ShaderMaterial (2k)
+ 20.20 ms  saves   0.20  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 20.25 ms  saves   0.15  without Points [11] Points/PointsMaterial (2k)
+ 20.38 ms  saves   0.02  all
+ 20.40 ms  saves   0.00  all again
+ 27.22 ms  saves  -6.82  without the helper picture Scene:Mesh 256x256

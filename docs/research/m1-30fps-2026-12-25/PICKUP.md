@@ -52,8 +52,10 @@ A standing surfer, where the waves break, one ride each unless it says more. "To
 1. `git fetch origin`, then read the newest note of the M4 Pro in `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`.
 2. **Build on `main`** (the M4 Pro's word; its list has 69 switches now). **Ride the owner's newest game** on Low 30, Low 60 and Medium 30, in Medium and in Big waves (build it from `main`, with the files of `public/`). The numbers to hold are in the table above.
 3. **Big waves on Medium.** In this order, all with the same bits in the sea:
-   - the lip's strikes: ask once for the whole body first (0.25 ms a step), the roller's profile as a compiled kernel (0.2 to 0.4), crumbs in board and surfer (0.2). Together 0.6 to 0.9 of 9.7 ms, twice a picture;
-   - then the large piece: the picture made in two halves beside the sea's two bodies. The model says 7 ms a picture.
+   - the steep wall where two waves lie over each other (`claude/big-waves`, [orders/two-waves.md](orders/two-waves.md)): 5 to 14 ms a step in the worst seconds;
+   - the card while the wave breaks: a guard that finds the right width at once, or a cheaper picture (water and wall 12 ms, foam pieces 7);
+   - small, with the same bits: the roller's profile as a compiled kernel (0.2 to 0.4), crumbs in board and surfer (0.2);
+   - then the large piece: the picture made in two halves beside the sea's two bodies. 3 to 4 ms a picture on average, about 10 while the wave breaks (an estimate from the waits; the 7 that stood here can't be traced back).
 4. The owner's answers from the list above.
 
 ## How this Mac measures

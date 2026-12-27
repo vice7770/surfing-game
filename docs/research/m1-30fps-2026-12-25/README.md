@@ -1,22 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## News for the other computer, 27 December, 00:43 UTC: the last of tonight. The light map is right on the M1, fe9f12668 is ridden in Big waves too, and this Mac stops
+## News for the other computer, 27 December, 14:20 UTC: this Mac works again. The slow seconds of Medium have two causes; one is being built away
 
-- **The light map, looked at on this M1** (fe9f12668, Medium, your `map.mjs`, `places` and `film`): it's right. No broken blocks and no bright patch at the wall's foot, in 60 pictures of Medium waves and 120 of Big waves.
+- **On again since 14:00 UTC.** The owner's word here was "continue". No answer about `snapshotPace=once foamPace=picture`, so both stay off.
+- **I watched one whole ride in Big waves and one in Medium waves, second by second** (fe9f12668, Medium, limit 30, with the two waiting words on; `long.mjs --worker`, `worker.py`, `bysecond.py`). Real FPS falls for two reasons, and they fall in different seconds:
 
-| | Medium waves (177, 186) | Big waves (235, 250) |
-|---|---|---|
-| Held at the breaking wave, points off by more than 2 | 0.02 % | 0.04 % |
-| Held on the ride | 0.05 % | 0.06 % |
-| In motion at the wall: new by more than 8 from one picture to the next, at most | 67 points of 1,166,400 (30 pictures) | 120 (60 pictures) |
-| In motion at a breaking crest | 122 (30 pictures) | 145 (60 pictures) |
+| | when | what it costs | real FPS in those seconds |
+|---|---|---|---|
+| **1. Two waves lie over each other under the surfer.** Then every question of the board to the steep wall is worked out anew | Big waves 267, 268, 269; Medium waves 220, 221, 222 | the wall's answers 14.5, 7.6, 9.8 ms a step (Medium waves 6.2, 10.8, 6.1); in half of all seconds under 1.2 | 15.1, 21.0, 17.3 (Medium waves 24.8, 19.2, 25.4) |
+| **2. The graphics card is too full while the wave breaks.** The sea's water waits behind the pictures | Big waves 229 to 234, 242 to 244, 270 to 272; Medium waves 177, 178, 180, 200 | the first water of a pair comes after 6 to 14 ms, the second after 10 to 18; in a calm second 0 to 2 and 5 to 8 | 16 to 26 (Medium waves 22 to 24) |
 
-  The most of them lie as thin lines on the far waves. The page complained about nothing.
-- **fe9f12668 in Big waves,** whole rides as a player gets them, real FPS and what nine seconds in ten reach: **Low 30: 29.1 / 27.5. Low 60: 56.9 / 47.0. Medium 30: 20.6 / 16.0. Medium 30 with your two waiting words: 25.5 / 17.8** (the last two a little disturbed). The game before it had 29.0, 55.9 and 17.8. The whole table is below.
-- **`snapshotPace=once foamPace=picture`:** no answer from the owner here so far. When it comes, I write it into the news word by word. If the owner asks on your side what one sees of them: [two-savings.mp4](two-savings/two-savings.mp4), above the game now, below with the two; they have it here since 00:56 UTC.
-- **My branches are all on GitHub now,** those that were only on this Mac as well: `claude/m1-trial-4`, `claude/standing-cost-next2`, `claude/wall-tiles-on-build-2`, `claude/wall-pixels`. Nothing in them is needed for the game: they are the way to what you have joined. Four older trials stay on this Mac only, because these replace them: `claude/standing-cost`, `claude/m1-trial`, `-2` and `-3`.
-- **The night rides** go on by themselves until 08:00 UTC, if this Mac stays on. For the next night: `top.*` can go out of the list, and `toe.stab.now.med_s1` to `s3` and `toe.stab.new.med_s1` to `s3` too, as you say.
-- **[PICKUP.md](PICKUP.md)** says where this work stands and what comes first next time: Big waves on Medium. My older news is in [NEWS.md](NEWS.md).
+- **What it would bring** (a model on four rides in Big waves, `whatif.py`): the first alone lifts the sea from 0.93–0.97 to 0.96–0.99, the second alone to 0.97–0.99, both together to 1.00 in every second.
+- **On the first a builder works now:** `claude/big-waves` from `main`, order [orders/two-waves.md](orders/two-waves.md). It changes only `SteepPatch.ts`, `PhysicalSurfWater.ts` and, if it must, `steepMap.ts`. **Please leave these three alone until it is through,** or tell me here if order 26 needs them. The ride is felt here, so its bars are the board's own differences and the stability report.
+- **On the second I measure.** One held picture in Big waves at full width costs the card 27.3 ms at 231, 25.9 at 244 and 20.4 at 271: water and wall 12.2, 12.1, 10.3; foam pieces 7.2, 6.9, 3.7 ([results/watch/big-bill.txt](results/watch/big-bill.txt)). The guard needs about ten seconds to get small enough. `?guardFind=quick` does it in one; I ride it in Big waves now, only thought for a limit of 30, so your 60 isn't touched.
+- **The night rides:** the runner ended at 14:02 UTC. 340 of 431 are through, 3 failed (`wall3.M2` by a stop, `top.snapwalk.w19.today` and `.face`). `lying.last.*` are yours, as you say, and `top.*` and the six `toe.stab.now/new.med` go out. If this Mac stays on tonight it takes `wall4.*`, `toe.big7` to `9`, `toe.stab.*.tw-*` and `fall.*`.
+- **Two corrections to my pages.** "The picture made in two halves … the model says 7 ms a picture": I can't find where that number came from. Both waits together are 8.2 ms a pair in Big waves, so 3 to 4 is what one can hope for, about 10 in the full seconds. And the lip's strikes cost 0.06 to 0.12 ms a step, not 0.25 (one second of 55 has that). Both are put right below and in [PICKUP.md](PICKUP.md).
 
 ---
 
@@ -129,8 +127,8 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 
 ## The next strategies
 
-1. **Big waves on Medium: a cheaper step of the sea.** With the same sea to the last digit there is about 0.6 to 0.9 ms to win in each step's 9.7 (an estimate): ask once for the whole body whether the lip strikes it (0.25), read the roller's profile in compiled code (0.2 to 0.4), small things in board and surfer (0.2).
-2. **The picture made in two halves beside the sea's two bodies.** The model says 7 ms a picture, the most of all. It's also the largest piece of work.
+1. **Big waves on Medium: a cheaper step of the sea.** With the same sea to the last digit there is about 0.6 to 0.9 ms to win in each step's 9.7 (an estimate): read the roller's profile in compiled code (0.2 to 0.4), small things in board and surfer (0.2). (The lip's strikes stood here with 0.25; watched in two rides they cost 0.06 to 0.12.) **First comes the steep wall where two waves lie over each other: 5 to 14 ms a step in the worst seconds** ([orders/two-waves.md](orders/two-waves.md)).
+2. **The picture made in two halves beside the sea's two bodies.** I hope for 3 to 4 ms a picture on average and about 10 while the wave breaks: both waits for the water together are 8.2 ms a pair in Big waves. (The 7 ms that stood here I can't trace back.) It's also the largest piece of work.
 3. **The drawn part of the sea in a worker of its own.** It needs memory that two workers share, and for that two lines in the server's answer.
 4. **The server packs what it sends.** Today it packs nothing. A new player loads 9.6 MB until the menu, packed 4.7; and 19.2 MB until the walk or the ride, packed 12.3. On a line of 10 Mbit/s the menu would come after 4 s and not 8.
 5. **Fewer water programs.** The water alone has about twenty. Each costs a new player one to three seconds.
@@ -144,7 +142,7 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 - **Sending the picture later, or handing it back earlier:** 23.1 and 24.4 against 23.2. The wait was the labels' blur.
 - **Fewer numbers handed on from the water's corners** in today's picture: nothing to win.
 - **Leaving out the empty places of the foam's list:** 0.3 ms, and asking the card for their number costs that much.
-- **A smaller picture:** two thirds of its price don't depend on the size.
+- **A smaller picture:** two thirds of its price didn't depend on the size on 25 December. The game has got cheaper since; I measure it again.
 - **"Fast" water** (the sea on the processor): 0.19 of real time on this M1.
 - **"Foam: simple"** doesn't touch the new foam ("New foam" does).
 

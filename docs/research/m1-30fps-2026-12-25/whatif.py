@@ -16,3 +16,7 @@ print('body 1 ms cheaper a step  ', pace(lambda w1, b1, w2, b2, r: (w1, b1 - 1, 
 print('waits 1 and 5 at most     ', pace(lambda w1, b1, w2, b2, r: (min(w1, 1), b1, min(w2, 5), b2, r)))
 print('both: body 9, waits 1, 5  ', pace(lambda w1, b1, w2, b2, r: (min(w1, 1), min(b1, 9), min(w2, 5), min(b2, 9), r)))
 print('and body 1 ms cheaper too ', pace(lambda w1, b1, w2, b2, r: (min(w1, 1), min(b1, 9) - 1, min(w2, 5), min(b2, 9) - 1, r)))
+# Both waters of a pair ordered in one go, at the end of the pair before: one wait, 3 ms longer for the second water; what is only drawn (2.5 ms) no longer lies in the second wait.
+one = lambda w1, b1, w2, b2, r: (w1 + 3, b1, 0, b2, r + 2.5)
+print('both waters in one go     ', pace(one))
+print('... and body at most 9    ', pace(lambda w1, b1, w2, b2, r: one(w1, min(b1, 9), w2, min(b2, 9), r)))
