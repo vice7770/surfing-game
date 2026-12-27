@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every video, measured</title>
+<meta name="claude:search" content="Measurements of surf videos, move by move: seconds, speed, the push of the feet and the thrown water. Real surfers beside test snaps, a time line of the turn at the top, tables for each kind of move and every video with links to the moment.">
+<style>
+/* one column: title, four facts, time line, tables, videos, limits */
+:root{
+  --paper:#f7ead0; --card:#fffaec; --ink:#14323c; --soft:#4a5f62; --rule:#e3d3ac;
+  --coral:#c8401f; --mustard:#f2b134;
+  --ours:#6a4ce2; --bar:#cfc8b4; --water:#a8d8ee; --water2:#3f9ccc;
+  --k-top:#257de0; --k-back:#f47230; --k-pump:#00b894; --k-tube:#f2a600; --k-stand:#ee7fac; --k-air:#008a17; --k-fall:#ec4647; --k-other:#a9a393;
+  --display:Shrikhand,"Cooper Black",Georgia,serif; --body:Figtree,"Avenir Next",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#08151f; --card:#102535; --ink:#f3e7c9; --soft:#a9bcc0; --rule:#24414f;
+  --coral:#ff7a52; --mustard:#f2b134;
+  --ours:#9887ef; --bar:#46606b; --water:#1d4b63; --water2:#4fa9d6;
+  --k-top:#338ced; --k-back:#e76624; --k-pump:#00a888; --k-tube:#d28e05; --k-stand:#e24d8b; --k-air:#0aac23; --k-fall:#d9363a; --k-other:#687680;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#08151f; --card:#102535; --ink:#f3e7c9; --soft:#a9bcc0; --rule:#24414f;
+  --coral:#ff7a52; --mustard:#f2b134;
+  --ours:#9887ef; --bar:#46606b; --water:#1d4b63; --water2:#4fa9d6;
+  --k-top:#338ced; --k-back:#e76624; --k-pump:#00a888; --k-tube:#d28e05; --k-stand:#e24d8b; --k-air:#0aac23; --k-fall:#d9363a; --k-other:#687680;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--body);overflow-wrap:break-word}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 56px}
+h1{font:400 clamp(32px,6vw,54px)/1.05 var(--display);margin:0;color:var(--coral);text-shadow:3px 3px 0 var(--mustard);text-wrap:balance}
+.under{margin:10px 0 0;font-weight:600}
+h2{font:400 clamp(24px,4vw,34px)/1.1 var(--display);margin:38px 0 14px;display:flex;align-items:center;gap:14px;text-wrap:balance}
+h2::after{content:"";flex:1;height:12px;min-width:20px;background:linear-gradient(var(--coral) 0 4px,transparent 4px 8px,var(--mustard) 8px)}
+h3{font-size:19px;margin:20px 0 8px}
+h4{font-size:14px;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.soft{color:var(--soft)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;margin-top:22px}
+.tile{display:flex;flex-direction:column;gap:8px}
+.tile h2{font:800 17px/1.25 var(--body);margin:0;display:block}
+.tile h2::after{display:none}
+.nums{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:auto}
+.nums span{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.nums b{font-size:38px;line-height:1.1;font-weight:800}
+.nums .o b{color:var(--ours)}
+.tile p{margin:0;font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;font:600 12px var(--body);fill:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px var(--body);min-height:40px;padding:6px 14px;border:2px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button[aria-pressed="true"],button[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block;background:var(--k,var(--k-other))}
+table{width:100%;border-collapse:collapse;font-size:15px}
+caption{text-align:left;font-weight:800;font-size:18px;padding:18px 0 6px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:middle;text-align:left}
+thead th{font-size:13px;color:var(--soft);font-weight:600;vertical-align:bottom}
+tbody th{font-weight:600}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody th.sub{padding-left:26px;font-weight:400}
+tr.single{color:var(--soft)}
+td.strip{width:190px}
+.track{position:relative;display:block;height:14px;margin:0 7px}
+.track i{position:absolute;display:block}
+.track .range{top:4px;height:6px;border-radius:3px;background:var(--bar)}
+.track .dot{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.track .dot.o{background:var(--ours)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key .dot{width:10px;height:10px;border-radius:50%;background:var(--ink);display:inline-block}
+.key .dot.o{background:var(--ours)}
+.key .range{width:22px;height:6px;border-radius:3px;background:var(--bar);display:inline-block}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:3px 0}
+.clip{margin-top:12px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.head a{font-weight:800;font-size:18px;display:inline-flex;align-items:center;min-height:40px}
+.badge{font-size:13px;font-weight:600;padding:2px 10px;border:1px solid var(--soft);border-radius:99px;color:var(--soft)}
+.head button{margin-left:auto}
+.line{position:relative;height:18px;margin-top:8px}
+.seg{position:absolute;top:0;height:100%;border-radius:3px;background:var(--k,var(--k-other))}
+.moves{list-style:none;margin:8px 0 0;padding:0}
+.moves li{border-top:1px solid var(--rule);padding:6px 0}
+.moves a,.at a{display:inline-block;padding:2px 2px;font-variant-numeric:tabular-nums;font-weight:800}
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:8px}
+.read{border:1px solid var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;min-width:0}
+.read .at{margin:0;font-size:16px;font-weight:800}
+.read p{margin:4px 0}
+.read dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.read dt{margin:0}
+.read dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+td .sure{display:block;font-size:12px;color:var(--soft);line-height:1.3}
+.pic{margin:8px 0}
+.pic .key{margin:0 0 2px;gap:2px 14px;font-size:13px}
+.pic svg{display:block;width:100%;height:auto;font:600 11px var(--body);fill:var(--ink);touch-action:pan-y}
+.pic .none{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.ln{display:inline-block;width:20px;border-top:3px solid var(--ink)}
+.ln.o{border-top:2px solid var(--ours)}
+#tip{white-space:pre-line;position:fixed;z-index:5;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:8px;font-size:14px;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:760px){
+  table,caption,tbody,tr,th,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  th,td{border:0;padding:0}
+  tbody th,td.strip{grid-column:1/-1}
+  tbody th.sub{padding-left:16px}
+  td.strip{width:auto;padding:4px 0}
+  td.num{text-align:left}
+  td.num::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--soft)}
+  .head button{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Every video, measured</h1>
+<p class="under" id="under"></p>
+<section class="tiles" id="tiles" aria-label="Four facts, real surfers beside our test snaps"></section>
+<section id="timeSec">
+  <h2>The turn at the top on one time line</h2>
+  <div class="card"><div class="scroll" id="time" tabindex="0" role="region" aria-label="Time line, scrolls sideways on a narrow screen"></div>
+  <p class="key"><span><i class="dot"></i>real surfers</span><span><i class="dot o"></i>our test snaps</span><span><i class="sw" style="--k:var(--water)"></i>water in the air</span><span><i class="sw" style="--k:var(--water2)"></i>new water still leaving</span><span>▼ water at its highest</span></p></div>
+</section>
+<section>
+  <h2>Statistics for each kind of move</h2>
+  <div class="row" id="kindBtns" role="group" aria-label="Kind of move"></div>
+  <div id="kindBody"></div>
+</section>
+<section>
+  <h2>Every video</h2>
+  <div class="row" id="filterBtns" role="group" aria-label="Show only videos with this kind of move"></div>
+  <p class="key" id="legend"></p>
+  <div id="clips"></div>
+</section>
+<section>
+  <h2>What these numbers can't say</h2>
+  <ul class="plain">
+    <li>The videos were read by eye, picture by picture. Times are good to about a tenth of a second, heights to about a quarter. A sample from 17 of the older videos was checked against the pictures and fits; the rest was read by one reader only.</li>
+    <li>Many videos don't say whether they run in real time. Those count for the order of things and for heights, never for seconds.</li>
+    <li>Speed needs something in the picture that stands still, like a headland. Few videos have it.</li>
+    <li>How hard the feet push needs a clean track of the hips on top of that. Only a handful of turns have one.</li>
+    <li>A dash under "Today's game" means the game never gets that far. None of its turns at the top brings the nose down past level.</li>
+    <li>Most moves were read once. The water of the four snaps in videos 52 to 55 was read twice, by two readers who didn't know each other's numbers.</li>
+  </ul>
+</section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+var V = window.VIDEOS;
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, attrs, kids){
+  var e = document.createElement(tag), k;
+  for (k in (attrs || {})) { if (attrs[k] == null) continue; if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  [].concat(kids == null ? [] : kids).forEach(function(c){ if (c != null) e.append(c); });
+  return e;
+}
+if (!V) { $('under').textContent = 'The numbers did not load. Put data.js beside this page and reload.'; return; }
+
+var COLOURS = {'turn at the top':'--k-top','turn back':'--k-back','pump':'--k-pump','tube':'--k-tube','standing up':'--k-stand','air':'--k-air','fall':'--k-fall'};
+var READ_KIND = {top:'turn at the top', cutback:'turn back', 'stand-up':'standing up'};
+function colour(kind){ var k = READ_KIND[kind] || kind; return '--k:var(' + (COLOURS[k] || '--k-other') + ')'; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function num(v){ return v == null ? '' : String(Math.round(v * 100) / 100); }
+/* a video's own numbers, no finer than the eye reads them: times to the hundredth, heights and speeds to the tenth */
+var FINE = {'s':2,'m':1,'m/s':1,'m2':1,'kg':0};
+function told(v, u){ return v == null ? '' : v.toFixed(FINE[u] == null ? 2 : FINE[u]).replace(/^-(0(\.0+)?)$/, '$1').replace(/^-/, '−'); }
+var SHORT = {'s':'s','m':'m','m/s':'m/s','kg':'kg','m2':'m²'};
+var LONG = ['share','of the board','body weights','body weights x s'];
+/* the unit stands after the last comma of a label; short ones move to the value */
+function parts(label, group){
+  var sub = /^\.\.\. /.test(label), text = label.replace(/^\.\.\. /, ''), unit = '';
+  var i = text.lastIndexOf(', '), tail = i < 0 ? '' : text.slice(i + 2);
+  if (SHORT[tail]) { unit = SHORT[tail]; text = text.slice(0, i); }
+  else if (LONG.indexOf(tail) < 0 && /seconds|water/i.test(group) && !/so many seconds/.test(text)) unit = 's';
+  if (/so many seconds/.test(text)) unit = 's';
+  return {sub:sub, text:text, unit:unit};
+}
+function withUnit(v, u){ return v + (u ? '\u00a0' + u : ''); }
+/* the numbers as the statistics write them: 0 middle, 1 low, 2 high */
+function written(x, i){ return x.s && x.s[i] != null ? x.s[i] : num([x.mid, x.low, x.high][i]); }
+function sure(x){ return x.likely ? x.likely + ' by a clock that only looks real' : ''; }
+
+/* ---------- head ---------- */
+var c = V.counts || {};
+$('under').textContent = c.clips + ' surf clips, ' + c.listed + ' moves listed, ' + c.read + ' measured in full.' +
+  (V.missing && V.missing.length ? ' Still being read: ' + V.missing.join(', ') + '.' : '');
+
+var top = V.kinds.find(function(k){ return k.title === 'The turn at the top'; }) || {groups:[]};
+function row(test, groupTest){
+  for (var i = 0; i < top.groups.length; i++) {
+    var g = top.groups[i];
+    if (groupTest && !groupTest.test(g.title)) continue;
+    var r = g.rows.find(function(x){ return typeof test === 'string' ? x.label === test : test.test(x.label); });
+    if (r) return r;
+  }
+  return null;
+}
+
+/* ---------- four facts ---------- */
+[
+  ['From the bottom to the highest nose', row('leaving the bottom, to the highest nose'), null, 's'],
+  ['How hard the feet push on the way up', row(/^the feet's push on average, from /), null, null],
+  ['From the highest nose to the board pointing down', row('highest nose, to 45 below'), null, 's'],
+  ['How high the water flies', row('... at its highest, m', /water/i), null, 'm']
+].forEach(function(t){
+  var r = t[1]; if (!r || !r.real) return;
+  var unit = t[3] != null ? t[3] : (/body weights/.test(r.label) ? '× body weight' : parts(r.label, '').unit);
+  var nums = el('div', {'class':'nums'});
+  function one(name, s, cls){
+    if (!s) return;
+    nums.append(el('div', {'class':cls}, [el('span', {text:name}), s.more ? 'at least ' : null, el('b', {text:written(s, 0)}), '\u00a0' + unit]));
+  }
+  one('Real surfers', r.real, ''); one('Our test snaps', r.ours, 'o');
+  var x = r.real;
+  $('tiles').append(el('div', {'class':'card tile'}, [el('h2', {text:t[0]}), nums,
+    el('p', {text: x.n === 1 || x.low == null ? 'One turn only' : 'Real: from ' + written(x, 1) + ' to ' + written(x, 2) + (x.more ? ' or more' : '') + ' in ' + x.n + ' turns' + (x.likely ? ', ' + sure(x) : '')})]));
+});
+
+/* ---------- time line ---------- */
+var sec = function(label){ return row(label, /seconds between/i); };
+var wat = function(label){ return row(label, /water/i); };
+function side(which){
+  var get = function(r){ return r && r[which] ? r[which].mid : null; };
+  var neg = function(v){ return v == null ? null : -v; };
+  var down = get(sec('highest nose, to 45 below')), land = get(sec('45 below, to the deepest crouch of the landing'));
+  return {
+    marks: [
+      ['deepest crouch', neg(get(sec('deepest crouch, to the highest nose')))],
+      ['leaving the bottom', neg(get(sec('leaving the bottom, to the highest nose')))],
+      ['highest nose', 0],
+      ['nose level', get(sec('highest nose, to the nose level'))],
+      ['45 down', down],
+      ['landing, deepest', down == null || land == null ? null : down + land]
+    ].filter(function(m){ return m[1] != null; }),
+    first: get(wat('the first water leaves')), last: get(wat('the last new water leaves')),
+    all: get(wat('all of it is down')), high: get(wat('it is at its highest'))
+  };
+}
+var ctx = document.createElement('canvas').getContext('2d');
+ctx.font = '600 12px "Avenir Next",system-ui,sans-serif';
+function signed(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' s'; }
+function drawTime(){
+  var box = $('time'), W = Math.max(720, box.clientWidth), NS = 'http://www.w3.org/2000/svg';
+  var rows = [['Real surfers', side('real'), 'var(--ink)'], ['Our test snaps', side('ours'), 'var(--ours)']];
+  var all = [0];
+  rows.forEach(function(r){ r[1].marks.forEach(function(m){ all.push(m[1]); });
+    ['first','last','all','high'].forEach(function(k){ if (r[1][k] != null) all.push(r[1][k]); }); });
+  if (all.length < 2) { $('timeSec').hidden = true; return; }
+  var lo = Math.floor(Math.min.apply(null, all) * 2) / 2, hi = Math.ceil(Math.max.apply(null, all) * 2) / 2;
+  var PAD = 70, X = function(t){ return PAD + (t - lo) / (hi - lo || 1) * (W - 2 * PAD); };
+  var out = [], desc = [];
+  function S(tag, a, text){
+    var e = document.createElementNS(NS, tag), k;
+    for (k in a) e.setAttribute(k, a[k]);
+    if (text != null) e.textContent = text;
+    out.push(e); return e;
+  }
+  /* put each label on the first level where it does not touch another */
+  function levels(items){
+    var ends = [];
+    items.sort(function(a, b){ return a.x - b.x; }).forEach(function(it){
+      var w = Math.max.apply(null, it.lines.map(function(s){ return ctx.measureText(s).width; })) * 1.08;
+      it.lx = Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, it.x));
+      var i = 0; while (i < ends.length && ends[i] > it.lx - w / 2 - 8) i++;
+      ends[i] = it.lx + w / 2; it.level = i;
+    });
+    return ends.length;
+  }
+  var y = 0;
+  rows.forEach(function(r){
+    var d = r[1];
+    if (!d.marks.length) return;
+    var marks = d.marks.map(function(m){ return {x:X(m[1]), lines:[m[0], signed(m[1])]}; });
+    var n = levels(marks);
+    var wl = [];
+    if (d.first != null) wl.push({x:X(d.first), lines:['first water', signed(d.first)]});
+    if (d.high != null) wl.push({x:X(d.high), lines:['highest', signed(d.high)]});
+    if (d.last != null) wl.push({x:X(d.last), lines:['new water stops', signed(d.last)]});
+    if (d.all != null) wl.push({x:X(d.all), lines:['all down', signed(d.all)]});
+    var wn = levels(wl);
+    S('text', {x:4, y:y + 16, style:'font-size:15px;font-weight:800'}, r[0]);
+    var base = y + 28 + n * 34;
+    marks.forEach(function(m){
+      var top = base - 14 - m.level * 34;
+      S('line', {x1:m.x, y1:base, x2:m.lx, y2:top + 2, style:'stroke:var(--soft);stroke-width:1;opacity:.6'});
+    });
+    marks.forEach(function(m){
+      var top = base - 14 - m.level * 34;
+      S('rect', {x:m.lx - ctx.measureText(m.lines[0]).width / 2 - 3, y:top - 28, width:ctx.measureText(m.lines[0]).width + 6, height:29, style:'fill:var(--card)'});
+      S('text', {x:m.lx, y:top - 15, 'text-anchor':'middle'}, m.lines[0]);
+      S('text', {x:m.lx, y:top - 2, 'text-anchor':'middle', style:'fill:var(--soft);font-weight:400'}, m.lines[1]);
+    });
+    S('line', {x1:X(lo), y1:base, x2:X(hi), y2:base, style:'stroke:var(--bar);stroke-width:2'});
+    marks.forEach(function(m){ S('circle', {cx:m.x, cy:base, r:6, style:'fill:' + r[2] + ';stroke:var(--card);stroke-width:2'}); });
+    var by = base + 20;
+    if (d.first != null && d.all != null) S('rect', {x:X(d.first), y:by, width:Math.max(2, X(d.all) - X(d.first)), height:14, rx:4, style:'fill:var(--water)'});
+    if (d.first != null && d.last != null) S('rect', {x:X(d.first), y:by, width:Math.max(3, X(d.last) - X(d.first)), height:14, rx:4, style:'fill:var(--water2)'});
+    if (d.high != null) S('path', {d:'M' + (X(d.high) - 6) + ' ' + (by - 9) + 'h12l-6 10z', style:'fill:var(--ink);stroke:var(--card);stroke-width:1.5'});
+    wl.forEach(function(m){
+      var ty = by + 30 + m.level * 32;
+      S('line', {x1:m.x, y1:by + 14, x2:m.lx, y2:ty - 11, style:'stroke:var(--soft);stroke-width:1;opacity:.6'});
+    });
+    wl.forEach(function(m){
+      var ty = by + 30 + m.level * 32;
+      S('text', {x:m.lx, y:ty, 'text-anchor':'middle'}, m.lines[0]);
+      S('text', {x:m.lx, y:ty + 13, 'text-anchor':'middle', style:'fill:var(--soft);font-weight:400'}, m.lines[1]);
+    });
+    desc.push(r[0] + ': ' + marks.concat(wl).map(function(m){ return m.lines[0] + ' at ' + m.lines[1]; }).join(', ') + '.');
+    y = by + 30 + wn * 32 + 26;
+  });
+  for (var t = lo; t <= hi + 1e-9; t += .5) {
+    S('line', {x1:X(t), y1:y, x2:X(t), y2:y + 5, style:'stroke:var(--soft)'});
+    S('text', {x:X(t), y:y + 19, 'text-anchor':'middle', style:'fill:var(--soft)'}, String(t).replace('-', '−'));
+  }
+  S('line', {x1:X(lo), y1:y, x2:X(hi), y2:y, style:'stroke:var(--soft)'});
+  S('text', {x:W / 2, y:y + 37, 'text-anchor':'middle', style:'fill:var(--soft)'}, 'seconds from the highest nose');
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', y + 44);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (y + 44));
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Time line of the turn at the top, seconds from the highest nose. ' + desc.join(' '));
+  out.forEach(function(e){ svg.append(e); });
+  box.replaceChildren(svg);
+  box.scrollLeft = Math.max(0, X(0) - box.clientWidth / 2);
+}
+var lastW = 0;
+function redraw(){ var w = $('time').clientWidth; if (w !== lastW) { lastW = w; drawTime(); } }
+redraw(); window.addEventListener('resize', redraw);
+
+/* ---------- statistics ---------- */
+var kinds = V.kinds.filter(function(k){ return k.groups.some(function(g){ return g.rows.length; }); });
+function strong(text){
+  var li = el('li');
+  text.split('**').forEach(function(s, i){ li.append(i % 2 ? el('strong', {text:s}) : s); });
+  return li;
+}
+function showKind(i){
+  var k = kinds[i], body = $('kindBody');
+  [].forEach.call($('kindBtns').children, function(b, j){ b.setAttribute('aria-pressed', String(i === j)); });
+  var rows = [].concat.apply([], k.groups.map(function(g){ return g.rows; }));
+  var hasOurs = rows.some(function(r){ return r.ours; }), hasGame = rows.some(function(r){ return r.game; });
+  body.replaceChildren();
+  var timed = /The water is timed from [^.]*\./.exec(k.intro || '');
+  if (timed) body.append(el('p', {'class':'soft', text:timed[0]}));
+  body.append(el('p', {'class':'key'}, [
+    el('span', {}, [el('i', {'class':'range'}), 'real, from lowest to highest']),
+    el('span', {}, [el('i', {'class':'dot'}), 'real, middle']),
+    hasOurs ? el('span', {}, [el('i', {'class':'dot o'}), 'our test snaps']) : null,
+    el('span', {text:'Each line has its own scale.'})]));
+  k.groups.forEach(function(g){
+    if (!g.rows.length) return;
+    var heads = [['What'],['Drawn'],['Real, middle',1],['Real, range',1],['Read from',1]];
+    if (hasOurs) heads.push(['Our test snaps',1]);
+    if (hasGame) heads.push(["Today's game",1]);
+    var tb = el('tbody');
+    g.rows.forEach(function(r){
+      var p = parts(r.label, g.title), real = r.real, single = real && real.n === 1;
+      var vals = [];
+      [real, r.ours].forEach(function(s){ if (s) [s.low, s.high, s.mid].forEach(function(v){ if (v != null) vals.push(v); }); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      var pct = function(v){ return (hi === lo ? 50 : (v - lo) / (hi - lo) * 100) + '%'; };
+      var track = el('span', {'class':'track', 'aria-hidden':'true'});
+      if (real && real.low != null && real.high != null) track.append(el('i', {'class':'range', style:'left:' + pct(real.low) + ';width:' + ((hi === lo ? 0 : (real.high - real.low) / (hi - lo) * 100)) + '%'}));
+      if (real) track.append(el('i', {'class':'dot', style:'left:' + pct(real.mid)}));
+      if (r.ours) track.append(el('i', {'class':'dot o', style:'left:' + pct(r.ours.mid)}));
+      var mid = function(s){ return s ? (s.more ? 'at\u00a0least ' : '') + withUnit(written(s, 0), p.unit) : '—'; };
+      var range = !real ? '—' : single || real.low == null ? 'one move only' : 'from ' + written(real, 1) + ' to ' + withUnit(written(real, 2), p.unit) + (real.more ? ' or more' : '');
+      var from = !real ? '—' : real.n + (real.n === 1 ? ' move' : ' moves') + (real.clips != null ? ', ' + real.clips + (real.clips === 1 ? ' clip' : ' clips') : '');
+      var tr = el('tr', {'class':single ? 'single' : null}, [
+        el('th', {scope:'row', 'class':p.sub ? 'sub' : null, text:p.sub ? '… ' + p.text : p.text}),
+        el('td', {'class':'strip'}, track),
+        el('td', {'class':'num', 'data-l':'Real, middle', text:mid(real)}),
+        el('td', {'class':'num', 'data-l':'Real, range', text:range}),
+        el('td', {'class':'num', 'data-l':'Read from'}, [from, real && real.likely ? el('span', {'class':'sure', text:sure(real)}) : null])]);
+      if (hasOurs) tr.append(el('td', {'class':'num', 'data-l':'Our test snaps', text:mid(r.ours)}));
+      if (hasGame) tr.append(el('td', {'class':'num', 'data-l':"Today's game", text:mid(r.game)}));
+      tb.append(tr);
+    });
+    body.append(el('table', {}, [el('caption', {text:g.title}),
+      el('thead', {}, el('tr', {}, heads.map(function(h){ return el('th', {scope:'col', 'class':h[1] ? 'num' : null, text:h[0]}); }))), tb]));
+  });
+  if (k.order && k.order.length) body.append(el('h3', {text:'What comes first'}), el('ul', {'class':'plain'}, k.order.map(strong)));
+}
+kinds.forEach(function(k, i){
+  var b = el('button', {type:'button', text:cap(k.title.replace(/^The /, ''))});
+  b.addEventListener('click', function(){ showKind(i); });
+  $('kindBtns').append(b);
+});
+if (kinds.length) showKind(0);
+
+/* ---------- tooltip ---------- */
+var tip = $('tip');
+function showTip(e){
+  var t = e.target.closest ? e.target.closest('.seg') : null; if (!t) return;
+  tip.textContent = t.getAttribute('aria-label'); tip.hidden = false;
+  var r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (r.top - h - 8 > 0 ? r.top - h - 8 : r.bottom + 8) + 'px';
+}
+function hideTip(){ tip.hidden = true; }
+$('clips').addEventListener('pointerover', showTip); $('clips').addEventListener('focusin', showTip);
+$('clips').addEventListener('pointerout', hideTip); $('clips').addEventListener('focusout', hideTip);
+window.addEventListener('scroll', hideTip, {passive:true});
+
+/* ---------- a picture of one measured move over time ---------- */
+var MOMENT = {top:'highest nose', low:'leaving the bottom', cutback:'leaving the line', pump:'deepest point', 'stand-up':'second foot down', tube:'lip over the head', air:'landing'};
+var PANELS = [
+  {title:"The board's nose, degrees", missing:"the board's nose", keys:[['nose','nose','°']]},
+  {title:'Speed, m/s', missing:'the speed', keys:[['up','up the wave','m/s'], ['along','along the wave','m/s','5 3']]},
+  {title:'Push of the feet, body weights', missing:'the push of the feet', keys:[['push','push','body weights']], ref:1},
+  {title:'Height of the water, m', missing:'the height of the water', keys:[['height','water height','m']]}
+];
+var NS = 'http://www.w3.org/2000/svg';
+function node(parent, tag, a, text){
+  var e = document.createElementNS(NS, tag), k;
+  for (k in a) if (a[k] != null) e.setAttribute(k, a[k]);
+  if (text != null) e.textContent = text;
+  parent.append(e); return e;
+}
+function has(a){ return !!a && a.some(function(v){ return v != null; }); }
+function short(v, key){ return String(key === 'nose' ? Math.round(v) : Math.round(v * 100) / 100).replace('-', '−'); }
+var pictures = [];
+function picture(r){
+  var lines = r.lines || {};
+  var panels = PANELS.filter(function(p){ return p.keys.some(function(k){ return has(lines[k[0]]); }); });
+  if (!panels.length || !V.at || !V.at.length) return null;
+  var ours = V.oursLines && V.oursLines[r.kind] ? V.oursLines[r.kind].lines : {};
+  var anyOurs = panels.some(function(p){ return p.keys.some(function(k){ return has(ours[k[0]]); }); });
+  var moment = MOMENT[r.kind] || 'its beginning';
+  var holder = el('div', {'class':'pic'});
+  holder.append(el('p', {'class':'key'}, [el('span', {}, [el('i', {'class':'ln'}), 'this surfer']),
+    anyOurs ? el('span', {}, [el('i', {'class':'ln o'}), 'our test snaps']) : null]));
+  var box = el('div');
+  holder.append(box);
+  var gone = PANELS.filter(function(p){ return panels.indexOf(p) < 0; }).map(function(p){ return p.missing; });
+  if (gone.length) holder.append(el('p', {'class':'none', text:"The video doesn't show " + (gone.length > 1 ? gone.slice(0, -1).join(', ') + ' or ' : '') + gone[gone.length - 1] + '.'}));
+  var said = panels.map(function(p){
+    return p.keys.filter(function(k){ return has(lines[k[0]]); }).map(function(k){
+      var v = lines[k[0]].filter(function(x){ return x != null; });
+      return k[1] + ' from ' + short(Math.min.apply(null, v), k[0]) + ' to ' + short(Math.max.apply(null, v), k[0]) + ' ' + (k[2] === '°' ? 'degrees' : k[2]);
+    }).join(', ');
+  }).join('; ');
+  var label = r.title + ', over time, seconds from ' + moment + '. This surfer: ' + said + '. Left and right arrows read the values moment by moment.';
+  var pic = {box:box, width:0};
+  pic.draw = function(){
+    var W = Math.round(box.clientWidth); if (!W || W === pic.width) return; pic.width = W;
+    var L = 40, R = 14, PH = 62, at = V.at, t0 = at[0], t1 = at[at.length - 1];
+    var X = function(t){ return L + (t - t0) / (t1 - t0 || 1) * (W - L - R); };
+    var svg = document.createElementNS(NS, 'svg');
+    var y = 18, tops = [], cross;
+    panels.forEach(function(p){
+      var two = p.keys.length > 1;
+      node(svg, 'text', {x:0, y:y + 11, style:'font-weight:800;font-size:12px'}, p.title);
+      y += 16;
+      if (two) {
+        var kx = 0;
+        p.keys.forEach(function(k){
+          if (!has(lines[k[0]]) && !has(ours[k[0]])) return;
+          node(svg, 'line', {x1:kx, y1:y + 6, x2:kx + 22, y2:y + 6, style:'stroke:var(--ink);stroke-width:2.5', 'stroke-dasharray':k[3]});
+          var t = node(svg, 'text', {x:kx + 27, y:y + 10, style:'fill:var(--soft)'}, k[1]);
+          kx += 27 + (t.textContent.length * 6.2) + 16;
+        });
+        y += 14;
+      }
+      y += 8;
+      var all = [];
+      p.keys.forEach(function(k){ [lines[k[0]], ours[k[0]]].forEach(function(a){ if (a) a.forEach(function(v){ if (v != null) all.push(v); }); }); });
+      var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+      if (p.ref != null) { lo = Math.min(lo, p.ref); hi = Math.max(hi, p.ref); }
+      if (hi === lo) { hi += .5; lo -= .5; }
+      var top = y, Y = function(v){ return top + PH - (v - lo) / (hi - lo) * PH; };
+      tops.push(top);
+      node(svg, 'line', {x1:L, y1:top + PH, x2:W - R, y2:top + PH, style:'stroke:var(--rule)'});
+      node(svg, 'line', {x1:L, y1:top, x2:W - R, y2:top, style:'stroke:var(--rule)'});
+      node(svg, 'text', {x:L - 5, y:top + 4, 'text-anchor':'end', style:'fill:var(--soft)'}, short(hi, p.keys[0][0]));
+      node(svg, 'text', {x:L - 5, y:top + PH + 3, 'text-anchor':'end', style:'fill:var(--soft)'}, short(lo, p.keys[0][0]));
+      [0, p.ref].forEach(function(v){
+        if (v == null || v < lo || v > hi) return;
+        node(svg, 'line', {x1:L, y1:Y(v), x2:W - R, y2:Y(v), style:'stroke:var(--soft);stroke-width:1;opacity:.7', 'stroke-dasharray':v === 0 ? null : '2 3'});
+        if (v !== lo && v !== hi) node(svg, 'text', {x:W - R + 4, y:Y(v) + 4, style:'fill:var(--soft)'}, String(v));
+      });
+      node(svg, 'line', {x1:X(0), y1:top - 4, x2:X(0), y2:top + PH, style:'stroke:var(--coral);stroke-width:1;opacity:.8'});
+      [[ours, 'var(--ours)', 1.5], [lines, 'var(--ink)', 2.5]].forEach(function(set){
+        p.keys.forEach(function(k){
+          var a = set[0][k[0]]; if (!a) return;
+          var run = [];
+          var flush = function(){
+            if (run.length === 1) node(svg, 'circle', {cx:run[0][0], cy:run[0][1], r:set[2], style:'fill:' + set[1]});
+            else if (run.length) node(svg, 'path', {d:'M' + run.map(function(q){ return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'), style:'fill:none;stroke:' + set[1] + ';stroke-width:' + set[2] + ';stroke-linejoin:round', 'stroke-dasharray':k[3]});
+            run = [];
+          };
+          a.forEach(function(v, i){ if (v == null) flush(); else run.push([X(at[i]), Y(v)]); });
+          flush();
+        });
+      });
+      y += PH + 16;
+    });
+    var bottom = y - 16;
+    var name = node(svg, 'text', {x:X(0), y:11, 'text-anchor':'middle', style:'fill:var(--coral)'}, moment);
+    var half = moment.length * 3.2;
+    name.setAttribute('x', Math.max(half, Math.min(W - half, X(0))));
+    for (var t = Math.ceil(t0 * 2) / 2; t <= t1 + 1e-9; t += .5) {
+      node(svg, 'line', {x1:X(t), y1:bottom, x2:X(t), y2:bottom + 4, style:'stroke:var(--soft)'});
+      node(svg, 'text', {x:X(t), y:bottom + 16, 'text-anchor':'middle', style:'fill:var(--soft)'}, String(t).replace('-', '−'));
+    }
+    node(svg, 'text', {x:(L + W - R) / 2, y:bottom + 31, 'text-anchor':'middle', style:'fill:var(--soft)'}, 'seconds from ' + moment);
+    cross = node(svg, 'line', {x1:0, y1:tops[0], x2:0, y2:bottom, style:'stroke:var(--ink);stroke-width:1;display:none'});
+    var H = bottom + 36;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', label);
+    var cur = null;
+    function show(i, py){
+      cur = i = Math.max(0, Math.min(at.length - 1, i));
+      cross.setAttribute('x1', X(at[i])); cross.setAttribute('x2', X(at[i])); cross.style.display = '';
+      var text = [(at[i] > 0 ? '+' : '') + String(at[i]).replace('-', '−') + ' s from ' + moment];
+      panels.forEach(function(p){ p.keys.forEach(function(k){
+        var a = lines[k[0]], b = ours[k[0]], u = k[2] === '°' ? '°' : ' ' + k[2];
+        if (!has(a) && !has(b)) return;
+        var one = function(z){ return z && z[i] != null ? short(z[i], k[0]) + u : '—'; };
+        text.push(k[1] + ': ' + one(a) + (has(b) ? '  (ours ' + one(b) + ')' : ''));
+      }); });
+      tip.textContent = text.join('\n'); tip.hidden = false;
+      var rc = svg.getBoundingClientRect(), px = rc.left + X(at[i]) * rc.width / W, w = tip.offsetWidth, h = tip.offsetHeight;
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var beside = px + 12 + w < vw ? px + 12 : px - w - 12 > 0 ? px - w - 12 : null;
+      tip.style.left = Math.max(8, Math.min(vw - w - 8, beside == null ? px - w / 2 : beside)) + 'px';
+      /* no room beside the line: go to the half of the screen the finger is not in */
+      if (py == null) py = Math.max(0, rc.top);
+      tip.style.top = Math.max(8, Math.min(vh - h - 8, beside != null ? rc.top + 20 : py > vh / 2 ? 8 : vh - h - 8)) + 'px';
+    }
+    function hide(){ cross.style.display = 'none'; tip.hidden = true; }
+    function move(e){
+      var rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) * W / rc.width;
+      show(Math.round((x - L) / (W - L - R) * (at.length - 1)), e.clientY);
+    }
+    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(cur == null ? at.indexOf(0) : cur + (e.key === 'ArrowLeft' ? -1 : 1)); }
+      else if (e.key === 'Escape') hide();
+    });
+    window.addEventListener('scroll', hide, {passive:true});
+    box.replaceChildren(svg);
+  };
+  pictures.push(pic);
+  return holder;
+}
+function drawPictures(){ pictures.forEach(function(p){ p.draw(); }); }
+window.addEventListener('resize', drawPictures);
+
+/* ---------- every video ---------- */
+function at(clip, t){
+  var s = Math.floor(t), m = /\/shorts\//.test(clip.url);
+  if (m) return 'https://www.youtube.com/watch?v=' + encodeURIComponent(clip.id) + '&t=' + s + 's';
+  return clip.url + (clip.url.indexOf('?') < 0 ? '?' : '&') + 't=' + s;
+}
+function link(href, text, label){ return el('a', {href:href, target:'_blank', rel:'noopener noreferrer', text:text, 'aria-label':label}); }
+function time(clip, t){ return link(at(clip, t), t.toFixed(1) + ' s', 'Open video ' + clip.n + ' at ' + t.toFixed(1) + ' seconds'); }
+var WATER = {'above head':'over the head', 'knee':'to the knee or lower', 'hip':'to the hips', 'chest':'to the chest', 'head':'to the head'};
+var GROUPS = [['seconds','Seconds'],['speed','Speed'],['push','Push of the feet'],['water','Water']];
+var READERS = function(n){ return n === 1 ? 'read once' : n === 2 ? 'water read twice' : 'water read ' + n + ' times'; };
+function details(clip){
+  var box = el('div');
+  box.append(el('h4', {text:'Moves in order'}));
+  box.append(el('ul', {'class':'moves'}, clip.list.map(function(m){
+    return el('li', {}, [el('i', {'class':'sw', style:colour(m.kind)}), ' ', el('strong', {text:cap(m.kind)}), ' ',
+      time(clip, m.from), ' to ', time(clip, m.to),
+      el('div', {text:m.words}),
+      m.water ? el('div', {'class':'soft', text:'Water: ' + (WATER[m.water] || m.water)}) : null]);
+  })));
+  if (!clip.read.length) return box;
+  box.append(el('h4', {text:'Measured in full'}));
+  var grid = el('div', {'class':'reads'});
+  clip.read.forEach(function(r){
+    var card = el('div', {'class':'read'});
+    card.append(el('p', {'class':'at'}, [el('i', {'class':'sw', style:colour(r.kind)}), ' ', r.title, r.at > 0 ? ' at ' : null, r.at > 0 ? time(clip, r.at) : null]));
+    card.append(el('p', {text:r.words}));
+    card.append(el('p', {'class':'soft', text:cap(READERS(r.readers)) + (r.seconds ? '' : '. Clock not known, so no times')}));
+    var pic = picture(r);
+    if (pic) card.append(pic);
+    var names = GROUPS.concat(r.m.map(function(x){ return x.g; }).filter(function(g, i, a){ return a.indexOf(g) === i && !GROUPS.some(function(p){ return p[0] === g; }); }).map(function(g){ return [g, cap(g)]; }));
+    names.forEach(function(g){
+      var list = r.m.filter(function(x){ return x.g === g[0]; });
+      if (!list.length) return;
+      var dl = el('dl');
+      list.forEach(function(x){
+        var unit = SHORT[x.u] || x.u, label = x.label.replace(/^\.\.\. /, '… ');
+        dl.append(el('dt', {text:label}), el('dd', {text:(x.more ? 'at least ' : '') + told(x.v, x.u) + '\u00a0' + unit}));
+      });
+      card.append(el('h4', {text:g[1]}), dl);
+    });
+    if (!r.m.length) card.append(el('p', {'class':'soft', text:'No numbers for this one.'}));
+    grid.append(card);
+  });
+  box.append(grid);
+  return box;
+}
+var cards = V.clips.slice().sort(function(a, b){ return a.n - b.n; }).map(function(clip){
+  var end = Math.max.apply(null, clip.list.map(function(m){ return m.to; }).concat([1]));
+  var line = el('div', {'class':'line', role:'group', 'aria-label':'Moves of video ' + clip.n + ' in time'});
+  clip.list.forEach(function(m){
+    var label = cap(m.kind) + ', ' + m.from.toFixed(1) + ' to ' + m.to.toFixed(1) + ' s: ' + m.words;
+    line.append(el('span', {'class':'seg', tabindex:'0', role:'img', 'aria-label':label,
+      style:colour(m.kind) + ';left:' + (m.from / end * 100) + '%;width:max(3px,calc(' + ((m.to - m.from) / end * 100) + '% - 2px))'}));
+  });
+  var holder = el('div', {id:'d' + clip.n, hidden:''});
+  var btn = el('button', {type:'button', 'aria-expanded':'false', 'aria-controls':'d' + clip.n, text:'Show details', 'aria-label':'Show details of video ' + clip.n});
+  btn.addEventListener('click', function(){
+    var open = holder.hidden;
+    if (open && !holder.firstChild) holder.append(details(clip));
+    holder.hidden = !open;
+    if (open) drawPictures();
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Hide details' : 'Show details';
+    btn.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' details of video ' + clip.n);
+  });
+  var node = el('article', {'class':'card clip'}, [
+    el('div', {'class':'head'}, [link(clip.url, 'Video ' + clip.n), el('span', {'class':'badge', text:clip.clock.words}), btn]),
+    line, holder]);
+  $('clips').append(node);
+  return {clip:clip, node:node};
+});
+
+/* ---------- filter and legend ---------- */
+var present = [];
+V.clips.forEach(function(cl){ cl.list.forEach(function(m){ if (present.indexOf(m.kind) < 0) present.push(m.kind); }); });
+var order = Object.keys(COLOURS);
+var rank = function(k){ var i = order.indexOf(k); return i < 0 ? order.length : i; };
+present.sort(function(a, b){ return rank(a) - rank(b); });
+var count = el('span', {role:'status'});
+function filter(kind, btn){
+  var n = 0;
+  cards.forEach(function(x){
+    var show = !kind || x.clip.list.some(function(m){ return m.kind === kind; });
+    x.node.hidden = !show; if (show) n++;
+  });
+  count.textContent = 'Showing ' + n + ' of ' + cards.length + ' videos.';
+  [].forEach.call($('filterBtns').children, function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
+}
+[null].concat(present).forEach(function(kind){
+  var b = el('button', {type:'button'}, kind ? [el('i', {'class':'sw', style:colour(kind)}), cap(kind)] : 'All videos');
+  b.addEventListener('click', function(){ filter(kind, b); });
+  $('filterBtns').append(b);
+});
+present.filter(function(k){ return COLOURS[k]; }).forEach(function(k){
+  $('legend').append(el('span', {}, [el('i', {'class':'sw', style:colour(k)}), k]));
+});
+var rest = present.filter(function(k){ return !COLOURS[k]; });
+if (rest.length) $('legend').append(el('span', {}, [el('i', {'class':'sw'}), 'everything else: ' + rest.join(', ')]));
+$('legend').append(count);
+filter(null, $('filterBtns').firstChild);
+})();
+</script>
+</body>
+</html>
