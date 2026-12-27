@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T21:33:26+00:00',
+  updated: '2026-12-27T21:42:20+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -92,8 +92,8 @@ window.LINEUP = {
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Your yes of 27 December. The living body has passed its count: beside today’s surfer on the same eight seas, all 50 lines hold. It stands up more often (51 of 100 starts on big waves, 39 today; 43 of 88 on medium waves, 36 today), and more tries are still riding after five seconds: 666 of 2,000 on big waves (551 today), 364 of 1,760 on medium waves (337 today). It is looked at on all five new surfers: getting up, paddling, falling and climbing back on look right.',
-      next: 'The stability report, the time map, what the second reader finds in the code, then all tests once. If that holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'Your yes of 27 December. The living body passed its count (51 of 100 starts stand up on big waves, 39 today; 43 of 88 on medium waves, 36 today). Then a second reader checked its code and found three real faults that the count could not see: getting up works worse when the board runs along the wave than when it points to the beach; standing up a second time after holding L2 makes the body jump; and the front pump keeps pushing while the surfer lies down. All three are small repairs and are being made now.',
+      next: 'Because the repairs change the rides, the count runs once more through the night, with a new part: lying down and standing up again in the running sea. In the morning come the stability report, the time map and all tests. If that holds, it goes into your game without another question; if not, you get the numbers. Later, on its own: the thighs that go through a turned-over board under water for up to a third of a second, the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Counts the rides of the living body beside today’s surfer', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads its code with fresh eyes before it goes in', model: 'Opus 5.6', effort: 'xhigh' },
