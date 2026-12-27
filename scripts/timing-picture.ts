@@ -23,7 +23,7 @@ const text = (x: number, y: number, s: string, o: { size?: number; color?: strin
 const mark = (x: number, y: number, color: string): string => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="11" height="11" rx="5.5" fill="${color}"/>`;
 
 export function picture(p: PictureOf): string {
-  const W = 1080, LEFT = 150, RIGHT = 30, out: string[] = [], of = (which: 'a' | 'b') => p.ours.filter((m) => m.move === 'bottom-top' && m.list === which);
+  const W = 1080, LEFT = 150, RIGHT = 30, out: string[] = [], of = (which: 'a' | 'b') => p.ours.filter((m) => m.move === 'bottom-top' && m.list === which && !!m.moments.T1);
   const rows = [
     { name: 'Real surfers', color: REAL, get: (key: string) => clipSpread(p.clips, 'bottom-top', key)?.middle ?? null },
     { name: p.other ? 'Ours today' : 'Ours', color: OURS, get: (key: string) => spread(of('a').map((m) => m.measures[key]))?.middle ?? null },
@@ -33,7 +33,7 @@ export function picture(p: PictureOf): string {
   const from = -(Math.ceil((before + 0.05) * 5) / 5), to = Math.ceil((after + 0.05) * 5) / 5, x = (t: number): number => LEFT + ((t - from) / (to - from)) * (W - LEFT - RIGHT), turns = p.clips.filter((m) => m.move === 'bottom-top' && Object.keys(m.measures).length > 1);
   let y = 36;
   out.push(text(24, y, 'From the bottom of the wave over the top: how long each piece takes', { size: 21, bold: true })); y += 25;
-  out.push(text(24, y, `Seconds from the highest nose. Real: the middle of ${turns.length} turns in ${new Set(turns.map((m) => m.clip)).size} clips. Ours: the middle of ${of('a').length} turns${p.tries.of ? `; the nose got up in ${p.tries.did} of ${p.tries.of} tries` : ''}.`, { color: SOFT })); y += 30;
+  out.push(text(24, y, `Seconds from the highest nose. Real: the middle of ${turns.length} turns in ${new Set(turns.map((m) => m.clip)).size} clips. Ours: the middle of ${of('a').length} turns${p.tries.of ? `; the nose came to its highest and down again in ${p.tries.did} of ${p.tries.of} tries` : ''}.`, { color: SOFT })); y += 30;
   // The words of the colours.
   let lx = 24;
   for (const piece of PIECES) { out.push(`<rect x="${lx}" y="${y - 11}" width="13" height="13" rx="3" fill="${piece.color}"/>`, text(lx + 19, y, piece.words, { size: 13.5 })); lx += 34 + piece.words.length * 6.6; }
@@ -44,6 +44,7 @@ export function picture(p: PictureOf): string {
   for (const row of rows) {
     const h = 40, whole = PIECES.map((q) => row.get(q.key));
     out.push(mark(24, y + 14, row.color), text(42, y + 25, row.name, { size: 14.5, bold: true }));
+    if (whole[1] === null) { out.push(text(x(0) - 10, y + 25, 'never got to the highest nose', { size: 13, color: SOFT, anchor: 'end' })); y += h + 12; continue; }
     let t = -((whole[1] ?? 0) + Math.max(0, whole[0] ?? 0));
     PIECES.forEach((piece, i) => {
       const s = whole[i];

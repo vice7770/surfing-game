@@ -96,7 +96,7 @@ const round = (x: number | null): number | null => (x === null || !Number.isFini
 const LEGS_AT = Array.from({ length: 45 }, (_, i) => Math.round((-1.2 + i * 0.05) * 100) / 100);
 function movesOf(r: Ridden): { moves: OurMove[]; legs: Legs[]; gapsBetween: number[] } {
   const all = [...(TRY['bottom-top'](r.hand) ? bottomTops(r.rows, r.way) : []), ...(TRY['from-above'](r.hand) ? swings(r.rows, r.way) : []), ...(TRY['stand-up'](r.hand) ? [standUp(r.rows, r.way, drawn)].filter((m) => m !== null) : []), ...(TRY.cutback(r.hand) ? cutbacks(r.rows, r.way) : []), ...(TRY.pump(r.hand) ? pumps(r.rows, r.way) : [])];
-  const t0 = r.rows.find((q) => q.phase === 'standing')?.t ?? r.rows[0]?.t ?? 0, tops = all.filter((m) => m.move === 'bottom-top');
+  const t0 = r.rows.find((q) => q.phase === 'standing')?.t ?? r.rows[0]?.t ?? 0, tops = all.filter((m) => m.move === 'bottom-top' && m.moments.T1);
   const legs = tops.map((m) => {
     const standing = r.rows.filter((q) => q.phase === 'standing');
     return { at: LEGS_AT, m: LEGS_AT.map((s) => { const t = m.moments.T1!.t + s, near = standing.filter((q) => Math.abs(q.t - t) <= 0.02)[0]; return near ? legsOf(near) : Number.NaN; }) };
@@ -110,7 +110,8 @@ function oftenIn(rides: readonly Ridden[], moves: readonly OurMove[], list: 'a' 
   const tried = (which: (hand: string) => boolean): Ridden[] => rides.filter((r) => r.list === list && r.stood && which(r.hand)), did = (rows: readonly Ridden[], ok: (m: OurMove) => boolean): number => rows.filter((r) => moves.some((m) => m.list === list && m.ride === r.ride && ok(m))).length;
   const top = tried((h) => h.startsWith('top')), back = tried((h) => h === 'back'), pump = tried((h) => h === 'pump'), stand = tried((h) => h === 'stand' || h === 'own');
   return [
-    { move: 'bottom-top' as const, words: 'The nose 20 or more up at the top of the wave, after a climb of 0.4 m or more', did: did(top, (m) => m.move === 'bottom-top'), of: top.length },
+    { move: 'bottom-top' as const, words: 'The nose comes 20 or more up, after a climb of 0.4 m or more', did: did(top, (m) => m.move === 'bottom-top'), of: top.length },
+    { move: 'bottom-top' as const, words: 'It gets to its highest and turns down again before a fall', did: did(top, (m) => m.move === 'bottom-top' && !!m.moments.T1), of: top.length },
     { move: 'bottom-top' as const, words: 'The whole turn at the top, on to 45 below', did: did(top, (m) => m.move === 'bottom-top' && !!m.moments.T5), of: top.length },
     { move: 'cutback' as const, words: 'The turn back until the nose points at the white water', did: did(back, (m) => m.move === 'cutback' && !!m.moments.K2), of: back.length },
     { move: 'pump' as const, words: 'A pump\'s whole stroke', did: did(pump, (m) => m.move === 'pump'), of: pump.length },
@@ -174,7 +175,7 @@ async function main(): Promise<void> {
   md.push('## The three biggest gaps', '', ...(three.length ? three.map((g, i) => `${i + 1}. ${g}`) : ['None that three of our rides and a checked clip can show.']), '');
   writeFileSync(join(OUT, 'report.md'), md.join('\n'));
   writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ lists: { a: stored ? null : base, b: second }, seas: stored ? stored.map((f) => basename(dirname(f))) : SEEDS.flatMap((s) => SIZES.map((z) => `${z}-${s}`)), periods: PERIODS, hold: HOLD, often, gaps: three, lines, moves, legs: legs.a.map((l) => ({ at: l.at, m: l.m.map(round) })) })}\n`);
-  const top = often.a.find((o) => o.move === 'bottom-top');
+  const top = often.a.filter((o) => o.move === 'bottom-top')[1];
   writeFileSync(join(OUT, 'turn.svg'), picture({ clips: real.moves, published: real.published, older: real.older, ours: moves, legs, tries: { did: top?.did ?? 0, of: top?.of ?? 0 }, other: with2 ? 'the other list' : null }));
   console.log(md.join('\n')); process.stderr.write(`\nwritten: ${join(OUT, 'report.md')}, report.json, turn.svg\n`);
 }

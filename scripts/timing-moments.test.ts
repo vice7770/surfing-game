@@ -119,6 +119,14 @@ describe('the bottom turn and the turn at the top, in rides whose moments are kn
     expect(turn.measures.topChange).toBeNull();
   });
 
+  it('gives no highest nose to a ride that ends while the nose still comes up, and no turn to a nose that is up before the body leaves the bottom', () => {
+    const fallen = made(KNOWN).filter((r) => r.t <= 41.95).map((r) => (r.t > 41.9 ? { ...r, phase: 'fallen' } : r)), [turn] = bottomTops(fallen, -1);
+    expect(turn.moments.T1).toBeNull(); expect(turn.why.T1).toBe('fell first'); expect(turn.moments.C0).not.toBeNull(); expect(turn.moments.B3).not.toBeNull();
+    for (const key of ['C0-T1', 'B1-T1', 'noseUp', 'seenT1', 'up-0.3']) expect(turn.measures[key], key).toBeNull();
+    expect(turn.measures.rise).toBeCloseTo(1.5, 1);
+    expect(bottomTops(made({ ...KNOWN, hips: line([0, 0.4], [0.8, 0], [2.4, 0], [3.4, 1.5]) }), -1)).toEqual([]);
+  });
+
   it('says what the numbers of a stored ride do not hold', () => {
     const [turn] = bottomTops(made({ ...KNOWN, shoulders: undefined }), -1);
     expect(turn.moments.S0).toBeNull(); expect(turn.why.S0).toBe('not in the file');

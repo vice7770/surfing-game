@@ -179,7 +179,7 @@ export const HOW: Record<string, string> = {
   C1: 'the hips to the feet, first within 2 cm of the longest, from C0 to the highest point of the hips (that may be after T1); none if they gain less than 5 cm',
   Cx: 'the hips to the feet: the longest anywhere from the lowest point to the landing (or to the fall, or 2 s after T1)',
   S0: 'the shoulders against the board: the last moment within 5 deg of their furthest turn toward the wave, from C0 to the nose level again',
-  T1: 'the nose\'s highest, as the beach sees it, if 20 up or more, and it was and gets 25 lower',
+  T1: 'the nose\'s highest, as the beach sees it, if 20 up or more and 25 above its low before; none if the ride ends or the surfer falls before it is 3 lower again: the nose was still coming up',
   T2: 'after T1 the nose goes down through 30', T3: 'the same through 0', T4: 'the same through 30 below', T5: 'the same through 45 below',
   T6: 'after the quickest turning since T1: the nose goes round slower than 45 deg/s for 0.1 s',
   L1: 'the hips to the feet, first within 2 cm of the shortest in the first fold of 10 cm or more that ends after the nose is level, up to the next turn, the fall or 2 s',
@@ -249,8 +249,10 @@ function hipsWay(rows: readonly Row[], L: Lines, k: number, since: number, b0: n
   return { lo, hi };
 }
 
+/** The last row at which the hips are still within 5 cm of their low point: from there they leave the bottom. */
+function leftLow(high: readonly number[], lo: number, hi: number): number { let i = lo; while (i + 1 <= hi && high[i + 1] <= high[lo] + RULES.left) i += 1; return i; }
 /** One turn at the top in a ride: the row of its highest nose, the nose's lows before and after, the hips' low and high, where the low turn began. */
-interface Top { k: number; before: number; after: number; sure: boolean; lo: number; hi: number; began: number | null }
+interface Top { k: number; turned: boolean; before: number; after: number; sure: boolean; lo: number; hi: number; began: number | null }
 function topsOf(rows: readonly Row[], L: Lines): Top[] {
   const [a0, b0] = L.standing!, z = zigzag(L.seen.slice(0, b0 + 1).map((y, i) => (i < a0 ? Number.NaN : y)), RULES.swing), out: Top[] = [];
   z.forEach((h, j) => {
@@ -260,13 +262,17 @@ function topsOf(rows: readonly Row[], L: Lines): Top[] {
     if (L.seen[h.i] - L.seen[before] < RULES.swing) return;
     const since = out[out.length - 1]?.k ?? a0, { lo, hi } = hipsWay(rows, L, h.i, since, b0);
     if (L.high[hi] - L.high[lo] <= RULES.climb) return;
+    // The body has left the bottom by then: a nose that is up while the surfer still lies in the low turn is no top.
+    if (leftLow(L.high, lo, hi) > h.i) return;
+    let down = h.i;
+    while (down < b0 && !(L.seen[down] <= L.seen[h.i] - RULES.begun)) down += 1;
     const b2 = passes(rows, L.seen, RULES.up, true, before, h.i);
-    out.push({ k: h.i, before, after: z[j + 1]?.i ?? b0, sure: h.sure, lo, hi, began: turnBegan(rows, L, b2 === null ? h.i : indexAt(rows, b2), since) });
+    out.push({ k: h.i, turned: L.seen[down] <= L.seen[h.i] - RULES.begun, before, after: z[j + 1]?.i ?? b0, sure: h.sure, lo, hi, began: turnBegan(rows, L, b2 === null ? h.i : indexAt(rows, b2), since) });
   });
   return out;
 }
 
-/** Every bottom turn with its turn at the top in one ride. A nose that came up and never went down again before the ride ended has its moments up to T1. */
+/** Every bottom turn with its turn at the top in one ride. A nose that was still coming up as the ride ended has the moments before T1 and no T1: nobody knows how high it would have come. */
 export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] {
   const L = linesOf(rows, way, view);
   if (!L.standing) return [];
@@ -282,14 +288,13 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     const furthest = argmax(L.round, lo, Math.max(lo, Math.min(ends, indexAt(rows, rows[k].t + 0.5))));
     // The way of the hips over still water.
     at('Lo', lo); at('Hi', hi);
-    let c0 = lo;
-    while (c0 + 1 <= hi && L.high[c0 + 1] <= L.high[lo] + RULES.left) c0 += 1;
+    const c0 = leftLow(L.high, lo, hi);
     at('C0', c0);
 
     // The nose comes up, and goes round.
     if (began === null) no('B0', 'turning from the start'); else at('B0', began);
     for (const [name, level] of [['B2', 20], ['B3', 45]] as const) put(name, passes(rows, L.seen, level, true, top.before, k), L.seen[k] < level ? 'nose never there' : 'already above');
-    at('T1', k, true);
+    if (top.turned) at('T1', k, true); else no('T1', fell ? 'fell first' : 'ride ended');
     for (const [name, level] of [['T2', 30], ['T3', 0], ['T4', -30], ['T5', -45]] as const) {
       const t = L.seen[k] < level ? null : passes(rows, L.seen, level, false, k, top.after);
       put(name, t, L.seen[k] < level ? 'nose never above' : top.after < b0 ? 'nose stayed above' : fell ? 'fell first' : 'ride ended');

@@ -89,7 +89,6 @@ const FELT: { move: MoveName; key: string; say: string }[] = [
   { move: 'stand-up', key: 'P7-P8', say: 'Coming up tall after the stand' },
   { move: 'cutback', key: 'K0-K2', say: 'Turning back to the white water' },
   { move: 'cutback', key: 'K0-K5', say: 'The whole turn back and round again' },
-  { move: 'pump', key: 'D-U2', say: 'The pump\'s push from deep to tall' },
 ];
 /** Fewer of our rides than this say nothing about a gap. */
 const FEW = 3;
@@ -98,7 +97,8 @@ export const withUnit = (x: number, unit: string): string => `${num(x, unit)}${u
 export interface Often { move: MoveName; words: string; did: number; of: number }
 /** The three biggest gaps, one line each. A move that hardly ever comes off (in fewer than a quarter of the tries) is a gap of its own and goes first. */
 export function gaps(lines: readonly Line[], often: readonly Often[]): string[] {
-  const rare = often.filter((o) => o.of >= 4 && o.did / o.of < 0.25).sort((a, b) => a.did / a.of - b.did / b.of).map((o) => `${o.words}: it comes off in ${o.did} of ${o.of} tries.`);
+  // Each move once: by the part of it that comes off least.
+  const rare = often.filter((o) => o.of >= 4 && o.did / o.of < 0.25).sort((a, b) => a.did / a.of - b.did / b.of).filter((o, i, all) => all.findIndex((x) => x.move === o.move) === i).map((o) => `${o.words}: it comes off in ${o.did} of ${o.of} tries.`);
   const far = FELT.map((f) => ({ ...f, line: lines.find((l) => l.move === f.move && l.key === f.key)! })).filter((f) => f.line.gap !== null && f.line.ours!.n >= FEW && Math.abs(f.line.gap) > Math.log(1.1)).sort((a, b) => Math.abs(b.line.gap!) - Math.abs(a.line.gap!));
   return [...rare, ...far.map(({ say, line }) => `${say}: real ${withUnit(line.real?.middle ?? line.sensors[0].value, line.unit)}, ours ${withUnit(line.ours!.middle, line.unit)}: ${line.apart} (${line.real ? `${line.real.clips} ${line.real.clips === 1 ? 'clip' : 'clips'}` : 'sensors'}, ${line.ours!.n} of our turns).`.replace('of our turns', line.move === 'stand-up' ? 'of our rides' : 'of our turns'))].slice(0, 3);
 }

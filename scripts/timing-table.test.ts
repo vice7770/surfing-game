@@ -58,7 +58,7 @@ describe('the time map, side by side', () => {
   });
   it('draws a picture without a number that isn\'t there', () => {
     const base = { published: [], older: [], legs: { a: [], b: [] }, tries: { did: 0, of: 4 }, other: null }, none = picture({ ...base, clips: [clip(52, { 'B0-C0': 0.3, 'C0-T1': 0.4, 'T1-T3': 0.2 })], ours: [] });
-    expect(none).not.toMatch(/NaN|undefined|Infinity/); expect(none).toContain('never seen: turning at the bottom');
+    expect(none).not.toMatch(/NaN|undefined|Infinity/); expect(none).toContain('never got to the highest nose');
     expect(picture({ ...base, clips: [], ours: [] })).not.toMatch(/NaN|undefined|Infinity/);
   });
 });
