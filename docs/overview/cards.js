@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T21:27:03+00:00',
+  updated: '2026-12-27T21:33:26+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -30,18 +30,15 @@ window.LINEUP = {
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
       now: 'Done at your order of 27 December. All 55 videos are read: 376 moves in order, 162 of them measured, with the seconds between their moments, the speed, the push of the feet and the water they throw. The private page “Every video, measured” has the statistics for each kind of move and every video with its own numbers and pictures over time, our test snaps and today’s game beside them. The turn at the top: from the bottom to the highest nose real surfers take 0.42 seconds, our test snaps 1.00. On the way up their feet push with 1.45 times their weight, ours with 1.20, so they rise at 3.0 metres a second and ours at 2.1. From the highest nose until the board points down it is 0.40 seconds against 0.32. The water goes at least 2.2 metres high, ours 0.7. What we lack is the way up and the water, not the turn.',
       next: 'How sure it is: one reader read each video by eye, good to about a tenth of a second, and in about six of ten turns the video’s clock only looks real. A new video you send goes through the same reading and joins the page.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'next', agents: 0,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your order of 27 December, beside the work on the snap itself. Found now where the water goes. The new rule throws 14 to 16 kilos in the turn at the top, as much as the clips need (5 to 20). But three tenths of a second later only about 2 kilos are still in the air: the rest has fallen back into the wave. Our turn happens at 3 to 4 tenths of the wall’s height, and there the wall comes forward about as fast as the water flies. In the clips the turn is at the lip, so the water flies free over the top. The drawing lost a smaller part (it made the thin water too small); that is repaired, switched off in your game.',
-      next: 'A calculation that puts the same turn higher on the wall: if the water stands as a wall there, the splash is right and only waits for the snap to come higher. Then pictures of an ordinary hard turn, today beside new. Nothing goes into your game before you have seen it.',
-      crew: [
-        { does: 'Measures the water and improves the splash', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'Your order of 27 December. The new rule throws 14 to 16 kilos in the turn at the top, enough for the clips (5 to 20). But three tenths of a second later only about 2 kilos are in the air: the rest has fallen back into the wave. Two reasons are measured. The turn sits too low on the wall. And the larger one: our board lies nearly flat on the wall while it turns, only 9 to 20 degrees off it, so the water leaves along the wall and not away from it. In the pictures old and new look almost the same, so there is no film yet. Nothing of it is in your game.',
+      next: 'It rests until the snap comes higher and lands. Then the rule gets the direction right for a board that is pressed into the wall, and you get the film with the snap.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. From a ride that a plain hand can do there is a real turn at the top now, driven by the feet: 0.33 to 0.43 seconds from the lowest point to the highest nose (0.42 in your clips), and 0.30 seconds later the nose points down 45 degrees (0.40 in your clips). What is wrong: it comes too soon, at about 4 tenths of the wave’s height, when the surfer has done a third of the climb (six tenths in your clips). And the surfer falls about one second after it; two are the goal. So no snap from a real ride has landed yet.',
-      next: 'Tonight’s last search looks for the landing, until about 21:30. After that a second ride that fits, with more push on the way up. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film with the splash. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
+      now: 'Goes on at your yes of 27 December. From a ride that a plain hand can do, the turn at the top is quick and strong now: the nose 61 degrees up, one and a half body weights of push, and 0.32 seconds later 45 degrees down (0.40 in your clips). But it happens a little under half way up the wall, and the surfer loses the board after 0.8 seconds. Your slow-motion clips say why: a real surfer has pushed up 0.2 to 0.3 seconds earlier, and as soon as the nose is highest the legs go light. Ours still push then, so the board flies out of the water.',
+      next: 'Tonight a queue of searches runs by itself with exactly those numbers: first the push, then the turn, and a second ride that comes higher. In the morning the result is read. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
