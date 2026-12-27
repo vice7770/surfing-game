@@ -2260,7 +2260,7 @@ export class SurfZoneSimulation {
     };
     const fields = config.seaKernels === 'off' ? undefined : SeaFields.for(grid.nx * (grid.zEdges.length - 1));
     this.solver = solverStage(config.spot, config.stage) === 2
-      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(config.waterSteps === 'one' ? { frictionByTerms: true } : {}), ...(fields ? { fields } : {}) })
+      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(config.waterSteps === 'one' ? { frictionByCell: true } : {}), ...(fields ? { fields } : {}) })
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide, ...(fields ? { fields } : {}) });
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) {

@@ -25,7 +25,7 @@ async function sea(config: SurfZoneConfig, arm: string): Promise<Inner> {
   const sim = new SurfZoneSimulation(config, 'warm') as Inner, s = sim.solver as Inner;
   sim.device = await GpuBoussinesq.create(s as BoussinesqSolver);
   if (!sim.device) throw new Error('No WebGPU for this sea');
-  if (arm === 'one') s.frictionByTerms = true;
+  if (arm === 'one') s.frictionByCell = true;
   if (arm === 'two') { const parts = s.stepParts; s.stepParts = function (this: Inner, dt: number) { return Math.max(2, parts.call(this, dt)); }; }
   return sim;
 }

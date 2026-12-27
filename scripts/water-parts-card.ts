@@ -43,7 +43,7 @@ export interface Friction {
   amid: [number, number];
   /** The same of every other cell: what bears least; and where its largest is: x, z and the depth there, m. */
   near: [number, number]; nearAt: number[];
-  /** The largest Courant x + z + 2 x friction of those in the rest: the fluxes bear about 1 there. */
+  /** The largest Courant x + Courant z + 2 x friction of all of them, which `?waterSteps=one` holds under 0.85. */
   sum: number;
   /** Where the largest friction in the rest is: x, z and the depth there, m. */
   at: number[];
@@ -60,9 +60,8 @@ export function frictionOf(s: Inner, dt: number, kept: Float64Array): Friction {
     const free = kept[i] < 0.5 ? 0 : 1, kind = terms[i] > 0 ? f.amid : f.near;
     if (kind === f.near && number > Math.max(...f.near)) f.nearAt = [s.xCenters[ix], s.zCenters[iz], h[i]];
     kind[free] = Math.max(kind[free], number);
-    if (!free) continue;
-    if (number > most) { most = number; f.at = [s.xCenters[ix], s.zCenters[iz], h[i]]; }
-    if (kind === f.near) { const c = Math.sqrt(g * h[i]); f.sum = Math.max(f.sum, (Math.abs(qx[i] / h[i]) + c) * dt / dx + (Math.abs(qz[i] / h[i]) + c) * dt / dz[iz] + 2 * number); }
+    const c = Math.sqrt(g * h[i]); f.sum = Math.max(f.sum, (Math.abs(qx[i] / h[i]) + c) * dt / dx + (Math.abs(qz[i] / h[i]) + c) * dt / dz[iz] + 2 * number);
+    if (free && number > most) { most = number; f.at = [s.xCenters[ix], s.zCenters[iz], h[i]]; }
   }
   return f;
 }
@@ -79,7 +78,7 @@ async function run(sea: Sea): Promise<void> {
   if (!device) throw new Error('No WebGPU for this sea');
   sim.device = device;
   await sim.spinUp();
-  out({ sea: { spot: sea.spot, size: sea.size, seed: sea.seed, tide: sea.tide, wind: sea.wind, tier: sea.tier, rule: s.frictionByTerms ? 'one' : 'old' }, nx: s.nx, nz: s.nz, dx: s.dx, finest: s.finest, from: sim.seaTime, heldRows: [0, 1, 2, 3, 4, 5, 6, 8, 10].map((iz) => 1 - keptShare(s)[iz * s.nx + (s.nx >> 1)]), rowsFrom: s.zCenters[0], dz: s.dz[0] });
+  out({ sea: { spot: sea.spot, size: sea.size, seed: sea.seed, tide: sea.tide, wind: sea.wind, tier: sea.tier, rule: s.frictionByCell ? 'one' : 'old' }, nx: s.nx, nz: s.nz, dx: s.dx, finest: s.finest, from: sim.seaTime, heldRows: [0, 1, 2, 3, 4, 5, 6, 8, 10].map((iz) => 1 - keptShare(s)[iz * s.nx + (s.nx >> 1)]), rowsFrom: s.zCenters[0], dz: s.dz[0] });
   let state: Uint8Array | undefined, stateAt = 0, saved = 0, last = -1e9, all = 0, twos = 0, olds = 0;
   const began = performance.now(), kept = keptShare(s);
   for (let second = 0; second < sea.seconds; second += 1) {
