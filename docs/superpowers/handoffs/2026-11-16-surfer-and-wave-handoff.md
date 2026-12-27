@@ -3369,6 +3369,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      speed. The game has no turn at the top that would bring them down again.
    - **The second low turn has the speed the snap needs** (Big 1 wave 1, laid at 20 and 35 degrees): begun in the second drop at 9 to 13 m/s, 3 to 6 m in front of the crest, it is back at 4.5 m from the crest 2.0 to 2.6 s later with 7.6 to 8.8 m/s, 15 degrees below to 30 above the line of the wave
      (14 of 18 rides). The first low turn gives 4 to 6. Next: the same chain from today’s start with plain hands, then chain and snap in one ride. All of it: consult log, 27 December, last entry.
+   - **It works from today's start too, on Big** (27 December, 17:13 UTC; the glide and the plain hand, three seas): half
+     a first turn, the wave comes back, a full second low turn. On 5 of the 7 Big waves with a stand some hand is back at
+     the wall with 8 to 10 m/s, 4 to 15 degrees either side of along the wave, 7.7 to 9.8 s after the stand; a person's
+     hand on 3 of them, a plain one (stick full, let go 45 degrees before along the wave, L2 held, R2 pumped, stick full
+     again at 5.5 to 7 s) on Big 1 wave 1. On Medium's five waves nobody gets past 7.2 m/s. They fall at the wall: the
+     water under them steepens from 3 to 25 or 38 degrees in 0.3 s. **Order 28** looks for the snap from there, first on
+     the kept water, then in one ride of the running sea.
 
 ## Surfer track — where it actually is
 
