@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Who has the machine, who waits, and which heavy jobs sleep.
-clean() { sed 's#/private/tmp[^ ]*/scratchpad/##g; s#/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/##g; s#m1-30fps/docs/research/m1-30fps-2026-12-25/##g; s#docs/research/m1-30fps-2026-12-25/##g' | cut -c1-${1:-150}; }
+clean() { sed 's#/private/tmp[^ ]*/scratchpad/##g; s#/[^ ]*/worktrees/##g; s#m1-30fps/docs/research/m1-30fps-2026-12-25/##g; s#docs/research/m1-30fps-2026-12-25/##g' | cut -c1-${1:-150}; }
 date +%T
 W=$(cat /tmp/breakline-quiet.lock.who 2>/dev/null); echo "HAS IT for $(( $(date +%s) - $(stat -f %B /tmp/breakline-quiet.lock 2>/dev/null || date +%s) )) s: $(ps -o command= -p ${W:-1} | clean 170)"
 now=$(date +%s)

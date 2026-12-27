@@ -6,7 +6,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-wall/dist"
+  "dir": "scratch/final/tree-wall/dist"
  },
  {
   "name": "today30-guard",
@@ -15,7 +15,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-wall/dist"
+  "dir": "scratch/final/tree-wall/dist"
  },
  {
   "name": "medium30",
@@ -24,7 +24,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-guard",
@@ -33,7 +33,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-long",
@@ -42,7 +42,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-long-guard",
@@ -51,7 +51,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-plain",
@@ -60,13 +60,13 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "low",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "low30",
@@ -75,7 +75,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "low30-long",
@@ -84,13 +84,13 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "high",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "high",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-oldsums",
@@ -99,7 +99,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-old-kernels"
+  "dir": "scratch/final/dist-old-kernels"
  },
  {
   "name": "medium30-once",
@@ -108,7 +108,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-picture",
@@ -117,7 +117,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "low30-once",
@@ -126,7 +126,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "medium30-once-guard",
@@ -135,7 +135,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-foamsimple",
@@ -145,7 +145,7 @@
    "frameLimit": 30,
    "foam": "simple"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-classic",
@@ -155,7 +155,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-small",
@@ -165,7 +165,7 @@
    "frameLimit": 30,
    "renderScale": 0.75
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-nomist",
@@ -177,7 +177,7 @@
    "caustics": false,
    "particles": "low"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "l30-rich",
@@ -187,7 +187,7 @@
    "frameLimit": 30,
    "waterLook": "rich"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "l30-foam",
@@ -197,7 +197,7 @@
    "frameLimit": 30,
    "foam": "detailed"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-oldfoam",
@@ -207,7 +207,7 @@
    "frameLimit": 30,
    "newFoam": false
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "m30-oldfoam-noboard",
@@ -218,13 +218,13 @@
    "newFoam": false,
    "boardWater": false
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "l60-sharp",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "low",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6",
+  "dir": "scratch/final/dist-14e0f95c6",
   "graphics": {
    "renderScale": 1
   }
@@ -236,7 +236,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-medium-noguard",
@@ -245,7 +245,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-classic",
@@ -255,7 +255,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-classic-noguard",
@@ -265,7 +265,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-low30",
@@ -274,20 +274,20 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "low",
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist",
+  "dir": "../two-small-cuts/dist",
   "graphics": {}
  },
  {
   "name": "cuts-high",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "high",
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist",
+  "dir": "../two-small-cuts/dist",
   "graphics": {}
  },
  {
@@ -297,7 +297,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-foampace",
@@ -306,7 +306,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "cuts-both",
@@ -315,7 +315,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/two-small-cuts/dist"
+  "dir": "../two-small-cuts/dist"
  },
  {
   "name": "look-now-classic",
@@ -325,7 +325,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-now/dist"
+  "dir": "scratch/final/tree-now/dist"
  },
  {
   "name": "look-now-rich",
@@ -334,7 +334,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-now/dist"
+  "dir": "scratch/final/tree-now/dist"
  },
  {
   "name": "look-wall-classic",
@@ -344,7 +344,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-wall/dist"
+  "dir": "scratch/final/tree-wall/dist"
  },
  {
   "name": "look-next-classic",
@@ -354,7 +354,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "look-next-classic-nowall",
@@ -364,7 +364,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "look-next-low",
@@ -373,7 +373,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/dist-14e0f95c6"
+  "dir": "scratch/final/dist-14e0f95c6"
  },
  {
   "name": "now-medium30",
@@ -382,7 +382,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-now/dist"
+  "dir": "scratch/final/tree-now/dist"
  },
  {
   "name": "now-classic30",
@@ -392,7 +392,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-now/dist"
+  "dir": "scratch/final/tree-now/dist"
  },
  {
   "name": "now-low30",
@@ -401,7 +401,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-now/dist"
+  "dir": "scratch/final/tree-now/dist"
  },
  {
   "name": "trial-medium",
@@ -410,7 +410,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-medium-noguard",
@@ -419,7 +419,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-classic",
@@ -429,7 +429,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-classic-noguard",
@@ -439,7 +439,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-low30",
@@ -448,20 +448,20 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "low",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist",
+  "dir": "scratch/final/trial/dist",
   "graphics": {}
  },
  {
   "name": "trial-high",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "high",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist",
+  "dir": "scratch/final/trial/dist",
   "graphics": {}
  },
  {
@@ -471,7 +471,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-foampace",
@@ -480,7 +480,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-both",
@@ -489,7 +489,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-low30-once",
@@ -498,7 +498,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "trial-classic-once",
@@ -508,7 +508,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial/dist"
+  "dir": "scratch/final/trial/dist"
  },
  {
   "name": "own-medium",
@@ -517,7 +517,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "own-classic",
@@ -527,7 +527,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "own-low30",
@@ -536,14 +536,14 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "own-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
   "preset": "low",
   "graphics": {},
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "t2-medium",
@@ -552,7 +552,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-medium-noguard",
@@ -561,7 +561,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-classic",
@@ -571,7 +571,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-classic-noguard",
@@ -581,7 +581,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-low30",
@@ -590,20 +590,20 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "low",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist",
+  "dir": "scratch/final/trial2/dist",
   "graphics": {}
  },
  {
   "name": "t2-high",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=human&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail&sprayMist=thin&steadyMedium=on&limbLight=once&boardStep=water",
   "preset": "high",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist",
+  "dir": "scratch/final/trial2/dist",
   "graphics": {}
  },
  {
@@ -613,7 +613,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-foampace",
@@ -622,7 +622,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-both",
@@ -631,7 +631,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-low30-once",
@@ -640,7 +640,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-classic-once",
@@ -650,7 +650,7 @@
    "frameLimit": 30,
    "waterLook": "classic"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-medium-plain",
@@ -659,7 +659,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-once-plain",
@@ -668,7 +668,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "late-sent",
@@ -677,7 +677,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist-late"
+  "dir": "scratch/final/trial2/dist-late"
  },
  {
   "name": "late-back",
@@ -686,7 +686,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist-late"
+  "dir": "scratch/final/trial2/dist-late"
  },
  {
   "name": "late-time",
@@ -695,7 +695,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist-late"
+  "dir": "scratch/final/trial2/dist-late"
  },
  {
   "name": "late-both",
@@ -704,7 +704,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist-late"
+  "dir": "scratch/final/trial2/dist-late"
  },
  {
   "name": "late-low30",
@@ -713,21 +713,21 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist-late"
+  "dir": "scratch/final/trial2/dist-late"
  },
  {
   "name": "every-today",
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "every-mended",
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist-wall"
+  "dir": "scratch/final/tree-ebcb/dist-wall"
  },
  {
   "name": "own-mended",
@@ -736,14 +736,14 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist-wall"
+  "dir": "scratch/final/tree-ebcb/dist-wall"
  },
  {
   "name": "every-big-today",
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist",
+  "dir": "scratch/final/tree-ebcb/dist",
   "size": "Big"
  },
  {
@@ -751,13 +751,13 @@
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist-wall",
+  "dir": "scratch/final/tree-ebcb/dist-wall",
   "size": "Big"
  },
  {
   "name": "main-medium",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "preset": "medium",
   "graphics": {
    "frameLimit": 30
@@ -766,14 +766,14 @@
  {
   "name": "main-medium60",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "preset": "medium",
   "graphics": {}
  },
  {
   "name": "main-low30",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -782,21 +782,21 @@
  {
   "name": "main-low60",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "preset": "low",
   "graphics": {}
  },
  {
   "name": "main-high",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "preset": "high",
   "graphics": {}
  },
  {
   "name": "main-new-player",
   "address": "",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/main-now/dist",
+  "dir": "scratch/final/main-now/dist",
   "saved": {}
  },
  {
@@ -804,14 +804,14 @@
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist"
+  "dir": "scratch/final/tree-ebcb/dist"
  },
  {
   "name": "film-mended",
   "preset": "medium",
   "graphics": {},
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist-wall"
+  "dir": "scratch/final/tree-ebcb/dist-wall"
  },
  {
   "name": "t2-both-plain",
@@ -820,7 +820,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t2-low30-both",
@@ -829,7 +829,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "mended-low30",
@@ -838,7 +838,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ebcb/dist-wall"
+  "dir": "scratch/final/tree-ebcb/dist-wall"
  },
  {
   "name": "t2-both-ocean",
@@ -848,7 +848,7 @@
    "frameLimit": 30,
    "seaDetail": "rich"
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial2/dist"
+  "dir": "scratch/final/trial2/dist"
  },
  {
   "name": "t3",
@@ -857,7 +857,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/trial-3/dist"
+  "dir": "../trial-3/dist"
  },
  {
   "name": "t3-ocean",
@@ -867,7 +867,7 @@
    "frameLimit": 30,
    "seaDetail": "rich"
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/trial-3/dist"
+  "dir": "../trial-3/dist"
  },
  {
   "name": "t3-today",
@@ -876,7 +876,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/trial-3/dist"
+  "dir": "../trial-3/dist"
  },
  {
   "name": "t3-low30",
@@ -885,7 +885,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/trial-3/dist"
+  "dir": "../trial-3/dist"
  },
  {
   "name": "t3-glitter",
@@ -894,12 +894,12 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/trial-3/dist"
+  "dir": "../trial-3/dist"
  },
  {
   "name": "o21-med30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2114/dist",
+  "dir": "scratch/final/owner-2114/dist",
   "preset": "medium",
   "graphics": {
    "frameLimit": 30
@@ -908,7 +908,7 @@
  {
   "name": "o21-low30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2114/dist",
+  "dir": "scratch/final/owner-2114/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -917,13 +917,13 @@
  {
   "name": "o21-med60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2114/dist",
+  "dir": "scratch/final/owner-2114/dist",
   "preset": "medium"
  },
  {
   "name": "o21-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2114/dist",
+  "dir": "scratch/final/owner-2114/dist",
   "preset": "low"
  },
  {
@@ -933,7 +933,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist"
+  "dir": "scratch/final/ocean-2813/dist"
  },
  {
   "name": "mo-light",
@@ -942,7 +942,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist"
+  "dir": "scratch/final/ocean-2813/dist"
  },
  {
   "name": "mo-all",
@@ -951,7 +951,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist"
+  "dir": "scratch/final/ocean-2813/dist"
  },
  {
   "name": "mo-held",
@@ -960,7 +960,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist",
+  "dir": "scratch/final/ocean-2813/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -999,7 +999,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist",
+  "dir": "scratch/final/ocean-2813/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1022,7 +1022,7 @@
  {
   "name": "o22-med30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "medium",
   "graphics": {
    "frameLimit": 30
@@ -1031,7 +1031,7 @@
  {
   "name": "o22-low30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -1040,25 +1040,25 @@
  {
   "name": "o22-med60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "medium"
  },
  {
   "name": "o22-low60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "low"
  },
  {
   "name": "o22-high60",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "high"
  },
  {
   "name": "o22-high30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/owner-2132/dist",
+  "dir": "scratch/final/owner-2132/dist",
   "preset": "high",
   "graphics": {
    "frameLimit": 30
@@ -1071,7 +1071,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/ocean-2813/dist",
+  "dir": "scratch/final/ocean-2813/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1114,7 +1114,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist"
+  "dir": "scratch/final/trial-4/dist"
  },
  {
   "name": "t4-ocean",
@@ -1123,7 +1123,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist"
+  "dir": "scratch/final/trial-4/dist"
  },
  {
   "name": "t4-low30",
@@ -1132,7 +1132,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist"
+  "dir": "scratch/final/trial-4/dist"
  },
  {
   "name": "t4-more",
@@ -1141,7 +1141,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist",
+  "dir": "scratch/final/trial-4/dist",
   "tests": [
    {
     "id": "eye and fog from the world (4 fewer)",
@@ -1176,7 +1176,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist",
+  "dir": "scratch/final/trial-4/dist",
   "tests": [
    {
     "id": "eye and fog from the world (4 fewer)",
@@ -1211,7 +1211,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist",
+  "dir": "scratch/final/trial-4/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1242,7 +1242,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-4/dist",
+  "dir": "scratch/final/trial-4/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1277,7 +1277,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-5/dist"
+  "dir": "scratch/final/trial-5/dist"
  },
  {
   "name": "t5-low30",
@@ -1286,7 +1286,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-5/dist"
+  "dir": "scratch/final/trial-5/dist"
  },
  {
   "name": "t5-ocean",
@@ -1295,12 +1295,12 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/trial-5/dist"
+  "dir": "scratch/final/trial-5/dist"
  },
  {
   "name": "sm-med30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&steadyMedium=on",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/steady/dist",
+  "dir": "scratch/final/steady/dist",
   "preset": "medium",
   "graphics": {
    "frameLimit": 30
@@ -1309,7 +1309,7 @@
  {
   "name": "sm-low30",
   "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&steadyMedium=on",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/steady/dist",
+  "dir": "scratch/final/steady/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -1322,7 +1322,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist"
+  "dir": "scratch/final/tree-ov/dist"
  },
  {
   "name": "ov-map",
@@ -1331,7 +1331,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist"
+  "dir": "scratch/final/tree-ov/dist"
  },
  {
   "name": "ov-own",
@@ -1340,12 +1340,12 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist"
+  "dir": "scratch/final/tree-ov/dist"
  },
  {
   "name": "ov-low30",
   "address": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&steadyMedium=on",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist",
+  "dir": "scratch/final/tree-ov/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -1354,7 +1354,7 @@
  {
   "name": "ov-low60",
   "address": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&steadyMedium=on",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist",
+  "dir": "scratch/final/tree-ov/dist",
   "preset": "low"
  },
  {
@@ -1364,7 +1364,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/third/dist"
+  "dir": "scratch/final/third/dist"
  },
  {
   "name": "th-map",
@@ -1373,7 +1373,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/third/dist"
+  "dir": "scratch/final/third/dist"
  },
  {
   "name": "ov-parts",
@@ -1382,7 +1382,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist",
+  "dir": "scratch/final/tree-ov/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1397,7 +1397,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist",
+  "dir": "scratch/final/tree-ov/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1412,7 +1412,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist"
+  "dir": "scratch/final/tree-ov/dist"
  },
  {
   "name": "ov-why",
@@ -1421,7 +1421,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-ov/dist",
+  "dir": "scratch/final/tree-ov/dist",
   "tests": [
    {
     "id": "today's Medium: the row off",
@@ -1448,7 +1448,7 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/third/dist"
+  "dir": "scratch/final/third/dist"
  },
  {
   "name": "nv-med30",
@@ -1457,12 +1457,12 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-nv/dist"
+  "dir": "scratch/final/tree-nv/dist"
  },
  {
   "name": "nv-low30",
   "address": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&surfers=new&mediumLight=on&lightThrift=all&steadyMedium=on&poolSea=new",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-nv/dist",
+  "dir": "scratch/final/tree-nv/dist",
   "preset": "low",
   "graphics": {
    "frameLimit": 30
@@ -1471,7 +1471,7 @@
  {
   "name": "nv-low60",
   "address": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&fallUp=on&fallBody=muscles&duckDrawn=trail&sprayMist=thin&limbLight=once&boardStep=water&canyonFace=steep&steepPace=half&boardSplash=engine&surfers=new&mediumLight=on&lightThrift=all&steadyMedium=on&poolSea=new",
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-nv/dist",
+  "dir": "scratch/final/tree-nv/dist",
   "preset": "low"
  },
  {
@@ -1481,6 +1481,6 @@
   "graphics": {
    "frameLimit": 30
   },
-  "dir": "/private/tmp/claude-501/-Users-vicentealmeida-Documents-ChatGPT-surfing-game/ccce9afb-c899-492c-81da-476154da18db/scratchpad/final/tree-nv/dist"
+  "dir": "scratch/final/tree-nv/dist"
  }
 ]

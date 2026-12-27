@@ -38,7 +38,7 @@ The page [canyon-steep README](../../canyon-steep-2026-12-23/README.md), "The ce
 
 ## House rules on this Mac
 
-- 8 GB, no fan, and I measure here too. **Every test, build and bench goes through** `node /Users/vicentealmeida/Documents/ChatGPT/surfing-game/.claude/worktrees/m1-30fps/docs/research/m1-30fps-2026-12-25/quiet.mjs nice -n 10 <command>`, one at a time, each about a minute if it can be; long ones in the background, no waiting loops.
+- 8 GB, no fan, and I measure here too. **Every test, build and bench goes through** `node ../m1-30fps/docs/research/m1-30fps-2026-12-25/quiet.mjs nice -n 10 <command>`, one at a time, each about a minute if it can be; long ones in the background, no waiting loops.
 - `docs/research` is a sparse checkout: `git add --sparse`. No `git stash`. Commits end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Commit each step and push only `claude/big-waves` (`git push origin claude/big-waves`), no pull request, no merge, no other branch.
 - If a tool call is refused, don't go round it: tell me.
