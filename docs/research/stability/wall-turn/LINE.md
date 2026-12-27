@@ -551,3 +551,17 @@ Ours are read as theirs: the slope of the body's middle over 0.1 s to both sides
 - **Told with every kept ride:** how far the board's bottom is lifted off the wave's face across the board toward its leading rail, and the load on the feet, at the highest nose and 0.1, 0.2 and 0.3 s after it. No wish.
 - **Ridden before the queue:** `G2-all` with the legs' rule on: the same ride (nose 61 at 0.46, 0.32 s, stands 0.77 s). The rule never takes hold in it. So this snap doesn't need the rule lifted.
 
+**What the night's queue said (27 December, 22:43 UTC; it was over at 22:38; nothing rides until the coordinator says so).**
+
+- **`N-a3` alone went on to the landing** (nose 56 at 0.74, 45 below after 0.35 s, 0.54 of the climb done, dry by 1 cm). 3,414 rides brought no landing; no ride stood, so nothing went into the running sea.
+- **Kept of the lines:** quickness, push, rise, the time from the lowest point, the clips' share and moment of the climb, light legs. **Missed:** the nose by 2 degrees, the height by 0.01, the rise at 0.3 s (1.7 for 1.3), standing. The feet are empty from 0.22 s on and the board is thrown off the wall; the wish for light legs had no lower end, and that is what it brought.
+- **`N-a2`** is the cheapest of the five and keeps the board on the water, but the game lets go at 0.15 s, so it didn't go on.
+- **`N-b` was begun from a ride that the game ends before the highest nose** (my reading had hidden that; README). It is no beginning. It was not ridden without `bodyBank`, for no ride came of it.
+- **The rule of the choosing had the same hole:** it didn't ask whether the game had let go before 45 below. `N-a3` holds until 0.48 s, so the choice stands.
+
+**The next line, a proposal, not begun:**
+
+- Two wishes more in the turn stage: the feet carry at least 0.25 body weights at every moment from 0.1 to 0.45 s after the highest nose (the mean stays at 0.5 or less), and each tick between the game's first let-go and 45 below costs as much as a tick that isn't ridden.
+- Three beginnings, 800 rides each: `N-a2`; `N-a3`; and what lies between the two (`mix`: how far to go from `N-a2` toward `N-a3`, one number for each part and stretch of time), because one has the board on the water and the other the height.
+- Those with nose 50 or more, 45 below within 0.40 s before the game lets go, 0.48 of the climb, 0.55 of the wall and the board within 0.3 m of the water until then get the landing search, as tonight.
+

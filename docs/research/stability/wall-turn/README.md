@@ -731,7 +731,7 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 | Entry, whose numbers, taken over at | nose, deg | share of the wall | 45 below, s | push before the top | middle up, m/s | crest at the middle | body in the water | stands, s | what ends it |
 | --- | --: | --: | --: | --: | --: | --- | --- | --: | --- |
 | E, `land1`, 8.50 s | 53 | 0.42 | 0.73 | 1.56 | 2.4 | +1.1 m/s at 0.3 s, -0.4 at 0.7 s | never (0.22 m clear) | 1.2 | balance, 1.33 s |
-| E, `land1`, 8.60 s | 50 | 0.53 | 0.40 | 1.73 | 2.8 | - | never (0.03 m clear) | 0.6 | over the crest, 1.98 s |
+| E, `land1`, 8.60 s | 50 | 0.53 | 0.40 | 1.73 | 2.8 | - | never (0.03 m clear) | 0.6 | **corrected 27 December, 22:42 UTC: the game lets go 0.25 s before the highest nose**; without that, over the crest, 1.98 s |
 | E, `land0`, 8.50 s | 45 | 0.40 | 0.62 | 1.57 | 2.3 | - | never (0.20 m clear) | 0.72 | balance, 0.72 s |
 | F, the least cost (`eown-lands`, 9.60 s) | 37 | 0.91 | never | 1.85 | 3.4 | 7.5 m/s 2.1 m before it | 0.13 m, 0.33 s | 0.62 | over the crest, 0.72 s |
 | G, the least cost (`eown-lands`, 9.70 s) | 28 | 0.82 | never | 1.35 | 3.7 | 3.4 m/s at the top | 0.04 m, 0.05 s | 0.45 | over the crest, 0.72 s |
@@ -808,6 +808,53 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 
   In all five the feet go light for a moment; the four carry weight again after 0.5 to 0.6 s. `G2-all` keeps nearly all of its climb through the first 0.2 s of the turn and is thrown off the wall. That is the same thing as "a third of the climb done at the highest nose, the clips 0.62". Four rides on one wave against one on another: a strong hint, not a proof.
 - **So the cure lies in how the turn begins, not in the numbers after it:** at the highest nose the quickest rise has to be behind the body. As a wish of the turn stage that would be a body going up at no more than about 1.1 m/s 0.2 s after the highest nose. Not tried.
+
+**The night's queue: the whole turn at 0.74 of the wall, and the board thrown off it** (27 December, 21:41 to 22:38 UTC; 818 rides from each of five beginnings, then 3,414 for a landing; the clips' rise and light legs as wishes, LINE.md). Bench, kept piece, no table, no push of the surfer on the water, one wave, rule for Compress let go lifted, the three readings (`N-b` with `bodyBank` as a fourth). Lines 28 to 35 of `rides/real.jsonl`, counted from 0.
+
+| | lines | clips | `N-a3` | `N-a2` | `N-a1` | `N-c` | `N-b` |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| begun from | | | `G2-all`, all but the legs 0.3 s later | 0.2 s later | 0.1 s later | 54 deg at 0.42 | E's ride |
+| highest nose, deg | 58 or more | 61 | 56 | 55 | 59 | 57 | 62 |
+| at this share of the wall | 0.75 or more | 0.44 to 0.97 | **0.74** | 0.65 | 0.48 | 0.43 | 0.58 |
+| 45 below after, s | 0.40, goal 0.35 | 0.28 / 0.40 | **0.35** | (0.39, after the fall) | 0.48 | 0.33 | 1.85 |
+| push through the curve, body weights | 1.6 or more | 1.59 | **1.62** | 1.53 | 1.61 | 1.48 | 1.78 |
+| the same by the clips' measure | told | 1.45 | 1.20 | 1.17 | 1.21 | 1.19 | 1.39 |
+| rise 0.2 s before, at, 0.3 s after the highest nose, m/s | 2.0, 2.5 or more, 1.3 or less | 2.3 to 3.3, 2.8 to 3.1, 0.8 to 1.2 | **2.2, 3.0**, 1.7 | 1.9, 2.3, 0.7 | 1.3, 2.6, 1.7 | 1.1, 2.4, 1.9 | 2.0, 2.4, 0.6 |
+| climb done at the highest nose | 0.48 or more | 0.62 | **0.54** | 0.62 | 0.37 | 0.33 | 0.60 |
+| highest after it, s | 0.3 to 0.5 | 0.4 | **0.47** | 0.40 | 0.62 | 0.60 | 0.37 |
+| feet from 0.1 to 0.4 s, body weights | 0.4 or less | - | **0.22** | 0.72 | 0.92 | 1.08 | 0.42 |
+| lowest point to highest nose, s | 0.9 or less | 0.69 | **0.73** | 0.90 | 0.43 | 0.55 | 0.72 |
+| leaves the bottom before the highest nose, s | told | 0.42 | 0.70 | 0.88 | 0.33 | 0.35 | 0.45 |
+| middle and chest clear of the water, m | dry | - | 0.01 | 0.06 | 0.02 | 0.02 | 0.05 |
+| the game lets go, s from the highest nose | not | - | 0.48, posture, in the air | 0.15, balance | 0.78, posture | 0.80, posture | **-0.32**, balance |
+| stands, s | 2 or more | - | 0.32 | 0.15 | 0.78 | 0.80 | no valid ride |
+
+- **Turning later while the legs' push stays was the right beginning.** `N-a3` has the clips' climb, the height and the quickness together for the first time: it misses the nose by 2 degrees and the height by 0.01. The tail stays in the water.
+- **But the second half of its turn is made in the air.** The feet turn the nose from 56 to 8 degrees in the first 0.2 s. From 0.22 s on they carry nothing, the board is thrown up (0.16 m over the water at 0.2 s, 0.53 at 0.3, 1.05 at 0.4) and spins on by itself, past 45 below and over. That isn't a snap yet, it is a turn that takes off.
+
+| `N-a3`, s from the highest nose | balance left | board's middle over the water, m | on the feet, body weights | feet sideways against the body's middle, m/s (+ out from under it) | body up, m/s | bottom off the face toward the leading rail, deg |
+| --: | --: | --: | --: | --: | --: | --: |
+| 0.0 | 0.24 | -0.04 | 1.89 | 0.0 | 3.0 | 12 |
+| 0.1 | 0.52 | -0.04 | 0.85 | -0.3 | 2.9 | 19 |
+| 0.2 | 0.00 | 0.16 | 0.34 | -1.3 | 2.6 | 22 |
+| 0.3 | 0.00 | 0.53 | 0.00 | -4.0 | 1.7 | 20 |
+| 0.4 | 0.00 | 1.05 | 0.00 | 4.9 | 0.7 | - |
+
+- **The landing search brought nothing** (3,414 rides): the numbers after the turn can't bring a board back that is in the air at 0.22 s (0.32 s became 0.35), and the last step, free to change everything, gave the turn up (nose 35).
+- **`N-a2` keeps the board on the water.** It is the cheapest of the five. Its body climbs as the clips' do (1.9, 2.3, 2.3, 2.1, 1.4, 0.7, 0.0 m/s in tenths of a second from 0.2 s before the highest nose to 0.4 s after it), the board stays within 0.2 m of the water until after 0.5 s and the feet carry 1.23 to 0.46 body weights from 0.1 to 0.4 s. Its fault comes earlier: from 0.07 to 0.20 s after the highest nose the balance is past the game's fall, with the body leaning 87 degrees and the deck at 94. Ridden on past that, the nose is 48 below at 0.40 s.
+
+| `N-a2`, s from the highest nose, ridden on past the fall | balance left | board over the water, m | on the feet, body weights | body up, m/s | lean, deg | deck, deg |
+| --: | --: | --: | --: | --: | --: | --: |
+| 0.0 | 0.23 | -0.04 | 1.54 | 2.4 | 71 | 80 |
+| 0.1 | 0.00 | -0.12 | 1.23 | 2.1 | 80 | 93 |
+| 0.2 | 0.00 | -0.06 | 0.84 | 1.4 | 87 | 91 |
+| 0.3 | 0.28 | 0.06 | 0.46 | 0.7 | 76 | 66 |
+| 0.4 | 0.61 | 0.18 | 0.72 | 0.0 | 66 | 50 |
+| 0.5 | 0.00 | 0.18 | 0.26 | -0.6 | 63 | 56 |
+
+- **A banked board turns as well.** In `N-a3` the bottom is lifted 12 to 22 degrees off the face toward the leading rail, and the feet turn the nose 48 degrees in 0.2 s. In `G2-all` it lies flat (0 and 0 at the highest nose and 0.1 s after), then the leading rail is pressed in (-12 and -27), and the nose goes 54 degrees in the same time. Load at 0, 0.1, 0.2 and 0.3 s: 1.89, 0.85, 0.34, 0.00 against 1.68, 1.26, 1.36, 0.86. One ride each; whether the bank helps to throw the board off isn't told apart from the empty feet.
+- **The rule for Compress let go:** `G2-all` is the same ride with the rule on. `N-a3` needs it lifted: with it the nose is highest at 57 at 0.75, but 45 below comes only after 1.12 s.
+- **Corrected: E's strongest first ride was no ride.** When a ride later goes over the crest, my reading wrote that over an earlier fall. In E's 50 degrees at 0.53 the game lets go 0.25 s before the highest nose, and in `N-b`, searched from it, 0.32 s before. The told line now says when the game first lets go. E's two other rides, the turns searched from G and `N-a3` hold through what was told of them; F's one ride and the first ride stored from G, which were told as no turns, let go before the highest nose as well. A to D weren't read again; they don't count for other reasons.
 
 **F's search ended after its turn stage** (1,786 rides, 20:47 UTC): no turn. The best ride has the nose at 14 degrees at 0.20 of the wall, never comes 45 below, the middle is 0.46 m in the water, the feet carry nothing through it (0.03 body weights x s), and it goes over the crest at 1.13 s. Its cost stayed at 907, G's stood at 85 after the same stage. By the line written before it the 2,800 rides for a landing were left out. An upright surfer alone is not enough: the crest comes at F's with 6 to 7.5 m/s, at G's with 3.4 to 5.
 
