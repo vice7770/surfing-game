@@ -1097,7 +1097,7 @@ export class SurfZoneRunner {
     // `?snapSplash=on`: the same hull read once more for the splash alone, with the water's push on it.
     const state = board?.['sprayState'], rail = this.config.snapSplash === 'on' && state;
     const thrown = rail ? splashSheets(rail, board!.forces.pressure, this.railSheets) : count;
-    splash.step(this.simulation.seaTime, state, rail ? this.railSheets : this.boardSheets, thrown, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up');
+    splash.step(this.simulation.seaTime, state, rail ? this.railSheets : this.boardSheets, thrown, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up', Boolean(rail));
   }
 
   /** Other players' sheets (board-spray), thrown on every step of this batch: they come with each frame's request. */

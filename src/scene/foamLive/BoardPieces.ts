@@ -4,7 +4,7 @@ import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { steepLook, steepProgramKey } from '../water/steepGlsl';
-import { SPLASH, SPLASH_DENSE, SPLASH_LIES } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_DENSE, SPLASH_FILM, SPLASH_LIES } from '../../wave/boardSplash';
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
@@ -35,12 +35,12 @@ export const BOARD_LOOK = {
    */
   body: { drawn: 1.6, long: 2, cover: 0.85, between: 0.72, single: [0.75, 0.02, 0.12] as const, reach: 0.028, widens: 0.45, most: 0.3, rim: 0.8, share: 0.45, few: [0.02, 0.12] as const, closed: [0.04, 0.72] as const, whole: [0.06, 0.34] as const, veils: [0.1, 0.32] as const, veil: 0.55, tears: [0.03, 0.5, 0.35, 0.9] as const, streaks: 0.95, comb: [0.25, 0.03] as const, bulges: [0.6, 0.05, 0.2] as const, cut: 0.85, tone: 0.28, spray: 0.2, grain: [22, 0.1, 0.75, 0.1] as const, alone: [1, 2, 0.18, 1, 0.35, 0.5] as const },
   /**
-   * Drops at the rim: of the pieces so many open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
+   * Drops at the rim: of the pieces so many (in thin spray that shows its kilos all that carry no body, and sooner by the share `film`: `SPLASH_FILM`) open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
    * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
    * these wide, m, most of them small; so many stand side by side in the handful, least and most, and so many of them are missing (`misses`), from this share of its area on (`whole`) more and more, all at its edge, or it hangs there as a dotted ball; its outline wanders by `bulges` of its radius, and it is up to `long` times as long to wide along its way. One narrower in the picture
    * than so many pixels keeps that width and covers less by its share, so that thousands far away are a haze and not white dots. Each has a room at least `room` wide to itself, in pixels and in metres, else they stand in rows. None is wider in the picture than it would be with the last of these over a metre away: close to the lens they are small and soft, not snowflakes. A drop can only stand anywhere in what it leaves free of its room, and in a small handful it fills it: so what stands `alone` (where the throw is thin, and in a strong one the older the sooner and the faster, its outermost, the sooner: between the ages `thins`, s) has rooms wider by the first, or its drops stand in rows and columns; so many are missing (the second) the rest are of less equal brightness, from the third up; one that stands for a few is less bright for it, by the fourth, so that the small ones are dim; and they are drawn out along their way, up to so much longer (the fifth), as what flies past the eye is.
    */
-  drops: { share: 0.15, from: [0.05, 0.75] as const, over: [0.07, 0.2] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.2, wide: [0.006, 0.022] as const, times: [15, 22] as const, whole: 0.35, misses: 0.2, bulges: 0.5, long: [1, 2] as const, pixels: [2.3, 2.4] as const, room: [3.4, 0.02] as const, near: 0.0045, alone: [0.5, 0.2, 0.35, 0.4, 1.2] as const, thins: [0.35, 0.95] as const },
+  drops: { share: 0.15, film: 0.75, from: [0.05, 0.75] as const, over: [0.07, 0.2] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.2, wide: [0.006, 0.022] as const, times: [15, 22] as const, whole: 0.35, misses: 0.2, bulges: 0.5, long: [1, 2] as const, pixels: [2.3, 2.4] as const, room: [3.4, 0.02] as const, near: 0.0045, alone: [0.5, 0.2, 0.35, 0.4, 1.2] as const, thins: [0.35, 0.95] as const },
   /** The haze over a hard turn: its radius at first and so much more a second, m; how much it covers in its middle; it shows between these ages, s. */
   mist: { from: 0.16, opens: 0.3, cover: 0.14, shows: [0.05, 0.35] as const },
   /** The wall is darkest and bluest at its foot and never pure white: so much light at the foot and at the rim, going over as far down as `until`; and between the ropes it is darker by up to the last. */
@@ -220,7 +220,7 @@ if ( spIs.x > 0.5 ) {
       // Seen from under the water it is not there.
       seen = dot( normal_, cameraPosition - at ) > 0.0;
       // Thin where little came down and where most of it is gone: then it is paler and a little drawn out; where little came down it is smaller too.
-      float full = min( 1.0, floor( spIs.w / ${f(SPLASH_LIES)} ) / ${f(SPLASH_DENSE)} );
+      float full = mod( floor( spIs.w / ${f(SPLASH_LIES)} ), ${f(SPLASH_FILM / SPLASH_LIES)} ) / ${f(SPLASH_DENSE)};
       float thin = max( 1.0 - full, smoothstep( ${f(BOARD_LOOK.lies.thins[0])}, ${f(BOARD_LOOK.lies.thins[1])}, age ) );
       float turn = ${f(BOARD_LOOK.lies.wanders)} * ( 2.0 * fract( own * 57.0 ) - 1.0 );
       vec3 along_ = vec3( sin( turn ), 0.0, cos( turn ) );
@@ -245,7 +245,9 @@ if ( spIs.x > 0.5 ) {
     } else {
       // Its own number carries its speed (splashBirths): 0 the fastest, which are the rim, 1 the slowest, the foot.
       float drop = step( ${f(BOARD_LOOK.body.share)}, third );
-      float opens = mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.drops.from[1])}, smoothstep( 0.0, 0.5, second ) );
+      // Spray that shows what its kilos hide: as many pieces fly as the kilos ask for, so where it is thin none is left out; each opens into its drops, and sooner, for a thin film tears at once.
+      float film = step( ${f(SPLASH_FILM)}, spIs.w ) * ( 1.0 - dense );
+      float opens = mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.drops.from[1])}, smoothstep( 0.0, 0.5, second ) ) * ( 1.0 - ${f(BOARD_LOOK.drops.film)} * film );
       float open_ = mist ? 0.0 : smoothstep( opens, opens + mix( ${f(BOARD_LOOK.drops.over[0])}, ${f(BOARD_LOOK.drops.over[1])}, second ), age );
       float lived = age / max( 0.05, spIs.y ), gone = 1.0 - smoothstep( 0.86, 1.0, lived );
       float rope = smoothstep( 0.28, 0.72, ( spIs.x - floor( spIs.x + 0.01 ) ) / 0.45 );
@@ -286,7 +288,7 @@ if ( spIs.x > 0.5 ) {
         vSpWanders.y = max( 1.0 - dense, smoothstep( ${f(BOARD_LOOK.drops.thins[0])}, ${f(BOARD_LOOK.drops.thins[1])}, age * ( 1.5 - second ) ) );
         // The older and the nearer the rim, the more its middle tears too.
         vSpForm.xy = vec2( 2.0 + 0.9 * max( smoothstep( mix( ${f(BOARD_LOOK.body.tears[2])}, ${f(BOARD_LOOK.body.tears[0])}, dense ), mix( ${f(BOARD_LOOK.body.tears[3])}, ${f(BOARD_LOOK.body.tears[1])}, dense ), age ), max( 1.0 - smoothstep( 0.0, 0.25, second ), ${f(BOARD_LOOK.body.alone[3])} * thin ) ), mix( ${f(BOARD_LOOK.body.between)}, ${f(BOARD_LOOK.body.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.body.single[0])}, dense * smoothstep( ${f(BOARD_LOOK.body.single[1])}, ${f(BOARD_LOOK.body.single[2])}, age ) ) * mix( 1.0, ${f(BOARD_LOOK.body.veil)}, max( veiled, vSpDrops.x ) ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[2])}, alone ) * gone * stays );
-        if ( drop > 0.5 && third < ${f(BOARD_LOOK.body.share)} + ${f(BOARD_LOOK.drops.share)} && open_ > 0.0 ) {
+        if ( drop > 0.5 && third < ${f(BOARD_LOOK.body.share)} + mix( ${f(BOARD_LOOK.drops.share)}, 1.0, film ) && open_ > 0.0 ) {
           radius = min( ${f(BOARD_LOOK.drops.most)}, mix( ${f(BOARD_LOOK.drops.starts[0])}, ${f(BOARD_LOOK.drops.starts[1])}, second ) * move.w + mix( ${f(BOARD_LOOK.drops.opens[0])}, ${f(BOARD_LOOK.drops.opens[1])}, second ) * max( 0.0, age - opens ) ) * whole;
           out_ = mix( ${f(BOARD_LOOK.drops.long[0])}, ${f(BOARD_LOOK.drops.long[1])}, fract( own * 71.0 ) );
           high = 0.03;

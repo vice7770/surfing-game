@@ -38,10 +38,12 @@ export const SPLASH = {
   dense: [6, 10] as const,
   /**
    * What goes over a leading rail (`?snapSplash=on`, `BROADSIDE` in `boardSpray.ts`; a sheet with `fan` 1) is a thin sheet that tears into drops of its own thickness,
-   * a few mm: a square metre of wall with so many kg on it hides once what stands behind it (drops of `d` hide 1.5 m / (rho d): 2.7 kg at 4 mm), and it stands closed from the second of
-   * `dense` on. Its pieces keep their size however thin it is: each stands for the drops the sheet tears into there (`BoardPieces` draws them so). Clips 52 to 55 show it: 1.7 to 4.2 m2 stand 60 to 80 % closed, on at most 5 to 20 kg (docs/research/timing/README.md, "The water").
+   * a few mm: a square metre of wall with so many kg on it hides once what stands behind it (drops of `d` hide 1.5 m / (rho d): 2.7 kg at 4 mm), so K kg on it leave the share exp(-K / `layer`) of it to be seen.
+   * Its pieces keep their size however thin it is: each stands for the drops the sheet tears into there (`BoardPieces` draws them so). Clips 52 to 55 show it: 1.7 to 4.2 m2 stand 60 to 80 % closed, on at most 5 to 20 kg (docs/research/timing/README.md, "The water").
+   * With that switch the same holds for the flat board's film where it is thrown up as a wall (`flat`) and is no thicker than the first of `film`, m; from the second on it is a jet and stays as it was.
+   * Drawn as specks (`thin`) it hid a seventh of what its kilos hide (`land0`'s turn at the top, 27 December 2026).
    */
-  rail: { layer: 2.7, dense: [1.5, 4] as const },
+  rail: { layer: 2.7, film: [0.004, 0.008] as const },
   /** Thrown with the first share of its speed upward, or less, it is no wall; with the second it is (the turn table's throws have 0.55 and more). */
   flat: [0.2, 0.45] as const,
   /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
@@ -85,7 +87,7 @@ export const SPLASH = {
 /** The last steps a snapshot carries: over half a second, more than the page ever falls behind without starting anew. */
 export const SPLASH_STEPS = 40;
 /** A row's own fields before its sheets. */
-const ROW = ['time', 'sheets', 'ridden', 'leftX', 'leftY', 'leftZ', 'rightX', 'rightY', 'rightZ', 'leftDepth', 'rightDepth', 'vx', 'vy', 'vz', 'wet', 'width'] as const;
+const ROW = ['time', 'sheets', 'ridden', 'leftX', 'leftY', 'leftZ', 'rightX', 'rightY', 'rightZ', 'leftDepth', 'rightDepth', 'vx', 'vy', 'vz', 'wet', 'width', 'kilos'] as const;
 export const SPLASH_AT = Object.fromEntries(ROW.map((name, k) => [name, k])) as Record<(typeof ROW)[number], number>;
 export const SPLASH_STRIDE = ROW.length + SPLASH_SHEETS * BOARD_SHEET_STRIDE;
 
@@ -111,8 +113,8 @@ export class BoardSplash {
   private readonly sheets = new Float32Array(SPLASH_SHEETS * BOARD_SHEET_STRIDE);
   private written = 0;
 
-  /** One step of the ride, after `BoardBody.spraySheets` has read the hull (undefined: no board). `surfer`: lost, lying (climbing on and towed too), or up. */
-  step(time: number, hull: HullSprayState | undefined, sheets: readonly BoardSpraySheet[], count: number, surfer: 'loose' | 'lying' | 'up'): void {
+  /** One step of the ride, after `BoardBody.spraySheets` has read the hull (undefined: no board). `surfer`: lost, lying (climbing on and towed too), or up. `kilos`: a thin film shows what its kilos hide (`SPLASH.rail`; `?snapSplash=on`). */
+  step(time: number, hull: HullSprayState | undefined, sheets: readonly BoardSpraySheet[], count: number, surfer: 'loose' | 'lying' | 'up', kilos = false): void {
     const o = (this.written % SPLASH_STEPS) * SPLASH_STRIDE;
     this.written += 1;
     const { rows } = this;
@@ -123,6 +125,7 @@ export class BoardSplash {
     packBoardSheets(sheets.slice(0, n), this.sheets);
     rows.set(this.sheets.subarray(0, n * BOARD_SHEET_STRIDE), o + ROW.length);
     rows[o + SPLASH_AT.sheets] = n;
+    rows[o + SPLASH_AT.kilos] = kilos ? 1 : 0;
     rows[o + SPLASH_AT.ridden] = surfer === 'loose' ? 0 : surfer === 'lying' ? 1 : 2;
     // The tail's own station: its outer patches, out to the rails.
     const { lanes, width, across, point, depth, hull: speed, sea } = hull;
@@ -182,13 +185,17 @@ export function splashOf(flux: number, length: number, speed: number, thickness:
 export const SPLASH_DENSE = 7;
 /** The same whole part carries how full the foam lies where a piece lands, 0 to `SPLASH_DENSE`, times this. */
 export const SPLASH_LIES = SPLASH_DENSE + 1;
+/** And whether it comes from a sheet that shows what its kilos hide (`SPLASH.rail`), 1, times this: where such spray is thin all its pieces open into their drops, and sooner. */
+export const SPLASH_FILM = SPLASH_LIES * (SPLASH_DENSE + 1);
 /**
  * How closed the wall of a sheet stands, 0 to 1: by its kilos on a square metre of the wall that the board draws behind it, as long as its way and as high as the
  * throw. What is thrown flat (`up` of its `speed`) makes no wall: its pieces fly apart along the water, and closed they would be single white balls there.
  */
 export function splashDense(flux: number, up: number, board: number, speed: number, rail = 0): number {
   const high = Math.max(0.3, (SPLASH.speed[1] * Math.max(0, up)) ** 2 / (2 * 9.81));
-  return flux > 0 && speed > 0 ? smooth(between([SPLASH.dense[0], SPLASH.rail.dense[0]], rail), between([SPLASH.dense[1], SPLASH.rail.dense[1]], rail), flux / Math.max(1, board) / high) * smooth(...SPLASH.flat, up / speed) : 0;
+  if (!(flux > 0) || !(speed > 0)) return 0;
+  const kilos = flux / Math.max(1, board) / high;
+  return between([smooth(...SPLASH.dense, kilos), rail > 0 ? 1 - Math.exp(-kilos / SPLASH.rail.layer) : 0], rail) * smooth(...SPLASH.flat, up / speed);
 }
 
 const hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -268,10 +275,16 @@ export function splashBirths(
     }
   }
 
+  // How far a sheet is one that shows what its kilos hide (`SPLASH.rail`).
+  const railOf = (s: number): number => {
+    const own = rows[s + SHEET_AT.fan]; if (own >= 1 || !(rows[o + SPLASH_AT.kilos] > 0)) return own;
+    const up = rows[s + SHEET_AT.vy], speed = Math.hypot(rows[s + SHEET_AT.vx], up, rows[s + SHEET_AT.vz]);
+    return speed > 0 ? Math.max(own, smooth(...SPLASH.flat, up / speed) * (1 - smooth(...SPLASH.rail.film, rows[s + SHEET_AT.thickness]))) : own;
+  };
   let asked = 0;
   for (let n = 0; n < sheets; n += 1) {
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
-    asked += splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets, rows[s + SHEET_AT.fan]).births * dt * amount.share;
+    asked += splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets, railOf(s)).births * dt * amount.share;
   }
   // More than there is room for: fewer, and larger, so that they hide as much.
   const room = Math.max(0, SPLASH.most * amount.share - count), fits = asked > room ? room / asked : 1, larger = amount.larger * Math.min(1.5, 1 / Math.sqrt(Math.max(1e-3, fits)));
@@ -280,12 +293,12 @@ export function splashBirths(
     const of = (name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]];
     const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')];
     const fitted = [...aft, ...fore].some((v) => v !== 0);
-    const flux = of('flux'), length = of('length');
-    const { births, radius: whole_ } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets, of('fan'));
-    const radius = whole_ * Math.min(1, Math.max(between([SPLASH.thin, 1], of('fan')), (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
+    const flux = of('flux'), length = of('length'), rail = railOf(s);
+    const { births, radius: whole_ } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets, rail);
+    const radius = whole_ * Math.min(1, Math.max(between([SPLASH.thin, 1], rail), (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
     if (!(births > 0)) continue;
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
-    const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean), of('fan')));
+    const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean), rail));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
     const patched = Math.min(1, SPLASH.lands.thin[0] * cover), most_ = Math.min(1, cover / SPLASH.lands.thin[1]), [nearest, farthest] = SPLASH.lands.pace;
     // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
@@ -313,7 +326,7 @@ export function splashBirths(
       const full = lies ? Math.round(SPLASH_DENSE * most_ * smooth(0, Math.max(1e-3, SPLASH.lands.fringe), Math.min(u - nearest, farthest - u) / (farthest - nearest))) : 0;
       const surface = surfaceAt(x, z);
       const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
-      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + own);
+      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + (rail > 0.5 ? SPLASH_FILM : 0) + own);
     }
   }
   return count;

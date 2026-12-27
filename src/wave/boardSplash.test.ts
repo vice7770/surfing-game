@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPLASH_SHEETS, createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
-import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_LIES, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, snapSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
+import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_FILM, SPLASH_LIES, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, snapSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
 
 const DT = 1 / 60;
 
@@ -72,6 +72,16 @@ describe('the splash of the board from single pieces', () => {
     expect(dense(0)).toBe(0); expect(dense(1)).toBeGreaterThan(0.2);
     const [film, rail] = [of(0), of(1)]; expect(rail.length).toBeGreaterThan(1.3 * film.length); expect(quantile(rail.map((p) => p.radius), 0.5)).toBeGreaterThan(1.3 * quantile(film.map((p) => p.radius), 0.5));
   });
+  it('shows a thin film thrown up as a wall by its kilos where the row says so, and leaves a film along the water and a thick jet as they were', () => {
+    const film = { ...sheetOf(TURNS[5]), flux: 12, thickness: 0.003, vx: 2, vy: 4, vz: 2, aftVX: 2, aftVY: 4, aftVZ: 2, foreVX: 2, foreVY: 4, foreVZ: 2 }, flat = { ...film, vx: 5, vy: 0.5, vz: 2, aftVX: 5, aftVY: 0.5, aftVZ: 2, foreVX: 5, foreVY: 0.5, foreVZ: 2 }, jet = { ...film, flux: 60, thickness: 0.03 };
+    const area = (s: Parameters<typeof ride>[1], kilos: boolean) => { const rows = ride(5, s, 1); if (kilos) rows[SPLASH_AT.kilos] = 1; return births(rows, 0).filter((p) => p.kind < SPLASH_KIND.lies).reduce((q, p) => q + Math.PI * p.radius ** 2, 0); };
+    // 12 kg a second hide 12 / 60 / 2.7 = 0.074 m2 a step, and a round piece counts for half its circle; as specks they were less than a tenth of that.
+    expect(area(film, true)).toBeGreaterThan(0.11); expect(area(film, true)).toBeLessThan(0.2); expect(area(film, false)).toBeLessThan(0.015);
+    expect(area(flat, true)).toBeCloseTo(area(flat, false), 6); expect(area(jet, true)).toBeCloseTo(area(jet, false), 6);
+    // Its pieces say so (all of them open into drops), the others don't: what the game draws today keeps its numbers.
+    const said = (x: Parameters<typeof ride>[1], kilos: boolean) => { const rows = ride(5, x, 1); if (kilos) rows[SPLASH_AT.kilos] = 1; return births(rows, 0).filter((p) => p.kind < SPLASH_KIND.lies).map((p) => p.own >= SPLASH_FILM); };
+    expect(said(film, true).every(Boolean)).toBe(true); expect([...said(film, false), ...said(flat, true), ...said(jet, true)].some(Boolean)).toBe(false);
+  });
   it('has room for a sheet over each rail beside the two that were there', () => {
     const splash = new BoardSplash(), hull = createHullSprayBuffers(2, 2, 0.1), out = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE); hull.sea.fill(1); hull.depth.fill(0.1); hull.width.fill(0.2);
     splash.step(0, hull, Array.from({ length: SPLASH_SHEETS }, () => ({ ...createBoardSpraySheet(), flux: 5 })), SPLASH_SHEETS, 'up'); splash.pack(out);
@@ -123,7 +133,7 @@ describe('the splash of the board from single pieces', () => {
     for (const [, , , , v] of TURNS) expect(v[1] / Math.hypot(...v)).toBeGreaterThan(SPLASH.flat[1]);
     const own = 0.7312;
     // The largest whole part there is, in the 32 bits it travels in.
-    const largest = Math.fround(SPLASH_DENSE + SPLASH_LIES * SPLASH_DENSE + own);
+    const largest = Math.fround(SPLASH_DENSE + SPLASH_LIES * SPLASH_DENSE + SPLASH_FILM + own);
     for (const times of [7, 23, 29, 31, 37, 47, 53, 57, 131]) expect(Math.abs(((largest * times) % 1) - ((own * times) % 1))).toBeLessThan(0.001);
   });
 

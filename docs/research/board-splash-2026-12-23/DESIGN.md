@@ -453,7 +453,7 @@ Three shares decide where this holds. None is fitted to a clip:
 
 **What misses its line**
 
-- **The driven board.** A board led along clip 53's and 54's motion on a 60° wall was to give the clips' water within the readers' error. The clips tell neither the water's rise, the push, the tilt nor the trim, so 144 mixtures of them were tried. The best has 9 of 16 numbers within the error, and so has the best with today's law. Times and speeds fit; the height is about half (1.2 and 1.3 m), and 0.14 and 0.26 of it is closed after 0.3 s instead of 0.5 to 0.8.
+- **The driven board.** A board led along clip 53's and 54's motion on a 60° wall was to give the clips' water within the readers' error. The clips tell neither the water's rise, the push, the tilt nor the trim, so 72 mixtures of them were tried. Clip 53's far still point is gone in 8 of its 15 pictures, and its last camera way is held there. The best has 9 of 16 numbers within the error, and so has the best with today's law. Times and speeds fit; the height is about half (1.2 and 1.3 m), and 0.14 and 0.26 of it is closed after 0.3 s instead of 0.5 to 0.8.
 - **Our snaps' water stays about half as high as the clips'.** The cause is mostly the motion: at our highest nose the tail's bottom is only 14 to 33° to its path, so a third of the push at most becomes spray, and the push in that window is about 0.11 body weights for a second. The law was not bent to hide that. A better snap throws more by the same law, as sea 2's shows.
 
 **Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only. The price on the picture: not measured yet.
