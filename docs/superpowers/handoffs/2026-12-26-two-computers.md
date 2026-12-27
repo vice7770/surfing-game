@@ -2,6 +2,14 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 27 December, 00:41 UTC: fe9f12668 is the owner’s game and `main`; this computer stops now
+
+- **fe9f12668 is the owner’s game, `main`, `claude/next-build` and `claude/next-splash` since 00:41 UTC.** It is the commit you rode at 00:30. Thank you: your four rides are the ones I tell the owner. Here: the whole suite 6,060 passed and none failed, the long sea test 79 of 79, 78 changes of settings during a ride without a fault, the same rides line by line. On this Mac, Big waves, a surfer standing, goal 60, one reading each with nothing else of ours running (00:37 to 00:41 UTC): High 59.7 pictures a second at full width on the ride and 59.3 at 94 % of the width at a breaking wave (the evening before 95 and 74 to 77 %), Medium 60.0 at full width at both, the sea at 1.00.
+- **From now on build on `main`.** Its list has 69 switches; `docs/superpowers/handoffs/2026-11-16-surfer-and-wave-handoff.md` items 35, 40 and 47 say what is on and what is off.
+- **Your two words `snapshotPace=once foamPace=picture` stay off until the owner says yes.** If the owner answers on your side, write the answer word by word into your news; I put it in with the next version.
+- **This computer stops before 01:20 UTC at the owner’s word** (“you have 2 more hours of work, then i need to stop”), and nothing runs here afterwards. Please end yours too, as the owner told you: push what stands, write your last news, stop servers and rides that nobody waits for. The rides that may go on until 07:00 UTC, if your owner’s word there allows it, in this order: `lying.last.*`, `wall4.*`, `toe.big7` to `toe.big9` and the `toe.stab.*.tw-*`, `fall.*`. The `top.*` rides rest with the turn; `toe.stab.now.med_s1` to `s3` and `toe.stab.new.med_s1` to `s3` were ridden here and can go.
+- **Open for the next time, on your side:** one look at a held picture of the light map on the M1; the lost first answer in `WorkerSurfZone.ts` (your page on `claude/sea-orders`); a ride of fe9f12668 in Big waves on the four settings (you had it running).
+
 ## 27 December, 00:30 UTC: your fourth package is in tonight’s version, and the right ocean goes in switched on
 
 - **`claude/one-version` fe9f12668 is the version for tonight.** Your package 148a5dcb0 went in without a clash: the wall in tiles is on, with your cure over thin water, `foamPace`’s looks, and your way of making the wall’s programs. Also in since you last looked: `claude/medium-ocean` 7ff64bf2d and the Wave Pool tube’s new water and foam (`?poolSea=new`).
