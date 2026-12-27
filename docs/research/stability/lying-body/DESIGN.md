@@ -1361,6 +1361,49 @@ of standing on, copies ride on 5 s with every row of hands.
 
 **How the water is read here.** The count asks the water exactly at every place, for both bodies alike. The game reads a steep wall in cells of 7 cm while riding and 10 cm after a fall (`steepCell`).
 
+### The pictures: today's surfer beside the living body
+
+*27 December, bench rides recorded 60 pictures a second on Big 3 and Medium 4 (waves 3 and 4), today's 70 switches with and without `lying=body`; drawn with each of the five new surfers (`tools/skin.ts`; middle / worst of rides and surfers; cm).*
+
+| | Today's surfer, Medium | Living body, Medium | Today's surfer, Big | Living body, Big |
+| --- | --- | --- | --- | --- |
+| Way up: belly in the deck | 3.7 / 4.2 | over it by 2.6 / 2.0 | 3.6 / 4.1 | over it by 2.4 / 1.3 |
+| Way up: thighs in the deck | 3.4 / 3.6 | 1.9 / 2.3 | 3.4 / 3.9 | 1.9 / 2.2 |
+| Way up: shorts and shirt in the deck | 9.1 / 9.5 | 3.2 / 3.8 | 9.1 / 9.4 | 3.1 / 4.1 |
+| Leap of a part from one picture to the next, way up | 5.6 / 5.7 | 9.3 / 9.9 | 11.3 / 13.1 | 9.0 / 9.6 |
+| The same: lying still | 5.3 / 14.0 | 3.4 / 13.9 | 1.7 / 7.4 | 1.3 / 6.4 |
+| paddling | 6.5 / 14.1 | 7.8 / 14.2 | 7.0 / 11.0 | 10.6 / 14.1 |
+| diving | 15.3 / 19.2 | 20.6 / 21.6 | 17.1 / 32.4 | 19.5 / 36.1 |
+| climbing on | 18.2 / 34.1 | 16.2 / 48.0 | 20.3 / 33.1 | 15.6 / 25.8 |
+| falling | 21.9 / 47.6 | 22.0 / 77.3 | 22.1 / 311 | 18.7 / 47.3 |
+
+*Leap:* how much a joint's way changes from one picture to the next. The palms are 0.5 to 0.7 cm over the deck while they carry. The way up's 9.9 cm are the toes of the front foot as it starts forward, the same as on the older bodies (9.86); on the older bodies the branch had read 9.0.
+Where the living body is above today's surfer it is by at most 4.2 cm, but for one climb (48 cm: the feet, a metre under the board, before the surfer has pulled themselves up) and one fall.
+
+**The trunk is carried 15 cm over the deck now** (`OWN.rests`, 12 before): the new surfers are 1 to 2 cm thicker in front of the hips than the older ones, and their thighs went up to 4 cm into the deck.
+
+**A duck dive that trembled, cured.** The board pushed the parts of this body out of itself at half a metre a second for as long as the body was loose, and not only for the parts that began inside it. So a surfer who dived lay on a deck that gave way, and body and board shook: 33 to 62 pictures of a dive with a leap over 10 cm,
+where today's surfer has 5 to 14. A part is met softly only until it is out of the board for the first time (`inBoard`, `DetachedSurfer.ts`). Now 5 to 17; the board's pitch shakes by 0.4 to 0.6 rad/s from picture to picture (2.8 to 3.1 before, today's 0.3 to 0.6).
+
+**Named, and not cured here: the thighs in the board before a fall while lying.** When a wave has turned the board over and the surfer hangs on by the hands, the thighs go into the board in the last 0.1 to 0.3 s before the surfer lets go: over 10 cm in 3 of 11 different falls (10.2, 11.2 and 22.6; before the cure of the dive 4 of 11), today's
+surfer at most 9.7. It happens under water. The cause: the body touches the deck at one point only (`BodyHold`), and while the hands just pull, nothing keeps the legs out. Letting go sooner is no cure: on flat water surfers recover from 8 to 11 cm. The cure is a second touching point, a round of its own.
+
+### How deep a lying surfer goes under after a crest
+
+*The coordinator's question; the same recordings, regular only, `tools/under.mjs`. The deepest within 3 s after the crest; "under" is over 2 cm for the middle of the head and over 30 cm for the board's.*
+
+| | Today's, Medium | Living, Medium | Today's, Big | Living, Big |
+| --- | --- | --- | --- | --- |
+| Crests | 18 | 18 | 16 | 19 |
+| Head, deepest, middle / worst, cm | 7 over / 18 | 7 over / 17 | 37 / 107 | 31 / 103 |
+| Head under: how often; middle / longest, s | 2; 1.25 / 1.25 | 2; 1.25 / 1.25 | 12; 0.85 / 1.40 | 13; 0.90 / 1.95 |
+| Board, deepest, middle / worst, cm | 32 / 58 | 32 / 57 | 54 / 111 | 55 / 111 |
+| Board over 30 cm: how often; middle / longest, s | 11; 0.75 / 1.75 | 11; 0.75 / 1.80 | 13; 1.15 / 1.80 | 17; 1.20 / 2.10 |
+| The crest at that moment | 1.75 s past, 8.8 m on | 1.60 s, 8.4 m | 2.75 s, 7.0 m | 2.45 s, 7.0 m |
+
+The two bodies are the same but for the longest stays on Big: there the living surfer still lies on the board at two crests where today's had been thrown off. Crest by crest on Big (16 pairs) one pair is worse by more than 5 cm and 0.2 s: `lie-steer`, wave 4, at 11 s, the head 1 cm under where today's is 6 over, the board 45 cm deep for 37 and
+over 30 cm for 1.10 s for 0.45.
+
 ## Not checked
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
