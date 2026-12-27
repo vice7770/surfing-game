@@ -18,6 +18,7 @@ Everything here is from the bench `scripts/steep-cost.ts`: Node, no picture, the
 3. **A hole is mended** (dd529028f). Within a step the shape is reckoned back by up to a sixtieth of a second. A second wave in the step it is born has no share yet at that moment, and the search stopped there: "no wall", though the first wave stood there. The board found the sea's rounder wave for a part-step, up to 0.33 m and 34 degrees off. It is in `main` too, and it changes the water there also where every place is worked out.
 4. **The going-over to the top is carried** (b52f0c2c9), unless it turns the contact by more than a degree within a hand's width. That alone made each place nearer and the rides worse: small things left out always lean one way, and a ride adds them up. So more is carried now: how the wall's movement, tilt, bend and the water's energy change in time, how the crest's way turns, and the bend along the crest.
 5. **No look across a crease** (1e2fae64a). Where a wave's height passes 1.2 or 1.8 m its wall has a crease along the crest (half a degree, 0.16 m/s). A cell now looks on the other side of it.
+6. **The top is kept for a step** (43fc12849): see "The round shoulder".
 
 `steepCell = 0` is still every place worked out, and there is no new switch in the address.
 
@@ -69,16 +70,64 @@ A start 1 mm further in, both with every place worked out, does 0.57 / 1.41 / 1.
 
 ## The round shoulder
 
-It stays as it was: every place for itself. What was seen (Big 7232, 227 to 229 and 265.5 to 270.5):
+A standing surfer hides this case. In the coordinator's browser (Big 7232, Medium at 30) he stands only 17 % of the time; the rest is a loose board, a fallen body and a swimmer near the crest, and the wall took 3.1 to 5.4 ms a step in the slow seconds. The bench now has it: `--loose 1` puts the surfers 3, 8 and 14 % of the way down from the crest and lets go of the boards at once.
 
-- Carried on there from a cell half of the places would be right to the hundredth of a millimetre, but one in a hundred would be off by 3 to 65 mm and 6 to 35 degrees.
-- Finer cells (1 to 7 cm) would save 25 to 60 in 100 of them, with 1 to 3 degrees off at the worst place of a step. Not good enough for what it saves.
-- What is left there is mostly fallen surfers: 2.0 ms a step in the mean, 3.2 in 9 of 10 (28 steps, 239.5 to 241).
-- Of the places worked out for themselves nearly all have more than nine tenths of the wall's share. Up to 14 cm over the water are 56 in 100 of a standing surfer's (counted before change 4: 23,807 places) and 38 in 100 of a fallen one's.
+**What it was.** 446 of 916 places a step lay at the shoulder and were worked out each for itself: nothing can be carried on there from one place to another.
+
+**What it is.** The top itself is kept instead of the answers (`TopStrip`, `touchTop`). For a step it is worked out on sections every 20 cm along the shore, at up to 23 places each, from 2 m behind the crest to 1.6 m below the shoulder, and only where a point needs them. One place lies at the crest and one where the round shoulder ends, for there the bend changes at once. A point is then told by the contact's own rules (straight above, nearest, what lies between) on the smooth curve through them, for its own place along the shore and its own moment, without asking a lane or the sea. That is about a third of the time of a place worked out.
+
+It isn't used where a second wave moves the water of the top, across a crease, or beside a wave's last lanes. There each place is still worked out for itself.
+
+**What it costs**, loose boards and fallen bodies on one wave, ms a step inside the wall's answers, the mean (9 of 10 below it):
+
+| | Steps | Before (1e2fae64a) | Now | |
+|---|---|---|---|---|
+| Big 7232, 233.6 to 234.4, two pairs one after the other | 113 | 1.51 (3.6 to 3.7) | **0.96** (1.9 to 2.0) | -36 % |
+| Big 7232, 239.8 to 240.8 | 131 | 1.21 (2.4) | **0.74** (1.5) | -39 % |
+| The same after a ride and a fall: Big 7232, 227 to 229 | 60 | 0.96 (1.8) | **0.60** (0.9) | -38 % |
+| Two waves, Big 7232, 267.4 to 268.4: not changed | 132 | 2.76 (5.6) | 2.80 (5.5) | |
+
+**Beside the browser.** There the same seconds took 4.2 and 3.7 ms a step, about three times the bench before the change. The bench takes the fastest of two tries of six surfers' steps, in Node with nothing else running; I can't say how much of the three comes from that and how much from his surfer lying in worse places. If the browser saves the same share, it comes to about 2.7 and 2.3 ms. That is over the 1.5 asked for; only the bench is under it.
+
+**How far off**, the worst place of each step (Big 7232, 113 steps), half / 9 of 10 / 99 of 100 / most:
+
+| | Depth, mm | Tilt, degrees | Water, m/s |
+|---|---|---|---|
+| Before | 0.03 / 0.38 / 15.8 / 18.3 | 0.01 / 0.21 / 3.66 / 4.04 | 0.04 / 0.09 / 0.96 / 1.31 |
+| Now | 0.05 / 0.23 / 1.13 / 1.26 | 0.03 / 0.14 / 0.31 / 0.32 | 0.03 / 0.07 / 0.13 / 0.14 |
+
+**The rides of the loose board**, beside every place worked out, after 0.3 s, half / 9 of 10 / most:
+
+| | Starts | Board off, mm | Turned, degrees |
+|---|---|---|---|
+| The bar: Big 1; Big 2 | 28; 59 | 1.6 / 2.4; 2.0 / 5.1 | 0.13 / 0.17; 0.08 / 0.37 |
+| Big 7232, 233.6 to 235.6, before | 54 | 0.19 / 1.16 / 4.4 | 0.03 / 0.14 / 2.4 |
+| now | 54 | 0.23 / 1.83 / 15.3 | 0.05 / 0.22 / 2.8 |
+| Big 3000, 113.2 to 116.2, before | 59 | 0.83 / 2.52 / 443 | 0.10 / 0.75 / 65 |
+| now | 59 | 0.55 / 2.05 / 205 | 0.06 / 0.38 / 65 |
+| Medium 7232, 203.5 to 206.5, before | 39 | 0.48 / 1.81 / 153 | 0.06 / 0.22 / 10.6 |
+| now | 39 | 0.51 / 1.76 / 153 | 0.06 / 0.20 / 10.5 |
+
+The board's place is under both bars on all three seas. Its turn in 9 of 10 rides is over Big 1's and at Big 2's. On Big 7232 the rides are a little further off than before, though the places are nearer. The standing surfer's rides are those of the table above, to the hundredth of a millimetre on Big (93 starts) and on Medium's two waves (23); on Medium's one wave 9 of 10 of 80 starts are under 1.43 mm.
+
+Four of the 152 end more than 10 mm off; three of them do so by the same amount with the old cells. I followed two. On Big 3000 at 114.31 the board gets 0.5 m/s at once in the ninth step in one ride and not in the other, and on Big 7232 at 234.14 (15 mm off now, 1 mm before) 0.1 m/s in the eleventh: the board and the body beside it knock together, or just miss. Two rides with every place worked out that start 1 mm apart end 13 mm (half), 71 (9 of 10) and 180 mm (most) apart (18 starts, Big 7232).
+
+**A small thing that made a big difference:** the water at the foot of the wall. The sea tells its flow by its cells, and within a step the foot runs from one to the next. Taken straight from the step's one end to the other it was 0.01 m/s off, which at the crest, where the water is nearly spent, is 0.1 m/s. The strip asks for it at each moment. The cells of the open wall still take it straight; there the water is faster and it tells less.
+
+**Tried, and left out:**
+
+- A second, finer cell that goes with the wave (the coordinator's idea): 40 % cheaper, but nine in ten loose boards were 3 to 8 mm off and the furthest 43 to 60.
+- One section kept in each cell: 20 % cheaper, and boards 7 mm (half) and 58 mm (9 of 10) off.
+- Sections every 40 cm instead of 20: three times the error, and no faster. Most of the time goes into the question itself.
+
+## Stability
+
+(The two quick runs are under way.)
 
 ## Not tried, and open
 
-- Places at the shoulder a little over the water. Perhaps they could be carried on with less care; I didn't look into what the board and the surfer make of such an answer.
+- The top of the wall where two waves hold the body: 559 of 1,559 places a step are still worked out for themselves there with loose boards (Big 7232, 267.4 to 268.4, 132 steps), 2.8 ms a step. The strip would have to know the wave under it.
+- Only 5 in 100 of the strip's answers are for places further over the water than the board reaches, so nothing is to be had there.
 - Three waves over each other: the code carries them the same way, but I saw no such place in these seas and have no error for it.
 - One step in 91 on two waves still has a place 2 mm and 2.4 degrees off. Not followed further.
 - The crease itself (change 5) is in the shape, drawn and ridden. A smooth change with the height would take it away.
