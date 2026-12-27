@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T22:46:21+00:00',
+  updated: '2026-12-27T23:14:08+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,8 +37,8 @@ window.LINEUP = {
       next: 'It rests until the snap comes higher and lands. Then the rule gets the direction right for a board that is pressed into the wall, and you get the film with the snap.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. The search of this evening brought two rides that climb like the surfers in your clips. One has the whole turn high on the wall: the nose 56 degrees up at three quarters of the height, and 0.35 seconds later 45 degrees down. But then the board flies off the wall, because the feet stop pushing. The other keeps the board on the water with the feet pushing against the wall, but the balance is lost for a tenth of a second in the middle of the turn. Neither lands yet.',
-      next: 'Through the night a longer search joins the two: the height of the one, the feet of the other. Before that it is checked whether the balance test is right in the middle of such a fast turn, or reads it a tenth of a second late. Once a ride lands: the whole ride in one go in the running game, from the usual start, and you get a film. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
+      now: 'Goes on at your yes of 27 December. Two rides climb like the surfers in your clips. One has the whole turn high on the wall (the nose 56 degrees up at three quarters of the height), but the board flies off, because the feet stop pushing. The other keeps the board on the water. The night began from that one, and it already turns better: the nose 59 degrees up at 0.62 of the wall, 0.35 seconds later 45 degrees down (0.40 in your clips), and only then the balance goes. Neither lands yet.',
+      next: 'Through the night a longer search joins the two and looks for the landing. The balance test was checked in the middle of this fast turn: it is right, the surfer really stands on the edge of the feet there, so it stays as it is. Once a ride lands: the whole ride in one go in the running game, from the usual start, and you get a film. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
