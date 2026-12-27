@@ -30,7 +30,7 @@ The owner, 25 December: "see what you can run with all new graphics and improvem
 - **The small savings, which the owner has allowed, are in it.** They pay most together with those two: 28.7 to 29.2 with them, 27.0 without.
 - **The right ocean on Medium costs nothing one can feel,** once its three savings work together: 28.4 with it, 28.5 without. It is on.
 - **Heat takes nothing away** on this Mac without a fan. The game gives up sharpness, not speed.
-- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 56.9 on Low at 60, with the sea at 0.95, and 29.4 at 30. One with half the speed in both: 43.2 at 60, but in slow motion (sea 0.73), and 24.2 at 30 (0.81) ([results/watch/weaker-low.txt](results/watch/weaker-low.txt), one ride each). So a limit of 30 doesn't cure slow motion there; only a cheaper step of the sea does.
+- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 56.9 on Low at 60, with the sea at 0.95, and 29.4 at 30. One with half the speed in both: 43.2 at 60, but in slow motion (sea 0.73), and 24.2 and 24.0 at 30 (0.80). So a limit of 30 doesn't cure slow motion there; only cheaper work for the sea does. **The two words that wait for the owner help these computers too:** at half the speed 25.9 (sea 0.87); the weaker laptop keeps the whole width for 85 % of the time instead of 43 %, at 29.6 ([results/watch/weaker-low.txt](results/watch/weaker-low.txt), one ride each where no second number stands).
 
 ## Tonight's version, setting by setting
 
