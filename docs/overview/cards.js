@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T19:46:54+00:00',
+  updated: '2026-12-27T19:58:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,19 +25,18 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'every-video', area: 'Movement', state: 'now', agents: 7,
+    { id: 'every-video', area: 'Movement', state: 'now', agents: 6,
       title: 'Every video you sent: moves, water, speed and force',
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
-      now: 'Your order of 27 December: go through every video and measure it like the snap. There are 55 clips. Each move gets its seconds, the water it throws, how fast the surfer goes and how hard the feet push. The water of the four snaps is read twice, by readers who don’t know each other’s numbers, and they agree within about a tenth of a second: the water starts between 0.1 seconds before and 0.16 seconds after the highest nose, stands as a closed wall 0.02 to 0.22 seconds after it, and is highest, 1.7 to 2.8 metres, after 0.3 to 0.9 seconds.',
-      next: 'The other 50 clips, four to a reader: 14 are read, 18 are being read now, 18 wait. I check a sample of every reader’s numbers against the pictures. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
+      now: 'Your order of 27 December: go through every video and measure it like the snap. There are 55 clips. Each move gets its seconds, the water it throws, how fast the surfer goes and how hard the feet push. A first table from eleven clips says where our snap is slow: from the bottom to the highest nose real surfers take about 0.44 seconds, our test snaps about 1.0. From there until the nose points down it is 0.39 seconds in the clips and 0.32 in our test snaps, so the turn itself is quick enough. The water of the four snaps is read twice, and the two readers agree within about a tenth of a second.',
+      next: '37 of the 50 older clips are read, the last 13 are with their readers now. I check a sample of the numbers against the pictures. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
       crew: [
-        { does: 'Clips 41, 42, 43 and 49', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 47, 48, 50 and 51', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 11, 12, 13 and 14', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 15, 16, 17 and 18', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 19, 20, 21 and 22', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Clips 23, 24, 25 and 26', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 27, 28, 29 and 30', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 34, 35, 36 and 37', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 10, 38, 39 and 40', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 5, 6, 7 and 8', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 1, 2, 3 and 9', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Clips 32, 33 and 56', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
@@ -49,8 +48,8 @@ window.LINEUP = {
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. No snap from a real ride has landed yet, but two things that kept it from landing are now clear. The wall has to be about 55 degrees steep, and that stands only at the corner of the reef, 9 to 10 seconds after standing up. And the surfer has to be upright when it arrives, not still leaning in the second low turn: the board in your clip 52 is level again just before the top, too. On the best big wave a plain hand now does both: it ends the second turn a little sooner and comes upright to a wall of about 70 degrees with 7 to 8 metres a second.',
-      next: 'The computer looks for the snap from exactly there, first from the ride on which the feet do the climb and the wave comes at the surfer slowly enough. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film with the splash. On medium waves two of the five waves followed to the reef get steep enough to try it. The same way of riding on the other big waves: on one more it almost fits, on two the wall is not steep enough.',
+      now: 'Goes on at your yes of 27 December. The search from a ride that a plain hand can do has its first real turn at the top, and the feet drive it, not the water: 0.35 seconds from the lowest point to the highest nose, and 0.33 seconds later the nose points down. Both are as quick as in your clips. It sits too low, at about a third of the wave’s height instead of three quarters, and the surfer still falls 0.8 seconds after it. So no snap from a real ride has landed yet.',
+      next: 'The landing is searched now, from exactly this ride, and then the same from a second ride that fits. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film with the splash. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
