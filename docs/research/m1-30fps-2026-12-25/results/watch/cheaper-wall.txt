@@ -1,0 +1,26 @@
+The steep wall asked once (claude/big-waves aafe0ea1e, the same digits), Big waves, wave 7232, Medium at 30, one ride a line, 27 December 2026. Before: fe9f12668. The Mac was warm from benches between the rides (last column over 15.9: DISTURBED), so these are rather too low
+
+With the two savings: before (3), the cheaper wall (2), the cheaper wall and one water a step (2)
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+nv-both ride stand        1x1      225-285          26.7    18.6  0.940    28.3    11.3     17.4     12.4   5.9     12.6  100%:10 85%:4 72%:17 61%:41 52%:4 50%:23; 11-13.4
+nv-both ride stand        1x1      225-285          27.2    20.0  0.952    28.7     8.8     17.3     13.2   5.6     14.1  100%:10 85%:4 72%:5 61%:9 52%:5 50%:67; 11.8-13.3
+nv-both ride stand        1x1      226-285          26.7    21.0  0.941    28.4    11.1     17.8     13.4   5.4     14.0  100%:6 85%:5 72%:4 61%:18 52%:17 50%:50; 13.2-15.3
+bw-both ride stand        1x1      225-285          27.6    23.5  0.961    28.8     8.1     17.9     13.0   5.3     14.1  85%:4 72%:6 61%:4 52%:5 50%:81; 13.1-16.2  DISTURBED
+bw-both ride stand        1x1      225-285          27.5    23.4  0.958    28.8     8.2     18.5     14.2   5.6     14.9  85%:4 72%:5 61%:5 52%:5 50%:82; 13.3-17.6  DISTURBED
+bw1-both ride stand       1x1      225-285          27.8    24.0  0.966    29.0     7.0     18.8     13.8   5.3     15.2  85%:4 72%:5 61%:5 52%:15 50%:72; 13.1-18.7  DISTURBED
+bw1-both ride stand       1x1      225-285          28.1    25.2  0.969    29.0     6.5     18.5     12.8   5.0     14.9  100%:2 85%:7 72%:5 61%:8 52%:5 50%:73; 13.7-16.8  DISTURBED
+ride                       real  9 in 10 |  waits a pair, breaking / else |  9 in 10 of the breaking | bodies, middle | under 26: bodies waits
+nv-both-big-1              27.2    21.4  |       17.0 /  6.7            |       26.4               |     14.1       |        6    10
+nv-both-big-2              27.6    23.3  |       15.2 /  6.4            |       21.5               |     14.8       |        9     5
+today-big-3                27.1    22.0  |       13.6 /  6.1            |       17.8               |     15.5       |       13     3
+both-big-1                 27.7    23.0  |       12.1 /  6.0            |       15.2               |     16.2       |       12     2
+both-big-2                 27.7    24.0  |       11.9 /  6.4            |       14.9               |     16.5       |       11     4
+one-both-big-1             28.1    24.7  |        7.9 /  6.3            |        9.6               |     17.2       |        9     0
+one-both-big-2             28.2    24.8  |        6.2 /  6.3            |        8.0               |     17.0       |       10     1
+
+The game as it is: before, one water a step, the cheaper wall, both (one ride each)
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+nv-med30 ride stand       1x1      225-272          20.6    16.0  0.693    29.7     2.4     20.0     16.8   8.5     15.2  85%:2 72%:5 61%:5 52%:5 50%:85; 13.6-17.1  DISTURBED
+one-own ride stand        1x1      225-278          23.0    16.0  0.773    29.8     1.5     19.4     15.6   7.7     14.6  85%:2 72%:5 61%:5 52%:5 50%:85; 13.4-15.8
+bw-own ride stand         1x1      225-277          23.0    18.5  0.769    29.9     0.7     20.3     15.7   7.9     14.8  85%:0 72%:5 61%:5 52%:5 50%:86; 13.3-15.7
+bw1-own ride stand        1x1      225-278          24.4    19.3  0.813    29.9     0.5     23.6     15.2   7.6     14.7  72%:3 61%:5 52%:5 50%:88; 13.9-17.7  DISTURBED
