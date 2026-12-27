@@ -1431,6 +1431,39 @@ surfer at most 9.7. It happens under water. The cause: the body touches the deck
 The two bodies are the same but for the longest stays on Big: there the living surfer still lies on the board at two crests where today's had been thrown off. Crest by crest on Big (16 pairs) one pair is worse by more than 5 cm and 0.2 s: `lie-steer`, wave 4, at 11 s, the head 1 cm under where today's is 6 over, the board 45 cm deep for 37 and
 over 30 cm for 1.10 s for 0.45.
 
+### Three faults an independent reader found, and the count once more
+
+*27 December, 21:42 UTC. The count above could not see them: its rides start straight to the beach, get up once and never pump before lying down. All numbers in this part up to the plan are from an even slope of 0.25 at 60 steps a second, today's switches.*
+
+**Cured (`fb7934ebd`, build A),** each with a test that failed before:
+
+- **Getting up depended on the compass.** How far the trunk goes along with the deck's pitch and with its roll (`follow`, `ownFrame`) was given about the world's axes, as if the board always pointed along the waves' way. Across the wave the two were swapped: a ride turned with its slope by 90 degrees rolled up to 71 degrees otherwise.
+  Now the shares are given about the board's own lines, and the turned ride is the same at 30, 60 and 90 degrees (under 0.01 degrees and 1 mm).
+- **The second stand jumped after L2 was held at the first.** The path of the first rise (`standRise=path`) was never put away. A part was put 78 cm off its way in one step, with 2.0 body weights. Now 0.1 cm and 1.28 to 1.30 body weights in nine second stands (headings of 0, 45 and 80 degrees; L2, the front pump, nothing held), the least balance reserve 0.91 in all nine.
+- **The front pump went on while lying.** Lying down 0.33 to 0.40 s after its button, the push stayed as it was until the next stand. It ends with the lying down.
+- Small: the vertical is felt anew at each stand; a surfer put down standing is not still getting up; the drawing is told of the way up for 1.25 s after the hands let go, not 1, so that the front knee is back at the stand's own place by then.
+
+**Two points of the physics on top (`0ef8cbefd`, build B),** no other constant moved:
+
+- **In the air the board spun up.** The trunk is held level in space against the water under the board; with none there, only the light board was left to turn. The level fades to the deck's own turn as the weight felt goes, from 0.5 to 0.1 g (`WEIGHTLESS`). The water dropped away in 0.15 s under a surfer getting up, 96 tries each, still riding at 4 s:
+
+  | The drop | Today's surfer | Build A | Build B |
+  | --- | --- | --- | --- |
+  | 0.3 m | 52 | 56 | **62** |
+  | 0.6 m | 33 | 31 | **37** |
+  | 1 m | 10 | 11 | **17** |
+  | 1.5 m | 2 | 2 | 2 |
+  | The board's fastest turn at 0.6 m, rad/s | 32 | 113 | 19 |
+
+  Dropped by 2 or 3 m from one step to the next, the numbers ran out in 10 of 672 tries of build A and in 2 of build B (nose 149 degrees away from the beach); the game then starts the ride again.
+- **The turn to upright through the landing** takes 0.36 s, but its pace was told as if it took 0.48.
+
+**The plan of the recount, written before its first ride.** Today's rides of the eight seas are stored and stay (the change is behind the switch). Only the living body rides again, with build A and with build B: the same seas, starts, hands and lines as above (`BODIES=N`, `tools/join.mjs`, `count.mjs` with `FEWER=1`).
+**B goes on** if it holds every line and is on its feet at 5 s in at least as many tries as A, all hands together, Big and Medium apart, within 1 of 100 tries. Else A, if A holds every line. If neither does, nothing is changed.
+
+**A second stand in the running sea** (`AGAIN=1`, `tools/again.mjs`), new, both bodies: Big 31 and Medium 31, every start that gave a stand. 1.5 s after the first stand the button to lie down, 0.8 s later the button to get up (as soon as the surfer lies); L2 held, L2 held with R2 pulsed, nothing held, the same at both stands; the first stand straight, or with the first turn to either side.
+Told: how far a part is put off its way, the load in the first step, up 2 s after the second stand. **The line,** for each size with all hands together: falls between the button to lie down and 2 s after the second stand, at most 2 more of 24 pairs than today's surfer. Each hand is told too.
+
 ## Not checked
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
