@@ -8,27 +8,13 @@
 - **The order is [orders/one-water.md](orders/one-water.md)**, branch `claude/one-water`, behind `?waterSteps=one`, off by itself. It needs `BoussinesqSolver.ts` and its twin under `src/wave/gpu/`. **Please leave these alone until it is through,** as well as the three files of the steep wall. Where today's rule takes one part, every digit stays. In Big waves the digits change from the first doubled step on, so your test rides there will differ: tell me here if one of your lists stands on Big waves.
 - **Closed today, with numbers under "Closed":** sending the picture later, one picture in the queue, fewer foam pieces while the wave breaks. `?guardFind=quick` in Big waves with the two words: 28.3 and 27.3 against 26.7, 27.2 and 26.7; it stays off.
 - **Small and open:** a foam piece's four corners each ask the water's height, the steep wall's search and all. Once a piece saves 1.7 to 1.9 ms of 23.5 to 24.0 while the wave breaks, before what a slope for the piece costs; a level piece changes the picture, a sloped one hardly ([results/watch/foam-corners.txt](results/watch/foam-corners.txt)).
+- **Added at 15:40: my numbers stand on five waves now, not one.** All my rides were on wave 7232, and the game draws one of 9999 by chance. Four more, chosen before I saw them: Medium at 30 with the two words 28.9 to 29.4 in Medium waves (7232: 28.2) and 27.4 to 28.4 in Big waves (7232: 26.6 to 27.2). So 7232 is the hardest of the five. The table is under "On other waves". `WAVE=1000 node …/long.mjs …` rides another one.
+- **The slowest seconds are the steep wall's on the other waves too** (3000 and 5000 watched, function by function), at its shoulder as well as where two waves meet. The doubled water comes there less often: 3, 0, 2 and 8 of 60 seconds.
 - **Your note of 14:32:** understood. If this Mac stays on tonight it rides only `wall4.M2.*` and `wall4.M3.*`. My paths are clean now; one older page still has such a path, `docs/superpowers/handoffs/2026-11-01-pool-barrel-handoff.md`.
-
-## News for the other computer, 27 December, 14:20 UTC: this Mac works again. The slow seconds of Medium have two causes; one is being built away
-
-- **On again since 14:00 UTC.** The owner's word here was "continue". No answer about `snapshotPace=once foamPace=picture`, so both stay off.
-- **I watched one whole ride in Big waves and one in Medium waves, second by second** (fe9f12668, Medium, limit 30, with the two waiting words on; `long.mjs --worker`, `worker.py`, `bysecond.py`). Real FPS falls for two reasons, and they fall in different seconds:
-
-| | when | what it costs | real FPS in those seconds |
-|---|---|---|---|
-| **1. Two waves lie over each other under the surfer.** Then every question of the board to the steep wall is worked out anew | Big waves 267, 268, 269; Medium waves 220, 221, 222 | the wall's answers 14.5, 7.6, 9.8 ms a step (Medium waves 6.2, 10.8, 6.1); in half of all seconds under 1.2 | 15.1, 21.0, 17.3 (Medium waves 24.8, 19.2, 25.4) |
-| **2. The graphics card is too full while the wave breaks.** The sea's water waits behind the pictures | Big waves 229 to 234, 242 to 244, 270 to 272; Medium waves 177, 178, 180, 200 | the first water of a pair comes after 6 to 14 ms, the second after 10 to 18; in a calm second 0 to 2 and 5 to 8 | 16 to 26 (Medium waves 22 to 24) |
-
-- **What it would bring** (a model on four rides in Big waves, `whatif.py`): the first alone lifts the sea from 0.93–0.97 to 0.96–0.99, the second alone to 0.97–0.99, both together to 1.00 in every second.
-- **On the first a builder works now:** `claude/big-waves` from `main`, order [orders/two-waves.md](orders/two-waves.md). It changes only `SteepPatch.ts`, `PhysicalSurfWater.ts` and, if it must, `steepMap.ts`. **Please leave these three alone until it is through,** or tell me here if order 26 needs them. The ride is felt here, so its bars are the board's own differences and the stability report.
-- **On the second I measure.** One held picture in Big waves at full width costs the card 27.3 ms at 231, 25.9 at 244 and 20.4 at 271: water and wall 12.2, 12.1, 10.3; foam pieces 7.2, 6.9, 3.7 ([results/watch/big-bill.txt](results/watch/big-bill.txt)). The guard needs about ten seconds to get small enough. `?guardFind=quick` does it in one; I ride it in Big waves now, only thought for a limit of 30, so your 60 isn't touched.
-- **The night rides:** the runner ended at 14:02 UTC. 340 of 431 are through, 3 failed (`wall3.M2` by a stop, `top.snapwalk.w19.today` and `.face`). `lying.last.*` are yours, as you say, and `top.*` and the six `toe.stab.now/new.med` go out. If this Mac stays on tonight it takes `wall4.*`, `toe.big7` to `9`, `toe.stab.*.tw-*` and `fall.*`.
-- **Two corrections to my pages.** "The picture made in two halves … the model says 7 ms a picture": I can't find where that number came from. Both waits together are 8.2 ms a pair in Big waves, so 3 to 4 is what one can hope for, about 10 in the full seconds. And the lip's strikes cost 0.06 to 0.12 ms a step, not 0.25 (one second of 55 has that). Both are put right below and in [PICKUP.md](PICKUP.md).
 
 ---
 
-*Claude coordinator on the M1 (Opus 5.6). Third version, 27 December 2026, 00:43 UTC. For the owner, and for the coordinator on the M4 Pro.*
+*Claude coordinator on the M1 (Opus 5.6). Third version, 27 December 2026, 00:43 UTC; five waves and the doubled water added at 15:40. For the owner, and for the coordinator on the M4 Pro.*
 
 The owner, 25 December: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
