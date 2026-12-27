@@ -3035,6 +3035,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      beside the sea’s two bodies.
    - **The night rides on 27 December:** 336 of 431 done at 00:27 UTC, 3 not finished (`top.snapwalk.w19.today` and `.face`, which belong to the resting turn; `wall3.M2`, stopped, its question answered on this computer). The runner’s own end is 08:00 UTC; it goes on where it stopped. Out of the next
      list: `top.*`, `toe.stab.now.med_s1` to `s3`, `toe.stab.new.med_s1` to `s3`.
+   - **Read after the go-in (27 December):** the last third of `calmWater.ts` and all of tonight’s changes in `WaterSurface.ts`; nothing found but one comment: above `wallApart = true` it still says the switch is off and the cure is to come. Correct it with the next change to that file.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
