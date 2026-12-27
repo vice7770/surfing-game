@@ -18104,3 +18104,30 @@ Said at 14:24 and told to the owner at 14:33: at the top our feet carry a third 
 - **What the clips can't show:** a push toward the beach lies along the line of sight. Ours has 0.2 to 0.4 body weights in all directions together from +0.1 to +0.4 s. Whether a real turn is loaded sideways there stays open; the raw table of the sensor study, or a clip filmed from the side of the wave, could tell.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 14:45 UTC; the bench's numbers added at 14:49
+
+## Claude (coordinator, orchestration), 2026-12-27, 15:58 UTC: the living body's last count, the start of a fall, and a rule of our own that slows the snap's legs
+
+**1. The living lying body, last count** (`claude/lying-body` 6ebf35b92 on e150d832e, so before the steep wall; 16 fresh seas, Medium and Big 21 to 28, five hands, the first turn 0.2 or 1 s after the stand; today's surfer > the living body)
+
+| | Big | Medium |
+| --- | --- | --- |
+| stands up, of 216 and 176 starts | 107 > 134 | 66 > 80 |
+| on their feet 5 s after the stand, all tries (4,320 and 3,520) | 1,146 > 1,514 | 564 > 579 |
+| down by 2 s where both stood (2,100 and 1,320 pairs) | 332 > 228 | 126 > 70 |
+| down by 5 s, the same pairs | 968 > 935 | 756 > 768 |
+
+The nose at 2 and 5 s stays within 1 degree. Every line holds on Big, also with nothing held, which failed on 25 December. On Medium the line on tries at 5 s is missed by 1 of 704 (L2 alone) and 4 of 704 (nothing held, stick for 1 s). Price: 0.17 ms a step lying against 0.16, half of today's while getting up. **With the owner:** film and question. At a yes it is joined with the owner's game and rides today's steep wall again before it goes in.
+
+**2. The start of a fall** (order 25, `claude/fall-start` 1f7ebbffa on fe9f12668, `?fallStart=slow`, off)
+
+The heap was the drawing's, not the physics'. Riding, the drawn body stands off the physics' body (the head 0.33 m higher in the middle fall); as the feet leave, the smoothing pulled it down onto the physics' body in 0.15 to 0.2 s and left out the board's own turn, 5 to 10 rad/s. Falls whose drawn head comes down more than 5 cm quicker than free fall in the first 0.3 s: 58 of 64 today, 15 with the switch, 57 with today's pace put back, 56 with only the board's turn counted in. In 10 of the 15 the physics' own head comes down as quickly. Ride and fall are the same to the bit. I read the code and looked at the film's own fall in the running game: today a heap at 0.1 s and through the board at 0.2 s; new, the surfer sinks with the board and slides off the tail. Left: the drawn head stands up to 0.44 m off the physics' one after 0.5 s, so a splash can sit beside the surfer; legs cut through the board as often as today; no fall with the nose under came up. **With the owner:** film and question.
+
+**3. Why the snap's push is weak: a lead, half tested** (order 26, step 3b, `claude/wall-turn` 68f96469c, bench)
+
+The builder read that the legs lengthen at exactly 0.59 m/s before the top in every ride. That is `projectionCatch` (compress-exit, 29 October): Compress let go, the legs lengthen no quicker than g·√(m/k), so that the feet never leave the board. In the timing report's first run 8 of 9 turns up the wave show the same 0.59 to 0.65. The clips' legs, read alike (hips to the deck point 0.38 from the tail, flat pictures, 20 to 30 percent error): 2.1, 1.2, 1.3 m/s (clip 52), 1.5 (clip 55) over the best quarter second.
+
+- **My prediction** was that without the rule the body's middle rises 0.7 to 1.0 m/s quicker. **It doesn't:** with the same hand numbers the legs reach 0.9 to 1.1 m/s and the middle rises 0.2 to 0.4 m/s quicker. So the rule holds a part of it, not the most.
+- Searched again with the rule lifted, entering the wall's foot 11 degrees toward the wave: a small snap lands (nose 49, half way up the wall, 45 below after 0.30 s, push 1.65 through the curve, stands 2.2 s). With the rule on, nothing found from there stands longer than 0.8 s. From `r2`'s own way lifting it brings nothing.
+- The rule stays for ordinary riding: without it 9 of 14 riders fell out of compressed low turns. The searches go on; the ruling waits for their table.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 15:58 UTC
