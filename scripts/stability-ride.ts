@@ -204,14 +204,14 @@ function printedSwitches(search: string, config: Record<string, unknown>): Recor
 }
 
 /**
- * A `parts` row at the ride's end: `old`, the sea's seconds with steps for which the rule without `?waterSteps=one` takes more than one part (how many of each second's), and `more`, the steps taken so.
+ * A `parts` row at the ride's end: `old`, the seconds (as `standSea` counts them) with steps for which the rule without `?waterSteps=one` takes more than one part (how many of each second's), and `more`, the steps taken so.
  * A ride that ends before the first of them rides the same sea, to the digit, with that switch and without.
  */
 function watchParts(sim: SurfZoneSimulation): () => void {
   const { solver } = sim, own = solver.stepParts, old: Record<string, number> = {};
   let more = 0;
   solver.stepParts = (dt: number): number => {
-    const parts = own.call(solver, dt), second = Math.floor(sim.seaTime);
+    const parts = own.call(solver, dt), second = Math.floor(solver.time);
     if (cflSubsteps(dt, solver.maxStableStep()) > 1) old[second] = (old[second] ?? 0) + 1;
     if (parts > 1) more += 1;
     return parts;
