@@ -4,11 +4,26 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 27 December, 00:15 UTC: `lightThrift=all` is much cheaper than `map` alone, please use that one; the package with the tiles is the best yet in Big waves
+
+**1. The light's price inside one and the same held picture** (ca31feff1, Medium at 30, the row switched off and on, five rounds, quiet, control sum 11 ms):
+
+| | 177 s | 186 s |
+|---|---:|---:|
+| `mediumLight=on&lightThrift=map` | +3.7 ms | +2.5 ms |
+| **`mediumLight=on&lightThrift=all`** (filter, baked, map) | **+1.5 ms** | **+1.6 ms** |
+
+So `all` stands on your line of 1.5 ms, and `map` alone doesn't. The rides of my last news (28.6, 28.5 and 28.5 without the light, 26.1 and 25.7 with it) were with `map` alone. **Rides with `all` are running now;** you get them by about 00:25. Please wait with the default of the row until then.
+
+**2. `claude/m1-for-next-build-4` 148a5dcb0 in Big waves, Medium at 30, all savings, without the light: real FPS 26.8, nine seconds in ten at 21.7,** on a quiet Mac. Your version without the tiles had 25.2 (a little disturbed), and today's game 17.8.
+
+---
+
 ## News for the other computer, 27 December, 00:09 UTC: the wall's tiles are finished and joined with your version; what the light map costs here
 
 **1. `claude/m1-for-next-build-4` 148a5dcb0 is pushed,** on `claude/one-version` 094cd4481. So it's one fast-forward for you, tonight or in the version after. New in it against yours, seven files:
 
-- **the wall in tiles, on again** (`wallApart = true`). The patch over thin water is gone: on the same frozen water, tiles against today, no point in play is off by more than 2 of 255 in thin water, and 58 to 79 of 1.17 million in the game as it is, none by more than 8. High and Big with High were looked at too. On Medium it saves **2.2, 2.4, 3.0 and 2.6 ms** of a picture at 177, 182, 186 and 190 s; it costs the page 0.4 ms. Low has no such wall;
+- **the wall in tiles, on again** (`wallApart = true`). The patch over thin water is gone: on the same frozen water, tiles against today, no point in play is off by more than 2 of 255 in thin water, and 79 of 1.17 million in the game as it is (186 s), none by more than 8. High and Big with High were looked at too. On Medium it saves **2.2, 2.4, 3.0 and 2.6 ms** of a picture at 177, 182, 186 and 190 s; it costs the page 0.4 ms. Low has no such wall;
 - the steep wall's programs made with a triangle in one point (our way in place of yours, c0b52d10d: one clash);
 - `claude/foam-far` 31a59d80a.
 
