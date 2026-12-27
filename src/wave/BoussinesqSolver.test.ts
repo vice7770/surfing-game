@@ -949,16 +949,54 @@ describe('the parts of a step (frictionByTerms)', () => {
     }
   });
 
-  it('keeps the old limit in a cell without the dispersive terms, and in the eight around it', () => {
-    const solvers = both();
-    // One cell's water runs faster than twice the long-wave speed: the terms are off there alone.
-    for (const solver of solvers) solver.qz[25 * solver.nx + 12] = 2.2 * Math.sqrt(GRAVITY * 7.9) * 7.9;
-    for (const row of [24, 25, 26]) expect(parts(solvers, 1.01, row)).toEqual([2, 2]);
-    expect(parts(solvers, 1.01, 27)).toEqual([2, 1]);
-    expect(parts(solvers, 1.01, 23)).toEqual([2, 1]);
-    // And everywhere in a sea without those terms.
+  it('lets a cell without the dispersive terms, and the eight around it, do what its own water leaves of 0.85, and at least the old limit', () => {
+    const solvers = both(), c = Math.sqrt(GRAVITY * 7.9), row = 25;
+    // One cell's water runs across shore faster than twice the long-wave speed: the terms are off there alone.
+    for (const solver of solvers) solver.qz[row * solver.nx + 12] = 2.2 * c * 7.9;
+    /** The share of the old limit at which Courant x + Courant z + 2 x the friction number is 0.85 in still water with the current `speed` across shore. */
+    const share = (speed: number) => (0.85 - (c / 1 + (speed + c) / 3.9) * STEP) / 2 / 0.2;
+    const still = share(0), fast = share(2.2 * c);
+    expect(still).toBeGreaterThan(1.5);
+    expect(fast).toBeGreaterThan(1.05);
+    for (const [near, most] of [[row, fast], [row - 1, still], [row + 1, still]]) {
+      expect(parts(solvers, 0.99 * most, near)).toEqual([2, 1]);
+      expect(parts(solvers, 1.01 * most, near)).toEqual([2, 2]);
+    }
+    expect(parts(solvers, 2.5, row + 2)).toEqual([3, 1]);
+    // Water so fast that nothing is left of the 0.85: the old limit.
+    for (const solver of solvers) solver.qx[row * solver.nx + 12] = 18 * 7.9;
+    expect(parts(solvers, 0.99, row)).toEqual([1, 1]);
+    expect(parts(solvers, 1.01, row)).toEqual([2, 2]);
+    // A sea without those terms has them nowhere.
     const flat = new BoussinesqSolver({ nx: 24, xMin: 0, dx: 1, zEdges: uniformEdges(0, 195, 50), xBoundary: 'periodic' }, () => 7.9, { dispersion: false, breaking: { onset: 0.35 }, frictionByTerms: true });
-    expect(parts([flat], 1.01)).toEqual([2]);
+    expect(parts([flat], 0.99 * still)).toEqual([1]);
+    expect(parts([flat], 1.01 * still)).toEqual([2]);
+  });
+
+  it('reads which cells have the terms as the step itself does, at a dry shore, at open and at periodic edges', () => {
+    for (const xBoundary of ['open', 'periodic'] as const) {
+      const depth = (x: number, z: number) => 6 - z / 9 + 0.7 * Math.sin(x / 3);
+      const solver = new BoussinesqSolver({ nx: 22, xMin: 0, dx: 1, zEdges: uniformEdges(0, 70, 60), xBoundary }, depth, { breaking: { onset: 0.35 } });
+      let chance = 3;
+      const random = () => (chance = (Math.imul(chance, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+      for (let i = 0; i < solver.h.length; i += 1) {
+        // Here and there a high crest, a drained trough, a bare cell and water that runs too fast.
+        if (random() < 0.02) solver.h[i] *= 1 + 1.2 * random();
+        else if (random() < 0.02) solver.h[i] *= 0.3 * random();
+        else if (random() < 0.01) solver.h[i] = 0;
+        solver.qx[i] = solver.h[i] * (random() < 0.02 ? 30 : 1) * (random() - 0.5);
+      }
+      const inner = solver as unknown as { updateMask(): void; disperses(ix: number, iz: number): boolean };
+      inner.updateMask();
+      let on = 0;
+      for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
+        const mask = solver.mask[iz * solver.nx + ix];
+        on += mask;
+        expect(inner.disperses(ix, iz), `${xBoundary} ${ix}, ${iz}`).toBe(mask === 1);
+      }
+      expect(on).toBeGreaterThan(100);
+      expect(on).toBeLessThan(solver.h.length - 100);
+    }
   });
 
   it('keeps its parts where the water\'s own speed asks for them, and never takes more than before', () => {

@@ -149,16 +149,17 @@ export const HELD_ONSET = 20;
 export const HELD_JOIN = 100;
 /** The eddy viscosity never exceeds this share of H √(gH): a mixing length of the depth at the long-wave speed. */
 const MAX_EDDY = 0.3;
-/**
- * The most the eddy viscosity may do in one explicit step: viscosity × step / (finest cell)². A cell without the dispersive terms bears (1 − Courant along x − Courant along z) / 2 before the
- * shortest ripple grows, 0.26 to 0.37 in water 4 to 8 m deep at up to 9 m/s (measured with this solver, docs/research/m1-30fps-2026-12-25/ONE-WATER.md).
- */
+/** The most the eddy viscosity may do in one explicit step, whatever the water: its friction number, viscosity × step / (finest cell)². */
 const FRICTION_LIMIT = 0.2;
 /**
- * With `frictionByTerms`, the friction of a cell with the dispersive terms, and all eight around it with them, counts by this share, so it may do 0.8. Those terms carry the water's inertia over to
- * its neighbours: the shortest ripple along the flow is held back by 1 + 4 (B + ⅓) (depth / cell)², and what they do not reach, the flow's shear, bears 4 − Courant.
+ * With `frictionByTerms`, by what a cell bears (both measured with this solver on small patches, docs/research/m1-30fps-2026-12-25/ONE-WATER.md):
+ * - Amid cells with the dispersive terms the friction number may be 0.8. Those terms carry the water's inertia over to its neighbours: the shortest ripple along the flow is held back by
+ *   1 + 4 (B + ⅓) (depth / cell)², and what they do not reach, the flow's shear, grows from about 3.5 on.
+ * - Any other cell's shortest ripple is multiplied by 1 − 2 (Courant x + Courant z) − 4 × friction a step, and grows where Courant x + Courant z + 2 × friction passes 1 (0.96 to 1.01 measured):
+ *   it may be 0.85. The old limit let as much through in fast water.
  */
-const DISPERSED_FRICTION = 0.25;
+const DISPERSED_FRICTION = 0.8;
+const BARE_SUM = 0.85;
 
 /** Solve a tridiagonal system in place (Thomas): lower a, diagonal b, upper c, right side r → solution in r. */
 function thomas(a: Float64Array, b: Float64Array, c: Float64Array, r: Float64Array, scratch: Float64Array, n: number): void {
@@ -198,6 +199,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   readonly viscosity: Float64Array;
   /** Multiplies the breaking onset; the local wind shifts it (plan Q23). */
   onsetScale = 1;
+  /** `amidDispersive`'s memory within one step: 0 not read yet, 1 with the terms, 2 without. */
+  private termsRead?: Uint8Array;
   /** A step's parts are counted by each cell's friction and dispersive terms, not by the largest friction alone (`stepParts`). */
   readonly frictionByTerms: boolean;
   private readonly kennedy?: Required<Omit<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>> & Pick<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>;
@@ -590,34 +593,76 @@ export class BoussinesqSolver extends ShallowWaterSolver {
 
   /** The CFL step, and for breaking water the explicit eddy viscosity's limit. */
   override maxStableStep(): number {
-    return this.stableStep(this.viscosityPeak);
+    return this.withFriction(super.maxStableStep(), this.viscosityPeak);
   }
 
-  /** The CFL step, and the explicit step's limit (`FRICTION_LIMIT`) for an eddy viscosity of `viscosity`, m²/s. */
-  private stableStep(viscosity: number): number {
-    const step = super.maxStableStep();
+  /** The CFL step `step`, or the explicit step's limit (`FRICTION_LIMIT`) for an eddy viscosity of `viscosity`, m²/s, where that is shorter. */
+  private withFriction(step: number, viscosity: number): number {
     return viscosity > 0 ? Math.min(step, (FRICTION_LIMIT * this.finest * this.finest) / viscosity) : step;
   }
 
   /**
-   * With `frictionByTerms` (`?waterSteps=one`, 2026-12-27) the friction of water amid dispersive water counts by `DISPERSED_FRICTION`, so a step in two parts today may stay in one; none gets more
-   * parts than today, and one that needs none keeps its digits. In Big waves white water over 5.5 m deep reaches the limit, all of it dispersive, and so does the row beside the tank's seaward
-   * wall while a trough's water streams away from it: either had the whole sea worked out twice.
+   * With `frictionByTerms` (`?waterSteps=one`, 2026-12-27) the friction's limit is each white cell's own (`frictionStep`), so a step in two parts today may stay in one; none gets more parts than
+   * today, and one that needs none keeps its digits. In Big waves white water over 5.5 m deep passes the old limit, and so does the row beside the tank's seaward wall while a trough's water
+   * streams away from it; nearly all of it has the dispersive terms, and either had the whole sea worked out twice.
    */
   override stepParts(dt: number): number {
-    const parts = super.stepParts(dt);
-    return parts > 1 && this.frictionByTerms ? Math.min(parts, cflSubsteps(dt, this.stableStep(this.countedViscosity()))) : parts;
+    const flow = super.maxStableStep(), parts = cflSubsteps(dt, this.withFriction(flow, this.viscosityPeak));
+    return parts > 1 && this.frictionByTerms ? cflSubsteps(dt, Math.min(flow, this.frictionStep(dt))) : parts;
   }
 
-  /** The largest eddy viscosity as the coming step will meet it, m²/s: that of cells amid dispersive ones by `DISPERSED_FRICTION`. */
-  private countedViscosity(): number {
-    const { viscosity, mask, f1: alongX, f2: amid } = this;
-    this.updateMask();
-    this.erodeX(mask, alongX, 1);
-    this.erodeZ(alongX, amid, 1);
-    let peak = 0;
-    for (let i = 0; i < viscosity.length; i += 1) peak = Math.max(peak, amid[i] > 0 ? DISPERSED_FRICTION * viscosity[i] : viscosity[i]);
-    return peak;
+  /** The longest step up to `dt` that every cell's friction bears by its own limit (`DISPERSED_FRICTION`, `BARE_SUM`; at least the old one), s. */
+  private frictionStep(dt: number): number {
+    const { viscosity } = this, cells = viscosity.length, borne = FRICTION_LIMIT * this.finest * this.finest;
+    this.refreshStillDepth();
+    (this.termsRead ??= new Uint8Array(cells)).fill(0);
+    let step = dt, most = borne / step;
+    for (let i = 0; i < cells; i += 1) {
+      if (!(viscosity[i] > most)) continue;
+      step = Math.min(step, this.frictionStepIn(i));
+      most = borne / step;
+    }
+    return step;
+  }
+
+  /** The longest step the friction of cell `i` bears, s. */
+  private frictionStepIn(i: number): number {
+    const { h, qx, qz, nx, dx, dz, dryDepth } = this, ix = i % nx, iz = (i - ix) / nx, spread = this.viscosity[i] / (this.finest * this.finest);
+    if (this.amidDispersive(ix, iz)) return DISPERSED_FRICTION / spread;
+    const depth = Math.max(h[i], dryDepth), c = Math.sqrt(this.gravity * depth);
+    return Math.max(FRICTION_LIMIT / spread, BARE_SUM / ((Math.abs(qx[i]) / depth + c) / dx + (Math.abs(qz[i]) / depth + c) / dz[iz] + 2 * spread));
+  }
+
+  /** Whether the coming step gives cell (`ix`, `iz`) and the eight around it the dispersive terms: each cell read once (`termsRead`), a white patch's cells share their neighbours. */
+  private amidDispersive(ix: number, iz: number): boolean {
+    const read = this.termsRead!;
+    for (let k = -1; k <= 1; k += 1) for (let j = -1; j <= 1; j += 1) {
+      const x = this.columnAt(ix + j), z = this.rowAt(iz + k), i = z * this.nx + x;
+      if (read[i] === 0) read[i] = this.disperses(x, z) ? 1 : 2;
+      if (read[i] === 2) return false;
+    }
+    return true;
+  }
+
+  /** `updateMask`'s rule for the one cell (`ix`, `iz`). */
+  private disperses(ix: number, iz: number): boolean {
+    const { h, qx, qz, still, plungeHold, gravity, nx } = this, i = iz * nx + ix;
+    if (!this.dispersive || plungeHold[i] > 0 || !(Math.abs(h[i] - still[i]) <= SWITCH_RATIO * still[i])) return false;
+    if (!(qx[i] * qx[i] + qz[i] * qz[i] <= SWITCH_FROUDE * SWITCH_FROUDE * gravity * h[i] * h[i] * h[i])) return false;
+    const wet = (x: number, z: number): boolean => { const j = this.rowAt(z) * nx + this.columnAt(x); return h[j] > DISPERSIVE_DEPTH && still[j] > DISPERSIVE_DEPTH; };
+    for (let k = -2; k <= 2; k += 1) if (!wet(ix + k, iz) || !wet(ix, iz + k)) return false;
+    return wet(ix - 1, iz - 1) && wet(ix + 1, iz - 1) && wet(ix - 1, iz + 1) && wet(ix + 1, iz + 1);
+  }
+
+  /** The column or row a stencil reads where it reaches past the edge: clamped, a column wrapped where the shore is periodic. */
+  private columnAt(ix: number): number {
+    const { nx } = this;
+    if (ix >= 0 && ix < nx) return ix;
+    return this.xBoundary === PERIODIC ? (ix + nx) % nx : ix < 0 ? 0 : nx - 1;
+  }
+
+  private rowAt(iz: number): number {
+    return Math.max(0, Math.min(this.nz - 1, iz));
   }
 
   /**
