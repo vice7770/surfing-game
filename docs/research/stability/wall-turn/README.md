@@ -841,7 +841,7 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 | 0.4 | 0.00 | 1.05 | 0.00 | 4.9 | 0.7 | - |
 
 - **The landing search brought nothing** (3,414 rides): the numbers after the turn can't bring a board back that is in the air at 0.22 s (0.32 s became 0.35), and the last step, free to change everything, gave the turn up (nose 35).
-- **`N-a2` keeps the board on the water.** It is the cheapest of the five. Its body climbs as the clips' do (1.9, 2.3, 2.3, 2.1, 1.4, 0.7, 0.0 m/s in tenths of a second from 0.2 s before the highest nose to 0.4 s after it), the board stays within 0.2 m of the water until after 0.5 s and the feet carry 1.23 to 0.46 body weights from 0.1 to 0.4 s. Its fault comes earlier: from 0.07 to 0.20 s after the highest nose the balance is past the game's fall, with the body leaning 87 degrees and the deck at 94. Ridden on past that, the nose is 48 below at 0.40 s.
+- **`N-a2` keeps the board on the water.** It is the cheapest of the five. Its body climbs as the clips' do (1.9, 2.3, 2.3, 2.1, 1.4, 0.7, 0.0 m/s in tenths of a second from 0.2 s before the highest nose to 0.4 s after it), the board stays within 0.2 m of the water until after 0.5 s and the feet carry 1.23 to 0.46 body weights from 0.1 to 0.4 s. Its fault comes earlier: from 0.15 to 0.18 s after the highest nose the body is past the game's fall test, leaning 87 degrees with the deck at 91 (corrected, see "Is the fall in the turn a real one?" below). Ridden on past that, the nose is 48 below at 0.40 s.
 
 | `N-a2`, s from the highest nose, ridden on past the fall | balance left | board over the water, m | on the feet, body weights | body up, m/s | lean, deg | deck, deg |
 | --: | --: | --: | --: | --: | --: | --: |
@@ -855,6 +855,33 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 - **A banked board turns as well.** In `N-a3` the bottom is lifted 12 to 22 degrees off the face toward the leading rail, and the feet turn the nose 48 degrees in 0.2 s. In `G2-all` it lies flat (0 and 0 at the highest nose and 0.1 s after), then the leading rail is pressed in (-12 and -27), and the nose goes 54 degrees in the same time. Load at 0, 0.1, 0.2 and 0.3 s: 1.89, 0.85, 0.34, 0.00 against 1.68, 1.26, 1.36, 0.86. One ride each; whether the bank helps to throw the board off isn't told apart from the empty feet.
 - **The rule for Compress let go:** `G2-all` is the same ride with the rule on. `N-a3` needs it lifted: with it the nose is highest at 57 at 0.75, but 45 below comes only after 1.12 s.
 - **Corrected: E's strongest first ride was no ride.** When a ride later goes over the crest, my reading wrote that over an earlier fall. In E's 50 degrees at 0.53 the game lets go 0.25 s before the highest nose, and in `N-b`, searched from it, 0.32 s before. The told line now says when the game first lets go. E's two other rides, the turns searched from G and `N-a3` hold through what was told of them; F's one ride and the first ride stored from G, which were told as no turns, let go before the highest nose as well. A to D weren't read again; they don't count for other reasons.
+
+#### Is the fall in the turn a real one? (27 December, 22:50 UTC)
+
+`N-a2` was ridden once more with the game's fall test asked again at every step with other readings of the force that board and body feel together (`margin.ts`; bench, kept piece of sea, no table). The margin is 1 in the middle and 0 at the last place that the hips can still catch; under 0 the body falls. Told is the worst step of each tick, always across the board.
+
+| s from the highest nose | on the feet, body weights | margin as the game reads it | with the force of that tick | with the true mean force of the next 0.15 s | past the last place by the true force, cm | pressure across the sole, cm of 13 | grip used | knees used |
+| --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| -0.05 | 1.5 to 1.7 | -0.17 | -0.34 | **-0.32** | 11 | 12 | 0.49 | 0.69 |
+| -0.02 | 1.4 | 0.07 | -0.11 | -0.11 | 4 | 12 | 0.52 | 0.61 |
+| 0.00 | 1.4 | 0.15 | -0.02 | -0.04 | 2 | 12 | 0.54 | 0.61 |
+| 0.05 | 1.2 | 0.37 | 0.17 | 0.14 | - | 13 | 0.57 | 0.57 |
+| 0.10 | 1.1 | 0.37 | 0.18 | 0.21 | - | 11 | 0.56 | 0.50 |
+| 0.13 | 0.9 to 1.0 | 0.10 | 0.03 | 0.16 | - | 4 | 0.47 | 0.45 |
+| 0.15 | 0.8 to 0.9 | **-0.12, falls** | -0.05 | 0.00 | 0 | -6 | 0.28 | 0.41 |
+| 0.16 | 0.8 | **-0.14, falls** | 0.19 | -0.02 | 1 | -13 | 0.10 | 0.36 |
+| 0.18 | 0.8 to 0.9 | **-0.07, falls** | 0.39 | 0.07 | - | -12 | 0.12 | 0.39 |
+| 0.20 | 0.8 to 0.9 | 0.23 | 0.66 | 0.37 | - | -12 | 0.15 | 0.39 |
+| 0.25 | 0.5 | 0.69 | 0.21 | 0.38 | - | -13 | 0.27 | 0.23 |
+| 0.28 | 0.4 | 0.34 | -0.52 | **-0.12, falls** | 4 | -13 | 0.48 | 0.18 |
+| 0.31 | 0.5 | 0.25 | -0.75 | **-0.20, falls** | 6 | -13 | 0.52 | 0.22 |
+| 0.35 | 0.6 | 0.49 | -0.31 | 0.08 | - | -12 | 0.54 | 0.27 |
+
+- **It is no false alarm by the line written before** (0.1 or more in every loaded tick): the true force gives -0.32 at the least. The game's test stays the only judge.
+- **At the let-go itself (0.15 to 0.18 s) the game is about 0.1 too strict,** and the surfer truly stands on the edge: 0.00, -0.02, 0.07.
+- **0.1 s later the game is too mild.** It reads 0.25 to 0.34 where the true force says a fall by 4 to 6 cm. The felt force it reads is still 10 to 11 m/s2 then, the true one is 6.5.
+- **The soles can do what they do:** the pressure stays inside the feet and nothing was cut for grip or knees. But it stands at the sole's edge most of the time, first at one (until 0.10 s), then at the other (from 0.16 s on; from 0.23 s in 12 to 14 of 16 steps). The feet have nothing left to steady the body with.
+- **Corrected:** I had told the balance left as 0 from 0.07 to 0.20 s after the highest nose and called all of it the fall. That figure is the least of five limits. Until 0.13 s it is 0 because the deck stands near 90 degrees (posture), which ends no ride; the fall test itself is past its edge only from 0.15 to 0.18 s. `physics.ts` now names the limit.
 
 **F's search ended after its turn stage** (1,786 rides, 20:47 UTC): no turn. The best ride has the nose at 14 degrees at 0.20 of the wall, never comes 45 below, the middle is 0.46 m in the water, the feet carry nothing through it (0.03 body weights x s), and it goes over the crest at 1.13 s. Its cost stayed at 907, G's stood at 85 after the same stage. By the line written before it the 2,800 rides for a landing were left out. An upright surfer alone is not enough: the crest comes at F's with 6 to 7.5 m/s, at G's with 3.4 to 5.
 
@@ -895,5 +922,6 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `physics.ts`: the body's middle as a thrown thing, tick by tick: heights, speeds, the load on the feet, the way the nose points beside the way the body goes, and how much of the body's change of speed the feet gave.
 - `faster.ts`: a stored ride once more, also with more speed at its start (`MORE`) or with the legs' rules lifted (`LETGO`), and one line of what came of it: push before the top as a clip is read and tick by tick, climb, load, legs, landing. `into.ts`: another speed, another way or other legs from the wall's foot on (`Enter.as`, `Enter.free` in `wholeRide.ts`): a grid of places, then many tries in steps, or on from a stored ride (`begin`). Its jobs are in `jobs/into-*.json`.
 - For a real surfer's own entry (27 December): `chainKeep.ts` rides a plain hand from the usual start in the running sea and writes down the sea around the surfer and, with `carry.ts`, the surfer whole, to the last digit; `chainCheck.ts` sets them down again and compares tick by tick (`FIND=1` first: which wall is theirs). With `WHO=<that file>` a job of `into.ts` with `who: 1` begins there: the body's numbers take over at a tick of the job. `TAKE` in `chainKeep.ts` rides a found one in the running sea.
+- `margin.ts`: the game's fall test asked again with other readings of the felt force, and what the soles do. `near.ts`: ten neighbours of a found ride.
 - `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): a set of rides with their answers, and practice that says which is taken from where. `gather` finds more rides, `practice` makes the choice, `which` tells whether a ride is missing or the wrong one taken, `learn` and `tune` change one ride for many starts at once. `jobs/gate-rule.json` builds the gate's rule again from `rides/gate-rides.jsonl`, `jobs/gate-gather.json` looks for more rides.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.

@@ -386,6 +386,8 @@ export interface Told {
   safer?: number;
   /** A fall doesn't end the ride: the surfer stays on and it is only written down. */
   soft?: boolean;
+  /** A ride that is lost as `costOf` counts it (`Care.first`) ends 1.05 s after its highest nose: nothing later is counted. */
+  quit?: boolean;
   /** How much louder each number's answers are than in the table, at knots `every` ticks apart from its row `from` on; between two knots by a line, after the last as there, before the first as in the table. The same all through a stretch (`louder`). */
   loud?: Loud;
   /** What is off is looked at once a stretch and the answer stays through it, as the rules were measured; else it is looked at anew every tick. */
@@ -418,7 +420,7 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
       T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); if (told.foresee && ahead) y += ahead[i]; else { const x = told.loud ? loudAt(told.loud, i, j * T.hold) : 1; for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * x * dx[l]; } const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); put[p] = to; numbers![p]!.push(to); });
     } else for (const p of Object.keys(put) as Part[]) delete put[p];
     b.step(seen, rows.length * Y); if (b.fell()) { lets ??= { t: run.time, why: b.fell() }; fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
-    if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2 && (told.stay !== undefined || LATE === undefined || s.t > at + LATE + 0.1 || rows.slice(-7).every((q) => q.pitch < -21))) break;
+    if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (told.quit && rows.length % 6 === 0 && s.t > at + 1.05) { const l = lostAt(seen, rows.length); if (l >= 0 && l + 12 <= rows.length) break; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2 && (told.stay !== undefined || LATE === undefined || s.t > at + LATE + 0.1 || rows.slice(-7).every((q) => q.pitch < -21))) break;
   }
   return { rows, fell, why, numbers, row, seen, downs: b.downs(), ...(lets ? { lets } : {}) };
 }
