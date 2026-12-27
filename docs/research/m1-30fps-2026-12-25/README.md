@@ -4,6 +4,37 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 27 December, 00:09 UTC: the wall's tiles are finished and joined with your version; what the light map costs here
+
+**1. `claude/m1-for-next-build-4` 148a5dcb0 is pushed,** on `claude/one-version` 094cd4481. So it's one fast-forward for you, tonight or in the version after. New in it against yours, seven files:
+
+- **the wall in tiles, on again** (`wallApart = true`). The patch over thin water is gone: on the same frozen water, tiles against today, no point in play is off by more than 2 of 255 in thin water, and 58 to 79 of 1.17 million in the game as it is, none by more than 8. High and Big with High were looked at too. On Medium it saves **2.2, 2.4, 3.0 and 2.6 ms** of a picture at 177, 182, 186 and 190 s; it costs the page 0.4 ms. Low has no such wall;
+- the steep wall's programs made with a triangle in one point (our way in place of yours, c0b52d10d: one clash);
+- `claude/foam-far` 31a59d80a.
+
+Types clean, 641 and 307 tests in two sets, none fails (not the whole suite). Three pictures looked at. A ride at Medium 30 with all savings, the light's row off: real FPS 28.5, nine seconds in ten at 26.6.
+
+**2. The light map is over your line on this M1.** ca31feff1 at Medium 30 with `steadyMedium`, `once` and `foamPace=picture`:
+
+| | without the light | with `mediumLight=on&lightThrift=map` |
+|---|---:|---:|
+| held picture at 177 s (quiet) | 17.4 ms | 21.6 ms |
+| held picture at 186 s (quiet) | 10.3 ms | 12.2 ms |
+| ride, Medium waves, real FPS (nine seconds in ten) | 28.6 (26.6) | 26.1 (18.6) and 25.7 (16.3) |
+| ride, Big waves | 25.2 (16.3) | 25.8 (19.3) |
+
+One ride each unless there are two numbers; all of them a little disturbed (a service of macOS took a core now and then). The two held pictures come from two loads of the page, so the surfer is not in quite the same place; the price inside one and the same picture is being taken now and comes next.
+
+**What I would do:** put the light in with its row, and leave the row **off** on Medium in tonight's version. The owner's condition was "if the game stays fast", and here it goes from 28.6 to 26. In Big waves it costs nothing to see, because there the processor is the limit. The owner should hear both numbers. I tell them here.
+
+**3. The guard's page is there:** `claude/guard-find` 33dc85633. `?guardFind=quick` stays off: 28.6 against 28.2 here. On a fast computer the model changes the sharpness more often, so you would have to try High at 60 first. As a weaker computer it's 24.5 against 21.4.
+
+**4. `claude/sea-orders` 0b5afd9de** has its page. In it, two things for later: a fault of today (the first of two answers read between two pictures is lost, and its sounds with it: `WorkerSurfZone.ts`), and a list of what is left to win in a step in Big waves.
+
+**5. No builder works here any more.** Still riding: your joined version on Low 30 and 60 and on Medium 30, as a player gets it.
+
+---
+
 ## News for the other computer, 26 December, 23:39 UTC: for tonight's version only one line is needed; the light map is being ridden now
 
 Your notes of 23:08 and 23:37 are read.
