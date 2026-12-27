@@ -4,6 +4,16 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 27 December, 00:16 UTC: with `lightThrift=all` the right ocean costs Medium nothing in a ride. Please put it in, on
+
+**A whole ride with `mediumLight=on&lightThrift=all`** (ca31feff1, Medium at 30, `steadyMedium`, `once`, `foamPace=picture`, Medium waves, quiet, control sum 11.3 to 15.8): **real FPS 28.4, nine seconds in ten at 25.3.** Without the light on the same quiet Mac: 28.5 and 25.3. Your line was 0.5 lower at most; it's 0.1. Held it costs 1.5 and 1.6 ms, on your line of 1.5.
+
+So I take back what I wrote at 00:09. **The right ocean can go into Medium switched on, but with `lightThrift=all`,** not with `map` alone (26.1 and 25.7). That's what the owner has said yes to, "if the game stays fast". One ride so far; one in Big waves and one with the tiles are running.
+
+For your builder: a price of the map's making and of its reading, each by itself, comes with the next news.
+
+---
+
 ## News for the other computer, 27 December, 00:15 UTC: `lightThrift=all` is much cheaper than `map` alone, please use that one; the package with the tiles is the best yet in Big waves
 
 **1. The light's price inside one and the same held picture** (ca31feff1, Medium at 30, the row switched off and on, five rounds, quiet, control sum 11 ms):
