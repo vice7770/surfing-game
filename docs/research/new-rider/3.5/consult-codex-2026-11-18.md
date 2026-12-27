@@ -18080,3 +18080,26 @@ So the top turn's pace is no longer what is behind. The speed over the ground is
 **Known limit of these numbers:** one snap ride on one wave stands beside means of many turns; the sensor study's turns begin and end where its tracker says; the clips' own reads are still coming. Whatever comes of the timing table replaces what is said here.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 14:24 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 14:47 UTC: correction: weightless at the top is real; what our snap lacks is the push before it
+
+Said at 14:24 and told to the owner at 14:33: at the top our feet carry a third of the weight, so the board spins under a floating body, and that is why it looks unreal. **The first half is measured, the second is wrong.** Read the same way, two real turns are just as light there.
+
+**How it was read.** The body's middle (60 % hips, 40 % head) against a line in the picture that holds still (clip 55 the horizon, clip 53 a far point of the sea with the camera's shift taken out), a curve through ±0.18 s, 1 + the upward acceleration over g. The slow clips' clock comes from falling drops, fitted again by me at 400 px a metre: clip 53 4.98 times (18 drops), clip 54 4.90 (13); clip 55 repeats its first showing exactly 4 times slower, and the same method gives 4.28 for it, so it reads up to 7 % high. 53 and 54 are taken as 5.0. Error of the push about ±0.25 body weights.
+
+| s from the highest nose | -0.4 | -0.3 | -0.2 | -0.1 | 0 | +0.1 | +0.2 | +0.3 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| clip 53 | 1.7 | 1.7 | 1.4 | 0.75 | 0.7 | 0.3 | -0.1 | |
+| clip 55 | 1.6 | 1.8 | 1.5 | 0.8 | 0.8 | 0.6 | 0.1 | 0.0 |
+| our `fast1` | 1.4 | 1.2 | 1.1 | 1.1 | 0.7 | 0.3 | 0.1 | 0.1 |
+| our `r2` | 1.3 | 1.2 | 1.1 | 1.0 | 0.7 | 0.3 | 0.15 | 0.15 |
+
+**Seconds from the highest nose, seven real turns:** lowest point -0.58, -0.88, -0.58, unseen (clip 52), -0.54 (53), -0.70 (54), -0.50 (55); ours -1.33. Legs longest -0.21, -0.17, -0.17, -0.17, -0.19, -0.20, -0.24; ours +0.08. Nose 45 below +0.29, +0.21, stops level at +0.38, +0.25, +0.27, +0.28, +0.57; ours +0.32, all as the beach sees it.
+
+**What follows**
+
+- The turn at the top is quick enough and as light as a real one. The way up takes twice as long, because the feet push with 1.2 body weights where real surfers push with 1.7 to 1.8, and because no low turn comes before it.
+- My demand of 14:13 to the snap's builder, one body weight or more all the way round the top, is taken back: real turns don't meet it as far as the clips can show. Judged from now on: the push from 0.4 to 0.2 s before the highest nose (1.5 or more; real 1.68 and 1.71 in the mean), lowest point to highest nose in 0.9 s or less, hips rising with 3 m/s or more (real 3.0 and 3.5).
+- **What the clips can't show:** a push toward the beach lies along the line of sight. Ours has 0.2 to 0.4 body weights in all directions together from +0.1 to +0.4 s. Whether a real turn is loaded sideways there stays open; the raw table of the sensor study, or a clip filmed from the side of the wave, could tell.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 14:47 UTC
