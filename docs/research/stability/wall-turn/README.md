@@ -694,7 +694,7 @@ All on the bench: the kept piece of Big 1, wave 7, the numbers alone (no table),
 
 Until here every found snap began with a speed, a way and a place set by hand. Here a plain hand rides from the usual start, comes back to the wall after a second low turn, and the computer takes the body over just before the wall, as the surfer comes. All on the bench: today's game, the sea round the surfer kept tick by tick, the numbers alone (no table), the legs' rule for Compress let go lifted, no push of the surfer on the water, and from the take-over on the bench's board readings (`reads`), which the game does not have. One wave each.
 
-**The control holds.** The surfer is written down whole at the beginning of the piece and set down in another program: with the hand alone they ride exactly the ride of the running sea (0.000000 cm and 0.000003 degrees until the fall, the fall in the same tick) in A, B, C and D. Against the coordinator's stored rides A, B and C are at most 0.01 cm off (the stored rows' rounding), D 2.3 cm (its second push begins at the same tick; the rest is not explained, and is allowed by the line of 18:56 UTC).
+**The control holds.** The surfer is written down whole at the beginning of the piece and set down in another program: with the hand alone they ride exactly the ride of the running sea (0.000000 cm and 0.000003 degrees until the fall, the fall in the same tick) in A, B, C and D. Against the coordinator's stored rides A, B and C are at most 0.01 cm off (the stored rows' rounding), D 2.3 cm (its second push begins at the same tick; the rest is not explained, and is allowed by the line of 18:56 UTC). E, F and G are exact against their own sea as well (0.000000 cm). Against the coordinator's stored rides E is up to 20 cm off (it falls 0.08 s later), F up to 23 cm and G up to 13 cm. In F and G the way differs by about 1 degree from the start of the piece on, as much as one tick at the let-go of the second push makes. That let-go lies before the piece, so this is worked out and not seen. The coordinator took F and G as they are; for E it was found only afterwards.
 
 | Entry | Sea, wave | Hand | Back at the wall | The wall above the board on the way up, deg | Falls without a snap |
 | --- | --- | --- | --- | --- | --- |
@@ -702,6 +702,9 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 | B | Big 1, 7 | `f-0-60-b>6.0-l-20` | 8.7 s, 9.0 m/s | 32 to 41 | 8.82 s |
 | C | Big 2, 6 | `f-0-60-d>6.0-r-20` | 8.8 s, 8.3 m/s | 37 to 40 | 8.93 s |
 | D | Big 2, 6 | `f-0-55-b>6.4-l10` | 9.8 s, 8.2 m/s | 65 to 74 | 10.03 s |
+| E | Big 2, 6 | `f-0-60-b>5.5-r10` | 8.8 s, 9.2 m/s, 38 deg toward the beach | 53 to 67 | 9.20 s |
+| F | Big 2, 6 | `f-0-55-b>6.8-l-40` | 9.9 s, 7.7 m/s, along | 68 to 78 | 10.45 s |
+| G | Big 2, 6 | `f-0-56-b>6.4-l-50` | 9.7 s, 8.2 m/s, 21 deg toward the beach | 71 to 77 | 10.55 s |
 | for comparison: `land1`, `eown-lands`, `r2` | Big 1, 7 | set by hand | - | 64 to 73 | - |
 
 **What the searches found** (4,832 rides each; the lines are those of LINE.md, the clips' values are means of the five turns read there):
@@ -722,6 +725,19 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 - **The push that is needed** is the speed at which the crest comes at the middle, 4.5 m before it, over 1.6 g times the sine of the wall's steepest slope 0.2 to 0.7 s later: 0.46 s in `land0` and `land1`, 0.21 to 0.26 s in the slower entries that land; 0.56 s in C, 0.83 s in B. How high the run would carry the surfer by itself, over the wall's height: 1.13 in `land0` and `land1`, 0.26 to 0.37 in the slow ones, 0.67 in C, 1.38 in B. What lands needs 0.46 s or less. Few rides, all of the landed ones on one wave.
 - **A, B and C are not on the steep part of the wall at all.** It gets steep a second after they are up, or beside them.
 - **D is on it, and still no turn, because of how the surfer comes.** `land1`'s own numbers, laid on D's surfer at the same distance to the crest (and seven more moments, and the numbers of `eown-lands`, `mon2` and `land0`: eleven rides), tip them over to the inside: the lean goes from 45 to 85 degrees in 0.35 s, the feet are empty 0.3 s after the take-over, and the chest is in the water before the board climbs. D's surfer is still in the second push, deck 40 to 46 degrees over, body leaning 43 toward the wave. `land1` stands on a deck of 8 degrees there, `eown-lands` and `r2` are at 0 to 10 until 0.4 s before the top.
+
+**First rides from E, F and G** (ninety each: the numbers of six found rides as they are, laid by the distance to the crest, at five moments, no search):
+
+| Entry, whose numbers, taken over at | nose, deg | share of the wall | 45 below, s | push before the top | middle up, m/s | crest at the middle | body in the water | stands, s | what ends it |
+| --- | --: | --: | --: | --: | --: | --- | --- | --: | --- |
+| E, `land1`, 8.50 s | 53 | 0.42 | 0.73 | 1.56 | 2.4 | +1.1 m/s at 0.3 s, -0.4 at 0.7 s | never (0.22 m clear) | 1.2 | balance, 1.33 s |
+| E, `land1`, 8.60 s | 50 | 0.53 | 0.40 | 1.73 | 2.8 | - | never (0.03 m clear) | 0.6 | over the crest, 1.98 s |
+| E, `land0`, 8.50 s | 45 | 0.40 | 0.62 | 1.57 | 2.3 | - | never (0.20 m clear) | 0.72 | balance, 0.72 s |
+| F, the least cost (`eown-lands`, 9.60 s) | 37 | 0.91 | never | 1.85 | 3.4 | 7.5 m/s 2.1 m before it | 0.13 m, 0.33 s | 0.62 | over the crest, 0.72 s |
+| G, the least cost (`eown-lands`, 9.70 s) | 28 | 0.82 | never | 1.35 | 3.7 | 3.4 m/s at the top | 0.04 m, 0.05 s | 0.45 | over the crest, 0.72 s |
+
+- **E gives the first turns from a real entry that the feet make,** without any search. They come too low on the wall and too slowly for a snap, but the first one stays in front of the crest. E was left at the coordinator's word for F and G, whose surfers stand upright.
+- **From F and G none of the ninety is a turn.** In F the wave does the climbing (up to 4.3 body weights from the water on the body, 0.2 m/s from the feet in the last 0.3 s). In G the feet do it (4.5 m/s), but the crest is still faster toward the beach than the surfer at the top, and they go over it.
 
 **The rule for the whole ride:** come up out of the low turn before the wall arrives, with the deck under 15 degrees at 4 to 5 m before the crest. The clips' surfers do it too (the coordinator's reading).
 
