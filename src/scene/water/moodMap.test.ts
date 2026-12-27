@@ -82,6 +82,9 @@ describe('?lightThrift=map', () => {
     expect(program).toContain('moodStands.zy += steepMove( waterXZ, vWaterWorld.y );');
     expect(program).toContain(`floor( ( moodRow + 0.5 ) / ${STRIP_ROWS.toFixed(1)} )`);
     expect(STRIP.stations).toBe(81);
+    // The other side is no branch here: as one it broke blocks of the map on an Apple M4 Pro (`moodMapProgram`).
+    expect(program).not.toContain('if ( moodPast < 0.0 )');
+    expect(program).toContain('moodOwn = moodPast < 0.0 ?');
 
     // The edge band's water and the fine water round the board keep their corners, and leave the map's words alone.
     const far = new FarFieldOcean(), band = new EdgeBand(water, far);

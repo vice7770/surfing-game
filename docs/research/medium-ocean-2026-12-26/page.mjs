@@ -105,7 +105,7 @@ export async function serve(dir) {
 }
 
 /** The page at its menu, with an arm's settings and address ({ preset, graphics, address }). */
-export async function openMenu(server, arm, { port = 9790, width = 1440, height = 810, sameSea = false } = {}) {
+export async function openMenu(server, arm, { port = 9790, width = 1440, height = 810, sameSea = false, before = '' } = {}) {
   const page = await launch({ url: `${server.origin}build.json`, width, height, port, args: ['--mute-audio', '--headless=new', '--force-device-scale-factor=2', '--hide-scrollbars'] });
   // A tool that is stopped takes its own browser with it, or that would go on playing beside everybody's measurements.
   for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(event, () => { void page.close().finally(() => process.exit(1)); });
@@ -116,6 +116,7 @@ export async function openMenu(server, arm, { port = 9790, width = 1440, height 
   page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => page.said.push(`exception: ${e.exception?.description ?? e.text}`.slice(0, 300)));
   page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error' || type === 'warning') page.said.push(`${type}: ${args.map((a) => a.value ?? a.description ?? '').join(' ')}`.slice(0, 300)); });
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: BEFORE });
+  if (before) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ ${before} }` });
   // High and Ultra make a sea of 64 waves where the page sees WebGPU, another sea than Medium's 24. `sameSea`: as on a browser without it, so both draw one sea.
   if (sameSea) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true });" });
   await page.eval(`localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settingsOf(arm)))}); location.href = ${JSON.stringify(`${server.origin}?diagnostics&${arm.address.replace(/^\?/, '')}`)}; true`).catch(() => {});

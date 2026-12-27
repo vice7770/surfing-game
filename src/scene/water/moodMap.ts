@@ -112,6 +112,9 @@ export function moodMapProgram(vertex: string): string {
   light = once(light, 'projectionMatrix[ 0 ][ 0 ]', 'moodMapLens.x');
   light = once(light, 'projectionMatrix[ 1 ][ 1 ]', 'moodMapLens.y');
   light = once(light, 'cameraPosition - vWaterWorld', 'moodMapEye - moodStands');
+  // The other side is worked out for every place and left out where it has no part. As a branch it broke the numbers worked out before it: an Apple M4 Pro gave back noughts for
+  // the sky, the heights and the way down in blocks of some thirty places, and the wall's foot had a bright patch for a few pictures. In the corners' program it does not.
+  light = once(once(light, 'if ( moodPast < 0.0 ) {', '{'), 'moodOwn /= max( moodOwn - moodPast, 1e-4 );', 'moodOwn = moodPast < 0.0 ? moodOwn / max( moodOwn - moodPast, 1e-4 ) : 1.0;');
   return `${pars}
 uniform vec4 moodMapFine;
 uniform mat4 moodMapSeen;
