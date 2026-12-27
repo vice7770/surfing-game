@@ -18047,3 +18047,36 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 **Left out, and why:** `foamPile=two` (the owner has not seen its film), `foamPace=picture` and `snapshotPace=once` (asked of the owner on the M1, no answer yet), the living body, the wet look, `steepPace=face`, `grooveWall=broken`.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 00:42 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 14:27 UTC: real physics and the seconds between the moves; the snap has no low turn
+
+**The owner on 27 December.** 14:08 UTC, to the question whether the work on the snap shall go on: “Yes, go on”, and about 14:14 again: “Yes do it now”. 14:12 UTC, on the film of `fast1`: “the work is going in a good direction, but the game needs to map real physics like gravity. Right now this snap is not under any realistic rule. The movement needs to be explosive and its not and the speed is not fast enough to the top of the wave. I think we need to overview the videos and also count section between moves in addtion to map the movements. This time measurement will gives also a solid base like the balance system to futher understand how to increase the realism”. (“Section” is read as “seconds”; the owner was told so.)
+
+**What physics the snap is** (`claude/wall-turn` abd586929, README “What physics the snap follows”; bench, kept piece of Big 1, wave 7, one ride each; the running sea's own ride of the film read by me gives the same):
+
+- Gravity is right: with nothing on the feet the body falls with 9.76 m/s².
+- From the highest nose to 45 below the feet carry 0.22 to 0.31 of the weight in the mean. The nose goes round 103 to 118 degrees, the body's own way 47 to 59, and that is mostly its weight. The board spins under a body that is almost weightless.
+- The body rises with 1.9 to 2.3 m/s at the quickest, 1.3 to 1.5 s from its lowest to its highest point.
+
+**What is missing is the low turn, not the turn at the top.** `fast1` from above (0 along the wave, minus toward the beach): the stick is untouched until 0.7 s before the highest nose, the nose points 38 to 46 degrees toward the beach until 0.9 s before it, the body's way over the ground 28 to 23 degrees toward the beach. The wave catches up and lifts the surfer. In the last 1.1 s the nose comes round 48 degrees, then 99 degrees in 0.6 s.
+
+Real boards with sensors, read at the source today (Shormann and in het Panhuis, PLOS ONE 2020, Tables 2 to 4; 2,060 pairs of turns by four surfers; means, the range is that of the four surfers' means):
+
+| | how long | the board turns | speed over the ground |
+| --- | --: | --: | --: |
+| low turn | 0.8 s (0.8 to 0.9) | 80 degrees (69 to 92) | 7.1 m/s at its start (6.2 to 8.8) |
+| turn at the top or cutback, begins the moment the low turn ends | 1.0 s (1.0 to 1.1) | 137 degrees (120 to 178) | 6.4 m/s in the mean (5.7 to 7.4) |
+
+So the top turn's pace is no longer what is behind. The speed over the ground isn't far off either (ours 6.4 m/s at the lowest point, about 5.3 round the top). What fails is the direction: nothing throws the body up the wave.
+
+**What runs now**
+
+- **Order 26, changed at 14:13 UTC** (`claude/wall-turn`, Opus 5.6 at xhigh): no landing search for `fast1`. First 0, 1, 2 and 3 m/s more speed into the wall, then the same speed with the way 25, 50 and 75 degrees further round, as if a real low turn had just ended there. The question: does speed or direction bring the quick climb, the load and the landing, and what must a low turn hand over? The low turn itself is the order after that.
+- **Order 27** (`claude/move-timing`, Opus 5.6 at xhigh): `npm run report:timing`, the owner's “solid base like the balance system”. The same moments, by the same rules, in the clips, in published sensor data and in our rides: seconds between them, speed up the wave, push on the feet, degrees turned. The moments stand in `docs/research/timing/PROTOCOL.md`.
+- **Clips 52 to 56** are timed anew, picture by picture, by three readers who don't know our numbers; slow clips get their clock from falling drops. From the pages of clips 1 to 51 a fourth put together 188 times: the whole chain from the low turn over the top to the landing takes 0.75 to 1.1 s in five clips that look like real time (none of them proven by gravity), ours about 2 s.
+- **Order 25** (`claude/fall-start`, Opus 5.6 at xhigh): the first 0.6 s of a fall, where the drawn body drops faster than free fall.
+- **The living lying body**: its last count rides on this computer, 16 seas' rides, two done.
+
+**Known limit of these numbers:** one snap ride on one wave stands beside means of many turns; the sensor study's turns begin and end where its tracker says; the clips' own reads are still coming. Whatever comes of the timing table replaces what is said here.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 14:27 UTC
