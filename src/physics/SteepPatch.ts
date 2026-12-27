@@ -318,6 +318,81 @@ class Starts {
   zc = 0;
 }
 
+/** How wide a strip of the top is kept, m along the shore; and when in the step its sections are taken: in the middle, s. */
+const TOP = 0.2, TOP_AT = -1 / 120;
+/** The kept places of a section: metres behind the crest, how many on the round shoulder, and about how many metres further down the wall. */
+const TOP_BACK = [2, 1.4, 1, 0.7, 0.45, 0.25, 0.12], TOP_ROUND = 6, TOP_FACE = [0.1, 0.2, 0.3, 0.42, 0.56, 0.75, 1, 1.3, 1.6];
+const TOP_CREST = TOP_BACK.length, TOP_END = TOP_CREST + TOP_ROUND, TOP_KEPT = TOP_END + 1 + TOP_FACE.length;
+/** Between which of them a point is asked of the strip before any cell (`touchTop`, `only`). */
+const TOP_FROM = TOP_CREST - 3, TOP_TO = TOP_END + 1;
+/** A kept place of a section: its water, where it stands, how the section runs up to it and on from it (at the crest that is not the same pace); how that water's place changes along the shore and with time; the sea at its source. */
+const enum Side { u, y, z, yu, zu, onY, onZ, ux, yx, zx, ut, yt, zt, ytt, ztt, sea, seaU, seaT, floats }
+/** A kept place in the middle of a strip: the same, how all that changes along the shore, and by how much more than the shore's own share of the way (`less`). */
+const enum Mid { u, y, z, yu, zu, onY, onZ, ux, yx, zx, yxx, zxx, yxxx, zxxx, ut, yt, zt, ytt, ztt, yxt, zxt, less, lessX, sea, seaU, seaX, seaT, floats }
+/** What of it does not run straight from one kept place to the next: how the place changes along the shore, by how much more than the share of the way, and with time. */
+const BOWED = [Mid.yx, Mid.zx, Mid.less, Mid.yt, Mid.zt];
+/** The way from a kept place to the next, in the middle of the strip: how the section runs at both ends beside the straight line, for the whole way; and by how much each of `BOWED` bows in, over the share of the way times the rest of it. */
+const enum Way { fromY, toY, fromZ, toZ, bows, floats = bows + 5 }
+/** A kept place at the moment asked for: its water and how that goes along the shore; and y and z there, by the powers of the metres along it. */
+const enum Now { u, ux, y, y1, y2, y3, z, z1, z2, z3, floats }
+/** What a lane tells of the whole section: its crest, length, share and foot, and the pace the water is reckoned from. */
+const enum Own { zc, L, g, low, runs, floats }
+
+/** The top of the wall on one section across the shore, in the middle of the step: worked out place by place, as they are asked for. */
+class TopSide {
+  step = -1;
+  slot = 0;
+  x = 0;
+  /** Whether the wave stands there, and no other one moves the water of its top; and on which side of a crease of its wall. */
+  there = false;
+  turning = 0;
+  /** How far the water goes on for a metre down the wall at the shoulder's end. */
+  stretch = 0;
+  readonly has = new Uint8Array(TOP_KEPT);
+  readonly kept = new Float64Array(TOP_KEPT * Side.floats);
+  readonly own = new Float64Array(Own.floats);
+  readonly ownT = new Float64Array(Own.floats);
+  /** The water that comes at the foot at the moment `when`: it does not go on straight while the foot runs over the sea's cells, and near the crest, where it is slow, that would tell. */
+  when = Number.NaN;
+  readonly foot = { x: 0, z: 0 };
+  /** The lane as it will stand at the step's end, and its curve. */
+  readonly later = emptyLane();
+  readonly bent = new SteepCurve();
+}
+
+/**
+ * The top of the wall between two such sections. Where the contact can't be carried on from one place, at the round shoulder and where the nearest surface goes over from the wall
+ * to the top, a point is worked out by the very rules of `SteepPatch.touch` on a smooth curve through the kept places, and neither a lane nor the sea is asked. One of them lies at
+ * the crest and one at the shoulder's end, where the wall changes its bend at once.
+ */
+class TopStrip {
+  step = -1;
+  /** Whether there is one: not beside a wave's last lanes, nor over a crease of the wall. */
+  there = false;
+  /** Which one along the shore, and the middle of it. */
+  n = 0;
+  x = 0;
+  a?: TopSide;
+  b?: TopSide;
+  readonly has = new Uint8Array(TOP_KEPT);
+  readonly kept = new Float64Array(TOP_KEPT * Mid.floats);
+  readonly hasWay = new Uint8Array(TOP_KEPT);
+  readonly ways = new Float64Array(TOP_KEPT * Way.floats);
+  /** The moment `now` and the water at the foot are told for, s from the middle of the step: a board asks all its places at one and the same. */
+  when = Number.NaN;
+  readonly hasNow = new Uint8Array(TOP_KEPT);
+  readonly now = new Float64Array(TOP_KEPT * Now.floats);
+  footX = 0;
+  footZ = 0;
+  /** How that changes for each metre along the shore. */
+  footXx = 0;
+  footZx = 0;
+  readonly own = new Float64Array(Own.floats);
+  readonly ownX = new Float64Array(Own.floats);
+  readonly ownXX = new Float64Array(Own.floats);
+  readonly ownT = new Float64Array(Own.floats);
+}
+
 /** By how much the way along the crest at another place of the wall, (1, y, z), is turned toward up the wall from that at `of`, rad. */
 const veer = (y: number, z: number, of: SteepTouch): number => (of.upX + y * of.upY + z * of.upZ) / Math.sqrt(1 + y * y + z * z);
 
@@ -364,7 +439,8 @@ export class SteepPatch {
   private keptAt = Number.NaN;
   private keptStep = -1;
   private steps = 0;
-  private slot = 0;
+  /** Whose the wave at hand is: the one on top where the last point was. */
+  slot = 0;
   private offset = 0;
   /** What `shift` found, m per m or m/s. */
   private levelY = 0;
@@ -545,8 +621,8 @@ export class SteepPatch {
   }
 
   /** The sea's mean flow under the place z of what lies under the wave at hand. */
-  private flowAt(x: number, z: number, out: { x: number; z: number }): void {
-    this.under.flow(x, this.root.meets ? (this.rear ??= new SteepPatch(this.under, this)).sourceAt(x, z, this.slot) : z, out);
+  private flowAt(x: number, z: number, out: { x: number; z: number }, slot = this.slot): void {
+    this.under.flow(x, this.root.meets ? (this.rear ??= new SteepPatch(this.under, this)).sourceAt(x, z, slot) : z, out);
   }
 
   /**
@@ -1077,6 +1153,380 @@ export class SteepPatch {
     out.turns = Math.abs(over * far) * Math.max(Math.abs(out.bendUp), Math.abs(out.bendDown)) > OVER;
     const goes = (-far * smoothSlope((ratio - C.square) / wide)) / wide;
     out.goesX = goes * byX; out.goesY = goes * byY; out.goesZ = goes * byZ;
+  }
+
+  /** The strips of the top kept in this step (for each wave 64 of them, 13 m of shore: a body is not that long) and the sections between them, by slot and place; and the walls these are worked out on, the odd ones and the even. */
+  private readonly strips: (TopStrip | undefined)[] = new Array(64 * STEEP_SLOTS).fill(undefined);
+  private readonly sides = new Map<number, TopSide>();
+  private oddSide?: SteepPatch;
+  private evenSide?: SteepPatch;
+
+  /** The wall at a section, at hand. */
+  private atSide(side: TopSide, n: number): SteepPatch | undefined {
+    const wall = n & 1 ? (this.oddSide ??= new SteepPatch(this.under, this)) : (this.evenSide ??= new SteepPatch(this.under, this));
+    return wall.laneAt(side.slot, side.x, TOP_AT, HERE) && wall.onLane() ? wall : undefined;
+  }
+
+  /** The section `n` strips along of the wave in `slot`, for this step. */
+  private side(slot: number, n: number): TopSide {
+    const { sides, steps } = this, key = n * STEEP_SLOTS + slot;
+    let side = sides.get(key);
+    if (!side) { if (sides.size > 400) sides.clear(); sides.set(key, (side = new TopSide())); }
+    if (side.step === steps) return side;
+    side.step = steps; side.slot = slot; side.x = n * TOP; side.stretch = 0;
+    side.has.fill(0);
+    const wall = this.atSide(side, n);
+    side.there = wall !== undefined && this.standsAlone(wall, side);
+    if (!wall || !side.there) return side;
+    side.turning = wall.curve.turning;
+    const { own, ownT } = side, { lane, rate } = wall;
+    own[Own.zc] = lane.zc; own[Own.L] = lane.L; own[Own.g] = lane.g; own[Own.low] = lane.low;
+    ownT[Own.zc] = rate.zc; ownT[Own.L] = rate.L; ownT[Own.g] = rate.g; ownT[Own.low] = rate.low;
+    own[Own.runs] = Math.max(3, this.halfPace ? rate.c : rate.zc);
+    ownT[Own.runs] = 0;
+    for (const key of ['L', 'm', 'top', 'low', 'd', 'g'] as const) side.later[key] = lane[key] - TOP_AT * rate[key];
+    side.bent.set(side.later);
+    side.when = Number.NaN;
+    return side;
+  }
+
+  /** The water at the foot of a section, `when` s from the middle of the step. */
+  private footAt(side: TopSide, when: number): { x: number; z: number } {
+    const { own, ownT, foot } = side;
+    if (side.when !== when) { side.when = when; this.evenSide!.flowAt(side.x, own[Own.zc] + own[Own.L] + when * (ownT[Own.zc] + ownT[Own.L]), foot, side.slot); }
+    return foot;
+  }
+
+  /** Whether no other wave moves the water that the kept places come from: where one does, the body is held by both. */
+  private standsAlone({ lane, curve }: SteepPatch, { slot, x }: TopSide): boolean {
+    const { own } = this, from = lane.zc - TOP_BACK[0] - 0.5, to = lane.zc + curve.shoulderEnd + lane.L;
+    if (this.meets) for (let other = 0; other < STEEP_SLOTS; other += 1) {
+      if (other !== slot && this.map.laneAt(other, x, own) && own.g > 0 && own.zc - STEEP_BACK < to && own.zc + own.L + STEEP_AHEAD > from) return false;
+    }
+    return true;
+  }
+
+  /** Works out the kept place `k` of the section `n`. */
+  private keepSide(side: TopSide, n: number, k: number): void {
+    if (side.has[k]) return;
+    if (k > TOP_END) this.keepSide(side, n, TOP_END);
+    side.has[k] = 1;
+    const wall = this.atSide(side, n)!, { at, along, rate, lane, curve } = wall, end = curve.shoulderEnd, { kept } = side, o = k * Side.floats;
+    // Behind the crest by metres, on the shoulder by the share of the way, and down the wall about by metres.
+    const u = k < TOP_CREST ? -TOP_BACK[k] : k <= TOP_END ? ((k - TOP_CREST) / TOP_ROUND) * end : end + TOP_FACE[k - TOP_END - 1] * side.stretch;
+    if (k === TOP_CREST) wall.run(side.x, 1e-4 * end, at, false);
+    const { yu: onY, zu: onZ } = at;
+    wall.whole(side.x, u, at);
+    kept[o + Side.onY] = k === TOP_CREST ? onY : at.yu; kept[o + Side.onZ] = k === TOP_CREST ? onZ : at.zu;
+    if (k === TOP_END) side.stretch = 1 / Math.sqrt(at.yu * at.yu + at.zu * at.zu);
+    kept[o + Side.u] = u; kept[o + Side.y] = at.y; kept[o + Side.z] = at.z; kept[o + Side.yu] = at.yu; kept[o + Side.zu] = at.zu;
+    kept[o + Side.ux] = at.levelU - along.zc; kept[o + Side.yx] = at.levelY; kept[o + Side.zx] = at.levelZ;
+    kept[o + Side.yt] = at.levelYt; kept[o + Side.zt] = at.levelZt;
+    // Where the same share of the way stands at the step's end: it does not go on quite straight, by 0.1 mm where the wave grows fast. (Where the height is partly the sea's own: as that rises.)
+    const { later, bent } = side;
+    bent.at(u <= 0 ? u : u < lane.L ? (u * later.L) / lane.L : u + later.L - lane.L);
+    kept[o + Side.ytt] = curve.w < 1 ? 0 : (2 * (later.low + bent.H * bent.q - at.y + TOP_AT * at.levelYt)) / (TOP_AT * TOP_AT);
+    kept[o + Side.ztt] = (2 * (bent.z - curve.z + TOP_AT * (at.levelZt - rate.zc))) / (TOP_AT * TOP_AT);
+    // (`shift` told last how the same share of the way goes on with time.)
+    kept[o + Side.ut] = wall.levelU - rate.zc;
+    const { sea } = wall;
+    if (curve.w >= 1) wall.below(side.x, lane.zc + u, wall.offset, sea);
+    kept[o + Side.sea] = sea.height + sea.rate * wall.offset;
+    kept[o + Side.seaU] = sea.slopeZ;
+    kept[o + Side.seaT] = sea.rate + sea.slopeZ * wall.levelU;
+  }
+
+  /** The strip of the wave in `slot` at x, for this step. */
+  private strip(slot: number, x: number): TopStrip {
+    const { strips, steps } = this, n = Math.floor(x / TOP), strip = (strips[(n & 63) * STEEP_SLOTS + slot] ??= new TopStrip());
+    if (strip.step === steps && strip.n === n) return strip;
+    strip.n = n;
+    const a = strip.a = this.side(slot, n), b = strip.b = this.side(slot, n + 1);
+    strip.step = steps; strip.x = (n + 0.5) * TOP;
+    strip.has.fill(0);
+    strip.hasWay.fill(0);
+    strip.when = Number.NaN;
+    strip.there = a.there && b.there && a.turning === b.turning;
+    for (let k = 0; k < Own.floats; k += 1) {
+      strip.own[k] = 0.5 * (a.own[k] + b.own[k]);
+      strip.ownX[k] = (b.own[k] - a.own[k]) / TOP;
+      strip.ownXX[k] = 0;
+      strip.ownT[k] = 0.5 * (a.ownT[k] + b.ownT[k]);
+    }
+    // The lane's own numbers bend between the two: as it stands in the middle.
+    const { own: lane, rate } = this;
+    if (strip.there && this.map.laneAt(slot, strip.x, lane, undefined, this.rates, rate)) {
+      const { own: mid } = strip, bends = (k: Own, v: number): void => { strip.ownXX[k] = (8 * (mid[k] - v)) / (TOP * TOP); mid[k] = v; };
+      bends(Own.zc, lane.zc + TOP_AT * rate.zc);
+      bends(Own.L, lane.L + TOP_AT * rate.L);
+      bends(Own.g, lane.g + TOP_AT * rate.g);
+      bends(Own.low, lane.low + TOP_AT * rate.low);
+      bends(Own.runs, Math.max(3, this.halfPace ? rate.c : rate.zc));
+    }
+    return strip;
+  }
+
+  /** The kept place `k` in the middle of a strip, from those of its two sections. */
+  private keep(strip: TopStrip, k: number): void {
+    const a = strip.a!, b = strip.b!, { n, kept } = strip, { kept: p } = a, { kept: q } = b, i = k * Side.floats, o = k * Mid.floats;
+    this.keepSide(a, n, k);
+    this.keepSide(b, n + 1, k);
+    strip.has[k] = 1;
+    // How each moves on the way from the one side to the other: as the same share of the way does, and by what it goes along the section beside that.
+    const on = (q[i + Side.u] - p[i + Side.u]) / TOP, moreA = on - p[i + Side.ux], moreB = on - q[i + Side.ux];
+    const yxa = p[i + Side.yx] + p[i + Side.yu] * moreA, zxa = p[i + Side.zx] + p[i + Side.zu] * moreA, yxb = q[i + Side.yx] + q[i + Side.yu] * moreB, zxb = q[i + Side.zx] + q[i + Side.zu] * moreB;
+    kept[o + Mid.u] = 0.5 * (p[i + Side.u] + q[i + Side.u]);
+    kept[o + Mid.ux] = on;
+    kept[o + Mid.y] = 0.5 * (p[i + Side.y] + q[i + Side.y]) + (TOP / 8) * (yxa - yxb);
+    kept[o + Mid.z] = 0.5 * (p[i + Side.z] + q[i + Side.z]) + (TOP / 8) * (zxa - zxb);
+    kept[o + Mid.yx] = (1.5 * (q[i + Side.y] - p[i + Side.y])) / TOP - 0.25 * (yxa + yxb);
+    kept[o + Mid.zx] = (1.5 * (q[i + Side.z] - p[i + Side.z])) / TOP - 0.25 * (zxa + zxb);
+    kept[o + Mid.yxx] = (yxb - yxa) / TOP;
+    kept[o + Mid.zxx] = (zxb - zxa) / TOP;
+    kept[o + Mid.yxxx] = (6 / (TOP * TOP)) * (yxa + yxb - (2 * (q[i + Side.y] - p[i + Side.y])) / TOP);
+    kept[o + Mid.zxxx] = (6 / (TOP * TOP)) * (zxa + zxb - (2 * (q[i + Side.z] - p[i + Side.z])) / TOP);
+    kept[o + Mid.yu] = 0.5 * (p[i + Side.yu] + q[i + Side.yu]);
+    kept[o + Mid.zu] = 0.5 * (p[i + Side.zu] + q[i + Side.zu]);
+    kept[o + Mid.onY] = 0.5 * (p[i + Side.onY] + q[i + Side.onY]);
+    kept[o + Mid.onZ] = 0.5 * (p[i + Side.onZ] + q[i + Side.onZ]);
+    kept[o + Mid.ut] = 0.5 * (p[i + Side.ut] + q[i + Side.ut]);
+    kept[o + Mid.yt] = 0.5 * (p[i + Side.yt] + q[i + Side.yt]);
+    kept[o + Mid.zt] = 0.5 * (p[i + Side.zt] + q[i + Side.zt]);
+    kept[o + Mid.ytt] = 0.5 * (p[i + Side.ytt] + q[i + Side.ytt]);
+    kept[o + Mid.ztt] = 0.5 * (p[i + Side.ztt] + q[i + Side.ztt]);
+    kept[o + Mid.yxt] = (q[i + Side.yt] - p[i + Side.yt]) / TOP;
+    kept[o + Mid.zxt] = (q[i + Side.zt] - p[i + Side.zt]) / TOP;
+    kept[o + Mid.less] = 0.5 * (moreA + moreB);
+    kept[o + Mid.lessX] = (moreB - moreA) / TOP;
+    kept[o + Mid.sea] = 0.5 * (p[i + Side.sea] + q[i + Side.sea]);
+    kept[o + Mid.seaU] = 0.5 * (p[i + Side.seaU] + q[i + Side.seaU]);
+    kept[o + Mid.seaX] = (q[i + Side.sea] - p[i + Side.sea]) / TOP;
+    kept[o + Mid.seaT] = 0.5 * (p[i + Side.seaT] + q[i + Side.seaT]);
+  }
+
+  /** The way from the kept place `k` to the next. What bows, over a third place beside the two, but not over the crest nor the shoulder's end. */
+  private keepWay(strip: TopStrip, k: number): void {
+    const { kept, ways, has } = strip, first = k < TOP_CREST ? 0 : k < TOP_END ? TOP_CREST : TOP_END, last = k < TOP_CREST ? TOP_CREST : k < TOP_END ? TOP_END : TOP_KEPT - 1;
+    const third = k > first ? k - 1 : Math.min(k + 2, last), a = k * Mid.floats, b = a + Mid.floats, c = third * Mid.floats, o = k * Way.floats;
+    strip.hasWay[k] = 1;
+    if (!has[k]) this.keep(strip, k);
+    if (!has[k + 1]) this.keep(strip, k + 1);
+    if (!has[third]) this.keep(strip, third);
+    const wide = kept[b + Mid.u] - kept[a + Mid.u], onA = kept[c + Mid.u] - kept[a + Mid.u], onB = kept[c + Mid.u] - kept[b + Mid.u], y = kept[b + Mid.y] - kept[a + Mid.y], z = kept[b + Mid.z] - kept[a + Mid.z];
+    ways[o + Way.fromY] = wide * kept[a + Mid.onY] - y; ways[o + Way.toY] = wide * kept[b + Mid.yu] - y;
+    ways[o + Way.fromZ] = wide * kept[a + Mid.onZ] - z; ways[o + Way.toZ] = wide * kept[b + Mid.zu] - z;
+    for (let n = 0; n < BOWED.length; n += 1) { const f = BOWED[n]; ways[o + Way.bows + n] = ((wide * (kept[c + f] - kept[b + f])) / onB - kept[b + f] + kept[a + f]) * (wide / onA); }
+  }
+
+  /** The kept place `k` at the strip's moment. */
+  private keepNow(strip: TopStrip, k: number): void {
+    if (!strip.has[k]) this.keep(strip, k);
+    const { kept, now, when: t } = strip, m = k * Mid.floats, o = k * Now.floats;
+    strip.hasNow[k] = 1;
+    now[o + Now.u] = kept[m + Mid.u] + t * kept[m + Mid.ut];
+    now[o + Now.ux] = kept[m + Mid.ux];
+    now[o + Now.y] = kept[m + Mid.y] + t * (kept[m + Mid.yt] + 0.5 * t * kept[m + Mid.ytt]);
+    now[o + Now.y1] = kept[m + Mid.yx] + t * kept[m + Mid.yxt];
+    now[o + Now.y2] = 0.5 * kept[m + Mid.yxx];
+    now[o + Now.y3] = kept[m + Mid.yxxx] / 6;
+    now[o + Now.z] = kept[m + Mid.z] + t * (kept[m + Mid.zt] + 0.5 * t * kept[m + Mid.ztt]);
+    now[o + Now.z1] = kept[m + Mid.zx] + t * kept[m + Mid.zxt];
+    now[o + Now.z2] = 0.5 * kept[m + Mid.zxx];
+    now[o + Now.z3] = kept[m + Mid.zxxx] / 6;
+  }
+
+  /** The question at hand: its strip, how far along the shore it lies from the middle of that, and which kept places have been moved there for it. */
+  private question = 0;
+  private dx = 0;
+  private strip0 = new TopStrip();
+  private readonly nodeFor = new Float64Array(TOP_KEPT);
+  private readonly partFor = new Float64Array(TOP_KEPT);
+  /** Of each such place: its water, and where it stands, y and z. */
+  private readonly nodes = new Float64Array(TOP_KEPT * 3);
+  /** The curve from it to the next: y and z, each by the powers of the share of the way. */
+  private readonly parts = new Float64Array(TOP_KEPT * 8);
+  private node(k: number): number {
+    const o = k * 3, { question, nodeFor } = this;
+    if (nodeFor[k] === question) return o;
+    nodeFor[k] = question;
+    const { strip0: strip, nodes, dx } = this;
+    if (!strip.hasNow[k]) this.keepNow(strip, k);
+    const { now } = strip, m = k * Now.floats;
+    nodes[o] = now[m] + dx * now[m + 1];
+    nodes[o + 1] = now[m + 2] + dx * (now[m + 3] + dx * (now[m + 4] + dx * now[m + 5]));
+    nodes[o + 2] = now[m + 6] + dx * (now[m + 7] + dx * (now[m + 8] + dx * now[m + 9]));
+    return o;
+  }
+  private part(k: number): number {
+    const o = k * 8, { question, partFor } = this;
+    if (partFor[k] === question) return o;
+    partFor[k] = question;
+    const a = this.node(k), b = this.node(k + 1), { strip0: strip, nodes, parts, dx } = this;
+    if (!strip.hasWay[k]) this.keepWay(strip, k);
+    // How the section runs at both ends was taken in the middle of the strip; the ends' own ways since are shared out evenly between them.
+    const { ways, when } = strip, w = k * Way.floats, y0 = nodes[a + 1], z0 = nodes[a + 2], byY = nodes[b + 1] - y0, byZ = nodes[b + 2] - z0;
+    const fromY = ways[w + Way.fromY], toY = ways[w + Way.toY], fromZ = ways[w + Way.fromZ], toZ = ways[w + Way.toZ], bowY = dx * ways[w + Way.bows] + when * ways[w + Way.bows + 3], bowZ = dx * ways[w + Way.bows + 1] + when * ways[w + Way.bows + 4];
+    parts[o] = y0; parts[o + 1] = byY + fromY - bowY; parts[o + 2] = bowY - 2 * fromY - toY; parts[o + 3] = fromY + toY;
+    parts[o + 4] = z0; parts[o + 5] = byZ + fromZ - bowZ; parts[o + 6] = bowZ - 2 * fromZ - toZ; parts[o + 7] = fromZ + toZ;
+    return o;
+  }
+  /** How the place `s` of the way from the kept place `k` to the next changes along the shore, into `asideY` and `asideZ`. */
+  private aside(k: number, s: number): void {
+    const { strip0: { now, ways }, dx } = this, a = k * Now.floats, b = a + Now.floats, w = k * Way.floats + Way.bows, bow = s * (1 - s), two = 2 * dx, three = 3 * dx * dx;
+    const fromY = now[a + Now.y1] + two * now[a + Now.y2] + three * now[a + Now.y3], toY = now[b + Now.y1] + two * now[b + Now.y2] + three * now[b + Now.y3];
+    const fromZ = now[a + Now.z1] + two * now[a + Now.z2] + three * now[a + Now.z3], toZ = now[b + Now.z1] + two * now[b + Now.z2] + three * now[b + Now.z3];
+    this.asideY = fromY + s * (toY - fromY) - bow * ways[w];
+    this.asideZ = fromZ + s * (toZ - fromZ) - bow * ways[w + 1];
+  }
+  private asideY = 0;
+  private asideZ = 0;
+
+  /** Between which kept places the water `u` stands, from `k` on; -1 where the strip doesn't reach. And into `lower` or `upper`: square to the surface there, and where it is. */
+  private partOf(u: number, k: number): number {
+    const { nodes } = this;
+    while (u < nodes[this.node(k)]) if ((k -= 1) < 0) return -1;
+    while (u > nodes[this.node(k + 1)]) if ((k += 1) + 1 === TOP_KEPT) return -1;
+    return k;
+  }
+  private squareTo(u: number, k: number, out: { x: number; y: number; z: number; atY: number; atZ: number }): boolean {
+    k = this.partOf(u, k);
+    if (k < 0) return false;
+    const { nodes, parts } = this, o = this.part(k), a = 3 * k, s = (u - nodes[a]) / (nodes[a + 3] - nodes[a]);
+    const runY = parts[o + 1] + s * (2 * parts[o + 2] + 3 * s * parts[o + 3]), runZ = parts[o + 5] + s * (2 * parts[o + 6] + 3 * s * parts[o + 7]);
+    this.aside(k, s);
+    const x = runY * this.asideZ - runZ * this.asideY, size = 1 / Math.sqrt(x * x + runY * runY + runZ * runZ);
+    out.x = x * size; out.y = runZ * size; out.z = -runY * size;
+    out.atY = parts[o] + s * (parts[o + 1] + s * (parts[o + 2] + s * parts[o + 3]));
+    out.atZ = parts[o + 4] + s * (parts[o + 5] + s * (parts[o + 6] + s * parts[o + 7]));
+    return true;
+  }
+  private readonly lower = { x: 0, y: 0, z: 0, atY: 0, atZ: 0 };
+  private readonly upper = { x: 0, y: 0, z: 0, atY: 0, atZ: 0 };
+  /** The part of the curve the last question was over: the next one is mostly there too. */
+  private lastPart = TOP_CREST;
+
+  /**
+   * `touch` with `here`, on the kept strip of the wave in `slot` at x; false where the strip doesn't reach far enough to say. `only`: only at the top itself,
+   * from half a metre behind the crest to a hand's width below the round shoulder.
+   */
+  touchTop(slot: number, x: number, y: number, z: number, offset: number, out: SteepTouch, only = false): boolean {
+    const strip = this.strip(slot, x);
+    if (!strip.there) return false;
+    const { nodes, parts } = this, { kept, own, ownX, ownXX, ownT } = strip, C = STEEP_CONTACT, dx = this.dx = x - strip.x, ds = offset - TOP_AT, dxx = 0.5 * dx * dx;
+    if (strip.when !== ds) {
+      strip.when = ds;
+      strip.hasNow.fill(0);
+      const a = this.footAt(strip.a!, ds), b = this.footAt(strip.b!, ds);
+      strip.footX = 0.5 * (a.x + b.x); strip.footXx = (b.x - a.x) / TOP;
+      strip.footZ = 0.5 * (a.z + b.z); strip.footZx = (b.z - a.z) / TOP;
+    }
+    if (only) {
+      const { now, hasNow } = strip, a = TOP_FROM * Now.floats + Now.z, b = TOP_TO * Now.floats + Now.z;
+      if (!hasNow[TOP_FROM]) this.keepNow(strip, TOP_FROM);
+      if (!hasNow[TOP_TO]) this.keepNow(strip, TOP_TO);
+      if (z < now[a] + dx * now[a + 1] || z > now[b] + dx * now[b + 1]) return false;
+    }
+    this.strip0 = strip;
+    this.question += 1;
+    // The water straight above or below: the places stand in its order.
+    let n = this.lastPart;
+    while (z < nodes[this.node(n) + 2]) if ((n -= 1) < 0) return false;
+    while (z > nodes[this.node(n + 1) + 2]) if ((n += 1) + 1 === TOP_KEPT) return false;
+    this.lastPart = n;
+    let o = this.part(n), s = (z - parts[o + 4]) / (nodes[n * 3 + 5] - parts[o + 4]);
+    for (let k = 0; k < 8; k += 1) {
+      const step = (z - parts[o + 4] - s * (parts[o + 5] + s * (parts[o + 6] + s * parts[o + 7]))) / (parts[o + 5] + s * (2 * parts[o + 6] + 3 * s * parts[o + 7]));
+      s = Math.min(1, Math.max(0, s + step));
+      if (Math.abs(step) < 1e-4) break;
+    }
+    const over = nodes[n * 3] + s * (nodes[n * 3 + 3] - nodes[n * 3]), straight = parts[o] + s * (parts[o + 1] + s * (parts[o + 2] + s * parts[o + 3])), high = Math.abs(straight - y);
+    // The nearest: from there on both ways, as long as one can be nearer.
+    let by = over, least = high * high;
+    for (let way = 1; way >= -1; way -= 2) {
+      for (let m = way > 0 ? n : n - 1; ; m += way) {
+        const from = way > 0 ? m : m + 1;
+        let off = 0;
+        if (from !== n || way < 0) {
+          off = Math.max(0, way * (nodes[this.node(from) + 2] - z));
+          if (off * off > least) break;
+          const under = y - nodes[from * 3 + 1];
+          if (way > 0 && under > 0 && under * under > least) break;
+        }
+        if (m < 0 || m + 1 >= TOP_KEPT) return false;
+        // The whole of this part is as far off as its nearer end stands above or below the point, but for the 5 mm that it can bow past its ends.
+        const y1st = nodes[this.node(m) + 1], y2nd = nodes[this.node(m + 1) + 1], apart = Math.max(Math.min(y1st, y2nd) - y, y - Math.max(y1st, y2nd)) - 0.005;
+        if (apart > 0 && apart * apart + off * off > least) continue;
+        o = this.part(m);
+        const y0 = y - parts[o], y1 = parts[o + 1], y2 = parts[o + 2], y3 = parts[o + 3], z0 = z - parts[o + 4], z1 = parts[o + 5], z2 = parts[o + 6], z3 = parts[o + 7];
+        const f0 = y0 * y1 + z0 * z1, f1 = (y0 - y1 - y2 - y3) * (y1 + 2 * y2 + 3 * y3) + (z0 - z1 - z2 - z3) * (z1 + 2 * z2 + 3 * z3);
+        let t = f0 > 0 ? 1 : 0;
+        if (f0 > 0 && f1 < 0) {
+          let low = 0, up = 1;
+          t = f0 / (f0 - f1);
+          for (let k = 0; k < 12; k += 1) {
+            const offY = y0 - t * (y1 + t * (y2 + t * y3)), offZ = z0 - t * (z1 + t * (z2 + t * z3)), runY = y1 + t * (2 * y2 + 3 * t * y3), runZ = z1 + t * (2 * z2 + 3 * t * z3), f = offY * runY + offZ * runZ;
+            if (f > 0) low = t; else up = t;
+            const slope = offY * (2 * y2 + 6 * t * y3) + offZ * (2 * z2 + 6 * t * z3) - runY * runY - runZ * runZ, next = t - f / slope, was = t;
+            t = next > low && next < up ? next : 0.5 * (low + up);
+            if (Math.abs(t - was) < 1e-4) break;
+          }
+        }
+        const offY = y0 - t * (y1 + t * (y2 + t * y3)), offZ = z0 - t * (z1 + t * (z2 + t * z3)), far = offY * offY + offZ * offZ;
+        if (far < least) { least = far; by = nodes[m * 3] + t * (nodes[m * 3 + 3] - nodes[m * 3]); }
+      }
+    }
+    // From here on as `place` and `fill` have it.
+    const away = Math.sqrt(least), g = own[Own.g] + ownX[Own.g] * dx + ownXX[Own.g] * dxx + ownT[Own.g] * ds, L = own[Own.L] + ownX[Own.L] * dx + ownXX[Own.L] * dxx + ownT[Own.L] * ds;
+    const up = smooth((away / Math.max(1e-9, high) - C.square) / (C.up - C.square)), near = by + (over - by) * up;
+    const share = smooth(g / C.share) * smooth(1 + near / C.behind) * smooth(1 - (near - L) / C.ahead) * (1 - smooth((away - C.near) / C.far)), u = over + share * (near - over);
+    const m = this.partOf(u, n);
+    if (m < 0) return false;
+    o = this.part(m);
+    const a = this.node(m), b = this.node(m + 1), i = m * Mid.floats, j = i + Mid.floats, wide = nodes[b] - nodes[a], r = (u - nodes[a]) / wide, q = 1 - r;
+    const runY = parts[o + 1] + r * (2 * parts[o + 2] + 3 * r * parts[o + 3]), runZ = parts[o + 5] + r * (2 * parts[o + 6] + 3 * r * parts[o + 7]);
+    const placeY = parts[o] + r * (parts[o + 1] + r * (parts[o + 2] + r * parts[o + 3])), placeZ = parts[o + 4] + r * (parts[o + 5] + r * (parts[o + 6] + r * parts[o + 7]));
+    const { ways } = strip, bow = r * q, w = m * Way.floats + Way.bows;
+    this.aside(m, r);
+    const { asideY: besideY, asideZ: besideZ } = this;
+    let nx = runY * besideZ - runZ * besideY, ny = runZ, nz = -runY;
+    const size = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+    nx *= size; ny *= size; nz *= size;
+    const square = (q * (kept[i + Mid.yt] + dx * kept[i + Mid.yxt] + ds * kept[i + Mid.ytt]) + r * (kept[j + Mid.yt] + dx * kept[j + Mid.yxt] + ds * kept[j + Mid.ytt]) - bow * ways[w + 3]) * ny + (q * (kept[i + Mid.zt] + dx * kept[i + Mid.zxt] + ds * kept[i + Mid.ztt]) + r * (kept[j + Mid.zt] + dx * kept[j + Mid.zxt] + ds * kept[j + Mid.ztt]) - bow * ways[w + 4]) * nz;
+    out.stacked = false;
+    out.above = 1 - share * (1 - up);
+    out.sourceX = x;
+    out.sourceZ = own[Own.zc] + ownX[Own.zc] * dx + ownXX[Own.zc] * dxx + ownT[Own.zc] * ds + u;
+    out.sourceY = q * q * (1 + 2 * r) * kept[i + Mid.sea] + r * r * (3 - 2 * r) * kept[j + Mid.sea] + r * q * (kept[j + Mid.u] - kept[i + Mid.u]) * (q * kept[i + Mid.seaU] - r * kept[j + Mid.seaU])
+      + dx * (q * kept[i + Mid.seaX] + r * kept[j + Mid.seaX]) + ds * (q * kept[i + Mid.seaT] + r * kept[j + Mid.seaT]);
+    out.share = share;
+    out.moved = smooth(g / 0.1) * smooth((u + STEEP_BACK) / 3) * smooth((L + STEEP_AHEAD - u) / 4);
+    out.y = placeY;
+    out.z = placeZ;
+    const deep = out.deep = (placeY - y) * ny + (placeZ - z) * nz;
+    out.surfaceY = y + (1 - share) * (straight - y) + share * deep * ny;
+    out.normalX = nx; out.normalY = ny; out.normalZ = nz;
+    out.square = square;
+    // Along the crest, by the same share of the way; and up the wall, square to that.
+    const less = (q * (kept[i + Mid.less] + dx * kept[i + Mid.lessX]) + r * (kept[j + Mid.less] + dx * kept[j + Mid.lessX]) - bow * ways[w + 2]) / wide, levelY = besideY - runY * less, levelZ = besideZ - runZ * less, along = Math.sqrt(1 + levelY * levelY + levelZ * levelZ), ex = 1 / along, ey = levelY / along, ez = levelZ / along;
+    let tx = ny * ez - nz * ey, ty = nz * ex - nx * ez, tz = nx * ey - ny * ex;
+    if (tz > 0) { tx = -tx; ty = -ty; tz = -tz; }
+    const c = own[Own.runs] + ownX[Own.runs] * dx + ownXX[Own.runs] * dxx, inX = strip.footX + strip.footXx * dx, inZ = strip.footZ + strip.footZx * dx - c;
+    const flat = Math.sqrt(ex * ex + ez * ez), slide = (inX * ex + inZ * ez) / flat, slowest = (this.halfPace ? C.leastHalf : C.least) * c;
+    const energy = inX * inX + inZ * inZ - slide * slide - 2 * G * (placeY - own[Own.low] - ownX[Own.low] * dx - ownXX[Own.low] * dxx - ownT[Own.low] * ds), climbs = Math.sqrt(Math.max(slowest * slowest, energy)), extra = square - c * nz;
+    out.flowX = slide * ex + climbs * tx + extra * nx;
+    out.flowY = slide * ey + climbs * ty + extra * ny;
+    out.flowZ = c + slide * ez + climbs * tz + extra * nz;
+    // The bend, over the same water a hand's width down and up.
+    const { lower, upper } = this, hand = (HAND * wide) / Math.sqrt(runY * runY + runZ * runZ);
+    if (!this.squareTo(u + hand, m, lower) || !this.squareTo(u - hand, m, upper)) return false;
+    const bx = upper.x - lower.x, bendY = upper.y - lower.y, bz = upper.z - lower.z, wayY = upper.atY - lower.atY, wayZ = upper.atZ - lower.atZ, way = wayY * ty + wayZ * tz;
+    const bend = way > 1e-6 ? -(bx * tx + bendY * ty + bz * tz - ((bx * ex + bendY * ey + bz * ez) * (wayY * ey + wayZ * ez)) / way) / way : 0, turn = climbs * climbs * bend;
+    out.bend = bend;
+    out.accelX = -G * ty * tx + turn * nx;
+    out.accelY = -G * ty * ty + turn * ny;
+    out.accelZ = -G * ty * tz + turn * nz;
+    out.buoyancy = Math.max(0, ny + turn / G);
+    return true;
   }
 
   /** The end of `fill`: the sea at the source, where it is not known yet. */

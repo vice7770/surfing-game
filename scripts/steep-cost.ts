@@ -1,5 +1,5 @@
 /**
- * What a standing surfer's questions to the Canyon's steep wall cost, and how far the cheap answers are from the exact ones
+ * What a surfer's questions to the Canyon's steep wall cost, and how far the cheap answers are from the exact ones
  * (`PhysicalSurfWater.steepSample`, `docs/research/m1-30fps-2026-12-25/TWO-WAVES.md`). Node, no picture, one sea of the game's own address.
  *
  *   rolldown scripts/steep-cost.ts -o /tmp/steep-cost.mjs --format esm --platform node
@@ -13,6 +13,7 @@
  * water. Each step is told by what the board met there: two waves (half of its places on the wall or more), the shoulder (a tenth or more of them at the wall's
  * round shoulder and less than 14 cm over the water, by the answers with every place worked out), or the open wall; `one wave` is the last two together.
  * `rides`: `--every` steps from one start to the next, `--shift` mm: instead both rides exact, one put that much further in, for how much a ride makes of a small thing; `--list 1`.
+ * `--loose 1`, both: the surfers are put close to the crest and let go of their boards at once, as after a fall there. `cost --list 20`: the dearest steps too.
  * The hashes hold every number of every answer: two builds that print the same ones gave the same digits.
  */
 import './stability-location';
@@ -115,10 +116,15 @@ function newWater(): Any {
   water.addReaction = () => {};
   return water;
 }
-const forget = (water: Any) => { water.steepStep = -1; for (const cell of water.steepCells) if (cell) cell.step = -1; };
+/** The game's cells for that surfer (`SurfZoneRunner`). */
+const cellOf = (session: RideSession) => (session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding);
+const forget = (water: Any) => { water.steepStep = -1; if (water.steepTop) water.steepTop.step = -1; for (const cell of water.steepCells) if (cell) cell.step = -1; };
 const standing = { paddle: false, sprint: false, popUp: false, steer: 0 } as Any;
+/** `--loose 1`: each surfer is put close to the crest and lets go at once. The board lies loose there and the body beside it, as after a fall. */
+const loose = option('loose') !== undefined;
 /** Puts a surfer there as the page's stand-in is put (`stand.mjs`). */
 const place = (session: RideSession, water: Any, { x, z, way }: Spot, shift = 0) => session.place({ x, z: z + shift, heading: (way * 60 * Math.PI) / 180, speed: 6.9, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+const letGo = (session: RideSession) => { if (loose) session.separate(); };
 const ride = (session: RideSession, water: Any, cell: number) => {
   forget(water);
   water.steepCell = cell;
@@ -129,7 +135,7 @@ const ride = (session: RideSession, water: Any, cell: number) => {
 function* starts(): Generator<Spot | undefined, void, SteepMap> {
   let map = yield undefined;
   for (let n = 0; ; n += 1) {
-    const high = [0.4, 0.2, 0.55][n % 3], ahead = [6, 9, 4][Math.floor(n / 3) % 3];
+    const high = (loose ? [0.03, 0.08, 0.14] : [0.4, 0.2, 0.55])[n % 3], ahead = [6, 9, 4][Math.floor(n / 3) % 3];
     let best: Spot | undefined;
     // Where two waves can be had, those: they are the ones asked about.
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) for (const more of [0, 1.5, -1.5, 3]) { const spot = spotAt(map, slot, ahead + more, high); if (spot && (!best || (spot.second > 0 ? 1 : 0) > (best.second > 0 ? 1 : 0))) best = spot; }
@@ -146,7 +152,7 @@ type Kind = (typeof KINDS)[number];
 const under = (touch: SteepTouch): number => (touch.stacked ? touch.share * touch.deep + (1 - touch.share) * under(touch.rear!) : touch.deep);
 
 interface Question { x: number; y: number; z: number; time: number; felt: boolean; reach: number }
-interface Row { kind: Kind; fallen: boolean; asked: number; wall: number; cells: number; carried: number; two: number; round: number; more: number; ms: number; sea: number; exact: number; deep: number; turned: number; faster: number }
+interface Row { kind: Kind; fallen: boolean; at: number; age: number; asked: number; wall: number; cells: number; carried: number; top: number; two: number; round: number; more: number; ms: number; sea: number; exact: number; deep: number; turned: number; faster: number }
 
 async function cost(): Promise<void> {
   await start();
@@ -175,18 +181,21 @@ async function cost(): Promise<void> {
   const hashes = { cells: createHash('sha256'), exact: createHash('sha256'), one: createHash('sha256') }, numbers = new Float64Array(NUMBERS.length + 2);
   const note = (hash: { update(b: Uint8Array): unknown }, s: WaterSample) => { NUMBERS.forEach((name, i) => { numbers[i] = (s as Any)[name] ?? Number.NaN; }); numbers[NUMBERS.length] = s.wet ? 1 : 0; numbers[NUMBERS.length + 1] = s.outsideDomain ? 1 : 0; hash.update(new Uint8Array(numbers.buffer)); };
   /** The patch's answers counted: which place was worked out, by whom. */
-  let worked = 0;
+  let worked = 0, topped = 0;
   const counted = SteepPatch.prototype as Any, touch = counted.touch;
   counted.touch = function (this: Any, x: number, y: number, z: number, offset: number, out: unknown, ...rest: unknown[]) { if (this === water.steepPatch) worked += 1; return touch.call(this, x, y, z, offset, out, ...rest); };
+  // (A build before the kept strip of the top has none.)
+  const touchTop = counted.touchTop;
+  if (touchTop) counted.touchTop = function (this: Any, ...asked: unknown[]) { const told = touchTop.apply(this, asked); if (told) topped += 1; return told; };
   const own = emptyTouch();
-  const look = (fallen: boolean): Row => {
+  const look = (fallen: boolean, age: number): Row => {
     const size = fallen ? STEEP_CELL.fallen : STEEP_CELL.riding;
-    const row: Row = { kind: 'the open wall', fallen, asked: questions.length, wall: 0, cells: 0, carried: 0, two: 0, round: 0, more: 0, ms: 0, sea: 0, exact: 0, deep: 0, turned: 0, faster: 0 };
+    const row: Row = { kind: 'the open wall', fallen, at: seaTime(), age, asked: questions.length, wall: 0, cells: 0, carried: 0, top: 0, two: 0, round: 0, more: 0, ms: 0, sea: 0, exact: 0, deep: 0, turned: 0, faster: 0 };
     const stacks: boolean[] = [], depths: number[] = [];
     // Counted once, not timed: what each place met and how it was answered.
     let close = 0;
     ask(size, (q, into) => {
-      const before = worked, cells = water.steepCells.filter((c: Any) => c && c.step === water.steepStep).length;
+      const before = worked, strip = topped, cells = water.steepCells.filter((c: Any) => c && c.step === water.steepStep).length;
       water.steepSample(q.x, q.y, q.z, into);
       const calls = worked - before, fresh = water.steepCells.filter((c: Any) => c && c.step === water.steepStep).length > cells || (cells === 0 && calls > 0);
       const met = water.steepPatch ? touch.call(water.steepPatch, q.x, q.y, q.z, q.time, own) : false, stacked = met && own.stacked;
@@ -197,7 +206,7 @@ async function cost(): Promise<void> {
       if (stacked) row.more += 1;
       else if (own.shoulder && own.deep > -2 * size) close += 1;
       if (fresh) row.cells += 1;
-      if (calls > (fresh ? 1 : 0)) { if (stacked) row.two += 1; else row.round += 1; } else if (!fresh) row.carried += 1;
+      if (calls > (fresh ? 1 : 0)) { if (stacked) row.two += 1; else row.round += 1; } else if (topped > strip) row.top += 1; else if (!fresh) row.carried += 1;
     }, () => scratch);
     row.kind = row.wall > 0 && row.more >= 0.5 * row.wall ? 'two waves' : row.wall > 0 && close >= 0.1 * row.wall ? 'the shoulder' : 'the open wall';
     ask(size, wall, list(carried));
@@ -225,7 +234,7 @@ async function cost(): Promise<void> {
     if (seaTime() < FROM) continue;
     if (steps++ % every === 0 && sim.steep?.live) {
       const spot = put.next(new SteepMap(sim.steep.lanes)).value as Spot | undefined;
-      if (spot) { const session = new RideSession(config); forget(rider); rider.steepCell = 0; place(session, rider, spot); riders.push({ session, at: seaTime() }); surfers += 1; }
+      if (spot) { const session = new RideSession(config); forget(rider); rider.steepCell = 0; place(session, rider, spot); letGo(session); riders.push({ session, at: seaTime() }); surfers += 1; }
     }
     for (const one of riders) {
       if (seaTime() - one.at > long || one.session.board.outsideDomain) continue;
@@ -235,12 +244,13 @@ async function cost(): Promise<void> {
       water.steepGoesWith(one.session.board.velocity);
       ride(one.session, rider, 0);
       listening = false;
-      const row = look(fallen);
+      const row = look(fallen, seaTime() - one.at);
       // Off the wall altogether there is nothing to see.
       if (row.wall >= 0.1 * row.asked) rows.push(row);
     }
   }
   counted.touch = touch;
+  if (touchTop) counted.touchTop = touchTop;
   // The first steps warm the compiler up: they are in the hashes and the errors, not in the times.
   const cold = Math.min(60, Math.floor(rows.length / 5)), warm = new Set(rows.slice(cold));
   const groups = [...KINDS, 'one wave' as const].flatMap((kind) => [false, true].map((fallen) => ({
@@ -248,9 +258,9 @@ async function cost(): Promise<void> {
   }))).filter((g) => g.rows.length > 0);
   console.log(`${size} ${seed}, sea seconds ${FROM} to ${TO}: ${surfers} surfers, ${rows.length} steps with a tenth of the places or more on the wall (the first ${cold} not timed), the fastest of ${again}`);
   const col = (v: number[]) => `${f(mean(v), 0)}`.padStart(9);
-  console.log(`${'a step of the sea, in the mean'.padEnd(34)}${['steps', 'asked', 'wall', 'on two', 'cells', 'carried', 'own: two', 'own: round'].map((n) => n.padStart(11)).join('')}`);
+  console.log(`${'a step of the sea, in the mean'.padEnd(34)}${['steps', 'asked', 'wall', 'on two', 'cells', 'carried', 'the strip', 'own: two', 'own: round'].map((n) => n.padStart(11)).join('')}`);
   for (const { name, rows: mine } of groups) {
-    console.log(`${name.padEnd(34)}${String(mine.length).padStart(11)}${[mine.map((r) => r.asked), mine.map((r) => r.wall), mine.map((r) => r.more), mine.map((r) => r.cells), mine.map((r) => r.carried), mine.map((r) => r.two), mine.map((r) => r.round)].map((v) => col(v).padStart(11)).join('')}`);
+    console.log(`${name.padEnd(34)}${String(mine.length).padStart(11)}${[mine.map((r) => r.asked), mine.map((r) => r.wall), mine.map((r) => r.more), mine.map((r) => r.cells), mine.map((r) => r.carried), mine.map((r) => r.top), mine.map((r) => r.two), mine.map((r) => r.round)].map((v) => col(v).padStart(11)).join('')}`);
   }
   console.log(`${'ms a step: mean (middle, 9 of 10)'.padEnd(34)}${['with cells', 'the wall alone', 'every place', 'the sea alone'].map((n) => n.padStart(22)).join('')}`);
   const ms = (v: number[]) => `${f(mean(v))} (${f(quantile(v, 0.5))}, ${f(quantile(v, 0.9))})`.padStart(22);
@@ -263,6 +273,9 @@ async function cost(): Promise<void> {
   for (const { name, rows: mine } of groups) {
     console.log(`${name.padEnd(34)}${four(mine.map((r) => r.deep))}${four(mine.map((r) => r.turned))}${four(mine.map((r) => r.faster))}`);
   }
+  // `--list 20`: the dearest steps.
+  const dear = [...rows].sort((a, b) => b.ms - b.sea - a.ms + a.sea).slice(0, Number(option('list') ?? 0));
+  for (const r of dear) console.log(`  ${f(r.at)} s, ${f(r.age)} s after the start, ${r.fallen ? 'fallen' : 'standing'}, ${r.kind}: ${f(r.ms - r.sea)} ms for ${r.asked} asked, ${r.wall} on the wall, ${r.cells} cells, ${r.carried} carried, ${r.top} on the strip, ${r.round + r.two} for themselves; off ${f(r.deep)} mm, ${f(r.turned)} degrees`);
   const short = (h: ReturnType<typeof createHash>) => h.digest('hex').slice(0, 16);
   console.log(`hashes: with cells ${short(hashes.cells)}, of them where one wave is ${short(hashes.one)}, every place worked out ${short(hashes.exact)}`);
 }
@@ -282,7 +295,7 @@ async function rides(): Promise<void> {
       const spot = put.next(new SteepMap(sim.steep.lanes)).value as Spot | undefined;
       if (spot) {
         const a = new RideSession(config), b = new RideSession(config), water = spare.pop() ?? newWater();
-        for (const [session, by] of [[a, shift], [b, 0]] as const) { forget(beside); beside.steepCell = 0; place(session, beside, spot, by); }
+        for (const [session, by] of [[a, shift], [b, 0]] as const) { forget(beside); beside.steepCell = 0; place(session, beside, spot, by); letGo(session); }
         pairs.push({ spot, a, b, water, at: seaTime(), age: 0, two: 0, round: 0, steps: 0, most: 0, mostTurned: 0, fell: '', told: false });
       }
     }
@@ -290,19 +303,19 @@ async function rides(): Promise<void> {
       if (pair.age < 0) continue;
       const { a, b, water } = pair;
       // With `--shift`: both exact, the one put that many mm further in.
-      ride(a, water, shift ? 0 : STEEP_CELL.riding);
+      ride(a, water, shift ? 0 : cellOf(a));
       ride(b, beside, 0);
       pair.age += 1;
       // (At the exact ride's own end, whatever became of the other.)
-      if (!pair.told && (b.phase !== 'standing' || pair.age * STEP > long - 0.5 * STEP)) { pair.told = true; hash.update(JSON.stringify([b.board.position.toArray(), b.board.orientation.toArray(), b.board.velocity.toArray()])); }
+      if (!pair.told && ((!loose && b.phase !== 'standing') || pair.age * STEP > long - 0.5 * STEP)) { pair.told = true; hash.update(JSON.stringify([b.board.position.toArray(), b.board.orientation.toArray(), b.board.velocity.toArray()])); }
       const p = a.board.position, q = b.board.position, away = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) * 1000, turned = 2 * Math.acos(Math.min(1, Math.abs(a.board.orientation.dot(b.board.orientation)))) * DEG;
       pair.most = Math.max(pair.most, away); pair.mostTurned = Math.max(pair.mostTurned, turned);
       const cells = water.steepCells.filter((c: Any) => c && c.step === water.steepStep && c.found), two = cells.filter((c: Any) => c.touch.stacked).length;
       pair.steps += 1;
-      if (!shift && cells.length > 0) { if (two >= 0.5 * cells.length) pair.two += 1; else if (cells.filter((c: Any) => c.touch.shoulder && c.touch.deep > -2 * STEEP_CELL.riding).length >= 0.1 * cells.length) pair.round += 1; }
+      if (!shift && cells.length > 0) { if (two >= 0.5 * cells.length) pair.two += 1; else if (water.steepTop?.step === water.steepStep || cells.filter((c: Any) => c.touch.shoulder && c.touch.deep > -2 * water.steepCell).length >= 0.1 * cells.length) pair.round += 1; }
       if (Math.abs(pair.age * STEP - 0.3) < 0.5 * STEP) { pair.off = away; pair.turned = turned; pair.by = [p.x - q.x, p.y - q.y, p.z - q.z].map((v) => v * 1000); }
       if (a.phase !== b.phase && !pair.fell) pair.fell = `${a.phase} beside ${b.phase} after ${f(pair.age * STEP)} s`;
-      if (pair.age * STEP > long - 0.5 * STEP || (a.phase !== 'standing' && b.phase !== 'standing')) { pair.age = -1; spare.push(water); }
+      if (pair.age * STEP > long - 0.5 * STEP || (!loose && a.phase !== 'standing' && b.phase !== 'standing')) { pair.age = -1; spare.push(water); }
     }
   }
   console.log(`${size} ${seed}, starts from sea second ${FROM} to ${TO}, after 0.3 s${shift ? `, both with every place worked out, one put ${f(shift * 1000)} mm further in` : ''}: half / 9 of 10 / most`);

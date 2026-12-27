@@ -420,6 +420,93 @@ describe('how the wall turns along the crest', () => {
   });
 });
 
+describe('the top of the wall, kept for a step', () => {
+  const FIELDS = ['surfaceY', 'normalX', 'normalY', 'normalZ', 'square', 'flowX', 'flowY', 'flowZ', 'accelX', 'accelY', 'accelZ', 'buoyancy', 'share', 'sourceZ', 'sourceY'] as const;
+  /** How far the kept strip is from every place worked out, field by field, at places round the crest of the wave at hand from 15 cm over the water to 45 cm under it. */
+  const strays = (sea: Sea, patch: SteepPatch, from: number, count = 5000) => {
+    const exact = emptyTouch(), kept = emptyTouch(), off = Object.fromEntries(FIELDS.map((field) => [field, [] as number[]])) as Record<(typeof FIELDS)[number], number[]>;
+    let asked = 0, missed = 0;
+    for (let n = 0; n < count; n += 1) {
+      const x = from + (n * 0.618034 % 1) * (-3 - from), t = -(n * 0.56984 % 1) / 60, z = sea.crest(x) + C * t + 0.6 + (n * 0.754878 % 1) * 2.2, y = patch.heightAt(x, z, t) + 0.15 - 0.6 * (n * 0.41421 % 1);
+      if (!patch.touch(x, y, z, t, exact) || !(exact.shoulder || exact.turns)) continue;
+      asked += 1;
+      if (!patch.touchTop(patch.slot, x, y, z, t, kept)) { missed += 1; continue; }
+      for (const field of FIELDS) off[field].push(Math.abs(kept[field] - exact[field]));
+    }
+    const most = (field: (typeof FIELDS)[number], q: number): number => off[field].sort((a, b) => a - b)[Math.min(off[field].length - 1, Math.floor(q * off[field].length))];
+    return { asked, missed, most };
+  };
+
+  it('says what every place worked out says, whole, half grown and growing fast, with each pace of the water', () => {
+    // (From where a lane has a quarter of the shape: before that its height is partly the sea's own, and that is told through the step without how its rise changes from place to place.)
+    for (const { pace, from, ...shape } of [{ grown: 1, pace: 'own', from: -12 }, { grown: 0.5, pace: 'half', from: -10 }, { grown: 0.55, grows: 2, pace: 'half', from: -12 }, { grown: 0.8, pace: 'face', from: -12 }]) {
+      const { sea, patch, step } = wall(shape);
+      patch.halfPace = pace !== 'own'; patch.facePace = pace === 'face';
+      step(0.1);
+      const { asked, missed, most } = strays(sea, patch, from), where = JSON.stringify({ ...shape, pace });
+      expect(asked, where).toBeGreaterThan(1500);
+      expect(missed, where).toBe(0);
+      for (const [field, usual, worst] of [
+        ['surfaceY', 2e-5, 3e-4], ['normalX', 2e-4, 2e-3], ['normalY', 2e-4, 2e-3], ['normalZ', 2e-4, 2e-3], ['square', 3e-3, 0.01], ['flowX', 1e-3, 0.01], ['flowY', 1e-3, 0.01], ['flowZ', 1e-3, 0.01],
+        ['accelX', 0.02, 0.1], ['accelY', 0.03, 0.2], ['accelZ', 0.02, 0.2], ['buoyancy', 3e-3, 0.02], ['share', 1e-5, 1e-3], ['sourceZ', 1e-4, 2e-3], ['sourceY', 1e-3, 3e-3],
+      ] as const) {
+        expect(most(field, 0.9), `${field}, ${where}`).toBeLessThan(usual);
+        expect(most(field, 1), `${field} at the worst, ${where}`).toBeLessThan(worst);
+      }
+    }
+  });
+
+  it('takes the water at the foot at each moment: the sea tells it by its cells, and the foot goes from one to the next within a step', () => {
+    const { sea, patch, step } = wall({ grown: 0.8 }), exact = emptyTouch(), kept = emptyTouch();
+    // Such a cell ends where the foot stands a third of the step before its end; the place is in the middle of a strip.
+    const x0 = -6.1, edge = sea.crest(x0) + 8.5 - C / 180;
+    sea.flow = (x, z, out) => { out.x = 0.1; out.z = -0.8 - 4 * Math.max(0, z + 0.4 * (x - x0) - edge); };
+    step(0);
+    let most = 0;
+    for (const t of [-1 / 60, -1 / 90, -1 / 120, -1 / 240, 0]) for (let ahead = -0.4; ahead < 1.2; ahead += 0.05) {
+      const z = sea.crest(x0) + C * t + ahead, y = patch.heightAt(x0, z, t) - 0.03;
+      expect(patch.touch(x0, y, z, t, exact)).toBe(true);
+      expect(patch.touchTop(patch.slot, x0, y, z, t, kept)).toBe(true);
+      most = Math.max(most, Math.hypot(kept.flowX - exact.flowX, kept.flowY - exact.flowY, kept.flowZ - exact.flowZ));
+    }
+    // (Straight from the step's one end to the other it was 0.4 m/s.)
+    expect(most).toBeLessThan(0.05);
+  });
+
+  it('goes on without a jump over the crest, the end of the round shoulder and from strip to strip', () => {
+    const { sea, patch } = wall({ grown: 0.8, grows: 1 }), exact = emptyTouch(), kept = emptyTouch();
+    expect(patch.touch(-6, patch.heightAt(-6, sea.crest(-6) + 1.5) - 0.1, sea.crest(-6) + 1.5, 0, exact)).toBe(true);
+    const { slot } = patch;
+    // One millimetre on each time: in from 10 cm behind the crest, and along it over four strips.
+    for (const [dx, dz, count] of [[0, 0.001, 900], [0.001, -0.0004, 800]]) {
+      let last: number[] | undefined;
+      for (let n = 0; n < count; n += 1) {
+        const x = -6 + n * dx, z = sea.crest(-6) + (dx ? 1.75 : 1.4) + n * dz, y = patch.heightAt(x, z) - 0.05;
+        expect(patch.touchTop(slot, x, y, z, 0, kept), `${n}`).toBe(true);
+        expect(patch.touch(x, y, z, 0, exact, true)).toBe(true);
+        // (The wall itself turns by up to a third of a degree in a millimetre: what the strip adds to that. Where the wall's turning changes at once, the strip does it a millimetre later: a tenth of a degree there.)
+        const now = [kept.surfaceY - exact.surfaceY, kept.normalX - exact.normalX, kept.normalY - exact.normalY, kept.normalZ - exact.normalZ, 0.1 * (kept.flowY - exact.flowY), 0.1 * (kept.flowZ - exact.flowZ)];
+        if (last) now.forEach((v, k) => expect(Math.abs(v - last![k]), `${n}, ${k}, ${dx}`).toBeLessThan(2e-3));
+        last = now;
+      }
+    }
+  });
+
+  it('is not told where a second wave moves the water of the top too, nor beside the lanes', () => {
+    const sea = new TwoWaves(9, [1, 0.6]), patch = sea.patch(), out = emptyTouch(), exact = emptyTouch();
+    let two = 0;
+    for (let x = -14; x < -2; x += 0.37) for (let z = -115; z < -90; z += 0.31) {
+      const y = patch.heightAt(x, z) - 0.05;
+      if (!patch.touch(x, y, z, 0, exact) || !exact.stacked || !exact.shoulder) continue;
+      two += 1;
+      expect(patch.touchTop(patch.slot, x, y, z, 0, out), `${x}, ${z}`).toBe(false);
+    }
+    expect(two).toBeGreaterThan(50);
+    const one = wall();
+    for (const x of [-60, 40]) expect(one.patch.touchTop(0, x, 1, one.sea.crest(x) + 1, 0, out)).toBe(false);
+  });
+});
+
 describe('two waves whose strips lie over each other, as a body feels them', () => {
   const PAIRS: [apart: number, shares: [number, number]][] = [[9, [1, 0.6]], [13, [0.9, 0.9]], [13, [0.2, 1]], [17, [1, 1]]];
 

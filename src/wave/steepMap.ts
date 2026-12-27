@@ -195,6 +195,9 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
   return out;
 }
 
+/** How far down the way to the foot that is (`smooth` gives it `SHOULDER`). */
+const SHOULDER_END = (() => { let a = 0, b = 1; for (let n = 0; n < 60; n += 1) { const t = 0.5 * (a + b); if (smooth(t) < SHOULDER) a = t; else b = t; } return b; })();
+
 /**
  * One lane's face with its constants worked out once: `steepPlace` and `steepSlope` in one, and how a place changes with the lane's own numbers.
  * The same formula within a hundredth of a millimetre, for a body that asks many places of one lane. `z` is measured from the own crest.
@@ -317,6 +320,12 @@ export class SteepCurve {
     this.qu = -run;
     this.w = this.full;
     this.wu = 0;
+  }
+
+  /** Where the round shoulder ends down the face and the wall begins, `u` in m: there, as at the crest, the wall's bend changes at once. */
+  get shoulderEnd(): number {
+    const t = SHOULDER_END;
+    return this.still ? 0 : (t * this.b * this.L) / (1 - t + t * this.b);
   }
 
   /** Where the water `u` m ahead of the own crest stands, behind the crest or ahead of the foot: `at`'s own `z`, and what `at` found last is left as it is. */

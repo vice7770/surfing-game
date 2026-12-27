@@ -167,7 +167,7 @@ export const STEEP_CELL = { riding: 0.07, fallen: 0.1 } as const;
 const STEEP_CELLS = 1024;
 
 /** One of them: which it is, in which step it was worked out, where and when, and what was found there. */
-interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }
+interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; slot: number; touch: SteepTouch }
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
@@ -787,8 +787,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** Before a step: how fast the body goes that will ask, m/s. */
   steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
   private readonly steepCells: SteepCell[] = [];
+  /** The step in which a place of the body was last found at the top of a wall, and whose. */
+  private readonly steepTop = { step: -1, slot: 0 };
   private carriedTouch(patch: SteepPatch, x: number, y: number, z: number): SteepTouch | undefined {
-    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step, steepTouch: out } = this;
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step, steepTouch: out, steepTop: top } = this;
+    // At the wall's top, once a place of the step was found there: on its kept strip.
+    if (top.step === step && patch.touchTop(top.slot, x, y, z, time, out, true)) return out;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
     let n = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) & (STEEP_CELLS - 1), cell = steepCells[n];
     for (let tries = 0; cell && cell.step === step && (cell.i !== i || cell.j !== j || cell.k !== k); tries += 1) {
@@ -796,17 +800,23 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       n = (n + 1) & (STEEP_CELLS - 1);
       cell = steepCells[n];
     }
-    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, touch: emptyTouch() };
+    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, slot: 0, touch: emptyTouch() };
     const { touch } = cell;
     const first = cell.step !== step;
     if (first) {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
       cell.x = x; cell.y = y; cell.z = z; cell.time = time;
       cell.found = patch.touch(x, y, z, time, touch);
+      cell.slot = patch.slot;
     }
     if (!cell.found) return undefined;
-    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water. (The cell's own is the first one's.)
-    if (!carries(touch, 2 * size)) return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
+    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, nothing can be carried on (but for places well over the water): there the kept
+    // strip says it, and where it does not reach, or two waves hold the body, every place is worked out for itself. (The cell's own is the first one's.)
+    if (!carries(touch, 2 * size)) {
+      if (touch.shoulder && !touch.stacked) { top.step = step; top.slot = cell.slot; }
+      if (!first && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
+      return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
+    }
     carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
     return out;
   }
