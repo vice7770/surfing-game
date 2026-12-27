@@ -344,6 +344,61 @@ class TwoWaves extends Sea {
   }
 }
 
+describe('what a point found of the steep face, carried on to those near it', () => {
+  it('is within half a millimetre and a tenth of a degree also where the nearest surface goes over to the water straight above, but for the few places where it does so fast', () => {
+    const { sea, patch } = wall(), feel = felt(sea, patch), from = emptyTouch(), exact = emptyTouch(), on = emptyTouch();
+    const deep: number[] = [], turned: number[] = [], faster: number[] = [];
+    let over = 0, left = 0;
+    for (let n = 0; n < 6000; n += 1) {
+      const x = -12 + (n * 0.618034 % 1) * 9, z = sea.crest(x) - 1 + (n * 0.754878 % 1) * 10, y = patch.heightAt(x, z, 0) + 0.1 - 0.7 * (n * 0.41421 % 1);
+      const [dx, dy, dz] = [0.32472, 0.83929, 0.22074].map((step) => STEEP_CELL.riding * ((n * step % 1) - 0.5));
+      if (!patch.touch(x, y, z, 0, from) || from.shoulder || !(Math.abs(from.goesX) + Math.abs(from.goesY) + Math.abs(from.goesZ) > 0.01)) continue;
+      over += 1;
+      if (from.turns) { left += 1; continue; }
+      if (!patch.touch(x + dx, y + dy, z + dz, 0, exact)) continue;
+      carryTouch(from, dx, dy, dz, 0, on);
+      const is = feel(exact, x + dx, y + dy, z + dz), got = feel(on, x + dx, y + dy, z + dz), up = exact.normalY;
+      deep.push(Math.abs(got[0] - is[0]) * up);
+      turned.push(Math.acos(Math.min(1, on.normalX * exact.normalX + on.normalY * exact.normalY + on.normalZ * exact.normalZ)) * DEG);
+      faster.push(Math.hypot(got[3] - is[3], got[4] - is[4], got[5] - is[5]));
+    }
+    const most = (v: number[], q: number): number => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
+    expect(over).toBeGreaterThan(600);
+    expect(left).toBeLessThan(0.05 * over);
+    expect(most(deep, 0.9)).toBeLessThan(0.0003);
+    expect(most(turned, 0.9)).toBeLessThan(0.06);
+    expect(most(faster, 0.9)).toBeLessThan(0.015);
+    expect(most(deep, 0.99)).toBeLessThan(0.001);
+    expect(most(turned, 0.99)).toBeLessThan(0.15);
+    expect(most(faster, 0.99)).toBeLessThan(0.03);
+  });
+});
+
+describe('what a point found of the steep face, carried on through the step and along the crest', () => {
+  it('leans no way: a board adds up what is always off to one side', () => {
+    const { sea, patch, step } = wall({ grown: 0.6, grows: 0.8 }), from = emptyTouch(), exact = emptyTouch(), on = emptyTouch();
+    step(0.1);
+    // How far the mean may be off, m, rad, m/s and weights, half a step on with the wave and a hand's width along the crest.
+    const least = { deep: 2e-5, normalX: 1e-4, normalY: 1e-4, normalZ: 1e-4, square: 1e-3, flowX: 1e-3, flowY: 1e-3, flowZ: 1e-3, buoyancy: 1e-3 }, fields = Object.keys(least) as (keyof typeof least)[];
+    for (const [dt, way] of [[1 / 120, 0], [0, 0.03], [0, -0.03]]) {
+      const off = fields.map(() => 0);
+      let count = 0;
+      for (let n = 0; n < 4000; n += 1) {
+        const x = -12 + (n * 0.618034 % 1) * 9, z = sea.crest(x) + (n * 0.754878 % 1) * 7, t = -1 / 60, y = patch.heightAt(x, z, t) - 0.3 * (n * 0.41421 % 1);
+        if (!patch.touch(x, y, z, t, from) || !carries(from, 0) || from.share < 0.5) continue;
+        const dx = way * from.alongX, dy = way * from.alongY, dz = way * from.alongZ + from.pace * dt;
+        if (!patch.touch(x + dx, y + dy, z + dz, t + dt, exact)) continue;
+        carryTouch(from, dx, dy, dz, dt, on);
+        count += 1;
+        fields.forEach((field, k) => { off[k] += on[field] - exact[field]; });
+      }
+      expect(count).toBeGreaterThan(1000);
+      if (process.env.SHOW) console.error(dt, way, count, fields.map((field, k) => `${field} ${(off[k] / count).toExponential(1)}`).join('  '));
+      else fields.forEach((field, k) => expect(Math.abs(off[k] / count), `${field}, ${dt} s on, ${way} m along`).toBeLessThan(least[field]));
+    }
+  });
+});
+
 describe('two waves whose strips lie over each other, as a body feels them', () => {
   const PAIRS: [apart: number, shares: [number, number]][] = [[9, [1, 0.6]], [13, [0.9, 0.9]], [13, [0.2, 1]], [17, [1, 1]]];
 

@@ -164,7 +164,7 @@ export function steepPlace(lane: SteepLane, u: number, out: SteepPoint): SteepPo
 /** How a mapped point changes with its own place, per metre of the sea's own water across shore: its place, its share of the height, and how far its height is the lane's. */
 export interface SteepSlope { z: number; q: number; w: number }
 
-const smoothSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
+export const smoothSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
 
 /** `steepPlace`'s slope at `u`, worked out and not differenced. */
 export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSlope {

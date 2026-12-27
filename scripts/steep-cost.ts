@@ -272,7 +272,7 @@ async function rides(): Promise<void> {
   await start();
   const every = Number(option('every') ?? 4), long = Number(option('long') ?? 0.3), shift = Number(option('shift') ?? 0) / 1000;
   const put = starts(); put.next();
-  interface Pair { spot: Spot; a: RideSession; b: RideSession; water: Any; at: number; age: number; two: number; round: number; steps: number; off?: number; turned?: number; by?: number[]; most: number; mostTurned: number; fell: string }
+  interface Pair { spot: Spot; a: RideSession; b: RideSession; water: Any; at: number; age: number; two: number; round: number; steps: number; off?: number; turned?: number; by?: number[]; most: number; mostTurned: number; fell: string; told: boolean }
   const pairs: Pair[] = [], spare: Any[] = [], beside = newWater(), hash = createHash('sha256');
   let steps = 0;
   while (seaTime() < TO + long + 0.05) {
@@ -283,7 +283,7 @@ async function rides(): Promise<void> {
       if (spot) {
         const a = new RideSession(config), b = new RideSession(config), water = spare.pop() ?? newWater();
         for (const [session, by] of [[a, shift], [b, 0]] as const) { forget(beside); beside.steepCell = 0; place(session, beside, spot, by); }
-        pairs.push({ spot, a, b, water, at: seaTime(), age: 0, two: 0, round: 0, steps: 0, most: 0, mostTurned: 0, fell: '' });
+        pairs.push({ spot, a, b, water, at: seaTime(), age: 0, two: 0, round: 0, steps: 0, most: 0, mostTurned: 0, fell: '', told: false });
       }
     }
     for (const pair of pairs) {
@@ -293,6 +293,8 @@ async function rides(): Promise<void> {
       ride(a, water, shift ? 0 : STEEP_CELL.riding);
       ride(b, beside, 0);
       pair.age += 1;
+      // (At the exact ride's own end, whatever became of the other.)
+      if (!pair.told && (b.phase !== 'standing' || pair.age * STEP > long - 0.5 * STEP)) { pair.told = true; hash.update(JSON.stringify([b.board.position.toArray(), b.board.orientation.toArray(), b.board.velocity.toArray()])); }
       const p = a.board.position, q = b.board.position, away = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) * 1000, turned = 2 * Math.acos(Math.min(1, Math.abs(a.board.orientation.dot(b.board.orientation)))) * DEG;
       pair.most = Math.max(pair.most, away); pair.mostTurned = Math.max(pair.mostTurned, turned);
       const cells = water.steepCells.filter((c: Any) => c && c.step === water.steepStep && c.found), two = cells.filter((c: Any) => c.touch.stacked).length;
@@ -300,7 +302,7 @@ async function rides(): Promise<void> {
       if (!shift && cells.length > 0) { if (two >= 0.5 * cells.length) pair.two += 1; else if (cells.filter((c: Any) => c.touch.shoulder && c.touch.deep > -2 * STEEP_CELL.riding).length >= 0.1 * cells.length) pair.round += 1; }
       if (Math.abs(pair.age * STEP - 0.3) < 0.5 * STEP) { pair.off = away; pair.turned = turned; pair.by = [p.x - q.x, p.y - q.y, p.z - q.z].map((v) => v * 1000); }
       if (a.phase !== b.phase && !pair.fell) pair.fell = `${a.phase} beside ${b.phase} after ${f(pair.age * STEP)} s`;
-      if (pair.age * STEP > long - 0.5 * STEP || (a.phase !== 'standing' && b.phase !== 'standing')) { pair.age = -1; spare.push(water); hash.update(JSON.stringify([q.x, q.y, q.z, b.board.orientation.toArray(), b.board.velocity.toArray()])); }
+      if (pair.age * STEP > long - 0.5 * STEP || (a.phase !== 'standing' && b.phase !== 'standing')) { pair.age = -1; spare.push(water); }
     }
   }
   console.log(`${size} ${seed}, starts from sea second ${FROM} to ${TO}, after 0.3 s${shift ? `, both with every place worked out, one put ${f(shift * 1000)} mm further in` : ''}: half / 9 of 10 / most`);

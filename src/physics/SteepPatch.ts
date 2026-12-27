@@ -20,7 +20,7 @@
  *
  * With none of the new shape at a place nothing is touched (`touch` returns false).
  */
-import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepCurve, SteepMap, emptyLane, smooth, type SteepLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepCurve, SteepMap, emptyLane, smooth, smoothSlope, type SteepLane } from '../wave/steepMap';
 import { settleNumbers } from './settleNumbers';
 import type { WaterSample } from './SurfWater';
 
@@ -132,6 +132,23 @@ export interface SteepTouch {
   flowXs: number;
   flowYs: number;
   flowZs: number;
+  /**
+   * How the bend changes on the way along the crest, 1/m for each metre. And what changes in time at one place of the wall, as it goes with the wave: its bend, 1/m a second; `energy`, m²/s³ (the wall grows, and the sea at its foot is another);
+   * how fast the water slides along the crest, m/s²; and how fast the wall moves square to itself, m/s². Small in a step, but always the same way: a board feels their sum.
+   */
+  bendsOn: number;
+  bends: number;
+  energies: number;
+  slides: number;
+  speeds: number;
+  /** By how much "along the crest" turns toward up the wall, rad for each metre up the wall, for each on along the crest, and a second. */
+  veers: number;
+  veersOn: number;
+  veersIn: number;
+  /** The water's speed along the crest, m/s, and by how much it is more where that way turns toward up the wall, and where it turns out of the water, m/s for each rad. */
+  slide: number;
+  slideUp: number;
+  slideOut: number;
   /** How much of the place found is the one straight above the point, not the nearest, 0..1; and how far up the wall it lies from the point, m. */
   above: number;
   aside: number;
@@ -139,8 +156,12 @@ export interface SteepTouch {
   sourceSlopeX: number;
   sourceSlopeZ: number;
   sourceRate: number;
-  /** Whether the nearest surface is just going over from the wall to the water straight above: it does within centimetres, close under the crest. */
+  /** Whether the nearest surface is just going over from the wall to the water straight above, and does so within centimetres, as close under the crest. */
   turns: boolean;
+  /** On most of a wall it does so slowly: how far up the wall the place found goes with that, m for each metre of the point's way as the wave sees it. */
+  goesX: number;
+  goesY: number;
+  goesZ: number;
   /** Whether the place is within a hand's width of the round shoulder at the top, where the wall turns by three degrees a centimetre. */
   shoulder: boolean;
   /** Whether a wave further out moves the water here too. Then the source is a place on that one's surface, and `rear` is what the body finds of it there. */
@@ -154,13 +175,13 @@ export interface SteepTouch {
   shears: number;
 }
 
-/** How `place` found the water of a point: the height straight above it, m; how much of the place is the nearest one's; and as `SteepTouch`. */
-interface Found { straight: number; share: number; turns: boolean; above: number }
+/** How `place` found the water of a point: the height straight above it, m, and the slope there; how much of the place is the nearest one's; how far off the nearest is, m, and how far `u` is from there to the water straight above; and as `SteepTouch`. */
+interface Found { straight: number; slope: number; share: number; away: number; way: number; above: number }
 
 export const emptyTouch = (): SteepTouch => ({
   sourceX: 0, sourceZ: 0, share: 0, moved: 0, surfaceY: 0, sourceY: 0, y: 0, z: 0, deep: 0, normalX: 0, normalY: 1, normalZ: 0, moveY: 0, moveZ: 0, square: 0,
   flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, runs: 0, least: 0, bend: 0, energy: 0,
-  upX: 0, upY: 0, upZ: -1, apart: 1, bendUp: 0, bendDown: 0, turns01: 0, alongX: 1, alongY: 0, alongZ: 0, round: 0, twist: 0, squares: 0, flowXs: 0, flowYs: 0, flowZs: 0, above: 0, aside: 0, sourceSlopeX: 0, sourceSlopeZ: 0, sourceRate: 0, turns: false, shoulder: false, stacked: false, besides: 0, lentX: 0, lentZ: 0, shears: 0,
+  upX: 0, upY: 0, upZ: -1, apart: 1, bendUp: 0, bendDown: 0, turns01: 0, alongX: 1, alongY: 0, alongZ: 0, round: 0, twist: 0, squares: 0, flowXs: 0, flowYs: 0, flowZs: 0, bendsOn: 0, bends: 0, energies: 0, slides: 0, speeds: 0, veers: 0, veersOn: 0, veersIn: 0, slide: 0, slideUp: 0, slideOut: 0, above: 0, aside: 0, sourceSlopeX: 0, sourceSlopeZ: 0, sourceRate: 0, turns: false, goesX: 0, goesY: 0, goesZ: 0, shoulder: false, stacked: false, besides: 0, lentX: 0, lentZ: 0, shears: 0,
 });
 
 /**
@@ -176,6 +197,8 @@ type Changes = typeof BOTH | typeof ALONG | typeof RISES;
 
 /** Half a hand's width, m: the bend is taken this far up the wall and down. */
 const HAND = 0.05;
+/** By how much the contact may turn within a hand's width as it goes over to the water straight above, and still be carried on (`goesOver`), rad. */
+const OVER = 0.0175;
 
 /**
  * Whether what a point found can be carried on to the places near it (`carryTouch`): not at the wall's round shoulder, nor where the nearest surface goes over from the wall
@@ -193,32 +216,36 @@ export function carries(touch: SteepTouch, high: number): boolean {
  */
 export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number, dt: number, out: SteepTouch): void {
   const { share, normalX: nx, normalY: ny, normalZ: nz, upX, upY, upZ, bend, pace, above } = from, inZ = dz - pace * dt;
+  // How far the point comes out of the water, square to the wall, that itself moves.
+  const out0 = nx * dx + ny * dy + nz * dz - (from.square + 0.5 * from.speeds * dt) * dt, still = (from.square - pace * nz) * dt;
   // How far up the wall the place found goes, as the wave sees it. The nearest one goes less far than the point under a hollow surface, and further over it;
   // the one straight above goes with the point along the shore's level, also where the point goes deeper.
-  const far = dx * upX + dy * upY + inZ * upZ, up = far * ((1 - above) / Math.max(0.3, 1 + bend * from.deep) + above) + (above * nz * (nx * dx + ny * dy + nz * inZ)) / upZ;
+  const far = dx * upX + dy * upY + inZ * upZ, up = far * ((1 - above) / Math.max(0.3, 1 + bend * from.deep) + above) + (above * nz * out0) / upZ + from.goesX * (dx - still * nx) + from.goesY * (dy - still * ny) + from.goesZ * (inZ - still * nz);
   // By how much the surface has turned on that way, and along the crest, and since.
   const { alongX: ex, alongY: ey, alongZ: ez, round, twist } = from, beside = dx * ex + dy * ey + inZ * ez, aside = from.turns01 * dt - twist * beside;
   const way = up > 0 ? from.bendUp : from.bendDown, turn = aside - way * up, over = -round * beside - twist * up - from.squares * dt, even = 1 / Math.sqrt(1 + turn * turn + over * over);
-  const deeper = from.square * dt - nx * dx - ny * dy - nz * dz + (0.5 * way * up - aside) * up + (0.5 * round * beside + from.squares * dt) * beside + turn * (from.aside + up - far - 0.5 * turn * from.deep);
+  const deeper = -out0 + (0.5 * way * up - aside) * up + (0.5 * round * beside + from.squares * dt) * beside + turn * (from.aside + up - far - 0.5 * turn * from.deep);
   out.deep = from.deep + deeper;
-  out.surfaceY = from.surfaceY + dy + deeper * ((1 - share) / ny + share * ny);
   out.normalX = (nx + turn * upX + over * ex) * even;
   out.normalY = (ny + turn * upY + over * ey) * even;
   out.normalZ = (nz + turn * upZ + over * ez) * even;
+  out.surfaceY = from.surfaceY + dy + (deeper * (1 - share)) / ny + share * (out.deep * out.normalY - from.deep * ny);
   out.y = from.y + up * upY + from.moveY * dt;
   out.z = from.z + up * upZ + pace * dt;
   // As the wave sees it the water turns with the surface, and slows by what it climbs: its energy goes on, for near the top it has little speed left to lose.
-  const energy = from.energy - 2 * G * (upY * up + 0.5 * bend * up * up * ny), q = Math.sqrt(Math.max(from.least ** 2, energy));
+  // (The crest's way turns too, and the water runs along it by how it then lies to what comes in.)
+  const { slide } = from, veer = from.veers * up + from.veersOn * beside + from.veersIn * dt, slides = veer * from.slideUp - over * from.slideOut;
+  const energy = from.energy + from.energies * dt - 2 * (G * (upY * up + 0.5 * bend * up * up * ny) + slide * slides), q = Math.sqrt(Math.max(from.least ** 2, energy));
   const tx = (upX - turn * nx) * even, ty = (upY - turn * ny) * even, tz = (upZ - turn * nz) * even;
   // Square to it the water moves as the surface does there.
-  const square = from.square + pace * (out.normalZ - nz) - from.turns01 * up + from.squares * beside, was = from.square - from.runs * nz, is = square - from.runs * out.normalZ;
-  out.flowX = from.flowX + q * tx - from.up * upX + is * out.normalX - was * nx + from.flowXs * beside;
-  out.flowY = from.flowY + q * ty - from.up * upY + is * out.normalY - was * ny + from.flowYs * beside;
-  out.flowZ = from.flowZ + q * tz - from.up * upZ + is * out.normalZ - was * nz + from.flowZs * beside;
+  const square = from.square + from.speeds * dt + pace * (out.normalZ - nz) - from.turns01 * up + from.squares * beside, was = from.square - from.runs * nz, is = square - from.runs * out.normalZ, slid = from.slides * dt + slides - q * veer, lifts = slide * veer, leaves = slide * over;
+  out.flowX = from.flowX + q * tx - from.up * upX + is * out.normalX - was * nx + from.flowXs * beside + slid * ex + lifts * upX - leaves * nx;
+  out.flowY = from.flowY + q * ty - from.up * upY + is * out.normalY - was * ny + from.flowYs * beside + slid * ey + lifts * upY - leaves * ny;
+  out.flowZ = from.flowZ + q * tz - from.up * upZ + is * out.normalZ - was * nz + from.flowZs * beside + slid * ez + lifts * upZ - leaves * nz;
   out.stacked = from.stacked;
   out.share = share; out.moved = from.moved; out.square = square;
   // Its acceleration as `fill` has it: gravity's part along the wall, and the bend's square to it.
-  const there = bend + Math.max(-0.5, Math.min(0.5, up / (2 * HAND))) * (from.bendUp - from.bendDown), curl = q * q * there;
+  const there = bend + from.bends * dt + from.bendsOn * beside + Math.max(-0.5, Math.min(0.5, up / (2 * HAND))) * (from.bendUp - from.bendDown), curl = q * q * there;
   out.accelX = -G * ty * tx + curl * out.normalX;
   out.accelY = -G * ty * ty + curl * out.normalY;
   out.accelZ = -G * ty * tz + curl * out.normalZ;
@@ -237,8 +264,8 @@ export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number,
  * the point, which goes with the point along the shore's level and not with the surface.
  */
 function carryRear(from: SteepTouch, out: SteepTouch, dx: number, dy: number, inZ: number, dt: number, far: number): number {
-  const { normalY: ny, upX, upZ, alongX: ex, alongY: ey, alongZ: ez, above, lentX, lentZ, share } = from, rear = from.rear!, on = (out.rear ??= emptyTouch());
-  const up = (above * (dx * ez - inZ * ex)) / ny + ((1 - above) * far) / Math.max(0.3, 1 + from.bend * from.deep);
+  const { normalY: ny, upX, upZ, alongX: ex, alongY: ey, alongZ: ez, above, lentX, lentZ, share } = from, rear = from.rear!, on = (out.rear ??= emptyTouch()), still = (from.square - from.pace * from.normalZ) * dt;
+  const up = (above * (dx * ez - inZ * ex)) / ny + ((1 - above) * far) / Math.max(0.3, 1 + from.bend * from.deep) + from.goesX * (dx - still * from.normalX) + from.goesY * (dy - still * ny) + from.goesZ * (inZ - still * from.normalZ);
   const beside = (above * (inZ * upX - dx * upZ)) / ny + (1 - above) * (dx * ex + dy * ey + inZ * ez);
   const apart = up * from.apart + beside * from.besides + from.pace * dt, rises = from.sourceSlopeX * dx + from.sourceSlopeZ * apart + from.sourceRate * dt;
   const tiltX = -rear.normalX / rear.normalY, tiltZ = -rear.normalZ / rear.normalY, rate = rear.square / rear.normalY;
@@ -255,6 +282,7 @@ function carryRear(from: SteepTouch, out: SteepTouch, dx: number, dy: number, in
     const runs = from.pace * (1 + (ex * from.apart - upX * from.besides) / ny), faster = lentX * (on.square / on.normalY - rate + turned * runs);
     const x = out.normalX - slopeX * out.normalY, z = out.normalZ - slopeZ * out.normalY, size = 1 / Math.sqrt(x * x + out.normalY * out.normalY + z * z);
     out.square = (out.square + faster * out.normalY) * size;
+    out.surfaceY += share * out.deep * out.normalY * (size - 1);
     out.normalX = x * size;
     out.normalY *= size;
     out.normalZ = z * size;
@@ -263,8 +291,8 @@ function carryRear(from: SteepTouch, out: SteepTouch, dx: number, dy: number, in
 }
 
 /** A place on the drawn surface with its slopes: along shore (the same water's; and along the crest, `level`, with `levelU` in the sea's own field), up and down the section, and with time. */
-interface Place { u: number; y: number; z: number; yu: number; zu: number; yx: number; zx: number; levelY: number; levelZ: number; levelU: number; yt: number; zt: number }
-const emptyPlace = (): Place => ({ u: 0, y: 0, z: 0, yu: 0, zu: 1, yx: 0, zx: 0, levelY: 0, levelZ: 0, levelU: 0, yt: 0, zt: 0 });
+interface Place { u: number; y: number; z: number; yu: number; zu: number; yx: number; zx: number; levelY: number; levelZ: number; levelU: number; yt: number; zt: number; levelYt: number; levelZt: number }
+const emptyPlace = (): Place => ({ u: 0, y: 0, z: 0, yu: 0, zu: 1, yx: 0, zx: 0, levelY: 0, levelZ: 0, levelU: 0, yt: 0, zt: 0, levelYt: 0, levelZt: 0 });
 
 /** Places of the section that a search starts from, as shares of the way: behind the crest, up the face, and ahead of the foot. */
 const START_BACK = [-STEEP_BACK, -6, -3, -1.2, -0.4];
@@ -289,6 +317,9 @@ class Starts {
   x = 0;
   zc = 0;
 }
+
+/** By how much the way along the crest at another place of the wall, (1, y, z), is turned toward up the wall from that at `of`, rad. */
+const veer = (y: number, z: number, of: SteepTouch): number => (of.upX + y * of.upY + z * of.upZ) / Math.sqrt(1 + y * y + z * z);
 
 export class SteepPatch {
   /**
@@ -321,7 +352,7 @@ export class SteepPatch {
   private readonly foot = { x: 0, z: 0 };
   private readonly turning = emptyLane();
   private readonly rateAlong = emptyLane();
-  private readonly found: Found = { straight: 0, share: 0, turns: false, above: 1 };
+  private readonly found: Found = { straight: 0, slope: 0, share: 0, away: 0, way: 0, above: 1 };
   private readonly at = emptyPlace();
   private readonly low = emptyPlace();
   /** The two sections kept beside the place at hand, and how far it is from the first to the second: a search starts from places straight between them (`first`). */
@@ -343,9 +374,11 @@ export class SteepPatch {
   private changeZ = 0;
   /** The starting place that `above` came from. */
   private under0 = 0;
-  /** What `nearest` found: `u`, and how far it is, m. */
+  /** What `nearest` found: `u`, how far it is, m, and where. */
   private by = 0;
   private away = 0;
+  private nearY = 0;
+  private nearZ = 0;
 
   /** Whether the reach of any two waves meets in this step: only then can two of them move the same water. */
   private meets = false;
@@ -550,6 +583,7 @@ export class SteepPatch {
     if (changes === ALONG) return;
     this.shift(this.rate, w < 1 ? (this.held ? this.held.square / this.held.normalY : sea.rate) : 0, out);
     out.yt = this.changeY; out.zt = this.changeZ;
+    out.levelYt = this.levelY; out.levelZt = this.levelZ;
     if (changes === BOTH && out === this.at && !this.held) this.stood = u;
   }
   /** Which water `at` holds with all of `whole`, `sea` what lies under it and `curve` its place on the lane at hand: `u`; NaN where one of them holds something else. */
@@ -719,10 +753,10 @@ export class SteepPatch {
       const last = this.way(n, y, from), next = this.way(n + 1, y, from);
       if (last < 0 && next >= 0) {
         const at = this.least(x, y, z, n, last, next), away = Math.sqrt((low.y - y) ** 2 + (low.z - z) ** 2);
-        if (away < this.away) { this.away = away; this.by = at; }
+        if (away < this.away) { this.away = away; this.by = at; this.nearY = low.y; this.nearZ = low.z; }
       }
     }
-    if (this.away === Infinity) { this.by = this.first(this.way(0, y, from) >= 0 ? 0 : STARTS - 1); this.run(x, this.by, low); this.away = Math.sqrt((low.y - y) ** 2 + (low.z - z) ** 2); }
+    if (this.away === Infinity) { this.by = this.first(this.way(0, y, from) >= 0 ? 0 : STARTS - 1); this.run(x, this.by, low); this.away = Math.sqrt((low.y - y) ** 2 + (low.z - z) ** 2); this.nearY = low.y; this.nearZ = low.z; }
   }
 
   /** The starting place `n`: `u`. */
@@ -851,14 +885,15 @@ export class SteepPatch {
     return from.sourceZ;
   }
 
-  /** The place of the section that the point (x, y, z) finds: `u`; and how it was found. `here`: whether the contact `turns` is not asked for. */
+  /** The place of the section that the point (x, y, z) finds: `u`; and how it was found. `here`: for a sample alone. */
   private place(x: number, y: number, z: number, out: Found, here = true): number {
     const { lane, at } = this, C = STEEP_CONTACT;
     const over = this.above(z), behind = over < -C.behind - 0.01, past = behind || over > lane.L + C.ahead + 0.01;
     if (this.stood !== over) this.run(x, over, at, !past);
     const straight = out.straight = at.y;
     let share = smooth(lane.g / C.share), u = over;
-    out.turns = false;
+    out.slope = at.yu / at.zu;
+    out.away = out.way = 0;
     out.above = 1;
     // Far behind the crest and far ahead of the foot nothing of the contact is the wall's own (the line below that takes it from `share`). The nearest water is found no further
     // off across the shore than the water straight above is high: where that way does not lead back to the wall either, it need not be looked for.
@@ -873,7 +908,8 @@ export class SteepPatch {
       this.nearest(x, y, z);
       const { by, away } = this;
       const up = smooth((away / Math.max(1e-9, Math.abs(straight - y)) - C.square) / (C.up - C.square)), near = by + (over - by) * up;
-      out.turns = up > 0.02 && up < 0.98 && Math.abs(over - by) > 0.05;
+      out.away = away;
+      out.way = over - by;
       share *= smooth(1 + near / C.behind) * smooth(1 - (near - lane.L) / C.ahead) * (1 - smooth((away - C.near) / C.far));
       u = over + share * (near - over);
       out.above = 1 - share * (1 - up);
@@ -885,7 +921,7 @@ export class SteepPatch {
   private fill(x: number, y: number, z: number, out: SteepTouch, here: boolean): void {
     const { lane, at, foot, found } = this, C = STEEP_CONTACT;
     const u = this.place(x, y, z, found, here), { straight, share } = found;
-    out.turns = found.turns;
+    out.turns = false;
     out.above = found.above;
     if (this.stood !== u) this.whole(x, u, at);
     // What lies under the wave there, for whoever reads the sea at the source: asked just now if the height is partly its own.
@@ -933,6 +969,9 @@ export class SteepPatch {
     const energy = inX * inX + inZ * inZ - slide * slide - 2 * G * (at.y - lane.low), q = Math.sqrt(Math.max(out.least ** 2, energy));
     out.energy = energy;
     out.up = q;
+    out.slide = slide;
+    out.slideUp = (inX * tx + inZ * tz + (slide * ey * ty) / wide) / wide;
+    out.slideOut = (inX * nx + inZ * nz + (slide * ey * ny) / wide) / wide;
     out.upX = tx; out.upY = ty; out.upZ = tz;
     out.aside = (at.y - y) * ty + (at.z - z) * tz;
     out.apart = (at.yu * ty + at.zu * tz) / (at.yu * at.yu + at.zu * at.zu);
@@ -953,9 +992,88 @@ export class SteepPatch {
       out.squares = (this.levelY * ny + this.levelZ * nz) / along;
       this.shift(this.turning, 0, at);
       out.round = (this.levelY * ny + this.levelZ * nz) / (along * along);
+      // And in time, at one place of the wall: the foot goes on over the sea, and the place rises with the wall.
+      const own1 = this.rate, dt = 1 / 60;
+      this.flowAt(x, lane.zc + lane.L + dt * (own1.zc + own1.L), foot);
+      const inXt = (foot.x - inAtX) / dt, inZt = (foot.z - inAtZ) / dt;
+      out.slides = (inXt * ex + inZt * ez) / wide;
+      out.energies = 2 * (inX * inXt + inZ * inZt - slide * out.slides - G * ((moves - out.pace * nz) * ny - own1.low));
     }
     this.bend(x, u, tx, ty, tz, q, out, here);
+    if (!here) {
+      // (What moves square to the wall is told of the crest's own places, and they turn on the way: `squares` is what moves square to it at each.)
+      const wayY = at.levelYt, wayZ = at.levelZt - out.pace;
+      out.squares -= out.round * (wayY * ey + wayZ * ez) + out.twist * (wayY * ty + wayZ * tz);
+      this.sideways(x, u, known, out);
+      this.goesOver(y, z, out);
+    }
     this.close(out, known);
+  }
+
+  /**
+   * How the wall turns on the way along the crest (`round`), and how what moves square to it changes there (`squares`): by the same water's place on the section five
+   * centimetres on, that the lanes give there. From how the lanes' numbers run alone (`fill`) both came out wrong, `round` even in its sign: the shape hangs on several of them
+   * at once. Where the height is partly another wave's that remains: there the tilt is what the body feels of that one, not the drawn one's.
+   */
+  private sideways(x: number, u: number, known: boolean, out: SteepTouch): void {
+    const { at } = this, { normalX: nx, normalY: ny, normalZ: nz, upX: tx, upY: ty, upZ: tz, alongX: ex, alongY: ey, alongZ: ez, pace, stacked } = out;
+    out.speeds = out.veersOn = out.veersIn = out.bendsOn = 0;
+    if (stacked && known) return;
+    const other = (this.nextTo ??= new SteepPatch(this.under, this)), { low } = other;
+    if (!other.laneAt(this.slot, x + HAND, this.offset, HERE) || !other.onLane()) return;
+    other.whole(x + HAND, u + HAND * at.levelU, low);
+    if (stacked && other.curve.w < 1) return;
+    let mx = low.yu * low.zx - low.zu * low.yx, my = low.zu, mz = -low.yu;
+    const one = 1 / Math.sqrt(mx * mx + my * my + mz * mz);
+    mx *= one; my *= one; mz *= one;
+    const wayY = low.y - at.y, wayZ = low.z - at.z, on = HAND * ex + wayY * ey + wayZ * ez, up = HAND * tx + wayY * ty + wayZ * tz;
+    out.round = -((mx - nx) * ex + (my - ny) * ey + (mz - nz) * ez + out.twist * up) / on;
+    const square = out.square - pace * nz;
+    out.squares = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * up) / on;
+    out.veersOn = (veer(low.levelY, low.levelZ, out) - out.veers * up) / on;
+    // The sections' own bend at both places, and how much of it is the wall's: they lie across the shore, not square to the crest.
+    const long = at.yu * at.yu + at.zu * at.zu, leans = at.yu * ty + at.zu * tz, h = HAND / Math.sqrt(long), sharper = other.sharp(x + HAND, u + HAND * at.levelU, h) - this.sharp(x, u, h);
+    out.bendsOn = (sharper * (at.zu * ny - at.yu * nz) * Math.sqrt(long)) / (leans * leans * on) - ((out.bendUp - out.bendDown) * up) / (HAND * on);
+    // And in time.
+    const dt = 1 / 120;
+    if (!other.laneAt(this.slot, x, this.offset + dt, HERE) || !other.onLane()) return;
+    other.whole(x, u, low);
+    if (stacked && other.curve.w < 1) return;
+    mx = low.yu * low.zx - low.zu * low.yx; my = low.zu; mz = -low.yu;
+    const two = 1 / Math.sqrt(mx * mx + my * my + mz * mz);
+    mx *= two; my *= two; mz *= two;
+    const inY = low.y - at.y, inZ = low.z - at.z - pace * dt, far = inY * ty + inZ * tz, beside = inY * ey + inZ * ez;
+    out.turns01 = ((mx - nx) * tx + (my - ny) * ty + (mz - nz) * tz + out.bend * far + out.twist * beside) / dt;
+    out.speeds = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * far - out.squares * beside) / dt;
+    out.veersIn = (veer(low.levelY, low.levelZ, out) - out.veers * far - out.veersOn * beside) / dt;
+  }
+  private nextTo?: SteepPatch;
+
+  /** How much the section of the lane at hand bends at `u`, over `h` m up and down it, 1/m (+ where it is hollow). */
+  private sharp(x: number, u: number, h: number): number {
+    const { low } = this;
+    this.run(x, u + h, low, false);
+    const { yu, zu, y, z } = low;
+    this.run(x, u - h, low, false);
+    return (yu * low.zu - zu * low.yu) / Math.sqrt((yu * yu + zu * zu) * (low.yu * low.yu + low.zu * low.zu) * ((low.y - y) ** 2 + (low.z - z) ** 2));
+  }
+
+  /**
+   * How the place found goes over from the nearest water to the water straight above (`STEEP_CONTACT.up`) as the point goes on: into `goes`. It hangs on how much nearer the
+   * nearest is than the one straight above, and along the crest, at one level of the wall, that stays. Where it would turn the contact by more than `OVER` within a hand's width
+   * it can't be carried on: `turns`.
+   */
+  private goesOver(y: number, z: number, out: SteepTouch): void {
+    const { at, found: { straight, slope, share, away, way } } = this, C = STEEP_CONTACT, wide = C.up - C.square, high = Math.abs(straight - y);
+    out.goesX = out.goesY = out.goesZ = 0;
+    if (!(share > 0) || !(away > 1e-6) || !(high > 1e-6)) return;
+    const ratio = away / high, side = straight > y ? ratio : -ratio;
+    const byY = ((y - this.nearY) / away + side) / high, byZ = ((z - this.nearZ) / away - side * slope) / high, byX = -(byY * at.levelY + byZ * at.levelZ);
+    const far = share * way * Math.sqrt(at.yu * at.yu + at.zu * at.zu), fast = HAND * Math.sqrt(byX * byX + byY * byY + byZ * byZ);
+    const over = smooth((ratio + fast - C.square) / wide) - smooth((ratio - fast - C.square) / wide);
+    out.turns = Math.abs(over * far) * Math.max(Math.abs(out.bendUp), Math.abs(out.bendDown)) > OVER;
+    const goes = (-far * smoothSlope((ratio - C.square) / wide)) / wide;
+    out.goesX = goes * byX; out.goesY = goes * byY; out.goesZ = goes * byZ;
   }
 
   /** The end of `fill`: the sea at the source, where it is not known yet. */
@@ -980,12 +1098,12 @@ export class SteepPatch {
     const { at, low } = this, { normalX: nx, normalY: ny, normalZ: nz, alongX: ex, alongY: ey, alongZ: ez } = out, h = HAND / Math.sqrt(at.yu * at.yu + at.zu * at.zu);
     this.whole(x, u + h, low, here ? ALONG : BOTH);
     let mx = low.yu * low.zx - low.zu * low.yx, one = 1 / Math.sqrt(mx * mx + low.zu * low.zu + low.yu * low.yu);
-    const x1 = mx * one, up1 = low.zu * one, on1 = -low.yu * one, y1 = low.y, z1 = low.z, yt1 = low.yt, zt1 = low.zt;
+    const x1 = mx * one, up1 = low.zu * one, on1 = -low.yu * one, y1 = low.y, z1 = low.z, yt1 = low.yt, zt1 = low.zt, levelY1 = low.levelY, levelZ1 = low.levelZ;
     this.whole(x, u - h, low, here ? ALONG : BOTH);
     mx = low.yu * low.zx - low.zu * low.yx; one = 1 / Math.sqrt(mx * mx + low.zu * low.zu + low.yu * low.yu);
     const dx = mx * one - x1, dy = low.zu * one - up1, dz = -low.yu * one - on1, wayY = low.y - y1, wayZ = low.z - z1, way = wayY * ty + wayZ * tz;
     let bend = 0;
-    out.bendUp = out.bendDown = out.turns01 = out.twist = 0;
+    out.bendUp = out.bendDown = out.turns01 = out.twist = out.bends = out.veers = 0;
     if (way > 1e-6) {
       const twist = out.twist = -(dx * ex + dy * ey + dz * ez) / way, first = (at.y - y1) * ty + (at.z - z1) * tz;
       bend = -(dx * tx + dy * ty + dz * tz + twist * (wayY * ey + wayZ * ez)) / way;
@@ -995,7 +1113,14 @@ export class SteepPatch {
         out.bendUp = (bend * way - out.bendDown * first) / (way - first);
       }
       // At one place of the wall, not at one and the same water: that slides along it, and meets another tilt where the wall bends.
-      if (!here) out.turns01 = bend * (at.yt * ty + (at.zt - out.pace) * tz) - ((low.yt - yt1) * ny + (low.zt - zt1) * nz) / way;
+      if (!here) {
+        out.veers = (veer(low.levelY, low.levelZ, out) - veer(levelY1, levelZ1, out)) / way;
+        const { pace } = out, inZ = at.zt - pace;
+        out.turns01 = bend * (at.yt * ty + inZ * tz) + twist * (at.yt * ey + inZ * ez) - ((low.yt - yt1) * ny + (low.zt - zt1) * nz) / way;
+        // Its bend changes as the three places move square to the wall, each at its own speed.
+        const square = at.yt * ny + inZ * nz, below = yt1 * up1 + (zt1 - pace) * on1, over = low.yt * low.zu * one - (low.zt - pace) * low.yu * one;
+        if (first > 0.2 * way && first < 0.8 * way) out.bends = (2 * ((over - square) / (way - first) - (square - below) / first)) / way + bend * bend * square;
+      }
     }
     out.bend = bend;
     // Up the wall the water slows by gravity's part along it; square to it, it turns with the bend.
