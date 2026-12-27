@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T20:43:18+00:00',
+  updated: '2026-12-27T21:01:39+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -72,11 +72,10 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
-    { id: 'weak-computers', area: 'Waves', state: 'you', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
+    { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
-      now: 'In your game and in the main version since 01:41 on 27 December: two more packages of savings from your other computer. The standing surfer, the calm water and the steep wall cost less, with the same picture, and Low and Medium have smooth edges at a lower price. Your other computer has ridden this very version. In Medium waves Low holds its 30 (30.0) and its 60 (59.8), and Medium held at 30 reads 25.6; the day before it was 29.9, 58.9 and 23.4. In Big waves Low reads 29.1 and 56.9, and Medium 20.6 (17.8 the day before). These are real pictures a second: the pictures times the speed of the game.',
-      next: 'A new package from your other computer is joined with your game and tested here; all 6,072 tests passed. It brings three things: every paddle stroke and splash is heard (at a limit of 30 a third to a half of them were lost), computers held at 30 run steadier (Medium on your M1 28.7 instead of 25.6 in Medium waves), and the walk on the beach looks more like a person’s. Its notes say you agreed there; it goes in after one word from you here. Then comes Medium in Big waves, where working out the sea takes 32 of the 33 milliseconds a picture has.',
-      need: 'Shall the new package of your other computer go into your game? Answer in the chat: “Yes, put it in” or “Not yet”.' },
+      now: 'In your game and in the main version since 21:00 on 27 December, at your yes: the third package from your other computer. Every paddle stroke and splash is heard (with the game held at 30 pictures a second, a third to a half of them were silent), computers held at 30 run steadier, and the walk on the beach looks more like a person’s. What your M1 reads with it: Medium held at 30 has 28.7 real pictures a second in Medium waves (25.6 before) and 25.5 in Big waves (20.6), Low its full 30. Real means: the pictures times the speed of the game.',
+      next: 'Still too slow there: Medium in Big waves, where working out the sea takes 32 of the 33 milliseconds a picture has. Your other computer has two savings for it that change the sea a little. Before either goes in, I compare the steep wall at the reef’s corner with and without them, because the sharp turn at the top needs that wall.' },
     { id: 'm1-rides', area: 'Movement', state: 'next', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Your M1 stopped at 01:44 on 27 December, when it was switched off. 339 of its 431 rides are done. The most important ones that were left, the last count of the lying body, ride on this Mac now. A ride done on both computers came out the same to the last digit.',
@@ -171,7 +170,7 @@ window.LINEUP = {
       next: '' },
     { id: 'main-game', area: 'Waves', state: 'done', agents: 0, title: 'The main version has the new water',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
-      now: 'The main version is the same as your game, today’s version included (01:41 on 27 December). You said “Yes, always”: it gets every new version of your game by itself.',
+      now: 'The main version is the same as your game, today’s version included (21:00 on 27 December). You said “Yes, always”: it gets every new version of your game by itself.',
       next: '' },
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
