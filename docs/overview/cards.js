@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T21:01:39+00:00',
+  updated: '2026-12-27T21:12:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,15 +33,15 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your order of 27 December, beside the work on the snap itself. Why the film shows no splash: at the top the board of that snap leaves the water, so the turn itself throws only about 2 kilos of it. The test snaps that stay in the water threw hardly more, because the rule only counted water that runs off a dry edge. The new rule for an edge that lies under the water is built, switched off in your game, and throws up to twice as much. In the first pictures it can hardly be seen, and part of the reason is the drawing: on the way up the calculation has 9 kilos of water rising to 2.5 metres and the picture shows almost none of it. That is being searched now. In the clips the water flies at least 2.2 metres high, two thirds of it a closed wall.',
-      next: 'The lost water in the drawing, then a film for you, today beside new, with the test snap that pushes hardest. Nothing goes into your game before you have seen it.',
+      now: 'Your order of 27 December, beside the work on the snap itself. Found now where the water goes. The new rule throws 14 to 16 kilos in the turn at the top, as much as the clips need (5 to 20). But three tenths of a second later only about 2 kilos are still in the air: the rest has fallen back into the wave. Our turn happens at 3 to 4 tenths of the wall’s height, and there the wall comes forward about as fast as the water flies. In the clips the turn is at the lip, so the water flies free over the top. The drawing lost a smaller part (it made the thin water too small); that is repaired, switched off in your game.',
+      next: 'A calculation that puts the same turn higher on the wall: if the water stands as a wall there, the splash is right and only waits for the snap to come higher. Then pictures of an ordinary hard turn, today beside new. Nothing goes into your game before you have seen it.',
       crew: [
         { does: 'Measures the water and improves the splash', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. The search from a ride that a plain hand can do has a real turn at the top, and the feet drive it, not the water: 0.35 seconds from the lowest point to the highest nose, and 0.33 seconds later the nose points down. Both are as quick as in your clips. It sits too low, at about a third of the wave’s height. The search for its landing is finished too: the surfer stands 1.05 seconds after the turn, two are the goal. So no snap from a real ride has landed yet.',
-      next: 'The same search from a second ride that fits runs now, and then the first turn with the nose held up a little longer. The clips say what is missing: a quicker and stronger push on the way up (0.42 seconds, one and a half times the body weight). Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film with the splash. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
+      now: 'Goes on at your yes of 27 December. From a ride that a plain hand can do there is a real turn at the top now, driven by the feet: 0.33 to 0.43 seconds from the lowest point to the highest nose (0.42 in your clips), and 0.30 seconds later the nose points down 45 degrees (0.40 in your clips). What is wrong: it comes too soon, at about 4 tenths of the wave’s height, when the surfer has done a third of the climb (six tenths in your clips). And the surfer falls about one second after it; two are the goal. So no snap from a real ride has landed yet.',
+      next: 'Tonight’s last search looks for the landing, until about 21:30. After that a second ride that fits, with more push on the way up. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film with the splash. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -95,8 +95,8 @@ window.LINEUP = {
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Your yes of 27 December. The living body is joined with today’s game and looked at on the new surfers: getting up, paddling, falling and climbing back on look right. A trembling in the dive under a wave was found and cured. Now it rides today’s steeper waves beside today’s surfer. Four of eight seas are counted: 49 of 50 lines hold. The one that doesn’t is the surfer who holds L2 and pumps with R2 on medium waves: 47 of 192 tries are still riding after five seconds, 49 with today’s surfer, and the line allows one fewer.',
-      next: 'Four more seas, the stability report and all tests. If it holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'Your yes of 27 December. The living body is joined with today’s game and looked at on all five new surfers: getting up, paddling, falling and climbing back on look right. Now it rides today’s steeper waves beside today’s surfer. Seven of eight seas are counted, and all 50 lines hold. On big waves 666 of 2,000 tries are still riding after five seconds, 551 with today’s surfer. On medium waves it is the same as today (281 and 274 of 1,360): more surfers stand up, and of those who stand a few more fall.',
+      next: 'The last sea, the stability report and all tests. If it holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Joins it with today’s game and rides it on the steeper waves', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
