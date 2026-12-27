@@ -2,7 +2,7 @@
  * Another speed or another direction at the wall's foot (LINE.md, "What more speed into the wall does", "The same speed in other directions"): a stored ride goes to a tick near the foot with its own numbers; there body and board get this speed and this way (`Enter.as`), and what the body
  * does from there on is looked for anew. First a grid over the tick, the place in front of the crest and along from the white, and how far ahead the ride's own numbers are read; then many tries (`tries.ts`) from the best of the grid, stage after stage, each with wishes of its own. Bench only.
  *   env ADDRESS=<file> SEA=… KEEPWAVE=… SWELL=… SEED=… INTOJOB=<json> OUT=<jsonl> [CREW= CREWS=] node into.mjs; helpers: the same with HELPER=1..n
- * INTOJOB: `{ file, line, name, legs ('clips': pushed long before the highest nose and folded through the turn; none: the ride's own), free: 1 (the rule for Compress let go is off from the tick on), top (when the ride's own highest nose is, s), speed (m/s through the water), way (deg from above, 0 along the wave, + toward it), own: 1 (in place of both: the ride's own at that tick), ticks, crests, whites (m), ahead (s: how far ahead the numbers are read), climb (the highest nose is to come so many s after the tick or later), few (so many of the grid's best each get `short` rides first), short,
+ * INTOJOB: `{ file, line, name, legs ('clips': pushed long before the highest nose and folded through the turn; none: the ride's own), unfold: 1 (the wish to stay folded after the highest nose is left out), free: 1 (the rule for Compress let go is off from the tick on), top (when the ride's own highest nose is, s), speed (m/s through the water), way (deg from above, 0 along the wave, + toward it), own: 1 (in place of both: the ride's own at that tick), ticks, crests, whites (m), ahead (s: how far ahead the numbers are read), climb (the highest nose is to come so many s after the tick or later), few (so many of the grid's best each get `short` rides first), short,
  * every (knots, s), size: { part: how much 1 is }, place: [crest, white: how much 1 is, m], tries, seed, begin (`<file>:<line>`: from this ride's own numbers, no grid; with this job's speed, way and `free`), stages: [{ name, terms, watch, since (only numbers later than so many s after the highest nose change), till (knots until so many s after the tick), rides, sigma, ends (the body's numbers end so many s after the highest nose, the game's own balance rides from there) }] }`.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ interface Ask { p: Point; stage: number; base?: Ride; xs: Float64Array[];
   /** Only the numbers later than this tick may change; `id`: which ride is kept up to there. */
   t0?: number; id?: string }
 let job: Any, home: Ride, wall: Wall, keptFor = ''; const Y = WATCH.length;
-const care = (stage: Any): Care => ({ ...CARE, terms: [...stage.terms, ...(job.legs === 'clips' ? CLIPS : [])], first: true });
+const care = (stage: Any): Care => ({ ...CARE, terms: [...stage.terms, ...(job.legs === 'clips' ? (job.unfold ? CLIPS.slice(0, 1) : CLIPS) : [])], first: true });
 /** The clips' legs, held on to: long 0.2 s before the highest nose, folded from 0.3 to 0.5 s after it, both square to the deck. */
 const CLIPS: Term[] = [{ of: 'stand', sign: -1, fine: 0.78, unit: 0.04, when: -0.2 }, { of: 'stand', fine: 0.62, unit: 0.05, since: 0.3, to: 0.5 }];
 /** The ride that comes in at this point of the grid, with its own numbers read `ahead` s ahead from there on. */
