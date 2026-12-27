@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSpot } from './Bathymetry';
 import { BoussinesqSolver, HELD_JOIN, HELD_ONSET, madsenSorensenCelerity, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { GRAVITY } from './dispersion';
 import { ShallowWaterSolver, uniformEdges, type WaterTarget } from './ShallowWaterSolver';
+import { SeaFields } from './kernels/SeaFields';
 import { calmTarget, longWaveTarget, meanLag, upCrossings } from './shallowWaterTestSupport';
 
 /** Airy wavenumber for ω at depth d (Newton on ω² = g k tanh kd). */
@@ -915,5 +916,34 @@ describe('Boussinesq stability guards', () => {
     solver.qx[cell] = 0.005 * 20;
     solver.step(1e-6);
     expect(solver.froudeCaps).toBe(0);
+  });
+});
+
+// 2026-12-27: `viscosity` and `plungeHold` lay outside the kernels' memory, so their cells above 0 were looked for one by one in JavaScript, in every step, and nothing said so.
+describe('the list of the cells above 0 (listPositive)', () => {
+  /** A step on the processor and one that a device took, with white water and a plunge zone in both; what `listPositive` was asked for and what it answered. */
+  const stepped = (fields: SeaFields | undefined) => {
+    const solver = new BoussinesqSolver({ nx: 24, xMin: 0, dx: 1, zEdges: uniformEdges(0, 50, 50), xBoundary: 'periodic' }, () => 2, { breaking: { onset: 0.35 }, fields });
+    const asked = vi.spyOn(solver as unknown as { listPositive(field: Float64Array): number | undefined }, 'listPositive');
+    solver.holdPlunge(12, 20, 0, 1, 1.5);
+    const zone = [...solver.plungeHold];
+    solver.step(1 / 60);
+    [3, 400, 401, 1199].forEach((cell, n) => { solver.viscosity[cell] = 1.5 + n; });
+    solver.adoptDeviceStep(1 / 60);
+    return { solver, zone, calls: asked.mock.calls.map(([field], n) => ({ field, answer: asked.mock.results[n].value as number | undefined })) };
+  };
+
+  it('is the kernels\' for every field asked for, and changes no digit', () => {
+    const fields = SeaFields.for(24 * 50)!, fast = stepped(fields), plain = stepped(undefined);
+    expect(new Set(fast.calls.map(({ field }) => field))).toEqual(new Set([fast.solver.viscosity, fast.solver.plungeHold]));
+    for (const { field, answer } of fast.calls) {
+      expect(fields.hold(field)).toBe(true);
+      expect(answer).toBeGreaterThan(0);
+    }
+    expect(plain.calls.map(({ answer }) => answer)).toEqual(fast.calls.map(() => undefined));
+    expect(fast.zone.some((hold) => hold > 0)).toBe(true);
+    expect(fast.solver.maxStableStep()).toBe(plain.solver.maxStableStep());
+    expect(fast.solver.plungeVersion).toBe(plain.solver.plungeVersion);
+    for (const field of ['h', 'qx', 'qz', 'viscosity', 'plungeHold'] as const) expect([...fast.solver[field]]).toEqual([...plain.solver[field]]);
   });
 });
