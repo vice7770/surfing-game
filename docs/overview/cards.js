@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T21:12:03+00:00',
+  updated: '2026-12-27T21:18:41+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -93,12 +93,13 @@ window.LINEUP = {
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap, and the new way of standing. Since 11:29 on 25 December the repairs are in it too: the hands lie on the board when your surfer gets up, before they hung up to 4 centimetres over it; the toes stay out of the board; a picture that comes late no longer throws the hands off; the head no longer jumps round after a fall. With them came three more: no lilac cloud after a fall in white water, hair that keeps its colour under water, and the steady camera at a fall. The ride itself stays the same, and your link only got one more word at its end.',
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
-    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'Your yes of 27 December. The living body is joined with today’s game and looked at on all five new surfers: getting up, paddling, falling and climbing back on look right. Now it rides today’s steeper waves beside today’s surfer. Seven of eight seas are counted, and all 50 lines hold. On big waves 666 of 2,000 tries are still riding after five seconds, 551 with today’s surfer. On medium waves it is the same as today (281 and 274 of 1,360): more surfers stand up, and of those who stand a few more fall.',
       next: 'The last sea, the stability report and all tests. If it holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
-        { does: 'Joins it with today’s game and rides it on the steeper waves', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Counts the rides of the living body beside today’s surfer', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads its code with fresh eyes before it goes in', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
