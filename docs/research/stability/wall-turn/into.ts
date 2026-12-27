@@ -20,8 +20,8 @@ interface Point { tick: number; crest: number; white: number; ahead: number }
 interface Ask { p: Point; stage: number; base?: Ride; xs: Float64Array[] }
 let job: Any, home: Ride, wall: Wall, keptFor = -1; const Y = WATCH.length;
 const care = (stage: Any): Care => ({ ...CARE, terms: [...stage.terms, ...(job.legs === 'clips' ? CLIPS : [])], first: true });
-/** The clips' legs, held on to: long 0.2 s before the highest nose, folded from 0.3 to 0.5 s after it. */
-const CLIPS: Term[] = [{ of: 'tall', sign: -1, fine: 0.78, unit: 0.04, when: -0.2 }, { of: 'tall', fine: 0.62, unit: 0.05, since: 0.3, to: 0.5 }];
+/** The clips' legs, held on to: long 0.2 s before the highest nose, folded from 0.3 to 0.5 s after it, both square to the deck. */
+const CLIPS: Term[] = [{ of: 'stand', sign: -1, fine: 0.78, unit: 0.04, when: -0.2 }, { of: 'stand', fine: 0.62, unit: 0.05, since: 0.3, to: 0.5 }];
 /** The ride that comes in at this point of the grid, with its own numbers read `ahead` s ahead from there on. */
 function put(p: Point): Ride { const from = home.plan.from, plan = { ...home.plan } as Any; for (const k of Object.keys(LIMITS) as Part[]) { const l = home.plan[k]; if (l) plan[k] = l.map((v, j) => { const t = Math.round(from / STEP) + j; return t <= p.tick ? v : l[Math.min(l.length - 1, j + Math.round((p.ahead * Math.min(1, (t - p.tick) / 6)) / STEP))]; }); else if (job.size[k]) plan[k] = home.plan.legs!.map(() => 0); }
   // The clips' legs: folded, pushed long from 0.5 to 0.2 s before the highest nose that these numbers belong to, folded from then on.
