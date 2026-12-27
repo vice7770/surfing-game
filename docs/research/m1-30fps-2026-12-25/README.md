@@ -10,6 +10,7 @@
 - **Small and open:** a foam piece's four corners each ask the water's height, the steep wall's search and all. Once a piece saves 1.7 to 1.9 ms of 23.5 to 24.0 while the wave breaks, before what a slope for the piece costs; a level piece changes the picture, a sloped one hardly ([results/watch/foam-corners.txt](results/watch/foam-corners.txt)).
 - **Added at 15:40: my numbers stand on five waves now, not one.** All my rides were on wave 7232, and the game draws one of 9999 by chance. Four more, chosen before I saw them: Medium at 30 with the two words 28.9 to 29.4 in Medium waves (7232: 28.2) and 27.4 to 28.4 in Big waves (7232: 26.6 to 27.2). So 7232 is the hardest of the five. The table is under "On other waves". `WAVE=1000 node …/long.mjs …` rides another one.
 - **The slowest seconds are the steep wall's on the other waves too** (3000 and 5000 watched, function by function), at its shoulder as well as where two waves meet. The doubled water comes there less often: 3, 0, 2 and 8 of 60 seconds.
+- **Added at 16:15: both cures work in the browser.** `claude/big-waves` aafe0ea1e is the first half of the wall's (it asks once what it asked twice, the same digits). Big waves, 7232, Medium at 30 with the two words: 27.6 and 27.5 real FPS, nine seconds in ten 23.5 and 23.4 (before 18.6 to 21.0); with one water a step too 27.8 to 28.1, and 23.5 to 25.2. Without the two words 20.6 before, 23.0 with the wall, 24.4 with both ([results/watch/cheaper-wall.txt](results/watch/cheaper-wall.txt)). **Neither is finished,** so please don't join them yet: the wall's second half and the proof for the water are being made.
 - **Your note of 14:32:** understood. If this Mac stays on tonight it rides only `wall4.M2.*` and `wall4.M3.*`. My paths are clean now; one older page still has such a path, `docs/superpowers/handoffs/2026-11-01-pool-barrel-handoff.md`.
 
 ---
@@ -28,7 +29,7 @@ The owner, 25 December: "see what you can run with all new graphics and improvem
 - **The small savings, which the owner has allowed, are in it.** They pay most together with those two: 28.7 to 29.2 with them, 27.0 without.
 - **The right ocean on Medium costs nothing one can feel,** once its three savings work together: 28.4 with it, 28.5 without. It is on.
 - **Heat takes nothing away** on this Mac without a fan. The game gives up sharpness, not speed.
-- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 29.1 on Low at 30. One with half the speed in both: 24.1.
+- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 56.9 on Low at 60, with the sea at 0.95, and 29.4 at 30. One with half the speed in both: 43.2 at 60, but in slow motion (sea 0.73), and 24.2 at 30 (0.81) ([results/watch/weaker-low.txt](results/watch/weaker-low.txt), one ride each). So a limit of 30 doesn't cure slow motion there; only a cheaper step of the sea does.
 
 ## Tonight's version, setting by setting
 
@@ -153,6 +154,7 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 - **The drawn sea worked out on the card** (`claude/sea-on-card`): at most 0.2 to 0.4 ms a step to win.
 - **Sending the picture's big part later, behind the sea's second water:** tried twice. With the labels' blur 23.1 and 24.4 against 23.2. Without it, on 27 December: Big waves 27.0 and 27.0 against 26.7, 27.2 and 26.7 (nine seconds in ten 21.8, 21.6 against 18.6, 20.0, 21.0), Medium waves 28.0 against 28.2. With the foam's passes behind the water too 26.3 and 25.7. It hid a part of the doubled water (strategy 2), and nothing more.
 - **At most one picture waiting for the card:** 17.9 in Big waves.
+- **A sharper smallest picture:** on Medium in Big waves the guard goes down to half the width for most of the ride. Held at 61 or 72 % it's 26.4, and 26.2 and 27.1, against 27.8, 27.8 and 28.1. On this Mac without a fan a busier card also slows the processor: the bodies take 18 to 20 ms a picture instead of 16 to 17 ([results/watch/guard-floor.txt](results/watch/guard-floor.txt)).
 - **Fewer foam pieces while the wave breaks:** with every third one 26.4 in Big waves, with none at all 26.8, against 26.7 to 27.2.
 - **Asking the card more often whether the water is done:** Chrome looks every 1 to 2 ms by itself; a finished water lies there 0.7 ms on average.
 - **Fewer numbers handed on from the water's corners** in today's picture: nothing to win.

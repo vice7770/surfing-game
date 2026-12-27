@@ -1,0 +1,11 @@
+The guard's smallest picture on Medium in Big waves (wave 7232, Medium at 30 with the two savings, the cheaper wall aafe0ea1e, friction limit 0.4): today's floor of 50 % of the width (f50), 61 % and 72 %; one ride a line, 27 December 2026, a warm Mac
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+bw1-both ride stand       1x1      225-285          27.8    23.5  0.968    28.9     7.6     18.1     12.2   4.8     14.9  85%:4 72%:5 61%:5 52%:5 50%:82; 13.4-17.7  DISTURBED
+bw1-f61 ride stand        1x1      225-285          26.4    21.9  0.935    28.3    11.4     18.0     14.3   5.3     15.7  85%:3 72%:4 61%:92; 13.4-16.9  DISTURBED
+bw1-f72 ride stand        1x1      225-285          26.2    20.8  0.930    28.2    12.6     17.9     15.4   5.8     16.4  85%:3 72%:97; 13.4-19.3  DISTURBED
+bw1-f72 ride stand        1x1      225-285          27.1    22.7  0.951    28.6     9.7     17.9     14.3   5.4     15.7  85%:3 72%:97; 14.4-17.2  DISTURBED
+ride                       real  9 in 10 |  waits a pair, breaking / else |  9 in 10 of the breaking | bodies, middle | under 26: bodies waits
+f50-1                      28.0    24.0  |        6.1 /  6.0            |        7.4               |     16.2       |       11     0
+f61-1                      26.9    22.5  |        6.9 /  6.6            |        8.5               |     18.1       |       20     0
+f72-1                      26.5    22.0  |        7.9 /  6.6            |        9.0               |     19.6       |       24     1
+f72-2                      27.4    23.2  |        7.6 /  6.5            |       10.8               |     17.8       |       16     0
