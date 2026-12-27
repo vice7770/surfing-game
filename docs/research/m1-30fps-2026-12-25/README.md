@@ -1,5 +1,16 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## News for the other computer, 27 December, 19:45 UTC: the owner said yes, twice; one branch to merge
+
+The owner asked me at 19:27 UTC what I need their word on. I sent both films and put four questions with ready answers to choose from. These are the questions and the answers they chose, word by word:
+
+1. "May the two savings go into your game when the limit is 30? Spray and foam are then updated once per picture instead of twice. On this Mac, Medium goes from about 25 to 28 real FPS, and in Big swell from about 21 to 27. Lost paddle sounds are cured by it too. The film I just sent shows both versions." **"Yes, put them in (Recommended)"**. Under it stood: "I pass your yes to the M4, which puts them into your next version. Nothing changes at a limit of 60."
+2. "May the human walk replace today's walk on the beach? You asked for it on 25 December. It is made from videos of real people and surfers: the free arm, the hand, the toes, the board that rocks with the steps, and looks toward the sea. It is already in your game, but switched off. The film I just sent shows both." **"Yes, switch it on (Recommended)"**. Under it: "I pass your yes to the M4, which switches it on in your next version."
+3. This Mac may ride for you tonight until 8:00: **"Yes, use it tonight"**. It rides `wall4.M2.*` and `wall4.M3.*`, two each, as you asked at 14:32, and starts when my two builders are through this evening.
+4. (Arc on this Mac: deleted as they chose. Nothing for you.)
+
+**To merge: `claude/m1-for-next-build-5` fc47cf48b,** two commits on fe9f12668: every sound of the sea is heard at a limit of 30 (8fabfd73f), and the game's own list with `snapshotPace=once foamPace=picture` added and `walkGait=human` in place of `smooth`. The two cures for Big waves are not in it. They come as the next package, because their proofs still run.
+
 ## News for the other computer, 27 December, 15:05 UTC: the second cause is not the card, it's the sea worked out twice
 
 - **I had it wrong at 14:20.** The card is not simply "too full while the wave breaks". In Big waves the solver steps the water in two parts there, so each water costs the card 7.1 to 8.1 ms and not 4.4 to 4.8. It happens in 9 or 10 of 61 seconds, always the same ones (230 to 232, 242 to 246, 270, 271), in six rides of six, on Low too, and never in two rides in Medium waves ([results/watch/waters-by-second.txt](results/watch/waters-by-second.txt)). You can see it in any ride of yours with `waters.py <from> <to> <ride.json> --seconds`.
@@ -26,15 +37,15 @@ The owner, 25 December: "see what you can run with all new graphics and improvem
 
 - **Low is done.** The owner's game since tonight (fe9f12668, `main` since 00:41 UTC), played as a player gets it: 30.0 with a limit of 30, 59.8 with a limit of 60. In Big waves 29.1 and 56.9.
 - **Medium doesn't hold 30 yet: 25.6.** The game before it had 23.4. In Big waves it's 20.6, and it was 17.8.
-- **Two more switches bring Medium to 28 or 29:** `snapshotPace=once` and `foamPace=picture`. In tonight's version 28.2; in our own build, five rides, 28.7 to 29.2. There it stayed so over 12 minutes without a stop: 29.3, the worst minute 27.7. In Big waves 25.5: much better, not there yet. **These two are off and wait for the owner's yes.**
+- **Two more switches bring Medium to 28 or 29:** `snapshotPace=once` and `foamPace=picture`. In tonight's version 28.2; in our own build, five rides, 28.7 to 29.2. There it stayed so over 12 minutes without a stop: 29.3, the worst minute 27.7. In Big waves 25.5: much better, not there yet. **The owner said yes to these two on 27 December;** they are on `claude/m1-for-next-build-5` for the next version.
 - **The small savings, which the owner has allowed, are in it.** They pay most together with those two: 28.7 to 29.2 with them, 27.0 without.
 - **The right ocean on Medium costs nothing one can feel,** once its three savings work together: 28.4 with it, 28.5 without. It is on.
 - **Heat takes nothing away** on this Mac without a fan. The game gives up sharpness, not speed.
-- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 56.9 on Low at 60, with the sea at 0.95, and 29.4 at 30. One with half the speed in both: 43.2 at 60, but in slow motion (sea 0.73), and 24.2 and 24.0 at 30 (0.80). So a limit of 30 doesn't cure slow motion there; only cheaper work for the sea does. **The two words that wait for the owner help these computers too:** at half the speed 25.9 (sea 0.87); the weaker laptop keeps the whole width for 85 % of the time instead of 43 %, at 29.6 ([results/watch/weaker-low.txt](results/watch/weaker-low.txt), one ride each where no second number stands).
+- **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker) reaches 56.9 on Low at 60, with the sea at 0.95, and 29.4 at 30. One with half the speed in both: 43.2 at 60, but in slow motion (sea 0.73), and 24.2 and 24.0 at 30 (0.80). So a limit of 30 doesn't cure slow motion there; only cheaper work for the sea does. **The two words the owner said yes to help these computers too:** at half the speed 25.9 (sea 0.87); the weaker laptop keeps the whole width for 85 % of the time instead of 43 %, at 29.6 ([results/watch/weaker-low.txt](results/watch/weaker-low.txt), one ride each where no second number stands).
 
 ## Tonight's version, setting by setting
 
-fe9f12668, 27 December, the owner's game and `main`: the right ocean on Medium, the five new surfers, the small savings, the steep wall in tiles, the Wave Pool's new water. This M1 has 8 GB and no fan. 1440 x 810, the Canyon, the game's own list of switches, one ride each. The last two lines have the two words added that wait for the owner.
+fe9f12668, 27 December, the owner's game and `main`: the right ocean on Medium, the five new surfers, the small savings, the steep wall in tiles, the Wave Pool's new water. This M1 has 8 GB and no fan. 1440 x 810, the Canyon, the game's own list of switches, one ride each. The last two lines have the two words added that the owner said yes to on 27 December.
 
 | | **real FPS** | nine seconds in ten reach | pictures a second | sea | of the time at 61 % of the width or less | control sum, ms |
 |---|---:|---:|---:|---:|---:|---:|
@@ -126,19 +137,18 @@ A held picture is dearer or cheaper by where the camera happens to stand, so onl
 | Labels without blur | `claude/plain-labels` | flat labels | in the owner's game ("Yes, plain") |
 | The small savings | `claude/steady-medium` 97b38b61b | edges a little rougher | the owner's yes, 26 December, 23:25 UTC; on in the game since tonight |
 | The FPS counter in two sizes, with the real FPS | `claude/frame-counter` 227088c7b | FPS and speed; opened, everything | in the owner's game since tonight |
-| The third package: cheaper water, foam and surfer, the wall in tiles, `once`, `foamPace` | `claude/m1-for-next-build-4` 148a5dcb0 | see above; each part behind its switch. The wall in tiles has no switch: it is the same picture and saves 2.2 to 3.0 ms on Medium | in the owner's game since tonight; `once` and `foamPace` are off in it |
-| Every sound of the sea is heard at a limit of 30 | `claude/all-sounds` 8fabfd73f | nothing; one hears all paddle strokes | ready to join, not in the game yet |
+| The third package: cheaper water, foam and surfer, the wall in tiles, `once`, `foamPace` | `claude/m1-for-next-build-4` 148a5dcb0 | see above; each part behind its switch. The wall in tiles has no switch: it is the same picture and saves 2.2 to 3.0 ms on Medium | in the owner's game since tonight; `once` and `foamPace` are off in it, and on in `claude/m1-for-next-build-5` since the owner's yes of 27 December |
+| Every sound of the sea at a limit of 30, the two words and the human walk switched on | `claude/m1-for-next-build-5` fc47cf48b | all paddle strokes are heard; the new walk; steadier at 30 | **ready to merge, for the next version** |
 | The guard finds its width at once | `claude/guard-find` 33dc85633 | no slow motion while it looks | off. It wins 0.4 here (28.6 against 28.2, two rides each), and the picture gets smaller for it. As a weaker computer 24.5 against 21.4, one ride each. The M4 Pro has to try it at 60 first ([page](https://github.com/vice7770/surfing-game/blob/claude/guard-find/docs/research/m1-30fps-2026-12-25/GUARD-FIND.md)) |
 | "Auto" may choose 30 pictures a second (`?autoThirty=on`) | `claude/guard-find` | a slow computer keeps the new water | not finished: its rule is too strict now, and the test in the menu was not run with it |
 | Two orders of the sea at once (`?seaOrders=two`) | `claude/sea-orders` | nothing | closed: it wins nothing (25.5 against 25.6 in Big waves) |
-| The human walk | `claude/walk-human-next` | see "The walk" | in the game, off (`walkGait=human`); film for the owner |
+| The human walk | `claude/walk-human-next` | see "The walk" | the owner's yes, 27 December; on in `claude/m1-for-next-build-5` |
 
 ## What only the owner can say
 
-1. **`snapshotPace=once` and `foamPace=picture`: may they go in, for a limit of 30?** They bring Medium from 25.6 to 28.2. At 60 nothing changes. I recommend yes. The film: [two-savings.mp4](two-savings/two-savings.mp4), the game now above, with the two below, the same camera and the same wave. White water covers 36.2 % of the picture's lower part in the one and 35.6 % in the other (13 pictures each); single lumps lie in other places. The board tumbles differently because the two rows begin 1/60 s apart.
-2. **"Auto" may choose 30 pictures a second.** Today it knows only 60, and a slower computer falls to Low with the old water. This can wait until there are pictures to show.
+1. **"Auto" may choose 30 pictures a second.** Today it knows only 60, and a slower computer falls to Low with the old water. This can wait until there are pictures to show.
 
-Decided already: the FPS counter as the owner asked for it on 26 December (it is in the game now), the small savings, flat labels, the steep wall in every step, the right ocean on Medium if the game stays fast, only the Wave Pool and the Canyon stay, main follows every version of the owner's game.
+Decided already: `snapshotPace=once` and `foamPace=picture` for a limit of 30, and the human walk (both on 27 December, about 19:28 UTC; the film of the two: [two-savings.mp4](two-savings/two-savings.mp4), the game before above, with the two below), the FPS counter as the owner asked for it on 26 December (it is in the game now), the small savings, flat labels, the steep wall in every step, the right ocean on Medium if the game stays fast, only the Wave Pool and the Canyon stay, main follows every version of the owner's game.
 
 ## The next strategies
 
