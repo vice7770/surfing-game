@@ -554,7 +554,7 @@ One ride each, bench, `r2`'s kept piece of Big 1, wave 7, the body's own limits,
 
 The owner on the film of `fast1`: "the game needs to map real physics like gravity. Right now this snap is not under any realistic rule." Measured with `physics.ts` on the bench: the kept piece of Big 1, wave 7, each ride's numbers alone (no table). Every tick stands in [rides/physics.json](rides/physics.json). Times count from the highest nose as the beach sees it.
 
-**The board spins under a body that is almost weightless.** A real snap is meant to be the other way round, a loaded turn that throws the body's way round; how loaded a real one is has not been measured in the clips yet.
+**The board spins under a body that is almost weightless.** (Corrected at 14:45 UTC: this page said that a real snap is the other way round. It isn't. The coordinator measured clips 53 and 55: 0.7 to 0.8 of the weight upward at the highest nose, 0.3 to 0.6 at 0.1 s after it, about nothing at 0.2 s, 0.25 either way. What real surfers do and ours doesn't is the push BEFORE it: 1.7 body weights from 0.4 to 0.2 s before the highest nose, read through a curve of 0.18 s to both sides; `r2` and `fast1` have 1.33 read the same way, 1.42 and 1.40 tick by tick.)
 
 | From the highest nose to 45 below | `r2` | `fast1` | `fast-stands` |
 | --- | --: | --: | --: |
@@ -576,7 +576,7 @@ The owner on the film of `fast1`: "the game needs to map real physics like gravi
 - **`fast1` flies:** nothing on the feet from 0.25 s on until it falls; the body drops 1.3 m in that time and is in the water from about 0.75 s.
 - **What a loaded turn would take, on paper:** a body that goes 5 m/s, thrown round by 120 degrees in 0.4 s, needs 8.7 m/s of change, 2.2 g in the mean along a straight push, 2.7 along an even bend.
 
-| | s | body over still water, m | body over the water under it, m | body up, m/s | body along, m/s | body to the beach, m/s | board through the water, m/s | on the feet, body weights | legs, m | nose, deg | the body's way, deg |
+| | s | body over still water, m | body over the water under it, m | body up, m/s | body along, m/s | body to the beach, m/s | board through the water, m/s | on the feet, body weights | body from the feet, m | nose, deg | the body's way, deg |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | all three | -1.5 | -0.04 | 0.56 | -0.5 | 5.8 | 2.7 | 7.0 | 1.31 | 0.56 | 6 | -5 |
 | all three | -1.4 | -0.08 | 0.53 | -0.2 | 5.7 | 2.6 | 6.9 | 1.29 | 0.55 | 12 | -2 |
@@ -649,6 +649,8 @@ The owner on the film of `fast1`: "the game needs to map real physics like gravi
 
 `fast1` has fallen by the last row.
 
+**The legs.** The column "body from the feet" is the plain distance, which also grows when the body goes back along the deck. Square to the deck: `r2` 0.54 m at the lowest point, 0.57 at 0.2 s before the highest nose, 0.70 at it, longest 0.80 at 0.50 s after it; `fast1` 0.54, 0.67, 0.76, longest 0.81 at 0.13 s. Real legs are longest 0.17 to 0.24 s BEFORE the highest nose (five turns).
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
@@ -680,5 +682,6 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
 - For the snap (26 December): `snap.ts` counts the six lines; `seek.ts` looks for one with many tries (CMA-ES), step by step in time, with the table on, from several starts at once and with the hands after the plan (`hops`); `steps.ts` walks one to another wall in small steps, `moves.ts` tells what a change does. `tableOf.ts` makes a table for a stored ride, `landing.ts`, `apart.ts` and `dark.ts` tell a landing tick by tick, from two starts, and what the fall test would say asleep. `startOff.ts` counts how far a start may be off, `holds.ts` what the hand has to know, `few.ts` how few numbers do it, `courses.ts` the ways of many tries. `wayBack.ts` and `takeOver.ts` are the hands after the turn, `place.ts` prints where a start lies in the sea. `keepSeek.ts` is `seek.ts` for a computer that has no recordings; `helpers.ts` shares the rides among processes. `budget.ts` tells what turns the board, `quicker.ts` looks for a faster turn from its own times, read between the ticks (many tries, `tries.ts`, or measured steps).
 - `physics.ts`: the body's middle as a thrown thing, tick by tick: heights, speeds, the load on the feet, the way the nose points beside the way the body goes, and how much of the body's change of speed the feet gave.
+- `faster.ts`: a stored ride once more, also with more speed at its start (`MORE`) or with the legs' rules lifted (`LETGO`), and one line of what came of it: push before the top as a clip is read and tick by tick, climb, load, legs, landing. `into.ts`: another speed, another way or other legs from the wall's foot on (`Enter.as`, `Enter.free` in `wholeRide.ts`): a grid of places, then many tries in steps, or on from a stored ride (`begin`). Its jobs are in `jobs/into-*.json`.
 - `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): a set of rides with their answers, and practice that says which is taken from where. `gather` finds more rides, `practice` makes the choice, `which` tells whether a ride is missing or the wrong one taken, `learn` and `tune` change one ride for many starts at once. `jobs/gate-rule.json` builds the gate's rule again from `rides/gate-rides.jsonl`, `jobs/gate-gather.json` looks for more rides.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.
