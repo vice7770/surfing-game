@@ -122,6 +122,8 @@ export class KeptWave implements RecordedWave {
   get way(): 1 | -1 { return this.lanes[this.slot * STEEP_SLOT_FLOATS + 5] < 0 ? -1 : 1; }
   get pace(): number { return this.laneAt(this.front) ? this.lane.c : NaN; }
   crestAt(x: number): number { return this.laneAt(x) ? this.lane.zc + this.lane.d : NaN; }
+  /** How fast the crest runs to the beach at a place along the wave, m/s. */
+  paceAt(x: number): number { return this.laneAt(x) ? this.lane.c : NaN; }
   footAt(x: number): number { return this.laneAt(x) ? this.lane.zc + this.lane.d + steepFoot(this.lane) : NaN; }
   highAt(x: number): number { return this.laneAt(x) ? this.lane.top - this.lane.low : NaN; }
   shareAt(x: number): number { return this.laneAt(x) ? this.lane.g : 0; }
