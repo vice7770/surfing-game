@@ -18382,3 +18382,33 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **9. The other computer** (its news of 27 December, claude/m1-30fps 37eae7928) says that the owner answered its questions there at 19:27 UTC: the two savings at a limit of 30 “Yes, put them in (Recommended)”, the human walk “Yes, switch it on (Recommended)”, that computer’s rides tonight “Yes, use it tonight”. Its package fc47cf48b (every sound of the sea at a limit of 30, the two words, the walk) is joined here with 931d03d41 and in test. I ask the owner once in my own session before it goes in. Its two cures for Big waves change the sea’s digits; the wall at the reef’s corner, the stability report and the time map are compared with and without them first.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 19:43 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 20:41 UTC: all 55 clips measured and on one page, the first snap by the feet, four of eight seas for the living body, the other computer's package tested
+
+**1. Every clip is read, and the statistics stand** (`docs/research/every-video/` on `claude/ride-everything`; the readers' files on `claude/snap-splash` and `claude/clip-lines`). 376 moves are listed, 162 of them measured. One reader a clip, by eye; the water of the snaps in 52 to 55 twice, blind; 17 of the older clips held against stills by me, all fit. **The turn at the top** (57 turns in 38 clips, 49 with a clock; middle, range, number of turns and clips; ours are five stored bench snaps with made-up entries; today's game is one sea each of Big and Medium with a player's hands):
+
+| | real surfers | our test snaps | today's game |
+| --- | --- | --: | --: |
+| leaves the bottom, to the highest nose, s | 0.42 (0.25 to 0.57; 39, 25) | 1.00 | 1.00 |
+| highest nose, to 45 below, s | 0.40 (0.27 to 0.65; 25, 17) | 0.32 | never |
+| whole move, s | 1.06 (0.86 to 1.83; 19, 14) | 1.23 | never |
+| feet's push on average on the way up, body weights | 1.45 (1.23 to 1.86; 13, 10) | 1.20 | - |
+| quickest rise of the body, m/s | 3.0 (1.9 to 3.7; 13, 10) | 2.1 | 1.7 |
+| highest water, m | 2.2 or more (1.4 to 2.8; 56, 38) | 0.7 | 0.4 |
+| new water leaves for, s | 0.73 | 0.10 | 0.27 |
+
+**The way up and the water are the gaps, not the turn.** The clock of 24 of the 39 turns in the first line only looks real. The push is the average from the lowest hips to their quickest rise: the only one a track read by eye can carry.
+
+**2. A fault of the program, found by reading every row of the finished table.** It said real surfers go into the turn back at 29 m/s. A reader leaves a side of the far still point open where only its height is known; the program counted the open side as zero, the picture's edge, and made speeds along the wave out of it (16 clips). Cured with a test (95604f988). Only speeds along the wave changed. **Withdrawn: every clip speed along the wave from a run before that commit.**
+
+**3. How high the body is at the highest nose** (30 turns): it has done 0.62 of its whole climb (most 0.32 to 0.76) and is highest about 0.4 s later. A body that still climbs while the nose comes down is what real surfers do. The snap's line of 0.75 of the wall stays, but both numbers are told with every ride from now on.
+
+**4. The first snap driven by the feet from an entry a plain hand can make** (order 28, search G; `claude/wall-turn` 6c37d01d5; 4,620 rides on the bench, on the kept piece of Big seed 2 wave 6, without the surfer's push on the water). Highest nose 50 degrees at 0.36 of the wall, 45 below after 0.33 s, push 1.55 body weights before the top, the middle of the body up with 2.5 m/s, middle and chest dry, 3.7 m/s toward the beach from the feet. It stands 0.82 s. The search for its landing stands 1.05 s and falls at 1.47 with nothing left in the balance at the touchdown. **Too low, because the climb begins 0.23 s before the highest nose** (clips 0.42). It needs three of the bench's five board readings (`swingAxis`, `bodyRead` and one of `rollRead` and `ankleRead`), and the legs' rule lifted for the turn. One more search from it runs, then this track rests until I have read it. The next beginning, if it fails, is entry E: nose 50 at 0.53 of the wall, up with 2.8 m/s, 45 below after 0.40 s, which the clips' final number now allows.
+
+**5. The living body on today's steep waves** (order 29, `claude/lying-next`): four of eight seas, 49 of 50 lines hold; the one that doesn't is Medium with L2 held and R2 pulsed (47 of 192 on their feet at 5 s, today 49, one fewer allowed). Found while looking at the pictures and cured: a trembling in the duck dive. Left open and accepted by me: under water, in the last 0.1 to 0.3 s before a fall while lying, the thighs go 10 to 23 cm through a board that the wave has turned over (4 of 11 falls; today at most 9.7 cm). No verdict before all eight seas.
+
+**6. The splash of the snap** (order 30, `claude/snap-splash`, `?snapSplash=on`, off): an edge under the water throws too when the hull goes broadside. Ordinary rides throw the same within 10 % in 50 of 50. A board driven on clip 53's motion has 9 of 16 numbers within the readers' error; its water goes 1.2 m high, the clip's about 2. The pictures, today beside new, are being made. Nothing goes into the game before the owner has seen it.
+
+**7. The other computer's fifth package, joined with today's game** (cd0bf562d, not pushed): whole suite 6,072 passed, none failed; long sea test 79 of 79; sea, physics and server byte for byte today's; pages at 0.99 to 1.00 of real time. It waits for one word of the owner here.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 20:41 UTC
