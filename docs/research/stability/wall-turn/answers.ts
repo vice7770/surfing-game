@@ -143,10 +143,12 @@ export interface Answers extends Rules { K: Float64Array; price: number; P: Floa
 export interface Rules { from: number; ticks: number; hold: number; parts: Part[]; n: number; S: Float64Array; A: Float64Array[]; B: Float64Array[]; C: Float64Array[]; E: Float64Array[]; seen: Float64Array; numbers: Float64Array; top: number; high: number; entry: [number, number, number, number];
   /** Rides from other starts that are to be made better together with this one (`widened`): what was watched in each, the tick of its highest nose and how much it counts. */
   views?: { seen: Float64Array; top: number; weight: number }[] }
+/** Surfer and board as they are, but with this speed through the water, m/s, and this way, deg from above (0 along the wave, + toward it, nose and way turned together), so much farther along from the white and in front of the crest, m. */
+function putAs(run: FaceRide, as: NonNullable<Enter['as']>): void { const now = arrivalOf(run); another(run, { speed: as.speed / now.speed - 1, way: 90 + as.way - now.way, white: as.white, crest: as.crest }); }
 /** A surfer who came by himself (`Ride.enter`): he and his board become what was told of him, in three goes, since what is told hangs together a little. */
-function comes(run: FaceRide, e: Enter): void {
-  const step = run.step.bind(run), z = Float64Array.from(e.z), now = new Float64Array(W), d = new Float64Array(Z);
-  run.step = (): void => { step(); if (Math.round(run.time / STEP) === e.tick) for (let n = 0; n < 3; n += 1) { sense(run, now, 0, e.q); off(z, now, 0, d); d[F + 1] *= e.q; d[F + 2] *= e.q; move(run, d); } };
+function comes(run: FaceRide, by: { enter?: Enter }): void {
+  const step = run.step.bind(run), now = new Float64Array(W), d = new Float64Array(Z);
+  run.step = (): void => { step(); const e = by.enter; if (!e || Math.round(run.time / STEP) !== e.tick) return; if (e.as) { putAs(run, e.as); return; } const z = Float64Array.from(e.z!), q = e.q ?? 1; for (let n = 0; n < 3; n += 1) { sense(run, now, 0, q); off(z, now, 0, d); d[F + 1] *= q; d[F + 2] *= q; move(run, d); } };
 }
 /** What the game's fall test would say while it sleeps (it looks only while the feet carry a fifth of the weight or more, `CAPTURE_LOAD`): how near a fall the balance is then, counted as `danger`. `WATCH`'s `dark` is that times how near the weight on the feet is to waking the test: a ride that passes a fall by a hair of weight is one that a neighbour doesn't pass. */
 function asleep(offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number): number {
@@ -159,9 +161,9 @@ const SLEEPS = process.env.SLEEPS?.split(',').map(Number);
 const WAKES = process.env.WAKES ?? '', WOKEN = !!WAKES || !!process.env.WOKEN;
 /** (`WAKES` or `WOKEN=1`) Each time the feet carried weight again after 0.1 s or more without: the moment, s; the body's middle from the feet's middle, m across and along the board; the same straight down the felt weight; the capture point; how fast it drifts, m/s; the felt weight, m/s2; and the feet's edges and what the test grants past them, m. */
 export const WOKE: { t: number; body: [number, number]; under: [number, number]; point: [number, number]; drift: [number, number]; g: number; load: number; edge: [number, number, number]; reach: [number, number] }[] = [];
-interface Bench { run: FaceRide; body: BodyPlan; held: Any; now: () => { at: Kept; time: number }; back: (p: { at: Kept; time: number }) => void; fell: () => string; downs: () => number; step: (out?: Float64Array, o?: number) => void }
+interface Bench { /** Who comes in (`Ride.enter`); a ride kept before that moment may be given another. */ by: { enter?: Enter }; run: FaceRide; body: BodyPlan; held: Any; now: () => { at: Kept; time: number }; back: (p: { at: Kept; time: number }) => void; fell: () => string; downs: () => number; step: (out?: Float64Array, o?: number) => void }
 export function bench(o: Ride, w: Wall): Bench {
-  const { run, held, body } = begin(o, w), rider = run.session.rider as Any, used: Partial<Record<Part, number>> = {}; held.used = used; let why = '', downs = 0; if (o.enter) comes(run, o.enter); rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
+  const { run, held, body } = begin(o, w), rider = run.session.rider as Any, used: Partial<Record<Part, number>> = {}; held.used = used; let why = '', downs = 0; const by = { enter: o.enter }; if (o.enter) comes(run, by); rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
   const wave = waveOf(w), leave = new Set<object>([run.face, run.session.board.shape as object, run.spec as object, ...(wave ? [wave] : [])]);
   let danger = 0, dark = 0, loose = 0, fore = 0, side = 0; const mid = [0, 0, 0, 0], { human } = rider, test = human.capture.bind(human);
   human.capture = (offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number, load: number, h: number): Any => {
@@ -184,7 +186,7 @@ export function bench(o: Ride, w: Wall): Bench {
     const at = rider.position, off = (p: { x: number; y: number; z: number }): number => (Math.acos(clamp((at.y - p.y) / (Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z) || 1), -1, 1)) * 180) / Math.PI; out[o + 12] = Math.max(off(rider.baseWorld), off(c)); out[o + 14] = deep; { const p = rider.baseWorld; out[o + 17] = Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z); out[o + 31] = (Math.atan2(at.z - p.z, at.y - p.y) * 180) / Math.PI; }
     { const v = board.velocity; n0.set(0, 0, 1).applyQuaternion(board.orientation); out[o + 18] = (Math.atan2(run.side * n0.x, n0.z) * 180) / Math.PI; out[o + 19] = Math.hypot(v.x, v.z); } n0.set(0, 1, 0).applyQuaternion(board.orientation); out[o + 13] = (Math.acos(clamp(n0.y, -1, 1)) * 180) / Math.PI;
   };
-  return { run, body, held, step, downs: () => downs, now: () => ({ at: keep([run], leave), time: run.face.time }), back: (p) => { putBack(p.at); run.face.time = p.time; run.water.setSampleTime?.(0); why = ''; }, fell: () => why };
+  return { by, run, body, held, step, downs: () => downs, now: () => ({ at: keep([run], leave), time: run.face.time }), back: (p) => { putBack(p.at); run.face.time = p.time; run.water.setSampleTime?.(0); why = ''; }, fell: () => why };
 }
 /**
  * A ride kept at a tick (`keptAt`): rides that are the same up to there, start, hands and numbers to the last digit, are ridden from there on only (`Care.after`; more than half of the time of a round). What came before is taken from it. One bench for all of them.
@@ -203,7 +205,7 @@ function sent(T: Answers, row: number, here: Float64Array, dx: Float64Array, bod
   T.parts.forEach((p, i) => { let y = 0; for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p]; put[p] = r(clamp((valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0) + y * LOT[p], lo, hi), 5); });
 }
 /** `tick`: what the hands do later than that (`FacePlan.then`) is left out. */
-const keyOf = (o: Ride, tick: number): string => JSON.stringify({ ...o, hands: { ...o.hands, then: (((o.hands as Any).then ?? []) as [number][]).filter(([t]) => t <= tick * STEP + 1e-6) }, plan: Object.fromEntries(Object.entries(o.plan).filter(([k]) => k !== 'till' && !PARTS.includes(k as Part))) });
+const keyOf = (o: Ride, tick: number): string => JSON.stringify({ ...o, ...(o.enter && o.enter.tick > tick ? { enter: { tick: o.enter.tick } } : {}), hands: { ...o.hands, then: (((o.hands as Any).then ?? []) as [number][]).filter(([t]) => t <= tick * STEP + 1e-6) }, plan: Object.fromEntries(Object.entries(o.plan).filter(([k]) => k !== 'till' && !PARTS.includes(k as Part))) });
 /** Keeps `o` on `w` at the tick `tick` from its start (none: nothing is kept any more); it has to lie a whole number of stretches of `hold` behind the plan's beginning. */
 export function keptAt(o?: Ride, w?: Wall, tick = 0, hold = 3, T?: Answers, more = false): void {
   if (!more) { BEGUN = undefined; MORE.length = 0; } if (!o || !w) return; const bench0 = bench(o, w), { run, body, held } = bench0, put: Partial<Record<Part, number>> = {}, here = new Float64Array(W), dx = new Float64Array(T?.n ?? Z), q = T ? highOf(w) / T.high : 1, went = T && (Object.fromEntries(T.parts.map((p) => [p, [r(valueAt(body[p], body, T.from * STEP) ?? 0, 5)]])) as Partial<Record<Part, number[]>>), from = Math.round(body.from / STEP), rows: Row[] = [], seen = new Float64Array(Y * tick), S = new Float64Array((tick - from + 1) * W), { read } = judgeOf(run, {}), entry: Rules['entry'] = [0, 0, 0, 0]; let most = -90, at = 0; if ((tick - from) % hold) throw new Error('keep a ride where a stretch begins');
@@ -219,7 +221,7 @@ function begun(o: Ride, w: Wall, T?: Answers): Begun | undefined {
   // A ride kept without answers serves for one with them, too: it was the ride itself up to there, and nothing was off.
   const b = [BEGUN, ...MORE].find((x) => x && x.w === w && Math.round(o.plan.from / STEP) === x.from && (x.T === T || (!x.T && T?.from === x.from)) && keyOf(o, x.tick) === x.key); if (!b) return undefined;
   if (o.plan !== b.plan) for (const p of PARTS) { const x = o.plan[p], y = b.plan[p]; if (!x !== !y) return undefined; if (x && y) for (let k = b.from; k <= b.tick; k += 1) if (valueAt(x, o.plan, k * STEP) !== valueAt(y, b.plan, k * STEP)) return undefined; }
-  const { body, held } = b.bench; for (const p of PARTS) if (o.plan[p]) body[p] = o.plan[p]; body.till = o.plan.till; (b.bench.run.spec as Any).then = (o.hands as Any).then; held.put = undefined; held.more = undefined; held.clock = undefined; b.bench.back(b.place); return b;
+  const { body, held } = b.bench; for (const p of PARTS) if (o.plan[p]) body[p] = o.plan[p]; body.till = o.plan.till; (b.bench.run.spec as Any).then = (o.hands as Any).then; b.bench.by.enter = o.enter; held.put = undefined; held.more = undefined; held.clock = undefined; b.bench.back(b.place); return b;
 }
 const times = (a: Float64Array, b: Float64Array, n: number, m: number, l: number): Float64Array => { const c = new Float64Array(n * l); for (let i = 0; i < n; i += 1) for (let k = 0; k < m; k += 1) { const x = a[i * m + k]; if (x) for (let j = 0; j < l; j += 1) c[i * l + j] += x * b[k * l + j]; } return c; };
 const turned = (a: Float64Array, n: number, m: number): Float64Array => { const c = new Float64Array(n * m); for (let i = 0; i < n; i += 1) for (let j = 0; j < m; j += 1) c[j * n + i] = a[i * m + j]; return c; };

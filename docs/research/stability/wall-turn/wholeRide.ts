@@ -59,7 +59,9 @@ export const between = (a: Shape, b: Shape, f: number): Shape => ({ height: a.he
 export interface Ride { start: { speed: number; heading: number; ahead: number; along: number; moment?: number }; hands: Any; plan: BodyPlan; rest: Any;
   /** A surfer who came by himself: at the tick `tick` he and his board become what was told of him then (`z`, as `sense` of `answers.ts` tells it; heights and distances from the crest as on a wall 1/`q` as high), and the ride's own beginning only stands in for him until then. */
   enter?: Enter }
-export interface Enter { tick: number; z: number[]; q: number }
+export interface Enter { tick: number; z?: number[]; q?: number;
+  /** In place of `z`: posture and muscles stay as they are at that tick, only the speed through the water, m/s, the way from above, deg (0 along the wave, + toward it, nose and way together), and the place are others (so many m farther from the white and from the crest). */
+  as?: { speed: number; way: number; white: number; crest: number } }
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {
   const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, enter, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
   return { ...(enter ? { enter } : {}), start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };

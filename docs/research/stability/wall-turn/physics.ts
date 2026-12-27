@@ -7,17 +7,17 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
 import type { FaceRide } from '../../../../src/dev/faceRide';
-import { answered } from './answers';
+import { answered, type Answers } from './answers';
 import { exactSea } from './exactSea';
 import { SNAP, seen, snapOf, told } from './snap';
 import { STEP, rideOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 
 const G = 9.81, DEG = 180 / Math.PI, r = (x: number, d = 2): number => Math.round(x * 10 ** d) / 10 ** d;
 export interface Tick { t: number; over: number; above: number; board: number; crest: number; up: number; along: number; beach: number; water: number; load: number; push: [number, number, number]; other: number; legs: number; nose: number; path: number; high: number; spin: number; deck: number; lean: number; wet: number; fall: number }
-/** One ride, every tick from its start; `still`: the still water's height. */
-export function physics(o: Ride, w: Wall, still: number, stay = 1.2): { ticks: Tick[]; top: number; to45: number | null; from30: number | null; fell?: number; why: string; told: string; snap: Any } {
+/** One ride, every tick from its start; `still`: the still water's height; `T`: with these answers. */
+export function physics(o: Ride, w: Wall, still: number, stay = 1.2, T?: Answers): { ticks: Tick[]; top: number; to45: number | null; from30: number | null; fell?: number; why: string; told: string; snap: Any } {
   const ticks: Tick[] = [], wet = createWaterSample();
-  const g = answered(o, w, undefined, { soft: true, stay, at: { tick: 0, change: (run: FaceRide) => {
+  const g = answered(o, w, T, { soft: true, stay, at: { tick: 0, change: (run: FaceRide) => {
     const own = run.step.bind(run), rider = run.session.rider as Any, { board } = run.session, was = rider.velocity.clone();
     run.step = (): void => {
       was.copy(rider.velocity); own(); const v = rider.velocity, p = rider.position, c = board.centerOfMass, s = run.side, f = rider.contact.force, m = rider.mass * G, u = run.water.sampleAt(c.x, c.y, c.z, wet), b = board.velocity, a = board.angularVelocity, feet = rider.baseWorld;
