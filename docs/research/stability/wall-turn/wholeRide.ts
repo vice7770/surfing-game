@@ -14,6 +14,8 @@ import { SteepWave } from '../../../../src/dev/steepWave';
 import type { RecordedWave, Wall as FaceWall } from '../../../../src/dev/recordedWall';
 import { topAt } from '../../../../src/wave/pool/SteepStrip';
 import { MixWave, StripWave } from './mixWave';
+import { unpack } from './carry';
+import type { Who } from './chainKeep';
 import './slowWall';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,7 +65,17 @@ export interface Enter { tick: number; z?: number[]; q?: number;
   /** In place of `z`: posture and muscles stay as they are at that tick, only the speed through the water, m/s, the way from above, deg (0 along the wave, + toward it, nose and way together), and the place are others (so many m farther from the white and from the crest). */
   as?: { speed: number; way: number; white: number; crest: number };
   /** Bench only: from that tick on Compress let go lets the legs rise as fast as they can (`extension: 'old'`), not only as fast as the stance's spring can catch the body; 2: and without waiting for what the feet can spare (`legPace=feet` off as well). */
-  free?: 1 | 2 }
+  free?: 1 | 2;
+  /** From that tick on the surfer reads deck and body on the board itself (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead: 'board'`, `bodyBank: 'hip'`: the bench's readings that all found snaps are ridden with), for one who came with the game's own (`who`). */
+  reads?: 1 }
+/** Order 28: the surfer who came from the usual start by a hand (`chainKeep.ts`; `WHO=<its file>`), for a ride whose line says `who`. */
+let comer: Who | undefined;
+export const comerOf = (): Who => (comer ??= JSON.parse(readFileSync(process.env.WHO!, 'utf8')) as Who);
+/** They take the place of the surfer the bench puts on the wall, where and as they were in the sea, before the first step. What the hand gave goes on until `after`; from then on the stick is left alone and R2 held, where the body's numbers say nothing else. */
+function comesIn(run: FaceRide, after: number): void {
+  const w = comerOf(), face = run.face as Any; face.x0 = 0; face.z0 = 0; (run as Any).session = unpack(w.surfer, { water: run.water, physical: run.water, shape: run.session.board.shape as object }, [run.session]);
+  (run.drive as Any).next = (t: number): Any => { const n = Math.round(t / STEP), h = w.held[Math.min(n, w.held.length) - 1]; return { paddle: false, sprint: false, popUp: false, steer: n > after ? 0 : h.steer, ...(n <= after && h.crouch ? { crouch: 1 } : {}), ...(n > after || h.compress ? { compress: 1 } : {}) }; };
+}
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {
   const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, enter, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
   return { ...(enter ? { enter } : {}), start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };
@@ -83,7 +95,7 @@ interface Held { plan?: BodyPlan; own?: Partial<Record<Part, number>>; used?: Pa
 /** The bench with the surfer at the start; what the body does is taken from `held.plan`. */
 export function begin(o: Ride, w: Wall): { run: FaceRide; held: Held; body: BodyPlan } {
   const spec = specOf(o, w), body = spec.trials!.body as BodyPlan, held: Held = { plan: body }, bare = { ...spec, trials: { ...spec.trials } } as FaceSpec; delete (bare.trials as Any).body;
-  const run = new FaceRide(bare, options, waveOf(w)); driveBody(run, held); return { run, held, body };
+  const run = new FaceRide(bare, options, waveOf(w)); if ((spec as Any).who) comesIn(run, o.enter?.tick ?? Infinity); driveBody(run, held); return { run, held, body };
 }
 
 /** Rides `o` from its start and reads every tick, until the surfer falls, the wave is lost or `stay` s after the highest nose are over. */
