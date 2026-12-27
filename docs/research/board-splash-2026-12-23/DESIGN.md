@@ -413,6 +413,51 @@ Read by eye from the clip, which runs about five times slowed (4 to 5.5); times 
 
 **The track.** Behind the low turn a smooth band about as wide as the board, a thin pale line on its inner side and the broad foam wall on its outer side; almost no foam in the middle at first. Its depth cannot be read.
 
+## The splash of the turn at the top (`?snapSplash=on`, 27 December 2026; off by default)
+
+The owner likes the analysis of the snap and asked for the same for its water: our snap has none. All clips are measured in [the table of the moves' water](../timing/WATER.md).
+
+**What was missing.** The jet of part 4 needs the waterline to cross the bottom: one edge in, the other out. In the turn at the top both edges of the tail are under water and the tail goes sideways through it at 3 to 5 m/s, with the surfer's whole push on it. The game's rule gave such a station only the flat board's low blister, so the hardest turn threw the least.
+
+**The law** (`BROADSIDE` in `boardSpray.ts`) is the planing plate's own (Wagner 1932; Pierson and Leshnover 1948; Savitsky and Breslin 1958, the sources of the jet). Without gravity and friction a flat plate's whole pressure drag goes into the spray at its leading edge. With the push N square to the bottom, the speed U through the water and the angle τ between bottom and path:
+
+- mass thrown a second = N tan(τ/2) / U;
+- it leaves at 2 U cos(τ/2) over the still water, times the measured 0.8, 8° off the bottom's plane;
+- it carries 2 sin(τ/2) of the push's momentum: 0.17 of it at 10°, 0.52 at 30°. All thrown water together never carries more than the hull's own push in that step.
+
+Three shares decide where this holds. None is fitted to a clip:
+
+| Share | What it asks | Rule |
+| --- | --- | --- |
+| `clear` | is the leading edge dug in so far that the jet runs into the wall of water? | the jet's own 8° lift against the edge's tilt |
+| `lead` | does the water leave over the leading edge, or run forward to the wetted front? | the station's own path over the bottom; the rest stays the flat blister |
+| `dry` | does it break through the water that lies over the edge? | the hollow's own limits: none under 1.5, all from 2.5 (speed over √(g · depth)) |
+
+**The sheet.** What goes over an edge is a thin sheet of its own on that side, beside the two there were, so today's splash keeps its form. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
+
+**What holds**
+
+- The ride. The law reads the hull once more, for the splash alone. Ten rides on Big waves, sea 1, 4984 steps, are the same in every number.
+- The order of the moves. In the stored snaps, all on Big waves, the turn at the top throws more in `land0`, `land1`, `mon2`, `eown` and in the snap with much push of sea 2 by one law, with no number changed between them. `fast1`, whose board leaves the water, throws nothing in the turn itself.
+- The momentum. At most 0.53 of the hull's push in the turn at the top; the cap is the push.
+- The ordinary ride. 100 rides, 50 on Big and 50 on Medium, sea 1 (ridden before the sheet of its own): the kilos of whole rides change by −6 to +8 %, the height they are thrown to by −7 to +2 %. The low turn of the stored snaps: 9.28 to 9.05 kg, 0.39 to 0.38 m.
+
+| Turn at the top | kg | first water, s from the highest nose | height after 0.3 s, m | highest, m | leaves at, of the board from the tail |
+| --- | --- | --- | --- | --- | --- |
+| the clips (57 turns, 38 clips) | not to be seen | +0.02 | 1.8 or more | 2.2 or more | 0.10 |
+| `land0` | 3.7 → 6.8 | +0.20 → +0.12 | 0.28 → 0.48 | 0.38 → 0.49 | 0.30 → 0.19 |
+| `land1` | 14.2 → 17.4 | +0.18 → +0.10 | 0.33 → 0.68 | 0.79 → 0.75 | 0.33 → 0.18 |
+| `mon2` | 4.3 → 4.6 | −0.10 → −0.10 | 0.71 → 0.84 | 0.73 → 0.88 | 0.44 → 0.33 |
+| `eown` | 1.8 → 3.6 | −0.10 → −0.13 | 0.72 → 0.81 | 0.72 → 0.85 | 0.56 → 0.28 |
+| the snap with much push, sea 2 | 2.8 → 5.4 | +0.17 → +0.12 | 0.76 → 1.11 | 0.76 → 1.28 | 0.40 → 0.19 |
+
+**What misses its line**
+
+- **The driven board.** A board led along clip 53's and 54's motion on a 60° wall was to give the clips' water within the readers' error. The clips tell neither the water's rise, the push, the tilt nor the trim, so 144 mixtures of them were tried. The best has 9 of 16 numbers within the error, and so has the best with today's law. Times and speeds fit; the height is about half (1.2 and 1.3 m), and 0.14 and 0.26 of it is closed after 0.3 s instead of 0.5 to 0.8.
+- **Our snaps' water stays about half as high as the clips'.** The cause is mostly the motion: at our highest nose the tail's bottom is only 14 to 33° to its path, so a third of the push at most becomes spray, and the push in that window is about 0.11 body weights for a second. The law was not bent to hide that. A better snap throws more by the same law, as sea 2's shows.
+
+**Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only. The price on the picture: not measured yet.
+
 ## What I am least sure of
 
 1. The spread of 0.35 to 1.1. It decides the splash's shape and rests on one clip.
