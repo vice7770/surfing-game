@@ -2320,6 +2320,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      after the count passes and the owner has seen the film with its numbers.
    - **27 December, 14:01 UTC: the last count of the living body rides on the owner’s own computer,** three seas at a time at low priority, because the other computer was switched off before its turn came (339 of its 431 rides are done). The 16 jobs are the ones of its list (`lying.last.*`), ridden
      with the same bundles. Lines as before: at most 8 more of 100 pairs down by 2 s and by 5 s, per try no fewer up at 5 s, the nose no more than 3 degrees behind.
+   - **The living body's last count is through (15:13 UTC on 27 December; `lying.last.*`, 16 fresh seas, Medium and Big 21 to 28, five hands, the first turn 0.2 or 1 s after the stand; `claude/lying-body` 6ebf35b92 on e150d832e, so before the steep wall).** Today's surfer > the living body. Stands
+     up: Big 107 > 134 of 216 starts, Medium 66 > 80 of 176. Per try over all five hands, on their feet at 2 s: Big 1,788 > 2,407 of 4,320, Medium 1,194 > 1,470 of 3,520; at 5 s: Big 1,146 > 1,514, Medium 564 > 579. Pairs of the same start, down by 2 s: Big 332 > 228 of 2,100, Medium 126 > 70 of
+     1,320; by 5 s 968 > 935 and 756 > 768. The nose at 2 and 5 s within 1 degree of today's. **Every line holds on Big. On Medium one line of five is missed by a hair in two of the five hands** (tries on their feet at 5 s: L2 alone 137 > 136 of 704, nothing held with the stick for 1 s 135 > 131).
+     The row that failed on 25 December (nothing held) holds now: down by 2 s 82 > 60 and 72 > 52 of 420 on Big.
+   - **Its price** (`paddle/body/join2/price.sh`, three goes, other rides running beside it): lying 0.17 ms a step against 0.16, standing 0.77 both, while getting up 0.69 against 1.38. The line was 0.2 ms.
+   - **The question is with the owner** (film `reports/getting-up-with-a-living-body-2026-12-27.mp4`, made on 25 December with the older surfer: today beside new; it shows no wave on which only the new one falls, and that is told). At a yes: join with the owner's game, ride today's steep wall again
+     beside today's surfer (lines as above), stability report, then it goes in.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
