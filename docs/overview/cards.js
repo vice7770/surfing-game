@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T15:16:13+00:00',
+  updated: '2026-12-27T15:16:29+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,8 +82,9 @@ window.LINEUP = {
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
     { id: 'paddling', area: 'Movement', state: 'you', agents: 0, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Not ready for your game yet. Good: with a living body your surfer catches Big waves far better. On three Big seas they got to their feet in 200 of 288 tries, today in 100. Bad: in a hard turn right after standing up on Big a few more fall, 6 of 54 within two seconds, today 2, and I allow 4. A tilted board at the moment of standing looked like the reason; it is not, it only goes along with it. So there is no further cure for those falls. In your game is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
-      next: 'It is joined with your game of 25 December, switched off, and with the switch off nothing changed. The last count, 16 new seas with five ways of holding the controls, rides on this Mac since 14:01 on 27 December, because your M1 was switched off before its turn came. The film is made: lying, paddling and getting up, today beside new. You get it with both numbers, and you decide. Then come the stroke and the speed, and lying down again at the end of a ride.' },
+      now: 'The last count is through: 16 new seas, five ways of holding the controls. On Big waves the living body is a clear gain: of 100 tries, 35 are still riding after five seconds, today 27. More of them get to their feet: 56 instead of 41. On Medium it is even after five seconds, 16 of 100 both times, and more get to their feet, 42 instead of 34. The turn stays the same, and it costs the computer nothing. Fewer fall in the first two seconds on both. It was counted on your game of 25 December, before the steep wall came in.',
+      next: 'If you say yes, it is joined with today’s game and rides today’s steeper waves once more, beside today’s surfer. It goes in only if it holds there too. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      need: 'Your yes or no: shall the living body go into your game? Watch the film getting-up-with-a-living-body first, today beside new. It shows no wave on which only the new one falls; there are some.' },
 
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
