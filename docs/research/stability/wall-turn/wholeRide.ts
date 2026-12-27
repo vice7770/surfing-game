@@ -62,8 +62,8 @@ export interface Ride { start: { speed: number; heading: number; ahead: number; 
 export interface Enter { tick: number; z?: number[]; q?: number;
   /** In place of `z`: posture and muscles stay as they are at that tick, only the speed through the water, m/s, the way from above, deg (0 along the wave, + toward it, nose and way together), and the place are others (so many m farther from the white and from the crest). */
   as?: { speed: number; way: number; white: number; crest: number };
-  /** Bench only: from that tick on Compress let go lets the legs rise as fast as they can (`extension: 'old'`), not only as fast as the stance's spring can catch the body. */
-  free?: 1 }
+  /** Bench only: from that tick on Compress let go lets the legs rise as fast as they can (`extension: 'old'`), not only as fast as the stance's spring can catch the body; 2: and without waiting for what the feet can spare (`legPace=feet` off as well). */
+  free?: 1 | 2 }
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {
   const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, enter, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
   return { ...(enter ? { enter } : {}), start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };

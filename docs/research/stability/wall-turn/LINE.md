@@ -391,3 +391,13 @@ What was found: in `r2`, in `fast1`, in the faster rides and in both rides with 
 - **The prediction to be tested:** without the rule the body's middle rises 0.7 to 1.0 m/s quicker at its quickest. If it doesn't, the rule is not what holds the push, and that is said.
 - **Told of each,** rule on beside rule off: how fast the legs lengthen and fold, against their limits; the push before the top through the curve; the middle's quickest rise; how high up the wall; the highest nose; 45 below; how long the feet carry less than half of the weight; how long it stands and what ends it.
 - The fold at 3 m/s is tried only if the fold sits at its limit then, and in a search of its own.
+
+### A landing for the loaded turn (order 26, step 3b; 27 December, 16:01 UTC, before the first ride of it; the coordinator's word of 15:59)
+
+The ride to build on is the turn found at +11 degrees with the clips' legs and the rule for Compress let go lifted: nose 61 at 0.65 of the wall, 45 below after 0.33 s, push before the top 1.75 through the curve, the body's middle up with 2.2 m/s, 1.07 of the weight on the feet in the mean through the turn. It stands 0.82 s. Its numbers later than 0.55 s after the highest nose had never been searched.
+
+- **Bench only, the rule lifted from the wall's foot on;** said in every table.
+- **The search starts from that ride's own numbers,** twice, with two seeds. First only the numbers from 0.05 s before the highest nose on may change, then all of them a little.
+- **The turn is held:** nose 58 or more, 45 below within 0.35 s, push before the top 1.6 or more through the curve. **It counts as landed** if it holds these and stands 2 s by the strict measure.
+- A landing with a smaller nose is told as what it is, not as a landing of this turn. If only those come, what breaks the posture is told: which part or which limit, and when. Nothing is widened for it.
+- Then +36 degrees with the clips' legs and the rule lifted, one search as before. No more speed: the game's own low turn leaves the wall's foot with 8.8 m/s through the water, 9.1 at most.

@@ -1,6 +1,6 @@
 /**
  * What more speed into the wall does (LINE.md, "What more speed into the wall does"): a ride from faster starts, and what comes of each: speed at the foot and at the top, height, how quick, how loaded, how it lands. Bench only: no surfer of the game comes that fast there.
- *   env ADDRESS=<file> SEA=… KEEPWAVE=… SWELL=… SEED=… [MORE=0,1,2,3 (m/s) LETGO=1 (the same ride with the rule for Compress let go off from its entry on; LETGO=0: on) BACK=1 (put back along the start's own way by so many seconds of the added speed) TABLE=<table.json>] node faster.mjs <file.jsonl>[:line] …
+ *   env ADDRESS=<file> SEA=… KEEPWAVE=… SWELL=… SEED=… [MORE=0,1,2,3 (m/s) LETGO=1 (the same ride with the rule for Compress let go off from its entry on; 2: and `legPace=feet` off too; 0: both as in the game) BACK=1 (put back along the start's own way by so many seconds of the added speed) TABLE=<table.json>] node faster.mjs <file.jsonl>[:line] …
  */
 import { readFileSync } from 'node:fs';
 import { answered, type Answers } from './answers';
@@ -27,7 +27,7 @@ export function lineOf(q: ReturnType<typeof physics>): string {
 }
 if (/faster\w*\.mjs$/.test(process.argv[1] ?? '')) {
   exactSea(); const E = process.env, more = (E.MORE ?? '0,1,2,3').split(',').map(Number), back = Number(E.BACK ?? 1), t = E.TABLE ? (JSON.parse(readFileSync(E.TABLE, 'utf8')) as Any) : undefined, T = t && ({ ...t, S: Float64Array.from(t.S), K: Float64Array.from(t.K), n: t.n ?? 37 } as Answers);
-  for (const arg of process.argv.slice(2)) { const [file, line] = arg.split(':'), all = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), one = all[Number(line ?? all.length - 1)], w = wallOf(one), o = rideOf(one.spec); if (E.LETGO && o.enter) { if (E.LETGO === '1') o.enter.free = 1; else delete o.enter.free; }
+  for (const arg of process.argv.slice(2)) { const [file, line] = arg.split(':'), all = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), one = all[Number(line ?? all.length - 1)], w = wallOf(one), o = rideOf(one.spec); if (E.LETGO && o.enter) { if (E.LETGO !== '0') o.enter.free = Number(E.LETGO) as 1 | 2; else delete o.enter.free; }
     for (const m of more) { try { console.log(`${file.split('/').pop()} +${m} m/s: ${lineOf(physics(quickened(o, m, back), w, 0, 2.2, T))}`); } catch (e) { const g = answered(quickened(o, m, back), w, T, { stay: 1 }); console.log(`${file.split('/').pop()} +${m} m/s: no turn (${(e as Error).message}); ${g.rows.length} ticks, falls ${g.fell} (${g.why}), nose at most ${Math.max(...g.rows.map((x) => x.pitch)).toFixed(0)}, high ${Math.max(...g.rows.map((x) => x.high)).toFixed(2)}`); } }
   }
 }
