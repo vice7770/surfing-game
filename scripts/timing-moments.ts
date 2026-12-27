@@ -651,7 +651,8 @@ export function wayMeasures(track: Track, m: Moments): Record<string, number | n
   const out = { ...none };
   // A low at the track's very first point is only where the reader began, unless the moment says it is the low.
   const lowKnown = m.Lo !== undefined || lo > 0;
-  if (lowKnown && hi > lo) { out.climbed = track.hips[hi] - track.hips[lo]; out.climbedBodies = out.climbed / BODY; }
+  // The same two points give the climb's seconds, for a clip whose reader named neither.
+  if (lowKnown && hi > lo) { out.climbed = track.hips[hi] - track.hips[lo]; out.climbedBodies = out.climbed / BODY; out['Lo-Hi'] = t[hi] - t[lo]; }
   const at = t.map((x) => (Number.isFinite(x) ? curve(t, y, x, RULES.half) : null)), bend = t.map((x) => (Number.isFinite(x) ? curve(t, y, x, RULES.pushed) : null));
   if (m.T1) for (const s of UP_AT) { const c = m.F && m.T1.t + s >= m.F.t ? null : curve(t, y, m.T1.t + s, RULES.pushed); if (c) out[upKey(s)] = 1 + c.a / G; }
   const last0 = Math.min(m.F?.t ?? Infinity, top.t + RULES.after);

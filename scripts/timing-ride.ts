@@ -138,9 +138,11 @@ export function timingRides(riderKeys: readonly string[]): void {
     };
 
     const probeZ = startZ - CREST_PROBE, span = Math.round((0.5 * config.peakPeriod) / STEP), minRise = 0.3 * config.significantHeight, history: number[] = [], active: Wave[] = [], end = sim.solver.time + PERIODS * config.peakPeriod;
-    let lastTrigger = Number.NEGATIVE_INFINITY, waves = 0, rides = 0;
+    let lastTrigger = Number.NEGATIVE_INFINITY, waves = 0, rides = 0, sea = 0;
     while (sim.solver.time < end || active.length > 0) {
+      const before = performance.now();
       sim.step(STEP);
+      sea += performance.now() - before;
       const now = sim.solver.time;
       if (now < end) {
         history.push(water.surfaceAt(startX, probeZ));
@@ -161,6 +163,6 @@ export function timingRides(riderKeys: readonly string[]): void {
         active.splice(k, 1);
       }
     }
-    emit({ kind: 'sailed', waves, rides, spin, seconds: (Date.now() - wall) / 1000 });
+    emit({ kind: 'sailed', waves, rides, spin, sea: sea / 1000, seconds: (Date.now() - wall) / 1000 });
   }
 }
