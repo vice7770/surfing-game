@@ -3385,14 +3385,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Why the snap goes over the crest from there** (18:22 UTC, order 28): the crest runs at the surfer with 5.5 to 6.5
      m/s; a wall of slope s can push them out with g times tan(s) only. In the four stored snaps that land the crest no
      longer comes at their middle 0.25 s after the highest nose (-0.2 to -1.0 m/s) and the wall under the board is 55 to
-     60 degrees there; from the entries A and B it still comes with 2.3 to 4.5 m/s on 23 to 29 degrees. **A quick snap
+     60 degrees there; from the entries A and B it still comes with 2.3 to 4.5 m/s on 23 to 29 degrees. (A's quick
+     turn was the wave pushing on the body in the water, not the feet: it doesn't count. The four that land pass that test.) **A quick snap
      needs a wall of 55 degrees or more at the top.** Of 339 returns 38 come onto 45 or more, all 0 to 5 m beside the
      white water, 8.6 to 9.8 s after the stand, on 3 of 10 waves. Entry C (Big 2 wave 6, plain hand) is being searched.
    - **The steep wall has one place: the reef's corner** (18:36 UTC, wall readings on three Big seas). On all six waves
      read that long the wall beside the white is 15 to 33 degrees for the first 8 s and passes 55 when the crest is at z -138
      to -144 with the white at x 53 to 60, 9.3 to 10.2 s after the stand, for 1 to 3 s. The floor is flat (3.5 to 3.0 m) until
-     the slanted reef, 1.7 m deep, corner at x 55 to 65, z -150. The white's way is the same on every wave within 2 m
-     (`canyonRunLineZ`). So a player can learn the place and the second.
+     the slanted reef, 1.7 m deep, corner at x 55 to 65, z -150. The white's way to the corner is the same on every wave
+     within 2 m (`canyonRunLineZ`). So a player can learn the place and the second.
    - **A plain hand gets there in time** (Big 2 wave 6): full stick with R2 from the stand, let go 55 degrees before along the
      wave, R2 held, full stick with L2 at 6.4 to 6.9 s: back 9.8 s after the stand with 7.5 to 8.5 m/s under a wall of 68 to 70
      degrees, the white 1 to 4 m behind (entry D, searched after C).
