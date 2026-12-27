@@ -25,6 +25,8 @@
  *
  * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
+ * `SEA_TOUCH=single|two`, on the Canyon: a harmless change of the sea, as a measure of how many verdicts turn by chance. `single` rounds its water to single precision after each step, as the card holds
+ * it; `two` takes every step of it in at least two parts.
  *
  * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
  *
@@ -219,6 +221,21 @@ function watchParts(sim: SurfZoneSimulation): () => void {
   return () => emit({ kind: 'parts', more, old });
 }
 
+/** `SEA_TOUCH`: the sea's step, with a change that means nothing. */
+function touched(sim: SurfZoneSimulation): (dt: number) => void {
+  const touch = process.env.SEA_TOUCH ?? '', { solver } = sim, own = solver.stepParts;
+  if (touch === '') return (dt) => sim.step(dt);
+  if (touch === 'two') {
+    solver.stepParts = (dt: number): number => Math.max(2, own.call(solver, dt));
+    return (dt) => sim.step(dt);
+  }
+  if (touch !== 'single') throw new Error(`SEA_TOUCH=single|two, not ${touch}`);
+  return (dt) => {
+    sim.step(dt);
+    for (const field of [solver.h, solver.qx, solver.qz]) for (let i = 0; i < field.length; i += 1) field[i] = Math.fround(field[i]);
+  };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // MODE=tw: the test wave, one ride per process (3.5z's catch mode).
 // ---------------------------------------------------------------------------------------------------------------
@@ -349,7 +366,7 @@ function organicMode(): void {
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
-  const parts = watchParts(sim);
+  const parts = watchParts(sim), stepSea = touched(sim);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
@@ -438,7 +455,7 @@ function organicMode(): void {
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
   while (sim.solver.time < end || active.length > 0) {
-    sim.step(STEP);
+    stepSea(STEP);
     const t = sim.solver.time;
     if (t < end) {
       history.push(water.surfaceAt(startX, probeZ));
