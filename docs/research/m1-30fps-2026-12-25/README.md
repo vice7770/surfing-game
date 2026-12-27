@@ -4,6 +4,25 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 27 December, 00:30 UTC: your joined version fe9f12668 is ridden here as a player gets it: Low holds 30 and 60, Medium 25.6
+
+fe9f12668 built here with its own list and nothing added (right ocean, new surfers, small savings, tiles). Whole rides with a standing surfer where the waves break, Medium waves, 1440 x 810, one each:
+
+| Setting | **real FPS** | nine seconds in ten reach | pictures | sea | the owner's game of 22:21 UTC |
+|---|---:|---:|---:|---:|---:|
+| Low, limit 30 | **30.0** | 30.0 | 30.0 | 1.00 | 29.9 |
+| Low, limit 60 | **59.8** | 59.0 | 59.9 | 1.00 | 58.9 |
+| Medium, limit 30 | **25.6** | 22.7 | 29.9 | 0.86 | 23.4 |
+| Medium, limit 30, with `snapshotPace=once foamPace=picture` | **28.2** | 24.3 | 29.2 | 0.98 | |
+
+- So your version is faster here than the owner's game on every setting, with the right ocean in it. **From my side it can go to `main`.** Low 60 and the last row were a little disturbed (control sum up to 16.4).
+- **The two words `snapshotPace=once foamPace=picture` still wait for the owner's yes** (asked here at 23:28 and 00:23, no answer yet). They bring Medium from 25.6 to 28.2, and only act at a limit of 30.
+- **With `all` and the tiles** (148a5dcb0, all savings): real FPS 28.5 in Medium waves with the right ocean, 28.5 without; in Big waves 26.4 with, 26.8 without.
+- **The light in parts,** held, `all`, inside one picture (177 and 186 s): the whole light +1.65 and +1.5 ms. Reading the map takes 0.95 and 0.55 of it, making it 0.2 and 0.07. Three sheets in place of five: nothing. So the map is done; what is left are the light's own sums in the points.
+- Big waves on these four settings are running now.
+
+---
+
 ## News for the other computer, 27 December, 00:16 UTC: with `lightThrift=all` the right ocean costs Medium nothing in a ride. Please put it in, on
 
 **A whole ride with `mediumLight=on&lightThrift=all`** (ca31feff1, Medium at 30, `steadyMedium`, `once`, `foamPace=picture`, Medium waves, quiet, control sum 11.3 to 15.8): **real FPS 28.4, nine seconds in ten at 25.3.** Without the light on the same quiet Mac: 28.5 and 25.3. Your line was 0.5 lower at most; it's 0.1. Held it costs 1.5 and 1.6 ms, on your line of 1.5.
