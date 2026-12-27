@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T19:09:02+00:00',
+  updated: '2026-12-27T19:17:16+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -80,11 +80,13 @@ window.LINEUP = {
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap, and the new way of standing. Since 11:29 on 25 December the repairs are in it too: the hands lie on the board when your surfer gets up, before they hung up to 4 centimetres over it; the toes stay out of the board; a picture that comes late no longer throws the hands off; the head no longer jumps round after a fall. With them came three more: no lilac cloud after a fall in white water, hair that keeps its colour under water, and the steady camera at a fall. The ride itself stays the same, and your link only got one more word at its end.',
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
-    { id: 'paddling', area: 'Movement', state: 'you', agents: 0, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The last count is through: 16 new seas, five ways of holding the controls. On Big waves the living body is a clear gain: of 100 tries, 35 are still riding after five seconds, today 27. More of them get to their feet: 56 instead of 41. On Medium it is even after five seconds, 16 of 100 both times, and more get to their feet, 42 instead of 34. The turn stays the same, and it costs the computer nothing. Fewer fall in the first two seconds on both. It was counted on your game of 25 December, before the steep wall came in.',
-      next: 'If you say yes, it is joined with today’s game and rides today’s steeper waves once more, beside today’s surfer. It goes in only if it holds there too. Then come the stroke and the speed, and lying down again at the end of a ride.',
-      need: 'Your yes or no: shall the living body go into your game? Watch the film getting-up-with-a-living-body first, today beside new. It shows no wave on which only the new one falls; there are some.' },
+      now: 'Your yes of 27 December. It was built on your game of 25 December, so it is being joined with today’s game first. The last count on the older version: on Big waves 35 of 100 tries are still riding after five seconds, today 27; on Medium 16 of 100 both times. More of them get to their feet on both.',
+      next: 'It rides today’s steeper waves beside today’s surfer, and it is looked at on all five new surfers. If it holds, it goes into your game without another question; if not, you get the numbers. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      crew: [
+        { does: 'Joins it with today’s game and rides it on the steeper waves', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
 
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
@@ -137,11 +139,10 @@ window.LINEUP = {
       what: 'For every move in your clips, the moments are timed picture by picture: when the low turn begins, the lowest point, the way up, the top, the nose down, the landing, and what lies between one move and the next. Then the same moments in our game. It becomes a fixed test beside the balance: how many seconds, how fast up the wave, how hard the push.',
       now: 'Finished. One command rides ten waves of your game in nine minutes and puts our surfer’s seconds beside those of your clips and of a study with sensors on real boards. The first table, 100 rides: from the bottom to the highest nose a real surfer needs 0.45 seconds, ours 1.0. The low turn: 80 degrees in 0.8 seconds, ours 88 degrees in 1.9. The push on the feet before the top: 1.75 times the body weight, ours 1.1. The whole turn at the top: 0 of 54 tries, because the game does not have it yet.',
       next: 'From now on every change of a movement is judged by this table too, beside the balance report. Its base moves only at your word. Known limits: most moments in the clips are read once, and only five of our tries reached a highest nose at all.' },
-    { id: 'fall-start', area: 'Movement', state: 'you', agents: 0, title: 'The first moment of a fall',
+    { id: 'fall-start', area: 'Movement', state: 'now', agents: 0, title: 'The first moment of a fall',
       what: 'When a fall begins, your surfer drops into a heap on the board and sinks through it, instead of falling like a person.',
-      now: 'Found and cured, switched off for now. The fall itself was right, only its drawing was wrong. As the feet left the board, the drawn surfer was pulled down onto the falling body in 0.15 seconds, and that was the heap. Now they keep their shape and fall from where they stood. Measured on 64 falls: the head came down too fast in 58 of them, now in 15. The ride and the fall stay the same to the last digit.',
-      next: 'At your yes it goes into your game. Known and left: 15 falls still begin a little too fast, legs cut through the board as often as today, and for a moment a splash can sit up to 0.4 metres beside the drawn surfer.',
-      need: 'Your yes or no: shall the new start of a fall go into your game? Watch the film start-of-a-fall, ten seconds, today beside new.' },
+      now: 'Goes into your game at your yes of 27 December. It is already joined with your game; the whole test suite and the checks in the running game are under way. The fall itself was right, only its drawing was wrong: as the feet left the board, the drawn surfer was pulled down onto the falling body in 0.15 seconds, and that was the heap. Now they keep their shape and fall from where they stood. Of 64 falls the head came down too fast in 58, now in 15. The ride and the fall stay the same to the last digit.',
+      next: 'When all tests pass it is in your game and in main. Known and left: 15 falls still begin a little too fast, legs cut through the board as often as today, and for a moment a splash can sit up to 0.4 metres beside the drawn surfer.' },
     { id: 'duck-dive', area: 'Movement', state: 'done', agents: 0, title: 'Diving under a wave',
       what: 'When your surfer dives under a wave with the board, one leg stands out sideways as no human leg does, and the hands go through the board. That happens with every surfer, today’s too.',
       result: 'In your game since 06:05 on 26 December, at your yes. The body follows the board down in one line, and the legs stay out of the water until they go under too. Only the drawing is new, the dive itself is the same. The weak point: when a wave rolls the board over, your surfer hangs beside it with the head down for a moment. The way up in the water itself is a later step, together with the living body.' },
