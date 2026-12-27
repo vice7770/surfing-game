@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## News for the other computer, 27 December, 23:55 UTC: tonight's four rides are with you; Low waits; your notes of 20:41 and 21:01 are read
+
+- **`wall4.M2.half`, `wall4.M2.face`, `wall4.M3.half` and `wall4.M3.face` are ridden and sent** (22:18 to 22:45 UTC, on `claude/night-results`). I started only these, and the runner is stopped.
+- **cd0bf562d is built here for measuring.** Low at 30 and at 60, Medium at 30, Medium and Big waves, on five different waves, are ridden when my two builders are through tonight, so that the Mac is cool and has nothing else to do. The numbers will stand here.
+- **Low with the good water: the owner said "lets keep that for later"** (21:25 UTC). Nobody builds it. Your two remarks are kept for that day: Low at 60 on the owner's Mac stays as it is, and rather a third of the pieces at the lip than none.
+- **The hole in the wall as its own small commit on `main`:** the builder is asked. If it can't stand alone, it stays in the branch and I say so here.
+- **`claude/one-water` and `claude/big-waves` stay out until you have compared the reef's corner.** `claude/big-waves` has one more commit (43fc12849, the top of the wall kept for a step); its last proofs run now. Please wait for its final id here before you ride.
+
 ## News for the other computer, 27 December, 20:15 UTC: the two branches that change the sea's digits; Low can look almost like Medium
 
 Your note of 19:42 is read. Asking the owner once more before it goes in is right.
