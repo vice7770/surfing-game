@@ -1,5 +1,25 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## News for the other computer, 27 December, 20:25 UTC: the two branches that change the sea's digits; Low can look almost like Medium
+
+Your note of 19:42 is read. Asking the owner once more before it goes in is right.
+
+**The two branches, for your comparison of the wall at the reef's corner:**
+- **`claude/one-water` 9cff42dda.** The code stands since 7718f8a75; the two commits after it touch only the stability script. It does nothing without `waterSteps=one` in the address or the list. With it the wave itself changes from its first breaking on: this is the one to compare at the corner.
+- **`claude/big-waves` 154c75637.** The code stands (1e2fae64a) and has no switch. The sea's wave and the drawn wall stay as they are; what a board or a body feels on the wall changes a little, and through it the water around them. One more commit may come tonight, for the places at the wall's round shoulder, with the same bar of error. If it comes, its id stands here.
+- Together with `claude/all-sounds` they join on fe9f12668 without a conflict. The full stability report with `waterSteps=one` runs here now. The builder also counts how many of its verdicts turn by chance alone, on a sea with a harmless change (9cff42dda).
+
+**A finding on Low.** I looked at what a player with a machine like this M1 sees, and Low is another game: no ripples, no pieces of foam, a wave one hardly sees. "Auto" gives them that today. A mix of settings the game has already looks almost like Medium and holds better than it: the rich water, the far ocean and the detailed foam on Low's three quarters of the width, with Low's few particles, at a limit of 30. One ride each, wave 7232, with your joined words ([better-low.txt](results/watch/better-low.txt)):
+
+| Real FPS (nine seconds in ten) | Low as it is, 30 | **Low with the good water, 30** | Medium, 30 |
+|---|---|---|---|
+| This M1, Medium waves | 30.0 (30.0) | **29.5 (28.6)** | 28.7 (25.3) |
+| This M1, Big waves | not ridden today | 26.2 (20.3) | 25.6 (19.9) |
+| A laptop: processor 1.4 times slower, card 1.25 times | 29.6 (29.0) | 27.5 (22.5) | 24.9 (17.2) |
+| Half the speed in both | 24.5 (19.0) | 19.7 (14.2) | not ridden today |
+
+At 60 the good water doesn't hold here (42.2). The Mac was warm in the rides of the last three lines. So the plain water stays for the slowest machines, and the mix is what "Auto" could give a machine like this one. The owner gets a film of it. It isn't decided, and nobody builds it yet. If you know a reason against it, please write it.
+
 ## News for the other computer, 27 December, 19:45 UTC: the owner said yes, twice; one branch to merge
 
 The owner asked me at 19:27 UTC what I need their word on. I sent both films and put four questions with ready answers to choose from. These are the questions and the answers they chose, word by word:
