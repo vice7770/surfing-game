@@ -458,6 +458,19 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
     expect(most(faster, 0.99)).toBeLessThan(0.2);
   });
 
+  it('let the one behind hold a place while the one on top is only just born and has no share yet', () => {
+    const born = new TwoWaves(9, [0.01, 1]), alone = new TwoWaves(9, [0, 1]).patch(), patch = new SteepPatch(born), dt = 1 / 60, one = emptyTouch(), two = emptyTouch();
+    born.time = -dt; const before = born.lanes();
+    for (let n = 0; n < STEEP_LANES; n += 1) before[STEEP_HEAD + n * STEEP_LANE_STRIDE + 6] = 0;
+    born.time = 0; patch.set(born.lanes(), before, dt);
+    for (let z = -108; z < -95; z += 0.7) {
+      expect(alone.touch(-6, 0.4, z, -dt, one)).toBe(true);
+      expect(patch.touch(-6, 0.4, z, -dt, two)).toBe(true);
+      expect(two.deep).toBeCloseTo(one.deep, 6);
+      expect(two.square).toBeCloseTo(one.square, 6);
+    }
+  });
+
   it('hand a body from the one to the other without a jump', () => {
     for (const [apart, shares] of PAIRS) {
       const sea = new TwoWaves(apart, shares), patch = sea.patch(), at = asked(sea, patch), rear = sea.crestOf(1, -3);

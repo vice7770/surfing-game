@@ -799,7 +799,8 @@ export class SteepPatch {
         if (!(rank < most) && !(rank >= before) && this.reaches(slot, z)) { on = slot; most = rank; }
       }
       if (on < 0) return false;
-      if (this.laneAt(on, x, offset, asked, z)) return this.onLane() && this.section(x, z);
+      // One that is only just born, or as good as gone, may have no share yet at a part-step's moment: then the ones behind it are asked, as anywhere else it isn't.
+      if (this.laneAt(on, x, offset, asked, z) && this.onLane() && this.section(x, z)) return true;
       before = most;
     }
   }
