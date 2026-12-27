@@ -2,6 +2,7 @@ import type { Bone } from 'three';
 import { BodyInertia } from './bodyInertia';
 import { CauseFilter } from './causeFilter';
 import { FallenSides } from './fallenSides';
+import { takeOwnRise } from './getUp';
 import { RIG_SWITCHES } from './stanceBlend';
 import { HumanoidRig } from './HumanoidRig';
 import { PointInertia } from './pointInertia';
@@ -55,6 +56,7 @@ export class PosedBody {
   }
 
   update(state: RiderVisualState): void {
+    takeOwnRise(state);
     // With muscles (`?fallBody=muscles`) each limb's point is on its own side already.
     if (RIG_SWITCHES.fallBody !== 'muscles') this.sides?.apply(state);
     this.points?.apply(state);

@@ -118,6 +118,7 @@ async function rider(spec: Spec): Promise<Actor> {
       state.touch[1] = f.touch[1] ?? 0;
       state.pumpSwing = f.swing ?? 0;
       state.phaseBegan = f.began ?? Number.NaN;
+      state.ownRise = f.own && { ...f.own, left: f.own.left ?? Number.NaN };
       Object.assign(state.stroke, NO_STROKE, f.stroke);
       Object.assign(state.white, NO_WHITE, f.white?.from ? f.white : {});
       state.swim.holding = Boolean(f.holding);

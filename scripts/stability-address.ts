@@ -22,6 +22,16 @@ export const PAGE_ONLY: Record<string, string> = {
   walkGait: 'src/scene/walkGaitRef.ts',
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
+  backShape: 'src/scene/rig/stanceBlend.ts',
+  foamSlide: 'src/scene/water/foamSlide.ts',
+  fallView: 'src/game/steadyFollow.ts',
+  fallStart: 'src/scene/rig/stanceBlend.ts',
+  duckDrawn: 'src/scene/rig/stanceBlend.ts',
+  surfers: 'src/scene/character/surferFiles.ts',
+  mediumLight: 'src/scene/water/mediumLight.ts',
+  lightThrift: 'src/scene/water/moodThrift.ts',
+  steadyMedium: 'src/scene/water/steadyMedium.ts',
+  poolSea: 'src/scene/water/poolSea.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */

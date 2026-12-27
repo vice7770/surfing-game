@@ -17,6 +17,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, STROKE, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -955,6 +956,15 @@ const SWAY_RECOVERY = 0.15;
 /** Knee flex that absorbs a landing lying down: natural frequency, rad/s, and the deepest crouch, m. */
 const FLEX_FREQUENCY = 5;
 const MAX_FLEX = 0.35;
+/** `lying: 'body'`: past this off the deck, m, the arms no longer reach it. */
+const OWN_REACH = 0.5;
+/** The arms and legs give this far before it counts as being off the posture, m. */
+const OWN_GIVE = 0.25;
+/** Turned this far (its cosine) from where it should be, the body has rolled off. */
+const OWN_TIPPED = 0.5;
+/** Hands and feet both down in the landing: the hands on the rails under the chest, the back foot over the fins. */
+const OWN_HANDS_AND_FEET = { xMin: -0.23, xMax: 0.23, zMin: -0.75, zMax: 0.3 };
+const OWN_LEVEL = new Quaternion();
 /**
  * Standing, the rider stands on a leg (spec P9, the flexible rider): its centre
  * of mass rides a spring and damper along the vertical through the posture's
@@ -2385,6 +2395,13 @@ export interface AttachedRiderOptions {
    */
   slowBoard?: 'square';
   /**
+   * **The surfer's own body while they lie, get up and lie down again** (`?lying=body`; `docs/research/stability/lying-body/DESIGN.md`, step 1): in every phase but standing the body is no
+   * longer one stiff piece with the board. Its place, its turn and both their speeds are its own, and the two only push on each other through one contact that gives as flesh, arms and legs do and is as
+   * strong as they are (`lyingBody.ts`). A body that slips stays where it slipped to and is pulled back by force; nothing is placed. The standing body starts from where the lying one really is, and how
+   * it moves. The clock of getting up, the stroke, the hips' levelling, the masses and the standing balance are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  lying?: 'body';
+  /**
    * **Climbing back on, only the board itself is dry** (`?climbWater=board`; `docs/research/wipeout-2026-12-24/SINK.md`): by default a part over the board has water only above the
    * height of the deck, which is right lying on it; a swimmer still hanging under a tilted board lost most of the body's lift so. 'board': while climbing, a part loses the slice
    * that lies inside the board, square to the deck (`boardShare`). Opt-in, off by default, pinned off for online rooms.
@@ -2421,6 +2438,46 @@ export interface PaddleStroke {
   /** How hard each arm pulls against an even stroke's 1; 0 for one that rests. */
   leftEffort: number;
   rightEffort: number;
+}
+
+/**
+ * The lying body as the drawing may read it (`AttachedRider.lyingPose`, `lying: 'body'`), from the pop-up's push to the landing, lying, climbing on and lying down again. Lengths in metres on the board:
+ * x toward its left rail, y up from the deck, z toward the nose. Angles in radians. What they mean and their signs: `docs/research/stability/lying-body/DESIGN.md`, "What the drawing reads".
+ */
+export interface LyingPose {
+  /** The chest's middle over the deck, and how far that is above where it is lying flat. */
+  chest: number;
+  chestLift: number;
+  /** The hips' middle: across, over the deck, along. */
+  hips: [x: number, y: number, z: number];
+  /** The trunk against the deck, + with its left side up, and + with the head end up; and against level water, + with its left side up. */
+  roll: number;
+  pitch: number;
+  bank: number;
+  /** The shoulders' turn on the board, + the left one toward the tail. Always 0 today: the stroke's own turn is in `roll`. */
+  turn: number;
+  /** Each hand on the board, 0 to 1, and the share of the body's weight it carries. */
+  leftHand: number;
+  rightHand: number;
+  leftCarries: number;
+  rightCarries: number;
+  /** Each foot on the board, 0 to 1. */
+  leftFoot: number;
+  rightFoot: number;
+  /** Seconds since the pop, getting up; -1 otherwise. */
+  rise: number;
+}
+
+/** A surfer with a body of their own gets up (`AttachedRider.ownRiseAt`), for the drawing. The places are in the board's frame about its centre of mass, m. */
+export interface OwnRise {
+  /** When it began, the pop, and when the hands let go of the deck (NaN while they are on it), s on the drawing's clock: whatever moment between two steps a picture shows. */
+  began: number;
+  left: number;
+  /** Where each foot stands once it is down. */
+  leftFoot: [x: number, y: number, z: number];
+  rightFoot: [x: number, y: number, z: number];
+  /** How far along the board the hands are on the rails. */
+  hands: number;
 }
 
 /** The latest pop-up: how it ended, how long it took to stand, s, and its peak landing load, body weights, with the front foot's share then. */
@@ -3347,6 +3404,8 @@ export class AttachedRider {
   readonly predictor: PredictiveController;
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
+  /** `lying: 'body'`: the body of every phase but standing. */
+  private readonly own?: LyingBody;
   /** The ride was built with `slowBoard: 'square'` and the balance that can do it: only then can `setSlowBoard` turn it on. */
   private readonly slowBoardBuilt: boolean = false;
   /** `climbWater: 'board'`: climbing, a part is dry only inside the board. */
@@ -3587,6 +3646,11 @@ export class AttachedRider {
     /** Substeps of the step whose `|torque|` was past `bound`. */
     over: 0,
   };
+  /** How fast the posture's path runs now, 1/s, and a scratch place: for `lying: 'body'` and its probes. */
+  private pathRate = 0;
+  private readonly partArm = new Vector3();
+  private readonly ownPlaces = new Float64Array(RIDER_PARTS.length * 3);
+  private readonly ownSpeeds = new Float64Array(RIDER_PARTS.length * 3);
   private readonly bodyFrame = new Quaternion();
   private readonly bankTurn = new Quaternion();
   private readonly swingTurn = new Quaternion();
@@ -3714,6 +3778,7 @@ export class AttachedRider {
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
+    if (this.newRider && options.lying === 'body') this.own = new LyingBody(RIDER_PARTS.length);
     this.climbsInWater = options.climbWater === 'board';
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
@@ -3982,7 +4047,20 @@ export class AttachedRider {
    * drive is left, so the fewest that pass its bars).
    */
   get standingSubsteps(): number | undefined {
-    return this.freeBody ? this.newSubsteps : undefined;
+    return this.freeBody || this.ownBody ? this.newSubsteps : undefined;
+  }
+
+  /** `lying: 'body'`: this ride has it. */
+  get hasOwnBody(): boolean {
+    return this.own !== undefined;
+  }
+
+  /** How long the body has moved with the board since the session's step began, s (`RideSession.step` sets it to 0): a body that comes off in the middle of one goes on for the rest. */
+  ridden = 0;
+
+  /** The body is its own now and only held to the board by force (`lying: 'body'`, every phase but standing). */
+  get ownBody(): boolean {
+    return this.own !== undefined && this.phase !== 'standing';
   }
 
   /** The standing contact's power is capped: A-lite (`legPower: 'cap'`), or the new surfer standing (its window only; rule 1 is its own). */
@@ -4062,7 +4140,7 @@ export class AttachedRider {
    * body follows the parts); climbing, it neither paddles, pops up nor shows the cue. The contact carries it as any
    * posture change: if it cannot hold the body (a wave, a board torn away), the rider lets go into the water again.
    */
-  climbFrom(parts: ArrayLike<number>, board: BoardBody): void {
+  climbFrom(parts: ArrayLike<number>, board: BoardBody, rates?: ArrayLike<number>): void {
     this.beginTransition('prone', CLIMB_TIME);
     // Lying, the body turns with the board, from the step it is mounted (duck-drawn): its own turn was the one it had
     // when it last rode, before the fall or the dive, and the parts were drawn turned by it for the first step back on.
@@ -4074,6 +4152,7 @@ export class AttachedRider {
       this.fromParts[i * 3 + 2] = this.scratch2.z;
     }
     this.climbing = true;
+    if (this.own && rates) this.climbMoving(this.own, parts, rates);
   }
 
   /** Climbing back on from the water (`climbFrom`), until lying on the board. */
@@ -4084,7 +4163,7 @@ export class AttachedRider {
   /** Lie back down from standing, when the player asks: the body goes back to the prone posture over RECOVER_TIME. */
   lieDown(board: BoardBody): boolean {
     if (!this.attached || this.phase !== 'standing') return false;
-    this.beginTransition('recover', RECOVER_TIME, board);
+    this.beginTransition('recover', this.own ? lieDownTime(board.toLocal(this.position, this.scratch).y - this.base.y) : RECOVER_TIME, board);
     return true;
   }
 
@@ -4093,6 +4172,10 @@ export class AttachedRider {
   }
 
   private beginTransition(phase: RiderPhase, duration: number, board?: BoardBody): void {
+    if (this.own) {
+      this.beginOwn(this.own, phase, duration, board);
+      return;
+    }
     this.fromParts.set(this.parts);
     // The new support's centre is where the centre of pressure is expected until the contact says otherwise.
     const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
@@ -4128,11 +4211,14 @@ export class AttachedRider {
     const before = this.phaseTime;
     this.phaseTime += h;
     this.phaseStep = this.phaseTime - before;
-    if (this.phaseTime < this.phaseDuration) return;
+    if (this.phaseTime < this.phaseDuration && !(this.own?.rising && this.phase === 'landing' && this.phaseTime + PUSH_TIME >= HANDS_FREE.after && this.overFeet(this.own, board))) return;
     const ended = this.phase;
     this.phaseDuration = 0;
     if (ended === 'push') {
+      const over = this.phaseTime - PUSH_TIME;
       this.beginTransition('landing', LANDING_TIME, board);
+      // One path goes on through it (`wayAt`), at its own time.
+      if (this.own?.rising) this.phaseTime = Math.max(0, over);
     } else if (ended === 'landing') {
       // The rider stands whatever the board can carry (the playtest: laid back down on its own, it seemed a
       // fault); a stand without support is noted, and the physics decides what follows.
@@ -4281,6 +4367,7 @@ export class AttachedRider {
     this.position.copy(this.target);
     this.velocity.copy(this.drive.set(0, 0, 0)).add(board.velocityAt(this.target, this.scratch2));
     this.angularVelocity.copy(this.upright ? this.scratch.set(0, board.angularVelocity.y, 0) : board.angularVelocity);
+    if (this.own) this.mountOwn(this.own, board);
     this.attached = true;
     this.separation = undefined;
     this.limit = 'none';
@@ -4429,7 +4516,7 @@ export class AttachedRider {
 
   kineticEnergy(): number {
     const linear = 0.5 * this.mass * this.velocity.lengthSq();
-    if (this.upright) return linear;
+    if (this.upright && !this.ownBody) return linear;
     const w = this.angularVelocity;
     const I = this.worldInertia;
     return linear + 0.5 * (w.x * (I[0] * w.x + I[1] * w.y + I[2] * w.z) + w.y * (I[3] * w.x + I[4] * w.y + I[5] * w.z) + w.z * (I[6] * w.x + I[7] * w.y + I[8] * w.z));
@@ -4442,7 +4529,7 @@ export class AttachedRider {
    * and, given room for them, its own parts' centres in the world (the phase 5
    * physics plan, item 2.10: the fall starts from the rider's pose).
    */
-  handoffState(out: { center: Vector3; orientation: Quaternion; velocity: Vector3; angularVelocity: Vector3; parts?: Float64Array }): typeof out {
+  handoffState(out: { center: Vector3; orientation: Quaternion; velocity: Vector3; angularVelocity: Vector3; parts?: Float64Array; rates?: Float64Array; ownRates?: boolean }): typeof out {
     out.center.copy(this.position);
     out.velocity.copy(this.velocity);
     out.angularVelocity.copy(this.angularVelocity);
@@ -4450,6 +4537,12 @@ export class AttachedRider {
     if (!this.upright) out.orientation.multiply(this.spin.setFromAxisAngle(X, Math.PI / 2));
     if (out.parts) {
       for (let i = 0; i < RIDER_PARTS.length; i += 1) this.partPosition(i, this.scratch).toArray(out.parts, i * 3);
+      // `lying: 'body'`: lying or getting up, each part goes on as it was moving, in the middle of a movement too. Off their feet surfers fall as without it.
+      out.ownRates = this.ownBody;
+      if (out.ownRates) {
+        out.rates ??= new Float64Array(RIDER_PARTS.length * 3);
+        for (let i = 0; i < RIDER_PARTS.length; i += 1) this.partSpeed(i, this.scratch).toArray(out.rates, i * 3);
+      }
     }
     return out;
   }
@@ -4466,6 +4559,13 @@ export class AttachedRider {
    */
   renderPoint(index: number, board: BoardBody, out: Vector3): Vector3 {
     const point = this.renderPointShipped(index, board, out);
+    if (this.own?.rising && (index === 3 || index === 4) && this.phase === 'standing' && this.phaseDuration > 0) {
+      const back = (this.handClock(this.own) - HANDS_RISE.hang) / HANDS_RISE.over;
+      if (back < 1) {
+        const there = this.fpArm.copy(point);
+        return this.risingHand(this.own, index === 3 ? 0 : 1, board, point).lerp(there, minimumJerk(Math.max(0, back)));
+      }
+    }
     // Step 3.9o (`frontPump`): the hands swing with a pump, drawn only. Off (or idle), the point as it ships.
     if (!this.fpOn || this.fpClock < 0 || (index !== 3 && index !== 4) || this.phase !== 'standing' || this.climbing) return point;
     if (this.handSide !== 0 && (index === 3) === (this.handSide > 0)) return point;
@@ -4479,6 +4579,40 @@ export class AttachedRider {
   }
 
   /** The drawn body's points as they ship (`renderPoint` adds the front pump's swing on top, step 3.9o). */
+  /** Where a lying surfer's hand is drawn, board-local: on its stroke, on the rail in the duck-dive, or beside the chest. Returns `this.localScratch`. */
+  private proneHand(side: 0 | 1, index: number, out: Vector3): Vector3 {
+    const stroking = (this.paddle || this.sweeping) && this.strokeEffort(side) > 0;
+    // Ducking, the hands hold the rails where the arms reach; otherwise beside the chest.
+    const reach = this.duck.press > DUCK_BUSY ? this.parts[index * 3 + 2] + 0.15 * this.duck.press : this.parts[1 * 3 + 2];
+    const z = stroking ? this.handLocal(side, out) : out.set(0, 0, reach).z;
+    if (!stroking) out.set((side === 0 ? 1 : -1) * (this.halfWidth(z) + 0.02), deckHeight(this.shape, z) + 0.02, z);
+    return out;
+  }
+
+  /**
+   * `lying: 'body'`, getting up: the hand goes from where its stroke left it to the rail by the lower ribs (HANDS_RISE.down s), stays there while it carries
+   * and then hangs free ahead of the knees; from there it goes to the stance's own place (`renderPoint`).
+   */
+  private risingHand(own: LyingBody, side: 0 | 1, board: BoardBody, out: Vector3): Vector3 {
+    const t = own.riseTime;
+    const z = HANDS_RISE.at;
+    const rail = this.localScratch.set((side === 0 ? 1 : -1) * (this.halfWidth(z) - 0.02), deckHeight(this.shape, z), z);
+    const from = side === 0 ? own.handLeft : own.handRight;
+    if (t < HANDS_RISE.down) rail.lerp(from, 1 - minimumJerk(t / HANDS_RISE.down));
+    board.toWorld(rail, out);
+    const off = this.handClock(own) / HANDS_RISE.leave;
+    if (!(off > 0)) return out;
+    const chest = this.partPosition(1, this.partArm);
+    const hang = this.localScratch.set((side === 0 ? 1 : -1) * HANDS_RISE.side, -HANDS_RISE.below, HANDS_RISE.ahead).applyQuaternion(this.orientation).add(chest);
+    return out.lerp(hang, minimumJerk(Math.min(1, off)));
+  }
+
+  /** Getting up: how long ago the hands left the deck, s; 0 while they are on it. */
+  private handClock(own: LyingBody): number {
+    if (this.phase !== 'standing') return own.riseTime > own.letGo ? own.riseTime - own.letGo : 0;
+    return own.riseTime - (own.letGo <= own.riseTime ? own.letGo : own.riseTime) + this.phaseTime;
+  }
+
   private renderPointShipped(index: number, board: BoardBody, out: Vector3): Vector3 {
     if (index < 3) return this.turned(this.swung(index, this.partPosition(index, out), SWING_DRAWN_CHEST));
     const upright = this.phase === 'landing' || this.phase === 'standing';
@@ -4492,14 +4626,8 @@ export class AttachedRider {
         const reach = minimumJerk(Math.min(1, this.phaseTime / (CLIMB_HANDS * this.phaseDuration)));
         return this.partPosition(index, out).lerp(rail, reach);
       }
-      if (this.phase === 'prone') {
-        const stroking = (this.paddle || this.sweeping) && this.strokeEffort(side) > 0;
-        // Ducking, the hands hold the rails where the arms reach; otherwise beside the chest.
-        const reach = this.duck.press > DUCK_BUSY ? this.parts[index * 3 + 2] + 0.15 * this.duck.press : this.parts[1 * 3 + 2];
-        const z = stroking ? this.handLocal(side, this.localScratch) : this.localScratch.set(0, 0, reach).z;
-        if (!stroking) this.localScratch.set((side === 0 ? 1 : -1) * (this.halfWidth(z) + 0.02), deckHeight(this.shape, z) + 0.02, z);
-        return board.toWorld(this.localScratch, out);
-      }
+      if (this.phase === 'prone') return board.toWorld(this.proneHand(side, index, this.localScratch), out);
+      if (this.own?.rising && (this.phase === 'push' || this.phase === 'landing')) return this.risingHand(this.own, side, board, out);
       if (this.phase === 'push') {
         const z = this.parts[1 * 3 + 2];
         return board.toWorld(this.localScratch.set((side === 0 ? 1 : -1) * this.halfWidth(z), deckHeight(this.shape, z), z), out);
@@ -4641,6 +4769,19 @@ export class AttachedRider {
       height = -this.handDepth + (this.handDepth + RECOVERY_HEIGHT * (1 - (1 - SWEEP_FAST_LOW) * this.sweepEase)) * arc;
       swing = RECOVERY_SWING * arc;
     }
+    const own = this.ownStroke;
+    if (own > 0) {
+      const { reach, hip, depth, wide } = STROKE;
+      const wet = phase < pull;
+      const s = wet ? phase / pull : (phase - pull) / (1 - pull);
+      const way = s - Math.sin(2 * Math.PI * s) / (2 * Math.PI);
+      const from = wet ? reach : hip;
+      const to = wet ? hip : reach;
+      z += (from + (to - from) * way - z) * own;
+      height += ((wet ? -depth : (depth * (1 - pull)) / pull) * Math.sin(Math.PI * s) - height) * own;
+      swing += ((wet ? 0 : (wide * (1 - Math.cos(2 * Math.PI * s))) / 2) - swing) * own;
+      along += ((wet ? ((hip - reach) * (1 - Math.cos(2 * Math.PI * s))) / (pull * this.strokeCycle) : 0) - along) * own;
+    }
     out.set((side === 0 ? 1 : -1) * (this.halfWidth(z) + HAND_OUTSIDE_RAIL + swing), deckHeight(this.shape, z) + height, z);
     return along;
   }
@@ -4653,7 +4794,13 @@ export class AttachedRider {
   /** The share of each arm's cycle spent pulling: more as the strokes go over to the player's sprint (SPRINT_PADDLE_PULL). */
   private get pullShare(): number {
     const base = PULL_SHARE + (SPRINT_PADDLE_PULL - PULL_SHARE) * this.paddleSprintShare;
-    return base + (SWEEP_FAST_PULL - base) * this.sweepEase;
+    const today = base + (SWEEP_FAST_PULL - base) * this.sweepEase;
+    return today + (STROKE.wet - today) * this.ownStroke;
+  }
+
+  /** `lying: 'body'`: how much of the stroke is the clips' (`STROKE`): all of it paddling, none of it turning on the spot. */
+  private get ownStroke(): number {
+    return this.own && this.ownBody ? this.own.stroke * STROKE.on : 0;
   }
 
   /** How deep the pulling hand goes, m: deeper as the strokes go over to the player's sprint. */
@@ -4687,6 +4834,7 @@ export class AttachedRider {
     this.sweepEase += (this.sweepFast - this.sweepEase) * Math.min(1, h / SWEEP_FAST_EASE);
     if (this.sweepEase < 1e-9) this.sweepEase = 0;
     this.strokeCycle /= 1 + (SWEEP_FAST_CADENCE - 1) * this.sweepEase;
+    if (this.ownStroke > 0) this.strokeCycle += (STROKE.cycle + (STROKE.fast - STROKE.cycle) * Math.max(this.sprint, this.paddleSprintShare) - this.strokeCycle) * this.ownStroke;
     this.strokePhase = (this.strokePhase + h / this.strokeCycle) % 1;
   }
 
@@ -4694,6 +4842,18 @@ export class AttachedRider {
   partPosition(index: number, out: Vector3): Vector3 {
     this.localScratch.set(this.parts[index * 3], this.parts[index * 3 + 1], this.parts[index * 3 + 2]).sub(this.localCenter);
     return out.copy(this.localScratch).applyQuaternion(this.orientation).add(this.position).addScaledVector(this.up, this.legFold(index));
+  }
+
+  /** How fast a part's centre moves in the world: with the body and its turn, and (`lying: 'body'`) with its own movement in the posture. */
+  partSpeed(index: number, out: Vector3): Vector3 {
+    const arm = this.partPosition(index, this.partArm).sub(this.position);
+    out.crossVectors(this.angularVelocity, arm).add(this.velocity);
+    const { own } = this;
+    if (!own) return out;
+    const { rates, centerRate } = own;
+    arm.set(rates[index * 3] - centerRate.x, rates[index * 3 + 1] - centerRate.y, rates[index * 3 + 2] - centerRate.z);
+    if (this.freeBody && (index === 5 || index === 6)) arm.y -= this.leg.rate / 2;
+    return out.add(arm.applyQuaternion(this.orientation));
   }
 
   /**
@@ -4945,7 +5105,7 @@ export class AttachedRider {
       const impulse = normal.multiplyScalar(strike);
       const before = this.scratch.copy(this.velocity);
       this.velocity.addScaledVector(impulse, 1 / this.mass);
-      if (this.upright && !this.freeBody) {
+      if (this.upright && !this.freeBody && !this.own) {
         // Along the deck the push sways the body off its feet; into the deck the legs take it (the new surfer standing:
         // the push is already in the free body's velocity).
         const local = this.sweepEnd.copy(impulse).applyQuaternion(this.spin.copy(board.orientation).invert());
@@ -5008,6 +5168,10 @@ export class AttachedRider {
   prepare(h: number, board: BoardBody, water: SurfWater): void {
     this.substep = h;
     this.advancePhase(h, board, water);
+    if (this.own && this.ownBody) {
+      this.prepareOwn(this.own, h, board, water);
+      return;
+    }
     this.duckStep(h);
     this.planingStep(board, water);
     this.holdLine(h, board);
@@ -7040,7 +7204,7 @@ export class AttachedRider {
     this.waterMoment.set(0, 0, 0);
     this.buoyancy.set(0, 0, 0);
     this.covered = false;
-    const frame = this.upright ? this.bodyFrame : board.orientation;
+    const frame = this.ownBody ? this.orientation : this.upright ? this.bodyFrame : board.orientation;
     this.bodyAxis.set(0, 0, 1).applyQuaternion(board.orientation);
     const shelter = this.upright ? 1 : ALONG_BODY_SHELTER;
     // Step 3.8h's diagnostic knob (`wobbleKnobs.ts`, `bodyWater`; identity by default, read by no address): 0 leaves the
@@ -7093,8 +7257,12 @@ export class AttachedRider {
     }
     this.keepLine(h, board);
     this.advanceStroke(h, board, water);
+    // A body of its own cruises with less push (`PADDLE.hand`): its board no longer rolls to the side that brakes. What steers, one arm's more than the other's, stays.
+    const easy = this.own && this.ownBody && this.paddle ? (1 - STROKE.on) * (1 - PADDLE.hand) * this.own.loose * (1 - Math.max(this.sprint, this.paddleSprintShare)) : 0;
+    const clips = this.ownStroke;
+    const area = HAND_DRAG_AREA + (STROKE.area - HAND_DRAG_AREA) * clips;
     for (let side = 0; side < 2; side += 1) {
-      const effort = this.strokeEffort(side);
+      const effort = this.strokeEffort(side) - easy;
       if (!(effort > 0)) continue;
       if (this.armPhase(side) >= this.pullShare) continue;
       // Pull: the hand sweeps from reach to hip beside the rail, fastest mid-stroke.
@@ -7102,9 +7270,9 @@ export class AttachedRider {
       board.toWorld(this.localScratch, this.partWorld);
       board.velocityAt(this.partWorld, this.partVelocity).add(this.scratch.set(0, 0, along).applyQuaternion(board.orientation));
       // Sprinting, the arm deeper in the catch pushes broadside along the stroke (SPRINT_PADDLE_AREA).
-      this.bladeArea = HAND_DRAG_AREA * (this.sprintArea - 1) * this.paddleSprintShare * effort;
+      this.bladeArea = HAND_DRAG_AREA * (this.sprintArea - 1) * this.paddleSprintShare * effort * (1 - clips);
       this.pulling = this.feathers;
-      this.applyWater(RIDER_PARTS.length + side, water, HAND_RADIUS, 0, HAND_DRAG_AREA * effort, h, 1);
+      this.applyWater(RIDER_PARTS.length + side, water, HAND_RADIUS, 0, area * effort, h, 1);
       this.pulling = false;
       this.bladeArea = 0;
     }
@@ -7160,7 +7328,52 @@ export class AttachedRider {
     if (this.duck.press > DUCK_BUSY) return 0;
     const steer = Math.max(-1, Math.min(1, this.steer + this.hold));
     const outside = side === 1 ? steer : -steer;
-    return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
+    return this.paddle ? 1 + (STEER_STROKE + (STROKE.steer - STEER_STROKE) * this.ownStroke) * outside : Math.max(0, outside);
+  }
+
+  /** The lying body's readings for the drawing (`lying: 'body'`; `LyingPose`); undefined standing, off the board, or without the switch. */
+  get lyingPose(): LyingPose | undefined {
+    const { own } = this;
+    if (!own || !this.attached || !this.ownBody) return undefined;
+    const { parts } = this;
+    const { axes } = own;
+    const over = (i: number): number => parts[i * 3 + 1] - deckHeight(this.shape, parts[i * 3 + 2]);
+    const up = this.lyingUp.set(0, 1, 0).applyQuaternion(this.orientation);
+    const left = this.lyingLeft.set(1, 0, 0).applyQuaternion(this.orientation);
+    const rising = own.rising && (this.phase === 'push' || this.phase === 'landing');
+    // On the rails from the way up's first quarter of a second on; lying down again, and climbing on, as the hands' own clocks say.
+    const on = rising ? Math.min(1, Math.max(0, own.riseTime / HANDS_RISE.down)) * Math.max(0, 1 - this.handClock(own) / FEET_DOWN.over) : this.phase === 'recover' ? own.hands
+      : this.climbing ? Math.min(1, this.phaseTime / (CLIMB_HANDS * this.phaseDuration)) : 0;
+    const front = this.stance === 'regular';
+    const foot = (left: boolean): number => {
+      const clock = rising ? own.riseTime - (left === front ? FEET_DOWN.front : FEET_DOWN.back) + FEET_DOWN.over
+        : this.phase === 'recover' ? FEET_DOWN.off * this.phaseDuration + FEET_DOWN.over - this.phaseTime : 0;
+      return Math.min(1, Math.max(0, clock / FEET_DOWN.over));
+    };
+    return {
+      chest: over(1), chestLift: over(1) - 0.18, hips: [parts[0], over(0), parts[2]],
+      roll: Math.asin(Math.max(-1, Math.min(1, left.x * axes[3] + left.y * axes[4] + left.z * axes[5]))),
+      pitch: -Math.asin(Math.max(-1, Math.min(1, up.x * axes[6] + up.y * axes[7] + up.z * axes[8]))),
+      bank: Math.asin(Math.max(-1, Math.min(1, left.y))), turn: 0,
+      leftHand: on, rightHand: on, leftCarries: on * own.carry[0], rightCarries: on * own.carry[1], leftFoot: foot(true), rightFoot: foot(false),
+      rise: rising ? own.riseTime : -1,
+    };
+  }
+  private readonly lyingUp = new Vector3();
+  private readonly lyingLeft = new Vector3();
+
+  /** A surfer with a body of their own gets up (`lying: 'body'`): what the drawing goes by (`OwnRise`), it being `now` on the drawing's clock, until a second after the hands let go; undefined otherwise. Read for the drawing. */
+  ownRiseAt(now: number): OwnRise | undefined {
+    const { own, shape } = this;
+    if (!own?.rising || !this.attached || !(this.phase === 'push' || this.phase === 'landing' || this.phase === 'standing')) return undefined;
+    const clock = this.handClock(own);
+    const off = this.phase === 'standing' || own.riseTime > own.letGo;
+    if (off && clock > 1) return undefined;
+    const c = shape.centerOfMass;
+    const place = (x: number, z: number): [number, number, number] => [x - c.x, deckHeight(shape, z) - c.y, z - c.z];
+    const { front, rear } = this.feet;
+    const left = this.stance === 'regular';
+    return { began: now - own.riseTime - (this.phase === 'standing' ? this.phaseTime : 0), left: off ? now - clock : Number.NaN, leftFoot: place(0, left ? front : rear), rightFoot: place(0, left ? rear : front), hands: HANDS_RISE.at - c.z };
   }
 
   /** How long the rider has been in its phase, s. Read for the drawing. */
@@ -7303,7 +7516,9 @@ export class AttachedRider {
     }
     if (slot >= RIDER_PARTS.length) {
       const prone = this.phase === 'prone' ? this.paddleSprintShare : 0;
-      const limit = (HAND_FORCE_LIMIT + (SPRINT_PADDLE_LIMIT - HAND_FORCE_LIMIT) * prone) * this.mass * WATER.gravity;
+      const today = HAND_FORCE_LIMIT + (SPRINT_PADDLE_LIMIT - HAND_FORCE_LIMIT) * prone;
+      const own = this.phase === 'prone' ? this.ownStroke : 0;
+      const limit = (today + (STROKE.limit + (STROKE.fastLimit - STROKE.limit) * prone - today) * own) * this.mass * WATER.gravity;
       const magnitude = force.length();
       if (magnitude > limit) force.multiplyScalar(limit / magnitude);
       this.handLoad[slot - RIDER_PARTS.length] = Math.min(magnitude, limit);
@@ -7844,6 +8059,11 @@ export class AttachedRider {
 
   /** After the board has moved: the rider's own motion and ledgers. */
   finish(h: number, board: BoardBody): void {
+    this.ridden += h;
+    if (this.own && this.ownBody) {
+      this.finishOwn(this.own, h, board);
+      return;
+    }
     // The new surfer standing free (`coupleYaw`): the body's spin turned with the board through the feet this substep.
     if (this.yawCoupled) this.yawSpin = this.up.dot(board.angularVelocity);
     // The new surfer standing free (step 3.2e): the twist moved on with the board's turn after the solve (`coupleYaw`).
@@ -8124,6 +8344,10 @@ export class AttachedRider {
    * feet (`measure`; a new mount starts upright), within MAX_BANK.
    */
   private frame(board: BoardBody, measure = true): void {
+    if (this.own && this.ownBody) {
+      this.ownFrame(this.own, board);
+      return;
+    }
     const forward = this.scratch2.set(0, 0, 1).applyQuaternion(board.orientation);
     if (forward.x * forward.x + forward.z * forward.z > 1e-6) this.heading.setFromAxisAngle(Y, Math.atan2(forward.x, forward.z));
     if (this.upright && this.freeBody) {
@@ -8394,6 +8618,10 @@ export class AttachedRider {
 
   /** The posture's parts, centre of mass and support for the current phase. */
   private updatePosture(): void {
+    if (this.own && this.ownBody) {
+      this.ownPosture(this.own);
+      return;
+    }
     const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
     this.postureRate.set(0, 0, 0);
     if (this.phaseDuration > 0 && this.climbing) {
@@ -8419,6 +8647,7 @@ export class AttachedRider {
       const to = postureCenter(pose.parts, this.partMasses);
       const rise = to.y - from.y;
       this.postureRate.set(((to.x - from.x) * rate) / rise, rate, ((to.z - from.z) * rate) / rise);
+      this.pathRate = rate / rise;
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + ((pose.parts[k] - this.fromParts[k]) * height) / rise;
     } else if (this.phaseDuration > 0 && !this.risePath.arrived) {
       // A minimum-jerk path from where the transition began to the phase's pose (`standRise: 'gentle'`: the rise after the landing by its own law).
@@ -8426,6 +8655,7 @@ export class AttachedRider {
       const gentle = this.riseGentle && this.phase === 'standing';
       let blend = gentle ? gentleRise(s) : minimumJerk(s);
       let rate = (gentle ? gentleRiseRate(s) : minimumJerkRate(s)) / this.phaseDuration;
+      this.pathRate = rate;
       if (gentle) {
         // By the game's own law on the same clock as far as a stance has folded the legs, all of it from RISE_FOLD: that law slows the body down just
         // when the fold is caught, and the two cancel. The third part of the rate is the way from the one law to the other. No fold, `gentleRise` to the digit.
@@ -8449,9 +8679,14 @@ export class AttachedRider {
         const ownRate = u < 1 ? minimumJerkRate(u) / SETTLE_TIME : 0;
         rate = (1 - w) * rate + w * ownRate + wRate * (own - blend);
         blend = (1 - w) * blend + w * own;
+        this.pathRate = rate;
       }
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
+      if (gentle && this.own?.rising && to.y > from.y) {
+        [blend, rate] = this.lowRise(this.own, to.y - from.y, blend, rate, s);
+        this.pathRate = rate;
+      }
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
       if (this.phase === 'standing') {
@@ -8462,6 +8697,7 @@ export class AttachedRider {
     } else {
       this.parts.set(pose.parts);
     }
+    if (this.own) this.carryParts(this.own, pose.parts);
     this.support = pose.support;
     const { press, knee } = this.duck;
     if (press > 0 || knee > 0) {
@@ -8613,14 +8849,17 @@ export class AttachedRider {
       const rolling = this.paddle && !ducking && this.phase === 'prone' && !this.climbing ? Math.min(1, board.velocity.length() / STROKE_ROLL_SPEED) * this.waterCalm : 0;
       this.strokeRoll = this.phase === 'prone' ? this.strokeRoll + (rolling - this.strokeRoll) * Math.min(1, h / STROKE_ROLL_TIME) : 0;
       const swing = 2 * Math.PI * (this.strokePhase - this.pullShare / 2 + STROKE_ROLL_LEAD);
+      // A body of its own is given no roll to keep: the arms and the shoulders roll the board (`PADDLE`).
+      if (this.own && this.ownBody && PADDLE.rule === 0) this.strokeRoll = 0;
       const rollTo = -STROKE_ROLL * this.strokeRoll * Math.cos(swing);
       const rollRate = ((STROKE_ROLL * this.strokeRoll * 2 * Math.PI) / this.strokeCycle) * Math.sin(swing);
       let wanted: number;
       if (onRails) {
         wanted = DUCK_ROLL_SHIFT * roll + DUCK_ROLL_DAMPING * rate;
       } else {
+        const hipsHold = this.own && this.ownBody ? 1 + (PADDLE.hipsHold - 1) * this.own.loose : 1;
         // The balance first: the hips level the board within their reach, and the stroke's swing has what is left.
-        const level = Math.min(reachX, Math.max(-reachX, PRONE_ROLL_SHIFT * roll + PRONE_ROLL_DAMPING * rate));
+        const level = Math.min(reachX, Math.max(-reachX, PRONE_ROLL_SHIFT * hipsHold * roll + PRONE_ROLL_DAMPING * rate));
         const spare = reachX - Math.abs(level);
         wanted = level + Math.min(spare, Math.max(-spare, -(PRONE_ROLL_SHIFT * rollTo + PRONE_ROLL_DAMPING * rollRate)));
       }
@@ -8869,6 +9108,806 @@ export class AttachedRider {
     I[3] = xy; I[4] = yy; I[5] = yz;
     I[6] = xz; I[7] = yz; I[8] = zz;
     board.rotateTensor(I, this.worldInertia);
+  }
+
+  // --- `lying: 'body'` (`lyingBody.ts`): the body of every phase but standing. ---
+
+  /**
+   * `beginTransition` for a body of its own: a movement starts from where every part is and how it is moving, and nothing is dropped. The hips' levelling goes on through it.
+   */
+  private beginOwn(own: LyingBody, phase: RiderPhase, duration: number, board?: BoardBody): void {
+    const { fromParts, parts } = this;
+    const { fromRates, rates } = own;
+    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
+    this.desiredCop.x = this.smoothedCop.x = (support.xMin + support.xMax) / 2;
+    this.desiredCop.z = this.smoothedCop.z = (support.zMin + support.zMax) / 2;
+    if (phase === 'standing') {
+      this.standFromOwn(own, board!);
+    } else if (phase === 'recover') {
+      this.lieFromStanding(own, board!);
+    } else {
+      fromParts.set(parts);
+      fromRates.set(rates);
+      const upright = phase === 'landing';
+      own.rising = phase === 'push' || (upright && own.rising);
+      if (phase === 'prone') {
+        // On from the water (`climbFrom` says where the parts are): the hips start over the middle.
+        own.flesh = 0;
+        this.balance.set(0, 0, 0);
+        this.balanceRate.set(0, 0, 0);
+        this.lean.set(0, 0, 0);
+        this.leanRate.set(0, 0, 0);
+      } else {
+        for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+          // The feet stay where they came down; the rest goes on shifting with the hips.
+          if (upright && (RIDER_PARTS[i] === 'leftLeg' || RIDER_PARTS[i] === 'rightLeg')) continue;
+          fromParts[i * 3] -= this.balance.x + this.lean.x;
+          fromParts[i * 3 + 2] -= this.balance.z + this.lean.z;
+          fromRates[i * 3] -= this.balanceRate.x + this.leanRate.x;
+          fromRates[i * 3 + 2] -= this.balanceRate.z + this.leanRate.z;
+        }
+        if (own.rising && !upright) {
+          own.levelFrom = own.loose * PADDLE.level;
+          own.turnFrom = own.turn;
+          own.turnRateFrom = own.turnRate;
+          own.stroke = own.strokeRate = own.loose = own.looseRate = 0;
+          this.proneHand(0, 3, own.handLeft);
+          this.proneHand(1, 4, own.handRight);
+          own.letGo = Number.NaN;
+          own.riseFrom.set(fromParts);
+          for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+            const end = wayEnd(RISE, i, this.stance === 'regular', this.scratch);
+            end.z += this.stanceForward;
+            end.y += deckHeight(this.shape, end.z);
+            end.toArray(own.landed, i * 3);
+          }
+        } else if (own.rising) {
+          // The way up goes on as one path; what the parts are off it as the feet take over (the feet, by the hips' shift) dies away over the landing.
+          riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, this.riseParts, this.riseRates, this.deckAt);
+          for (let k = 0; k < fromParts.length; k += 1) {
+            fromParts[k] -= this.riseParts[k];
+            fromRates[k] -= this.riseRates[k];
+          }
+        }
+      }
+      this.leg.extension = 0;
+      this.leg.rate = 0;
+      this.upright = upright;
+      this.phase = phase;
+    }
+    this.armsGive = 0;
+    this.armsGiveRate = 0;
+    this.phaseTime = 0;
+    this.phaseStep = 0;
+    this.riseDeep = 0;
+    this.phaseDuration = duration;
+    this.climbing = false;
+  }
+
+  /**
+   * Down from standing: the body starts turned as the standing one was, each part where it was and moving as it was. The standing body's one mass sits on a leg that folds, a
+   * little off the middle of its parts (3 cm in Compress); this body's is the middle of its parts, so its place is read from them.
+   */
+  private lieFromStanding(own: LyingBody, board: BoardBody): void {
+    const places = this.ownPlaces;
+    const speeds = this.ownSpeeds;
+    const middle = this.localScratch.set(0, 0, 0);
+    const moving = this.partArm.set(0, 0, 0);
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) this.partSpeed(i, this.scratch).toArray(speeds, i * 3);
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) this.partPosition(i, this.scratch).toArray(places, i * 3);
+    middle.set(0, 0, 0);
+    moving.set(0, 0, 0);
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      const share = this.partMasses[i] / this.mass;
+      middle.addScaledVector(this.scratch.fromArray(places, i * 3), share);
+      moving.addScaledVector(this.scratch.fromArray(speeds, i * 3), share);
+    }
+    this.position.copy(middle);
+    this.velocity.copy(moving);
+    this.orientation.copy(this.bodyFrame);
+    own.from.copy(board.orientation).invert().multiply(this.bodyFrame);
+    const foot = board.toWorld(this.base, this.baseWorld);
+    const back = this.spin.copy(this.bodyFrame).invert();
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      this.scratch.fromArray(places, i * 3).sub(foot).applyQuaternion(back).add(this.base).toArray(this.fromParts, i * 3);
+      const arm = this.scratch.fromArray(places, i * 3).sub(this.position);
+      this.scratch2.fromArray(speeds, i * 3).sub(this.velocity).sub(arm.crossVectors(this.angularVelocity, arm)).applyQuaternion(back).toArray(own.fromRates, i * 3);
+    }
+    this.balance.set(0, 0, 0);
+    this.balanceRate.set(0, 0, 0);
+    this.lean.set(0, 0, 0);
+    this.leanRate.set(0, 0, 0);
+    this.leg.extension = 0;
+    this.leg.rate = 0;
+    this.upright = false;
+    this.phase = 'recover';
+    own.flesh = 0;
+    own.hands = 0;
+    own.settled = false;
+    own.waterPush.set(0, 0, 0);
+    own.waterTurn.set(0, 0, 0);
+  }
+
+  /** The standing body takes over where the other one is, turned as its legs now stand, each part where it was and moving as it was. */
+  private standFromOwn(own: LyingBody, board: BoardBody): void {
+    const count = RIDER_PARTS.length;
+    const places = this.ownPlaces;
+    const speeds = this.ownSpeeds;
+    for (let i = 0; i < count; i += 1) {
+      this.partPosition(i, this.scratch).toArray(places, i * 3);
+      this.partSpeed(i, this.scratch).toArray(speeds, i * 3);
+    }
+    this.phase = 'standing';
+    this.upright = true;
+    this.banked = true;
+    this.balance.set(0, 0, 0);
+    this.balanceRate.set(0, 0, 0);
+    this.lean.set(0, 0, 0);
+    this.leanRate.set(0, 0, 0);
+    this.sway.set(0, 0, 0);
+    this.swayRate.set(0, 0, 0);
+    this.flex = 0;
+    this.flexRate = 0;
+    this.leg.extension = 0;
+    this.leg.rest = 0;
+    this.restRate = 0;
+    this.standingBody.idle();
+    this.human.reset();
+    this.kneeRelease?.reset();
+    this.swingLagged = 0;
+    this.resetBalance();
+    this.frame(board);
+    this.leg.extension = this.scratch.subVectors(this.position, this.target).dot(this.up);
+    this.orientation.copy(this.bodyFrame);
+    // How the standing body turns (`finish`): its two leans as its middle moves over the feet, and the heading's own.
+    const length = Math.max(0.4, this.localCenter.y - this.base.y + this.leg.extension);
+    const relative = this.scratch.subVectors(this.velocity, board.velocityAt(this.position, this.scratch2));
+    this.rollAxis.set(0, 0, -1).applyQuaternion(this.heading);
+    const sideways = relative.dot(this.across) / length;
+    const banking = sideways + board.angularVelocity.dot(this.rollAxis);
+    const pitching = relative.dot(this.forward) / length + board.angularVelocity.dot(this.across);
+    this.leg.rate = relative.dot(this.up);
+    this.angularVelocity.set(0, board.angularVelocity.y, 0).addScaledVector(this.rollAxis, banking).addScaledVector(this.across, pitching);
+    const back = this.spin.copy(this.bodyFrame).invert();
+    for (let i = 0; i < count; i += 1) {
+      const arm = this.scratch.fromArray(places, i * 3).sub(this.position);
+      const moving = this.scratch2.fromArray(speeds, i * 3).sub(this.velocity).sub(this.localScratch.crossVectors(this.angularVelocity, arm)).applyQuaternion(back);
+      arm.applyQuaternion(back);
+      const leg = this.shifts(i) ? 0 : 0.5;
+      this.fromParts[i * 3] = this.localCenter.x + arm.x;
+      this.fromParts[i * 3 + 1] = this.localCenter.y + arm.y + leg * this.leg.extension;
+      this.fromParts[i * 3 + 2] = this.localCenter.z + arm.z;
+      own.fromRates[i * 3] = moving.x;
+      own.fromRates[i * 3 + 1] = moving.y + leg * this.leg.rate;
+      own.fromRates[i * 3 + 2] = moving.z;
+    }
+    this.legFresh = false;
+    own.low = undefined;
+    // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg.
+    const held = -length * own.force.dot(this.across);
+    const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
+    const side = this.localScratch.set(1, 0, 0).applyQuaternion(this.heading);
+    const roll = Math.atan2(boardUp.dot(side), boardUp.y);
+    this.human.startRest(this.bank.angle - roll + ((HUMAN_ANKLE_STIFFNESS * this.substep + HUMAN_ANKLE_DAMPING) * sideways - held) / HUMAN_ANKLE_STIFFNESS);
+    this.standingBody.startTorque(-length * own.force.dot(this.forward));
+  }
+
+  /** On the board from the water, the body keeps its place, its turn and its speed: nothing is joined rigidly (`climbFrom`; the parts' places and speeds, world). */
+  private climbMoving(own: LyingBody, parts: ArrayLike<number>, rates: ArrayLike<number>): void {
+    this.ownPlaces.set(parts);
+    this.ownSpeeds.set(rates);
+    own.reset();
+    own.flesh = 0;
+    own.climbs = true;
+  }
+
+  /** A new mount: at rest on the board, or as the swimmer was. */
+  private mountOwn(own: LyingBody, board: BoardBody): void {
+    if (!this.climbing || !own.climbs) own.reset();
+    this.orientation.copy(this.upright ? this.bodyFrame : board.orientation);
+    own.climbs = false;
+    if (!this.climbing) return;
+    // The two together: the middle's speed, and the turn that carries the parts' momentum about it.
+    const places = this.ownPlaces;
+    const speeds = this.ownSpeeds;
+    this.position.set(0, 0, 0);
+    this.velocity.set(0, 0, 0);
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      this.position.addScaledVector(this.scratch.fromArray(places, i * 3), this.partMasses[i] / this.mass);
+      this.velocity.addScaledVector(this.scratch.fromArray(speeds, i * 3), this.partMasses[i] / this.mass);
+    }
+    this.ownInertia(own);
+    const turn = this.angularVelocity.set(0, 0, 0);
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      const arm = this.scratch.fromArray(places, i * 3).sub(this.position);
+      turn.addScaledVector(this.localScratch.crossVectors(arm, this.scratch2.fromArray(speeds, i * 3).sub(this.velocity)), this.partMasses[i]);
+    }
+    const I = own.inverseInertia;
+    turn.set(I[0] * turn.x + I[1] * turn.y + I[2] * turn.z, I[3] * turn.x + I[4] * turn.y + I[5] * turn.z, I[6] * turn.x + I[7] * turn.y + I[8] * turn.z);
+    const back = this.spin.copy(this.orientation).invert();
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      const arm = this.scratch.fromArray(places, i * 3).sub(this.position);
+      this.scratch2.fromArray(speeds, i * 3).sub(this.velocity).sub(this.localScratch.crossVectors(turn, arm)).applyQuaternion(back).toArray(own.fromRates, i * 3);
+    }
+    this.ownPosture(own);
+  }
+
+  /** Before the board's solve: where the body should be and how it should move, what else pushes it, and what the hold may do. */
+  private prepareOwn(own: LyingBody, h: number, board: BoardBody, water: SurfWater): void {
+    this.duckStep(h);
+    this.planingStep(board, water);
+    this.holdLine(h, board);
+    this.strokeStep(own, h);
+    this.handSide = 0;
+    if (this.upright) {
+      // Landing: the hips come back over the feet, and the player may already lean and trim, as ever.
+      this.shiftAxis('x', 0, STANDING_SHIFT.x, h);
+      this.shiftAxis('z', this.overHands(own), STANDING_SHIFT.z, h);
+      this.leanAxis('x', Math.max(-1, Math.min(1, this.steer)) * MAX_LEAN, h);
+      this.leanAxis('z', Math.max(-1, Math.min(1, this.trim)) * TRIM_SHIFT, h);
+    } else if (this.phase === 'push' && LEVEL.over > 0) {
+      // The hands level the board (`LEVEL`): the hips come back over the middle.
+      this.strokeRoll = 0;
+      this.shiftAxis('x', 0, PRONE_SHIFT.x, h);
+      this.shiftAxis('z', this.overHands(own), STANDING_SHIFT.z, h);
+      this.leanAxis('x', 0, h);
+      this.leanAxis('z', 0, h);
+    } else {
+      this.balanceStep(h, board);
+    }
+    this.flex = 0;
+    this.flexRate = 0;
+    this.leg.extension = 0;
+    this.leg.rate = 0;
+    this.leg.rest = 0;
+    this.restRate = 0;
+    this.ankleTorque = 0;
+    this.sway.set(0, 0, 0);
+    this.swayRate.set(0, 0, 0);
+    this.ownPosture(own);
+    this.boardVelocity.copy(board.velocity);
+    this.boardSpin.copy(board.angularVelocity);
+    this.ownInertia(own);
+    this.armsSpin(own);
+    this.ownFrame(own, board);
+    this.leg.height = this.localCenter.y - this.base.y;
+    // The load the deck will ask for next: its own push, smoothed as the standing leg's (`prepareLeg`).
+    const stance = board.velocityAt(this.baseWorld, this.localScratch);
+    if (!own.settled) {
+      own.settled = true;
+      this.stanceVelocity.copy(stance);
+      if (this.phase !== 'recover') this.specificForce.set(0, WATER.gravity, 0);
+      this.bodyPush.copy(this.specificForce).multiplyScalar(this.mass);
+    }
+    const blend = 1 - Math.exp(-h / SPECIFIC_FORCE_TIME);
+    this.specificForce.x += ((stance.x - this.stanceVelocity.x) / h - this.specificForce.x) * blend;
+    this.specificForce.y += ((stance.y - this.stanceVelocity.y) / h + WATER.gravity - this.specificForce.y) * blend;
+    this.specificForce.z += ((stance.z - this.stanceVelocity.z) / h - this.specificForce.z) * blend;
+    this.stanceVelocity.copy(stance);
+    this.gravity.set(0, -this.mass * WATER.gravity, 0);
+    this.assistForce.set(0, 0, 0);
+    this.carryForce.set(0, 0, 0);
+    this.leanOutForce.set(0, 0, 0);
+    this.waterForces(h, board, water);
+    this.external.copy(this.gravity).add(this.waterForce);
+    own.waterPush.addScaledVector(this.scratch.subVectors(this.waterForce, own.waterPush), blend);
+    const about = this.scratch.crossVectors(this.scratch2.subVectors(this.position, own.contact), this.waterForce).add(this.waterMoment);
+    own.waterTurn.addScaledVector(about.sub(own.waterTurn), blend);
+    this.ownHold(own, h);
+  }
+
+  /** Getting up: how far forward the chest goes over the hands now, m (`OVER_HANDS`). */
+  private overHands(own: LyingBody): number {
+    const t = this.phaseTime + (this.phase === 'landing' ? PUSH_TIME : 0);
+    return own.rising && t >= OVER_HANDS.from && t < OVER_HANDS.until ? OVER_HANDS.by : 0;
+  }
+
+  /** What the hold may do now (`HoldLaw`), and how far the body is off its place. */
+  private ownHold(own: LyingBody, h: number): void {
+    const { law, off } = own.hold;
+    const m = this.mass;
+    const weight = m * WATER.gravity;
+    const ducking = this.duck.press > DUCK_BUSY;
+    const lies = this.phase === 'prone' && !this.climbing;
+    own.flesh += ((lies ? 1 : 0) - own.flesh) * (1 - Math.exp(-h / FLESH_TIME));
+    const ramp = (from: number, over: number): number => Math.min(1, Math.max(0, (this.phaseTime - from) / over));
+    own.hands = this.phase === 'landing' && !own.rising ? 1 - ramp(HANDS_OFF.from, HANDS_OFF.over) : this.phase === 'recover' ? ramp(HANDS_DOWN.from * this.phaseDuration, HANDS_DOWN.over * this.phaseDuration) : 1;
+    const { flesh, hands } = own;
+    const { axes, contact } = own;
+    // How far off: the body's own contact point from the deck's, and its turn from where it should be, board axes.
+    const drift = this.scratch.subVectors(contact, this.target).applyQuaternion(this.spin.copy(own.frame).invert()).applyQuaternion(this.orientation).add(this.position).sub(contact);
+    const turned = turnBetween(own.frame, this.orientation, this.scratch2, this.spin);
+    for (let k = 0; k < 3; k += 1) {
+      off[k] = axes[k * 3] * drift.x + axes[k * 3 + 1] * drift.y + axes[k * 3 + 2] * drift.z;
+      off[3 + k] = axes[k * 3] * turned.x + axes[k * 3 + 1] * turned.y + axes[k * 3 + 2] * turned.z;
+    }
+    // The body's inertia about the contact, along the board's axes.
+    const I = this.worldInertia;
+    const arm = own.bodyArm;
+    const reach = arm.lengthSq();
+    const { stiffness: K, damping: C } = law;
+    const wave = 2 * Math.PI * FLESH.frequency;
+    const bed = m * wave * wave;
+    const grip = 2 * Math.PI * GRIP_FREQUENCY;
+    K[1] = LIMBS.stiffness + (bed - LIMBS.stiffness) * flesh;
+    const limbC = 2 * LIMBS.damping * Math.sqrt(LIMBS.stiffness * m);
+    C[1] = limbC + (2 * FLESH.damping * m * wave - limbC) * flesh;
+    K[0] = K[2] = m * grip * grip + (bed - m * grip * grip) * flesh;
+    C[0] = C[2] = 2 * TILT.damping * m * grip + (2 * FLESH.damping * m * wave - 2 * TILT.damping * m * grip) * flesh;
+    const tilt = 2 * Math.PI * (TILT.feet + (TILT.hands - TILT.feet) * hands);
+    const high = Math.max(0, -(axes[3] * arm.x + axes[4] * arm.y + axes[5] * arm.z));
+    for (let k = 0; k < 3; k += 1) {
+      const x = axes[k * 3];
+      const y = axes[k * 3 + 1];
+      const z = axes[k * 3 + 2];
+      const along = x * arm.x + y * arm.y + z * arm.z;
+      const inertia = x * (I[0] * x + I[1] * y + I[2] * z) + y * (I[3] * x + I[4] * y + I[5] * z) + z * (I[6] * x + I[7] * y + I[8] * z) + m * (reach - along * along);
+      const limb = inertia * tilt * tilt + (k === 1 ? 0 : weight * high);
+      const wide = k === 0 ? BED.along * BED.along : k === 2 ? BED.across * BED.across : BED.along * BED.along + BED.across * BED.across;
+      K[3 + k] = limb + (bed * wide - limb) * flesh;
+      C[3 + k] = 2 * (TILT.damping + (FLESH.damping - TILT.damping) * flesh) * Math.sqrt(K[3 + k] * inertia);
+    }
+    // What the muscles carry already: the body's weight on the moving deck less what the water takes, at its place.
+    const load = this.scratch.copy(this.specificForce).multiplyScalar(m);
+    const turn = this.scratch2.crossVectors(this.localScratch.subVectors(this.target, contact), load).sub(own.waterTurn);
+    load.sub(own.waterPush);
+    for (let k = 0; k < 3; k += 1) {
+      law.carried[k] = axes[k * 3] * load.x + axes[k * 3 + 1] * load.y + axes[k * 3 + 2] * load.z;
+      law.carried[3 + k] = axes[k * 3] * turn.x + axes[k * 3 + 1] * turn.y + axes[k * 3 + 2] * turn.z;
+    }
+    law.cap = MAX_LOAD * weight;
+    law.grip = off[1] > OWN_REACH ? 0 : (ducking ? DUCK_GRIP : PRONE_GRIP) * weight * hands;
+    law.friction = PRONE_FRICTION + (FOOT_FRICTION - PRONE_FRICTION) * (1 - hands);
+    // Where the body presses: under it while lying; hands and feet while they are both down; the feet alone.
+    const support = this.support;
+    const feet = this.feet;
+    const halfFoot = 0.06;
+    const both = this.phase === 'landing' ? OWN_HANDS_AND_FEET : support;
+    const at = this.base.z;
+    law.xMin = -0.13 + (both.xMin + 0.13) * hands;
+    law.xMax = 0.13 + (both.xMax - 0.13) * hands;
+    law.zMin = feet.rear - halfFoot + (Math.min(both.zMin, feet.rear - halfFoot) - feet.rear + halfFoot) * hands - at;
+    law.zMax = feet.front + halfFoot + (both.zMax - feet.front - halfFoot) * hands - at;
+    this.balanceMargin = 1;
+    this.rawMargin = 1;
+  }
+
+  /** The two solved together (`BoardBody`): `rhs` comes back as the board's velocity change. */
+  holdBoard(system: Float64Array, rhs: Float64Array, h: number): void {
+    const own = this.own!;
+    const { motion } = own;
+    motion[0] = this.boardVelocity.x; motion[1] = this.boardVelocity.y; motion[2] = this.boardVelocity.z;
+    motion[3] = this.boardSpin.x; motion[4] = this.boardSpin.y; motion[5] = this.boardSpin.z;
+    own.hold.solve(system, rhs, h, own.axes, own.boardArm, own.bodyArm, motion, own.follow, own.lead, this.mass, own.inverseInertia, this.velocity, this.angularVelocity, this.external, this.waterMoment);
+  }
+
+  /** After the board has moved: the body's own step, the ledgers, and whether it is still on. */
+  private finishOwn(own: LyingBody, h: number, board: BoardBody): void {
+    const { hold } = own;
+    const { push, couple } = hold;
+    const before = this.scratch.copy(this.velocity);
+    const spun = this.scratch2.copy(this.angularVelocity);
+    this.velocity.copy(hold.velocity);
+    this.angularVelocity.copy(hold.spin);
+    const mean = before.add(this.velocity).multiplyScalar(0.5);
+    const turn = spun.add(this.angularVelocity).multiplyScalar(0.5);
+    this.work.gravity += h * this.gravity.dot(mean);
+    this.work.water += h * (this.waterForce.dot(mean) + this.waterMoment.dot(turn));
+    this.work.contact += push.dot(mean) + push.dot(this.localScratch.crossVectors(turn, own.bodyArm)) + couple.dot(turn);
+    const boardMean = this.localScratch.addVectors(this.boardVelocity, board.velocity).multiplyScalar(0.5);
+    board.work.rider -= push.dot(boardMean);
+    const boardTurn = this.localScratch.addVectors(this.boardSpin, board.angularVelocity).multiplyScalar(0.5);
+    board.work.rider -= couple.dot(boardTurn) + push.dot(this.partArm.crossVectors(boardTurn, own.boardArm));
+    own.force.copy(push).divideScalar(h);
+    this.impulse.copy(push);
+    this.projected.copy(push);
+    this.stepImpulse.add(push);
+    this.bodyPush.addScaledVector(this.scratch.copy(push).divideScalar(h).sub(this.bodyPush), 1 - Math.exp(-h / SPECIFIC_FORCE_TIME));
+    const weight = this.mass * WATER.gravity * h;
+    const normal = hold.impulse[1];
+    this.stepLoad = Math.max(this.stepLoad, normal / weight);
+    this.limit = hold.limit;
+    this.contact.feasible = this.contact.feasible && hold.limit === 'none';
+    this.loaded = normal > BALANCE_LOAD * weight;
+    // Where the body presses on the deck.
+    const at = this.base.z;
+    const place = this.contact.centreOfPressure;
+    if (normal > 0.02 * weight) {
+      place.x = Math.max(hold.law.xMin, Math.min(hold.law.xMax, hold.impulse[5] / normal));
+      place.z = at + Math.max(hold.law.zMin, Math.min(hold.law.zMax, -hold.impulse[3] / normal));
+      place.y = deckHeight(this.shape, place.z);
+      if (this.loaded) {
+        this.desiredCop.x = place.x;
+        this.desiredCop.z = place.z;
+      }
+    }
+    this.contact.frontShare = this.upright ? Math.min(1, Math.max(0, (place.z - this.feet.rear) / (this.feet.front - this.feet.rear))) : 0;
+    this.contact.weight = this.upright ? this.contact.frontShare : Number.NaN;
+    // Up on the hands, the weight is shared between them and the hips, then the feet, by where it presses; and between the two hands by how far to the side.
+    const under = this.phase === 'recover' ? 0 : own.rising ? Math.min(1, Math.max(0, (own.riseTime - FEET_UNDER.from) / FEET_UNDER.over)) : 0;
+    const rest = this.parts[2] + ((this.feet.front + this.feet.rear) / 2 - this.parts[2]) * under;
+    const share = this.phase === 'prone' && !this.climbing ? 0 : Math.min(1, Math.max(0, (place.z - rest) / Math.max(0.1, HANDS_RISE.at - rest)));
+    const side = share > 0 ? Math.min(1, Math.max(0, 0.5 + place.x / (2 * HANDS_APART * share))) : 0.5;
+    const held = Math.max(0, normal / weight) * share;
+    own.carry[0] = held * side;
+    own.carry[1] = held * (1 - side);
+    // Getting up, the hands leave the deck when they stop carrying, the front foot down.
+    if (own.rising && this.phase === 'landing' && !(own.letGo > 0) && own.riseTime >= FEET_DOWN.front && held < HANDS_RISE.light) own.letGo = own.riseTime;
+    this.feetLoad = 0;
+    if (this.armCarry) stepArmCarriage(this.carriage, h, this.steer, false, this.armCarry === 'rest');
+    if (this.flows) this.flowReact(h, board);
+    this.position.addScaledVector(this.velocity, h);
+    const w = this.angularVelocity;
+    const q = this.orientation;
+    const dq = this.spin.set(w.x * h * 0.5, w.y * h * 0.5, w.z * h * 0.5, 0).multiply(q);
+    q.set(q.x + dq.x, q.y + dq.y, q.z + dq.z, q.w + dq.w).normalize();
+    this.ownFrame(own, board);
+    this.inContact = normal > 0 || hold.limit !== 'flight';
+    this.flightTime = hold.limit === 'flight' ? this.flightTime + h : 0;
+    // Off its place across the deck, or further off it than the arms and legs reach; what they give is no error.
+    const drift = this.scratch.subVectors(this.position, this.target);
+    const along = drift.dot(this.up);
+    drift.addScaledVector(this.up, -Math.max(Math.min(-MAX_FLEX, -OWN_GIVE), Math.min(LEG_EXTENSION, along)));
+    this.postureError = drift.length();
+    const decay = Math.exp(-h / CAUSE_MEMORY);
+    for (const limit of Object.keys(this.limitTime) as (keyof typeof this.limitTime)[]) {
+      this.limitTime[limit] = this.limitTime[limit] * decay + (this.limit === limit ? h : 0);
+    }
+    const tipped = this.scratch.set(0, 1, 0).applyQuaternion(q).dot(this.scratch2.set(0, 1, 0).applyQuaternion(own.frame)) < OWN_TIPPED;
+    if (this.flightTime > MAX_FLIGHT) { this.fallTest = 'flight'; this.separate('lost board'); }
+    else if ((this.postureError > RECOVERABLE_ERROR || tipped) && this.limit !== 'none') { this.fallTest = 'posture'; this.separate(SEPARATION[this.dominantLimit()]); }
+  }
+
+  /** Getting up: the body is at rest over the feet, so that the hands may let go (`HANDS_FREE`). */
+  private overFeet(own: LyingBody, board: BoardBody): boolean {
+    const base = board.toWorld(this.base, this.baseWorld);
+    const arm = this.scratch.subVectors(this.position, base);
+    const speed = this.scratch2.copy(this.velocity).sub(board.velocityAt(base, this.localScratch));
+    if (!(Math.abs(speed.y) < HANDS_FREE.rise) || !(arm.y > 0.2)) return false;
+    const { frame } = own;
+    const felt = this.specificForce;
+    const time = Math.sqrt(arm.y / WATER.gravity);
+    const lean = arm.y / Math.max(0.3 * WATER.gravity, felt.y);
+    const side = this.localScratch.set(1, 0, 0).applyQuaternion(frame);
+    const across = side.dot(arm) + time * side.dot(speed) - lean * (side.x * felt.x + side.z * felt.z);
+    const ahead = this.localScratch.set(0, 0, 1).applyQuaternion(frame);
+    const along = ahead.dot(arm) + time * ahead.dot(speed) - lean * (ahead.x * felt.x + ahead.z * felt.z);
+    return Math.abs(across) < HANDS_FREE.side && along > HANDS_FREE.back && along < HANDS_FREE.front;
+  }
+
+  /** The arms' parts where the stroke has them (`PADDLE`), and how they move: from the shoulder toward the hand. */
+  private strokingArms(own: LyingBody): void {
+    const { parts } = this;
+    const { rates } = own;
+    const share = own.loose * PADDLE.arms;
+    const shareRate = own.looseRate * PADDLE.arms;
+    const now = this.strokePhase;
+    const ahead = 1e-3;
+    for (let side = 0; side < 2; side += 1) {
+      const i = (side === 0 ? RIDER_PARTS.indexOf('leftArm') : RIDER_PARTS.indexOf('rightArm')) * 3;
+      const hand = this.scratch;
+      this.handLocal(side, hand);
+      this.strokePhase = (now + ahead) % 1;
+      const next = this.scratch2;
+      this.handLocal(side, next);
+      this.strokePhase = now;
+      const shoulder = this.localScratch.set((side === 0 ? 1 : -1) * PADDLE.shoulderX, deckHeight(this.shape, PADDLE.shoulderZ) + PADDLE.shoulderY, PADDLE.shoulderZ);
+      for (let k = 0; k < 3; k += 1) {
+        const at = hand.getComponent(k);
+        const from = shoulder.getComponent(k);
+        const way = from + PADDLE.middle * (at - from) - parts[i + k];
+        rates[i + k] += shareRate * way + (share * PADDLE.middle * (next.getComponent(k) - at) * own.strokePace) / ahead;
+        parts[i + k] += share * way;
+      }
+    }
+  }
+
+  /** The stroke's share in the body, its pace, and the shoulders' turn now (`PADDLE`). */
+  private strokeStep(own: LyingBody, h: number): void {
+    const paddles = this.phase === 'prone' && !this.climbing && this.duck.press <= DUCK_BUSY && this.paddle;
+    const w = PADDLE.pace;
+    const push = w * w * ((paddles ? 1 : 0) - own.stroke) - 2 * w * own.strokeRate;
+    own.strokeRate += push * h;
+    own.stroke = Math.min(1, Math.max(0, own.stroke + own.strokeRate * h));
+    const gone = (this.strokePhase - own.strokeAt + 1) % 1;
+    own.strokeAt = this.strokePhase;
+    own.strokePace += ((gone < 0.5 ? gone / h : 0) - own.strokePace) * Math.min(1, h / 0.05);
+    const quick = Math.max(this.sprint, this.paddleSprintShare);
+    const late = PADDLE.late + (STROKE.late + (STROKE.fastLate - STROKE.late) * quick - PADDLE.late) * STROKE.on;
+    const turn = PADDLE.turn + (STROKE.turn + (STROKE.fastTurn - STROKE.turn) * quick - PADDLE.turn) * STROKE.on;
+    const angle = 2 * Math.PI * (this.strokePhase - this.pullShare / 2 - late);
+    const calm = paddles ? this.waterCalm : 1;
+    const f = calm < own.calm ? PADDLE.face : PADDLE.back;
+    own.calmRate += (f * f * (calm - own.calm) - 2 * f * own.calmRate) * h;
+    own.calm = Math.min(1, Math.max(0, own.calm + own.calmRate * h));
+    const share = (own.loose = own.stroke * own.calm);
+    const shareRate = (own.looseRate = own.strokeRate * own.calm + own.stroke * own.calmRate);
+    own.turn = -turn * share * Math.cos(angle);
+    own.turnRate = turn * (share * 2 * Math.PI * own.strokePace * Math.sin(angle) - shareRate * Math.cos(angle));
+  }
+
+  /** What the swinging arms gain in spin about the body's middle, the trunk loses. */
+  private armsSpin(own: LyingBody): void {
+    const lying = this.phase === 'prone' && !this.climbing && own.loose > 0 && PADDLE.swing > 0;
+    const before = this.scratch2.copy(own.spin);
+    const spin = own.spin.set(0, 0, 0);
+    if (!lying) { own.spins = false; return; }
+    const c = this.localCenter;
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      const arm = this.scratch.set(this.parts[i * 3] - c.x, this.parts[i * 3 + 1] - c.y, this.parts[i * 3 + 2] - c.z);
+      const pace = this.localScratch.set(own.rates[i * 3] - own.centerRate.x, own.rates[i * 3 + 1] - own.centerRate.y, own.rates[i * 3 + 2] - own.centerRate.z);
+      spin.addScaledVector(arm.cross(pace), this.partMasses[i] * PADDLE.swing);
+    }
+    spin.applyQuaternion(this.orientation);
+    if (own.spins) {
+      const I = own.inverseInertia;
+      const x = before.x - spin.x, y = before.y - spin.y, z = before.z - spin.z;
+      this.angularVelocity.x += I[0] * x + I[1] * y + I[2] * z;
+      this.angularVelocity.y += I[3] * x + I[4] * y + I[5] * z;
+      this.angularVelocity.z += I[6] * x + I[7] * y + I[8] * z;
+    }
+    own.spins = true;
+  }
+
+  private readonly levelTurn = new Quaternion();
+  private readonly riseParts = new Float64Array(RIDER_PARTS.length * 3);
+  private readonly riseRates = new Float64Array(RIDER_PARTS.length * 3);
+  /** The deck's height at a place along the board, m, for the way up's path (`riseAt`). */
+  private readonly deckAt = (z: number): number => deckHeight(this.shape, z);
+  /** The posture asked for now, each part's place and rate on the board, and the middle of the two. */
+  private ownPosture(own: LyingBody): void {
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
+    const { parts, fromParts } = this;
+    const { rates } = own;
+    this.upright = pose.upright;
+    if (own.rising && (this.phase === 'push' || this.phase === 'landing')) {
+      const landing = this.phase === 'landing';
+      own.riseTime = this.phaseTime + (landing ? PUSH_TIME : 0);
+      riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, parts, rates, this.deckAt);
+      if (landing) {
+        const s = Math.min(1, this.phaseTime / this.phaseDuration);
+        const left = 1 - minimumJerk(s);
+        const leftRate = -minimumJerkRate(s) / this.phaseDuration;
+        for (let k = 0; k < parts.length; k += 1) {
+          parts[k] += fromParts[k] * left;
+          rates[k] += fromParts[k] * leftRate;
+        }
+      }
+      this.addCarried(own);
+    } else if (this.phase === 'recover' && this.phaseDuration > 0) {
+      wayAt(DOWN, this.phaseDuration, this.phaseTime, this.stance === 'regular', fromParts, pose.parts, parts, rates);
+      this.addCarried(own);
+    } else if (this.phaseDuration > 0) {
+      const s = Math.min(1, this.phaseTime / this.phaseDuration);
+      const slide = this.climbing ? Math.min(1, s / CLIMB_ACROSS) : s;
+      const up = this.climbing ? Math.max(0, (s - CLIMB_RISE) / (1 - CLIMB_RISE)) : s;
+      const across = minimumJerk(slide);
+      const rise = minimumJerk(up);
+      const acrossRate = slide < 1 ? minimumJerkRate(slide) / ((this.climbing ? CLIMB_ACROSS : 1) * this.phaseDuration) : 0;
+      const riseRate = up > 0 ? minimumJerkRate(up) / ((this.climbing ? 1 - CLIMB_RISE : 1) * this.phaseDuration) : 0;
+      for (let k = 0; k < parts.length; k += 1) {
+        const way = pose.parts[k] - fromParts[k];
+        const y = k % 3 === 1;
+        parts[k] = fromParts[k] + way * (y ? rise : across);
+        rates[k] = way * (y ? riseRate : acrossRate);
+      }
+      this.addCarried(own);
+    } else {
+      parts.set(pose.parts);
+      rates.fill(0);
+      if (own.loose > 0 && PADDLE.arms > 0) this.strokingArms(own);
+    }
+    this.support = pose.support;
+    this.base.set(pose.base.x, pose.base.y, pose.base.z);
+    const { press, knee } = this.duck;
+    if (press > 0 || knee > 0) {
+      const duck = this.ducks[this.stance];
+      for (let k = 0; k < parts.length; k += 1) {
+        const down = duck.press[k] - pose.parts[k];
+        const over = duck.knee[k] - duck.press[k];
+        parts[k] += press * down + knee * over;
+        rates[k] += this.pressTrack.rate * down + this.kneeTrack.rate * over;
+      }
+      if (press > DUCK_BUSY) this.support = duck.support;
+    }
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      if (!this.shifts(i)) continue;
+      parts[i * 3] += this.balance.x + this.lean.x + this.armsGive;
+      parts[i * 3 + 2] += this.balance.z + this.lean.z;
+      rates[i * 3] += this.balanceRate.x + this.leanRate.x + this.armsGiveRate;
+      rates[i * 3 + 2] += this.balanceRate.z + this.leanRate.z;
+    }
+    const center = postureCenter(parts, this.partMasses);
+    this.localCenter.set(center.x, center.y, center.z);
+    const rate = postureCenter(rates, this.partMasses);
+    own.centerRate.set(rate.x, rate.y, rate.z);
+    this.postureRate.copy(own.centerRate);
+  }
+
+  /** What each part was still doing as the movement began, dying out over CARRY_TIME. */
+  private addCarried(own: LyingBody): void {
+    const time = Math.min(CARRY_TIME, this.phaseDuration);
+    const s = this.phaseTime / time;
+    if (s >= 1) return;
+    const place = time * carried(s);
+    const speed = carriedRate(s);
+    for (let k = 0; k < this.parts.length; k += 1) {
+      this.parts[k] += own.fromRates[k] * place;
+      own.rates[k] += own.fromRates[k] * speed;
+    }
+  }
+
+  /** Standing up out of the landing (`updatePosture`'s own path): the parts' rates on it, with what they brought. */
+  private carryParts(own: LyingBody, to: Float64Array): void {
+    const { rates } = own;
+    if (!(this.phaseDuration > 0)) {
+      if (this.risePath.begun && !this.risePath.arrived) {
+        // The rise's own time is over and its path (`standRise: 'path'`) still brings the pose up: nothing brought is left by then.
+        for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - this.fromParts[k]) * this.pathRate;
+        own.centerRate.copy(this.postureRate);
+        return;
+      }
+      if (rates[1] !== 0 || own.centerRate.y !== 0) {
+        rates.fill(0);
+        own.centerRate.set(0, 0, 0);
+      }
+      return;
+    }
+    for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - this.fromParts[k]) * this.pathRate;
+    const before = postureCenter(rates, this.partMasses);
+    const x = before.x;
+    const y = before.y;
+    const z = before.z;
+    this.addCarried(own);
+    const rate = postureCenter(rates, this.partMasses);
+    own.centerRate.set(rate.x, rate.y, rate.z);
+    this.postureRate.x += rate.x - x;
+    this.postureRate.y += rate.y - y;
+    this.postureRate.z += rate.z - z;
+  }
+
+  /** The body's inertia as it is posed and turned now, and its inverse, world. */
+  private ownInertia(own: LyingBody): void {
+    const I = this.localInertia;
+    I.fill(0);
+    const c = this.localCenter;
+    for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      const m = this.partMasses[i];
+      const x = this.parts[i * 3] - c.x;
+      const y = this.parts[i * 3 + 1] - c.y;
+      const z = this.parts[i * 3 + 2] - c.z;
+      const ball = 0.4 * m * this.partRadii[i] * this.partRadii[i];
+      I[0] += m * (y * y + z * z) + ball;
+      I[4] += m * (x * x + z * z) + ball;
+      I[8] += m * (x * x + y * y) + ball;
+      I[1] -= m * x * y;
+      I[2] -= m * x * z;
+      I[5] -= m * y * z;
+    }
+    I[3] = I[1];
+    I[6] = I[2];
+    I[7] = I[5];
+    rotateTensor(this.orientation, I, this.worldInertia);
+    invertSymmetric(this.worldInertia, own.inverseInertia);
+  }
+
+  /**
+   * **From the hands' letting go straight to Crouch**, for a surfer who holds it as the feet take over (the law of `?standRise=low`, `docs/research/stability/low-landing/` on `claude/low-landing`; here
+   * for the own body only). The gentle rise takes the body up to the riding stance while the legs fold under it, and the feet go light just as the first lean comes. Here the body's height over the
+   * landing crouch goes to Crouch's, critically damped, and the pose is set so that the leg carries it along: the leg pushes with its load less stiffness x (extension - rest) and damping x rate, so the
+   * pose goes at `y' + (k (y - rest - pose) + m y'') / c`. `rise`: from the landing crouch's middle of the body to the riding stance's, m; `s`: the share of the rise's time gone; `blend` and `rate`: the
+   * gentle rise's. Gives the share of the rise and its rate, 1/s.
+   */
+  private lowRise(own: LyingBody, rise: number, blend: number, rate: number, s: number): [number, number] {
+    const asked = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+    const deepest = CROUCH_SHARE * CROUCH_DEPTH;
+    if (!own.low) {
+      // The player's trigger reaches the surfer on the first step of standing.
+      if (this.phaseTime > LOW_RISE.within || !(this.crouchShareAsked > 0) || asked > CROUCH_SHARE) return [blend, rate];
+      own.low = { height: rise * blend + this.leg.extension + Math.max(0, -deepest - this.leg.rest), speed: rise * rate + this.leg.rate, pose: rise * blend };
+      return [blend, rate];
+    }
+    const { low } = own;
+    const h = this.phaseStep;
+    const acceleration = LOW_RISE.pace * LOW_RISE.pace * (rise - Math.min(CROUCH_SHARE, asked) * CROUCH_DEPTH - low.height) - 2 * LOW_RISE.pace * low.speed;
+    low.speed += acceleration * h;
+    low.height += low.speed * h;
+    const speed = low.speed + (this.legStiffness * (low.height - Math.max(this.leg.rest, -deepest) - low.pose) + this.mass * acceleration) / Math.max(1, this.legDamping);
+    low.pose += speed * h;
+    const share = low.pose / rise;
+    const u = Math.max(0, Math.min(1, (s - (1 - LOW_RISE.end)) / LOW_RISE.end));
+    const e = u * u * (3 - 2 * u);
+    return [share + (1 - share) * e, (speed / rise) * (1 - e) + ((1 - share) * 6 * u * (1 - u)) / (LOW_RISE.end * this.phaseDuration)];
+  }
+
+  /**
+   * Where the body should be on the board as it is now: turned with the deck while lying and pushing up, over to upright on the heading through the landing,
+   * and from the standing body's turn back to the deck lying down again.
+   */
+  private ownFrame(own: LyingBody, board: BoardBody): void {
+    const q = board.orientation;
+    const { axes, follow, lead, frame } = own;
+    const x = this.scratch.set(1, 0, 0).applyQuaternion(q);
+    axes[0] = x.x; axes[1] = x.y; axes[2] = x.z;
+    x.set(0, 1, 0).applyQuaternion(q);
+    axes[3] = x.x; axes[4] = x.y; axes[5] = x.z;
+    x.set(0, 0, 1).applyQuaternion(q);
+    axes[6] = x.x; axes[7] = x.y; axes[8] = x.z;
+    if (x.x * x.x + x.z * x.z > 1e-6) this.heading.setFromAxisAngle(Y, Math.atan2(x.x, x.z));
+    this.bank.angle = 0;
+    this.bank.rate = 0;
+    this.bankRaw = 0;
+    this.bankSpeed = 0;
+    this.swing.angle = 0;
+    this.swing.rate = 0;
+    this.swingTorque = 0;
+    this.resetTwist();
+    board.toWorld(this.base, this.baseWorld);
+    own.contact.copy(this.baseWorld);
+    follow.fill(0);
+    lead.fill(0);
+    let share = 1;
+    let roll = 1;
+    // The deck turned level across, about its own length.
+    const levelled = this.levelTurn;
+    const across = Math.hypot(x.x, x.z);
+    if (across > 1e-3) levelled.setFromAxisAngle(x, -Math.atan2(axes[1] / across, this.scratch2.set(x.z / across, 0, -x.x / across).dot(this.localScratch.set(axes[0], axes[1], axes[2])))).multiply(q);
+    else levelled.copy(q);
+    if (this.phase === 'push' && this.phaseDuration > 0 && LEVEL.over > 0) {
+      const s = Math.min(1, this.phaseTime / LEVEL.over);
+      const over = own.levelFrom + (1 - own.levelFrom) * minimumJerk(s);
+      roll = 1 - over;
+      const whole = turnBetween(q, levelled, this.scratch2, this.spin);
+      frame.copy(q).slerp(levelled, over);
+      const rate = s < 1 ? (1 - own.levelFrom) * minimumJerkRate(s) / LEVEL.over : 0;
+      lead[3] = whole.x * rate; lead[4] = whole.y * rate; lead[5] = whole.z * rate;
+      if ((own.turnFrom !== 0 || own.turnRateFrom !== 0) && s < 1) {
+        // The shoulders' turn of the last stroke dies away with it, from how it was moving.
+        const rest = (1 - s) * (1 - s);
+        const left = own.turnFrom * (1 - minimumJerk(s)) + own.turnRateFrom * LEVEL.over * s * rest * (1 - s);
+        const leftRate = (-own.turnFrom * minimumJerkRate(s)) / LEVEL.over + own.turnRateFrom * rest * (1 - 4 * s);
+        frame.premultiply(this.spin.setFromAxisAngle(x.set(axes[6], axes[7], axes[8]), left));
+        lead[3] += axes[6] * leftRate; lead[4] += axes[7] * leftRate; lead[5] += axes[8] * leftRate;
+      }
+    } else if (this.phase === 'landing' && this.phaseDuration > 0) {
+      const time = own.rising ? RISE_TIME - PUSH_TIME : this.phaseDuration;
+      const s = Math.min(1, this.phaseTime / time);
+      const over = minimumJerk(s);
+      share = 1 - over;
+      roll = LEVEL.over > 0 ? 0 : share;
+      const start = LEVEL.over > 0 ? levelled : q;
+      const whole = turnBetween(start, this.heading, this.scratch2, this.spin);
+      frame.copy(start).slerp(this.heading, over);
+      const rate = minimumJerkRate(s) / this.phaseDuration;
+      lead[3] = whole.x * rate; lead[4] = whole.y * rate; lead[5] = whole.z * rate;
+    } else if (this.phase === 'recover' && this.phaseDuration > 0) {
+      const s = Math.min(1, this.phaseTime / this.phaseDuration);
+      frame.copy(own.from).slerp(OWN_LEVEL, minimumJerk(s)).premultiply(q);
+      const whole = turnBetween(own.from, OWN_LEVEL, this.scratch2, this.spin).applyQuaternion(q);
+      const rate = minimumJerkRate(s) / this.phaseDuration;
+      lead[3] = whole.x * rate; lead[4] = whole.y * rate; lead[5] = whole.z * rate;
+    } else {
+      frame.copy(q);
+      if (this.phase === 'prone' && own.loose > 0) {
+        const over = own.loose * PADDLE.level;
+        const rate = own.looseRate * PADDLE.level;
+        const whole = turnBetween(q, levelled, this.scratch2, this.spin);
+        frame.slerp(levelled, over).premultiply(this.spin.setFromAxisAngle(x.set(axes[6], axes[7], axes[8]), own.turn));
+        roll = 1 - over;
+        lead[3] = whole.x * rate + axes[6] * own.turnRate; lead[4] = whole.y * rate + axes[7] * own.turnRate; lead[5] = whole.z * rate + axes[8] * own.turnRate;
+      }
+    }
+    follow[0] = share;
+    follow[8] = this.phase === 'push' || this.phase === 'landing' || this.phase === 'prone' ? roll : share;
+    follow[4] = 1;
+    const pace = this.scratch.copy(own.centerRate).applyQuaternion(frame);
+    lead[0] = pace.x; lead[1] = pace.y; lead[2] = pace.z;
+    this.bodyFrame.copy(this.orientation);
+    this.up.set(axes[3], axes[4], axes[5]);
+    this.across.set(1, 0, 0).applyQuaternion(this.orientation);
+    this.target.copy(this.localCenter).sub(this.base).applyQuaternion(frame).add(this.baseWorld);
+    own.boardArm.subVectors(own.contact, board.centerOfMass);
+    own.bodyArm.subVectors(own.contact, this.position);
   }
 
   private flexStep(h: number): void {

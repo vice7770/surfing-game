@@ -307,6 +307,8 @@ const RIDER_KEYS = [
   'railWet',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
+  // The surfer's own body while lying and getting up (`?lying=body`).
+  'lying',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
   'climbWater',
   // After a fall the get-up button swims up too (`?fallUp=on`); the report's rides end at the fall.

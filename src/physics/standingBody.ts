@@ -188,6 +188,7 @@ export class StandingBody {
    * to go at, so it doesn't brake the move. 0 and 0: nothing asked, and every number as it is without.
    */
   goPlace = 0;
+  private taken = Number.NaN;
   goPace = 0;
 
   private readonly inverse = new Quaternion();
@@ -306,7 +307,10 @@ export class StandingBody {
     this.clock += h;
     this.push(this.clock, this.restAsk !== 0 ? command + this.restAsk : command, this.hipAsk !== 0 ? excess + this.hipAsk : excess);
     const delayed = this.at(this.clock - PITCH_DELAY, this.commands);
-    if (Number.isNaN(this.lagged)) this.lagged = delayed;
+    if (!Number.isNaN(this.taken)) {
+      this.lagged = this.pitch.angle - meant + ((this.stiffness * h + damping) * rate - this.taken) / this.stiffness;
+      this.taken = Number.NaN;
+    } else if (Number.isNaN(this.lagged)) this.lagged = delayed;
     else this.lagged += (delayed - this.lagged) * (1 - Math.exp(-h / PITCH_MOTOR_LAG));
     this.rest = this.lagged + meant;
     this.active = this.lagged - forward;
@@ -315,6 +319,11 @@ export class StandingBody {
     this.implicit = this.stiffness * h + damping;
     this.torque = this.stiffness * (this.pitch.angle - this.rest) + this.implicit * rate - (this.goPace !== 0 ? (damping * this.goPace) / (length * Math.cos(whole)) : 0);
     this.hipStep(h, this.at(this.clock - PITCH_DELAY, this.excesses), hipRange(depth));
+  }
+
+  /** `lying: 'body'`: the pitch ankle takes over with this torque, N·m (on the body, back +), whatever its rest has to be for it: `prepare` goes on from there. */
+  startTorque(torque: number): void {
+    this.taken = torque;
   }
 
   /**
