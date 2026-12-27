@@ -359,3 +359,18 @@ Five real turns, timed anew by the coordinator (clips 52 and 55): both legs are 
 - **The two middle directions first** (-14 and +11 degrees), both kinds of legs each; then the outer two and more speed, as far as the time goes. What isn't ridden is said.
 - **Told beside the rest:** the body's middle from the feet's middle, square to the deck and back along it, at the lowest point, 0.2 s before, at and 0.4 s after the highest nose; how far the line from the feet to the body's middle leans off straight up at the highest nose and at 45 below (in the clips the hips are beside the board in the turn, about level with the tail; ours stand above it); how high the body's middle is over the front foot at the highest nose; the front foot's share of the load there. The bench has one body and one length for both legs: the front leg long and the rear leg folded is something only the drawn surfer has, so the hips themselves can't be told, only the body's middle.
 - **The legs are the answer** if in both middle directions the clips' legs bring more load in the turn or a longer stand than `r2`'s legs, with a turn no slower.
+
+### What a ride of step 3 and 3b is judged by, corrected (27 December, 14:45 UTC, the coordinator's word of 14:44)
+
+Written before any result of the direction searches was read; the three faster rides of step 3 (+1, +2, +3 m/s, searched for the turn alone) had been read, and so had two small tries of the direction program (320 rides each).
+
+- **"Loaded all the way round" is told and no longer judged.** Real surfers are nearly weightless at the top too: in clips 53 and 55 the feet push upward with 0.7 to 0.8 of the weight at the highest nose, 0.3 to 0.6 at 0.1 s after it and -0.1 to 0.1 at 0.2 s (read off the picture, about 0.25 either way).
+- **Judged in its place, the push before the top:** 1.5 body weights or more upward in the mean from 0.4 to 0.2 s before the highest nose (real 1.6 to 1.7), and 0.9 s or less from the body's lowest point to the highest nose (real 0.50 to 0.88 in six turns).
+- **A quick climb** is 2.2 m/s or more upward for the body's middle at its quickest (real 2.2 and 3.3), not 3.5.
+- **The push at the top** is told in its three directions, up, along the wave and toward the beach; no number is asked of it.
+- **Loads told in the searches' reports are the bench's own, tick by tick;** the clips' come from a curve through 0.36 s and are smoother than that.
+
+**The direction search is begun again with these wishes, so that every search has the same.** The first of them (+11 degrees, `r2`'s legs) was stopped after 7 minutes, in its second step, unread. Changed:
+
+- The step that wished for weight on the feet at the top is gone. In its place the push before the top is wished for from the first step on: 1.6 body weights upward at each tick from 0.4 to 0.2 s before the highest nose. Two steps are left: the turn with that push, then that and the landing.
+- The surfer comes in at the wall's foot at least 0.5 s before the highest nose, as real ones do. In the small tries the best place was so far up that the highest nose came 0.25 s after it, which leaves no time to push the legs long.
