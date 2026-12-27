@@ -18131,3 +18131,81 @@ The builder read that the legs lengthen at exactly 0.59 m/s before the top in ev
 - The rule stays for ordinary riding: without it 9 of 14 riders fell out of compressed low turns. The searches go on; the ruling waits for their table.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 15:58 UTC
+
+
+## Claude (coordinator, orchestration), 2026-12-27, 17:13 UTC: the time map's first table, where the surfer's speed goes before the wall, and a start at an angle
+
+**1. The time map stands** (order 27, `claude/move-timing` c49802133; `npm run report:timing`)
+
+Reviewed: nothing under `src` is changed, the table read whole, and the low turn read again from the stored rides with a reader of my own (36 finished first turns: 85 degrees in 2.20 s, the inner ends 1.90 s; the report: 88 in 1.87 s, 37 turns). The first table of today's game, 10 waves (one sea of Medium, one of Big), 100 rides, ten hands, is stored as the base (`docs/research/timing/today-2026-12-27.md`). The base moves only at the owner's word.
+
+| | real | ours |
+| --- | --- | --- |
+| the whole turn at the top, on to 45 below | | 0 of 54 tries |
+| leaving the bottom, to the highest nose | 0.45 s (4 clips) | 1.00 s (5 turns) |
+| the low turn | 80 degrees in 0.80 s (sensors, mean of 815 turns) | 88 in 1.87 s (37) |
+| the turn at the top | 138 degrees in 1.00 s (sensors) | 101 in 1.55 s (17) |
+| the body's quickest rise | 2.96 m/s (2 clips) | 1.46 (18) |
+| the feet's push 0.3 s before the highest nose | 1.75 body weights (2 clips) | 1.09 (5) |
+
+Most of the clips' moments are read once, and only five of our tries have a highest nose at all.
+
+**2. Where the speed goes before the wall** (the same rides, the 90 that stood; the owner's 69 switches)
+
+- **From the button to the first turning 2.2 s pass:** 1.2 s to the stand, 0.3 s until the hand pushes the stick, 0.65 s more until the nose has come 5 degrees round. The surfer stands up pointing straight at the beach (within 5 degrees on 8 of the 9 waves they stood on), 3.7 m in front of the crest on Big and 3.4 m on Medium. By the first 5 degrees they are 7.0 and 5.9 m out, at 0.30 and 0.36 of the wall's height, with 11.0 and 8.7 m/s through the water.
+- The low turn then pulls 0.6 to 0.75 g and takes them 11.8 m out at the most on Big, 9.1 m on Medium. There the wave gives nothing and the drag takes 2 m/s2 (3.9u's finding of 13 December, still true).
+- The crest comes within 3.4 m again in 14 of 40 rides on Big and in 34 of 50 on Medium, and finds them with 0.3 to 6.3 m/s through the water, mostly pointing 19 to 34 degrees toward the beach. The snap on the bench needs about 7.8. Later than 2 s after the stand one ride of 90 was faster than 6 m/s within 4.5 m of the crest (Big 1, wave 8: a second drop from 0.69 to 0.48 of the wall took it from 6.4 to 9.4 m/s in a second).
+- **On paper** (speed, sideways pull and drag as read, the crest at its own speed) today's rides come out as ridden: 1.85 s for the low turn, 11.3 m out, the wall again after 4.2 s with 4.8 m/s. Twice the pull from the same place gives 5.8 to 7.8. Today's pull from 4.5 m in front of the crest gives 7.6 to 8.4 when the turn begins 30 degrees off the beach, and 8.6 to 9.1 after 1.2 to 1.5 s at 45 degrees. So where and in which direction the low turn begins counts more than how hard it pulls.
+
+**3. A start at an angle, and what decides whether a ride goes on** (test copies of the timing ride in scratch; the game and every branch unchanged; the owner's pick of 12 December, "Today's take-off", stands)
+
+- **The copy is the ride:** with the angle at 0 it gives the stored rides again to the last digit, 25 of 25 on Medium and 25 of 25 on Big.
+- **Paddled in at an angle:** 35 degrees catches 1 of 6 waves on Medium and 0 of 8 on Big (straight 5 of 6 and 5 of 8). At 20 degrees the wave turns the board straight again: 2 degrees are left at the stand on Big. A player who lies down and steers needs 6.9 s for 35 degrees. So nobody can stand up at an angle today.
+- **Laid at an angle as the pop-up begins** (one sea of each size, 5 waves each, 35 rides an angle that turn): about half the angle is lost while getting up. At 50 degrees the surfer runs out 7.8 m on Big instead of 10.6 and 6.0 on Medium instead of 8.3, and is back at the wall with 5.2 and 6.2 m/s instead of 5.3 and 5.0. But only 28 of 35 stand on Big (21 at 35 degrees), and more fall in the first two seconds when they steer in at once: the board rolls back flat under a body that leans 23 to 28 degrees, with the feet at the edge of the soles, the old cause. By itself it is no question for the owner.
+- **What decides it** (1,200 more rides, forty ways to steer the first turn, three starts, 9 waves of four seas, so many of them are near relatives; 431 came back within 3.5 m of the crest):
+
+| back at the wall | rides | still up 1 s later | 2.5 s later, or at the end of the reading | a second drop |
+| --- | --: | --: | --: | --: |
+| 6 m/s or more, 25 degrees or more toward the beach | 37 | 32 | 29 | 19 |
+| 6 m/s or more, between that and along the wave | 52 | 34 | 9 | 0 |
+| 6 m/s or more, pointing up the wave | 33 | 0 | 0 | 0 |
+| 5 to 6 m/s, 25 degrees or more toward the beach | 32 | 31 | 13 | 4 |
+| 5 to 6 m/s, between that and along the wave | 48 | 29 | 2 | 0 |
+| 5 to 6 m/s, pointing up the wave | 70 | 1 | 0 | 0 |
+| slower | 159 | 18 | 0 | 0 |
+
+  Nobody who came back pointing up the wave was up 2.5 s later (0 of 181 at any speed): the game has no turn at the top that would bring them down again. So the snap is more than a trick, it is what is missing after every full low turn.
+- **The second drop:** those surfers slide down the wall diagonally a second time, to 10 to 13 m/s at 4 to 5 m in front of the crest. Eighteen hands from 71 such places on 13 waves: a second low turn from there comes back with 7.1 to 7.7 m/s on two Medium waves and 6.5 to 6.9 on two more, pointing 11 to 25 degrees toward the beach. On Big the reading ended too early; read on to 14 s (one wave, Big 1 wave 1, laid at 20 and 35 degrees): begun at 9 to 13 m/s, 3 to 6 m in front of the crest, the second low turn is back at 4.5 m from the crest 2.0 to 2.6 s later with **7.6 to 8.8 m/s, pointing from 15 degrees below to 30 above the line of the wave** (14 of 18 rides; the other four 6.8 to 6.9). That is the speed and the direction the snap needs on the bench. They fall there within half a second, as everybody does who points up.
+- **Not new, only confirmed on the steep wall:** letting the stick go early makes rides longer (rule 1 of order 22: down by 5 s 28 instead of 69 of 144) and is still no tip by itself, because it also makes the turn smaller. The surfer who keeps pace with the crest and turns later comes to the wall with 7.0 to 7.8 m/s (the note for order 24, 26 December, Big 1).
+- **From today's start it works too, on Big.** First half a turn, then the wave is let come back, then a full second low turn; copies begin it every half second from 2 to 7 s after the stand. Three first parts: `pace` = order 22's hand `pace0.2-70-4-5`, a person's limits (0.2 s late, five decisions a second, five places of the stick, L2 held); `line` = `line0.8-50-4` with L2, which sees everything at once; `plain` = stick full from the stand, let go 45 degrees before along the wave, L2 held and R2 pumped (one sea so far, its first two waves with a stand). Quickest return within 3.5 m of the crest, pointing 25 degrees toward the beach or less, on every wave they stood on:
+
+| wave | `pace` | `line` | `plain` | slope there, then up to | white water along the wave |
+| --- | --- | --- | --- | --- | --- |
+| Big 1, 1 | 7.3 m/s, +10 | 7.2, -25 | **8.2, +15** | 24, 26 degrees | 11 m |
+| Big 1, 3 | down after 1.3 s | down after 1.2 s | down after 1.2 s | | |
+| Big 1, 7 | 5.7, -11 | **9.1, +15** | | 31, 37 | 4 m |
+| Big 1, 8 | 6.5, -8 | 6.0, -24 | | 28, 28 | 20 m |
+| Big 2, 4 | **9.2, -4** | 5.9, -24 | | 16, 16 | 0 m |
+| Big 2, 5 | **10.1, -12** | 6.5, -25 | | 28, 36 | 9 m |
+| Big 2, 6 | **8.7, +13** | **9.4, +13** | | 29, 31 | 1 to 4 m |
+| Medium 1, five waves | 3.1 to 6.8 | 4.2 to 7.2 | | 7 to 22 | |
+
+  (Plus = up the wave.) So on 5 of 7 waves of Big some hand brings 8 to 10 m/s to the wall 7.7 to 9.8 s after the stand, a person's hand on 3 of them; on Medium nobody gets past 7.2 m/s. Which second is the right one differs from wave to wave, and these are the best of six hands at eleven moments, no count of what a player would get.
+- **What happens there** (two of them read step by step, Big 1 waves 1 and 7; on Big 2 wave 4, where the water stays at 16 degrees, they last half a second longer). At the wall's foot (6 m in front of the crest, 9 to 9.5 m/s, along the wave, crouched, the board 42 degrees over, balance 0.33) the water under them steepens from 3 to 25 or 38 degrees in 0.3 s; the load goes to 2.1 body weights, the board rolls to 80 degrees, down 0.05 to 0.2 s later. It is the place where a real surfer pushes off.
+
+**4. The snap** (order 26, `claude/wall-turn` 5be17d2b7; bench, one kept piece of Big 1 from 33.7 s of the sea, called wave 7 there and not the wave 7 of the table above, a computer moves the body, the clips' legs)
+
+| comes to the wall | the legs' rule | highest nose, share of the wall | 45 below after | push before the top | middle rises with | stands |
+| --- | --- | --- | --: | --: | --: | --- |
+| 11 degrees up the wave, 7.9 m/s | lifted | 59 at 0.64 | 0.32 s | 1.72 | 2.1 m/s | 2.3 s, to the end of the reading: it lands |
+| the same | on | 63 | 0.32 | 1.75 | | falls after 0.5 s |
+| 14 degrees toward the beach, 7.8 m/s | on | 61 at 0.76 | 0.37 | 1.77 | 2.6 | falls after 0.8 s |
+| the same | lifted | 61 at 0.82 | 0.37 | 1.70 | 2.7 | falls after 0.7 s |
+
+- **My expectation was wrong:** lifting the rule that slows the legs (`projectionCatch`) does not make the snap explosive. The body's middle rises 0.2 to 0.4 m/s quicker, not the 0.7 to 1.0 I had predicted. The rule decides whether this small snap lands, not how it looks.
+- What ends the ride from below (the builder's reading of two rides, not a test): the middle still rises with 0.8 m/s while the board goes down the wall, and from 0.3 s after the top the feet carry nothing. From the landed one the first step of 5 degrees already neither turns nor stands (600 rides): the landing found is a narrow one.
+- **Correction:** "the game's own low turn leaves the wall's foot with 8.8 m/s, 9.1 at most" came from the time map's first run. The stored base says 7.64 (6.36 to 8.72).
+
+**5. What follows from it.** Ours could work in the order of a real ride: stand up, half a turn, glide along with the wave (2.4 to 3.6 s in clip 52), a second low turn crouched, and at the wall the snap, because without it everybody falls there. The entry that comes out, 8 to 9 m/s and lifted to 4 to 21 degrees up the wave, is close to the one landed ride (11 degrees, 7.9 m/s); my wish for an entry of 15 to 25 degrees toward the beach came from first turns and is withdrawn. **Order 28** (the same builder, `claude/wall-turn`): keep the piece of sea of Big 1, wave 1, `plain`, second turn from 6.5 s after the stand; the surfer comes as they are; the snap is looked for from the wall's foot, with the legs' rule lifted and on; then the same ride in the running sea from the usual start; then how much a player may miss it. Medium has no entry for it yet. How a player would know the moment comes after that.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 17:13 UTC
