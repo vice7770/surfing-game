@@ -3325,6 +3325,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The first times (14:32 UTC on 27 December), checked against the pictures.** Seconds from the highest nose: clip 52 (real time), four turns, and clip 55, one wide turn, read in its slow copy (exactly 4 times slower). Lowest point -0.58, -0.88, -0.58, not in the picture, -0.50; legs longest
      -0.21, -0.17, -0.17, -0.17, -0.24; nose 45 below +0.29, +0.21, stops level at +0.38, +0.25, +0.57. Our snap `fast1` by the same rules (`scripts/timing-moments.ts`, claude/move-timing d34ea6b1f): lowest point -1.33, legs longest +0.08, 45 below +0.32. **So the turn at the top is quick enough;
      the way up takes twice as long, and the legs push too late.** Errors 0.05 to 0.2 s.
+   - **All five clips are timed, and one of my own demands is taken back (14:45 UTC on 27 December).** Clips 53 and 54 are slowed 5.0 times (18 and 13 falling drops: 4.98 and 4.90; the same method gives 4.28 for clip 55, where the truth is 4.00). In real seconds from the highest nose: clip 53 lowest
+     -0.54, legs longest -0.19, 45 below +0.27; clip 54 -0.70, -0.20, +0.28. Clip 56 is slowed by an unknown amount (about 2.6).
+   - **The upward push of the feet**, in body weights, from the way of the body's middle (60 % hips, 40 % head) against a still line, a curve through ±0.18 s, error about ±0.25; seconds -0.4, -0.3, -0.2, -0.1, 0, +0.1, +0.2, +0.3: clip 53 1.7, 1.7, 1.4, 0.75, 0.7, 0.3, -0.1; clip 55 1.6, 1.8, 1.5,
+     0.8, 0.8, 0.6, 0.1, 0; our `fast1` 1.4, 1.2, 1.1, 1.1, 0.7, 0.3, 0.1, 0.1. **So real surfers are nearly weightless at the top as well; what ours lacks is the push before it.** A push toward the beach lies along the line of sight and can't be read from these clips. “Loaded all the way round” no
+     longer judges a snap; the push before the top and the time of the way up do (order 26, told to the builder at 14:42 UTC).
 
 ## Surfer track — where it actually is
 
