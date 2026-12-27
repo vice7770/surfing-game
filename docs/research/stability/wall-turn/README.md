@@ -760,6 +760,8 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 - **The hand-back of the body to the game at 1.05 s** isn't why the landing falls: with the numbers held up to 1 s longer it falls at the same moment.
 - **Waiting with the nose up** (36 rides, the numbers from just before the highest nose on 0.05 to 0.30 s later) costs no quickness and brings the nose to 54 degrees at 0.42 of the wall at best. **A slower, earlier way up** (30 rides) never turns: numbers this finely tuned can't simply be stretched.
 
+**F's search ended after its turn stage** (1,786 rides, 20:47 UTC): no turn. The best ride has the nose at 14 degrees at 0.20 of the wall, never comes 45 below, the middle is 0.46 m in the water, the feet carry nothing through it (0.03 body weights x s), and it goes over the crest at 1.13 s. Its cost stayed at 907, G's stood at 85 after the same stage. By the line written before it the 2,800 rides for a landing were left out. An upright surfer alone is not enough: the crest comes at F's with 6 to 7.5 m/s, at G's with 3.4 to 5.
+
 **The rule for the whole ride:** come up out of the low turn before the wall arrives, with the deck under 15 degrees at 4 to 5 m before the crest. The clips' surfers do it too (the coordinator's reading).
 
 A's two rides were overwritten by my own reading step: their figures are the log's, the turn's ticks are in `rides/real-A-turn.ticks.json`, the numbers of the body are gone. B, C and D stand in `rides/real.jsonl`, the jobs in `jobs/real-*.json`.
