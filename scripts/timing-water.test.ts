@@ -5,7 +5,7 @@ import { SplashFlight } from './splash-flight';
 import { kindTables, readWater } from './timing-kinds';
 import { noseTold } from './timing-clips';
 import { G } from './timing-moments';
-import { BODY, KINDS, LINES_AT, MEASURES, dropSpeed, examplesOf, gained, kindOf, likelyReal, linesOf, said, thaw, thinned, tied, upward, waterMeasures, type AnyClip, type WaterFile, type WaterRead } from './timing-water';
+import { BODY, KINDS, LINES_AT, MEASURES, dropSpeed, examplesOf, gained, kindOf, likelyReal, linesOf, said, thaw, tied, upward, waterMeasures, type AnyClip, type WaterFile, type WaterRead } from './timing-water';
 import { thrownIn } from './timing-water-ours';
 
 const FOLDER = 'docs/research/timing', scale = [{ t: 0, pixels_a_metre: 400 }];

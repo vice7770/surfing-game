@@ -31,7 +31,7 @@ import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
-import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
@@ -623,6 +623,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
     ...boardSplashConfig(settings.spot),
+    ...snapSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?boardStep=water`: the board, the rider and the camera's target drawn at the water's own moment, not a step behind it; drawn only.

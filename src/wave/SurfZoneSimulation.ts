@@ -1310,6 +1310,8 @@ export interface SurfZoneConfig {
    * felt water are untouched. Absent: as before. Online rooms pin it absent.
    */
   boardSplash?: 'engine';
+  /** `?snapSplash=on`: with it an edge under the water throws too when the hull is pushed broadside (`BROADSIDE`, `src/physics/boardSpray.ts`). Drawn only; absent = off. */
+  snapSplash?: 'on';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**

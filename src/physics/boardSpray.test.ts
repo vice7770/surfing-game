@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import {
   BOARD_SHEET_STRIDE, CURTAIN_CLOCK, createBoardSpraySheet, createHullSprayBuffers, hullSprayLayout, hullSpraySheets, packBoardSheets,
-  pileUp, sheetDrops, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
+  BOARD_SHEETS, SPLASH_SHEETS, pileUp, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
 } from './boardSpray';
 
 const DEGREE = Math.PI / 180;
@@ -203,6 +203,43 @@ describe('the spray off a planing board (board-spray)', () => {
       for (const key of Object.keys(sheet) as (keyof typeof sheet)[]) expect(sheet[key]).toBeCloseTo(sheets[n][key], 4);
     }
   });
+});
+
+describe('what goes over a leading rail (`?snapSplash=on`)', () => {
+  const push = (hull: HullSprayBuffers, newtons: number) => ({ x: hull.axisY[0] * newtons, y: hull.axisY[1] * newtons, z: hull.axisY[2] * newtons });
+  const thrown = (hull: HullSprayBuffers, newtons = 700) => { const out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet); return out.slice(0, splashSheets(hull, push(hull, newtons), out)); };
+  /** Both rails under water, the bottom facing the way it is pushed: the tail of a turn at the top. */
+  const broadside = { speed: 6, bank: 20 * DEGREE, drift: 80 * DEGREE, sink: 0.3 };
+  const momentum = (sheets: ReturnType<typeof thrown>) => Math.hypot(...(['vx', 'vy', 'vz'] as const).map((k) => sheets.reduce((s, q) => s + q.flux * q[k], 0)));
+
+  it('throws over the leading rail when the hull goes broadside with both rails under, in the place of the flat blister', () => {
+    const hull = hullAt(broadside), rail = thrown(hull).filter((s) => s.fan === 1);
+    expect(rail).toHaveLength(1); expect(rail[0].side).toBe(1);
+    // At 20 deg to its path: N tan(10 deg) / U = 20 kg/s at 700 N and 6 m/s, and away over the water at 2 U cos(10 deg), less the share of a real sheet.
+    expect(rail[0].flux).toBeGreaterThan(12); expect(rail[0].flux).toBeLessThan(24);
+    const speed = Math.hypot(rail[0].vx, rail[0].vy, rail[0].vz); expect(speed).toBeGreaterThan(8); expect(speed).toBeLessThan(12); expect(rail[0].vx).toBeGreaterThan(7); expect(rail[0].vy).toBeGreaterThan(2);
+    // Every wetted station's water goes over the rail here, so none is left for the blister, which threw it lower on both sides.
+    expect(thrown(hull)).toHaveLength(1); const blister = sheetsOf(hull); expect(blister).toHaveLength(2); for (const s of blister) expect(Math.hypot(s.vx, s.vy, s.vz)).toBeLessThan(0.8 * speed);
+  });
+  it('never carries more than the hull\'s own push', () => { for (const bank of [5, 20, 45, 70]) for (const newtons of [100, 700, 2500]) for (const drift of [20, 80]) expect(momentum(thrown(hullAt({ ...broadside, bank: bank * DEGREE, drift: drift * DEGREE }), newtons)), `${bank} ${drift} ${newtons}`).toBeLessThanOrEqual(newtons * (1 + 1e-9)); });
+  it('throws the more the harder it is pushed, and nothing without a push', () => {
+    const rail = (n: number) => thrown(hullAt(broadside), n).filter((s) => s.fan === 1).reduce((s, q) => s + q.flux, 0);
+    expect(rail(1400)).toBeCloseTo(2 * rail(700), 6); expect(rail(0)).toBe(0);
+  });
+  it('lets the water close over a rail that goes slow for its depth, and keeps under what a rail dug in throws down', () => {
+    const rail = (o: Parameters<typeof hullAt>[0]) => thrown(hullAt(o)).filter((s) => s.fan === 1).reduce((s, q) => s + q.flux, 0);
+    expect(rail({ ...broadside, speed: 1.2 })).toBe(0);
+    // Going toward the low rail the bottom has to be pushed into the water by the trim alone; 20 deg down is dug in.
+    expect(rail({ ...broadside, drift: -80 * DEGREE, trim: 30 * DEGREE })).toBe(0);
+  });
+  it('is nothing new for a board that runs straight, and leaves the sheets that were there as they are', () => {
+    for (const bank of [0, 33]) {
+      const hull = hullAt({ speed: 10, bank: bank * DEGREE, sink: 0.04 }), was = sheetsOf(hull), now = thrown(hull);
+      expect(now.filter((s) => s.fan === 1)).toEqual([]); expect(now.map((s) => s.flux)).toEqual(was.map((s) => s.flux)); expect(now.map((s) => s.vy)).toEqual(was.map((s) => s.vy));
+    }
+    expect(BOARD_SHEETS).toBe(2);
+  });
+  it('only reads the hull: asked again without the push it throws as ever', () => { const hull = hullAt(broadside), was = JSON.stringify(sheetsOf(hull)); thrown(hull); expect(hull.broad).toBeUndefined(); expect(JSON.stringify(sheetsOf(hull))).toBe(was); });
 });
 
 describe('the spray sheet\'s curtain (spray-sheet)', () => {

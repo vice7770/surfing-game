@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
-import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_LIES, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
+import { SPLASH_SHEETS, createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
+import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_LIES, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, snapSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
 
 const DT = 1 / 60;
 
@@ -64,6 +64,19 @@ describe('the splash of the board from single pieces', () => {
     expect([splashAmountSwitch('?splashAmount=less'), splashAmountSwitch('?splashAmount=full'), splashAmountSwitch('')]).toEqual(['less', 'full', undefined]);
   });
 
+  it('asks for what goes over a leading rail only beside the splash itself, and off by default', () => {
+    expect(snapSplashConfig('canyon', '?boardSplash=engine&snapSplash=on')).toEqual({ snapSplash: 'on' }); expect(snapSplashConfig('canyon', '?boardSplash=engine')).toEqual({}); expect(snapSplashConfig('canyon', '?snapSplash=on')).toEqual({}); expect(snapSplashConfig('pool', '?boardSplash=engine&snapSplash=on')).toEqual({});
+  });
+  it('stands closed on less water where it goes over a leading rail, thin as that sheet is, and keeps its pieces whole', () => {
+    const s = { ...sheetOf(TURNS[5]), flux: 25, thickness: 0.004, vx: 3, vy: 6, vz: 3, aftVX: 3, aftVY: 6, aftVZ: 3, foreVX: 3, foreVY: 6, foreVZ: 3 }, dense = (fan: number) => splashDense(25, 6, 5, Math.hypot(3, 6, 3), fan), of = (fan: number) => births(ride(5, { ...s, fan }, 1), 0).filter((p) => p.kind === SPLASH_KIND.flies || p.kind === SPLASH_KIND.lands);
+    expect(dense(0)).toBe(0); expect(dense(1)).toBeGreaterThan(0.2);
+    const [film, rail] = [of(0), of(1)]; expect(rail.length).toBeGreaterThan(1.3 * film.length); expect(quantile(rail.map((p) => p.radius), 0.5)).toBeGreaterThan(1.3 * quantile(film.map((p) => p.radius), 0.5));
+  });
+  it('has room for a sheet over each rail beside the two that were there', () => {
+    const splash = new BoardSplash(), hull = createHullSprayBuffers(2, 2, 0.1), out = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE); hull.sea.fill(1); hull.depth.fill(0.1); hull.width.fill(0.2);
+    splash.step(0, hull, Array.from({ length: SPLASH_SHEETS }, () => ({ ...createBoardSpraySheet(), flux: 5 })), SPLASH_SHEETS, 'up'); splash.pack(out);
+    expect(out[SPLASH_AT.sheets]).toBe(SPLASH_SHEETS); expect(SPLASH_SHEETS).toBe(4);
+  });
   it('comes as high as the turn table says, within a quarter', () => {
     for (const turn of TURNS) {
       const rows = ride(turn[1], sheetOf(turn), 30), flying = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind !== SPLASH_KIND.lies);

@@ -23,9 +23,9 @@ const fresh = (s: Thrown): boolean => s.kg >= FRESH.kg && s.rise >= FRESH.rise;
 /** The water thrown in a window round `ref`, and the push that threw it. `end`: the surfer fell or the ride ended. `track`: the body's way on the ride's own clock. */
 export function thrownIn(flight: SplashFlight, ref: number, [a, b]: readonly [number, number], end: number, track: Track | null): { measures: Record<string, number | null>; walls: Wall[]; first: number | null; last: number | null } {
   const { steps } = flight, dt = steps.length > 1 ? steps[1].t - steps[0].t : 1 / 60, till = steps.length ? steps[steps.length - 1].t : 0, inside = steps.filter((s) => s.t >= ref + a - 1e-6 && s.t <= Math.min(ref + b, end) + 1e-6);
-  // A throw that is already dying as the window opens belongs to what came before (the way up, for a turn at the top).
+  // A throw that is already dying as the window opens (half of it gone within `FRESH.rests`) belongs to what came before (the way up, for a turn at the top).
   let from = 0;
-  if (inside.length && fresh(inside[0])) for (let least = inside[0].kg; from < inside.length && fresh(inside[from]) && inside[from].kg <= 1.3 * least; from += 1) least = Math.min(least, inside[from].kg);
+  if (inside.length && fresh(inside[0]) && inside.some((s) => s.t <= inside[0].t + FRESH.rests + 1e-6 && s.kg <= 0.5 * inside[0].kg)) for (let least = inside[0].kg; from < inside.length && fresh(inside[from]) && inside[from].kg <= 1.3 * least; from += 1) least = Math.min(least, inside[from].kg);
   const begin = inside.slice(from < inside.length ? from : 0).find(fresh), out: Record<string, number | null> = Object.fromEntries(['first', 'shut', 'highestAt', 'last', 'broken', 'down', 'throws', 'h1', 'h3', 'h5', 'highest', 'long3', 'longest', 'closed3', 'leaves', 'leavesUp', 'from', 'pushTime', 'mostKg', 'wall3', 'kg', 'hullPush', 'carries'].map((k) => [k, null]));
   if (!begin) return { measures: { ...out, kg: inside.reduce((s, q) => s + q.kg * dt, 0) }, walls: [], first: null, last: null };
   let stop = begin;
