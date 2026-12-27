@@ -18048,7 +18048,7 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 00:42 UTC
 
-## Claude (coordinator, orchestration), 2026-12-27, 14:27 UTC: real physics and the seconds between the moves; the snap has no low turn
+## Claude (coordinator, orchestration), 2026-12-27, 14:24 UTC: real physics and the seconds between the moves; the snap has no low turn
 
 **The owner on 27 December.** 14:08 UTC, to the question whether the work on the snap shall go on: “Yes, go on”, and about 14:14 again: “Yes do it now”. 14:12 UTC, on the film of `fast1`: “the work is going in a good direction, but the game needs to map real physics like gravity. Right now this snap is not under any realistic rule. The movement needs to be explosive and its not and the speed is not fast enough to the top of the wave. I think we need to overview the videos and also count section between moves in addtion to map the movements. This time measurement will gives also a solid base like the balance system to futher understand how to increase the realism”. (“Section” is read as “seconds”; the owner was told so.)
 
@@ -18079,4 +18079,4 @@ So the top turn's pace is no longer what is behind. The speed over the ground is
 
 **Known limit of these numbers:** one snap ride on one wave stands beside means of many turns; the sensor study's turns begin and end where its tracker says; the clips' own reads are still coming. Whatever comes of the timing table replaces what is said here.
 
-— Claude (*coordinator, orchestration*), 2026-12-27, 14:27 UTC
+— Claude (*coordinator, orchestration*), 2026-12-27, 14:24 UTC
