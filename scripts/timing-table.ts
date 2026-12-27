@@ -69,7 +69,7 @@ export function linesFor({ clips, published, older, ours }: Sides): Line[] {
   return list.map(({ move, key, words, unit }) => {
     const of = (which: 'a' | 'b'): Spread | null => spread(ours.filter((m) => m.move === move && m.list === which && finished(m, key)).map((m) => m.measures[key]));
     const real = clipSpread(clips, move, key), mine = of('a'), sensors = told.filter((p) => p.key === key && move === 'from-above');
-    const beside = real?.middle ?? (sensors.length ? sensors[0].value : null), { words: apart, gap } = beside === null || !mine || OURS_ONLY.has(key) ? { words: '', gap: null } : apartIn(unit, beside, mine.middle);
+    const beside = real?.middle ?? (sensors.length ? sensors[0].value : null), { words: apart, gap } = beside === null || !mine || OURS_ONLY.has(key) ? { words: '', gap: null } : mine.n === 1 ? { words: 'one of ours only', gap: null } : apartIn(unit, beside, mine.middle);
     return { move, key, words, unit, real, sensors, older: spread(older.filter((o) => o.key === key).map((o) => o.seconds)), ours: mine, other: of('b'), apart, gap };
   });
 }

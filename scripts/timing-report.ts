@@ -35,7 +35,7 @@ const MODE = (option('mode') ?? 'quick') as 'quick' | 'full';
 if (MODE !== 'quick' && MODE !== 'full') throw new Error(`--mode quick|full, not ${MODE}`);
 const SIZES = (option('sizes') ?? 'medium,big').split(','), SEEDS = (option('seeds') ?? (MODE === 'full' ? '1,2,3' : '1')).split(',').map(Number);
 /** How long each sea is watched for waves, in wave periods. The quick run is to end in ten minutes on two processes while the machine is busy. */
-const PERIODS = (size: string): number => Number(option('periods') ?? (MODE === 'full' ? 12 : size === 'big' ? 6 : 8)), HOLD = Number(option('hold') ?? 8), JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 2)));
+const PERIODS = (size: string): number => Number(option('periods') ?? (MODE === 'full' ? 12 : size === 'big' ? 5 : 7)), HOLD = Number(option('hold') ?? 8), JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 2)));
 const OUT = option('out') ?? join('dist', 'timing', MODE), FOLDER = join('docs', 'research', 'timing');
 const RIDE = option('ride-bundle') ?? join(dirname(fileURLToPath(import.meta.url)), 'stability-ride.mjs');
 /** Switches of today's list that only the page draws with, beside the ones the stability report knows. Any other one that a ride is not built with stops the run. */
@@ -168,6 +168,7 @@ async function main(): Promise<void> {
       }
       const cutBy = (side: 'low' | 'top'): string => { const all = moves.filter((m) => m.move === move && m.list === 'a' && typeof m.measures[`${side}Deg`] === 'number'), cut = all.filter((m) => typeof m.measures[`${side}Sec`] !== 'number'); return `${cut.length} of ${all.length}${cut.length ? ` (after ${middle(cut.map((m) => m.measures[`${side}Deg`] as number)).toFixed(0)} degrees in the middle)` : ''}`; };
       md.push(`- Only finished turns are counted here. A fall or the ride's end cut off ${cutBy('low')} of our low turns and ${cutBy('top')} of our turns at the top.`);
+      if (!stored) md.push('- How far the low turn goes is the hand\'s: it lets go 45 or 20 degrees before the board points along the wave. How fast it goes is the game\'s.');
       md.push('- The low turn ends, and the turn at the top begins, where the nose stops coming round toward the wave.', '');
     }
     if (move === 'from-above') md.push(...table(lines, (l) => l.move === move && !OURS_ONLY.has(l.key) && have(l), with2, 'what'), '');

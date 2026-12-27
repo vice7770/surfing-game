@@ -25,12 +25,12 @@ const mark = (x: number, y: number, color: string): string => `<rect x="${x.toFi
 export function picture(p: PictureOf): string {
   const W = 1080, LEFT = 150, RIGHT = 30, out: string[] = [], of = (which: 'a' | 'b') => p.ours.filter((m) => m.move === 'bottom-top' && m.list === which && !!m.moments.T1);
   const rows = [
-    { name: 'Real surfers', color: REAL, get: (key: string) => clipSpread(p.clips, 'bottom-top', key)?.middle ?? null },
-    { name: p.other ? 'Ours today' : 'Ours', color: OURS, get: (key: string) => spread(of('a').map((m) => m.measures[key]))?.middle ?? null },
-    ...(p.other ? [{ name: 'Ours, other list', color: OTHER, get: (key: string) => spread(of('b').map((m) => m.measures[key]))?.middle ?? null }] : []),
+    { name: 'Real surfers', color: REAL, get: (key: string) => clipSpread(p.clips, 'bottom-top', key)?.middle ?? null, share: (key: string) => (clipSpread(p.clips, 'bottom-top', key)?.n ?? 0) / Math.max(1, clipSpread(p.clips, 'bottom-top', upKey(0))?.n ?? 1) },
+    { name: p.other ? 'Ours today' : 'Ours', color: OURS, get: (key: string) => spread(of('a').map((m) => m.measures[key]))?.middle ?? null, share: (key: string) => (spread(of('a').map((m) => m.measures[key]))?.n ?? 0) / Math.max(1, of('a').length) },
+    ...(p.other ? [{ name: 'Ours, other list', color: OTHER, get: (key: string) => spread(of('b').map((m) => m.measures[key]))?.middle ?? null, share: (key: string) => (spread(of('b').map((m) => m.measures[key]))?.n ?? 0) / Math.max(1, of('b').length) }] : []),
   ];
   const before = Math.max(...rows.map((r) => Math.max(0, r.get('B0-C0') ?? 0) + (r.get('C0-T1') ?? 0)), 0.8), after = Math.max(...rows.map((r) => (r.get('T1-T3') ?? 0) + (r.get('T3-T5') ?? 0) + (r.get('T5-L1') ?? 0)), 0.8);
-  const from = -(Math.ceil((before + 0.05) * 5) / 5), to = Math.ceil((after + 0.05) * 5) / 5, x = (t: number): number => LEFT + ((t - from) / (to - from)) * (W - LEFT - RIGHT), turns = p.clips.filter((m) => m.move === 'bottom-top' && Object.keys(m.measures).length > 1);
+  const step = before + after > 2.6 ? 0.5 : 0.2, from = -Math.ceil((before + 0.05) / step) * step, to = Math.ceil((after + 0.05) / step) * step, x = (t: number): number => LEFT + ((t - from) / (to - from)) * (W - LEFT - RIGHT), turns = p.clips.filter((m) => m.move === 'bottom-top' && Object.keys(m.measures).length > 1);
   let y = 36;
   out.push(text(24, y, 'From the bottom of the wave over the top: how long each piece takes', { size: 21, bold: true })); y += 25;
   out.push(text(24, y, `Seconds from the highest nose. Real: the middle of ${turns.length} turns in ${new Set(turns.map((m) => m.clip)).size} clips. Ours: the middle of ${of('a').length} turns${p.tries.of ? `; the nose came to its highest and down again in ${p.tries.did} of ${p.tries.of} tries` : ''}.`, { color: SOFT })); y += 30;
@@ -39,7 +39,7 @@ export function picture(p: PictureOf): string {
   for (const piece of PIECES) { out.push(`<rect x="${lx}" y="${y - 11}" width="13" height="13" rx="3" fill="${piece.color}"/>`, text(lx + 19, y, piece.words, { size: 13.5 })); lx += 34 + piece.words.length * 6.6; }
   y += 20;
   const top = y;
-  for (let t = from; t <= to + 1e-9; t += 0.2) out.push(`<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${top}" y2="@BOTTOM@" stroke="${GRID}"/>`);
+  for (let t = from; t <= to + 1e-9; t += step) out.push(`<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${top}" y2="@BOTTOM@" stroke="${GRID}"/>`);
   y += 12;
   for (const row of rows) {
     const h = 40, whole = PIECES.map((q) => row.get(q.key));
@@ -55,8 +55,9 @@ export function picture(p: PictureOf): string {
       out.push(b - a > 34 ? text((a + b) / 2, y + 25, s.toFixed(2), { size: 14, bold: true, anchor: 'middle' }) : text((a + b) / 2, y - 3, s.toFixed(2), { size: 11.5, anchor: 'middle' }));
       t += s;
     });
-    const missing = PIECES.filter((_, i) => whole[i] === null).map((q) => q.words);
-    if (missing.length) out.push(text(x(Math.max(t, 0)) + 8, y + 25, `never seen: ${missing.join('; ')}`, { size: 12.5, color: SOFT }));
+    // What never came: the first piece that is missing says it, the ones after it can't be there either.
+    const missing = PIECES.find((_, i) => i > 1 && whole[i] === null);
+    if (missing) out.push(text(x(Math.max(t, 0)) + 8, y + 25, `never: ${missing.words}`, { size: 12.5, color: SOFT }));
     y += h + 6;
     if (row.color === REAL) {
       // The older reads: where a piece may lie by readers who set its ends their own way.
@@ -94,7 +95,8 @@ export function picture(p: PictureOf): string {
   for (const [weights, words] of [[0, 'none'], [1, 'the weight'], [2, 'twice']] as const) out.push(`<line x1="${LEFT}" x2="${W - RIGHT}" y1="${v(weights).toFixed(1)}" y2="${v(weights).toFixed(1)}" stroke="${weights === 1 ? '#b5b5b5' : GRID}"/>`, text(LEFT - 6, v(weights) + 4, words, { size: 11.5, color: SOFT, anchor: 'end' }));
   const names: { x: number; y: number; name: string }[] = [];
   for (const row of rows) {
-    const list = UP_AT.map((t) => [t, row.get(upKey(t))] as const).filter((q): q is readonly [(typeof UP_AT)[number], number] => q[1] !== null);
+    // Only where at least half of the turns have a number: one ride alone draws no line for five.
+    const list = UP_AT.map((t) => [t, row.share(upKey(t)) >= 0.5 ? row.get(upKey(t)) : null] as const).filter((q): q is readonly [(typeof UP_AT)[number], number] => q[1] !== null);
     if (!list.length) continue;
     out.push(path(list.map(([t, w]) => [x(t), v(Math.min(2.2, w))]), row.color), ...list.map(([t, w]) => `<circle cx="${x(t).toFixed(1)}" cy="${v(Math.min(2.2, w)).toFixed(1)}" r="4" fill="${row.color}" stroke="#fff" stroke-width="1.5"/>`));
     const [t, w] = list[0];
@@ -103,7 +105,7 @@ export function picture(p: PictureOf): string {
   // Their names from the top down, no two on one another.
   names.sort((a, b) => a.y - b.y).forEach((n, i) => { if (i) n.y = Math.max(n.y, names[i - 1].y + 13); out.push(text(n.x, n.y, n.name, { size: 12, anchor: 'end' })); });
   y += P;
-  for (let t = from; t <= to + 1e-9; t += 0.2) out.push(text(x(t), y + 15, Math.abs(t) < 1e-9 ? 'highest nose' : `${t > 0 ? '+' : ''}${t.toFixed(1)}`, { size: 11.5, color: Math.abs(t) < 1e-9 ? INK : SOFT, anchor: 'middle' }));
+  for (let t = from; t <= to + 1e-9; t += step) out.push(text(x(t), y + 15, Math.abs(t) < 1e-9 ? 'highest nose' : `${t > 0 ? '+' : ''}${t.toFixed(1)}`, { size: 11.5, color: Math.abs(t) < 1e-9 ? INK : SOFT, anchor: 'middle' }));
   out.push(`<line x1="${x(0).toFixed(1)}" x2="${x(0).toFixed(1)}" y1="${top}" y2="${y}" stroke="${INK}" stroke-width="1.5"/>`);
   const bottom = y;
   y += 52;
