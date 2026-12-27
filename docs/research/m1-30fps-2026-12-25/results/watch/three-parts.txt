@@ -1,0 +1,24 @@
+The three parts joined (claude/big-waves 1e2fae64a, claude/one-water 23fb4a751 with ?waterSteps=one, claude/all-sounds 8fabfd73f), Medium at 30, wave 7232, one ride a line, a warm Mac, 27 December 2026, 18:41 to 19:00 UTC
+m5-both: with the two savings; nv-both: the owner's game fe9f12668 with the two savings, ridden between them; m5-own: without the savings; m5-quick: with ?guardFind=quick
+Lines 1 to 4: Big waves; 5 and 6: Medium waves
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+m5-both ride stand        1x1      226-285          28.3    24.4  0.973    29.2     5.2     18.2     12.3   5.0     14.4  100%:2 85%:10 72%:5 61%:19 52%:25 50%:40; 13.3-15.8
+m5-both ride stand        1x1      226-285          28.0    23.5  0.968    29.1     6.0     17.9     12.3   5.0     14.2  100%:2 85%:7 72%:5 61%:5 52%:42 50%:39; 12.5-15.4
+nv-both ride stand        1x1      226-285          26.4    19.2  0.934    28.3    11.7     17.9     13.5   5.5     14.4  100%:7 85%:4 72%:4 61%:13 52%:5 50%:67; 13.4-15.8
+m5-own ride stand         1x1      225-281          24.7    20.5  0.825    29.9     0.6     21.7     15.0   7.5     14.6  85%:2 72%:4 61%:5 52%:4 50%:85; 13.3-15.8
+m5-both ride stand        1x1      176-210          28.6    25.2  0.982    29.3     4.2     18.1     12.3   5.4     13.7  100%:3 85%:43 72%:30 61%:25; 11.1-14.5
+m5-own ride stand         1x1      176-204          25.2    20.5  0.840    29.8     0.9     18.0     14.4   7.3     14.3  100%:0 85%:9 72%:9 61%:9 52%:9 50%:63; 11.2-14.5
+ride                       real  9 in 10 |  waits a pair, breaking / else |  9 in 10 of the breaking | bodies, middle | under 26: bodies waits
+both-big-1                 28.5    24.6  |        9.0 /  6.0            |       16.3               |     15.7       |        7     2
+both-big-2                 28.3    24.5  |        9.6 /  5.9            |       17.5               |     15.3       |        8     1
+before-both-big-1          26.9    20.0  |       16.5 /  6.0            |       29.8               |     15.7       |       13     3
+
+The guard that finds its width at once, Big waves
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+m5-quick ride stand       1x1      226-285          28.3    25.4  0.975    29.1     5.8     17.5     12.5   4.8     14.2  52%:1 50%:99; 13.1-15
+m5-both ride stand        1x1      225-285          28.6    26.2  0.982    29.3     4.6     17.0     12.3   5.0     14.4  85%:7 72%:5 61%:5 52%:17 50%:66; 12.9-15
+m5-quick ride stand       1x1      225-285          28.7    27.1  0.986    29.3     4.5     19.2     12.3   4.8     14.4  50%:100; 13.3-15.8
+ride                       real  9 in 10 |  waits a pair, breaking / else |  9 in 10 of the breaking | bodies, middle | under 26: bodies waits
+quick-big-1                28.4    25.4  |        6.5 /  6.2            |        7.8               |     16.1       |        6     2
+both-big-3                 28.7    26.3  |        7.5 /  5.9            |       10.0               |     15.4       |        4     1
+quick-big-2                28.7    26.3  |        6.1 /  5.9            |        7.7               |     15.7       |        4     0
