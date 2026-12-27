@@ -3396,7 +3396,19 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      within 2 m (`canyonRunLineZ`). So a player can learn the place and the second.
    - **A plain hand gets there in time** (Big 2 wave 6): full stick with R2 from the stand, let go 55 degrees before along the
      wave, R2 held, full stick with L2 at 6.4 to 6.9 s: back 9.8 s after the stand with 7.5 to 8.5 m/s under a wall of 68 to 70
-     degrees, the white 1 to 4 m behind (entry D, searched after C).
+     degrees, the white 1 to 4 m behind (entry D).
+   - **The surfer has to be upright before the wall arrives** (19:09 UTC; it replaces D as the entry). From C and D no snap
+     came: C's wall is too gentle, D's surfer still leans 43 degrees in the second low turn and tips over. In every stored
+     snap that lands the deck is level (0 to 10 degrees) 5 m in front of the crest and the needed push is 0.46 s or less;
+     in clip 52 the board is level again 0.2 to 0.4 s before its highest nose. Letting the second push go 50 or 40 degrees
+     before along the wave in place of 10 after it does it: **entry F** (first turn let go 55 before, second push L2 at 6.8 s,
+     let go 40 before) is 4.6 m in front of the crest 9.92 s after the stand with 7.6 m/s, deck 1, balance 0.56, wall 68 to
+     78; **entry G** (56 before, 6.4 s, 50 before) 9.72 s, 8.2 m/s, deck 2, wall 71 to 77. The first turn has about 0.17 s of
+     room (1.90 to 2.07 s after the stand), the second push about half a second.
+   - **The first turns the feet make from a real ride** (19:08 UTC, entry E, upright, wall 53 to 67): 45 below 0.40 s after a
+     nose of 50, push 1.73, up 2.8 m/s, but over the crest at 1.98 s. Not a snap yet. F and G are searched now.
+   - **Medium waves** have the same corner, but only 2 of the 5 that could be followed to it pass 45 degrees for longer than a
+     moment (one 55 or more for 1.8 s, one 47 to 55 for 4 s).
 
 ## Surfer track — where it actually is
 

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T18:38:41+00:00',
+  updated: '2026-12-27T19:09:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. The speed for the snap is there in Big waves from your usual start: half a first turn, a slide down the wall, then a second full low turn, on 5 of 7 waves with 8 to 10 metres a second. From two such real rides the computer now finds the quick turn, but the surfer goes over the top of the wave. The reason is simple physics: the wave runs at the surfer, and only a steep wall can push them back out. Where they came up it was 30 to 40 degrees steep, so a hard push throws them up. In the snaps that landed it was 55 to 60.',
-      next: 'The steep place is found: the corner of the reef. The sea floor is flat before it, so the wall stays gentle for the first eight seconds; over the reef it stands up to 55 degrees and more, at the same spot on every wave, 9 to 10 seconds after the stand. A plain hand gets there: on the best wave the second push may come anywhere within half a second. The snap is being looked for from there. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film.',
+      now: 'Goes on at your yes of 27 December. No snap from a real ride has landed yet, but two things that kept it from landing are now clear. The wall has to be about 55 degrees steep, and that stands only at the corner of the reef, 9 to 10 seconds after standing up. And the surfer has to be upright when it arrives, not still leaning in the second low turn: the board in your clip 52 is level again just before the top, too. On the best big wave a plain hand now does both: it ends the second turn a little sooner and comes upright to a wall of about 70 degrees with 7 to 8 metres a second.',
+      next: 'The computer looks for the snap from exactly there. At the same time the same way of riding is tried on every wave of three big seas. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film. On medium waves two of the five waves followed to the reef get steep enough to try it.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
