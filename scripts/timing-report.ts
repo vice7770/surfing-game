@@ -142,7 +142,7 @@ async function main(): Promise<void> {
   const change = (which: MoveName): string[] => {
     if (!with2) return [];
     const all = apartRides(moves).filter((d) => d.move === which), other = all.filter((d) => d.same < d.pairs);
-    return [all.length === 0 ? 'The two lists have no ride in common here.' : other.length === 0 ? `**No difference** in any number of the ${Math.max(...all.map((d) => d.pairs))} pairs of the same wave and hands.` : `Ride by ride (the same wave and hands), the other list less today: ${other.sort((p, q) => q.pairs - p.pairs).slice(0, 8).map((d) => `${d.key} ${d.middle > 0 ? '+' : ''}${d.middle.toFixed(2)} (${d.pairs - d.same} of ${d.pairs} pairs differ)`).join(', ')}.`, ''];
+    return [all.length === 0 ? (moves.some((m) => m.move === which) ? 'No ride of the one list has its like in the other here.' : 'Neither list has one.') : other.length === 0 ? `**No difference** in any number of the ${Math.max(...all.map((d) => d.pairs))} pairs of the same wave and hands.` : `Ride by ride (the same wave and hands), the other list less today: ${other.sort((p, q) => q.pairs - p.pairs).slice(0, 8).map((d) => `${d.key} ${d.middle > 0 ? '+' : ''}${d.middle.toFixed(2)} (${d.pairs - d.same} of ${d.pairs} pairs differ)`).join(', ')}.`, ''];
   };
   for (const move of ['bottom-top', 'from-above', 'stand-up', 'cutback', 'pump'] as const) {
     const n = moves.filter((m) => m.move === move && m.list === 'a'), by = [...new Set(n.map((m) => m.size))].map((size) => `${size} ${n.filter((m) => m.size === size).length}`).join(', '), have = (l: (typeof lines)[number]): boolean => !!(l.real || l.sensors.length || l.ours || l.other || l.older);
