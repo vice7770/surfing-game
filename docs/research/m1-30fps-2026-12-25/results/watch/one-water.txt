@@ -1,0 +1,49 @@
+The friction limit 0.4 in place of 0.2 (a measuring build, nothing else changed; orders/one-water.md), 27 December 2026, Big waves, one ride a line. now: 0.2, one: 0.4
+
+Low, at 60 and at 30, the game as it is
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+low60-now ride stand      1x1      226-285          57.2    52.1  0.965    59.9     0.2     50.8     12.7   6.9      3.3  100%:13 85%:57 72%:7 61%:23; 12.8-15.7
+low60-now ride stand      1x1      226-285          57.6    51.3  0.971    59.9     0.1     51.7     12.1   6.9      3.2  100%:12 85%:23 72%:15 61%:22 52%:7 50%:22; 11.2-14.4
+low60-one ride stand      1x1      226-285          57.5    51.2  0.973    59.9     0.1     51.8     12.1   6.4      3.2  100%:15 85%:57 72%:12 61%:16; 11.9-14
+low60-one ride stand      1x1      226-285          57.6    49.0  0.969    59.9     0.2     50.7     12.5   6.4      3.2  100%:72 85%:5 72%:7 61%:16; 12.3-14.1
+low30-now ride stand      1x1      226-285          29.3    28.0  0.983    30.0     0.1     28.7     15.0   8.9      4.3  100%:71 85%:8 72%:21; 11-12
+low30-one ride stand      1x1      226-285          29.3    29.0  0.982    30.0     0.2     27.3     14.7   8.6      4.3  100%:72 85%:12 72%:17; 11-13.4
+
+Medium at 30 with the two savings: three rides now (nv-both), two with 0.4 (one-both)
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+nv-both ride stand        1x1      225-285          26.7    18.6  0.940    28.3    11.3     17.4     12.4   5.9     12.6  100%:10 85%:4 72%:17 61%:41 52%:4 50%:23; 11-13.4
+nv-both ride stand        1x1      225-285          27.2    20.0  0.952    28.7     8.8     17.3     13.2   5.6     14.1  100%:10 85%:4 72%:5 61%:9 52%:5 50%:67; 11.8-13.3
+nv-both ride stand        1x1      226-285          26.7    21.0  0.941    28.4    11.1     17.8     13.4   5.4     14.0  100%:6 85%:5 72%:4 61%:18 52%:17 50%:50; 13.2-15.3
+one-both ride stand       1x1      226-285          27.1    20.9  0.949    28.7     9.1     18.5     13.4   5.1     14.6  100%:2 85%:7 72%:5 61%:35 52%:7 50%:44; 13.3-14.9
+one-both ride stand       1x1      225-285          27.5    24.4  0.954    28.8     7.9     17.5     12.5   5.0     14.5  100%:2 85%:5 72%:5 61%:8 52%:8 50%:73; 13.3-15.4
+
+Medium at 30, the game as it is: one ride now, one with 0.4
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+nv-med30 ride stand       1x1      225-272          20.6    16.0  0.693    29.7     2.4     20.0     16.8   8.5     15.2  85%:2 72%:5 61%:5 52%:5 50%:85; 13.6-17.1  DISTURBED
+one-own ride stand        1x1      225-278          23.0    16.0  0.773    29.8     1.5     19.4     15.6   7.7     14.6  85%:2 72%:5 61%:5 52%:5 50%:85; 13.4-15.8
+
+Every half second of the Big sea (wave 7232, nobody in the water, scripts/water-steps.ts on claude/one-water) in which a step took two parts: sea second, steps in two parts of 30, friction over its limit of 0.2
+230.0 24 1.23 
+230.5 30 1.21 
+231.0 30 1.17 
+231.5 30 1.23 
+232.0 30 1.32 
+232.5 30 1.42 
+233.0 12 1.42 
+241.5 17 1.12 
+242.0 25 1.11 
+242.5 30 1.10 
+243.0 28 1.08 
+243.5 23 1.08 
+244.0 23 1.26 
+244.5 30 1.27 
+258.0 1 1.00 
+269.0 9 1.13 
+269.5 25 1.09 
+270.0 28 1.08 
+270.5 28 1.08 
+271.0 25 1.09 
+271.5 23 1.07 
+272.0 22 1.04 
+272.5 5 1.03 
+273.0 1 1.00 
