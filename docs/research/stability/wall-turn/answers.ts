@@ -20,7 +20,7 @@ import { PARTS, valueAt, type BodyPlan, type Part } from '../../../../src/dev/bo
 import type { FaceRide } from '../../../../src/dev/faceRide';
 import { keep, putBack, type Kept } from '../../../../src/dev/keepRide';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
-import { EASIER, LIMIT, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Enter, type Ride, type Wall } from './wholeRide';
+import { EASIER, LIMIT, STEP, begin, clamp, highOf, judge, r, readOnBoard, waveOf, type Any, type Enter, type Ride, type Wall } from './wholeRide';
 
 /** The place on the wall, after what is felt: its name, a small difference of it, m, and what it costs to be off by that much. */
 const PLACE: [string, number, number][] = [['along', 0.1, 0.05], ['up', 0.05, 0.1], ['ahead', 0.05, 0.1]];
@@ -148,7 +148,7 @@ function putAs(run: FaceRide, as: NonNullable<Enter['as']>): void { const now = 
 /** A surfer who came by himself (`Ride.enter`): he and his board become what was told of him, in three goes, since what is told hangs together a little. */
 function comes(run: FaceRide, by: { enter?: Enter }): void {
   const step = run.step.bind(run), now = new Float64Array(W), d = new Float64Array(Z);
-  run.step = (): void => { step(); const e = by.enter; if (!e || Math.round(run.time / STEP) !== e.tick) return; if (e.reads) { const q = run.session.rider as Any; q.banksBody = q.readsRoll = q.readsAnkle = q.swingsOnBoard = q.readsBody = true; q.frame(run.session.board); } if (e.free) (run.session.rider as Any).catches = false; if (e.free === 2) (run.session.rider as Any).legsWait = false; if (e.as) { putAs(run, e.as); return; } if (!e.z) return; const z = Float64Array.from(e.z), q = e.q ?? 1; for (let n = 0; n < 3; n += 1) { sense(run, now, 0, q); off(z, now, 0, d); d[F + 1] *= q; d[F + 2] *= q; move(run, d); } };
+  run.step = (): void => { step(); const e = by.enter; if (!e || Math.round(run.time / STEP) !== e.tick) return; if (e.reads) readOnBoard(run.session.rider, run.session.board, e.reads); if (e.free) (run.session.rider as Any).catches = false; if (e.free === 2) (run.session.rider as Any).legsWait = false; if (e.as) { putAs(run, e.as); return; } if (!e.z) return; const z = Float64Array.from(e.z), q = e.q ?? 1; for (let n = 0; n < 3; n += 1) { sense(run, now, 0, q); off(z, now, 0, d); d[F + 1] *= q; d[F + 2] *= q; move(run, d); } };
 }
 /** What the game's fall test would say while it sleeps (it looks only while the feet carry a fifth of the weight or more, `CAPTURE_LOAD`): how near a fall the balance is then, counted as `danger`. `WATCH`'s `dark` is that times how near the weight on the feet is to waking the test: a ride that passes a fall by a hair of weight is one that a neighbour doesn't pass. */
 function asleep(offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number): number {

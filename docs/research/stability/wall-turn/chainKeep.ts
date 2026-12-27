@@ -23,7 +23,7 @@ import { RIDER_KEYS } from '../../../../src/dev/faceRide';
 import { pack, type Packed } from './carry';
 import { Keeper } from './seaKeep';
 import { driveBody } from '../../../../src/dev/bodyPlan';
-import { ALSO, standsUntil } from './wholeRide';
+import { ALSO, readOnBoard, standsUntil } from './wholeRide';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -82,7 +82,7 @@ function run(): void {
       if (!drive) { drive = { session, side: way, drive: { next: () => asked }, get time() { return m * STEP; } }; driveBody(drive, { plan }); } gave = drive.drive.next(m * STEP);
     }
     step(gave);
-    if (taken && who && m === enter.tick) { const o = session.rider as Any; if (enter.reads) { o.banksBody = o.readsRoll = o.readsAnkle = o.swingsOnBoard = o.readsBody = true; o.frame(session.board); } if (enter.free) o.catches = false; }
+    if (taken && who && m === enter.tick) { const o = session.rider as Any; if (enter.reads) readOnBoard(o, session.board, enter.reads); if (enter.free) o.catches = false; }
     if (session.phase === 'standing') stand ??= t; if (who) { who.held.push({ steer: input.steer, ...(held.crouch ? { crouch: 1 } : {}), ...(held.compress ? { compress: 1 } : {}) }); who.rows.push(rowOf()); if (taken) { const o = session.rider as Any, b = o.position, f0 = o.baseWorld; stood[who.rows.length - 1] = { lean: off(b.x - f0.x, b.y - f0.y, b.z - f0.z), left: o.balanceReserve }; } }
     if (!(session.rider as Any).attached && fell === null) { fell = t; cause = (session as Any).separation ?? '?'; console.log(`${minutes()} min: falls ${(t - stand!).toFixed(2)} s after the stand (${cause})`); }
     if (stand !== undefined && t - stand >= AGAIN && !again) again = true;

@@ -67,8 +67,8 @@ export interface Enter { tick: number; z?: number[]; q?: number;
   as?: { speed: number; way: number; white: number; crest: number };
   /** Bench only: from that tick on Compress let go lets the legs rise as fast as they can (`extension: 'old'`), not only as fast as the stance's spring can catch the body; 2: and without waiting for what the feet can spare (`legPace=feet` off as well). */
   free?: 1 | 2;
-  /** From that tick on the surfer reads deck and body on the board itself (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead: 'board'`, `bodyBank: 'hip'`: the bench's readings that all found snaps are ridden with), for one who came with the game's own (`who`). */
-  reads?: 1 }
+  /** From that tick on the surfer reads deck and body on the board itself (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead: 'board'`, `bodyBank: 'hip'`: the bench's readings that all found snaps are ridden with), for one who came with the game's own (`who`). In words: only these of them, `roll ankle axis body bank`. */
+  reads?: 1 | string }
 /** Order 28: the surfer who came from the usual start by a hand (`chainKeep.ts`; `WHO=<its file>`), for a ride whose line says `who`. */
 /** `ready`: a surfer like them, for their classes (`carry.ts`). */
 let comer: Who | undefined, ready: RideSession | undefined;
@@ -102,6 +102,9 @@ export function begin(o: Ride, w: Wall): { run: FaceRide; held: Held; body: Body
   const run = new FaceRide(bare, options, waveOf(w)); if ((spec as Any).who) comesIn(run, o.enter?.tick ?? Infinity); driveBody(run, held); return { run, held, body };
 }
 
+/** The bench's readings by name, as the surfer has them. */
+const READS: Record<string, string> = { roll: 'readsRoll', ankle: 'readsAnkle', axis: 'swingsOnBoard', body: 'readsBody', bank: 'banksBody' };
+export function readOnBoard(rider: Any, board: unknown, which: 1 | string): void { for (const k of which === 1 ? Object.keys(READS) : which.split(' ')) { if (!READS[k]) throw new Error(`no such reading: ${k}`); rider[READS[k]] = true; } rider.frame(board); }
 /** Rides `o` from its start and reads every tick, until the surfer falls, the wave is lost or `stay` s after the highest nose are over. */
 export function fly(o: Ride, w: Wall, stay = 2): { rows: Row[]; fell?: number; why: string } {
   const { run, body } = begin(o, w), rider = run.session.rider as Any, { read } = judgeOf(run, {});
