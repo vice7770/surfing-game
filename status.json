@@ -1,31 +1,21 @@
 {
- "time": "2026-12-27T14:02:09.972Z",
+ "time": "2026-12-27T21:26:58.115Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
  "cores": 8,
  "memoryGB": 9,
- "most": 4,
- "until": "2026-12-27T08:00:00.000Z",
- "stopping": true,
+ "most": 2,
+ "until": "2026-12-28T08:00:00.000Z",
+ "stopping": false,
  "riding": [
   {
-   "id": "top.snapwalk.more.b",
-   "minutes": 884,
-   "lines": 117
-  },
-  {
    "id": "wall4.M2.half",
-   "minutes": 756,
-   "lines": 24180
+   "minutes": 0,
+   "lines": 0
   },
   {
    "id": "wall4.M2.face",
-   "minutes": 746,
-   "lines": 17281
-  },
-  {
-   "id": "wall4.M3.half",
    "minutes": 0,
    "lines": 0
   }
@@ -325,12 +315,30 @@
   "top..arrive.med1",
   "top..arrive.med2",
   "top..arrive.med3",
+  "top..hands6.big1",
+  "top..hands6.big2",
+  "top..hands6.big3",
+  "top..hands6.med1",
+  "top..hands6.med2",
   "top..kinds.big3",
   "top..kinds.med2",
   "top..wall.turn16",
   "top..wall.turn20",
   "top..wall.turn20fast",
   "top..wall.turn24",
+  "top..wall.turn30",
+  "top.flick1.big1",
+  "top.flick1.big2",
+  "top.flick1.med1",
+  "top.flick1.med2",
+  "top.snapwalk.more.a",
+  "top.snapwalk.w16early.face",
+  "top.snapwalk.w16early.today",
+  "top.snapwalk.w16late.face",
+  "top.snapwalk.w16late.today",
+  "top.wait.big1",
+  "top.wait.big2",
+  "top.wait.med1",
   "top.walk.big",
   "top.walk.fast2",
   "top.walk.fast3",
@@ -343,6 +351,8 @@
   "wall3.B1",
   "wall3.B2",
   "wall3.M1",
+  "wall4.B3.face",
+  "wall4.B3.half",
   "walls.again.big1",
   "walls.again.big2",
   "walls.count.big1",
@@ -350,31 +360,7 @@
   "walls.count.big3",
   "walls.count.medium1",
   "walls.count.medium2",
-  "walls.count.medium3",
-  "top..hands6.big1",
-  "top.wait.med1",
-  "top.wait.big2",
-  "top.wait.big1",
-  "top..hands6.med2",
-  "top..hands6.med1",
-  "top..hands6.big3",
-  "top..hands6.big2",
-  "top.snapwalk.w16early.today",
-  "top.snapwalk.w16early.face",
-  "top.flick1.med1",
-  "top.flick1.big1",
-  "top.flick1.med2",
-  "top.flick1.big2",
-  "top.snapwalk.more.a",
-  "top..wall.turn30",
-  "top.snapwalk.w16late.face",
-  "wall4.B3.half",
-  "wall4.B3.face",
-  "top.snapwalk.w16late.today"
+  "walls.count.medium3"
  ],
- "failed": {
-  "wall3.M2": "exit SIGTERM",
-  "top.snapwalk.w19.today": "exit 1",
-  "top.snapwalk.w19.face": "exit 1"
- }
+ "failed": {}
 }
