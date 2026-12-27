@@ -1,5 +1,5 @@
 {
- "time": "2026-12-27T23:50:22.142Z",
+ "time": "2026-12-27T23:50:45.973Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -7,7 +7,7 @@
  "memoryGB": 9,
  "most": 2,
  "until": "2026-12-28T08:00:00.000Z",
- "stopping": false,
+ "stopping": true,
  "riding": [],
  "done": [
   "check.control-again",
