@@ -35,6 +35,15 @@ describe('the time map, side by side', () => {
     expect(gaps(linesFor(sides(real, ours.slice(0, 2))), [])).toEqual([]);
     expect(gaps(linesFor(sides([], ours)), [])).toEqual([]);
   });
+  it('counts a turn from above only once it is finished, and holds its speed against a source\'s two means', () => {
+    const above = (deg: number, sec: number | null): OurMove => ({ ...mine('w', { topDeg: deg, topSec: sec, topRate: sec ? deg / sec : null, rollLate: 0.1 }), move: 'from-above' });
+    const paper = (key: string, value: number, ci: number) => ({ source: 'A paper, table 1', key, value, ci, each: [], turns: 9, read: '' });
+    const lines = linesFor({ clips: [], older: [], published: [paper('topDeg', 140, 7), paper('topSec', 1, 0)], ours: [above(90, 0.5), above(100, 0.5), above(80, 0.5), above(20, null)] }), get = (key: string) => lines.find((l) => l.move === 'from-above' && l.key === key)!;
+    expect(get('topDeg').ours).toMatchObject({ middle: 90, n: 3 }); expect(get('rollLate').ours!.n).toBe(4);
+    expect(get('topRate').sensors[0]).toMatchObject({ value: 140 }); expect(get('topRate').sensors[0].ci).toBeCloseTo(7, 6); expect(get('topRate').ours!.middle).toBe(180);
+    // Stopping early is no quicker turn: the gap is how far, not how long.
+    expect(gaps(lines, []).join(' ')).toMatch(/How far the turn back brings the board round: real 140 degrees, ours 90 degrees: 1\.6 times less/); expect(gaps(lines, []).join(' ')).not.toContain('How long');
+  });
   it('tells a missing moment as missing, on both sides', () => {
     const lines = linesFor(sides([clip(52, { 'C0-T1': 0.4 })], [mine('1', { 'T1-T5': 0.3, 'C0-T1': null })])), text = table(lines, (l) => l.key === 'C0-T1' || l.key === 'T1-T5', false).join('\n');
     expect(text).toMatch(/leaving the bottom, to the highest nose \| \*\*0\.40\*\* \(one; 1 in 1 clip\) ° \| never \| *\|/);
