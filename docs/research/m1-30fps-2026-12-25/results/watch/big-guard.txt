@@ -1,0 +1,17 @@
+Big waves (wave 7232), Medium graphics, limit 30, snapshotPace=once foamPace=picture, 27 December 2026. fe9f12668 (nv-both) and the same with guardFind=quick (gf-quick), 14:16 to 14:27 UTC; one picture at most in the queue (hold-both-one.js), 14:29 UTC
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+gf-quick ride stand       1x1      225-285          28.3    24.4  0.979    29.0     6.0     16.4     11.3   5.7     11.9  100%:1 85%:2 50%:98; 11-11.2
+   standing                                         26.5          0.929    28.5    10.7              12.9           11.9  9 s of it
+   not standing                                     28.8          0.987    29.2     4.9              10.8           11.9  49 s of it
+nv-both ride stand        1x1      225-285          26.7    18.6  0.940    28.3    11.3     17.4     12.4   5.9     12.6  100%:10 85%:4 72%:17 61%:41 52%:4 50%:23; 11-13.4
+   standing                                         23.1          0.852    27.2    20.1              15.4           12.9  10 s of it
+   not standing                                     27.3          0.956    28.6     9.7              11.7           12.5  50 s of it
+gf-quick ride stand       1x1      226-285          27.3    22.6  0.957    28.7     8.9     17.6     12.5   5.5     13.2  100%:0 85%:2 50%:98; 11.1-12.7
+   standing                                         25.1          0.904    27.8    14.8              14.4           13.4  10 s of it
+   not standing                                     28.0          0.968    28.9     7.2              11.8           13.1  49 s of it
+nv-both ride stand        1x1      225-285          27.2    20.0  0.952    28.7     8.8     17.3     13.2   5.6     14.1  100%:10 85%:4 72%:5 61%:9 52%:5 50%:67; 11.8-13.3
+   standing                                         23.8          0.867    27.5    17.1              16.2           14.2  12 s of it
+   not standing                                     28.4          0.977    29.1     6.3              12.2           14.0  47 s of it
+nv-both ride stand        1x1      226-285          17.9    12.1  0.898    19.9    85.1     10.1     14.7   5.7     15.7  100%:2 85%:4 72%:4 61%:4 52%:5 50%:81; 12.5-15.1
+   standing                                         15.8          0.806    19.7    84.0              16.5           15.9  16 s of it
+   not standing                                     18.6          0.933    19.9    85.4              13.8           15.7  46 s of it

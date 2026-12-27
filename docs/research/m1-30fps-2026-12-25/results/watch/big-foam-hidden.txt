@@ -1,0 +1,34 @@
+The live foam's hidden pieces left out of the list, tested piece by piece: moments.mjs --stand --timed --script=foam-hidden.js, Big waves, Medium, 27 December 2026, 14:32 UTC
+
+sea second 231.2, fallen, 3.1 m/s
+fixed sum 11 ms
+  today "24.28 ms, saves 0.00; 71759 pieces; differs: 0 points, by more than 8: 0, most 0"
+  the trial, nothing left out "24.25 ms, saves 0.03; 71759 pieces; differs: 0 points, by more than 8: 0, most 0"
+  a third by chance "20.83 ms, saves 3.45; 24117 pieces; differs: 46026 points, by more than 8: 19293, most 184"
+  behind 0.15 m of foam "24.07 ms, saves 0.22; 32961 pieces; differs: 16831 points, by more than 8: 9148, most 152"
+  behind 0.25 m of foam "24.48 ms, saves -0.20; 39716 pieces; differs: 8744 points, by more than 8: 4430, most 102"
+  behind 0.35 m of foam "25.00 ms, saves -0.72; 44855 pieces; differs: 4676 points, by more than 8: 2078, most 100"
+  behind 0.5 m of foam "25.40 ms, saves -1.12; 50347 pieces; differs: 1667 points, by more than 8: 679, most 90"
+  no pieces "17.47 ms, saves 6.82; 71759 pieces; differs: 66064 points, by more than 8: 54907, most 186"
+
+sea second 244.2, fallen, 4.6 m/s
+fixed sum 11 ms
+  today "20.12 ms, saves 0.00; 54836 pieces; differs: 0 points, by more than 8: 0, most 0"
+  the trial, nothing left out "20.37 ms, saves -0.25; 54836 pieces; differs: 0 points, by more than 8: 0, most 0"
+  a third by chance "17.62 ms, saves 2.50; 18238 pieces; differs: 36899 points, by more than 8: 16391, most 189"
+  behind 0.15 m of foam "20.57 ms, saves -0.45; 29008 pieces; differs: 14267 points, by more than 8: 9044, most 169"
+  behind 0.25 m of foam "21.40 ms, saves -1.28; 35510 pieces; differs: 7794 points, by more than 8: 4066, most 134"
+  behind 0.35 m of foam "21.65 ms, saves -1.53; 40334 pieces; differs: 3951 points, by more than 8: 1764, most 98"
+  behind 0.5 m of foam "21.93 ms, saves -1.82; 44849 pieces; differs: 1507 points, by more than 8: 471, most 98"
+  no pieces "14.62 ms, saves 5.50; 54836 pieces; differs: 50596 points, by more than 8: 44388, most 189"
+
+sea second 271.2, fallen, 4.2 m/s
+fixed sum 11 ms
+  today "21.78 ms, saves 0.00; 36348 pieces; differs: 0 points, by more than 8: 0, most 0"
+  the trial, nothing left out "21.78 ms, saves 0.00; 36348 pieces; differs: 0 points, by more than 8: 0, most 0"
+  a third by chance "19.85 ms, saves 1.93; 12123 pieces; differs: 21873 points, by more than 8: 9060, most 186"
+  behind 0.15 m of foam "21.38 ms, saves 0.40; 14679 pieces; differs: 7772 points, by more than 8: 5010, most 117"
+  behind 0.25 m of foam "21.85 ms, saves -0.07; 19244 pieces; differs: 4388 points, by more than 8: 2420, most 110"
+  behind 0.35 m of foam "22.05 ms, saves -0.27; 22304 pieces; differs: 2667 points, by more than 8: 1092, most 96"
+  behind 0.5 m of foam "22.25 ms, saves -0.47; 26345 pieces; differs: 975 points, by more than 8: 340, most 67"
+  no pieces "17.40 ms, saves 4.38; 36348 pieces; differs: 30252 points, by more than 8: 26212, most 187"

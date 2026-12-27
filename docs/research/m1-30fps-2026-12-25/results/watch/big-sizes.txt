@@ -1,0 +1,82 @@
+What one held picture costs by its width: moments.mjs --stand --timed --script=sizes.js, Big waves, Medium, 27 December 2026, 14:28 UTC
+
+sea second 231.2, fallen, 3.1 m/s
+fixed sum 11 ms
+  100 % wide "23.9 ms  (24.0, 23.8, 23.9)"
+  85 % wide "21.5 ms  (21.5, 21.6, 21.4)"
+  72 % wide "19.8 ms  (19.8, 19.9, 19.7)"
+  61 % wide "18.2 ms  (18.2, 18.0, 18.3)"
+  52 % wide "17.2 ms  (16.6, 17.2, 17.2)"
+  does not go by the size "14.9 ms, by the size 9.1 ms at the full width"
+
+sea second 244.2, fallen, 4.6 m/s
+fixed sum 11 ms
+  100 % wide "20.0 ms  (19.9, 20.2, 20.0)"
+  85 % wide "18.0 ms  (18.0, 18.0, 17.9)"
+  72 % wide "17.7 ms  (17.8, 17.4, 17.7)"
+  61 % wide "16.0 ms  (16.0, 16.3, 16.0)"
+  52 % wide "14.6 ms  (14.6, 14.7, 14.6)"
+  does not go by the size "13.3 ms, by the size 6.8 ms at the full width"
+
+sea second 267.2, fallen, 4.7 m/s
+fixed sum 11 ms
+  100 % wide "15.1 ms  (15.0, 15.1, 15.1)"
+  85 % wide "13.9 ms  (14.1, 13.9, 13.8)"
+  72 % wide "13.5 ms  (13.5, 13.6, 13.5)"
+  61 % wide "12.5 ms  (12.5, 12.6, 12.5)"
+  52 % wide "11.6 ms  (11.5, 11.6, 11.6)"
+  does not go by the size "10.8 ms, by the size 4.4 ms at the full width"
+
+The foam's pieces in one picture: foam-sizes.js, 14:27 UTC
+
+sea second 231.2, fallen, 2.5 m/s
+  pieces "81741 of 131072 places hold one, 50954 drawn, 16062 seen (32 %), on 146074 of 1166400 points"
+  radius 0 to 0.5 points "362 (1 %), seen 96"
+  radius 0.5 to 1 points "91 (0 %), seen 51"
+  radius 1 to 1.5 points "795 (2 %), seen 228"
+  radius 1.5 to 2 points "1601 (3 %), seen 704"
+  radius 2 to 3 points "5214 (10 %), seen 3309"
+  radius 3 to 5 points "10822 (21 %), seen 4377"
+  radius 5 to 10 points "28415 (56 %), seen 6780"
+  radius 10 to Infinity points "3654 (7 %), seen 517"
+  0 to 10 m away "24529 (48 %), seen 11089, middle radius 4.54 points"
+  10 to 20 m away "25519 (50 %), seen 4631, middle radius 6.76 points"
+  20 to 40 m away "291 (1 %), seen 27, middle radius 7.30 points"
+  40 to 80 m away "154 (0 %), seen 131, middle radius 2.55 points"
+  80 to 160 m away "461 (1 %), seen 184, middle radius 0.13 points"
+  in the lower half of the foam "19723 (39 %), seen 3939"
+  more than 5 cm under the water "1472 (3 %), seen 1049"
+
+sea second 244.2, fallen, 2.8 m/s
+  pieces "41378 of 131072 places hold one, 24744 drawn, 7751 seen (31 %), on 49039 of 1166400 points"
+  radius 0 to 0.5 points "593 (2 %), seen 118"
+  radius 0.5 to 1 points "39 (0 %), seen 22"
+  radius 1 to 1.5 points "855 (3 %), seen 503"
+  radius 1.5 to 2 points "3685 (15 %), seen 2638"
+  radius 2 to 3 points "1941 (8 %), seen 965"
+  radius 3 to 5 points "2425 (10 %), seen 993"
+  radius 5 to 10 points "14025 (57 %), seen 2378"
+  radius 10 to Infinity points "1181 (5 %), seen 134"
+  0 to 10 m away "3773 (15 %), seen 2851, middle radius 1.96 points"
+  10 to 20 m away "19360 (78 %), seen 4532, middle radius 6.35 points"
+  20 to 40 m away "656 (3 %), seen 3, middle radius 8.53 points"
+  80 to 160 m away "955 (4 %), seen 365, middle radius 0.24 points"
+  in the lower half of the foam "4988 (20 %), seen 446"
+  more than 5 cm under the water "7 (0 %), seen 1"
+
+sea second 271.2, fallen, 3.8 m/s
+  pieces "29178 of 131072 places hold one, 22579 drawn, 4065 seen (18 %), on 15585 of 439348 points"
+  radius 0 to 0.5 points "779 (3 %), seen 81"
+  radius 0.5 to 1 points "1915 (8 %), seen 538"
+  radius 1 to 1.5 points "799 (4 %), seen 229"
+  radius 1.5 to 2 points "1633 (7 %), seen 196"
+  radius 2 to 3 points "5854 (26 %), seen 635"
+  radius 3 to 5 points "9644 (43 %), seen 1809"
+  radius 5 to 10 points "1955 (9 %), seen 577"
+  radius 10 to Infinity points "0 (0 %), seen 0"
+  10 to 20 m away "14297 (63 %), seen 3107, middle radius 3.16 points"
+  20 to 40 m away "6413 (28 %), seen 618, middle radius 3.29 points"
+  40 to 80 m away "210 (1 %), seen 73, middle radius 0.75 points"
+  80 to 160 m away "1659 (7 %), seen 267, middle radius 0.59 points"
+  in the lower half of the foam "9743 (43 %), seen 415"
+  more than 5 cm under the water "97 (0 %), seen 26"
