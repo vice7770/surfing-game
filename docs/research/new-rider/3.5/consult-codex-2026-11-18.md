@@ -18412,3 +18412,15 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **7. The other computer's fifth package, joined with today's game** (cd0bf562d, not pushed): whole suite 6,072 passed, none failed; long sea test 79 of 79; sea, physics and server byte for byte today's; pages at 0.99 to 1.00 of real time. It waits for one word of the owner here.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 20:41 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 21:04 UTC: the other computer's fifth package is in the owner's game
+
+**1. The owner's word,** given in this session: "for your question: Shall the new package of your other computer go into your game? Answer in the chat: YEs".
+
+**2. In the game and in main since 21:00 UTC: cd0bf562d** (931d03d41 + `claude/m1-for-next-build-5` fc47cf48b), 72 switches: `walkGait=human` in place of `smooth`, `snapshotPace=once` and `foamPace=picture` new. The last two act only where the game is held at 30. Every sound of the sea is handed over at that limit. `src/wave`'s solver, the physics and the server are byte for byte those of 931d03d41, so rides, stability baseline and time map are unchanged. Tests as told at 20:41 UTC (6,072 passed, none failed; long sea test 79 of 79).
+
+**3. Looked at in the running game after the go-in:** the Canyon with Medium and Big waves on High and the Wave Pool's Peeling tube on Medium: the sea at 1.000 to 1.001 of real time, no error, pictures good. (Two pages were loaded at once; the pool's sea ran on the processor there, the known way out when the card answers late.)
+
+**4. Living docs:** How the Surfer Moves is version 189 (no cited line moved); handoff item 47; the note to the other computer; the overview.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 21:04 UTC
