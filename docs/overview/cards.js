@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T19:39:27+00:00',
+  updated: '2026-12-27T19:39:39+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,7 +29,7 @@ window.LINEUP = {
       title: 'Every video you sent: moves, water, speed and force',
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
       now: 'Your order of 27 December: go through every video and measure it like the snap. There are 55 clips. Each move gets its seconds, the water it throws, how fast the surfer goes and how hard the feet push. The water of the four snaps is read twice, by readers who don’t know each other’s numbers, and they agree within about a tenth of a second: the water starts between 0.1 seconds before and 0.16 seconds after the highest nose, stands as a closed wall 0.02 to 0.22 seconds after it, and is highest, 1.7 to 2.8 metres, after 0.3 to 0.9 seconds.',
-      next: 'The other 50 clips, four at a time; twenty are being read now. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
+      next: 'The other 50 clips, four to a reader; 24 of them are being read now. Then one table for each kind of move, with our game beside it, and one picture for each clip.',
       crew: [
         { does: 'Clips 41, 42, 43 and 49', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Clips 47, 48, 50 and 51', model: 'Sonnet 5.6', effort: 'default' },
