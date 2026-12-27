@@ -550,6 +550,105 @@ One ride each, bench, `r2`'s kept piece of Big 1, wave 7, the body's own limits,
 - **What stands is slower:** `fast-stands` is 45 below after 0.347 s, goes round 90 degrees and stands 2.08 s by the strict measure. Neither is half way as LINE.md names it.
 - **The speed costs the landing in one place:** at the top the quick ride's body leans 19 degrees less far out than the deck, `r2`'s 9. The feet's last push then rolls the body back to the wall, and body and board part.
 
+## What physics the snap follows (27 December, order 26)
+
+The owner on the film of `fast1`: "the game needs to map real physics like gravity. Right now this snap is not under any realistic rule." Measured with `physics.ts` on the bench: the kept piece of Big 1, wave 7, each ride's numbers alone (no table). Every tick stands in [rides/physics.json](rides/physics.json). Times count from the highest nose as the beach sees it.
+
+**The board spins under a body that is almost weightless.** A real snap is meant to be the other way round, a loaded turn that throws the body's way round; how loaded a real one is has not been measured in the clips yet.
+
+| From the highest nose to 45 below | `r2` | `fast1` | `fast-stands` |
+| --- | --: | --: | --: |
+| it takes, s | 0.40 | 0.32 | 0.35 |
+| on the feet in the mean, body weights | 0.25 | 0.22 | 0.31 |
+| the nose goes round, deg | 108 | 118 | 103 |
+| the body's own way goes round, deg | 59 | 56 | 47 |
+| the body's speed changes by, m/s | 3.2 | 2.7 | 2.7 |
+| the feet gave of that, m/s | 0.9 | 0.7 | 1.0 |
+| its weight alone in that time, m/s | 3.9 | 3.3 | 3.4 |
+| the board's quickest turning in the half second after the highest nose, deg/s | 477 | 752 | 698 |
+| most on the feet before the highest nose, body weights (when) | 1.72 (-0.22 s) | 1.70 (-0.38 s) | 1.59 (-0.22 s) |
+| on the feet in the last 0.3 s before it, in the mean | 1.15 | 1.10 | 1.15 |
+| the body's quickest way up, m/s (when) | 2.1 (-0.17 s) | 2.3 (-0.18 s) | 1.9 (-0.17 s) |
+
+- **Gravity itself is right.** With nothing on the feet (`fast1`, 0.27 to 0.40 s) the body falls with 9.76 m/s2, less than a millimetre off the way of a thrown thing. Between 0.1 s before the highest nose and 0.3 s after it the water on the body pushes too, with up to 0.7 of its weight in `fast1`, 0.3 in `r2`, 0.2 in `fast-stands`.
+- **How many g the turn has:** the body's speed changes by 2.7 m/s in 0.32 s (`fast1`), 0.9 g, and that is its weight. The feet's part is 0.2 g.
+- **There is little speed left to throw round.** The board goes 7.0 m/s through the water 1.5 s before the highest nose and 4.7 to 5.0 at 0.9 s before it: the turn at the foot costs about 2 m/s. At the top it has 2.3 to 2.8 m/s. The body's way up at its quickest would carry it 0.2 to 0.3 m by itself.
+- **`fast1` flies:** nothing on the feet from 0.25 s on until it falls; the body drops 1.3 m in that time and is in the water from about 0.75 s.
+- **What a loaded turn would take, on paper:** a body that goes 5 m/s, thrown round by 120 degrees in 0.4 s, needs 8.7 m/s of change, 2.2 g in the mean along a straight push, 2.7 along an even bend.
+
+| | s | body over still water, m | body over the water under it, m | body up, m/s | body along, m/s | body to the beach, m/s | board through the water, m/s | on the feet, body weights | legs, m | nose, deg | the body's way, deg |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| all three | -1.5 | -0.04 | 0.56 | -0.5 | 5.8 | 2.7 | 7.0 | 1.31 | 0.56 | 6 | -5 |
+| all three | -1.4 | -0.08 | 0.53 | -0.2 | 5.7 | 2.6 | 6.9 | 1.29 | 0.55 | 12 | -2 |
+| all three | -1.3 | -0.09 | 0.52 | 0.1 | 5.4 | 2.4 | 6.4 | 1.29 | 0.55 | 17 | 1 |
+| all three | -1.2 | -0.07 | 0.54 | 0.2 | 5.2 | 2.3 | 5.6 | 1.14 | 0.56 | 19 | 3 |
+| all three | -1.1 | -0.04 | 0.57 | 0.4 | 5.0 | 2.2 | 5.2 | 1.23 | 0.58 | 17 | 4 |
+| `fast1` | -1.0 | 0.00 | 0.61 | 0.4 | 4.8 | 2.1 | 5.6 | 0.93 | 0.63 | 15 | 5 |
+| `fast1` | -0.9 | 0.04 | 0.64 | 0.4 | 4.7 | 1.9 | 4.7 | 1.15 | 0.65 | 10 | 5 |
+| `fast1` | -0.8 | 0.09 | 0.66 | 0.7 | 4.8 | 1.8 | 4.6 | 1.41 | 0.66 | 3 | 8 |
+| `fast1` | -0.7 | 0.18 | 0.68 | 0.9 | 4.8 | 2.0 | 5.0 | 1.06 | 0.65 | -2 | 11 |
+| `fast1` | -0.6 | 0.27 | 0.68 | 0.9 | 4.8 | 2.1 | 5.3 | 0.98 | 0.61 | -2 | 10 |
+| `fast1` | -0.5 | 0.36 | 0.65 | 1.1 | 4.8 | 2.4 | 5.6 | 1.49 | 0.59 | 0 | 13 |
+| `fast1` | -0.4 | 0.50 | 0.64 | 1.5 | 4.7 | 2.8 | 5.9 | 1.63 | 0.60 | 5 | 18 |
+| `fast1` | -0.3 | 0.68 | 0.68 | 2.0 | 4.5 | 3.2 | 5.9 | 1.39 | 0.65 | 13 | 25 |
+| `fast1` | -0.2 | 0.90 | 0.76 | 2.3 | 4.1 | 3.6 | 5.6 | 1.36 | 0.69 | 29 | 30 |
+| `fast1` | -0.1 | 1.13 | 0.87 | 2.2 | 3.4 | 4.1 | 3.8 | 1.00 | 0.72 | 54 | 32 |
+| `fast1` | 0.0 | 1.33 | 1.02 | 1.7 | 2.6 | 4.6 | 2.3 | 0.64 | 0.77 | 64 | 34 |
+| `fast1` | 0.1 | 1.47 | 1.17 | 1.1 | 2.3 | 4.8 | 3.0 | 0.36 | 0.81 | 53 | 26 |
+| `fast1` | 0.2 | 1.55 | 1.27 | 0.4 | 2.1 | 4.9 | 5.8 | 0.14 | 0.86 | 25 | 11 |
+| `fast1` | 0.3 | 1.54 | 1.32 | -0.5 | 2.1 | 5.0 | 6.4 | 0.00 | 0.92 | -36 | -14 |
+| `fast1` | 0.4 | 1.44 | 1.26 | -1.5 | 2.1 | 5.0 | 7.1 | 0.00 | 0.98 | -77 | -36 |
+| `fast1` | 0.5 | 1.25 | 1.11 | -2.2 | 2.0 | 5.1 | 7.4 | 0.00 | 0.99 | -91 | -48 |
+| `fast1` | 0.6 | 1.01 | 0.91 | -2.7 | 1.8 | 5.1 | 7.6 | 0.00 | 0.96 | -99 | -57 |
+| `fast1` | 0.7 | 0.72 | 0.67 | -2.9 | 1.5 | 5.1 | 8.0 | 0.07 | 0.94 | -101 | -63 |
+| `fast1` | 0.8 | 0.45 | 0.43 | -2.6 | 1.1 | 5.0 | 7.9 | 0.01 | 0.94 | -76 | -66 |
+| `fast1` | 0.9 | 0.22 | 0.21 | -1.8 | 0.7 | 4.7 | 7.8 | 0.00 | 1.03 | -51 | -68 |
+| `fast1` | 1.0 | 0.11 | 0.06 | -0.5 | 0.5 | 3.9 | 7.4 | 0.00 | 1.23 | -27 | -46 |
+| `r2` | -1.0 | 0.00 | 0.61 | 0.5 | 4.7 | 2.1 | 5.4 | 1.01 | 0.63 | 15 | 6 |
+| `r2` | -0.9 | 0.05 | 0.65 | 0.3 | 4.6 | 2.0 | 5.0 | 0.82 | 0.65 | 11 | 4 |
+| `r2` | -0.8 | 0.08 | 0.65 | 0.3 | 4.7 | 1.9 | 5.0 | 1.18 | 0.62 | 5 | 4 |
+| `r2` | -0.7 | 0.12 | 0.63 | 0.6 | 4.7 | 2.1 | 4.6 | 1.33 | 0.58 | -2 | 7 |
+| `r2` | -0.6 | 0.18 | 0.61 | 0.7 | 4.7 | 2.3 | 5.3 | 1.11 | 0.56 | -4 | 9 |
+| `r2` | -0.5 | 0.27 | 0.59 | 1.0 | 4.7 | 2.7 | 5.5 | 1.37 | 0.55 | -2 | 12 |
+| `r2` | -0.4 | 0.38 | 0.58 | 1.3 | 4.6 | 3.0 | 5.6 | 1.56 | 0.55 | 2 | 15 |
+| `r2` | -0.3 | 0.53 | 0.61 | 1.7 | 4.5 | 3.4 | 5.3 | 1.33 | 0.55 | 11 | 20 |
+| `r2` | -0.2 | 0.71 | 0.69 | 2.1 | 4.1 | 3.9 | 4.9 | 1.65 | 0.58 | 26 | 27 |
+| `r2` | -0.1 | 0.92 | 0.84 | 1.9 | 3.6 | 4.4 | 3.4 | 0.85 | 0.65 | 49 | 28 |
+| `r2` | 0.0 | 1.09 | 1.00 | 1.4 | 3.0 | 4.8 | 2.7 | 0.68 | 0.71 | 59 | 26 |
+| `r2` | 0.1 | 1.21 | 1.15 | 0.9 | 2.6 | 5.3 | 2.9 | 0.44 | 0.76 | 49 | 20 |
+| `r2` | 0.2 | 1.27 | 1.28 | 0.2 | 2.4 | 5.6 | 3.9 | 0.24 | 0.79 | 20 | 5 |
+| `r2` | 0.3 | 1.25 | 1.35 | -0.7 | 2.3 | 5.8 | 4.5 | 0.08 | 0.80 | -16 | -16 |
+| `r2` | 0.4 | 1.14 | 1.32 | -1.5 | 2.3 | 5.8 | 5.8 | 0.05 | 0.81 | -49 | -33 |
+| `r2` | 0.5 | 0.94 | 1.19 | -2.3 | 2.2 | 6.0 | 7.2 | 0.94 | 0.81 | -66 | -47 |
+| `r2` | 0.6 | 0.69 | 1.03 | -2.6 | 2.2 | 6.5 | 9.7 | 1.13 | 0.80 | -66 | -49 |
+| `r2` | 0.7 | 0.45 | 0.86 | -2.2 | 2.4 | 7.0 | 10.3 | 1.63 | 0.79 | -61 | -42 |
+| `r2` | 0.8 | 0.26 | 0.73 | -1.6 | 2.6 | 7.3 | 9.8 | 1.56 | 0.76 | -58 | -32 |
+| `r2` | 0.9 | 0.11 | 0.61 | -1.2 | 2.8 | 7.3 | 9.1 | 1.29 | 0.73 | -62 | -24 |
+| `r2` | 1.0 | -0.01 | 0.48 | -1.3 | 3.1 | 7.2 | 8.9 | 0.84 | 0.73 | -32 | -22 |
+| `fast-stands` | -1.0 | 0.01 | 0.61 | 0.5 | 4.7 | 2.1 | 5.5 | 1.05 | 0.63 | 16 | 6 |
+| `fast-stands` | -0.9 | 0.05 | 0.65 | 0.4 | 4.7 | 1.9 | 5.0 | 0.79 | 0.66 | 11 | 4 |
+| `fast-stands` | -0.8 | 0.08 | 0.65 | 0.3 | 4.7 | 1.8 | 4.9 | 1.17 | 0.63 | 6 | 4 |
+| `fast-stands` | -0.7 | 0.12 | 0.63 | 0.6 | 4.7 | 2.0 | 4.6 | 1.37 | 0.58 | -1 | 7 |
+| `fast-stands` | -0.6 | 0.19 | 0.62 | 0.8 | 4.7 | 2.3 | 5.2 | 1.15 | 0.56 | -4 | 9 |
+| `fast-stands` | -0.5 | 0.29 | 0.60 | 1.1 | 4.7 | 2.6 | 5.5 | 1.39 | 0.55 | -3 | 13 |
+| `fast-stands` | -0.4 | 0.40 | 0.60 | 1.3 | 4.7 | 3.0 | 5.7 | 1.44 | 0.55 | 0 | 16 |
+| `fast-stands` | -0.3 | 0.55 | 0.63 | 1.6 | 4.5 | 3.4 | 5.5 | 1.17 | 0.55 | 7 | 19 |
+| `fast-stands` | -0.2 | 0.72 | 0.69 | 1.9 | 4.3 | 4.0 | 5.3 | 1.54 | 0.58 | 21 | 24 |
+| `fast-stands` | -0.1 | 0.90 | 0.83 | 1.7 | 3.8 | 4.5 | 3.5 | 0.92 | 0.64 | 45 | 24 |
+| `fast-stands` | 0.0 | 1.06 | 0.98 | 1.3 | 3.2 | 4.9 | 2.8 | 0.76 | 0.70 | 58 | 23 |
+| `fast-stands` | 0.1 | 1.17 | 1.13 | 0.8 | 2.8 | 5.3 | 3.8 | 0.39 | 0.76 | 44 | 17 |
+| `fast-stands` | 0.2 | 1.22 | 1.25 | 0.2 | 2.6 | 5.6 | 4.8 | 0.34 | 0.79 | 11 | 3 |
+| `fast-stands` | 0.3 | 1.19 | 1.31 | -0.7 | 2.6 | 5.8 | 5.4 | 0.02 | 0.80 | -29 | -16 |
+| `fast-stands` | 0.4 | 1.08 | 1.27 | -1.6 | 2.6 | 5.9 | 6.3 | 0.33 | 0.79 | -60 | -31 |
+| `fast-stands` | 0.5 | 0.87 | 1.15 | -2.3 | 2.5 | 6.1 | 8.3 | 1.02 | 0.78 | -72 | -43 |
+| `fast-stands` | 0.6 | 0.63 | 0.99 | -2.5 | 2.6 | 6.6 | 10.2 | 1.14 | 0.79 | -66 | -44 |
+| `fast-stands` | 0.7 | 0.40 | 0.83 | -2.1 | 2.9 | 7.0 | 10.2 | 1.71 | 0.78 | -51 | -36 |
+| `fast-stands` | 0.8 | 0.21 | 0.70 | -1.5 | 3.4 | 7.0 | 9.7 | 1.65 | 0.75 | -25 | -24 |
+| `fast-stands` | 0.9 | 0.09 | 0.59 | -0.9 | 3.9 | 6.8 | 9.2 | 1.85 | 0.72 | 1 | -13 |
+| `fast-stands` | 1.0 | 0.03 | 0.53 | -0.3 | 4.5 | 6.4 | 9.0 | 1.62 | 0.72 | 6 | -4 |
+
+`fast1` has fallen by the last row.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
@@ -580,5 +679,6 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
 - For the snap (26 December): `snap.ts` counts the six lines; `seek.ts` looks for one with many tries (CMA-ES), step by step in time, with the table on, from several starts at once and with the hands after the plan (`hops`); `steps.ts` walks one to another wall in small steps, `moves.ts` tells what a change does. `tableOf.ts` makes a table for a stored ride, `landing.ts`, `apart.ts` and `dark.ts` tell a landing tick by tick, from two starts, and what the fall test would say asleep. `startOff.ts` counts how far a start may be off, `holds.ts` what the hand has to know, `few.ts` how few numbers do it, `courses.ts` the ways of many tries. `wayBack.ts` and `takeOver.ts` are the hands after the turn, `place.ts` prints where a start lies in the sea. `keepSeek.ts` is `seek.ts` for a computer that has no recordings; `helpers.ts` shares the rides among processes. `budget.ts` tells what turns the board, `quicker.ts` looks for a faster turn from its own times, read between the ticks (many tries, `tries.ts`, or measured steps).
+- `physics.ts`: the body's middle as a thrown thing, tick by tick: heights, speeds, the load on the feet, the way the nose points beside the way the body goes, and how much of the body's change of speed the feet gave.
 - `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): a set of rides with their answers, and practice that says which is taken from where. `gather` finds more rides, `practice` makes the choice, `which` tells whether a ride is missing or the wrong one taken, `learn` and `tune` change one ride for many starts at once. `jobs/gate-rule.json` builds the gate's rule again from `rides/gate-rides.jsonl`, `jobs/gate-gather.json` looks for more rides.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.

@@ -327,3 +327,16 @@ One ride, looked for from the film's own (`r2`) and from `c2`, at home (Big 1, w
 - **If it is missed:** the fastest ride that stands and the fastest that doesn't, and what holds them back.
 - **Then the player's moment:** the press 0.05, 0.1, 0.15 and 0.2 s too early and too late, everything else unchanged: a snap by these lines, a slower turn, a fall, or off the wave. Nothing is asked of the wrong moments; they are told as they come.
 - **Stopped at 23:26 UTC of 26 December, unfinished** (the owner: "skip the snap for now"). Neither the six lines nor half way were reached by one ride, and nothing was judged in the running sea: the quickest is `fast1` (lines 1, 3, 4, 5), the quickest that stands `fast-stands` (0.347 s, 90 degrees, nose 57.7, 2.08 s).
+
+## Order 26 changed: the snap's lines are written new (27 December, 14:16 UTC)
+
+The owner on the film of `fast1`, 27 December: "the game needs to map real physics like gravity. Right now this snap is not under any realistic rule. The movement needs to be explosive and its not and the speed is not fast enough to the top of the wave." So `fast1` is not the speed to keep, and the six lines of "The snap has to be faster" rest: the real surfers' times are measured in the clips by others, and the new lines come from them. No landing is searched for until then.
+
+### What more speed into the wall does (order 26, step 3; 27 December, 14:16 UTC, before the first ride of it)
+
+- **Bench only, and named so.** The kept piece of Big 1, wave 7, the game's body, board, water and balance; a computer moves the body. The surfer is put on the water faster than any of ours comes there. None of these rides counts for a snap.
+- **Four starts:** `r2`'s own (7.9 m/s along its heading) and 1, 2 and 3 m/s more. Heading and moment stay as they are; the place is moved back along its own way so that the surfer is at the wall's foot at the same moment, and a search may move it further.
+- **The same search for each of the four,** with the same wishes, the same number of rides and the same helpers, first for the turn, then for the turn with weight on the feet. The start without more speed gets it too, or the search itself would look like speed.
+- **What is told of each:** the board's speed through the water at the wall's foot and at the highest nose; the body's quickest way up; the nose and the height; 45 below after how long; the quickest quarter second; the load in the mean from the highest nose to 45 below, and its least; what the feet gave of the body's change of speed; how far the body's own way goes round; how long the surfer stands by the strict measure.
+- **"Loaded all the way round"** is said of a ride only if the feet carry one body weight or more in the mean from the highest nose to 45 below and never less than 0.2 for longer than 0.05 s.
+- **Speed is the answer** if the load in the turn, the height and the quickness all grow from step to step, and at least one of the faster starts is loaded all the way round. If only the height grows, or the surfer leaves the wave over the crest, it is not, and that is told as plainly.
