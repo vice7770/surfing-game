@@ -1,7 +1,7 @@
 /**
  * The five surfers' skin and clothes against the drawn board, and how far a joint moves in a picture, on rides recorded by `scripts/assets/people/moves/record.ts` and drawn by the game's own rig.
  *   env IN=a.json,b.json [WHO=surfer1,surfer2] [RATE=60] [EXTRA=1] node skin.mjs > rows.jsonl     then: node skin.mjs read today.jsonl living.jsonl
- * One line a ride and surfer. `deep`: by phase and part the deepest point under the drawn deck, cm (hull and pad at each point's own place across it; below 0: over it). `step`: by phase the joint that
+ * One line a ride and surfer. `deep`: by phase and part the deepest point under the drawn deck, cm (hull and pad at each point's own place across it; below 0: over it); `clothes`: shorts and shirt. `step`: by phase the joint that
  * goes furthest in one picture on the board, cm; `jerk`: by phase the largest change of a joint's way in the world from one picture to the next, cm, and which joint, when.
  */
 import { readFileSync } from 'node:fs';
@@ -49,7 +49,7 @@ function skinOf(bytes: Buffer): Skin {
         V.push(p[3 * i], p[3 * i + 1], p[3 * i + 2]);
         let best = 0; const sum = w[4 * i] + w[4 * i + 1] + w[4 * i + 2] + w[4 * i + 3];
         for (let k = 0; k < 4; k += 1) { J.push(j[4 * i + k]); W.push(w[4 * i + k] / sum); if (w[4 * i + k] > w[4 * i + best]) best = k; }
-        part.push(PART(names[j[4 * i + best]]));
+        part.push(node.name === 'LOD0' ? PART(names[j[4 * i + best]]) : 'clothes');
       }
     }
   }
@@ -123,7 +123,7 @@ function read(files: string[]): void {
   const kinds = [...new Set(sets.flat().flatMap((r) => Object.keys(r.jerk)))];
   console.log(`middle / worst (rides x surfers): ${names.join(' | ')}`);
   for (const kind of kinds) {
-    for (const part of ['belly', 'thighs', 'chest', 'shins', 'feet', 'hands', 'arms', 'head']) if (sets.some((s) => s.some((r) => r.deep[kind]?.[part] !== undefined))) console.log(`${kind} ${part} under the deck, cm: ${tell((r) => r.deep[kind]?.[part])}`);
+    for (const part of ['belly', 'thighs', 'clothes', 'chest', 'shins', 'feet', 'hands', 'arms', 'head']) if (sets.some((s) => s.some((r) => r.deep[kind]?.[part] !== undefined))) console.log(`${kind} ${part} under the deck, cm: ${tell((r) => r.deep[kind]?.[part])}`);
     console.log(`${kind} step, cm: ${tell((r) => r.step[kind]?.[0])}`); console.log(`${kind} jerk, cm: ${tell((r) => r.jerk[kind]?.[0])}`);
     for (const [i, rows] of sets.entries()) { const top = rows.filter((r) => r.jerk[kind]).sort((a, b) => b.jerk[kind][0] - a.jerk[kind][0]).slice(0, 3); console.log(`    ${names[i]} worst: ${top.map((r) => `${r.jerk[kind][0]} ${r.jerk[kind][1]} at ${r.jerk[kind][2]} ${r.file} ${r.who}`).join('; ')}`); }
   }

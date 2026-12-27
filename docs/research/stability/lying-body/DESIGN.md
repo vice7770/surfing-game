@@ -1340,6 +1340,8 @@ The three-way difference `e150d832e..6ebf35b92` of `src`, `scripts` and this fol
 
 The switch is off by default and off in online rooms. The tests of this body ride with today's switches now (`standRise=path`, `climbWater=board`, `fallUp=on`, `fallBody=muscles`), and `ownRise.rig.test.ts` also draws the five new surfers, both stances, with the round back and the older one.
 
+**With the switch off nothing changed.** 48 rides on Big 3 (four periods, 19:26 to 19:50 UTC, bench, today's 70 switches) are the same to the bit as in `931d03d41`: the board, the seven parts of the body and the swimmer at every step, from paddling in to 5 s after the stand or to 14 s after a fall. 20 of them fall, climb on again and dive.
+
 ### The count on today's game: rows, lines and seas, before the first ride
 
 *27 December, 19:22 UTC. No sea named here has been ridden with this body, and nothing of the joined code has been ridden with the switch on.*

@@ -112,10 +112,11 @@ export const OWN = {
    */
   knees: { over: 0.06, off: 0.3, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.68, there: 0.9, stands: { from: 0.4, by: 0.9 }, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
   /**
-   * The skin before the hips' joint is 11 to 13 cm thick on the five surfers, and that body's hips come down to 8 cm over the deck as the hands press: the drawn trunk rests on the deck with `hips` m under the joint, eased over
+   * The skin before the hips' joint is 11 to 14 cm thick on the surfers, 13 to 15 with the new ones' shorts and shirts, and that body's hips come down to 8 cm over the deck as the hands press: the drawn trunk rests on the deck with
+   * `hips` m under the joint (the thighs lie 1 to 2 cm in it, the belly's skin 2 to 3 over it with the clothes between), eased over
    * `band`, and comes there from how it lay over the first `in` s. Higher up it is where that body has it.
    */
-  rests: { hips: 0.12, band: 0.01, in: 0.1 },
+  rests: { hips: 0.15, band: 0.01, in: 0.1 },
   /** Its feet pass lower under those hips, up to `lift` m over their straight way, the toes up sooner to clear the deck (as `GET_UP.feet`). */
   feet: { lift: { rear: 0.14, front: 0.08 }, from: 0.04, by: 0.52 },
   /** The elbows turn from behind the arms to `out` of the way out to the sides (`up` for each 1 out), from `from` to `by`, and back from `back` to `there`, s: the front knee comes through beside them. */

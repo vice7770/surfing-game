@@ -166,7 +166,8 @@ describe.each(BACKS.flatMap((back) => SLOPES.map(([x, z]) => [x, z, back] as con
     }
   });
   it('the hips are that body\'s while its hands are down, until they come forward for the front knee', () => {
-    for (const p of during(HANDS_RISE.down + 0.05, OWN.frontKnee.hips.from)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
+    // But for the skin and the clothes before the joint: that body's hips come down to 7 cm over the deck, the drawn ones to `OWN.rests.hips`.
+    for (const p of during(HANDS_RISE.down + 0.05, OWN.frontKnee.hips.from)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.08);
     // Later the drawing goes over to the stand's own hips, with or without the front knee's way.
     for (const p of during(OWN.frontKnee.hips.from, left + 0.3)) {
       expect(Math.abs(p.hips.x - p.own.hips.x), `across ${p.t}`).toBeLessThan(0.075);
