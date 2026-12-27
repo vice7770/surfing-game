@@ -411,3 +411,10 @@ Known before: the +11 turn landed in the small try of its search (nose 62 at 0.6
 - **Then nearer to what the game gives:** the landed ride with 7.0 and with 6.2 m/s, and with -25 degrees, first with the same numbers, then with a search of about 400 rides each. Asked is how fast it gets worse; nothing has to be met.
 
 **A change of the search, not of the lines (27 December, 16:34 UTC).** The first seed with the rule on didn't land the -14 turn (5,528 rides: 0.82 s, 45 below after 0.37 s). It isn't thrown by its balance: the feet carry nothing from 0.3 s after the highest nose on, the body's middle still rises with 0.8 m/s there, and the game lets go because surfer and board are apart too long. Meanwhile a wish of the search pulls the legs folded from 0.3 to 0.5 s after the highest nose, which takes the feet off a board that falls away. So the next search with the rule on, with the second seed, leaves out that one wish and wishes for weight on the feet in its place, 0.4 of it or more from 0.2 to 0.7 s after the highest nose, and begins with 800 rides for the turn. What counts as landed stays as written.
+
+### From the ride that lands toward the way our surfers come (order 26, step 3b; 27 December, 16:49 UTC, before the first ride of it)
+
+With the rule lifted the -14 turn doesn't land either (one seed, 6,058 rides: 0.73 s, the same flight). So beside the second seed with the changed wish the other way round is tried: from the landed +11 turn (rule lifted) in steps of 5 degrees to +6, +1, -4, -9 and -14, the speed as it is, each step from the numbers of the step before, first with those numbers as they are, then with 600 rides. The walk ends at the first step that doesn't stand 2 s.
+
+- Of each step the same is told as of the landings, against the same lines; the height is wished for, not asked.
+- **The question of how fast it gets worse** nearer to what the game gives (7.0 and 6.2 m/s; -25 degrees) is asked of the ride that lands at -14, or, if none does, of the last step that stands. Then that is said in the table.
