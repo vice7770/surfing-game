@@ -14,7 +14,11 @@ A plain hand rides from the usual start, comes back to the wall after a second l
 
 - **What an entry must bring:** the surfer upright (deck under 15 degrees) 4 to 5 m before the crest, on the piece of wall that stands at 60 degrees or more, and a crest that comes at them slowly enough: the push that is needed (`budget`, README) 0.46 s or less. A to D fail one of the three.
 - **The control is exact:** the kept piece gives the ride in the running sea to 0.000000 cm until the fall, for every entry kept so far.
-- **Not known yet:** whether any of the rides holds in the running sea, with the surfer's push on the water, or without the bench's own readings (`reads`). `TAKE` in `chainKeep.ts` is written for that and has never been run on a found ride.
+- **Where the snap stands (27 December, 21:29 UTC, nothing runs):** entry G (Big 2, wave 6, hand `f-0-56-b>6.4-l-50`) has the whole turn by the feet, `G2-all`, line 27 of `rides/real.jsonl` counted from 0: nose 61 at 0.46 of the wall, 45 below after 0.32 s (0.40 passes, 0.35 is the goal), push 1.55, body up 2.6 m/s, body dry. It does not land: it stands 0.77 s. Second beginning: line 22, 54 degrees at 0.42, 0.33 s.
+- **Why it doesn't land:** the turn begins while the body still climbs at full speed (2.4 m/s 0.2 s after the highest nose, the rides that stood 0.2 to 1.1), so the board leaves the water 0.2 s after the highest nose and the feet have nothing to stand on; the balance is good until then. 3,400 rides that changed the landing changed nothing. **The next step is in how the turn begins** (proposal at the end of LINE.md), and waits for the coordinator.
+- **The snap needs three of the bench's readings,** `swingAxis`, `bodyRead: 'board'` and one of `rollRead` and `ankleRead` (`"reads": "axis body roll"` in a job), and the rule for Compress let go lifted (`free`: 1). None of it is in the game. `bodyBank` and the fourth aren't to be added "to be safe".
+- **F brings no turn** (1,786 rides): the crest comes at its surfer with 6 to 7.5 m/s. E has three low turns from first rides alone, never searched.
+- **Not known yet:** whether a found ride holds in the running sea, with the surfer's push on the water, or without the readings. `TAKE` in `chainKeep.ts` is written for that and has never been run on a found ride. Steps 3 and 4 of the order (the film, the other starts) wait for a landing.
 
 **How to go on.** All of it needs today's game, which this branch doesn't have: make a folder with a copy of today's game (`main`), copy this branch's `docs/research/stability/wall-turn/*.ts` over it, build there with `rolldown`, and never push that folder.
 
@@ -30,6 +34,9 @@ KEEPWAVE=<id> FROM=-0.7 TO=0.7 EVERY=0.05 node physics.mjs <name>=<jsonl>:<line>
 TAKE=<jsonl>:<line> MYWAVE=6 HAND=... AFTER=... KEEP=... node chainKeep.mjs
 ```
 
+- More in a job for `into.mjs`: `starts` (beginnings as [tick, donor, ahead, slow]); `begin` with `only` (ride, tell and return), with `later` ([[s before the highest nose, s to wait]]) and with `held` ([s] the last numbers go on); `reads` in words. A line of a `.jsonl` is counted from 0, the job at its top not counted.
+- `TENTHS=1` (or `0.05`) with `physics.mjs`: the balance left, the board over the water, the load and the feet's slide from the highest nose to the fall. `TO` must lie after the fall, `FROM` at 0.3 or less.
+- `faster.mjs` tells beside the lines what the clips are read for: leaves the bottom, push from the lowest hips to the quickest rise, share of the climb done at the highest nose, highest after it.
 - A hand's second push begins one tick or two later than in the coordinator's rides of the same name; `6.78` here is their `6.8`.
 - `OUT` is read by `into.mjs` and by `physics.mjs`: I lost A's two found rides that way.
 - `rides/real.jsonl`: every ride of order 28 with its body's numbers, `jobs/real-*.json` its jobs. The kept seas are not in the repository.

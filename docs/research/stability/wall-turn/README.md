@@ -760,6 +760,55 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 - **The hand-back of the body to the game at 1.05 s** isn't why the landing falls: with the numbers held up to 1 s longer it falls at the same moment.
 - **Waiting with the nose up** (36 rides, the numbers from just before the highest nose on 0.05 to 0.30 s later) costs no quickness and brings the nose to 54 degrees at 0.42 of the wall at best. **A slower, earlier way up** (30 rides) never turns: numbers this finely tuned can't simply be stretched.
 
+**G's last search: the whole snap by the feet at half the height, and still no landing** (4,200 rides, 20:40 to 21:24 UTC on 27 December; `swingAxis`, `bodyRead` and `rollRead` on, rule off; begun from the 54 degrees at 0.42 of the wall above). The rides are lines 23 to 27 of `rides/real.jsonl`, counted from 0; `G2-all` is the last one. Bench, kept piece, no table, no push of the surfer on the water, one wave.
+
+| | lines | clips | `G2-turn`, after 800 rides | `G2-all`, after 4,200 |
+| --- | --: | --: | --: | --: |
+| highest nose, deg | 58 or more | 61 | 57 | **61** |
+| at this share of the wall | 0.75 or more | 0.44 to 0.97 | 0.42 | 0.46, missed |
+| 45 below after, s | 0.40 passes, 0.35 the goal | 0.28 (57 turns: 0.40) | 0.33 | **0.32** |
+| push before the top, body weights | 1.6 or more | 1.59 | 1.46 | 1.55, missed by 0.05 |
+| the same by the clips' measure (lowest hips to quickest rise) | told | 1.45 | 1.20 | 1.20 |
+| push through the turn, body weights x s | told | - | 0.56 | 0.54 |
+| quickest rise, m/s | 2.2 or more | 2.96 | 2.6 | **2.6** |
+| lowest point to highest nose, s | 0.9 or less | 0.69 | 1.18 | 1.20, missed |
+| leaves the bottom before the highest nose, s | told | 0.42 | 0.33 | 0.33 |
+| share of the climb done at the highest nose | told | 0.62 | 0.33 | 0.34 |
+| the body is highest after it, s | told | 0.4 | 0.58 | 0.58 |
+| feet under half of the weight, s | told | 0.25 | 0.58 | 0.58 |
+| middle and chest in the water, tail | dry; in it | - | dry by 0.02 m; in it | dry by 0.02 m; in it |
+| stands, s | 2 or more | - | 0.78 | 0.77, missed |
+| what ends it | | | the posture, in the air | the posture, in the air |
+
+- **Nose, quickness and rise are there, made by the feet from a plain hand's entry.** Height, landing and the time from the lowest point aren't. The 3,400 rides that looked for a landing changed nothing about it: 0.78 s before them, 0.77 s after.
+- **The board leaves the water first; the balance goes after it.** `G2-all` from the highest nose to the fall (`TENTHS=1` in `physics.ts`):
+
+| s from the highest nose | balance left | board's middle over the water, m | on the feet, body weights | feet sideways against the body's middle, m/s (+ out from under it) | body up, m/s |
+| --: | --: | --: | --: | --: | --: |
+| 0.0 | 0.41 | -0.10 | 1.68 | -0.1 | 2.6 |
+| 0.1 | 0.49 | -0.11 | 1.26 | -1.0 | 2.6 |
+| 0.2 | 0.25 | 0.05 | 1.36 | -0.4 | 2.4 |
+| 0.3 | 0.60 | 0.29 | 0.86 | 0.9 | 1.9 |
+| 0.4 | 0.59 | 0.44 | 0.52 | -0.4 | 1.4 |
+| 0.5 | 0.00 | 0.49 | 0.18 | -1.8 | 0.8 |
+| 0.6 | 0.00 | 0.49 | 0.00 | 2.5 | -0.1 |
+| 0.7 | 0.00 | 0.38 | 0.02 | 2.9 | -1.1 |
+
+  The board's height is told straight down to the water; the wall stands at about 58 degrees there, so square to it 0.49 m is about 0.26 m. The balance figure is the least of three (the body beside the feet, the grip, the knees), and with nothing on the feet there is no grip: its 0 from 0.5 s on says "in the air". From 0.5 to 0.77 s the body falls freely (9.35 m/s2), and the surfer is given up before the board is back on the water.
+- **`G2-turn` and the 54 degrees at 0.42 say the same; the older landing ride says the other thing.** `Goff-lands` (39 degrees at 0.29) has 0.02 and 0.00 of its balance left at 0.4 and 0.5 s, comes back onto the water and loses its feet sideways at 1.1 s with 1.5 body weights on them; there the balance goes first. So the two cures belong to two different rides, and for the snap it is the water under the feet.
+- **Why the board leaves it: the turn comes while the body still climbs at full speed.** Against the four rides that stood (their stored readings, other wave, Big 1 wave 7):
+
+| | body up at the highest nose, m/s | 0.2 s after it | highest after, s | on the feet at 0.5 s, body weights |
+| --- | --: | --: | --: | --: |
+| `land0` | 1.8 | 0.9 | 0.4 | 0.72 |
+| `eown-lands` | 1.7 | 0.4 | 0.25 | 1.13 |
+| `mon2` | 2.1 | 1.1 | 0.35 | 0.31 |
+| `r2` | 1.4 | 0.2 | 0.2 | 0.94 |
+| `G2-all` | 2.6 | 2.4 | 0.58 | 0.18 |
+
+  In all five the feet go light for a moment; the four carry weight again after 0.5 to 0.6 s. `G2-all` keeps nearly all of its climb through the first 0.2 s of the turn and is thrown off the wall. That is the same thing as "a third of the climb done at the highest nose, the clips 0.62". Four rides on one wave against one on another: a strong hint, not a proof.
+- **So the cure lies in how the turn begins, not in the numbers after it:** at the highest nose the quickest rise has to be behind the body. As a wish of the turn stage that would be a body going up at no more than about 1.1 m/s 0.2 s after the highest nose. Not tried.
+
 **F's search ended after its turn stage** (1,786 rides, 20:47 UTC): no turn. The best ride has the nose at 14 degrees at 0.20 of the wall, never comes 45 below, the middle is 0.46 m in the water, the feet carry nothing through it (0.03 body weights x s), and it goes over the crest at 1.13 s. Its cost stayed at 907, G's stood at 85 after the same stage. By the line written before it the 2,800 rides for a landing were left out. An upright surfer alone is not enough: the crest comes at F's with 6 to 7.5 m/s, at G's with 3.4 to 5.
 
 **The rule for the whole ride:** come up out of the low turn before the wall arrives, with the deck under 15 degrees at 4 to 5 m before the crest. The clips' surfers do it too (the coordinator's reading).

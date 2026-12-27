@@ -520,3 +520,14 @@ After a SECOND low turn the surfer comes back to the foot of today's steep wall 
 - **A ride that lands is told at once, whatever its height.** The turn with 54 degrees at 0.42 of the wall is kept as a second beginning.
 - **Of the best ride of G's search one table is told:** in tenths of a second from the highest nose to the fall what the balance has left, the board's middle over the water, the load on the feet and the feet's sideways speed against the body's middle. It decides between two cures: too much speed taken into the touchdown (then the turn is to change), or the board leaving the water under the feet (then the landing is). `TENTHS=1` in `physics.ts`.
 - **G's search and F's turn stage are the last rides of tonight.** F's 2,800 landing rides stay out if the turn stage brings no turn.
+
+**What the last search said (27 December, 21:29 UTC; nothing rides any more until the coordinator says so).**
+
+- **G's search is over** (4,200 rides). The best ride, `G2-all`: nose 61 at 0.46 of the wall, 45 below after 0.32 s, push 1.55, body up at 2.6 m/s, dry, tail in the water, stands 0.77 s. Kept of the lines: nose, quickness (the goal of 0.35 s too), rise. Missed: height, push (by 0.05), 2 s standing, 0.9 s from the lowest point (1.20 s). No ride landed, so nothing was told ahead of time.
+- **The table decides for the water under the feet, not for the balance:** the board is off the water from 0.2 s on, 0.44 m over it at 0.4 s with 0.59 of the balance left; the balance goes when the feet carry nothing, from 0.45 s on. The older landing ride (39 degrees at 0.29) says the opposite, its balance goes first; it isn't a snap.
+- **The cause lies before the landing:** the body still goes up at 2.4 m/s 0.2 s after the highest nose, in the four rides that stood at 0.2 to 1.1 m/s.
+- **F's search ended after its turn stage,** as written above.
+- **Not ridden:** `G2-all` with the legs' rule on, with other readings, in the running sea, with the surfer's push on the water, from other starts. None of it means anything before a ride lands.
+
+**The next line, a proposal, not begun:** the turn stage from `G2-all` (or the 54 degrees at 0.42) with one wish more, the body going up at no more than 1.1 m/s 0.2 s after the highest nose, and with at least half of its climb done at the highest nose. It is told after 800 rides: both kept with 45 below within 0.40 s, or the way is closed for this entry.
+
