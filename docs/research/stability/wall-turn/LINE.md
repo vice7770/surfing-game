@@ -374,3 +374,10 @@ Written before any result of the direction searches was read; the three faster r
 
 - The step that wished for weight on the feet at the top is gone. In its place the push before the top is wished for from the first step on: 1.6 body weights upward at each tick from 0.4 to 0.2 s before the highest nose. Two steps are left: the turn with that push, then that and the landing.
 - The surfer comes in at the wall's foot at least 0.5 s before the highest nose, as real ones do. In the small tries the best place was so far up that the highest nose came 0.25 s after it, which leaves no time to push the legs long.
+
+**Corrected once more (27 December, 14:49 UTC, the coordinator's word; nothing of the searches begun at 14:47 had been read, and they were stopped after two minutes):** the bench's push tick by tick is not what is read off a clip. Read the same way, a curve through 0.18 s to both sides, `r2` has 1.31 and `fast1` 1.30 for the body's middle, 1.42 and 1.40 tick by tick, 1.19 and 1.22 for hips and head; clips 53 and 55 have 1.68 and 1.71 for hips and head. So 1.5 tick by tick was nearly met already.
+
+- **The line for the push before the top:** 1.6 body weights or more for the body's middle, read through the curve, in the mean from 0.4 to 0.2 s before the highest nose. The mean tick by tick is told beside it. Hips and head of the drawn body, where they can be told of a finished ride: 1.5 or more.
+- **The wish of the searches** is 2.0 at each tick there, for every search from now on.
+- The way up (0.9 s or less from the lowest point to the highest nose) and the quick climb (2.2 m/s for the body's middle) stay.
+- If the legs' or the feet's own limits stop the push below that, the limit that holds it is told: the legs' force, their speed, the length left at the wall's foot, or the feet's grip. No limit is widened.

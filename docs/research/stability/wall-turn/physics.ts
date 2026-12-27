@@ -38,6 +38,10 @@ export function change(ticks: Tick[], from: number, to: number): { s: number; al
 }
 /** What the feet push with between two moments, in the mean, body weights: up, along the wave and to the beach. */
 export function pushed(ticks: Tick[], from: number, to: number): number[] { const some = ticks.filter((x) => x.t >= from - 1e-6 && x.t <= to + 1e-6); return [0, 1, 2].map((i) => some.reduce((a, x) => a + x.push[i], 0) / Math.max(1, some.length)); }
+/** The upward push as it is read off a clip, body weights: the body's middle's own height through a parabola over 0.18 s to both sides of each tick, in the mean between two moments. */
+export function readUp(ticks: Tick[], from: number, to: number): number {
+  let sum = 0, n = 0; for (const x of ticks) if (x.t >= from - 1e-6 && x.t <= to + 1e-6) { const a = ticks.filter((y) => Math.abs(y.t - x.t) <= 0.18 + 1e-6), u = a.map((y) => y.t - a.reduce((q, z) => q + z.t, 0) / a.length), m = a.length, s2 = u.reduce((q, v) => q + v * v, 0), s4 = u.reduce((q, v) => q + v ** 4, 0), h = a.reduce((q, y) => q + y.over, 0), hh = a.reduce((q, y, i) => q + y.over * u[i] * u[i], 0); sum += 1 + (2 * (m * hh - s2 * h)) / (m * s4 - s2 * s2) / G; n += 1; } return sum / Math.max(1, n);
+}
 /** How it falls while the feet carry less than `least` of its weight, in the longest such stretch from 0.1 s before the highest nose on: the mean change of its speed upward, m/s2, and how far the way it goes is off a thrown thing's, m. */
 export function falls(ticks: Tick[], until: number, least = 0.2): { from: number; to: number; a: number; load: number; off: number; dropped: number } | undefined {
   let best: [number, number] | undefined, a = -1; const end = ticks.findIndex((x) => x.t > until), n = end < 0 ? ticks.length : end; for (let k = 0; k <= n; k += 1) { const light = k < n && ticks[k].t > -0.1 && ticks[k].load < least; if (light && a < 0) a = k; if (!light && a >= 0) { if (!best || k - a > best[1] - best[0]) best = [a, k]; a = -1; } }
