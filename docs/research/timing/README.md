@@ -22,10 +22,10 @@ Every wave the surfer catches is ridden once by each hand of `scripts/timing-han
 ## The rules
 
 - The moments are the ones of [PROTOCOL.md](PROTOCOL.md). How each is found in a ride's numbers stands in one line beside its name in `scripts/timing-moments.ts` (`HOW`), with every threshold in `RULES`. Changing one changes the measure: the known rides' test then fails, and older reports can't be compared.
-- A moment that isn't there is `null` with a word why, and the table says how many rides or clips each number stands on. Nothing is filled in.
+- A moment that isn't there is `null` with a word why, and the table says how many rides or clips each number stands on. Nothing is filled in. So a nose that was still coming up as the surfer fell has no highest point, and nothing is timed to it.
 - Speed and push are the same for clips and rides: the body's middle (0.6 hips, 0.4 head), up and down only, a curve through 0.1 s (speed) or 0.18 s (push) on both sides. The feet's push upward in body weights is 1 + the upward acceleration / g. What the feet carry in all directions, the water's own speed and the way toward the beach are under "Only our rides can tell": no clip from the beach shows them.
 - The middle of the clips is the middle of each clip's own middle, so that a clip with four turns doesn't outvote three with one.
-- From above, a turn is every swing of the nose of 30 degrees or more, as a sensor on a board counts them. The low turn ends where the nose stops coming round toward the wave. The paper behind the sensors' numbers marks the change where the board goes over from one edge to the other; in the two known rides that lies 0.5 s after it and 0.3 s before it (`rollLate`), so the seconds of the two turns depend on the split. The degrees are the most any split can give: with another one ours would only be smaller.
+- From above, a turn is every swing of the nose of 30 degrees or more, as a sensor on a board counts them. Only finished turns are counted; how many a fall cut off, and how far those had come, stands beside them. The gaps are chosen from how far and how fast (degrees a second), never from a turn's seconds alone: one that stops early is short, not quick. The low turn ends where the nose stops coming round toward the wave. The paper behind the sensors' numbers marks the change where the board goes over from one edge to the other; in the two known rides that lies 0.5 s after it and 0.3 s before it (`rollLate`), so the seconds of the two turns depend on the split. The degrees are the most any split can give: with another one ours would only be smaller.
 
 ## The real side
 
@@ -44,7 +44,9 @@ How much each clip is slowed is in its file with the reason: 52 runs in real tim
 - The first water thrown at the top (`W1`): the rides store no spray.
 - The hands and feet of standing up (`P1` to `P6`): in the game they are the drawing's fixed times, the same on every wave.
 - The hips are the riding body's, not the drawn one's: what only the drawing adds isn't here.
-- A turn at the top counts from a climb of 0.4 m with the nose 20 degrees up. Below that it is told only as "how high the nose got".
+- A turn at the top counts from a climb of 0.4 m with the nose 20 degrees up, once the body has left the bottom. Below that it is told only as "how high the nose got".
+- Some of our times are set, not ridden: the pump's rhythm is the hand's, and how long a turn is held is the hand's too. The report says so where it matters.
+- The line from the feet in a clip stands on two turns; PROTOCOL.md, section 5, says how sure it is.
 - The nose has no angle from the beach while the board points at the camera (`seen`): then a moment is missing, not guessed.
 - A clip's angles are the picture's. A camera from the side or above changes them, and with them the moments at a fixed angle (`B2`, `B3`, `T2` to `T5`).
 
