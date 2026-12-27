@@ -3409,6 +3409,21 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      nose of 50, push 1.73, up 2.8 m/s, but over the crest at 1.98 s. Not a snap yet. F and G are searched now.
    - **Medium waves** have the same corner, but only 2 of the 5 that could be followed to it pass 45 degrees for longer than a
      moment (one 55 or more for 1.8 s, one 47 to 55 for 4 s).
+55. **Every video: its moves, the water, the speed and the force; and the splash of the snap** (the owner, 2026-12-27, between about 19:19 and 19:29 UTC, direct in the orchestration's session; cards `every-video` and `snap-splash`). Three orders: "also, I like the snap analysis direction. Can you also
+    follow that and apply the same for the water from the splash of the snap. The video of our snap doesnt have splash. Is it possible for you to work at the same time as the other agent to improve the splash engine for this"; "add to each video also the analytics of water dynamic mapped to the
+    move/trick made and the speed and force"; "I want you to go to every single previous video and map what i requested from you and give a statistics like you did for snap".
+   - **What follows:** all 55 clips of the register (number 4 was never filed) are read by the time map's rules (item 54), and each move also gets its water: first water, closed wall, highest, last new water, half broken, down, and what stays on the wave; height and length every tenth of a second;
+     where and how fast it leaves the board. Speed and push come from the tracks, by one program for clips and game. In the end one table for each kind of move, with the number of examples, the middle value and the range, and our game beside it. Clips 52 to 55 are read first, their snaps twice by
+     readers who don't know each other's numbers; the other 50 follow, about four clips a reader (Sonnet).
+   - **Why the film of our snap shows no splash** (19:27 UTC; the stored snaps replayed on their kept sea, the hull read every step; seconds from the highest nose). `fast1`, the filmed one, leaves the water: 26 kg thrown on the way in and up (-0.7 to -0.05 s), 2.1 kg in the turn itself (-0.05 to
+     0.4 s), the board 45 cm over the water at 0.2 s, nothing on the feet from 0.3 s. The landed test snaps stay in it (`land0`: the tail 14 to 45 cm deep, sliding sideways with 2.3 to 4.4 m/s, 1.0 to 1.4 body weights on the feet) and still throw only 0.5 to 2.6 kg in the turn. **That is the
+     engine's gap:** `hullSpraySheets` gives a jet only at a slice of the hull whose waterline crosses the bottom, one edge under and the other out; in the turn both edges of the tail are under. The splash carries about 4 % of the push there.
+   - **The feet's push times its seconds in the turn** (-0.05 to 0.4 s, body weights times seconds): `land0` 0.46, `land1` 0.43, `mon2` 0.35, `eown` 0.17, `r2` 0.14, `fast1` 0.11. A snap that is light in the turn has nothing to throw water with. Not a line for the snap yet; it waits for the clips.
+   - **Order 30** (branch `claude/snap-splash`, begun at 19:29 UTC, Opus 5.6 at xhigh, beside the snap's own builder): the program for the water, the speed and the force; then the law of an edge that lies under the water and is pushed sideways, behind a switch that is off (`?snapSplash=on`), the
+     ride the same to the bit; then a film for the owner. Nothing goes into the game before they have seen it.
+   - **First numbers from the clips** (19:32 UTC). Clip 52, the snap at 7.05 s, two readers apart: first water 0.06 s before the highest nose (both), closed 0.06 s after it (both), last new water 0.56 and 0.54 s, 1.4 and 1.5 m high at a quarter second, highest 1.8 and 2.4 m: the seconds hold, the
+     greatest height only to half a metre. Its three other turns at the top (one reader): first water 0.02, 0.15 and 0.15 s after the highest nose, over the head each time (1.7 to 2.6 m and more), all down after 0.98 to 1.4 s. Clip 53 (one reader): first water with the highest nose, closed 0.02 s
+     later, last new water 0.46 s, the rim's tips going up at 5 to 9 m/s.
 
 ## Surfer track — where it actually is
 
