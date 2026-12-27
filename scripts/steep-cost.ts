@@ -10,8 +10,9 @@
  * `cost`: surfers are put on the wall as the page's stand-in is (`stand.mjs`), four a second, at three heights and three distances from the white, and ride
  * and lie in the water after a fall with every place worked out (`steepCell` 0), so that the questions are the same whatever the cheap way does. After each step
  * its questions are asked again, with the game's cells and with every place worked out: the fastest of `--again` times, each as in a new step. Nobody pushes the
- * water. Each step is told by what the board met there: two waves (half of its places on the wall or more), the shoulder (a tenth or more of them close to it or
- * where the contact turns, by the answers with every place worked out), or the open wall.
+ * water. Each step is told by what the board met there: two waves (half of its places on the wall or more), the shoulder (a tenth or more of them at the wall's
+ * round shoulder and less than 14 cm over the water, by the answers with every place worked out), or the open wall; `one wave` is the last two together.
+ * `rides`: `--every` steps from one start to the next, `--shift` mm: instead both rides exact, one put that much further in, for how much a ride makes of a small thing; `--list 1`.
  * The hashes hold every number of every answer: two builds that print the same ones gave the same digits.
  */
 import './stability-location';
@@ -22,7 +23,7 @@ import { configAt } from './m1-cpu-drive';
 import type { SwellSize } from '../src/game/SurfConditions';
 import { PhysicalSurfWater, STEEP_CELL } from '../src/physics/PhysicalSurfWater';
 import { RideSession } from '../src/physics/RideSession';
-import { SteepPatch, emptyTouch } from '../src/physics/SteepPatch';
+import { SteepPatch, emptyTouch, type SteepTouch } from '../src/physics/SteepPatch';
 import { createWaterSample, type WaterSample } from '../src/physics/SurfWater';
 import { SurfZoneSimulation } from '../src/wave/SurfZoneSimulation';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, emptyLane, steepFoot, steepPlace } from '../src/wave/steepMap';
@@ -141,6 +142,9 @@ const NUMBERS = ['surfaceY', 'stillDepth', 'waterDepth', 'bedY', 'slopeX', 'slop
 const KINDS = ['two waves', 'the shoulder', 'the open wall'] as const;
 type Kind = (typeof KINDS)[number];
 
+/** How deep under the surface a place lies, m, square to it: under the wave that holds the body there. */
+const under = (touch: SteepTouch): number => (touch.stacked ? touch.share * touch.deep + (1 - touch.share) * under(touch.rear!) : touch.deep);
+
 interface Question { x: number; y: number; z: number; time: number; felt: boolean; reach: number }
 interface Row { kind: Kind; fallen: boolean; asked: number; wall: number; cells: number; carried: number; two: number; round: number; more: number; ms: number; sea: number; exact: number; deep: number; turned: number; faster: number }
 
@@ -178,7 +182,7 @@ async function cost(): Promise<void> {
   const look = (fallen: boolean): Row => {
     const size = fallen ? STEEP_CELL.fallen : STEEP_CELL.riding;
     const row: Row = { kind: 'the open wall', fallen, asked: questions.length, wall: 0, cells: 0, carried: 0, two: 0, round: 0, more: 0, ms: 0, sea: 0, exact: 0, deep: 0, turned: 0, faster: 0 };
-    const stacks: boolean[] = [];
+    const stacks: boolean[] = [], depths: number[] = [];
     // Counted once, not timed: what each place met and how it was answered.
     let close = 0;
     ask(size, (q, into) => {
@@ -187,10 +191,11 @@ async function cost(): Promise<void> {
       const calls = worked - before, fresh = water.steepCells.filter((c: Any) => c && c.step === water.steepStep).length > cells || (cells === 0 && calls > 0);
       const met = water.steepPatch ? touch.call(water.steepPatch, q.x, q.y, q.z, q.time, own) : false, stacked = met && own.stacked;
       stacks.push(stacked);
+      depths.push(met ? under(own) : Number.NaN);
       if (!met) return;
       row.wall += 1;
       if (stacked) row.more += 1;
-      else if ((own.turns || own.shoulder) && own.deep > -2 * size) close += 1;
+      else if (own.shoulder && own.deep > -2 * size) close += 1;
       if (fresh) row.cells += 1;
       if (calls > (fresh ? 1 : 0)) { if (stacked) row.two += 1; else row.round += 1; } else if (!fresh) row.carried += 1;
     }, () => scratch);
@@ -198,12 +203,11 @@ async function cost(): Promise<void> {
     ask(size, wall, list(carried));
     ask(0, wall, list(exact));
     for (let n = 0; n < questions.length; n += 1) {
-      const a = carried[n], b = exact[n], { y } = questions[n];
+      const a = carried[n], b = exact[n];
       note(hashes.cells, a); note(hashes.exact, b);
       if (!stacks[n]) note(hashes.one, a);
-      // As the page before measured it: from 10 cm over the water to 60 cm under it.
-      const deep = (b.surfaceY - y) * b.normalY;
-      if (!b.wet || !a.wet || deep < -0.1 || deep > 0.6) continue;
+      // As the page before measured it: from 10 cm over the water to 60 cm under it, square to the surface.
+      if (!b.wet || !a.wet || !(depths[n] >= -0.1) || !(depths[n] <= 0.6)) continue;
       row.deep = Math.max(row.deep, Math.abs(a.surfaceY - b.surfaceY) * b.normalY * 1000);
       row.turned = Math.max(row.turned, Math.acos(Math.min(1, a.normalX * b.normalX + a.normalY * b.normalY + a.normalZ * b.normalZ)) * DEG);
       row.faster = Math.max(row.faster, Math.hypot(a.flowX - b.flowX, a.flowY - b.flowY, a.flowZ - b.flowZ));
@@ -239,7 +243,9 @@ async function cost(): Promise<void> {
   counted.touch = touch;
   // The first steps warm the compiler up: they are in the hashes and the errors, not in the times.
   const cold = Math.min(60, Math.floor(rows.length / 5)), warm = new Set(rows.slice(cold));
-  const groups = KINDS.flatMap((kind) => [false, true].map((fallen) => ({ name: `${kind}, ${fallen ? 'fallen' : 'standing'}`, rows: rows.filter((r) => r.kind === kind && r.fallen === fallen) }))).filter((g) => g.rows.length > 0);
+  const groups = [...KINDS, 'one wave' as const].flatMap((kind) => [false, true].map((fallen) => ({
+    name: `${kind}, ${fallen ? 'fallen' : 'standing'}`, rows: rows.filter((r) => (kind === 'one wave' ? r.kind !== 'two waves' : r.kind === kind) && r.fallen === fallen),
+  }))).filter((g) => g.rows.length > 0);
   console.log(`${size} ${seed}, sea seconds ${FROM} to ${TO}: ${surfers} surfers, ${rows.length} steps with a tenth of the places or more on the wall (the first ${cold} not timed), the fastest of ${again}`);
   const col = (v: number[]) => `${f(mean(v), 0)}`.padStart(9);
   console.log(`${'a step of the sea, in the mean'.padEnd(34)}${['steps', 'asked', 'wall', 'on two', 'cells', 'carried', 'own: two', 'own: round'].map((n) => n.padStart(11)).join('')}`);
@@ -266,7 +272,7 @@ async function rides(): Promise<void> {
   await start();
   const every = Number(option('every') ?? 4), long = Number(option('long') ?? 0.3), shift = Number(option('shift') ?? 0) / 1000;
   const put = starts(); put.next();
-  interface Pair { a: RideSession; b: RideSession; water: Any; at: number; age: number; two: number; round: number; steps: number; off?: number; turned?: number; by?: number[]; most: number; mostTurned: number; fell: string }
+  interface Pair { spot: Spot; a: RideSession; b: RideSession; water: Any; at: number; age: number; two: number; round: number; steps: number; off?: number; turned?: number; by?: number[]; most: number; mostTurned: number; fell: string }
   const pairs: Pair[] = [], spare: Any[] = [], beside = newWater(), hash = createHash('sha256');
   let steps = 0;
   while (seaTime() < TO + long + 0.05) {
@@ -277,7 +283,7 @@ async function rides(): Promise<void> {
       if (spot) {
         const a = new RideSession(config), b = new RideSession(config), water = spare.pop() ?? newWater();
         for (const [session, by] of [[a, shift], [b, 0]] as const) { forget(beside); beside.steepCell = 0; place(session, beside, spot, by); }
-        pairs.push({ a, b, water, at: seaTime(), age: 0, two: 0, round: 0, steps: 0, most: 0, mostTurned: 0, fell: '' });
+        pairs.push({ spot, a, b, water, at: seaTime(), age: 0, two: 0, round: 0, steps: 0, most: 0, mostTurned: 0, fell: '' });
       }
     }
     for (const pair of pairs) {
@@ -291,7 +297,7 @@ async function rides(): Promise<void> {
       pair.most = Math.max(pair.most, away); pair.mostTurned = Math.max(pair.mostTurned, turned);
       const cells = water.steepCells.filter((c: Any) => c && c.step === water.steepStep && c.found), two = cells.filter((c: Any) => c.touch.stacked).length;
       pair.steps += 1;
-      if (!shift && cells.length > 0) { if (two >= 0.5 * cells.length) pair.two += 1; else if (cells.filter((c: Any) => (c.touch.shoulder || c.touch.turns) && c.touch.deep > -2 * STEEP_CELL.riding).length >= 0.1 * cells.length) pair.round += 1; }
+      if (!shift && cells.length > 0) { if (two >= 0.5 * cells.length) pair.two += 1; else if (cells.filter((c: Any) => c.touch.shoulder && c.touch.deep > -2 * STEEP_CELL.riding).length >= 0.1 * cells.length) pair.round += 1; }
       if (Math.abs(pair.age * STEP - 0.3) < 0.5 * STEP) { pair.off = away; pair.turned = turned; pair.by = [p.x - q.x, p.y - q.y, p.z - q.z].map((v) => v * 1000); }
       if (a.phase !== b.phase && !pair.fell) pair.fell = `${a.phase} beside ${b.phase} after ${f(pair.age * STEP)} s`;
       if (pair.age * STEP > long - 0.5 * STEP || (a.phase !== 'standing' && b.phase !== 'standing')) { pair.age = -1; spare.push(water); hash.update(JSON.stringify([q.x, q.y, q.z, b.board.orientation.toArray(), b.board.velocity.toArray()])); }
@@ -301,12 +307,15 @@ async function rides(): Promise<void> {
   const groups: [string, (p: Pair) => boolean][] = shift ? [['all', () => true]] : [['two waves', (p) => p.two >= 0.5 * p.steps], ['the shoulder', (p) => p.two < 0.5 * p.steps && p.round >= 0.3 * p.steps], ['the open wall', (p) => p.two < 0.5 * p.steps && p.round < 0.3 * p.steps]];
   for (const [name, belongs] of groups) {
     const mine = pairs.filter((p) => p.off !== undefined && belongs(p)), three = (v: number[]) => [0.5, 0.9, 1].map((q) => f(quantile(v, q))).join(' / ');
+    const soon = pairs.filter((p) => p.off === undefined && belongs(p));
+    if (soon.length) console.log(`${name.padEnd(16)}${String(soon.length).padStart(4)} starts  fell within 0.3 s, both`);
     if (!mine.length) continue;
     const by = [0, 1, 2].map((i) => { const v = mine.map((p) => p.by![i]), m = mean(v); return `${f(m)} (${f(Math.sqrt(mean(v.map((w) => (w - m) ** 2)) / v.length))})`; });
     console.log(`${name.padEnd(16)}${String(mine.length).padStart(4)} starts  board off ${three(mine.map((p) => p.off!)).padEnd(22)} mm  turned ${three(mine.map((p) => p.turned!)).padEnd(20)} degrees  mean along, up, in ${by.join(', ')} mm  furthest ever ${f(Math.max(...mine.map((p) => p.most)), 1)} mm, ${f(Math.max(...mine.map((p) => p.mostTurned)), 1)} degrees`);
     const fell = mine.filter((p) => p.fell);
     if (fell.length) console.log(`  one stands and the other doesn't: ${fell.map((p) => p.fell).join('; ')}`);
   }
+  if (option('list')) for (const p of pairs) console.log(`  ${f(p.at)} s, slot ${p.spot.slot}, ${f(p.spot.ahead, 1)} m from the white, ${f(p.spot.high)} of the way down from the crest, share ${f(p.spot.share)}, other ${f(p.spot.second)}: ${p.two} of ${p.steps} steps on two waves, ${p.round} at the shoulder; ${p.off === undefined ? `fell after ${f(p.steps * STEP)} s, ${f(p.most)} mm and ${f(p.mostTurned)} degrees off` : `off ${f(p.off)} mm, ${f(p.turned!)} degrees`}`);
   console.log(`hash of the exact rides ${hash.digest('hex').slice(0, 16)}`);
 }
 

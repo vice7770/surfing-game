@@ -146,6 +146,12 @@ export interface SteepTouch {
   /** Whether a wave further out moves the water here too. Then the source is a place on that one's surface, and `rear` is what the body finds of it there. */
   stacked: boolean;
   rear?: SteepTouch;
+  /** How far in the water stands in the sea's own field for each metre along the crest. */
+  besides: number;
+  /** How much of that one's tilt this surface has along the shore, and across it; and how far in the shape moves the same water on the way along the shore, m for each metre. */
+  lentX: number;
+  lentZ: number;
+  shears: number;
 }
 
 /** How `place` found the water of a point: the height straight above it, m; how much of the place is the nearest one's; and as `SteepTouch`. */
@@ -154,7 +160,7 @@ interface Found { straight: number; share: number; turns: boolean; above: number
 export const emptyTouch = (): SteepTouch => ({
   sourceX: 0, sourceZ: 0, share: 0, moved: 0, surfaceY: 0, sourceY: 0, y: 0, z: 0, deep: 0, normalX: 0, normalY: 1, normalZ: 0, moveY: 0, moveZ: 0, square: 0,
   flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, runs: 0, least: 0, bend: 0, energy: 0,
-  upX: 0, upY: 0, upZ: -1, apart: 1, bendUp: 0, bendDown: 0, turns01: 0, alongX: 1, alongY: 0, alongZ: 0, round: 0, twist: 0, squares: 0, flowXs: 0, flowYs: 0, flowZs: 0, above: 0, aside: 0, sourceSlopeX: 0, sourceSlopeZ: 0, sourceRate: 0, turns: false, shoulder: false, stacked: false,
+  upX: 0, upY: 0, upZ: -1, apart: 1, bendUp: 0, bendDown: 0, turns01: 0, alongX: 1, alongY: 0, alongZ: 0, round: 0, twist: 0, squares: 0, flowXs: 0, flowYs: 0, flowZs: 0, above: 0, aside: 0, sourceSlopeX: 0, sourceSlopeZ: 0, sourceRate: 0, turns: false, shoulder: false, stacked: false, besides: 0, lentX: 0, lentZ: 0, shears: 0,
 });
 
 /**
@@ -172,8 +178,18 @@ type Changes = typeof BOTH | typeof ALONG | typeof RISES;
 const HAND = 0.05;
 
 /**
+ * Whether what a point found can be carried on to the places near it (`carryTouch`): not at the wall's round shoulder, nor where the nearest surface goes over from the wall
+ * to the top, but for a point more than `high` m over the water. Of a wave behind only where the body feels it: nothing where the contact is wholly the front one's own.
+ */
+export function carries(touch: SteepTouch, high: number): boolean {
+  if ((touch.turns || touch.shoulder) && touch.deep > -high) return false;
+  return !touch.stacked || touch.share >= 1 || carries(touch.rear!, high);
+}
+
+/**
  * What `touch` found, carried to a place (dx, dy, dz) m and `dt` s on from there: by the wall's tilt, its bend and its movement. Good within a hand's width
- * of it, but not where the contact `turns`. The nearest place itself (`y`, `z`) goes on with the wall and with the way along it.
+ * of it, but not where the contact `turns`. The nearest place itself (`y`, `z`) goes on with the wall and with the way along it. A wave behind goes on by its
+ * own: what the body finds of it at the water that this place's comes from, as deep under it as here.
  */
 export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number, dt: number, out: SteepTouch): void {
   const { share, normalX: nx, normalY: ny, normalZ: nz, upX, upY, upZ, bend, pace, above } = from, inZ = dz - pace * dt;
@@ -199,11 +215,7 @@ export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number,
   out.flowX = from.flowX + q * tx - from.up * upX + is * out.normalX - was * nx + from.flowXs * beside;
   out.flowY = from.flowY + q * ty - from.up * upY + is * out.normalY - was * ny + from.flowYs * beside;
   out.flowZ = from.flowZ + q * tz - from.up * upZ + is * out.normalZ - was * nz + from.flowZs * beside;
-  const apart = up * from.apart + pace * dt;
-  out.stacked = false;
-  out.sourceX = from.sourceX + dx;
-  out.sourceZ = from.sourceZ + apart;
-  out.sourceY = from.sourceY + from.sourceSlopeX * dx + from.sourceSlopeZ * apart + from.sourceRate * dt;
+  out.stacked = from.stacked;
   out.share = share; out.moved = from.moved; out.square = square;
   // Its acceleration as `fill` has it: gravity's part along the wall, and the bend's square to it.
   const there = bend + Math.max(-0.5, Math.min(0.5, up / (2 * HAND))) * (from.bendUp - from.bendDown), curl = q * q * there;
@@ -212,11 +224,47 @@ export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number,
   out.accelZ = -G * ty * tz + curl * out.normalZ;
   out.buoyancy = Math.max(0, out.normalY + curl / G);
   out.bend = there;
+  let apart = up * from.apart + pace * dt;
+  if (from.stacked) apart = carryRear(from, out, dx, dy, inZ, dt, far);
+  out.sourceX = from.sourceX + dx;
+  out.sourceZ = from.sourceZ + apart;
+  out.sourceY = from.sourceY + from.sourceSlopeX * dx + from.sourceSlopeZ * apart + from.sourceRate * dt;
 }
 
-/** A place on the drawn surface with its slopes: along shore (the same water's; and along the crest, `level`), up and down the section, and with time. */
-interface Place { u: number; y: number; z: number; yu: number; zu: number; yx: number; zx: number; levelY: number; levelZ: number; yt: number; zt: number }
-const emptyPlace = (): Place => ({ u: 0, y: 0, z: 0, yu: 0, zu: 1, yx: 0, zx: 0, levelY: 0, levelZ: 0, yt: 0, zt: 0 });
+/**
+ * The wave behind, carried on with the one in front: by the way of the water that the body stands on there, and as deep under it as here. Answers how far in that way
+ * goes, m. A steep face rises two metres in one, so that way must be right to the millimetre: also where the crest lies across the shore, and for a place straight above
+ * the point, which goes with the point along the shore's level and not with the surface.
+ */
+function carryRear(from: SteepTouch, out: SteepTouch, dx: number, dy: number, inZ: number, dt: number, far: number): number {
+  const { normalY: ny, upX, upZ, alongX: ex, alongY: ey, alongZ: ez, above, lentX, lentZ, share } = from, rear = from.rear!, on = (out.rear ??= emptyTouch());
+  const up = (above * (dx * ez - inZ * ex)) / ny + ((1 - above) * far) / Math.max(0.3, 1 + from.bend * from.deep);
+  const beside = (above * (inZ * upX - dx * upZ)) / ny + (1 - above) * (dx * ex + dy * ey + inZ * ez);
+  const apart = up * from.apart + beside * from.besides + from.pace * dt, rises = from.sourceSlopeX * dx + from.sourceSlopeZ * apart + from.sourceRate * dt;
+  const tiltX = -rear.normalX / rear.normalY, tiltZ = -rear.normalZ / rear.normalY, rate = rear.square / rear.normalY;
+  if (lentX > 0) {
+    // This surface's height is partly that one's, and was carried by that one's tilt where it holds the body: here is what it rises by at the water itself.
+    const more = lentX * (rises - tiltX * dx - tiltZ * apart - rate * dt);
+    out.deep += more * ny;
+    out.surfaceY += more * (1 - share + share * ny * ny);
+  }
+  carryTouch(rear, dx, dy + rises - (out.surfaceY - from.surfaceY), apart, dt, on);
+  if (lentX > 0) {
+    // And as that one has turned on the way, and rises faster, so does this one. (`runs`: how fast the water itself goes in under a place that stands still.)
+    const turned = -on.normalZ / on.normalY - tiltZ, slopeZ = lentZ * turned, slopeX = lentX * (-on.normalX / on.normalY - tiltX) - slopeZ * from.shears;
+    const runs = from.pace * (1 + (ex * from.apart - upX * from.besides) / ny), faster = lentX * (on.square / on.normalY - rate + turned * runs);
+    const x = out.normalX - slopeX * out.normalY, z = out.normalZ - slopeZ * out.normalY, size = 1 / Math.sqrt(x * x + out.normalY * out.normalY + z * z);
+    out.square = (out.square + faster * out.normalY) * size;
+    out.normalX = x * size;
+    out.normalY *= size;
+    out.normalZ = z * size;
+  }
+  return apart;
+}
+
+/** A place on the drawn surface with its slopes: along shore (the same water's; and along the crest, `level`, with `levelU` in the sea's own field), up and down the section, and with time. */
+interface Place { u: number; y: number; z: number; yu: number; zu: number; yx: number; zx: number; levelY: number; levelZ: number; levelU: number; yt: number; zt: number }
+const emptyPlace = (): Place => ({ u: 0, y: 0, z: 0, yu: 0, zu: 1, yx: 0, zx: 0, levelY: 0, levelZ: 0, levelU: 0, yt: 0, zt: 0 });
 
 /** Places of the section that a search starts from, as shares of the way: behind the crest, up the face, and ahead of the foot. */
 const START_BACK = [-STEEP_BACK, -6, -3, -1.2, -0.4];
@@ -290,6 +338,7 @@ export class SteepPatch {
   /** What `shift` found, m per m or m/s. */
   private levelY = 0;
   private levelZ = 0;
+  private levelU = 0;
   private changeY = 0;
   private changeZ = 0;
   /** The starting place that `above` came from. */
@@ -496,7 +545,7 @@ export class SteepPatch {
     if (changes !== RISES) {
       this.shift(this.along, w < 1 ? sea.slopeX : 0, out);
       out.yx = this.changeY; out.zx = this.changeZ;
-      out.levelY = this.levelY; out.levelZ = this.levelZ;
+      out.levelY = this.levelY; out.levelZ = this.levelZ; out.levelU = this.levelU;
     }
     if (changes === ALONG) return;
     this.shift(this.rate, w < 1 ? (this.held ? this.held.square / this.held.normalY : sea.rate) : 0, out);
@@ -521,6 +570,7 @@ export class SteepPatch {
     }
     this.levelY = y;
     this.levelZ = by.zc + curve.dz;
+    this.levelU = dz;
     this.changeY = y - dz * at.yu;
     this.changeZ = this.levelZ - dz * at.zu;
   }
@@ -841,6 +891,9 @@ export class SteepPatch {
     const known = this.curve.w < 1;
     if (known) this.source(out);
     out.stacked = this.root.meets && this.hold(x, y, z, u, found, out, here, known);
+    out.lentX = known ? 1 - this.curve.w : 0;
+    out.lentZ = out.lentX / at.zu;
+    out.shears = at.zx;
     out.shoulder = lane.g > 0.02 && u > -0.25 && u < 0.5 * lane.L && at.y > lane.top - 0.1 * (lane.top - lane.low) - 0.15;
     // Square to the surface: across its two tangents, (1, yx, zx) along the shore and (0, yu, zu) toward the beach.
     let nx = at.yu * at.zx - at.zu * at.yx, ny = at.zu, nz = -at.yu;
@@ -888,6 +941,7 @@ export class SteepPatch {
     out.flowZ = c + slide * ez + q * tz + extra * nz;
     out.alongX = ex; out.alongY = ey; out.alongZ = ez;
     if (!here) {
+      out.besides = at.levelU / along;
       // How the water changes that way: with the pace of the wave, the sea's own water at the foot, and the height over it.
       const own = this.along, inAtX = foot.x, inAtZ = foot.z, h0 = 0.2;
       this.flowAt(x + h0, lane.zc + lane.L + h0 * (own.zc + own.L), foot);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
 import { SteepOrder } from '../wave/steepOrder';
-import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
+import { STEEP_CELL } from './PhysicalSurfWater';
+import { STEEP_HALF_PACE, SteepPatch, carries, carryTouch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
 import { createWaterSample } from './SurfWater';
 
 const DEG = 180 / Math.PI;
@@ -427,6 +428,34 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
       }
     }
     expect(stacked).toBeGreaterThan(100);
+  });
+
+  it('are carried on together from one place to those near it: within 1 mm, a third of a degree and 0.06 m/s in 9 of 10', () => {
+    const from = emptyTouch(), exact = emptyTouch(), on = emptyTouch(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
+    let carried = 0;
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch(), feel = felt(sea, patch);
+      for (let n = 0; n < 2500; n += 1) {
+        const x = -14 + (n * 0.618034 % 1) * 12, z = -100 - apart - 8 + (n * 0.754878 % 1) * (apart + 22), t = -(n * 0.56984 % 1) / 60;
+        const y = patch.heightAt(x, z, t) + 0.1 - 0.7 * (n * 0.41421 % 1), [dx, dy, dz] = [0.32472, 0.83929, 0.22074].map((step) => STEEP_CELL.riding * ((n * step % 1) - 0.5)), dt = Math.min(-t, (n * 0.86676 % 1) / 60);
+        if (!patch.touch(x, y, z, t, from) || !from.stacked) continue;
+        if (!carries(from, 2 * STEEP_CELL.riding) || !patch.touch(x + dx, y + dy, z + dz, t + dt, exact) || !exact.stacked) continue;
+        carried += 1;
+        carryTouch(from, dx, dy, dz, dt, on);
+        const is = feel(exact, x + dx, y + dy, z + dz, t + dt), got = feel(on, x + dx, y + dy, z + dz, t + dt), up = Math.cos(is[2] / DEG);
+        deep.push(Math.abs(got[0] - is[0]) * up);
+        turned.push(Math.hypot(got[1] - is[1], got[2] - is[2]));
+        faster.push(Math.hypot(got[3] - is[3], got[4] - is[4], got[5] - is[5]));
+      }
+    }
+    const most = (v: number[], q: number): number => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
+    expect(carried).toBeGreaterThan(2000);
+    expect(most(deep, 0.9)).toBeLessThan(0.001);
+    expect(most(turned, 0.9)).toBeLessThan(0.33);
+    expect(most(faster, 0.9)).toBeLessThan(0.06);
+    expect(most(deep, 0.99)).toBeLessThan(0.006);
+    expect(most(turned, 0.99)).toBeLessThan(0.7);
+    expect(most(faster, 0.99)).toBeLessThan(0.2);
   });
 
   it('hand a body from the one to the other without a jump', () => {

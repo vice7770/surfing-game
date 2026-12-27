@@ -6,7 +6,7 @@ import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
 import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
-import { SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
+import { SteepPatch, carries, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
 import { foamFelt } from '../wave/testWave';
 import { createWaterSample, type SurfWater, type WaterSample } from './SurfWater';
 
@@ -805,9 +805,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       cell.found = patch.touch(x, y, z, time, touch);
     }
     if (!cell.found) return undefined;
-    // Where a second wave moves the water too, every place itself. (The cell's own is the first one's.)
-    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, too: but for those well over the water.
-    if (touch.stacked || ((touch.turns || touch.shoulder) && touch.deep > -2 * size)) return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
+    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water. (The cell's own is the first one's.)
+    if (!carries(touch, 2 * size)) return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
     carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
     return out;
   }
