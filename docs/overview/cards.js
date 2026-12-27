@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T15:16:29+00:00',
+  updated: '2026-12-27T15:21:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on since 14:08 on 27 December, at your yes. Your words on the film: right direction, but no real physics, not explosive, too slow to the top. The clock says the same. Real surfers take 0.5 to 0.9 seconds from the lowest point to the highest nose, ours takes 1.33. The turn at the top itself is as quick as theirs. What is missing comes before it. The low turn: real boards come round 80 degrees there in 0.8 seconds, ours about 50. And the push: 0.3 seconds before the top real surfers push with 1.7 to 1.9 times their weight, ours with 1.2. So they shoot up, and ours is only lifted. Being light at the top is not the fault: real surfers are nearly weightless there too.',
-      next: 'Being tested now: the same snap with 1, 2 and 3 metres a second more speed, then coming up the wave more directly, as after a real low turn, with the legs pushing early as in the clips. The one that gives a quick climb, a hard push and a landing shows what the low turn has to do. Then the low turn itself is built.',
+      now: 'Goes on since 14:08 on 27 December, at your yes. Your words on the film: right direction, but no real physics, not explosive, too slow to the top. Now we know one reason. A rule in our own game, from 29 October, lets the legs lengthen by only 0.6 metres a second, so that the feet never leave the board. In your clips the legs lengthen by 1.2 to 2.1 metres a second just before the top. That is the explosive push, and our surfer is not allowed to make it. The rule is right for normal turns: without it 9 of 14 surfers fell. For the snap it is wrong. The turn at the top itself is already as quick as theirs.',
+      next: 'Being tested now, outside your game: the same snap with this rule lifted for its one push, beside the same snap with the rule. If the surfer then shoots up, turns and lands, the rule is lifted for the snap only. Then the low turn before it is built: real boards come round 80 degrees there in 0.8 seconds, ours about 50.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -135,7 +135,7 @@ window.LINEUP = {
 
     { id: 'move-times', area: 'Movement', state: 'now', agents: 1, title: 'The seconds between the moves: your clips beside our game',
       what: 'For every move in your clips, the moments are timed picture by picture: when the low turn begins, the lowest point, the way up, the top, the nose down, the landing, and what lies between one move and the next. Then the same moments in our game. It becomes a fixed test beside the balance: how many seconds, how fast up the wave, how hard the push.',
-      now: 'Started at 14:15 on 27 December, at your order. All five clips, 52 to 56, are timed picture by picture: seven turns with sure seconds. Falling drops tell that clips 53 and 54 are slowed 5 times. Beside the clips stands a study with sensors on real boards: the mean of 815 low turns, each with the turn that follows it. The report that puts our surfer beside them by the same rules is written and reviewed. Since 14:58 it rides your game for the first time, one sea of Medium and one of Big.',
+      now: 'All five clips, 52 to 56, are timed picture by picture: seven turns with sure seconds. Beside them stands a study with sensors on real boards, the mean of 815 low turns, each with the turn that follows it. The report that puts our surfer beside them by the same rules has ridden your game for the first time: 70 rides on one sea of Medium and one of Big. It has already paid off: it shows that the legs lengthen at the same slow pace in 8 of 9 turns up the wave, 0.6 metres a second. That led to the rule that holds the snap back. The table is being checked turn by turn before you get it.',
       next: 'One table for every move, the real surfer’s seconds beside ours: standing up, low turn, way up, turn at the top, landing, cutback, pump. It runs with one command and becomes a base like the balance report, so every change of the riding is judged by it too.',
       crew: [
         { does: 'Builds the tool that times our surfer', model: 'Opus 5.6', effort: 'xhigh' },

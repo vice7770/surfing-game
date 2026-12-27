@@ -2124,6 +2124,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **14:25 UTC on 27 December: what is missing is the low turn, not the turn at the top.** `fast1` seen from above: the stick is untouched until 0.7 s before the highest nose, the nose points 38 to 46 degrees toward the beach until 0.9 s before it, and the wave lifts the surfer. In the last 1.1 s
      the nose comes round 48 degrees, then 99 degrees in 0.6 s. Real boards with sensors (PLOS ONE 2020, doi 10.1371/journal.pone.0232035, Tables 2 to 4, means of 2,060 pairs of turns): low turn 80 degrees in 0.8 s from 7.1 m/s, then at once the turn at the top, 137 degrees in 1.0 s at 6.4 m/s.
      Order 26 now rides more speed (1, 2, 3 m/s) and other directions (25, 50, 75 degrees further round) into the wall; the low turn itself is the order after that. The whole entry is in the consult log of the same day.
+   - **What holds the snap's push back (15:21 UTC on 27 December): the game's own rule on the legs.** `projectionCatch` (`AttachedRider.ts`, compress-exit, 29 October) lets the legs lengthen no faster than g·√(m/k), 0.40 to 0.57 m/s, when Compress is let go, so that the feet never leave the board:
+     without it 9 of 14 riders fell out of compressed low turns. The builder read 0.59 m/s before the top in every stored snap; in the timing report's first run through the owner's game 8 of 9 turns up the wave read 0.59 to 0.65 over their best quarter second. The clips, read alike (hips to the deck
+     point 0.38 from the tail, flat pictures, 20 to 30 percent error): 2.1, 1.2, 1.3 m/s (clip 52) and 1.5 (clip 55, 2.1 at its quickest); they fold at 2.8 to 4 m/s, ours at most 1.5 (`CROUCH_SPEED`). **Not a finding yet: that lifting the rule gives the snap.** Being tested on the bench with the
+     existing switch `extension: 'old'`, rule on beside rule off. The rule stays for ordinary riding.
+   - **The first direction (bench, one kept piece of Big; nothing here counts as a snap):** entering the wall's foot at 7.8 m/s and 11 degrees toward the wave, the clips' legs turn the board from the highest nose (64) to 45 below in 0.28 s with the body level beside the board (92 degrees off
+     upright, as in the clips), but low on the wall (0.62 to 0.64, the line is 0.75), the body's middle rising at only 1.7 m/s, and the posture is lost after 0.8 s. `r2`'s legs give the climb without the turn. More speed alone (+1 to +3 m/s) keeps the turn and weakens the push.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -3339,6 +3345,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      longer judges a snap; the push before the top and the time of the way up do (order 26, told to the builder at 14:42 UTC).
    - **The bench and the clips must be read alike (14:49 UTC on 27 December).** The mean push from 0.4 to 0.2 s before the highest nose: `r2` and `fast1` 1.42 and 1.40 on the bench tick by tick, 1.31 and 1.30 through the clips' curve, 1.19 and 1.22 by hips and head as the clips are read; real 1.68
      and 1.71. A real push would be about 1.9 to 2.4 on the bench. The searches of order 26 that ask for the push (speed and direction at the wall's foot, two kinds of legs) wish for 2.0 there; their line is 1.6 through the curve.
+   - **The timing report has ridden the owner's game for the first time** (15:19 UTC on 27 December; `claude/move-timing`, quick mode, one sea of Medium and one of Big, 10 waves, 70 rides, seven hands a wave). Its table is with its builder, who checks the nine turns it found one by one; quote it
+     from the hand-back, not from here. What is sure already: no try turns over the top (0 of 27; the game has no such turn), and the legs' pace (item 38).
 
 ## Surfer track — where it actually is
 
