@@ -18209,3 +18209,69 @@ Most of the clips' moments are read once, and only five of our tries have a high
 **5. What follows from it.** Ours could work in the order of a real ride: stand up, half a turn, glide along with the wave (2.4 to 3.6 s in clip 52), a second low turn crouched, and at the wall the snap, because without it everybody falls there. The entry that comes out, 8 to 9 m/s and lifted to 4 to 21 degrees up the wave, is close to the one landed ride (11 degrees, 7.9 m/s); my wish for an entry of 15 to 25 degrees toward the beach came from first turns and is withdrawn. **Order 28** (the same builder, `claude/wall-turn`): keep the piece of sea of Big 1, wave 1, `plain`, second turn from 6.5 s after the stand; the surfer comes as they are; the snap is looked for from the wall's foot, with the legs' rule lifted and on; then the same ride in the running sea from the usual start; then how much a player may miss it. Medium has no entry for it yet. How a player would know the moment comes after that.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 17:13 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 18:53 UTC: the snap needs a wall of 55 degrees, and that wall has one place, the reef's corner
+
+**1. Plain hands on three Big seas** (17:45 UTC, scratch rides with today's switches, `chain/`): 10 waves with a stand, three first parts (`f-0-45-d`, `f-0-60-b`, `f-0-60-d`), a full second low turn begun every half second from 2 to 9 s, six ways to end it; quickest return within 3.5 m of the crest, 25 degrees toward the beach or less:
+
+| wave | quickest | first part, second turn | slope there, then up to |
+| --- | --- | --- | --- |
+| Big 1, 1 | 8.2 m/s, +15 | 45-d, 5.5 s | 24, 26 |
+| Big 1, 3 | down after 1.2 s | | |
+| Big 1, 7 | 9.1, +13 | 60-b, 6.0 s | 29, 37 |
+| Big 1, 8 | 6.7, +5 | 60-b, 6.0 s | 33, 33 |
+| Big 2, 4 | 10.7, +14 | 60-d, 7.0 s | 15, 15 |
+| Big 2, 5 | 7.1, -11 | 45-d, 4.5 s | 23, 23 |
+| Big 2, 6 | 8.3, -13 | 60-d, 6.0 s | 28, 38 |
+| Big 3, 2 | 7.9, -4 | 60-d, 7.5 s | 14, 14 |
+| Big 3, 3 | down after 4 s | | |
+| Big 3, 5 | 7.5, -5 | 60-d, 9.0 s | 12, 12 |
+
+So on 5 of 10 waves some plain hand has 7.6 m/s or more, on 2 of them (Big 1 wave 7, Big 2 wave 6) on water that rises to 35 degrees or more. The best of 270 ways a wave, no count of what a player would get.
+
+**2. The snap from real entries goes over the crest, and why** (order 28, bench on kept pieces of today's sea, legs' rule off, 4,832 rides each)
+
+| entry | control | nose, share of the wall | 45 below after | push | middle rises | ends |
+| --- | --- | --- | --: | --: | --: | --- |
+| A: Big 1, 1, second turn from 6.5 s | 0.000000 cm | 60 at 0.73 (0.68 in the landing search) | 0.28 s (0.32) | 1.56 (1.59) | 2.9 m/s | over the crest 0.42 s after the top |
+| B: Big 1, 7, second turn from 6.0 s | 0.000000 cm | 47 at 0.82, no turn | never | 1.68 | 3.5 | over the crest after 0.53 s |
+| C: Big 2, 6, second turn from 6.0 s (the turn search; its landing search still runs) | 0.000000 cm | 55 at 0.79 | never | 1.58 | 2.6 | over the crest after 0.47 s |
+
+**A's quick turn was no turn by the feet** (the builder, 18:40 UTC, step by step): the body's middle was up to 0.3 m inside the water and the wave's push on it gave the speed toward the beach. It doesn't count. The four stored snaps that land pass the same test: neither the middle nor the chest is in the water from 0.2 s before the highest nose to 0.9 s after it. "Out of the water" is a wish of every search from now on.
+
+
+- **The budget.** The crest runs at the surfer. To come back down the face their middle must run toward the beach at least as fast soon after the top. While the feet carry the body, a wall of slope s pushes it out with g times tan(s): 8 m/s2 on 39 degrees, 14 on 55, 18 on 62. After a full low turn the surfer has 0 to -2 m/s toward the beach.
+- **It holds in every stored ride the builder read:** how fast the crest comes at the middle 0.25 s after the highest nose: -0.2, -0.7, -0.4 and -1.0 m/s in the four that land (it no longer comes), +2.3 in A, +4.0 and +4.5 in B.
+- **The wall under the board** at the highest nose and 0.2 s before: 55 to 60 degrees and 29 to 56 in the ones that land; 29 and 30 in A, 23 and 38 in B. A harder push on a flat wall only throws the surfer up. So "explosive" needs the steep part of the wall, as the owner's clips have it and as the owner said on 23 December ("Its more the harp wave that allows the surfer to. have a board vertical while turn sharply"; harp = sharp).
+- **Where that is** (`budget_top.py`: 339 returns of ten first parts on three seas with 6.5 m/s or more, the wall's own steepness at their place 0.2 to 0.7 s later, `wall3/`): 38 of them come onto 45 degrees or more, on three waves: Big 1 wave 1 at 9.8 s after the stand (54 to 62 degrees, 7.0 to 7.3 m/s), Big 1 wave 7 at 9.0 to 9.3 s (46 to 60, 7.6 to 8.4), Big 2 wave 6 at 8.6 s (46 to 57, 8.2: **C**, a plain hand) and at 9.5 s (69 to 74, 8.7: **D**, the hand that sees everything). All are 0 to 5 m beside the white water. The other waves stay under 45 degrees where the surfer is back.
+
+**3. The steep wall has one place, and it is the reef's corner** (`steep_when.py`, `steep_where.py`, `white_path.py` on the rides `wall3/`; depth from `Bathymetry.ts`, bed b, line reef, day Big)
+
+| sea, wave | 55 degrees or more 1 to 3 m beside the white from | crest then at z | white then at x | ends |
+| --- | --- | --: | --: | --- |
+| Big 1, 1 | 10.2 s after the stand | -142 | 59 | 12.8 s |
+| Big 1, 7 | 10.0 | -144 | 60 | 11.0 |
+| Big 2, 4 | 9.5 | -138 | 53 | 11.7 |
+| Big 2, 5 | 10.1 | -142 | 55 | 13.0 or later |
+| Big 2, 6 | 9.3 | -142 | 56 | 11.9 |
+| Big 3, 2 | 9.4 | -141 | 57 | 11.2 |
+
+- On all six waves that were read this long the wall is 15 to 33 degrees for the first 8 s and stands up at the same place, 56 to 71 m nearer to the beach than the crest was at the stand. (On the other four the rides ended before or, Big 1 wave 8, the reading ends at 40 degrees.)
+- **Why:** the floor is flat there (3.5 to 3.0 m deep from z -210 to -110) but for the one slanted reef, 1.7 m deep, whose corner lies at x 55 to 65, z -150. The wave stands up over it and nowhere before.
+- The white water takes the same way on every wave (x 126 at crest z -205, 94 at -175, 65 at -150, each within 2 m; 52 to 57 at -140, over the reef): it is a rule of the map (`canyonRunLineZ`). So the place and the second are the same for a player on every wave.
+- Of 30 plain first turns let go early 17 still ride 9 s after the stand without another touch of the stick, sliding toward the beach 7 to 14 m in front of the crest with 7 to 12 m/s.
+
+**4. A better budget.** The feet can't push with more than about 1.6 to 1.8 body weights for longer than a moment, so the push has to last (how fast the crest comes at the middle, 4.5 m in front of it) / (1.6 g sin(slope)); and the run into the wave carries the surfer by itself up to run squared / (2 g).
+
+| entry | wall at their place 0.2 to 0.7 s later | the crest comes with | push needed | carried to (share of the wall) |
+| --- | --: | --: | --: | --: |
+| A | 30 (to 32) | 7.9 m/s | 1.00 s | 1.4 |
+| B | 39 (to 41) | 9.7 | 0.97 | 1.8 |
+| C | 46 (to 57) | 6.5 | 0.57 | 0.8 |
+| D | 70 (to 74) | 9.3 | 0.63 | 2.0 |
+
+**5. D by a plain hand.** Big 2, wave 6, `f-0-55-b>6.4-l10`: full stick with R2 from the stand, the stick let go 55 degrees before along the wave, R2 held; 6.4 s after the stand full stick with L2. Back 9.8 s after the stand, 4.0 m in front of the crest, 8.2 m/s, way +12, board 40 over, balance 0.43, the wall 70 to 74, the white 3 to 4 m behind. **The second push reaches that place anywhere from 6.4 to 6.9 s with L2 and from 6.7 to 7.1 s with R2;** C's place only at 5.8 and 6.0 s. A first stick let go 60, 65 or 70 degrees before gives no such return, and let go 50, 45 or 40 degrees before the surfer has fallen by then. D's entry is almost `land1`'s made-up one (+11 degrees, 7.9 m/s, 56 to 58 degrees under the board), the snap that lands; its search begins from `land1`'s numbers, right after C's.
+
+**What follows.** The snap's place and second are fixed on this wave, so a player can learn them; the game may show them later (a question for the owner only once the snap works). The rides end where the steep part ends, so the landing has to hold on the way out of it too. Nothing of this is in the game; all rides are bench rides without the picture on the scratch copies.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 18:53 UTC
