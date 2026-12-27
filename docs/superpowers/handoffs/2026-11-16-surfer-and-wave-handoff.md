@@ -3330,6 +3330,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The upward push of the feet**, in body weights, from the way of the body's middle (60 % hips, 40 % head) against a still line, a curve through ±0.18 s, error about ±0.25; seconds -0.4, -0.3, -0.2, -0.1, 0, +0.1, +0.2, +0.3: clip 53 1.7, 1.7, 1.4, 0.75, 0.7, 0.3, -0.1; clip 55 1.6, 1.8, 1.5,
      0.8, 0.8, 0.6, 0.1, 0; our `fast1` 1.4, 1.2, 1.1, 1.1, 0.7, 0.3, 0.1, 0.1. **So real surfers are nearly weightless at the top as well; what ours lacks is the push before it.** A push toward the beach lies along the line of sight and can't be read from these clips. “Loaded all the way round” no
      longer judges a snap; the push before the top and the time of the way up do (order 26, told to the builder at 14:42 UTC).
+   - **The bench and the clips must be read alike (14:49 UTC on 27 December).** The mean push from 0.4 to 0.2 s before the highest nose: `r2` and `fast1` 1.42 and 1.40 on the bench tick by tick, 1.31 and 1.30 through the clips' curve, 1.19 and 1.22 by hips and head as the clips are read; real 1.68
+     and 1.71. A real push would be about 1.9 to 2.4 on the bench. The searches of order 26 that ask for the push (speed and direction at the wall's foot, two kinds of legs) wish for 2.0 there; their line is 1.6 through the curve.
 
 ## Surfer track — where it actually is
 
