@@ -531,3 +531,23 @@ After a SECOND low turn the surfer comes back to the foot of today's steep wall 
 
 **The next line, a proposal, not begun:** the turn stage from `G2-all` (or the 54 degrees at 0.42) with one wish more, the body going up at no more than 1.1 m/s 0.2 s after the highest nose, and with at least half of its climb done at the highest nose. It is told after 800 rides: both kept with 45 below within 0.40 s, or the way is closed for this entry.
 
+**The night's queue, with the clips' wishes in place of my two (27 December, 21:40 UTC, before its first ride; the coordinator's order of 21:35 UTC).** The proposal above is withdrawn: its 1.1 m/s was read from our own bench rides. The clips' hips also rise at full speed at the highest nose (0.97 of their quickest in five more turns). What differs is that their push comes 0.2 to 0.3 s earlier and that their legs go light from 0.1 s after the highest nose on.
+
+| rise, m/s, at s from the highest nose | -0.2 | -0.1 | 0 | 0.1 | 0.2 | 0.3 | 0.4 | climb done at 0 | highest after, s | feet 0.1 to 0.4 s, body weights |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| clip 53 | 3.3 | 3.3 | 3.1 | 3.2 | 1.8 | 0.8 | - | 0.62 | - | - |
+| clip 55 | 2.3 | 2.7 | 2.8 | 2.9 | 2.3 | 1.2 | 0.0 | 0.48 | - | - |
+| `G2-all` | 1.1 | 2.1 | 2.5 | 2.6 | 2.4 | 1.9 | 1.4 | 0.34 | 0.58 | 1.05 |
+| E's first ride with `land1`'s numbers, never searched | 1.8 | 2.6 | 2.5 | 2.2 | 1.6 | 0.7 | -0.1 | 0.56 | 0.38 | 0.36 |
+
+Ours are read as theirs: the slope of the body's middle over 0.1 s to both sides.
+
+- **The wishes of the turn stage** (`clips` in a stage of `into.ts`; the search aims a little past each line, so that the line itself is met): rise 0.2 s before the highest nose 2.0 or more, at it 2.5 or more; at least 0.48 of the climb done there; the feet's mean from 0.1 to 0.4 s after it 0.4 body weights or less; rise at 0.3 s 1.3 or less; the body highest 0.3 to 0.5 s after. As before: nose 58 or more, push through the curve 1.6, body dry, height as high as it comes. 45 below is asked for at 0.40 s. The old wish for weight on the feet from 0.2 to 0.7 s after the top spoke against light legs; it now holds from 0.55 to 0.75 s only.
+- **The beginnings:** `N-b` is E's ride above. `N-a1`, `N-a2`, `N-a3` are `G2-all` with every number but the legs' 0.1, 0.2 and 0.3 s later. Where that wait lies was looked at with twelve rides: from 0.9 s before the highest nose on, from 0.4 or from 0.2; the cheapest of the three is begun from. A wait from 0.05 s before was cheaper still, but there the nose is highest at the same moment and only the turn down is later, which isn't what is asked. `N-c` is the 54 degrees at 0.42.
+- **E needs one reading more.** With `swingAxis`, `bodyRead` and `rollRead` alone its ride is no turn (nose -20), and without `bodyBank` alone neither; without `rollRead` or without `ankleRead` it is the same ride. So `N-b` is ridden with `bodyBank` beside the three. That isn't "to be safe": without it there is no beginning. If a ride comes of it, it is ridden once without.
+- **The order:** `N-b`, `N-a2`, `N-a1`, `N-a3`, `N-c`, 800 rides each. Those that then have the nose at 50 or more, 45 below within 0.40 s, 0.48 of the climb done, 0.55 of the wall or more and the body dry get the landing search (three steps as before, 3,400 rides) in the order of their cost, two at most. If none does, the two with the least cost get another 800 rides of the turn stage, and that is the end.
+- **If a ride stands 2 s:** it is ridden in the running sea from the usual start (`TAKE`), once without and once with the surfer's push on the water, as the queue's last job.
+- **It ends at 07:00 UTC in any case.** Three processes, each search waits for room. Nobody reads in between.
+- **Told with every kept ride:** how far the board's bottom is lifted off the wave's face across the board toward its leading rail, and the load on the feet, at the highest nose and 0.1, 0.2 and 0.3 s after it. No wish.
+- **Ridden before the queue:** `G2-all` with the legs' rule on: the same ride (nose 61 at 0.46, 0.32 s, stands 0.77 s). The rule never takes hold in it. So this snap doesn't need the rule lifted.
+
