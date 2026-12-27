@@ -61,9 +61,25 @@ try {
     writeFileSync(file, ''); for (;;) { const part = await page.send('IO.read', { handle: stream, size: 1 << 20 }); appendFileSync(file, part.base64Encoded ? Buffer.from(part.data, 'base64') : part.data); if (part.eof) break; }
     await page.send('IO.close', { handle: stream }); console.log(`traced ${long} s from sea second ${from}, page clock ${zero.toFixed(1)}: ${file}`);
   })();
+  // `--worker=<sea second>x<seconds>:<file>`: what the sea's worker does in that time, function by function and with the time of each sample (a build made with
+  // `--minify false` has the names; read with worker.py). It costs the worker a few per cent, so the ride itself is not one for the tables.
+  const watched = (async () => {
+    if (!flags.worker) return;
+    const [, from, long, file] = flags.worker.match(/^([\d.]+)x([\d.]+):(.+)$/), found = [];
+    page.on('Target.attachedToTarget', ({ sessionId, targetInfo }) => found.push({ sessionId, ...targetInfo }));
+    await page.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+    const ask = (sessionId, method, params = {}) => new Promise((resolve, reject) => { const id = ++page.id; page.pending.set(id, { resolve, reject, method }); page.socket.send(JSON.stringify({ id, method, params, sessionId })); });
+    await sleep(500); console.log('workers:', found.map((w) => `${w.type} ${w.url.split('/').pop()}`).join(', '));
+    for (const w of found) { await ask(w.sessionId, 'Profiler.enable'); await ask(w.sessionId, 'Profiler.setSamplingInterval', { interval: 200 }); }
+    while (await page.eval('window.breaklineDiagnostics.mode.host.snapshot.status.seaTime') < Number(from)) await sleep(200);
+    const sea = []; for (const w of found) await ask(w.sessionId, 'Profiler.start');
+    for (const until = Date.now() + 1000 * Number(long); Date.now() < until;) { sea.push(await page.eval('[performance.now(), window.breaklineDiagnostics.mode.host.snapshot.status.seaTime]')); await sleep(200); }
+    const out = []; for (const w of found) { const at = await page.eval('performance.now()'), { profile } = await ask(w.sessionId, 'Profiler.stop'); out.push({ url: w.url, stopped: at, profile }); }
+    writeFileSync(file, JSON.stringify({ sea, workers: out })); console.log(`watched the worker for ${long} s from sea second ${from}: ${file}`);
+  })().catch((error) => console.log('the worker was not watched:', error.message));
   const speed = [], start = Date.now(); while (Date.now() - start < total * 1000) { speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]); await sleep(9000); } speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]);
   console.log('the same fixed work, ms (card, processor):'); for (const [t, card, cpu, others] of speed) console.log(`  ${String(t).padStart(3)} s  card ${card}  processor ${cpu}  ${others}`);
-  await traced;
+  await traced; await watched;
   const r = await page.eval('(() => { const K = window.__weak; K.on = false; K.standing = false; return { pictures: K.pictures, marks: K.marks, placed: window.__stand?.placed, leftOut: window.breaklinePictureHold?.leftOut }; })()');
   // The worker's diary of the same time, on the page's clock.
   const diary = await page.eval('new Promise((done) => { const c = new BroadcastChannel("weaker"); c.onmessage = (e) => { if (!e.data.diary) return; const d = e.data.diary; for (let i = 1; i < d.length; i += 3) d[i] = +(d[i] - performance.timeOrigin).toFixed(1); done(d); }; c.postMessage({ give: true }); setTimeout(() => done([]), 3000); })');
