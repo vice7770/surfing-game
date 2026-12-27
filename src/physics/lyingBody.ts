@@ -109,6 +109,8 @@ export const RISE_TOLD = 1.25;
  * with the deck, the body took the board's roll with it into the landing (16 degrees and 2 rad/s, on a wave), more than the feet can stop.
  */
 export const LEVEL = { over: 0.3 };
+/** The trunk's level is held in space from `whole` g felt under the board on, and not at all under `none`: in the air the board alone would be turned against it. */
+export const WEIGHTLESS = { whole: 0.5, none: 0.1 };
 /**
  * Paddling, what rolls the board; no rule names its roll.
  * - The arms' weight: each arm's middle is `middle` of the way from its shoulder (`shoulderX`, `shoulderY` over the deck, `shoulderZ`, m) to the stroke's hand; `arms` and `swing` (what their swinging takes

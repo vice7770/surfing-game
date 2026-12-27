@@ -292,6 +292,52 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(session.rider.ownRiseAt(STEP)).toBeUndefined();
   });
 
+  it('aims at the turn it takes on the way to the feet, as fast as it takes it', () => {
+    // On a steep face, where the way from the deck's turn to upright is long: how fast the turn the body aims at turns, against the pace it is told. Told a quarter too little, it came late.
+    const last = new Quaternion();
+    const told = new Vector3();
+    let whole = 0;
+    let off = 0;
+    ride(BODY, new PlaneWater({ slopeZ: -0.4 }), { speed: 5 }, 2.4, (t, s) => {
+      const { own } = s.rider as unknown as { own: { frame: Quaternion; lead: Float64Array; follow: Float64Array } };
+      const turn = own.frame.clone().multiply(last.clone().invert());
+      const pace = new Vector3(turn.x, turn.y, turn.z).multiplyScalar((2 * Math.sign(turn.w)) / STEP);
+      const { x, y, z } = s.board.angularVelocity;
+      const now = new Vector3(...[0, 1, 2].map((k) => own.lead[3 + k] + own.follow[k * 3] * x + own.follow[k * 3 + 1] * y + own.follow[k * 3 + 2] * z) as [number, number, number]);
+      if (s.phase === 'landing' && s.rider.inPhase > 0.1 && s.rider.inPhase < 0.3) {
+        off += pace.distanceTo(now.clone().add(told).multiplyScalar(0.5));
+        whole += pace.length();
+      }
+      last.copy(own.frame);
+      told.copy(now);
+      return { paddle: t < 1, popUp: at(t, 1) };
+    });
+    expect(whole).toBeGreaterThan(1);
+    expect(off / whole).toBeLessThan(0.2);
+  });
+
+  it('does not spin the board up in the air under a surfer getting up', () => {
+    const drop = (stance: 'regular' | 'goofy', heading: number, when: number, by: number, over: number): number => {
+      let level = 0;
+      const water = face();
+      const session = new RideSession({ ...BODY, stance });
+      session.place({ x: 0, z: 0, heading, speed: 5, phase: 'prone' }, water);
+      let most = 0;
+      for (let n = 0; n < 240; n += 1) {
+        const t = n * STEP;
+        if (t >= when - 1e-9 && t < when + over - 1e-9) level -= (by * STEP) / over;
+        session.step(STEP, new PlaneWater({ slopeZ: -0.25, level }), { paddle: t < 1, popUp: at(t, 1), steer: 0 });
+        expect([...session.board.position.toArray(), ...session.board.orientation.toArray()].every(Number.isFinite), `${stance}, ${heading}, ${by} m, ${t}`).toBe(true);
+        if (session.phase === 'push' || session.phase === 'landing') most = Math.max(most, session.board.angularVelocity.length());
+      }
+      return most;
+    };
+    // The water 2 or 3 m lower at once: the board turned at up to 163 rad/s, and then the numbers ran out.
+    for (const stance of ['regular', 'goofy'] as const) for (const by of [2, 3]) drop(stance, -2.2, 73 * STEP, by, STEP);
+    // A ledge of 60 cm: up to 113 rad/s.
+    for (let k = 0; k < 24; k += 1) expect(drop(k & 1 ? 'goofy' : 'regular', (k % 4) * 0.35, 1.02 + k * 0.05, 0.6, 9 * STEP), `${k}`).toBeLessThan(25);
+  });
+
   it('is plain data, so that a ride can go on from a copy of it (the time map and the counts copy surfers so)', () => {
     const { session } = ride(BODY, face(), { speed: 5 }, 1.5, (t) => ({ paddle: t < 1, popUp: at(t, 1) }));
     expect(Object.entries(session.rider).filter(([, value]) => typeof value === 'function').map(([key]) => key)).toEqual([]);

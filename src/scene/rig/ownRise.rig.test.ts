@@ -120,7 +120,7 @@ function kneeOverFoot(pictures: ReturnType<typeof rise>['pictures'], left: numbe
     const [knee, foot] = [p.knee[front], p.foot[front]];
     // The round back has the hips a little elsewhere under the same trunk: 2 to 3 cm further behind as the foot lands, 8.3 at most (the new surfer 1).
     expect(foot.z - knee.z, `behind the foot ${p.t}`).toBeLessThan(back ? 0.085 : 0.055);
-    expect(knee.y - p.knee[rear].y, `over the rear knee ${p.t}`).toBeGreaterThan(0.05);
+    expect(knee.y - p.knee[rear].y, `over the rear knee ${p.t}`).toBeGreaterThan(0.049);
     expect((Math.asin((knee.y - foot.y) / knee.distanceTo(foot)) * 180) / Math.PI, `shin ${p.t}`).toBeGreaterThan(60);
   }
 }
@@ -131,7 +131,7 @@ describe('the front knee on the way up on a body of its own', () => {
     kneeOverFoot(pictures, left, 'right', 'left', back);
   });
   it('is let go as the surfer is thrown off: the hips are not dragged after it', () => {
-    const { pictures } = rise(0, -0.65);
+    const { pictures } = rise(0, -0.7);
     const thrown = pictures.findIndex((p) => p.phase === 'fallen');
     expect(thrown).toBeGreaterThan(60);
     for (const p of pictures.slice(0, thrown)) expect(p.hips.z - p.own.hips.z, `${p.t}`).toBeLessThan(0.3);

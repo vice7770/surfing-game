@@ -17,7 +17,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, WEIGHTLESS, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -9882,7 +9882,7 @@ export class AttachedRider {
       const start = LEVEL.over > 0 ? levelled : q;
       const whole = turnBetween(start, this.heading, this.scratch2, this.spin);
       frame.copy(start).slerp(this.heading, over);
-      const rate = minimumJerkRate(s) / this.phaseDuration;
+      const rate = minimumJerkRate(s) / time;
       lead[3] = whole.x * rate; lead[4] = whole.y * rate; lead[5] = whole.z * rate;
     } else if (this.phase === 'recover' && this.phaseDuration > 0) {
       const s = Math.min(1, this.phaseTime / this.phaseDuration);
@@ -9901,8 +9901,19 @@ export class AttachedRider {
         lead[3] = whole.x * rate + axes[6] * own.turnRate; lead[4] = whole.y * rate + axes[7] * own.turnRate; lead[5] = whole.z * rate + axes[8] * own.turnRate;
       }
     }
+    let along = this.phase === 'push' || this.phase === 'landing' || this.phase === 'prone' ? roll : share;
+    if (this.phase !== 'recover') {
+      // Level in space is held against the water under the board. As the weight goes there is only the board to push on, and it spun up: the body goes along with the deck then (`WEIGHTLESS`).
+      const felt = Math.max(0, Math.min(1, (this.specificForce.y / WATER.gravity - WEIGHTLESS.none) / (WEIGHTLESS.whole - WEIGHTLESS.none)));
+      const level = felt * felt * (3 - 2 * felt);
+      if (level < 1) {
+        frame.slerp(q, 1 - level);
+        share += (1 - share) * (1 - level);
+        along += (1 - along) * (1 - level);
+        for (let k = 3; k < 6; k += 1) lead[k] *= level;
+      }
+    }
     // How much of the deck's own turn the body goes along with: `share` about the line across the board, `along` about its length, all of it about the vertical. In the world's axes, as the hold turns.
-    const along = this.phase === 'push' || this.phase === 'landing' || this.phase === 'prone' ? roll : share;
     const s = across > 1e-3 ? axes[6] / across : 0;
     const c = across > 1e-3 ? axes[8] / across : 1;
     follow[0] = share * c * c + along * s * s;
