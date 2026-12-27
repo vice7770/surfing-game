@@ -65,7 +65,7 @@ export interface WaterRead {
 export interface WaterFile { clip: number; reader: string; factor: number | null; checked?: { by: string; near: number[] }; moves: WaterRead[]; ordinary?: { t: [number, number]; height: number | string | null; length?: number | null; from?: string; words?: string } | null }
 /** One line of a clip's list of all its moves. */
 export interface Listed { move: string; from: number | null; to: number | null; nose?: number | null; nose_t?: number | null; water?: string | null; words?: string }
-export type AnyClip = Omit<ClipFile, 'moves'> & { moves: (Omit<ClipFile['moves'][number], 'track'> & { water?: WaterRead | null; track?: (NonNullable<ClipFile['moves'][number]['track']>[number] & { still?: XY | null })[] })[]; list?: Listed[]; ordinary?: WaterFile['ordinary'] };
+export type AnyClip = Omit<ClipFile, 'moves'> & { moves: (Omit<ClipFile['moves'][number], 'track'> & { water?: WaterRead | null; track?: (NonNullable<ClipFile['moves'][number]['track']>[number] & { still?: XY | null })[] })[]; list?: Listed[]; ordinary?: WaterFile['ordinary']; /** Not looked over as a whole, but a sample of its moments was held against the pictures. */ sampled?: { by: string; words: string } };
 
 /** A number as a reader writes it: `1.7`, `"1.7+"` (it runs out of the picture), `"60 to 120"` (its middle). */
 export function said(x: number | string | null | undefined): { v: number; more: boolean } | null {
@@ -155,18 +155,20 @@ export function gained(way: Way | null, clock = true): { gains: number; gainsIn:
 }
 /** The way up as a smooth curve through the points: its width, s; how far round the highest nose it is looked at, s; the noise its error is drawn with, m; and the quickest rise a body can have (more is the camera's), m/s. */
 export const UPWARD = { wide: 0.13, before: 1.6, low: 0.15, fast: 0.45, least: 0.12, noise: 0.04, most: 5, step: 0.02 } as const;
+/** Place and speed at a moment, by a smooth curve through a thin track (a reader's points lie 0.08 to 0.17 s apart). */
+export function through(t: readonly number[], y: readonly number[], at: number): [number, number] | null {
+  const S = [0, 0, 0, 0, 0], Y = [0, 0, 0]; let n = 0;
+  t.forEach((s, i) => { const x = s - at; if (Math.abs(x) > 2 * UPWARD.wide || !Number.isFinite(y[i])) return; n += 1; const q = Math.exp(-((x / UPWARD.wide) ** 2)); for (let k = 0; k < 5; k += 1) S[k] += q * x ** k; for (let k = 0; k < 3; k += 1) Y[k] += q * y[i] * x ** k; });
+  const [a, b, c, d, e] = S, det = a * (c * e - d * d) - b * (b * e - d * c) + c * (b * d - c * c);
+  return n < 4 || Math.abs(det) < 1e-18 ? null : [(Y[0] * (c * e - d * d) - b * (Y[1] * e - d * Y[2]) + c * (Y[1] * d - c * Y[2])) / det, (a * (Y[1] * e - d * Y[2]) - Y[0] * (b * e - d * c) + c * (b * Y[2] - Y[1] * c)) / det];
+}
 /**
  * The feet's push on average from the hips' lowest point to where they rise quickest: 1 + (rise speed gained) / (g x seconds). It needs far less of a track than a push read point by point.
  * A track that begins on the way up gives the average from there: the speed it begins with is taken off. `error`: how far it goes when the points are drawn again with `UPWARD.noise` on them. `out`: why it doesn't count.
  */
 export function upward(way: Way | null): { push: number; rise: number; error: number | null; out: string | null } | null {
   if (!way || way.t.length < 6) return null;
-  const fit = (y: readonly number[], at: number): [number, number] | null => {
-    const S = [0, 0, 0, 0, 0], Y = [0, 0, 0]; let n = 0;
-    way.t.forEach((t, i) => { const x = t - at; if (Math.abs(x) > 2 * UPWARD.wide || !Number.isFinite(y[i])) return; n += 1; const q = Math.exp(-((x / UPWARD.wide) ** 2)); for (let k = 0; k < 5; k += 1) S[k] += q * x ** k; for (let k = 0; k < 3; k += 1) Y[k] += q * y[i] * x ** k; });
-    const [a, b, c, d, e] = S, det = a * (c * e - d * d) - b * (b * e - d * c) + c * (b * d - c * c);
-    return n < 4 || Math.abs(det) < 1e-18 ? null : [(Y[0] * (c * e - d * d) - b * (Y[1] * e - d * Y[2]) + c * (Y[1] * d - c * Y[2])) / det, (a * (Y[1] * e - d * Y[2]) - Y[0] * (b * e - d * c) + c * (b * Y[2] - Y[1] * c)) / det];
-  };
+  const fit = (y: readonly number[], at: number): [number, number] | null => through(way.t, y, at);
   const read = (y: readonly number[]): { push: number; rise: number; low: number } | null => {
     const F: { t: number; y: number; v: number }[] = [];
     for (let k = 0; k <= 100; k += 1) { const t = -UPWARD.before + UPWARD.step * k, f = t >= way.t[0] - 1e-9 && t <= way.t[way.t.length - 1] + 1e-9 ? fit(y, t) : null; if (f) F.push({ t, y: f[0], v: f[1] }); }
@@ -201,13 +203,19 @@ export type Lines = Record<LineName, (number | null)[]>;
 export function linesOf(nose: readonly XY[], way: Way | null, track: Track | null, wall: readonly { t: number; height: number | null; length: number | null }[]): Lines {
   const y = track ? track.hips.map((h, i) => (track.head[i] === null ? Number.NaN : RULES.hips * h + (1 - RULES.hips) * (track.head[i] as number))) : [], near = (rows: { t: number; v: number | null }[], t: number, gap: number): number | null => (rows.some((r) => r.v !== null && Math.abs(r.t - t) <= gap) ? between(rows, t) : null);
   const out: Lines = { nose: [], along: [], up: [], push: [], height: [], length: [] }, along = way && way.along.every((v) => v !== null) ? (way.along as number[]) : null, sense = along && along[along.length - 1] < along[0] ? -1 : 1, cut = (x: number | null): number | null => (x === null ? null : Math.round(x * 100) / 100);
-  for (const t of LINES_AT) {
-    const v = way ? curve(way.t, way.up, t, 0.15) : null, a = along ? curve(way!.t, along, t, 0.15) : null, w0 = track ? curve(track.t, y, t, RULES.pushed) : null, w = w0 && w0.a / G >= BODY.least && w0.a / G <= BODY.most ? w0 : null;
+  // A thin track is read by the curve of the push on the way up, between points on both sides; one whose body would rise faster than a body can is the camera's and isn't shown.
+  const speed = (y: readonly number[] | null, most: number): (number | null)[] => {
+    if (!way || !y) return LINES_AT.map(() => null);
+    const wide = 2 * UPWARD.wide, v = LINES_AT.map((t) => curve(way.t, y, t, 0.15)?.v ?? (way.t.some((q) => q <= t - 0.09 && q > t - wide) && way.t.some((q) => q >= t + 0.09 && q < t + wide) ? through(way.t, y, t)?.[1] ?? null : null));
+    return v.some((q) => q !== null && Math.abs(q) > most) ? v.map(() => null) : v;
+  }, rising = speed(way?.up ?? null, UPWARD.most + 1), going = speed(along, 16);
+  LINES_AT.forEach((t, i) => {
+    const w0 = track ? curve(track.t, y, t, RULES.pushed) : null, w = w0 && w0.a / G >= BODY.least && w0.a / G <= BODY.most ? w0 : null;
     // Folded, as the beach sees it: 248 round is 68 below the level on the other side.
     const round = near(nose.map(([a, v]) => ({ t: a, v })), t, 0.15);
-    out.nose.push(cut(round === null ? null : (Math.asin(Math.sin((round * Math.PI) / 180)) * 180) / Math.PI)); out.up.push(cut(v?.v ?? null)); out.along.push(cut(a ? sense * a.v : null)); out.push.push(cut(w ? 1 + w.a / G : null));
+    out.nose.push(cut(round === null ? null : (Math.asin(Math.sin((round * Math.PI) / 180)) * 180) / Math.PI)); out.up.push(cut(rising[i])); out.along.push(cut(going[i] === null ? null : sense * going[i]!)); out.push.push(cut(w ? 1 + w.a / G : null));
     out.height.push(cut(near(wall.map((r) => ({ t: r.t, v: r.height })), t, 0.15))); out.length.push(cut(near(wall.map((r) => ({ t: r.t, v: r.length })), t, 0.15)));
-  }
+  });
   return out;
 }
 /** What the water's numbers and the push's say together: the most water the push can have thrown, kg. */
@@ -338,7 +346,7 @@ export function examplesOf(bodies: readonly AnyClip[], waters: readonly WaterFil
       all.push({
         kind, clip: file.clip, readers: [...(m ? [file.reader] : []), ...reads.map((r) => r.reader)], near, ref, checked: reads.length ? reads.every((r) => r.checked) : !!file.checked, seconds: f !== null, likely,
         measures: f === null || ref === null && !reads.length ? shares(measures) : ref === null ? { ...measures, first: null, shut: null, highestAt: null, last: null, broken: null, down: null, gone: null } : { ...measures, ...noNose }, more, both, pushNote, side, order, words: reads[0]?.read.words ?? m?.words ?? '',
-        lines: f === null || turned ? null : linesOf(noseLine(noses, factor, zero, left), way, track, drawn),
+        lines: f === null || turned ? null : linesOf(noseLine(noses, factor, zero, left), way ?? (track0 && file.still_line ? { t: track0.t.map((t) => t - zero), along: track0.t.map(() => null), up: track0.hips } : null), track, drawn),
       });
     };
     const within = (0.75 / factor) * 1.0001, take = (kind: Kind, near: number | undefined): Parameters<typeof put>[2] => (near === undefined ? [] : own.flatMap((w) => {

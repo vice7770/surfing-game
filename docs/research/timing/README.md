@@ -34,7 +34,7 @@ Every wave the surfer catches is ridden once by each hand of `scripts/timing-han
 
 | Source | Where | How sure |
 | --- | --- | --- |
-| The owner's clips, all of them | `clips/*.json`, one file a clip and reader, the water inside; `water/*.json`, the water alone, of clips 52 to 55 | clips 1 to 51 were read once, by one reader each, and checked by nobody (`--unchecked`) |
+| The owner's clips, all of them | `clips/*.json`, one file a clip and reader, the water inside; `water/*.json`, the water alone, of clips 52 to 55 | clips 1 to 51 were read once, by one reader each; of 17 of them (`sampled` in the file) a sample of moments was held against the pictures by the coordinator and fits, the others were checked by nobody (`--unchecked`) |
 | Of these clips 52 to 56 | `clips/*.json` | the highest nose, the longest legs and the nose 45 below were looked at again on the pictures; every other moment was read once (° in the tables) |
 | Sensors on boards | `published.json` | means over many turns; their error is that of the mean, not how much turns differ. The ones marked ² are from our older notes, not read again at the source |
 | Clips read before | `older.json` | every reader set the ends their own way: shown as a range, never as a middle |
