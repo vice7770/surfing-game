@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T14:45:29+00:00',
+  updated: '2026-12-27T14:58:27+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -134,7 +134,7 @@ window.LINEUP = {
 
     { id: 'move-times', area: 'Movement', state: 'now', agents: 1, title: 'The seconds between the moves: your clips beside our game',
       what: 'For every move in your clips, the moments are timed picture by picture: when the low turn begins, the lowest point, the way up, the top, the nose down, the landing, and what lies between one move and the next. Then the same moments in our game. It becomes a fixed test beside the balance: how many seconds, how fast up the wave, how hard the push.',
-      now: 'Started at 14:15 on 27 December, at your order. All five clips, 52 to 56, are timed picture by picture: seven turns with sure seconds. Falling drops tell that clips 53 and 54 are slowed 5 times. Beside the clips stands a study with sensors on real boards: 2,060 low turns, each with the turn that follows it. The tool that reads our surfer by the same rules works on stored rides since 14:29; next it reads rides of your game.',
+      now: 'Started at 14:15 on 27 December, at your order. All five clips, 52 to 56, are timed picture by picture: seven turns with sure seconds. Falling drops tell that clips 53 and 54 are slowed 5 times. Beside the clips stands a study with sensors on real boards: the mean of 815 low turns, each with the turn that follows it. The report that puts our surfer beside them by the same rules is written and reviewed. Since 14:58 it rides your game for the first time, one sea of Medium and one of Big.',
       next: 'One table for every move, the real surfer’s seconds beside ours: standing up, low turn, way up, turn at the top, landing, cutback, pump. It runs with one command and becomes a base like the balance report, so every change of the riding is judged by it too.',
       crew: [
         { does: 'Builds the tool that times our surfer', model: 'Opus 5.6', effort: 'xhigh' },
