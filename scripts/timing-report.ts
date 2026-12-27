@@ -34,7 +34,8 @@ const flag = (name: string): boolean => argv.includes(`--${name}`);
 const MODE = (option('mode') ?? 'quick') as 'quick' | 'full';
 if (MODE !== 'quick' && MODE !== 'full') throw new Error(`--mode quick|full, not ${MODE}`);
 const SIZES = (option('sizes') ?? 'medium,big').split(','), SEEDS = (option('seeds') ?? (MODE === 'full' ? '1,2,3' : '1')).split(',').map(Number);
-const PERIODS = Number(option('periods') ?? (MODE === 'full' ? 12 : 8)), HOLD = Number(option('hold') ?? 8), JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 2)));
+/** How long each sea is watched for waves, in wave periods. The quick run is to end in ten minutes on two processes while the machine is busy. */
+const PERIODS = (size: string): number => Number(option('periods') ?? (MODE === 'full' ? 12 : size === 'big' ? 6 : 8)), HOLD = Number(option('hold') ?? 8), JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 2)));
 const OUT = option('out') ?? join('dist', 'timing', MODE), FOLDER = join('docs', 'research', 'timing');
 const RIDE = option('ride-bundle') ?? join(dirname(fileURLToPath(import.meta.url)), 'stability-ride.mjs');
 /** Switches of today's list that only the page draws with, beside the ones the stability report knows. Any other one that a ride is not built with stops the run. */
@@ -63,7 +64,7 @@ async function rideAll(address: string, second: string | null): Promise<string[]
       const { seed, size, file } = job, began = Date.now(), log = openSync(file.replace(/\.jsonl$/, '.log'), 'w');
       const code = await new Promise<number | null>((done) => {
         spawn(process.execPath, ['--max-old-space-size=3200', RIDE], {
-          env: { ...process.env, MODE: 'timing', ADDRESS: join(OUT, 'list-a.txt'), ...(second ? { ADDRESS_B: join(OUT, 'list-b.txt') } : { ADDRESS_B: '' }), EXTRA: '', SWELL: size, SEED: String(seed), PERIODS: String(PERIODS), HOLD: String(HOLD), HANDS: Object.keys(HANDS).join(','), OUT: file },
+          env: { ...process.env, MODE: 'timing', ADDRESS: join(OUT, 'list-a.txt'), ...(second ? { ADDRESS_B: join(OUT, 'list-b.txt') } : { ADDRESS_B: '' }), EXTRA: '', SWELL: size, SEED: String(seed), PERIODS: String(PERIODS(size)), HOLD: String(HOLD), HANDS: Object.keys(HANDS).join(','), OUT: file },
           stdio: ['ignore', log, log],
         }).on('exit', done);
       });
@@ -90,12 +91,12 @@ function readRides(files: readonly string[]): Ridden[] {
   return out;
 }
 
-/** Which hands a move is read from: the ones that try for it. */
+/** Which hands a move is read from: the ones that try for it. (With nothing held no first turn is meant, so standing up has none.) */
 const TRY: Record<MoveName, (hand: string) => boolean> = { 'bottom-top': (h) => h.startsWith('top') || h === 'stored', 'from-above': (h) => h.startsWith('top') || h === 'back' || h === 'stored', 'stand-up': (h) => h === 'stand' || h === 'stored', cutback: (h) => h === 'back' || h === 'stored', pump: (h) => h === 'pump' };
 const round = (x: number | null): number | null => (x === null || !Number.isFinite(x) ? null : Math.round(x * 1e4) / 1e4);
 const LEGS_AT = Array.from({ length: 45 }, (_, i) => Math.round((-1.2 + i * 0.05) * 100) / 100);
 function movesOf(r: Ridden): { moves: OurMove[]; legs: Legs[]; gapsBetween: number[] } {
-  const all = [...(TRY['bottom-top'](r.hand) ? bottomTops(r.rows, r.way) : []), ...(TRY['from-above'](r.hand) ? swings(r.rows, r.way) : []), ...(TRY['stand-up'](r.hand) ? [standUp(r.rows, r.way, drawn)].filter((m) => m !== null) : []), ...(TRY.cutback(r.hand) ? cutbacks(r.rows, r.way) : []), ...(TRY.pump(r.hand) ? pumps(r.rows, r.way) : [])];
+  const all = [...(TRY['bottom-top'](r.hand) ? bottomTops(r.rows, r.way) : []), ...(TRY['from-above'](r.hand) ? swings(r.rows, r.way) : []), ...(TRY['stand-up'](r.hand) ? [standUp(r.rows, r.way, drawn)].filter((m) => m !== null).map((m) => (r.hand === 'stand' ? { ...m, measures: { ...m.measures, 'P5-B0': null } } : m)) : []), ...(TRY.cutback(r.hand) ? cutbacks(r.rows, r.way) : []), ...(TRY.pump(r.hand) ? pumps(r.rows, r.way) : [])];
   const t0 = r.rows.find((q) => q.phase === 'standing')?.t ?? r.rows[0]?.t ?? 0, tops = all.filter((m) => m.move === 'bottom-top' && m.moments.T1);
   const legs = tops.map((m) => {
     const standing = r.rows.filter((q) => q.phase === 'standing');
@@ -148,6 +149,8 @@ async function main(): Promise<void> {
     md.push(`## ${titleOf(move)}`, '', ...often.a.map((o, i) => (o.move === move ? say(o, i) : '')).filter(Boolean));
     if (move === 'bottom-top' && best.length) md.push(`- The highest the nose got in those tries: **${middle(best).toFixed(0)}** degrees in the middle, ${Math.max(...best).toFixed(0)} at the most.`);
     if (move !== 'from-above' || n.length) md.push(`- Ours below: ${n.length} ${move === 'pump' ? 'strokes' : move === 'stand-up' ? 'times' : 'turns'}${by ? ` (${by})` : ''}.`);
+    if (move === 'stand-up' && !stored) md.push('- The hands and the feet are the drawing\'s fixed times, the same on every wave; only the deepest crouch and the way up from it are the riding body\'s.');
+    if (move === 'pump' && !stored) md.push('- The hand sets this rhythm: R2 half a second on, half a second off.');
     md.push('');
     if (move !== 'from-above') md.push(...table(lines, (l) => l.move === move && l.unit === 's' && l.key.includes('-') && have(l), with2), '');
     if (move === 'bottom-top') {
@@ -174,7 +177,7 @@ async function main(): Promise<void> {
   md.push('## Only our rides can tell', '', 'No clip from the beach shows these: the water\'s own speed, what goes toward the beach, what the feet carry in all directions together.', '', ...table(lines.map((l) => ({ ...l, real: null, sensors: [], older: null })), (l) => OURS_ONLY.has(l.key) && !!(l.ours || l.other), with2, 'what'), '');
   md.push('## The three biggest gaps', '', ...(three.length ? three.map((g, i) => `${i + 1}. ${g}`) : ['None that three of our rides and a checked clip can show.']), '');
   writeFileSync(join(OUT, 'report.md'), md.join('\n'));
-  writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ lists: { a: stored ? null : base, b: second }, seas: stored ? stored.map((f) => basename(dirname(f))) : SEEDS.flatMap((s) => SIZES.map((z) => `${z}-${s}`)), periods: PERIODS, hold: HOLD, often, gaps: three, lines, moves, legs: legs.a.map((l) => ({ at: l.at, m: l.m.map(round) })) })}\n`);
+  writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ lists: { a: stored ? null : base, b: second }, seas: stored ? stored.map((f) => basename(dirname(f))) : SEEDS.flatMap((s) => SIZES.map((z) => `${z}-${s}`)), periods: Object.fromEntries(SIZES.map((size) => [size, PERIODS(size)])), hold: HOLD, often, gaps: three, lines, moves, legs: legs.a.map((l) => ({ at: l.at, m: l.m.map(round) })) })}\n`);
   const top = often.a.filter((o) => o.move === 'bottom-top')[1];
   writeFileSync(join(OUT, 'turn.svg'), picture({ clips: real.moves, published: real.published, older: real.older, ours: moves, legs, tries: { did: top?.did ?? 0, of: top?.of ?? 0 }, other: with2 ? 'the other list' : null }));
   console.log(md.join('\n')); process.stderr.write(`\nwritten: ${join(OUT, 'report.md')}, report.json, turn.svg\n`);
