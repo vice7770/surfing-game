@@ -67,7 +67,7 @@ export function picture(p: PictureOf): string {
   }
 
   // How long the legs are.
-  y += 14;
+  y += p.other ? 28 : 14;
   const H = 84, legs = (which: Legs[]): Legs | null => { if (!which.length) return null; const at = which[0].at; return { at, m: at.map((_, i) => { const v = which.map((l) => l.m[i]).filter(Number.isFinite); return v.length * 2 >= which.length ? middle(v) : Number.NaN; }) }; };
   out.push(text(24, y + 14, 'Legs', { size: 14.5, bold: true }), text(24, y + 32, 'long', { size: 12, color: SOFT }), text(24, y + H - 4, 'folded', { size: 12, color: SOFT }));
   const path = (points: [number, number][], color: string, dash = ''): string => { let d = '', pen = false; for (const [a, b] of points) { if (!Number.isFinite(b) || a < x(from) - 1 || a > x(to) + 1) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`; pen = true; } return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`; };
@@ -82,7 +82,7 @@ export function picture(p: PictureOf): string {
     const all = lists.flatMap((q) => q.l.m.filter((v, i) => Number.isFinite(v) && q.l.at[i] >= from && q.l.at[i] <= to)), lo = Math.min(...all), hi = Math.max(...all), v = (m: number): number => short - ((m - lo) / Math.max(1e-6, hi - lo)) * (short - long);
     lists.forEach(({ l, color, name }, i) => {
       const best = l.m.reduce((k, m, j) => (Number.isFinite(m) && l.at[j] >= from && l.at[j] <= to && (k < 0 || m > l.m[k]) ? j : k), -1);
-      out.push(path(l.at.map((t, j) => [x(t), v(l.m[j])]), color), mark(Math.min(x(l.at[best]) + 8, W - 210), long - 19 + i * 14, color), text(Math.min(x(l.at[best]) + 24, W - 194), long - 9 + i * 14, `${name}: longest ${Math.abs(l.at[best]).toFixed(2)} s ${l.at[best] < 0 ? 'before' : 'after'}`, { size: 12 }));
+      out.push(path(l.at.map((t, j) => [x(t), v(l.m[j])]), color), mark(Math.min(x(l.at[best]) + 8, W - 210), long - 19 - (lists.length - 1 - i) * 14, color), text(Math.min(x(l.at[best]) + 24, W - 194), long - 9 - (lists.length - 1 - i) * 14, `${name}: longest ${Math.abs(l.at[best]).toFixed(2)} s ${l.at[best] < 0 ? 'before' : 'after'}`, { size: 12 }));
     });
   }
   y += H + 26;
@@ -91,13 +91,16 @@ export function picture(p: PictureOf): string {
   const P = 118, v = (weights: number): number => y + P - 10 - (weights / 2) * (P - 30);
   out.push(text(24, y + 4, 'The feet\'s push upward', { size: 14.5, bold: true }));
   for (const [weights, words] of [[0, 'none'], [1, 'the weight'], [2, 'twice']] as const) out.push(`<line x1="${LEFT}" x2="${W - RIGHT}" y1="${v(weights).toFixed(1)}" y2="${v(weights).toFixed(1)}" stroke="${weights === 1 ? '#b5b5b5' : GRID}"/>`, text(LEFT - 6, v(weights) + 4, words, { size: 11.5, color: SOFT, anchor: 'end' }));
+  const names: { x: number; y: number; name: string }[] = [];
   for (const row of rows) {
     const list = UP_AT.map((t) => [t, row.get(upKey(t))] as const).filter((q): q is readonly [(typeof UP_AT)[number], number] => q[1] !== null);
     if (!list.length) continue;
     out.push(path(list.map(([t, w]) => [x(t), v(Math.min(2.2, w))]), row.color), ...list.map(([t, w]) => `<circle cx="${x(t).toFixed(1)}" cy="${v(Math.min(2.2, w)).toFixed(1)}" r="4" fill="${row.color}" stroke="#fff" stroke-width="1.5"/>`));
     const [t, w] = list[0];
-    out.push(text(x(t) - 9, v(w) + 4, row.color === REAL ? 'real' : row.color === OURS ? (p.other ? 'today' : 'ours') : 'other list', { size: 12, anchor: 'end' }));
+    names.push({ x: x(t) - 9, y: v(Math.min(2.2, w)) + 4, name: row.color === REAL ? 'real' : row.color === OURS ? (p.other ? 'today' : 'ours') : 'other list' });
   }
+  // Their names from the top down, no two on one another.
+  names.sort((a, b) => a.y - b.y).forEach((n, i) => { if (i) n.y = Math.max(n.y, names[i - 1].y + 13); out.push(text(n.x, n.y, n.name, { size: 12, anchor: 'end' })); });
   y += P;
   for (let t = from; t <= to + 1e-9; t += 0.2) out.push(text(x(t), y + 15, Math.abs(t) < 1e-9 ? 'highest nose' : `${t > 0 ? '+' : ''}${t.toFixed(1)}`, { size: 11.5, color: Math.abs(t) < 1e-9 ? INK : SOFT, anchor: 'middle' }));
   out.push(`<line x1="${x(0).toFixed(1)}" x2="${x(0).toFixed(1)}" y1="${top}" y2="${y}" stroke="${INK}" stroke-width="1.5"/>`);

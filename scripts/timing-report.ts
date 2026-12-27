@@ -124,10 +124,11 @@ async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   const rides: Ridden[] = stored ? stored.map((file) => { const { ride, rows } = readStored(file); return { list: 'a', ride: basename(file) === 'film.ride.json' ? basename(dirname(file)) : basename(file, '.json'), size: 'stored', hand: 'stored', rows, way: ride.way, stood: true }; }) : readRides(await rideAll(base, second));
   const read = rides.map(movesOf), moves = read.flatMap((r) => r.moves), real = readReal(FOLDER, option('clips'), flag('unchecked')), with2 = !!second || !!older;
+  const legs = { a: read.flatMap((r, i) => (rides[i].list === 'a' ? r.legs : [])), b: read.flatMap((r, i) => (rides[i].list === 'b' ? r.legs : [])) };
   const often = { a: oftenIn(rides, moves, 'a'), b: oftenIn(rides, moves, 'b') };
   if (older) {
-    const was = JSON.parse(readFileSync(older, 'utf8')) as { moves: OurMove[]; often: { a: Often[] } };
-    moves.push(...was.moves.filter((m) => m.list === 'a').map((m) => ({ ...m, list: 'b' as const }))); often.b = was.often.a;
+    const was = JSON.parse(readFileSync(older, 'utf8')) as { moves: OurMove[]; often: { a: Often[] }; legs?: Legs[] };
+    moves.push(...was.moves.filter((m) => m.list === 'a').map((m) => ({ ...m, list: 'b' as const }))); often.b = was.often.a; legs.b = (was.legs ?? []).map((l) => ({ at: l.at, m: l.m.map((x) => x ?? Number.NaN) }));
   }
   const lines = linesFor({ clips: real.moves, published: real.published, older: real.older, ours: moves }), three = gaps(lines, often.a), waves = (list: string): number => new Set(rides.filter((r) => r.list === list).map((r) => r.ride.replace(/-w(\d+)-.*/, '-w$1'))).size;
   const say = (o: Often, i: number): string => `- ${o.words}: **${o.did} of ${o.of}** tries${with2 && often.b[i] ? `; the other list ${often.b[i].did} of ${often.b[i].of}` : ''}.`;
@@ -168,9 +169,9 @@ async function main(): Promise<void> {
   md.push('## Only our rides can tell', '', 'No clip from the beach shows these: the water\'s own speed, what goes toward the beach, what the feet carry in all directions together.', '', ...table(lines.map((l) => ({ ...l, real: null, sensors: [], older: null })), (l) => OURS_ONLY.has(l.key) && !!(l.ours || l.other), with2, 'what'), '');
   md.push('## The three biggest gaps', '', ...(three.length ? three.map((g, i) => `${i + 1}. ${g}`) : ['None that three of our rides and a checked clip can show.']), '');
   writeFileSync(join(OUT, 'report.md'), md.join('\n'));
-  writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ lists: { a: stored ? null : base, b: second }, seas: stored ? stored.map((f) => basename(dirname(f))) : SEEDS.flatMap((s) => SIZES.map((z) => `${z}-${s}`)), periods: PERIODS, hold: HOLD, often, gaps: three, lines, moves })}\n`);
+  writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ lists: { a: stored ? null : base, b: second }, seas: stored ? stored.map((f) => basename(dirname(f))) : SEEDS.flatMap((s) => SIZES.map((z) => `${z}-${s}`)), periods: PERIODS, hold: HOLD, often, gaps: three, lines, moves, legs: legs.a.map((l) => ({ at: l.at, m: l.m.map(round) })) })}\n`);
   const top = often.a.find((o) => o.move === 'bottom-top');
-  writeFileSync(join(OUT, 'turn.svg'), picture({ clips: real.moves, published: real.published, older: real.older, ours: moves, legs: { a: read.flatMap((r, i) => (rides[i].list === 'a' ? r.legs : [])), b: read.flatMap((r, i) => (rides[i].list === 'b' ? r.legs : [])) }, tries: { did: top?.did ?? 0, of: top?.of ?? 0 }, other: with2 ? 'the other list' : null }));
+  writeFileSync(join(OUT, 'turn.svg'), picture({ clips: real.moves, published: real.published, older: real.older, ours: moves, legs, tries: { did: top?.did ?? 0, of: top?.of ?? 0 }, other: with2 ? 'the other list' : null }));
   console.log(md.join('\n')); process.stderr.write(`\nwritten: ${join(OUT, 'report.md')}, report.json, turn.svg\n`);
 }
 await main();
