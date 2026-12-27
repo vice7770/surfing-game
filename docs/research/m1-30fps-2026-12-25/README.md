@@ -166,7 +166,7 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 ## Seen on the way, not touched
 
 - Faint dark points along a wave's crest on Low, and faint dark dashes on Medium's horizon. Both are older than tonight's version.
-- When two answers of the sea's worker come between two pictures, the first one is lost, and the sounds in it too (`src/game/WorkerSurfZone.ts`; the place is named on `claude/sea-orders`).
+- **At a limit of 30 a third to a half of the paddle strokes' sounds are never heard.** When two answers of the sea's worker come between two pictures, the first one is replaced, and the sounds in it are gone (`src/game/WorkerSurfZone.ts`, `onmessage`; read by `soundFrame` in `src/main.ts`). Counted in 45 s of paddling: Medium at 30: 390 of 1161 lost, Low at 30: 713 of 1510, Low at 60: 12 of 1448 ([results/watch/sounds-lost.txt](results/watch/sounds-lost.txt)). The lip's landings go the same way. With `snapshotPace=once` nothing is lost, because one answer brings both steps' sounds. Without it, the sounds of an answer nobody has heard should go over into the next one. A small order for it is next.
 
 ## The walk
 
