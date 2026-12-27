@@ -487,7 +487,7 @@ After a SECOND low turn the surfer comes back to the foot of today's steep wall 
 - **Then one search** from the ride of the looks that turns, stays dry and has the largest share of the wall times the nose in degrees (within 5 percent: the lower cost), in the four steps named above, the numbers running on to 1.8 s after the highest nose. With F's search that is all for tonight.
 - **Told with every ride from here on:** how much of its climb the body has done at the highest nose (clips 0.62) and how long after it the body is highest (clips 0.4 s). A landing at 0.55 of the wall or more that keeps everything else is told at once; the line stays 0.75.
 
-**What the readings and the hand-back said (27 December, 20:36 UTC, before the looks go on).**
+**What the readings and the hand-back said (27 December, 20:35 UTC, before the looks go on).**
 
 | G's turn with these readings on | nose, at share of the wall | 45 below, s | push before / through the turn | what comes of it |
 | --- | --- | --: | --- | --- |
@@ -502,6 +502,13 @@ After a SECOND low turn the surfer comes back to the foot of today's steep wall 
 | these two and `ankleRead` | 54 at 0.39 | 0.38 | 1.37 / 0.57 | the turn, 0.82 s |
 | these two and `bodyBank` | 52 at 0.40 | never | 1.61 / 0.37 | falls at 0.25 s |
 
-- **The snap needs three:** `swingAxis`, `bodyRead`, and one of `rollRead` and `ankleRead`. From here on it is searched with `swingAxis`, `bodyRead` and `rollRead`: these three leave a board with a level nose as shipped, `ankleRead` doesn't.
+- **The snap needs three:** `swingAxis`, `bodyRead`, and one of `rollRead` and `ankleRead`. From here on it is searched with `swingAxis`, `bodyRead` and `rollRead`: by the notes in the game's code `rollRead` and `swingAxis` change nothing while the nose is level and `bodyRead` nothing while the deck is level across; `ankleRead` changes a little also then.
 - **The hand-back isn't the cause of the landing ride's fall:** with its last numbers held 0.3, 0.6 and 1.0 s longer it falls at the same moment (1.4 s). Handed back when the feet first carry one body weight, at 0.73 s, it goes to ruin at once.
 - **The 36 waits are ridden again** with these three readings beside the 30 rides with the earlier climb, so that both looks are judged alike.
+
+**What the two looks said, and G's one search (27 December, 20:39 UTC, before its first ride).**
+
+- **The climb begun earlier:** none of the 30 rides turns. The movement is too finely tuned for it: even with its own pace and its own moment, laid on once more, it goes astray (nose 103).
+- **The waits, with the three readings:** 22 of the 36 come 45 below with the body dry. My rule asks for the largest share of the wall times the nose; "turns" in it is meant as in the test of the readings, 45 below within 0.45 s (one ride at 0.48 of the wall needs 0.98 s and is no snap). Of the group at 0.42 with 54 degrees the one with the lowest cost goes on: the numbers from 0.05 s before the highest nose on 0.15 s later; 45 below after 0.33 s, push 1.42 before and 0.57 through the turn, stands 0.82 s. Waiting didn't cost quickness.
+- **The search:** 4,200 rides in the four steps named above (800, 1,200, 1,200, 1,000), the three readings, rule off, the numbers running on to 1.5 s after the highest nose in place of 1.8 s, because the hand-back at 1.05 s isn't what throws it and every tenth of a second is seven numbers more. Wishes as `mon2` was landed with, and G's two (body dry; the crest not faster than the middle). Changed: height counts by 0.03 in place of 0.04 and 0.01 of the wall, 45 below is asked for at 0.45 s and only gently before it, the push line is 1.6.
+- **F's search may end early.** Its four beginnings stand at a cost of 1,010 or more after 250 rides each, G's stood at 257 to 508. If its next 700 rides, the stage for the turn, bring no turn (45 below within 0.45 s, body dry), its 2,800 rides for a landing are left out: there is nothing to land. That is told.
