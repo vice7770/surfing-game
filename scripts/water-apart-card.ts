@@ -203,7 +203,7 @@ export async function apart(wave: Sea, out: (row: object) => void): Promise<void
     if (second % 4 === 0) state = sim.exportState();
     let two = 0; const from = sim.seaTime;
     for (let k = 0; k < 60; k += 1) { await sim.stepAsync(STEP); if (sim.device.lastSubsteps > 1) two += 1; }
-    if (two > 0 && from - last > 20) { if (done >= 0) await side(config, state, 24, out, { spot: wave.spot, size: wave.size, seed: wave.seed }); done += 1; last = from; }
+    if (two > 0 && from - last > 20) { if (done >= 0) await side(config, state, wave.length ?? 24, out, { spot: wave.spot, size: wave.size, seed: wave.seed }); done += 1; last = from; }
   }
   sim.device.dispose();
 }

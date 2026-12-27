@@ -27,6 +27,8 @@ export interface Sea {
   save?: number;
   /** Side by side: the first so many stretches are left out. */
   skip?: number;
+  /** Side by side: how long each stretch is, s (24). */
+  length?: number;
 }
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Inner = any;
