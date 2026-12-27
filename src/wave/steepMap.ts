@@ -222,7 +222,8 @@ export class SteepCurve {
   /** What puts half the height at `m` (`along`). */
   private b = 1;
   private readonly shape: TargetShape = { hollow: 0, shoulder: 0, length: 0 };
-  private turning = 0;
+  /** How the steepest angle grows with the height, rad a metre; from one height to another only, so where a wave comes to one of them its wall has a crease. */
+  turning = 0;
   private rise = 1;
   private full = 0;
   private fullSlope = 0;

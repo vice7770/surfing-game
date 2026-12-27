@@ -1012,31 +1012,34 @@ export class SteepPatch {
 
   /**
    * How the wall turns on the way along the crest (`round`), and how what moves square to it changes there (`squares`): by the same water's place on the section five
-   * centimetres on, that the lanes give there. From how the lanes' numbers run alone (`fill`) both came out wrong, `round` even in its sign: the shape hangs on several of them
+   * centimetres on, that the lanes give there; on the other side where the wall has a crease in between (`SteepCurve.turning`). From how the lanes' numbers run alone (`fill`) both came out wrong, `round` even in its sign: the shape hangs on several of them
    * at once. Where the height is partly another wave's that remains: there the tilt is what the body feels of that one, not the drawn one's.
    */
   private sideways(x: number, u: number, known: boolean, out: SteepTouch): void {
-    const { at } = this, { normalX: nx, normalY: ny, normalZ: nz, upX: tx, upY: ty, upZ: tz, alongX: ex, alongY: ey, alongZ: ez, pace, stacked } = out;
+    const { at, curve: { turning } } = this, { normalX: nx, normalY: ny, normalZ: nz, upX: tx, upY: ty, upZ: tz, alongX: ex, alongY: ey, alongZ: ez, pace, stacked } = out;
     out.speeds = out.veersOn = out.veersIn = out.bendsOn = 0;
     if (stacked && known) return;
     const other = (this.nextTo ??= new SteepPatch(this.under, this)), { low } = other;
-    if (!other.laneAt(this.slot, x + HAND, this.offset, HERE) || !other.onLane()) return;
-    other.whole(x + HAND, u + HAND * at.levelU, low);
+    let side = HAND;
+    if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) return;
+    if (other.curve.turning !== turning) { side = -HAND; if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) return; }
+    other.whole(x + side, u + side * at.levelU, low);
     if (stacked && other.curve.w < 1) return;
     let mx = low.yu * low.zx - low.zu * low.yx, my = low.zu, mz = -low.yu;
     const one = 1 / Math.sqrt(mx * mx + my * my + mz * mz);
     mx *= one; my *= one; mz *= one;
-    const wayY = low.y - at.y, wayZ = low.z - at.z, on = HAND * ex + wayY * ey + wayZ * ez, up = HAND * tx + wayY * ty + wayZ * tz;
+    const wayY = low.y - at.y, wayZ = low.z - at.z, on = side * ex + wayY * ey + wayZ * ez, up = side * tx + wayY * ty + wayZ * tz;
     out.round = -((mx - nx) * ex + (my - ny) * ey + (mz - nz) * ez + out.twist * up) / on;
     const square = out.square - pace * nz;
     out.squares = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * up) / on;
     out.veersOn = (veer(low.levelY, low.levelZ, out) - out.veers * up) / on;
     // The sections' own bend at both places, and how much of it is the wall's: they lie across the shore, not square to the crest.
-    const long = at.yu * at.yu + at.zu * at.zu, leans = at.yu * ty + at.zu * tz, h = HAND / Math.sqrt(long), sharper = other.sharp(x + HAND, u + HAND * at.levelU, h) - this.sharp(x, u, h);
+    const long = at.yu * at.yu + at.zu * at.zu, leans = at.yu * ty + at.zu * tz, h = HAND / Math.sqrt(long), sharper = other.sharp(x + side, u + side * at.levelU, h) - this.sharp(x, u, h);
     out.bendsOn = (sharper * (at.zu * ny - at.yu * nz) * Math.sqrt(long)) / (leans * leans * on) - ((out.bendUp - out.bendDown) * up) / (HAND * on);
     // And in time.
-    const dt = 1 / 120;
+    let dt = 1 / 120;
     if (!other.laneAt(this.slot, x, this.offset + dt, HERE) || !other.onLane()) return;
+    if (other.curve.turning !== turning) { dt = -dt; if (!other.laneAt(this.slot, x, this.offset + dt, HERE) || !other.onLane()) return; }
     other.whole(x, u, low);
     if (stacked && other.curve.w < 1) return;
     mx = low.yu * low.zx - low.zu * low.yx; my = low.zu; mz = -low.yu;

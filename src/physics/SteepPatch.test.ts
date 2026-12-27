@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_TOP_HEIGHTS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
 import { SteepOrder } from '../wave/steepOrder';
 import { STEEP_CELL } from './PhysicalSurfWater';
 import { STEEP_HALF_PACE, SteepPatch, carries, carryTouch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
@@ -396,6 +396,27 @@ describe('what a point found of the steep face, carried on through the step and 
       if (process.env.SHOW) console.error(dt, way, count, fields.map((field, k) => `${field} ${(off[k] / count).toExponential(1)}`).join('  '));
       else fields.forEach((field, k) => expect(Math.abs(off[k] / count), `${field}, ${dt} s on, ${way} m along`).toBeLessThan(least[field]));
     }
+  });
+});
+
+describe('how the wall turns along the crest', () => {
+  it('is told of the side without the crease, where the wave comes to the height from which its steepest angle stays the same', () => {
+    const sea = new Sea(), patch = new SteepPatch(sea), out = emptyTouch(), at = -7.9, round: number[] = [], squares: number[] = [];
+    const lanes = (time: number) => {
+      sea.time = time;
+      const data = sea.lanes();
+      for (let n = 0; n < STEEP_LANES; n += 1) { const o = STEEP_HEAD + n * STEEP_LANE_STRIDE; data[o + 3] = data[o + 4] + STEEP_TOP_HEIGHTS[1] + 0.06 * (data[0] + 2 * n - at) + 0.5 * time; }
+      return data;
+    };
+    const before = lanes(-1 / 60);
+    patch.set(lanes(0), before, 1 / 60);
+    for (const x of [-0.4, -0.2, -0.04, -0.01, 0.01, 0.2, 0.4]) {
+      const z = sea.crest(at + x) + 4.5;
+      expect(patch.touch(at + x, patch.heightAt(at + x, z, 0) - 0.05, z, 0, out)).toBe(true);
+      round.push(out.round); squares.push(out.squares);
+    }
+    expect(Math.max(...round) - Math.min(...round)).toBeLessThan(0.02);
+    expect(Math.max(...squares) - Math.min(...squares)).toBeLessThan(0.2);
   });
 });
 
