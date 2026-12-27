@@ -2121,6 +2121,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What physics the snap is** (bench, kept piece of Big 1, wave 7, the builder’s numbers; the running sea’s ride of the film says the same): a falling body falls with 9.76 m/s², so gravity is right. But from the highest nose to 45 below, the feet carry only 0.22 to 0.31 of the weight in the
      mean, in `fast1` nothing from 0.3 to 0.6 s. The nose goes round 103 to 118 degrees, the body’s way only 47 to 59, and that is mostly its weight. The body rises with 1.9 to 2.3 m/s at the quickest. The board goes 7.0 m/s through the water at 1.5 s before the top, 4.7 to 5.0 at 0.9 s and 2.3 to
      2.8 at the top. On paper a body at 5 m/s thrown round by 120 degrees in 0.4 s needs about 2.7 body weights on the feet all the way.
+   - **14:25 UTC on 27 December: what is missing is the low turn, not the turn at the top.** `fast1` seen from above: the stick is untouched until 0.7 s before the highest nose, the nose points 38 to 46 degrees toward the beach until 0.9 s before it, and the wave lifts the surfer. In the last 1.1 s
+     the nose comes round 48 degrees, then 99 degrees in 0.6 s. Real boards with sensors (PLOS ONE 2020, doi 10.1371/journal.pone.0232035, Tables 2 to 4, means of 2,060 pairs of turns): low turn 80 degrees in 0.8 s from 7.1 m/s, then at once the turn at the top, 137 degrees in 1.0 s at 6.4 m/s.
+     Order 26 now rides more speed (1, 2, 3 m/s) and other directions (25, 50, 75 degrees further round) into the wall; the low turn itself is the order after that. The whole entry is in the consult log of the same day.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -3317,6 +3320,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Running since 14:15 UTC:** three readers (Sonnet) time clips 52, 53 and 54, 55 and 56 picture by picture; a fourth collects the times already written on the pages of clips 1 to 51. Slow clips get their clock from falling drops (9.81 m/s²). Order 27 (Opus 5.6 at xhigh) builds `npm run
      report:timing`: clips and game side by side, move by move.
    - **From then on** every round on movement brings this table beside the stability report. The lines for the snap are written new from it.
+   - **The sensor study is a second real source beside the clips** (14:25 UTC on 27 December): its tables are read at the source; its raw table of single turns (a CSV at PLOS ONE) is not downloaded, that is asked of the owner. The older clips’ pages gave 188 times: from the low turn over the top to
+     the landing 0.75 to 1.1 s in five clips that look like real time, ours about 2 s.
+   - **The first times (14:32 UTC on 27 December), checked against the pictures.** Seconds from the highest nose: clip 52 (real time), four turns, and clip 55, one wide turn, read in its slow copy (exactly 4 times slower). Lowest point -0.58, -0.88, -0.58, not in the picture, -0.50; legs longest
+     -0.21, -0.17, -0.17, -0.17, -0.24; nose 45 below +0.29, +0.21, stops level at +0.38, +0.25, +0.57. Our snap `fast1` by the same rules (`scripts/timing-moments.ts`, claude/move-timing d34ea6b1f): lowest point -1.33, legs longest +0.08, 45 below +0.32. **So the turn at the top is quick enough;
+     the way up takes twice as long, and the legs push too late.** Errors 0.05 to 0.2 s.
 
 ## Surfer track — where it actually is
 

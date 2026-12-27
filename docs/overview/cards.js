@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T14:16:53+00:00',
+  updated: '2026-12-27T14:32:37+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on since 14:08 on 27 December, at your yes. Your words on the film: right direction, but no real physics, not explosive, too slow to the top. Measured the same hour, and your eye was right. Gravity is in the game, but at the top the feet carry only 0.2 to 0.5 of the body’s weight for half a second. So the board spins under a floating body. A real snap is a hard push against the water. The reason is speed: the board goes 7 metres a second in the low turn, but only 2.5 when it reaches the top, and your surfer climbs at 2 metres a second at most.',
-      next: 'First: what 1, 2 and 3 metres a second more do to the snap, how high, how quick, how hard the push, and whether it lands. The times from your clips then say how it has to be. After that: how a player gets that speed.',
+      now: 'Goes on since 14:08 on 27 December, at your yes. Your words on the film: right direction, but no real physics, not explosive, too slow to the top. The clock says the same. Five real turns take 0.5 to 0.9 seconds from the lowest point to the highest nose, ours takes 1.33. The turn at the top itself is as quick as theirs. Two things are missing before it. The low turn: real boards come round 80 degrees there in 0.8 seconds, ours about 50. And the push: real surfers stretch their legs 0.2 seconds before the top, ours only at the top. So at the top the feet carry only about a third of the weight, and the board spins under a floating body.',
+      next: 'Being tested now: the same snap with 1, 2 and 3 metres a second more speed, then coming up the wave more directly, as after a real low turn, with the legs pushing early as in the clips. The one that gives a quick climb, a hard push and a landing shows what the low turn has to do. Then the low turn itself is built.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -132,16 +132,14 @@ window.LINEUP = {
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       result: 'In your game since 06:05 on 26 December, at your yes. After a fall your surfer comes up head first and turns to the board, with a body that has muscles in place of one that only hangs. Over 31 test falls the head is under water for 4.0 seconds in the middle, before 5.6; 24 falls are better, 4 worse. In a hard turn 1.6 seconds in place of 3.5, in white water 6.1 in place of 8.5, held under by the next wave 11.6 in place of 9.5. The weak point: in 8 of the 31 your surfer goes under a second time, before in 4, because they climb on while the board is still deep. The hands that jumped in a fall right after standing up are cured with it. Everything was tested again on the exact version: riding is the same to the last digit. Later come swimming and climbing on in one movement, together with the living body.' },
 
-    { id: 'move-times', area: 'Movement', state: 'now', agents: 5, title: 'The seconds between the moves: your clips beside our game',
+    { id: 'move-times', area: 'Movement', state: 'now', agents: 3, title: 'The seconds between the moves: your clips beside our game',
       what: 'For every move in your clips, the moments are timed picture by picture: when the low turn begins, the lowest point, the way up, the top, the nose down, the landing, and what lies between one move and the next. Then the same moments in our game. It becomes a fixed test beside the balance: how many seconds, how fast up the wave, how hard the push.',
-      now: 'Started at 14:15 on 27 December, at your order. Clips 52 to 56 are timed anew, and all times already noted from the 51 older clips are put together. Falling drops tell how much a slow clip is slowed, because everything falls at the same rate. At the same time the tool is built that reads our own surfer by the same rules.',
-      next: 'One table and one drawing: the real surfer above, ours below, move by move. The biggest gaps say what is worked on next.',
+      now: 'Started at 14:15 on 27 December, at your order. Clips 52 and 55 are timed picture by picture: five turns. Clips 53, 54 and 56 are being read. Beside the clips stands a study with sensors on real boards: 2,060 low turns, each with the turn that follows it. The tool that reads our surfer by the same rules works on stored rides since 14:29.',
+      next: 'One table for every move, the real surfer’s seconds beside ours: standing up, low turn, way up, turn at the top, landing, cutback, pump. It runs with one command and becomes a base like the balance report, so every change of the riding is judged by it too.',
       crew: [
         { does: 'Builds the tool that times our surfer', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Times the moves in clip 52', model: 'Sonnet', effort: 'default' },
         { does: 'Times the moves in clips 53 and 54', model: 'Sonnet', effort: 'default' },
-        { does: 'Times the moves in clips 55 and 56', model: 'Sonnet', effort: 'default' },
-        { does: 'Collects the times from the 51 older clips', model: 'Sonnet', effort: 'default' },
+        { does: 'Times the moves in clip 56', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'fall-start', area: 'Movement', state: 'now', agents: 1, title: 'The first moment of a fall',
       what: 'When a fall begins, your surfer drops into a heap on the board and sinks through it, instead of falling like a person.',
