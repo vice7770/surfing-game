@@ -719,7 +719,12 @@ describe('the ride\'s deep water, solid and first', () => {
   /** The see-through strip, the solid one, and each one's waves (slots). */
   const stripOf = (water: WaterSurface) => {
     const open = water.mesh.children.find((child) => child.name === 'steep face') as Strip, hard = open.children[0] as Strip | undefined;
-    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => { expect(count).toBe(INDICES); return start / INDICES; });
+    // The waves drawn, by slot; 'nothing' for the last triangle of the list, which has its corners in one point.
+    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => {
+      if (count === 3 && start === mesh.geometry.index!.count - 3) return 'nothing';
+      expect(count).toBe(INDICES);
+      return start / INDICES;
+    });
     return { open, hard, waves: () => [waves(open), waves(hard)] };
   };
 
@@ -872,7 +877,7 @@ describe('the ride\'s deep water, solid and first', () => {
     next();
     expect(open.visible).toBe(false);
     draw();
-    for (let again = 0; again < 2; again += 1) { next(); expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]); }
+    for (let again = 0; again < 2; again += 1) { next(); expect([open.visible, ...drawn()]).toEqual([true, ['nothing'], ['nothing']]); }
     draw();
     next();
     expect(open.visible).toBe(false);
@@ -886,7 +891,7 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(open.visible).toBe(false);
     draw();
     next();
-    expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]);
+    expect([open.visible, ...drawn()]).toEqual([true, ['nothing'], ['nothing']]);
     water.dispose();
   });
 
@@ -916,19 +921,17 @@ describe('the ride\'s deep water, solid and first', () => {
     };
     look(10);
     expect(draw()).toEqual([[], []]);
-    // Once with nothing in it, in the slot no wall has; the wall itself is not drawn.
+    // Once with nothing in it, the last triangle of each list; the wall itself is not drawn.
     next([1, -80]);
-    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [1, INDICES]]]);
+    expect(draw()).toEqual([[[6, 3]], [[0, 0], [3, 3]]]);
     next([1, -80]);
     expect(draw()).toEqual([[], []]);
-    // Another look: the sea first. With a wall in every slot it is a piece without corners, last: asked for, not drawn, and so again until one has gone.
+    // Another look: the sea first. A wall in every slot is no hindrance.
     water.mesh.material.needsUpdate = true;
     next([1, -80], [2, -78], [3, -76]);
     expect(draw()).toEqual([[], []]);
     next([1, -80], [2, -78], [3, -76]);
-    expect(draw()).toEqual([[[0, 0]], [[0, 0], [1, 0], [2, 0], [0, 0]]]);
-    next([1, -80], undefined, [3, -76]);
-    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [2, 0], [1, INDICES]]]);
+    expect(draw()).toEqual([[[6, 3]], [[0, 0], [1, 0], [2, 0], [3, 3]]]);
     // Then the wall alone.
     look(-10);
     next([1, -80], undefined, [3, -76]);
@@ -979,15 +982,17 @@ describe('the ride\'s deep water, solid and first', () => {
     const ready = new ReadyPrograms(renderer as unknown as WebGLRenderer, scene), told = vi.spyOn(console, 'error');
     const make = () => ready.make({ lay: () => { water.setSource(source(more) as SurfaceSource); water.update(); }, picture, whole: picture, next: async () => { /* at once */ }, wanted: () => true });
     await make();
+    // The menu's wall is the solid one's program, and what has been drawn once need not be again.
+    const menu = [...drawnWith].filter((key) => /-steep-wall$/.test(key) && !key.includes('-beach'));
     drawnWith.clear();
     water.setBeachShoreline('surf');
     await make();
     expect(told.mock.calls).toEqual([]);
     told.mockRestore();
-    expect([...drawnWith].map((key) => key.replace(/.*?(-beach-shoreline-surf)?(-steep.*)$/, '$1$2')).sort()).toEqual([
-      // The see-through sea and the wall in it; then the deep water's, all solid: near the eye, away from it in its three kinds, and the wall's.
+    expect([...new Set([...drawnWith, ...menu])].map((key) => key.replace(/.*?(-beach-shoreline-surf)?(-steep.*)$/, '$1$2')).sort()).toEqual([
+      // The see-through sea and the wall in it; then the deep water's, all solid: near the eye, away from it in its three kinds, and the wall's three.
       '-beach-shoreline-surf-steep', '-beach-shoreline-surf-steep-wall',
-      '-steep', '-steep-deep-whole', '-steep-deep-whole-calm', '-steep-deep-whole-foamy', '-steep-deep-whole-under', '-steep-wall',
+      '-steep', '-steep-deep-whole', '-steep-deep-whole-calm', '-steep-deep-whole-foamy', '-steep-deep-whole-under', '-steep-wall', '-steep-wall-plain-1', '-steep-wall-plain-2',
     ]);
     water.dispose();
   });

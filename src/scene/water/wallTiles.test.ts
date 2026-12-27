@@ -1,4 +1,4 @@
-import { Box3, FrontSide, Matrix4, PerspectiveCamera, ShaderLib, Vector4, type BufferGeometry, type GeometryGroup, type Mesh, type MeshPhysicalMaterial } from 'three';
+import { Box3, FrontSide, Matrix4, PerspectiveCamera, ShaderLib, Vector3, Vector4, type BufferGeometry, type GeometryGroup, type Mesh, type MeshPhysicalMaterial } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, writeLane,
@@ -70,7 +70,7 @@ describe('the steep wall\'s tiles', () => {
       const [gx, gz] = [x - grid.xMin, z - grid.zMin], [i, j] = [Math.floor(gx), Math.floor(gz)], [a, b] = [gx - i, gz - j], o = 2 * (j * grid.nx + i), row = 2 * grid.nx;
       return (1 - b) * ((1 - a) * surface[o] + a * surface[o + 2]) + b * ((1 - a) * surface[o + row] + a * surface[o + row + 2]);
     };
-    const indices = [wallTriangles(true), wallTriangles()], count = { calm: 0, white: 0, whole: 0, open: 0, hidden: 0, gone: 0, near: 0, rim: 0 };
+    const indices = [wallTriangles(true), wallTriangles()], count = { calm: 0, white: 0, whole: 0, open: 0, hidden: 0, gone: 0, near: 0, rim: 0, moved: 0 };
     const everywhere = new Box3(new Box3().min.set(-500, -8, -500), new Box3().max.set(500, 12, 500));
     for (let round = 0; round < 16; round += 1) {
       lanes.fill(0);
@@ -96,7 +96,7 @@ describe('the steep wall\'s tiles', () => {
       const roller = new Float32Array(ROLLER_SLOTS * 4 * ROLLER_STRIDE);
       roller.set([first, 3, 1], ROLLER_STRIDE);
       if (round % 3 === 0) blocks.markRoller(roller, 4, 0, 1, grid);
-      tiles.read(blocks, surface, bed, grid);
+      tiles.read(blocks, bed, grid);
       for (let look = 0; look < 6; look += 1) {
         const camera = new PerspectiveCamera(30 + 50 * random(), 16 / 9, 0.1, 2000);
         camera.position.set(50 * (random() - 0.5), 1 + 8 * random(), first + 30 * (random() - 0.4));
@@ -143,7 +143,13 @@ describe('the steep wall\'s tiles', () => {
           const [i, j] = [Math.floor(x - grid.xMin), Math.floor(own - grid.zMin)];
           if (kind === 3) { count.open += 1; expect(deep && slot === 0).toBe(false); continue; }
           // Thin water is see-through in a wave that has been in any.
-          if (!(deep && slot === 0)) expect(at(x, own) - bed[j * grid.nx + i]).toBeGreaterThan(0.38);
+          if (!(deep && slot === 0)) {
+            // Where it is drawn: there its pixels ask, not where it has its own water.
+            const [gx, gz] = [x - grid.xMin, spot.z - grid.zMin], n = Math.floor(gz) * grid.nx + Math.floor(gx), [a, b] = [gx % 1, gz % 1];
+            const under = (1 - b) * ((1 - a) * bed[n] + a * bed[n + 1]) + b * ((1 - a) * bed[n + grid.nx] + a * bed[n + grid.nx + 1]);
+            expect(spot.y - under).toBeGreaterThan(0.4);
+            if (Math.abs(spot.z - own) > 1) count.moved += 1;
+          }
           if (kind === WALL_WHOLE) { count.whole += 1; continue; }
           expect(over).toBe(true);
           expect(inside).toBeLessThanOrEqual(1e-6);
@@ -170,7 +176,7 @@ describe('the steep wall\'s tiles', () => {
     deepCoarseRows(surface, bed, grid.nx, grid.nz, spans);
     const camera = new PerspectiveCamera(50, 1.5, 0.1, 500), look = (more: object) => { tiles.look({ camera, over: true, all: true, ready: () => true, deep: () => false, ...more }, () => new Box3()); return { ...tiles.told }; };
     blocks.read(surface, new Float32Array(2 * nodes), spans, grid.nz - 1);
-    tiles.read(blocks, surface, bed, grid);
+    tiles.read(blocks, bed, grid);
     const settled = (more: object) => { for (let k = 0; k < 2; k += 1) look(more); return look(more); };
     const { calm, white, whole, open } = look({}), corners = (list: GeometryGroup[]) => list.reduce((sum, piece) => sum + piece.count, 0);
     expect(calm + white + whole + open).toBe(WALL_TILES);
@@ -191,11 +197,11 @@ describe('the plain wall\'s programs', () => {
   beforeEach(() => { steepLook.on = true; told = vi.spyOn(console, 'error').mockImplementation(() => undefined); });
   afterEach(() => { steepLook.on = false; applyBoardGrooveConfig(undefined); const calls = [...told.mock.calls]; told.mockRestore(); expect(calls).toEqual([]); });
 
-  let wall = false;
+  let wall = false, crowd = false, sand = false;
   const source = {
-    grid, time: 0, bedRevision: 0, revision: {}, cubic: true, write: (into: Float32Array) => into.fill(0), writeBed: (into: Float32Array) => into.fill(-6), writeAeration: () => {}, writeFlow: () => {},
+    grid, time: 0, bedRevision: 0, revision: {}, cubic: true, write: (into: Float32Array) => into.fill(0), writeBed: (into: Float32Array) => { for (let n = 0; n < into.length; n += 1) into[n] = sand && grid.zMin + Math.floor(n / grid.nx) > -28 ? -0.2 : -6; }, writeAeration: () => {}, writeFlow: () => {},
     rollerColumns: 4, rollerColumn0: 0.5, rollerColumnWidth: 1, writeRoller: (into: Float32Array) => { into.fill(0, 0, ROLLER_SLOTS * 4 * ROLLER_STRIDE); return 4; },
-    writeSteep: (into: Float32Array) => { into.fill(0); if (wall) lay(into, 1, () => -60); },
+    writeSteep: (into: Float32Array) => { into.fill(0); if (wall) lay(into, 1, () => -60); if (crowd) for (const slot of [0, 2]) lay(into, slot, () => -30 - 30 * slot); },
   } as unknown as SurfaceSource & { revision: object };
   type Strip = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
   const sea = () => {
@@ -263,6 +269,26 @@ describe('the plain wall\'s programs', () => {
     water.dispose();
   });
 
+  it('leave the see-through wall its place in the order of drawing', () => {
+    // three.js goes by the sphere's middle. Where wall and sea lie one on the other in thin water both are seen, and the other way round that is another picture.
+    [wall, crowd, sand] = [true, true, true];
+    const { water, next, open } = sea(), sphere = () => open.geometry.boundingSphere!.clone();
+    next();
+    const strip = (water as unknown as { strip: SteepStripMesh }).strip;
+    expect(strip.tiled).toBe(true);
+    const tiles = sphere();
+    water.wallApart = false;
+    next();
+    expect(strip.tiled).toBe(false);
+    const today = sphere();
+    expect([0, 1, 2].map((slot) => strip.isSolid(slot))).toEqual([false, true, true]);
+    expect(tiles.center.distanceTo(today.center)).toBeLessThan(1e-6);
+    // But it holds every wave: a tile of any may be drawn see-through where a run is wanting.
+    for (const slot of [0, 1, 2]) { const { x0, z0, x1, z1 } = strip.reach(slot)!; for (const x of [x0, x1]) for (const z of [z0, z1]) expect(tiles.containsPoint(new Vector3(x, 1, z))).toBe(true); }
+    [wall, crowd, sand] = [false, false, false];
+    water.dispose();
+  });
+
   it('are made before a wall stands, are used once they are, and not at all without `wallApart`', () => {
     wall = false;
     const { water, next, open, solid } = sea(), camera = new PerspectiveCamera(60, 1.5, 0.1, 500), info = { render: { frame: 0 } };
@@ -278,6 +304,7 @@ describe('the plain wall\'s programs', () => {
       const pieces = open.visible ? [solid, open].flatMap((mesh) => mesh.geometry.groups.map((piece) => [mesh, piece] as const)) : [];
       for (const [mesh, piece] of pieces) {
         mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[piece.materialIndex!], piece as never);
+        if (piece.count === 3) expect(piece.start).toBe(mesh.geometry.index!.count - 3);
         if (piece.count) drawn.push([mesh.name.includes('solid') ? 'solid' : 'open', piece.materialIndex!, piece.count]);
       }
       water.mesh.onBeforeRender(renderer as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
@@ -285,8 +312,8 @@ describe('the plain wall\'s programs', () => {
     };
     expect(picture()).toEqual([]);
     next();
-    // Each once, in a slot without a wall.
-    expect(picture()).toEqual([['solid', 0, INDICES], ['solid', 1, INDICES], ['solid', 2, INDICES], ['open', 0, INDICES]]);
+    // Each once, a triangle with nothing in it.
+    expect(picture()).toEqual([['solid', 0, 3], ['solid', 1, 3], ['solid', 2, 3], ['open', 0, 3]]);
     next();
     expect(picture()).toEqual([]);
     wall = true;
@@ -307,6 +334,19 @@ describe('the plain wall\'s programs', () => {
     picture();
     next();
     expect(picture().every(([, program]) => program === WALL_CALM)).toBe(true);
+    // The same where every slot has a wall: a big sea may bring three before its programs are there.
+    crowd = true;
+    water.mesh.material.needsUpdate = true;
+    next();
+    const had = new Set(picture().map(([which, program]) => `${which} ${program}`));
+    expect(had.has('solid 1') || had.has('solid 2')).toBe(false);
+    next();
+    const tried = picture().filter(([, , count]) => count === 3).map(([which, program]) => `${which} ${program}`);
+    expect(tried).toEqual(['solid 0', 'solid 1', 'solid 2', 'open 0'].filter((one) => !had.has(one)));
+    for (const { geometry } of [solid, open]) expect([...geometry.index!.array.slice(-3)]).toEqual([0, 0, 0]);
+    next();
+    expect(picture().filter(([, , count]) => count === 3)).toEqual([]);
+    crowd = false;
     // Without the lace nothing is known of the foam.
     water.setFoamLace(false);
     next();

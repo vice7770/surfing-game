@@ -7,6 +7,9 @@ import type { PatchRect } from './water/richPatch';
 import { STRIP, STRIP_FLAG, STRIP_ROWS, uploadSteep, type SteepUniforms } from './water/steepGlsl';
 import { WallTiles, wallTriangles, type WallView } from './water/wallTiles';
 
+/** A triangle with nothing in it, the last of each list: with it a program is tried (`tryOn`). */
+const NOTHING = [0, 0, 0] as const;
+
 /**
  * The strip's grid: a station every half metre along shore, rows across it from behind the crest over the face to the flat
  * water ahead, for each wave that can have a steep face. Its positions are (station, row, slot): the water's vertex shader
@@ -24,7 +27,7 @@ export function createStripGeometry(): BufferGeometry {
   geometry.setAttribute('skirt', new Float32BufferAttribute(new Float32Array(count), 1));
   geometry.setAttribute('onPatch', new Float32BufferAttribute(patch, 1));
   // Row by row for a wave drawn whole, and after that tile by tile.
-  geometry.setIndex([...stripTriangles(), ...wallTriangles()]);
+  geometry.setIndex([...stripTriangles(), ...wallTriangles(), ...NOTHING]);
   return geometry;
 }
 
@@ -50,7 +53,7 @@ interface Part { readonly mesh: Mesh<BufferGeometry, MeshPhysicalMaterial[]>; re
 export const INDICES = 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
 /** The water of a wave's strip is no higher or lower than this, and stands no further outside its reach, m. */
 const BOX = { low: -8, high: 12, beside: 3 };
-const ALL = new Box3(), ONE = new Box3(), VIEW = new Frustum(), CLIP = new Matrix4();
+const ALL = new Box3(), THIN = new Box3(), ONE = new Box3(), SPHERE = new Sphere(), VIEW = new Frustum(), CLIP = new Matrix4();
 
 function part(material: MeshPhysicalMaterial, geometry: BufferGeometry): Part {
   const mesh = new Mesh(geometry, [material]);
@@ -111,7 +114,7 @@ export class SteepStripMesh {
   harden(material: MeshPhysicalMaterial): void {
     const geometry = new BufferGeometry();
     geometry.attributes = { ...this.mesh.geometry.attributes };
-    geometry.setIndex(wallTriangles(true));
+    geometry.setIndex([...wallTriangles(true), ...NOTHING]);
     const { mesh } = this.solid = part(material, geometry);
     mesh.name = 'steep face, solid';
     mesh.renderOrder = SOLID_ORDER;
@@ -142,7 +145,7 @@ export class SteepStripMesh {
   get isCut(): boolean { return this.tiles !== undefined; }
 
   /** A new snapshot for the tiles: after `update`. */
-  read(blocks: CalmBlocks, heights: Float32Array, bed: Float32Array, grid: SurfaceGrid): void { this.tiles?.read(blocks, heights, bed, grid); }
+  read(blocks: CalmBlocks, bed: Float32Array, grid: SurfaceGrid): void { this.tiles?.read(blocks, bed, grid); }
 
   /** Before the first piece of a picture: which tiles it draws with which program. `made`: the materials whose programs are there. */
   look(seen: Pick<WallView, 'camera' | 'fine'>, made: ReadonlySet<object>): void {
@@ -182,20 +185,14 @@ export class SteepStripMesh {
     if (this.near) this.near.mesh.receiveShadow = water.receiveShadow;
   }
 
-  /**
-   * After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. With
-   * a wall in every slot, as on big waves, a piece without corners, which still asks for the program: the loading picture gives it some (`ReadyPrograms`).
-   */
+  /** After `draw`: a part whose program none of `made` has yet also draws a triangle in one point. That needs no slot without a wall: on a big sea each may have one. */
   tryOn(made: ReadonlySet<object>): void {
     this.mesh.visible = this.map.live;
-    const free = this.waves.findIndex((_, slot) => !(this.map.count(slot) > 0));
     const tried = [this.open, this.solid].map((one) => (one?.mesh.material ?? []).slice(0, this.tiled ? undefined : 1).flatMap((material, materialIndex) => {
       if (made.has(material)) return [];
       one!.mesh.frustumCulled = false;
       this.mesh.visible = true;
-      if (free < 0) return [{ start: 0, count: 0, materialIndex }];
-      const { start } = one!.waves[free];
-      return [materialIndex === 0 ? Object.assign(one!.waves[free], { count: INDICES }) : { start, count: INDICES, materialIndex }];
+      return [{ start: one!.mesh.geometry.index!.count - NOTHING.length, count: NOTHING.length, materialIndex }];
     }));
     if (this.tiled) this.tiles!.list(tried[1], tried[0]);
     else for (const [n, one] of [this.open, this.solid].entries()) one?.mesh.geometry.groups.push(...tried[n]);
@@ -209,11 +206,22 @@ export class SteepStripMesh {
     if (this.tiled) {
       tiles!.list();
       ALL.makeEmpty();
-      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) ALL.union(this.box(slot));
+      THIN.makeEmpty();
+      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) {
+        ALL.union(this.box(slot));
+        if (!this.waves[slot].deep) THIN.union(ONE);
+      }
       for (const [one, pieces] of [[this.open, tiles!.open], [solid!, tiles!.solid], [this.near!, tiles!.near.pieces]] as const) {
         one.mesh.geometry.groups = pieces;
         one.mesh.frustumCulled = !this.sendAll;
         ALL.getBoundingSphere(one.mesh.geometry.boundingSphere!);
+      }
+      // three.js draws see-through things by how far the middles of their spheres are, and in thin water the wall and the sea lie one on the other, both to be
+      // seen: so the middle is the one that the see-through waves alone would have. The sphere still holds all, for a tile of any wave may be drawn so.
+      if (!THIN.isEmpty()) {
+        const { center } = SPHERE.copy(this.open.mesh.geometry.boundingSphere!);
+        const own = THIN.getCenter(this.open.mesh.geometry.boundingSphere!.center);
+        this.open.mesh.geometry.boundingSphere!.radius += own.distanceTo(center);
       }
       return;
     }

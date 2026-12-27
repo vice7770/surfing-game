@@ -442,7 +442,7 @@ export class WaterSurface {
   /** Off draws the steep face see-through where its water is deep too: the same picture, dearer. */
   wallFirst = true;
   /** The steep face in tiles, each with the program that fits what lies on it (`wallTiles.ts`), where the sea is so (`calmApart`); off draws each wave whole. Off: over thin water the tiles and the sea still change places in the order of drawing; the cure comes with `claude/m1-for-next-build-4`. */
-  wallApart = false;
+  wallApart = true;
   /** The `dataRevision` the strip's waves were last sounded at (`SteepStripMesh.sound`). */
   private sounded = -1;
   /** The `dataRevision` the calm water's blocks were read at, and the strip's tiles. */
@@ -1024,7 +1024,7 @@ export class WaterSurface {
     const tiled = plain && this.wallFirst && this.wallApart && this.canBeCalm() && this.calm !== undefined && this.read.blocks === this.dataRevision;
     if (tiled) {
       if (!strip.isCut) strip.cut([program(WALL_CALM), program(WALL_WHITE)]);
-      if (this.read.tiles !== this.dataRevision) strip.read(this.calm!.blocks, this.surfaceData, this.bedData, this.source.grid);
+      if (this.read.tiles !== this.dataRevision) strip.read(this.calm!.blocks, this.bedData, this.source.grid);
       this.read.tiles = this.dataRevision;
       this.wallLooked = undefined;
     }
