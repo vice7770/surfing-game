@@ -1,4 +1,4 @@
-import type { RideRequest, SurfZoneBuffers, SurfZoneRunnerOptions } from '../wave/SurfZoneRunner';
+import { LIP_HIT_STRIDE, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE, SoundEvents, type RideRequest, type SurfZoneBuffers, type SurfZoneRunnerOptions } from '../wave/SurfZoneRunner';
 import type { SprayLook } from '../wave/SprayCloud';
 import type { ParticleLevel } from '../wave/particleBudget';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -21,6 +21,8 @@ export function createSurfZoneWorker(): WorkerPort {
 export const MAX_QUEUED_STEPS = 6;
 /** Publish every offline physics step to preserve fresh-water cadence; explicit host options may batch catch-up. */
 export const MAX_BATCH_STEPS = 1;
+/** Sounds nobody has heard yet go on to the next snapshot until they are this old, s of the sea: after a standstill they don't come in a burst. */
+export const SOUND_KEPT = 0.15;
 
 export interface WorkerSurfZoneOptions {
   /** Most steps queued while an advance is in flight; online play raises it to catch up with the room's clock (spec N1). */
@@ -75,6 +77,44 @@ function emptyLike(snapshot: SurfZoneBuffers): SurfZoneBuffers {
   };
 }
 
+/** Whether a sound of the sea's time `made` is still to be heard at `now`; not one from before a restore, which may have put the clock back. */
+const stillHeard = (made: number, now: number): boolean => now >= made && now - made <= SOUND_KEPT;
+
+/** Hands one kind of sound on from a snapshot nobody has heard to the next, through the runner's own list, so a full one keeps all its water. */
+class SoundHandover {
+  private readonly events: SoundEvents;
+  /** The shown snapshot's first `handed` sounds came with those before it, at these times of the sea. */
+  private handed = 0;
+  private readonly times = new Float64Array(SOUND_EVENT_CAPACITY);
+
+  constructor(private readonly stride: number) {
+    this.events = new SoundEvents(stride);
+  }
+
+  /** Puts the `count` sounds of the snapshot of `before` ahead of the `own` ones of the snapshot of `now`; returns how many that one has then. */
+  handOn(from: Float32Array, count: number, before: number, into: Float32Array, own: number, now: number): number {
+    const { events, times } = this;
+    for (let i = 0; i < count; i += 1) {
+      const made = i < this.handed ? times[i] : before;
+      if (!stillHeard(made, now)) continue;
+      times[events.count] = made;
+      this.add(from, i);
+    }
+    this.handed = events.count;
+    if (this.handed === 0) return own;
+    for (let i = 0; i < own; i += 1) this.add(into, i);
+    const total = events.count;
+    into.set(events.data);
+    events.count = 0;
+    return total;
+  }
+
+  private add(data: Float32Array, i: number): void {
+    const o = i * this.stride;
+    this.events.add(data[o], data[o + 1], data[o + 2], data[o + 3], data[o + 4]);
+  }
+}
+
 /**
  * Runs the surf zone in a Web Worker (plan §3.2, P4a). Two buffer sets take
  * turns: the page shows one snapshot while the worker fills the other. One
@@ -101,6 +141,12 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   /** The back foot's button: down on the latest request, and pressed since the last advance. */
   private footDown = false;
   private footPressed = false;
+  /** Whether the page has heard the snapshot shown (`soundsHeard`); if not, its sounds go on to the next one. */
+  private heard = false;
+  private readonly landings = new SoundHandover(LIP_HIT_STRIDE);
+  private readonly strokes = new SoundHandover(STROKE_HIT_STRIDE);
+  /** The sea's time of the shown snapshot's knock. */
+  private knockTime = 0;
   private disposed = false;
   private exports = 0;
   private readonly exporting = new Map<number, (sea: { bytes: Uint8Array; deflated: boolean }) => void>();
@@ -126,6 +172,7 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
           this.spare = emptyLike(data.snapshot);
           resolve();
         } else {
+          this.handSoundsOn(data.snapshot);
           const { status: _status, ...shown } = this.snapshot;
           this.snapshot = data.snapshot;
           this.spare = shown;
@@ -158,6 +205,11 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     if (!this.solo) return;
     this.maxBatchSteps = Math.max(1, steps);
     this.drawnOnce = drawnOnce;
+  }
+
+  /** The page has heard the snapshot shown (`soundFrame`). At a limit of 30 pictures up to half of them are replaced before that. */
+  soundsHeard(): void {
+    this.heard = true;
   }
 
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void {
@@ -211,6 +263,20 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   dispose(): void {
     this.disposed = true;
     this.port.terminate();
+  }
+
+  /** What nobody has heard of the snapshot shown goes on to the `next`: its landings and strokes ahead of the new ones, and the harder knock. */
+  private handSoundsOn(next: SurfZoneSnapshot): void {
+    const { snapshot, heard } = this;
+    const before = snapshot.status.seaTime;
+    const now = next.status.seaTime;
+    next.lipHitCount = this.landings.handOn(snapshot.lipHits, heard ? 0 : snapshot.lipHitCount, before, next.lipHits, next.lipHitCount, now);
+    next.strokeHitCount = this.strokes.handOn(snapshot.strokeHits, heard ? 0 : snapshot.strokeHitCount, before, next.strokeHits, next.strokeHitCount, now);
+    const knock = heard ? 0 : snapshot.status.ride?.knock ?? 0;
+    const { ride } = next.status;
+    if (ride && knock > ride.knock && stillHeard(this.knockTime, now)) ride.knock = knock;
+    else this.knockTime = now;
+    this.heard = false;
   }
 
   private flush(): void {
