@@ -18275,3 +18275,61 @@ So on 5 of 10 waves some plain hand has 7.6 m/s or more, on 2 of them (Big 1 wav
 **What follows.** The snap's place and second are fixed on this wave, so a player can learn them; the game may show them later (a question for the owner only once the snap works). The rides end where the steep part ends, so the landing has to hold on the way out of it too. Nothing of this is in the game; all rides are bench rides without the picture on the scratch copies.
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 18:53 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 19:08 UTC: the surfer has to be upright before the wall arrives, and a plain hand can do it
+
+Scratch rides with the owner's 69 switches (bench program without the picture, today's steep wall); the builder's rides on kept pieces of the same sea, legs' rule off, the bench's board readings on from the take-over. Nothing here is in the game.
+
+**1. C has no snap either** (order 28, the builder's report of 18:55 UTC, 4,832 rides, control exact): nose 55 at 0.79, 30 above to 30 below in 0.22 s but never 45 below, push 1.58, the middle up with 2.6 m/s, over the crest 0.47 s after the top; the landing search made it no better (nose 59 at 0.80, falls after 0.42 s). The wall under the board is 34 degrees at the top and 37 to 40 above it all the way up: they are up before it gets steep. As in A the body is in the water (0.63 s, 0.15 m deep at most), the water gives 4.8 m/s toward the beach, the feet -1.3.
+
+**2. What the landed snaps have and the real entries don't** (all bench, kept pieces)
+- **They stand upright when the wall arrives.** 5 m in front of the crest `land1`'s deck is tilted 8 degrees and the body leans 8; `eown` and `r2` stand upright (0 to 10) until about 0.4 s before the top. D's surfer is still in the second low turn there: deck 40 to 46, leaning 43. `land1`'s own numbers from D tip over to the inside (45 to 85 degrees in 0.35 s), the feet are empty 0.3 s after the take-over.
+- **They need less push.** Time of a push of 1.6 body weights, from 4.5 m in front of the crest: `land0`, `land1` 0.46 s; `eown-lands`, `mon3`, `r2` 0.21; `mon2` 0.26; C 0.56, D 0.63, B 0.83, A 1.0. How far the run carries by itself doesn't decide (0.26 to 1.13 in those that land).
+- **The feet do it.** In the landed ones middle and chest are never in the water (nearest 2 to 11 cm out); the water gives 0 to 0.6 m/s toward the beach, the feet 2.9 to 6.9.
+
+**3. The clips show the same** (coordinator, on the stills of clip 52, two turns; the board seen from the beach at about water level): turn 4: the board is seen edge-on, so flat, from 0.38 to 0.25 s before the highest nose, the legs nearly straight, and only then the deck turns to the beach with the wall; turn 3: on its inside rail until about 0.3 s before, flat at 0.21 s before. So the low turn is over before the wall lifts the board.
+
+**4. How exactly the first turn has to be let go** (Big 2, wave 6; `fine/`, `fine-g/`; R2 from the stand and held, the stick let go so many degrees before along the wave; then the second push; counted is a return onto 45 degrees or more with 7 m/s or more, not deeper than 3.5 m in the white)
+
+| let go, degrees before along | s after the stand | untouched after it the ride lasts | second pushes tried | those that get there |
+| --- | --: | --: | --- | --- |
+| 51 | 2.18 | 5.0 s | L2, 6.4 to 7.0 s, every 0.2 | none |
+| 52 | 2.15 | 7.3 | the same | none |
+| 53 | 2.12 | 6.9 | the same | none |
+| 54 | 2.10 | 7.8 | the same | none |
+| 55 | 2.07 | 12.0, still up | L2 and R2, every 0.1 | 6.4 to 6.9 (L2), 6.7 to 7.2 (R2); wall 68 to 72 |
+| 56 | 2.05 | 12.0, still up | L2, 6.4 to 7.0, every 0.2 | 6.4, 6.6, 7.0; wall 68 to 70 |
+| 57 | 2.02 | 12.0, still up | the same | 6.6; 67 |
+| 58 | 1.98 | 12.0, still up | the same | 6.6, 7.0; 67 to 69 |
+| 59 | 1.95 | 12.0, still up | the same | 6.6; 64 |
+| 60 | 1.90 | 12.0, still up | L2 and R2, every 0.1 | 6.2 to 6.6 (L2), 5.5 and 6.0 to 6.7 (R2); wall 47 to 64 |
+
+So on this wave there are about 0.17 s for letting the first turn go (1.90 to 2.07 s after the stand) and about half a second for the second push. A few hundredths later and the ride is over before the reef. **I had told the owner "very exact: only one of the six points I tried worked"; those were steps of 5 degrees and one kind of second push.** Corrected. On Big 1 wave 7 (`fine-f/`: 70, 65, 55, 50, 45 degrees before, second push every 0.2 s from 4.4 to 7.6 s) none gets there, only 60 degrees before (`chain/`) does; steps of 5 degrees are too coarse to call that exact either.
+
+**5. The upright arrival by a plain hand** (Big 2, wave 6; `up/`, 315 rides; the second push let go 50 to 10 degrees before along the wave in place of 10 after it; read at 4.7 m in front of the crest). Of 159 returns onto 45 degrees or more 27 come with the deck 15 degrees over or less, 18 of them let go 50 and 9 let go 40 before, none later. Fit by all of the landed snaps' marks (deck 15 or less, balance 0.3 or more, wall 60 or more, not deeper than 2.5 m in the white, push needed 0.46 s or less) are ten:
+
+| first turn let go | second push from, let go | speed, way | push needed |
+| --- | --- | --- | --- |
+| 55 before (2.07 s) | 6.8 s, 40 before (**entry F**) | 7.6 m/s, -1 | 0.43 s |
+| 55 | 6.8, 7.0, 7.2 s, 50 before | 7.7 to 6.2, -14 to -15 | 0.34 to 0.28 |
+| 56 (2.05 s) | 7.0 s, 40 before | 6.7, -2 | 0.37 |
+| 56 | 6.4 (**entry G**), 6.6, 7.0 s, 50 before | 8.2 to 6.8, -21 to -12 | 0.26 to 0.35 |
+| 57 (2.02 s) | 6.0, 6.2 s, 50 before | 8.3, 8.1, -22 to -18 | 0.40, 0.38 |
+
+- **F** `f-0-55-b>6.8-l-40`: 9.92 s after the stand 4.6 m in front of the crest, deck 1 degree across, the body 5 to the wave's side, balance 0.56, load 0.99, nose 4 up, wall 68 rising to 78. Its second push lasts 2.15 s (6.82 to 8.97 s), then 0.95 s to that place; the wall is under the board 0.3 s later; without a snap it falls at 10.45 s.
+- **G** `f-0-56-b>6.4-l-50`: 9.72 s, 4.7 m, 8.2 m/s, deck 2, body 2, balance 0.52, wall 71 rising to 77, upright from 9.1 s on; falls at 10.53 s.
+- Both are with the snap builder since 19:07 UTC: first the stored rides' own numbers from them, then a search from F, then from G.
+- Seen: the moment of letting go of the second push matters as much as its beginning (50 or 40 before along; 30 already leaves the deck 15 to 17 over).
+
+**6. The first turns by the feet from a real entry** (the builder's report of 19:08 UTC; entry **E**, `f-0-60-b>5.5-r10`: 8.8 s after the stand 9.2 m/s, way -38, deck 11, the crest comes with 3.5 m/s, wall 53 rising to 61 to 67; control 0.000000 cm; 90 rides with six stored rides' own numbers, no search). `land1`'s numbers, unchanged:
+- taken over at 8.60 s: nose 50 at 0.53 of the wall, 45 below after 0.40 s, push 1.73, middle up 2.8 m/s, body never nearer than 0.03 m to the water; then 0.58 s with nothing on the feet, falls over the crest at 1.98 s;
+- at 8.50 s: nose 53 at 0.42, 45 below after 0.73 s, push 1.56, up 2.4 m/s, 0.22 m out of the water, the feet give 4.3 m/s toward the beach, the water nothing; it stays in front of the crest and falls by its balance at 1.33 s.
+Neither is a snap by the lines (nose, height, 0.35 s, standing), but it is the feet that bring the board round, which A, B, C and D did not have. The other 88 give no turn.
+
+**7. Medium waves have the same corner, but not every wave gets steep there** (`wall-m/`, seas 1 to 3). Five waves could be followed to the reef: 55 degrees or more from 9.7 to 11.5 s after the stand on one (Medium 3 wave 3, crest z -146, white x 59), 47 to 55 from 9.0 to 13.0 s on another (Medium 1 wave 3), 45 for a tenth of a second on a third, 37 and 27 at most on the other two. On three more the surfer was down before. Big: 6 of 6.
+
+**8. The hand that keeps pace with the crest** (`person/`, Big 1 so far; eyes 0.2 s late, five places of the stick) rides wave 1 for 14 s, but 7 to 8 m behind the edge of the white: no way to the steep place. With perfect eyes and a free thumb the same rule comes to it 1 to 3 m in front of the white, at 5.5 to 6.8 m/s and leaning 34 to 49 degrees: not fit either.
+
+**What follows.** The plan of a ride that a snap can start from: half a first turn, a slide of about 4.5 s, a second low turn of about 2 s, up and level about a second before the wall, then the wall. Being ridden now: the same plan on every wave of three Big seas. In the clips the whole move from the low turn's beginning to 45 below takes about 1 s, ours on this ride would take about 4: the second low turn is the next thing to look at once a snap lands.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 19:08 UTC
