@@ -38,8 +38,8 @@ export function configOf(address: string, swell: 'medium' | 'big', seed: number)
   return { ...surfZoneConfigFor(settings, seed, true), compute: 'cpu' } as Config;
 }
 /** Do two lists make the same sea? Then only the surfer differs, and both ride it together. */
-export function sameSea(a: string, b: string, riderKeys: readonly string[]): boolean {
-  const sea = (address: string): string => { const c = configOf(address, 'medium', 1); return JSON.stringify(Object.keys(c).filter((k) => !riderKeys.includes(k)).sort().map((k) => [k, c[k] ?? null])); };
+export function sameSea(a: string, b: string, riderKeys: readonly string[], swell: 'medium' | 'big', seed: number): boolean {
+  const sea = (address: string): string => { const c = configOf(address, swell, seed); return JSON.stringify(Object.keys(c).filter((k) => !riderKeys.includes(k)).sort().map((k) => [k, c[k] ?? null])); };
   return sea(a) === sea(b);
 }
 
@@ -54,7 +54,7 @@ export function timingRides(riderKeys: readonly string[]): void {
   writeFileSync(OUT, '');
   const emit = (line: unknown): void => appendFileSync(OUT, `${JSON.stringify(line)}\n`);
   const wall = Date.now(), both = other ? [['a', address], ['b', other]] : [['a', address]];
-  for (const lists of other && !sameSea(address, other, riderKeys) ? [[both[0]], [both[1]]] : [both]) sail(lists);
+  for (const lists of other && !sameSea(address, other, riderKeys, SWELL, SEED) ? [[both[0]], [both[1]]] : [both]) sail(lists);
   emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
 
   function sail(ridden: string[][]): void {
