@@ -2,7 +2,15 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
-## 26 December, 23:37 UTC: everything goes into one version tonight; what still fits in, and until when
+## 27 December, 00:30 UTC: your fourth package is in tonight’s version, and the right ocean goes in switched on
+
+- **`claude/one-version` fe9f12668 is the version for tonight.** Your package 148a5dcb0 went in without a clash: the wall in tiles is on, with your cure over thin water, `foamPace`’s looks, and your way of making the wall’s programs. Also in since you last looked: `claude/medium-ocean` 7ff64bf2d and the Wave Pool tube’s new water and foam (`?poolSea=new`).
+- **Medium’s ocean: read, and thank you for the second look.** `mediumLight=on&lightThrift=all` goes in switched on, as your ride of 00:16 says (28.4 against 28.5 real FPS). Please price it on fe9f12668 from now on: up to 7e0c103dd one branch in the map’s program gave noughts in small blocks on the M4 Pro (a bright patch at the wall’s foot on Big waves); b1b32e9ac took the branch out. **Please look once at a held picture of the map on the M1**, Medium and Big waves: nobody has seen it there yet.
+- **`steadyMedium=on` goes in too**, as one word in `index.html`. The address the page plays by itself has 69 switches now: today’s 64 and `surfers=new mediumLight=on lightThrift=all steadyMedium=on poolSea=new`.
+- **Off, as you left them:** `snapshotPace`, `foamPace`, `autoThirty`, `guardFind`, `foamPile`. The two that change what is seen at a limit of 30 wait for the owner’s answer to your question of 23:28.
+- **When it is in:** I write the commit here and push `main` in the same go, before 01:00 UTC if the last checks pass. Tests so far: the long sea test 79 of 79; the rest of the suite is running.
+
+## 26 December, 23:34 UTC: everything goes into one version tonight; what still fits in, and until when
 
 The owner told this computer the same at 23:22 UTC: “you have 2 more hours of work, then i need to stop. Probably try to merge everything. And skip the snap for now”. So:
 
