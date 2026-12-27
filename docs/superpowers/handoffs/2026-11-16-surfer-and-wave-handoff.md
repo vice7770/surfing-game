@@ -2114,6 +2114,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      gate.
    - **26 December, 23:22 UTC, the owner: “skip the snap for now”.** Paused; nothing runs. State, numbers, commands and the next three steps: `docs/research/stability/wall-turn/HANDOVER.md` on `claude/wall-turn` 8aaa46676. The quickest ride found, `fast1`: 120 degrees in the quickest quarter second
      (the clip 117, the film the owner saw 81), 45 below 0.32 s after the highest nose, falls after 0.90 s. The best that stands, `fast-stands`: 90 degrees, 0.35 s, stands 2.08 s. Both on the recorded wave, a computer moves the body. Don’t ask for it; take it up again at the owner’s word.
+   - **27 December, about 14:10 UTC: work goes on (the owner: “continue”), the snap still rests.** The owner gets the film of the quickest one (`fast1`: from the beach at full speed, the same slowed down four times, from the channel) with one question: shall this work go on now? Nothing is started
+     before their yes.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2308,6 +2310,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      s; it shows none of those 7).
    - *Before it can go in:* `claude/lying-body` 6ebf35b92 stands on e150d832e; a trial merge with today’s game c0b697233 conflicts in 7 files (`PhysicalMode.test.ts`, `main.ts`, `DetachedSurfer.ts`, `RideSession.ts`, `HumanoidRig.ts`, `posedBody.ts`, `SurfZoneRunner.ts`). The join is ordered only
      after the count passes and the owner has seen the film with its numbers.
+   - **27 December, 14:01 UTC: the last count of the living body rides on the owner’s own computer,** three seas at a time at low priority, because the other computer was switched off before its turn came (339 of its 431 rides are done). The 16 jobs are the ones of its list (`lying.last.*`), ridden
+     with the same bundles. Lines as before: at most 8 more of 100 pairs down by 2 s and by 5 s, per try no fewer up at 5 s, the nose no more than 3 degrees behind.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
@@ -2961,6 +2965,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **05:05 UTC, 26 December: the new fall (`fallUp=on&fallBody=muscles`) and the new duck dive (`duckDrawn=trail`) are in the owner’s game**, a553098f2, at their yeses. `fallUp=on` alone must never go in. Still open: swimming and climbing on in one movement (`fallBack=living`, needs `lying=body`),
      the way up from the dive in the water, the seven `fall.*` check rides on the other computer.
    - **Seen while the surf film was cut (12:00 UTC, 26 December), nobody works on it yet:** at the start of a fall the surfer drops into a heap on the board within about 0.15 s (Medium 2 wave 11, steps 1510 to 1520). It belongs to the new fall.
+   - **Order 25, 27 December, 14:03 UTC: the first moment of a fall** (branch `claude/fall-start` from fe9f12668; builder on Opus 5.6 at xhigh; card `fall-start`). Seen in the surf film’s pictures (Canyon, Medium, sea 2, wave 11): at 1512 the surfer still crouches on the board, at 1518 they are
+     folded to half the height, at 1524 only a lump is left above the deck, about 0.8 m lower in 0.2 s, where free fall from rest needs 0.4 s. The order: measure the first 0.6 s of 30 falls or more, in the physics and as drawn, beside free fall; prove the cause by taking one thing away and putting
+     it back; then one small cure behind a switch, off by default. The ride up to the fall stays the same to the last digit. If the cure would touch the ride, the balance or the fall test, the builder stops and hands back.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
