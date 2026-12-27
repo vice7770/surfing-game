@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T15:21:43+00:00',
+  updated: '2026-12-27T15:55:59+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -140,13 +140,11 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the tool that times our surfer', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'fall-start', area: 'Movement', state: 'now', agents: 1, title: 'The first moment of a fall',
+    { id: 'fall-start', area: 'Movement', state: 'you', agents: 0, title: 'The first moment of a fall',
       what: 'When a fall begins, your surfer drops into a heap on the board and sinks through it, instead of falling like a person.',
-      now: 'Seen in the pictures of the surf film: the head comes down about 0.8 metres in 0.2 seconds. A falling body needs twice that time. The first half second of 30 falls or more is measured first, to find the cause before anything is changed.',
-      next: 'Then one small cure, switched off at first. You get pictures of six falls, today beside new, and one question.',
-      crew: [
-        { does: 'Finds why the surfer drops into a heap, and cures it', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'Found and cured, switched off for now. The fall itself was right, only its drawing was wrong. As the feet left the board, the drawn surfer was pulled down onto the falling body in 0.15 seconds, and that was the heap. Now they keep their shape and fall from where they stood. Measured on 64 falls: the head came down too fast in 58 of them, now in 15. The ride and the fall stay the same to the last digit.',
+      next: 'At your yes it goes into your game. Known and left: 15 falls still begin a little too fast, legs cut through the board as often as today, and for a moment a splash can sit up to 0.4 metres beside the drawn surfer.',
+      need: 'Your yes or no: shall the new start of a fall go into your game? Watch the film start-of-a-fall, ten seconds, today beside new.' },
     { id: 'duck-dive', area: 'Movement', state: 'done', agents: 0, title: 'Diving under a wave',
       what: 'When your surfer dives under a wave with the board, one leg stands out sideways as no human leg does, and the hands go through the board. That happens with every surfer, today’s too.',
       result: 'In your game since 06:05 on 26 December, at your yes. The body follows the board down in one line, and the legs stay out of the water until they go under too. Only the drawing is new, the dive itself is the same. The weak point: when a wave rolls the board over, your surfer hangs beside it with the head down for a moment. The way up in the water itself is a later step, together with the living body.' },
