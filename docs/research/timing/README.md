@@ -17,7 +17,7 @@ It writes `report.md`, `report.json` and the picture `turn.svg` into `dist/timin
 
 ## What rides
 
-Every wave the surfer catches is ridden once by each hand of `scripts/timing-hands.ts`, all from the same moment of the pop-up, so that hands and lists are compared on the same wave. A hand sees what a player sees, 0.2 s late, and holds the stick full over or not at all: standing up with nothing held; the owner's start; the low turn into the turn at the top begun 0.3, 0.6 and 1.0 s after the stand; the turn back; the owner's pump.
+Every wave the surfer catches is ridden once by each hand of `scripts/timing-hands.ts`, all from the same moment of the pop-up, so that hands and lists are compared on the same wave. A hand sees what a player sees, 0.2 s late, and holds the stick full over or not at all: standing up with nothing held; the owner's start; the low turn into the turn at the top, begun 0.3, 0.6 and 1.0 s after the stand and let go 45 or 20 degrees before the board points along the wave; the turn back; the owner's pump. How late the low turn is let go decides much: in a try on five waves of Medium no surfer came back from a low turn held to 20 degrees or longer, three did when it was let go at 45. The owner's start gives, step for step, the ride of the stability report's `hisway` on the same sea.
 
 ## The rules
 
@@ -47,9 +47,9 @@ How much each clip is slowed is in its file with the reason: 52 runs in real tim
 - A turn at the top counts from a climb of 0.4 m with the nose 20 degrees up, once the body has left the bottom. Below that it is told only as "how high the nose got".
 - Some of our times are set, not ridden: the pump's rhythm is the hand's, and how long a turn is held is the hand's too. The report says so where it matters.
 - The line from the feet in a clip stands on two turns; PROTOCOL.md, section 5, says how sure it is.
-- The nose has no angle from the beach while the board points at the camera (`seen`): then a moment is missing, not guessed.
+- The nose has no angle from the beach while the board points at the camera (`seen`): then a moment is missing, not guessed. A board that goes round flat past the camera has not gone over the top.
 - A clip's angles are the picture's. A camera from the side or above changes them, and with them the moments at a fixed angle (`B2`, `B3`, `T2` to `T5`).
 
 ## Known rides
 
-`known/fast1.json` and `known/r2.json` are two stored rides whose moments were first worked out by another program. The tests hold them to 0.02 s and 0.1 m/s.
+`known/fast1.json` and `known/r2.json` are two stored rides whose moments were first worked out by another program. The tests hold them to 0.02 s and 0.1 m/s. Ridden again on 27 December for the shoulders, the feet's load and the speed through the water, they came out the same to the fourth decimal.

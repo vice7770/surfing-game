@@ -10,32 +10,35 @@ export interface Held { stick: number; crouch?: 1; compress?: 1 }
 export interface Hand { words: string; trims: boolean; held: (eyes: Eyes) => Held }
 
 /** A hand that goes from one part to the next; `part` says what is held and what ends it. */
-type Part = { stick: number; compress?: boolean; until: (eyes: Eyes, inPart: number, best: number) => boolean; next: number };
+type Part = { stick: number; compress?: boolean; until: (eyes: Eyes, inPart: number) => boolean; next: number };
 function parts(words: string, list: Part[], from: number, first = 0.2): Hand {
-  let at = 0, began = 0, best = -Infinity;
+  let at = 0, began = 0;
   return {
     words, trims: true,
     held: (eyes) => {
       // Along the wave's foot, or down to it, until the first turn.
       if (eyes.since < from) return { stick: 0, ...(eyes.since >= first ? { compress: 1 as const } : {}) };
       if (began === 0) began = eyes.since;
-      best = Math.max(best, eyes.seen);
-      if (list[at].until(eyes, eyes.since - began, best)) { at = list[at].next; began = eyes.since; best = eyes.seen; }
+      if (list[at].until(eyes, eyes.since - began)) { at = list[at].next; began = eyes.since; }
       return { stick: list[at].stick, ...(list[at].compress ? { compress: 1 as const } : {}) };
     },
   };
 }
-/** The low turn into the turn at the top: R2 through the low turn, let go as the nose comes up, the stick back and R2 again near the crest, both let go for the landing, and again. */
-const topTurn = (from: number): Hand => parts(`stick to the wave ${from.toFixed(1)} s after the stand, R2 let go on the way up, stick back and R2 again at the top`, [
-  { stick: 1, compress: true, until: (e, t) => e.seen >= 15 || t > 2.5, next: 1 },
-  { stick: 1, until: (e, t, best) => (e.face ?? 0) >= 0.7 || e.seen <= best - 8 || t > 1.2, next: 2 },
+/**
+ * The low turn into the turn at the top: stick and R2 through the low turn, both let go for the way up once the nose is `round` from along the wave, the stick back and R2 again at the top,
+ * R2 alone for the landing, and again. (Tried on 27 December on five waves of Medium: with the stick held to 20 before the wave's line or longer no surfer came back from the low turn;
+ * let go at 45 before it three of five did. So both are ridden.)
+ */
+const topTurn = (from: number, round: number): Hand => parts(`stick to the wave and R2 ${from.toFixed(1)} s after the stand, both let go ${-round} degrees before the board points along the wave, 0.3 s later stick back and R2`, [
+  { stick: 1, compress: true, until: (e, t) => e.round >= round || t > 2.5, next: 1 },
+  { stick: 0, until: (_, t) => t >= 0.3, next: 2 },
   { stick: -1, compress: true, until: (e, t) => e.seen <= -20 || e.round <= -60 || t > 1.2, next: 3 },
   { stick: 0, compress: true, until: (_, t) => t >= 0.5, next: 0 },
 ], from);
-/** Round into the wave's line, along it for a moment, back to the white water, and round again. */
-const back = (): Hand => parts('along the wave, stick to the beach until the nose points back at the white water, then round again', [
-  { stick: 1, compress: true, until: (e, t) => e.round >= -25 || t > 2.5, next: 1 },
-  { stick: 0, compress: true, until: (_, t) => t >= 0.5, next: 2 },
+/** Round into the wave's line, tall along it for a moment, back to the white water, and round again. */
+const back = (): Hand => parts('along the wave, stick to the beach and R2 until the nose points back at the white water, then round again', [
+  { stick: 1, compress: true, until: (e, t) => e.round >= -45 || t > 2.5, next: 1 },
+  { stick: 0, until: (_, t) => t >= 0.5, next: 2 },
   { stick: -1, compress: true, until: (e, t) => e.round <= -135 || t > 2.5, next: 3 },
   { stick: 1, compress: true, until: (e, t) => (e.round >= -30 && e.round < 90) || t > 2.5, next: 1 },
 ], 0.6);
@@ -45,7 +48,7 @@ const pump = (): Hand => {
   return {
     words: 'L2 held, R2 half a second on and half a second off, along the wave', trims: true,
     held: (e) => {
-      along ||= e.round >= -25;
+      along ||= e.round >= -45;
       return { stick: e.since >= 0.6 && !along ? 1 : 0, ...(e.since >= 0.2 ? { crouch: 1 as const } : {}), ...(e.since >= 0.6 && (e.since - 0.6) % 1 < 0.5 ? { compress: 1 as const } : {}) };
     },
   };
@@ -54,6 +57,6 @@ const pump = (): Hand => {
 export const HANDS: Record<string, () => Hand> = {
   stand: () => ({ words: 'nothing held', trims: false, held: () => ({ stick: 0 }) }),
   own: () => ({ words: 'the owner\'s start: lean forward at the stand, R2 held from 0.2 s', trims: true, held: (e) => ({ stick: 0, ...(e.since >= 0.2 ? { compress: 1 as const } : {}) }) }),
-  'top-0.3': () => topTurn(0.3), 'top-0.6': () => topTurn(0.6), 'top-1.0': () => topTurn(1),
+  'top-0.3-45': () => topTurn(0.3, -45), 'top-0.3-20': () => topTurn(0.3, -20), 'top-0.6-45': () => topTurn(0.6, -45), 'top-0.6-20': () => topTurn(0.6, -20), 'top-1.0-45': () => topTurn(1, -45), 'top-1.0-20': () => topTurn(1, -20),
   back, pump,
 };

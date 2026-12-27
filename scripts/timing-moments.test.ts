@@ -119,6 +119,16 @@ describe('the bottom turn and the turn at the top, in rides whose moments are kn
     expect(turn.measures.topChange).toBeNull();
   });
 
+  it('takes a board that goes round flat past the camera, back along the wave and round again, for no turn at the top', () => {
+    // 7 up all the way, the body climbing: from the beach the nose stands at 7, points at the camera, comes out at 173 and at last at 7 again.
+    const flat = made({ seconds: 5, seen: () => 7, round: line([0, -30], [1.5, -170], [2.5, -170], [4, -10]), hips: line([0, 0], [4, 2]) }), seen = noseSeen(flat, -1);
+    expect(Math.max(...seen)).toBeLessThan(181); expect(Math.abs(seen[seen.length - 1])).toBeLessThan(10); expect(Math.max(...seen)).toBeGreaterThan(165);
+    expect(bottomTops(flat, -1)).toEqual([]); expect(bestNose(flat, -1)!).toBeLessThan(17);
+    // Out of the camera's line straight into a rise: the nose was down while it pointed at the camera, so 24 up is a rise of its own.
+    const [turn] = bottomTops(made({ seconds: 4, round: line([0, -90], [0.8, -90], [1.6, 0], [2.2, 0], [2.8, -60]), seen: line([0, 0], [1, 0], [2, 24], [2.2, 24], [2.8, -60]), hips: line([0, 0], [1, 0], [2.2, 1.5], [3, 0]) }), -1);
+    expect(turn.moments.T1?.angle).toBeCloseTo(24, 0);
+  });
+
   it('gives no highest nose to a ride that ends while the nose still comes up, and no turn to a nose that is up before the body leaves the bottom', () => {
     const fallen = made(KNOWN).filter((r) => r.t <= 41.95).map((r) => (r.t > 41.9 ? { ...r, phase: 'fallen' } : r)), [turn] = bottomTops(fallen, -1);
     expect(turn.moments.T1).toBeNull(); expect(turn.why.T1).toBe('fell first'); expect(turn.moments.C0).not.toBeNull(); expect(turn.moments.B3).not.toBeNull();

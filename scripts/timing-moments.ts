@@ -94,19 +94,33 @@ export function feetOf(r: Row): V3 { const u = deckUp(r.lie), n = noseOf(r.lie);
  */
 export function hangs(across: number, up: number): number | null { return Math.hypot(across, up) < 0.2 ? null : Math.atan2(Math.abs(across), up) * DEG; }
 /**
- * The nose as a camera on the beach sees it, deg, going on through 180 without a jump; while it points at the camera (`RULES.seen`) the last angle is kept.
+ * The nose as a camera on the beach sees it, deg, going on through 180 without a jump; `null` while it points at the camera (`RULES.seen`). After that it starts anew, from -180 to 180: a
+ * board that goes round flat past the camera has not gone over the top. `last`: the angle just before, `null` if there was none.
+ */
+export function noseNext(last: number | null, lie: readonly [number, number, number, number], way: number, c = 1, s = 0): number | null {
+  const [x, y, z] = noseOf(lie), along = way * x * c - z * s;
+  if (Math.hypot(along, y) < RULES.seen) return null;
+  const a = Math.atan2(y, along) * DEG;
+  return last === null ? a : last + wrap(a - last);
+}
+/**
+ * The same for a whole ride; while the nose points at the camera the last angle is kept.
  * `view`: the camera that many deg to the side, + ahead of the surfer: only to see how much a time depends on where the camera stands.
  */
 export function noseSeen(rows: readonly Row[], way: number, view = 0): number[] {
   const c = Math.cos(view / DEG), s = Math.sin(view / DEG);
-  let kept = Number.NaN;
-  return rows.map((r) => {
-    const [x, y, z] = noseOf(r.lie), along = way * x * c - z * s;
-    if (Math.hypot(along, y) < RULES.seen) return kept;
-    const a = Math.atan2(y, along) * DEG;
-    kept = Number.isFinite(kept) ? kept + wrap(a - kept) : a;
-    return kept;
-  });
+  let kept = Number.NaN, last: number | null = null;
+  return rows.map((r) => { last = noseNext(last, r.lie, way, c, s); if (last !== null) kept = last; return kept; });
+}
+/** The stretches of a ride in which the camera sees the nose all the time, first and last row; `flat`: before it the nose pointed at the camera, so it was down (less than 18 deg up). */
+function inSight(rows: readonly Row[], way: number, view: number, a: number, b: number): { from: number; to: number; flat: boolean }[] {
+  const c = Math.cos(view / DEG), s = Math.sin(view / DEG), out: { from: number; to: number; flat: boolean }[] = [];
+  let from = -1;
+  for (let i = a; i <= b + 1; i += 1) {
+    const seen = i <= b && noseNext(null, rows[i].lie, way, c, s) !== null;
+    if (seen && from < 0) from = i; else if (!seen && from >= 0) { out.push({ from, to: i - 1, flat: from > a }); from = -1; }
+  }
+  return out;
 }
 /** The nose from above, deg, without a jump: 0 along the wave the way the surfer rides, + toward the wave, - toward the beach. */
 export function noseRound(rows: readonly Row[], way: number): number[] {
@@ -191,7 +205,7 @@ export const HOW: Record<string, string> = {
 export const HOW_FEET = 'The line from the feet, in a clip: the feet are the point 0.35 of the board\'s length from its tail, on the line from tail to nose; while the spray hides the tail or the nose there is no number (so none from 53 and 54). '
   + 'With the nose 45 below it rests on one turn each of clips 52 and 55. Both were looked at again on the pictures: in 52 both feet are in sight, and from them the line is 80 degrees (from the board 82); in 55 the front foot is, and from it the line is 75 (from the board 68; the rear foot is in the spray). '
   + 'A level camera shows a line never further from upright than it is, so the real one is at least that; ours is to be held against its angle in space, not only as the beach sees it.';
-interface Lines { seen: number[]; round: number[]; tilt: number[]; legs: number[]; high: number[]; rate: number[]; shoulders: number[] | null; standing: [number, number] | null; fall: number | null }
+interface Lines { seen: number[]; sight: { from: number; to: number; flat: boolean }[]; round: number[]; tilt: number[]; legs: number[]; high: number[]; rate: number[]; shoulders: number[] | null; standing: [number, number] | null; fall: number | null }
 export function linesOf(rows: readonly Row[], way: number, view = 0): Lines {
   const up = (r: Row): boolean => r.phase === 'standing';
   const a = rows.findIndex(up);
@@ -199,7 +213,7 @@ export function linesOf(rows: readonly Row[], way: number, view = 0): Lines {
   while (a >= 0 && b + 1 < rows.length && up(rows[b + 1])) b += 1;
   const shoulders = rows.some((r) => typeof r.shoulders === 'number') ? rows.map((r) => (typeof r.shoulders === 'number' ? way * r.shoulders : Number.NaN)) : null;
   return {
-    seen: noseSeen(rows, way, view), round: noseRound(rows, way), tilt: tiltIn(rows, way), legs: rows.map(legsOf), high: rows.map((r) => r.hips[1]), rate: noseRate(rows), shoulders,
+    seen: noseSeen(rows, way, view), sight: a < 0 ? [] : inSight(rows, way, view, a, b), round: noseRound(rows, way), tilt: tiltIn(rows, way), legs: rows.map(legsOf), high: rows.map((r) => r.hips[1]), rate: noseRate(rows), shoulders,
     standing: a < 0 ? null : [a, b], fall: a >= 0 && b + 1 < rows.length && rows[b + 1].phase === 'fallen' ? b + 1 : null,
   };
 }
@@ -254,12 +268,15 @@ function leftLow(high: readonly number[], lo: number, hi: number): number { let 
 /** One turn at the top in a ride: the row of its highest nose, the nose's lows before and after, the hips' low and high, where the low turn began. */
 interface Top { k: number; turned: boolean; before: number; after: number; sure: boolean; lo: number; hi: number; began: number | null }
 function topsOf(rows: readonly Row[], L: Lines): Top[] {
-  const [a0, b0] = L.standing!, z = zigzag(L.seen.slice(0, b0 + 1).map((y, i) => (i < a0 ? Number.NaN : y)), RULES.swing), out: Top[] = [];
-  z.forEach((h, j) => {
-    if (!h.high || L.seen[h.i] < RULES.up) return;
+  const [a0] = L.standing!, out: Top[] = [];
+  // Each stretch in sight by itself. A nose that comes into sight from pointing at the camera was down before: it counts as `swing` below level there.
+  for (const { from, to: b0, flat } of L.sight) { const z = zigzag(L.seen.slice(0, b0 + 1).map((y, i) => (i >= from ? y : flat && i === from - 1 ? -RULES.swing : Number.NaN)), RULES.swing); z.forEach((h, j) => {
+    // Up, whichever way it points: seen near 180 it lies level and points back along the wave.
+    if (!h.high || L.seen[h.i] < RULES.up || Math.sin(L.seen[h.i] / DEG) < Math.sin(RULES.up / DEG)) return;
     // The nose has to have come up in this ride: one that begins with the nose high and drops has no bottom turn.
-    const before = z[j - 1]?.i ?? argmin(L.seen, L.seen.findIndex((y, i) => i >= a0 && Number.isFinite(y)), h.i);
-    if (L.seen[h.i] - L.seen[before] < RULES.swing) return;
+    const low = z[j - 1]?.i ?? argmin(L.seen, from, h.i), before = Math.max(from, low);
+    // One that is highest as it comes into sight only looks steep, foreshortened: it has to go on rising there.
+    if (L.seen[h.i] - L.seen[before] < (low >= from ? RULES.swing : RULES.begun)) return;
     const since = out[out.length - 1]?.k ?? a0, { lo, hi } = hipsWay(rows, L, h.i, since, b0);
     if (L.high[hi] - L.high[lo] <= RULES.climb) return;
     // The body has left the bottom by then: a nose that is up while the surfer still lies in the low turn is no top.
@@ -268,7 +285,7 @@ function topsOf(rows: readonly Row[], L: Lines): Top[] {
     while (down < b0 && !(L.seen[down] <= L.seen[h.i] - RULES.begun)) down += 1;
     const b2 = passes(rows, L.seen, RULES.up, true, before, h.i);
     out.push({ k: h.i, turned: L.seen[down] <= L.seen[h.i] - RULES.begun, before, after: z[j + 1]?.i ?? b0, sure: h.sure, lo, hi, began: turnBegan(rows, L, b2 === null ? h.i : indexAt(rows, b2), since) });
-  });
+  }); }
   return out;
 }
 
@@ -297,7 +314,7 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     if (top.turned) at('T1', k, true); else no('T1', fell ? 'fell first' : 'ride ended');
     for (const [name, level] of [['T2', 30], ['T3', 0], ['T4', -30], ['T5', -45]] as const) {
       const t = L.seen[k] < level ? null : passes(rows, L.seen, level, false, k, top.after);
-      put(name, t, L.seen[k] < level ? 'nose never above' : top.after < b0 ? 'nose stayed above' : fell ? 'fell first' : 'ride ended');
+      put(name, t, L.seen[k] < level ? 'nose never above' : top.after < b0 ? 'nose stayed above, or pointed at the beach' : fell ? 'fell first' : 'ride ended');
     }
 
     // The legs.
@@ -762,10 +779,10 @@ export function secondsToNext(moves: readonly Move[]): number[] {
   }
   return out;
 }
-/** The highest the nose comes in a ride, deg, from `since` s after the stand on: what a try without a turn at the top got to. */
+/** The highest the nose comes in a ride, deg over the level whichever way it points (not foreshortened, as it is from the beach), from `since` s after the stand on: what a try without a turn at the top got to. */
 export function bestNose(rows: readonly Row[], way: number, since = 0): number | null {
   const L = linesOf(rows, way);
   if (!L.standing) return null;
-  const t0 = rows[L.standing[0]].t + since, list = L.seen.filter((y, i) => i >= L.standing![0] && i <= L.standing![1] && rows[i].t >= t0 && Number.isFinite(y));
+  const t0 = rows[L.standing[0]].t + since, list = rows.slice(L.standing[0], L.standing[1] + 1).filter((r) => r.t >= t0).map((r) => Math.asin(Math.max(-1, Math.min(1, noseOf(r.lie)[1]))) * DEG);
   return list.length ? Math.max(...list) : null;
 }

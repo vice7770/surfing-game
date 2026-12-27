@@ -22,7 +22,7 @@ import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneCon
 import { forkOf } from './rider-copy';
 import { switchesOf } from './stability-address';
 import { HANDS, REACTION, type Eyes, type Hand } from './timing-hands';
-import { DEG, noseRound, noseSeen, wrap, type Row } from './timing-moments';
+import { DEG, noseNext, noseRound, wrap, type Row } from './timing-moments';
 import { COLUMNS, MORE } from './timing-stored';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,7 +44,7 @@ export function sameSea(a: string, b: string, riderKeys: readonly string[], swel
 }
 
 interface Swimmer { list: 'a' | 'b'; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean; popAt?: number; tail: number[][]; done: boolean }
-interface Ride { list: 'a' | 'b'; name: string; hand: Hand; session: RideSession; gauge: WaveFrameGauge; pop: number; stand?: number; fell?: number; cause?: string; trimmed: boolean; looks: Eyes[]; rows: number[][]; after: number; done: boolean }
+interface Ride { list: 'a' | 'b'; name: string; hand: Hand; session: RideSession; gauge: WaveFrameGauge; pop: number; stand?: number; fell?: number; cause?: string; trimmed: boolean; seen: number | null; looks: Eyes[]; rows: number[][]; after: number; done: boolean }
 interface Wave { index: number; placed: number; swimmers: Swimmer[]; rides: Ride[] }
 
 export function timingRides(riderKeys: readonly string[]): void {
@@ -106,7 +106,7 @@ export function timingRides(riderKeys: readonly string[]): void {
         s.popAt = t; s.done = true;
         const shared = [water, physical, sim, sim.solver, config, board.shape];
         for (const name of names) {
-          const copy = forkOf(session, shared), ride: Ride = { list: s.list, name, hand: HANDS[name](), session: copy, gauge: forkOf(s.gauge, shared), pop: t, trimmed: false, looks: [], rows: s.tail.map((x) => x.slice()), after: 0, done: false };
+          const copy = forkOf(session, shared), ride: Ride = { list: s.list, name, hand: HANDS[name](), session: copy, gauge: forkOf(s.gauge, shared), pop: t, trimmed: false, seen: null, looks: [], rows: s.tail.map((x) => x.slice()), after: 0, done: false };
           wave.rides.push(ride);
           go(ride, t, f, true);
         }
@@ -122,8 +122,9 @@ export function timingRides(riderKeys: readonly string[]): void {
       let stick = 0, crouch = 0, compress = 0, trim = 0;
       if (standing) {
         // What the player sees now is answered `REACTION` s later; the clock they know.
-        const lie = [{ lie: [q.x, q.y, q.z, q.w] }] as unknown as Row[], last = ride.looks[ride.looks.length - 1], seen = noseSeen(lie, way)[0], above = noseRound(lie, way)[0];
-        ride.looks.push({ since, seen: last ? last.seen + (Number.isFinite(seen) ? wrap(seen - last.seen) : 0) : Number.isFinite(seen) ? seen : 0, round: last ? last.round + wrap(above - last.round) : above, face: f.valid ? f.faceFraction : null });
+        const lie = [{ lie: [q.x, q.y, q.z, q.w] }] as unknown as Row[], last = ride.looks[ride.looks.length - 1], above = noseRound(lie, way)[0];
+        ride.seen = noseNext(ride.seen, lie[0].lie, way);
+        ride.looks.push({ since, seen: ride.seen ?? last?.seen ?? 0, round: last ? last.round + wrap(above - last.round) : above, face: f.valid ? f.faceFraction : null });
         const old = ride.looks[Math.max(0, ride.looks.length - 1 - Math.round(REACTION / STEP))], held = ride.hand.held({ ...old, since });
         stick = held.stick; crouch = held.crouch ?? 0; compress = held.compress ?? 0;
         if (ride.hand.trims && !ride.trimmed) { if (speedThroughWater(session.board, water, sample) >= TRIM_SPEED) ride.trimmed = true; else trim = 1; }
