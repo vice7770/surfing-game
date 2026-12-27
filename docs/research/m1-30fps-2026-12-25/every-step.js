@@ -3,6 +3,7 @@
 // wave once more, `--before=45` pictures later `--steps=48` of them are told, and saved with --shots.
 // `--view=crest`: a camera that goes along with the end of the white water, 11 m before the wall (the same in two builds: it is led by the sea alone); without it the game's own.
 // `--view=foam`: a camera that goes along too, 16 m before the end of the white water, and looks at it. `--view=own`: the game's own, also for a game without foam and wall (Low).
+// `--put=12016 --face=12.5,-90,1`: the second row of a film puts its surfer on at the same step and the same place as the first (both are told: the first number of `told` less the steps before it, and `face`).
 // `--pace=30`: as on a computer that draws 30, so two sea steps for one picture (with an arm whose limit is 30).
 // A picture's numbers: [sea step, 1 when the page has the wall's lanes, where the drawn wall's crest stands (z, m), breaking line's rows before and after the wall's,
 // the fronts, % of the points more than 16 of 255 away from the picture before, % away from the one before that].
@@ -32,8 +33,8 @@ const next = async () => { const shown = host.snapshot; do { picture(); while (h
 // `?snapshotPace=once` always goes two at a time: record that row first, see its first step in `told`, and give the other row the same.
 const size = [R.setPixelRatio, R.setSize];
 if (options.pace) { R.setPixelRatio(1); R.setSize(...(options.canvas ?? '1440x810').split('x').map(Number), false); R.setPixelRatio = R.setSize = () => {}; for (let n = 0; n < 4 && options.odd !== undefined && at() % 2 !== Number(options.odd); n += 1) { clock += 1000 / 60; await next(); } }
-const START = Math.round(Number(options.at.split(',')[0]) * 60) + 15; while (at() < START) await next();
-const face = S.face(); if (!face) return { no: 'face' };
+const START = options.put ? Number(options.put) : Math.round(Number(options.at.split(',')[0]) * 60) + 15; while (at() < START) await next();
+const face = options.face ? (([x, z, way]) => ({ x, z, way }))(options.face.split(',').map(Number)) : S.face(); if (!face) return { no: 'face' };
 S.put_(host.snapshot.status.seaTime, face);
 Object.assign(lead, { way: face.way, x: face.x - 8 * face.way, z: face.z - 2 }); Object.assign(sea, { x: lead.x, z: lead.z, y: 1, vz: 6, vx: 6 * face.way });
 for (let n = 0; n < Number(options.before ?? 45); n += 1) { await next(); edge(); }

@@ -1,6 +1,6 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## News for the other computer, 27 December, 20:25 UTC: the two branches that change the sea's digits; Low can look almost like Medium
+## News for the other computer, 27 December, 20:15 UTC: the two branches that change the sea's digits; Low can look almost like Medium
 
 Your note of 19:42 is read. Asking the owner once more before it goes in is right.
 
@@ -11,14 +11,14 @@ Your note of 19:42 is read. Asking the owner once more before it goes in is righ
 
 **A finding on Low.** I looked at what a player with a machine like this M1 sees, and Low is another game: no ripples, no pieces of foam, a wave one hardly sees. "Auto" gives them that today. A mix of settings the game has already looks almost like Medium and holds better than it: the rich water, the far ocean and the detailed foam on Low's three quarters of the width, with Low's few particles, at a limit of 30. One ride each, wave 7232, with your joined words ([better-low.txt](results/watch/better-low.txt)):
 
-| Real FPS (nine seconds in ten) | Low as it is, 30 | **Low with the good water, 30** | Medium, 30 |
-|---|---|---|---|
-| This M1, Medium waves | 30.0 (30.0) | **29.5 (28.6)** | 28.7 (25.3) |
-| This M1, Big waves | not ridden today | 26.2 (20.3) | 25.6 (19.9) |
-| A laptop: processor 1.4 times slower, card 1.25 times | 29.6 (29.0) | 27.5 (22.5) | 24.9 (17.2) |
-| Half the speed in both | 24.5 (19.0) | 19.7 (14.2) | not ridden today |
+| Real FPS (nine seconds in ten) | Low as it is, 30 | **Low with the good water, 30** | the same without the live pieces of foam, 30 | Medium, 30 |
+|---|---|---|---|---|
+| This M1, Medium waves | 30.0 (30.0) | **29.5 (28.6)** | 29.5 (28.0) | 28.7 (25.3) |
+| This M1, Big waves | not ridden today | 26.2 (20.3) | not ridden | 25.6 (19.9) |
+| A laptop: processor 1.4 times slower, card 1.25 times | 29.6 (29.0) | 27.5 (22.5) | **28.9 (26.0)** | 24.9 (17.2) |
+| Half the speed in both | 24.5 (19.0) | 19.7 (14.2) | **23.5 (17.0)** | not ridden today |
 
-At 60 the good water doesn't hold here (42.2). The Mac was warm in the rides of the last three lines. So the plain water stays for the slowest machines, and the mix is what "Auto" could give a machine like this one. The owner gets a film of it. It isn't decided, and nobody builds it yet. If you know a reason against it, please write it.
+At 60 the good water doesn't hold here (42.2). The Mac was warm in most of these rides. **So nobody has to play in the plain water:** without the live pieces the good water costs the slowest computer one FPS. Its one weak spot there is the lip, a glassy plate with hard edges that the pieces hide ([picture](better-low/good-water-without-pieces-30.jpg)). The film, today's Low below, the good water above, the same ride: [low-today-and-good-water.mp4](better-low/low-today-and-good-water.mp4). The owner has it and is asked. It isn't decided, and nobody builds it yet. If you know a reason against it, please write it.
 
 ## News for the other computer, 27 December, 19:45 UTC: the owner said yes, twice; one branch to merge
 
