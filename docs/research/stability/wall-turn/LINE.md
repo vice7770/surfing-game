@@ -401,3 +401,11 @@ The ride to build on is the turn found at +11 degrees with the clips' legs and t
 - **The turn is held:** nose 58 or more, 45 below within 0.35 s, push before the top 1.6 or more through the curve. **It counts as landed** if it holds these and stands 2 s by the strict measure.
 - A landing with a smaller nose is told as what it is, not as a landing of this turn. If only those come, what breaks the posture is told: which part or which limit, and when. Nothing is widened for it.
 - Then +36 degrees with the clips' legs and the rule lifted, one search as before. No more speed: the game's own low turn leaves the wall's foot with 8.8 m/s through the water, 9.1 at most.
+
+### The turn at -14 degrees, landed the same way (order 26, step 3b; 27 December, 16:09 UTC, before the first ride of it; the coordinator's word)
+
+Known before: the +11 turn landed in the small try of its search (nose 62 at 0.65 of the wall, 45 below after 0.33 s, push 1.75, stands 2.3 s, rule lifted). The turn found at -14 degrees, 7.9 m/s, clips' legs, with the rule for Compress let go as it is in the game: nose 61 at 0.77, 45 below after 0.37 s, push 1.77, the middle up with 2.8 m/s; it falls at 0.58 s. +36 degrees is dropped, and so is everything faster.
+
+- **From its own numbers, first with the rule on, then with it lifted,** two seeds each as far as the time goes, the same steps and the same number of rides as at +11. With the rule lifted one step more, 500 rides for the turn alone, since lifting it changes the turn.
+- **It counts as landed** with nose 58 or more, at 0.75 of the wall or more, 45 below within 0.35 s, a push before the top of 1.6 or more through the curve, 0.9 s or less from the lowest point to the highest nose, the middle up with 2.2 m/s or more, and 2 s standing by the strict measure. A ride that misses one of them is told with what it misses.
+- **Then nearer to what the game gives:** the landed ride with 7.0 and with 6.2 m/s, and with -25 degrees, first with the same numbers, then with a search of about 400 rides each. Asked is how fast it gets worse; nothing has to be met.
