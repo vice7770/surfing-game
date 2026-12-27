@@ -26,7 +26,7 @@ import { HANDS } from './timing-hands';
 import { bestNose, bottomTops, cutbacks, legsOf, pumps, secondsToNext, standUp, swings, type GetUpTimes, type MoveName, type Row } from './timing-moments';
 import { picture, type Legs } from './timing-picture';
 import { readStored, rowsOf } from './timing-stored';
-import { OURS_ONLY, apartRides, gaps, linesFor, spread, table, titleOf, type Often, type OurMove } from './timing-table';
+import { OURS_ONLY, apartRides, gaps, linesFor, table, titleOf, type Often, type OurMove } from './timing-table';
 
 const argv = process.argv.slice(2);
 const option = (name: string): string | undefined => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -149,9 +149,17 @@ async function main(): Promise<void> {
     md.push('');
     if (move !== 'from-above') md.push(...table(lines, (l) => l.move === move && l.unit === 's' && l.key.includes('-') && have(l), with2), '');
     if (move === 'bottom-top') {
-      const next = read.flatMap((r) => r.gapsBetween), real2 = secondsToNext(real.moves.filter((m) => m.move === 'bottom-top' && m.moments.B0));
-      md.push(`From the end of one such turn to the beginning of the next low turn: ours ${next.length ? `${middle(next).toFixed(2)} s (${next.length})` : 'never two in one ride'}. In the clips, between their moves:`, '', ...real.clips.flatMap((c) => c.between.map((x) => `- clip ${c.clip}: ${x.seconds.toFixed(1)} s, ${x.what}`)), ''); void real2;
+      const next = read.flatMap((r) => r.gapsBetween);
+      md.push(`From the end of one such turn to the beginning of the next low turn: ours ${next.length ? `${middle(next).toFixed(2)} s (${next.length})` : 'never two in one ride'}. In the clips, between their moves:`, '', ...real.clips.flatMap((c) => c.between.map((x) => `- clip ${c.clip}: ${x.seconds.toFixed(1)} s, ${x.what}`)), ''); 
       md.push('**Speed and push** (up and down only: that is all a clip from the beach shows)', '', ...table(lines, (l) => l.move === move && !(l.unit === 's' && l.key.includes('-') && !l.key.startsWith('up')) && !OURS_ONLY.has(l.key) && have(l), with2, 'what'), '');
+    }
+    if (move === 'from-above') {
+      const get = (key: string): (typeof lines)[number] => lines.find((l) => l.move === move && l.key === key)!;
+      for (const [key, words] of [['low', 'The low turn'], ['top', 'The turn at the top']] as const) {
+        const deg = get(`${key}Deg`), sec = get(`${key}Sec`), part = (d: number | undefined, t: number | undefined): string => (d === undefined ? 'never' : `**${d.toFixed(0)} degrees${t === undefined ? '**, never finished' : ` in ${t.toFixed(2)} s**`}`);
+        md.push(`- ${words}: real ${part(deg.sensors[0]?.value, sec.sensors[0]?.value)}, ours ${part(deg.ours?.middle, sec.ours?.middle)}.`);
+      }
+      md.push('- The low turn ends, and the turn at the top begins, where the nose stops coming round toward the wave.', '');
     }
     if (move === 'from-above') md.push(...table(lines, (l) => l.move === move && !OURS_ONLY.has(l.key) && have(l), with2, 'what'), '');
     if (move === 'pump') md.push(...table(lines, (l) => l.move === move && l.key === 'depth' && have(l), with2, 'what'), '');
@@ -165,5 +173,4 @@ async function main(): Promise<void> {
   writeFileSync(join(OUT, 'turn.svg'), picture({ clips: real.moves, published: real.published, older: real.older, ours: moves, legs: { a: read.flatMap((r, i) => (rides[i].list === 'a' ? r.legs : [])), b: read.flatMap((r, i) => (rides[i].list === 'b' ? r.legs : [])) }, tries: { did: top?.did ?? 0, of: top?.of ?? 0 }, other: with2 ? 'the other list' : null }));
   console.log(md.join('\n')); process.stderr.write(`\nwritten: ${join(OUT, 'report.md')}, report.json, turn.svg\n`);
 }
-void spread;
 await main();
