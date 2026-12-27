@@ -3376,6 +3376,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      again at 5.5 to 7 s) on Big 1 wave 1. On Medium's five waves nobody gets past 7.2 m/s. They fall at the wall: the
      water under them steepens from 3 to 25 or 38 degrees in 0.3 s. **Order 28** looks for the snap from there, first on
      the kept water, then in one ride of the running sea.
+   - **Plain hands on three Big seas** (17:45 UTC; stick full from the stand, let go 45 or 60 degrees before along the
+     wave, then stick full once more; best of six ends at fifteen moments): of the 10 waves with a stand 5 bring the
+     surfer back with 7.6 to 10.7 m/s, two more with 7.1 and 7.5; on three they fall in the first four seconds or come
+     back slow. The best on the steep part: Big 1 wave 7 (R2 held, let go at 2.0 s, stick full with L2 at 6.0 s: 9.1 m/s
+     on a wall of 2.8 m that rises to 39 degrees; begun at 5.5 to 6.5 s still 7.6 or more) and Big 2 wave 6 (8.3, rising
+     to 38). No hand is the right one on every wave: which push and which second differ.
 
 ## Surfer track — where it actually is
 
