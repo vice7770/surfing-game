@@ -15,6 +15,8 @@ npm run report:timing -- --reuse               the report again from the rides a
 
 It writes `report.md`, `report.json` and the picture `turn.svg` into `dist/timing/<mode>` (`--out`). Today's switches come from the game's own page (`breakline-switches` in `index.html`). A switch a ride isn't built with stops the run, except the ones only the page draws with (`DRAWN` in `scripts/timing-report.ts`).
 
+The quick run took 8 min 42 s on 27 December with the machine full (two of nine processes). **The first table of today's game** is [today-2026-12-27.md](today-2026-12-27.md), its picture [today-2026-12-27.svg](today-2026-12-27.svg); `--against docs/research/timing/today-2026-12-27.json` holds a later run against it, ride by ride.
+
 ## What rides
 
 Every wave the surfer catches is ridden once by each hand of `scripts/timing-hands.ts`, all from the same moment of the pop-up, so that hands and lists are compared on the same wave. A hand sees what a player sees, 0.2 s late, and holds the stick full over or not at all: standing up with nothing held; the owner's start; the low turn into the turn at the top, begun 0.3, 0.6 and 1.0 s after the stand and let go 45 or 20 degrees before the board points along the wave; the turn back; the owner's pump. How late the low turn is let go decides much: in a try on five waves of Medium no surfer came back from a low turn held to 20 degrees or longer, three did when it was let go at 45. The owner's start gives, step for step, the ride of the stability report's `hisway` on the same sea.

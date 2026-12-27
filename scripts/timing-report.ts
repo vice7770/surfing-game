@@ -26,7 +26,7 @@ import { HANDS } from './timing-hands';
 import { HOW_FEET, bestNose, bottomTops, cutbacks, legsOf, pumps, secondsToNext, standUp, swings, type GetUpTimes, type MoveName, type Row } from './timing-moments';
 import { picture, type Legs } from './timing-picture';
 import { readStored, rowsOf } from './timing-stored';
-import { OURS_ONLY, apartRides, gaps, linesFor, table, titleOf, type Often, type OurMove } from './timing-table';
+import { OURS_ONLY, apartRides, gaps, linesFor, table, withUnit, titleOf, type Often, type OurMove } from './timing-table';
 
 const argv = process.argv.slice(2);
 const option = (name: string): string | undefined => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -142,13 +142,15 @@ async function main(): Promise<void> {
   const change = (which: MoveName): string[] => {
     if (!with2) return [];
     const all = apartRides(moves).filter((d) => d.move === which), other = all.filter((d) => d.same < d.pairs);
-    return [all.length === 0 ? (moves.some((m) => m.move === which) ? 'No ride of the one list has its like in the other here.' : 'Neither list has one.') : other.length === 0 ? `**No difference** in any number of the ${Math.max(...all.map((d) => d.pairs))} pairs of the same wave and hands.` : `Ride by ride (the same wave and hands), the other list less today: ${other.sort((p, q) => q.pairs - p.pairs).slice(0, 8).map((d) => `${d.key} ${d.middle > 0 ? '+' : ''}${d.middle.toFixed(2)} (${d.pairs - d.same} of ${d.pairs} pairs differ)`).join(', ')}.`, ''];
+    // The six that moved most, against today's own size, in the table's words.
+    const tell = other.flatMap((d) => { const line = lines.find((l) => l.move === which && l.key === d.key); return line?.ours && !OURS_ONLY.has(d.key) ? [{ d, line, by: Math.abs(d.middle) / Math.max(0.05, Math.abs(line.ours.middle)) }] : []; }).sort((p, q) => q.by - p.by).slice(0, 6);
+    return [all.length === 0 ? (moves.some((m) => m.move === which) ? 'No ride of the one list has its like in the other here.' : 'Neither list has one.') : other.length === 0 ? `**No difference** in any number of the ${Math.max(...all.map((d) => d.pairs))} pairs of the same wave and hands.` : `Ride by ride (the same wave and hands), the other list less today: ${tell.length ? '' : 'only numbers of the last table differ.'}`, ...tell.map(({ d, line }) => `- ${line.words}: ${d.middle > 0 ? '+' : ''}${withUnit(d.middle, line.unit)} in the middle (${d.pairs - d.same} of ${d.pairs} pairs differ)`), ''];
   };
   for (const move of ['bottom-top', 'from-above', 'stand-up', 'cutback', 'pump'] as const) {
     const n = moves.filter((m) => m.move === move && m.list === 'a'), by = [...new Set(n.map((m) => m.size))].map((size) => `${size} ${n.filter((m) => m.size === size).length}`).join(', '), have = (l: (typeof lines)[number]): boolean => !!(l.real || l.sensors.length || l.ours || l.other || l.older);
     md.push(`## ${titleOf(move)}`, '', ...often.a.map((o, i) => (o.move === move ? say(o, i) : '')).filter(Boolean));
     if (move === 'bottom-top' && best.length) md.push(`- The highest the nose got in those tries: **${middle(best).toFixed(0)}** degrees in the middle, ${Math.max(...best).toFixed(0)} at the most.`);
-    if (move !== 'from-above' || n.length) md.push(`- Ours below: ${n.length} ${move === 'pump' ? 'strokes' : move === 'stand-up' ? 'times' : 'turns'}${by ? ` (${by})` : ''}.`);
+    if (move !== 'from-above' || n.length) md.push(`- Ours below: ${n.length} ${move === 'pump' ? 'stroke' : move === 'stand-up' ? 'time' : 'turn'}${n.length === 1 ? '' : 's'}${by ? ` (${by})` : ''}.`);
     if (move === 'stand-up' && !stored) md.push('- The hands and the feet are the drawing\'s fixed times, the same on every wave; only the deepest crouch and the way up from it are the riding body\'s.');
     if (move === 'pump' && !stored) md.push('- The hand sets this rhythm: R2 half a second on, half a second off.');
     md.push('');
