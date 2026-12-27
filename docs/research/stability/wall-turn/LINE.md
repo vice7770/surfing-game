@@ -381,3 +381,13 @@ Written before any result of the direction searches was read; the three faster r
 - **The wish of the searches** is 2.0 at each tick there, for every search from now on.
 - The way up (0.9 s or less from the lowest point to the highest nose) and the quick climb (2.2 m/s for the body's middle) stay.
 - If the legs' or the feet's own limits stop the push below that, the limit that holds it is told: the legs' force, their speed, the length left at the wall's foot, or the feet's grip. No limit is widened.
+
+### The legs' own speed limit lifted (order 26, step 3b; 27 December, 15:22 UTC, before the first ride of it; the coordinator's word)
+
+What was found: in `r2`, in `fast1`, in the faster rides and in both rides with the clips' legs the legs lengthen at 0.59 m/s before the top, exactly the game's own limit for letting go of Compress (`projectionCatch`: no faster than the stance's spring can catch the body). Real legs, read from the clips by the coordinator (20 to 30 % either way): 1.2 to 2.1 m/s over the best quarter second, folding at 2.8 to 4 m/s.
+
+- **Bench only.** From the wall's foot on, the ride is told that the rule doesn't hold for Compress let go (what the existing switch `extension: 'old'` does). Up to there it rides as it did, so both kinds come to the foot alike. The legs' other limits stay: 15 m/s2, 2.5 m/s, 1.5 m/s folding, and `legPace=feet`, which gives them only what the feet can spare.
+- **First the same numbers with the rule on and off,** one ride each. Then the same search with the rule off, at +11 degrees with the clips' legs, and from `r2`'s own speed and way with the clips' legs, there with the rule on as well. Wishes, number of rides and lines as above. -14 degrees and the +3 start come after these.
+- **The prediction to be tested:** without the rule the body's middle rises 0.7 to 1.0 m/s quicker at its quickest. If it doesn't, the rule is not what holds the push, and that is said.
+- **Told of each,** rule on beside rule off: how fast the legs lengthen and fold, against their limits; the push before the top through the curve; the middle's quickest rise; how high up the wall; the highest nose; 45 below; how long the feet carry less than half of the weight; how long it stands and what ends it.
+- The fold at 3 m/s is tried only if the fold sits at its limit then, and in a search of its own.

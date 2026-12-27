@@ -148,7 +148,7 @@ function putAs(run: FaceRide, as: NonNullable<Enter['as']>): void { const now = 
 /** A surfer who came by himself (`Ride.enter`): he and his board become what was told of him, in three goes, since what is told hangs together a little. */
 function comes(run: FaceRide, by: { enter?: Enter }): void {
   const step = run.step.bind(run), now = new Float64Array(W), d = new Float64Array(Z);
-  run.step = (): void => { step(); const e = by.enter; if (!e || Math.round(run.time / STEP) !== e.tick) return; if (e.as) { putAs(run, e.as); return; } const z = Float64Array.from(e.z!), q = e.q ?? 1; for (let n = 0; n < 3; n += 1) { sense(run, now, 0, q); off(z, now, 0, d); d[F + 1] *= q; d[F + 2] *= q; move(run, d); } };
+  run.step = (): void => { step(); const e = by.enter; if (!e || Math.round(run.time / STEP) !== e.tick) return; if (e.free) (run.session.rider as Any).catches = false; if (e.as) { putAs(run, e.as); return; } if (!e.z) return; const z = Float64Array.from(e.z), q = e.q ?? 1; for (let n = 0; n < 3; n += 1) { sense(run, now, 0, q); off(z, now, 0, d); d[F + 1] *= q; d[F + 2] *= q; move(run, d); } };
 }
 /** What the game's fall test would say while it sleeps (it looks only while the feet carry a fifth of the weight or more, `CAPTURE_LOAD`): how near a fall the balance is then, counted as `danger`. `WATCH`'s `dark` is that times how near the weight on the feet is to waking the test: a ride that passes a fall by a hair of weight is one that a neighbour doesn't pass. */
 function asleep(offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number): number {
