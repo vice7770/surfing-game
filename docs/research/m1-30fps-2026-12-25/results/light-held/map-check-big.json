@@ -1,0 +1,1478 @@
+{
+ "menu": {
+  "points": 1166400,
+  "any": 20724,
+  "over2": 338,
+  "over8": 62,
+  "most": 28,
+  "mean": 0.02
+ },
+ "lineup": {
+  "points": 1166400,
+  "any": 57966,
+  "over2": 136,
+  "over8": 29,
+  "most": 45,
+  "mean": 0.051
+ },
+ "dive": {
+  "points": 1166400,
+  "any": 49505,
+  "over2": 85,
+  "over8": 5,
+  "most": 20,
+  "mean": 0.043
+ },
+ "under": {
+  "points": 1166400,
+  "any": 0,
+  "over2": 0,
+  "over8": 0,
+  "most": 0,
+  "mean": 0
+ },
+ "wall": [
+  {
+   "k": 1,
+   "over8": 7,
+   "most": 13,
+   "newOver8": 12,
+   "newMost": 30,
+   "newMean": 0.16269975994489555,
+   "where": [
+    1150,
+    184
+   ]
+  },
+  {
+   "k": 2,
+   "over8": 50,
+   "most": 44,
+   "newOver8": 54,
+   "newMost": 43,
+   "newMean": 0.17044410150862963,
+   "where": [
+    189,
+    109
+   ]
+  },
+  {
+   "k": 3,
+   "over8": 54,
+   "most": 22,
+   "newOver8": 103,
+   "newMost": 43,
+   "newMean": 0.16988511659779276,
+   "where": [
+    189,
+    109
+   ]
+  },
+  {
+   "k": 4,
+   "over8": 24,
+   "most": 30,
+   "newOver8": 78,
+   "newMost": 29,
+   "newMean": 0.155606995884544,
+   "where": [
+    673,
+    160
+   ]
+  },
+  {
+   "k": 5,
+   "over8": 26,
+   "most": 19,
+   "newOver8": 50,
+   "newMost": 30,
+   "newMean": 0.1486145404661903,
+   "where": [
+    673,
+    160
+   ]
+  },
+  {
+   "k": 6,
+   "over8": 19,
+   "most": 35,
+   "newOver8": 44,
+   "newMost": 35,
+   "newMean": 0.14951817558278635,
+   "where": [
+    158,
+    323
+   ]
+  },
+  {
+   "k": 7,
+   "over8": 4,
+   "most": 33,
+   "newOver8": 23,
+   "newMost": 35,
+   "newMean": 0.1538974622768776,
+   "where": [
+    158,
+    323
+   ]
+  },
+  {
+   "k": 8,
+   "over8": 19,
+   "most": 24,
+   "newOver8": 23,
+   "newMost": 33,
+   "newMean": 0.15881687242775047,
+   "where": [
+    44,
+    340
+   ]
+  },
+  {
+   "k": 9,
+   "over8": 7,
+   "most": 36,
+   "newOver8": 25,
+   "newMost": 36,
+   "newMean": 0.15883401920416018,
+   "where": [
+    961,
+    219
+   ]
+  },
+  {
+   "k": 10,
+   "over8": 29,
+   "most": 29,
+   "newOver8": 30,
+   "newMost": 36,
+   "newMean": 0.15315500685851,
+   "where": [
+    961,
+    219
+   ]
+  },
+  {
+   "k": 11,
+   "over8": 29,
+   "most": 34,
+   "newOver8": 45,
+   "newMost": 34,
+   "newMean": 0.14715020576113877,
+   "where": [
+    306,
+    237
+   ]
+  },
+  {
+   "k": 12,
+   "over8": 40,
+   "most": 42,
+   "newOver8": 69,
+   "newMost": 42,
+   "newMean": 0.14638631687223824,
+   "where": [
+    65,
+    377
+   ]
+  },
+  {
+   "k": 13,
+   "over8": 43,
+   "most": 52,
+   "newOver8": 82,
+   "newMost": 52,
+   "newMean": 0.14133401920422067,
+   "where": [
+    77,
+    378
+   ]
+  },
+  {
+   "k": 14,
+   "over8": 46,
+   "most": 44,
+   "newOver8": 84,
+   "newMost": 52,
+   "newMean": 0.14439900548680426,
+   "where": [
+    77,
+    378
+   ]
+  },
+  {
+   "k": 15,
+   "over8": 48,
+   "most": 56,
+   "newOver8": 84,
+   "newMost": 55,
+   "newMean": 0.14459705075429152,
+   "where": [
+    483,
+    206
+   ]
+  },
+  {
+   "k": 16,
+   "over8": 14,
+   "most": 29,
+   "newOver8": 62,
+   "newMost": 56,
+   "newMean": 0.1440723593962449,
+   "where": [
+    483,
+    206
+   ]
+  },
+  {
+   "k": 17,
+   "over8": 17,
+   "most": 20,
+   "newOver8": 49,
+   "newMost": 29,
+   "newMean": 0.14030778463629243,
+   "where": [
+    811,
+    243
+   ]
+  },
+  {
+   "k": 18,
+   "over8": 26,
+   "most": 30,
+   "newOver8": 56,
+   "newMost": 29,
+   "newMean": 0.14573045267470702,
+   "where": [
+    853,
+    242
+   ]
+  },
+  {
+   "k": 19,
+   "over8": 26,
+   "most": 29,
+   "newOver8": 49,
+   "newMost": 30,
+   "newMean": 0.14681412894357493,
+   "where": [
+    853,
+    242
+   ]
+  },
+  {
+   "k": 20,
+   "over8": 49,
+   "most": 33,
+   "newOver8": 64,
+   "newMost": 33,
+   "newMean": 0.14554612482834722,
+   "where": [
+    877,
+    240
+   ]
+  },
+  {
+   "k": 21,
+   "over8": 26,
+   "most": 59,
+   "newOver8": 81,
+   "newMost": 60,
+   "newMean": 0.14104509602176465,
+   "where": [
+    527,
+    207
+   ]
+  },
+  {
+   "k": 22,
+   "over8": 11,
+   "most": 28,
+   "newOver8": 41,
+   "newMost": 59,
+   "newMean": 0.13676183127554756,
+   "where": [
+    527,
+    207
+   ]
+  },
+  {
+   "k": 23,
+   "over8": 19,
+   "most": 33,
+   "newOver8": 31,
+   "newMost": 33,
+   "newMean": 0.14342935528103654,
+   "where": [
+    639,
+    244
+   ]
+  },
+  {
+   "k": 24,
+   "over8": 35,
+   "most": 20,
+   "newOver8": 52,
+   "newMost": 33,
+   "newMean": 0.1477366255142314,
+   "where": [
+    639,
+    244
+   ]
+  },
+  {
+   "k": 25,
+   "over8": 59,
+   "most": 30,
+   "newOver8": 82,
+   "newMost": 30,
+   "newMean": 0.150908779149345,
+   "where": [
+    784,
+    248
+   ]
+  },
+  {
+   "k": 26,
+   "over8": 58,
+   "most": 61,
+   "newOver8": 112,
+   "newMost": 61,
+   "newMean": 0.14766032235923485,
+   "where": [
+    1119,
+    214
+   ]
+  },
+  {
+   "k": 27,
+   "over8": 23,
+   "most": 59,
+   "newOver8": 77,
+   "newMost": 61,
+   "newMean": 0.142930384087638,
+   "where": [
+    1119,
+    214
+   ]
+  },
+  {
+   "k": 28,
+   "over8": 42,
+   "most": 25,
+   "newOver8": 64,
+   "newMost": 59,
+   "newMean": 0.13947273662537235,
+   "where": [
+    1215,
+    216
+   ]
+  },
+  {
+   "k": 29,
+   "over8": 39,
+   "most": 44,
+   "newOver8": 81,
+   "newMost": 44,
+   "newMean": 0.13846793552798312,
+   "where": [
+    66,
+    214
+   ]
+  },
+  {
+   "k": 30,
+   "over8": 18,
+   "most": 27,
+   "newOver8": 57,
+   "newMost": 44,
+   "newMean": 0.13815157750329965,
+   "where": [
+    66,
+    214
+   ]
+  },
+  {
+   "k": 31,
+   "over8": 10,
+   "most": 33,
+   "newOver8": 29,
+   "newMost": 33,
+   "newMean": 0.13754372427971376,
+   "where": [
+    435,
+    268
+   ]
+  },
+  {
+   "k": 32,
+   "over8": 9,
+   "most": 31,
+   "newOver8": 18,
+   "newMost": 34,
+   "newMean": 0.1380469821672382,
+   "where": [
+    435,
+    268
+   ]
+  },
+  {
+   "k": 33,
+   "over8": 69,
+   "most": 31,
+   "newOver8": 82,
+   "newMost": 31,
+   "newMean": 0.13990740740729596,
+   "where": [
+    280,
+    275
+   ]
+  },
+  {
+   "k": 34,
+   "over8": 51,
+   "most": 25,
+   "newOver8": 120,
+   "newMost": 31,
+   "newMean": 0.13953446502046857,
+   "where": [
+    280,
+    275
+   ]
+  },
+  {
+   "k": 35,
+   "over8": 37,
+   "most": 43,
+   "newOver8": 90,
+   "newMost": 43,
+   "newMean": 0.13457218792856482,
+   "where": [
+    1377,
+    234
+   ]
+  },
+  {
+   "k": 36,
+   "over8": 27,
+   "most": 25,
+   "newOver8": 64,
+   "newMost": 43,
+   "newMean": 0.12781378600814935,
+   "where": [
+    1377,
+    234
+   ]
+  },
+  {
+   "k": 37,
+   "over8": 52,
+   "most": 17,
+   "newOver8": 78,
+   "newMost": 25,
+   "newMean": 0.12188443072695668,
+   "where": [
+    396,
+    243
+   ]
+  },
+  {
+   "k": 38,
+   "over8": 3,
+   "most": 17,
+   "newOver8": 55,
+   "newMost": 17,
+   "newMean": 0.12046467764053777,
+   "where": [
+    209,
+    244
+   ]
+  },
+  {
+   "k": 39,
+   "over8": 16,
+   "most": 33,
+   "newOver8": 20,
+   "newMost": 33,
+   "newMean": 0.11929183813436516,
+   "where": [
+    738,
+    244
+   ]
+  },
+  {
+   "k": 40,
+   "over8": 11,
+   "most": 22,
+   "newOver8": 29,
+   "newMost": 33,
+   "newMean": 0.11557441700954171,
+   "where": [
+    738,
+    244
+   ]
+  },
+  {
+   "k": 41,
+   "over8": 44,
+   "most": 23,
+   "newOver8": 56,
+   "newMost": 23,
+   "newMean": 0.11366769547319638,
+   "where": [
+    1080,
+    242
+   ]
+  },
+  {
+   "k": 42,
+   "over8": 11,
+   "most": 33,
+   "newOver8": 54,
+   "newMost": 33,
+   "newMean": 0.11036093964329917,
+   "where": [
+    416,
+    283
+   ]
+  },
+  {
+   "k": 43,
+   "over8": 13,
+   "most": 26,
+   "newOver8": 31,
+   "newMost": 33,
+   "newMean": 0.10865312071326269,
+   "where": [
+    416,
+    283
+   ]
+  },
+  {
+   "k": 44,
+   "over8": 24,
+   "most": 17,
+   "newOver8": 42,
+   "newMost": 26,
+   "newMean": 0.10849108367622677,
+   "where": [
+    313,
+    286
+   ]
+  },
+  {
+   "k": 45,
+   "over8": 70,
+   "most": 24,
+   "newOver8": 79,
+   "newMost": 24,
+   "newMean": 0.10828103566525354,
+   "where": [
+    698,
+    279
+   ]
+  },
+  {
+   "k": 46,
+   "over8": 31,
+   "most": 20,
+   "newOver8": 99,
+   "newMost": 24,
+   "newMean": 0.10774948559667227,
+   "where": [
+    698,
+    279
+   ]
+  },
+  {
+   "k": 47,
+   "over8": 18,
+   "most": 31,
+   "newOver8": 64,
+   "newMost": 29,
+   "newMean": 0.10693501371739084,
+   "where": [
+    374,
+    248
+   ]
+  },
+  {
+   "k": 48,
+   "over8": 21,
+   "most": 31,
+   "newOver8": 39,
+   "newMost": 32,
+   "newMean": 0.10371742112480381,
+   "where": [
+    374,
+    248
+   ]
+  },
+  {
+   "k": 49,
+   "over8": 43,
+   "most": 34,
+   "newOver8": 66,
+   "newMost": 34,
+   "newMean": 0.10280521262000325,
+   "where": [
+    77,
+    293
+   ]
+  },
+  {
+   "k": 50,
+   "over8": 28,
+   "most": 20,
+   "newOver8": 72,
+   "newMost": 30,
+   "newMean": 0.10241683813440718,
+   "where": [
+    77,
+    293
+   ]
+  },
+  {
+   "k": 51,
+   "over8": 38,
+   "most": 29,
+   "newOver8": 46,
+   "newMost": 25,
+   "newMean": 0.09993827160492914,
+   "where": [
+    77,
+    293
+   ]
+  },
+  {
+   "k": 52,
+   "over8": 14,
+   "most": 15,
+   "newOver8": 68,
+   "newMost": 30,
+   "newMean": 0.10029235253771646,
+   "where": [
+    77,
+    293
+   ]
+  },
+  {
+   "k": 53,
+   "over8": 15,
+   "most": 17,
+   "newOver8": 68,
+   "newMost": 16,
+   "newMean": 0.10091135116598011,
+   "where": [
+    1080,
+    234
+   ]
+  },
+  {
+   "k": 54,
+   "over8": 52,
+   "most": 25,
+   "newOver8": 77,
+   "newMost": 28,
+   "newMean": 0.10242369684499365,
+   "where": [
+    128,
+    236
+   ]
+  },
+  {
+   "k": 55,
+   "over8": 46,
+   "most": 27,
+   "newOver8": 96,
+   "newMost": 27,
+   "newMean": 0.10151577503430292,
+   "where": [
+    239,
+    289
+   ]
+  },
+  {
+   "k": 56,
+   "over8": 29,
+   "most": 17,
+   "newOver8": 75,
+   "newMost": 29,
+   "newMean": 0.09952503429357229,
+   "where": [
+    239,
+    289
+   ]
+  },
+  {
+   "k": 57,
+   "over8": 32,
+   "most": 40,
+   "newOver8": 67,
+   "newMost": 40,
+   "newMean": 0.09883573388205379,
+   "where": [
+    490,
+    246
+   ]
+  },
+  {
+   "k": 58,
+   "over8": 49,
+   "most": 23,
+   "newOver8": 110,
+   "newMost": 38,
+   "newMean": 0.09845164609056058,
+   "where": [
+    490,
+    246
+   ]
+  },
+  {
+   "k": 59,
+   "over8": 46,
+   "most": 25,
+   "newOver8": 120,
+   "newMost": 25,
+   "newMean": 0.09731224279837858,
+   "where": [
+    1098,
+    268
+   ]
+  }
+ ],
+ "breaking": {
+  "points": 1166400,
+  "any": 59121,
+  "over2": 509,
+  "over8": 16,
+  "most": 22,
+  "mean": 0.054
+ },
+ "crest": {
+  "points": 1166400,
+  "any": 81448,
+  "over2": 214,
+  "over8": 11,
+  "most": 31,
+  "mean": 0.072
+ },
+ "crest-60": [
+  {
+   "k": 1,
+   "over8": 6,
+   "most": 30,
+   "newOver8": 22,
+   "newMost": 29,
+   "newMean": 0.11955332647454095,
+   "where": [
+    798,
+    286
+   ]
+  },
+  {
+   "k": 2,
+   "over8": 60,
+   "most": 14,
+   "newOver8": 12,
+   "newMost": 30,
+   "newMean": 0.11619598765424183,
+   "where": [
+    798,
+    286
+   ]
+  },
+  {
+   "k": 3,
+   "over8": 20,
+   "most": 58,
+   "newOver8": 75,
+   "newMost": 52,
+   "newMean": 0.11838563100128965,
+   "where": [
+    540,
+    265
+   ]
+  },
+  {
+   "k": 4,
+   "over8": 8,
+   "most": 22,
+   "newOver8": 28,
+   "newMost": 58,
+   "newMean": 0.11929269547316308,
+   "where": [
+    540,
+    265
+   ]
+  },
+  {
+   "k": 5,
+   "over8": 12,
+   "most": 24,
+   "newOver8": 17,
+   "newMost": 24,
+   "newMean": 0.12125685871046975,
+   "where": [
+    491,
+    360
+   ]
+  },
+  {
+   "k": 6,
+   "over8": 5,
+   "most": 14,
+   "newOver8": 19,
+   "newMost": 24,
+   "newMean": 0.11999742798344745,
+   "where": [
+    491,
+    360
+   ]
+  },
+  {
+   "k": 7,
+   "over8": 10,
+   "most": 70,
+   "newOver8": 16,
+   "newMost": 70,
+   "newMean": 0.11881087105615563,
+   "where": [
+    773,
+    356
+   ]
+  },
+  {
+   "k": 8,
+   "over8": 17,
+   "most": 60,
+   "newOver8": 22,
+   "newMost": 70,
+   "newMean": 0.12075274348412851,
+   "where": [
+    773,
+    356
+   ]
+  },
+  {
+   "k": 9,
+   "over8": 11,
+   "most": 30,
+   "newOver8": 23,
+   "newMost": 60,
+   "newMean": 0.12332818930030624,
+   "where": [
+    785,
+    356
+   ]
+  },
+  {
+   "k": 10,
+   "over8": 22,
+   "most": 48,
+   "newOver8": 14,
+   "newMost": 46,
+   "newMean": 0.12296210562403864,
+   "where": [
+    367,
+    289
+   ]
+  },
+  {
+   "k": 11,
+   "over8": 115,
+   "most": 54,
+   "newOver8": 34,
+   "newMost": 54,
+   "newMean": 0.1225754458160886,
+   "where": [
+    797,
+    357
+   ]
+  },
+  {
+   "k": 12,
+   "over8": 82,
+   "most": 29,
+   "newOver8": 128,
+   "newMost": 54,
+   "newMean": 0.12030435528111687,
+   "where": [
+    797,
+    357
+   ]
+  },
+  {
+   "k": 13,
+   "over8": 15,
+   "most": 50,
+   "newOver8": 95,
+   "newMost": 50,
+   "newMean": 0.11812671467755334,
+   "where": [
+    1118,
+    346
+   ]
+  },
+  {
+   "k": 14,
+   "over8": 1,
+   "most": 11,
+   "newOver8": 16,
+   "newMost": 50,
+   "newMean": 0.1181061385458611,
+   "where": [
+    1118,
+    346
+   ]
+  },
+  {
+   "k": 15,
+   "over8": 4,
+   "most": 63,
+   "newOver8": 5,
+   "newMost": 63,
+   "newMean": 0.12035922496560564,
+   "where": [
+    844,
+    357
+   ]
+  },
+  {
+   "k": 16,
+   "over8": 9,
+   "most": 71,
+   "newOver8": 14,
+   "newMost": 71,
+   "newMean": 0.12187757201635598,
+   "where": [
+    917,
+    354
+   ]
+  },
+  {
+   "k": 17,
+   "over8": 31,
+   "most": 46,
+   "newOver8": 34,
+   "newMost": 71,
+   "newMean": 0.12303412208494004,
+   "where": [
+    917,
+    354
+   ]
+  },
+  {
+   "k": 18,
+   "over8": 12,
+   "most": 49,
+   "newOver8": 41,
+   "newMost": 49,
+   "newMean": 0.12525977366243737,
+   "where": [
+    1021,
+    351
+   ]
+  },
+  {
+   "k": 19,
+   "over8": 16,
+   "most": 34,
+   "newOver8": 19,
+   "newMost": 49,
+   "newMean": 0.12747342249644497,
+   "where": [
+    1021,
+    351
+   ]
+  },
+  {
+   "k": 20,
+   "over8": 8,
+   "most": 26,
+   "newOver8": 20,
+   "newMost": 34,
+   "newMean": 0.1278626543208595,
+   "where": [
+    1044,
+    351
+   ]
+  },
+  {
+   "k": 21,
+   "over8": 15,
+   "most": 12,
+   "newOver8": 18,
+   "newMost": 26,
+   "newMean": 0.12758744855954596,
+   "where": [
+    441,
+    289
+   ]
+  },
+  {
+   "k": 22,
+   "over8": 10,
+   "most": 30,
+   "newOver8": 24,
+   "newMost": 26,
+   "newMean": 0.12483367626874821,
+   "where": [
+    358,
+    290
+   ]
+  },
+  {
+   "k": 23,
+   "over8": 8,
+   "most": 20,
+   "newOver8": 17,
+   "newMost": 30,
+   "newMean": 0.12418552812060324,
+   "where": [
+    358,
+    290
+   ]
+  },
+  {
+   "k": 24,
+   "over8": 65,
+   "most": 29,
+   "newOver8": 43,
+   "newMost": 24,
+   "newMean": 0.12565500685859346,
+   "where": [
+    218,
+    292
+   ]
+  },
+  {
+   "k": 25,
+   "over8": 7,
+   "most": 14,
+   "newOver8": 71,
+   "newMost": 29,
+   "newMean": 0.12475908779138002,
+   "where": [
+    218,
+    292
+   ]
+  },
+  {
+   "k": 26,
+   "over8": 46,
+   "most": 30,
+   "newOver8": 32,
+   "newMost": 30,
+   "newMean": 0.12422067901223068,
+   "where": [
+    676,
+    287
+   ]
+  },
+  {
+   "k": 27,
+   "over8": 41,
+   "most": 24,
+   "newOver8": 63,
+   "newMost": 30,
+   "newMean": 0.12477023319604806,
+   "where": [
+    676,
+    287
+   ]
+  },
+  {
+   "k": 28,
+   "over8": 124,
+   "most": 20,
+   "newOver8": 48,
+   "newMost": 24,
+   "newMean": 0.12622856652937778,
+   "where": [
+    153,
+    293
+   ]
+  },
+  {
+   "k": 29,
+   "over8": 92,
+   "most": 52,
+   "newOver8": 145,
+   "newMost": 41,
+   "newMean": 0.129529320987528,
+   "where": [
+    1255,
+    259
+   ]
+  },
+  {
+   "k": 30,
+   "over8": 21,
+   "most": 11,
+   "newOver8": 102,
+   "newMost": 52,
+   "newMean": 0.13230795610412074,
+   "where": [
+    1250,
+    259
+   ]
+  },
+  {
+   "k": 31,
+   "over8": 11,
+   "most": 22,
+   "newOver8": 18,
+   "newMost": 19,
+   "newMean": 0.13275634430712865,
+   "where": [
+    798,
+    287
+   ]
+  },
+  {
+   "k": 32,
+   "over8": 6,
+   "most": 21,
+   "newOver8": 16,
+   "newMost": 22,
+   "newMean": 0.1353360768173932,
+   "where": [
+    798,
+    287
+   ]
+  },
+  {
+   "k": 33,
+   "over8": 1,
+   "most": 9,
+   "newOver8": 7,
+   "newMost": 21,
+   "newMean": 0.1382210219476974,
+   "where": [
+    283,
+    291
+   ]
+  },
+  {
+   "k": 34,
+   "over8": 7,
+   "most": 49,
+   "newOver8": 5,
+   "newMost": 49,
+   "newMean": 0.1378695130313691,
+   "where": [
+    1378,
+    282
+   ]
+  },
+  {
+   "k": 35,
+   "over8": 17,
+   "most": 20,
+   "newOver8": 15,
+   "newMost": 49,
+   "newMean": 0.1421227709188552,
+   "where": [
+    1378,
+    282
+   ]
+  },
+  {
+   "k": 36,
+   "over8": 14,
+   "most": 31,
+   "newOver8": 32,
+   "newMost": 26,
+   "newMean": 0.14879801097371229,
+   "where": [
+    175,
+    293
+   ]
+  },
+  {
+   "k": 37,
+   "over8": 28,
+   "most": 29,
+   "newOver8": 26,
+   "newMost": 31,
+   "newMean": 0.14916495198880436,
+   "where": [
+    820,
+    287
+   ]
+  },
+  {
+   "k": 38,
+   "over8": 46,
+   "most": 19,
+   "newOver8": 32,
+   "newMost": 29,
+   "newMean": 0.15766203703679502,
+   "where": [
+    112,
+    294
+   ]
+  },
+  {
+   "k": 39,
+   "over8": 13,
+   "most": 30,
+   "newOver8": 46,
+   "newMost": 24,
+   "newMean": 0.1625831618653209,
+   "where": [
+    736,
+    288
+   ]
+  },
+  {
+   "k": 40,
+   "over8": 6,
+   "most": 16,
+   "newOver8": 13,
+   "newMost": 30,
+   "newMean": 0.16421553497916588,
+   "where": [
+    736,
+    288
+   ]
+  },
+  {
+   "k": 41,
+   "over8": 9,
+   "most": 18,
+   "newOver8": 7,
+   "newMost": 16,
+   "newMean": 0.16718364197503904,
+   "where": [
+    1082,
+    265
+   ]
+  },
+  {
+   "k": 42,
+   "over8": 11,
+   "most": 27,
+   "newOver8": 12,
+   "newMost": 27,
+   "newMean": 0.16623885459506357,
+   "where": [
+    492,
+    289
+   ]
+  },
+  {
+   "k": 43,
+   "over8": 12,
+   "most": 18,
+   "newOver8": 22,
+   "newMost": 27,
+   "newMean": 0.16773662551412735,
+   "where": [
+    492,
+    289
+   ]
+  },
+  {
+   "k": 44,
+   "over8": 68,
+   "most": 28,
+   "newOver8": 14,
+   "newMost": 24,
+   "newMean": 0.17099965706419176,
+   "where": [
+    417,
+    290
+   ]
+  },
+  {
+   "k": 45,
+   "over8": 17,
+   "most": 29,
+   "newOver8": 79,
+   "newMost": 28,
+   "newMean": 0.17747342249626533,
+   "where": [
+    417,
+    290
+   ]
+  },
+  {
+   "k": 46,
+   "over8": 21,
+   "most": 12,
+   "newOver8": 21,
+   "newMost": 29,
+   "newMean": 0.18767746913542635,
+   "where": [
+    483,
+    289
+   ]
+  },
+  {
+   "k": 47,
+   "over8": 30,
+   "most": 21,
+   "newOver8": 27,
+   "newMost": 17,
+   "newMean": 0.19042095336034012,
+   "where": [
+    265,
+    292
+   ]
+  },
+  {
+   "k": 48,
+   "over8": 16,
+   "most": 21,
+   "newOver8": 42,
+   "newMost": 21,
+   "newMean": 0.19088991769506422,
+   "where": [
+    265,
+    292
+   ]
+  },
+  {
+   "k": 49,
+   "over8": 9,
+   "most": 18,
+   "newOver8": 21,
+   "newMost": 21,
+   "newMean": 0.19499228395021675,
+   "where": [
+    189,
+    293
+   ]
+  },
+  {
+   "k": 50,
+   "over8": 4,
+   "most": 21,
+   "newOver8": 20,
+   "newMost": 21,
+   "newMean": 0.19736968449891465,
+   "where": [
+    1137,
+    264
+   ]
+  },
+  {
+   "k": 51,
+   "over8": 3,
+   "most": 15,
+   "newOver8": 5,
+   "newMost": 15,
+   "newMean": 0.20121913580207176,
+   "where": [
+    1137,
+    264
+   ]
+  },
+  {
+   "k": 52,
+   "over8": 4,
+   "most": 14,
+   "newOver8": 5,
+   "newMost": 15,
+   "newMean": 0.19843278463612735,
+   "where": [
+    498,
+    289
+   ]
+  },
+  {
+   "k": 53,
+   "over8": 9,
+   "most": 17,
+   "newOver8": 11,
+   "newMost": 17,
+   "newMean": 0.1870001714674492,
+   "where": [
+    1077,
+    265
+   ]
+  },
+  {
+   "k": 54,
+   "over8": 2,
+   "most": 29,
+   "newOver8": 10,
+   "newMost": 29,
+   "newMean": 0.18015775034263454,
+   "where": [
+    313,
+    292
+   ]
+  },
+  {
+   "k": 55,
+   "over8": 26,
+   "most": 29,
+   "newOver8": 8,
+   "newMost": 29,
+   "newMean": 0.1770550411519627,
+   "where": [
+    313,
+    292
+   ]
+  },
+  {
+   "k": 56,
+   "over8": 48,
+   "most": 27,
+   "newOver8": 29,
+   "newMost": 29,
+   "newMean": 0.17697616598053012,
+   "where": [
+    443,
+    290
+   ]
+  },
+  {
+   "k": 57,
+   "over8": 8,
+   "most": 14,
+   "newOver8": 52,
+   "newMost": 27,
+   "newMean": 0.1669127229078272,
+   "where": [
+    373,
+    291
+   ]
+  },
+  {
+   "k": 58,
+   "over8": 4,
+   "most": 29,
+   "newOver8": 9,
+   "newMost": 24,
+   "newMean": 0.15586505486943392,
+   "where": [
+    302,
+    292
+   ]
+  },
+  {
+   "k": 59,
+   "over8": 3,
+   "most": 14,
+   "newOver8": 4,
+   "newMost": 28,
+   "newMean": 0.15430212620003306,
+   "where": [
+    302,
+    292
+   ]
+  }
+ ],
+ "ride": {
+  "points": 1166400,
+  "any": 68740,
+  "over2": 705,
+  "over8": 22,
+  "most": 28,
+  "mean": 0.064
+ }
+}

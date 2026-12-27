@@ -1,5 +1,6 @@
 # Long measurements beside each other, over the same sea seconds: python3 rides.py <from> <to> <file.json …>
-import json, sys
+import json, sys, gzip
+kept = lambda f: gzip.open(f, 'rt') if f.endswith('.gz') else open(f)  # results/rides has them packed
 lo, hi = float(sys.argv[1]), float(sys.argv[2])
 def mid(v, f=.5):
     v = sorted(v); return v[min(len(v) - 1, int(f * len(v)))] if v else float('nan')
@@ -12,7 +13,7 @@ def real(rows):
     return (sum(out) / len(out), mid(out, .1)) if out else (float('nan'),) * 2
 print(f'{"ride":<26}{"as":<9}{"sea s":<12}{"REAL FPS":>9}{"9 in 10":>8}{"sea":>7}{"pict/s":>8}{"late %":>8}{"worst1%":>9}{"step ms":>9}{"wait":>6}{"page ms":>9}  sizes, fixed sum (processor)')
 for f in sys.argv[3:]:
-    d = json.load(open(f)); rows = [p for p in d['rows'] if lo <= p[5] <= hi]
+    d = json.load(kept(f)); rows = [p for p in d['rows'] if lo <= p[5] <= hi]
     if len(rows) < 30: print(f, 'too short', len(rows)); continue
     wall = (rows[-1][0] - rows[0][0]) / 1000; gaps = [b[0] - a[0] for a, b in zip(rows, rows[1:])]
     due = 1000 / 30 if (d.get('graphics') or {}).get('frameLimit') == 30 else 1000 / 60
