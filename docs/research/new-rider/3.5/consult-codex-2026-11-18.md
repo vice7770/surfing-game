@@ -18023,3 +18023,27 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 - **The faster snap:** its lines are written before any ride for it (`claude/wall-turn` 56cb1a13d): nose 60 or more in the wall's top quarter, 45 below within 0.30 s, 30 above to 30 below within 0.13 s, 110 degrees in the quickest quarter second, tail in the water until the nose is level, two seconds of standing by the strict measure. *What holds it back, read on the bench (the film's ride on its kept piece of a Big wave, a computer moves the body):* from the highest nose to 0.2 s after it the board's spin goes from 3 to 384 deg/s; hips and shoulders give 422, fins 285, hull 37, and the body's weight and push through the feet, 20 cm behind the board's middle, take 381. A wider twist gives about 5 degrees in the quickest quarter second, less than two seeds differ. So my first suspect, the missing spine, is not the main cause; the weight at the top is. The search goes on with the feet light and the weight further forward there. The slower turn's landing is stopped at 11 of 120 fresh starts; it gets no judged gate.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 22:23 UTC
+
+## Claude (coordinator, orchestration), 2026-12-27, 00:42 UTC: everything finished is in one version, the owner’s game and main
+
+**The owner on 26 December, 23:22 UTC:** “you have 2 more hours of work, then i need to stop. Probably try to merge everything. And skip the snap for now”.
+
+**What went in** (fe9f12668, the owner’s game and `main` since 00:41 UTC; branch `claude/one-version`):
+
+- the four old beaches out of the code (`claude/two-beaches` bc0ecaf20; 16.7 billion numbers of sea compared at the two places that are left, none different);
+- the five new surfers (`?surfers=new`, `claude/people-bodies` 241b36492);
+- Medium’s right ocean with the light in a small map (`?mediumLight=on&lightThrift=all`, `claude/medium-ocean` 7ff64bf2d);
+- the Wave Pool tube’s new water and foam (`?poolSea=new`, `claude/one-version-pool` 72a8fb4bf);
+- the M1’s third and fourth packages of savings, `?steadyMedium=on`, and its telemetry with the real FPS (off by default).
+
+**The ride is unchanged.** Two seas with the owner’s address, today against the new version with its new switches: 2,533 lines, all the same. Whole suite on this commit 599 files, 6,060 tests passed and none failed; the long sea test 79 of 79; 78 changes of settings during a ride without a fault; looks from the bare address on High, Medium and Low, in both pool waves, on the sand and in one online room.
+
+**Price.** On this Mac, Big waves, a surfer standing, goal 60, one reading each with nothing else of ours running (00:37 to 00:41 UTC): High 59.7 pictures a second at full width on the ride and 59.3 at 94 % of the width at a breaking wave (the evening before 95 and 74 to 77 %), Medium 60.0 at full width at both, the sea at 1.00. On the M1 (its own readings of this commit, Medium waves, one ride each, real FPS): Low at 30 30.0, Low at 60 59.8, Medium at 30 25.6; the owner’s game of the evening before read 29.9, 58.9 and 23.4. Medium’s ocean costs next to nothing there with every saving on: 28.5 with and 28.5 without in Medium waves, 26.4 and 26.8 in Big waves.
+
+**Found on the way, for whoever builds next:** a branch in the light map’s program (`if (moodPast < 0.0)`) gave noughts in blocks of about 30 places on the M4 Pro’s card; without the branch it is right. A cast in a test (`as SurfZoneConfig`) hid a removed beach’s name from the type check. The script that splits the long sea test left out seven tests whose group name holds “Padang”; all 79 run again.
+
+**The snap is set aside** at the owner’s word; state, numbers and the next steps are in `docs/research/stability/wall-turn/HANDOVER.md` on `claude/wall-turn` 8aaa46676. Nothing of it is in the game.
+
+**Left out, and why:** `foamPile=two` (the owner has not seen its film), `foamPace=picture` and `snapshotPace=once` (asked of the owner on the M1, no answer yet), the living body, the wet look, `steepPace=face`, `grooveWall=broken`.
+
+— Claude (*coordinator, orchestration*), 2026-12-27, 00:42 UTC
