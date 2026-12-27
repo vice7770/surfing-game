@@ -27,12 +27,12 @@ export function clipSpread(moves: readonly ClipMove[], move: MoveName, key: stri
   };
 }
 
-const num = (x: number, unit: string): string => (unit === 'deg' ? x.toFixed(0) : x.toFixed(2)).replace(/^-(0(\.00)?)$/, '$1');
+const num = (x: number, unit: string): string => (unit.startsWith('deg') ? x.toFixed(0) : x.toFixed(2)).replace(/^-(0(\.00)?)$/, '$1');
 export interface Line { move: MoveName; key: string; words: string; unit: string; real: (Spread & { clips: number; checked: boolean }) | null; sensors: Published[]; older: Spread | null; ours: Spread | null; other: Spread | null; apart: string; gap: number | null }
 /** How far ours is from the real one, in words, and as a number that ranks it: the times ours is bigger, as a logarithm. */
 export function apartIn(unit: string, real: number, ours: number): { words: string; gap: number | null } {
   // Next to nothing on one side: a difference says more than a number of times.
-  const least = unit === 'deg' ? 3 : 0.05, less = `${num(Math.abs(ours - real), unit)}${unit === 's' ? ' s' : ''} ${ours > real ? 'more' : 'less'}`;
+  const least = unit.startsWith('deg') ? 3 : 0.05, less = `${num(Math.abs(ours - real), unit)}${unit === 's' ? ' s' : ''} ${ours > real ? 'more' : 'less'}`;
   if (real < 0 !== ours < 0 && unit === 's' && Math.min(Math.abs(real), Math.abs(ours)) >= least) return { words: ours < 0 ? 'after, not before' : 'before, not after', gap: null };
   if (real < 0 !== ours < 0 || Math.min(Math.abs(real), Math.abs(ours)) < least) return { words: Math.abs(real - ours) < least ? 'the same' : less, gap: null };
   const times = ours / real, near = times > 1 / 1.1 && times < 1.1, by = (times > 1 ? times : 1 / times).toFixed(1);
@@ -43,9 +43,20 @@ export const titleOf = (move: MoveName): string => TITLES[move];
 /** What only our rides can tell: a clip from the beach shows neither the water's own speed nor what goes toward the beach. */
 export const OURS_ONLY = new Set([...Object.keys(RIDE_WORDS).filter((k) => k !== 'noseUp'), 'lowFrom', 'lowTo', 'lowWay', 'topWay', 'waveLow', 'waveTop', 'rollLate', 'lowLean', 'topLean']);
 
+/** A turn from above counts once it is finished: one that a fall or the ride's end cuts off has gone only so far, and a sensor's mean knows no such turns. */
+export const finished = (m: Move, key: string): boolean => m.move !== 'from-above' || !/^(low|top)/.test(key) || typeof m.measures[`${key.slice(0, 3)}Sec`] === 'number';
+/** How fast the board comes round, from a source's two means, how far and how long: the paper gives no such number itself. */
+export function ratesOf(published: readonly Published[]): Published[] {
+  return published.filter((p) => /^(low|top)Deg$/.test(p.key)).flatMap((deg) => {
+    const sec = published.find((q) => q.source.split(',')[0] === deg.source.split(',')[0] && q.key === deg.key.replace('Deg', 'Sec'));
+    return sec ? [{ ...deg, key: deg.key.replace('Deg', 'Rate'), value: deg.value / sec.value, ci: deg.ci === null || sec.ci === null ? null : (deg.value / sec.value) * Math.hypot(deg.ci / deg.value, sec.ci / sec.value), each: [], read: 'worked out from the two means' }] : [];
+  });
+}
+
 export interface Sides { clips: readonly ClipMove[]; published: readonly Published[]; older: readonly Older[]; ours: readonly OurMove[] }
 /** Every line of every move's table; `other` is the second list's. */
 export function linesFor({ clips, published, older, ours }: Sides): Line[] {
+  const told = [...published, ...ratesOf(published)];
   const list: { move: MoveName; key: string; words: string; unit: string }[] = [];
   for (const move of ['bottom-top', 'stand-up', 'cutback', 'pump'] as const) for (const t of TIMES[move]) list.push({ move, key: t.key, words: t.words, unit: 's' });
   list.push({ move: 'bottom-top', key: 'noseUp', words: RIDE_WORDS.noseUp.words, unit: 'deg' });
@@ -56,14 +67,14 @@ export function linesFor({ clips, published, older, ours }: Sides): Line[] {
   for (const [key, w] of Object.entries(ABOVE_WORDS)) list.push({ move: 'from-above', key, ...w });
   list.push({ move: 'pump', key: 'depth', words: 'how far the hips go down and up over the feet', unit: 'm' });
   return list.map(({ move, key, words, unit }) => {
-    const of = (which: 'a' | 'b'): Spread | null => spread(ours.filter((m) => m.move === move && m.list === which).map((m) => m.measures[key]));
-    const real = clipSpread(clips, move, key), mine = of('a'), sensors = published.filter((p) => p.key === key && move === 'from-above');
+    const of = (which: 'a' | 'b'): Spread | null => spread(ours.filter((m) => m.move === move && m.list === which && finished(m, key)).map((m) => m.measures[key]));
+    const real = clipSpread(clips, move, key), mine = of('a'), sensors = told.filter((p) => p.key === key && move === 'from-above');
     const beside = real?.middle ?? (sensors.length ? sensors[0].value : null), { words: apart, gap } = beside === null || !mine || OURS_ONLY.has(key) ? { words: '', gap: null } : apartIn(unit, beside, mine.middle);
     return { move, key, words, unit, real, sensors, older: spread(older.filter((o) => o.key === key).map((o) => o.seconds)), ours: mine, other: of('b'), apart, gap };
   });
 }
 
-/** The measures the gaps are chosen from: one for each thing a player feels, so that the same gap isn't named three times. */
+/** The measures the gaps are chosen from: one for each thing a player feels, so that the same gap isn't named three times. A turn's seconds alone are none: one that stops early is short. */
 const FELT: { move: MoveName; key: string; say: string }[] = [
   { move: 'bottom-top', key: 'C0-T1', say: 'From the bottom to the highest nose' },
   { move: 'bottom-top', key: 'T1-T5', say: 'Over the top, from the highest nose to 45 below' },
@@ -71,9 +82,9 @@ const FELT: { move: MoveName; key: string; say: string }[] = [
   { move: 'bottom-top', key: 'rise', say: 'How fast the body goes up the wave' },
   { move: 'bottom-top', key: upKey(-0.3), say: 'The feet\'s push upward 0.3 s before the top' },
   { move: 'from-above', key: 'lowDeg', say: 'How far the low turn brings the board round' },
-  { move: 'from-above', key: 'lowSec', say: 'How long the low turn takes' },
+  { move: 'from-above', key: 'lowRate', say: 'How fast the low turn brings the board round' },
   { move: 'from-above', key: 'topDeg', say: 'How far the turn back brings the board round' },
-  { move: 'from-above', key: 'topSec', say: 'How long the turn back takes' },
+  { move: 'from-above', key: 'topRate', say: 'How fast the turn back brings the board round' },
   { move: 'stand-up', key: 'P1-P5', say: 'Standing up, from the hands down to both feet down' },
   { move: 'stand-up', key: 'P7-P8', say: 'Coming up tall after the stand' },
   { move: 'cutback', key: 'K0-K2', say: 'Turning back to the white water' },
@@ -82,7 +93,7 @@ const FELT: { move: MoveName; key: string; say: string }[] = [
 ];
 /** Fewer of our rides than this say nothing about a gap. */
 const FEW = 3;
-export const withUnit = (x: number, unit: string): string => `${num(x, unit)}${unit === 'deg' ? ' degrees' : unit === 'x' ? ' body heights' : unit === 'body weights' ? ' body weights' : ` ${unit}`}`;
+export const withUnit = (x: number, unit: string): string => `${num(x, unit)}${unit === 'deg' ? ' degrees' : unit === 'deg/s' ? ' degrees a second' : unit === 'x' ? ' body heights' : unit === 'body weights' ? ' body weights' : ` ${unit}`}`;
 /** `often`: of how many tries the move came off at all, for the moves a player tries for. */
 export interface Often { move: MoveName; words: string; did: number; of: number }
 /** The three biggest gaps, one line each. A move that hardly ever comes off (in fewer than a quarter of the tries) is a gap of its own and goes first. */
@@ -104,7 +115,7 @@ export function table(lines: readonly Line[], show: (l: Line) => boolean, agains
   return [`| ${head.join(' | ')} |`, `|${' --- |'.repeat(head.length)}`, ...list.map((l) => {
     const count = (s: Spread | null): string => (s ? cell(s, l.unit, `${s.n}`) : '');
     return `| ${[
-      `${l.words}${what === 'seconds' ? '' : `, ${l.unit === 'deg' ? 'degrees' : l.unit === 'x' ? 'body heights' : l.unit}`}`,
+      `${l.words}${what === 'seconds' ? '' : `, ${l.unit === 'deg' ? 'degrees' : l.unit === 'deg/s' ? 'degrees a second' : l.unit === 'x' ? 'body heights' : l.unit}`}`,
       ...(real ? [l.real ? `${cell(l.real, l.unit, `${l.real.n} in ${l.real.clips} ${l.real.clips === 1 ? 'clip' : 'clips'}`)}${l.real.checked ? '' : ' °'}` : l.sensors.length ? '' : 'not read'] : []),
       ...(sensors ? [l.sensors.map((p) => `${num(p.value, l.unit)}${p.ci === null ? ' ²' : ''}`).join(', ')] : []),
       ...(older ? [l.older ? `${num(l.older.low, l.unit)} to ${num(l.older.high, l.unit)} (${l.older.n})` : ''] : []),

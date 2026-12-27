@@ -4,7 +4,7 @@
  */
 import { middle, type ClipMove, type Older, type Published } from './timing-clips';
 import { UP_AT, upKey } from './timing-moments';
-import { clipSpread, spread, type OurMove } from './timing-table';
+import { clipSpread, finished, spread, type OurMove } from './timing-table';
 
 /** The pieces of the move, in their order; the first two end at the highest nose, the others follow it. */
 const PIECES = [
@@ -110,7 +110,7 @@ export function picture(p: PictureOf): string {
   // The two turns from above.
   const counted = p.published.find((q) => q.key === 'lowDeg')?.turns;
   out.push(text(24, y, 'Seen from above: how far the board comes round, and how fast', { size: 17, bold: true })); y += 18;
-  out.push(text(24, y, `Real: sensors on boards${counted ? `, the mean of ${counted} turns` : ''}. Ours: the middle of every turn of 30 degrees or more (${p.ours.filter((m) => m.move === 'from-above' && m.list === 'a').length}).`, { size: 12.5, color: SOFT })); y += 10;
+  out.push(text(24, y, `Real: sensors on boards${counted ? `, the mean of ${counted} turns` : ''}. Ours: the middle of every finished turn of 30 degrees or more.`, { size: 12.5, color: SOFT })); y += 10;
   const fan = (cx: number, cy: number, deg: number, sec: number | null, color: string, name: string): void => {
     const R = 62, a = Math.min(359, deg) * (Math.PI / 180), ex = cx + R * Math.cos(a), ey = cy - R * Math.sin(a);
     out.push(`<path d="M${cx} ${cy}L${cx + R} ${cy}A${R} ${R} 0 ${deg > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}Z" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`);
@@ -119,9 +119,9 @@ export function picture(p: PictureOf): string {
   const ours = p.ours.filter((m) => m.move === 'from-above' && m.list === 'a'), sensor = (key: string): number | null => p.published.find((q) => q.key === key)?.value ?? null, cy = y + 88;
   ([['low', 'The low turn', 92], ['top', 'The turn at the top', 92 + W / 2 - 20]] as const).forEach(([key, words, cx]) => {
     out.push(text(cx - 68, y + 14, words, { size: 14.5, bold: true }));
-    const deg = sensor(`${key}Deg`), mine = spread(ours.map((m) => m.measures[`${key}Deg`]))?.middle ?? null;
+    const deg = sensor(`${key}Deg`), mine = spread(ours.filter((m) => finished(m, `${key}Deg`)).map((m) => m.measures[`${key}Deg`]))?.middle ?? null;
     if (deg !== null) fan(cx, cy, deg, sensor(`${key}Sec`), REAL, 'Real');
-    if (mine !== null) fan(cx + 250, cy, mine, spread(ours.map((m) => m.measures[`${key}Sec`]))?.middle ?? null, OURS, p.other ? 'Ours today' : 'Ours'); else out.push(text(cx + 190, cy - 10, 'ours: never', { size: 14 }));
+    if (mine !== null) fan(cx + 250, cy, mine, spread(ours.map((m) => m.measures[`${key}Sec`]))?.middle ?? null, OURS, p.other ? 'Ours today' : 'Ours'); else out.push(text(cx + 190, cy - 10, 'ours: never finished', { size: 14 }));
   });
   y += 172;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="${W}" height="${y}" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-label="Real surfers and ours, from the bottom of the wave over the top">\n<rect width="${W}" height="${y}" fill="#ffffff"/>\n${out.join('\n').replaceAll('@BOTTOM@', String(bottom))}\n</svg>\n`;

@@ -19,7 +19,7 @@ Angles of the board: the nose as the picture shows it, 90 straight up, 0 along t
 | Name | What is seen |
 | --- | --- |
 | `B0` | the bottom turn begins: the board starts to tilt onto its rail or the nose starts to swing toward the wave |
-| `B1` | lowest: the hips nearest to the deck |
+| `B1` | the deepest crouch: the hips nearest to the deck (not the body's lowest place on the wave, which is `Lo`) |
 | `B2`, `B3` | the nose passes 20 and 45 up |
 | `C0` | the feet leave the bottom of the wave: the hips start to rise against the trough |
 | `C1` | longest legs on the way up: the hips furthest from the deck. The report gives it before the highest nose: 0.20 s is before it, -0.20 s after |
@@ -67,5 +67,7 @@ One JSON file for each clip and reader:
 ## 5. How the game is read
 
 The same moments from the ride's own numbers, each surfer 60 times a second: the nose and the way of the body as the beach sees them, the hips' height over the deck and over the still water, the shoulders against the board, the feet's load. The rule for each moment stands in the program beside its name. Where picture and program could mean different things, the page says so.
+
+The line from the feet to the body's middle (0.6 hips, 0.4 head) against straight up: no reader gives the feet. They are taken at 0.35 of the board's length from the tail, on the line from tail to nose, in the track's point within 0.05 real seconds; while the tail or the nose is hidden there is no number. At `T5` that leaves two turns, one of clip 52 (82 degrees) and one of clip 55 (68). Looked at again on the pictures on 27 December: in 52 both feet are in sight and give 80, in 55 the front foot is and gives 75, the rear one is in the spray. So it is no guess, but good to 10 degrees at best.
 
 From above only the ride and sensors on boards can be read: how far the nose comes round toward the wave (the low turn) and back (the turn at the top), and in how many seconds. The low turn ends where the nose stops coming round.

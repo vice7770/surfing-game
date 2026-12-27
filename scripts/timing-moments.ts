@@ -187,6 +187,10 @@ export const HOW: Record<string, string> = {
   F: 'the first row in which the surfer is off the board',
   Lo: 'the hips\' lowest point over still water before the climb', Hi: 'the hips\' highest point round the turn at the top',
 };
+/** The line from the feet to the body's middle: what stands for the feet in a clip, and how sure its biggest number is. Printed under the report's table. */
+export const HOW_FEET = 'The line from the feet, in a clip: the feet are the point 0.35 of the board\'s length from its tail, on the line from tail to nose; while the spray hides the tail or the nose there is no number (so none from 53 and 54). '
+  + 'With the nose 45 below it rests on one turn each of clips 52 and 55. Both were looked at again on the pictures: in 52 both feet are in sight, and from them the line is 80 degrees (from the board 82); in 55 the front foot is, and from it the line is 75 (from the board 68; the rear foot is in the spray). '
+  + 'A level camera shows a line never further from upright than it is, so the real one is at least that; ours is to be held against its angle in space, not only as the beach sees it.';
 interface Lines { seen: number[]; round: number[]; tilt: number[]; legs: number[]; high: number[]; rate: number[]; shoulders: number[] | null; standing: [number, number] | null; fall: number | null }
 export function linesOf(rows: readonly Row[], way: number, view = 0): Lines {
   const up = (r: Row): boolean => r.phase === 'standing';
@@ -389,6 +393,8 @@ function fromAbove(rows: readonly Row[], way: number, L: Lines, p: number, a0: n
     out.topSpeed = rows.slice(p, after + 1).reduce((s, r) => s + Math.hypot(r.speed[0], r.speed[2]), 0) / (after + 1 - p);
     out.topWay = turned(body, pace, way, p, after);
   }
+  // How fast the board comes round: its whole way over its whole time, as the sensors' two means give it.
+  for (const side of ['low', 'top']) { const deg = out[`${side}Deg`], sec = out[`${side}Sec`]; if (deg !== null && sec) out[`${side}Rate`] = deg / sec; }
   const seenByWave = (i: number): number | null => (body[i] && pace[i] !== null ? Math.hypot(body[i]!.x, body[i]!.z - pace[i]!) : null);
   out.waveLow = seenByWave(i0); out.waveTop = seenByWave(k);
   return out;
@@ -427,6 +433,7 @@ function turned(body: readonly ({ x: number; z: number } | null)[], pace: readon
 export const ABOVE_WORDS: Record<string, { words: string; unit: string }> = {
   lowDeg: { words: 'the low turn: how far the board comes round', unit: 'deg' },
   lowSec: { words: 'the low turn: how long that takes', unit: 's' },
+  lowRate: { words: 'the low turn: how fast the board comes round', unit: 'deg/s' },
   lowLean: { words: 'the low turn: how far the board tilts', unit: 'deg' },
   lowRoll: { words: 'the low turn: from its least to its most tilt', unit: 'deg' },
   lowSpeed: { words: 'the low turn: speed over the ground as it begins', unit: 'm/s' },
@@ -435,6 +442,7 @@ export const ABOVE_WORDS: Record<string, { words: string; unit: string }> = {
   lowWay: { words: 'the low turn: how far the surfer\'s way over the wave comes round', unit: 'deg' },
   topDeg: { words: 'the turn at the top: how far the board goes round', unit: 'deg' },
   topSec: { words: 'the turn at the top: how long that takes', unit: 's' },
+  topRate: { words: 'the turn at the top: how fast the board goes round', unit: 'deg/s' },
   topLean: { words: 'the turn at the top: how far the board tilts', unit: 'deg' },
   topRoll: { words: 'the turn at the top: from one tilt to the other', unit: 'deg' },
   topPitch: { words: 'the turn at the top: how far the nose goes up and down', unit: 'deg' },
@@ -541,6 +549,7 @@ export const TIMES: Record<MoveName, { key: string; from: string; to: string; wo
   'bottom-top': [
     { key: 'B0-C0', from: 'B0', to: 'C0', words: 'the low turn begins, to leaving the bottom' },
     { key: 'B1-C1', from: 'B1', to: 'C1', words: 'deepest crouch, to the longest legs' },
+    { key: 'B1-T1', from: 'B1', to: 'T1', words: 'deepest crouch, to the highest nose' },
     { key: 'C1-T1', from: 'C1', to: 'T1', words: 'the longest legs before the highest nose (less than 0: after it)' },
     { key: 'B2-B3', from: 'B2', to: 'B3', words: 'the nose from 20 to 45 up' },
     { key: 'C0-T1', from: 'C0', to: 'T1', words: 'leaving the bottom, to the highest nose' },

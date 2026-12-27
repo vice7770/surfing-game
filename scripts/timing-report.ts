@@ -23,7 +23,7 @@ import { GET_UP } from '../src/scene/rig/getUp';
 import { PAGE_ONLY, misbuilt, withExtra } from './stability-address';
 import { middle, readReal } from './timing-clips';
 import { HANDS } from './timing-hands';
-import { bestNose, bottomTops, cutbacks, legsOf, pumps, secondsToNext, standUp, swings, type GetUpTimes, type MoveName, type Row } from './timing-moments';
+import { HOW_FEET, bestNose, bottomTops, cutbacks, legsOf, pumps, secondsToNext, standUp, swings, type GetUpTimes, type MoveName, type Row } from './timing-moments';
 import { picture, type Legs } from './timing-picture';
 import { readStored, rowsOf } from './timing-stored';
 import { OURS_ONLY, apartRides, gaps, linesFor, table, titleOf, type Often, type OurMove } from './timing-table';
@@ -153,6 +153,8 @@ async function main(): Promise<void> {
       const next = read.flatMap((r) => r.gapsBetween);
       md.push(`From the end of one such turn to the beginning of the next low turn: ours ${next.length ? `${middle(next).toFixed(2)} s (${next.length})` : 'never two in one ride'}. In the clips, between their moves:`, '', ...real.clips.flatMap((c) => c.between.map((x) => `- clip ${c.clip}: ${x.seconds.toFixed(1)} s, ${x.what}`)), ''); 
       md.push('**Speed and push** (up and down only: that is all a clip from the beach shows)', '', ...table(lines, (l) => l.move === move && !(l.unit === 's' && l.key.includes('-') && !l.key.startsWith('up')) && !OURS_ONLY.has(l.key) && have(l), with2, 'what'), '');
+      const hang = lines.find((l) => l.key === 'seenT5')!, space = lines.find((l) => l.key === 'hangT5')!;
+      if (hang.real) md.push(`${HOW_FEET}${space.ours ? ` Ours in space, with the nose 45 below: ${space.ours.middle.toFixed(0)} degrees (${space.ours.low.toFixed(0)} to ${space.ours.high.toFixed(0)}; ${space.ours.n}).` : ''}`, '');
     }
     if (move === 'from-above') {
       const get = (key: string): (typeof lines)[number] => lines.find((l) => l.move === move && l.key === key)!;
@@ -160,6 +162,8 @@ async function main(): Promise<void> {
         const deg = get(`${key}Deg`), sec = get(`${key}Sec`), part = (d: number | undefined, t: number | undefined): string => (d === undefined ? 'never' : `**${d.toFixed(0)} degrees${t === undefined ? '**, never finished' : ` in ${t.toFixed(2)} s**`}`);
         md.push(`- ${words}: real ${part(deg.sensors[0]?.value, sec.sensors[0]?.value)}, ours ${part(deg.ours?.middle, sec.ours?.middle)}.`);
       }
+      const cutBy = (side: 'low' | 'top'): string => { const all = moves.filter((m) => m.move === move && m.list === 'a' && typeof m.measures[`${side}Deg`] === 'number'), cut = all.filter((m) => typeof m.measures[`${side}Sec`] !== 'number'); return `${cut.length} of ${all.length}${cut.length ? ` (after ${middle(cut.map((m) => m.measures[`${side}Deg`] as number)).toFixed(0)} degrees in the middle)` : ''}`; };
+      md.push(`- Only finished turns are counted here. A fall or the ride's end cut off ${cutBy('low')} of our low turns and ${cutBy('top')} of our turns at the top.`);
       md.push('- The low turn ends, and the turn at the top begins, where the nose stops coming round toward the wave.', '');
     }
     if (move === 'from-above') md.push(...table(lines, (l) => l.move === move && !OURS_ONLY.has(l.key) && have(l), with2, 'what'), '');
