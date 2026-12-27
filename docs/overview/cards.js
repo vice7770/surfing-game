@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T20:36:54+00:00',
+  updated: '2026-12-27T20:43:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,8 +33,8 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your order of 27 December, beside the work on the snap itself. Why the film shows no splash: at the top the board of that snap leaves the water, so the turn itself throws only about 2 kilos of it. The test snaps that stay in the water keep the tail 14 to 45 centimetres under it and slide it sideways, but our splash throws hardly more: its rule only counts water that runs off a dry edge. In the clips the water leaves with the highest nose, near the tail, goes on for 0.7 seconds and flies at least 2.2 metres high, two thirds of it a closed wall. The new rule for an edge that lies under the water is built, switched off in your game, and held against clips 53 and 54. The first pictures of it are being made.',
-      next: 'Our own test snaps with the new splash, then a film for you, today beside new. Nothing goes into your game before you have seen it.',
+      now: 'Your order of 27 December, beside the work on the snap itself. Why the film shows no splash: at the top the board of that snap leaves the water, so the turn itself throws only about 2 kilos of it. The test snaps that stay in the water threw hardly more, because the rule only counted water that runs off a dry edge. The new rule for an edge that lies under the water is built, switched off in your game, and throws up to twice as much. In the first pictures it can hardly be seen, and part of the reason is the drawing: on the way up the calculation has 9 kilos of water rising to 2.5 metres and the picture shows almost none of it. That is being searched now. In the clips the water flies at least 2.2 metres high, two thirds of it a closed wall.',
+      next: 'The lost water in the drawing, then a film for you, today beside new, with the test snap that pushes hardest. Nothing goes into your game before you have seen it.',
       crew: [
         { does: 'Measures the water and improves the splash', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -72,10 +72,11 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
-    { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
+    { id: 'weak-computers', area: 'Waves', state: 'you', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'In your game and in the main version since 01:41 on 27 December: two more packages of savings from your other computer. The standing surfer, the calm water and the steep wall cost less, with the same picture, and Low and Medium have smooth edges at a lower price. Your other computer has ridden this very version. In Medium waves Low holds its 30 (30.0) and its 60 (59.8), and Medium held at 30 reads 25.6; the day before it was 29.9, 58.9 and 23.4. In Big waves Low reads 29.1 and 56.9, and Medium 20.6 (17.8 the day before). These are real pictures a second: the pictures times the speed of the game.',
-      next: 'Still too slow there: Medium in Big waves. Working out the sea takes 32 of the 33 milliseconds a picture has. Two savings for computers held at 30 wait for your answer on that computer, because they change a little of what is seen: what is only drawn is worked out once for two steps of the sea, and the foam moves on once for each picture. With them Medium reads 28.2 there in Medium waves and 25.5 in Big waves.' },
+      next: 'A new package from your other computer is joined with your game and tested here; all 6,072 tests passed. It brings three things: every paddle stroke and splash is heard (at a limit of 30 a third to a half of them were lost), computers held at 30 run steadier (Medium on your M1 28.7 instead of 25.6 in Medium waves), and the walk on the beach looks more like a person’s. Its notes say you agreed there; it goes in after one word from you here. Then comes Medium in Big waves, where working out the sea takes 32 of the 33 milliseconds a picture has.',
+      need: 'Shall the new package of your other computer go into your game? Answer in the chat: “Yes, put it in” or “Not yet”.' },
     { id: 'm1-rides', area: 'Movement', state: 'next', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Your M1 stopped at 01:44 on 27 December, when it was switched off. 339 of its 431 rides are done. The most important ones that were left, the last count of the lying body, ride on this Mac now. A ride done on both computers came out the same to the last digit.',
