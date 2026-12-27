@@ -1361,6 +1361,33 @@ of standing on, copies ride on 5 s with every row of hands.
 
 **How the water is read here.** The count asks the water exactly at every place, for both bodies alike. The game reads a steep wall in cells of 7 cm while riding and 10 cm after a fall (`steepCell`).
 
+**What came out** (*eight seas, 188 starts, 29 waves on which both stand; ridden 19:31 to 21:23 UTC. The first four seas with 98d00cd86, the last four with f1fc98a4d, whose change can't reach a count: a ride ends there at its fall*). **All 50 lines hold.** Today's surfer, then the living body:
+
+| | Big | Medium |
+| --- | --- | --- |
+| Surfers who stand up, of all starts | 39 > **51** of 100 | 36 > **43** of 88 |
+| On their feet at 5 s, of all tries: L2 | 137 > 163 of 400 | 84 > 91 of 352 |
+| L2 held, R2 pulsed | 117 > 137 | 85 > 94 |
+| R2 alone | 125 > 143 | 85 > 91 |
+| nothing held, the stick for 1 s | 117 > 149 | 79 > 85 |
+| nothing held, the stick for 2.5 s | 55 > 74 | 4 > 3 |
+| Down by 2 s, of the pairs in which both stand: L2 | 12 > 10 of 152 | 16 > 9 of 140 |
+| L2 held, R2 pulsed | 23 > 17 | 15 > 9 |
+| R2 alone | 20 > 18 | 14 > 9 |
+| nothing held, 1 s; 2.5 s | 29 > 18; 34 > 20 | 21 > 11; 22 > 11 |
+| Down by 5 s, of the same pairs: L2 | 19 > 14 | 56 > 60 (+2.9 of 100) |
+| L2 held, R2 pulsed | 39 > 36 | 55 > 57 (+1.4) |
+| R2 alone | 31 > 27 | 55 > 56 (+0.7) |
+| nothing held, 1 s; 2.5 s | 39 > 29; 100 > 88 | 61 > 59; 136 > 137 |
+| The nose at 2 and 5 s against today's, worst row, degrees | -0.5; +0.1 | -0.8; -1.5 |
+
+After three of Medium's four seas the rows with L2 stood at 7 more falls of 100 by 5 s; the fourth sea took it back to 3 and 1. **What is behind the falls that only the living surfer has on Medium** (L2, the pump and R2 alone: 26 pairs, against 19 in which only today's surfer falls):
+
+- **One start is 8 of them** (sea 31, wave 5, from 0 m): the living surfer got the cue later there and stood up 0.37 s later, at another moment of the wave. Six of the eight fall 1.2 to 1.3 s after the stand.
+- **17 of the other 18 fall in the last 0.6 s of the 5 s that are counted**, 4.4 to 5.0 s after the stand, most of them where today's surfer has slowed to 1 to 5 m/s by 5 s. The wave leaves both at about the same time and the end of the count falls between them. Where both fall, they fall at the same moment (the middle difference is 0.0 s with the pump, 0.1 s sooner with L2 and 0.1 s later with R2).
+- **Not the balance handed over at the stand:** in the first 2 s after it the living surfers fall less often in every row.
+- They stand up 0.07 s sooner, 0.3 m/s faster and 0.2 m further ahead of the crest (the middle of 35 pairs), and are 0.2 to 0.3 m/s slower at 5 s. That may be the rest of it: a little further ahead of a slow wave, a little sooner without its push. It has not been tested.
+
 ### The pictures: today's surfer beside the living body
 
 *27 December, bench rides recorded 60 pictures a second on Big 3 and Medium 4 (waves 3 and 4), today's 70 switches with and without `lying=body`; drawn with each of the five new surfers (`tools/skin.ts`; middle / worst of rides and surfers; cm).*

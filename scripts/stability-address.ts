@@ -32,6 +32,8 @@ export const PAGE_ONLY: Record<string, string> = {
   lightThrift: 'src/scene/water/moodThrift.ts',
   steadyMedium: 'src/scene/water/steadyMedium.ts',
   poolSea: 'src/scene/water/poolSea.ts',
+  snapshotPace: 'src/game/snapshotPace.ts',
+  foamPace: 'src/game/snapshotPace.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
