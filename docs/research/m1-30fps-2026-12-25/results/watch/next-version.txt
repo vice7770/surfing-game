@@ -1,0 +1,8 @@
+claude/m1-for-next-build-5 fc47cf48b as a player gets it (its own list of switches), M1, 27 December, 19:31 to 19:37 UTC.
+Rides: Canyon, Medium waves, wave 7232, sea seconds 150 to 236 as far as they go. Walks: 40 s round a square on the beach. One each.
+
+whole run: 49 s, sea 0.995, pictures a second 29.9 (slowest 1 %: 22.9), picture 14.7 (25.7) ms, sizes 100 %: 100 % of the time
+whole run: 76 s, sea 1.000, pictures a second 30.0 (slowest 1 %: 27.7), picture 11.6 (16.6) ms, sizes 100 %: 100 % of the time, somebody stands 11 % of the time, put on a wave 33 times
+whole run: 47 s, sea 1.000, pictures a second 59.9 (slowest 1 %: 50.2), picture 9.9 (14.6) ms, sizes 100 %: 100 % of the time
+b5-med30 ride stand       1x1      150-209          28.7    25.3  0.980    29.3     4.3     18.9     10.8   6.1     12.3  100%:47 85%:5 72%:17 61%:5 52%:12 50%:14; 11.2-15.4
+b5-low30 ride stand       1x1      150-218          30.0    30.0  1.000    30.0     0.1     27.5     10.8   8.7      4.2  100%:100; 11-13.3

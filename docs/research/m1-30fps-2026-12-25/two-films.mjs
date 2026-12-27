@@ -1,6 +1,7 @@
 // Two rows of pictures one above the other as one film, 60 pictures a second (dev only): first as fast as the sea, then slower.
 //   node two-films.mjs <out.mp4> <upper folder/prefix> <upper words> <lower folder/prefix> <lower words> [--from=0] [--count=150] [--slow=30x8] [--cut=0x140x1440x540] [--size=1440x1080]
 // `--each=2`: pictures of a game that draws 30 a second, each shown twice.
+// `--rates=2x1`: the upper row's pictures are each shown twice (30 a second), the lower row's once (60); `--count` then counts sixtieths of a second.
 // `--slow=30x8`: the last 30 pictures again, each shown 8 times as long. Pictures: <prefix>-000.jpg and on.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,7 +30,7 @@ const told = await page.eval(`(async () => {
   encoder.configure({ codec: 'avc1.64002A', width: W, height: H, bitrate: ${Number(flags.bitrate ?? 14)} * 1e6, framerate: FPS });
   const canvas = new OffscreenCanvas(W, H), c = canvas.getContext('2d'); let n = 0;
   const words = (text, top) => { c.font = '700 30px system-ui'; const wide = c.measureText(text).width; c.fillStyle = 'rgba(5,24,34,0.74)'; c.fillRect(20, top + 16, wide + 34, 50); c.fillStyle = '#fff'; c.fillText(text, 37, top + 51); };
-  const load = async (side, k) => createImageBitmap(await (await fetch('/' + side + '/' + k)).blob());
+  const each = { up: ${Number((flags.rates ?? '1x1').split('x')[0])}, low: ${Number((flags.rates ?? '1x1').split('x')[1])} }, load = async (side, k) => createImageBitmap(await (await fetch('/' + side + '/' + Math.floor(k / each[side]))).blob());
   const show = async (k, repeat, note) => { const [a, b] = await Promise.all([load('up', k), load('low', k)]), sx = a.width / 1440, sy = a.height / 810, half = H / 2;
     c.drawImage(a, ${cut[0]} * sx, ${cut[1]} * sy, ${cut[2]} * sx, ${cut[3]} * sy, 0, 0, W, half - 2); c.drawImage(b, ${cut[0]} * sx, ${cut[1]} * sy, ${cut[2]} * sx, ${cut[3]} * sy, 0, half + 2, W, half - 2);
     c.fillStyle = '#fff'; c.fillRect(0, half - 2, W, 4); words(${JSON.stringify(UPPER)} + note, 0); words(${JSON.stringify(LOWER)} + note, half + 2); a.close(); b.close();
