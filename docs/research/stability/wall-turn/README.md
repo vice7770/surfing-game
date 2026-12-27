@@ -690,6 +690,43 @@ All on the bench: the kept piece of Big 1, wave 7, the numbers alone (no table),
 - **The landings are narrow.** Five degrees off `land0`'s way (`walk1`) the same numbers fall after 0.33 s, and 600 rides more don't bring the turn back (no 45 below).
 - **Left out at the coordinator's word:** 7.0 and 6.2 m/s, -25 and +36 degrees, a second seed at +11. The next section is about a real ride's own entry.
 
+## The snap from a real ride's own entry (27 December, order 28)
+
+Until here every found snap began with a speed, a way and a place set by hand. Here a plain hand rides from the usual start, comes back to the wall after a second low turn, and the computer takes the body over just before the wall, as the surfer comes. All on the bench: today's game, the sea round the surfer kept tick by tick, the numbers alone (no table), the legs' rule for Compress let go lifted, no push of the surfer on the water, and from the take-over on the bench's board readings (`reads`), which the game does not have. One wave each.
+
+**The control holds.** The surfer is written down whole at the beginning of the piece and set down in another program: with the hand alone they ride exactly the ride of the running sea (0.000000 cm and 0.000003 degrees until the fall, the fall in the same tick) in A, B, C and D. Against the coordinator's stored rides A, B and C are at most 0.01 cm off (the stored rows' rounding), D 2.3 cm (its second push begins at the same tick; the rest is not explained, and is allowed by the line of 18:56 UTC).
+
+| Entry | Sea, wave | Hand | Back at the wall | The wall above the board on the way up, deg | Falls without a snap |
+| --- | --- | --- | --- | --- | --- |
+| A | Big 1, 1 | `f-0-45-d>6.5-r-20` | 9.3 s after the stand, 8.7 m/s along | 31 to 40 | 9.43 s |
+| B | Big 1, 7 | `f-0-60-b>6.0-l-20` | 8.7 s, 9.0 m/s | 32 to 41 | 8.82 s |
+| C | Big 2, 6 | `f-0-60-d>6.0-r-20` | 8.8 s, 8.3 m/s | 37 to 40 | 8.93 s |
+| D | Big 2, 6 | `f-0-55-b>6.4-l10` | 9.8 s, 8.2 m/s | 65 to 74 | 10.03 s |
+| for comparison: `land1`, `eown-lands`, `r2` | Big 1, 7 | set by hand | - | 64 to 73 | - |
+
+**What the searches found** (4,832 rides each; the lines are those of LINE.md, the clips' values are means of the five turns read there):
+
+| | lines | clips | A, turn | A, landing | B, turn | C, turn | C, landing |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| highest nose, deg | 58 or more | 61 | 60 | 61 | 47 | 55 | 59 |
+| at this share of the wall | 0.75 or more | - | 0.73 | 0.68 | 0.82 | 0.79 | 0.80 |
+| 45 below after, s | 0.35 or less | 0.28 | 0.28 | 0.32 | never | never | never |
+| push before the top, body weights | 1.6 or more | 1.59 | 1.56 | 1.59 | 1.68 | 1.58 | - |
+| middle up, m/s | 2.2 or more | 2.96 | 2.9 | 2.9 | 3.5 | 2.6 | - |
+| lowest point to highest nose, s | 0.9 or less | 0.69 | 0.73 | 0.73 | 0.63 | 0.63 | - |
+| stands, s | 2 or more | - | 0.42 | 0.42 | 0.53 | 0.47 | 0.42 |
+| what ends it | | | over the crest | over the crest | over the crest | over the crest | over the crest |
+
+- **None of them is a snap by the feet, A neither.** In A the middle of the body is up to 0.3 m under the water from 0.15 s before to 0.3 s after the highest nose, and from 4.5 m before the crest on the wave on the body gives 7.5 m/s toward the beach, the feet -1.8. In C, from 0.2 s before the top on, the water gives 4.8 m/s and the feet -1.3; in B 3.0 and -0.4. In the rides that landed (`land0`, `land1`, `eown-lands`, `mon2`, `mon3`) the middle and the chest never touch the water; it gives 0 to 0.3 m/s there and the feet 3.8 to 6.9. Such a turn is not counted from here on, and staying out of the water is a wish of the search (`soaked`).
+- **They all go over the crest, because it catches up with them.** The coordinator's budget: soon after the highest nose the middle has to run to the beach at least as fast as the crest. 0.25 s after it the crest still comes at the middle with about 2.3 m/s in A, 4.5 and 4.0 in B, 0.8 in C; in every landed ride the middle already runs away from it (-0.2 to -0.8 m/s).
+- **The push that is needed** is the speed at which the crest comes at the middle, 4.5 m before it, over 1.6 g times the sine of the wall's steepest slope 0.2 to 0.7 s later: 0.46 s in `land0` and `land1`, 0.21 to 0.26 s in the slower entries that land; 0.56 s in C, 0.83 s in B. How high the run would carry the surfer by itself, over the wall's height: 1.13 in `land0` and `land1`, 0.26 to 0.37 in the slow ones, 0.67 in C, 1.38 in B. What lands needs 0.46 s or less. Few rides, all of the landed ones on one wave.
+- **A, B and C are not on the steep part of the wall at all.** It gets steep a second after they are up, or beside them.
+- **D is on it, and still no turn, because of how the surfer comes.** `land1`'s own numbers, laid on D's surfer at the same distance to the crest (and seven more moments, and the numbers of `eown-lands`, `mon2` and `land0`: eleven rides), tip them over to the inside: the lean goes from 45 to 85 degrees in 0.35 s, the feet are empty 0.3 s after the take-over, and the chest is in the water before the board climbs. D's surfer is still in the second push, deck 40 to 46 degrees over, body leaning 43 toward the wave. `land1` stands on a deck of 8 degrees there, `eown-lands` and `r2` are at 0 to 10 until 0.4 s before the top.
+
+**The rule for the whole ride:** come up out of the low turn before the wall arrives, with the deck under 15 degrees at 4 to 5 m before the crest. The clips' surfers do it too (the coordinator's reading).
+
+A's two rides were overwritten by my own reading step: their figures are the log's, the turn's ticks are in `rides/real-A-turn.ticks.json`, the numbers of the body are gone. B, C and D stand in `rides/real.jsonl`, the jobs in `jobs/real-*.json`.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
