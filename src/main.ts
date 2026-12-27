@@ -989,6 +989,8 @@ class SurfGame {
     const elapsed = status.seaTime - this.soundSeaTime;
     const fresh = !(elapsed === 0);
     this.soundSeaTime = status.seaTime;
+    // The worker's host hands the sounds of a snapshot replaced before this on to the next one.
+    if (host instanceof WorkerSurfZone) host.soundsHeard();
     const pose = snapshot.board;
     let board: SoundFrame['board'];
     if (pose[7] > 0) {
