@@ -72,7 +72,7 @@ describe('one clip', () => {
 describe('the files in the repository', () => {
   const real = readReal('docs/research/timing'), keys = new Set([...Object.values(TIMES).flat().map((x) => x.key), ...Object.keys(ABOVE_WORDS)]);
   it('counts only clips that somebody has checked, and says what each clock rests on', () => {
-    expect(real.clips.length).toBeGreaterThan(0); expect(real.waiting).toEqual([]);
+    expect(real.clips.length).toBeGreaterThan(0); expect(new Set(real.waiting.map((w) => w.why))).toEqual(new Set(real.waiting.length ? ['nobody has checked it yet'] : []));
     for (const c of real.clips) { expect(c.checked!.by).toBeTruthy(); expect(c.clock.how).toBeTruthy(); }
     // The drops alone say what the checked clocks say, within the tenth they are good for.
     for (const c of real.clips) if (c.clock.factor && c.clock.factor < 1) expect(Math.abs(c.clock.middle! / c.clock.factor - 1), `clip ${c.clip}`).toBeLessThan(0.1);

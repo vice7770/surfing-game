@@ -18,6 +18,8 @@ export interface ClipFile {
   speed: { claim: string; why?: string; drops?: Drop[]; settled?: { factor: number | null; why: string } };
   /** Does the line the heights are read against hold still? A line that goes with the water gives no heights. */
   still_line?: boolean;
+  /** Where the camera stands, in the reader's words (`noseTold`). */
+  camera?: string;
   cuts?: [number, number, string][];
   moves: {
     move: string; ride?: number; words?: string; moments: Record<string, { t: number; err?: number; angle?: number } | null>; why_not?: Record<string, string>;
@@ -93,6 +95,8 @@ function strokes(moments: Record<string, unknown>): { U1: number | null; D: numb
   return all.flatMap((m, i) => (m.high ? [] : [{ U1: all[i - 1]?.high ? all[i - 1].t : null, D: m.t, U2: all[i + 1]?.high ? all[i + 1].t : null }]));
 }
 
+/** A camera behind the surfer, above him, in front of him or on his board shows the nose at an angle in the picture, not a climb: what is timed by the nose doesn't count there. */
+export const noseTold = (camera: string | undefined): boolean => !/\b(metres|m|close) behind\b|beside and behind|in front of the surfer|on the nose of the board|seen from above/i.test(camera ?? '');
 export function readClip(file: ClipFile, name = ''): ClipRead {
   const clock = clockOf(file.speed), f = clock.factor, cuts = file.cuts ?? [], moves: ClipMove[] = [];
   // Without a clock the moments keep their order in the clip's own seconds, and nothing is measured between them.
@@ -121,6 +125,11 @@ export function readClip(file: ClipFile, name = ''): ClipRead {
         Object.assign(more, way);
       }
       Object.assign(more, { seenT1: lineAt(m.track, m.moments.T1?.t, f), seenT5: lineAt(m.track, m.moments.T5?.t, f) });
+    }
+    if (move === 'bottom-top' && !noseTold(file.camera)) {
+      // Its hips' climb stays; what is timed or measured by the nose goes.
+      make(Object.fromEntries(Object.entries(moments).filter(([k]) => !/^(T\d|C0|S0|W1)$/.test(k))), { ...m.why_not }, m.moments.T1?.t ?? (times.length ? Math.min(...times) : 0), Object.fromEntries(Object.entries(more).filter(([k]) => ['Lo-Hi', 'climbed', 'climbedBodies'].includes(k))));
+      continue;
     }
     make(moments, { ...m.why_not }, m.moments.T1?.t ?? (times.length ? Math.min(...times) : 0), more);
   }

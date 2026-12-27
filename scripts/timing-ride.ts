@@ -19,11 +19,15 @@ import { inTakeOffWindow, playerCue, speedThroughWater } from '../src/physics/ta
 import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
 import { RIDER_PHASES } from '../src/wave/SurfZoneRunner';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
+import { createBoardSpraySheet } from '../src/physics/boardSpray';
 import { forkOf } from './rider-copy';
+import { SplashFlight } from './splash-flight';
 import { switchesOf } from './stability-address';
 import { HANDS, REACTION, type Eyes, type Hand } from './timing-hands';
 import { DEG, noseNext, noseRound, wrap, type Row } from './timing-moments';
-import { COLUMNS, MORE } from './timing-stored';
+import { COLUMNS, MORE, rowsOf } from './timing-stored';
+import { ordinary, ourWater } from './timing-water-ours';
+import { movesIn } from './timing-tries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -44,7 +48,7 @@ export function sameSea(a: string, b: string, riderKeys: readonly string[], swel
 }
 
 interface Swimmer { list: 'a' | 'b'; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean; popAt?: number; tail: number[][]; done: boolean }
-interface Ride { list: 'a' | 'b'; name: string; hand: Hand; session: RideSession; gauge: WaveFrameGauge; pop: number; stand?: number; fell?: number; cause?: string; trimmed: boolean; seen: number | null; looks: Eyes[]; rows: number[][]; after: number; done: boolean }
+interface Ride { list: 'a' | 'b'; name: string; hand: Hand; session: RideSession; gauge: WaveFrameGauge; pop: number; stand?: number; fell?: number; cause?: string; trimmed: boolean; seen: number | null; looks: Eyes[]; rows: number[][]; flight: SplashFlight; after: number; done: boolean }
 interface Wave { index: number; placed: number; swimmers: Swimmer[]; rides: Ride[] }
 
 export function timingRides(riderKeys: readonly string[]): void {
@@ -75,7 +79,7 @@ export function timingRides(riderKeys: readonly string[]): void {
     const focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180;
     const spin = (Date.now() - wall) / 1000;
     emit({ kind: 'sea', lists: lists.map((l) => l.list), swell: SWELL, seed: SEED, periods: PERIODS, hold: HOLD, hands: names, hs: config.significantHeight, tp: config.peakPeriod, way, start: [round(startX), round(startZ)], columns: [...COLUMNS, ...MORE] });
-    const sample = createWaterSample(), p0 = new Vector3(), p2 = new Vector3();
+    const sheets = [createBoardSpraySheet(), createBoardSpraySheet()], sample = createWaterSample(), p0 = new Vector3(), p2 = new Vector3();
 
     const rowOf = (session: RideSession, f: WaveFrame, held: { stick: number; crouch: number; compress: number }): number[] => {
       const { board, rider } = session, c = board.centerOfMass, q = board.orientation, v = board.velocity, hips = session.renderPoint(0, p0), head = session.renderPoint(2, p2), feet = (rider as Any).contact.force;
@@ -106,7 +110,7 @@ export function timingRides(riderKeys: readonly string[]): void {
         s.popAt = t; s.done = true;
         const shared = [water, physical, sim, sim.solver, config, board.shape];
         for (const name of names) {
-          const copy = forkOf(session, shared), ride: Ride = { list: s.list, name, hand: HANDS[name](), session: copy, gauge: forkOf(s.gauge, shared), pop: t, trimmed: false, seen: null, looks: [], rows: s.tail.map((x) => x.slice()), after: 0, done: false };
+          const copy = forkOf(session, shared), ride: Ride = { list: s.list, name, hand: HANDS[name](), session: copy, gauge: forkOf(s.gauge, shared), pop: t, trimmed: false, seen: null, looks: [], rows: s.tail.map((x) => x.slice()), flight: new SplashFlight((x, z) => water.surfaceAt(x, z)), after: 0, done: false };
           wave.rides.push(ride);
           go(ride, t, f, true);
         }
@@ -132,12 +136,17 @@ export function timingRides(riderKeys: readonly string[]): void {
       session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, steer: way * stick, ...(crouch ? { crouch } : {}), ...(compress ? { compress } : {}), ...(trim ? { trim } : {}) } as Any);
       if (session.phase === 'standing') ride.stand ??= t;
       ride.rows.push(rowOf(session, f, { stick, crouch, compress }));
+      // What the hull throws this step, as the game reads it (`SurfZoneRunner.throwSplash`): it changes neither the ride nor the sea.
+      const thrown = session.board.spraySheets(sheets, config.windSpeed ?? 0, (config as Any).snapFan);
+      ride.flight.step(sim.solver.time, STEP, (session.board as Any).sprayState, sheets, thrown, session.rider.attached, session.board.forces.pressure);
       if (!session.rider.attached && ride.fell === undefined) { ride.fell = t; ride.cause = (session as Any).separation ?? '?'; }
       if (ride.fell !== undefined && (ride.after += 1) > 3) ride.done = true;
       if (ride.stand !== undefined && t - ride.stand >= HOLD) ride.done = true;
       if (ride.stand === undefined && t > ride.pop + 5) ride.done = true;
     };
 
+    /** The water, speed and push of the moves this ride's hand tries for. */
+    const waterIn = (r: Ride): object => { const rows = rowsOf({ way, columns: [...COLUMNS, ...MORE], rows: r.rows }); return { water: ourWater(rows, way, movesIn(rows, way, r.name), r.flight), ...(r.name === 'stand' ? { ordinary: ordinary(rows, r.flight) } : {}) }; };
     const probeZ = startZ - CREST_PROBE, span = Math.round((0.5 * config.peakPeriod) / STEP), minRise = 0.3 * config.significantHeight, history: number[] = [], active: Wave[] = [], end = sim.solver.time + PERIODS * config.peakPeriod;
     let lastTrigger = Number.NEGATIVE_INFINITY, waves = 0, rides = 0, sea = 0;
     while (sim.solver.time < end || active.length > 0) {
@@ -159,7 +168,7 @@ export function timingRides(riderKeys: readonly string[]): void {
         for (const s of wave.swimmers) if (s.popAt === undefined) emit({ kind: 'wave', wave: wave.index, list: s.list, words: 'not caught' });
         for (const r of wave.rides) {
           rides += 1;
-          emit({ kind: 'ride', list: r.list, hand: r.name, wave: wave.index, placed: round(wave.placed), pop: round(r.pop), stand: r.stand === undefined ? null : round(r.stand), fell: r.fell === undefined ? null : round(r.fell), cause: r.cause ?? null, way, rows: r.rows });
+          emit({ kind: 'ride', list: r.list, hand: r.name, wave: wave.index, placed: round(wave.placed), pop: round(r.pop), stand: r.stand === undefined ? null : round(r.stand), fell: r.fell === undefined ? null : round(r.fell), cause: r.cause ?? null, way, rows: r.rows, ...waterIn(r) });
         }
         active.splice(k, 1);
       }

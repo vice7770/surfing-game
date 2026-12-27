@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import type { Row } from './timing-moments';
+import type { OurWater } from './timing-water-ours';
 
 /** The columns of a stored ride's row, in their order. */
 export const COLUMNS = ['t', 'phase', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'vx', 'vy', 'vz', 'hx', 'hy', 'hz', 'ex', 'ey', 'ez', 'stick', 'l2', 'r2', 'ahead', 'face', 'reserve'] as const;
@@ -11,7 +12,7 @@ export const COLUMNS = ['t', 'phase', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'vx
 export const MORE = ['shoulders', 'load', 'through', 'faceHeight', 'crest'] as const;
 /** `RIDER_PHASES` (`src/wave/SurfZoneRunner.ts`), whose places the rows hold; `timing-stored.test.ts` holds it against the game's. */
 export const PHASES = ['prone', 'push', 'landing', 'standing', 'recover', 'fallen'] as const;
-export interface StoredRide { way: number; rows: (number | null)[][]; columns?: readonly string[]; fell?: number | null; name?: string }
+export interface StoredRide { way: number; rows: (number | null)[][]; columns?: readonly string[]; fell?: number | null; name?: string; water?: OurWater[] }
 
 const number = (x: number | null | undefined): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 export function rowsOf(ride: StoredRide): Row[] {

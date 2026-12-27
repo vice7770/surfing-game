@@ -11,9 +11,10 @@ npm run report:timing -- --b '&legPace=crouch' a second list of switches on the 
 npm run report:timing -- --against <report.json>   an older report in the place of the second list
 npm run report:timing -- --rides a.json,b.json     stored rides in the place of new ones
 npm run report:timing -- --reuse               the report again from the rides already there
+npm run report:timing -- --unchecked           also the clips nobody has checked; the report says so
 ```
 
-It writes `report.md`, `report.json` and the picture `turn.svg` into `dist/timing/<mode>` (`--out`). Today's switches come from the game's own page (`breakline-switches` in `index.html`). A switch a ride isn't built with stops the run, except the ones only the page draws with (`DRAWN` in `scripts/timing-report.ts`).
+It writes `report.md`, `moves.md` (every kind of move with its water, speed and force: "The water" below), `report.json`, the picture `turn.svg` and one picture a clip (`clip-NN.svg`: nose, speed, push and water on one time axis, ours beside it) into `dist/timing/<mode>` (`--out`). Today's switches come from the game's own page (`breakline-switches` in `index.html`). A switch a ride isn't built with stops the run, except the ones only the page draws with (`DRAWN` in `scripts/timing-report.ts`).
 
 The quick run took 8 min 42 s on 27 December with the machine full (two of nine processes). **The first table of today's game** is [today-2026-12-27.md](today-2026-12-27.md), its picture [today-2026-12-27.svg](today-2026-12-27.svg); `--against docs/research/timing/today-2026-12-27.json` holds a later run against it, ride by ride.
 
@@ -33,7 +34,8 @@ Every wave the surfer catches is ridden once by each hand of `scripts/timing-han
 
 | Source | Where | How sure |
 | --- | --- | --- |
-| The owner's clips 52 to 56 | `clips/*.json`, one file a clip and reader | the highest nose, the longest legs and the nose 45 below were looked at again on the pictures; every other moment was read once (° in the tables) |
+| The owner's clips, all of them | `clips/*.json`, one file a clip and reader, the water inside; `water/*.json`, the water alone, of clips 52 to 55 | clips 1 to 51 were read once, by one reader each, and checked by nobody (`--unchecked`) |
+| Of these clips 52 to 56 | `clips/*.json` | the highest nose, the longest legs and the nose 45 below were looked at again on the pictures; every other moment was read once (° in the tables) |
 | Sensors on boards | `published.json` | means over many turns; their error is that of the mean, not how much turns differ. The ones marked ² are from our older notes, not read again at the source |
 | Clips read before | `older.json` | every reader set the ends their own way: shown as a range, never as a middle |
 
@@ -41,9 +43,24 @@ How much each clip is slowed is in its file with the reason: 52 runs in real tim
 
 **A new clip file** counts once it has `checked: { "by": "…", "moments": ["T1", …] }`; until then the report names it under "Waiting" (`--unchecked` counts it anyway). `speed.settled: { "factor": 5, "why": "…" }` sets its clock (`null`: no seconds), otherwise its falling drops do. `still_line: true` only if the track's line doesn't move with the water. No names and no titles in these files, and no pictures.
 
+## The water
+
+`moves.md` has one table for each kind of move (turn at the top, low turn, turn back, pump, tube, standing up, air, layback, floater, fall, trim): its seconds, speed, push and water, the clips beside ours. Every line says how many moves of how many clips it stands on, and how many of those have only a likely clock.
+
+- **The clips' water** is timed from the move's own moment (the turn at the top: the highest nose): the first water (`A0`), it stands closed (`A1`), highest (`A2`), the last new water (`A3`), half of it single drops (`A4`), all of it down (`A5`); its height 0.1, 0.3 and 0.5 s after the first water, its length, how much of its height is closed, how fast it leaves and where on the board. `+`: at least so much, it ran out of the picture. The four snaps of clips 52 to 55 were read twice by two readers who didn't see each other's numbers: they are two reads of one move, and where the two lie further apart than their own errors both stand beside the middle. The readers' errors: about 0.1 s, half a metre, a quarter of a speed.
+- **Our water**: at every step of a ride the hull's sheets become the game's own pieces of foam and fly as the game flies them (`scripts/splash-flight.ts`); the wall they make is read as a reader reads a clip's. The height is what one in twenty of the pieces thrown is over; closed is where no more than 0.35 of what stands behind comes through (that share is ours: 0.15 makes a hard low turn 0.13 closed, 0.5 makes it 0.53).
+- **A clock** is known (falling drops, or real time), likely (its reader sees every picture new, or real time without a proof: it counts in seconds, marked and counted apart) or unknown (it counts for the order of things, heights and shares, never for seconds, speeds or pushes).
+- **A held picture** is taken out of the time: the movement goes on where it stopped.
+- **A camera that isn't at the side** (behind, above, in front, on the board) shows the nose's angle in the picture, not a climb: nothing timed by the nose counts there.
+- **A stretch that no body can go** (more than 2.5 g up or 1.25 g down) gives no push and no speed; its moments and its water stay.
+- **The push on the way up** needs less of a track than a push point by point: from the hips' lowest point to their quickest rise, 1 + (rise speed gained) / (g x seconds), with its error; ours read from a point each 0.08 s, as a reader's track has them.
+- **Push and water held against each other**: the push times the seconds the water leaves, divided by its speed, is the most water it can have thrown. Only the push up is known from a clip: on a steep wall much of the hull's push goes outward, toward the beach, where nothing of it is seen. So this is a check of size, not a true bound.
+
+A new clip file with moves and their `water` only has to be dropped into `clips/`; one with the water alone into `water/`. A second whole file of the same clip counts as a second read of the same moves.
+
 ## What it can't read
 
-- The first water thrown at the top (`W1`): the rides store no spray.
+- What the water does in the report's rides beyond the pieces the game draws: spray that is mist, and the sea's own foam.
 - The hands and feet of standing up (`P1` to `P6`): in the game they are the drawing's fixed times, the same on every wave.
 - The hips are the riding body's, not the drawn one's: what only the drawing adds isn't here.
 - A turn at the top counts from a climb of 0.4 m with the nose 20 degrees up, once the body has left the bottom. Below that it is told only as "how high the nose got".
