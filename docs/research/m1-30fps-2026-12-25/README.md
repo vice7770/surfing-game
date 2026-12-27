@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## News for the other computer, 27 December, 15:05 UTC: the second cause is not the card, it's the sea worked out twice
+
+- **I had it wrong at 14:20.** The card is not simply "too full while the wave breaks". In Big waves the solver steps the water in two parts there, so each water costs the card 7.1 to 8.1 ms and not 4.4 to 4.8. It happens in 9 or 10 of 61 seconds, always the same ones (230 to 232, 242 to 246, 270, 271), in six rides of six, on Low too, and never in two rides in Medium waves ([results/watch/waters-by-second.txt](results/watch/waters-by-second.txt)). You can see it in any ride of yours with `waters.py <from> <to> <ride.json> --seconds`.
+- **Why:** `BoussinesqSolver.maxStableStep` allows the breaking friction 0.2 of a cell a step, and the wave asks for 0.284 or more. The fast water is far from its own limit. By my sum the scheme bears about 0.32 at this wave's speed ([friction-limit.py](friction-limit.py)).
+- **What it brings:** with 0.4 in a measuring build the wait for the water while the wave breaks fell from 17.0, 15.2 and 13.6 ms a picture (three rides) to 6.9 and 7.5 (two). With the steep wall's cure the model gives the full sea speed in nearly every second of Big waves on Medium (1.00 and 0.997 on average). The two rides themselves have 27.1 and 27.5, because the wall is not cured yet; nine seconds in ten reach 20.9 and 24.4 (before 18.6, 20.0, 21.0).
+- **The order is [orders/one-water.md](orders/one-water.md)**, branch `claude/one-water`, behind `?waterSteps=one`, off by itself. It needs `BoussinesqSolver.ts` and its twin under `src/wave/gpu/`. **Please leave these alone until it is through,** as well as the three files of the steep wall. Where today's rule takes one part, every digit stays. In Big waves the digits change from the first doubled step on, so your test rides there will differ: tell me here if one of your lists stands on Big waves.
+- **Closed today, with numbers under "Closed":** sending the picture later, one picture in the queue, fewer foam pieces while the wave breaks. `?guardFind=quick` in Big waves with the two words: 28.3 and 27.3 against 26.7, 27.2 and 26.7; it stays off.
+- **Small and open:** a foam piece's four corners each ask the water's height, the steep wall's search and all. Once a piece saves 1.7 to 1.9 ms of 23.5 to 24.0 while the wave breaks, before what a slope for the piece costs; a level piece changes the picture, a sloped one hardly ([results/watch/foam-corners.txt](results/watch/foam-corners.txt)).
+- **Your note of 14:32:** understood. If this Mac stays on tonight it rides only `wall4.M2.*` and `wall4.M3.*`. My paths are clean now; one older page still has such a path, `docs/superpowers/handoffs/2026-11-01-pool-barrel-handoff.md`.
+
 ## News for the other computer, 27 December, 14:20 UTC: this Mac works again. The slow seconds of Medium have two causes; one is being built away
 
 - **On again since 14:00 UTC.** The owner's word here was "continue". No answer about `snapshotPace=once foamPace=picture`, so both stay off.
@@ -128,7 +138,7 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 ## The next strategies
 
 1. **Big waves on Medium: a cheaper step of the sea.** With the same sea to the last digit there is about 0.6 to 0.9 ms to win in each step's 9.7 (an estimate): read the roller's profile in compiled code (0.2 to 0.4), small things in board and surfer (0.2). (The lip's strikes stood here with 0.25; watched in two rides they cost 0.06 to 0.12.) **First comes the steep wall where two waves lie over each other: 5 to 14 ms a step in the worst seconds** ([orders/two-waves.md](orders/two-waves.md)).
-2. **The picture made in two halves beside the sea's two bodies.** I hope for 3 to 4 ms a picture on average and about 10 while the wave breaks: both waits for the water together are 8.2 ms a pair in Big waves. (The 7 ms that stood here I can't trace back.) It's also the largest piece of work.
+2. **Big waves: the sea worked out once a step while the wave breaks, too.** In 9 or 10 of 61 seconds the card does the whole water twice, because the breaking friction goes over a rule of thumb, up to 1.42 times and more. With a higher limit the waiting for the water falls from 14 to 17 ms a picture to 7 there ([orders/one-water.md](orders/one-water.md)). (Here stood "the picture made in two halves": its simple form is tried, see "Closed".)
 3. **The drawn part of the sea in a worker of its own.** It needs memory that two workers share, and for that two lines in the server's answer.
 4. **The server packs what it sends.** Today it packs nothing. A new player loads 9.6 MB until the menu, packed 4.7; and 19.2 MB until the walk or the ride, packed 12.3. On a line of 10 Mbit/s the menu would come after 4 s and not 8.
 5. **Fewer water programs.** The water alone has about twenty. Each costs a new player one to three seconds.
@@ -139,10 +149,13 @@ Decided already: the FPS counter as the owner asked for it on 26 December (it is
 - **One longer step of the sea at 30** (`?seaStep=long`): fast, but a sharp right turn ends 6 to 35 degrees less far round.
 - **Two orders of the sea at once** (`?seaOrders=two`): no gain in any ride.
 - **The drawn sea worked out on the card** (`claude/sea-on-card`): at most 0.2 to 0.4 ms a step to win.
-- **Sending the picture later, or handing it back earlier:** 23.1 and 24.4 against 23.2. The wait was the labels' blur.
+- **Sending the picture's big part later, behind the sea's second water:** tried twice. With the labels' blur 23.1 and 24.4 against 23.2. Without it, on 27 December: Big waves 27.0 and 27.0 against 26.7, 27.2 and 26.7 (nine seconds in ten 21.8, 21.6 against 18.6, 20.0, 21.0), Medium waves 28.0 against 28.2. With the foam's passes behind the water too 26.3 and 25.7. It hid a part of the doubled water (strategy 2), and nothing more.
+- **At most one picture waiting for the card:** 17.9 in Big waves.
+- **Fewer foam pieces while the wave breaks:** with every third one 26.4 in Big waves, with none at all 26.8, against 26.7 to 27.2.
+- **Asking the card more often whether the water is done:** Chrome looks every 1 to 2 ms by itself; a finished water lies there 0.7 ms on average.
 - **Fewer numbers handed on from the water's corners** in today's picture: nothing to win.
 - **Leaving out the empty places of the foam's list:** 0.3 ms, and asking the card for their number costs that much.
-- **A smaller picture:** two thirds of its price didn't depend on the size on 25 December. The game has got cheaper since; I measure it again.
+- **A smaller picture:** measured again on 27 December in Big waves: at 231 s 14.9 of 23.9 ms don't depend on the size, at 244 s 13.3 of 20.0, at 267 s 10.8 of 15.1 ([results/watch/big-sizes.txt](results/watch/big-sizes.txt)).
 - **"Fast" water** (the sea on the processor): 0.19 of real time on this M1.
 - **"Foam: simple"** doesn't touch the new foam ("New foam" does).
 

@@ -1,0 +1,29 @@
+Later picture (late-picture.js, a build with a hook before the big pass), 27 December 2026, Medium, limit 30, two savings on, one ride a line. nv-both and today-big-3: today's order; sent: the big pass behind the second water; foam-too: the foam's passes too; one-big: friction limit 0.4 in place of 0.2 (orders/one-water.md)
+ride                      as       sea s        REAL FPS 9 in 10    sea  pict/s  late %  worst1%  step ms  wait  page ms  sizes, fixed sum (processor)
+nv-both ride stand        1x1      225-285          26.7    18.6  0.940    28.3    11.3     17.4     12.4   5.9     12.6  100%:10 85%:4 72%:17 61%:41 52%:4 50%:23; 11-13.4
+nv-both ride stand        1x1      225-285          27.2    20.0  0.952    28.7     8.8     17.3     13.2   5.6     14.1  100%:10 85%:4 72%:5 61%:9 52%:5 50%:67; 11.8-13.3
+nv-both ride stand        1x1      226-285          26.7    21.0  0.941    28.4    11.1     17.8     13.4   5.4     14.0  100%:6 85%:5 72%:4 61%:18 52%:17 50%:50; 13.2-15.3
+late-sent ride stand      1x1      226-285          27.0    21.8  0.950    28.6     9.5     17.8     13.5   5.5     12.0  100%:2 85%:5 72%:5 61%:5 52%:6 50%:78; 12.5-13.8
+late-sent ride stand      1x1      226-285          27.0    21.6  0.948    28.6     9.3     18.2     13.8   5.6     11.2  100%:4 85%:7 72%:5 61%:15 52%:5 50%:65; 13.3-15.2
+late-foam ride stand      1x1      225-285          26.3    19.4  0.932    28.3    12.2     18.9     13.5   5.3     11.8  100%:3 85%:7 72%:4 61%:17 52%:5 50%:64; 12.5-15.7
+late-foam ride stand      1x1      226-285          25.7    18.7  0.913    28.0    14.1     19.1     15.0   5.5      9.0  100%:3 85%:7 72%:4 61%:15 52%:5 50%:65; 13.3-14.9
+one-both ride stand       1x1      226-285          27.1    20.9  0.949    28.7     9.1     18.5     13.4   5.1     14.6  100%:2 85%:7 72%:5 61%:35 52%:7 50%:44; 13.3-14.9
+ride                       real  9 in 10 |  waits a pair, breaking / else |  9 in 10 of the breaking | bodies, middle | under 26: bodies waits
+nv-both-big-1              27.2    21.4  |       17.0 /  6.7            |       26.4               |     14.1       |        6    10
+nv-both-big-2              27.6    23.3  |       15.2 /  6.4            |       21.5               |     14.8       |        9     5
+today-big-3                27.1    22.0  |       13.6 /  6.1            |       17.8               |     15.5       |       13     3
+sent-big-1                 27.4    21.5  |       12.2 /  6.9            |       16.3               |     15.8       |       13     2
+sent-big-2                 27.3    22.1  |       12.6 /  6.6            |       15.8               |     15.8       |       13     3
+foam-too-big-1             26.9    22.5  |       13.7 /  6.2            |       18.2               |     15.6       |       12     4
+foam-too-big-2             26.4    20.0  |       13.7 /  6.6            |       18.3               |     16.5       |       16     4
+one-big-1                  27.4    23.9  |        6.9 /  6.3            |        8.4               |     16.9       |       12     0
+The owner's game (without the two savings), Big waves, then Medium waves: today's order, then the later picture
+nv-med30 ride stand       1x1      225-272          20.6    16.0  0.693    29.7     2.4     20.0     16.8   8.5     15.2  85%:2 72%:5 61%:5 52%:5 50%:85; 13.6-17.1  DISTURBED
+own-late ride stand       1x1      226-279          22.9    16.9  0.770    29.7     2.0     19.1     15.7   7.9     11.2  100%:3 85%:4 72%:4 61%:4 52%:4 50%:79; 13.3-16.7  DISTURBED
+nv-med30 ride stand       1x1      171-204          24.9    20.8  0.836    29.8     0.7     19.3     14.5   7.5     14.2  100%:13 85%:8 72%:8 61%:8 52%:8 50%:56; 13-15.8
+own-late ride stand       1x1      171-205          25.7    21.0  0.862    29.8     1.2     19.4     13.9   7.1     10.2  100%:16 85%:8 72%:8 61%:8 52%:9 50%:52; 11.2-14.4
+nv-both ride stand        1x1      171-210          28.3    24.3  0.978    29.2     5.3     19.9     12.5   5.7     13.9  100%:18 85%:7 72%:49 61%:25; 11.9-16.4  DISTURBED
+late-sent ride stand      1x1      171-209          28.0    24.5  0.969    28.9     6.9     16.5     12.1   5.6     11.6  100%:18 85%:7 72%:8 61%:42 52%:12 50%:12; 10.9-16.3  DISTURBED
+The second ride with friction limit 0.4
+one-both ride stand       1x1      225-285          27.5    24.4  0.954    28.8     7.9     17.5     12.5   5.0     14.5  100%:2 85%:5 72%:5 61%:8 52%:8 50%:73; 13.3-15.4
+one-big-2                  27.8    24.8  |        7.5 /  5.9            |       12.0               |     16.4       |       13     1

@@ -1,0 +1,70 @@
+What the foam pieces' four corners cost, part by part: moments.mjs --stand --timed --script=foam-corners.js, Big waves, Medium, two savings on, 27 December 2026
+sea second 231.2, fallen, 3.1 m/s
+fixed sum 11.2 ms
+  today "23.48 ms, saves 0.00; cut to one point 10.98, saves 0.00"
+  the water's height once a piece "21.60 ms, saves 1.88; cut to one point 9.15, saves 1.83"
+  no light worked out by a corner itself (only read from the grid) "22.97 ms, saves 0.52; cut to one point 10.45, saves 0.53"
+  no light at all "22.37 ms, saves 1.12; cut to one point 9.70, saves 1.28"
+  neither light nor water height "21.10 ms, saves 2.38; cut to one point 8.52, saves 2.47"
+  only looked up, none drawn "19.15 ms, saves 4.33; cut to one point 8.28, saves 2.70"
+  no look at all, none drawn "19.03 ms, saves 4.45; cut to one point 8.13, saves 2.85"
+  every second corner list (one triangle a piece) "21.72 ms, saves 1.77; cut to one point 9.97, saves 1.02"
+  no pieces "17.43 ms, saves 6.05; cut to one point 7.42, saves 3.57"
+sea second 244.2, fallen, 3.4 m/s
+fixed sum 10.9 ms
+  today "23.97 ms, saves 0.00; cut to one point 10.88, saves 0.00"
+  the water's height once a piece "22.23 ms, saves 1.73; cut to one point 9.02, saves 1.87"
+  no light worked out by a corner itself (only read from the grid) "23.38 ms, saves 0.58; cut to one point 10.18, saves 0.70"
+  no light at all "22.77 ms, saves 1.20; cut to one point 9.27, saves 1.62"
+  neither light nor water height "20.87 ms, saves 3.10; cut to one point 8.28, saves 2.60"
+  only looked up, none drawn "18.43 ms, saves 5.53; cut to one point 7.95, saves 2.93"
+  no look at all, none drawn "18.47 ms, saves 5.50; cut to one point 7.87, saves 3.02"
+  every second corner list (one triangle a piece) "22.02 ms, saves 1.95; cut to one point 9.62, saves 1.27"
+  no pieces "16.98 ms, saves 6.98; cut to one point 7.32, saves 3.57"
+
+How the picture changes when a piece takes the water round it as a plane: foam-plane.js
+sea second 231.2, fallen, 4.8 m/s
+fixed sum 11 ms
+  today again "0 points differ, 0 by more than 2, 0 by more than 8, most 0"
+  level, the middle's height "26032 points differ, 2123 by more than 2, 1544 by more than 8, most 176"
+  plane, slope over 10 cm "3057 points differ, 499 by more than 2, 365 by more than 8, most 89"
+  plane, slope over 20 cm "3195 points differ, 508 by more than 2, 374 by more than 8, most 89"
+  plane, slope over 40 cm "3691 points differ, 535 by more than 2, 401 by more than 8, most 89"
+  plane over 20 cm, at most 3 steep "3195 points differ, 508 by more than 2, 374 by more than 8, most 89"
+  plane over 20 cm, at most 1.5 steep "3195 points differ, 508 by more than 2, 374 by more than 8, most 89"
+sea second 244.3, fallen, 3.3 m/s
+fixed sum 10.9 ms
+  today again "0 points differ, 0 by more than 2, 0 by more than 8, most 0"
+  level, the middle's height "11741 points differ, 2562 by more than 2, 406 by more than 8, most 163"
+  plane, slope over 10 cm "3406 points differ, 309 by more than 2, 116 by more than 8, most 138"
+  plane, slope over 20 cm "3377 points differ, 320 by more than 2, 121 by more than 8, most 138"
+  plane, slope over 40 cm "3548 points differ, 368 by more than 2, 137 by more than 8, most 149"
+  plane over 20 cm, at most 3 steep "3377 points differ, 320 by more than 2, 121 by more than 8, most 138"
+  plane over 20 cm, at most 1.5 steep "3491 points differ, 370 by more than 2, 132 by more than 8, most 149"
+sea second 271.3, fallen, 4.5 m/s
+fixed sum 10.9 ms
+  today again "0 points differ, 0 by more than 2, 0 by more than 8, most 0"
+  level, the middle's height "17433 points differ, 946 by more than 2, 424 by more than 8, most 135"
+  plane, slope over 10 cm "4458 points differ, 138 by more than 2, 97 by more than 8, most 119"
+  plane, slope over 20 cm "4513 points differ, 143 by more than 2, 98 by more than 8, most 119"
+  plane, slope over 40 cm "4723 points differ, 143 by more than 2, 106 by more than 8, most 119"
+  plane over 20 cm, at most 3 steep "4513 points differ, 143 by more than 2, 98 by more than 8, most 119"
+  plane over 20 cm, at most 1.5 steep "4597 points differ, 141 by more than 2, 97 by more than 8, most 119"
+sea second 177.3, fallen, 2.5 m/s
+fixed sum 11 ms
+  today again "0 points differ, 0 by more than 2, 0 by more than 8, most 0"
+  level, the middle's height "56476 points differ, 4281 by more than 2, 1964 by more than 8, most 184"
+  plane, slope over 10 cm "10311 points differ, 801 by more than 2, 625 by more than 8, most 159"
+  plane, slope over 20 cm "10744 points differ, 836 by more than 2, 667 by more than 8, most 159"
+  plane, slope over 40 cm "12115 points differ, 940 by more than 2, 743 by more than 8, most 174"
+  plane over 20 cm, at most 3 steep "10744 points differ, 836 by more than 2, 667 by more than 8, most 159"
+  plane over 20 cm, at most 1.5 steep "11080 points differ, 866 by more than 2, 694 by more than 8, most 159"
+sea second 186.2, standing, 8.8 m/s
+fixed sum 10.9 ms
+  today again "0 points differ, 0 by more than 2, 0 by more than 8, most 0"
+  level, the middle's height "1555 points differ, 82 by more than 2, 28 by more than 8, most 30"
+  plane, slope over 10 cm "172 points differ, 1 by more than 2, 0 by more than 8, most 4"
+  plane, slope over 20 cm "180 points differ, 2 by more than 2, 0 by more than 8, most 4"
+  plane, slope over 40 cm "234 points differ, 3 by more than 2, 1 by more than 8, most 18"
+  plane over 20 cm, at most 3 steep "180 points differ, 2 by more than 2, 0 by more than 8, most 4"
+  plane over 20 cm, at most 1.5 steep "180 points differ, 2 by more than 2, 0 by more than 8, most 4"
