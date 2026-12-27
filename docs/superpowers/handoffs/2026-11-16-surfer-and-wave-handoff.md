@@ -2133,6 +2133,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **First numbers with the legs' rule lifted (15:55 UTC, read from the bench's logs, not handed back yet):** with the same hand numbers the legs reach 0.9 to 1.1 m/s instead of 0.59 and the body's middle rises 0.2 to 0.4 m/s quicker, not the 0.7 to 1.0 predicted, so the rule holds only a part of
      the push. Searched again with it lifted, from the +11 degree entry a small snap lands (nose 49, at 0.53 of the wall, 45 below after 0.30 s, push 1.65, stands 2.2 s) where with the rule nothing stood longer than 0.8 s; from `r2`'s own way it brings nothing. `r2`'s own way with the new wishes and
      the rule on: nose 60 at 0.74, 0.35 s, push 1.46, stands 2.3 s. More directions are being searched.
+   - **The legs’ rule is a part, not the reason** (27 December, 16:33 UTC; order 26, claude/wall-turn 987cd8e1f, bench, one kept piece of Big, a computer moves the body). Lifted, the middle of the body rises 0.2 to 0.4 m/s quicker, not the 0.7 to 1.0 predicted. The small snap with the clips’ push
+     LANDS from 11 degrees up the wave at 7.9 m/s with the rule lifted: nose 59 at 0.64 of the wall, 45 below after 0.32 s, push 1.72 body weights before the top, rise 2.1 m/s, stands 2.3 s to the end of the reading; with the rule on it falls after 0.5 s. From 14 degrees toward the beach, as our
+     surfers come, it turns (61 at 0.76 to 0.82, 0.37 s, push 1.70 to 1.77) but falls after 0.7 to 0.8 s with the rule on or off: from 0.3 s after the top the feet carry nothing. Running: from the landed one in steps of 5 degrees.
+   - **Corrected:** the 8.8 m/s (9.1 at most) for our own low turn at the wall’s foot came from the time map’s first run; the stored base says 7.64 (6.36 to 8.72).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -3354,6 +3358,17 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      and 1.71. A real push would be about 1.9 to 2.4 on the bench. The searches of order 26 that ask for the push (speed and direction at the wall's foot, two kinds of legs) wish for 2.0 there; their line is 1.6 through the curve.
    - **The timing report has ridden the owner's game for the first time** (15:19 UTC on 27 December; `claude/move-timing`, quick mode, one sea of Medium and one of Big, 10 waves, 70 rides, seven hands a wave). Its table is with its builder, who checks the nine turns it found one by one; quote it
      from the hand-back, not from here. What is sure already: no try turns over the top (0 of 27; the game has no such turn), and the legs' pace (item 38).
+   - **The time map stands and is the base for movement from now on** (reviewed 16:06 UTC on 27 December; `claude/move-timing` c49802133, `npm run report:timing`, nine minutes, ten waves, 100 rides, ten hands; base `docs/research/timing/today-2026-12-27.md`, it moves only at the owner’s word). First
+     table: the whole turn at the top 0 of 54 tries; leaving the bottom to the highest nose 1.00 s for 0.45; low turn 88 degrees in 1.87 s for 80 in 0.80 (sensors, mean of 815 turns); the body’s quickest rise 1.46 m/s for 2.96; the push before the top 1.09 body weights for 1.75. Only five of our
+     tries have a highest nose at all, and most clip moments are read once.
+   - **Where the speed goes before the wall** (the same rides): 2.2 s pass from the button to the first turning (1.2 to the stand, 0.3 until the stick, 0.65 until the nose is 5 degrees round). The surfer stands up pointing straight at the beach and is 7.0 m (Big) and 5.9 m (Medium) in front of the
+     crest by then, 11.8 and 9.1 m at the most. When the crest is back they have 0.3 to 6.3 m/s; the snap needs about 7.8. The nearer the wave and the further off the beach the low turn begins, the faster it comes back; that counts more than how hard it pulls.
+   - **A start at an angle is tested and is not enough** (scratch copies, no change of the game; the owner’s “Today’s take-off” of 12 December stands). Paddled in at 35 degrees: 1 of 6 waves caught on Medium, 0 of 8 on Big; at 20 degrees the wave turns the board straight again. Laid at 50 degrees as
+     the pop-up begins: 7.8 m out instead of 10.6 on Big, but fewer stand and more fall when they steer in at once.
+   - **What decides a ride is where the board points when the wave is back** (1,200 rides, 9 waves, 431 returns): 6 m/s or more and 25 degrees or more toward the beach: 29 of 37 still up 2.5 s later, 19 slide down the wall a second time; along the wave 9 of 52; pointing up the wave 0 of 181 at any
+     speed. The game has no turn at the top that would bring them down again.
+   - **The second low turn has the speed the snap needs** (Big 1 wave 1, laid at 20 and 35 degrees): begun in the second drop at 9 to 13 m/s, 3 to 6 m in front of the crest, it is back at 4.5 m from the crest 2.0 to 2.6 s later with 7.6 to 8.8 m/s, 15 degrees below to 30 above the line of the wave
+     (14 of 18 rides). The first low turn gives 4 to 6. Next: the same chain from today’s start with plain hands, then chain and snap in one ride. All of it: consult log, 27 December, last entry.
 
 ## Surfer track — where it actually is
 

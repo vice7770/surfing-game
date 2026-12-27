@@ -18,6 +18,8 @@ Once `npm run report:stability` exists (step 3.6a), every surfer-track round inc
 - **Each regression** is reported and explained before review.
 - **The baseline moves** only when Vicente accepts an improvement.
 
+Since 2026-12-27 a round that changes a movement also shows the **time map** (`npm run report:timing`, on `claude/move-timing` until the next version of the game takes it in): the seconds, the speed and the push between a move's moments, the owner's clips beside our rides. the owner asked for it as "a solid base like the balance system". Its first table is `docs/research/timing/today-2026-12-27.md`; that base moves only when the owner accepts an improvement. A move that comes nearer to the clips and costs falls is told as both.
+
 The [stability-system entry in the consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md) records the agreed design.
 
 ## Living docs
@@ -42,6 +44,7 @@ Who updates and how:
 | The [surfer and wave handoff](docs/superpowers/handoffs/2026-11-16-surfer-and-wave-handoff.md) | Standing project decisions | Vicente adds or changes a standing decision |
 | `docs/research/stability/README.md` and `baseline-*.json` on the surfer track's branches | The stability report and its baseline | The report's rides or rules change, or Vicente accepts a new baseline |
 | [The movements the game is missing](docs/research/movement-gaps.md) | What the surfers in the owner's clips do that the game can't: each gap with the clip, today's code and numbers, and the test that closes it; the requirements of the back-foot action | A gap is closed or measured again, a clip adds a movement, or the owner settles a requirement |
+| The time map, `docs/research/timing/` on `claude/move-timing` | How many seconds, how fast and how hard a surfer goes from one moment of a move to the next: the clips and the sensor studies beside our game, by the same rules | A clip is timed or timed again, a rule or a hand of the report changes, a published number is read again, or the owner accepts a new base |
 | The movement score, `docs/research/stability/move-score/` on `claude/move-score` | The real surfer's moves beside ours: the moves, the clips' numbers and the latest score | The owner's address changes, a clip's number is corrected, or an accepted round changes the score |
 | The overview page, [`docs/overview/`](docs/overview/), also published as the private claude.ai page "Breakline overview" | What is being worked on, by how many agents, and what needs the owner | At every dispatch, hand-back, finished piece, question to the owner and answer. Only `cards.js` changes; a card that waits for the owner says exactly what answer is needed |
 
