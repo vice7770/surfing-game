@@ -2116,6 +2116,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (the clip 117, the film the owner saw 81), 45 below 0.32 s after the highest nose, falls after 0.90 s. The best that stands, `fast-stands`: 90 degrees, 0.35 s, stands 2.08 s. Both on the recorded wave, a computer moves the body. Don’t ask for it; take it up again at the owner’s word.
    - **27 December, about 14:10 UTC: work goes on (the owner: “continue”), the snap still rests.** The owner gets the film of the quickest one (`fast1`: from the beach at full speed, the same slowed down four times, from the channel) with one question: shall this work go on now? Nothing is started
      before their yes.
+   - **27 December, 14:08 UTC: the owner, on the film of `fast1`: “Yes, go on”, and about 14:14 again: “Yes do it now”.** Order 26 on `claude/wall-turn` (a fresh builder, Opus 5.6 at xhigh). It was first to land `fast1`; at 14:13 it was changed by the owner’s next words (item 54): no landing search
+     for a turn that is no real snap yet. First what physics it is, then what 1, 2 and 3 m/s more speed into the wall do to it.
+   - **What physics the snap is** (bench, kept piece of Big 1, wave 7, the builder’s numbers; the running sea’s ride of the film says the same): a falling body falls with 9.76 m/s², so gravity is right. But from the highest nose to 45 below, the feet carry only 0.22 to 0.31 of the weight in the
+     mean, in `fast1` nothing from 0.3 to 0.6 s. The nose goes round 103 to 118 degrees, the body’s way only 47 to 59, and that is mostly its weight. The body rises with 1.9 to 2.3 m/s at the quickest. The board goes 7.0 m/s through the water at 1.5 s before the top, 4.7 to 5.0 at 0.9 s and 2.3 to
+     2.8 at the top. On paper a body at 5 m/s thrown round by 120 degrees in 0.4 s needs about 2.7 body weights on the feet all the way.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -3304,6 +3309,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - The second part, the code, the tests and the files of the four, is in work on the same branch. With it go the Canyon’s own words on its card (“Waves focused by a deep channel”: its floor has had no channel since 23 December).
    - **27 December, 00:41 UTC: the four old beaches are out of the code too, in the owner’s game and in `main`** (`claude/two-beaches` bc0ecaf20). 60 seconds of sea with a surfer compared number by number: Canyon Big 10,107,170,561 numbers, the pool’s Peeling tube 6,616,878,628, none different. Left
      in on purpose: `?tubeShape=c`, the names of old rides in the logbook (`PAST_SPOTS`, shown nowhere), the reef bed’s material and “Hit the reef”, `ledgePeel.ts`, `run_reef.sh`, `run_padang.sh`.
+54. **Real physics, and the seconds between the moves** (the owner, 2026-12-27, about 14:12 UTC, direct in the orchestration's session, on the film of the quickest snap; card `move-times`): "the work is going in a good direction, but the game needs to map real physics like gravity. Right now this
+    snap is not under any realistic rule. The movement needs to be explosive and its not and the speed is not fast enough to the top of the wave. I think we need to overview the videos and also count section between moves in addtion to map the movements. This time measurement will gives also a solid
+    base like the balance system to futher understand how to increase the realism". ("Section" is read as "seconds"; the owner was told so.)
+   - **What follows:** every move gets its moments, and the seconds between them, the speed up the wave and the push on the feet, first in the owner’s clips and then in our game, by the same rules. The moments and the form of the files stand in `docs/research/timing/PROTOCOL.md` on
+     `claude/move-timing`.
+   - **Running since 14:15 UTC:** three readers (Sonnet) time clips 52, 53 and 54, 55 and 56 picture by picture; a fourth collects the times already written on the pages of clips 1 to 51. Slow clips get their clock from falling drops (9.81 m/s²). Order 27 (Opus 5.6 at xhigh) builds `npm run
+     report:timing`: clips and game side by side, move by move.
+   - **From then on** every round on movement brings this table beside the stability report. The lines for the snap are written new from it.
 
 ## Surfer track — where it actually is
 
