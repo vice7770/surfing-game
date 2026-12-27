@@ -46,6 +46,7 @@ import { RideSession, type RiderPlacement } from '../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../src/physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../src/physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
+import { cflSubsteps } from '../src/wave/ShallowWaterSolver';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
@@ -202,6 +203,22 @@ function printedSwitches(search: string, config: Record<string, unknown>): Recor
   return out;
 }
 
+/**
+ * A `parts` row at the ride's end: `old`, the sea's seconds with steps for which the rule without `?waterSteps=one` takes more than one part (how many of each second's), and `more`, the steps taken so.
+ * A ride that ends before the first of them rides the same sea, to the digit, with that switch and without.
+ */
+function watchParts(sim: SurfZoneSimulation): () => void {
+  const { solver } = sim, own = solver.stepParts, old: Record<string, number> = {};
+  let more = 0;
+  solver.stepParts = (dt: number): number => {
+    const parts = own.call(solver, dt), second = Math.floor(sim.seaTime);
+    if (cflSubsteps(dt, solver.maxStableStep()) > 1) old[second] = (old[second] ?? 0) + 1;
+    if (parts > 1) more += 1;
+    return parts;
+  };
+  return () => emit({ kind: 'parts', more, old });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // MODE=tw: the test wave, one ride per process (3.5z's catch mode).
 // ---------------------------------------------------------------------------------------------------------------
@@ -217,6 +234,7 @@ function testWaveMode(): void {
   const runner = new SurfZoneRunner(config, { rider: true });
   const { simulation } = runner;
   const start = simulation.exportState();
+  const parts = watchParts(simulation);
   const session = runner.session!;
   emit({ kind: 'control', mode: 'tw', tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
   emit({ kind: 'built', switches: printedSwitches(search, config) });
@@ -278,6 +296,7 @@ function testWaveMode(): void {
     kind: 'summary', mode: 'tw', tw: TW, script: script.name, cue: r(cueAt), stand: r(standAt), standSea: Number.isNaN(standAt) ? null : r(seaAt0 + standAt), fell: r(fellAt),
     fellAfterStand: !Number.isNaN(fellAt) && !Number.isNaN(standAt) ? r(fellAt - standAt) : null, cause: runner.status().ride?.separation ?? null,
   });
+  parts();
   emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
 }
 
@@ -330,6 +349,7 @@ function organicMode(): void {
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
+  const parts = watchParts(sim);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
@@ -450,6 +470,7 @@ function organicMode(): void {
       fellAfterStand: rider.fellAt !== undefined && rider.standAt !== undefined ? r(rider.fellAt - rider.standAt) : null, cause: rider.cause ?? null,
     });
   }
+  parts();
   emit({ kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
   // Beside the rows, not among them: which of the sea's loops ran on the kernels (`SeaFields`), and how often.
   if (OUT) console.log(`the sea's loops: ${sim.solver.fields ? `on the kernels, ${JSON.stringify(sim.solver.fields.ran)}` : 'in JavaScript'}`);
