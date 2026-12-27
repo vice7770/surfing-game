@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LyingPose } from './AttachedRider';
 import { FEET_DOWN, HANDS_FREE, HANDS_RISE, LEVEL, RISE_TIME, riseAt } from './lyingBody';
@@ -254,5 +254,18 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(start(ticks)).toBeLessThan(start(stiff) + 0.001);
     expect(ticks.at(-1)!.phase).toBe('prone');
     for (let n = 1; n < ticks.length; n += 1) expect(step(ticks[n - 1], ticks[n]), `at ${ticks[n].t.toFixed(3)}`).toBeLessThan(0.5);
+  });
+
+  it('holds the board it dives with as calmly as the stiff body does', () => {
+    // How much the board's own pitch changes from one tick to the next in two seconds under water. While the deck gave way to the body for the whole dive it was 3.4 rad/s, against 0.7.
+    const shake = (options: RideSessionOptions): number => {
+      const turn = new Vector3(), back = new Quaternion(), rates: number[] = [];
+      ride(options, new PlaneWater(), { speed: 1 }, 3.5, (t, s) => {
+        if (t > 1.5) rates.push(turn.copy(s.board.angularVelocity).applyQuaternion(back.copy(s.board.orientation).invert()).x);
+        return { paddle: t < 1, duckDive: t >= 1 ? 1 : 0 };
+      });
+      return Math.sqrt(rates.slice(1).reduce((sum, rate, n) => sum + (rate - rates[n]) ** 2, 0) / (rates.length - 1));
+    };
+    expect(shake(BODY)).toBeLessThan(1.3 * shake(HIS));
   });
 });

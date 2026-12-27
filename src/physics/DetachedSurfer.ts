@@ -392,9 +392,13 @@ export class DetachedSurfer implements DetachedRiderPose {
   private readonly lowSlack = new Float64Array(angleLimits.length);
   private readonly highSlack = new Float64Array(angleLimits.length);
   private shapeAge = Infinity;
-  /** How far the board may push a part out of itself in one step, m: all the way, or for a body that came with its parts' speeds (`lying: 'body'`) `PUSHED_OUT` m/s. */
-  private pushedOut = Infinity;
-  private gentle = false;
+  /** How far the board may push a part that is still `inBoard` out of itself in one step, m (`PUSHED_OUT`). */
+  private pushedOut = 0;
+  /**
+   * The parts of a body that came with its parts' speeds (`lying: 'body'`) that have been in the board since then: pushed out softly. From the first step a part is out,
+   * the board is as firm for it as for any other: left soft, the deck shook a surfer who dives on it (its pitch changed by 3.4 rad/s a picture, 0.7 with the firm deck).
+   */
+  private readonly inBoard = new Uint8Array(SPECS.length);
 
   constructor(readonly bodyDensity = DEFAULT_BODY_DENSITY, readonly mass = totalMass) {
     if (!Number.isFinite(bodyDensity) || bodyDensity <= 0) throw new RangeError('body density must be finite and positive');
@@ -452,7 +456,7 @@ export class DetachedSurfer implements DetachedRiderPose {
     }
     if (parts && this.muscles && attached.rates && !attached.ownRates) this.ownRates(attached.rates);
     this.startShape(parts !== undefined);
-    this.gentle = attached.ownRates === true;
+    this.inBoard.fill(attached.ownRates === true ? 1 : 0);
     this.since = 0;
     this.waterAround.set(0, 0, 0);
     this.struck.fill(0);
@@ -629,6 +633,7 @@ export class DetachedSurfer implements DetachedRiderPose {
           penetration = node.radius + margins[axis];
         }
       } else {
+        this.inBoard[index] = 0;
         this.expandedHalf.set(half.x + node.radius, half.y + node.radius, half.z + node.radius);
         const hit = sweepExpandedBox(start, end, this.expandedHalf);
         if (!hit) continue;
@@ -648,7 +653,9 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (penetration > 0) {
         const inverseNode = 1 / node.mass;
         const inverseTotal = inverseNode + board.inverseMass;
-        const out = Math.min(penetration, this.pushedOut);
+        const soft = this.inBoard[index] === 1 && penetration > this.pushedOut;
+        const out = soft ? this.pushedOut : penetration;
+        if (!soft) this.inBoard[index] = 0;
         node.position.addScaledVector(normal, out * inverseNode / inverseTotal);
         board.position.addScaledVector(normal, -out * board.inverseMass / inverseTotal);
       }
@@ -751,7 +758,7 @@ export class DetachedSurfer implements DetachedRiderPose {
   step(dt: number, water: BodyWaterField, input: SwimInput = { stroke: false, steer: 0 }): void {
     if (!this.active) return;
     if (!(dt > 0 && dt <= 1 / 20)) throw new RangeError('expected a fixed step no larger than 1/20 s');
-    this.pushedOut = this.gentle ? PUSHED_OUT * dt : Infinity;
+    this.pushedOut = PUSHED_OUT * dt;
 
     let relativeSpeed = 0;
     let breaking = 0;
