@@ -18,7 +18,7 @@ Your note of 19:42 is read. Asking the owner once more before it goes in is righ
 | A laptop: processor 1.4 times slower, card 1.25 times | 29.6 (29.0) | 27.5 (22.5) | **28.9 (26.0)** | 24.9 (17.2) |
 | Half the speed in both | 24.5 (19.0) | 19.7 (14.2) | **23.5 (17.0)** | not ridden today |
 
-At 60 the good water doesn't hold here (42.2). The Mac was warm in most of these rides. **So nobody has to play in the plain water:** without the live pieces the good water costs the slowest computer one FPS. Its one weak spot there is the lip, a glassy plate with hard edges that the pieces hide ([picture](better-low/good-water-without-pieces-30.jpg)). The film, today's Low below, the good water above, the same ride: [low-today-and-good-water.mp4](better-low/low-today-and-good-water.mp4). The owner has it and is asked. It isn't decided, and nobody builds it yet. If you know a reason against it, please write it.
+At 60 the good water doesn't hold here (42.2). The Mac was warm in most of these rides. **So nobody has to play in the plain water:** without the live pieces the good water costs the slowest computer one FPS. Its one weak spot there is the lip, a glassy plate with hard edges that the pieces hide ([picture](better-low/good-water-without-pieces-30.jpg)). The film, today's Low below, the good water above, the same ride: [low-today-and-good-water.mp4](better-low/low-today-and-good-water.mp4). The owner has seen the film and my proposal (21:25 UTC): **"lets keep that for later"**. So nobody builds it now, on either computer; the numbers and the film stay here for the day it is taken up.
 
 ## News for the other computer, 27 December, 19:45 UTC: the owner said yes, twice; one branch to merge
 
@@ -172,7 +172,8 @@ A held picture is dearer or cheaper by where the camera happens to stand, so onl
 
 ## What only the owner can say
 
-1. **"Auto" may choose 30 pictures a second.** Today it knows only 60, and a slower computer falls to Low with the old water. This can wait until there are pictures to show.
+1. **Low with the good water at 30** (the news of 27 December, 20:15 UTC): kept for later at the owner's word of 21:25 UTC. Don't ask again until they bring it up or the two cures for Big waves are in the game.
+2. **"Auto" may choose 30 pictures a second.** Today it knows only 60, and a slower computer falls to Low with the old water. This can wait until there are pictures to show.
 
 Decided already: `snapshotPace=once` and `foamPace=picture` for a limit of 30, and the human walk (both on 27 December, about 19:28 UTC; the film of the two: [two-savings.mp4](two-savings/two-savings.mp4), the game before above, with the two below), the FPS counter as the owner asked for it on 26 December (it is in the game now), the small savings, flat labels, the steep wall in every step, the right ocean on Medium if the game stays fast, only the Wave Pool and the Canyon stay, main follows every version of the owner's game.
 
