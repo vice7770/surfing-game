@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T17:13:59+00:00',
+  updated: '2026-12-27T18:21:54+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. Three findings. First: without the snap nobody who comes back pointing up the wave stays up, 0 of 181 rides. So the snap is the missing piece after every full low turn. Second: the speed for it is there in Big waves, from your usual start. The order is half a first turn, a slide down the wall, then a second full low turn. On 5 of 7 big waves that brings the surfer back to the wall with 8 to 10 metres a second. The first turn alone gives 4 to 6. On Medium waves the best is 7.2. Third: a small snap with the push of your clips lands, but only on one kept piece of wave where a computer moves the body.',
-      next: 'Being built now: the snap looked for from exactly such a real ride, at the moment the wall rises under the surfer. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film. After that: how much a player may miss the moment, and an entry for Medium waves.',
+      now: 'Goes on at your yes of 27 December. The speed for the snap is there in Big waves from your usual start: half a first turn, a slide down the wall, then a second full low turn, on 5 of 7 waves with 8 to 10 metres a second. From two such real rides the computer now finds the quick turn, but the surfer goes over the top of the wave. The reason is simple physics: the wave runs at the surfer, and only a steep wall can push them back out. Where they came up it was 30 to 40 degrees steep, so a hard push throws them up. In the snaps that landed it was 55 to 60.',
+      next: 'The steep place exists in your waves: right beside the white water, 8.6 to 9.8 seconds after the stand, 46 to 74 degrees. The snap is being looked for from a ride that comes back there. Then the whole ride in one go in the running game, from the usual start to the landing, and you get a film.',
       crew: [
         { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
