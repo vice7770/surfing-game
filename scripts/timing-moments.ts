@@ -33,7 +33,7 @@ export interface Row {
 }
 export interface Moment { t: number; /** The nose as the beach sees it, deg, where a moment names it. */ angle?: number }
 export type Moments = Record<string, Moment | null>;
-export type MoveName = 'bottom-top' | 'stand-up' | 'cutback' | 'pump';
+export type MoveName = 'bottom-top' | 'stand-up' | 'cutback' | 'pump' | 'from-above';
 export interface Move { move: MoveName; moments: Moments; why: Record<string, string>; measures: Record<string, number | null> }
 
 export const DEG = 180 / Math.PI, G = 9.81;
@@ -58,6 +58,8 @@ export const RULES = {
   begun: 3, other: 10,
   /** ... and a swing rests once it goes less than `begun` in this long, s: what comes after is another. */
   rest: 0.5,
+  /** A turn as a tracker counts it: the nose goes round this far from above, deg. */
+  swung: 30,
   /** A tilt counts as the turn's beginning only if the nose follows within this, s. */
   follows: 0.5,
   /** The shoulders have turned back once they are this far from their furthest, deg. */
@@ -70,6 +72,8 @@ export const RULES = {
   risen: 0.1, stroke: 0.08,
   /** Speeds and pushes come from a curve laid through this many seconds before and after, for clips and rides alike. */
   half: 0.1,
+  /** ... and what the feet push from a longer one, s: a push is the bend of the body's way, which a reader's eye shows less surely than its speed. */
+  pushed: 0.18,
   /** The body's middle: this share of the hips' place, the rest of the head's. */
   hips: 0.6,
 };
@@ -270,6 +274,8 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     const put = (name: string, t: number | null, word: string): void => { if (t === null) no(name, word); else m[name] = { t }; };
     const since = tops[n - 1]?.k ?? L.standing![0], ends = next ? next.began ?? next.lo : b0, fell = !next && L.fall !== null;
 
+    // The furthest toward the wave: from the low point to half a second after the highest nose (seen from the beach the nose may still rise, or fall already, while it comes round).
+    const furthest = argmax(L.round, lo, Math.max(lo, Math.min(ends, indexAt(rows, rows[k].t + 0.5))));
     // The way of the hips over still water.
     at('Lo', lo); at('Hi', hi);
     let c0 = lo;
@@ -294,9 +300,9 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
     const level = m.T3 ? indexAt(rows, m.T3.t) : Math.min(ends, indexAt(rows, rows[k].t + 0.5));
     if (!L.shoulders) no('S0', 'not in the file');
     else {
-      const furthest = argmax(L.shoulders, c0, Math.max(c0, level));
-      let i = furthest;
-      while (i < level && L.shoulders[i + 1] >= L.shoulders[furthest] - RULES.shoulders) i += 1;
+      const most = argmax(L.shoulders, c0, Math.max(c0, level));
+      let i = most;
+      while (i < level && L.shoulders[i + 1] >= L.shoulders[most] - RULES.shoulders) i += 1;
       if (i >= level) no('S0', 'shoulders never turn back'); else at('S0', i);
     }
 
@@ -325,41 +331,66 @@ export function bottomTops(rows: readonly Row[], way: number, view = 0): Move[] 
       if (up <= end) at('L2', up); else if (next && ends - l1 >= 1) at('L2', ends); else no('L2', short ?? 'stays low');
     }
     if (fell) at('F', L.fall!); else no('F', 'no fall');
-    return { move: 'bottom-top' as const, moments: m, why, measures: { ...secondsBetween('bottom-top', m), ...wayMeasures(trackOf(rows), m), ...rideMeasures(rows, L, m), ...fromAbove(rows, way, L, top, ends) } };
+    return { move: 'bottom-top' as const, moments: m, why, measures: { ...secondsBetween('bottom-top', m), ...wayMeasures(trackOf(rows), m), ...rideMeasures(rows, L, m), ...fromAbove(rows, way, L, furthest, L.standing![0], ends, k) } };
+  });
+}
+/**
+ * Every turn of the board as a tracker on it counts them, whether the surfer climbed or not: each swing of the nose toward the wave, and the swing back after it, of `RULES.swung` deg or
+ * more. (Most of today's low turns end at no turn at the top, so `bottomTops` alone would leave them out.)
+ */
+export function swings(rows: readonly Row[], way: number): Move[] {
+  const L = linesOf(rows, way);
+  if (!L.standing) return [];
+  const [a0, b0] = L.standing, z = zigzag(L.round.slice(0, b0 + 1).map((y, i) => (i < a0 ? Number.NaN : y)), RULES.swung);
+  return z.flatMap((h, j) => {
+    // The furthest toward the wave; a ride that begins with the nose there has only the swing back.
+    if (!h.high) return [];
+    const measures = fromAbove(rows, way, L, h.i, z[j - 2]?.i ?? a0, z[j + 2]?.i ?? b0, h.i);
+    if ((measures.lowDeg ?? 0) < RULES.swung) for (const key of Object.keys(measures)) if (key.startsWith('low')) measures[key] = null;
+    if ((measures.topDeg ?? 0) < RULES.swung) for (const key of Object.keys(measures)) if (key.startsWith('top')) measures[key] = null;
+    return [{ move: 'from-above' as const, moments: { P: { t: rows[h.i].t } }, why: {}, measures }];
   });
 }
 
 /**
  * The two turns seen from above, as a tracker on the board tells them (Shormann and in het Panhuis 2020: the yaw of the low turn, and its end is the beginning of the turn at the
- * top). **The low turn ends where the nose stops coming round toward the wave.** The other mark, the board going over from one rail to the other, is no better defined here: on the wall
- * a board lies tilted without turning. Each turn runs from 3 deg after the nose left the one side to 3 deg before it comes to the other.
+ * top). **The low turn ends where the nose stops coming round toward the wave.** The paper names the other mark, the board going over from one rail to the other; on open water the two are
+ * one moment, but on our wall the board lies tilted with the face and goes over without turning, so the turning itself is taken. `rollLate` says how far apart the two are.
+ * Each turn runs from 3 deg after the nose left the one side to 3 deg before it comes to the other.
  */
-function fromAbove(rows: readonly Row[], way: number, L: Lines, top: Top, ends: number): Record<string, number | null> {
+function fromAbove(rows: readonly Row[], way: number, L: Lines, p: number, a0: number, ends: number, k: number): Record<string, number | null> {
   const out: Record<string, number | null> = Object.fromEntries(Object.keys(ABOVE_WORDS).map((key) => [key, null]));
-  const { round, tilt } = L, a0 = L.standing![0];
-  // The furthest toward the wave: from the low point to half a second after the highest nose (seen from the beach the nose may still rise, or fall already, while it comes round).
-  const p = argmax(round, top.lo, Math.max(top.lo, Math.min(ends, indexAt(rows, rows[top.k].t + 0.5))));
+  const { round, tilt } = L, last = L.standing![1];
   const low = lowBeside(rows, round, p, -1, a0), after = lowBeside(rows, round, p, 1, ends);
   const at = (i: number, j: number, edge: number): number => { const s = Math.sign(j - i); let q = i; while (q !== j && Math.abs(round[q] - round[i]) < edge) q += s; return rows[q].t; };
   const pace = crestPace(rows), body = bodyOf(rows), i0 = indexAt(rows, at(low, p, RULES.begun));
+  const rolls = (i: number, j: number): number => Math.max(...tilt.slice(i, j + 1)) - Math.min(...tilt.slice(i, j + 1));
+  // Where the board goes over to the beach's rail, nearest to where the nose stops.
+  let over: number | null = null;
+  for (let i = low + 1; i <= after; i += 1) if (tilt[i - 1] > 0 && tilt[i] <= 0 && (over === null || Math.abs(i - p) < Math.abs(over - p))) over = i;
+  if (over !== null) out.rollLate = rows[over].t - rows[p].t;
   if (round[p] - round[low] >= RULES.other) {
-    out.lowDeg = round[p] - round[low]; out.lowSec = at(p, low, RULES.begun) - at(low, p, RULES.begun);
+    out.lowDeg = round[p] - round[low]; if (p < last - 1) out.lowSec = at(p, low, RULES.begun) - at(low, p, RULES.begun);
     out.lowFrom = round[low]; out.lowTo = round[p];
     out.lowLean = Math.max(...tilt.slice(low, p + 1));
+    out.lowRoll = rolls(low, p);
     out.lowSpeed = Math.hypot(rows[i0].speed[0], rows[i0].speed[2]);
     out.lowWay = turned(body, pace, way, i0, p);
   }
   if (round[p] - round[after] >= RULES.other) {
     out.topDeg = round[p] - round[after];
     // Its end is only known if the nose came back a little, or stayed: a turn the fall or the ride's end cut off has its degrees so far and no seconds.
-    const cut = after >= ends - 1 && ends >= L.standing![1];
+    const cut = after >= ends - 1 && ends >= last;
     if (!cut) out.topSec = at(after, p, RULES.begun) - at(p, after, RULES.begun);
     out.topLean = Math.max(...tilt.slice(p, after + 1).map((x) => -x));
+    out.topRoll = rolls(p, after);
+    const up = rows.slice(p, after + 1).map((r) => Math.asin(Math.max(-1, Math.min(1, noseOf(r.lie)[1]))) * DEG);
+    out.topPitch = Math.max(...up) - Math.min(...up);
     out.topSpeed = rows.slice(p, after + 1).reduce((s, r) => s + Math.hypot(r.speed[0], r.speed[2]), 0) / (after + 1 - p);
     out.topWay = turned(body, pace, way, p, after);
   }
   const seenByWave = (i: number): number | null => (body[i] && pace[i] !== null ? Math.hypot(body[i]!.x, body[i]!.z - pace[i]!) : null);
-  out.waveLow = seenByWave(i0); out.waveTop = seenByWave(top.k);
+  out.waveLow = seenByWave(i0); out.waveTop = seenByWave(k);
   return out;
 }
 /** The body's own speed over the ground, m/s: the middle of hips and head, by the same curve as its rise. */
@@ -397,6 +428,7 @@ export const ABOVE_WORDS: Record<string, { words: string; unit: string }> = {
   lowDeg: { words: 'the low turn: how far the board comes round', unit: 'deg' },
   lowSec: { words: 'the low turn: how long that takes', unit: 's' },
   lowLean: { words: 'the low turn: how far the board tilts', unit: 'deg' },
+  lowRoll: { words: 'the low turn: from its least to its most tilt', unit: 'deg' },
   lowSpeed: { words: 'the low turn: speed over the ground as it begins', unit: 'm/s' },
   lowFrom: { words: 'the low turn: where the nose points as it begins', unit: 'deg' },
   lowTo: { words: 'the low turn: where the nose points as it ends', unit: 'deg' },
@@ -404,8 +436,11 @@ export const ABOVE_WORDS: Record<string, { words: string; unit: string }> = {
   topDeg: { words: 'the turn at the top: how far the board goes round', unit: 'deg' },
   topSec: { words: 'the turn at the top: how long that takes', unit: 's' },
   topLean: { words: 'the turn at the top: how far the board tilts', unit: 'deg' },
+  topRoll: { words: 'the turn at the top: from one tilt to the other', unit: 'deg' },
+  topPitch: { words: 'the turn at the top: how far the nose goes up and down', unit: 'deg' },
   topSpeed: { words: 'the turn at the top: speed over the ground, on average', unit: 'm/s' },
   topWay: { words: 'the turn at the top: how far the surfer\'s way over the wave goes round', unit: 'deg' },
+  rollLate: { words: 'the board goes over to its other side this long after the nose stops coming round', unit: 's' },
   waveLow: { words: 'the surfer\'s speed as the wave sees it, as the low turn begins', unit: 'm/s' },
   waveTop: { words: 'the same, at the highest nose', unit: 'm/s' },
 };
@@ -538,6 +573,7 @@ export const TIMES: Record<MoveName, { key: string; from: string; to: string; wo
     { key: 'K3-K5', from: 'K3', to: 'K5', words: 'turning round again, to the old way along the wave' },
     { key: 'K0-K5', from: 'K0', to: 'K5', words: 'the whole turn back' },
   ],
+  'from-above': [],
   pump: [
     { key: 'U1-D', from: 'U1', to: 'D', words: 'tall, to deepest' },
     { key: 'D-U2', from: 'D', to: 'U2', words: 'deepest, to tall again' },
@@ -559,7 +595,7 @@ export const trackOf = (rows: readonly Row[]): Track => {
 };
 /**
  * The place, the speed and the change of speed of a line at `at`: a parabola laid through its points within `half` s (least squares).
- * `sd`: how sure the change of speed is, from how far the points lie off the curve. `null` with fewer than five points, or if they all lie on one side.
+ * `sd`: how sure the change of speed is, from how far the points lie off the curve. `null` with fewer than five points, or if they don't reach over most of it on both sides.
  */
 export function curve(t: readonly number[], y: readonly number[], at: number, half: number): { y: number; v: number; a: number; sd: number } | null {
   let n = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, r0 = 0, r1 = 0, r2 = 0, before = 0, after = 0;
@@ -568,8 +604,8 @@ export function curve(t: readonly number[], y: readonly number[], at: number, ha
     const x = t[i] - at;
     if (!(Math.abs(x) <= half + 1e-9) || !Number.isFinite(y[i])) continue;
     n += 1; s1 += x; s2 += x * x; s3 += x ** 3; s4 += x ** 4; r0 += y[i]; r1 += x * y[i]; r2 += x * x * y[i];
-    if (x <= -half / 4) before += 1;
-    if (x >= half / 4) after += 1;
+    if (x <= -0.6 * half) before += 1;
+    if (x >= 0.6 * half) after += 1;
     used.push([x, y[i]]);
   }
   if (n < 5 || before < 1 || after < 1) return null;
@@ -586,21 +622,24 @@ export const WAY_WORDS: Record<string, { words: string; unit: string }> = {
   climbed: { words: 'height the body gains, lowest to highest', unit: 'm' },
   climbedBodies: { words: 'the same in body heights', unit: 'x' },
   rise: { words: 'quickest rise of the body', unit: 'm/s' },
-  pushLow: { words: 'push upward out of the bottom, on average', unit: 'body weights' },
+  pushLow: { words: 'the feet\'s push upward out of the bottom, on average', unit: 'body weights' },
   pushLowMost: { words: 'the same, the most', unit: 'body weights' },
   topChange: { words: 'change of the body\'s speed over the top (from up to down)', unit: 'm/s' },
   topSeconds: { words: 'the seconds that change takes', unit: 's' },
   topFree: { words: 'how long the same change takes in a free fall', unit: 's' },
-  pushTop: { words: 'weight left on the feet over the top, on average', unit: 'body weights' },
+  pushTop: { words: 'the feet\'s push upward over the top, on average', unit: 'body weights' },
   pushTopLeast: { words: 'the same, the least', unit: 'body weights' },
   light: { words: 'how long the feet carry under half the weight', unit: 's' },
 };
+/** The feet's push upward, body weights, at these seconds from the highest nose: `up-0.3` is 0.3 s before it. */
+export const UP_AT = [-0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4] as const;
+export const upKey = (at: number): string => `up${at < 0 ? '-' : '+'}${Math.abs(at).toFixed(1)}`;
 /**
- * From the way of the body between the bottom and the landing. The body's middle is 0.6 hips and 0.4 head; `half` is how far the curve reaches (a clip with few
- * pictures needs a longer one, and then its pushes are softer than ours). A push is what the feet must give for that way: 1 is standing still, 0 is flying.
+ * From the way of the body between the bottom and the landing. The body's middle is 0.6 hips and 0.4 head. A push is what the feet must give for that way, upward only: 1 is standing
+ * still, 0 is flying. What goes toward the beach or along the wave no clip shows from the beach, so it is not in here either.
  */
-export function wayMeasures(track: Track, m: Moments, half = RULES.half): Record<string, number | null> {
-  const none = Object.fromEntries(Object.keys(WAY_WORDS).map((key) => [key, null as number | null]));
+export function wayMeasures(track: Track, m: Moments): Record<string, number | null> {
+  const none = Object.fromEntries([...Object.keys(WAY_WORDS), ...UP_AT.map(upKey)].map((key) => [key, null as number | null]));
   const top = m.T1 ?? m.Hi;
   if (!top || track.t.length < 5) return none;
   const { t } = track, y = track.hips.map((h, i) => (track.head[i] === null ? Number.NaN : RULES.hips * h + (1 - RULES.hips) * (track.head[i] as number)));
@@ -613,7 +652,8 @@ export function wayMeasures(track: Track, m: Moments, half = RULES.half): Record
   // A low at the track's very first point is only where the reader began, unless the moment says it is the low.
   const lowKnown = m.Lo !== undefined || lo > 0;
   if (lowKnown && hi > lo) { out.climbed = track.hips[hi] - track.hips[lo]; out.climbedBodies = out.climbed / BODY; }
-  const at = t.map((x) => (Number.isFinite(x) ? curve(t, y, x, half) : null));
+  const at = t.map((x) => (Number.isFinite(x) ? curve(t, y, x, RULES.half) : null)), bend = t.map((x) => (Number.isFinite(x) ? curve(t, y, x, RULES.pushed) : null));
+  if (m.T1) for (const s of UP_AT) { const c = m.F && m.T1.t + s >= m.F.t ? null : curve(t, y, m.T1.t + s, RULES.pushed); if (c) out[upKey(s)] = 1 + c.a / G; }
   const last0 = Math.min(m.F?.t ?? Infinity, top.t + RULES.after);
   const fit = (a: number, b: number): number[] => within(a, Math.min(b, last0)).filter((i) => at[i] !== null);
   const climb = fit(t[lo], Math.max(t[hi], top.t));
@@ -621,15 +661,15 @@ export function wayMeasures(track: Track, m: Moments, half = RULES.half): Record
   const quick = climb.reduce((k, i) => (at[i]!.v > at[k]!.v ? i : k));
   out.rise = at[quick]!.v;
   // How hard the feet push: 1 + a/g, means over time.
-  const push = (i: number): number => 1 + at[i]!.a / G;
+  const push = (i: number): number => 1 + bend[i]!.a / G, bent = (list: number[]): number[] => list.filter((i) => bend[i] !== null);
   const mean = (list: number[]): number => list.reduce((s, i) => s + push(i), 0) / list.length;
-  const low = fit(m.B1 ? Math.min(m.B1.t, t[quick]) : t[lo], t[quick]);
+  const low = bent(fit(m.B1 ? Math.min(m.B1.t, t[quick]) : t[lo], t[quick]));
   if (low.length > 2) { out.pushLow = mean(low); out.pushLowMost = Math.max(...low.map(push)); }
   // Over the top: from the quickest rise to the quickest drop. The drop is only known if the way goes on past it.
   let drop = quick, ended = true;
   for (const i of fit(t[quick], last0)) { if (at[i]!.v < at[drop]!.v) drop = i; else if (at[i]!.v > at[drop]!.v + 0.3 && at[drop]!.v < 0) { ended = false; break; } }
   if (drop > quick && at[drop]!.v < 0) {
-    const over = fit(t[quick], t[drop]);
+    const over = bent(fit(t[quick], t[drop]));
     if (!ended || drop < t.length - 3) { out.topChange = at[quick]!.v - at[drop]!.v; out.topSeconds = t[drop] - t[quick]; out.topFree = out.topChange / G; }
     if (over.length > 2) { out.pushTop = mean(over); out.pushTopLeast = Math.min(...over.map(push)); }
     out.light = timeUnder(over.map((i) => t[i]), over.map(push), 0.5);
@@ -654,10 +694,10 @@ export const RIDE_WORDS: Record<string, { words: string; unit: string }> = {
   throughT1: { words: 'the same, at the highest nose', unit: 'm/s' },
   groundC0: { words: 'the board\'s speed over the ground, leaving the bottom', unit: 'm/s' },
   groundT1: { words: 'the same, at the highest nose', unit: 'm/s' },
-  feetLow: { words: 'what the feet really carry out of the bottom, on average', unit: 'body weights' },
+  feetLow: { words: 'what the feet carry in all directions together, out of the bottom, on average', unit: 'body weights' },
   feetLowMost: { words: 'the same, the most', unit: 'body weights' },
-  feetTop: { words: 'what the feet really carry over the top, on average', unit: 'body weights' },
-  feetLight: { words: 'how long that is under half the weight', unit: 's' },
+  feetTop: { words: 'what the feet carry in all directions together, over the top, on average', unit: 'body weights' },
+  feetLight: { words: 'how long that (all directions) is under half the weight', unit: 's' },
   legsDeep: { words: 'the legs, hips to feet, in the deepest crouch', unit: 'm' },
   legsUp: { words: 'the same, at their longest on the way up', unit: 'm' },
   legsT1: { words: 'the same, at the highest nose', unit: 'm' },

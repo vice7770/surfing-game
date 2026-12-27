@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { G, RULES, bestNose, FEET, bottomTops, curve, cutbacks, deckUp, hangs, legsOf, noseOf, noseRound, noseSeen, pumps, secondsToNext, standUp, timeUnder, wayMeasures, zigzag, type Row } from './timing-moments';
+import { G, RULES, bestNose, FEET, bottomTops, curve, cutbacks, deckUp, hangs, legsOf, noseOf, noseRound, noseSeen, pumps, secondsToNext, standUp, swings, timeUnder, wayMeasures, zigzag, type Row } from './timing-moments';
 
 /**
  * Made-up rides. `seen` is the nose's height, deg, with the board along the wave (so the beach sees just that angle); `round` its way from above, 0 along the wave, + toward the wave;
@@ -141,11 +141,26 @@ describe('the bottom turn and the turn at the top, in rides whose moments are kn
   });
 });
 
+describe('every turn as a tracker on the board counts it', () => {
+  it('counts turns with and without a climb: degrees, seconds, tilt, speed', () => {
+    const list = swings(made({ seconds: 6, round: line([0, -70], [1, -70], [1.8, 10], [3, 10], [3.5, -120], [4.5, -120], [5, -105], [6, -105]), tilt: line([0, 0], [1, 0], [1.4, 40], [1.8, 0], [3, 0], [3.2, -50], [3.5, 0]) }), -1);
+    expect(list.length).toBe(1);
+    const m = list[0].measures;
+    expect(m.lowDeg).toBeCloseTo(80, 1); expect(m.lowSec).toBeCloseTo(0.74, 1); expect(m.lowRoll).toBeCloseTo(40, 0); expect(m.lowLean).toBeCloseTo(40, 0); expect(m.lowSpeed).toBeCloseTo(5, 6);
+    expect(m.topDeg).toBeCloseTo(130, 1); expect(m.topSec).toBeCloseTo(0.5 * (124 / 130), 1); expect(m.topRoll).toBeCloseTo(50, 0); expect(m.topPitch).toBeCloseTo(0, 6);
+  });
+  it('has no seconds for a turn the ride\'s end cuts off, and no turn in a sway', () => {
+    const [cut] = swings(made({ seconds: 2, round: line([0, -70], [1, -70], [2, 20]) }), -1);
+    expect(cut.measures.lowDeg).toBeCloseTo(90, 0); expect(cut.measures.lowSec).toBeNull(); expect(cut.measures.topDeg).toBeNull();
+    expect(swings(made({ seconds: 5, round: (t) => -40 + 8 * Math.sin(3 * t) }), -1)).toEqual([]);
+  });
+});
+
 describe('the way of the body', () => {
   it('lays the right curve through a parabola, and refuses too few points or points on one side', () => {
     const t = Array.from({ length: 13 }, (_, i) => i / 60), y = t.map((x) => 1 + 2 * x - 4.905 * x * x), c = curve(t, y, 0.1, 0.1)!;
     expect(c.v).toBeCloseTo(2 - 9.81 * 0.1, 6); expect(c.a).toBeCloseTo(-9.81, 6); expect(c.sd).toBeLessThan(1e-6);
-    expect(curve(t, y, 0.1, 0.02)).toBeNull(); expect(curve(t, y, 0, 0.1)).toBeNull(); expect(curve([...t.slice(0, 5), Number.NaN], [...y.slice(0, 5), 9], 0.03, 0.1)!.a).toBeCloseTo(-9.81, 4);
+    expect(curve(t, y, 0.1, 0.02)).toBeNull(); expect(curve(t, y, 0, 0.1)).toBeNull(); expect(curve([...t, Number.NaN], [...y, 9], 0.1, 0.1)!.a).toBeCloseTo(-9.81, 6);
   });
 
   it('reads a body that flies: nothing on the feet, the change takes as long as gravity needs', () => {
@@ -153,8 +168,10 @@ describe('the way of the body', () => {
     const v0 = G * 0.3, h0 = 0.5 * G * 0.09, y = (t: number): number => (t < 1 ? 0 : t < 1.3 ? 0.5 * G * (t - 1) ** 2 : t < 1.9 ? h0 + v0 * (t - 1.3) - 0.5 * G * (t - 1.3) ** 2 : h0 + v0 * 0.6 - 0.5 * G * 0.36 + (v0 - G * 0.6) * (t - 1.9) + 0.5 * 3 * G * Math.min(0.2, t - 1.9) ** 2 + 3 * G * 0.2 * Math.max(0, t - 2.1));
     const t = Array.from({ length: 140 }, (_, i) => i / 60), hips = t.map(y), w = wayMeasures({ t, hips, head: hips.map((h) => h + 0.6) }, { Lo: { t: 1 }, T1: { t: 1.5 }, Hi: { t: 1.6 }, B1: { t: 1 } });
     // The push ends from one row to the next here, which no body does: the curve rounds that corner (2.94 m/s is 2.55).
-    expect(w.rise!).toBeGreaterThan(2.5); expect(w.pushTop!).toBeLessThan(0.2); expect(w.pushTopLeast!).toBeCloseTo(0, 2);
-    expect(w.topSeconds! / w.topFree!).toBeCloseTo(1, 0); expect(w.light!).toBeGreaterThan(0.5); expect(w.light!).toBeLessThan(0.62); expect(w.pushLow!).toBeGreaterThan(1.6);
+    expect(w.rise!).toBeGreaterThan(2.5); expect(w.pushTop!).toBeLessThan(0.25); expect(w.pushTopLeast!).toBeCloseTo(0, 2);
+    expect(w.topSeconds! / w.topFree!).toBeCloseTo(1, 0); expect(w.light!).toBeGreaterThan(0.45); expect(w.light!).toBeLessThan(0.62); expect(w.pushLow!).toBeGreaterThan(1.6);
+    // Tenth by tenth: 2 g more than the weight at 1.15 s, nothing in the middle of the flight.
+    expect(wayMeasures({ t, hips, head: hips }, { T1: { t: 1.3 } })['up-0.2']!).toBeGreaterThan(1.5); expect(w['up+0.1']!).toBeCloseTo(0, 1);
     // The same from every third picture, as a clip gives it.
     const few = t.filter((_, i) => i % 2 === 0), c = wayMeasures({ t: few, hips: few.map(y), head: few.map((x) => y(x) + 0.6) }, { Lo: { t: 1 }, T1: { t: 1.5 }, Hi: { t: 1.6 }, B1: { t: 1 } });
     expect(Math.abs(c.rise! - w.rise!)).toBeLessThan(0.1); expect(Math.abs(c.topSeconds! - w.topSeconds!)).toBeLessThan(0.04);
