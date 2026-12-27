@@ -400,7 +400,7 @@ The ride to build on is the turn found at +11 degrees with the clips' legs and t
 - **The search starts from that ride's own numbers,** twice, with two seeds. First only the numbers from 0.05 s before the highest nose on may change, then all of them a little.
 - **The turn is held:** nose 58 or more, 45 below within 0.35 s, push before the top 1.6 or more through the curve. **It counts as landed** if it holds these and stands 2 s by the strict measure.
 - A landing with a smaller nose is told as what it is, not as a landing of this turn. If only those come, what breaks the posture is told: which part or which limit, and when. Nothing is widened for it.
-- Then +36 degrees with the clips' legs and the rule lifted, one search as before. No more speed: the game's own low turn leaves the wall's foot with 8.8 m/s through the water, 9.1 at most.
+- Then +36 degrees with the clips' legs and the rule lifted, one search as before. No more speed: the game's own low turn leaves the wall's foot with 8.8 m/s through the water, 9.1 at most. (Corrected at 16:50 UTC by the coordinator: those two numbers came from the timing report's first run. Its stored table says 7.64 m/s at leaving the bottom, 6.36 to 8.72, and 4 to 6 m/s when the crest is 3.5 m behind the board again.)
 
 ### The turn at -14 degrees, landed the same way (order 26, step 3b; 27 December, 16:08 UTC, before the first ride of it; the coordinator's word)
 
@@ -418,3 +418,5 @@ With the rule lifted the -14 turn doesn't land either (one seed, 6,058 rides: 0.
 
 - Of each step the same is told as of the landings, against the same lines; the height is wished for, not asked.
 - **The question of how fast it gets worse** nearer to what the game gives (7.0 and 6.2 m/s; -25 degrees) is asked of the ride that lands at -14, or, if none does, of the last step that stands. Then that is said in the table.
+
+**Added at 16:50 UTC, the coordinator's word, before the first step was ridden:** real surfers are as light at the top (clip 53: 0.3 and -0.1 body weights at 0.2 and 0.3 s after the highest nose, clip 55: 0.1 and 0.0), and their legs lengthen after it, down after the board. So being light is allowed; 0.4 s without contact is not. Told of each step: how long the feet carry nothing, and the legs' length at the highest nose and 0.3 s later. Only if the legs are nearly straight at the highest nose, the wish that they are 0.1 m short of it there gets one try. The speed rows come in this order: 7.0, then 6.2 m/s.
