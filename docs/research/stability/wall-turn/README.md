@@ -739,6 +739,27 @@ Until here every found snap began with a speed, a way and a place set by hand. H
 - **E gives the first turns from a real entry that the feet make,** without any search. They come too low on the wall and too slowly for a snap, but the first one stays in front of the crest. E was left at the coordinator's word for F and G, whose surfers stand upright.
 - **From F and G none of the ninety is a turn.** In F the wave does the climbing (up to 4.3 body weights from the water on the body, 0.2 m/s from the feet in the last 0.3 s). In G the feet do it (4.5 m/s), but the crest is still faster toward the beach than the surfer at the top, and they go over it.
 
+**G's search: the first snap by the feet from a plain hand's entry, too low on the wall, not landed** (27 December, 20:26 UTC; 4,620 rides, all five bench readings, rule off):
+
+| | lines | clips | G, turn | G, landing |
+| --- | --: | --: | --: | --: |
+| highest nose, deg | 58 or more | 61 | 50 | 39 |
+| at this share of the wall | 0.75 or more | 0.44 to 0.97 | 0.36 | 0.29 |
+| 45 below after, s | 0.35 or less | 0.28 (0.40 in the older clips) | 0.33 | 0.33 |
+| push before the top, body weights | 1.6 or more | 1.59 | 1.55 | 1.26 |
+| push through the turn, body weights x s | told | - | 0.59 | 0.68 |
+| middle up, m/s | 2.2 or more | 2.96 | 2.5 | 2.4 |
+| leaves the bottom before the highest nose, s | told | 0.43 | 0.23 | 0.37 |
+| stands, s | 2 or more | - | 0.82 | 1.05 |
+| what ends it | | | posture, 0.82 s | balance has nothing left at the touchdown, 1.47 s |
+
+- **The feet make it.** Middle and chest are never in the water (0.07 and 0.13 m clear), the tail stays in it, and from the highest nose to 45 below the feet give 3.7 and 4.0 m/s toward the beach. From 0.35 s after the top on the surfer runs away from the crest and stays in front of it.
+- **It is low because the climb begins late,** 0.23 s before the highest nose: the body has done a third of its climb there (clips 0.62) and is highest 0.5 s later (clips 0.4).
+- **The snap needs three of the bench's five readings:** `swingAxis`, `bodyRead: 'board'` and one of `rollRead` and `ankleRead`. Without `swingAxis` it goes over the crest, without `bodyRead` it falls at 0.15 s; `bodyBank` isn't needed. The table is in LINE.md. In the game none of them is on.
+- **The rule for Compress let go:** the landing ride is the same ride with the rule on; the turn never comes 45 below with it.
+- **The hand-back of the body to the game at 1.05 s** isn't why the landing falls: with the numbers held up to 1 s longer it falls at the same moment.
+- **Waiting with the nose up** (36 rides, the numbers from just before the highest nose on 0.05 to 0.30 s later) costs no quickness and brings the nose to 54 degrees at 0.42 of the wall at best. **A slower, earlier way up** (30 rides) never turns: numbers this finely tuned can't simply be stretched.
+
 **The rule for the whole ride:** come up out of the low turn before the wall arrives, with the deck under 15 degrees at 4 to 5 m before the crest. The clips' surfers do it too (the coordinator's reading).
 
 A's two rides were overwritten by my own reading step: their figures are the log's, the turn's ticks are in `rides/real-A-turn.ticks.json`, the numbers of the body are gone. B, C and D stand in `rides/real.jsonl`, the jobs in `jobs/real-*.json`.
