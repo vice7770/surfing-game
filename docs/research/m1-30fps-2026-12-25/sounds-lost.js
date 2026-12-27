@@ -7,7 +7,7 @@ port.onmessage = (event) => {
   if (s) {
     const { roar, lipHitCount: lip, strokeHitCount: stroke } = s; let heard = false;
     C.answers += 1; C.lip += lip; C.stroke += stroke;
-    Object.defineProperty(s, 'roar', { configurable: true, enumerable: true, get() { if (!inside && !heard) { heard = true; C.heardAnswers += 1; C.lipHeard += lip; C.strokeHeard += stroke; } return roar; } });
+    Object.defineProperty(s, 'roar', { configurable: true, enumerable: true, get() { if (!inside && !heard) { heard = true; C.heardAnswers += 1; C.lipHeard += s.lipHitCount; C.strokeHeard += s.strokeHitCount; } return roar; } });
   }
   inside = true; try { old.call(port, event); } finally { inside = false; }
 };
