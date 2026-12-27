@@ -288,9 +288,10 @@ const refOf = (kind: Kind): string => KINDS.find((k) => k.kind === kind)!.ref;
 /** How near two readers' numbers have to be to count as one: so much, or so much of the greater. */
 const AGREE: Record<string, [number, number]> = { s: [0.06, 0.1], m: [0.3, 0.2], 'm/s': [1, 0.25], share: [0.15, 0.2], 'of the board': [0.15, 0], kg: [5, 0.25], m2: [0.5, 0.25] };
 
-function clipWay(points: readonly { t: number; hips?: XY | null; still?: XY | null }[], scale: (t: number) => number | null, factor: number, ref: number): Way | null {
-  const ok = points.filter((p) => p.hips && p.still && scale(p.t));
-  return ok.length < 3 ? null : { t: ok.map((p) => p.t * factor - ref), along: ok.map((p) => (p.hips![0] - p.still![0]) / scale(p.t)!), up: ok.map((p) => (p.still![1] - p.hips![1]) / scale(p.t)!) };
+/** The hips' way against the still thing. A reader leaves a side open (`[null, 325]`) where the still thing holds only the height, a shore line or the horizon: an open side is no place at the picture's edge. */
+export function clipWay(points: readonly { t: number; hips?: readonly (number | null)[] | null; still?: readonly (number | null)[] | null }[], scale: (t: number) => number | null, factor: number, ref: number): Way | null {
+  const known = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v), ok = points.filter((p) => p.hips && p.still && known(p.hips[1]) && known(p.still[1]) && scale(p.t));
+  return ok.length < 3 ? null : { t: ok.map((p) => p.t * factor - ref), along: ok.map((p) => (known(p.hips![0]) && known(p.still![0]) ? (p.hips![0] - p.still![0]) / scale(p.t)! : null)), up: ok.map((p) => ((p.still![1] as number) - (p.hips![1] as number)) / scale(p.t)!) };
 }
 /** The nose as the picture shows it, deg over the level, from tail to nose, going on without a jump. */
 function noseLine(points: readonly { t: number; tail?: XY | null; nose?: XY | null }[], factor: number, ref: number, left: boolean): XY[] {

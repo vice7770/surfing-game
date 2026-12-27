@@ -5,7 +5,7 @@ import { SplashFlight } from './splash-flight';
 import { kindTables, readWater } from './timing-kinds';
 import { noseTold } from './timing-clips';
 import { G } from './timing-moments';
-import { BODY, KINDS, LINES_AT, MEASURES, dropSpeed, examplesOf, gained, kindOf, likelyReal, linesOf, said, thaw, tied, upward, waterMeasures, type AnyClip, type WaterFile, type WaterRead } from './timing-water';
+import { BODY, KINDS, LINES_AT, MEASURES, clipWay, dropSpeed, speeds, examplesOf, gained, kindOf, likelyReal, linesOf, said, thaw, tied, upward, waterMeasures, type AnyClip, type WaterFile, type WaterRead } from './timing-water';
 import { thrownIn } from './timing-water-ours';
 
 const FOLDER = 'docs/research/timing', scale = [{ t: 0, pixels_a_metre: 400 }];
@@ -71,6 +71,15 @@ describe('the water of a move', () => {
     const u = upward(way)!;
     expect(u.out).toBeNull(); expect(u.push).toBeGreaterThan(1.3); expect(u.push).toBeLessThan(1.6); expect(u.rise).toBeGreaterThan(1.3); expect(u.rise).toBeLessThan(2.1); expect(u.error!).toBeGreaterThan(0); expect(u.error!).toBeLessThan(0.3);
     expect(upward({ ...way, up: way.up.map((y) => 5 * y) })!.out).toContain('camera'); expect(upward({ ...way, t: way.t.map((x) => x + 0.5) })!.out).toContain('hardly');
+  });
+  it('takes no speed along the wave from a line that holds only the height', () => {
+    const at = [0, 0.1, 0.2, 0.3], hips = at.map((t) => [600 - 200 * t, 300 - 100 * t] as [number, number]), one = (): number => 100;
+    const whole = clipWay(at.map((t, i) => ({ t, hips: hips[i], still: [1100, 320] })), one, 1, 0)!, line = clipWay(at.map((t, i) => ({ t, hips: hips[i], still: [null, 320] })), one, 1, 0)!;
+    expect(speeds(whole, 0, 0.3).along).toBeCloseTo(-2, 6); expect(speeds(whole, 0, 0.3).up).toBeCloseTo(1, 6);
+    expect(speeds(line, 0, 0.3).along).toBeNull(); expect(speeds(line, 0, 0.3).up).toBeCloseTo(1, 6);
+    // A point left wholly open is no point: the way goes on from the one before it to the one after it.
+    const open = clipWay(at.map((t, i) => ({ t, hips: hips[i], still: i === 1 ? [null, null] : [1100, 320] })), one, 1, 0)!;
+    expect(open.t).toEqual([0, 0.2, 0.3]); expect(speeds(open, 0, 0.3).along).toBeCloseTo(-2, 6);
   });
   it('doesn\'t time by the nose where the camera isn\'t at the side', () => {
     expect(noseTold('long lens from the beach, trees far behind the wave')).toBe(true); expect(noseTold('follow camera, a few metres behind and above the surfer')).toBe(false); expect(noseTold('drone; nose angles are as seen from above')).toBe(false);
