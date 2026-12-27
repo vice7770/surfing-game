@@ -19,7 +19,7 @@ import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { BONES } from '../scene/rig/humanoidBones';
-import { duckDrawnSwitch, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { duckDrawnSwitch, fallStartSwitch, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { NO_STROKE, NO_WHITE, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 
@@ -58,6 +58,12 @@ interface Spec {
   colour?: keyof typeof SUIT_COLORS;
   /** The far form where the game would draw it. */
   lod?: boolean;
+  /** The camera keeps the height it has at the first moment and shows 2.8 m of it, most of it below: how far a body drops. */
+  still?: boolean;
+  /** A line across each moment, at a height, m (null: none): where a body in free fall would be. */
+  lines?: (number | null)[];
+  /** The page's `?fallStart` for this strip alone (`old`: without). */
+  fallStart?: 'slow' | 'old';
   title?: string;
 }
 
@@ -179,7 +185,7 @@ const camera = new Vector3();
 
 export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas: HTMLCanvasElement, status: HTMLElement): Promise<void> {
   // The owner's address: the new surfer, three flows, the clips' movements and the human back (`PhysicalMode`); the new fall and the duck-dive's trailing leg by the page's switches.
-  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search), duckDrawnSwitch(window.location.search), fallUpSwitch(), fallBodySwitch());
+  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search), duckDrawnSwitch(window.location.search), fallStartSwitch(window.location.search), fallUpSwitch(), fallBodySwitch());
   await waitForFabric();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -218,6 +224,9 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     sheet.height = height * spec.views.length;
     const pen = sheet.getContext('2d')!;
     const actor = await load(spec);
+    const falls = RIG_SWITCHES.fallStart;
+    if (spec.fallStart) RIG_SWITCHES.fallStart = spec.fallStart === 'slow' ? 'slow' : undefined;
+    let kept: number | undefined;
     scene.add(actor.stands);
     if (actor.board) scene.add(actor.board);
     const beach = spec.ride === 'walk';
@@ -241,6 +250,7 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
       actor.stands.updateMatrixWorld(true);
       const middle = joint(BONES.hips).lerp(joint(BONES.head), 0.3).add(joint(BONES.foot.left).lerp(joint(BONES.foot.right), 0.5).sub(joint(BONES.hips)).multiplyScalar(0.25));
       layWater(actor, middle);
+      if (spec.still) middle.y = kept ??= middle.y - 0.5;
       sun.position.copy(middle).addScaledVector(sky.sunDirection, 20);
       sun.target.position.copy(middle);
       for (const [row, view] of spec.views.entries()) {
@@ -257,7 +267,7 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
           const seen = middle.clone().project(own);
           own.setViewOffset(1512, 850, ((seen.x + 1) / 2) * 1512 - width / 2, ((1 - seen.y) / 2) * 850 - height / 2, width, height);
         } else {
-          const { round, height: up, distance, tall } = SIDES[view];
+          const { round, height: up, distance } = SIDES[view], tall = spec.still ? 2.8 : SIDES[view].tall;
           const bearing = actor.heading + (actor.chest * round * Math.PI) / 180;
           eye.fov = (2 * Math.atan(tall / 2 / distance) * 180) / Math.PI;
           eye.aspect = width / height;
@@ -270,6 +280,11 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
         renderer.info.reset();
         renderer.render(scene, shot);
         pen.drawImage(canvas, column * width, row * height);
+        const line = spec.lines?.[column] ?? Number.NaN;
+        if (Number.isFinite(line)) {
+          pen.fillStyle = '#ff5a36';
+          pen.fillRect(column * width, (row + (1 - middle.clone().setY(line).project(shot).y) / 2) * height, width, 2);
+        }
         own?.clearViewOffset();
         pen.fillStyle = 'rgba(13,17,23,0.6)';
         pen.fillRect(column * width, row * height, width, 22);
@@ -281,6 +296,7 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     scene.remove(actor.stands);
     if (actor.board) scene.remove(actor.board);
     actor.surfer.resetOcean();
+    RIG_SWITCHES.fallStart = falls;
     return sheet;
   };
   /** Several strips under one another, each under its `title`. */

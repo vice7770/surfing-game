@@ -315,6 +315,67 @@ The tests of the drawing, the fall and the way back were also run with `backShap
 | The head's jump (`fallenHead`) | 8.8 m/s, under 1.5 | The pose before the smoothing, as the surfer lies down; drawn with the smoothing, as in the game, it is not there |
 | The knee in a top turn (`stanceMotion`), pop-up crouched (`bodyFilm`), the clips' row turned (`bodyMoves.rig`) | 170 degrees, under 166 | The round back alone |
 
+## The start of a fall: `?fallStart=slow`
+
+27 December, from fe9f12668 (the owner's game). The question: as the feet leave the board, the drawn surfer drops into a heap on it within 0.15 s, far faster than a body can fall. **The body in the water falls rightly; only the drawing pulls it down.** The switch is off by default and changes the drawn body alone.
+
+**Measured** on 64 falls, step by step: 42 on Medium (two seas) and 22 on Big (two seas), 52 tipped off, 12 in white water. No nose dive came up, so nothing here speaks for that kind. Every part of the body is set beside free fall from the speed it had as the feet left. Centimetres lower than free fall, the middle one [the worst tenth] after 0.1, 0.2 and 0.3 s; "over" is lower by more than 5 cm at any of the three.
+
+| | 0.1 s | 0.2 s | 0.3 s | Over |
+| --- | --- | --- | --- | --- |
+| The physics' body, its centre | 0 [4] | -8 [1] | -33 [-8] | |
+| The physics' head | 0 [6] | -7 [10] | -36 [13] | 20 of 64 |
+| **Drawn head, today**, tipped off | 15 [28] | 29 [46] | 19 [48] | 50 of 52 |
+| in white water | 13 [42] | 27 [58] | 34 [51] | 8 of 12 |
+| all | 14 [30] | 27 [53] | 19 [51] | **58 of 64** |
+| **Drawn head, new**, tipped off | 0 [2] | -4 [8] | -16 [5] | 12 of 52 |
+| in white water | -1 [2] | -2 [11] | -12 [9] | 3 of 12 |
+| all | 0 [2] | -4 [9] | -16 [6] | **15 of 64** |
+
+The physics' head may beat free fall: a body that goes over head first swings it down. The drawn chest is over in 45 falls today and 7 new, the hips in 33 and 5.
+
+**The cause, in two parts.**
+
+1. Riding, the drawn body stands off the physics' one, because its shape is the clips' and its weight is over the feet: the head 0.33 m higher in the middle, 0.6 m in the worst tenth. Fallen, it is drawn on the physics' body. `BodyInertia` takes that step out with a half-life of 0.05 s, so it pulls the surfer down 0.3 m in 0.15 to 0.2 s.
+2. As the feet leave, the smoothing goes over from the board's frame to the world's, and it left the board's own turn out. A board that turns away at 5 to 10 rad/s under a surfer who hardly moves threw the drawn surfer round the other way at that speed.
+
+| The same falls, one thing changed | Falls over |
+| --- | --- |
+| Today | 58 of 64 |
+| With the switch | 15 |
+| With the switch, but today's pace put back | 57 |
+| The slower pace alone (0.3 s), the board's turn left out | 14, but one head 71 cm too low after 0.1 s; with both, 6 cm at most |
+| The board's turn alone, at today's pace | 56 |
+| Taken from the physics (51 of the falls, 47 over): the muscles; each part's own speed; the second half of the step of the fall; the deck; the water | 40, 50, 46, 47, 46: none is the cause |
+
+**The cure** (`FALL_START` in `bodyInertia.ts`, `boardSpin.ts`): what is left of the riding shape goes at a half-life of 0.45 s, the board's turn is counted in, and the three points of the trunk are no longer blended a second time before the bones are (`PointInertia`; blended in 0.05 s they made the pose run after them at 10 rad/s).
+
+**The lines set beforehand.**
+
+| Line | Result |
+| --- | --- |
+| No drawn head more than 5 cm lower than free fall in the first 0.3 s | **Not met in 15 of 64**, by up to 37 cm (today 58, up to 89 cm). In 10 of them the physics' own head comes down as fast, within 5 cm. The other five: 11, 13, 17, 32 and 37 cm |
+| The ride the same to the last digit, and everything with the switch off | Met: all 64 rides and falls and every drawn picture up to the fall with the switch on, and every picture of the falls too with it off |
+| Head under water, second dunks, lying on the board, climbs that roll over | The same to the last digit, as the physics is untouched (50 falls: head under 2.05 s, lying after 3.85 s, 3 of 53 climbs roll over) |
+| No bone faster than today's worst in the first half second | Met: 17 rad/s in the middle, 49 the worst; today 18 and 49 |
+| Jumps: a joint's step beyond its own motion between two pictures, seen from the hips | Fewer: the hands jump over 10 cm in 1 fall (today 4), the feet in 12 (17), the head in 3 (5); the head's largest step in a fall 1.5 cm in the middle (6.0) |
+| Through the board in the first 0.6 s | As today: a shin in most falls (47 of 64, 0.15 s), never the trunk |
+
+**What it costs the picture.** The drawn body stays off the physics' one for longer: its head is 0.57 m away after 0.2 s and 0.44 m after 0.5 s, where it was 0.12 and 0.10 m. The splash and the push of the water come from the physics' body, so they can be that far from the drawn one. A longer half-life (0.6 s, tried on the form before the last) left 12 falls over and once drew the trunk through the board.
+
+**Price:** drawing a picture while falling takes 120 millionths of a second with the switch and 118 without. A step of the physics is the same.
+
+**Tests** (the drawing, the fall, the way back, the films' bodies, the game's page: 66 files). With the switch off all 1019 pass, two more are expected to fail, as before. With it forced on everywhere 58 fail:
+
+| What fails | Why |
+| --- | --- |
+| 50 in `bodyMoves.rig`, `trunkInto`, `trunkMass`, `turnBody` | They check after each test that no switch is left on. With the cure forced on inside the two smoothers instead, all 50 pass |
+| 3 of the switch's own | They compare on with off, and off is forced on |
+| 4 of `fallReflexes` (arms or knees in place after 0.53 and 0.60 s, limit 0.5; two shapes 28 and 37 cm from their place, limits 25 and 30) | The drawn reflexes come in slower too. With `fallBody=muscles`, which is in the owner's game, they rest and the parts do it |
+| 1 of `getUp.rig`: a hand jumps 14 cm between two pictures, limit 10, 0.37 s after being thrown off while getting up | **Left.** Why is not traced. The first pictures after the feet leave are calmer than today's. In the 64 falls the largest is 17 cm, in one fall; today 13 cm, and four falls over 10 |
+
+**Seen:** the surf film's own fall in the running game on High, filmed twice through the film's camera. The two rides fall in the same step. Today the surfer is a heap on the deck after 0.1 s and gone through the board after 0.2 s; with the switch they sink with the board, tip forward and slide off its tail, and are under after 0.5 s in both. The feet still go through the board as they do so. In the table that fall is replayed on the bench and is 0.55 m off the filmed one. Whether it looks right in play is for the owner to say.
+
 ## The tools
 
 In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone through again with any switch in about 2 s.
@@ -339,7 +400,10 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `through.ts`, `lag.ts` | The board in the drawn and in the physics' trunk; where the drawn body is beside the physics', and why |
 | `climbon.ts` (`trunk.ts`) | At the board and climbing on: a hand by its own head, the board in the trunk, the drawn trunk off the physics'. `renderPoint` gives the parts: once the board takes the surfer, the swimmer's own stay behind |
 | `splash.ts` | The water the body throws up, how fast body and board go, and where the drops are against the water |
-| `drawbits.ts` | Ride and drawing of every recorded fall as two numbers, to compare two versions to the bit |
+| `drawbits.ts` | Ride and drawing of every recorded fall as two numbers, and the two as they stand before the fall, to compare two versions to the bit |
+| `startRecord.ts`, `startSea.ts` | Small recordings, one surfer a file, with the steep wall and without a version of their own: what `falls.ts` reads since 27 December beside the older ones |
+| `startTrace.ts`, `startSteps.ts` | The start of a fall step by step, the physics' body beside the drawn one, with one thing taken away on request |
+| `startLines.ts` | The table of the start of a fall: every part beside free fall from its own speed, by kind of fall |
 | `cost.ts` | What a step costs, part by part, and a picture's drawing |
 | `bits.ts` | The quick stability rides on beside off, to the last character |
 

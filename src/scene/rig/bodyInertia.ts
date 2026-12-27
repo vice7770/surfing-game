@@ -1,4 +1,5 @@
 import { Bone, Quaternion, Vector3, type Object3D } from 'three';
+import { BoardSpin } from './boardSpin';
 import { BONES, type Side } from './humanoidBones';
 import { LatePicture, jumped, shorten } from './latePicture';
 import { POINT, type RiderVisualState } from './riderVisualState';
@@ -17,6 +18,15 @@ export const INERTIA_HALF_LIFE = 0.05;
  */
 export const INERTIA_TURN = 6;
 export const INERTIA_TRAVEL = 2;
+const PACE = { halfLife: INERTIA_HALF_LIFE, turn: INERTIA_TURN, travel: INERTIA_TRAVEL };
+/**
+ * `?fallStart=slow`: the same in the first `for` s after the feet left the board. Riding, the drawn body stands off the physics' (its shape is the clips',
+ * its weight over the feet: the head about 0.3 m over the physics' one, up to 0.6 m); fallen it is drawn on it. Taken out at the pace above, the
+ * drawn head came down 0.14 m lower than in free fall in the first 0.1 s and 0.27 m in 0.2 s: the surfer dropped into a heap. At this pace the drawn
+ * body falls on from how it rode; its head is still 0.4 m off the physics' one after 0.5 s, where it was 0.1 m
+ * (docs/research/fall-body-2026-12-24, "The start of a fall").
+ */
+export const FALL_START = { for: 0.3, halfLife: 0.45, turn: 2, travel: 0.7 };
 /**
  * A bone leaving the path its motion predicts faster than this, rad/s (0.1 rad
  * in a 60 Hz frame: the Compress hand's arm kicked 0.2 rad in a frame), has
@@ -183,6 +193,10 @@ export class BodyInertia {
    * 0.6 s after a fall and climbing back on, the thighs round in their sockets, the shins round on the knees.
    */
   private jointed = false;
+  /** `?fallStart=slow`: when the feet left the board, s, and whether the next picture is the first to show how the fallen body moves. */
+  private fellAt = -Infinity;
+  private leaving = false;
+  private readonly spin = new BoardSpin();
   /** Just started over: the next frame only learns how the pose moves (a jump is measured against that motion). */
   private learning = false;
 
@@ -233,6 +247,7 @@ export class BodyInertia {
     // The body leaving the board (or climbing back on): what was drawn carries over into the other frame.
     if (!fresh && this.jointed && !fallen) this.changeJoints(false);
     if (!fresh && fallen !== this.fallen) this.changeFrame(state, fallen);
+    if (dt > 0) this.spin.turned(state.boardQuaternion, this.boardWas.quaternion, dt);
     this.boardWas.position.copy(state.boardPosition);
     this.boardWas.quaternion.copy(state.boardQuaternion);
     this.fallen = fallen;
@@ -276,7 +291,12 @@ export class BodyInertia {
     const spreads = clips ? Math.max(1, Math.round(JUMP_SPREAD / 60 / dt)) : JUMP_SPREAD;
     // How far off its path a bone, and the hips, may be before they have jumped.
     const least = clips ? Math.max(dt, BRIEF) : dt;
-    const base = (2 * LN2) / INERTIA_HALF_LIFE;
+    if (switched) this.fellAt = state.phase === 'fallen' && RIG_SWITCHES.fallStart === 'slow' ? state.clock : -Infinity;
+    const pace = state.clock - this.fellAt < FALL_START.for ? FALL_START : PACE;
+    // The picture after the feet left: what was drawn goes on at its own speed against the fallen body's, which only now shows.
+    const leaves = this.leaving && !switched && !brief;
+    if (switched || leaves) this.leaving = switched && pace === FALL_START;
+    const base = (2 * LN2) / pace.halfLife;
     // A late picture, landing and standing: how late, s. What the pose did in the pictures not seen is no jump, and what is left of one began
     // among them, `ago`. Over so long a time the pose's rate is a mean: it is learned from the next picture.
     const late = clips && (state.phase === 'landing' || state.phase === 'standing') ? lateBy : 0;
@@ -308,22 +328,22 @@ export class BodyInertia {
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
       // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
       const unseen = late > 0 && off <= INERTIA_TURN * missed;
-      if (!own && !(gettingUp && track.leg) && !unseen && (switched || continuing || second || (!after && off > JUMP_TURN * least))) {
+      if (!own && !(gettingUp && track.leg) && !unseen && (switched || leaves || continuing || second || (!after && off > JUMP_TURN * least))) {
         // The drawn bone carries on from where it was: the offset takes the jump. A jump breaks the pose, not its
         // motion: the rig's pose keeps the rate it had (this frame's rate is the jump itself).
-        goalRate.copy(track.goalRate);
+        if (!leaves || goalRate.length() > JUMP_TURN) goalRate.copy(track.goalRate);
         const onward = fromVector(scratchV2.copy(track.drawnRate).multiplyScalar(dt - ago), scratchQ).multiply(track.drawn);
         toVector(onward.multiply(scratchQ2.copy(target).invert()), track.offset);
         if (together && !track.joint) this.wayRound(track);
         if (late > 0) shorten(track.offset, INERTIA_TURN * missed, off);
         track.offsetRate.copy(track.drawnRate).sub(goalRate);
-        track.decay = Math.min(base, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
+        track.decay = Math.min(base, (Math.E * pace.turn) / Math.max(1e-6, track.offset.length()));
         if (!continuing) track.spread = 1;
       } else {
         decay(track.offset, track.offsetRate, track.decay || base, dt - begun);
         // As on time: a new phase sets the pace of what is left anew.
         if (begun > 0) {
-          track.decay = Math.min(base, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
+          track.decay = Math.min(base, (Math.E * pace.turn) / Math.max(1e-6, track.offset.length()));
           decay(track.offset, track.offsetRate, track.decay, begun);
         }
       }
@@ -342,12 +362,12 @@ export class BodyInertia {
     const after = this.hipsSpread > 0;
     const continuing = after && this.hipsSpread <= spreads && goalRate.distanceTo(this.hipsGoalRate) > JUMP_TRAVEL;
     if (!brief) this.hipsSpread = continuing ? this.hipsSpread + 1 : 0;
-    if (!own && !gettingUp && (switched || continuing || (!after && off > JUMP_TRAVEL * least))) {
-      goalRate.copy(this.hipsGoalRate);
+    if (!own && !gettingUp && (switched || leaves || continuing || (!after && off > JUMP_TRAVEL * least))) {
+      if (!leaves) goalRate.copy(this.hipsGoalRate);
       this.hipsOffset.copy(this.hipsDrawn).addScaledVector(this.hipsDrawnRate, dt - ago).sub(goal);
       if (late > 0) shorten(this.hipsOffset, INERTIA_TRAVEL * missed, off);
       this.hipsOffsetRate.copy(this.hipsDrawnRate).sub(goalRate);
-      this.hipsDecay = Math.min(base, (Math.E * INERTIA_TRAVEL) / Math.max(1e-6, this.hipsOffset.length()));
+      this.hipsDecay = Math.min(base, (Math.E * pace.travel) / Math.max(1e-6, this.hipsOffset.length()));
       if (!continuing) this.hipsSpread = 1;
     } else {
       decay(this.hipsOffset, this.hipsOffsetRate, this.hipsDecay || base, dt);
@@ -414,7 +434,7 @@ export class BodyInertia {
    * Moves the tracks from the board's frame into the world's (`toWorld`), by the
    * board as it was when they were drawn (it may turn by 40 degrees a picture
    * under a surfer who falls), or back, onto the board as it is now; with its
-   * motion (its turn left out).
+   * motion (its turn left out, except by `?fallStart=slow` as the feet leave: at 5 to 10 rad/s under a surfer who hardly moved, it threw the drawn body round).
    */
   private changeFrame(state: RiderVisualState, toWorld: boolean): void {
     const position = toWorld ? this.boardWas.position : state.boardPosition;
@@ -428,6 +448,11 @@ export class BodyInertia {
     for (const place of [this.hipsGoal, this.hipsDrawn, this.hipsGoalMark, this.hipsDrawnMark]) {
       if (toWorld) place.applyQuaternion(board).add(position);
       else place.sub(position).applyQuaternion(boardInverse);
+    }
+    if (toWorld && state.phase === 'fallen' && RIG_SWITCHES.fallStart === 'slow') {
+      // What rode on a turning board turned with it, and went round with it.
+      for (const track of this.tracks) for (const rate of [track.goalRate, track.drawnRate]) rate.add(this.spin.rate);
+      for (const [place, rate] of [[this.hipsGoal, this.hipsGoalRate], [this.hipsDrawn, this.hipsDrawnRate]]) this.spin.carry(place, position, rate, board);
     }
     for (const rate of [this.hipsGoalRate, this.hipsDrawnRate]) {
       if (toWorld) rate.applyQuaternion(board).add(state.boardVelocity);
@@ -480,6 +505,8 @@ export class BodyInertia {
   /** Draws the rig's pose as it is; the next frame learns its motion. */
   private start(hips: Vector3): void {
     this.learning = true;
+    this.fellAt = -Infinity;
+    this.leaving = false;
     for (const track of this.tracks) {
       for (const of of [track.goal, track.drawn, track.goalMark, track.drawnMark]) of.copy(track.target);
       track.goalRate.set(0, 0, 0);

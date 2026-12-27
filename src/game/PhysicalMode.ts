@@ -35,7 +35,7 @@ import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../w
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -2747,6 +2747,8 @@ export class PhysicalMode {
     RIG_SWITCHES.backShape = backShapeSwitch(gameSearch(), DEV_TOOLS).backShape;
     // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
     RIG_SWITCHES.duckDrawn = duckDrawnSwitch(gameSearch(), DEV_TOOLS).duckDrawn;
+    // `?fallStart=slow`: as the feet leave the board the drawn body falls on from how it rode (drawn only; every rider this page draws).
+    RIG_SWITCHES.fallStart = fallStartSwitch(gameSearch(), DEV_TOOLS).fallStart;
     RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;

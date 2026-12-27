@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import { BoardSpin } from './boardSpin';
 import { LatePicture, jumped, shorten } from './latePicture';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES } from './stanceBlend';
@@ -89,6 +90,7 @@ export class PointInertia {
   private readonly pelvis = new Vector3();
   /** The board as it was in the picture before. */
   private readonly boardWas = { position: new Vector3(), quaternion: new Quaternion() };
+  private readonly spin = new BoardSpin();
   private readonly pictures = new LatePicture();
 
   reset(): void {
@@ -103,11 +105,14 @@ export class PointInertia {
     const { boardVelocity } = state;
     const position = toWorld ? this.boardWas.position : state.boardPosition;
     const quaternion = toWorld ? this.boardWas.quaternion : state.boardQuaternion;
+    const spun = toWorld && state.phase === 'fallen' && RIG_SWITCHES.fallStart === 'slow';
     for (const track of this.tracks) {
       for (const place of [track.goal, track.drawn]) {
         if (toWorld) place.applyQuaternion(quaternion).add(position);
         else place.sub(position).applyQuaternion(inverse);
       }
+      // What stood on a turning board went round with it.
+      if (spun) for (const [place, rate] of [[track.goal, track.goalRate], [track.drawn, track.drawnRate]]) this.spin.carry(place, position, rate, quaternion);
       for (const rate of [track.goalRate, track.drawnRate]) {
         if (toWorld) rate.applyQuaternion(quaternion).add(boardVelocity);
         else rate.sub(boardVelocity).applyQuaternion(inverse);
@@ -131,6 +136,7 @@ export class PointInertia {
     // The body leaving the board (or climbing back on): what was drawn carries over into the other frame, moving on
     // with the board's motion, so the fall blends like any other switch.
     if (!fresh && fallen !== this.fallen) this.changeFrame(state, fallen);
+    if (dt > 0) this.spin.turned(state.boardQuaternion, this.boardWas.quaternion, dt);
     this.boardWas.position.copy(state.boardPosition);
     this.boardWas.quaternion.copy(state.boardQuaternion);
     const climbedOn = this.fallen && !fallen;
@@ -202,6 +208,14 @@ export class PointInertia {
       const planted = switched && (state.phase === 'landing' || climbedOn) && (i === POINT.leftFoot || i === POINT.rightFoot);
       if (planted) {
         goalRate.set(0, 0, 0);
+        track.offset.set(0, 0, 0);
+        track.offsetRate.set(0, 0, 0);
+        track.decay = 0;
+        track.spread = 0;
+      } else if (switched && state.phase === 'fallen' && i <= POINT.head && RIG_SWITCHES.fallStart === 'slow') {
+        // `?fallStart=slow`: the trunk's points are taken where they are, and the bones' smoothing alone carries the trunk on. Blended here as well,
+        // in 0.05 s, the rig's pose ran after them at 10 rad/s and took the drawn body with it.
+        goalRate.copy(track.goalRate);
         track.offset.set(0, 0, 0);
         track.offsetRate.set(0, 0, 0);
         track.decay = 0;

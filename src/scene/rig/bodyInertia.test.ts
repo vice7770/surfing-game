@@ -5,7 +5,7 @@ import { BONES } from './humanoidBones';
 import { HumanoidRig } from './HumanoidRig';
 import { posturePoints } from './posturePoints';
 import { createRiderVisualState, type RiderVisualState } from './riderVisualState';
-import { RIG_SWITCHES, turnOverSwitch } from './stanceBlend';
+import { RIG_SWITCHES, fallStartSwitch, turnOverSwitch } from './stanceBlend';
 import { createTestHumanoid } from './testHumanoid';
 
 const STEP = 1 / 60;
@@ -312,6 +312,90 @@ describe('the body inertia', () => {
       expect(turnOverSwitch('?turnOver=together')).toEqual({ turnOver: 'together' });
       expect(turnOverSwitch('?surfers=new&turnOver=old')).toEqual({});
       expect(turnOverSwitch('?surfers=new', false)).toEqual({});
+    });
+  });
+
+  describe('the feet leaving the board (`?fallStart=slow`)', () => {
+    /**
+     * A surfer rides at 8 m/s, drawn 0.15 m over the physics' body and upright where that leans over by 40 degrees; then the feet leave and the body falls freely.
+     * The most the drawn head is lower than one that falls from its own speed in the first 0.3 s, and how far it still is from the physics' body's 1.5 s later, m.
+     */
+    const falls = (pictures: number) => {
+      const { bones } = createTestHumanoid();
+      const inertia = new BodyInertia(bones);
+      const hips = bones.get(BONES.hips)!, head = bones.get(BONES.head)!, over = new Vector3(1, 0, 0), dt = 1 / pictures, left = 20 * dt;
+      const pose = (fallen: boolean, t: number) => {
+        for (const each of bones.values()) each.quaternion.identity();
+        const since = t - left;
+        hips.position.set(0, fallen ? 0.85 - 4.905 * since * since : 1, 8 * t);
+        if (fallen) hips.quaternion.setFromAxisAngle(over, 0.7);
+        hips.updateMatrixWorld(true);
+        return head.getWorldPosition(new Vector3());
+      };
+      let low = -Infinity, still = 0, from = 0;
+      for (let i = 0; i <= 20 + 1.5 * pictures; i += 1) {
+        const t = i * dt, fallen = i > 20, goal = pose(fallen, t), state = posture('standing', new Vector3(0, 0, 8 * t), t);
+        state.boardVelocity.set(0, 0, 8);
+        if (fallen) state.phase = 'fallen';
+        inertia.apply(state);
+        hips.updateMatrixWorld(true);
+        const now = head.getWorldPosition(new Vector3());
+        if (i === 20) from = now.y;
+        const since = t - left;
+        if (fallen && since < 0.3 + 1e-6) low = Math.max(low, from - 4.905 * since * since - now.y);
+        still = now.distanceTo(goal);
+      }
+      return { low, still };
+    };
+
+    it('lets the drawn body fall on from how it rode, at 60 and at 30 pictures a second, and has it on the physics\' body after 1.5 s', () => {
+      expect(falls(60).low).toBeGreaterThan(0.25);
+      RIG_SWITCHES.fallStart = 'slow';
+      try {
+        for (const pictures of [60, 30]) {
+          const { low, still } = falls(pictures);
+          expect(low, `${pictures}`).toBeLessThan(0.05);
+          expect(still, `${pictures}`).toBeLessThan(0.05);
+        }
+      } finally {
+        RIG_SWITCHES.fallStart = undefined;
+      }
+    });
+
+    it('leaves a surfer who hardly moves where they are drawn as the board turns away under them', () => {
+      // The board rolls at 6 rad/s under a body that stands still, then loses it: how far a hand or foot is drawn from its place after that, m.
+      const furthest = () => {
+        const { bones } = createTestHumanoid(), inertia = new BodyInertia(bones), hips = bones.get(BONES.hips)!, ends = [BONES.head, BONES.hand.left, BONES.foot.right].map((name) => bones.get(name)!);
+        const places = () => ends.map((bone) => bone.getWorldPosition(new Vector3()));
+        let far = 0;
+        for (let i = 0; i < 50; i += 1) {
+          const state = posture('standing', new Vector3(), i * STEP);
+          state.boardQuaternion.setFromAxisAngle(new Vector3(0, 0, 1), 6 * i * STEP);
+          if (i > 20) state.phase = 'fallen';
+          for (const each of bones.values()) each.quaternion.identity();
+          hips.position.set(0, 1, 0);
+          hips.updateMatrixWorld(true);
+          const still = places();
+          inertia.apply(state);
+          hips.updateMatrixWorld(true);
+          if (i > 20) far = Math.max(far, ...places().map((place, j) => place.distanceTo(still[j])));
+        }
+        return far;
+      };
+      expect(furthest()).toBeGreaterThan(0.1);
+      RIG_SWITCHES.fallStart = 'slow';
+      try {
+        expect(furthest()).toBeLessThan(0.02);
+      } finally {
+        RIG_SWITCHES.fallStart = undefined;
+      }
+    });
+
+    it('is asked for by its one value', () => {
+      expect(fallStartSwitch('?fallStart=slow')).toEqual({ fallStart: 'slow' });
+      expect(fallStartSwitch('?fallStart=SLOW')).toEqual({ fallStart: 'slow' });
+      expect(fallStartSwitch('?fallStart=slow', false)).toEqual({});
+      for (const search of ['', '?fallStart', '?fallStart=on', '?fallStart=old']) expect(fallStartSwitch(search), search).toEqual({});
     });
   });
 });

@@ -123,6 +123,30 @@ describe('the point inertia', () => {
     }
   });
 
+  it('with `?fallStart=slow`, leaves a surfer who hardly moves where they are as the board turns away under them', () => {
+    // The board rolls at 6 rad/s under a body that stands still, then loses it: how far a point is drawn from its place after that, m.
+    const furthest = () => {
+      const inertia = new PointInertia();
+      let far = 0;
+      for (let i = 0; i < 50; i += 1) {
+        const state = riding(0, i * STEP);
+        state.boardQuaternion.setFromAxisAngle(new Vector3(0, 0, 1), 6 * i * STEP);
+        if (i > 20) state.phase = 'fallen';
+        const place = state.points.map((point) => point.clone());
+        inertia.apply(state);
+        if (i > 20) far = Math.max(far, ...state.points.map((point, j) => point.distanceTo(place[j])));
+      }
+      return far;
+    };
+    expect(furthest()).toBeGreaterThan(0.1);
+    RIG_SWITCHES.fallStart = 'slow';
+    try {
+      expect(furthest()).toBeLessThan(0.02);
+    } finally {
+      RIG_SWITCHES.fallStart = undefined;
+    }
+  });
+
   it('starts over where a switch would carry the body across the sea (a retry from the water)', () => {
     const inertia = new PointInertia();
     let clock = 0;

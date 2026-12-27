@@ -1,6 +1,6 @@
 /** The drawn body of a session without a page: the game's own skeleton posed step by step as the page poses it (`PhysicalMode`), so the drawing can be measured beside the physics. Env: BODY=old and BACK=old, without the clips' movements and the round back. */
 import { readFileSync } from 'node:fs';
-import { type Bone, Vector3 } from 'three';
+import { type Bone, Quaternion, Vector3 } from 'three';
 import { readGlbSkeleton } from '../../../../src/scene/rig/glbSkeleton';
 import { BONES } from '../../../../src/scene/rig/humanoidBones';
 import { PosedBody } from '../../../../src/scene/rig/posedBody';
@@ -18,13 +18,14 @@ export type Drawing = Record<keyof typeof NAMES | 'top', number[]>;
 
 export class DrawnSurfer {
   readonly bones: Map<string, Bone>;
+  readonly turn = new Quaternion();
   readonly state = createRiderVisualState();
   private readonly body: PosedBody;
   private readonly motion = new RiderMotion();
   private readonly rider = new Float64Array(RIDER_SNAPSHOT.length);
   private readonly top?: Bone;
   constructor(private readonly session: Any, options: Any = {}) {
-    RIG_SWITCHES.fallUp ??= options.fallUp; RIG_SWITCHES.fallBody = options.fallBody; RIG_SWITCHES.backShape = options.backShape ?? (process.env.BACK === 'old' ? undefined : 'human');
+    RIG_SWITCHES.fallUp ??= options.fallUp; RIG_SWITCHES.fallBody = options.fallBody; RIG_SWITCHES.fallStart = options.fallStart; RIG_SWITCHES.backShape = options.backShape ?? (process.env.BACK === 'old' ? undefined : 'human');
     this.bones = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer).bones;
     this.body = new PosedBody(this.bones, { inertia: process.env.INERTIA !== 'off' });
     this.top = [...this.bones.values()].find((b) => /HeadTop|Head_end|HeadEnd/i.test(b.name));

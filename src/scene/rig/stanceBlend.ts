@@ -52,11 +52,13 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
  * - `duckDrawn: 'trail'` (`?duckDrawn=trail`): the player's duck-dive drawn as a surfer does it, the free leg trailing, the palms on the
  *   rails (`diveTrail.ts`), where the drawing had pointed each limb at the physics' loose points. Drawn only.
+ * - `fallStart: 'slow'` (`?fallStart=slow`): as the feet leave the board the drawn body falls on from how it rode and comes onto the physics' body over about a
+ *   second (`BodyInertia`'s `FALL_START`), not pulled down onto it in 0.15 s. Drawn only; every surfer this page draws.
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
+export interface RigSwitches { fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -85,6 +87,10 @@ export function backShapeSwitch(search: string, enabled = true): Pick<RigSwitche
 /** `?duckDrawn=trail` from a page's address (`RIG_SWITCHES.duckDrawn`; its `old` is `PhysicalMode`'s own); `enabled` false (the dev tools off), none. */
 export function duckDrawnSwitch(search: string, enabled = true): Pick<RigSwitches, 'duckDrawn'> {
   return enabled && new URLSearchParams(search).get('duckDrawn')?.trim().toLowerCase() === 'trail' ? { duckDrawn: 'trail' } : {};
+}
+/** `?fallStart=slow` from a page's address (`RIG_SWITCHES.fallStart`); `enabled` false (the dev tools off), none. */
+export function fallStartSwitch(search: string, enabled = true): Pick<RigSwitches, 'fallStart'> {
+  return enabled && new URLSearchParams(search).get('fallStart')?.trim().toLowerCase() === 'slow' ? { fallStart: 'slow' } : {};
 }
 /** `?turnOver=together`, or `?surfers=new` without `?turnOver=old` (`RIG_SWITCHES.turnOver`); `enabled` false (the dev tools off), none. */
 export function turnOverSwitch(search: string, enabled = true): Pick<RigSwitches, 'turnOver'> {

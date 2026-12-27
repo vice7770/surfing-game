@@ -48,7 +48,8 @@ export class LipPieces implements LipParcelSource {
 
 export class LipFile {
   private readonly fd: number;
-  constructor(path: string) { this.fd = openSync(path, 'w'); }
+  /** `on`: the file is there already and goes on. */
+  constructor(path: string, on = false) { this.fd = openSync(path, on ? 'a' : 'w'); }
   frame(rows: number[]): void { writeSync(this.fd, new Uint8Array(new Float64Array([rows.length, ...rows]).buffer)); }
   close(): void { closeSync(this.fd); }
 }
