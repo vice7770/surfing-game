@@ -21,6 +21,7 @@ import { STEEP_SLOTS, STEEP_SLOT_FLOATS, emptyLane } from '../../../../src/wave/
 import { RIDER_KEYS } from '../../../../src/dev/faceRide';
 import { pack, type Packed } from './carry';
 import { Keeper } from './seaKeep';
+import { ALSO } from './wholeRide';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -30,7 +31,7 @@ export interface Who { name: string; swell: string; seed: number; wave: number; 
 function run(): void {
   const E = process.env, STEP = 1 / 60, began = Date.now(), minutes = (): string => ((Date.now() - began) / 60000).toFixed(1), swell = E.SWELL ?? 'big', seed = Number(E.SEED ?? 1), which = Number(E.WAVE ?? 1), HAND = /^f-([\d.]+)-(\d+)-([abcde])>([\d.]+)-([rl])(-?\d+)$/.exec(E.HAND!)!, SOON = Number(HAND[1]), LOW = -Number(HAND[2]), LEGS = HAND[3], AGAIN = Number(HAND[4]), DEEP = HAND[5] === 'l', TO = Number(HAND[6]), AFTER = Number(E.AFTER ?? 8.4), FOR = Number(E.FOR ?? 5.9), push = E.PUSH === '1', way = -1;
   (globalThis as Any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
-  const config = { ...surfZoneConfigFor(physicalSettingsFor('canyon', { swell, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any), seed, true), compute: 'cpu' } as Any, later = config.cueLater === 'on', options: Any = {}; for (const k of [...RIDER_KEYS, 'swing', 'fallBody', 'fallUp', 'climbWater', 'slowStand']) if (config[k] !== undefined) options[k] = config[k];
+  const config = { ...surfZoneConfigFor(physicalSettingsFor('canyon', { swell, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any), seed, true), compute: 'cpu' } as Any, later = config.cueLater === 'on', options: Any = {}; for (const k of [...RIDER_KEYS, ...ALSO]) if (config[k] !== undefined) options[k] = config[k];
   const sim = new SurfZoneSimulation(config), physical = PhysicalSurfWater.forSimulation(sim, undefined, 1), water: SurfWater = push ? physical : { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o) => physical.setSampleTime(o) } as SurfWater;
   const focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180, sample = createWaterSample(), G = 9.81;
   let session: RideSession | undefined, gauge: WaveFrameGauge, placed = 0, sprinting = false, seenBehind = false, popped: number | undefined, stand: number | undefined, seen: number | null = null, trimmed = false, waves = 0, last = -Infinity, done = false, again = false, fell: number | null = null, cause: string | null = null;

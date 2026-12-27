@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 import { LIMIT, options, wave as given } from '../../../../scripts/vertical-turn-plan';
 import { judgeOf, type Row } from '../../../../scripts/vertical-turn-free';
 import { FaceRide, FACE_STEP as STEP, type FaceSpec } from '../../../../src/dev/faceRide';
+import { RideSession } from '../../../../src/physics/RideSession';
 import { driveBody, valueAt, type BodyPlan, type Part } from '../../../../src/dev/bodyPlan';
 import { keep, putBack, type Kept } from '../../../../src/dev/keepRide';
 import { SteepWave } from '../../../../src/dev/steepWave';
@@ -69,11 +70,14 @@ export interface Enter { tick: number; z?: number[]; q?: number;
   /** From that tick on the surfer reads deck and body on the board itself (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead: 'board'`, `bodyBank: 'hip'`: the bench's readings that all found snaps are ridden with), for one who came with the game's own (`who`). */
   reads?: 1 }
 /** Order 28: the surfer who came from the usual start by a hand (`chainKeep.ts`; `WHO=<its file>`), for a ride whose line says `who`. */
-let comer: Who | undefined;
+/** `ready`: a surfer like them, for their classes (`carry.ts`). */
+let comer: Who | undefined, ready: RideSession | undefined;
+/** What the game's own surfer is built with beside the bench's (`RIDER_KEYS`): falling, swimming, climbing on. */
+export const ALSO = ['swing', 'fallBody', 'fallUp', 'climbWater', 'slowStand'];
 export const comerOf = (): Who => (comer ??= JSON.parse(readFileSync(process.env.WHO!, 'utf8')) as Who);
 /** They take the place of the surfer the bench puts on the wall, where and as they were in the sea, before the first step. What the hand gave goes on until `after`; from then on the stick is left alone and R2 held, where the body's numbers say nothing else. */
 function comesIn(run: FaceRide, after: number): void {
-  const w = comerOf(), face = run.face as Any; face.x0 = 0; face.z0 = 0; (run as Any).session = unpack(w.surfer, { water: run.water, physical: run.water, shape: run.session.board.shape as object }, [run.session]);
+  const w = comerOf(), face = run.face as Any; face.x0 = 0; face.z0 = 0; ready ??= new RideSession({ ...options, fallBody: 'muscles' } as Any); (run as Any).session = unpack(w.surfer, { water: run.water, physical: run.water, shape: run.session.board.shape as object }, [ready]);
   (run.drive as Any).next = (t: number): Any => { const n = Math.round(t / STEP), h = w.held[Math.min(n, w.held.length) - 1]; return { paddle: false, sprint: false, popUp: false, steer: n > after ? 0 : h.steer, ...(n <= after && h.crouch ? { crouch: 1 } : {}), ...(n > after || h.compress ? { compress: 1 } : {}) }; };
 }
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {

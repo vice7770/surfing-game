@@ -651,6 +651,45 @@ The owner on the film of `fast1`: "the game needs to map real physics like gravi
 
 **The legs.** The column "body from the feet" is the plain distance, which also grows when the body goes back along the deck. Square to the deck: `r2` 0.54 m at the lowest point, 0.57 at 0.2 s before the highest nose, 0.70 at it, longest 0.80 at 0.50 s after it; `fast1` 0.54, 0.67, 0.76, longest 0.81 at 0.13 s. Real legs are longest 0.17 to 0.24 s BEFORE the highest nose (five turns).
 
+## More speed, other ways and longer legs (27 December, order 26, steps 3 and 3b)
+
+All on the bench: the kept piece of Big 1, wave 7, the numbers alone (no table), a computer moves the body. Speed, way and place at the wall's foot are **set by hand** here, posture and muscles are `r2`'s. One search a row, seed 700 where nothing else is said, so "not found" is not "impossible". Way: 0 along the wave, + toward it, - toward the beach. Rule: the game's own limit for Compress let go (`projectionCatch`, no faster than 0.59 m/s), as it is in the game (on) or lifted on the bench from the foot on (off). Push: the body's middle through a curve, mean of 0.4 to 0.2 s before the highest nose, in body weights.
+
+| Line in `rides/into.jsonl` | m/s | way, deg | legs | rule | lowest point to top, s | push before the top | middle up, m/s | nose, deg | share of the wall | 45 below, s | on the feet, top to 45 below | stands, s |
+| --- | --: | --: | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| the lines | | | | | 0.9 or less | 1.6 or more | 2.2 or more | 58 or more | 0.75 or more | 0.35 or less | told only | 2 or more |
+| 3, `e11-turn` | 7.9 | +11 | `r2` | on | 0.50 | 1.81 | 3.8 | 42 | 0.54 | - | 0.21 | 0.67 (capture) |
+| 4, `e11-lands` | 7.9 | +11 | `r2` | on | 0.43 | 1.60 | 3.8 | 40 | 0.53 | - | 0.38 | 0.73 (capture) |
+| 5, `e11c-turn` | 7.9 | +11 | clips | on | 0.35 | 1.57 | 1.7 | 64 | 0.64 | 0.28 | 0.67 | 0.77 (posture) |
+| 6, `e11c-lands` | 7.9 | +11 | clips | on | 0.40 | 1.46 | 1.7 | 64 | 0.62 | 0.25 | 0.99 | 0.72 (posture) |
+| 7, `e11cf-turn` | 7.9 | +11 | clips | off | 0.45 | 1.75 | 2.2 | 61 | 0.65 | 0.33 | 1.07 | 0.82 (posture) |
+| 8, `e11cf-lands` | 7.9 | +11 | clips | off | 0.40 | 1.65 | 1.9 | 49 | 0.53 | 0.3 | 1.23 | 2.17 |
+| 17, `land0-stands` | 7.9 | +11 | clips | off | 0.45 | 1.75 | 2.2 | 62 | 0.65 | 0.33 | 1.12 | 2.3 |
+| 18, `land1-stands` | 7.9 | +11 | clips | off | 0.47 | 1.72 | 2.1 | 59 | 0.64 | 0.32 | 1.04 | 2.3 |
+| 9, `eown-turn` | 4.6 | -34 | `r2` | on | 0.60 | 1.51 | 2.3 | 61 | 0.76 | 0.33 | 0.28 | 0.55 (posture) |
+| 10, `eown-lands` | 4.6 | -34 | `r2` | on | 0.60 | 1.46 | 2.2 | 60 | 0.74 | 0.35 | 0.33 | 2.32 |
+| 11, `eownc-turn` | 4.6 | -34 | clips | on | 0.58 | 1.47 | 2.4 | 56 | 0.77 | 0.35 | 0.31 | 0.57 (posture) |
+| 12, `eownc-lands` | 4.6 | -34 | clips | on | 0.58 | 1.46 | 2.4 | 60 | 0.79 | 0.42 | 0.39 | 0.88 (capture) |
+| 13, `eowncf-turn` | 4.6 | -34 | clips | off | 0.52 | 1.45 | 2.2 | 62 | 0.74 | 0.33 | 0.37 | 0.55 (posture) |
+| 14, `eowncf-lands` | 4.6 | -34 | clips | off | 0.52 | 1.36 | 2.0 | 61 | 0.73 | 0.8 | 0.87 | 2.3 |
+| 15, `em14c-turn` | 7.9 | -14 | clips | on | 0.62 | 1.77 | 2.8 | 61 | 0.77 | 0.37 | 0.45 | 0.58 (posture) |
+| 16, `em14c-lands` | 7.9 | -14 | clips | on | 0.62 | 1.69 | 2.4 | 65 | 0.73 | 0.55 | 0.57 | 1.07 (posture) |
+| 19, `mon1-stands` | 7.9 | -14 | clips | on | 0.63 | 1.77 | 2.6 | 61 | 0.76 | 0.37 | 0.63 | 0.82 (flight) |
+| 20, `moff1-stands` | 7.9 | -14 | clips | off | 0.63 | 1.70 | 2.7 | 61 | 0.82 | 0.37 | 0.47 | 0.73 (posture) |
+| 21, `mon2-stands` | 7.9 | -14 | clips | on | 0.62 | 1.72 | 2.3 | 69 | 0.71 | 0.5 | 0.64 | 2.33 |
+| 22, `mon3-stands` | 7.9 | -14 | clips | on | 0.62 | 1.74 | 2.6 | 72 | 0.81 | 0.58 | 0.56 | 2.33 |
+| 23, `walk1-stands` | 7.9 | +6 | clips | off | 0.43 | 1.58 | 1.6 | 67 | 0.62 | - | 0.03 | 1.2 (over the crest) |
+
+`e11` to `em14c`: a grid of places, then 1,500 rides for the turn and 2,000 for the landing. The turn row and the landing row of a pair are two states of one search. `land0` (seed 5) is a small trial of 200 rides that landed; `land1` the full search. The `mon` rides go on from `em14c`: `mon2` (seed 1900) without the wish that the legs stay folded after the top and with one for weight on the feet; `mon3` from `mon2` with quickness and height counted four times.
+
+- **No ride keeps all the lines.** The nearest are `eown-lands` (`r2`'s own slow entry, rule on: it misses the push with 1.46 and the height by 0.01) and `land0` and `land1` (+11 degrees, rule off: they miss the height with 0.65 and 0.64, `land1` also the rise by 0.1 m/s). At -14 degrees no landing keeps the turn's quickness (0.50 and 0.58 s).
+- **More speed alone does nothing.** `r2`'s turn with 1, 2 and 3 m/s more on the way up its start had: push 1.14, 1.17, 1.04 (`r2` 1.33), rise 2.0 to 2.2 m/s, standing 0.5 to 0.7 s. The legs and the way have to change with it.
+- **The push comes from the speed that runs into the bend of the wall**, not from the legs' own pace: with the clips' legs at +11 and -14 degrees 1.6 to 1.8, with the rule on and off nearly alike.
+- **The legs' rule holds little.** The same numbers with the rule on and off: the middle rises 0.2 to 0.4 m/s quicker without it, the push gains 0 to 0.1. The coordinator's guess before the rides was 0.7 to 1.0 m/s. The legs then lengthen at 0.75 to 1.13 m/s, not at the 2.5 they could; without `legPace=feet` as well nothing more happens. But +11 only lands with the rule off (the same numbers fall at 0.53 s with it on), and `mon2` only with it on (0.47 s without).
+- **At -14 degrees surfer and board come apart.** `mon1` and `moff1` carry nothing for almost half a second; the game lets go after 0.4 s without contact (`MAX_FLIGHT`). Their legs are 0.65 to 0.67 m long at the highest nose, so they are not at their end. With weight wished for the feet stay on (`mon2`), and then the turn is slower.
+- **The landings are narrow.** Five degrees off `land0`'s way (`walk1`) the same numbers fall after 0.33 s, and 600 rides more don't bring the turn back (no 45 below).
+- **Left out at the coordinator's word:** 7.0 and 6.2 m/s, -25 and +36 degrees, a second seed at +11. The next section is about a real ride's own entry.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
