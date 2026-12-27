@@ -5,7 +5,7 @@
   "size": [1080, 1920],
   "factor": null,
   "speed": {"claim": "slowed", "why": "one turn takes about 8 clip seconds and the spray hangs; 24 new pictures a second; no still thing, so no free fall could be measured and no factor is given", "drops": []},
-  "camera": "long lens from the channel or beach side, close, a little above the surfer; pans and tilts with him; no cut seen at 0.25 s steps",
+  "camera": "long lens from the channel or beach side, close, a little above the surfer; pans and tilts with the surfer; no cut seen at 0.25 s steps",
   "cuts": [],
   "between": [{"from": "start", "to": "the climb", "seconds": 3.5, "what": "low drive, clip seconds"}, {"from": "end of the turn (11.0)", "to": "clip end", "seconds": 3.6, "what": "deep low ride ahead of the foam, clip seconds"}],
   "moves": [

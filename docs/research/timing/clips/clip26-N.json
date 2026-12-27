@@ -4,10 +4,10 @@
   "size": [1080, 1920],
   "factor": null,
   "speed": {"claim": "slowed", "why": "weak evidence, factor not found: one new picture every 1/24 s, the one followable drop moves only about 16 source px in 2 pictures at about 360 px a metre (under 1 m/s), and one turn takes about 9 clip seconds. No free fall could be followed over 6 pictures", "drops": []},
-  "camera": "close long lens from the channel or beach side, near the surfer's height, pans and tilts with her; no still thing in the picture",
+  "camera": "close long lens from the channel or beach side, near the surfer's height, pans and tilts with the surfer; no still thing in the picture",
   "cuts": [],
   "between": [],
-  "ordinary": {"t": [1.0, 2.0], "height": 0.3, "from": "tail", "words": "low white wake under the feet as she goes along in a deep crouch"},
+  "ordinary": {"t": [1.0, 2.0], "height": 0.3, "from": "tail", "words": "low white wake under the feet as the surfer goes along in a deep crouch"},
   "moves": [
     { "move": "cutback",
       "ride": 1,

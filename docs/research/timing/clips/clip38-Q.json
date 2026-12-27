@@ -28,11 +28,11 @@
     { "move": "fall",
       "ride": 1,
       "side": "back to the wave",
-      "words": "low crouch in her own spray, the lens floods, next clear view she is in the water reaching forward, board not seen",
+      "words": "low crouch in the surfer's own spray, the lens floods, next clear view the surfer is in the water reaching forward, board not seen",
       "moments": {"F": {"t": 26.7, "err": 8}},
       "why_not": {},
       "track": [],
-      "water": {"words": "all the picture is spray; before it the turn's wall came up over her", "moments": {"A0": {"t": 26.45, "err": 2}, "A2": null, "A5": null}, "why_not": {"A2": "lens covered", "A5": "lens covered"}, "sheet": [{"t": 26.5, "height": 1.6, "length": null, "closed": 0.8, "top": "above head"}], "leaves": [], "drops": [], "surfer": [], "scale": [], "left_on_the_wave": "not seen"} }
+      "water": {"words": "all the picture is spray; before it the turn's wall came up over the surfer", "moments": {"A0": {"t": 26.45, "err": 2}, "A2": null, "A5": null}, "why_not": {"A2": "lens covered", "A5": "lens covered"}, "sheet": [{"t": 26.5, "height": 1.6, "length": null, "closed": 0.8, "top": "above head"}], "leaves": [], "drops": [], "surfer": [], "scale": [], "left_on_the_wave": "not seen"} }
   ],
   "list": [
     {"move": "trim", "from": 23.8, "to": 24.75, "nose": null, "nose_t": null, "water": "wake only", "words": "low under the lip"},

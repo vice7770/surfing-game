@@ -15,7 +15,7 @@
       "moments": {"P0": {"t": 3.3, "err": 3}, "P1": {"t": 3.38, "err": 2}, "P2": {"t": 3.68, "err": 2}, "P3": {"t": 3.82, "err": 3}, "P4": {"t": 3.95, "err": 3}, "P5": {"t": 4.13, "err": 3}, "P6": {"t": 4.28, "err": 3}, "P7": {"t": 4.38, "err": 4}, "P8": {"t": 4.88, "err": 4}, "B0": null},
       "why_not": {"B0": "no clear first turn: low trim"},
       "track": [{"t": 3.38, "hips": [599, 466], "head": [599, 459], "nose": null, "tail": null, "still": null, "line": {"what": "crest of the white wave behind (by eye, +-15 px)", "y": 450}, "scale": 55}, {"t": 3.71, "hips": [588, 468], "head": [587, 439], "nose": [588, 488], "tail": null, "still": null, "line": {"what": "crest of the white wave behind (by eye, +-15 px)", "y": 445}, "scale": 55}, {"t": 4.04, "hips": [578, 444], "head": [568, 459], "nose": [578, 488], "tail": null, "still": null, "line": {"what": "crest of the white wave behind (by eye, +-15 px)", "y": 440}, "scale": 55}, {"t": 4.38, "hips": [557, 462], "head": [545, 437], "nose": [574, 494], "tail": null, "still": null, "line": {"what": "crest of the white wave behind (by eye, +-15 px)", "y": 435}, "scale": 55}],
-      "water": {"words": "all the white round him is the broken wave; nothing the board throws can be told from it", "moments": {"A0": null, "A1": null, "A2": null, "A3": null, "A4": null, "A5": null, "A6": null}, "why_not": {"A0": "inside the white water"}, "sheet": [], "leaves": [], "drops": [], "surfer": [{"t": 3.38, "hips": [599, 466], "tail": null, "nose": null, "still": null}, {"t": 3.71, "hips": [588, 468], "tail": null, "nose": [588, 488], "still": null}, {"t": 4.04, "hips": [578, 444], "tail": null, "nose": [578, 488], "still": null}, {"t": 4.38, "hips": [557, 462], "tail": null, "nose": [574, 494], "still": null}], "scale": [{"t": 4.38, "pixels_a_metre": 55, "from": "crouched surfer about 1.1 m"}], "left_on_the_wave": null} },
+      "water": {"words": "all the white round the surfer is the broken wave; nothing the board throws can be told from it", "moments": {"A0": null, "A1": null, "A2": null, "A3": null, "A4": null, "A5": null, "A6": null}, "why_not": {"A0": "inside the white water"}, "sheet": [], "leaves": [], "drops": [], "surfer": [{"t": 3.38, "hips": [599, 466], "tail": null, "nose": null, "still": null}, {"t": 3.71, "hips": [588, 468], "tail": null, "nose": [588, 488], "still": null}, {"t": 4.04, "hips": [578, 444], "tail": null, "nose": [578, 488], "still": null}, {"t": 4.38, "hips": [557, 462], "tail": null, "nose": [574, 494], "still": null}], "scale": [{"t": 4.38, "pixels_a_metre": 55, "from": "crouched surfer about 1.1 m"}], "left_on_the_wave": null} },
     { "move": "cutback",
       "ride": 1,
       "side": "back to the wave",
@@ -27,9 +27,9 @@
   ],
   "list": [
     {"move": "stand-up", "from": 3.3, "to": 4.38, "nose": null, "nose_t": null, "water": "white water all round, not the board's", "words": "stands up from lying"},
-    {"move": "trim", "from": 4.4, "to": 7.4, "nose": null, "nose_t": null, "water": "white wave behind, above his head", "words": "waits low in front of the white water"},
+    {"move": "trim", "from": 4.4, "to": 7.4, "nose": null, "nose_t": null, "water": "white wave behind, above the surfer's head", "words": "waits low in front of the white water"},
     {"move": "pump", "from": 9.0, "to": 9.4, "nose": null, "nose_t": null, "water": "board wake, below knee", "words": "stroke: D 9.2, U 9.4"},
     {"move": "pump", "from": 9.4, "to": 10.8, "nose": null, "nose_t": null, "water": "below knee", "words": "D 10.0, U 10.8"},
     {"move": "pump", "from": 10.8, "to": 11.9, "nose": null, "nose_t": null, "water": "small spray, knee", "words": "D 11.6"},
-    {"move": "cutback", "from": 12.1, "to": 14.15, "nose": 22, "nose_t": 13.5, "water": "spray above his head at 13.0", "words": "turns back and returns"}
+    {"move": "cutback", "from": 12.1, "to": 14.15, "nose": 22, "nose_t": 13.5, "water": "spray above the surfer's head at 13.0", "words": "turns back and returns"}
   ] }
