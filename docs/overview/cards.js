@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T14:04:03+00:00',
+  updated: '2026-12-27T14:11:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,11 +25,13 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'you', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Set aside at your word on 27 December (“skip the snap for now”). Everything is saved. The quickest snap found so far turns the nose 120 degrees in its quickest quarter second, seen from the beach, and points 45 degrees down 0.32 seconds after it began. In the film you saw it was 81 degrees, in your clip 117. The surfer still falls 0.9 seconds after the top; a slower one, 90 degrees, stays up for 2 seconds. The computer moves the body itself; nobody can do it with a controller yet.',
-      next: 'When you take it up again: first the landing, then how early or late a player may press, then the way to the steep wall, which so far works on one wave of eight. A film of the quickest one is made and waits until you ask for it.',
-      need: 'Yes or no in the chat: shall the work on the snap go on now? You set it aside for the evening of 26 December.' },
+      now: 'Goes on since 14:11 on 27 December, at your yes. The film you saw shows the quickest snap so far: the nose turns 120 degrees in its quickest quarter second, seen from the beach. In the film you called too slow it was 81, in your clip 117. After it your surfer still falls, 0.9 seconds after the top. The likely reason: at the top the body leans less far out than the board, so the last push of the feet throws them apart. That is worked on first. The computer moves the body itself; nobody can do it with a controller yet.',
+      next: 'A film of a quick snap that lands, or what stands in the way. Then how early or late a player may press. Then the way to the steep wall, which so far works on one wave of eight.',
+      crew: [
+        { does: 'Teaches the quick snap to land', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
 
     { id: 'mist', area: 'Waves', state: 'done', agents: 0,
       title: 'Three small repairs of the picture',
