@@ -396,6 +396,11 @@ export class ShallowWaterSolver {
     return rate > 0 ? this.courant / rate : Infinity;
   }
 
+  /** In how many equal parts the water takes a step of `dt`, on the CPU or a device: as many as `maxStableStep` asks for. */
+  stepParts(dt: number): number {
+    return cflSubsteps(dt, this.maxStableStep());
+  }
+
   /** The currents the bodies' pushes replaced since `keepCurrents`, push by push (`beforePush`); undefined: nobody keeps them. */
   private replaced?: { cells: number[]; qx: number[]; qz: number[] };
 
@@ -481,7 +486,7 @@ export class ShallowWaterSolver {
   step(dt: number): void {
     if (!(dt > 0) || !Number.isFinite(dt)) return;
     this.markAllWater();
-    const substeps = cflSubsteps(dt, this.maxStableStep());
+    const substeps = this.stepParts(dt);
     const sub = dt / substeps;
     for (let s = 0; s < substeps; s += 1) {
       this.advance(sub);
