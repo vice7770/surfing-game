@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T14:32:37+00:00',
+  updated: '2026-12-27T14:32:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -132,14 +132,13 @@ window.LINEUP = {
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       result: 'In your game since 06:05 on 26 December, at your yes. After a fall your surfer comes up head first and turns to the board, with a body that has muscles in place of one that only hangs. Over 31 test falls the head is under water for 4.0 seconds in the middle, before 5.6; 24 falls are better, 4 worse. In a hard turn 1.6 seconds in place of 3.5, in white water 6.1 in place of 8.5, held under by the next wave 11.6 in place of 9.5. The weak point: in 8 of the 31 your surfer goes under a second time, before in 4, because they climb on while the board is still deep. The hands that jumped in a fall right after standing up are cured with it. Everything was tested again on the exact version: riding is the same to the last digit. Later come swimming and climbing on in one movement, together with the living body.' },
 
-    { id: 'move-times', area: 'Movement', state: 'now', agents: 3, title: 'The seconds between the moves: your clips beside our game',
+    { id: 'move-times', area: 'Movement', state: 'now', agents: 2, title: 'The seconds between the moves: your clips beside our game',
       what: 'For every move in your clips, the moments are timed picture by picture: when the low turn begins, the lowest point, the way up, the top, the nose down, the landing, and what lies between one move and the next. Then the same moments in our game. It becomes a fixed test beside the balance: how many seconds, how fast up the wave, how hard the push.',
-      now: 'Started at 14:15 on 27 December, at your order. Clips 52 and 55 are timed picture by picture: five turns. Clips 53, 54 and 56 are being read. Beside the clips stands a study with sensors on real boards: 2,060 low turns, each with the turn that follows it. The tool that reads our surfer by the same rules works on stored rides since 14:29.',
+      now: 'Started at 14:15 on 27 December, at your order. Clips 52, 55 and 56 are timed picture by picture: six turns. Clips 53 and 54 are being read. Beside the clips stands a study with sensors on real boards: 2,060 low turns, each with the turn that follows it. The tool that reads our surfer by the same rules works on stored rides since 14:29.',
       next: 'One table for every move, the real surfer’s seconds beside ours: standing up, low turn, way up, turn at the top, landing, cutback, pump. It runs with one command and becomes a base like the balance report, so every change of the riding is judged by it too.',
       crew: [
         { does: 'Builds the tool that times our surfer', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Times the moves in clips 53 and 54', model: 'Sonnet', effort: 'default' },
-        { does: 'Times the moves in clip 56', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'fall-start', area: 'Movement', state: 'now', agents: 1, title: 'The first moment of a fall',
       what: 'When a fall begins, your surfer drops into a heap on the board and sinks through it, instead of falling like a person.',
