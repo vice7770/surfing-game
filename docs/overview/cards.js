@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T21:18:41+00:00',
+  updated: '2026-12-27T21:27:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -95,8 +95,8 @@ window.LINEUP = {
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Your yes of 27 December. The living body is joined with today’s game and looked at on all five new surfers: getting up, paddling, falling and climbing back on look right. Now it rides today’s steeper waves beside today’s surfer. Seven of eight seas are counted, and all 50 lines hold. On big waves 666 of 2,000 tries are still riding after five seconds, 551 with today’s surfer. On medium waves it is the same as today (281 and 274 of 1,360): more surfers stand up, and of those who stand a few more fall.',
-      next: 'The last sea, the stability report and all tests. If it holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'Your yes of 27 December. The living body has passed its count: beside today’s surfer on the same eight seas, all 50 lines hold. It stands up more often (51 of 100 starts on big waves, 39 today; 43 of 88 on medium waves, 36 today), and more tries are still riding after five seconds: 666 of 2,000 on big waves (551 today), 364 of 1,760 on medium waves (337 today). It is looked at on all five new surfers: getting up, paddling, falling and climbing back on look right.',
+      next: 'The stability report, the time map, what the second reader finds in the code, then all tests once. If that holds, it goes into your game without another question; if not, you get the numbers. One small fault goes in with it and gets its own repair afterwards: when a wave has turned the board over, the thighs go through it under water for up to a third of a second. Then come the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Counts the rides of the living body beside today’s surfer', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads its code with fresh eyes before it goes in', model: 'Opus 5.6', effort: 'xhigh' },
