@@ -440,7 +440,7 @@ Three shares decide where this holds. None is fitted to a clip:
 - The ride. The law reads the hull once more, for the splash alone. Ten rides on Big waves, sea 1, 4984 steps, are the same in every number.
 - The order of the moves. In the stored snaps, all on Big waves, the turn at the top throws more in `land0`, `land1`, `mon2`, `eown` and in the snap with much push of sea 2 by one law, with no number changed between them. `fast1`, whose board leaves the water, throws nothing in the turn itself.
 - The momentum. At most 0.53 of the hull's push in the turn at the top; the cap is the push.
-- The ordinary ride. 100 rides, 50 on Big and 50 on Medium, sea 1 (ridden before the sheet of its own): the kilos of whole rides change by −6 to +8 %, the height they are thrown to by −7 to +2 %. The low turn of the stored snaps: 9.28 to 9.05 kg, 0.39 to 0.38 m.
+- The ordinary ride. 30 rides on Big and 20 on Medium waves, sea 1, with the final law: the kilos of whole rides change by −3 to +8 %, the height they are thrown to by −6 to 0 %. Of the single moves two miss 10 %, both on Medium and one example each: a cutback with 11 % more kilos, and a turn at the top with 33 % more kilos, thrown 12 % lower.
 
 | Turn at the top | kg | first water, s from the highest nose | height after 0.3 s, m | highest, m | leaves at, of the board from the tail |
 | --- | --- | --- | --- | --- | --- |
@@ -454,9 +454,45 @@ Three shares decide where this holds. None is fitted to a clip:
 **What misses its line**
 
 - **The driven board.** A board led along clip 53's and 54's motion on a 60° wall was to give the clips' water within the readers' error. The clips tell neither the water's rise, the push, the tilt nor the trim, so 72 mixtures of them were tried. Clip 53's far still point is gone in 8 of its 15 pictures, and its last camera way is held there. The best has 9 of 16 numbers within the error, and so has the best with today's law. Times and speeds fit; the height is about half (1.2 and 1.3 m), and 0.14 and 0.26 of it is closed after 0.3 s instead of 0.5 to 0.8.
-- **Our snaps' water stays about half as high as the clips'.** The cause is mostly the motion: at our highest nose the tail's bottom is only 14 to 33° to its path, so a third of the push at most becomes spray, and the push in that window is about 0.11 body weights for a second. The law was not bent to hide that. A better snap throws more by the same law, as sea 2's shows.
+- **Our snaps' water stays about half as high as the clips'.** The cause is mostly the motion: at our highest nose the tail's bottom is only 14 to 33° to its path, so little of the push becomes spray. The push itself is there: from 0.05 s before `land0`'s highest nose to 0.40 s after it the water presses on the bottom with 0.67 body weights on the mean, which is 0.30 body weights × seconds (220 N s); `land1` 0.56 on the mean, 0.25 body weights × seconds. At 45° to its path the same bottom would throw about 18 kg with that, and it throws 5. The law was not bent to hide that. A better snap throws more by the same law, as sea 2's shows.
 
-**Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only. The price on the picture: not measured yet.
+**Where the water is lost between the law and the picture** (27 December, counted on the bench from 0.35 s before the highest nose to 0.60 s after it; `gturn` is the snap with much push of sea 2)
+
+| Station | `land0`, today → new | `gturn`, today → new |
+| --- | --- | --- |
+| thrown by the law, kg | 12.5 → 16.5 | 9.9 → 14.0 |
+| lost at the births (160 a step, 8192 places) | none | none |
+| over the wave's surface 0.1 s after leaving: way up, turn | 38, 47 % → 36, 35 % | 56, 32 % → 50, 21 % |
+| over the water 0.3 s after the highest nose, kg | 2.2 → 2.3 | 1.3 → 1.5 |
+| drawn at all, of the pieces then in the air | 244 of 313 → 341 of 405 | 184 of 229 → 253 of 286 |
+| circles drawn for the turn's water, m² (its kilos would hide 2.1 → 3.3 and 1.5 → 2.7) | 0.30 → 3.92 | 0.39 → 3.46 |
+
+- The page that plays stored rides hands every row over: its living pieces are within 4 % of the bench's from 0.75 s on (`gturn`). Its pictures show what the game draws.
+- The drawing's part is repaired behind the switch (`SPLASH.rail.film`, `SPLASH_FILM`): a film under 4 to 8 mm thrown upward keeps its pieces' size, and all of them open into drops. It also changes ordinary riding: the same kilos up to the turn at the top, but 41 to 57 % more drawn area (four stored rides).
+- The large loss is the wave's face. Drawn perfectly, the water in the air 0.3 to 0.5 s after the highest nose would hide 0.4 to 0.8 m². The clips' walls: 2.4 m high, 2.8 m long, two thirds closed.
+
+**Why it goes under the face: the direction.** The same births, moved up along the wall so that the board's middle stands at 0.55, 0.75 and 0.90 of it at the highest nose (today 0.65 in `land0` and 0.36 in `gturn`; its nose 1.04 and 0.67), each with its speed over the water unchanged and the water's own flow of its new place. A piece that has come out of the water and goes under again is gone. Kilos over the water after 0.1 / 0.3 / 0.5 s, how high the highest tenth stands over the crest line at 0.5 s, and what 4 mm drops hide then:
+
+| Births | `land0`, 16.1 kg | `gturn`, 14.0 kg |
+| --- | --- | --- |
+| as they are | 1.6 / 1.4 / 2.0 kg, 0.2 m, 0.6 m² | 1.2 / 1.2 / 1.4 kg, 0.7 m, 0.4 m² |
+| at 0.55 | 1.5 / 1.3 / 1.9 kg, 0.0 m, 0.5 m² | 1.2 / 1.9 / 2.4 kg, 0.7 m, 0.7 m² |
+| at 0.75 | 1.8 / 1.8 / 2.4 kg, 0.3 m, 0.7 m² | 1.8 / 3.0 / 3.1 kg, 1.1 m, 1.0 m² |
+| at 0.90 | 2.3 / 2.4 / 2.8 kg, 0.4 m, 0.8 m² | 3.0 / 4.0 / 3.9 kg, 1.3 m, 1.2 m² |
+| at 0.75, push × 1.5 (kilos only) | 2.7 / 2.7 / 3.5 kg, 0.3 m, 0.9 m² | 2.7 / 4.4 / 4.6 kg, 1.1 m, 1.4 m² |
+| at 0.75, thrown at 5.4 m/s or more, same direction | 3.1 / 3.3 / 4.0 kg, 0.3 m, 1.1 m² | 3.0 / 3.7 / 4.0 kg, 1.1 m, 1.2 m² |
+| at 0.75, 45° off the face, same speed | 3.6 / 3.3 / 4.7 kg, 0.6 m, 1.1 m² | 5.0 / 6.9 / 8.1 kg, 1.4 m, 1.9 m² |
+| at 0.75, both | 7.7 / 7.7 / 8.1 kg, 0.8 m, 1.7 m² | 8.1 / 9.8 / 10.4 kg, 1.4 m, 2.4 m² |
+
+- No height on the wall makes the wall of water stand. Higher helps `gturn` (about twice to three times the kilos), `land0` little.
+- The direction is the larger fault, the speed the smaller one. In the turn the sheet leaves at −1° (`land0`) and −10° (`gturn`) to the wave's face, so along it or into it, at 3.6 and 4.6 m/s over the water. The clips' water leaves at 5.4 m/s from a tenth of the board and stands 1.5 m or more after 0.3 s. Turned to 45°, the same water brings 2.3 to 2.6 times the kilos over the face in `gturn` and 1.8 to 2.0 times in `land0`; the clips' speed alone (taken as speed over the water, which the clips don't tell) 1.2 to 1.3 and 1.7 to 1.8 times. So `gturn` names the direction clearly, `land0` both about equally, and only both together come near the clips.
+- The bottom itself is raised by 20° and 9° toward the side the water goes to, so the sheet does not follow it. The formula takes the path as steady along the surface; here the board is also pressed into the wall. A plate that sinks drives its wetted edge outward faster than it travels, and its jet follows the plate. That reading is not calculated yet, and no law was changed for it.
+
+**The pictures** (`gturn`, High, today beside new, the game's camera and from the channel). Running straight after the stand, today shows almost nothing beside the board and the new one a fan of drops on both sides, with a few soft round puffs close to the board. In the hard low turn the two are nearly the same. In the turn at the top there is still no wall of water: a few more drops at the tail. So the switch does not do yet what it was made for.
+
+**The price** is not measured. The most pieces alive at once go from 2853 to 3596 in `gturn` (the most of a hard turn before: 2151), so on the card this may cost more than today's worst moment. Until it is measured the switch is not safe for ordinary rides. To measure: a quiet machine, High, today and new in turn on the same water, in the two seconds of a hard turn and in the first second after the stand, as the closed wall was timed on 26 December (0.66 ms on Big 1).
+
+**Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only.
 
 ## What I am least sure of
 
