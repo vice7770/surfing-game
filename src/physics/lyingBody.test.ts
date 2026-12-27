@@ -229,6 +229,69 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(lowest).toBeLessThan(0.1);
   });
 
+  it('gets up the same whichever way the wave runs', () => {
+    // The slope and the heading turned together: the same ride, read in the turned frame.
+    const turned = (turn: number, slopeX: number, slopeZ: number) => {
+      const c = Math.cos(turn);
+      const s = Math.sin(turn);
+      const water = new PlaneWater({ slopeX: slopeX * c + slopeZ * s, slopeZ: slopeZ * c - slopeX * s });
+      const back = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -turn);
+      return ride(BODY, water, { speed: 5, heading: turn }, 5, (t) => ({ paddle: t < 1, popUp: at(t, 1) })).ticks.map(({ phase, board }) => {
+        const side = new Vector3(1, 0, 0).applyQuaternion(back.clone().multiply(new Quaternion(board[3], board[4], board[5], board[6])));
+        return { phase, at: new Vector3(board[0], board[1], board[2]).applyQuaternion(back), roll: (Math.asin(side.y) * 180) / Math.PI };
+      });
+    };
+    for (const [x, z] of [[0, -0.25], [0.1, -0.25], [0.15, -0.35]]) {
+      const straight = turned(0, x, z);
+      const until = straight.findIndex(({ phase }) => phase === 'fallen');
+      for (const angle of [30, 60, 90]) {
+        const other = turned((angle * Math.PI) / 180, x, z);
+        for (let n = 0; n < (until < 0 ? straight.length : until); n += 1) {
+          expect(other[n].phase, `${angle}, ${n}`).toBe(straight[n].phase);
+          expect(Math.abs(other[n].roll - straight[n].roll), `roll, ${angle}, ${n}`).toBeLessThan(0.01);
+          expect(other[n].at.distanceTo(straight[n].at), `place, ${angle}, ${n}`).toBeLessThan(0.001);
+        }
+      }
+    }
+  });
+
+  it('gets up a second time as it did the first, whatever was held at the first stand', () => {
+    for (const first of [{ crouch: 1 }, { compress: 1 }, {}]) {
+      const loads: number[] = [];
+      const { ticks, session } = ride(BODY, face(), { speed: 5 }, 8, (t, s) => {
+        loads.push(s.rider.contact.load);
+        return { popUp: at(t, 1) || at(t, 4.4) || at(t, 6), ...(t < 3.2 ? first : {}) };
+      });
+      const stands = ticks.flatMap(({ phase }, n) => (phase === 'standing' && ticks[n - 1].phase !== 'standing' ? [n] : []));
+      expect(stands).toHaveLength(2);
+      for (let n = stands[1]; n < stands[1] + 18; n += 1) expect(placed(ticks[n - 1], ticks[n]), `${JSON.stringify(first)}, ${n - stands[1]}`).toBeLessThan(0.01);
+      // The load a tick ends with is read at the start of the next one.
+      expect(Math.max(...loads.slice(stands[1] + 1, stands[1] + 4))).toBeLessThan(1.5);
+      expect(session.phase).toBe('standing');
+    }
+  });
+
+  it('lies down out of the front pump, and the pump is over', () => {
+    for (const later of [20, 22, 24]) {
+      let pumped = false;
+      const { ticks } = ride(BODY, face(), { speed: 5 }, 7, (t, s) => {
+        if (s.phase === 'standing') pumped ||= s.rider.frontPumping;
+        else expect(s.rider.frontPumping, `${later}, ${t}`).toBe(false);
+        return { popUp: at(t, 1) || at(t, 3.6 + later * STEP), frontPump: at(t, 3.6) };
+      });
+      expect(pumped).toBe(true);
+      expect(ticks.at(-1)!.phase).toBe('prone');
+    }
+  });
+
+  it('put down standing after a ride that got up, is not still getting up', () => {
+    const { session } = ride(BODY, face(), { speed: 5 }, 2.6, (t) => ({ paddle: t < 1, popUp: at(t, 1) }));
+    expect(session.rider.ownRiseAt(2.6)).toBeDefined();
+    session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'standing' }, face());
+    session.step(STEP, face(), { paddle: false, popUp: false, steer: 0 });
+    expect(session.rider.ownRiseAt(STEP)).toBeUndefined();
+  });
+
   it('is plain data, so that a ride can go on from a copy of it (the time map and the counts copy surfers so)', () => {
     const { session } = ride(BODY, face(), { speed: 5 }, 1.5, (t) => ({ paddle: t < 1, popUp: at(t, 1) }));
     expect(Object.entries(session.rider).filter(([, value]) => typeof value === 'function').map(([key]) => key)).toEqual([]);

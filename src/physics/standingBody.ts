@@ -188,9 +188,10 @@ export class StandingBody {
    * to go at, so it doesn't brake the move. 0 and 0: nothing asked, and every number as it is without.
    */
   goPlace = 0;
-  private taken = Number.NaN;
   goPace = 0;
 
+  /** `lying: 'body'`: the ankle's torque to take over with (`startTorque`), N·m; NaN: none. */
+  private taken = Number.NaN;
   private readonly inverse = new Quaternion();
   private readonly scratch = new Vector3();
   private readonly turn = new Quaternion();

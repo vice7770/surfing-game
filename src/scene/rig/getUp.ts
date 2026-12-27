@@ -1,6 +1,6 @@
 import type { Vector3 } from 'three';
 import { LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRider';
-import { FEET_DOWN, HANDS_RISE } from '../../physics/lyingBody';
+import { FEET_DOWN, HANDS_RISE, RISE_TOLD } from '../../physics/lyingBody';
 import { POINT, type RiderVisualState } from './riderVisualState';
 
 /**
@@ -131,7 +131,7 @@ export const OWN = {
    * 40.33 s) the front knee is over it from the front foot's landing on, `behind` m behind the ankle at most and `lean` degrees to the toes' side (`knee`); for that the hips come forward along the board as far as that knee needs, and up by
    * `up` of it, the trunk pivoting `pivot` m from them, so that the back stays as low (`hips`), `most` m at most. A hip more than `astray.from` m to a side of that knee or `astray.under` m more below it, as in a fall, is let go, by `astray.by` altogether. Each from `from` to `by` s after the pop; both go from `stays` to `ends` s after the hands left, the trunk up by then.
    */
-  frontKnee: { hips: { from: 0.6, by: 0.85 }, knee: { from: 0.72, by: 1 }, stays: 0.75, ends: 1.25, behind: 0.035, lean: 6, up: 0.65, pivot: 0.55, most: 0.28, astray: { from: 0.16, by: 0.3, under: 0.1 } },
+  frontKnee: { hips: { from: 0.6, by: 0.85 }, knee: { from: 0.72, by: 1 }, stays: 0.75, ends: RISE_TOLD, behind: 0.035, lean: 6, up: 0.65, pivot: 0.55, most: 0.28, astray: { from: 0.16, by: 0.3, under: 0.1 } },
   /**
    * The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). It comes up no further than `folds` degrees from upright, about how the surfer rests, slower and slower
    * over the last `meets` degrees.

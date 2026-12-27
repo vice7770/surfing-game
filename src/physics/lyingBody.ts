@@ -102,6 +102,8 @@ export const RISE_TIME = 1.08;
  * less than `side` m off the middle across and between `back` and `front` m of the feet's middle along the board, and moving less than `rise` m/s up or down on the deck. At the end of the pop-up's own clock (1.20 s) at the latest.
  */
 export const HANDS_FREE = { after: 1.12, side: 0.03, back: -0.17, front: 0.21, rise: 0.05 };
+/** How long after the hands let go the drawing is still told of the way up (`AttachedRider.ownRiseAt`), s: as long as the drawn front knee takes back to the stand's own place (`OWN.frontKnee`). */
+export const RISE_TOLD = 1.25;
 /**
  * Getting up, the trunk aims at level across, in space, from `over` s after the pop on, not at the deck: the hands and then the feet press the board flat under a body that stays where it is. Rolling
  * with the deck, the body took the board's roll with it into the landing (16 degrees and 2 rad/s, on a wave), more than the feet can stop.
@@ -660,6 +662,9 @@ export class LyingBody {
     this.waterPush.set(0, 0, 0);
     this.waterTurn.set(0, 0, 0);
     this.settled = false;
+    this.rising = false;
+    this.riseTime = 0;
+    this.letGo = Number.NaN;
     this.stroke = this.strokeRate = this.strokePace = this.strokeAt = this.turn = this.turnRate = this.levelFrom = this.turnFrom = this.turnRateFrom = this.calmRate = this.loose = this.looseRate = 0;
     this.calm = 1;
     this.spins = false;

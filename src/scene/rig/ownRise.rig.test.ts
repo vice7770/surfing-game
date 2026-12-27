@@ -74,6 +74,20 @@ const SLOPES = [0, 0.05, 0.1, 0.15].flatMap((x) => [-0.1, -0.25, -0.4].map((z) =
 
 afterEach(() => expect(RIG_SWITCHES.bodyMoves ?? RIG_SWITCHES.backShape).toBeUndefined());
 
+it('the drawing is told of the way up until the front knee is back at the stand\'s own place', () => {
+  const water = new PlaneWater({ slopeZ: -0.25 });
+  const session = new RideSession(RIDER);
+  session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
+  let told = Number.NaN;
+  for (let n = 1; n <= 60 * 5; n += 1) {
+    session.step(STEP, water, { paddle: false, popUp: n === 60, steer: 0 });
+    const rise = session.rider.ownRiseAt(n * STEP);
+    if (rise && Number.isFinite(rise.left)) told = n * STEP - rise.left;
+  }
+  expect(session.phase).toBe('standing');
+  expect(told).toBeGreaterThan(OWN.frontKnee.ends - 1.5 * STEP);
+});
+
 describe('the clock of a way up on a body of its own', () => {
   it('meets the clips\' moments at that body\'s, and never turns back or leaps', () => {
     OWN.own.forEach((t, i) => expect(ownWayUp(t, -1)).toBeCloseTo(OWN.drawn[i], 6));

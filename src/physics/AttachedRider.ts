@@ -17,7 +17,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, STROKE, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -7362,13 +7362,13 @@ export class AttachedRider {
   private readonly lyingUp = new Vector3();
   private readonly lyingLeft = new Vector3();
 
-  /** A surfer with a body of their own gets up (`lying: 'body'`): what the drawing goes by (`OwnRise`), it being `now` on the drawing's clock, until a second after the hands let go; undefined otherwise. Read for the drawing. */
+  /** A surfer with a body of their own gets up (`lying: 'body'`): what the drawing goes by (`OwnRise`), it being `now` on the drawing's clock, until `RISE_TOLD` after the hands let go; undefined otherwise. Read for the drawing. */
   ownRiseAt(now: number): OwnRise | undefined {
     const { own, shape } = this;
     if (!own?.rising || !this.attached || !(this.phase === 'push' || this.phase === 'landing' || this.phase === 'standing')) return undefined;
     const clock = this.handClock(own);
     const off = this.phase === 'standing' || own.riseTime > own.letGo;
-    if (off && clock > 1) return undefined;
+    if (off && clock > RISE_TOLD) return undefined;
     const c = shape.centerOfMass;
     const place = (x: number, z: number): [number, number, number] => [x - c.x, deckHeight(shape, z) - c.y, z - c.z];
     const { front, rear } = this.feet;
@@ -9121,6 +9121,8 @@ export class AttachedRider {
     const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
     this.desiredCop.x = this.smoothedCop.x = (support.xMin + support.xMax) / 2;
     this.desiredCop.z = this.smoothedCop.z = (support.zMin + support.zMax) / 2;
+    // Nothing is left of the path of the last stand (`standRise: 'path'`): this one gets its own.
+    this.risePath.reset();
     if (phase === 'standing') {
       this.standFromOwn(own, board!);
     } else if (phase === 'recover') {
@@ -9221,6 +9223,8 @@ export class AttachedRider {
     this.leg.rate = 0;
     this.upright = false;
     this.phase = 'recover';
+    // Lying, nothing ends the front pump: it is over.
+    if (this.fpOn) this.frontPumpReset();
     own.flesh = 0;
     own.hands = 0;
     own.settled = false;
@@ -9282,6 +9286,8 @@ export class AttachedRider {
       own.fromRates[i * 3 + 2] = moving.z;
     }
     this.legFresh = false;
+    // The vertical is felt anew, not on from the last ride on the feet.
+    this.pairFresh = true;
     own.low = undefined;
     // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg.
     const held = -length * own.force.dot(this.across);
@@ -9895,8 +9901,13 @@ export class AttachedRider {
         lead[3] = whole.x * rate + axes[6] * own.turnRate; lead[4] = whole.y * rate + axes[7] * own.turnRate; lead[5] = whole.z * rate + axes[8] * own.turnRate;
       }
     }
-    follow[0] = share;
-    follow[8] = this.phase === 'push' || this.phase === 'landing' || this.phase === 'prone' ? roll : share;
+    // How much of the deck's own turn the body goes along with: `share` about the line across the board, `along` about its length, all of it about the vertical. In the world's axes, as the hold turns.
+    const along = this.phase === 'push' || this.phase === 'landing' || this.phase === 'prone' ? roll : share;
+    const s = across > 1e-3 ? axes[6] / across : 0;
+    const c = across > 1e-3 ? axes[8] / across : 1;
+    follow[0] = share * c * c + along * s * s;
+    follow[8] = share * s * s + along * c * c;
+    follow[2] = follow[6] = (along - share) * s * c;
     follow[4] = 1;
     const pace = this.scratch.copy(own.centerRate).applyQuaternion(frame);
     lead[0] = pace.x; lead[1] = pace.y; lead[2] = pace.z;
