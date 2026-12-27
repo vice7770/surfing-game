@@ -1,4 +1,40 @@
-# Hand-over of order 24, the turn on the wall (26 December)
+# Hand-over of the turn on the wall (orders 24, 26 and 28)
+
+**The state of 27 December.** The owner's word of that day: the snap must follow real physics, be explosive, and come from the player's back foot at the right moment at the top. The work goes on, on the bench only. The section on order 24 below stands as it was written on 26 December.
+
+## Order 26: what physics the snap follows (27 December, over)
+
+- Read against the clips the older snaps lacked the push out of the bottom: `r2` 1.31 body weights through the curve, the clips 1.59. The legs couldn't give it, because the game's rule for Compress let go (`projectionCatch`) catches them. Without that rule on the wall (`free` in a job, bench only) two turns land that keep the push, but too low on the wall.
+- `rides/into.jsonl` has every ride: line 17 `land0` and 18 `land1` (11 degrees toward the wave, rule off; they miss the height with 0.65 and 0.64 of the wall, `land1` also the rise by 0.1 m/s), 10 `eown-lands` (`r2`'s slow entry, rule on; misses the push with 1.46), 21 `mon2` and 22 `mon3` (14 degrees toward the beach, rule on; round too slowly), 23 the walk's first step, which fell. No ride keeps all the lines. Jobs: `jobs/into-*.json`.
+- Speed rows and -25 degrees were withdrawn, a wider twist, an earlier throw, the rail's grip, more lean and the feet's edge are closed.
+
+## Order 28: the snap from a real ride's own entry (27 December)
+
+A plain hand rides from the usual start, comes back to the wall after a second low turn, and the body's numbers take over just before it. The entries, the lines and what came of each are in LINE.md and README ("The snap from a real ride's own entry").
+
+- **What an entry must bring:** the surfer upright (deck under 15 degrees) 4 to 5 m before the crest, on the piece of wall that stands at 60 degrees or more, and a crest that comes at them slowly enough: the push that is needed (`budget`, README) 0.46 s or less. A to D fail one of the three.
+- **The control is exact:** the kept piece gives the ride in the running sea to 0.000000 cm until the fall, for every entry kept so far.
+- **Not known yet:** whether any of the rides holds in the running sea, with the surfer's push on the water, or without the bench's own readings (`reads`). `TAKE` in `chainKeep.ts` is written for that and has never been run on a found ride.
+
+**How to go on.** All of it needs today's game, which this branch doesn't have: make a folder with a copy of today's game (`main`), copy this branch's `docs/research/stability/wall-turn/*.ts` over it, build there with `rolldown`, and never push that folder.
+
+```
+# 1. the ride in the running sea; the surfer and the sea are written down (about 7 min, 0.2 GB). AFTER: s after the stand, 0.5 s before the first take-over
+ADDRESS=<the game's address> SWELL=big SEED=2 MYWAVE=6 HAND='f-0-55-b>6.78-l-40' AFTER=9.1 FOR=4.8 KEEP=<folder>/F node chainKeep.mjs
+# 2. whose wall it is, then the control; checkF.log also tells the crest's distance tick by tick
+export ADDRESS=... SEA=<folder>/F WHO=<folder>/F.who.json SWELL=big SEED=2;  FIND=1 node chainCheck.mjs;  KEEPWAVE=<its id> node chainCheck.mjs
+# 3. found rides' numbers from there as they are (`just` in the job), then a search (`starts`: its beginnings; without it a grid of `ticks`, `ahead`, `slow` and donors)
+KEEPWAVE=<id> INTOJOB=<job.json> OUT=<jsonl> node into.mjs        # helpers: CREW=<pipes> CREWS=2, and HELPER=1, HELPER=2 for two more
+KEEPWAVE=<id> FROM=-0.7 TO=0.7 EVERY=0.05 node physics.mjs <name>=<jsonl>:<line>     # OUT must be empty or another file: it writes there
+# 4. a found ride from the usual start in the running sea; PUSH=1 with the surfer's push on the water; FILM=<json> for a film
+TAKE=<jsonl>:<line> MYWAVE=6 HAND=... AFTER=... KEEP=... node chainKeep.mjs
+```
+
+- A hand's second push begins one tick or two later than in the coordinator's rides of the same name; `6.78` here is their `6.8`.
+- `OUT` is read by `into.mjs` and by `physics.mjs`: I lost A's two found rides that way.
+- `rides/real.jsonl`: every ride of order 28 with its body's numbers, `jobs/real-*.json` its jobs. The kept seas are not in the repository.
+
+## Order 24, the turn on the wall (26 December)
 
 For the next builder. **Paused on 26 December, 23:22 UTC, at the owner's word: "skip the snap for now".** Nothing runs any more. The owner says the snap on top is "correct concept and a good direction right now", but too slow: "faster and more explosive", from the back foot pressed and a fast turn at the player's right moment. So the next thing is the faster turn (next section); a rule that holds many starts, a hand that brings the surfer to the wall and a switch in the game come after it. **No switch and no game file before the coordinator says so.** Lines are in [LINE.md](LINE.md), written before the rides; findings and counts in [README.md](README.md). This page says where things stand and how to go on.
 
