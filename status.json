@@ -1,5 +1,5 @@
 {
- "time": "2026-12-27T22:07:55.394Z",
+ "time": "2026-12-27T22:18:15.884Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,13 +11,8 @@
  "riding": [
   {
    "id": "wall4.M2.half",
-   "minutes": 41,
-   "lines": 17274
-  },
-  {
-   "id": "wall4.M2.face",
-   "minutes": 41,
-   "lines": 17425
+   "minutes": 51,
+   "lines": 24203
   }
  ],
  "done": [
@@ -360,7 +355,8 @@
   "walls.count.big3",
   "walls.count.medium1",
   "walls.count.medium2",
-  "walls.count.medium3"
+  "walls.count.medium3",
+  "wall4.M2.face"
  ],
  "failed": {}
 }
