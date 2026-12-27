@@ -10,8 +10,8 @@ export const PRESET_VALUES = {
   high: { beachDetail: 'high', renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high' },
 };
 
-/** The wave every sample rides: the menu draws its number from chance (`App.seed`), 1 to 9999. */
-export const WAVE = 7232;
+/** The wave every sample rides: the menu draws its number from chance (`App.seed`), 1 to 9999. Another one: `WAVE=1000 node …/long.mjs …`. */
+export const WAVE = Number(process.env.WAVE ?? 7232);
 /**
  * In the page: chance the same each time, and the same wave whatever the game makes before its menu. three.js names every object
  * with four calls of `Math.random`, so one mesh more at the start gave another wave, and two builds were held against each other

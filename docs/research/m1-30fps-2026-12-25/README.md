@@ -61,6 +61,20 @@ fe9f12668, 27 December, the owner's game and `main`: the right ocean on Medium, 
 
 **For a Mac like this one: Low, and a limit of 60 or 30.** Choose the quality first, because it sets the limit back.
 
+### On other waves
+
+The game draws a wave by chance, one of 9999. All my rides until 27 December were on wave 7232. So I rode four more, chosen before I saw them, on Medium at 30 with the two words added ([results/watch/five-waves.txt](results/watch/five-waves.txt), one ride each, 7232 in Big waves three):
+
+| Wave | Medium waves: **real FPS** | nine seconds in ten reach | Big waves: **real FPS** | nine seconds in ten reach | seconds in Big waves in which the sea is worked out twice |
+|---|---:|---:|---:|---:|---:|
+| 1000 | **29.2** | 28.0 | **28.4** | 25.0 | 3 of 61 |
+| 3000 | **29.1** | 27.1 | **27.9** | 24.3 | 0 of 60 |
+| 5000 | **28.9** | 28.0 | **27.4** | 21.9 | 2 of 59 |
+| 9000 | **29.4** | 28.5 | **28.0** | 25.3 | 8 of 60 |
+| 7232 | **28.2** | 24.3 | **26.6 to 27.2** | 19.3 to 21.0 | 9 or 10 of 59 |
+
+**Wave 7232 is the hardest of the five**, so the numbers on this page are on the careful side. The slowest seconds have the same reason on all: the board's and surfer's part of a step takes 18 to 23 ms there on 3000 and 5000, 13 to 14 on 1000 and 9000, where 8 to 12 are usual. In Medium waves no wave has its sea worked out twice.
+
 ## The game before it
 
 c6440fe61, 26 December. Its sea and drawing are the same in b5bd1527e, which was the game from 22:21 UTC on. The same rides, one each.

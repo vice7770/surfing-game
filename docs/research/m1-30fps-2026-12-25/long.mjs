@@ -1,7 +1,7 @@
 // A long stretch of the real game, two seconds a line (dev only): the sea's speed, each picture's time on the card, its corners and draws.
 //   node docs/research/m1-30fps-2026-12-25/long.mjs <arms.json> <arm> <ride|walk> <out.json> [--seconds=95] [--stand] [--as=1.4x1.25] [--dir=dist]
 // `--stand` puts a standing surfer on a wave and again a second after each fall (stand.mjs); without it the surfer lies in the line-up and nobody rides.
-// `--waves=Big`: the size of the waves on the spot's card (Medium without it).
+// `--waves=Big`: the size of the waves on the spot's card (Medium without it). `WAVE=1000 node …`: another wave than 7232 (the game draws one of 9999 by chance).
 // `--page=<file.js>`: run in the page once the ride has begun (hold-one.js); what it returns is printed.
 // `--as=processor x card` plays it as a weaker computer: 1.4x1.25 is a processor 1.4 times slower and a card 1.25 times weaker, about a common
 // Windows laptop beside an M1. Chrome slows the page (`Emulation.setCPUThrottlingRate`); that does not reach a worker, so the sea's worker waits after
@@ -11,7 +11,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
-import { HEADLESS, holdRides, settingsOf, takeTurn } from './lib.mjs';
+import { HEADLESS, WAVE, holdRides, settingsOf, takeTurn } from './lib.mjs';
 import { STAND } from './stand.mjs';
 import { IN_PAGE, WATER_MS, at, busy, ownPicture, serveWeaker, weaken } from './weaker.mjs';
 
@@ -85,7 +85,7 @@ try {
   const diary = await page.eval('new Promise((done) => { const c = new BroadcastChannel("weaker"); c.onmessage = (e) => { if (!e.data.diary) return; const d = e.data.diary; for (let i = 1; i < d.length; i += 3) d[i] = +(d[i] - performance.timeOrigin).toFixed(1); done(d); }; c.postMessage({ give: true }); setTimeout(() => done([]), 3000); })');
   const rows = r.pictures;
   walking = false; await square; rides.release();
-  writeFileSync(OUT, `${JSON.stringify({ arm: NAME, place: PLACE, as: `${processor}x${card}`, address: arm.address, preset: arm.preset, graphics: arm.graphics, stand: 'stand' in flags, placed: r.placed, page: flags.page, leftOut: r.leftOut, speed, marks: r.marks, diary, rows })}\n`);
+  writeFileSync(OUT, `${JSON.stringify({ arm: NAME, wave: WAVE, place: PLACE, as: `${processor}x${card}`, address: arm.address, preset: arm.preset, graphics: arm.graphics, stand: 'stand' in flags, placed: r.placed, page: flags.page, leftOut: r.leftOut, speed, marks: r.marks, diary, rows })}\n`);
   // Two seconds a line.
   const by = new Map(); for (const p of rows) { const k = Math.floor((p[0] - rows[0][0]) / 2000); (by.get(k) ?? by.set(k, []).get(k)).push(p); }
   for (const [k, ps] of by) { const col = (i, f = 0.5) => at(ps.map((p) => p[i]), f); const sea = (ps.at(-1)[5] - ps[0][5]) / ((ps.at(-1)[0] - ps[0][0]) / 1000); console.log(`${String(k * 2).padStart(3)} s  sea second ${ps[0][5].toFixed(0).padStart(3)}  sea ${sea.toFixed(2)}  picture ${String(col(1)).padStart(5)} (${col(1, 0.9)})  page ${col(2)}  corners ${col(3)}k  draws ${col(4)}  step ${col(6)} wait ${col(7)}  pictures ${ps.length}  size ${col(8)} %`); }
