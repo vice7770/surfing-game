@@ -75,6 +75,8 @@ The game draws a wave by chance, one of 9999. All my rides until 27 December wer
 
 **Wave 7232 is the hardest of the five**, so the numbers on this page are on the careful side. The slowest seconds have the same reason on all: the board's and surfer's part of a step takes 18 to 23 ms there on 3000 and 5000, 13 to 14 on 1000 and 9000, where 8 to 12 are usual. In Medium waves no wave has its sea worked out twice.
 
+I watched 3000 and 5000 function by function ([results/watch/worker-3000-5000.txt](results/watch/worker-3000-5000.txt)). It is the steep wall there too: 7.7 to 10.1 ms a step at 417 to 419 on 5000 and 5.0 and 7.4 at 114 and 115 on 3000, where two waves lie over each other; and 1.2 to 3.0 ms at 109 to 113 on 3000, at the wall's shoulder. So [orders/two-waves.md](orders/two-waves.md) cures these waves too.
+
 ## The game before it
 
 c6440fe61, 26 December. Its sea and drawing are the same in b5bd1527e, which was the game from 22:21 UTC on. The same rides, one each.
