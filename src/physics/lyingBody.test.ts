@@ -229,6 +229,11 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(lowest).toBeLessThan(0.1);
   });
 
+  it('is plain data, so that a ride can go on from a copy of it (the time map and the counts copy surfers so)', () => {
+    const { session } = ride(BODY, face(), { speed: 5 }, 1.5, (t) => ({ paddle: t < 1, popUp: at(t, 1) }));
+    expect(Object.entries(session.rider).filter(([, value]) => typeof value === 'function').map(([key]) => key)).toEqual([]);
+  });
+
   it('knocked off, goes on as it was moving', () => {
     const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 2, (t, s) => {
       if (at(t, 1)) {
