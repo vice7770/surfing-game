@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fanVelocity, SNAP_FAN } from './snapFan';
+import { fanSpeed, fanVelocity, SNAP_FAN } from './snapFan';
 
 const DEGREE = Math.PI / 180;
 /** The law's middle at so many degrees, 5 m/s, outward along x; the nose is toward z. */
@@ -31,6 +31,17 @@ describe('how a turn\'s water opens (snapFan)', () => {
     expect(ahead(thrown(44, 1, 0))).toBeCloseTo(SNAP_FAN.along, 6);
     expect(ahead(thrown(44, 0.5, -1))).toBeCloseTo(SNAP_FAN.along / 2, 6);
     expect(rises(thrown(44, 1, 0))).toBeCloseTo(44, 6);
+  });
+
+  it('shares the speeds out so that twice the law\'s kilos carry once its momentum and less than its work', () => {
+    const N = 10000, mean = (power: number) => Array.from({ length: N }, (_, n) => fanSpeed((n + 0.5) / N) ** power).reduce((a, v) => a + v, 0) / N;
+    expect(2 * mean(1)).toBeCloseTo(1, 5);
+    expect(2 * mean(2)).toBeCloseTo(0.78125, 5);
+    expect(fanSpeed(0)).toBe(0);
+    expect(fanSpeed(1)).toBe(1.25);
+    expect(fanSpeed(2)).toBe(1.25);
+    expect(fanSpeed(-1)).toBe(0);
+    for (let n = 1; n <= 20; n += 1) expect(fanSpeed(n / 20)).toBeGreaterThan(fanSpeed((n - 1) / 20));
   });
 
   it('stays the middle\'s where nothing is said of the edge, or the water goes straight up', () => {

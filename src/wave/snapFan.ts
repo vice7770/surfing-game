@@ -10,9 +10,20 @@ export const SNAP_FAN = {
   most: 80,
   /** So many degrees astern from the tail's end, as many ahead from the front foot, evenly between. */
   along: 20,
+  /** The fastest water has so many times the law's speed; the share `u` of the water that is slower than a piece gives it `u` to the power of `slow` of that. */
+  top: 1.25,
+  slow: 1.5,
 } as const;
 
 const DEGREE = Math.PI / 180;
+
+/**
+ * How fast the water leaves, as a multiple of the law's speed, where the share `u` (0 to 1) of a step's water is slower. The step throws twice the law's kilos, for as much slow water comes out
+ * of the wave beside what flies (`THROWN.foot`). Shared out so it carries just the law's momentum (2 x 1.25 / 2.5 = 1) and 0.78 of its work; evenly from none to 1.25 it would be 1.25 and 1.04.
+ */
+export function fanSpeed(u: number): number {
+  return SNAP_FAN.top * Math.min(1, Math.max(0, u)) ** SNAP_FAN.slow;
+}
 
 /** How steep the water at `opening` leaves (-1 the flattest, 0 the middle, 1 the steepest), where the middle's leaves at `middle`; radians over the horizon. */
 export function fanRises(middle: number, opening: number): number {
@@ -22,7 +33,7 @@ export function fanRises(middle: number, opening: number): number {
 
 /**
  * The velocity over the water, m/s, into `out` at `to`, of a step's water that leaves at `foot` of the wetted edge (-1 the tail's end, 1 the front foot) and at `opening` of its section (-1 the flattest,
- * 1 the steepest), with `speed` times the middle's speed. `middle`: the law's velocity over the water; `ahead`: along the edge toward the nose, over the sea (x, z; any length).
+ * 1 the steepest), with `speed` times the middle's speed (`fanSpeed`). `middle`: the law's velocity over the water; `ahead`: along the edge toward the nose, over the sea (x, z; any length).
  */
 export function fanVelocity(middle: ArrayLike<number>, ahead: readonly [number, number], foot: number, opening: number, speed: number, out: number[] | Float32Array | Float64Array, to = 0): void {
   const level = Math.hypot(middle[0], middle[2]), all = Math.hypot(level, middle[1]);
