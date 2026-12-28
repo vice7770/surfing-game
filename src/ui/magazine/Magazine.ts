@@ -44,7 +44,6 @@ export class Magazine {
   }) {
     this.frame = new FilmFrame(document.getElementById('frame')!, () => options.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.marked = ui.querySelector('.is-focus') ?? undefined;
-    ui.addEventListener('pointermove', (event) => this.point(event));
     // Before anyone else hears them.
     for (const type of ['keydown', 'keyup', 'pointerdown', 'click', 'wheel', 'pointermove']) window.addEventListener(type, (event) => this.touched(event), { capture: true, passive: false });
   }
@@ -101,8 +100,10 @@ export class Magazine {
   private touched(event: Event): void {
     const { type } = event, key = event instanceof KeyboardEvent ? event.code : undefined;
     if (type === 'pointermove') {
-      const { clientX: x, clientY: y } = event as PointerEvent;
-      if (this.pointer && (this.pointer.x !== x || this.pointer.y !== y)) this.wake();
+      const { clientX: x, clientY: y } = event as PointerEvent, before = this.pointer;
+      this.pointer = { x, y };
+      // A page that turned under a mouse at rest counts as no move.
+      if (before && (before.x !== x || before.y !== y) && !this.wake()) this.point(event as PointerEvent);
       return;
     }
     let mine = false;
@@ -120,9 +121,9 @@ export class Magazine {
     event.stopImmediatePropagation();
   }
 
-  /** Once a picture: left alone long enough, the page rests. Only where a film runs, and not while something is being said. */
+  /** Once a picture: left alone long enough, the page rests. Only where a film runs, and not while something is being said: a notice, or the line about the game's way. */
   private rest(intervalMs: number): void {
-    const may = RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice');
+    const may = RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice, .bl-loading');
     // A window that was hidden, or a long halt, is no time that somebody looked at.
     this.quiet = may ? this.quiet + Math.min(intervalMs, 100) : 0;
     this.away('is-resting', this.quiet >= REST_MS);
@@ -220,12 +221,10 @@ export class Magazine {
     this.marked = now;
   }
 
-  /** The mouse takes the mark along. A page that turned under a mouse at rest counts as no move. */
-  private point({ clientX: x, clientY: y, buttons, target }: PointerEvent): void {
-    const before = this.pointer;
-    this.pointer = { x, y };
-    if (!before || (before.x === x && before.y === y) || buttons || !this.stands || document.activeElement?.matches('input:not([type=range])')) return;
-    const word = (target as Element).closest<HTMLElement>('[data-nav]:enabled');
-    if (word && word !== document.activeElement) word.focus({ preventScroll: true });
+  /** The mouse takes the mark along. */
+  private point({ buttons, target }: PointerEvent): void {
+    if (buttons || !this.stands || document.activeElement?.matches('input:not([type=range])')) return;
+    const word = target instanceof Element ? target.closest<HTMLElement>('[data-nav]:enabled') : null;
+    if (word && this.ui.contains(word) && word !== document.activeElement) word.focus({ preventScroll: true });
   }
 }

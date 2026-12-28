@@ -292,7 +292,7 @@ export const EN = {
   'settings.audio': 'Audio',
   'settings.master': 'Master',
   'settings.music': 'Music',
-  'music.next': 'Next',
+  'music.next': 'Next song',
   'settings.sea': 'Sea',
   'settings.boardRider': 'Board and rider',
   'settings.interface': 'Interface',

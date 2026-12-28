@@ -26,7 +26,7 @@ it('shows the song, wires Next for menu navigation and stops listening on dispos
   expect(line.root).toMatchObject({ hidden: false, className: 'bl-song', children: [
     { tag: 'i', className: 'bl-disc' },
     { tag: 'span', children: ['<title>, ', { tag: 'em', textContent: 'M' }] },
-    { tag: 'button', textContent: 'Next', className: 'bl-small', dataset: { nav: '' } },
+    { tag: 'button', textContent: 'Next song', className: 'bl-small', dataset: { nav: '' } },
   ] });
   line.root.children[2].dispatchEvent(new Event('click'));
   expect(player.next).toHaveBeenCalledOnce();

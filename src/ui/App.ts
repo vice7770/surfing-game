@@ -68,7 +68,7 @@ import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
 import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
-import { createSurferPage, SURFER_ANGLE } from './magazine/SurferPage';
+import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
 import { createSettingsPage } from './magazine/SettingsPage';
 import { songLine } from './songLine';
 import { onlineUrl } from '../net/NetClient';
@@ -928,7 +928,7 @@ export class App {
 
   private showSurfer(): void {
     const { host } = this, { reducedMotion } = this.settings.value.accessibility;
-    if (host) this.surfer?.stand((canvas) => host.screens.SurferPreview.create(canvas, { reducedMotion, ...(this.magazine ? { angle: SURFER_ANGLE } : {}) }));
+    if (host) this.surfer?.stand((canvas) => host.screens.SurferPreview.create(canvas, { reducedMotion, ...(this.magazine ? { angle: SURFER_ANGLE, fill: SURFER_FILL } : {}) }));
   }
 
   private viewLabel(): string {

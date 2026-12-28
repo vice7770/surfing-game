@@ -140,7 +140,8 @@ const checks = {
     if (!(await page.eval(screen('wavelab')))) throw new Error('it paused again by itself');
   },
   'a download that stands still: after a minute the page says so, and Try again brings it': async () => {
-    await line('Getting the sea ready, '); await page.waitFor(`document.querySelector('#game-line span')?.textContent.startsWith('The download stopped')`, 90000); await shot('stalled');
+    await line('Getting the sea ready, '); await page.waitFor(`document.querySelector('#game-line span')?.textContent.startsWith('The download stopped')`, 90000); await sleep(500); await shot('stalled');
+    if (await page.eval(`document.getElementById('app').classList.contains('is-resting')`)) throw new Error('the film stands over what the page says');
     host = { ...calm }; await again(); await page.waitFor(`${screen('menu')} && ${ready}`, 60000);
   },
 };
