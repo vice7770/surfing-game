@@ -1,5 +1,5 @@
 /**
- * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the surfers of the owner's clips go round about twice as fast as ours in the low turn, and their legs are long
+ * **A quick hand gets a quick turn** (`?quickHands=off|on|late`; `docs/research/stability/real-turns/README.md`): the surfers of the owner's clips go round about twice as fast as ours in the low turn, and their legs are long
  * again in half the time. What held ours back was not the body but three limits of its balance. So a quick push of the stick, and Compress let go quickly, ask for more:
  *   - the stick: for `QUICK_FOR` the balance goes for up to QUICK_LEAN of lean, twice as fast, and pays more for being late with it (`lean`). Over the next QUICK_FADES it comes back to today's limits;
  *   - Compress let go with the stick out: the legs come up as fast as they can, and wait neither for the stance's spring nor for the feet (`legs`). With the stick in the middle they come up as today: a surfer who
@@ -12,9 +12,10 @@
 const TICK = 1 / 60;
 /**
  * The pace of a hand, whole travels a second at its quickest, from which it asks for something, and from which for all of it. A thumb starts and stops gently, so its quickest moment is 1.875 times its mean: over the whole
- * travel in 0.30 s it reads 6.0, in 0.15 s 10.7 to 11.0. A key's ramp reads 5 (`RAMP_TIME`), so keys ride as today.
+ * travel in 0.30 s it reads 6.0, in 0.15 s 10.7 to 11.0. In the running game, where the pictures and the steps of the sea don't fall together, the thumb of 0.30 s read 7.1, so the gate begins above that. A key's ramp reads 5
+ * (`RAMP_TIME`), so keys ride as today.
  */
-export const HAND_SLOW = 6.2;
+export const HAND_SLOW = 7.2;
 export const HAND_QUICK = 10.7;
 /** The most lean the balance goes for after a quick hand, rad, in place of `plannedLeanLimit`'s 35 to 45 degrees. The clips' boards lie at 46 to 74 at the top. */
 export const QUICK_LEAN = (50 * Math.PI) / 180;

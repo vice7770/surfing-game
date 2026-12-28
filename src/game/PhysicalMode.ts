@@ -800,7 +800,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...comeUpSwitch(),
     // `?leanIn=quick`: in Crouch and Compress the lean follows the stick quicker on its way into a turn, opt-in, to ride.
     ...leanInSwitch(),
-    // `?quickHands=on|late`: a quick push of the stick and Compress let go quickly turn the surfer quicker, opt-in, to ride.
+    // `?quickHands=off|on|late`: a quick push of the stick and Compress let go quickly turn the surfer quicker, opt-in, to ride.
     ...quickHandsSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
@@ -2247,12 +2247,12 @@ export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' }
 }
 
 /**
- * The `?quickHands=on|late` dev switch (`SurfZoneConfig.quickHands`; `docs/research/stability/real-turns/README.md`): the stick or Compress moved in 0.15 s or quicker turns the surfer quicker, in 0.30 s or slower as without it; with
- * `late` a lost balance also counts 0.3 s later. Its row, "Quick moves", is then in Settings > Gameplay. Only the two values, as written. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
+ * The `?quickHands=off|on|late` dev switch (`SurfZoneConfig.quickHands`; `docs/research/stability/real-turns/README.md`): the stick or Compress moved in 0.15 s or quicker turns the surfer quicker, in 0.30 s or slower as without it; with
+ * `late` a lost balance also counts 0.3 s later. With any of the three the row "Quick moves" is in Settings > Gameplay; `off` rides as without the switch until the player turns it on there. Only the three values, as written. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
  */
-export function quickHandsSwitch(search?: string): { quickHands?: 'on' | 'late' } {
+export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' | 'late' } {
   const v = devParam('quickHands', search);
-  return v === 'on' || v === 'late' ? { quickHands: v } : {};
+  return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
 }
 
 /**

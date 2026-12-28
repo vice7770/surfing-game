@@ -340,8 +340,8 @@ export interface RideSessionOptions {
   comeUp?: 'quick';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
   leanIn?: 'quick';
-  /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=on|late` dev switch. Only with a planned balance. */
-  quickHands?: 'on' | 'late';
+  /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=off|on|late` dev switch. Only with a planned balance. */
+  quickHands?: 'off' | 'on' | 'late';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */

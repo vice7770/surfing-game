@@ -8,7 +8,7 @@ import { HAND_QUICK, HAND_SLOW, HandPace, LATE_FALL, QUICK_COST, QUICK_FADES, QU
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 import { WaterPictureController, plannedLeanLimit } from './waterPicture';
 
-/** **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): how quick a hand is, what it asks for and for how long, and that a slow one changes no digit of a ride. */
+/** **A quick hand gets a quick turn** (`?quickHands=off|on|late`; `docs/research/stability/real-turns/README.md`): how quick a hand is, what it asks for and for how long, and that a slow one changes no digit of a ride. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const STEP = 1 / 60;
@@ -34,8 +34,8 @@ describe('how quick a hand is', () => {
     }
     // Between the two it grows evenly.
     const share = (time: number): number => (quickest(thumb(time)) - HAND_SLOW) / (HAND_QUICK - HAND_SLOW);
-    expect(share(0.2)).toBeGreaterThan(0.45);
-    expect(share(0.2)).toBeLessThan(0.65);
+    expect(share(0.2)).toBeGreaterThan(0.35);
+    expect(share(0.2)).toBeLessThan(0.55);
   });
   it('reads a stick thrown over from the other side by its whole way, and half a push as half as quick', () => {
     expect(quickest(thumb(0.3, -1, 1))).toBeLessThan(HAND_SLOW);
@@ -46,6 +46,12 @@ describe('how quick a hand is', () => {
     let most = 0;
     for (let i = 0; i < 60; i += 1) { const pace = trigger.read(out((i - 20) * STEP)); if (i > 8) most = Math.min(most, pace); }
     expect(most).toBeLessThan(-HAND_QUICK * 0.995);
+  });
+  // Written down inside the running game's worker on 28 December 2026: the stick of a smooth thumb of 0.30 s, tick by tick, as it reached the surfer.
+  it('takes the thumb of 0.30 s as slow in the running game too, whose pictures and steps do not fall together', () => {
+    const out = [0, 0.064, 0.168, 0.305, 0.403, 0.524, 0.661, 0.744, 0.836, 0.919, 0.953, 0.984, 0.999, 1, 1, 1], hand = new HandPace(-1), read = [0, 0, 0, 0, 0, ...out].map((x) => hand.read(x));
+    expect(Math.max(...read)).toBeGreaterThan(6.2);
+    expect(Math.max(...read)).toBeLessThan(HAND_SLOW);
   });
   it("leaves a key's ramp alone", () => {
     expect(quickest((t) => Math.max(0, Math.min(1, t / 0.2)))).toBeLessThan(HAND_SLOW);
@@ -194,10 +200,13 @@ describe('the ride', () => {
     for (const hands of [turn(0.3), turn(0.4, 1), (t: number) => ({ steer: -Math.max(0, Math.min(1, (t - 0.4) / 0.2)), compress: Math.max(0, Math.min(1, t / 0.2)) }), () => ({})] as Hands[]) {
       const today = ride(HIS, hands);
       expect(ride({ ...HIS, quickHands: 'on' }, hands).rows).toEqual(today.rows);
+      expect(ride({ ...HIS, quickHands: 'off' }, hands).rows).toEqual(today.rows);
     }
     const today = ride(HIS, turn(0.1));
     expect(ride({ ...HIS, quickHands: 'on' }, turn(0.1), { said: 'off' }).rows).toEqual(today.rows);
     expect(ride({ ...HIS, quickHands: 'late' }, turn(0.1), { said: 'off' }).rows).toEqual(today.rows);
+    expect(ride({ ...HIS, quickHands: 'off' }, turn(0.1)).rows).toEqual(today.rows);
+    expect(ride({ ...HIS, quickHands: 'off' }, turn(0.1), { said: 'on' }).rows).toEqual(ride({ ...HIS, quickHands: 'on' }, turn(0.1)).rows);
     expect(ride({ ...HIS, quickHands: 'yes' as Any }, turn(0.1)).rows).toEqual(today.rows);
   });
   it('lays the surfer over further and brings the legs up quicker after a quick hand', () => {
@@ -254,6 +263,11 @@ describe('the switch in the game', () => {
     expect(said(r)).toBe('off');
     r.advance(1, { ...idle, quickHands: 'late', retry: true });
     expect(said(r)).toBe('late');
+    // `off` in the address: the row is there, and nothing until it is turned on.
+    const offered = new SurfZoneRunner({ ...sea, quickHands: 'off' }, { rider: true }, 'warm');
+    expect(said(offered)).toBe('off');
+    offered.advance(1, { ...idle, quickHands: 'on', retry: true });
+    expect(said(offered)).toBe('on');
     const without = new SurfZoneRunner(sea, { rider: true, quickHands: 'on' }, 'warm');
     without.advance(1, { ...idle, quickHands: 'on', retry: true });
     expect(said(without)).toBe('off');

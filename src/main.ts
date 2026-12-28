@@ -342,7 +342,7 @@ class SurfGame {
   private stance: StanceName = 'regular';
   /** Settings: the slow-board row (`?slowBoard=square`), from the next ride. */
   private slowBoard = true;
-  /** Settings: the row "Quick moves" (`?quickHands=on|late`), from the next ride; undefined until the player has chosen. */
+  /** Settings: the row "Quick moves" (`?quickHands=off|on|late`), from the next ride; undefined until the player has chosen. */
   private quickHands?: GameplaySettings['quickHands'];
   /** The sun the environment shows now, whoever set it. */
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
