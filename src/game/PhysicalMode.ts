@@ -2651,7 +2651,11 @@ export class PhysicalMode {
     const dropped = new Promise<'dropped'>((resolve) => {
       this.dropPending = () => resolve('dropped');
     });
-    const outcome = await Promise.race([host.ready.then(() => 'ready' as const), dropped]);
+    const outcome = await Promise.race([host.ready.then(() => 'ready' as const), dropped]).catch((error) => {
+      if (start === this.starts) this.dropPending = undefined;
+      host.dispose();
+      throw error;
+    });
     if (outcome === 'dropped' || start !== this.starts) {
       host.dispose();
       return false;

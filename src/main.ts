@@ -197,7 +197,7 @@ function getElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
-class SurfGame implements GameHost {
+export class SurfGame implements GameHost {
   readonly screens = screens;
   private readonly scene = new Scene();
   private readonly beachCamera = new PerspectiveCamera(55, 1, 0.1, 3000);
@@ -322,6 +322,7 @@ class SurfGame implements GameHost {
   private readonly stillFrame = new StillFrameGate();
   /** Under the loading card: nothing drawn or stepped would show, and the next sea spins up without them. */
   private covered = false;
+  private stopped = false;
   /** Sound (S1): the sea time of the last snapshot heard, the board's last place and sideslip, and the rider's last phase. */
   private soundSeaTime = Number.NaN;
   private soundBoard?: { x: number; y: number; z: number };
@@ -609,6 +610,7 @@ class SurfGame implements GameHost {
       rehearsal?: boolean;
     } = {},
   ): Promise<boolean> {
+    if (this.stopped) return false;
     this.readyTurn += 1;
     const maker = [options.rider ?? true, this.stance, this.slowBoard] as const;
     if (options.factory) this.ahead.letGo();
@@ -676,8 +678,10 @@ class SurfGame implements GameHost {
    * what the game stands ready to draw. True once all is there. The dev ways to ride have their own seas.
    */
   async prepareRide(spot: SpotName, conditions: SurfConditions, seed: number, camera?: RideView | 'overview'): Promise<boolean> {
+    if (this.stopped) return false;
+    // The buttons wait for the sky even when the sea can only be made at play time.
+    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions.time);
     if (inPage || demoMode !== null || testWave.testWave) return false;
-    void this.fetchSkyAhead(spot, conditions.time);
     const turn = this.readyTurn, settings = physicalSettingsFor(spot, conditions, this.solver);
     const maker = [true, this.stance, this.slowBoard] as const;
     const stands = await this.ahead.prepare(settings, seed, maker, surfZoneFactory(...maker), this.graphics?.richSea === false ? undefined : gpuTier);
@@ -708,9 +712,9 @@ class SurfGame implements GameHost {
   /** A Surf session (plan P8): the physical surf zone with the player's rider, in the chosen conditions and camera. */
   async startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean> {
     this.leaveOnline();
-    if (testWave.testWave) return this.startTestWave(testWave.testWave, conditions, camera);
     // Beside the sea, where neither was made ahead (an address that starts a ride).
-    void this.fetchSkyAhead(spot, conditions.time);
+    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions.time);
+    if (testWave.testWave) return this.startTestWave(testWave.testWave, conditions, camera);
     this.surfSwell = ridesAsPractice(spot, conditions.swell, conditions.waves) ? 'practice' : conditions.swell;
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
@@ -1014,6 +1018,15 @@ class SurfGame implements GameHost {
     this.needsRender = true;
   }
 
+  /** After context loss only the menu's clock continues, until the page reloads. */
+  stop(): void {
+    this.stopped = true;
+    this.readyTurn += 1;
+    this.ahead.letGo();
+    this.physicalMode.cancel();
+    this.physicalMode.stop();
+  }
+
   /** The ride as the ride tracker reads it: status, the board's position, and the sea's clock. */
   get rideFrame(): RideFrame | undefined {
     const host = this.physicalMode.host;
@@ -1159,7 +1172,7 @@ class SurfGame implements GameHost {
     const rawElapsed = this.previousFrame === 0 ? 0 : (timestamp - this.previousFrame) / 1000;
     this.onFrame?.(rawElapsed * 1000, this.physicalMode.host?.snapshot.status);
     // Behind the loading card, the sea being replaced neither steps nor draws: the GPU is the new one's to spin up on.
-    if (this.covered) {
+    if (this.covered || this.stopped) {
       this.previousFrame = timestamp;
       this.seaGuard?.frame(undefined);
       requestAnimationFrame(this.frame);

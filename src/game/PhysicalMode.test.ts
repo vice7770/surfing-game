@@ -3412,6 +3412,18 @@ describe('PhysicalMode', () => {
     expect(colours()).not.toContain('#2c3a50');
   });
 
+  it('disposes a failed worker', async () => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const dispose = vi.fn(), error = new Error('worker failed');
+    const start = mode.start(DEFAULT_PHYSICAL_SETTINGS, 1, water, quick, (config) =>
+      ({ config, ready: Promise.reject(error), dispose }) as unknown as SurfZoneHost);
+    await expect(start).rejects.toBe(error);
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(mode.ready).toBe(false);
+    water.dispose();
+  });
+
   it('lets go of a superseded surf zone at once, without waiting for its spin-up', async () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());

@@ -20,6 +20,7 @@ describe('multiplayerModel', () => {
   });
 
   it('says why the server turned the player away', () => {
+    expect(multiplayerModel({ ...ready, refusal: 'load' }).message).toBe('loading.error');
     expect(multiplayerModel({ ...ready, refusal: 'full' }).message).toBe('online.refused.full');
     expect(multiplayerModel({ ...ready, refusal: 'notFound' }).message).toBe('online.refused.notFound');
     expect(multiplayerModel({ ...ready, refusal: 'unreachable' }).message).toBe('online.unreachable');

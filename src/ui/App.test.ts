@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { MenuFilm } from './behindMenu';
-import { App } from './App';
+import { App, type GameHost } from './App';
 import { FrameRate } from './FrameRate';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
@@ -192,6 +192,21 @@ describe('behind the menus', () => {
     expect([menu.done.slice(-2), menu.covered, menu.picture]).toEqual([['film', WHOLE], true, true]);
   });
 
+  it('rebuilds waves for Re-detect', async () => {
+    const menu = page('still', false);
+    await menu.ready();
+    const result = { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' } as const;
+    menu.app.take(result);
+    void menu.app.prepareRide(true);
+    await menu.ready();
+    (menu.app as unknown as App).redetect();
+    await settled();
+    expect(menu.done.filter((step) => step === WAVES)).toHaveLength(2);
+    expect([menu.app.detecting, menu.covered]).toEqual([true, false]);
+    menu.app.take(result);
+    expect([menu.done.at(-1), menu.covered]).toEqual(['soon', true]);
+  });
+
   it('behind a still the graphics are tested unseen, on waves that then stop', async () => {
     const menu = page('still', false);
     await menu.ready();
@@ -202,5 +217,147 @@ describe('behind the menus', () => {
     void menu.app.prepareRide(true);
     await menu.ready();
     expect(menu.done.slice(-2)).toEqual([WHOLE, 'film']);
+  });
+});
+
+describe('the loading card', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** The page's buttons, card and line. No scene or screen needs drawing. */
+  function page() {
+    class Part extends EventTarget {
+      content = { firstElementChild: this };
+      dataset: DOMStringMap = {};
+      children: Part[] = [];
+      style = { setProperty() {} };
+      classes = new Set<string>();
+      classList = {
+        add: (name: string) => this.classes.add(name), remove: (name: string) => this.classes.delete(name),
+        toggle: (name: string, on: boolean) => on ? this.classes.add(name) : this.classes.delete(name),
+        contains: (name: string) => this.classes.has(name),
+      };
+      inert = false;
+      disabled = false;
+      hidden = false;
+      textContent = '';
+      focus = vi.fn();
+      setAttribute() {}
+      remove() {}
+      append(...parts: Part[]) { this.children.push(...parts); }
+      replaceChildren(...parts: Part[]) { this.children = parts; }
+      contains(item: Part) { return this.children.includes(item); }
+      querySelector(): Part { return button; }
+      querySelectorAll(selector: string): Part[] { return selector === '[data-needs-game]' ? [lab] : []; }
+    }
+    const button = new Part(), lab = new Part(), ui = new Part(), loading = new Part(), root = new Part(), line = new Part();
+    root.append(ui, loading);
+    line.append(new Part(), new Part());
+    const parts: Record<string, Part> = { app: root, ui, loading, 'game-line': line };
+    vi.stubGlobal('document', Object.assign(new EventTarget(), {
+      getElementById: (id: string) => parts[id], querySelector: () => null, createElement: () => new Part(), createElementNS: () => new Part(),
+    }));
+    vi.stubGlobal('window', new EventTarget());
+    vi.stubGlobal('location', { search: '' });
+    const app = new App({} as never, new SettingsStore(undefined, defaultSettings()), { start: 'menu' });
+    const canvas = new Part(), stop = vi.fn(), close = vi.fn();
+    const fail = async () => { throw new Error('worker failed'); };
+    const game = {
+      canvas, gl: { getExtension: () => null, getParameter: () => 'M1' }, setCovered() {}, setPaused() {}, setReducedMotion() {},
+      lab: { input: {}, enter: fail }, school: { enter: fail }, startSurf: fail, startBeach: fail, startOnline: fail, leaveOnline() {},
+      screens: { OnlineController: class { room = { code: 'ABCD2345' }; close = close; } }, stop,
+    };
+    Object.assign(app, { openBackdrop() {}, render: () => [button], welcomed: async () => 'welcomed' });
+    app.attach(game as unknown as GameHost);
+    app['way'].hear({ done: 1, total: 1, lost: false });
+    app['surfChoice'].spot = 'canyon';
+    return { app, ui, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
+  }
+
+  it('locks input and restores focus', () => {
+    const { app, ui, button } = page();
+    const back = vi.spyOn(app, 'back');
+    vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, axes: [], buttons: [{}, { pressed: true }] }] });
+    button.focus.mockClear();
+    app['showLoading'](true);
+    window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+    app['menuInput'].poll();
+    expect([ui.inert, app['menuInput'].active, back.mock.calls.length]).toEqual([true, false, 0]);
+    app['showLoading'](false);
+    expect([ui.inert, app['menuInput'].active]).toEqual([false, true]);
+    expect(button.focus).toHaveBeenCalled();
+  });
+
+  it('uncovers retry when a direct start stalls', () => {
+    const { app, hidden, ui, line } = page();
+    app['way'].come();
+    app['show']();
+    app['starting'] = true;
+    app['showLoading'](true);
+    app['way'].fail('stalled');
+    expect([hidden(), ui.inert, ui.contains(line), line.children[1].hidden]).toEqual([true, false, true, false]);
+  });
+
+  it('leaves a load error behind on retry', async () => {
+    const { app, canvas } = page();
+    await app['startSession']('ride');
+    app['game'].startSurf = async () => true;
+    await app['startSession']('ride');
+    expect(app['notice']).toBeUndefined();
+    expect(canvas.focus).toHaveBeenCalled();
+  });
+
+  it('keeps a late start from covering the lost graphics line', async () => {
+    const { app, canvas, ui, line, hidden } = page();
+    let finish!: (started: boolean) => void;
+    const pending = new Promise<boolean>((resolve) => { finish = resolve; });
+    app['game'].startSurf = () => pending;
+    const start = app['startSession']('ride');
+    await new Promise((next) => setTimeout(next));
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect([hidden(), ui.inert]).toEqual([true, false]);
+    finish(true);
+    await start;
+    expect([app['stack'].current, ui.contains(line)]).toEqual(['menu', true]);
+  });
+
+  it('returns to the menu on context loss', async () => {
+    const { app, canvas, stop, lab, ui, line, hidden } = page();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    vi.stubGlobal('fetch', async () => ({ ok: true }));
+    app['stack'].reset('ride');
+    app['show']();
+    expect([ui.contains(line), lab.disabled]).toEqual([false, false]);
+    const loss = new Event('webglcontextlost', { cancelable: true });
+    canvas.dispatchEvent(loss);
+    expect(loss.defaultPrevented).toBe(false);
+    expect(stop).toHaveBeenCalledOnce();
+    expect([app['stack'].current, hidden(), ui.contains(line), lab.disabled]).toEqual(['menu', true, true, true]);
+    expect(line.children[0].textContent).toMatch(/graphics/i);
+    expect(line.children[1].hidden).toBe(false);
+    await app['way'].again();
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it.each(['ride', 'beach', 'lesson', 'lab', 'room'])('clears a failed %s start', async (scene) => {
+    const { app, hidden, close } = page();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    if (scene === 'room') {
+      await app['joinOnce']({ join: 'ABCD2345' }, 'Ana');
+      expect(close).toHaveBeenCalledOnce();
+      expect(app['multiplayer'].refusal).toBe('load');
+    } else if (scene === 'lesson') {
+      app['stack'].push('school');
+      await app['openLesson'](undefined);
+      expect(app['schoolError']).toMatch(/try again/i);
+    } else {
+      if (scene === 'lab') await app['enterWaveLab']();
+      else await app['startSession'](scene === 'ride' ? 'ride' : 'beach');
+      expect([...app['notice']!.children].some((item) => /try again/i.test(item.textContent ?? ''))).toBe(true);
+    }
+    expect(hidden()).toBe(true);
   });
 });

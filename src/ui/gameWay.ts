@@ -5,8 +5,8 @@ import { t, type StringKey } from './strings';
  * Everything said is known: the files' sizes are the build's own, and what has come is what the browser has counted.
  */
 
-/** Why the game can't come: no line; a piece this page asks for is gone, as after a new version; a browser that can't draw it; or it broke. */
-export type WhyNot = 'line' | 'gone' | 'graphics' | 'broken';
+/** Why the game can't start or continue. */
+export type WhyNot = 'line' | 'gone' | 'graphics' | 'broken' | 'stalled' | 'lost';
 
 /** The files of the first ride, bytes. `lost`: one of them could not be fetched. */
 export interface FirstFiles {
@@ -28,6 +28,7 @@ export interface Outside {
 
 /** With no new byte for this long the page asks whether the line still stands, ms. */
 export const SILENCE_MS = 20_000;
+const STALLED_MS = 60_000;
 
 const MB = 1e6;
 
@@ -38,6 +39,7 @@ export class GameWay {
   private asking = false;
   private stillNothing = false;
   private heardAt: number;
+  private checkedAt = 0;
   private said = '';
 
   constructor(private readonly outside: Outside) {
@@ -65,12 +67,15 @@ export class GameWay {
     if (files?.done !== before?.done || files?.total !== before?.total) this.heardAt = now;
     this.files = files;
     if (files && files.done >= files.total && !files.lost) this.set('ready');
-    else if ((files?.lost && files.done >= files.total) || now - this.heardAt >= SILENCE_MS) void this.ask(files?.lost === true);
+    else if (files?.lost && files.done >= files.total) void this.ask(true);
+    else if (now - this.heardAt >= STALLED_MS) this.fail('stalled');
+    else if (now - Math.max(this.heardAt, this.checkedAt) >= SILENCE_MS) void this.ask(false);
     this.tell();
   }
 
   /** The game has come after all, or for the first time: its files are what is waited for now. */
   come(): void {
+    this.why = undefined;
     this.heardAt = this.outside.now();
     this.set('coming');
   }
@@ -78,7 +83,9 @@ export class GameWay {
   fail(why: WhyNot): void {
     this.why = why;
     this.stillNothing = false;
+    this.asking = false;
     this.set('failed');
+    this.tell();
   }
 
   /** "Try again": the page is loaded anew once its place answers. Without an answer the menu stays as it is: a page loaded anew would be gone. */
@@ -98,9 +105,10 @@ export class GameWay {
     if (this.asking) return;
     this.asking = true;
     const answers = await this.outside.answers();
-    this.asking = false;
     if (this.state !== 'coming') return;
-    this.heardAt = this.outside.now();
+    this.asking = false;
+    // The page answering says nothing about the progress of the download.
+    this.checkedAt = this.outside.now();
     if (!answers) this.fail('line');
     else if (lost) this.set('ready');
   }

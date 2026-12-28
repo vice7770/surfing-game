@@ -174,7 +174,7 @@ export class FlyInput {
   }
 
   private keyDown(event: KeyboardEvent): void {
-    if (ownedByControl(event.target, event.code) || !this.active) return;
+    if (event.defaultPrevented || ownedByControl(event.target, event.code) || !this.active) return;
     // Used here, so the menus that also listen for keys (Esc among them) leave the press alone.
     if (MOVE_KEYS[event.code] || ACTION_KEYS.has(event.code)) event.preventDefault?.();
     if (!event.repeat && !this.held.has(event.code)) this.keyPress(event.code);

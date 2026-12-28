@@ -26,6 +26,16 @@ function yard() {
 const turn = () => new Promise((next) => setTimeout(next));
 
 describe('the sea of the next ride, made in the menus', () => {
+  it('asks for the sky without a worker', async () => {
+    const { SurfGame } = await import('../main');
+    const asked: string[] = [];
+    const game = Object.assign(Object.create(SurfGame.prototype), {
+      fetchSkyAhead: (spot: string, time: string) => asked.push(spot, time),
+    });
+    expect(await game.prepareRide('pool', DEFAULT_CONDITIONS, 1)).toBe(false);
+    expect(asked).toEqual(['pool', DEFAULT_CONDITIONS.time]);
+  });
+
   it('is the very sea its ride asks for, at every break, size, seed and tier', async () => {
     for (const settings of [pool, canyon]) {
       for (const tier of [undefined, async () => true, async () => false]) {
@@ -87,6 +97,38 @@ describe('the sea of the next ride, made in the menus', () => {
     expect(seas[1].gone).toBe(false);
     ahead.handingOver([true, 'back', false], make)(config, extra);
     expect(seas[1].gone).toBe(true);
+  });
+
+  it('keeps lent water fresh', async () => {
+    const { seas, make } = yard(), ahead = new SeaAhead();
+    const prepared = ahead.prepare(pool, 1, maker, make);
+    await turn();
+    const { config, host, up } = seas[0];
+    up();
+    await prepared;
+    let steps = 0;
+    host.advance = (count) => { steps += count; };
+    ahead.lending(maker, make)(config).advance(45);
+    expect(steps).toBe(0);
+    ahead.handingOver(maker, make)(config).advance(1);
+    expect(steps).toBe(1);
+  });
+
+  it('also releases a wait before the worker exists', async () => {
+    const { make } = yard(), ahead = new SeaAhead();
+    const prepared = ahead.prepare(pool, 1, maker, make, () => new Promise(() => {}));
+    ahead.letGo();
+    expect(await Promise.race([prepared, turn()])).toBe(false);
+  });
+
+  it('releases all waiters on drop', async () => {
+    const { make } = yard(), ahead = new SeaAhead();
+    const first = ahead.prepare(pool, 1, maker, make);
+    await turn();
+    const second = ahead.prepare(pool, 1, maker, make);
+    await turn();
+    ahead.letGo();
+    expect(await Promise.race([Promise.all([first, second]), turn()])).toEqual([false, false]);
   });
 
   it('is lent to the rehearsal of its ride, which cannot end it, and is then the ride’s', async () => {

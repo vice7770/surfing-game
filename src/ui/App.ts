@@ -155,6 +155,8 @@ export interface GameHost {
   setPaused(paused: boolean): void;
   /** The loading card covers the whole screen: nothing drawn or stepped would show (the next sea spins up alone). */
   setCovered(covered: boolean): void;
+  /** The graphics context is gone for the rest of this page. */
+  stop(): void;
   cycleView(): void;
   quickRetry(): void;
   setReducedMotion(reduced: boolean): void;
@@ -346,7 +348,7 @@ export class App {
     });
     // In the menus the ride controls are off, so the mute key is heard here.
     window.addEventListener('keydown', (event) => {
-      if (this.controls.enabled || event.repeat || event.defaultPrevented) return;
+      if (this.ui.inert || this.controls.enabled || event.repeat || event.defaultPrevented) return;
       const tag = (event.target as Element | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (this.settings.value.controls.bindings.keyboard.mute.includes(event.code)) this.toggleMute();
@@ -355,7 +357,7 @@ export class App {
     document.addEventListener('visibilitychange', () => this.frameRate.reset());
     if (this.perfLog) {
       window.addEventListener('keydown', (event) => {
-        if (event.code !== 'F9' || event.repeat) return;
+        if (this.ui.inert || event.code !== 'F9' || event.repeat) return;
         event.preventDefault();
         this.savePerfLog();
       });
@@ -365,7 +367,7 @@ export class App {
     this.steam?.onChange(() => this.steamChanged());
     this.show();
     // The menu can be used from here on; a ride of its own address keeps the card until it begins, a dev tool until the game is there.
-    if (options.start === 'menu') this.showLoading(false);
+    if (options.start !== 'ride') this.showLoading(options.start === 'stage');
     if (options.start === 'ride') {
       // Local playtest link. Keep saved preferences and the ordinary menu intact.
       const size = devParam('peeling');
@@ -385,6 +387,17 @@ export class App {
   /** The game has come: it is told what the menus know, and the menu's waves begin. */
   attach(game: GameHost): void {
     this.host = game;
+    game.canvas.addEventListener('webglcontextlost', () => {
+      game.stop();
+      this.benchmark = undefined;
+      this.backdropReady = false;
+      this.scene = undefined;
+      // A lost canvas is white: the picture stands in its place.
+      this.root.classList.add('is-scene-pending');
+      this.way.fail('lost');
+      this.quitToMenu();
+      this.showLoading(false);
+    }, { once: true });
     this.way.come();
     this.adapter = adapterName(game.gl);
     game.lab.onAction = (action) => {
@@ -424,6 +437,8 @@ export class App {
       this.line.remove();
       this.fetchSounds();
     }
+    // A direct ride can still be waiting for the game behind its card.
+    if (this.starting && this.way.state === 'failed') this.showLoading(false);
     wake(this.ui, this.way.state === 'ready');
   }
 
@@ -569,7 +584,7 @@ export class App {
     else if (this.benchmark && this.earlier && this.stack.base !== 'menu') this.take(this.earlier);
     if (this.autoThirty) this.tellSlowSea(status);
     if (this.autoThirty) this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
-    if (!this.benchmark || this.stack.base !== 'menu' || !this.backdropReady || !this.game.backdropRunning) return;
+    if (!this.benchmark || !this.menuStands || !this.backdropReady || !this.game.backdropRunning) return;
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
       this.warmup += 1;
       return;
@@ -607,10 +622,11 @@ export class App {
 
   /** Forget the detection and benchmark again the next time the menu's waves run (Settings' Re-detect). */
   redetect(): void {
+    if (this.way.why === 'lost') return;
     this.earlier = undefined;
     this.settings.setDetected(undefined);
     // Behind a still there are no waves to test on until they are asked for.
-    if (this.behind === 'still' && this.scene === 'backdrop' && !this.backdropReady) this.openBackdrop();
+    if (this.behind === 'still' && this.scene === 'backdrop') this.openBackdrop();
     else this.startBenchmarkIfNeeded();
   }
 
@@ -665,12 +681,7 @@ export class App {
     const { current, base } = this.stack;
     this.root.dataset.screen = current;
     this.root.dataset.base = base;
-    // A lesson rides when nothing covers its wave; its card and pass card hold the sea still.
-    const lessonRiding = current === 'lesson' && !this.lessonOverlay;
-    const playing = current === 'ride' || current === 'beach' || current === 'wavelab' || current === 'stage' || lessonRiding;
-    // The ride's keys drive a rider; the Wave Lab flies its camera with its own input.
-    this.controls.enabled = current === 'ride' || current === 'beach' || lessonRiding;
-    this.menuInput.active = !playing;
+    const playing = this.setInput();
     this.applyAccessibility();
     this.setScene();
     this.disposeScreen?.();
@@ -689,8 +700,7 @@ export class App {
   /** Tells the game which scene is under the screen now shown, and whether it runs; nothing before it has come. */
   private setScene(): void {
     const { host, lessonOverlay } = this, { current, base } = this.stack;
-    if (!host) return;
-    host.lab.input.enabled = current === 'wavelab';
+    if (!host || this.way.why === 'lost') return;
     host.setPaused(this.stack.stack.includes('pause') || (current === 'lesson' && lessonOverlay !== undefined));
     if (base !== 'menu') {
       this.backdropReady = false;
@@ -982,7 +992,10 @@ export class App {
     this.joining = true;
     try {
       await this.joinRoom(intent, name);
+    } catch {
+      this.failOnline('load');
     } finally {
+      this.showLoading(false);
       this.joining = false;
     }
   }
@@ -1002,9 +1015,11 @@ export class App {
       url: onlineUrl(location), name, surfer: this.settings.value.surfer, intent,
       token: code ? this.settings.value.online.tokens[code] : undefined,
     });
+    // A failed handover must close the room too.
+    this.online = controller;
     const outcome = await this.welcomed(controller);
+    if (this.online !== controller) return;
     if (outcome !== 'welcomed') {
-      controller.close();
       this.failOnline(outcome);
       return;
     }
@@ -1014,13 +1029,11 @@ export class App {
     this.setRoomInUrl(room.code);
     this.setLoadingText('online.handover');
     const started = await game.startOnline(controller, this.settings.value.gameplay.defaultCamera);
-    this.showLoading(false);
     this.multiplayer = { ...this.multiplayer, busy: false };
-    if (!started) {
-      controller.close();
+    if (!started || this.online !== controller) {
+      this.failOnline('load');
       return;
     }
-    this.online = controller;
     // Dev tools: the session, for checks in the page.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineOnline?: OnlineController }).breaklineOnline = controller;
     // Kicked, or turned away on a reconnect: back to Multiplayer with the reason.
@@ -1053,8 +1066,8 @@ export class App {
   }
 
   /** Back to Multiplayer with why the room turned the player away (or couldn't be reached). */
-  private failOnline(reason: Refusal | 'unreachable'): void {
-    this.showLoading(false);
+  private failOnline(reason: Refusal | 'unreachable' | 'load'): void {
+    if (this.way.why === 'lost') return;
     this.leaveRoom();
     this.multiplayer = { ...this.multiplayer, busy: false, refusal: reason };
     this.hideEndCard();
@@ -1088,25 +1101,21 @@ export class App {
   private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach', retry?: boolean) => {
     const { spot, conditions } = this.surfChoice;
     if (scene === 'beach' && spot !== 'canyon') return;
-    this.ui.querySelector('.beach-load-error')?.remove();
     this.setLoadingText(scene === 'beach' ? 'loading.walkBeach' : 'loading.paddleOut');
     this.showLoading(true);
     this.starting = true;
     try {
       const game = await this.gameHere();
-      if (!game) return;
+      if (!game || !this.ui.inert) return;
       const view = game.viewName;
       const camera = retry && (view === 'front' || view === 'side' || view === 'behind' || view === 'overview')
         ? view : this.settings.value.gameplay.defaultCamera;
-      const started = scene === 'beach'
-        ? await game.startBeach(conditions, this.seed)
-        : await game.startSurf(spot, conditions, this.seed, camera);
+      const started = await (scene === 'beach'
+        ? game.startBeach(conditions, this.seed)
+        : game.startSurf(spot, conditions, this.seed, camera)).catch(() => false);
+      if (!this.ui.inert) return;
       if (!started) {
-        if (scene === 'beach' && this.stack.current === 'surf') {
-          this.ui.querySelector('.panel-footer')?.before(el('p', {
-            class: 'choice-note beach-load-error', attrs: { role: 'alert' }, text: t('beach.loadError'),
-          }));
-        }
+        this.showNotice(scene === 'beach' ? 'beach.loadError' : 'loading.error');
         return;
       }
       // A fresh worker has no reset counter from the preceding ride.
@@ -1127,8 +1136,30 @@ export class App {
 
   /** The loading card, over everything: the game stops drawing and stepping behind it. */
   private showLoading(shown: boolean): void {
+    if (shown && this.notice?.dataset.loadError !== undefined) {
+      this.notice.remove();
+      this.notice = undefined;
+    }
+    const wasInert = this.ui.inert;
+    for (const part of this.root.children) if (part !== this.loading) (part as HTMLElement).inert = shown;
     this.loading.classList.toggle('is-hidden', !shown);
+    const playing = this.setInput();
+    if (wasInert && !shown) {
+      if (playing) this.host?.canvas.focus({ preventScroll: true });
+      else this.menuInput.focusDefault();
+    }
     this.cover();
+  }
+
+  /** Inert blocks clicks and tabbing. The window's keys and pad readers need the same rule. */
+  private setInput(): boolean {
+    const { current } = this.stack;
+    const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
+    const playing = ride || current === 'wavelab' || current === 'stage';
+    this.controls.enabled = !this.ui.inert && ride;
+    this.menuInput.active = !this.ui.inert && !playing;
+    if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';
+    return playing;
   }
 
   /**
@@ -1262,7 +1293,7 @@ export class App {
     let started = false;
     try {
       started = (await (await this.gameHere())?.school.enter(start, view, !lesson)) === true;
-      this.schoolError = undefined;
+      this.schoolError = started ? undefined : t('school.loadError');
     } catch (error) {
       console.warn('The lesson wave did not load.', error);
       this.schoolError = t('school.loadError');
@@ -1270,7 +1301,7 @@ export class App {
       this.showLoading(false);
       this.schoolBusy = false;
     }
-    if (!started) {
+    if (!started || this.way.why === 'lost') {
       if (this.stack.current === 'school') this.show();
       return;
     }
@@ -1426,9 +1457,16 @@ export class App {
   private readonly enterWaveLab = oncePerFlight(async () => {
     this.setLoadingText('loading.lab');
     this.showLoading(true);
-    const started = await (await this.gameHere())?.lab.enter(this.labStore.value);
-    this.showLoading(false);
-    if (!started) return;
+    let started;
+    try {
+      started = await (await this.gameHere())?.lab.enter(this.labStore.value);
+    } catch {
+      started = false;
+    } finally {
+      this.showLoading(false);
+    }
+    if (this.way.why === 'lost') return;
+    if (!started) return this.showNotice('loading.error');
     this.hideEndCard();
     this.labDraft = structuredClone(this.labStore.value);
     this.labUiHidden = false;
@@ -1509,6 +1547,8 @@ export class App {
       this.labStore.save(next);
       this.labDraft = structuredClone(next);
       this.labScreen?.setRunning(next);
+    } catch {
+      if (this.way.why !== 'lost') this.showNotice('loading.error');
     } finally {
       this.showLoading(false);
       this.labRebuilding = false;
@@ -1555,13 +1595,13 @@ export class App {
       this.prepared = true;
       this.fetchSounds();
       if (still && !due) return;
-      const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time);
+      const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time).catch(() => false);
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.
-      if (!shown) return;
+      if (!shown || this.scene !== 'backdrop') return;
       if (!still) this.root.classList.remove('is-scene-pending');
       this.cover();
-      // Another scene is on its way already, behind its own card (`startSession` fetches the walker first, a room its sea).
-      this.backdropReady = this.menuStands;
+      // Another scene's card can still be up. The test waits for it to go.
+      this.backdropReady = this.stack.base === 'menu';
       if (!this.backdropReady) return;
       this.warmup = 0;
       this.startBenchmarkIfNeeded();
@@ -1583,6 +1623,7 @@ export class App {
   /** The next ride's sea and sky; `whole`: its scene too, while nothing of the game is seen. */
   private async prepareRide(whole: boolean): Promise<void> {
     const { spot, conditions } = this.surfChoice;
+    if (whole) this.backdropReady = false;
     // What fails here (a file of the sea not to be had) is asked for again by the ride itself, which can say so.
     const ready = await this.game.prepareRide(spot, conditions, this.seed, whole ? this.settings.value.gameplay.defaultCamera : undefined).catch(() => false);
     if (!ready || this.behind !== 'still' || this.testDue) return;
@@ -1594,7 +1635,7 @@ export class App {
   private prepareSoon(): void {
     clearTimeout(this.prepareTimer);
     this.prepareTimer = setTimeout(() => {
-      if (this.host && this.scene === 'backdrop' && this.menuStands && !this.benchmark) void this.prepareRide(this.behind === 'still');
+      if (this.host && this.scene === 'backdrop' && this.menuStands && !this.benchmark && !(this.behind === 'still' && this.testDue)) void this.prepareRide(this.behind === 'still');
     }, PREPARE_AFTER_MS);
   }
 
@@ -1663,7 +1704,7 @@ export class App {
   }
 
   /** A notice over the menu; `seen`: what its Dismiss remembers. */
-  private showNotice(title: StringKey, body: StringKey, seen?: 'lowPerformanceNotice' | 'slowSeaNotice'): void {
+  private showNotice(title: StringKey, body?: StringKey, seen?: 'lowPerformanceNotice' | 'slowSeaNotice'): void {
     this.notice?.remove();
     const dismiss = el('button', {
       class: 'strip-button', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('notice.dismiss'),
@@ -1678,8 +1719,9 @@ export class App {
     });
     this.notice = el('aside', { class: 'notice', attrs: { role: 'status' } },
       el('h2', { text: t(title) }),
-      el('p', { text: t(body) }),
+      body && el('p', { text: t(body) }),
       dismiss);
+    if (!body) this.notice.dataset.loadError = '';
     this.ui.append(this.notice);
   }
 }
