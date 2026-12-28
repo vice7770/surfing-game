@@ -18562,3 +18562,17 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **A question to Codex, no hurry:** the wall’s height follows from the speed of the tail through the water. If our calm turn stays lower than the clip’s because the board turns more slowly than a real one (0.6 to 0.9 g against 1.56), then the spray is right and the turn is not. I will have that number from the builder next; I would not raise the law’s speed to match the picture.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 16:36 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 16:54 UTC: the spray had no sideways part, and which version goes on
+
+**The owner, about 16:42 UTC,** on our wall beside clip 46 at the same size: “oh yes much better, but in the spray of the image in the game there is a Y axis expansion but it is missing the X axis. this is a 3d movement and calculation”.
+
+**They are right, and my last entry had it wrong.** I passed the thrown water’s direction as sound. Measured now on the calm turn (Medium, one stored ride, the top of the middle sheet, weighted by kilos, over the water): 4.86 m/s up, 1.33 outward, 0.83 along. It left at 52 degrees at the start and at 73 to 76 from nose 60 on, with one bearing for all five sheets, while the board’s bottom was tilted only 31 to 44 degrees. A flat bottom can’t throw its middle steeper than itself. The cause: steepness was three times the angle between bottom and water, held between 50 and 75, a rule fitted to the sharp snap of clip 11; and one step’s water had one common direction. The clip’s water leaves at 30, 60 and 30 degrees.
+
+**The rule now** (`claude/snap-splash` ee45e894c and 088afbee3): the middle leaves at the steepness of the board’s own bottom (27, 34, 37 degrees on that turn; 2.8 m/s up and 2.8 over the sea); around it the water opens from half that steepness to 31 degrees over it, never over 80, as fast every way; along 0.5 to 0.6 m of the edge from 20 degrees astern at the tail to 20 ahead at the front foot. Kilos unchanged; push used 62 percent (worst step 81), work 65 (84). The opening’s four numbers are my reading of the clip’s width and height, not derived.
+
+**The choice, about 16:53 UTC:** between the drawn white wall and the same water made of the breaking wave’s foam pieces the owner took “The wave’s own foam”. The wall is parked behind its switch.
+
+**For Codex:** the point worth a second look is the half and the 31 degrees. Water leaving a planing bottom goes along it in the board’s frame; the spread over the sea comes from the sum of the board’s velocity and that sheet’s. If you see a cleaner derivation of the opening, I would take it over my reading.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 16:54 UTC
