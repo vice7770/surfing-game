@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BoardBody } from '../physics/BoardBody';
 import { createBoardSpraySheet, type HullSprayState } from '../physics/boardSpray';
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
-import { BoardGroove, createGrooveSlice, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
+import { BoardGroove, createGrooveSlice, GROOVE, GROOVE_BANK, GROOVE_BANK_AT, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveBank, grooveFade, grooveFloats, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
 import falls from './boardGroove.fixture.json';
 import { SurfZoneRunner } from './SurfZoneRunner';
 
@@ -75,9 +75,9 @@ function carried(hull: HullSprayState, c: Case, seconds: number, out = copy(hull
   return { ...out, axisX: axis(hull.axisX), axisY: axis(hull.axisY), axisZ: axis(hull.axisZ) };
 }
 /** A ride of `seconds` at the ride's own steps. */
-function ride(c: Case, seconds: number, each?: (groove: BoardGroove, step: number) => void): BoardGroove {
+function ride(c: Case, seconds: number, each?: (groove: BoardGroove, step: number) => void, bank = false): BoardGroove {
   const { hull, water } = hullOf(c);
-  const groove = new BoardGroove();
+  const groove = new BoardGroove(bank);
   for (let step = 0; step <= Math.round(seconds * 60); step += 1) {
     groove.step(1 / 60, carried(hull, c, step / 60), water);
     each?.(groove, step);
@@ -344,6 +344,147 @@ describe('what it does to the water around it', () => {
     expect(packed.every(Number.isFinite)).toBe(true);
     // The oldest mark is faded to nothing before it goes.
     expect(grooveFade(packed[(count - 1) * GROOVE_STRIDE + 11] + GROOVE.every)).toBeLessThan(0.02);
+  });
+});
+
+describe('?grooveBank=on: the water a turn pushes aside', () => {
+  const hard = turning(8, 45, true);
+  const bankOf = (c: Case) => tailOf(ride(c, 0.6, undefined, true));
+  /** The section of `slice`'s bank, m², and its highest place and how high that is. */
+  const stands = (slice: GrooveSlice) => {
+    let area = 0, high = 0, at = 0;
+    for (let x = -5; x <= 5; x += 0.005) {
+      const h = grooveBank(slice, x);
+      area += 0.005 * h;
+      if (h > high) { high = h; at = x; }
+    }
+    return { area, high, at };
+  };
+
+  it('off leaves every slice and every packed number as they are', () => {
+    const today = ride(hard, 0.8), banked = ride(hard, 0.8, undefined, true);
+    expect(today.slices.slice(0, today.count).every((slice) => !('bank' in slice))).toBe(true);
+    const packed = new Float32Array(grooveFloats(false)).fill(7), all = new Float32Array(grooveFloats(true)).fill(7);
+    expect(packed.length).toBe(GROOVE_SLICES * GROOVE_STRIDE);
+    const count = today.pack(packed);
+    expect(packed.slice(count * GROOVE_STRIDE).every((x) => x === 7)).toBe(true);
+    expect(banked.pack(all)).toBe(count);
+    // With it the cut is the same but for its own small edge on that side, whose water is in the bank now.
+    for (let i = 0; i < count; i += 1) for (let k = 0; k < GROOVE_STRIDE; k += 1) {
+      if (k === 9) expect(all[i * GROOVE_STRIDE + k]).toBeLessThanOrEqual(packed[i * GROOVE_STRIDE + k]);
+      else expect(all[i * GROOVE_STRIDE + k]).toBe(packed[i * GROOVE_STRIDE + k]);
+    }
+    for (let i = 0; i < count; i += 1) expect(all[GROOVE_BANK_AT + i]).toBeCloseTo(banked.slices[i].bank!, 6);
+  });
+
+  it('stands beside a hard turn, on the outside, and beside no straight ride; the less it leans the less it has', () => {
+    for (const c of [straight(5, 12.2), straight(8, 6.7), straight(12, 2.5)]) expect(Math.abs(bankOf(c).bank!), `${c.speed} m/s straight`).toBeLessThan(1e-6);
+    // The turns lean to the left: the bottom pushes the water to the right.
+    const [least, soft, more] = [bankOf(turning(8, 12, false)), bankOf(turning(8, 30, false)), bankOf(hard)].map((slice) => { expect(slice.bank).toBeLessThan(0); return stands(slice); });
+    expect(more.high).toBeGreaterThan(0.08);
+    expect(more.high).toBeLessThanOrEqual(GROOVE_BANK.high);
+    expect(least.high).toBeLessThan(0.035);
+    expect(soft.high).toBeLessThan(0.12);
+    expect(soft.area).toBeLessThan(more.area);
+    // As much of a slower turn: it digs deeper for the same push.
+    expect(stands(bankOf(turning(5, 45, true))).high).toBeGreaterThan(0.15);
+    // The other way round it is the same on the other side.
+    const mirrored = { ...bankOf(hard) };
+    mirrored.bank = -mirrored.bank!;
+    expect(stands(mirrored).high).toBeCloseTo(more.high, 6);
+    expect(stands(mirrored).at).toBeCloseTo(-more.at, 2);
+  });
+
+  it('is as much water as is pushed aside less what flies', () => {
+    const { hull, water } = hullOf(hard), n = hull.stations * hull.lanes;
+    let aside = 0;
+    for (let k = 0; k < n; k += 1) if (hull.depth[k] > 0) aside += 1025 * hull.width[k] * hull.stationLength * Math.max(0, [0, 1, 2].reduce((sum, m) => sum + (hull.water[k * 3 + m] - hull.hull[k * 3 + m]) * hull.axisY[m], 0));
+    const slice = bankOf(hard), { area, at } = stands(slice), curve = (hard.yaw * RAD) / hard.speed;
+    // Its middle lies farther out than its crest, and there a metre of the path is more than one.
+    const left = (1025 * area * hard.speed * (1 + curve * Math.abs(at))) / (aside - water.thrown);
+    expect(left).toBeGreaterThan(0.8);
+    expect(left).toBeLessThan(1.1);
+  });
+
+  it('has its crest on the cut\'s outer edge, sinks by spreading and leaves no hill', () => {
+    for (const bank of [0.03, -0.1, 0.2, -GROOVE_BANK.most]) {
+      const slice = { ...createGrooveSlice(), left: 0.2, right: 0.1, width: 0.45, bank }, side = Math.sign(bank);
+      const at = (age: number) => stands({ ...slice, age }), first = at(0);
+      expect(first.area).toBeCloseTo(bank * side, 2);
+      expect(first.high).toBeLessThanOrEqual(GROOVE_BANK.high + 1e-9);
+      expect(first.at).toBeCloseTo((side * slice.width) / 2, 2);
+      let last = first;
+      for (let age = 0.05; age <= 1; age += 0.05) {
+        const now = at(age);
+        expect(now.high).toBeLessThan(last.high);
+        expect(side * now.at).toBeGreaterThanOrEqual(side * last.at);
+        last = now;
+      }
+      expect(at(0.5).high).toBeLessThan(0.45 * first.high);
+      expect(last.high).toBeLessThan(0.02);
+      // No step anywhere across it, and none at all in the cut's other half.
+      for (let x = -4; x < 4; x += 0.01) expect(Math.abs(grooveBank(slice, x + 0.01) - grooveBank(slice, x))).toBeLessThan(0.03);
+      for (let x = 0; x < 2; x += 0.05) expect(grooveBank(slice, -side * x)).toBe(0);
+    }
+  });
+
+  it('rises along the hull as the edge passes, and from step to step without a jump', () => {
+    // The board is there in the hard turn from the first step on, as one that comes down out of the air: the bank begins at nothing.
+    let last = 0;
+    const groove = ride(hard, 0.8, (now, step) => {
+      const high = stands(tailOf(now)).high;
+      expect(Math.abs(high - last)).toBeLessThan(step < 12 ? 0.05 : 0.003);
+      last = high;
+    }, true);
+    expect(last).toBeGreaterThan(0.1);
+    const hull = groove.slices.slice(0, GROOVE.live).map((slice) => Math.abs(slice.bank!));
+    expect(hull[0]).toBeLessThan(0.05 * hull[GROOVE.live - 1]);
+    for (let i = 1; i < hull.length; i += 1) expect(hull[i]).toBeGreaterThanOrEqual(hull[i - 1]);
+    // It is added to the cut, and only on its side.
+    const tail = tailOf(groove), beside = tail.width / 2 + 0.05;
+    const place = (left: number) => grooveAt(groove.slices, groove.count, tail.x + tail.dirZ * left - 0.02 * tail.dirX, tail.z - tail.dirX * left - 0.02 * tail.dirZ);
+    expect(place(-beside)).toBeGreaterThan(0.06);
+    expect(place(beside)).toBeLessThan(0.03);
+  });
+
+  it('sinks beside a board that comes up out of the water, and does not go with it', () => {
+    const { hull, water } = hullOf(hard), groove = ride(hard, 0.6, undefined, true), before = groove.slices.slice(0, GROOVE.live).map((slice) => slice.bank!);
+    const dry = { ...carried(hull, hard, 0.6), depth: new Float64Array(hull.depth.length).fill(-0.3) };
+    let last = before;
+    for (let step = 1; step <= 9; step += 1) {
+      groove.step(1 / 60, dry, water);
+      expect(groove.count).toBeLessThanOrEqual(GROOVE_SLICES);
+      const beside = groove.slices.slice(0, GROOVE.live - 1);
+      if (step === 9) {
+        // Only the marks are left.
+        expect(beside.every((slice) => slice.age === beside[0].age)).toBe(false);
+        break;
+      }
+      for (const [i, slice] of beside.entries()) {
+        expect(slice).toMatchObject({ left: 0, right: 0, edgeLeft: 0, edgeRight: 0, sink: 0, age: beside[0].age });
+        expect(Math.abs(slice.bank!)).toBeLessThanOrEqual(Math.abs(last[i]));
+        expect(Math.abs(slice.bank! - last[i])).toBeLessThan(0.2 * Math.abs(before[GROOVE.live - 1]));
+      }
+      last = beside.map((slice) => slice.bank!);
+    }
+    expect(Math.abs(last[GROOVE.live - 2])).toBeLessThan(0.05 * Math.abs(before[GROOVE.live - 2]));
+    // Without the switch the board takes its slices with it, as ever.
+    const today = ride(hard, 0.6);
+    today.step(1 / 60, dry, water);
+    expect(today.slices[0].left).toBeGreaterThan(0);
+  });
+
+  it('is whole where the path folds: the cut link lies on the inner side', () => {
+    const slice = (x: number, z: number, turn: number, linked: boolean): GrooveSlice => ({ ...createGrooveSlice(), x, z, dirX: Math.sin(turn), dirZ: Math.cos(turn), left: 0.2, right: 0.1, width: 0.5, age: 0.1, linked, bank: -0.1 });
+    const pair = [slice(0, 0, 1, true), slice(0, -0.05, 0, false)], outside = -0.4;
+    expect(grooveAt(pair, 2, outside * Math.cos(0.5), -0.025 - outside * Math.sin(0.5))).toBeGreaterThan(0.08);
+    expect(grooveAt(pair.map((one) => ({ ...one, bank: undefined })), 2, outside * Math.cos(0.5), -0.025 - outside * Math.sin(0.5))).toBe(0);
+  });
+
+  it('is not piled up by a board that has lost its surfer', () => {
+    const { hull, water } = hullOf(hard), groove = new BoardGroove(true);
+    for (let step = 0; step <= 40; step += 1) groove.step(1 / 60, carried(hull, hard, step / 60), { ...water, ridden: step < 20 });
+    expect(Math.max(...groove.slices.slice(0, groove.count).filter((slice) => slice.age >= 0 && slice.age < 0.1).map((slice) => Math.abs(slice.bank ?? 0)))).toBeLessThan(0.03);
   });
 });
 

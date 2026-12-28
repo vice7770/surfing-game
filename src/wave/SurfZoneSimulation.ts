@@ -1315,12 +1315,18 @@ export interface SurfZoneConfig {
   boardGroove?: 'on';
   /** That groove for a low camera, its older wall broken up (`?grooveWall=broken`, `src/scene/water/grooveWall.ts`). Drawn only. Absent: as before. Online rooms pin it absent. */
   grooveWall?: 'broken';
+  /** That groove runs out toward where its path turns within its own width (`?grooveFold=out`, `BoardGrooveView.foldOut`). Drawn only. Absent: as before. */
+  grooveFold?: 'out';
+  /** With that groove, the wave's own water a turn pushes aside, standing beside it (`?grooveBank=on`, `GROOVE_BANK` in `src/wave/boardGroove.ts`). Drawn only. Absent: as before. */
+  grooveBank?: 'on';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
    * felt water are untouched. Absent: as before. Online rooms pin it absent.
    */
   boardSplash?: 'engine';
+  /** `?snapSplash=on|foam`: with it a bottom that is pressed into the water throws by the push on it (`throwPressed`, `src/physics/boardSpray.ts`), drawn as a white wall or as the wave's own foam (`src/wave/snapFoam.ts`). Drawn only; absent = off. */
+  snapSplash?: 'on' | 'foam';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**

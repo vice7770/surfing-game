@@ -1,7 +1,7 @@
 import { MathUtils, Matrix3, Quaternion, Vector2, Vector3, Vector4, type MeshPhysicalMaterial } from 'three';
 import type { BoardShape } from '../../physics/boardShape';
 import { keepCompiledUniforms } from './keptUniforms';
-import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveFade } from '../../wave/boardGroove';
+import { GROOVE, GROOVE_BANK, GROOVE_BANK_AT, GROOVE_SLICES, GROOVE_STRIDE, grooveBankLength, grooveFade } from '../../wave/boardGroove';
 import { GrooveOnWall, uploadGrooveOnWall, type GrooveWall } from './grooveOnWall';
 import { grooveWallAt, grooveWallUniforms, withBrokenGroove, withBrokenLight } from './grooveWall';
 import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withDeepAir } from './grooveFoam';
@@ -12,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -31,10 +31,12 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 }
 
 /** The switch as a sea's config says (absent: off). */
-export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken' } | undefined): void {
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on' } | undefined): void {
   asked = config?.boardGroove === 'on';
-  const broken = config?.grooveWall === 'broken', changed = boardGroove.broken !== broken && boardGroove.on;
+  boardGroove.foldOut = config?.grooveFold === 'out';
+  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', changed = (boardGroove.broken !== broken || boardGroove.bank !== bank) && boardGroove.on;
   boardGroove.broken = broken;
+  boardGroove.bank = bank;
   refresh();
   if (changed && boardGroove.on) for (const listener of listeners) listener();
 }
@@ -54,11 +56,15 @@ export function setGrooveFoam(foam: boolean): void {
 
 /** The Rich program's cache-key part: empty with the switch off. */
 export function boardGrooveProgramKey(): string {
-  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}` : '';
+  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}` : '';
 }
 
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
 const HULL_PLACES = 17;
+
+/** What `BoardGrooveView.foldOut` works in: by slice the most the groove may be deep, m, and how hard it may look; and the path's ways on both sides of a mark. */
+const FOLD = { depth: new Float32Array(GROOVE_SLICES), look: new Float32Array(GROOVE_SLICES) };
+const WAY = { a: { x: 0, z: 0 }, b: { x: 0, z: 0 } };
 
 /**
  * The groove as this picture draws it: the ride's slices (`BoardGroove.pack`), those along the hull carried with the drawn
@@ -72,6 +78,14 @@ export class BoardGrooveView {
   readonly hard = new Float32Array(GROOVE_SLICES);
   /** The same for its foam. */
   readonly foam = new Float32Array(GROOVE_SLICES);
+  /** `?grooveFold=out`: by slice, 1 where the path turns wider than the groove is, 0 where it folds. */
+  readonly fold = new Float32Array(GROOVE_SLICES).fill(1);
+  /** The marks of the picture before, newest first: when each was left, s, and its `fold`; how many. */
+  private readonly born = new Float64Array(GROOVE_SLICES);
+  private readonly was = new Float32Array(GROOVE_SLICES);
+  private folds = 0;
+  /** `?grooveBank=on`: by slice, the section of the water pushed up beside it, m², over 0 to the left (`GrooveSlice.bank`). */
+  readonly bank = new Float32Array(GROOVE_SLICES);
   /** `?boardSplash=engine`: what fed it, and by slice how strongly and at which way (`grooveFoam.ts`). */
   readonly fed = new GrooveFoam();
   readonly lies = new Float32Array(GROOVE_SLICES * 2);
@@ -130,15 +144,19 @@ export class BoardGrooveView {
     let path = 0;
     let first = -1;
     let broken = false;
+    // `?grooveBank=on`: what stood beside the hull as the board came up, all of one age (`BoardGroove`): no part of the path behind it.
+    const wake = boardGroove.bank && count >= GROOVE.live && packed[11] > 0 && packed[11] === packed[(GROOVE.live - 2) * GROOVE_STRIDE + 11] ? GROOVE.live - 1 : 0;
     for (let i = 0; i < count; i += 1) {
       const o = i * GROOVE_STRIDE;
       const live = packed[o + 11] < 0;
       const age = live ? 0 : packed[o + 11] + lag;
+      const hull = live || i < wake;
       // A mark the drawn board has not reached yet, or one already gone.
       if (!live && (age <= 0 || age > GROOVE.fade.to + GROOVE.every)) continue;
       const to = n * GROOVE_STRIDE;
       // One left this very moment can lie a finger's width ahead of the drawn tail: two pieces of the groove over each other.
-      if (!live && first < 0 && n > 0) {
+      // (`?grooveBank=on`: not the end of an older groove the board has come down on, which has no piece to it: it went and came back.)
+      if (!hull && first < 0 && n > 0 && !(boardGroove.bank && packed[o + 6] < 0)) {
         const tail = to - GROOVE_STRIDE;
         if ((slices[tail] - packed[o]) * slices[tail + 2] + (slices[tail + 1] - packed[o + 1]) * slices[tail + 3] < GROOVE_LOOK.past) {
           broken ||= packed[o + 6] < 0;
@@ -146,16 +164,17 @@ export class BoardGrooveView {
         }
       }
       for (let k = 0; k < GROOVE_STRIDE; k += 1) slices[to + k] = packed[o + k];
+      this.bank[n] = boardGroove.bank ? packed[GROOVE_BANK_AT + i] ?? 0 : 0;
       if (broken) slices[to + 6] = -Math.abs(slices[to + 6]);
       broken = false;
       slices[to] += live ? offset.x : 0;
       slices[to + 1] += live ? offset.z : 0;
       slices[to + 11] = age;
-      if (!live) {
+      if (!hull) {
         if (first < 0) first = n;
       }
       wall?.put(n, slices);
-      if (!live && first < n) path += this.far(n, n - 1);
+      if (!hull && first < n) path += this.far(n, n - 1);
       sumX += slices[to + 2] * grooveFade(age);
       sumZ += slices[to + 3] * grooveFade(age);
       n += 1;
@@ -177,6 +196,8 @@ export class BoardGrooveView {
     if (first >= 0) this.runOut(first, n);
     this.harden(n);
     if (boardGroove.foam) this.feed(first, n);
+    if (boardGroove.foldOut && first >= 0) this.foldOut(first, n, dt);
+    if (boardGroove.bank) this.bankEnds(first, n);
     // The patch lies along the groove as a whole, not along the nose: a second of a hard turn bends by a right angle.
     const sum = Math.hypot(sumX, sumZ);
     if (sum > 0.1) {
@@ -200,8 +221,9 @@ export class BoardGrooveView {
       const half = (Math.abs(slices[to + 6]) / 2 + GROOVE.widen * age + 0.1) * (wall ? wall.ways[i * 4 + 2] : 1);
       reach.ahead = Math.max(reach.ahead, along);
       reach.behind = Math.max(reach.behind, -along);
-      reach.left = Math.max(reach.left, across + half);
-      reach.right = Math.max(reach.right, half - across);
+      const bank = this.bank[i], wide = bank === 0 ? 0 : GROOVE_LOOK.bank.lengths * grooveBankLength(bank, Math.abs(slices[to + 6]), age);
+      reach.left = Math.max(reach.left, across + half + (bank > 0 ? wide : 0));
+      reach.right = Math.max(reach.right, half - across + (bank < 0 ? wide : 0));
     }
     reach.behind = Math.min(GROOVE_PATCH.behind, reach.behind + GROOVE_PATCH.margin);
     reach.left = Math.min(GROOVE_PATCH.aside, reach.left + GROOVE_PATCH.margin);
@@ -229,6 +251,98 @@ export class BoardGrooveView {
       const cut = deep(i);
       if (cut > most) for (const k of [4, 5, 7, 8, 9]) slices[o + k] *= most / cut;
       else most = cut;
+    }
+  }
+
+  /** The path's way `half` m from mark `i` toward the newer (-1) or the older (1), into `way`, up to a cut link; how far that is, m. */
+  private wayAt(i: number, to: -1 | 1, half: number, first: number, n: number, way: { x: number; z: number }): number {
+    const { slices } = this, cut = (k: number) => slices[k * GROOVE_STRIDE + 6] < 0;
+    let k = i, far = 0;
+    way.x = slices[i * GROOVE_STRIDE + 2]; way.z = slices[i * GROOVE_STRIDE + 3];
+    while (far < half && (to < 0 ? k > first && !cut(k) : k < n - 1 && !cut(k + 1))) {
+      const next = k + to, long = this.far(k, next), part = Math.min(1, (half - far) / Math.max(1e-6, long)), o = next * GROOVE_STRIDE;
+      way.x += (slices[o + 2] - way.x) * part; way.z += (slices[o + 3] - way.z) * part;
+      far += long * part; k = next;
+    }
+    return far;
+  }
+
+  /**
+   * `?grooveFold=out`: a groove is a section drawn along the board's path, and that holds while the path turns wider than the groove is.
+   * In a very tight turn at the top the tail turns within the groove's own width: its inner edge stands still and then runs back
+   * (`grooveFolds` cuts the link there), and what was drawn were smooth walls ending square, a glassy triangle at the crest. Toward such a
+   * spot the groove now runs out from both sides as it does where the board came up, and what is hard in it goes over into the soft.
+   * Its foam stays: that water is churned. Where the path never turns so tightly nothing changes.
+   */
+  private foldOut(first: number, n: number, dt: number): void {
+    const { slices, hard, foam, fold } = this;
+    const cutBefore = (i: number) => slices[i * GROOVE_STRIDE + 6] < 0;
+    // Only marks: along the hull the slices' ways are those of its places, which a turning board moves each its own way.
+    for (let i = first; i < n; i += 1) {
+      const o = i * GROOVE_STRIDE, half = Math.abs(slices[o + 6]) / 2 + GROOVE.widen * slices[o + 11] + GROOVE.wall;
+      if ((i > first && cutBefore(i)) || (i + 1 < n && cutBefore(i + 1))) { fold[i] = 0; continue; }
+      // The path's radius over a stretch as long as the groove is wide: from mark to mark it is noise where they lie close.
+      const newer = this.wayAt(i, -1, half, first, n, WAY.a), older = this.wayAt(i, 1, half, first, n, WAY.b), [a, b] = [WAY.a, WAY.b];
+      const bend = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z));
+      fold[i] = MathUtils.smoothstep(Math.max(2 * half, newer + older), half * bend, 2 * half * bend);
+    }
+    // A mark that comes or a link that is cut changes it from one picture to the next: each mark goes over in `GROOVE_LOOK.folds` s.
+    const { born, was } = this, step = dt >= 0 && dt < 0.5 ? dt / GROOVE_LOOK.folds : 1;
+    let k = 0;
+    for (let i = first; i < n; i += 1) {
+      const birth = this.time - slices[i * GROOVE_STRIDE + 11];
+      while (k < this.folds - 1 && born[k] > birth + GROOVE.every / 4) k += 1;
+      // A new mark begins as the newest one before it was.
+      if (this.folds > 0) fold[i] = MathUtils.clamp(fold[i], was[k] - step, was[k] + step);
+    }
+    this.folds = n - first;
+    for (let i = first; i < n; i += 1) { born[i - first] = this.time - slices[i * GROOVE_STRIDE + 11]; was[i - first] = fold[i]; }
+    const deep = (i: number) => Math.max(slices[i * GROOVE_STRIDE + 4], slices[i * GROOVE_STRIDE + 5]);
+    const { depth: most, look } = FOLD;
+    for (let i = first; i < n; i += 1) {
+      // Near 1 it holds no neighbour back either.
+      most[i] = fold[i] * deep(i) + MathUtils.smoothstep(fold[i], 0.9, 1);
+      look[i] = fold[i];
+    }
+    const { runOut, hard: { over } } = GROOVE_LOOK;
+    for (let i = first + 1; i < n; i += 1) {
+      const far = this.far(i, i - 1);
+      most[i] = Math.min(most[i], most[i - 1] + runOut * far);
+      look[i] = Math.min(look[i], look[i - 1] + far / over);
+    }
+    for (let i = n - 2; i >= first; i -= 1) {
+      const far = this.far(i, i + 1);
+      most[i] = Math.min(most[i], most[i + 1] + runOut * far);
+      look[i] = Math.min(look[i], look[i + 1] + far / over);
+    }
+    for (let i = first; i < n; i += 1) {
+      const cut = deep(i);
+      if (cut > most[i]) for (const k of [4, 5, 7, 8, 9]) slices[i * GROOVE_STRIDE + k] *= most[i] / cut;
+      hard[i] *= look[i];
+      foam[i] *= look[i];
+      this.bank[i] *= look[i];
+    }
+  }
+
+  /**
+   * `?grooveBank=on`: the bank runs out along the path over `GROOVE_LOOK.bank.ends` m: at its oldest mark, and where the board has left the water, there
+   * within `GROOVE_BANK.leaves` s and not in one picture. At a link cut for a fold `foldOut` has eased it out already; without that switch it ends there too.
+   */
+  private bankEnds(first: number, n: number): void {
+    if (first < 0) return;
+    const { bank, slices } = this, { ends } = GROOVE_LOOK.bank, folds = !boardGroove.foldOut;
+    const age = (i: number) => slices[i * GROOVE_STRIDE + 11], cut = (i: number) => slices[i * GROOVE_STRIDE + 6] < 0;
+    const keep = (i: number, far: number, gone: number) => { bank[i] *= 1 - MathUtils.smoothstep(gone, 0, GROOVE_BANK.leaves) * (1 - MathUtils.smoothstep(far, 0, ends)); };
+    // How long the board stayed out after a mark, s: to the next one, or till now. The slices along the hull have no age.
+    for (let i = first, far = 0, gone = age(0) > 0 ? age(first) : 0; i < n; i += 1) {
+      if (i > first) far += this.far(i, i - 1);
+      const out = cut(i) ? age(i) - (i > 0 ? age(i - 1) : 0) : 0;
+      if (cut(i) && (folds || out > 1.2 * GROOVE.every)) { far = 0; gone = folds ? 1 : out; }
+      keep(i, far, gone);
+    }
+    for (let i = n - 1, far = 0; i >= first; i -= 1) {
+      if (i < n - 1) far = folds && cut(i + 1) ? 0 : far + this.far(i, i + 1);
+      keep(i, far, 1);
     }
   }
 
@@ -289,6 +403,8 @@ export const GROOVE_LOOK = {
   past: 0.04,
   /** The most a groove deepens per metre from where it ends toward its older part: 25 cm deep half a metre on. */
   runOut: 0.5,
+  /** `?grooveFold=out`: a mark goes over from whole to folded, or back, in so many seconds at the least. */
+  folds: 0.12,
   /**
    * On the walls of a hard turn, from `from` to `to` steep (tangent), the ripples go down to `left` of themselves, as on
    * freshly cut water. In full, each flashed once where the dark wall bends into the bottom: a row of ticks like a zip.
@@ -331,6 +447,10 @@ export const GROOVE_LOOK = {
    * the foam; and `shade` of a turn's shade. Its depth is the law's.
    */
   soft: { slope: 0.15, blend: 0.12, line: 0, shade: 0.5 },
+  /**
+   * `?grooveBank=on`: the patch reaches so many of its lengths out over the bank; along the path the bank runs out over `ends` m. It gives way to the drawn board: under it and up to `beside[0]` m beside its rail or behind its tail it stays under the bottom's plane, from `beside[1]` m on it is free.
+   */
+  bank: { lengths: 4, ends: 0.8, beside: [0.03, 0.2] },
   /** Over these slopes of the wave (tangent), and between these values of its foam, it fades out. */
   steep: { from: 1.3, to: 1.9 },
   foam: { from: 0.7, to: 1.3 },
@@ -358,6 +478,9 @@ export const grooveUniforms = {
 
 const axis = [new Vector3(), new Vector3(), new Vector3()] as const;
 
+/** `?grooveBank=on`: `BoardGrooveView.bank`. */
+const grooveBankUniforms = { grooveBankOf: { value: new Float32Array(GROOVE_SLICES) } };
+
 /** The slices and the board for the next picture. */
 export function uploadGroove(view: Readonly<BoardGrooveView>): void {
   grooveUniforms.grooveCount.value = view.count;
@@ -367,6 +490,7 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
     grooveUniforms.grooveHard.value[i * 2 + 1] = view.foam[i];
   }
   grooveFoamUniforms.grooveFed.value.set(view.lies);
+  grooveBankUniforms.grooveBankOf.value.set(view.bank);
   const { from, to } = GROOVE_LOOK.white.speed;
   grooveUniforms.grooveWhite.value = MathUtils.smoothstep(view.speed, from, to);
   for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
@@ -521,6 +645,85 @@ vec2 grooveBottom( vec2 xz ) {
 }
 `;
 
+/** From the points to the pixels: the bank's slope. The bank is the wave's water and is lit as that is. */
+const BANK_SLOPE = 'varying vec2 vBankSlope;\n';
+/** The bank's slope is taken over so many m to each side. */
+const BANK_STEP = 0.03;
+
+/** `program` with `line`, which it must hold once, as `instead`. */
+function bankLine(program: string, line: string, instead: string): string {
+  if (program.split(line).length !== 2) throw new Error(`The bank beside the groove needs this line once: ${line}`);
+  return program.replace(line, () => instead);
+}
+
+/**
+ * `groovePars` with `grooveBank` (`src/wave/boardGroove.ts`), for the point program alone: `grooveAt` leaves in `grooveBank` how high the water pushed aside
+ * stands there, m, and in `grooveBankSlope` its slope; `grooveBottom` how far a place is beside the drawn board. The bank is broad and soft enough for the
+ * points to carry its light: a pixel looks at a few pieces only, and where it changed from some to others beside a bend a thin line stood in the water.
+ */
+function withBank(pars: string): string {
+  const { rises, high, inner, closes, spread, least, half } = GROOVE_BANK;
+  let p = bankLine(pars, 'float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {', `uniform float grooveBankOf[ ${GROOVE_SLICES} ];
+float grooveBank = 0.0;
+vec2 grooveBankSlope = vec2( 0.0 );
+/** How far beside the drawn board's rail, or behind its tail or ahead of its nose, m; under 0 on it. */
+float grooveBeyond = 1000.0;
+/** x: the section, m² (over 0: to the left); y: the cut's width; z: the age. */
+float grooveBankAt( float across, vec3 of ) {
+  if ( across * of.x <= 0.0 ) return 0.0;
+  float size = abs( of.x );
+  float width = max( 0.05, of.y );
+  float t = max( 0.0, of.z );
+  float edge = 0.5 * width + ${n(GROOVE.widen)} * t;
+  float inner = min( edge, ${n(inner)} + ${n(closes)} * t );
+  float outer = max( ${n(least)}, 0.5 * ( size / min( ${n(high)}, ${n(rises)} * sqrt( size ) ) - 0.5 * min( ${n(inner)}, 0.5 * width ) ) ) + ${n(spread)} * t;
+  float s = abs( across ) - edge;
+  float shape = s > 0.0 ? ( 1.0 + s / outer ) * exp( - s / outer ) : 1.0 - smoothstep( 0.0, inner, - s );
+  return size / ( 1.0 + t * t * ${n(1 / half ** 2)} ) / ( 2.0 * outer + 0.5 * inner ) * shape * ( 1.0 - smoothstep( ${n(GROOVE.fade.from)}, ${n(GROOVE.fade.to)}, t ) );
+}
+/** The bank \`by\` farther on, from the places against the piece's two slices; \`sway\`: how far its edges wander there (\`grooveWall.ts\`). */
+float grooveBankOn( vec2 by, float sway, vec2 o, vec2 w, vec4 older, vec4 newer, vec3 from, vec3 to ) {
+  o += by; w += by;
+  float ahead = dot( o, older.zw );
+  float u = clamp( ahead / max( 1e-6, ahead - dot( w, newer.zw ) ), 0.0, 1.0 );
+  return grooveBankAt( sway + mix( o.x * older.w - o.y * older.z, w.x * newer.w - w.y * newer.z, u ), mix( from, to, u ) );
+}
+float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {`);
+  p = bankLine(p, '  float low = 0.0;\n', '  float low = 0.0;\n  grooveBank = 0.0;\n  grooveBankSlope = vec2( 0.0 );\n');
+  p = bankLine(p, '    if ( b.z < 0.0 ) continue;\n', `    bool folds = b.z < 0.0;
+    if ( folds && grooveBankOf[ i ] == 0.0 && grooveBankOf[ i - 1 ] == 0.0 ) continue;
+    b.z = abs( b.z );
+`);
+  p = bankLine(p, '    nb.z = abs( nb.z );\n', `    nb.z = abs( nb.z );
+    vec3 bankFrom = vec3( grooveBankOf[ i ], b.z, grooveSlices[ 3 * i + 2 ].w );
+    vec3 bankTo = vec3( grooveBankOf[ i - 1 ], nb.z, grooveSlices[ 3 * i - 1 ].w );
+    float bank = grooveBankAt( left, mix( bankFrom, bankTo, u ) );
+    if ( bank > grooveBank ) {
+      grooveBank = bank;
+      vec2 e = vec2( ${n(BANK_STEP)}, 0.0 );
+      float sway = left - mix( o.x * older.w - o.y * older.z, w.x * newer.w - w.y * newer.z, u );
+      grooveBankSlope = vec2( grooveBankOn( e, sway, o, w, older, newer, bankFrom, bankTo ) - grooveBankOn( - e, sway, o, w, older, newer, bankFrom, bankTo ),
+        grooveBankOn( e.yx, sway, o, w, older, newer, bankFrom, bankTo ) - grooveBankOn( - e.yx, sway, o, w, older, newer, bankFrom, bankTo ) ) * ${n(0.5 / BANK_STEP)};
+    }
+    if ( folds ) continue;
+`);
+  return bankLine(p, '  float under = ( 1.0 - ', '  grooveBeyond = max( abs( place.x ) - hull.x, max( - s, s - 1.0 ) * grooveBoardLength );\n  float under = ( 1.0 - ');
+}
+
+/**
+ * Point program: the bank over the groove. Near the drawn board and on it, it stays under the bottom's plane, so it lies against the rail and no water comes
+ * over the deck or a foot; what lies there without it stays as it is.
+ */
+const bankHeight = /* glsl */ `
+    float bankHere = vGrooveKept * bankOver;
+    float bankRoom = max( 0.0, grooveWas - grooveDeep - waterHeight );
+    waterHeight += mix( min( bankHere, bankRoom ), bankHere, smoothstep( ${n(GROOVE_LOOK.bank.beside[0])}, ${n(GROOVE_LOOK.bank.beside[1])}, grooveBeyond ) );
+`;
+function withBankHeight(height: string): string {
+  const own = 'waterHeight += grooveHere;\n', last = 'smoothstep( 0.4, 0.7, - grooveHere / grooveDeep ) );\n';
+  return `vBankSlope = vec2( 0.0 );${bankLine(bankLine(height, own, `float bankOver = grooveBank;\n    vBankSlope = vGrooveKept * grooveBankSlope;\n    ${own}`), last, `${last}${bankHeight.slice(1)}`)}`;
+}
+
 /**
  * Point program, after the fine patch's own height: the groove's height, and how much of it is kept. It fades at the
  * patch's rim, on a wall too steep for one height a place, and in white water, whose foam would hang over it.
@@ -635,11 +838,13 @@ export function withBoardGroove(shader: GrooveShader): void {
   }
   Object.assign(shader.uniforms, grooveUniforms);
   if (boardGroove.broken) Object.assign(shader.uniforms, grooveWallUniforms);
+  if (boardGroove.bank) Object.assign(shader.uniforms, grooveBankUniforms);
   let v = after(shader.vertexShader, 'vec2 waterXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;', groovePatchPlace);
-  v = after(v, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + grooveHeight);
+  v = after(v, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + (boardGroove.bank ? withBankHeight(grooveHeight) : grooveHeight));
   v = after(v, 'vec3 transformed = vec3( position );', `${groovePatchMove}\n${grooveOver}`);
+  const own = boardGroove.bank ? withBank(groovePars) : groovePars;
   shader.vertexShader = v
-    .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${boardGroove.broken ? withBrokenGroove(groovePars) : groovePars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvarying float vWaterFoamHere;\nvarying float vWaterAirHere;\nvoid main() {`);
+    .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${boardGroove.broken ? withBrokenGroove(own) : own}varying float vGrooveKept;\nvarying float vGrooveNear;\nvarying float vWaterFoamHere;\nvarying float vWaterAirHere;\n${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
   // The water's foam and air under their own names, so every other line of the program finds them: the pixel's own now.
   let f = shader.fragmentShader;
   for (const name of ['vWaterFoam', 'vWaterAir']) {
@@ -656,13 +861,13 @@ export function withBoardGroove(shader: GrooveShader): void {
   }
   f = after(f, '#include <clipping_planes_fragment>', seen);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
-  f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], grooveSlope);
+  f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], boardGroove.bank ? grooveSlope.replace('groove.yz;', 'groove.yz;\n  waterSlope += vBankSlope;') : grooveSlope);
   if (f.split(grooveNormal).length !== 2) throw new Error(`The board's groove needs this line of the water's program once: ${grooveNormal}`);
   f = f.replace(grooveNormal, () => `${grooveCalm}\n  ${grooveNormal}`);
   f = after(f, '#include <aomap_fragment>', grooveShade);
   const laid = boardGroove.foam ? `${grooveFoamPars}${groovePars.replace(GROOVE_FOAM_AT, () => `${GROOVE_FOAM_AT}${grooveFoamHere}`)}` : groovePars;
   const pars = boardGroove.broken ? withBrokenGroove(laid) : laid;
-  shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\nvoid main() {`);
+  shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\n${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
   if (boardGroove.broken) shader.fragmentShader = withBrokenLight(shader.fragmentShader);
 }
 

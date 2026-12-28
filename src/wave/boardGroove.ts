@@ -69,10 +69,37 @@ export const GROOVE = {
   letGo: 0.2,
 } as const;
 
-/** `?boardGroove=on`, and with it `?grooveWall=broken`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
-export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken' } {
+/**
+ * `?grooveBank=on`: the wave's own water a turn pushes aside. A hard turn pushes far more water than it throws; what neither flies nor stands at the foot
+ * of the thrown wall (`GrooveWater.flies`) stands up beside the cut, on the side the bottom pushes it to, as a low shoulder that the wall rises out of.
+ * A slice holds its section, m² (`GrooveSlice.bank`); `grooveBank` is its shape. Drawn only, as the groove is.
+ */
+export const GROOVE_BANK = {
+  /** How much of the push goes across the path (0 on a flat board, 0.5 leaned over by 30 degrees): no bank up to the first, all of it from the second. */
+  across: { from: 0.12, to: 0.4 },
+  /** The path counts as at least this fast, m/s: a board that stands still would pile a hill. The largest section, m². */
+  slowest: 2,
+  most: 0.35,
+  /** As it is left at the tail: so many times the root of its section high, and never over `high` m. */
+  rises: 0.6,
+  high: 0.3,
+  /** Its crest lies along the cut's outer edge and goes out with it (`GROOVE.widen`). Its inner side runs down into the cut over `inner` m, no farther than the cut's middle, and `closes` m more each second. */
+  inner: 0.2,
+  closes: 0.6,
+  /** Its outer side is s = 0 to 5 lengths long, as (1 + s) e^−s; the length grows by this, m/s, and is no less than `least` m. So it sinks. */
+  spread: 0.65,
+  least: 0.06,
+  /** The rest runs back in and away as waves: half of the water is left in it after this time, s. (Spread and share: from linear waves in the slice, `docs/research/board-splash-2026-12-23/DESIGN.md`, "The bank".) */
+  half: 0.55,
+  /** Beside a board that comes up out of the water it sinks within this time, s. */
+  leaves: 0.15,
+} as const;
+
+/** `?boardGroove=on`, and with it `?grooveWall=broken`, `?grooveFold=out` and `?grooveBank=on`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
+export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on' } {
   if (spot !== 'canyon' || devParam('boardGroove', search)?.trim().toLowerCase() !== 'on') return {};
-  return { boardGroove: 'on', ...(devParam('grooveWall', search)?.trim().toLowerCase() === 'broken' ? { grooveWall: 'broken' as const } : {}) };
+  const says = (name: string, value: string) => devParam(name, search)?.trim().toLowerCase() === value;
+  return { boardGroove: 'on', ...(says('grooveWall', 'broken') ? { grooveWall: 'broken' as const } : {}), ...(says('grooveFold', 'out') ? { grooveFold: 'out' as const } : {}), ...(says('grooveBank', 'on') ? { grooveBank: 'on' as const } : {}) };
 }
 
 const GRAVITY = 9.81;
@@ -84,6 +111,10 @@ const BINS = 64;
 /** The most slices a groove has, and the floats each is packed in (`pack`). */
 export const GROOVE_SLICES = GROOVE.live + GROOVE.marks + 1;
 export const GROOVE_STRIDE = 12;
+/** `?grooveBank=on`: where the banks' sections stand in what `pack` writes, one float a slice. */
+export const GROOVE_BANK_AT = GROOVE_SLICES * GROOVE_STRIDE;
+/** How long that is, in floats. */
+export const grooveFloats = (bank: boolean): number => GROOVE_BANK_AT + (bank ? GROOVE_SLICES : 0);
 
 export interface GrooveSlice {
   /** The groove's middle (world, m) and the board's path over the water there (level, unit). */
@@ -111,6 +142,8 @@ export interface GrooveSlice {
   tiltZ?: number;
   /** A mark in a sea with the steep face: the sea's own place, z, of its water (`GrooveWall`). */
   own?: number;
+  /** `?grooveBank=on`: the section of the water pushed up beside the cut, m²: over 0 to the left, under 0 to the right. Absent: none. */
+  bank?: number;
 }
 
 export function createGrooveSlice(): GrooveSlice {
@@ -168,6 +201,22 @@ export function grooveSlice(slice: GrooveSlice, across: number, free = false): n
   return (bottom * (1 - out) + stand * out) * grooveFade(t);
 }
 
+/** How long the outer side of a bank of `section` m² beside a cut `width` m wide is, m, `age` s after the tail (`GROOVE_BANK`). */
+export function grooveBankLength(section: number, width: number, age: number): number {
+  const { rises, high, inner, spread, least } = GROOVE_BANK, size = Math.abs(section);
+  return (size > 0 ? Math.max(least, (size / Math.min(high, rises * Math.sqrt(size)) - Math.min(inner, width / 2) / 2) / 2) : least) + spread * Math.max(0, age);
+}
+
+/** `?grooveBank=on`: how high the water pushed aside stands `across` m to the left of `slice`'s middle, m. The drawing's program holds the same law. */
+export function grooveBank(slice: GrooveSlice, across: number): number {
+  const section = slice.bank ?? 0;
+  if (!(across * section > 0)) return 0;
+  const width = Math.max(0.05, slice.width), t = Math.max(0, slice.age), edge = width / 2 + GROOVE.widen * t;
+  const inner = Math.min(edge, GROOVE_BANK.inner + GROOVE_BANK.closes * t), outer = grooveBankLength(section, width, t);
+  const crest = Math.abs(section) / (1 + (t / GROOVE_BANK.half) ** 2) / (2 * outer + inner / 2), s = Math.abs(across) - edge;
+  return crest * (s > 0 ? (1 + s / outer) * Math.exp(-s / outer) : 1 - smoothstep(0, inner, -s)) * grooveFade(t);
+}
+
 /**
  * Whether two neighbours turn over each other: the newer one's middle or one of its edges lies behind the older one's, or it points the
  * other way. A board knocked round in a fall leaves such a pair; the piece between them would be a crumpled sheet.
@@ -194,20 +243,24 @@ function mix(older: GrooveSlice, newer: GrooveSlice, u: number, out: GrooveSlice
   out.edgeRight = older.edgeRight + (newer.edgeRight - older.edgeRight) * u;
   out.turn = older.turn + (newer.turn - older.turn) * u;
   out.age = older.age + (newer.age - older.age) * u;
+  if (older.bank !== undefined || newer.bank !== undefined) out.bank = (older.bank ?? 0) + ((newer.bank ?? 0) - (older.bank ?? 0)) * u;
+  else if (out.bank !== undefined) out.bank = undefined;
 }
 
 /**
  * The groove at (x, z), m over the wave's surface. `slices` run from the newest to the oldest. A place belongs between
  * two slices when it lies behind the newer one's line and ahead of the older one's; where the groove crosses itself the
- * deeper hollow and the higher edge count, never their sum.
+ * deeper hollow and the higher edge count, never their sum; so of the bank (`grooveBank`), which stands on them.
+ * A link cut for a fold leaves the bank whole: a path folds on its inner side and the bank stands on the outer, where a missing piece was a slit in it.
  */
 export function grooveAt(slices: readonly GrooveSlice[], count: number, x: number, z: number): number {
   let low = 0;
   let high = 0;
+  let bank = 0;
   for (let i = 1; i < count; i += 1) {
     const newer = slices[i - 1];
     const older = slices[i];
-    if (!older.linked) continue;
+    if (!older.linked && !older.bank && !newer.bank) continue;
     const nx = x - newer.x;
     const nz = z - newer.z;
     const ox = x - older.x;
@@ -218,11 +271,13 @@ export function grooveAt(slices: readonly GrooveSlice[], count: number, x: numbe
     const u = ahead / (ahead - behind);
     mix(older, newer, u, between);
     const left = (nx * newer.dirZ - nz * newer.dirX) * u + (ox * older.dirZ - oz * older.dirX) * (1 - u);
+    if (between.bank) bank = Math.max(bank, grooveBank(between, left));
+    if (!older.linked) continue;
     const h = grooveSlice(between, left);
     low = Math.min(low, h);
     high = Math.max(high, h);
   }
-  return low + high;
+  return low + high + bank;
 }
 
 /** What the groove needs beside the hull each step: the water at the tail (its depth and its surface's normal), and what the hull throws, kg/s. */
@@ -232,6 +287,8 @@ export interface GrooveWater {
   normalY: number;
   normalZ: number;
   thrown: number;
+  /** `?grooveBank=on`: what flies and what stands at the thrown wall's foot (`throwPressed`), kg/s. Left out: what the hull throws. */
+  flies?: number;
   /** Whether a surfer lies or stands on the board (left out: yes). A loose board tumbles, and its slices would turn over each other. */
   ridden?: boolean;
   /** Where the water can be the Canyon's steep face (`GrooveTilt`). */
@@ -362,10 +419,20 @@ export class BoardGroove {
   /** The water's height at each live slice, m, as `readLevel` left it. */
   private readonly levels = new Float64Array(GROOVE.live);
   private readonly tilt = new GrooveTilt();
+  /** `?grooveBank=on`: what each station pushes aside, kg/s, tail first. */
+  private readonly aside: number[] = [];
+  /** How much of a turn's push goes to the left (over 0) or to the right (under 0) of the path, −1 to 1: the cut's own small edge there goes over into the bank. */
+  private toBank = 0;
+  /** What stood beside the hull as the board came up, front first, and how much then: only the bank of it is left (`GROOVE_BANK.leaves`). */
+  private readonly wake: { slice: GrooveSlice; bank: number }[] = [];
+
+  /** `bank`: with the water pushed up beside the cut (`GROOVE_BANK`). */
+  constructor(private readonly bank = false) {}
 
   /** Forget everything: a new ride, or a board that jumped. */
   clear(): void {
     this.marks = [];
+    this.wake.length = 0;
     this.liveCount = 0;
     this.count = 0;
     this.since = 0;
@@ -379,7 +446,8 @@ export class BoardGroove {
    * velocity at a mark (into `out`: x, z), which the marks drift with: in a sea with the steep face, at the sea's own place.
    */
   step(dt: number, hull: HullSprayState | undefined, water: GrooveWater, flowAt?: (x: number, z: number, out: { x: number; z: number }) => void): void {
-    for (const mark of this.marks) {
+    for (const { slice, bank } of this.wake) slice.bank = bank * (1 - smoothstep(0, GROOVE_BANK.leaves, slice.age + dt));
+    for (const mark of this.wake.length ? [...this.wake.map(({ slice }) => slice), ...this.marks] : this.marks) {
       mark.age += dt;
       if (!flowAt) continue;
       const { wall } = water;
@@ -389,6 +457,7 @@ export class BoardGroove {
       else mark.z += this.flow.z * dt;
     }
     while (this.marks.length && this.marks[this.marks.length - 1].age >= GROOVE.fade.to) this.marks.pop();
+    if (this.wake.length && this.wake[0].slice.age >= GROOVE_BANK.leaves) this.wake.length = 0;
     if (hull) {
       const x = hull.point[0];
       const z = hull.point[2];
@@ -402,13 +471,17 @@ export class BoardGroove {
     const cuts = this.loose === 0 || (had && this.loose < GROOVE.letGo);
     if (!hull || !cuts || !this.read(hull, water, had ? 1 - Math.exp(-dt / GROOVE.smooth) : 1)) {
       // Out of the water, or long enough without its surfer: the groove ends where the tail left it.
-      if (had) this.leave(this.before, dt, this.marks.length > 0);
+      if (had) {
+        this.leave(this.before, dt, this.marks.length > 0);
+        if (this.bank) this.wake.splice(0, Infinity, ...this.live.slice(0, GROOVE.live - 1).map((slice) => ({ slice: { ...slice, left: 0, right: 0, sink: 0, edgeLeft: 0, edgeRight: 0, age: dt, linked: true }, bank: slice.bank ?? 0 })));
+      }
       this.liveCount = 0;
       this.since = 0;
       this.settle(water.wall);
       this.collect();
       return;
     }
+    this.wake.length = 0;
     const tail = this.live[this.liveCount - 1];
     if (!had) {
       this.leave(tail, 0, false);
@@ -437,7 +510,9 @@ export class BoardGroove {
 
   /** The marks this step has left, on the sea's own water. */
   private settle(wall?: GrooveSea): void {
-    if (wall) for (const mark of this.marks) if (mark.own === undefined) mark.own = wall.own(mark.x, mark.z);
+    if (!wall) return;
+    for (const mark of this.marks) if (mark.own === undefined) mark.own = wall.own(mark.x, mark.z);
+    for (const { slice } of this.wake) if (slice.own === undefined) slice.own = wall.own(slice.x, slice.z);
   }
 
   private readonly flow = { x: 0, z: 0 };
@@ -455,6 +530,7 @@ export class BoardGroove {
   private collect(): void {
     let n = 0;
     for (let i = 0; i < this.liveCount; i += 1) Object.assign(this.slices[n++], this.live[i]);
+    for (const { slice } of this.wake) Object.assign(this.slices[n++], slice);
     for (const mark of this.marks) if (n < GROOVE_SLICES) Object.assign(this.slices[n++], mark);
     for (let i = 1; i < n; i += 1) if (this.slices[i].linked && grooveFolds(this.slices[i - 1], this.slices[i])) this.slices[i].linked = false;
     // With no board in the water nothing runs on from the newest mark.
@@ -586,6 +662,7 @@ export class BoardGroove {
     const sink = GROOVE.push * speed * Math.min(0.5, Math.max(0, rise));
     const was = this.liveCount > 0;
     this.liveCount = GROOVE.live;
+    const beside = this.bank ? this.pushed(hull, water, dirX, dirZ, level) : undefined;
     for (let n = 0; n < GROOVE.live; n += 1) {
       const at = reach * (1 - n / (GROOVE.live - 1));
       this.sweep(at, reach, bend);
@@ -606,8 +683,10 @@ export class BoardGroove {
       const most = Math.min(GROOVE.edge.most, deep / 2);
       const beyond = Math.min(most, outer * left) * shown;
       const within = Math.min(most, (1 - outer) * left) * shown;
-      slice.edgeLeft = ease(slice.edgeLeft, cut.left > cut.right ? within : beyond);
-      slice.edgeRight = ease(slice.edgeRight, cut.left > cut.right ? beyond : within);
+      const { toBank } = this;
+      slice.edgeLeft = ease(slice.edgeLeft, (cut.left > cut.right ? within : beyond) * (1 - Math.max(0, toBank)));
+      slice.edgeRight = ease(slice.edgeRight, (cut.left > cut.right ? beyond : within) * (1 + Math.min(0, toBank)));
+      if (beside !== undefined) this.pile(slice, at, beside, was ? ease : () => 0, q);
       slice.turn = ease(slice.turn, bend);
       slice.age = 0;
       slice.linked = true;
@@ -628,6 +707,41 @@ export class BoardGroove {
       slice.dirZ = lx / size;
     }
     return true;
+  }
+
+  /**
+   * `?grooveBank=on`: into `aside` what each wet station pushes out of its way, kg/s (its area times its speed into the water, square to the bottom); and
+   * the section of what is left of all of it for the bank, m²: over 0 to the left of the path, under 0 to the right, where the bottom pushes it.
+   */
+  private pushed(hull: HullSprayState, water: GrooveWater, dirX: number, dirZ: number, speed: number): number {
+    const { stations, lanes, stationLength, width, depth, sea, axisY } = hull, { aside } = this;
+    let all = 0;
+    for (let i = 0; i < stations; i += 1) {
+      aside[i] = 0;
+      for (let k = i * lanes; k < (i + 1) * lanes; k += 1) {
+        if (!(depth[k] > 0) || !(sea[k] > 0)) continue;
+        const o = k * 3, into = (hull.water[o] - hull.hull[o]) * axisY[0] + (hull.water[o + 1] - hull.hull[o + 1]) * axisY[1] + (hull.water[o + 2] - hull.hull[o + 2]) * axisY[2];
+        if (into > 0) aside[i] += WATER_DENSITY * width[k] * stationLength * into;
+      }
+      all += aside[i];
+    }
+    this.toBank = 0;
+    if (!(all > 0) || this.loose > 0) return 0;
+    const { across: { from, to }, slowest, most } = GROOVE_BANK, left = axisY[2] * dirX - axisY[0] * dirZ;
+    const section = Math.min(most, Math.max(0, all - (water.flies ?? water.thrown)) / (WATER_DENSITY * Math.max(slowest, speed)));
+    this.toBank = Math.sign(left) * smoothstep(from, to, Math.abs(left)) * smoothstep(GROOVE.shallow, 2 * GROOVE.shallow, water.depth);
+    return this.toBank * section;
+  }
+
+  /** The bank at the live slice at `at`: it rises as the edge passes (from nothing where the board comes down), as high as the share of its water that the stations ahead of there have pushed aside. */
+  private pile(slice: GrooveSlice, at: number, section: number, ease: (from: number, to: number) => number, curve: number): void {
+    let sum = 0, all = 0;
+    for (let i = 0; i < this.aside.length; i += 1) { all += this.aside[i]; sum += this.aside[i] * Math.min(1, Math.max(0, i + 1.5 - at)); }
+    section *= all > 0 ? (sum / all) ** 2 : 0;
+    const side = Math.sign(section);
+    // Beyond a bend a metre of the path is more than a metre of the bank.
+    const beyond = 1 - side * curve * (slice.width / 2 + 1.5 * grooveBankLength(section, slice.width, 0));
+    slice.bank = ease(slice.bank ?? 0, section / Math.min(3, Math.max(0.7, beyond)));
   }
 
   /** The lowest line left by the sections from `at` (a place in the list) forward to `reach`, into `cut`: as wide and as lopsided as it takes to hold its water. */
@@ -696,9 +810,10 @@ export class BoardGroove {
     cut.area = area;
   }
 
-  /** The slices as plain numbers (`GROOVE_STRIDE` each) into `out`; how many. */
+  /** The slices as plain numbers (`GROOVE_STRIDE` each) into `out`; how many. The banks' sections follow behind all of them, one each (`GROOVE_BANK_AT`). */
   pack(out: Float32Array<ArrayBufferLike>): number {
     const count = Math.min(this.count, Math.floor(out.length / GROOVE_STRIDE));
+    if (this.bank) for (let i = 0; i < count; i += 1) out[GROOVE_BANK_AT + i] = this.slices[i].bank ?? 0;
     for (let i = 0; i < count; i += 1) {
       const s = this.slices[i];
       const o = i * GROOVE_STRIDE;
