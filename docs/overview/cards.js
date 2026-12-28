@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T10:38:36+00:00',
+  updated: '2026-12-28T10:52:36+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -72,11 +72,10 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
-    { id: 'weak-computers', area: 'Waves', state: 'you', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
+    { id: 'weak-computers', area: 'Waves', state: 'now', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'Your M1 has finished its night: 64 rides on five waves. Your game holds the goal of 30 there: Medium has 29.1 real pictures a second in Medium waves and 28.2 in Big waves, Low has 29.7 at a limit of 30 and 58.8 at 60, both in Big waves, and the walk on the beach 29.9. Real means: the pictures times the speed of the game. A computer half as fast as the M1 has 22 to 26 on Low.',
-      next: 'Two small repairs of the M1 are read, joined with your game here and in test since 10:38. The first makes a step of the sea cheaper on weaker computers and changes nothing else. The second closes a hole in the steep wall: for a moment, as a second wave is born over it, the board found no wall there. Its two larger savings for Big waves change the sea a little; before either goes in, I compare the steep wall at the reef’s corner with and without them.',
-      need: 'If all tests pass, shall the M1’s two small repairs go into your game? Answer in the chat: “Yes, if they pass” or “Not now”. I recommend yes.' },
+      next: 'Two small repairs of the M1 have your yes (10:44) and go in as soon as the last tests here have passed. The first makes a step of the sea cheaper on weaker computers and changes nothing else. The second closes a hole in the steep wall: for a moment, as a second wave is born over it, the board found no wall there. Its two larger savings for Big waves change the sea a little; before either goes in, I compare the steep wall at the reef’s corner with and without them.' },
     { id: 'm1-rides', area: 'Movement', state: 'next', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'The four rides of the steep wall that were still missing came back in the night, and your M1 measured your game on five waves. A ride done on both computers came out the same to the last digit.',
