@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T19:08:32+00:00',
+  updated: '2026-12-28T20:10:19+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,14 +17,13 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. You accepted the look of the calm turn on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. The sharp snap is now a closed curtain of water with fine streaks, about as wide as in your second clip; the picture is in the chat since 19:02 UTC. Its price in speed is being measured now, also beside a breaking Big wave. A second agent, who has not worked on it, reads the code for faults.',
-      next: 'A film with the calm turn and the sharp snap, the price beside it, and one question: does the spray go into your game? I ask it once the tests have passed too.',
+      now: 'First in line at your word. The spray made of the wave’s own foam is in the version you can try on this Mac since 19:43 UTC. Its price is small: at most 0.3 milliseconds a picture on High, 0.1 on Medium. A second agent has read the code: your rides stay exactly the same, but it found four small faults. The one you would notice most: a board that stalls throws water as if it had snapped. They are being repaired now.',
+      next: 'All tests once more. Then the film with the calm turn and the sharp snap, and one question: does the spray go into your game?',
       crew: [
-        { does: 'Builds the spray and measures its price', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Reads the code for faults, on its own', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Repairs the four faults the reading found', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
