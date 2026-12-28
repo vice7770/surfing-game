@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:03:21+00:00',
+  updated: '2026-12-28T16:03:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,7 +25,7 @@ window.LINEUP = {
       crew: [
         { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
+    { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: 'A version to try is ready since 28 December: quick moves as a setting (Off, On, and On with a later fall) and two starting places. A quick thumb gets a quicker turn; tested in the running game with a pretended controller. Counted on twelve waves with the stick held out, read the way the sensors on real boards are read: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. With the setting off, all 27 test rides are the same as in your game today.',
       next: 'You play it and say what feels right. In the meantime the turn back to the white water, which stays at about half to two thirds of a real one. A tighter circle, tried on six seas, does not help. What I see is time: after the stick is thrown over, the surfer needs about 0.6 seconds to come upright, and a whole real turn back takes about one second. A deeper lean, held longer, is being tested now, with the falls counted beside it.',
