@@ -6,8 +6,8 @@ const type = { webp: 'image/webp', mp4: 'video/mp4' };
 const media = Object.fromEntries(readdirSync(`${from}/media`).map((f) => [f, `data:${type[f.split('.').pop()]};base64,${readFileSync(`${from}/media/${f}`).toString('base64')}`]));
 const before = 'const m = (n) => `media/${n}`;'; const js = read('look.js');
 if (js.split(before).length !== 2) throw new Error('the picture function has changed');
-const css = read('look.css').replace(/url\(media\/([^)]+)\)/g, (_, f) => `url(${media[f]})`);
+const put = (css) => css.replace(/url\(media\/([^)]+)\)/g, (_, f) => `url(${media[f]})`);
 const html = read('index.html')
-  .replace('<link rel="stylesheet" href="look.css">', () => `<style>${css}</style>`)
-  .replace('<script src="look.js"></script>', () => `<script>const MEDIA = ${JSON.stringify(media)};\n${js.replace(before, 'const m = (n) => MEDIA[n];')}</script>`);
+  .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => `<style>${put(read(f))}</style>`)
+  .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${f === 'look.js' ? `const MEDIA = ${JSON.stringify(media)};\n${js.replace(before, 'const m = (n) => MEDIA[n];')}` : read(f)}</script>`);
 writeFileSync(to, html); console.log(Math.round(html.length / 1e5) / 10, 'MB');
