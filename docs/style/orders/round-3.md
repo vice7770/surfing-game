@@ -4,6 +4,8 @@
 
 The owner said "looks great" to round 2. So these pages are not drawn first: they are built into the real game at once, in the same look, and the owner judges them there. Rules, kit and tests are those of [the order before](https://github.com/vice7770/surfing-game/blob/claude/magazine-menus/docs/superpowers/specs/2026-12-28-magazine-menus.md); [the guide](../README.md) holds the look. Everything here stays behind `menuLook=magazine`.
 
+**Begin with** [docs/magazine-menus/README.md](https://github.com/vice7770/surfing-game/blob/claude/magazine-menus/docs/magazine-menus/README.md), above all its part "For the next builder": how the pieces hang together, and the traps the first builder met.
+
 **For every page:** the same models, the same handlers, the same words in `strings.ts`; only what is drawn is new. One page, one commit, one push. No line in physics, waves, spray or the surfer.
 
 ## 1. The pause (four kinds: ride, online, beach and Wave Lab, lesson)
@@ -54,6 +56,6 @@ It is a tool. Paper, letters and buttons of the kit, every control where it is.
 
 ## Proof
 
-As before: with the switch off, nothing changes. Every word reached with the arrows alone and with a pad alone. `shapes.mjs` and `one-mark.mjs` walk the new pages too. Pictures of each at 1280 by 720, 1920 by 1080, 944 by 1163, 844 by 390 and 390 by 844; look at them yourself, and for the pause check in every one of them that the surfer is in sight. Ride, pause and resume ten times: no jump of the picture, no key that sticks, and the ride goes on from the same moment.
+As before: with the switch off, nothing changes. A new page joins `scripts/browser/magazine-check.mjs` with one line in its `PAGES`; then every word is reached with the arrows alone and with a pad alone, there is exactly one mark at every step, every shape of window holds, and nothing moves when a song comes or goes. `scripts/browser/start-check.mjs` still holds in both looks. Pictures of each at 1280 by 720, 1920 by 1080, 944 by 1163, 844 by 390 and 390 by 844; look at them yourself, and for the pause check in every one of them that the surfer is in sight. Ride, pause and resume ten times: no jump of the picture, no key that sticks, and the ride goes on from the same moment.
 
 Stop and report when something here fights with the game. Don't work around it.
