@@ -1,0 +1,87 @@
+# The menu at once, and the ride made ready behind it
+
+*Branch `claude/app-shell`, 28 December 2026. The order: [2026-12-28-app-shell.md](../superpowers/specs/2026-12-28-app-shell.md).*
+
+## How a start goes now
+
+1. **The page itself holds the main menu**, its look and one small picture of our own waves. It is seen before any script has run.
+2. **The menus' own code comes next** (`src/start.ts`), and has nothing of three.js or the sea in it. Every screen can be opened. A button that needs the game sleeps, and one quiet line says what the game is waiting for.
+3. **The game comes behind them** (`src/main.ts`), then the chosen surfer and only the sky that will be shown. When these are there, the sleeping buttons wake.
+4. **The next ride is made ready while the player is in the menus**: the sea of the break chosen last (or the Wave Pool, the first time), and the ride's picture programs. "Paddle out" takes that sea as it stands. Another choice on the Surf screen lets it go, and the new one is made after 0.6 s of rest.
+5. **Then the menu's own waves come**, at the break and in the light chosen last, and the recorded sounds are fetched.
+
+If the game can't come, the line says why (no connection, a newer version, no WebGL 2, it broke) and offers "Try again" where that can help. The menus go on working.
+
+## What stands behind the menus
+
+One piece with two kinds. The page says which one: `data-behind` on `#app` in `index.html`.
+
+| Kind | Behind the menu | The game meanwhile |
+|---|---|---|
+| `live` (as it is now) | the picture, then the game's own sea | draws the sea |
+| `still` | the picture, then a film if there is one | makes the ride ready, then draws nothing |
+
+- To see the second kind, open the game with `?behind=still`.
+- A film goes in `<video id="film" data-src="…">` in `index.html`. It is fetched only after the ride is ready.
+- Someone who asked for less motion keeps the picture.
+- The Auto test of the graphics needs moving waves. Behind a still it runs once where nobody sees it, and then the game rests.
+
+## Where the look is
+
+Everything to exchange for the new style is in `src/ui/page/page.css` (colours, type, sizes, the place of picture and film) and `index.html` (the menu's markup). The picture is `src/ui/page/waves.webp`, 55 KB.
+
+## Before and after
+
+Every cell stands on three starts with an empty cache on this M1, 28 December 2026: before (a8b9cff87) and after (9739bd188) in turn, within 20 minutes. Both had the same place behind the menu and in the ride. Times are in seconds.
+
+**"Paddle out", pressed after 10 seconds in the menu, until the ride stands there:**
+
+| Line | Wave Pool before | after | Canyon before | after |
+|---|---:|---:|---:|---:|
+| 50 Mbit/s, 20 ms | 3.2 to 4.2 | **0.14 to 0.17** | 6.1 | **0.22 to 0.23** |
+| 10 Mbit/s, 60 ms | 3.3 to 3.4 | **0.15 to 0.16** | 6.1 to 7.1 | **0.24 to 0.31** |
+| 3 Mbit/s, 120 ms | 13.2 | **0.25 to 0.41** | 16.3 to 26.4 | **0.52 to 0.57** |
+
+On the slowest line the button still sleeps after 10 seconds, so the wait has moved to before the press. It wakes 22 s after the page was opened (Wave Pool) or 28 s (Canyon). From opening the page to the ride: Wave Pool 28.5, now 22.5; Canyon 31.9 to 41.7, now 28.3.
+
+**A player in a hurry**, 10 Mbit/s, straight through the menu to the ride, from opening the page: Wave Pool 11.3 to 11.4, now 7.7; Canyon 15.1 to 15.2, now 11.8 to 11.9. The button wakes after about 7 s.
+
+**The menu:**
+
+| Line | Seen before | after | Usable before | after |
+|---|---:|---:|---:|---:|
+| 50 Mbit/s | 0.54 to 0.63 | **0.14 to 0.16** | 0.54 to 0.63 | **0.14 to 0.16** |
+| 10 Mbit/s | 1.35 | **0.18 to 0.19** | 1.35 | **0.26 to 0.28** |
+| 3 Mbit/s | 3.56 to 3.58 | **0.23 to 0.26** | 3.56 to 3.58 | **0.65 to 0.68** |
+
+(Six starts each here, as the place makes no difference.) Until the menu could be used 1.11 MB came over the line, now 0.14 MB.
+
+## What is proved
+
+- **The sea and the ride are the same, digit for digit.** One ride at each place, same seed, nothing pressed, 20 seconds: every array of the sea, the board and the rider was the same before and after, at 1186 moments in the Canyon and 1160 in the pool. Of their own code nothing was changed; some of it was moved into files of its own, so that the menus can stand without three.js.
+- **Every way into the game works**, walked in a real browser: a ride and back, the beach walk, a lesson, the Wave Lab, keyboard, a double press, a room's link, `?physical`, a dev tool. So do the ways it can fail: a file gone, no line, no WebGL 2.
+- **Behind a still the game draws nothing** once it is ready: counted, no drawing for at least 1.5 seconds. The film was tried with a one-second film made for the test. The press to the ride took 0.20 to 0.26 s there too (3 starts, no line limit).
+- **The menu stays smooth** while the sea of another break is made: 60 pictures a second, the longest 33 ms (one count of 5 seconds for each kind).
+- **Tests:** 1710 passed. Two fail only because this checkout leaves out `docs/research`, which they read.
+
+## What isn't done, or isn't as before
+
+- **The menu's own waves come later than before**, because the ride goes first: at 50 Mbit/s the pool's after 7.3 to 7.6 s, before 4.0 to 5.1; the Canyon's not within the 12 s that were watched, before 8.3 to 8.5. With the still or a film behind the menu this no longer matters.
+- **The light behind the menu** is now that of the time chosen last (midday at first). Before it was always sunset.
+- **Only this Mac was measured**, in a browser without a window. Safari, Firefox and a real phone were not tried.
+- **A break picked on the Surf screen a moment before the press** still has its sea to wait for: 7.3 and 7.4 s in the Canyon (2 starts), 3.6 s at the pool (1), no line limit.
+- **"New wave"** after a ride is as before: its sea is made at the press.
+
+## Other gains, left for later
+
+- The real server (`server/staticFiles.ts`) sends text unpacked, and tells browsers to fetch skies and surfers anew at each visit.
+- The surfers' files are 3.1 to 3.5 MB each, and each sky 2.1 MB for its light alone.
+- The foam's two pictures (1.8 MB) are asked for only when the sea stands; they could come beside it (`src/scene/foamLive/`, not touched here).
+
+## How to measure and check it
+
+```
+npx vite build --outDir <dist>
+node scripts/browser/boot-times.mjs <dist> 10 60 out.json --place=canyon --ride --stay=10
+node scripts/browser/start-check.mjs <dist> --shots=<folder>
+```

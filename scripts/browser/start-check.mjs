@@ -121,6 +121,8 @@ checks[ONLY_STILL] = async () => {
   await page.waitFor(rides, 60000);
   if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
   if (await page.eval(plays)) throw new Error('the film plays on behind the ride');
+  await sleep(500);
+  if (await page.eval(`getComputedStyle(document.getElementById('scene')).opacity`) !== '1') throw new Error('half a second later the ride is not wholly seen');
   await sleep(1300); await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${plays}`, 5000);
   await sleep(1300); await rests();
 };

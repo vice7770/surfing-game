@@ -42,13 +42,16 @@ button { color: inherit; }
 @keyframes breathe { to { transform: scale(1.06); opacity: .55; } }
 
 /* Until the menu's waves are ready, the menu stands on a picture of our own (and, before that has come, on the brand's sunset gradient); the sea fades in over it. */
-#scene { transition: opacity 1.2s ease; }
+#app { --scene-fade: 1.2s; }
+/* What the player asked for comes quickly. */
+#app:is([data-screen='ride'], [data-screen='beach'], [data-screen='lesson'], [data-screen='wavelab']) { --scene-fade: .3s; }
+#scene { transition: opacity var(--scene-fade) ease; }
 #app.is-scene-pending { background: linear-gradient(180deg, #e9a988 0%, #a9c3bc 38%, #5a9798 66%, #245f63 100%); }
 #app.is-scene-pending #scene { opacity: 0; }
 #still { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
 #film { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; opacity: 0; transition: opacity 1.2s ease; }
 #film[data-plays] { opacity: 1; }
-#app:not(.is-scene-pending) :is(#still, #film) { visibility: hidden; transition: visibility 0s 1.2s; }
+#app:not(.is-scene-pending) :is(#still, #film) { visibility: hidden; transition: visibility 0s var(--scene-fade); }
 
 .ui {
   --tile-radius: 14px;
