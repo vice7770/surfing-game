@@ -1,0 +1,64 @@
+The night of 27 to 28 December 2026 on the M1, 00:49 to 02:04 UTC, one ride at a time, nothing else running: o21 = cd0bf562d (the owner's game and main), m6 = the join of claude/one-water
+(waterSteps=one), claude/big-waves 43fc12849 and claude/fast-list on it. A surfer put on the wave, 66 s, --stand; read with night-table.py: real FPS (mean of the ride, nine seconds in ten).
+
+m6-low30-Big-1000-as1.4x1.25        29.6  29.0  sea 0.997 worst s  24.0  sum 17.1  sea s 491-557 stood 14 s
+m6-low30-Big-3000-as1.4x1.25        29.6  28.6  sea 0.998 worst s  26.0  sum 15.8  sea s 76-142 stood 18 s
+m6-low30-Big-7232-as1.4x1.25        29.7  29.0  sea 0.998 worst s  27.0  sum 15.7  sea s 231-297 stood 12 s
+m6-low60-Big-1000                   59.7  59.0  sea 0.999 worst s  56.0  sum 13.3  sea s 485-552 stood 18 s
+m6-low60-Big-3000                   59.6  59.0  sea 1.000 worst s  53.2  sum 13.3  sea s 70-137 stood 17 s
+m6-low60-Big-5000                   59.7  59.0  sea 0.999 worst s  52.0  sum 13.9  sea s 366-442 stood 22 s
+m6-low60-Big-7232                   59.7  59.0  sea 0.999 worst s  54.0  sum 14.4  sea s 225-292 stood 13 s
+m6-low60-Big-9000                   59.8  59.0  sea 1.000 worst s  56.0  sum 13.8  sea s 198-274 stood 12 s
+m6-med30-Big-1000-as1.4x1.25        22.0  18.4  sea 0.844 worst s  16.1  sum 21.0  sea s 490-550 stood 20 s
+m6-med30-Big-1000                   29.1  27.1  sea 0.993 worst s  24.3  sum 13.7  sea s 485-554 stood 20 s
+m6-med30-Big-3000-as1.4x1.25        23.0  18.6  sea 0.863 worst s  13.3  sum 21.1  sea s 75-136 stood 22 s
+m6-med30-Big-3000                   28.7  25.3  sea 0.986 worst s  20.0  sum 13.7  sea s 70-138 stood 19 s
+m6-med30-Big-5000                   29.0  26.8  sea 0.991 worst s  19.9  sum 14.5  sea s 366-434 stood 19 s
+m6-med30-Big-7232-as1.4x1.25        16.6  12.8  sea 0.710 worst s   8.4  sum 20.1  sea s 230-280 stood 19 s
+m6-med30-Big-7232                   29.0  26.3  sea 0.992 worst s  20.3  sum 12.8  sea s 225-293 stood 18 s
+m6-med30-Big-9000                   28.8  26.1  sea 0.988 worst s  22.5  sum 17.9  sea s 198-267 stood 9 s
+m6-med30-Medium-1000                29.0  27.1  sea 0.992 worst s  19.8  sum 16.3  sea s 373-442 stood 14 s
+m6-med30-Medium-3000                29.2  27.1  sea 0.992 worst s  25.2  sum 16.9  sea s 34-103 stood 15 s
+m6-med30-Medium-5000                29.1  27.1  sea 0.991 worst s  20.5  sum 14.4  sea s 269-337 stood 16 s
+m6-med30-Medium-7232                29.4  28.1  sea 0.993 worst s  21.7  sum 13.4  sea s 142-210 stood 7 s
+m6-med30-Medium-9000                29.5  28.5  sea 0.997 worst s  22.6  sum 14.6  sea s 134-202 stood 14 s
+o21-low30-Big-1000-as1.4x1.25       29.2  27.1  sea 0.982 worst s  21.0  sum 15.9  sea s 491-556 stood 22 s
+o21-low30-Big-1000                  29.7  29.0  sea 0.996 worst s  24.0  sum 11.6  sea s 485-561 stood 15 s
+o21-low30-Big-3000-as1.4x1.25       28.6  26.0  sea 0.964 worst s  18.0  sum 15.7  sea s 76-140 stood 19 s
+o21-low30-Big-3000                  29.9  30.0  sea 1.000 worst s  26.0  sum 11.1  sea s 70-146 stood 18 s
+o21-low30-Big-7232-as1.4x1.25       28.3  24.0  sea 0.955 worst s  15.5  sum 16.0  sea s 231-294 stood 17 s
+o21-low30-Big-7232                  29.5  29.0  sea 0.985 worst s  21.0  sum 11.2  sea s 225-300 stood 17 s
+o21-low60-Big-1000                  59.0  56.0  sea 0.990 worst s  46.0  sum 13.3  sea s 485-551 stood 16 s
+o21-low60-Big-3000                  59.4  59.0  sea 0.997 worst s  44.0  sum 13.2  sea s 70-137 stood 25 s
+o21-low60-Big-5000                  58.9  57.0  sea 0.989 worst s  38.0  sum 13.3  sea s 366-432 stood 19 s
+o21-low60-Big-7232                  57.5  52.0  sea 0.965 worst s  30.0  sum 13.3  sea s 225-298 stood 24 s
+o21-low60-Big-9000                  59.4  59.0  sea 0.993 worst s  48.0  sum 13.3  sea s 198-264 stood 11 s
+o21-low60-Medium-1000               59.9  60.0  sea 1.000 worst s  58.0  sum 12.8  sea s 373-449 stood 11 s
+o21-low60-Medium-3000               59.9  60.0  sea 1.000 worst s  59.0  sum 12.1  sea s 34-101 stood 20 s
+o21-low60-Medium-7232               59.7  59.0  sea 0.998 worst s  49.2  sum 13.0  sea s 142-218 stood 10 s
+o21-med30-Big-1000-as1.4x1.25       22.7  17.3  sea 0.852 worst s  14.7  sum 20.3  sea s 490-550 stood 22 s
+o21-med30-Big-1000                  28.5  25.3  sea 0.983 worst s  16.6  sum 13.1  sea s 485-553 stood 14 s
+o21-med30-Big-3000-as1.4x1.25       19.6  13.0  sea 0.774 worst s   7.9  sum 20.5  sea s 75-129 stood 23 s
+o21-med30-Big-3000                  28.6  25.4  sea 0.984 worst s  19.5  sum 13.5  sea s 70-138 stood 26 s
+o21-med30-Big-5000                  28.1  23.5  sea 0.975 worst s  15.4  sum 13.4  sea s 366-433 stood 22 s
+o21-med30-Big-7232-as1.4x1.25       21.0  13.5  sea 0.803 worst s   4.3  sum 19.3  sea s 230-287 stood 19 s
+o21-med30-Big-7232                  26.9  17.6  sea 0.941 worst s   9.6  sum 11.3  sea s 225-290 stood 15 s
+o21-med30-Big-9000                  28.6  25.8  sea 0.986 worst s  19.1  sum 14.4  sea s 198-266 stood 9 s
+o21-med30-Medium-1000               29.1  27.5  sea 0.994 worst s  24.4  sum 14.9  sea s 373-441 stood 13 s
+o21-med30-Medium-3000               29.2  26.6  sea 0.994 worst s  24.3  sum 15.0  sea s 34-103 stood 19 s
+o21-med30-Medium-5000               28.8  26.2  sea 0.983 worst s  17.8  sum 14.6  sea s 269-337 stood 17 s
+o21-med30-Medium-7232               29.2  28.1  sea 0.989 worst s  19.9  sum 13.3  sea s 142-209 stood 10 s
+o21-med30-Medium-9000               29.4  28.0  sea 0.994 worst s  20.8  sum 14.2  sea s 134-202 stood 8 s
+
+Big               m6-low60   5 waves:  59.7 mean of the rides (59.6 to 59.8); nine s in ten  59.0; seconds under 25:  0.0 %; game speed 1.000
+Big               m6-med30   5 waves:  28.9 mean of the rides (28.7 to 29.1); nine s in ten  26.2; seconds under 25:  5.0 %; game speed 0.990
+Big               o21-low30  3 waves:  29.7 mean of the rides (29.5 to 29.9); nine s in ten  29.5; seconds under 25:  2.2 %; game speed 0.994
+Big               o21-low60  5 waves:  58.8 mean of the rides (57.5 to 59.4); nine s in ten  57.0; seconds under 25:  0.0 %; game speed 0.987
+Big               o21-med30  5 waves:  28.2 mean of the rides (26.9 to 28.6); nine s in ten  24.3; seconds under 25: 11.8 %; game speed 0.974
+Big    as1.4x1.25 m6-low30   3 waves:  29.6 mean of the rides (29.6 to 29.7); nine s in ten  29.0; seconds under 25:  0.5 %; game speed 0.997
+Big    as1.4x1.25 m6-med30   3 waves:  20.5 mean of the rides (16.6 to 23.0); nine s in ten  14.9; seconds under 25: 81.2 %; game speed 0.806
+Big    as1.4x1.25 o21-low30  3 waves:  28.7 mean of the rides (28.3 to 29.2); nine s in ten  26.0; seconds under 25:  7.1 %; game speed 0.967
+Big    as1.4x1.25 o21-med30  3 waves:  21.1 mean of the rides (19.6 to 22.7); nine s in ten  15.2; seconds under 25: 77.3 %; game speed 0.810
+Medium            m6-med30   5 waves:  29.2 mean of the rides (29.0 to 29.5); nine s in ten  27.5; seconds under 25:  2.4 %; game speed 0.993
+Medium            o21-low60  3 waves:  59.8 mean of the rides (59.7 to 59.9); nine s in ten  60.0; seconds under 25:  0.0 %; game speed 1.000
+Medium            o21-med30  5 waves:  29.1 mean of the rides (28.8 to 29.4); nine s in ten  27.1; seconds under 25:  4.7 %; game speed 0.991
