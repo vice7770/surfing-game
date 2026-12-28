@@ -291,10 +291,12 @@ describe('applyRow', () => {
 });
 
 describe('the Audio tab (S1)', () => {
-  it('has the four volumes and muting out of view, and Mono sits under Accessibility', () => {
+  it('has the five volumes and muting out of view, and Mono sits under Accessibility', () => {
     const rows = settingsModel('audio', defaultSettings(), { devTools: false, detecting: false });
-    expect(rows.map((row) => row.id)).toEqual(['master', 'sea', 'board', 'ui', 'muteInBackground']);
-    expect(rows.filter((row) => row.kind === 'slider')).toHaveLength(4);
+    expect(rows.map((row) => row.id)).toEqual(['master', 'music', 'sea', 'board', 'ui', 'muteInBackground']);
+    expect(rows.filter((row) => row.kind === 'slider')).toHaveLength(5);
+    expect(rows[1]).toEqual({ kind: 'slider', id: 'music', label: 'Music', min: 0, max: 1, step: 0.05, value: 0.6 });
+    expect(applyRow(defaultSettings(), 'music', 0)).toEqual({ tab: 'audio', patch: { music: 0 } });
     expect(settingsModel('accessibility', defaultSettings(), { devTools: false, detecting: false }).map((row) => row.id)).toContain('monoAudio');
   });
 

@@ -730,6 +730,7 @@ export class App {
             keepChoice(choice, localStore());
             this.prepareSoon();
           }
+          this.sound.music.menu(this.menuStands, choice.conditions.time);
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
@@ -1156,6 +1157,7 @@ export class App {
     const { current } = this.stack;
     const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
     const playing = ride || current === 'wavelab' || current === 'stage';
+    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time);
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
     if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';

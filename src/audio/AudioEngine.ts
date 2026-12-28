@@ -11,7 +11,7 @@ export interface ListenerPose {
   forward: { x: number; y: number; z: number };
 }
 
-type Bus = 'sea' | 'board' | 'ui';
+type Bus = 'music' | 'sea' | 'board' | 'ui';
 const LOOP_BUS: Record<LoopId, Bus> = { roar: 'sea', distant: 'sea', wind: 'sea', bubbles: 'sea', rush: 'board', rail: 'board' };
 const ONE_SHOT_BUS: Record<OneShotId, Bus> = {
   lipJet: 'sea', lipRoller: 'sea', paddle: 'board', popUp: 'board', plunge: 'board', leashSnap: 'board', knock: 'board', duckDive: 'board',
@@ -86,10 +86,11 @@ export class AudioEngine {
     this.muffle.type = 'lowpass';
     this.muffle.frequency.value = CLEAR_HZ;
     this.muffle.connect(this.master);
-    this.buses = { sea: c.createGain(), board: c.createGain(), ui: c.createGain() };
+    this.buses = { music: c.createGain(), sea: c.createGain(), board: c.createGain(), ui: c.createGain() };
     this.buses.sea.connect(this.muffle);
     this.buses.board.connect(this.muffle);
     this.buses.ui.connect(this.master);
+    this.buses.music.connect(this.master);
     this.dryMuffle = c.createBiquadFilter();
     this.dryMuffle.type = 'lowpass';
     this.dryMuffle.frequency.value = CLEAR_HZ;
@@ -124,10 +125,29 @@ export class AudioEngine {
   setVolumes(audio: AudioSettings): void {
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(audio.master, now, RAMP);
+    this.buses.music.gain.setTargetAtTime(audio.music, now, RAMP);
     this.buses.sea.gain.setTargetAtTime(audio.sea, now, RAMP);
     this.seaDry.gain.setTargetAtTime(audio.sea, now, RAMP);
     this.buses.board.gain.setTargetAtTime(audio.board, now, RAMP);
     this.buses.ui.gain.setTargetAtTime(audio.ui, now, RAMP);
+  }
+
+  /** A separate gain lets the player change the music volume during a fade. */
+  connectMusic() {
+    const audio = new Audio();
+    audio.preload = 'none';
+    const level = this.context.createGain();
+    level.gain.value = 0;
+    this.context.createMediaElementSource(audio).connect(level).connect(this.buses.music);
+    const fade = (target: number, seconds: number) => {
+      const now = this.context.currentTime, gain = level.gain;
+      // Keep the level reached so far. Firefox lacks cancelAndHoldAtTime.
+      const from = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(seconds ? from : target, now);
+      if (seconds) gain.linearRampToValueAtTime(target, now + seconds);
+    };
+    return { audio, fade };
   }
 
   /** Mono: the output is folded down to one channel, so positional sound reaches a single ear whole. */
