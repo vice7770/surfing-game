@@ -1,0 +1,18 @@
+DX 0.5 BREAK vb DISP on AMP 0.8 T 14 X -122: shore end z -16.5, cells 927, crest samples 224
+  slope by m ahead (median): 0-1: 5.0  1-2: 13.4  2-4: 19.5  4-6: 18.7  6-9: 9.9  9-14: 1.8
+  steepest 20.8 deg at 3.75 m (p25-p75 3.62-3.91); crest radius 6.72 m (p25-p75 6.00-7.43); H/d 0.75 (p25-p75 0.74-0.78); crest/H 0.81; breaking at the crest 0.00, on the face 0.37; crest non-dispersive 0.00
+DX 0.25 BREAK vb DISP on AMP 0.8 T 14 X -122: shore end z -16.5, cells 1854, crest samples 223
+  slope by m ahead (median): 0-1: 5.0  1-2: 13.6  2-4: 19.7  4-6: 19.0  6-9: 9.9  9-14: 1.8
+  steepest 21.0 deg at 3.80 m (p25-p75 3.65-3.93); crest radius 5.90 m (p25-p75 5.27-6.91); H/d 0.77 (p25-p75 0.75-0.80); crest/H 0.81; breaking at the crest 0.00, on the face 0.47; crest non-dispersive 0.00
+DX 1 BREAK off DISP on AMP 0.8 T 14 X -122: shore end z -16.5, cells 464, crest samples 222
+  slope by m ahead (median): 0-1: 4.3  1-2: 13.2  2-4: 19.8  4-6: 18.0  6-9: 9.3  9-14: 1.5
+  steepest 20.5 deg at 3.52 m (p25-p75 3.32-3.76); crest radius 8.59 m (p25-p75 7.48-9.53); H/d 0.74 (p25-p75 0.72-0.75); crest/H 0.82; breaking at the crest 0.00, on the face 0.00; crest non-dispersive 0.00
+DX 0.5 BREAK off DISP on AMP 0.8 T 14 X -122: shore end z -16.5, cells 927, crest samples 221
+  slope by m ahead (median): 0-1: 5.2  1-2: 13.6  2-4: 20.3  4-6: 18.7  6-9: 9.9  9-14: 1.9
+  steepest 21.5 deg at 3.63 m (p25-p75 3.44-3.86); crest radius 6.06 m (p25-p75 5.44-6.91); H/d 0.78 (p25-p75 0.76-0.81); crest/H 0.81; breaking at the crest 0.00, on the face 0.00; crest non-dispersive 0.00
+DX 1 BREAK kennedy DISP on AMP 0.8 T 14 X -122: shore end z -16.5, cells 464, crest samples 220
+  slope by m ahead (median): 0-1: 4.1  1-2: 13.1  2-4: 19.5  4-6: 17.8  6-9: 9.2  9-14: 1.5
+  steepest 20.3 deg at 3.50 m (p25-p75 3.34-3.78); crest radius 8.75 m (p25-p75 7.47-9.56); H/d 0.72 (p25-p75 0.71-0.74); crest/H 0.81; breaking at the crest 0.00, on the face 0.00; crest non-dispersive 0.00
+DX 1 BREAK vb DISP off AMP 0.8 T 14 X -122: shore end z -16.5, cells 464, crest samples 258
+  slope by m ahead (median): 0-1: 0.9  1-2: 6.6  2-4: 17.8  4-6: 7.7  6-9: 0.8  9-14: 0.8
+  steepest 20.0 deg at 3.23 m (p25-p75 3.08-3.48); crest radius 22.57 m (p25-p75 12.78-40.79); H/d 0.34 (p25-p75 0.34-0.35); crest/H 0.62; breaking at the crest 0.00, on the face 1.00; crest non-dispersive 1.00

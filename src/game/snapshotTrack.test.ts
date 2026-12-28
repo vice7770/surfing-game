@@ -84,6 +84,21 @@ describe('the snapshot track', () => {
     expect(drawn[drawn.length - 1].x).toBeGreaterThan(28);
   });
 
+  it('never sweeps across a new place, however near, and says when it is drawn', () => {
+    const track = new SnapshotTrack(), rider = new Float64Array(RIDER_SNAPSHOT.length), board = new Float64Array(8);
+    for (let i = 0; i <= 8; i += 1) {
+      // R at the fifth snapshot, 1.5 m on.
+      const next = snapshot(i < 5 ? 0 : 1.5);
+      track.push(i * STEP, next.rider, next.board, i < 5 ? 3 : 4);
+      for (let frame = 0; frame < 4; frame += 1) {
+        track.sample(STEP / 4, rider, board);
+        expect([0, 1.5], `step ${i}, frame ${frame}`).toContain(board[0]);
+        expect(track.moves, `step ${i}, frame ${frame}`).toBe(board[0] === 0 ? 3 : 4);
+      }
+    }
+    expect(track.moves).toBe(4);
+  });
+
   it('never blends a riding body\'s points into a fallen one\'s (tips and limb centres are different points)', () => {
     // The stance poses (the riding-body plan, step 3): blended across the fall, a "standing" rider was drawn with its
     // feet half-way to the fallen legs' centres, a posture that is neither.
