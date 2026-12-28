@@ -9,6 +9,7 @@
 // `--ride` also presses Surf, the place's card and Paddle out, and times the ride from that press, `--stay` seconds after the menu could
 // be used, or as soon as the button wakes (without it: once the waves stand behind the menu).
 // `--look=magazine`: the menus are walked in that look, which the build must have; there the still is the first one in the film's frame.
+// Without it the menus are today's: cdp.mjs adds `menuLook=today` to an address that names no look.
 // Dev only; the dist needs the files of public/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -67,7 +68,8 @@ try {
   await shot('0-first');
   await mark('menuSeen'); await mark('pictureSeen'); await shot('1-menu-seen');
   await mark('menuUsable'); await shot('2-menu-usable');
-  if (!flags.stay) { await mark('wavesBehindMenu'); await sleep(1500); await shot('3-menu'); }
+  // A film plays in the magazine's frame, and no waves of the game ever come behind it: there the start is over when the buttons wake.
+  if (!flags.stay) { await mark('gameReady'); if (!magazine) await mark('wavesBehindMenu'); await sleep(1500); await shot('3-menu'); }
   if (flags.ride) {
     if (flags.stay) await sleep(Math.max(0, marks.menuUsable.s * 1000 + Number(flags.stay) * 1000 - await clock()));
     await page.click('[data-tile]', 'Surf'); await page.waitFor(`document.querySelector('#app')?.dataset.screen === 'surf'`, 60000); await sleep(900); await shot('4-surf');
