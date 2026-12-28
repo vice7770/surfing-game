@@ -13,6 +13,6 @@ body:not(.plain) .bl { --bl-u: min(100vw / 192, (100vh - 46px) / 108); } body:no
 .bl-ride .bl-body { position: absolute; left: var(--bl-edge); right: var(--bl-edge); top: calc(55 * var(--bl-u)); }
 .bl-ride .bl-head { display: flex; align-items: flex-end; justify-content: space-between; } .bl-ride .bl-title { font-size: max(40px, 14 * var(--bl-t)); }
 .bl-ride dl { display: flex; gap: calc(9 * var(--bl-u)); margin-top: calc(6 * var(--bl-u)); } .bl-ride dt { font: italic 400 var(--bl-size-small)/1.3 var(--bl-serif); } .bl-ride dd { font: 700 max(28px, 7.6 * var(--bl-t))/1 var(--bl-big); text-box: trim-both cap alphabetic; margin-top: calc(1.6 * var(--bl-u)); }
-.bl-ride .bl-foot { left: var(--bl-edge); }
+.bl-ride .bl-foot { left: var(--bl-edge); } .bl-ride .bl-note { margin-top: calc(5 * var(--bl-u)); }
 .bl-new { background: var(--bl-ink); color: var(--bl-paper); font: 700 var(--bl-size-choice)/1 var(--bl-big); padding: .32em .4em; } .bl-new span { display: block; text-box: trim-both cap alphabetic; }
 @media (max-aspect-ratio: 4/5) { body:not(.plain) .bl { --bl-u: calc(100vw / 46); } .bl-wave .bl-title[style] { font-size: calc(9 * var(--bl-u)); } }

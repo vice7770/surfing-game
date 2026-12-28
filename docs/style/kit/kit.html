@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline's kit</title>
-<link rel="stylesheet" href="kit.css"><style>
-body { margin: 0; } main { padding: calc(6 * var(--bl-u)) var(--bl-edge); } section { margin-top: calc(6 * var(--bl-u)); } section h2 { font: 700 var(--bl-size-choice)/1 var(--bl-big); margin-bottom: calc(2 * var(--bl-u)); }
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="kit.css"><style>
+body { margin: 0; } main { padding: calc(6 * var(--bl-u)) var(--bl-edge); } section { margin-top: calc(6 * var(--bl-u)); } .bl section h2 { font: 700 var(--bl-size-choice)/1 var(--bl-big); margin-bottom: calc(2 * var(--bl-u)); }
 .show { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2.4 * var(--bl-u)) calc(3 * var(--bl-u)); align-items: end; justify-items: start; } .show p { font: italic 400 var(--bl-size-small)/1.3 var(--bl-serif); margin-bottom: calc(1.4 * var(--bl-u)); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(6 * var(--bl-u)) calc(10 * var(--bl-u)); align-items: start; } .sea { background: #35576b; padding: calc(4 * var(--bl-u)); }
 .lights { display: grid; grid-template-columns: repeat(4, 1fr); } .lights .bl { padding: calc(4 * var(--bl-u)); display: grid; gap: calc(2.4 * var(--bl-u)); justify-items: start; } .lights .bl-word--lead { font-size: calc(14 * var(--bl-t)); margin-left: -.14em; } .bl-strip { max-width: calc(110 * var(--bl-u)); }
 @media (max-aspect-ratio: 4/5) { .show { grid-template-columns: 1fr 1fr; } .two, .lights { grid-template-columns: 1fr; } }
 </style></head><body class="bl"><main>
 <h1 class="bl-title">The kit</h1>
-<section class="two"><div><h2>How to take it over</h2><p>Put <b>class="bl"</b> on the page's root and copy the parts from this page. Yellow means one thing: you are here. So there is only ever one yellow mark: when the pointer moves over a button, give that button the focus. A dark block means chosen.</p></div><div><h2>What must stay true</h2><p>A word that waits has its place already and wakes without moving. The film's frame moves from page to page, and the film in it runs on. The loading line shows real figures. The typefaces are this Mac's until the two open ones are in the game; the blocks fit both.</p></div></section>
+<section class="two"><div><h2>How to take it over</h2><p>Put <b>class="bl"</b> on the page's root and copy the parts from this page. Yellow means one thing: you are here. So there is only ever one yellow mark: when the pointer moves over a button, give that button the focus. A dark block means chosen.</p></div><div><h2>What must stay true</h2><p>A word that waits has its place already and wakes without moving. The film's frame moves from page to page, and the film in it runs on. The loading line shows real figures. Load <b>fonts.css</b> before <b>kit.css</b>.</p></div></section>
 
 <section><h2>A main word</h2><div class="show">
 <div><p>Getting ready</p><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Surf</span></button></div>
