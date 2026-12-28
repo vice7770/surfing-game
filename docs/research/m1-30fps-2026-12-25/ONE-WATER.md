@@ -91,14 +91,20 @@ A regression is as in CLAUDE.md: held and now falls (4: sea 1 wave 9 Snap left; 
 
 So by the rule there are 15 regressions. A sea that differs by some centimetres turns single rides either way; the measure below is for that.
 
-**How many verdicts turn by chance:** sea 3 once more with today's rule and every step in two parts (`SEA_TOUCH=two`), against the same baseline.
+**How many verdicts turn by chance:** all three seas once more with today's rule and every step in two parts (`SEA_TOUCH=two`), a finer sum of the same sea, against the same baseline. (Sea 3 by the builder; seas 1 and 2 by the coordinator, 28 December, 02:04 to 03:40 UTC.)
 
-| Sea 3, 63 rides | Regressions | The other way round | Held 5 s, before / now | Holds lost |
-| --- | --- | --- | --- | --- |
-| The switch | 5 | 5 | 36 / 33 | 3 |
-| Always two | 6 | 10 | 36 / 35 | 1 |
+| | Rides in both | Regressions | The other way round | Held 5 s, before / now | Holds lost | Holds won |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The switch**, sea 1 | 45 | 7 | 5 | 17 / 16 | 1 | 0 |
+| sea 2 | 63 | 3 | 1 | 42 / 42 | 0 | 0 |
+| sea 3 | 63 | 5 | 5 | 36 / 33 | 3 | 0 |
+| **All** | **171** | **15** | **11** | **95 / 91** | **4** | **0** |
+| **Always two**, sea 1 | 36 | 1 | 6 | 17 / 20 | 1 | 4 |
+| sea 2 | 54 | 10 | 3 | 35 / 30 | 5 | 0 |
+| sea 3 | 63 | 6 | 10 | 36 / 35 | 1 | 0 |
+| **All** | **153** | **17** | **19** | **88 / 85** | **7** | **4** |
 
-So a harmless change turns as many verdicts as the switch does: regressions like these don't show that the sea has become a worse one. The switch lost more holds, 3 against 1; that is too few to call it chance or cause. I stopped here, as you asked: this measure stands on 63 of the 171 rides, a third, not half; seas 1 and 2 weren't ridden with *always two*.
+So a harmless change turns at least as many verdicts as the switch does, and it loses more holds: 7 of 88 against 4 of 95. Five of its seven fall on one wave (sea 2, wave 9), as six of the switch's 15 regressions do on another (sea 1, wave 13): the surfer stands up a moment earlier or later, and the whole set of that wave turns. Neither the regressions nor the lost holds show that the switch makes a worse sea.
 
 ## Tests
 
