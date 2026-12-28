@@ -276,14 +276,16 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     if (options.breaking) this.kennedy = { end: KENNEDY_END, transition: 5, delta: 1.2, diagonalJoin: 0, ...options.breaking };
     const size = this.nx * this.nz;
     const make = () => new Float64Array(size);
+    /** A field `listPositive` is asked for: beside the water in the kernels' memory, or the list is never the kernels'. */
+    const listed = () => this.fields?.f64(size) ?? make();
     if (options.breaking && options.breaking.onsetAt) this.onsetFactor = make();
     if (options.breaking && options.breaking.joinAt) this.joinField = make();
     if (options.breaking && options.breaking.endAt) this.endField = make();
-    this.breakingStrength = make(); this.breakingAge = make(); this.riseRate = make(); this.viscosity = make();
+    this.breakingStrength = make(); this.breakingAge = make(); this.riseRate = make(); this.viscosity = listed();
     this.nextStrength = make(); this.nextAge = make(); this.viscousX = make(); this.viscousZ = make();
     this.columnUpper = make(); this.columnRight = make();
     this.finest = Math.min(this.dx, ...this.dz);
-    this.still = make(); this.mask = make(); this.plungeHold = make();
+    this.still = make(); this.mask = make(); this.plungeHold = listed();
     this.pBar = make(); this.qBar = make(); this.sourceX = make(); this.sourceZ = make(); this.halfEta = make();
     this.dX = make(); this.dZ = make();
     this.f1 = make(); this.f2 = make(); this.f3 = make(); this.f4 = make(); this.f5 = make(); this.f6 = make();
