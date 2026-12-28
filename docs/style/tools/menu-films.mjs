@@ -39,7 +39,8 @@ const BEFORE = 10;
  * tool will not film it. Look for waves with --scout, choose one, write its line here and leave `unseen` out.
  */
 const WAVES = {
-  canyon: { from: 240.74, x: [35, -7.27, 0], z: [-124, 6.67, 0], unseen: true },
+  // Found on an M1 on 28 December 2026, and looked at in small pictures: the breaking point keeps its place from first to last.
+  canyon: { from: 527.81, x: [36.895, -5.286, -0.148], z: [-126.227, 5.54, 0.02] },
   // Found on the simpler sea on an M1, and not looked at: search first.
   pool: { from: 31.17, x: [4.056, -6.115, 0.16], z: [-133.76, 3.607, 0.09], unseen: true },
 };
@@ -83,7 +84,8 @@ const BEFORE_THE_GAME = `(() => {
 const ON_THE_WATER = async (width, height, finer) => {
   window.stopped = true;
   const game = window.breaklineDiagnostics, { mode } = game, { host } = mode;
-  for (const thing of [mode.surfer.group, mode.board, mode.leash.object]) thing.traverse((part) => part.layers.set(31));
+  // The surfer still sits there and floats, so the splash of the board goes too.
+  for (const thing of [mode.surfer.group, mode.board, mode.leash.object, mode.curtains.mesh]) thing.traverse((part) => part.layers.set(31));
   game.resize(width * finer, height * finer);
   const camera = mode.camera.camera.clone(), paper = document.createElement('canvas'), ink = paper.getContext('2d');
   paper.width = width; paper.height = height; ink.imageSmoothingQuality = 'high'; camera.layers.set(0);
