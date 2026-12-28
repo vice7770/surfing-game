@@ -3,11 +3,11 @@ import { EN, t } from './strings';
 
 describe('strings', () => {
   it('fills named placeholders', () => {
-    expect(t('menu.version', { version: '0.1.0' })).toBe('v0.1.0');
+    expect(t('lab.wind.offshore', { speed: '4 m/s' })).toBe('4 m/s offshore');
   });
 
   it('refuses a missing placeholder value', () => {
-    expect(() => t('menu.version')).toThrow(/version/);
+    expect(() => t('lab.wind.offshore')).toThrow(/speed/);
   });
 
   it('has no empty text', () => {

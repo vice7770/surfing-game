@@ -2,7 +2,7 @@
 //   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--ride[=<spot card>]] [--stay=<s>]
 // The server packs text as a real host does (gzip). Bytes are what goes over the line; what a worker fetches by itself isn't counted.
 // The page itself notes each mark in the first picture that shows it, on its own clock: menuSeen, the whole main menu with nothing over
-// it, and its still if it has one; menuUsable, its Surf button can be pressed; wavesBehindMenu, the sea has taken the still's place.
+// it; pictureSeen, the still behind it too, if it has one; menuUsable, its Surf button can be pressed; wavesBehindMenu, the sea has taken the still's place.
 // `--ride` also presses Surf and Paddle out, and times the ride from that press: at the Canyon unless another card is named, and
 // after `--stay` seconds in the menu, counted from menuUsable (without it: once the waves stand behind the menu).
 // Dev only; the dist needs the files of public/.
@@ -24,7 +24,8 @@ function watch() {
   const look = () => {
     const app = document.getElementById('app'), menu = document.querySelector('.screen-menu'), still = document.querySelector('#still'), surf = menu?.querySelector('[data-nav-default]');
     const clear = document.getElementById('loading')?.classList.contains('is-hidden');
-    note('menuSeen', clear && menu?.getClientRects().length && (!still || still.complete));
+    note('menuSeen', clear && performance.getEntriesByName('first-paint').length && menu?.getClientRects().length);
+    note('pictureSeen', marks.menuSeen && (!still || still.complete));
     note('menuUsable', marks.menuSeen && surf && !surf.disabled);
     note('wavesBehindMenu', marks.menuUsable && menu && !app.classList.contains('is-scene-pending'));
     if (marks.wavesBehindMenu) marks.place ??= window.breaklinePhysical?.config?.spot;
@@ -54,7 +55,7 @@ try {
   const first = (await page.eval(`performance.getEntriesByName('first-contentful-paint')[0].startTime`)) / 1000;
   marks.firstPaint = { s: +first.toFixed(2), ...over(first) };
   await shot('0-first');
-  await mark('menuSeen'); await shot('1-menu-seen');
+  await mark('menuSeen'); await mark('pictureSeen'); await shot('1-menu-seen');
   await mark('menuUsable'); await shot('2-menu-usable');
   if (!flags.stay) { await mark('wavesBehindMenu'); await sleep(1500); await shot('3-menu'); }
   if (flags.ride) {

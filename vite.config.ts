@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
+import packageJson from './package.json' with { type: 'json' };
 
 /** The build's id (spec N1): a room only takes players on the build that created it. */
 function buildId(command: 'build' | 'serve'): string {
@@ -23,11 +24,29 @@ function buildManifest(build: string): Plugin {
   };
 }
 
+/**
+ * The page itself (index.html): its version, and the menus' style sheet put after the main menu. A sheet in the head holds the whole
+ * page back until it has come; the main menu has its own few rules inside the page (`src/ui/page/page.css`) and needs none of it.
+ */
+function menuFirst(): Plugin {
+  return {
+    name: 'breakline-menu-first',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const sheets = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+        const without = sheets.reduce((page, sheet) => page.replace(sheet, ''), html);
+        return without.replace('%VERSION%', packageJson.version).replace('</body>', () => `${sheets.join('')}</body>`);
+      },
+    },
+  };
+}
+
 export default defineConfig(({ command }) => {
   const build = buildId(command);
   return {
     define: { __BUILD_ID__: JSON.stringify(build) },
-    plugins: [buildManifest(build)],
+    plugins: [buildManifest(build), menuFirst()],
     // `npm run dev` beside `npm run server:dev`: the page's rooms go to the room server.
     server: { proxy: { '/ws': { target: 'ws://localhost:8787', ws: true } } },
   };

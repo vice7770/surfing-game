@@ -28,7 +28,7 @@ import { el } from './dom';
 import { localStore } from './localStore';
 import { createLogbookScreen, logbookModel } from './LogbookScreen';
 import { createSettingsScreen } from './SettingsScreen';
-import { createMainMenu, refreshSoundToggles, steamStrip } from './MainMenu';
+import { MainMenu, refreshSoundToggles, steamStrip } from './MainMenu';
 import { MenuInput } from './MenuInput';
 import { createLessonPauseMenu, createOnlinePauseMenu, createPauseMenu, createScenePauseMenu } from './PauseMenu';
 import { LessonFlow, type FlowState } from '../game/school/lessonFlow';
@@ -205,6 +205,19 @@ export class App {
   private slowSeaTold = false;
   private warmup = 0;
   private notice?: HTMLElement;
+  /** The main menu, taken over from the page (index.html) where it stands. */
+  private readonly mainMenu = new MainMenu(this.ui.querySelector<HTMLElement>('.screen-menu')!, {
+    open: {
+      surf: () => this.go('surf'),
+      school: () => this.go('school'),
+      waveLab: () => void this.enterWaveLab(),
+      multiplayer: () => this.go('multiplayer'),
+      logbook: () => this.go('logbook'),
+      settings: () => this.go('settings'),
+    },
+    sound: () => this.toggleMute(),
+    steam: () => void this.steam?.request(),
+  });
   private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
@@ -598,10 +611,13 @@ export class App {
     this.setScene();
     this.disposeScreen?.();
     this.disposeScreen = undefined;
-    this.ui.replaceChildren(...this.render(current));
-    if (this.notice) this.ui.append(this.notice);
+    // The page's own menu does not fade in; one that comes back does, as every screen.
+    if (current !== 'menu') delete this.mainMenu.root.dataset.first;
+    const nodes = [...this.render(current), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
+    if (!stands) this.ui.replaceChildren(...nodes);
     if (playing) this.host?.canvas.focus({ preventScroll: true });
-    else this.menuInput.focusDefault();
+    else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
   }
 
   /** Tells the game which scene is under the screen now shown, and whether it runs; nothing before it has come. */
@@ -620,18 +636,11 @@ export class App {
 
   private render(id: ScreenId): Node[] {
     if (id === 'menu') {
-      const strip = this.steam ? steamStrip(this.steam.status, this.settings.value.seen.steamController) : undefined;
-      return [createMainMenu({
-        surf: () => this.go('surf'),
-        multiplayer: () => this.go('multiplayer'),
-        school: () => this.go('school'),
-        waveLab: () => void this.enterWaveLab(),
-        logbook: () => this.go('logbook'),
-        settings: () => this.go('settings'),
-      }, {
-        version: packageJson.version, schoolStarted: this.schoolProgress.started, sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
-        ...(strip ? { steam: { label: t(strip.label), disabled: strip.disabled, connect: () => void this.steam?.request() } } : {}),
-      })];
+      this.mainMenu.update({
+        schoolStarted: this.schoolProgress.started, muted: this.sound.muted,
+        steam: this.steam && steamStrip(this.steam.status, this.settings.value.seen.steamController),
+      });
+      return [this.mainMenu.root];
     }
     if (id === 'surf') {
       const card = this.surferCard(this.surfChoice.conditions.time);
