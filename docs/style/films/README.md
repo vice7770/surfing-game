@@ -147,6 +147,7 @@ Faults in the water itself are not yours to mend. Write down the film, the secon
 | The wave is small in the picture, or flat | Another camera. They stand in `CAMERAS`, and each film names its own in `FILMS`. `lip` is the nearest |
 | Faint steps in the sky | See below |
 | A small white puff over the wave | The surfer sits unseen in the water, and a wave splashed over the board. Choose another wave |
+| Far things stand double in the last second, faintly (the pool's palms) | The camera travels with the wave, so the land has moved when the film's end is blended into its beginning. Left as it is: a shorter blend would show a jump. Without any seam, but not tried: a camera that stands still through one whole round of the pool's machine |
 
 **The sky's faint steps.** At full size the soft sky shows faint blocks. I tried two helps on the M1, and neither made it smoother at 4.35 MB: a noise of one level over each picture, and finer single pictures before the film is written. A part of the steps is in the game's own sky already. So neither is in the tool. To try: more room (`--largest=6`), or less film in the same room (`--seconds=10`).
 
