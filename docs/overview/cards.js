@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:14:33+00:00',
+  updated: '2026-12-28T16:29:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,13 +17,14 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 3,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line since 28 December, 16:06 UTC, at your word: "finish the spray work". The bare shape stands on a calm turn of ours: one closed white wall from the outside fin, curved behind the surfer, the oldest end down first, clean water in front of the board (picture in our chat, under your calm clip). Its speed is calculated from the board: the water leaves as fast as each wet spot of the board moves through the water, and the push on the board limits how much there is. The wall is still too low, 0.85 m against about 1.8 m in your clip, and it begins too late. Both are being changed now. The amount of water stays ("Yes, this much").',
-      next: 'First a picture of the white look beside your calm clip, for you to judge; then you play it, with the new spray switched on. The white itself: streaks, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the same time a second agent builds the wave’s own water, which swells beside the board and gives the wall its foot. At the end a film and the price, and the question whether it goes into your game.',
+      now: 'First in line since 28 December at your word: "finish the spray work", and "I like the direction, finish you work". Two versions are built at the same time from the same calculated direction, speed and amount of water. Version 1: one closed white wall from the outside fin, with streaks, holes and drops at the top. Its shape stands on a calm turn of ours: 1.23 m high (your clip about 1.8 m), about 4 m long, curved behind the surfer. Its first white was greenish with stripes like a curtain and is being redone. Version 2, your idea: the same wall made of the wave’s own foam, so that it blends into the wave. A third agent builds the wave’s own water, which swells beside the board, up to 22 cm on the calm turn.',
+      next: 'A picture of the white look beside your calm clip, then both versions side by side, for you to judge. Then you play it, with the new spray switched on. After that your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
       crew: [
-        { does: 'Builds the white wall: height, thickness, streaks, holes and drops', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds version 1, the white wall: streaks, holes and drops', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds version 2, the same wall from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the wave’s own water that swells beside the board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
