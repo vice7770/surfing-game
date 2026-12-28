@@ -12,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -31,8 +31,9 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 }
 
 /** The switch as a sea's config says (absent: off). */
-export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken' } | undefined): void {
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out' } | undefined): void {
   asked = config?.boardGroove === 'on';
+  boardGroove.foldOut = config?.grooveFold === 'out';
   const broken = config?.grooveWall === 'broken', changed = boardGroove.broken !== broken && boardGroove.on;
   boardGroove.broken = broken;
   refresh();
@@ -60,6 +61,10 @@ export function boardGrooveProgramKey(): string {
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
 const HULL_PLACES = 17;
 
+/** What `BoardGrooveView.foldOut` works in: by slice the most the groove may be deep, m, and how hard it may look; and the path's ways on both sides of a mark. */
+const FOLD = { depth: new Float32Array(GROOVE_SLICES), look: new Float32Array(GROOVE_SLICES) };
+const WAY = { a: { x: 0, z: 0 }, b: { x: 0, z: 0 } };
+
 /**
  * The groove as this picture draws it: the ride's slices (`BoardGroove.pack`), those along the hull carried with the drawn
  * board, those in the water aged from the snapshot's moment to the picture's.
@@ -72,6 +77,12 @@ export class BoardGrooveView {
   readonly hard = new Float32Array(GROOVE_SLICES);
   /** The same for its foam. */
   readonly foam = new Float32Array(GROOVE_SLICES);
+  /** `?grooveFold=out`: by slice, 1 where the path turns wider than the groove is, 0 where it folds. */
+  readonly fold = new Float32Array(GROOVE_SLICES).fill(1);
+  /** The marks of the picture before, newest first: when each was left, s, and its `fold`; how many. */
+  private readonly born = new Float64Array(GROOVE_SLICES);
+  private readonly was = new Float32Array(GROOVE_SLICES);
+  private folds = 0;
   /** `?boardSplash=engine`: what fed it, and by slice how strongly and at which way (`grooveFoam.ts`). */
   readonly fed = new GrooveFoam();
   readonly lies = new Float32Array(GROOVE_SLICES * 2);
@@ -177,6 +188,7 @@ export class BoardGrooveView {
     if (first >= 0) this.runOut(first, n);
     this.harden(n);
     if (boardGroove.foam) this.feed(first, n);
+    if (boardGroove.foldOut && first >= 0) this.foldOut(first, n, dt);
     // The patch lies along the groove as a whole, not along the nose: a second of a hard turn bends by a right angle.
     const sum = Math.hypot(sumX, sumZ);
     if (sum > 0.1) {
@@ -229,6 +241,75 @@ export class BoardGrooveView {
       const cut = deep(i);
       if (cut > most) for (const k of [4, 5, 7, 8, 9]) slices[o + k] *= most / cut;
       else most = cut;
+    }
+  }
+
+  /** The path's way `half` m from mark `i` toward the newer (-1) or the older (1), into `way`, up to a cut link; how far that is, m. */
+  private wayAt(i: number, to: -1 | 1, half: number, first: number, n: number, way: { x: number; z: number }): number {
+    const { slices } = this, cut = (k: number) => slices[k * GROOVE_STRIDE + 6] < 0;
+    let k = i, far = 0;
+    way.x = slices[i * GROOVE_STRIDE + 2]; way.z = slices[i * GROOVE_STRIDE + 3];
+    while (far < half && (to < 0 ? k > first && !cut(k) : k < n - 1 && !cut(k + 1))) {
+      const next = k + to, long = this.far(k, next), part = Math.min(1, (half - far) / Math.max(1e-6, long)), o = next * GROOVE_STRIDE;
+      way.x += (slices[o + 2] - way.x) * part; way.z += (slices[o + 3] - way.z) * part;
+      far += long * part; k = next;
+    }
+    return far;
+  }
+
+  /**
+   * `?grooveFold=out`: a groove is a section drawn along the board's path, and that holds while the path turns wider than the groove is.
+   * In a very tight turn at the top the tail turns within the groove's own width: its inner edge stands still and then runs back
+   * (`grooveFolds` cuts the link there), and what was drawn were smooth walls ending square, a glassy triangle at the crest. Toward such a
+   * spot the groove now runs out from both sides as it does where the board came up, and what is hard in it goes over into the soft.
+   * Its foam stays: that water is churned. Where the path never turns so tightly nothing changes.
+   */
+  private foldOut(first: number, n: number, dt: number): void {
+    const { slices, hard, foam, fold } = this;
+    const cutBefore = (i: number) => slices[i * GROOVE_STRIDE + 6] < 0;
+    // Only marks: along the hull the slices' ways are those of its places, which a turning board moves each its own way.
+    for (let i = first; i < n; i += 1) {
+      const o = i * GROOVE_STRIDE, half = Math.abs(slices[o + 6]) / 2 + GROOVE.widen * slices[o + 11] + GROOVE.wall;
+      if ((i > first && cutBefore(i)) || (i + 1 < n && cutBefore(i + 1))) { fold[i] = 0; continue; }
+      // The path's radius over a stretch as long as the groove is wide: from mark to mark it is noise where they lie close.
+      const newer = this.wayAt(i, -1, half, first, n, WAY.a), older = this.wayAt(i, 1, half, first, n, WAY.b), [a, b] = [WAY.a, WAY.b];
+      const bend = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z));
+      fold[i] = MathUtils.smoothstep(Math.max(2 * half, newer + older), half * bend, 2 * half * bend);
+    }
+    // A mark that comes or a link that is cut changes it from one picture to the next: each mark goes over in `GROOVE_LOOK.folds` s.
+    const { born, was } = this, step = dt >= 0 && dt < 0.5 ? dt / GROOVE_LOOK.folds : 1;
+    let k = 0;
+    for (let i = first; i < n; i += 1) {
+      const birth = this.time - slices[i * GROOVE_STRIDE + 11];
+      while (k < this.folds - 1 && born[k] > birth + GROOVE.every / 4) k += 1;
+      // A new mark begins as the newest one before it was.
+      if (this.folds > 0) fold[i] = MathUtils.clamp(fold[i], was[k] - step, was[k] + step);
+    }
+    this.folds = n - first;
+    for (let i = first; i < n; i += 1) { born[i - first] = this.time - slices[i * GROOVE_STRIDE + 11]; was[i - first] = fold[i]; }
+    const deep = (i: number) => Math.max(slices[i * GROOVE_STRIDE + 4], slices[i * GROOVE_STRIDE + 5]);
+    const { depth: most, look } = FOLD;
+    for (let i = first; i < n; i += 1) {
+      // Near 1 it holds no neighbour back either.
+      most[i] = fold[i] * deep(i) + MathUtils.smoothstep(fold[i], 0.9, 1);
+      look[i] = fold[i];
+    }
+    const { runOut, hard: { over } } = GROOVE_LOOK;
+    for (let i = first + 1; i < n; i += 1) {
+      const far = this.far(i, i - 1);
+      most[i] = Math.min(most[i], most[i - 1] + runOut * far);
+      look[i] = Math.min(look[i], look[i - 1] + far / over);
+    }
+    for (let i = n - 2; i >= first; i -= 1) {
+      const far = this.far(i, i + 1);
+      most[i] = Math.min(most[i], most[i + 1] + runOut * far);
+      look[i] = Math.min(look[i], look[i + 1] + far / over);
+    }
+    for (let i = first; i < n; i += 1) {
+      const cut = deep(i);
+      if (cut > most[i]) for (const k of [4, 5, 7, 8, 9]) slices[i * GROOVE_STRIDE + k] *= most[i] / cut;
+      hard[i] *= look[i];
+      foam[i] *= look[i];
     }
   }
 
@@ -289,6 +370,8 @@ export const GROOVE_LOOK = {
   past: 0.04,
   /** The most a groove deepens per metre from where it ends toward its older part: 25 cm deep half a metre on. */
   runOut: 0.5,
+  /** `?grooveFold=out`: a mark goes over from whole to folded, or back, in so many seconds at the least. */
+  folds: 0.12,
   /**
    * On the walls of a hard turn, from `from` to `to` steep (tangent), the ripples go down to `left` of themselves, as on
    * freshly cut water. In full, each flashed once where the dark wall bends into the bottom: a row of ticks like a zip.
