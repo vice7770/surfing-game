@@ -653,6 +653,8 @@ export class WaterSurface {
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
         shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
+        // Always, where the big-wave light doesn't bring its own cure: the pool's deep water is violet, and stood in dashes along every crest.
+        if (!waterMood.on) shader.fragmentShader = withFacingNormal(shader.fragmentShader);
         // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.
         this.withSeeThrough(shader, 'vWaterAir');
         // `?farWater=band` (round G13b): per pixel near the camera only, after every rewrite (the face glow's included).

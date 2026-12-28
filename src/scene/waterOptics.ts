@@ -308,10 +308,10 @@ const VIEW_COS = 'float waterViewCos = dot( waterN, waterV );';
 export const TIPPED_VIEW_COS = 0.001;
 
 /**
- * The Classic water's body (`waterBodyFragment`) where its normal is tipped past the eye. The upper side of the water is in view there all the same: along a
+ * The water's body (`waterBodyFragment`) where its normal is tipped past the eye. The upper side of the water is in view there all the same: along a
  * crest the normal between a triangle's corners, and the chop on it, lean a little further than the water that is drawn. The body's colour is not worked out
  * for such a normal and fell back to the deep water's navy: dark dashes a point high along the crest. It is leaned back just to the eye; every other point is
- * as it was. (The Rich water has its own, `waterMood.ts`; with `?tubeLook=merge` the line is that switch's.)
+ * as it was. (The Rich water takes it too, except in the big-wave light, which has its own, `waterMood.ts`; with `?tubeLook=merge` the line is that switch's.)
  */
 export function withFacingNormal(fragment: string): string {
   return fragment.replace(VIEW_COS, `${VIEW_COS}
