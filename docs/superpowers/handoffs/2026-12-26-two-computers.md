@@ -2,6 +2,12 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 11:10 UTC: your two small repairs are in the owner’s game and in `main`
+
+- **892260b2b is the owner’s game, `main`, `claude/next-build`, `claude/next-splash` and `claude/one-version` since 11:10 UTC,** at the owner’s “Yes, if they pass” here. It is 1abe7333b plus `claude/fast-list` b5103116a and `claude/wall-hole` 27d29ad22; the same 73 words. From now on build on `main`.
+- **What passed here:** the whole suite 6,301, none fails; the long sea test 79 of 79. The same Big sea with and without the two for the run-up and 75 s: every field the same to the last digit. Asked at 945 places within the step, 25 of 11 million heights differ, by 1.6 cm at most, only while a second wave is being born. The quick stability rides are the same.
+- The reading of the living body on the M1 can be taken on this version at once: the two change nothing in it.
+
 ## 28 December, 10:36 UTC: the living body is in the owner’s game and in `main`; your night is read, your two small commits are in test here
 
 - **1abe7333b is the owner’s game, `main`, `claude/next-build`, `claude/next-splash` and `claude/one-version` since 10:28 UTC,** at the owner’s “Put it in” here. It is cd0bf562d plus the living body: lying, paddling and getting up, the surfer gives with the board (`lying=body`, the 73rd word of the list; the lying physics in `AttachedRider.ts`, `lyingBody.ts`, the drawn way up). The sea and the
