@@ -331,7 +331,9 @@ const checks = {
         await pressPad(B); await on('multiplayer'); await step('B from Make a room');
       }
     }
-    await home(); for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
+    // A fresh page only learns from the first move where the mouse is.
+    await home(); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 }); await sleep(60);
+    for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
     // A press beside the words.
     for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 1100, y: 200, button: 'left', clickCount: 1 }); await step('a press on the film');
     return `${steps} steps`;
