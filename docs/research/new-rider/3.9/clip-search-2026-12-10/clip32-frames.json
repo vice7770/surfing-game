@@ -1,0 +1,17 @@
+{
+ "clip":"0V59PgACN0s","tab":"tab-5","fps":30,"stream":"1800x1440 hd1440",
+ "cuts_s":[[8.700,8.734],[19.433,19.467],[22.333,22.367],[32.567,32.600],[40.367,40.400]],
+ "freeze_from_s":49.27,
+ "stringer_angle_from_vertical_deg":{"34.0":37,"38.2":38,"error":3},
+ "horizon_roll":"not measurable: true sea horizon not in view in any riding frame",
+ "frames":[
+  {"t":45.2,"stamp":45.2,"horizon_chord_deg":null,"trunk_from_vertical_deg":-4,"head_from_trunk_deg":12,"thigh_shin":0.64,"note":"D; gridded read +-5 deg"},
+  {"t":45.5,"stamp":45.5,"horizon_chord_deg":null,"trunk_from_vertical_deg":-4,"head_from_trunk_deg":14,"thigh_shin":0.60,"note":"D; hips lower"},
+  {"t":45.8,"stamp":45.8,"horizon_chord_deg":null,"trunk_from_vertical_deg":-1,"head_from_trunk_deg":8,"thigh_shin":0.4,"note":"D"},
+  {"t":46.1,"stamp":46.1,"horizon_chord_deg":null,"trunk_from_vertical_deg":0,"head_from_trunk_deg":4,"thigh_shin":0.6,"note":"D"},
+  {"t":44.0,"stamp":44.0,"horizon_chord_deg":null,"trunk_from_vertical_deg":-4.5,"head_from_trunk_deg":17,"note":"D start; head turned to wave side"},
+  {"t":18.4,"stamp":18.4,"horizon_chord_deg":null,"coast_line_deg":3.0,"note":"coast/skyline slope only, not horizon"},
+  {"t":47.2,"stamp":47.2,"horizon_chord_deg":null,"coast_line_deg":6.0,"note":"coast slope only, not horizon"}
+ ],
+ "discarded_stamps":[[16.4,16.366],[22.367,22.334],[32.8,32.766]]
+}

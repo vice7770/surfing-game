@@ -1,0 +1,4 @@
+push      rows   860  dw p50 -0.696 (p10 -1.014, p90 -0.427) m/s;  attack change p50 +9.93 deg;  vW p50 3.66
+landing   rows   554  dw p50 -0.683 (p10 -0.913, p90 -0.368) m/s;  attack change p50 +6.71 deg;  vW p50 5.71
+standing  rows    19  dw p50 -0.656 (p10 -0.902, p90 -0.398) m/s;  attack change p50 +6.37 deg;  vW p50 5.85
+fallen    rows     1  dw p50 -0.823 (p10 -0.823, p90 -0.823) m/s;  attack change p50 +8.72 deg;  vW p50 5.36

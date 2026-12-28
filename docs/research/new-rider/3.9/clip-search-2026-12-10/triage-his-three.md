@@ -1,0 +1,5 @@
+# Clips 32 triage (tab-3, thin first look, nothing measured)
+1 0V59PgACN0s "Perfect 4-5ft Glassy Waves | POV Surfing Durban", Frewbru, 54.4 s, 1800x1440 stream at hd1440 (hd2160 offered). Real GoPro nose/board POV, fisheye, rider visible full body looking back. 12-tile sheet: 1,5,9 s face/prone paddle; 13-17 s crouched down-the-line on green face, horizon/sun visible; 21 s face-to-camera grin; 25-33 s turns with wall; 38,44 s crouched, sun-backlit silhouette. Slow motion / speed ramp NOT checked; fps grid check inconclusive (roughly 30). Sheet stamps for first tiles showed 9.49/5.26/9.26 for requested 1/5/9, so early-tile times unreliable; 13.26+ matched.
+2 YGH_icZbsGE "How to BOTTOM TURN like a PRO (frontside)", Lakey Peterson, 485 s, 1080p max. Wide, far shots, rider tiny with drawn overlays (105 s); 195-225 s were mid-roll ads/not surf. No.
+3 hVG4Iz2VBEA "Mastering the Frontside Bottom Turn", MySurfHub, 788.6 s, 1080p. Coach talking in living room, dry-land demo, street; 190 s one wide tiny surfer. No (riders Ewing/Fanning not seen).
+Ads: all three served ads; skipped by clicking Skip.
