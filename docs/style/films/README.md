@@ -1,62 +1,192 @@
-# The films: what we need
+# The films behind the menus: how to make them
 
-*28 December 2026, by the style keeper. **Proposed.** The M4 Pro makes these films on High. Until they are there, the pages use the three small loops from this Mac.*
+*28 December 2026, by the style keeper on the M1. For whoever makes them on the M4 Pro. You need to know nothing else: start here.*
 
-What the owner asked for: "can you record a actual video of surfing a wave ... just surfing and cutting the wave with all thing you worked on". So these films show surfing: whole rides, no labels, no meters, no test clutter.
+The menus show a film of a wave behind the words. There are two breaks and three hours, so there are six films. Three short ones from the M1 run today. The M4 Pro makes all six new, on the game's highest level. The code is finished: **you only add files.**
 
-And of the page of round 2 with its three small loops: "looks great, exactly images of the game in a relaxed setting" (28 December). **So every film is as calm as those:** half speed, one long look, no cut, no zoom.
+## What the owner wants
 
-## One film, five frames
+> I want the game to be like a grand tourism type for surfing but instead of jazz is surf chill beach music [...] Then also the type of menu flow and videos while navigating the app too.
 
-The same film runs on while the menu changes. Only its frame moves. The words take the room they need, and the film gets what is left. So the frame can have almost any shape, and every film must work in all of these.
+Of the page with the three short films, on 28 December 2026:
 
-| Where | Size | Part of the film one sees |
+> looks great, exactly images of the game in a relaxed setting
+
+And why the M4 makes them, the same day:
+
+> let the m4 record the videos [...] M1 doesnt have enough processing for the graphics
+
+## The rules
+
+1. **Calm.** Half speed, one long look, no cut, no zoom.
+2. **The game's own light, colour and shape.** Nothing is made brighter, warmer or sharper afterwards. A picture is only cut to size. If a film comes out flat or murky, say so and show it. Don't mend it with colour.
+3. **Nobody in the picture.** So no surfer can be cut off by a frame. No words, no labels, no meters, no sound.
+4. **A loop without a jump.** The last second is blended into the first.
+5. **The horizon stands at 58 % of the height**, counted from the top, in every film. The breaking part of the wave stays between 35 % and 75 % of the height, near the middle. The tool does this.
+
+## The six films
+
+| Name | The sea, as the page Surf says it | Light | Camera | What must be seen |
+| --- | --- | --- | --- | --- |
+| `canyon-dawn` | Canyon, Big, tide Mid, wind Offshore, Dawn | big-wave light off | `lip`: close, 11 m ahead of the breaking point | A green wall under a pale sky that is rose at the horizon. The lip breaks near the middle |
+| `canyon-midday` | Canyon, Big, Mid, Offshore, Midday | big-wave light on | `near`: 15 m ahead, more to the side | The big blue wave in full light |
+| `canyon-sunset` | Canyon, Big, Mid, Offshore, Sunset | big-wave light off | `far`: 20 m ahead, narrow lens | The wave against a warm sky, with the last light in its foam |
+| `pool-dawn` | Wave Pool, Peeling tube, 1.8 m, Dawn | as the game has it | `tube`: from the open side, wide lens | The green lip throws forward and the tube stands open, from first to last |
+| `pool-midday` | the same, Midday | the same | the same | the same, with the palms behind it |
+| `pool-sunset` | the same, Sunset | the same | the same | the same |
+
+The sea has the number 7232 in all six. The graphics level is Ultra, with every switch of the owner's game; the tool prints them when it starts.
+
+**About the big-wave light:** it is a row in Settings, Graphics, and it is on for every player. With it, each hour at the Canyon looks like midday. So the films of dawn and sunset show what a player gets with that row off.
+
+## The steps
+
+A Mac with Node, Google Chrome and this repository is enough. The tool opens a hidden Chrome, plays the game in it and closes it. Nothing is seen or heard meanwhile. Do nothing heavy beside it.
+
+**Step 0. Get the game and build it.** Work in a branch of your own. (If this page is not in `main` yet, begin from `origin/claude/menu-films-m1`.)
+
+```sh
+git fetch origin && git switch -c claude/menu-films-m4 origin/main
+npm ci
+npm run build
+```
+
+**Step 1. Search for a wave at the Canyon.** Do this first, also though a wave is written in the tool already. Your graphics card may make another sea from the same number.
+
+```sh
+node docs/style/tools/menu-films.mjs dist --scout canyon-dawn
+```
+
+It looks at two minutes of the sea, says which waves are long enough, and makes 12 small pictures of each in `recordings/menu-films/scout/`: `canyon-1.jpg`, `canyon-2.jpg` and so on. If none is good, look longer: `--scout=300`.
+
+**Step 2. The same for the Wave Pool.** The wave written there was found on a simpler sea and nobody has looked at it. The tool will not film it.
+
+```sh
+node docs/style/tools/menu-films.mjs dist --scout pool-midday
+```
+
+**Step 3. Choose.** Read the 12 pictures from first to last.
+
+- Good: the place where the wave breaks stays where it is, the wave stays as high as it was, and picture 12 looks like picture 1. [This one is good.](sample/wave-good.jpg)
+- Not good: the wave falls flat, another wave comes in front of it, or the breaking place wanders. [This one is not good](sample/wave-bad.jpg) (an earlier sheet, with the seconds of the sea on it): from 0.6 to 1.8 s another wave runs through the front, and from 2.4 to 8.4 s the wave is flat.
+
+The tool prints a line for each wave. Write the good one into `WAVES`, near the top of `docs/style/tools/menu-films.mjs`, in place of the old one, without the word `unseen`:
+
+```js
+canyon: { from: 527.81, x: [36.895, -5.286, -0.148], z: [-126.227, 5.54, 0.02] },
+```
+
+To try a wave without writing it in, add its number: `--wave=2`.
+
+**Step 4. One film first, and look at it.**
+
+```sh
+caffeinate -i node docs/style/tools/menu-films.mjs dist canyon-dawn
+```
+
+**Step 5. All six.** They are made one after the other. If one fails, the next one is made all the same. At the end stands a list: made, or failed and why.
+
+```sh
+caffeinate -i node docs/style/tools/menu-films.mjs dist
+```
+
+For each film there are five files in `recordings/menu-films/`, which git doesn't take: the film, its still, a sheet, one picture in full size, and a small file that says how it was made.
+
+**Step 6. Judge them**, as the next part says.
+
+**Step 7. Put the good ones into the menus.** Name them. The others stay out, and the menus go on showing what they show today.
+
+```sh
+node docs/style/tools/menu-films.mjs --accept canyon-dawn canyon-midday canyon-sunset pool-dawn pool-midday pool-sunset
+```
+
+**Step 8. Build again and check.** The build looks which files are there and tells the page. No code has to change.
+
+```sh
+npm run build
+npx vitest run src/ui
+node scripts/browser/magazine-check.mjs dist --only='rest|film|song'
+```
+
+**Step 9. Look at the menus yourself**, with `npm run preview`: choose each break and each hour, and leave the page alone for 20 seconds. Then the film has the whole window.
+
+**Step 10. Hand it on.** Commit the files in `public/films/` and the line in `WAVES`, and push the branch. The M4's coordinator shows the owner the six sheets and joins the branch into `main`.
+
+```sh
+git add public/films docs/style/tools/menu-films.mjs
+git commit -m "Six films behind the menus, one for each break and hour"
+git push -u origin claude/menu-films-m4
+```
+
+## How to judge a film
+
+Open `<name>-sheet.jpg`. [This is a good one](sample/dawn-sheet.jpg), and [this is its film](sample/dawn.mp4).
+
+1. **The 12 pictures.** One wave, the breaking place near the middle in all of them, the horizon always at the same height.
+2. **Last beside first.** They must look like two moments of the same second. The breaking place is at the same height and nearly at the same place.
+3. **`<name>-full.jpg`.** One picture as large as it is. Look for a hard edge in the water, a hole, violet marks, single things that float in the air.
+4. **The film itself.** Watch it three times round. Does something jump at the join? Does the spray move in steps?
+
+The sample is an M1's, made before the search was on the rich sea: its light is right, and the coordinator said yes to it. **Its water is simpler than yours will be**, because its sea had Medium's detail. It is not for the menus.
+
+Faults in the water itself are not yours to mend. Write down the film, the second and what you see, and tell the coordinator.
+
+## If something is wrong
+
+| What you see | What to do |
+| --- | --- |
+| "The wave is not where the list says" | Your sea is another one. Search, choose, write the line in (steps 1 to 3) |
+| "Nobody has looked at this wave yet" | The same |
+| "The browser has gone" | It stood still for three minutes, or died. The other films are made all the same; make this one again |
+| "This is not the rich sea" | Chrome steps the water without the graphics card. Update Chrome, close other heavy programs, try again |
+| "Chrome does not start" | Another tool uses the same port: `--port=9510`. If Chrome is not in Applications: `CHROME=<its path>` before the command |
+| "drops the game's own switches" | The list of words in `src/devTools.ts` (`BESIDE`) has changed. The tool's address must only use words from it |
+| The wave is good for 8 seconds and then not | Make it shorter: `--seconds=9`. Shorter is better than worse, but at least 8. Say so |
+| The fine water is soft | Shorter is better than softer. On the M1, against its own pictures: 12 s gave 39.9 dB, 10 s 40.9, 8 s 41.6, each at 4.4 MB. Or allow more: `--largest=6`. The menus take 7 MB at most |
+| Fine lines on the water flicker | `--draw=3`: the game draws three times as large, each way |
+| The wave is small in the picture, or flat | Another camera. They stand in `CAMERAS`, and each film names its own in `FILMS`. `lip` is the nearest |
+| Faint steps in the sky | See below |
+| A small white puff over the wave | The surfer sits unseen in the water, and a wave splashed over the board. Choose another wave |
+
+**The sky's faint steps.** At full size the soft sky shows faint blocks. I tried two helps on the M1, and neither made it smoother at 4.35 MB: a noise of one level over each picture, and finer single pictures before the film is written. A part of the steps is in the game's own sky already. So neither is in the tool. To try: more room (`--largest=6`), or less film in the same room (`--seconds=10`).
+
+**60 pictures a second** is possible (`--rate=60`), but 30 is better today. The sea moves on in steps of 1/60 of a second and has nothing between them. At half speed, 30 pictures show each step once. With 60, every second picture has to be mixed from two steps. I measured two seconds of it: it moves evenly, but every second picture is softer at the lip, so the spray can flicker.
+
+## How long it takes
+
+Only known from an M1 that had other work beside it. The M4 Pro will be quicker; write its numbers here.
+
+| What | Machine | Time |
 | --- | --- | --- |
-| Home on a 1920 by 1080 screen | 1100 by 730 | nearly all of it: 8 % is cut off left and right |
+| Search, 50 seconds of the Canyon's rich sea, two waves with pictures | M1 | 4 min |
+| A trial of 1 or 2 seconds, small, rich sea | M1 | 75 to 122 s, most of it before the first picture |
+| A whole film, 12 seconds at 1920 by 1080, drawn 1.5 times larger, on the simpler sea | M1 | 110 to 180 s |
+| A whole film on Ultra, drawn twice as large | M4 Pro | not known yet |
+
+## The files
+
+| | Film | Still |
+| --- | --- | --- |
+| Where | `public/films/<name>.mp4` | `public/films/<name>.webp` |
+| What | 1920 by 1080, 12 s, 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
+| Largest | 4.5 MB, 7 MB if it must be | 78 KB: it is the first thing the page loads |
+
+- The one list of films is `menuFilms.ts` in the root. The build names those whose files are there. An hour without a film shows its still, and without a still the film of midday.
+- The still comes first, then the film. One film at a time. With "less motion", or a player who saves data, the still stays.
+
+What one sees of a film changes from page to page, because its frame does:
+
+| Where | Size | Part of the film |
+| --- | --- | --- |
+| Home on a 1920 by 1080 screen | 1100 by 730 | nearly all: 8 % is cut off left and right |
 | A wave's page there | 1920 by 456 | the band from 34 % to 76 % of the height |
 | Settings there | 400 by 1080 | the middle, from 40 % to 60 % of the width |
-| Left alone, or paddling out | the whole window | all of it |
-| A window taller than wide, 944 by 1163 | 944 by 576 to 590 | nearly all of it |
-| A phone held upright | 390 by 283, on a wave's page 390 by 232 | nearly all of it, small |
+| Left alone, or paddling out | the whole window | all |
 | A phone held sideways, a wave's page | 844 by about 140 | the least: from 44 % to 71 % of the height |
 
-**So:** the horizon stands at 58 % of the height, counted from the top. The surfer and the breaking part of the wave stay between 35 % and 75 % of the height, and mostly near the middle. Nobody's head leaves the band. On a phone held sideways one sees less than that, and that is all right.
+## Wishes for after the six
 
-## The order, most important first
-
-Every film is 1920 by 1080, H.264 in an mp4, without sound, with a still beside it (webp, at most 150 KB). The still is the film's first picture, and the page shows it until the film can play.
-
-| | Name | What it shows | Break and light | Camera | Length | Loop | Largest file |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `canyon-midday` | One whole ride: take-off, bottom turn, a cutback, out over the shoulder. Then two seconds of empty sea | Canyon, Big, offshore wind, midday | On the water beside the wave, low, moving with the surfer. Calm: no cuts, no zoom | 16 to 20 s, half speed, 30 pictures a second | yes, blended in the empty sea | 7 MB |
-| 2 | `pool-midday` | One ride through the tube, seen from the side, and out again | Wave Pool, Peeling tube, 1.8 m, midday, with the palms | As the present loop, moving with the tube | 10 to 14 s, half speed, 30 a second | yes | 5 MB |
-| 3 | `ride-strip` | Six pictures of the ride in film 1, **each a different move**: take-off, drop, bottom turn, climb, top turn, out. Side by side one must see a turn. In the present six the surfer stands almost the same way | as film 1 | The same camera, nearer. The surfer is as large in all six | six stills, 600 by 400 | | 40 KB each |
-| 4 | `canyon-sunset` | Quiet: the big wave breaks and nobody is on it, then a surfer comes by | Canyon, Medium, calm, sunset | Low, still, or drifting slowly | 12 to 16 s, half speed | yes | 5 MB |
-| 5 | `canyon-dawn` | The same, with the first light behind the wave | Canyon, Medium, offshore, dawn | as film 4 | 12 to 16 s, half speed | yes | 5 MB |
-| 6 | `pool-sunset`, `pool-dawn` | as film 2 | Wave Pool, sunset and dawn | as film 2 | 10 to 14 s | yes | 5 MB each |
-| 7 | `ride-strip` at dawn and sunset | The same six moves in the light of the hour. Only needed for the paper that takes the light | as films 4 and 5 | as 3 | six stills each | | 40 KB each |
-| 8 | `canyon-evening` | Dark water, a last light on the horizon | Canyon after sunset. The game has no evening today. Only needed if the owner wants the paper that takes the light | as film 4 | 12 to 16 s, half speed | yes | 4 MB |
-
-**Your surfer** gets no film. The player chooses a surfer, a colour and a board there, and a film can't follow that choice. The live figure from the game belongs there, whole, with both feet on the sand. The page shows a still for now, and that one cuts the feet.
-
-**Light at the Canyon:** the big-wave light makes every hour look much the same. For dawn and sunset, switch "Big-wave light" off (Settings, Graphics).
-
-## The rules for loading
-
-- No film loads before the menu can be used. The still comes first.
-- One film at a time. The next one loads when its page opens.
-- With "less motion", or when the player saves data, the still stays.
-
-## How the present loops were made
-
-`midday`, `sunset` and `pool` in `concepts/round-2/media/`: 1280 by 720, 8 seconds, 24 pictures a second, 1.7 MB each.
-
-1. The game ran hidden, with the sea held, and was moved on by 1/48 of a second for each picture. Shown at 24 a second, that is half speed.
-2. The camera travelled with the breaking point. For the pool it was 9.5 m ahead of it, 2 m high and 11 m to the side of the beach, looking 7 m behind it, with a 46 degree lens.
-3. 216 pictures become a loop of 192. The last 24 are blended into the first 24:
-
-```
-node docs/style/tools/film-loop.mjs <folder with 0000.jpg to 0215.jpg> out.mp4
-```
-
-For a larger film: `size=1920x1080 megabits=3 fps=30 count=540 fade=30`. The still is the picture with the number "first + fade".
+1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light off, and like the films they then show what a player gets only with that row off. The page needs a small change for them.
+2. **A better strip:** each picture another move, so that one sees a turn: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six.
+3. **The move of each lesson in pictures.** Surf School has ten lessons, each with a small drawing. Three or four pictures of a real ride that show the move, from left to right, would say more (Codex, 28 December 2026). The same rules: the game's own light, the surfer as large in all of them, 600 by 400, at most 40 KB each. The page needs a small change for them.
+4. **Films with a surfer.** The owner asked for "a actual video of surfing a wave ... just surfing and cutting the wave". One whole ride at the Canyon and one through the tube, as calm as these. Nobody's head may leave the band from 35 % to 75 % of the height. This needs a ride that is worth it, so it comes later.

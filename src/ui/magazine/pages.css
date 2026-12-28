@@ -83,10 +83,6 @@
 .bl .bl-key:is(:focus, .is-focus) { background: var(--bl-mark); color: var(--bl-on-mark); }
 .bl .bl-key.is-capturing { background: var(--bl-press); color: var(--bl-on-press); }
 
-/* The strip in the light of the hour, until each hour has its own pictures. */
-.bl[data-paper='hour'][data-bl-light='dawn'] .bl-strip img { filter: saturate(.7) hue-rotate(8deg) brightness(.97); }
-.bl[data-paper='hour'][data-bl-light='sunset'] .bl-strip img { filter: sepia(.42) saturate(1.05) hue-rotate(-12deg) brightness(1.02); }
-
 /* ---- pages ---- */
 .bl-app .bl-view { display: flex; flex-direction: column; }
 .bl-app .bl-home { display: grid; }
