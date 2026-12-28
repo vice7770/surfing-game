@@ -23,7 +23,7 @@ import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type LipImpact, type SprayLook, type StrokeSplash } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
-import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
+import { BOARD_SHEETS, SPLASH_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets, splashSheets } from '../physics/boardSpray';
 import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE, type GrooveSea } from './boardGroove';
 import { BoardSplash, SPLASH_STEPS, SPLASH_STRIDE } from './boardSplash';
 import type { ParticleLevel } from './particleBudget';
@@ -481,6 +481,8 @@ export class SurfZoneRunner {
   private readonly splash?: BoardSplash;
   /** This step's sheets off the board (`BOARD_SHEETS` at most), and how many; and the other players' (`setRemoteSheets`). */
   private readonly boardSheets: BoardSpraySheet[] = Array.from({ length: BOARD_SHEETS }, createBoardSpraySheet);
+  /** `?snapSplash=on`: the splash's own sheets. */
+  private readonly railSheets: BoardSpraySheet[] = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
   private readonly sheetsInUse: BoardSpraySheet[] = [];
   private bodySheets?: BoardSpraySheet[];
   private remoteSheets: readonly BoardSpraySheet[] = [];
@@ -1094,7 +1096,10 @@ export class SurfZoneRunner {
   private throwSplash(splash: BoardSplash): void {
     const { board, session } = this;
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
-    splash.step(this.simulation.seaTime, board?.['sprayState'], this.boardSheets, count, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up');
+    // `?snapSplash=on`: the same hull read once more for the splash alone, with the water's push on it.
+    const state = board?.['sprayState'], rail = this.config.snapSplash === 'on' && state;
+    const thrown = rail ? splashSheets(rail, board!.forces.pressure, this.railSheets) : count;
+    splash.step(this.simulation.seaTime, state, rail ? this.railSheets : this.boardSheets, thrown, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up', Boolean(rail));
   }
 
   /** Other players' sheets (board-spray), thrown on every step of this batch: they come with each frame's request. */

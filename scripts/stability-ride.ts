@@ -49,6 +49,7 @@ import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
+import { timingRides } from './timing-ride';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -460,4 +461,6 @@ function organicMode(): void {
 void Vector3;
 if (MODE === 'tw') testWaveMode();
 else if (MODE === 'organic') organicMode();
+// The time map's rides (`report:timing`), with this list of the surfer's switches.
+else if (MODE === 'timing') timingRides(RIDER_KEYS);
 else throw new Error(`unknown MODE ${MODE}`);

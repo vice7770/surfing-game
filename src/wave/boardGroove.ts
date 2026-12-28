@@ -69,10 +69,11 @@ export const GROOVE = {
   letGo: 0.2,
 } as const;
 
-/** `?boardGroove=on`, and with it `?grooveWall=broken`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
-export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken' } {
+/** `?boardGroove=on`, and with it `?grooveWall=broken` and `?grooveFold=out`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
+export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out' } {
   if (spot !== 'canyon' || devParam('boardGroove', search)?.trim().toLowerCase() !== 'on') return {};
-  return { boardGroove: 'on', ...(devParam('grooveWall', search)?.trim().toLowerCase() === 'broken' ? { grooveWall: 'broken' as const } : {}) };
+  const says = (name: string, value: string) => devParam(name, search)?.trim().toLowerCase() === value;
+  return { boardGroove: 'on', ...(says('grooveWall', 'broken') ? { grooveWall: 'broken' as const } : {}), ...(says('grooveFold', 'out') ? { grooveFold: 'out' as const } : {}) };
 }
 
 const GRAVITY = 9.81;
