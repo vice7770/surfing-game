@@ -1,8 +1,10 @@
 // Pauses the real game in the look of the magazine in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/pause-check.mjs <dist> [--only=<beside|again|calm>, several with | between] [--kinds=canyon,pool,beach,lesson,lab] [--sizes=1280x720,390x844] [--pictures=<folder>] [--port=9487]
+//   node scripts/browser/pause-check.mjs <dist> [--only=<beside|again|calm|words|lab>, several with | between] [--kinds=canyon,pool,beach,lesson,lab,card,passed] [--sizes=1280x720,390x844] [--pictures=<folder>] [--port=9487]
 // beside: the paper takes no more than its part, the picture has made room by half of it, nothing lies on the picture, and the surfer is in sight, in five shapes of window.
 // again: ten pauses in one ride. The sea stands (the steps already begun still come, for 0.2 s at most), moves only once the picture is back at its place, and goes on from the same moment; a key held before the pause and let go in it does not stick.
 // calm: with less motion the paper and the picture are there, and gone, at once.
+// words: over the ride no text and no button is larger than in the old look, none comes nearer to the middle and none goes further than 20 px; the letters are the kit's, the grounds plain.
+// lab: the Wave Lab's bar, panel, card and hint are where they were and no larger, their words are 14 px or more and fit.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -10,7 +12,7 @@ import { launch, sleep } from './cdp.mjs';
 import { serveDist } from './dist-server.mjs';
 
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const at = a.indexOf('='); return at < 0 ? [a.slice(2), true] : [a.slice(2, at), a.slice(at + 1)]; }));
-const SIZES = (flags.sizes ?? '1280x720,1920x1080,944x1163,844x390,390x844').split(',').map((size) => size.split('x').map(Number)), KINDS = (flags.kinds ?? 'canyon,pool,beach,lesson,lab').split(',');
+const SIZES = (flags.sizes ?? '1280x720,1920x1080,944x1163,844x390,390x844').split(',').map((size) => size.split('x').map(Number)), KINDS = (flags.kinds ?? 'canyon,pool,beach,lesson,lab,card,passed').split(',');
 const { origin, close } = await serveDist(argv.find((a) => !a.startsWith('--')), {});
 const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flags.port ?? 9487), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
 const errors = [];
@@ -28,6 +30,13 @@ const begin = async (kind) => {
   await size(1440, 810); await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: 'about:blank' });
   await page.send('Page.navigate', { url: `${origin}?menuLook=magazine#settings=${encodeURIComponent(kept)}` });
   await page.waitFor(`document.readyState === 'complete' && document.getElementById('app')?.dataset.screen && !document.getElementById('game-line')`, 90000);
+  if (['card', 'passed'].includes(kind)) {
+    await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(600);
+    if (kind === 'card') return 'lesson';
+    await page.press('Enter'); await sleep(700);
+    for (let n = 0; n < 12 && !(await page.eval(`!!document.querySelector('.bl-band, .lesson-pass')`)); n += 1) { const key = n % 2 ? 'ArrowRight' : 'ArrowLeft'; await page.keyDown(key); await page.waitFor(`!!document.querySelector('.bl-band, .lesson-pass')`, 1500).catch(() => {}); await page.keyUp(key); }
+    await sleep(400); return 'lesson';
+  }
   if (kind === 'lab') { await page.click('[data-tile]', 'Wave Lab'); await screen('wavelab'); return 'wavelab'; }
   if (kind === 'lesson') { await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(400); await page.press('Enter'); await sleep(700); return 'lesson'; }
   await page.click('[data-tile]', 'Surf'); await sleep(300);
@@ -39,7 +48,7 @@ const begin = async (kind) => {
 const beside = () => {
   const app = document.getElementById('app'), paper = document.querySelector('.bl-sheet')?.getBoundingClientRect(), scene = document.querySelector('#scene canvas').getBoundingClientRect(), mode = window.breaklinePhysical, faults = [];
   if (!paper) return { faults: ['no paper'] };
-  const tall = innerWidth <= innerHeight, share = tall ? paper.height / innerHeight : paper.width / innerWidth, half = tall ? -paper.height / 2 : paper.width / 2, moved = tall ? scene.top : scene.left;
+  const tall = paper.width >= innerWidth - 1, share = tall ? paper.height / innerHeight : paper.width / innerWidth, half = tall ? -paper.height / 2 : paper.width / 2, moved = tall ? scene.top : scene.left;
   if (share > (tall ? .45 : .4) + .001) faults.push(`the paper takes ${(share * 100).toFixed(1)} %`);
   if (Math.abs(moved - half) > 1 || (tall ? scene.left : scene.top) !== 0) faults.push(`the picture stands at ${scene.left}, ${scene.top}, half of the paper is ${half}`);
   const free = tall ? { l: 0, t: 0, r: innerWidth, b: paper.top } : { l: paper.right, t: 0, r: innerWidth, b: innerHeight }, over = new Set();
@@ -72,16 +81,69 @@ const record = () => {
   requestAnimationFrame(next);
 };
 
+/** Runs in the page: a ride's display with something in every one of its parts, once in the old look and once in this one: what grew or went elsewhere. */
+const words = () => {
+  const app = document.getElementById('app'), ui = document.getElementById('ui'), hud = document.querySelector('.ride-hud').cloneNode(true), look = app.dataset.look, faults = [];
+  document.querySelector('.ride-hud').style.visibility = 'hidden';
+  const say = (name, text) => { const part = hud.querySelector(name); part.hidden = false; part.textContent = text; return part; };
+  say('.hud-prompt', 'Wiped out — hold Enter to pull the leash and climb back on, or R to paddle out'); say('.hud-coach', 'Hold Shift and lean to compress into a sharp turn: weight forward at the bottom, back for a cutback');
+  say('.hud-speed strong', '38'); say('.hud-speed small', 'km/h'); say('.hud-callout', 'EDGE OF THE BREAK, HEAD BACK IN').style.cssText = 'animation: none; opacity: 1'; say('.hud-balance-limit', 'Knees off the side — 31 km/h'); say('.hud-stance-level', 'Compress');
+  for (const part of hud.querySelectorAll('[hidden]')) part.hidden = false;
+  if (!hud.querySelector('.hud-hints .keycap')) hud.querySelector('.hud-hints').innerHTML = [['Space', 'Paddle'], ['Enter', 'Pop up'], ['A D', 'Steer'], ['Esc', 'Pause']].map(([key, does]) => `<span><span class="keycap">${key}</span> ${does}</span>`).join('');
+  const beach = document.createElement('section'); beach.className = 'beach-hud'; beach.innerHTML = '<p class="beach-hint">Arrow keys to walk, Shift to run · left stick: tilt further to run · Esc / Start to pause</p><button class="hud-pause">II</button>';
+  ui.append(hud, beach);
+  const parts = ['.hud-prompt', '.hud-coach', '.hud-speed', '.hud-speed strong', '.hud-speed small', '.hud-callout', '.hud-stance', '.hud-balance-limit', '.hud-balance', '.hud-breath', '.hud-hints', '.hud-hints .keycap', '.hud-pause'].map((name) => [name, hud.querySelector(name)]);
+  parts.push(['.beach-hint', beach.querySelector('.beach-hint')], ['the beach’s pause', beach.querySelector('.hud-pause')], ['.ride-telemetry', document.querySelector('.ride-telemetry')], ...[...document.querySelectorAll('.touch-button')].map((button) => [`#${button.id}`, button]));
+  const boxes = () => parts.map(([, part]) => { const { left, top, right, bottom } = part.getBoundingClientRect(); return { left, top, right, bottom, shown: right > left }; });
+  delete app.dataset.look; const old = boxes(); app.dataset.look = look; const now = boxes();
+  const round = ({ left, top, right, bottom }) => [left, top, right, bottom].map((n) => n.toFixed(1)).join(' ');
+  now.forEach((box, n) => { const was = old[n]; if (!box.shown) return;
+    // Narrower letters bring what stands beside them a little nearer to the edge it hangs on, never to the middle, where the surfer is.
+    const inside = box.left > was.left - .6 && box.top > was.top - .6 && box.right < was.right + .6 && box.bottom < was.bottom + .6;
+    const nearer = (from, to, middle) => (was[to] <= middle ? box[to] > was[to] + 2 : was[from] >= middle && box[from] < was[from] - 2);
+    const grew = box.right - box.left > was.right - was.left + .6 || box.bottom - box.top > was.bottom - was.top + .6, far = (from, to) => Math.min(Math.abs(box[from] - was[from]), Math.abs(box[to] - was[to])) > 20;
+    if (grew || (!inside && !parts[n][0].endsWith('keycap') && (nearer('left', 'right', innerWidth / 2) || nearer('top', 'bottom', innerHeight / 2) || far('left', 'right') || far('top', 'bottom')))) faults.push(`${parts[n][0]} is at ${round(box)}, it was at ${round(was)}`); });
+  const least = parts.filter((_, n) => now[n].shown).map(([name, part]) => [parseFloat(getComputedStyle(part).fontSize), name]).filter(([px, name]) => px < 14 && !/balance$|breath|limit/.test(name)).map(([px, name]) => `${name} ${px} px`);
+  // The letters of the kit, and no pill.
+  parts.forEach(([name, part], n) => {
+    if (!now[n].shown || /balance$|breath|hud-speed$|telemetry$/.test(name)) return; const { fontFamily, borderRadius, backgroundColor } = getComputedStyle(part);
+    if (part.textContent.trim() && !/^"?(Barlow Condensed|Source Serif 4)/.test(fontFamily)) faults.push(`${name} is written in ${fontFamily.slice(0, 24)}`);
+    if (backgroundColor !== 'rgba(0, 0, 0, 0)' && (borderRadius !== '0px' || !/^rgb\(/.test(backgroundColor))) faults.push(`${name} stands on ${backgroundColor}, round by ${borderRadius}`);
+  });
+  return { faults, least, shown: now.filter((box) => box.shown).length };
+};
+
+/** Runs in the page: the Wave Lab in the old look and in this one. */
+const lab = () => {
+  const app = document.getElementById('app'), root = document.querySelector('.screen-lab'), look = app.dataset.look, faults = [], names = ['.lab-toolbar', '.lab-panel', '.lab-info', '.lab-hint', '.lab-show'];
+  const boxes = () => names.map((name) => { const e = root.querySelector(name), { left, top, right, bottom } = e.getBoundingClientRect(); return { name, left, top, right, bottom, shown: right > left }; });
+  delete app.dataset.look; const old = boxes(); app.dataset.look = look; const now = boxes(), round = ({ left, top, right, bottom }) => [left, top, right, bottom].map((n) => n.toFixed(1)).join(' ');
+  now.forEach((box, n) => {
+    const was = old[n]; if (!box.shown) return;
+    if (box.left < 0 || box.right > innerWidth) faults.push(`${box.name} reaches out of the window`);
+    // The hint had no ground before; its own reaches above it.
+    if (box.left < was.left - .6 || box.top < was.top - (box.name === '.lab-hint' && was.left > 0 ? 14 : was.left > 0 ? .6 : 60) || box.right > was.right + .6 || box.bottom > was.bottom + .6) faults.push(`${box.name} is at ${round(box)}, it was at ${round(was)}`); });
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let words = 0;
+  while (walker.nextNode()) {
+    const e = walker.currentNode.parentElement; if (!walker.currentNode.textContent.trim() || !e.getClientRects().length) continue;
+    words += 1; const px = parseFloat(getComputedStyle(e).fontSize); if (px < 14) faults.push(`${px} px: ${e.textContent.slice(0, 24)}`);
+    const button = e.closest('button'); if (button && button.scrollWidth > button.clientWidth + 1) faults.push(`too wide for its button: ${e.textContent.slice(0, 24)}`);
+  }
+  const panel = root.querySelector('.lab-panel'); if (panel.scrollWidth > panel.clientWidth + 1) faults.push('the panel is wider than its place');
+  return { faults, words };
+};
+
 const checks = {
   beside: async () => {
     const bad = [], said = [];
     for (const kind of KINDS) {
-      const base = await begin(kind); await sleep(3000); await page.press('Escape'); await screen('pause'); await sleep(400);
+      // A lesson's card and "Lesson passed" stand there by themselves.
+      const base = await begin(kind), alone = ['card', 'passed'].includes(kind); if (!alone) { await sleep(3000); await page.press('Escape'); await screen('pause'); await sleep(400); }
       for (const [width, height] of SIZES) {
         await size(width, height); await sleep(350); const { faults, surfer, share } = await page.eval(`(${beside})()`); await picture(`${kind}-${width}x${height}`);
         said.push(`${kind} ${width}x${height}: ${share} %${surfer ? `, surfer at ${surfer.x}, ${surfer.y}` : ''}`); for (const fault of faults) bad.push(`${kind} at ${width}x${height}: ${fault}`);
       }
-      await size(1440, 810); await page.press('Escape'); await screen(base); const left = await page.eval(`getComputedStyle(document.getElementById('scene')).translate`); if (left !== 'none') bad.push(`${kind}: the picture stays moved in the game (${left})`);
+      await size(1440, 810); await page.press(alone ? 'Enter' : 'Escape'); if (kind === 'passed') { await sleep(1500); await page.press('Enter'); } await page.waitFor(`!document.querySelector('.bl-sheet')`, 5000); await screen(base); const left = await page.eval(`getComputedStyle(document.getElementById('scene')).translate`); if (left !== 'none') bad.push(`${kind}: the picture stays moved in the game (${left})`);
     }
     if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${KINDS.length} kinds in ${SIZES.length} shapes\n  ${said.join('\n  ')}`;
@@ -106,6 +168,30 @@ const checks = {
     }
     if (Math.max(...glides) > 260) throw new Error(`the way back took ${Math.max(...glides)} ms`);
     return `10 pauses; the way back ${Math.min(...glides)} to ${Math.max(...glides)} ms; the sea's first move after it ${first.map((s) => s.toFixed(3)).join(', ')} s; the longest step of the picture ${(Math.max(...jumps) * 100).toFixed(0)} % of the way`;
+  },
+  words: async () => {
+    await begin('canyon'); await sleep(800); const bad = [], small = new Set(); let shown = 0;
+    for (const touch of [false, true]) for (const [width, height] of SIZES) {
+      await size(width, height); await page.eval(`document.getElementById('app').classList.toggle('has-touch', ${touch}), document.getElementById('app').dataset.phase = 'standing'`); await sleep(200);
+      const at = `${width}x${height}${touch ? ', touch' : ''}`, { faults, least, shown: parts } = await page.eval(`(${words})()`); shown += parts; for (const one of least) small.add(one);
+      await picture(`words-${width}x${height}${touch ? '-touch' : ''}`); await page.eval(`(() => { const clones = [...document.querySelectorAll('.ride-hud, #ui > .beach-hud')].slice(1); for (const clone of clones) clone.remove(); document.querySelector('.ride-hud').style.visibility = ''; })()`);
+      for (const fault of faults) bad.push(`${at}: ${fault}`);
+    }
+    if (bad.length) throw new Error(`${bad.length} grew or moved\n  ${bad.join('\n  ')}`);
+    return `${shown} boxes in ${SIZES.length} shapes, by keys and by touch: none larger, none nearer to the middle${small.size ? `; smaller than 14 px: ${[...small].join(', ')}` : ''}`;
+  },
+  lab: async () => {
+    await begin('lab'); await sleep(1200); const bad = []; let words = 0;
+    for (const state of ['closed', 'open', 'hidden']) {
+      if (state === 'open') await page.click('.lab-tool'); if (state === 'hidden') { await page.click('.lab-tool'); await page.click('.lab-tool', 'Hide'); }
+      for (const [width, height] of SIZES) {
+        await size(width, height); await sleep(250); const said = await page.eval(`(${lab})()`); words += said.words; await picture(`lab-${state}-${width}x${height}`);
+        for (const fault of said.faults) bad.push(`${state} at ${width}x${height}: ${fault}`);
+      }
+      await size(1440, 810); await sleep(150);
+    }
+    if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${words} words in ${SIZES.length} shapes, with the panel closed and open, and hidden`;
   },
   calm: async () => {
     kept = settings({ accessibility: { reducedMotion: true } }); await begin('canyon'); await sleep(1500); await page.eval(`(${record})()`); await page.press('Escape', 30); await screen('pause'); await sleep(200); await page.press('Escape', 30); await screen('ride'); await sleep(200);

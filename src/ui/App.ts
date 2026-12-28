@@ -70,6 +70,7 @@ import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
 import { createSettingsPage } from './magazine/SettingsPage';
+import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } from './magazine/SchoolPage';
 import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
 import { createLogbookPage } from './magazine/LogbookPage';
 import { createOnlinePage } from './magazine/OnlinePage';
@@ -706,24 +707,31 @@ export class App {
   }
 
   back(): void {
-    if (this.stack.current === 'pause' && !this.lessonOverlay) this.resume();
+    const { current } = this.stack;
+    if (current === 'pause' && !this.lessonOverlay) this.resume();
+    // From a paper beside the lesson one step back leads where its small word does; the old cards stay.
+    else if (current === 'lesson' && this.magazine) this.closeOverlay();
     else if (this.stack.back() !== undefined) this.show();
   }
 
-  /** Out of the pause. In the magazine the picture glides back to its place first; only then the sea moves, and the player's keys count. */
+  /** Out of the pause. */
   private resume(then?: () => void): void {
-    const go = () => {
+    this.home(() => {
       if (this.stack.current !== 'pause') return;
       this.stack.back();
       this.show();
       then?.();
-    };
+    });
+  }
+
+  /** Back to the game, then `then`. In the magazine the picture glides to its place first; only then the sea moves, and the player's keys count. */
+  private home(then: () => void): void {
     if (!this.magazine) {
-      go();
+      then();
       return;
     }
     this.menuInput.active = false;
-    this.magazine.leave(go);
+    this.magazine.leave(then);
   }
 
   go(id: ScreenId): void {
@@ -735,6 +743,9 @@ export class App {
     const { current, base } = this.stack;
     this.root.dataset.screen = current;
     this.root.dataset.base = base;
+    // What stands over a room's sea keeps the old look, whole (pages.css, "over the ride").
+    if (this.online) this.root.dataset.room = '';
+    else delete this.root.dataset.room;
     this.disposeScreen?.();
     this.disposeScreen = undefined;
     const playing = this.setInput();
@@ -742,7 +753,7 @@ export class App {
     this.setScene();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = (base === 'menu' || !this.online) && magazine?.has(current, base) === true;
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = (base === 'menu' || !this.online) && !playing && magazine?.has(current, base) === true;
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
@@ -827,7 +838,7 @@ export class App {
     }
     if (id === 'logbook') {
       const model = logbookModel(this.logbook, this.settings.value.gameplay.units, Date.now());
-      return [this.magazine ? createLogbookPage(model, () => this.back(), () => this.go('surf')) : createLogbookScreen(model, () => this.back())];
+      return [this.magazine ? createLogbookPage(this.logbook, model, () => this.back(), () => this.go('surf')) : createLogbookScreen(model, () => this.back())];
     }
     if (id === 'ride') {
       const { gameplay } = this.settings.value;
@@ -859,7 +870,7 @@ export class App {
       }, this.viewLabel(), this.playersPanel.root)];
     }
     if (id === 'school') {
-      return [createSchoolScreen(schoolListModel(this.schoolProgress, LESSONS), {
+      return [(this.magazine ? createSchoolPage : createSchoolScreen)(schoolListModel(this.schoolProgress, LESSONS), {
         lesson: (lessonId) => void this.openLesson(lessonById(lessonId)),
         freePractice: (start) => void this.openLesson(undefined, start),
         back: () => this.back(),
@@ -1356,6 +1367,7 @@ export class App {
   /** The lesson's scene: the ride HUD, and whatever covers the wave (the card, the pass card, How to…). */
   private lessonScreen(): Node[] {
     const flow = this.lessonFlow;
+    if (this.magazine && this.lessonOverlay) return [this.lessonPaper()];
     this.rideHud.showInColumn();
     const nodes: Node[] = [this.rideHud.root];
     if (DEV_TOOLS && this.game.school.provisional) nodes.push(el('p', { class: 'school-provisional', text: 'Provisional wave' }));
@@ -1381,6 +1393,29 @@ export class App {
       }));
     }
     return nodes;
+  }
+
+  /** In the magazine the same three stand on paper beside the wave, with nothing over it; to the wave and to the next lesson the picture glides home first. */
+  private lessonPaper(): Node {
+    const flow = this.lessonFlow!, { lesson } = flow, list = () => this.toSchool(), card = (each: Lesson) => lessonCardModel(each, this.actionLabel);
+    if (!lesson || this.lessonOverlay === 'howto') return createHowToPage(LESSONS.map(card), () => this.closeOverlay());
+    if (this.lessonOverlay === 'card') return createLessonPage(card(lesson), { go: () => this.home(() => void this.beginAttempt()), list }, flow.state === 'attempt' ? 'pause.resume' : 'school.go');
+    const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+    return createPassPage(t(`lesson.${lesson.id}.title` as StringKey), {
+      ...(next ? { next: () => this.home(() => void this.switchLesson(next)) } : {}), again: () => this.home(() => void this.againLesson()), list,
+    });
+  }
+
+  /** One step back from it: to the wave where one is being ridden, else to the list of lessons. */
+  private closeOverlay(): void {
+    const { lessonOverlay, lessonFlow } = this;
+    if (!lessonOverlay) return;
+    if (lessonOverlay === 'pass' || (lessonOverlay === 'card' && lessonFlow?.state !== 'attempt')) this.toSchool();
+    else this.home(() => {
+      if (this.lessonOverlay !== lessonOverlay) return;
+      this.lessonOverlay = undefined;
+      this.show();
+    });
   }
 
   /** A frame of the lesson: the attempt read against its goal, a miss's restart, and the HUD's two lines. */

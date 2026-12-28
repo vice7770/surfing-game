@@ -35,7 +35,13 @@ const PARTS = '.bl-view [data-nav]:not([disabled]), .bl-sheet [data-nav]:not([di
 const song = (words) => page.eval(`(() => { const line = document.querySelector('.bl-song'); if (!line) return; line.hidden = ${words === undefined}; line.querySelector('span').innerHTML = ${JSON.stringify(words ?? '')}; })()`);
 const screen = (id) => page.waitFor(`document.getElementById('app').dataset.screen === '${id}' && document.getElementById('loading').classList.contains('is-hidden')`, 60000);
 /** Out of the game, by its pause. */
-const ashore = async () => { if (await page.eval(`document.getElementById('app').dataset.base`) === 'menu') return; if (!(await page.eval(`!!document.querySelector('.bl-pause')`))) { await page.press('Escape', 20); await sleep(400); } await small('Quit to menu'); await screen('menu'); await sleep(300); };
+const ashore = async () => {
+  const at = () => page.eval(`document.getElementById('app').dataset.base === 'menu' ? 'menu' : document.querySelector('.bl-pause') ? 'pause' : ''`);
+  // From a paper of a lesson the first Escape leads to the wave or to the list, the next one from the wave to the pause.
+  for (let n = 0; n < 3 && !(await at()); n += 1) { await page.press('Escape', 20); await sleep(500); }
+  if (await at() === 'menu') return;
+  await small('Quit to menu'); await screen('menu'); await sleep(300);
+};
 /** From any page to the main menu. */
 const home = async () => { await ashore(); for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
 const wave = async (spot) => { await home(); await page.click('[data-tile]', 'Surf'); await on('surf'); if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) await small('Next:'); };
@@ -50,6 +56,8 @@ const withRides = async () => {
       conditions: { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' },
       outcome: 'wipeout', reason: 'ride.reason.balance', fall: { limit: 'posture', across: true, speed: 9, steer: -1 },
     }));
+    // One turned to the left, one went straight, one did not end in a fall.
+    recent[1].fall.steer = .6; recent[2].fall.steer = .05; Object.assign(recent[3], { outcome: 'complete', reason: 'ride.reason.kickedOut', fall: undefined, distance: 60, topSpeed: 8, seconds: 9 });
     localStorage.setItem('breakline.logbook.v1', JSON.stringify({ recent, bests: { canyon: best, pool: best } }));
     window.beforeRides = true;
   })()`);
@@ -57,6 +65,14 @@ const withRides = async () => {
   await page.waitFor(`!window.beforeRides && document.getElementById('app')?.dataset.screen === 'menu'`);
   await ready(); await logbook();
   await page.waitFor(`document.querySelectorAll('.bl-rides li').length === 10 && document.querySelector('.bl-rides').textContent.includes('turn asked 100 % right')`, 5000);
+  const said = await page.eval(`[...document.querySelectorAll('.bl-ride')].slice(0, 4).map((ride) => [ride.children[2].textContent, ride.ariaExpanded, ride.textContent.includes('Personal best')].join())`);
+  const should = ['Lost balance turning right.,false,true', 'Lost balance turning left.,false,true', 'Lost balance going straight.,false,true', 'Kicked out.,,false'];
+  if (said.join('|') !== should.join('|')) throw new Error(`the rides say ${said.join(' | ')}`);
+  // Its whole line, the longest text of the page, has to hold in every window too.
+  await page.click('.bl-ride', 'turning left'); if (!await page.eval(`document.querySelectorAll('.bl-rides .bl-ending')[1].getClientRects().length`)) throw new Error('a press does not open the whole line');
+  // The mark is a ring round the ride: it must leave its whole line alone.
+  const over = await page.eval(`(() => { const ride = document.querySelectorAll('.bl-ride')[1], line = document.createRange(), ring = parseFloat(getComputedStyle(ride).boxShadow.split('0px 0px 0px ').pop()); line.selectNodeContents(ride.parentElement.querySelector('.bl-ending')); return ride.getBoundingClientRect().bottom + ring - line.getBoundingClientRect().top; })()`);
+  if (!(over <= 0)) throw new Error(`the ring stands ${over} px over the whole line`);
 };
 const multiplayer = async () => {
   await home();
@@ -70,6 +86,14 @@ const multiplayer = async () => {
   }`);
   await page.waitFor(`document.querySelectorAll('.bl-online .bl-word:enabled').length === 2`, 5000);
 };
+const school = async () => { await home(); await page.click('[data-tile]', 'Surf School'); await on('school'); };
+const lesson = async () => { await school(); await page.click('.bl-lesson'); await screen('lesson'); await sleep(400); };
+/** The first lesson, as a player passes it: a lean to one side and then to the other. */
+const pass = async () => {
+  await page.press('Enter'); await page.waitFor(`!document.querySelector('.bl-sheet')`, 5000);
+  for (let n = 0; n < 12 && !(await page.eval(`!!document.querySelector('.bl-band')`)); n += 1) { const key = n % 2 ? 'ArrowRight' : 'ArrowLeft'; await page.keyDown(key); await page.waitFor(`!!document.querySelector('.bl-band')`, 1500).catch(() => {}); await page.keyUp(key); }
+  await page.waitFor(`!!document.querySelector('.bl-band')`, 3000); await sleep(300);
+};
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
@@ -82,7 +106,11 @@ const PAGES = {
   'room-canyon': async () => { await PAGES.room(); await small('Next:'); },
   // Beside the game.
   pause: async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
-  'pause-lesson': async () => { await home(); await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(400); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  school: async () => { await school(); },
+  'lesson-card': async () => { await lesson(); },
+  'lesson-passed': async () => { await lesson(); await pass(); },
+  'how-to': async () => { await school(); await page.click('.bl-starts .bl-word'); await screen('lesson'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); await page.click('.bl-pause button', 'How to'); await page.waitFor(`!!document.querySelector('.bl-card .bl-choices')`, 5000); await sleep(300); },
+  'pause-lesson': async () => { await lesson(); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
 };
 
 if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
@@ -91,7 +119,7 @@ if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split('
 const faultsOf = () => {
   const app = document.getElementById('app'), view = document.querySelector('.bl-view, .bl-sheet'), beside = view.matches('.bl-sheet'), paper = view.getBoundingClientRect(), bottom = app.getBoundingClientRect().bottom, faults = [];
   // Beside the game its own picture is the film: what the paper leaves free.
-  const film = !beside ? document.getElementById('frame').getBoundingClientRect() : innerWidth <= innerHeight ? new DOMRect(0, 0, innerWidth, paper.top) : new DOMRect(paper.right, 0, innerWidth - paper.right, innerHeight);
+  const film = !beside ? document.getElementById('frame').getBoundingClientRect() : paper.width >= innerWidth - 1 ? new DOMRect(0, 0, innerWidth, paper.top) : new DOMRect(paper.right, 0, innerWidth - paper.right, innerHeight);
   const name = (e) => (e.textContent || e.ariaLabel || e.className).replace(/\s+/g, ' ').trim().slice(0, 24), foot = view.querySelector('.bl-foot');
   const drawn = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
   const lines = (e) => { const range = document.createRange(); range.selectNodeContents(e); return [...range.getClientRects()].filter((r) => r.width > 1); };
@@ -113,7 +141,7 @@ const faultsOf = () => {
   const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
   // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
   const probe = view.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:var(--bl-ringed)'; const ring = probe.getBoundingClientRect().width; probe.remove();
-  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li')) {
+  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride')) {
     let part = e.parentElement; for (let style; part !== view && ((style = getComputedStyle(part)).overflowY === 'visible' || style.display === 'contents'); ) part = part.parentElement;
     if (!e.getClientRects().length) continue;
     const foot = view.querySelector('.bl-foot'), r = e.getBoundingClientRect();
@@ -123,7 +151,7 @@ const faultsOf = () => {
     const room = Math.min(top, left, part.scrollHeight - top - r.height, part.scrollWidth - left - r.width);
     if (room < ring - 1) faults.push(`its ring is cut by ${(ring - room).toFixed(1)} px: ${name(e)}`);
   }
-  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-rides strong, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
+  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-ride > span, .bl-ending, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
     const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
@@ -240,10 +268,11 @@ const checks = {
         await page.eval(`document.querySelector('.bl-bests').focus()`);
         for (let n = 0; n < 10; n += 1) {
           await pressPad(DOWN); await step(`ride ${n + 1}`);
-          if (!await page.eval(`document.activeElement === document.querySelectorAll('.bl-rides li')[${n}]`)) throw new Error(`skipped ride ${n + 1}`);
+          if (!await page.eval(`document.activeElement === document.querySelectorAll('.bl-ride')[${n}]`)) throw new Error(`skipped ride ${n + 1}`);
         }
         await pressPad(A); await step('press the last ride');
-        if (!await page.eval(`document.activeElement.matches('.bl-rides li:last-child')`)) throw new Error('pressing a ride moved the mark');
+        if (!await page.eval(`document.activeElement.matches('.bl-rides li:last-child .bl-ride[aria-expanded="true"]')`)) throw new Error('pressing a ride moved the mark, or did not open it');
+        await pressPad(A); if (!await page.eval(`document.activeElement.matches('.bl-ride[aria-expanded="false"]')`)) throw new Error('the next press does not close it');
       }
       if (name === 'multiplayer') {
         for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowDown']) { await page.press(key, 30); await step(key); }
@@ -272,13 +301,22 @@ const checks = {
       for (const from of found) for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
         // A slider keeps left and right for itself, and what is on its left stays reachable another way.
         if (key.match(/Left|Right/) && await page.eval(`window.parts()[${from}].type === 'range'`)) continue;
-        await page.eval(`window.parts()[${from}].focus(), 0`); await page.press(key, 5);
+        await page.eval(`(() => { for (const text of document.querySelectorAll('.bl-card .bl-body')) text.scrollTop = 0; window.parts()[${from}].focus(); })()`); await page.press(key, 5);
         // One step to the side of the last word is the other break: back again.
         if (spot && await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) { await small('Next:'); await sleep(50); continue; }
         const at = await page.eval('window.parts().indexOf(document.activeElement)'); if (at >= 0) found.add(at);
       }
       if (found.size !== parts) { const lost = await page.eval(`window.parts().filter((_, n) => !${JSON.stringify([...found])}.includes(n)).map((e) => e.dataset.focusKey ?? e.textContent)`); throw new Error(`${name}: ${parts - found.size} of ${parts} can't be reached: ${lost.join(', ')}`); }
       all += parts;
+      // Its words are longer than a low paper: up and down read on, and the mark stays.
+      if (name === 'lesson-card') {
+        await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1.5), 0`); await size(844, 390); await sleep(400);
+        const text = () => page.eval(`(() => { const text = document.querySelector('.bl-card .bl-body'); return { hides: text.scrollHeight - text.clientHeight, at: Math.round(text.scrollTop) }; })()`), { hides } = await text();
+        await page.eval(`document.querySelector('[data-nav-default]').focus()`); for (let n = 0; n < 9; n += 1) await page.press('ArrowDown', 5);
+        const down = await text(), mark = await oneMark('the end of the explanation'); for (let n = 0; n < 9; n += 1) await page.press('ArrowUp', 5);
+        if (hides < 20 || Math.abs(down.at - hides) > 1 || (await text()).at !== 0 || mark !== 'Start') throw new Error(`the explanation hides ${hides} px, down it stands at ${down.at}, then up at ${(await text()).at}, the mark on ${mark}`);
+        await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810);
+      }
     }
     return `${all} parts on ${Object.keys(PAGES).length} pages`;
   },

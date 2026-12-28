@@ -33,8 +33,8 @@
   color: var(--bl-ink); font: 400 var(--bl-size-text)/1.4 var(--bl-serif); font-variant-numeric: lining-nums tabular-nums;
 }
 /* The paper takes the light of the hour chosen last. data-paper="white" on #app (index.html) keeps it white at every hour. */
-.bl[data-paper='hour'][data-bl-light='dawn'] { --bl-paper: #dfeaf3; --bl-ink: #10202e; --bl-grey: #56646f; --bl-soft: #b3c4d1; }
-.bl[data-paper='hour'][data-bl-light='sunset'] { --bl-paper: #ffd9cc; --bl-ink: #2a1420; --bl-grey: #6e5257; --bl-soft: #e5b1a4; --bl-bad: #9c1c16; }
+.bl[data-paper='hour'][data-bl-light='dawn'], [data-paper='hour'][data-bl-light='dawn'] :is(.ride-hud, .beach-hud, .ride-telemetry) { --bl-paper: #dfeaf3; --bl-ink: #10202e; --bl-grey: #56646f; --bl-soft: #b3c4d1; }
+.bl[data-paper='hour'][data-bl-light='sunset'], [data-paper='hour'][data-bl-light='sunset'] :is(.ride-hud, .beach-hud, .ride-telemetry) { --bl-paper: #ffd9cc; --bl-ink: #2a1420; --bl-grey: #6e5257; --bl-soft: #e5b1a4; --bl-bad: #9c1c16; }
 
 /* ---- parts ---- */
 .bl :is(button, input) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

@@ -51,7 +51,7 @@ const checks = {
     await page.waitFor(`${screen('beach')} && ${hidden}`, 90000);
   },
   'a lesson': async () => {
-    await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row'); await page.waitFor(`${screen('lesson')} && ${hidden}`, 60000);
+    await page.click('[data-tile]', 'Surf School'); await page.click(magazine ? '.bl-lesson' : '.lesson-row'); await page.waitFor(`${screen('lesson')} && ${hidden}`, 60000);
   },
   'the Wave Lab': async () => {
     await page.click('[data-tile]', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
