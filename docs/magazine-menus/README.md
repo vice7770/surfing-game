@@ -25,10 +25,11 @@
 | A lesson's card, How to… | A paper beside the wave, which stands still. Where the words are longer than the paper, up and down read on. Esc or B leads to the lessons, in the middle of an attempt back to the wave. |
 | Lesson passed | A low band of paper; the wave stands above it. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
-| Over a ride and at the beach | The same words at the same places, on plain paper and in the kit's letters. Nothing is larger than it was. |
+| Settings from a pause | On the pause's own paper: a change can be seen on the wave at once, and nothing moves on the way in or out. The rows are those of the main menu's page. Back, Esc or B leads to the pause, with the mark on "Settings". |
+| Over a ride and at the beach | The same words at the same places, on plain paper and in the kit's letters. Nothing is larger than it was, and nothing comes nearer to the middle of the window. |
 | Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
-Still in the old look, whole: Settings when it is opened from a pause; the card at the end of a ride; the sound check of the Wave Lab (a tool for us). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).
+Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).
 
 ## Where things are
 
@@ -52,7 +53,7 @@ node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=tod
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
-`pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause and for a lesson's papers, in five shapes of window; ten pauses in one ride, picture by picture; less motion; the words over a ride and the Wave Lab beside the old look, box by box.
+`pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause and for a lesson's papers, in five shapes of window; the settings of a pause, where nothing may move and a change must be seen on the wave; ten pauses in one ride, picture by picture; less motion; the words over a ride and the Wave Lab beside the old look, box by box.
 
 The tools that measure the game press the menus from before (`menuLook=today`): `scripts/browser/cdp.mjs` asks for them unless the address names a look.
 
@@ -89,7 +90,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 5. `RESTS` lists the pages that may give way to the film.
 6. A page that holds something open gives its `dispose` to `App.disposeScreen`, as before.
 
-**A paper beside the game** (`SHEETS`) is not a page: `#app` gets the class `is-beside` and no `bl`, so its root carries `bl` itself, with `bl-sheet`. The game's own picture, `#scene`, moves by half of the paper with CSS (`--bl-sheet`, `--bl-make-room`); nothing is drawn anew. To the game it goes only through `App.home()`, which lets `Magazine.leave()` bring the picture back and calls the game after that; until then no key counts.
+**A paper beside the game** (`SHEETS`) is not a page: `#app` gets the class `is-beside` and no `bl`, so its root carries `bl` itself, with `bl-sheet`. The game's own picture, `#scene`, moves by half of the paper with CSS (`--bl-sheet`, `--bl-make-room`); nothing is drawn anew. To the game it goes only through `App.home()`, which lets `Magazine.leave()` bring the picture back and calls the game after that; until then no key counts. That is a quarter of a second after "Resume"; a `show()` in it would bring the paper back and end the way home. None can come there without a press: of the calls of `this.show()` in `App.ts`, those that nobody pressed for run on other screens only (a lesson being ridden, the main menu, Multiplayer, a room), or lead out of the pause themselves.
 
 **Who calls what.** `App.frame()` calls `tick()` in every picture: it keeps the mark and counts the quiet time. `MenuInput` calls `step()` for an arrow or a pad, and `wake()` for a new press on a pad. `rest()` counts only while neither a notice nor the game's line stands: what must be read has to be one of the two. Keys, clicks and the mouse are heard first by `touched()`, before anyone else. `App.showLoading()` calls `wait()`: the page slides away and only the card's words stay.
 
@@ -107,7 +108,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 - Two hidden browsers on one port hang each other: wait two seconds between runs, or give `--port`.
 - `.bl .bl-pause …` never matches: on a paper beside the game both classes are on the same element. Write `.bl-pause …`.
 - The picture that has moved reaches out of the window: `#app.is-beside` cuts it off (`overflow: clip`). Measure a paper by itself, not `#app`.
-- After a pause begins, the steps of the sea that were on their way still arrive, for about 0.1 s. It was so before.
+- After a pause begins, the steps of the sea that were on their way still arrive: about 0.1 s of sea, on a busy computer up to a third of a second later. It was so before.
 - Over a ride `#app` has no `bl` either: the values for the words there stand on `.ride-hud` and its neighbours, and the rules hang on `#app[data-look='magazine']`.
 - Nothing over the running game may have a `backdrop-filter` (`plainLabels.test.ts` says why).
 
@@ -117,4 +118,4 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 - From `ui.css`: `.notice` with its `.strip-button` (dressed anew), `.controller-status`.
 - The end card has classes of its own in `ui.css`. Give the new one new names; don't write over the old.
 
-**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `pause-check.mjs` takes `--only=beside|again|calm|words|lab`, `--kinds=canyon,pool,beach,lesson,lab,card,passed`, `--sizes` and `--pictures`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.
+**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `pause-check.mjs` takes `--only=beside|settings|again|calm|words|lab`, `--kinds=canyon,pool,beach,lesson,lab,card,passed`, `--sizes` and `--pictures`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.

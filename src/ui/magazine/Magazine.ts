@@ -9,7 +9,7 @@ import { nextWord } from './nextWord';
 const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings', 'logbook', 'multiplayer', 'room', 'school']);
 
 /** The papers beside the game's own picture, which stands still (pages.css, "beside the game"). They come in from the left, in a tall window from below, and the picture makes room. */
-const SHEETS: ReadonlySet<ScreenId> = new Set(['pause', 'lesson']);
+const SHEETS: ReadonlySet<ScreenId> = new Set(['pause', 'lesson', 'settings']);
 
 /** So long the picture takes back to its place, ms: a little more than the way itself in pages.css. */
 const LEAVE_MS = 240;
@@ -82,7 +82,7 @@ export class Magazine {
 
   /** Turns to the page of this screen, or gives way to one of the old look or to the game (none): `change` puts it up. */
   turn(id: ScreenId | undefined, change: () => void): void {
-    const sheet = id !== undefined && SHEETS.has(id), own = id !== undefined && !sheet;
+    const sheet = id !== undefined && this.app.dataset.base !== 'menu' && SHEETS.has(id), own = id !== undefined && !sheet;
     clearTimeout(this.leaving);
     this.leaving = undefined;
     this.frame.move(() => {
