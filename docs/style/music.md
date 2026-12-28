@@ -1,10 +1,17 @@
 # Music for the menus
 
-**State: proposed. The owner listens and chooses.** The owner's own words about music are in [decisions.md](decisions.md); what the guide makes of them is in [README.md](README.md).
+**State: numbers 1, 2, 3, 4, 8 and 13 of the table are in the menus since 28 December 2026 ("download them yes"). The others are proposed.** The owner's own words about music are in [decisions.md](decisions.md); what the guide makes of them is in [README.md](README.md).
 
 Checked on 28 December 2026. The coordinator opened the track pages again on the same day and found each licence as the table says it (Kevin MacLeod's five by his catalogue list and his FAQ).
 
 **I cannot hear music.** I chose from what the makers write, their tags and the genre. Please listen before you choose. I downloaded nothing and played nothing.
+
+### The six in the game
+
+- Fetched on 28 December 2026 at 15:44 UTC from the makers' pages in the table. That minute the two pages of Beach Resort and Quiet Night, the front page of audionautix.com and the FAQ of incompetech.com all named CC BY 4.0. Their credits lie beside the files: `public/music/CREDITS.txt`.
+- Made smaller, not cut: 48 MB as MP3 became 18.8 MB as AAC at 112 kbit/s. The game fetches only the song that plays.
+- Set to one loudness, measured after ITU-R BS.1770. The makers' files lie 11 dB apart (-21.7 to -10.7 LUFS); with the levels in `public/music/songs.json` all sound like -19.1 LUFS, the loudest that no song's peak forbids. The settings' "Music" starts at 0.6, 4.4 dB less.
+- Another song: `node docs/style/tools/songs.mjs <folder with the files> <folder for the game>` on a Mac makes the file and says its level. Give it all songs at once, since the measure is common to all.
 
 ## 1. Tracks we may use (best fit first)
 

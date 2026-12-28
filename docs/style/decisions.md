@@ -2,6 +2,18 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 15:44 UTC: the six songs
+
+The coordinator had asked: "May I download these six songs from the makers' pages and put them in the menus? You can also name only the ones you like." The owner:
+
+> download them yes
+
+| What | State |
+|---|---|
+| Six songs are fetched and go into the menus: Bossa Antigua and Beach Resort by day, Quiet Night and Backbay Lounge in the evening, Local Forecast - Slower and Tropical Contact at any hour | decided |
+| Whether each of them fits when it is heard in the game | open: the owner has not heard them there yet. A song goes out by deleting its line in `public/music/songs.json` |
+| Their makers are named beside "Next song" while a song plays; a page with all credits comes with round 3 | the licence asks for it |
+
 ## 28 December 2026, about 13:45 UTC: round 2 looks great
 
 The owner, after the page of [round 2](concepts/round-2/README.md) and its pictures:
@@ -13,7 +25,7 @@ The owner, after the page of [round 2](concepts/round-2/README.md) and its pictu
 | Round 2 is the way the menus go: big words on paper, the film in its frame, the strip | decided |
 | The films and pictures are the game itself, in a relaxed setting. The clips they saw run at half speed, with no cut, on the wave alone | decided |
 | Always white paper, or paper that takes the light of the hour | asked, not answered. The coordinator suggests the light; both are built, and one line decides |
-| The name as a mark, the songs, the page after a ride | open |
+| The name as a mark, the page after a ride | open |
 
 ## 28 December 2026, about 12:25 UTC: B is the base
 
@@ -54,7 +66,7 @@ The owner, to the coordinator on the M1:
 | Buttons and the whole app get a style of their own; today's look is "a default style" | decided |
 | The main menu is seen at once; its buttons come alive when the game is ready | decided |
 | Which look exactly | B is the base (see above); round 2 works it out |
-| Which tracks | open. 14 tracks we may use are listed in [music.md](music.md): proposed, the owner listens and chooses |
+| Which tracks | six are decided (see above), from the 14 in [music.md](music.md) |
 
 ### Music the owner gave as examples
 
