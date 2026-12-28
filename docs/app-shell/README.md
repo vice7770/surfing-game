@@ -1,6 +1,6 @@
 # The menu at once, and the ride made ready behind it
 
-*Branch `claude/app-shell`, 28 December 2026. The order: [2026-12-28-app-shell.md](../superpowers/specs/2026-12-28-app-shell.md).*
+*28 December 2026. The order: [2026-12-28-app-shell.md](../superpowers/specs/2026-12-28-app-shell.md). What stands over it now: [the new menus](../magazine-menus/README.md).*
 
 ## How a start goes now
 

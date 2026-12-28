@@ -595,6 +595,11 @@ export class SurfGame implements GameHost {
     this.physicalMode.retry();
   };
 
+  /** What the maker of a surf zone is given besides its config. The sea made ahead and the ride that takes it both ask here: were they to part, every ride would make a sea of its own. */
+  private makerOf(rider: boolean) {
+    return [rider, this.stance, this.slowBoard] as const;
+  }
+
   /** Build the physical surf zone (with the player's rider unless `rider` is false) and show it in `sun`, or the light already shown. */
   private async startPhysical(
     seed: number, settings: PhysicalSettings,
@@ -612,7 +617,7 @@ export class SurfGame implements GameHost {
   ): Promise<boolean> {
     if (this.stopped) return false;
     this.readyTurn += 1;
-    const maker = [options.rider ?? true, this.stance, this.slowBoard] as const;
+    const maker = this.makerOf(options.rider ?? true);
     if (options.factory) this.ahead.letGo();
     const make = surfZoneFactory(...maker);
     const factory = options.factory ?? (options.rehearsal ? this.ahead.lending(maker, make) : this.ahead.handingOver(maker, make, options.menu));
@@ -685,7 +690,7 @@ export class SurfGame implements GameHost {
     // The menu's waves may still be in the making: this ride goes before them, and has the machine for itself.
     if (camera) this.physicalMode.cancel();
     const turn = this.readyTurn, settings = physicalSettingsFor(spot, conditions, this.solver);
-    const maker = [true, this.stance, this.slowBoard] as const;
+    const maker = this.makerOf(true);
     const stands = await this.ahead.prepare(settings, seed, maker, surfZoneFactory(...maker), this.graphics?.richSea === false ? undefined : gpuTier);
     // A scene asked for meanwhile goes before.
     if (!stands || !camera || turn !== this.readyTurn) return stands;
