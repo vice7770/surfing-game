@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 12:27 UTC: the owner chose the game's look, and the menu is there at once
+
+- **The look:** "i think b is a good base for what i want". B is the surf magazine: a white page, big letters, our own film in a frame. [The three looks](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/concepts/round-1/README.md), [the record](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/decisions.md). Round 2 works it out.
+- **The start** (`claude/app-shell`, one start each): on a slow line of 3 Mbit/s the menu is seen after 0.3 s instead of 3.6 and can be used after 0.65 s. The buttons come alive one by one. Next: the ride made ready while the player is still in the menu. In the files of the sea and the physics only imports moved.
+- **None of it is in the owner's game.** They try it first.
+- **Codex reviews the style now too,** at the owner's word.
+
 ## 28 December, 11:17 UTC: a new track here, the style of the game and a menu that is there at once
 
 - **The owner's word, this morning:** "I want the game to be like a grand tourism type for surfing but instead of jazz is surf chill beach music but can be jazz too", with a way through the menus, films behind them and a style for the buttons; an "agent or reviewer that keeps a record of the style and concept art"; and "I want a static probably shell and for the user to see the main menu and then enable the buttons once the game is good to go".
