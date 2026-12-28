@@ -70,6 +70,8 @@ import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
 import { createSettingsPage } from './magazine/SettingsPage';
+import { createLogbookPage } from './magazine/LogbookPage';
+import { createOnlinePage } from './magazine/OnlinePage';
 import { songLine } from './songLine';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
@@ -77,7 +79,7 @@ import type { OnlinePhase } from '../game/OnlinePlay';
 import { DEFAULT_ROOM_SETTINGS, MAX_BOTS, type Refusal } from '../net/protocol';
 import { roomCodeFromSearch } from '../net/roomCode';
 import { devFlag, devParam, gameSearch } from '../devTools';
-import { createMultiplayerScreen, type MultiplayerState } from './MultiplayerScreen';
+import { createMultiplayerScreen, type MultiplayerHandlers, type MultiplayerState } from './MultiplayerScreen';
 
 /** The Wave Lab as the menus drive it (spec L1; implemented in main.ts). */
 export interface LabHost {
@@ -759,6 +761,7 @@ export class App {
       return [this.mainMenu.root];
     }
     if (id === 'surf' && this.magazine) return [this.wavePage(this.magazine)];
+    if (id === 'room' && this.magazine) return [this.roomPage(this.magazine)];
     if (id === 'surfer') {
       const page = createSurferPage(this.settings.value.surfer, this.surfChoice.conditions.time, {
         change: (patch) => this.settings.setSurfer(patch), paddleOut: () => void this.paddleOut(), back: () => this.back(),
@@ -780,20 +783,10 @@ export class App {
     }
     if (id === 'multiplayer') {
       this.askWebGpu();
+      const handlers = this.multiplayerHandlers();
+      if (this.magazine) return [createOnlinePage(this.multiplayer, { ...handlers, surfer: () => this.go('surfer'), room: () => this.go('room') })];
       const card = this.surferCard(this.multiplayer.settings.conditions.time);
-      return [createMultiplayerScreen(this.multiplayer, {
-        name: (value) => this.settings.setOnlineName(value),
-        create: (settings, name) => {
-          this.multiplayer.settings = settings;
-          const bots = Math.min(MAX_BOTS, Math.max(0, Math.round(Number(devParam('bots') ?? 0)) || 0));
-          void this.goOnline({ create: settings, ...(bots ? { bots } : {}) }, name);
-        },
-        join: (code, name) => {
-          this.multiplayer.code = code;
-          void this.goOnline({ join: code }, name);
-        },
-        back: () => this.back(),
-      }, card.root)];
+      return [createMultiplayerScreen(this.multiplayer, handlers, card.root)];
     }
     if (id === 'settings') {
       const screen = (this.magazine && this.stack.base === 'menu' ? createSettingsPage : createSettingsScreen)({
@@ -812,7 +805,8 @@ export class App {
       return [screen.root];
     }
     if (id === 'logbook') {
-      return [createLogbookScreen(logbookModel(this.logbook, this.settings.value.gameplay.units, Date.now()), () => this.back())];
+      const model = logbookModel(this.logbook, this.settings.value.gameplay.units, Date.now());
+      return [this.magazine ? createLogbookPage(model, () => this.back(), () => this.go('surf')) : createLogbookScreen(model, () => this.back())];
     }
     if (id === 'ride') {
       const { gameplay } = this.settings.value;
@@ -917,6 +911,39 @@ export class App {
       change: (choice) => this.choose(choice), paddleOut: () => void this.paddleOut(), walkBeach: () => void this.walkBeach(),
       surfer: () => this.go('surfer'), sound: () => this.toggleMute(), back: () => this.back(),
     }, () => this.surfWords(), this.sound, this.controllerStatus, { bigWaveLight: this.bigWaveLight() });
+    magazine.turnWave = page.turn;
+    return page.root;
+  }
+
+  private multiplayerHandlers(): MultiplayerHandlers {
+    return {
+      name: (value) => this.settings.setOnlineName(value),
+      create: (settings, name) => {
+        this.multiplayer.settings = settings;
+        const bots = Math.min(MAX_BOTS, Math.max(0, Math.round(Number(devParam('bots') ?? 0)) || 0));
+        void this.goOnline({ create: settings, ...(bots ? { bots } : {}) }, name);
+      },
+      join: (code, name) => {
+        this.multiplayer.code = code;
+        void this.goOnline({ join: code }, name);
+      },
+      back: () => this.back(),
+    };
+  }
+
+  private roomPage(magazine: Magazine): Node {
+    const room = this.multiplayer;
+    // A room borrows the frame. Only the player's own break is prepared behind the menus.
+    magazine.sea(room.settings);
+    this.disposeScreen = () => magazine.sea(this.surfChoice);
+    const page = createWavePage(room.settings, {
+      room, create: this.multiplayerHandlers().create,
+      change: choice => {
+        room.settings = { ...room.settings, ...choice };
+        magazine.sea(choice);
+      },
+      sound: () => this.toggleMute(), back: () => this.back(),
+    }, () => this.surfWords(), this.sound, this.controllerStatus, { online: true });
     magazine.turnWave = page.turn;
     return page.root;
   }
