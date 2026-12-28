@@ -399,6 +399,43 @@ describe('ordinary solo water prefetch lifecycle', () => {
       for (const one of [ahead, today, pool, before]) await one.runner.simulation.discardWaterPrefetch();
       for (const { device } of [ahead, today, pool, before, alone, asToday]) device.dispose();
     });
+
+    it('is the same sea whatever goes together for a picture, also when the limit changes in the middle of a ride', async () => {
+      const sea: SurfZoneConfig = { ...canyon, waterAhead: 'one' }, mixed = await arm(true, sea.seed, sea, opts), single = await arm(true, sea.seed, sea, opts);
+      for (const [n, input] of from(mixed).entries()) {
+        await advance(single, input); await advance(single, { ...input, popUp: false, place: undefined });
+        if (n % 3 === 2) { await advance(mixed, input); await advance(mixed, { ...input, popUp: false, place: undefined }); } else await advance(mixed, input, undefined, 2, n % 3 === 0);
+        const [a, b] = [mixed, single].map((one) => one.runner.simulation.solver as BoussinesqSolver);
+        for (const index of DEVICE_READBACK) exact(field(a, index), field(b, index), `field ${index}`);
+        const [u, v] = [mixed, single].map(({ runner: { board } }) => [...board!.position.toArray(), ...board!.velocity.toArray(), ...board!.orientation.toArray()]);
+        expect(u).toEqual(v);
+      }
+      for (const one of [mixed, single]) { expect(one.device.discards).toBe(0); await one.runner.simulation.discardWaterPrefetch(); one.device.dispose(); }
+    });
+
+    it('loses no push and counts none twice when the water sent ahead is thrown away: a restore, another player, a write that is no push, a lost card', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const reactions = (one: Arm) => Float32Array.of(one.runner.focus.x, one.runner.focus.z, 90, -40);
+      for (const why of ['restore', 'remote', 'write', 'card'] as const) {
+        const ahead = await arm(true, canyon.seed, { ...canyon, waterAhead: 'one' }, opts), plain = await arm(false, canyon.seed, canyon, { renderSpacing: 2 });
+        for (const input of from(ahead)) await advance(ahead, input);
+        expect(ahead.runner.simulation.hasWaterPrefetch).toBe(true); expect(ahead.device.discards).toBe(0);
+        // The water as it stands holds every push so far: the next step starts from it, on today's path.
+        const { solver } = ahead.device as unknown as { solver: BoussinesqSolver };
+        if (why === 'write') { solver.h[5] += 0.05; solver.markWater(5); }
+        const now = ahead.runner.simulation.exportState();
+        if (why === 'restore') await ahead.core.handle({ type: 'restore', sea: encodeSurfZoneState(now) });
+        plain.runner.simulation.importState(why === 'restore' ? ahead.runner.simulation.exportState() : now);
+        if (why === 'card') { ahead.device.failStep = true; ahead.device.kernels.pop(); plain.runner.simulation.device = undefined; }
+        await advance(ahead, idle, why === 'remote' ? reactions(ahead) : undefined);
+        // Only the water's own step is compared: the surfer of the one pushes after it.
+        await plain.core.handle({ type: 'advance', steps: 1, buffers: plain.buffer, input: idle, ...(why === 'remote' ? { reactions: reactions(ahead) } : {}) });
+        const other = plain.runner.simulation.solver as BoussinesqSolver;
+        exact(solver.h, other.h, `${why}: the heights`); expect(solver.time).toBe(other.time);
+        expect(ahead.device.commits).toBe(inputs.length - 1); expect(ahead.runner.simulation.device === undefined).toBe(why === 'card');
+        ahead.device.kernels = [...STEP_KERNELS]; await ahead.runner.simulation.discardWaterPrefetch(); ahead.device.dispose(); plain.device.dispose();
+      }
+    });
   });
 
   it('publishes current state with latest controls and invalidates future water for remote, zero, multi and restore requests', async () => {

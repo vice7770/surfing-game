@@ -89,6 +89,22 @@ describe('GPU water prefetch mapped ownership', () => {
     host.dispose(); generic.dispose();
   });
 
+  // `?waterAhead=one` (2026-12-28): the water leaves before the break's holds of its step are known.
+  it('takes a water sent ahead though a break was held meanwhile, and sends the held cell up with the next one', async () => {
+    for (const ahead of [true, false]) {
+      const fake = fakeGpu(), solver = new BoussinesqSolver(grid, () => 2, { breaking: { onset: 0.65, onsetAt: () => 0.65, joinAt: () => 0.5 } });
+      const host = await GpuBoussinesq.create(solver, fake.gpu); if (!host) throw new Error('adapter missing');
+      await host.step(dt);
+      const result = await (ahead ? host.prepareStep(dt, true) : host.prepareStep(dt)); if (!result) throw new Error('prepared result missing');
+      solver.holdBreak(5, true); expect(solver.breakChangedCount).toBe(1);
+      expect(result.commit()).toBe(ahead); expect(solver.time).toBe(ahead ? 2 * dt : dt); expect(solver.breakChangedCount).toBe(1);
+      fake.writeBuffer.mockClear(); await host.step(dt);
+      const sent = fake.writeBuffer.mock.calls.filter(([buffer, offset]) => buffer === fake.buffers[0] && offset === (FIELD.ONSET * n + 5) * 4);
+      expect(sent.length).toBe(1); expect(solver.breakChangedCount).toBe(0);
+      host.dispose();
+    }
+  });
+
   it('discards without CPU writes and rebases every carried layout field before a normal step', async () => {
     const fake = fakeGpu(), solver = new BoussinesqSolver(grid, () => 2);
     const host = await GpuBoussinesq.create(solver, fake.gpu); if (!host) throw new Error('adapter missing');

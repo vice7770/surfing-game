@@ -23,6 +23,8 @@
  * weights), `stand`, `f` (each frame from the stand while attached, and the first frame off), `tw` (the twin's speed through
  * the water each frame), `summary`, `done`.
  *
+ * `?waterAhead=one` (`EXTRA='&waterAhead=one'`) acts on the card alone: here the pushes and the break's holds are moved one step on by hand (`water-ahead-by-hand.ts`).
+ *
  * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
  *
@@ -33,6 +35,7 @@
  *   env MODE=organic SWELL=medium SEED=1 PERIODS=12 SCRIPTS=hisway EXTRA=… OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
  */
 import './stability-location';
+import { aheadByHand } from './water-ahead-by-hand';
 import { ADDRESS_FILE, readAddress, switchesOf, withExtra } from './stability-address';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
@@ -216,6 +219,7 @@ function testWaveMode(): void {
   const wall = Date.now();
   const runner = new SurfZoneRunner(config, { rider: true });
   const { simulation } = runner;
+  if (config.waterAhead === 'one') aheadByHand(simulation.solver as Any);
   const start = simulation.exportState();
   const session = runner.session!;
   emit({ kind: 'control', mode: 'tw', tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
@@ -330,6 +334,7 @@ function organicMode(): void {
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
+  if (config.waterAhead === 'one') aheadByHand(sim.solver as Any);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
