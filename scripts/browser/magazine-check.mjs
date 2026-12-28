@@ -1,6 +1,6 @@
 // Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
-// shapes: every page in windows of twelve shapes, with the normal and the largest type: nothing covered, cut off, on the film or on other words.
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
+// shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
@@ -12,7 +12,7 @@ import { launch, sleep } from './cdp.mjs';
 import { serveDist } from './dist-server.mjs';
 
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
-const SIZES = (flags.sizes ?? '1280x720,1366x768,1440x810,1920x1080,2560x1080,1024x768,900x600,800x800,944x1163,768x1024,390x844,360x640').split(',').map((size) => size.split('x').map(Number)), SCALES = (flags.scale ?? '1,1.5').split(',').map(Number);
+const SIZES = (flags.sizes ?? '1280x720,844x390,1440x810,1920x1080,2560x1080,1024x768,900x600,800x800,944x1163,768x1024,390x844,360x640').split(',').map((size) => size.split('x').map(Number)), SCALES = (flags.scale ?? '1,1.5').split(',').map(Number);
 let hold;
 const { origin, close } = await serveDist(argv.find((a) => !a.startsWith('--')), { hold: (path) => hold?.(path) });
 const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flags.port ?? 9486), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
@@ -40,7 +40,11 @@ const PAGES = {
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
   surfer: async () => { await wave('canyon'); await small('Your surfer'); await on('surfer'); },
   ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
+  // From here on the heights are Hawaiian ones.
+  hawaiian: async () => { await tab('Gameplay'); await choice('Hawaiian'); await wave('canyon'); await choice('Midday'); },
 };
+
+if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
 
 /** Runs in the page: what can't be seen or reached there. */
 const faultsOf = () => {
@@ -115,11 +119,14 @@ const A = 0, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
 const checks = {
   shapes: async () => {
-    await open(); await ready(); const bad = [];
+    await open(); await ready(); const bad = [], type = {};
     for (const [name, go] of Object.entries(PAGES)) {
       await size(1440, 810); await go();
       for (const scale of SCALES) for (const [width, height] of SIZES) {
         await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(60);
+        // The words grow as much as the player asked, in every window.
+        const at = type[`${width}x${height}`] ??= {}; at[scale] ??= await page.eval(`parseFloat(getComputedStyle(document.querySelector('.bl-small')).fontSize)`);
+        if (scale > 1 && at[1] && !at.told && at[scale] / at[1] < scale - .01) { at.told = true; bad.push(`type ${scale} at ${width}x${height}: small words are ${at[scale]} px, ${at[1]} px at type 1`); }
         await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
         await picture(`${name}-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
         const { film, faults } = await page.eval(`(${faultsOf})()`);

@@ -3,7 +3,7 @@ import { practiceSwell } from '../../game/physicalSettings';
 import { el } from '../dom';
 import { labelSound } from '../MainMenu';
 import { needsGame } from '../gameWay';
-import { formatSurfRange, surfName, type SurfWords } from '../surfHeight';
+import { formatSurfRange, hawaiianFeet, surfName, type SurfWords } from '../surfHeight';
 import { surfModel, type SurfChoice, type SurfModelOptions } from '../SurfScreen';
 import { t } from '../strings';
 import { choices, redraw, small, word } from './parts';
@@ -23,11 +23,12 @@ export interface WavePage {
   turn(): void;
 }
 
-/** What a size of this break's surf is: its height, the name for that height, and the seconds from one wave to the next (the pool's machine has one time for all, said in its words). */
+/** What a size of this break's surf is: its height (that it is a Hawaiian one stands over the column), the name for that height, and the seconds from one wave to the next (the pool's machine has one time for all, said in its words). */
 export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words: SurfWords): { height: string; name: string; seconds?: number } {
   const { typical, sets } = surfForecastFor(spot, size, conditions.waves);
+  const range = words.scale === 'hawaiian' ? hawaiianFeet(typical, sets) : formatSurfRange(typical, sets, words.units, words.scale);
   // The same height twice, as rounded, is one height.
-  const height = formatSurfRange(typical, sets, words.units, words.scale).replace(/^([\d.]+)–\1 /, '$1 ');
+  const height = range.replace(/^([\d.]+)–\1 /, '$1 ');
   return { height, name: surfName(typical, words.surferHeight), ...(spot === 'canyon' ? { seconds: (size === 'practice' ? practiceSwell(spot) : SWELLS[size]).peakPeriod } : {}) };
 }
 
@@ -46,9 +47,9 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
     handlers.change({ ...choice, conditions: { ...choice.conditions } });
   };
   const sizes = (row: ReturnType<typeof surfModel>['rows'][number]) => {
-    const canyon = choice.spot === 'canyon';
+    const canyon = choice.spot === 'canyon', height = words().scale === 'hawaiian' ? t('surf.hawaiianHeight') : canyon ? t('surf.height') : '';
     return el('div', { class: 'bl-sizes', attrs: { role: 'group', 'aria-label': t(row.label) } },
-      el('div', { class: 'bl-sizes-head', attrs: { 'aria-hidden': 'true' } }, el('span', { text: t(row.label) }), el('span', { text: canyon ? t('surf.height') : '' }), el('span'), el('span', { text: canyon ? t('surf.between') : '' })),
+      el('div', { class: 'bl-sizes-head', attrs: { 'aria-hidden': 'true' } }, el('span', { text: t(row.label) }), el('span', { text: height }), el('span'), el('span', { text: canyon ? t('surf.between') : '' })),
       ...row.options.map((option) => {
         const surf = surfOf(choice, option.value as SwellSize, words()), label = t(option.label);
         return el('button', {
