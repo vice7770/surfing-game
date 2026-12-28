@@ -36,6 +36,7 @@ Who updates and how:
 - **The coordinator** checks each concerned doc at review, applies the edits on `claude/ride-everything`, and republishes any published page from that file. It notes the update in the round's consult-log entry.
 - **A change behind an off-by-default switch** is described as a switch. The main description changes when Vicente accepts the change.
 - **A new doc of this kind** is added to the table when it is made.
+- **Their home is `claude/ride-everything`.** `main` gets a copy of them with every version of the game (the owner, 2026-12-28: "merge all to main"). Change them on their home branch, never on `main` alone.
 
 | Doc | What it describes | Update it when |
 | --- | --- | --- |
