@@ -1,39 +1,33 @@
 # Where the style and the quick start stand
 
-*By the coordinator on the M1, 28 December 2026, 14:50 UTC.*
+*By the coordinator on the M1, 28 December 2026, 17:00 UTC.*
 
 ## What the owner wants
 
-A "grand tourism type for surfing": chill beach music, films while one moves through the menus, buttons of its own. And a main menu that is there at once, whose buttons wake when the game is ready. Every word of theirs stands in [decisions.md](decisions.md).
+A "grand tourism type for surfing": chill beach music, films while one moves through the menus, buttons of its own. And a main menu that is there at once, whose buttons wake when the game is ready. Every word of theirs stands in [decisions.md](decisions.md); read it first.
 
-**Decided:** look B, the surf magazine, is the base, and round 2 "looks great, exactly images of the game in a relaxed setting". Its two typefaces are in the project. Codex reviews every round before the owner sees it, and may build small pieces.
-**Asked, not answered:** is the paper always white, or does it take the light of the hour? The real menus take the light; `data-paper="white"` on `#app` in `index.html` makes it always white.
+**Decided:** look B, the surf magazine; round 2 "looks great, exactly images of the game in a relaxed setting"; six songs; Codex reviews every round before the owner sees it, and may build pieces; no new work on Multiplayer for now; **everything that is built goes into one branch, `claude/new-menus`, and that branch goes to `main`.**
+**Asked, not answered:** is the paper always white, or does it take the light of the hour? The menus take the light; `data-paper="white"` on `#app` in `index.html` makes it always white.
 
 ## Where things stand
 
-| What | Branch | State |
-|---|---|---|
-| The record, the guide, the kit, round 2 to click through | `claude/style` | done |
-| The menu at once, the ride made ready behind it | `claude/app-shell` | done; the eight faults Codex found are repaired, 21 starts and failures hold in a real browser; the rest of the big test suite still runs |
-| The real menus in look B | `claude/magazine-menus` | main menu, both breaks and "Your surfer" are there; settings and the loading page are being built |
-| The pages after that | `claude/magazine-menus` | [the order for round 3](orders/round-3.md) is written |
-| A music player for the menus | `claude/menu-music` | done by Codex, heard in a real browser with two test tones; the list of songs is empty |
-| The server sends its files packed and only when they changed | `claude/server-files` | done by Codex; a first visit loads 6.8 MB in place of 12.6 (one try) |
-| The films | `claude/menu-films` | asked of the M4 Pro; [the order](films/README.md) |
+In `claude/new-menus`, switched on by the word `menuLook=magazine` in the list `breakline-switches` of `index.html` (without the word the old look comes back):
 
-Nothing of this is in the owner's game. It goes there only at their word, and the M4 Pro joins it.
+| What | Where it is described |
+|---|---|
+| The menu that is there at once, and the ride made ready behind it | [the order](../superpowers/specs/2026-12-28-app-shell.md) |
+| Main menu, both breaks, Your surfer, Settings with Credits, Logbook, Multiplayer, Make a room, the film on the way to a ride, the page that rests | [the menus' page](../magazine-menus/README.md) |
+| Six songs and their player | [music.md](music.md) |
+| The game's server sends its files packed, and only when they changed; a first visit loads 6.8 MB in place of 12.6 (one try) | `server/staticFiles.ts` |
+| This record: the guide, the kit, two rounds of concepts to click through | [README.md](README.md) |
 
-## What comes next
-
-1. The owner tries the real menus early, with the pages that are there.
-2. The songs: nothing is downloaded without the owner's yes.
-3. Settings and the loading page; then the style keeper and Codex look at the pictures.
-4. Round 3.
+Not there yet: the pause, the words over the ride, Surf School with its lesson card, the Wave Lab ([the order for round 3](orders/round-3.md)). They keep the old look, whole, until they come; they are built on `claude/magazine-menus` and follow the same way. The films for the menus are [ordered](films/README.md) from the M4 Pro; until they come, three short ones from round 2 run.
 
 ## Questions kept for the owner, one at a time
 
 - Dawn and sunset at the Canyon look like midday, because the big-wave light is on at every hour. Shall it follow the hour?
-- Which songs? [music.md](music.md) has 14 with a clean licence. Bon Chic, from the owner's own examples, can be asked; the owner would send that message.
+- Where "Connect Steam Controller" stands: in Settings, and on the main menu only while a known one is not connected?
+- Bon Chic, from the owner's own examples, can be asked for a licence; the owner would send that message.
 - Three drafts of the name [as a mark](concepts/round-2/11-the-name.jpg).
 
 ## Good to know

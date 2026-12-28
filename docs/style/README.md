@@ -52,9 +52,9 @@ A test for every screen: *would you leave it on while you make coffee?*
 19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back.
 20. The light may follow the time of day: dawn, midday, sunset. *Today the Canyon wears its big-wave light at every hour, so dawn and sunset look like midday there. This rule needs the owner's yes to change that.*
 
-**Music** (tracks in [music.md](music.md): proposed, the owner listens and chooses)
+**Music** (six songs are in the menus since 28 December 2026, **decided**: "download them yes"; all about them in [music.md](music.md))
 
-21. 14 tracks may be used. *Day:* bossa nova and lo-fi with ukulele. *Evening:* lo-fi and calm jazz. So the music can follow the light.
+21. The music follows the light. *Day:* bossa nova and easy lo-fi. *Evening:* slow lo-fi and calm jazz. Two songs fit any hour. Eight more tracks with a clean licence wait in the list.
 22. When the sound is on, the screen says what plays and who made it. A Credits page names every maker and licence: most of the licences ask for it.
 23. The game starts with the sound off while it is a test version (**decided**). So "Sound off" is the first thing the song's place says.
 24. "Soft Sunday" can't be licensed: we take its mood, not the track. Bon Chic can be asked; that is the owner's step.
@@ -75,7 +75,7 @@ First second ─ the menu is there, the buttons get ready
      │              └─ Your surfer (its own page, like a garage)
      ├── Surf School   the driving licences: one move at a time
      ├── Logbook       the museum: your bests and rides
-     ├── Multiplayer   later: meet at the beach bar
+     ├── Multiplayer   a room by link or code; later: meet at the beach bar
      └── small words, always in one corner: Wave Lab (a tool), sound, Settings, fullscreen, Credits
 ```
 
@@ -86,7 +86,7 @@ First second ─ the menu is there, the buttons get ready
 
 ## Later rounds
 
-- Surf School, the Logbook with the page of one ride, Multiplayer.
+- Surf School, the Wave Lab, the Logbook's page of one ride. Multiplayer later, by the owner's word.
 - The ride itself: hints and pause. What stands over the running game stands on plain paper (**decided**: "Yes, plain").
 - Moving pictures of the surfer's outfits, in place of long names.
 - The sounds of the buttons.
