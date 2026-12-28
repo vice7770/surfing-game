@@ -21,10 +21,10 @@ may be 0.85. A cell where the old limit (friction number 0.2) allows more keeps 
 
 **Your sum holds.** On small patches of the real solver, all white, the shortest ripple begins to grow within 7 % of (1 - Courant x - Courant z) / 2, up to 7 % *below* it (9 states of the water). Your 0.9 would have left 6 % to spare; I took 0.85. With the rule as it is built, the friction can be at least 1.2 times what it lets through before a ripple grows (5 states of the water x 9 patterns of cells with and without the dispersive terms; one more state, Froude 1, is of no use as a test: with the terms on a ripple grows there with no friction at all, today as well).
 
-**The worst cells all have the dispersive terms on, and bear some ten times more** (friction number about 3.5 in place of 0.3 on the same patches). They stand in two places:
+**The very worst cells have the dispersive terms on, and bear some ten times more** (friction number about 3.5 in place of 0.3 on the same patches). **But not all of the worst do.** They stand in two places:
 
-- the row beside the tank's seaward wall (friction 0.27 to 0.29), while a trough's water streams away from it: 81 of the 211 seconds in the table's first line
-- white water more than 5.5 m deep (0.20 to 0.23): 133 of the 211 seconds. A few cells there, with 0.227 at the most, stand beside one without the terms. That is why I didn't make the rule hang on them.
+- the row beside the tank's seaward wall (friction 0.27 to 0.29, all with the terms), while a trough's water streams away from it: 81 of the 211 seconds in the table's first line
+- white water more than 5.5 m deep (0.20 to 0.23): 133 of the 211 seconds. Some of the worst there, up to 0.23, have no terms or stand beside a cell without. That is why I didn't make the rule hang on them.
 
 A finer rule that looks up which cells have the terms is in 7822a0ab3. On three Big waves (900 s) it gave the same water to the last digit and cost ten times as much, so I took it out again. It would help on High (below).
 
@@ -43,7 +43,7 @@ Steps of the sea with nobody in the water, on the card, 60 a second.
 | Small, Practice | 10 + 10 | 6000 s | 0 | 0 |
 | Wave Pool, Training: big, medium, small | 2 each | 1800 s | 0 | 0 |
 
-So it happens in Big waves only. In the calm mid-tide seas you measure, Medium and Low take no step in two parts any more. The 555 that are left are white water 7 to 8 m deep, where the friction number reaches 0.29 to 0.34 and the sum 0.92 to 1.02. In the stability rides' wave the cells there have the dispersive terms on, so the finer rule (7822a0ab3, 0.8 there) would let them through; in the onshore wave some have none, and two parts are right. A plain 0.3 in place of 0.2 would leave none in the first line's 12 waves either, but nothing in it knows the water's speed: at 7 m/s, the fastest I saw, in 8 m of water the sum would be 1.01, where a ripple may grow.
+So it happens in Big waves only. In the calm mid-tide seas you measure, Medium and Low take no step in two parts any more. The 555 that are left are white water 7 to 8 m deep, where the friction number reaches 0.29 to 0.34 and the sum 0.92 to 1.02. In the stability rides' wave the cells there have the dispersive terms on, so the finer rule (7822a0ab3, 0.8 there) would let them through; in the onshore wave some have none or stand beside one without, and two parts are right. A plain 0.3 in place of 0.2 would leave none in the first line's 12 waves either, but nothing in it knows the water's speed: at 7 m/s, the fastest I saw, in 8 m of water the sum would be 1.01, where a ripple may grow.
 
 ## Is it the same wave?
 
@@ -89,9 +89,16 @@ None: no cell went bad (NaN, negative or endless) in any sea of the table, with 
 
 A regression is as in CLAUDE.md: held and now falls (4: sea 1 wave 9 Snap left; sea 3 wave 6 and wave 7 Compress right, wave 13 Snap left), a balance fall 0.25 s or more sooner (9, six of them on sea 1's wave 13, whose rider stands up 0.1 s later), or the lowest reserve down by more than 0.10 (2). "The other way round" is the same with before and now changed over.
 
-So by the rule there are 15 regressions. A sea that differs by some centimetres turns single rides either way; whether the 4 lost holds are more than that, the measure below says.
+So by the rule there are 15 regressions. A sea that differs by some centimetres turns single rides either way; the measure below is for that.
 
-*Still running: sea 3 with today's rule and every step in two parts, as a measure of how many verdicts turn by chance.*
+**How many verdicts turn by chance:** sea 3 once more with today's rule and every step in two parts (`SEA_TOUCH=two`), against the same baseline.
+
+| Sea 3, 63 rides | Regressions | The other way round | Held 5 s, before / now | Holds lost |
+| --- | --- | --- | --- | --- |
+| The switch | 5 | 5 | 36 / 33 | 3 |
+| Always two | 6 | 10 | 36 / 35 | 1 |
+
+So a harmless change turns as many verdicts as the switch does: regressions like these don't show that the sea has become a worse one. The switch lost more holds, 3 against 1; that is too few to call it chance or cause. I stopped here, as you asked: this measure stands on 63 of the 171 rides, a third, not half; seas 1 and 2 weren't ridden with *always two*.
 
 ## Tests
 
@@ -102,6 +109,7 @@ So by the rule there are 15 regressions. A sea that differs by some centimetres 
 
 ## Open
 
+- The 4 holds lost with the switch (above): judged by the owner's own rides, or by more seas.
 - In the real game: you ride it in the browser. I measured no frames.
 - High in seas like the two with steps left: the finer rule is the next step, if High should need it.
 - With one part instead of two the tank's edge zone pulls the sea once a step, not twice. I take that for the difference at the tank's sides, but haven't measured it apart. Today the pull changes with every doubled step; with the switch it stays the same.
