@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:34:39+00:00',
+  updated: '2026-12-28T16:49:54+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,9 +20,9 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'you', agents: 3,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word: "I like the direction, finish you work". Two versions are built at the same time from the same calculated direction, speed and amount of water. Version 1, the white wall: you saw its first white beside your calm clip on 28 December and said "Not yet". Being changed now: a rough, soft body with the wave’s own foam textures in place of a smooth one like a sail; the upper half torn into a net with holes and threads; fine splinters in place of round drops; a wide soft burst off the back of the board in place of one sharp point. Version 2, your idea: the same wall made of the wave’s own foam pieces. A third agent builds the wave’s own water, which swells beside the board.',
-      next: 'A new picture beside your calm clip, this time checked at the same size before you get it, then both versions side by side. When the look is right, the version to play opens with the new spray on. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
-      need: 'Look at the marked picture in our chat (your clip beside ours, five numbers) and say whether these are the differences you mean.',
+      now: 'First in line at your word: "I like the direction, finish you work". Two versions from the same calculated water. Version 1, the white wall, now has a rough body, a torn net and fine splinters. Version 2, your idea, is made of the wave’s own foam and has its first look. You said "much better", but the spray grows only upward, not sideways. You are right: our water left at 4.9 metres a second up and only 1.3 sideways. Since 16:50 UTC both get a real fan in three directions: along the board’s tilted bottom, opening up, outward and along the edge. A third agent’s part, the wave’s own water that swells beside the board, passes in pictures.',
+      next: 'The next picture shows both versions with the sideways spread beside your calm clip. When the look is right, the version to play opens with the new spray on. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
+      need: 'Look at the picture with both versions in our chat and say which of the two you like better so far.',
       crew: [
         { does: 'Builds version 1, the white wall: streaks, holes and drops', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds version 2, the same wall from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
