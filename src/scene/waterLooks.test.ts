@@ -8,6 +8,7 @@ import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { churnTexture } from './water/churnTexture';
 import { rippleStrength, rippleTexture } from './water/rippleTexture';
 import { RICH_BASE_ROUGHNESS } from './water/specular';
+import { waterMood } from './water/waterMood';
 import { DEFAULT_WATER_CHOP } from './waterChop';
 import { CLASSIC_FOAM, WATER_BODY_GAIN, waterBodyFragment } from './waterOptics';
 import { PLUME_DENSITY, RICH_REFLECTION, RICH_WATER, plumeReach, plumeWhiteness } from './water/richWaterGlsl';
@@ -300,6 +301,22 @@ describe('Classic water parity', () => {
       expect(uniforms.waterBodyGain.value).toBe(RICH_WATER.bodyGain);
       water.setLook('classic');
       expect(uniforms.waterBodyGain.value).toBe(WATER_BODY_GAIN);
+    }
+  });
+
+  it('turns a normal tipped past the eye back to it in the Rich water too: the pool’s violet deep stood in dashes along every crest', () => {
+    const water = new WaterSurface({ ...source, cubic: true });
+    water.setLook('rich');
+    const program = () => compiled(water.mesh.material).fragment;
+    const cure = 'if ( faceDirection > 0.0 && waterViewCos <= 0.0 ) {';
+    expect(program().split(cure)).toHaveLength(2);
+    // The big-wave light brings its own, and its program stays as it was.
+    const { on } = waterMood;
+    try {
+      waterMood.on = true;
+      expect(program()).not.toContain(cure);
+    } finally {
+      waterMood.on = on;
     }
   });
 
