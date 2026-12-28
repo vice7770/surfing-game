@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T15:13:49+00:00',
+  updated: '2026-12-28T15:34:16+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,15 +20,15 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your answers of 28 December set it: the amount of water stays ("Yes, this much"), the water has to come out of the wave, a mass of it pushed away by the sharp, fast board, and the pictures of the second turn at 15:04 UTC are "not correct". Beside your clip the faults are plain. There it is one closed white sheet that starts at the tail and curves up behind the surfer. Ours was hundreds of loose strokes bursting from one spot, with green water in the air and water in front of the board. So the strokes go. Being built since 15:11 UTC: the same water as one closed sheet that stands on the path of the cutting edge, first only its shape, in plain white.',
-      next: 'Pictures of the plain sheet beside your clip. Then its look: white, streaked, torn into single drops only where it gets thin. Then the wave itself, which swells beside the board and keeps a hollow. Then a film, the other hard turns and the price, and the question whether it goes into your game.',
+      now: 'Being built from your two clips of 28 December, 15:30 UTC. First the calm one, the slow turn back on a small wave, with "a constant spray from the outside fin": the water leaves in one place at the tail, all through the turn, and draws one closed white wall along the board’s path. Only its top tears into drops, and the oldest end comes down first. The first plain sheet, tried on the sharp turn, folded like crumpled cloth, because a sharp turn swings the throw round too fast. So the spray is built on a calm turn of ours first, as a bare white shape. The amount of water stays ("Yes, this much").',
+      next: 'Pictures of the bare shape beside your calm clip. Then its look: white, streaked, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. Then the wave itself, which swells beside the board and keeps a hollow. Then a film and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out, and read the way the sensors on real boards are read (the first numbers here were not): the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. The turn back to the white water stays at half of the real one or less.',
-      next: 'The quick moves and both starts are joined in one version for you to try; its tests run since 15:13 UTC on 28 December. At the same time: what holds the turn back. The pace at which the game moves the lean over, my first guess, is not it.',
+      next: 'The quick moves and both starts are joined in one version for you to try. Its full test suite has passed; the long sea test runs since 15:33 UTC on 28 December. You need the controller to feel the quick moves: the keyboard is too slow for them. At the same time: what holds the turn back. The pace at which the game moves the lean over, my first guess, is not it; a rule on how tight a turn may be is being tested.',
       crew: [
         { does: 'Finishes the quick moves and rides them once more', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
