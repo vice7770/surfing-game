@@ -813,6 +813,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
+    ...lyingSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2254,6 +2255,14 @@ export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
 }
 
 /**
+ * The `?lying=body` dev switch (`SurfZoneConfig.lying`; `docs/research/stability/lying-body/DESIGN.md`): while the surfer lies, gets up or lies down again their body is their own, held to the
+ * board by hands, flesh and legs that give, and nothing is put in its place. Only the one value, as written; anything else, the stiff body as it ships. Nothing on the default rider.
+ */
+export function lyingSwitch(search?: string): { lying?: 'body' } {
+  return devParam('lying', search) === 'body' ? { lying: 'body' } : {};
+}
+
+/**
  * The `?railWet=on` dev switch (`SurfZoneConfig.railWet`; `docs/research/stability/wet-rail/BRIEF.md`, and step 3.8m on `claude/rail-wet`): while a surfer stands on it, the water
  * climbs the tilted bottom of the board as it does a real wedge's (`hullForces`' `RAIL_WET`), so the board rights itself less. The balance's own picture of the water keeps what it has.
  * Only the one value, as written; anything else, the board as it ships.
@@ -3287,6 +3296,7 @@ export class PhysicalMode {
       this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
       this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
       this.riderState.phaseBegan = RIG_SWITCHES.bodyMoves === 'clips' && status.ride?.phase === this.riderState.phase ? status.ride.phaseBegan ?? Number.NaN : Number.NaN;
+      this.riderState.ownRise = RIG_SWITCHES.bodyMoves === 'clips' ? status.ride?.ownRise : undefined;
       Object.assign(this.riderState.stroke, status.ride?.stroke ?? NO_STROKE);
       Object.assign(this.riderState.white, status.ride?.white ?? NO_WHITE);
       this.riderState.swim.holding = this.holds.update({

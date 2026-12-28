@@ -39,5 +39,7 @@ export const LYING: readonly Script[] = [
   { name: 'lie-rest', at: { x: 0, z: 20, heading: 0 }, input: () => ({}) },
   { name: 'lie-paddle-out', at: { x: 0, z: 25, heading: Math.PI }, input: (t) => ({ paddle: true, sprint: between(t, 6, 10) }) },
   { name: 'lie-steer', at: { x: 0, z: 15, heading: 0 }, input: (t) => ({ paddle: true, steer: between(t, 2, 5) ? 1 : between(t, 5, 8) ? -1 : 0 }) },
+  // Side-on to the white water: rolled off while lying.
+  { name: 'lie-across', at: { x: 0, z: 20, heading: Math.PI / 2 }, input: () => ({}) },
   { name: 'lie-duck', at: { x: 0, z: 25, heading: Math.PI }, input: (t) => (between(t, 4, 6.5) ? { duckDive: 1 } : { paddle: true }) },
 ];

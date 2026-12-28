@@ -335,6 +335,24 @@ describe('SurfZoneRunner with a rider', () => {
     expect(runner.status().ride!.cue).toBe(false);
   });
 
+  // `?lying=body`: what the page draws the way up from crosses from the worker as a copy, in the status alone; without the switch there is none.
+  it('sends the way up of a surfer with a body of their own to the page, and nothing without one', () => {
+    for (const lying of ['body', undefined] as const) {
+      const runner = new SurfZoneRunner({ ...calm, rider: 'new', waterPicture: 'face', legPace: 'feet', standRise: 'path', ...(lying ? { lying } : {}) } as SurfZoneConfig, { rider: true });
+      runner.advance(30, idle);
+      expect(structuredClone(runner.status()).ride!.ownRise).toBeUndefined();
+      runner.advance(1, { ...idle, popUp: true });
+      runner.advance(12, idle);
+      const { ride, seaTime } = structuredClone({ ride: runner.status().ride!, seaTime: runner.simulation.seaTime });
+      expect(ride.phase).toBe('push');
+      if (!lying) { expect(ride.ownRise).toBeUndefined(); continue; }
+      expect(ride.ownRise!.began).toBeGreaterThan(seaTime - 0.25);
+      expect(ride.ownRise!.began).toBeLessThan(seaTime);
+      expect(ride.ownRise!.left).toBeNaN();
+      expect([...ride.ownRise!.leftFoot, ...ride.ownRise!.rightFoot, ride.ownRise!.hands].every(Number.isFinite)).toBe(true);
+    }
+  });
+
   // Step 3.5u (`?cueLater=on`): the status's cue (the HUD's) waits until the board moves CUE_LATER_SPEED through the
   // water; the snapshot's cue bit (the drawn body's) stays on the shipped rule.
   it('holds the status\'s cue back until the board can carry a stand with `cueLater`, and leaves the snapshot\'s bit', () => {

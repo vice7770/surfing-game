@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
-import { LIP_HIT_STRIDE, LIP_STRIDE, STROKE_HIT_STRIDE, SURF_ZONE_STEP, type SurfZoneRunner } from '../wave/SurfZoneRunner';
+import { LIP_HIT_STRIDE, LIP_STRIDE, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE, SURF_ZONE_STEP, type SurfZoneRunner } from '../wave/SurfZoneRunner';
 import { SPRAY_STRIDE } from '../wave/SprayCloud';
 import { FRONT_STRIDE } from '../wave/barrel/frontRecords';
 import { TUBE_STRIDE } from '../wave/tubeTable';
@@ -8,7 +8,7 @@ import { CURL_STRIDE } from '../wave/SpillingCurl';
 import { decompress, encodeSurfZoneState } from '../wave/surfZoneState';
 import { LocalSurfZone, type SurfZoneSnapshot } from './SurfZoneHost';
 import { SurfZoneWorkerCore, type SurfZoneRequest, type SurfZoneReply } from './SurfZoneWorkerCore';
-import { MAX_QUEUED_STEPS, WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
+import { MAX_QUEUED_STEPS, SOUND_KEPT, WorkerSurfZone, type WorkerPort, type WorkerSurfZoneOptions } from './WorkerSurfZone';
 
 const config: SurfZoneConfig = {
   spot: 'canyon', seed: 4, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
@@ -665,5 +665,157 @@ describe('step 3.9o: the front pump\'s press on its way to the ride', () => {
     steps.mockClear();
     await core.handle({ type: 'advance', steps: 2, buffers, input: idle });
     expect(steps.mock.calls.map(([, , request]) => 'frontPump' in request)).toEqual([false, false]);
+  });
+});
+
+// At a limit of 30 pictures the worker sends two snapshots between two of them (2026-12-27).
+describe('the sounds of a snapshot that is replaced before it was heard', () => {
+  type Sounds = { landings?: number[]; strokes?: number[]; knock?: number };
+  type Queue = { add(x: number, z: number, amount: number, peak?: number, largest?: number): void };
+
+  /** A sea whose sounds the test makes: each landing and stroke has its number for its x and its amount. */
+  const sea = async (options: WorkerSurfZoneOptions = {}) => {
+    const port = new ControlledPort();
+    const host = new WorkerSurfZone(config, port, { rider: true }, options);
+    port.deliverReady();
+    await host.ready;
+    const { runner } = (port as unknown as { core: { runner: { lipHits: Queue; strokeHits: Queue; knock: number } } }).core;
+    let clock = host.snapshot.status.seaTime;
+    host.soundsHeard();
+    return {
+      host,
+      /** The worker's next snapshot, with these sounds in it. */
+      answer({ landings = [], strokes = [], knock = 0 }: Sounds = {}): void {
+        if (host.outstandingSteps === 0) host.advance(1);
+        landings.forEach((n) => runner.lipHits.add(n, -50, n, 5, 2 * n));
+        strokes.forEach((n) => runner.strokeHits.add(n, -80, n));
+        runner.knock = knock;
+        port.completeAdvance();
+      },
+      /** What a picture hears, as the page's `soundFrame`: a snapshot's sounds once, on the first picture that shows it. */
+      picture(): Required<Sounds> {
+        const { status, lipHits, lipHitCount, strokeHits, strokeHitCount } = host.snapshot;
+        const fresh = status.seaTime !== clock;
+        clock = status.seaTime;
+        host.soundsHeard();
+        if (!fresh) return { landings: [], strokes: [], knock: 0 };
+        return {
+          landings: Array.from({ length: lipHitCount }, (_, i) => lipHits[i * LIP_HIT_STRIDE + 2]),
+          strokes: Array.from({ length: strokeHitCount }, (_, i) => strokeHits[i * STROKE_HIT_STRIDE + 2]),
+          knock: status.ride?.knock ?? 0,
+        };
+      },
+    };
+  };
+
+  it('are heard with the next one, in their order, and once', async () => {
+    const { host, answer, picture } = await sea();
+    answer({ landings: [1, 2], strokes: [1] });
+    answer({ landings: [3], strokes: [2, 3] });
+    expect(Array.from(host.snapshot.lipHits.subarray(0, 3 * LIP_HIT_STRIDE))).toEqual([1, -50, 1, 5, 2, 2, -50, 2, 5, 4, 3, -50, 3, 5, 6]);
+    expect(Array.from(host.snapshot.strokeHits.subarray(0, 3 * STROKE_HIT_STRIDE))).toEqual([1, -80, 1, 0, 2, -80, 2, 0, 3, -80, 3, 0]);
+    expect(picture()).toEqual({ landings: [1, 2, 3], strokes: [1, 2, 3], knock: 0 });
+    // No answer between two pictures.
+    expect(picture()).toEqual({ landings: [], strokes: [], knock: 0 });
+    answer({ strokes: [4] });
+    answer();
+    answer({ landings: [4], strokes: [5] });
+    expect(picture()).toEqual({ landings: [4], strokes: [4, 5], knock: 0 });
+    answer();
+    expect(picture()).toEqual({ landings: [], strokes: [], knock: 0 });
+    host.dispose();
+  });
+
+  it('are its own alone where each snapshot has its picture', async () => {
+    const { host, answer, picture } = await sea();
+    for (let n = 1; n <= 4; n += 1) {
+      answer({ landings: [n], strokes: [n], knock: 10 - n });
+      expect(picture()).toEqual({ landings: [n], strokes: [n], knock: 10 - n });
+    }
+    host.dispose();
+  });
+
+  it('bring the hardest knock along, once', async () => {
+    const { host, answer, picture } = await sea();
+    answer({ knock: 30 });
+    answer({ knock: 12 });
+    answer();
+    expect(picture().knock).toBe(30);
+    answer({ knock: 9 });
+    answer({ knock: 40 });
+    expect(picture().knock).toBe(40);
+    answer();
+    expect(picture().knock).toBe(0);
+    host.dispose();
+  });
+
+  it('change nothing else in the next one', async () => {
+    const unheard = await sea(), heard = await sea();
+    for (let n = 1; n <= 3; n += 1) {
+      unheard.answer({ landings: [n], strokes: [n] });
+      heard.answer({ landings: [n], strokes: [n] });
+      heard.picture();
+    }
+    expect(unheard.host.snapshot.lipHitCount).toBe(3);
+    expect(heard.host.snapshot.lipHitCount).toBe(1);
+    expect(shown(unheard.host.snapshot)).toEqual(shown(heard.host.snapshot));
+    unheard.host.dispose();
+    heard.host.dispose();
+  });
+
+  it('do not come in a burst after a standstill: the last 0.15 s of the sea are heard', async () => {
+    const { host, answer, picture } = await sea();
+    const times: number[] = [];
+    for (let n = 1; n <= 30; n += 1) {
+      answer({ landings: [n], strokes: [n], knock: n === 1 ? 50 : 10 });
+      times[n] = host.snapshot.status.seaTime;
+    }
+    const last = Array.from({ length: 30 }, (_, i) => i + 1).filter((n) => times[30] - times[n] <= SOUND_KEPT);
+    expect(last.length).toBeGreaterThanOrEqual(9);
+    expect(last.length).toBeLessThanOrEqual(10);
+    expect(picture()).toEqual({ landings: last, strokes: last, knock: 10 });
+    host.dispose();
+  });
+
+  it('are not taken over into a sea put in the place of the one they come from', async () => {
+    const { host, answer, picture } = await sea();
+    const start = encodeSurfZoneState(new LocalSurfZone(config).runner.simulation.exportState());
+    for (let n = 0; n < 5; n += 1) answer();
+    picture();
+    answer({ landings: [1], strokes: [1], knock: 20 });
+    host.restore(start);
+    await settle();
+    answer({ landings: [2], strokes: [2] });
+    expect(picture()).toEqual({ landings: [2], strokes: [2], knock: 0 });
+    host.dispose();
+  });
+
+  it('keep all their water in a full list, as the worker keeps it over several steps', async () => {
+    const { host, answer, picture } = await sea();
+    const full = Array.from({ length: SOUND_EVENT_CAPACITY }, (_, i) => i + 1);
+    answer({ landings: full, strokes: full.slice(0, 40) });
+    answer({ landings: full.slice(0, 10), strokes: full.slice(0, 40) });
+    const { landings, strokes } = picture();
+    expect(landings).toEqual(full.map((n) => (n <= 10 ? 2 * n : n)));
+    expect(strokes).toHaveLength(SOUND_EVENT_CAPACITY);
+    expect(strokes.reduce((sum, n) => sum + n, 0)).toBe(2 * 820);
+    host.dispose();
+  });
+
+  it('go on in a room too, where a snapshot stands for several steps', async () => {
+    const { host, answer, picture } = await sea({ maxQueuedSteps: 90 });
+    host.advance(1);
+    host.advance(4);
+    answer({ strokes: [1], knock: 20 });
+    answer({ strokes: [2], knock: 9 });
+    expect(host.outstandingSteps).toBe(0);
+    expect(picture()).toEqual({ landings: [], strokes: [1, 2], knock: 20 });
+    // Caught up with the room's clock after a standstill.
+    host.advance(1);
+    host.advance(30);
+    answer({ strokes: [3], knock: 20 });
+    answer({ strokes: [4], knock: 9 });
+    expect(picture()).toEqual({ landings: [], strokes: [4], knock: 9 });
+    host.dispose();
   });
 });

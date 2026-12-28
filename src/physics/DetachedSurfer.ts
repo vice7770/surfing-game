@@ -37,6 +37,8 @@ export interface AttachedRiderState {
   parts?: ArrayLike<number>;
   /** How each of the `parts` moves, world, m/s: absent, they move as one body. */
   rates?: ArrayLike<number>;
+  /** The `rates` are the speeds of a body of its own that lay or was getting up (`lying: 'body'`): the parts go on at them as they are, and one that lies in the board comes out of it gently. */
+  ownRates?: boolean;
 }
 
 export interface SwimInput {
@@ -278,6 +280,8 @@ function distanceAt(first: number, second: number, cos: number): number {
  * its momentum (the joints' corrections are axial and mass-weighted) and moves no faster than its own motion carries it.
  */
 const SHAPE_TIME = 0.25;
+/** `lying: 'body'`: a part that lies in the board's box (the lower legs, over the tail) comes out of it at this speed, m/s, instead of being placed outside. */
+const PUSHED_OUT = 0.5;
 
 /**
  * With muscles (`?fallBody=muscles`): a limb's point is as far from its root as the joint between is bent, within these, m; the muscles bend it. The trunk and the neck
@@ -388,6 +392,13 @@ export class DetachedSurfer implements DetachedRiderPose {
   private readonly lowSlack = new Float64Array(angleLimits.length);
   private readonly highSlack = new Float64Array(angleLimits.length);
   private shapeAge = Infinity;
+  /** How far the board may push a part that is still `inBoard` out of itself in one step, m (`PUSHED_OUT`). */
+  private pushedOut = 0;
+  /**
+   * The parts of a body that came with its parts' speeds (`lying: 'body'`) that have been in the board since then: pushed out softly. From the first step a part is out,
+   * the board is as firm for it as for any other: left soft, the deck shook a surfer who dives on it (its pitch changed by 3.4 rad/s a picture, 0.7 with the firm deck).
+   */
+  private readonly inBoard = new Uint8Array(SPECS.length);
 
   constructor(readonly bodyDensity = DEFAULT_BODY_DENSITY, readonly mass = totalMass) {
     if (!Number.isFinite(bodyDensity) || bodyDensity <= 0) throw new RangeError('body density must be finite and positive');
@@ -439,11 +450,13 @@ export class DetachedSurfer implements DetachedRiderPose {
       node.position.copy(attached.center).add(offset);
       spin.crossVectors(attached.angularVelocity, offset);
       node.velocity.copy(attached.velocity).add(spin);
+      if (parts && attached.rates && attached.ownRates) node.velocity.fromArray(attached.rates, index * 3);
       node.submersion = 0;
       node.grounded = false;
     }
-    if (parts && this.muscles && attached.rates) this.ownRates(attached.rates);
+    if (parts && this.muscles && attached.rates && !attached.ownRates) this.ownRates(attached.rates);
     this.startShape(parts !== undefined);
+    this.inBoard.fill(attached.ownRates === true ? 1 : 0);
     this.since = 0;
     this.waterAround.set(0, 0, 0);
     this.struck.fill(0);
@@ -620,6 +633,7 @@ export class DetachedSurfer implements DetachedRiderPose {
           penetration = node.radius + margins[axis];
         }
       } else {
+        this.inBoard[index] = 0;
         this.expandedHalf.set(half.x + node.radius, half.y + node.radius, half.z + node.radius);
         const hit = sweepExpandedBox(start, end, this.expandedHalf);
         if (!hit) continue;
@@ -639,8 +653,11 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (penetration > 0) {
         const inverseNode = 1 / node.mass;
         const inverseTotal = inverseNode + board.inverseMass;
-        node.position.addScaledVector(normal, penetration * inverseNode / inverseTotal);
-        board.position.addScaledVector(normal, -penetration * board.inverseMass / inverseTotal);
+        const soft = this.inBoard[index] === 1 && penetration > this.pushedOut;
+        const out = soft ? this.pushedOut : penetration;
+        if (!soft) this.inBoard[index] = 0;
+        node.position.addScaledVector(normal, out * inverseNode / inverseTotal);
+        board.position.addScaledVector(normal, -out * board.inverseMass / inverseTotal);
       }
       board.velocityAt(contactPoint, this.boardPointVelocity);
       const approach = this.boardRelativeVelocity.subVectors(node.velocity, this.boardPointVelocity)
@@ -741,6 +758,7 @@ export class DetachedSurfer implements DetachedRiderPose {
   step(dt: number, water: BodyWaterField, input: SwimInput = { stroke: false, steer: 0 }): void {
     if (!this.active) return;
     if (!(dt > 0 && dt <= 1 / 20)) throw new RangeError('expected a fixed step no larger than 1/20 s');
+    this.pushedOut = PUSHED_OUT * dt;
 
     let relativeSpeed = 0;
     let breaking = 0;

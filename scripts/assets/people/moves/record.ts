@@ -118,10 +118,12 @@ function step(r: Rider, t: number): void {
   const { position: p, orientation: q } = board, on = session.rider.attached;
   const holding = r.hold.update({ fallen: session.phase === 'fallen', asked: Boolean(input.popUp || input.reel), diving: false, status: { boardInReach: free }, chest, board: p, turn: q });
   const n = r.frames.length;
+  // A body of its own getting up (`?lying=body`).
+  const own = on ? session.rider.ownRiseAt(t) : undefined;
   r.frames.push({
     t: round(t), rider: [...rider].map((x) => round(x)), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((x) => round(x)),
     held: [round(input.steer), round(input.crouch ?? 0), round(input.compress ?? 0)], ...(input.snap ? { snap: 1 } : {}), ...(input.paddle && session.phase === 'prone' ? { paddle: input.sprint ? 2 : 1 } : {}),
-    ...(on ? { look: round(session.rider.flowLook), began: round(t - session.rider.inPhase), stroke: { ...session.rider.paddleStroke }, swing: round(frontPumpSwingNow(session.rider)) } : {}),
+    ...(on ? { look: round(session.rider.flowLook), began: round(t - session.rider.inPhase), stroke: { ...session.rider.paddleStroke }, swing: round(frontPumpSwingNow(session.rider)), ...(own ? { own } : {}) } : {}),
     touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))],
     ...(on && session.phase === 'prone' ? { white: whiteWaterAhead(water, p, board.velocity, point.set(Math.sin(session.heading), 0, Math.cos(session.heading)).clone(), sample, { time: Infinity, from: 0 }) } : {}),
     ...(holding ? { holding: 1 } : {}), ...(session.separation ? { cause: session.separation } : {}),
