@@ -23,7 +23,7 @@ export const QUICK_FOR = 0.8;
 export const QUICK_FADES = 0.3;
 /**
  * Up to this speed through the water, m/s, the deep lean and the legs' free rise hold in full, and from the second not at all: faster, the feet are at the edge of the sole before the lean is there, and legs that come up
- * freely only throw the surfer (three Big seas: the same pull, 33 of 48 held turns down in place of 41).
+ * freely mostly throw the surfer (three Big seas: the same pull, 39 of 48 held turns down in place of 41, and 25 of 96 surfers up a second after the stick is thrown over in place of 14).
  */
 export const QUICK_SPEED: readonly [number, number] = [10, 11.5];
 /** What the plan pays for being off the lean asked, against today's (`PLAN_LEAN` 0.5 to 0.35). */

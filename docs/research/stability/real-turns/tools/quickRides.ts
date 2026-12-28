@@ -34,7 +34,7 @@ class Thumb {
 interface Plan { name: string; mode: 'off' | 'on' | 'late'; time: number; turn?: { from: number; after: number; gap: number | null }; whole?: string; trims: boolean; ends: number }
 interface Ride { plan: Plan; session: RideSession; stick: Thumb; l2: Thumb; r2: Thumb; stand?: number; fell?: number; cause?: string; test?: string; trimmed: boolean; along: boolean; rows: number[][]; after: number; done: boolean; most: number; mostAt: number; mostLeg: number }
 const MODES: [string, Plan['mode']][] = [['off', 'off'], ['on', 'on'], ['late', 'late'],
-  // PARTS=1, for the cause of a fall: the deep lean alone, the free legs alone, and both with the legs held back by the speed as the lean is.
+  // PARTS=1, for the cause of a fall: the deep lean alone, the free legs alone, and both with the legs held back by the speed (its share is taken again on every tick, so a little over 10 m/s the free rise is soon over: harder than what was built).
   ...((E.PARTS ? [['lean', 'on'], ['legs', 'on'], ['legsv', 'on']] : []) as [string, Plan['mode']][])];
 function plans(turns: boolean): Plan[] {
   const list: Plan[] = [];
