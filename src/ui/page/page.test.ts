@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { MENU_FILMS, menuFilms } from '../../../menuFilms';
 import { BESIDE, DEV_TOOLS, devParam, gameSearch } from '../../devTools';
 import { CHOICE_KEY, lastChoice } from '../../game/lastChoice';
 import { SETTINGS_KEY, SettingsStore } from '../../game/Settings';
@@ -57,7 +58,7 @@ describe('the main menu in the page', () => {
     expect(readFileSync('src/ui/page/waves.webp').length).toBeLessThan(80_000);
     // The magazine's own stills, one of which it brings instead; that one waits in a template, where no browser fetches it.
     expect(page).toMatch(/<template>\s*<img id="still" src="\/src\/ui\/page\/waves\.webp"/);
-    for (const still of list('stills')) expect(statSync(`public/films/${still}.webp`).size, still).toBeLessThan(80_000);
+    for (const still of menuFilms().stills) expect(statSync(`public/films/${still}.webp`).size, still).toBeLessThan(80_000);
   });
 
   it('holds the same in the look of the magazine, awake but for the Wave Lab: a press is kept until the app is there', () => {
@@ -73,12 +74,14 @@ describe('the main menu in the page', () => {
   });
 });
 
-const list = (what: 'stills' | 'films') => page.match(new RegExp(`id="frame"[^>]* data-${what}="([^"]*)"`))![1].split(' ');
+/** The films as they were on 28 December 2026, and all six. The page must do with both, and with what is there now. */
+const FIRST = ['canyon-dawn.webp', ...['canyon-midday', 'canyon-sunset', 'pool-midday'].flatMap((name) => [`${name}.webp`, `${name}.mp4`])];
+const [now, first, all] = [menuFilms(), menuFilms((file) => FIRST.includes(file)), menuFilms(() => true)];
 
 /** The page's first script, run on a page of names only: the look it gives the menus, and what stands behind them. */
-function look(search: string, kept: Record<string, string> = {}) {
+function look(search: string, kept: Record<string, string> = {}, stills: readonly string[] = now.stills) {
   const gone: string[] = [], data: Record<string, string> = {}, classes: string[] = [], pictures: { src?: string }[] = [];
-  const frame = { dataset: { stills: list('stills').join(' ') } as Record<string, string>, remove: () => { gone.push('frame'); }, append: (picture: object) => { pictures.push(picture); } };
+  const frame = { dataset: { stills: stills.join(' ') } as Record<string, string>, remove: () => { gone.push('frame'); }, append: (picture: object) => { pictures.push(picture); } };
   const today = { remove: () => { gone.push('today'); }, replaceWith: () => {} };
   runInNewContext(lookScript, {
     URLSearchParams, JSON, Object, location: { search }, localStorage: { getItem: (key: string) => kept[key] ?? null }, Image: class { dataset = {}; },
@@ -106,19 +109,25 @@ describe('the look of the menus', () => {
 
   it('opens on the sea of the break and the hour chosen last, as the app does', () => {
     const kepts = ['null', '{broken', '7', ...['canyon', 'pool', 'reef'].flatMap((spot) => ['dawn', 'midday', 'sunset', 'night'].map((time) => JSON.stringify({ spot, conditions: { time } })))];
-    for (const kept of kepts) {
-      const choice = lastChoice({ getItem: () => kept }), film = filmFor(choice, list('stills'));
-      expect(look('?menuLook=magazine', { [CHOICE_KEY]: kept }), kept).toMatchObject({ blLight: choice.conditions.time, shows: film, picture: `films/${film}.webp` });
+    for (const { stills } of [now, first, all]) for (const kept of kepts) {
+      const choice = lastChoice({ getItem: () => kept }), film = filmFor(choice, stills);
+      expect(stills).toContain(film);
+      expect(look('?menuLook=magazine', { [CHOICE_KEY]: kept }, stills), kept).toMatchObject({ blLight: choice.conditions.time, shows: film, picture: `films/${film}.webp` });
     }
   });
 
-  it('has the files it names', () => {
-    for (const still of list('stills')) expect(existsSync(`public/films/${still}.webp`), still).toBe(true);
-    for (const film of list('films')) {
-      expect(list('stills')).toContain(film);
-      expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);
-    }
-    for (const spot of SURF_SPOTS) expect(list('stills')).toContain(`${spot}-midday`);
+  it('names a film for each break and hour, and only those that are there', () => {
+    expect(page).toContain('data-stills="%STILLS%" data-films="%FILMS%"');
+    expect([...MENU_FILMS].sort()).toEqual(SURF_SPOTS.flatMap((spot) => ['dawn', 'midday', 'sunset'].map((hour) => `${spot}-${hour}`)).sort());
+    expect(first).toEqual({ stills: ['canyon-dawn', 'canyon-midday', 'canyon-sunset', 'pool-midday'], films: ['canyon-midday', 'canyon-sunset', 'pool-midday'] });
+    expect(all).toEqual({ stills: MENU_FILMS, films: MENU_FILMS });
+    // A film without its still is not named: the still comes first, always.
+    expect(menuFilms((file) => file.endsWith('.mp4'))).toEqual({ stills: [], films: [] });
+    for (const film of now.films) expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);
+    for (const spot of SURF_SPOTS) expect(now.stills).toContain(`${spot}-midday`);
+    // The tool that makes them knows the same names.
+    const tool = readFileSync('docs/style/tools/menu-films.mjs', 'utf8');
+    for (const film of MENU_FILMS) expect(tool).toContain(`'${film}': `);
   });
 });
 
