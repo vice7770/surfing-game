@@ -2,7 +2,7 @@ import { landingTime } from './boardFan';
 import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_DENSE, SPLASH_FOOT, SPLASH_KIND, SPLASH_LIES, SPLASH_STRIDE, type SplashAmount } from './boardSplash';
 import { FOAM_LAWS } from './foamEngine/foamBirths';
 import { seededRandom } from './random';
-import { fanSpeed, fanVelocity, SNAP_FAN } from './snapFan';
+import { fanRises, fanSpeed, fanVelocity, SNAP_FAN } from './snapFan';
 import { SNAP_SHEET, SnapSheet, type SnapColumn } from './snapSheet';
 
 /**
@@ -52,7 +52,7 @@ export const SNAP_FOAM = {
 /** In the whole part of a piece's own number: it is of the wall (`SPLASH_FOOT`, the highest mark before it). */
 export const SPLASH_WALL = 2 * SPLASH_FOOT;
 
-const BALL = (4 / 3) * Math.PI, SEA = 1025, GRAVITY = 9.81;
+const BALL = (4 / 3) * Math.PI, SEA = 1025, GRAVITY = 9.81, DEGREE = Math.PI / 180;
 /** The balls round the pieces of a cubic metre of loose foam add up to this many (`FOAM_PACKED`, `foamFill.ts`). */
 const PACKED = 1.25;
 /** The mean loose foam, m³, that a piece stands for, over widths from `least` to `most` whose number goes as width⁻³. */
@@ -79,6 +79,21 @@ export function snapTears(share: number, off: number): number {
   const torn = Math.min(tears.most, mix(tears.foot, tears.rim, smooth((share - net.from) / (1 - net.from))) * mix(tears.thread, tears.hole, smooth(off)));
   // The older part opens farther down: what holds longest there holds as long as the body's middle flies.
   return share < net.from ? mix(tears.most, Math.max(tears.foot, torn), smooth((share - tears.whole) / (net.from - tears.whole))) : torn;
+}
+
+/**
+ * `fanVelocity`, and past the vertical in a sharp turn, whose middle leaves at 70 to 80 degrees over the horizon. Water leaves along the bottom and opens to both sides of it, wherever the
+ * horizon is: the steepest goes `SNAP_FAN.over` degrees to the deck's side, however steep the bottom stands. With the shared fan's limit (`SNAP_FAN.most`) all of a snap's water went to one side
+ * and stood there as a column. A middle too flat to reach that limit has the shared fan's way to the last digit.
+ */
+export function snapWay(middle: ArrayLike<number>, ahead: readonly [number, number], foot: number, opening: number, speed: number, out: number[]): void {
+  fanVelocity(middle, ahead, foot, opening, speed, out);
+  const level = Math.hypot(middle[0], middle[2]), m = fanRises(Math.atan2(middle[1], level), 0), steep = m + SNAP_FAN.over * DEGREE;
+  if (!(opening > 0) || !(level > 1e-9) || steep <= SNAP_FAN.most * DEGREE + 1e-9) return;
+  // Only its way across the edge goes over to the other side; along the edge it goes astern or ahead as before.
+  const x = middle[0] / level, z = middle[2] / level, all = Math.hypot(out[0], out[1], out[2]), was = out[0] * x + out[2] * z, goes = all * Math.cos(mix(m, steep, Math.min(1, opening)));
+  out[0] += (goes - was) * x; out[2] += (goes - was) * z;
+  out[1] = Math.sqrt(Math.max(0, all * all - out[0] * out[0] - out[2] * out[2]));
 }
 
 /** A step of the wall: when, the velocity over the water of the fastest in the fan's middle (m/s), the way along the edge toward the nose (x, z), and the drawn wall's column with its feet. */
@@ -134,7 +149,7 @@ export class SnapFoam {
       const at = (k: number) => mix(mix(before.column.sheets[a].at[k], before.column.sheets[a + 1].at[k], on), mix(column.sheets[a].at[k], column.sheets[a + 1].at[k], on), t);
       const middle = [0, 1, 2].map((k) => mix(before.middle[k], now.middle[k], t)), ahead: [number, number] = [mix(before.ahead[0], now.ahead[0], t), mix(before.ahead[1], now.ahead[1], t)], fast = Math.hypot(...middle), run = mix(before.column.run, column.run, t) + 7.3 * column.strip, spread = part === 'burst' ? burst.aside * burst.share : SNAP_FOAM.own[1] * share;
       const goes = Math.min(1, share * (1 + 2 * fingers.pace * (patches(run / fingers.wide + 3 * along, 2 * up) - 0.5))) * (1 + SNAP_FOAM.own[0] * (random() - 0.5));
-      fanVelocity(middle, ahead, along + aside / SNAP_FAN.along, up, goes, way);
+      snapWay(middle, ahead, along + aside / SNAP_FAN.along, up, goes, way);
       const v = way.map((over, k) => mix(before.column.water[k], column.water[k], t) + over + fast * spread * (random() + random() - 1) * (k === 1 ? 0.5 : 1));
       const x = at(0) + v[0] * early, z = at(2) + v[2] * early, y = at(1) + v[1] * early - (GRAVITY * early * early) / 2;
       const size = wideBy(part === 'net' ? net.wide : part === 'burst' ? burst.wide : large ? inside.wide : wide, random()) * larger;
