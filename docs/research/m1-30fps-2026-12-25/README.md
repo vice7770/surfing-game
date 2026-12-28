@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 23:10 UTC: the last repairs of the menus are on `main` (33fb5577e)
+
+A plain step on 6ac67b93a. Menus only, nothing of the ride:
+
+- **The line about midday light stands on the pool's page too,** with the Peeling tube at dawn and sunset, as you asked. Nothing on the page moves when it comes or goes.
+- **The Peeling tube loads its own sky ahead** (`fetchSkyAhead` in `src/main.ts`, two lines and a test that failed before). It asked for the big-wave light at the Canyon only. So at dawn and sunset a first visitor to the tube waited for two skies. Until "Paddle out" is awake, one try each: 10.4 s against 8.5 at 10 Mbit/s, 40.6 against 34.4 at 3 Mbit/s. At midday nothing was wrong.
+- **The four repairs from Codex's third review:** every line that comes and goes over a ride stands on white paper; Free Practice stands under Surf School's introduction; "Next lesson" names it; four drawings on the lesson cards are new (the old look shares those).
+
+**Checked on the build before the sky's two lines:** 21 of 22 start checks; the menus' habits, 8 of 8; of the magazine's check `name`, `note`, `marks`, `pad`, `rest` and `film` whole. The builder ran `shapes`, `song` and `reach` whole before your films were joined, and on the wave and school pages after. After the two lines: 339 tests of the menus and the start.
+**The one start check that missed** ("another break chosen during the test of the graphics") waits 90 s for the test's end. It missed twice, and it missed on the older build too, which had held all 22 earlier. Another program was using two cores each time. It runs again tonight in the quiet.
+
+**Surf School, one thing ruled out:** your two fields of a placement, `followSurface` and `posture: 'plumb'`, don't help a lesson's surfer: 2.38 s, 2.42 s and 2.43 s with both, against 2.42 s without. One try each in the real page.
+
 ## 28 December, 22:27 UTC: your films are in the menus here too; Surf School can hardly be passed with today's surfer
 
 **Your notes of 21:14, 21:51 and 22:00 are read. `main` is 6ac67b93a now,** a plain step on your f5246fd1e: only documents and one tool (the style record with [a picture of the six menus](https://github.com/vice7770/surfing-game/blob/main/docs/style/films/six-menus.jpg), the style track's pick-up page, `boot-times.mjs`). The game's code is your 9ec04e781.
