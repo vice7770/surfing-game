@@ -47,6 +47,7 @@ import {
   CONTROL_STEP, DEFAULT_WEIGHTS, N_SENSE, N_STATE, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, SCHEDULE_SPEEDS_FACE,
   FEET_STATION, railLimit, scheduledDesign, tableSpeedFor, type ControlLimits, type DesignWeights,
 } from './predictiveBalance';
+import { QUICK_COST, QUICK_LEAN } from './quickHands';
 import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WOBBLE } from './wobbleKnobs';
 
@@ -735,6 +736,8 @@ export class PlannedWaterBalance extends WaterBalance {
   private now: readonly number[] = [];
   private readonly quickCost: number[];
   private readonly quickCommandCost: number[];
+  /** What the plan pays for being off the lean asked, today's (`quickHands` asks for more: `later`). */
+  private readonly leanCost: number;
   private readonly held = { x: new Float64Array(N), u: new Float64Array(2) };
   /** This tick's senses left no finite estimate: there is no command to give. */
   private lost = false;
@@ -744,6 +747,12 @@ export class PlannedWaterBalance extends WaterBalance {
     this.quickCost = weights.stateScale.map((s, i) => { const z = i === 2 ? s * PLAN_LEAN : s; return CONTROL_STEP / (z * z); });
     while (this.quickCost.length < N) this.quickCost.push(0);
     this.quickCommandCost = PLAN_COMMAND_SCALE.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
+    this.leanCost = this.quickCost[2];
+  }
+
+  /** `quickHands`: being late with the lean costs up to QUICK_COST times as much, by the share of the quick turn that holds now, 0 to 1. */
+  hurried(share: number): void {
+    this.quickCost[2] = share > 0 ? this.leanCost * (1 + (QUICK_COST - 1) * share) : this.leanCost;
   }
 
   override reset(): void {
@@ -935,6 +944,8 @@ export class WaterPictureController extends PredictiveController {
   snapping = 0;
   /** `plan` and `face`: the least share of the plan's quick gains, 0–1 (`PlannedWaterBalance.quickLeast`); the rider sets it with `stanceHeld`. */
   quickLeast = 0;
+  /** `quickHands`: how much of the quick turn's limits holds now, 0 to 1 (`QuickHands.leanAt`): the lean it goes for reaches toward QUICK_LEAN, and the plan is `hurried`. The rider sets it before each tick. */
+  quickLean = 0;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
   presses = false;
   /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
@@ -1099,10 +1110,11 @@ export class WaterPictureController extends PredictiveController {
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
-    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
+    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
-    const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
+    let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
+    if (planner && this.quickLean > 0) cap += this.quickLean * (QUICK_LEAN - cap);
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
     // its filter runs.

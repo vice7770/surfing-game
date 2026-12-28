@@ -268,6 +268,14 @@ describe('SettingsStore', () => {
     expect(saved({ slowBoard: 'off' })).toBe(true);
   });
 
+  // `?quickHands=on|late`: the row "Quick moves"; nothing is saved until the player chooses, and then the address says.
+  it('keeps what the player chose for the quick moves, and says nothing before that', () => {
+    expect(defaultSettings().gameplay).not.toHaveProperty('quickHands');
+    const saved = (gameplay: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ gameplay }) })).value.gameplay;
+    for (const value of ['off', 'on', 'late'] as const) expect(saved({ quickHands: value }).quickHands).toBe(value);
+    for (const value of [undefined, 'yes', 1, null, true]) expect(saved({ quickHands: value }), String(value)).not.toHaveProperty('quickHands');
+  });
+
   // `?bodyMoves=clips`: its row in Settings > Gameplay, on by default and for a save from before it.
   it("keeps the surfer's new movements on by default, and reads a saved choice back", () => {
     expect(defaultSettings().gameplay.bodyMoves).toBe(true);
