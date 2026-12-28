@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T17:00:00+00:00',
+  updated: '2026-12-28T17:06:29+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,14 +17,14 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
+    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. You chose the version made of the wave’s own foam, so all work goes into it; the drawn white wall stays behind its switch. Your point about the missing sideways spread was right. The calculation of the thrown water is finished and corrected: it leaves along the tilt of the board’s bottom, as fast sideways as up, opens like a fan, and never carries more than the push the board really gives it. The first pictures of the foam with this spread are being taken. The part where the wave swells beside the board looks right.',
-      next: 'The next picture shows the foam spray with the sideways spread beside your calm clip, at the same size. When the look is right, the version to play opens with it. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
+      now: 'First in line at your word. The spray made of the wave’s own foam now spreads sideways as well as up, and its picture beside your calm clip is in our chat. It opens like a fan from the tail, begins low and torn, and runs into the white of the breaking wave. Two small things are still being improved: the last bit right at the board looks too smooth, and the upper half is a little faint. The version you play is being joined at the same time, so it is ready when the look is right. The part where the wave swells beside the board is finished.',
+      next: 'When you say the look is right, the version to play opens with it. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
+      need: 'Look at the new picture of the foam spray in our chat and say whether this is the look you want.',
       crew: [
         { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Lets the wave swell beside the board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
