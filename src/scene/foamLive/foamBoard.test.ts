@@ -3,11 +3,14 @@ import { ShaderLib, Texture, Vector2, Vector4, type DataTexture, type Mesh, type
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, createHullSprayBuffers } from '../../physics/boardSpray';
 import { BoardSplash, SPLASH, SPLASH_FULL, SPLASH_STEPS, SPLASH_STRIDE } from '../../wave/boardSplash';
+import { SnapFoam, SPLASH_WALL } from '../../wave/snapFoam';
 import { BoardPieces } from './BoardPieces';
 import { FoamBoard, SplashPlaces, splashCrowd } from './foamBoard';
 import { FoamMotion } from './foamMotion';
+import { FoamPieces } from './FoamPieces';
 import { steepLook } from '../water/steepGlsl';
 import { readPieces, type PiecesInfo } from './piecesAsset';
+import { SnapFoamPieces } from './SnapFoamPieces';
 
 const DT = 1 / 60;
 const motionOf = (more = {}) => new FoamMotion({ ...more, waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null }, foamFrontRows: { value: 0 } } as never);
@@ -28,14 +31,14 @@ function noting() {
 }
 
 /** A hard turn at 8 m/s, `steps` of it, handed over every `every` steps as the ride's snapshots are, and stepped by the page. */
-function run(every: number, steps = 60) {
+function run(every: number, steps = 60, wall?: SnapFoam, fan = 0) {
   const splash = new BoardSplash(), hull = createHullSprayBuffers(2, 2, 0.1), { renderer, births } = noting();
-  const board = new FoamBoard(motionOf(), () => 0), rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
+  const board = new FoamBoard(motionOf(), () => 0, wall), rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
   let now = 0;
   for (let n = 1; n <= steps; n += 1) {
     const z = 8 * n * DT;
     for (let k = 0; k < 4; k += 1) { hull.width[k] = 0.2; hull.across[k] = k % 2 ? 0.1 : -0.1; hull.sea[k] = 1; hull.depth[k] = 0.15; hull.point.set([hull.across[k], -0.15, z], 3 * k); hull.hull.set([0, 0, 8], 3 * k); }
-    const sheet = { ...createBoardSpraySheet(), x: -0.2, y: 0.04, z: z - 0.7, alongZ: 1, length: 0.5, flux: 140, thickness: 0.056, vx: -2.9, vy: 4.8, vz: 2.4, boardZ: 8 };
+    const sheet = { ...createBoardSpraySheet(), x: -0.2, y: 0.04, z: z - 0.7, alongZ: 1, length: 0.5, flux: 140, thickness: 0.056, vx: -2.9, vy: 4.8, vz: 2.4, boardZ: 8, fan };
     splash.step(n * DT, hull, [sheet], 1, 'up');
     if (n % every) continue;
     const count = splash.pack(rows);
@@ -147,5 +150,44 @@ describe('the board\'s own pieces on the card', () => {
     board.clear();
     pieces.follow(0, { x: 0, y: 0, z: 8 });
     expect(pieces.mesh.visible).toBe(false);
+  });
+
+  it('has the wall of a turning board in it only with `?snapSplash=foam`, and without it every program is as before', () => {
+    const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
+    const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
+    const made = (wall?: SnapFoam) => {
+      const drawn: RawShaderMaterial[] = [], { renderer } = noting(), render = renderer.render.bind(renderer);
+      renderer.render = (scene, camera) => { drawn.push((scene.children[0] as Mesh).material as RawShaderMaterial); render(scene, camera); };
+      const board = new FoamBoard(motionOf(), () => 0, wall), asset = readPieces(info, picture(), picture()), pieces = new BoardPieces(asset, {}, board);
+      board.prepare(renderer);
+      const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+      pieces.mesh.material.onBeforeCompile(shader as never, undefined as never);
+      return { board, asset, flies: drawn.find((one) => one.uniforms.splashWind)!.fragmentShader, corners: shader.vertexShader, key: pieces.mesh.material.customProgramCacheKey() };
+    };
+    // Where the wall stands all that is born is the wall's, from its first small step on; the same turn without the switch throws as before, wall or none.
+    const born = run(1, 60, new SnapFoam(), 1).births;
+    expect(born.length).toBeGreaterThan(3000);
+    expect(born.every((b) => b[11] >= SPLASH_WALL)).toBe(true);
+    expect(run(3, 60, new SnapFoam(), 1).births).toEqual(born);
+    expect(run(1, 60, new SnapFoam(), 0).births).toEqual(run(1).births);
+    const off = made(), on = made(new SnapFoam()), mark = `${SPLASH_WALL}.0`;
+    for (const text of [off.flies, off.corners]) expect(text).not.toContain(mark);
+    expect(off.key).not.toContain('foam');
+    // With it nothing else changes: without the lines that name the mark, and what they hold, it is the same.
+    expect(on.flies).toContain(`if ( is.w >= ${mark} ) {`);
+    expect(on.flies).not.toContain('if ( is.x < 1.5 || is.x > 3.5 ) { is.x = 0.0; return; }');
+    expect(on.corners.replace(/ && \( spIs\.w < 512\.0 .*? \) \) \) \{/, ' ) {')).toBe(off.corners);
+    expect(on.key).not.toBe(off.key);
+    // Its own pieces: the wave's pixel program, opaque, with the wave's order in the picture.
+    const wall = new SnapFoamPieces(on.asset, {}, on.board, on.board.wall!), shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+    wall.mesh.material.onBeforeCompile(shader as never, undefined as never);
+    for (const name of ['splashPlace', 'splashMove', 'splashIs', 'fpSheetA', 'snapRoom', 'snapLegs', 'foamBody']) expect(shader.uniforms[name], name).toBeDefined();
+    const wave = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+    new FoamPieces(on.asset, {}).mesh.material.onBeforeCompile(wave as never, undefined as never);
+    expect(shader.fragmentShader).toBe(wave.fragmentShader);
+    expect([wall.mesh.renderOrder, wall.mesh.material.transparent, wall.mesh.material.alphaToCoverage]).toEqual([-0.35, false, true]);
+    // Nobody has thrown: it is not drawn, and costs nothing.
+    wall.follow(noting().renderer, 1, 0);
+    expect(wall.mesh.visible).toBe(false);
   });
 });
