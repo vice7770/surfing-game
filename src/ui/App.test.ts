@@ -437,7 +437,7 @@ describe('behind the menus', () => {
     expect(menu.done).toEqual([WHOLE, 'film', WAVES, WHOLE]);
   });
 
-  it('repeats a Low beside the film from warm-up and can still reach High', async () => {
+  it('repeats a Low beside the film from warm-up, and Medium is then the most it can say', async () => {
     const menu = page('still', false);
     await menu.ready();
     menu.frames(200, 0.89);
@@ -448,13 +448,10 @@ describe('behind the menus', () => {
     expect(menu.film.dataset.plays).toBeUndefined();
     expect(menu.covered).toBe(false);
     menu.frames(329);
+    expect([menu.settings.value.detected, menu.done.at(-1)]).toEqual([undefined, 'film rests']);
+    menu.frames(1);
+    expect(menu.settings.value.detected?.preset).toBe('medium');
     expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
-    menu.frames(1);
-    expect(menu.settings.value.graphics).toMatchObject(PRESETS.high);
-    menu.frames(329);
-    expect(menu.done.at(-1)).toBe('film rests');
-    menu.frames(1);
-    expect(menu.settings.value.detected?.preset).toBe('high');
     expect(menu.done).toEqual([WHOLE, 'film', WAVES, 'film rests', 'film']);
     expect(menu.covered).toBe(true);
   });

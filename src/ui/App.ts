@@ -614,9 +614,10 @@ export class App {
       ...(this.autoThirty ? { waitMs: status.pipelineMs?.deviceMap, pictureMs: this.game.takePictureMs?.(), stepS: this.game.seaStep } : {}) });
     if (next && devFlag('diagnostics')) console.info('Auto benchmark', JSON.stringify({ ...next, seen: this.benchmark.seen }));
     if (next && 'tryHigh' in next) {
-      // Medium held: High's own drawing on trial, after its own warm-up (a player who left Auto meanwhile keeps Medium's).
+      // Medium held: High's own drawing on trial, after its own warm-up (a player who left Auto meanwhile keeps Medium's; and where a film alone
+      // was too much beside Medium, there is no room for High).
       const { graphics } = this.settings.value;
-      if (graphics.preset !== 'auto') this.detect(this.benchmark.abandon()!);
+      if (graphics.preset !== 'auto' || this.benchmark.film === 'paused') this.detect(this.benchmark.abandon()!);
       else {
         this.settings.update('graphics', withPreset(graphics, 'auto', { ...next.tryHigh, adapter: this.adapter }));
         this.warmup = 0;
