@@ -67,7 +67,7 @@ export class MainMenu {
 
   update(state: MainMenuState): void {
     this.root.hidden = false;
-    this.root.querySelector<HTMLElement>('.badge')!.hidden = state.schoolStarted;
+    this.root.querySelector<HTMLElement>('[data-start-here]')!.hidden = state.schoolStarted;
     refreshSoundToggles(this.root, state.muted);
     for (const words of this.root.querySelectorAll<HTMLElement>('[data-steam]')) words.hidden = words.dataset.steam !== state.steam;
   }

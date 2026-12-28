@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { DEV_TOOLS } from '../../devTools';
+import { BESIDE, DEV_TOOLS, devParam, gameSearch } from '../../devTools';
+import { CHOICE_KEY, lastChoice } from '../../game/lastChoice';
 import { SETTINGS_KEY, SettingsStore } from '../../game/Settings';
+import { SURF_SPOTS } from '../../game/SurfConditions';
 import { LESSONS } from '../../game/school/lessons';
 import { SCHOOL_KEY, SchoolProgress } from '../../game/school/schoolProgress';
 import { SteamControllerDriver } from '../../game/steam/SteamControllerDriver';
@@ -10,15 +12,18 @@ import { roomCodeFromSearch } from '../../net/roomCode';
 import { RIDE_FLAGS, STAGE_TOOLS, pageStart } from '../../pageStart';
 import { MENU_TILES, steamStrip } from '../MainMenu';
 import { ICONS } from '../icons';
+import { filmFor } from '../magazine/FilmFrame';
 import { EN } from '../strings';
 
 /*
- * The main menu stands in the page (index.html) and is brought to life by the app (MainMenu.ts). These hold the two together:
- * what the app looks for is there, and what the page's own small script says is what the app says a moment later.
+ * The main menu stands in the page (index.html), once in each of its two looks, and the one that stays is brought to life by the app (MainMenu.ts). These hold
+ * page and app together: what the app looks for is there, and what the page's own small scripts say is what the app says a moment later.
  */
 
 const page = readFileSync('index.html', 'utf8');
-const menu = page.slice(page.indexOf('<section class="screen screen-menu"'), page.indexOf('</section>'));
+const section = (kind: string) => page.slice(page.indexOf(`<section class="${kind}`), page.indexOf('</section>', page.indexOf(`<section class="${kind}`)));
+const menu = section('screen screen-menu'), magazine = section('screen-menu bl-view');
+const [lookScript, menuScript] = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) => script);
 
 describe('the main menu in the page', () => {
   it('holds every tile the app opens, in its order, each waiting until the app is there', () => {
@@ -50,28 +55,91 @@ describe('the main menu in the page', () => {
   it('needs no script, sheet or picture of its own but the still: the page is seen as it comes', () => {
     expect([...page.matchAll(/\b(?:src|href)="([^"]*)"/g)].map(([, file]) => file)).toEqual(['/src/ui/page/waves.webp', '/src/start.ts']);
     expect(readFileSync('src/ui/page/waves.webp').length).toBeLessThan(80_000);
+    // The magazine's own stills, one of which it brings instead; that one waits in a template, where no browser fetches it.
+    expect(page).toMatch(/<template>\s*<img id="still" src="\/src\/ui\/page\/waves\.webp"/);
+    for (const still of list('stills')) expect(statSync(`public/films/${still}.webp`).size, still).toBeLessThan(80_000);
+  });
+
+  it('holds the same in the look of the magazine, awake but for the Wave Lab: a press is kept until the app is there', () => {
+    const words = [...magazine.matchAll(/<button [^>]*data-tile="(\w+)"[^>]*>(?:<span>)?([^<]*)/g)], old = [...menu.matchAll(/data-tile="(\w+)"[\s\S]*?<\/svg><span>([^<]*)</g)];
+    const named = (found: RegExpMatchArray[]) => Object.fromEntries(found.map(([, id, name]) => [id, name]));
+    expect(named(words)).toEqual(named(old));
+    expect(Object.keys(named(words)).sort()).toEqual([...MENU_TILES].sort());
+    expect(words.filter(([word]) => / disabled>/.test(word)).map(([, id]) => id)).toEqual(['waveLab']);
+    for (const kind of ['class="bl-word bl-word--lead is-focus"', 'data-nav-default']) expect(words.filter(([word]) => word.includes(kind)).map(([, id]) => id)).toEqual(['surf']);
+    for (const kind of ['data-fullscreen', 'data-start-here', 'class="sound-label"', 'data-line', 'data-caption', 'data-strip']) expect(magazine.split(kind).length, kind).toBe(2);
+    const steam = (from: string) => [...from.matchAll(/data-steam="(\w+)"[^>]*>([^<]*)</g)].map(([, state, says]) => [state, says]);
+    expect(steam(magazine)).toEqual(steam(menu));
   });
 });
 
-/** The page's own script, run on a page of names only. */
+const list = (what: 'stills' | 'films') => page.match(new RegExp(`id="frame"[^>]* data-${what}="([^"]*)"`))![1].split(' ');
+
+/** The page's first script, run on a page of names only: the look it gives the menus, and what stands behind them. */
+function look(search: string, kept: Record<string, string> = {}) {
+  const gone: string[] = [], data: Record<string, string> = {}, classes: string[] = [], pictures: { src?: string }[] = [];
+  const frame = { dataset: { stills: list('stills').join(' ') } as Record<string, string>, remove: () => { gone.push('frame'); }, append: (picture: object) => { pictures.push(picture); } };
+  const today = { remove: () => { gone.push('today'); }, replaceWith: () => {} };
+  runInNewContext(lookScript, {
+    URLSearchParams, JSON, Object, location: { search }, localStorage: { getItem: (key: string) => kept[key] ?? null }, Image: class { dataset = {}; },
+    document: {
+      getElementById: (id: string) => (id === 'frame' ? frame : { dataset: data, classList: { add: (...names: string[]) => { classes.push(...names); } }, querySelector: () => today }),
+      querySelector: () => ({ content: page.match(/name="breakline-switches"\s+content="([^"]*)"/)![1] }),
+    },
+  });
+  return { ...data, gone, classes, picture: pictures[0]?.src, shows: frame.dataset.shows };
+}
+
+describe('the look of the menus', () => {
+  const switches = page.match(/name="breakline-switches"\s+content="([^"]*)"/)![1].trim().split(/\s+/).join('&');
+
+  it("is the one the game's switches say, before any script file has come", () => {
+    expect(page).toContain(`'${[...BESIDE].join(' ')}'.split(' ')`);
+    const seen = new Set<boolean>();
+    for (const search of ['', '?', '?sound', '?room=KQW7ABCD', '?behind=live&glow', '?plain', '?rider=new', '?menuLook=magazine', '?menuLook=today', '?menuLook=today&sound', '?plain&menuLook=magazine', '?physical']) {
+      const own = devParam('menuLook', gameSearch(search, switches), true) === 'magazine';
+      seen.add(own);
+      expect(look(search), search).toMatchObject(own ? { look: 'magazine', behind: 'still', gone: ['today'], classes: ['bl', 'bl-app'] } : { gone: ['frame'], classes: [], picture: undefined });
+    }
+    expect(seen.size).toBe(2);
+  });
+
+  it('opens on the sea of the break and the hour chosen last, as the app does', () => {
+    const kepts = ['null', '{broken', '7', ...['canyon', 'pool', 'reef'].flatMap((spot) => ['dawn', 'midday', 'sunset', 'night'].map((time) => JSON.stringify({ spot, conditions: { time } })))];
+    for (const kept of kepts) {
+      const choice = lastChoice({ getItem: () => kept }), film = filmFor(choice, list('stills'));
+      expect(look('?menuLook=magazine', { [CHOICE_KEY]: kept }), kept).toMatchObject({ blLight: choice.conditions.time, shows: film, picture: `films/${film}.webp` });
+    }
+  });
+
+  it('has the files it names', () => {
+    for (const still of list('stills')) expect(existsSync(`public/films/${still}.webp`), still).toBe(true);
+    for (const film of list('films')) {
+      expect(list('stills')).toContain(film);
+      expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);
+    }
+    for (const spot of SURF_SPOTS) expect(list('stills')).toContain(`${spot}-midday`);
+  });
+});
+
+/** The page's second script, run on a page of names only. */
 function firstLook(search: string, kept: Record<string, string>, browser: { hid: boolean; fullscreen: boolean }) {
-  const script = page.match(/<script>([\s\S]*?)<\/script>/)![1];
   const parts: Record<string, { hidden: boolean }> = {};
   const part = (what: string) => (parts[what] ??= { hidden: false });
   let scale = 1, card = false;
   const steam = ['disconnected', 'unsupported'].map((state) => Object.assign(part(state), { dataset: { steam: state } }));
   const section = Object.assign(part('menu'), { querySelector: part, querySelectorAll: () => steam });
-  const app = { querySelector: () => section, style: { setProperty: (_: string, value: number) => { scale = value; } } };
-  runInNewContext(script, {
+  const app = { dataset: {}, querySelector: (what: string) => (what === '.screen' ? section : { remove: () => {} }), style: { setProperty: (_: string, value: number) => { scale = value; } } };
+  runInNewContext(menuScript, {
     URLSearchParams, JSON, addEventListener: () => {}, location: { search }, localStorage: { getItem: (key: string) => kept[key] ?? null },
     navigator: browser.hid ? { hid: {} } : {},
     document: {
       fullscreenEnabled: browser.fullscreen,
-      getElementById: (id: string) => (id === 'app' ? app : { classList: { toggle: (_: string, hidden: boolean) => { card = !hidden; } } }),
+      getElementById: (id: string) => (id === 'app' ? app : { children: [], classList: { toggle: (_: string, hidden: boolean) => { card = !hidden; } } }),
     },
   });
   return {
-    card, scale, menu: !parts.menu.hidden, badge: !parts['.badge'].hidden, fullscreen: !parts['[data-fullscreen]'].hidden,
+    card, scale, menu: !parts.menu.hidden, badge: !parts['[data-start-here]'].hidden, fullscreen: !parts['[data-fullscreen]'].hidden,
     steam: steam.find((words) => !words.hidden)?.dataset.steam,
   };
 }

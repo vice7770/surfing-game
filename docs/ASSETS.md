@@ -187,6 +187,11 @@ Known limits:
 - **The bubbles keep their gaps.** Between glugs a 100 ms level can fall 4.2 dB (`bubbles-1`) or 6.1 dB (`bubbles-2`) under its surroundings; `bubbles-2`'s 0.5 s lulls were lifted, not its 100 ms dips. The bubbles no longer pass the game's underwater muffle (a 400 Hz low-pass: −15 dB at 1 kHz, −28 dB at 2 kHz).
 - **Channels.** The positional sounds are down-mixed to mono by their panners anyway; `bubbles` plays centred, as its synthesised version does, and `distant` plays unplaced, in stereo. The Mono setting folds it to (L + R)/2, 1.25 dB (`distant-1`) or 1.13 dB (`distant-2`) under a channel.
 
+## The menus' films, pictures and type (the magazine look, 28 December 2026)
+
+- **Films and stills** in `public/films/`: filmed in the game itself on the M1 for the style's concept page (branch `claude/style`, `docs/style/films/README.md`, which also names what is to come). `canyon-midday`, `canyon-sunset`, `pool-midday` as film and still, `canyon-dawn` as a still, and `ride-strip-1` to `-6`. The stills were made smaller here (1600 by 900, webp), so that the first page stays as quick as it was. To add one: put `<name>.webp` (at most 80 KB) and `<name>.mp4` there and name it on `#frame` in `index.html`.
+- **Type** in `src/ui/magazine/fonts/`: Barlow Condensed Bold and Source Serif 4 (regular and italic), Latin letters only, from Google Fonts. Both under the **SIL Open Font License 1.1**; the two licence texts lie beside the files and go wherever they go.
+
 ## Code (C1)
 
 - **The Steam Controller decoder** (`src/game/steam/tritonProtocol.ts`) is a port of SDL's driver for the 2026 Steam Controller. It covers the state report's layout, the button bits, the report IDs and the lizard-mode command.

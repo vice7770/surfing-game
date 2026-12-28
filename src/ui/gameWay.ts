@@ -53,6 +53,12 @@ export class GameWay {
     return t('way.files', { done: Math.min(total, Math.floor(this.files.done / MB)), total });
   }
 
+  /** How much of the first ride has come, 0 to 1. */
+  get share(): number {
+    if (this.state === 'ready') return 1;
+    return this.files ? Math.min(1, this.files.done / Math.max(1, this.files.total)) : 0;
+  }
+
   /** "Try again" stands: not while it is being asked. */
   get offersAgain(): boolean {
     return this.state === 'failed' && !this.asking;

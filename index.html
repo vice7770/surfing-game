@@ -20,18 +20,46 @@
         fallView=steady foamEngine=on rollerToe=stage foamSlide=mixed fallUp=on fallBody=muscles
         fallStart=slow duckDrawn=trail sprayMist=thin limbLight=once boardStep=water canyonFace=steep steepPace=half boardSplash=engine
         surfers=new mediumLight=on lightThrift=all steadyMedium=on poolSea=new snapshotPace=once foamPace=picture
-        lying=body
+        lying=body menuLook=magazine
       "
     />
     <title>Breakline — Surf Simulator</title>
-    <style>@import '/src/ui/page/page.css';</style>
+    <style>@import '/src/ui/page/page.css'; @import '/src/ui/magazine/home.css';</style>
   </head>
   <body>
-    <main id="app" class="is-scene-pending" data-behind="live" aria-label="Surfing simulator">
+    <!-- data-paper: the magazine's paper takes the light of the hour chosen last ("hour"), or stays white ("white"). -->
+    <main id="app" class="is-scene-pending" data-behind="live" data-paper="hour" aria-label="Surfing simulator">
       <!-- What stands behind the menus (src/ui/behindMenu.ts; its look: src/ui/page/page.css). data-behind="live": the picture, until the game's own sea
            stands there. data-behind="still": the picture, and then the film if data-src names one; the game rests behind it. -->
-      <img id="still" src="/src/ui/page/waves.webp" alt="" fetchpriority="high" />
-      <video id="film" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <template>
+        <img id="still" src="/src/ui/page/waves.webp" alt="" fetchpriority="high" />
+        <video id="film" muted loop playsinline preload="none" aria-hidden="true"></video>
+      </template>
+      <!-- The magazine's (src/ui/magazine): one frame for all its pages, a still or a film in it by the break and the hour. These are the files there are in public/films. -->
+      <div id="frame" class="bl-film" data-stills="canyon-dawn canyon-midday canyon-sunset pool-midday" data-films="canyon-midday canyon-sunset pool-midday" aria-hidden="true"></div>
+      <script>
+        // The look of the menus, known before anything is seen: `menuLook` in the address, else in the page's own list (src/devTools.ts says when that counts).
+        (() => {
+          const app = document.getElementById('app'), frame = document.getElementById('frame'), today = app.querySelector('template');
+          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook'.split(' ');
+          const own = [...asked.keys()].every((name) => beside.includes(name)) && /\smenuLook=magazine\s/.test(document.querySelector('[name=breakline-switches]').content);
+          if ((asked.get('menuLook') ?? (own && 'magazine')) !== 'magazine') {
+            frame.remove();
+            today.replaceWith(today.content);
+            return;
+          }
+          let last;
+          try { last = JSON.parse(localStorage.getItem('breakline.surf.v1')); } catch { /* the first visit */ }
+          const spot = last?.spot === 'canyon' ? 'canyon' : 'pool', hour = ['dawn', 'sunset'].includes(last?.conditions?.time) ? last.conditions.time : 'midday';
+          const film = frame.dataset.stills.split(' ').includes(`${spot}-${hour}`) ? `${spot}-${hour}` : `${spot}-midday`;
+          today.remove();
+          Object.assign(app.dataset, { look: 'magazine', behind: 'still', blPage: 'menu', blLight: hour });
+          app.classList.add('bl', 'bl-app');
+          const still = Object.assign(new Image(), { fetchPriority: 'high', src: `films/${film}.webp`, alt: '', className: 'is-on' });
+          still.dataset.film = frame.dataset.shows = film;
+          frame.append(still);
+        })();
+      </script>
       <div id="scene" aria-label="3D surf scene"></div>
       <div id="touch-controls" class="touch-controls" aria-label="Touch surf controls">
         <button id="touch-left" class="touch-button" type="button" aria-label="Steer left">←</button>
@@ -43,7 +71,7 @@
         <button id="touch-right" class="touch-button" type="button" aria-label="Steer right">→</button>
       </div>
       <div id="ui" class="ui">
-        <!-- The main menu: this is the only place it is written. src/ui/MainMenu.ts brings it to life where it stands. -->
+        <!-- The main menu, in its two looks: this is the only place it is written. src/ui/MainMenu.ts brings the one that stays to life where it stands. -->
         <section class="screen screen-menu" aria-label="Breakline" data-first>
           <div class="brand-block">
             <span class="brand-mark" aria-hidden="true">B</span>
@@ -55,7 +83,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17c2.5 0 3.5-2.5 6-2.5s3.5 2.5 6 2.5 3.5-2.5 6-2.5"/><path d="M4 12.5C5.5 7 10.5 4.5 15 6.5c2.6 1.2 3.4 4 1.8 5.6-1.3 1.3-3.8.8-3.8-1.3"/></svg><span>Surf</span>
             </button>
             <button class="tile" type="button" data-tile="school" data-nav disabled>
-              <span class="badge">Start here</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5c3.5 2 14.5 2 18 0"/><path d="M12 4 3 8l9 4 9-4z"/><path d="M7 10v3.5c1.5 1.3 8.5 1.3 10 0V10"/><path d="M21 8v4"/></svg><span>Surf School</span>
+              <span class="badge" data-start-here>Start here</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5c3.5 2 14.5 2 18 0"/><path d="M12 4 3 8l9 4 9-4z"/><path d="M7 10v3.5c1.5 1.3 8.5 1.3 10 0V10"/><path d="M21 8v4"/></svg><span>Surf School</span>
             </button>
             <button class="tile" type="button" data-tile="waveLab" data-nav data-needs-game="asleep" disabled>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.2 15.5c1.6-.9 3.2.9 4.8 0s3.2-.9 4.8 0"/></svg><span>Wave Lab</span>
@@ -84,6 +112,35 @@
             <span>v%VERSION%</span>
           </div>
         </section>
+        <!-- Of the magazine. Its words can be pressed at once: what is pressed before the menus' code has come is carried out then. -->
+        <section class="screen-menu bl-view bl-home" aria-label="Breakline" data-first>
+          <div class="bl-side">
+            <h1 class="bl-name">Breakline</h1>
+            <nav class="bl-words" aria-label="Main menu">
+              <button class="bl-word bl-word--lead is-focus" type="button" data-tile="surf" data-nav data-nav-default><span>Surf</span><em>Pick a break</em></button>
+              <button class="bl-word" type="button" data-tile="school" data-nav><span>Surf School</span><em data-start-here>Start here</em><em>Learn one move at a time on the same good wave.</em></button>
+              <button class="bl-word" type="button" data-tile="multiplayer" data-nav><span>Multiplayer</span><em>Surf the same waves together.</em></button>
+              <button class="bl-word" type="button" data-tile="logbook" data-nav><span>Logbook</span><em>Your bests and your recent rides.</em></button>
+            </nav>
+            <div class="bl-corner">
+              <button class="bl-small" type="button" data-tile="waveLab" data-nav data-needs-game="asleep" disabled>Wave Lab</button>
+              <button class="bl-small" type="button" data-tile="settings" data-nav>Settings</button>
+              <button class="bl-small" type="button" data-fullscreen data-nav><span>Fullscreen</span></button>
+              <button class="bl-small" type="button" data-sound-toggle data-nav aria-pressed="false"><span class="sound-label">Sound off</span></button>
+            </div>
+          </div>
+          <div class="bl-line" data-line>
+            <p class="bl-caption" data-caption></p>
+            <span class="bl-aside">
+              <button class="bl-small" type="button" data-steam="disconnected" data-nav>Connect Steam Controller</button>
+              <span data-steam="unsupported" hidden>Steam Controller needs Chrome or Arc</span>
+              <span>v%VERSION%</span>
+            </span>
+          </div>
+          <ol class="bl-strip" aria-label="One ride, picture by picture" data-strip>
+            <li class="is-empty"><img alt="" /></li><li class="is-empty"><img alt="" /></li><li class="is-empty"><img alt="" /></li><li class="is-empty"><img alt="" /></li><li class="is-empty"><img alt="" /></li><li class="is-empty"><img alt="" /></li>
+          </ol>
+        </section>
         <!-- What the game is doing until it is ready, or why it can't come (src/ui/gameWay.ts). -->
         <p id="game-line" class="game-line"><span role="status">Getting the game ready</span><button class="strip-button" type="button" data-nav hidden>Try again</button></p>
       </div>
@@ -94,24 +151,38 @@
       (() => {
         const kept = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
         const asked = new URLSearchParams(location.search), asks = (...names) => names.some((name) => asked.has(name));
-        const app = document.getElementById('app'), menu = app.querySelector('.screen-menu'), one = (what) => menu.querySelector(what);
+        const app = document.getElementById('app'), magazine = app.dataset.look === 'magazine', [one, other] = magazine ? ['.bl-home', '.screen'] : ['.screen', '.bl-home'];
+        app.querySelector(other).remove();
+        const menu = app.querySelector(one), part = (what) => menu.querySelector(what), line = document.getElementById('game-line'), [words, again] = line.children;
         const settings = kept('breakline.settings.v1'), scale = settings?.accessibility?.uiScale;
         if (typeof scale === 'number' && scale >= 0.9 && scale <= 1.5) app.style.setProperty('--ui-scale', scale);
         // An address that starts a ride or a dev tool waits behind the card; a room's link opens on Multiplayer.
         const card = asks('physical', 'demo', 'record', 'waterSheet', 'particleBench', 'boardSprayStrip', 'duckDiveStrip', 'lookStills');
         document.getElementById('loading').classList.toggle('is-hidden', !card);
         menu.hidden = card || asks('room');
-        one('.badge').hidden = kept('breakline.school.v1')?.includes?.('lean') ?? false;
-        one('[data-fullscreen]').hidden = !document.fullscreenEnabled;
+        part('[data-start-here]').hidden = kept('breakline.school.v1')?.includes?.('lean') ?? false;
+        part('[data-fullscreen]').hidden = !document.fullscreenEnabled;
         const steam = settings?.seen?.steamController === true ? '' : 'hid' in navigator ? 'disconnected' : 'unsupported';
         for (const button of menu.querySelectorAll('[data-steam]')) button.hidden = button.dataset.steam !== steam;
+        if (magazine && menu.hidden) app.classList.remove('bl', 'bl-app');
+        else if (magazine) {
+          [line.className, again.className] = ['bl-loading', 'bl-small'];
+          part('[data-line]').prepend(line);
+          menu.addEventListener('click', ({ target }) => { menu.dataset.pressed = target.closest('[data-tile]')?.dataset.tile ?? ''; });
+          part('[data-nav-default]').focus({ preventScroll: true });
+        }
         // The menus' own code may not come either: then this is all there is to say so.
         addEventListener('error', ({ target }) => {
           if (target.tagName !== 'SCRIPT') return;
-          const [words, again] = document.getElementById('game-line').children;
           words.textContent = 'No connection. The game could not be fetched.';
           again.hidden = false;
           again.onclick = () => fetch(location.href, { cache: 'no-store' }).then(({ ok }) => { if (ok) location.reload(); }, () => { words.textContent = 'Still no connection.'; });
+          if (!magazine) return;
+          line.classList.add('is-failed');
+          for (const button of menu.querySelectorAll('[data-nav]')) button.disabled = button !== again;
+          part('.is-focus')?.classList.remove('is-focus');
+          again.classList.add('is-focus');
+          again.focus();
         }, true);
       })();
     </script>

@@ -66,6 +66,7 @@ import { keepChoice, lastChoice } from '../game/lastChoice';
 import { GameWay, wake, type FirstFiles, type WhyNot } from './gameWay';
 import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
+import { Magazine } from './magazine/Magazine';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -245,9 +246,11 @@ export class App {
   private readonly loadingText = document.getElementById('loading-text');
   private surfChoice: SurfChoice = lastChoice(localStore());
   private prepareTimer?: ReturnType<typeof setTimeout>;
+  /** The menus as a surf magazine (`menuLook=magazine`), when the page has that look. */
+  private readonly magazine?: Magazine;
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
-  private readonly film: MenuFilm;
+  private readonly film: Pick<MenuFilm, 'show'>;
   /** The first ride has been made ready, as far as its files had come. */
   private prepared = false;
   /** A still behind the menus: the game has made the first ride ready and rests, so the film may be fetched. */
@@ -317,9 +320,12 @@ export class App {
     this.multiplayer = { name: settings.value.online.name, code: linked ?? '', settings: { ...DEFAULT_ROOM_SETTINGS }, webGpu: undefined };
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
-    this.behind = behindMenu(this.root.dataset.behind);
-    this.film = new MenuFilm(settings.value.accessibility.reducedMotion ? undefined : document.querySelector<HTMLVideoElement>('#film'));
     this.menuInput = new MenuInput({ root: () => this.ui, onBack: () => this.back() });
+    if (this.root.dataset.look === 'magazine') {
+      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault() });
+    }
+    this.behind = this.magazine ? 'still' : behindMenu(this.root.dataset.behind);
+    this.film = this.magazine?.frame ?? new MenuFilm(settings.value.accessibility.reducedMotion ? undefined : document.querySelector<HTMLVideoElement>('#film'));
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
@@ -364,6 +370,9 @@ export class App {
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
     this.show();
+    // What was pressed on the magazine's page before this code had come.
+    const { pressed } = this.mainMenu.root.dataset;
+    if (this.magazine && pressed && this.stack.current === 'menu') this.mainMenu.root.querySelector<HTMLElement>(`[data-tile="${pressed}"]`)?.click();
     // The menu can be used from here on; a ride of its own address keeps the card until it begins, a dev tool until the game is there.
     if (options.start === 'menu') this.showLoading(false);
     if (options.start === 'ride') {
@@ -420,6 +429,7 @@ export class App {
     const [words, again] = this.line.children as unknown as [HTMLElement, HTMLButtonElement];
     words.textContent = this.way.words;
     again.hidden = !this.way.offersAgain;
+    this.magazine?.dress(this.line, this.way.state === 'failed', this.magazine.stands);
     if (this.way.state === 'ready') {
       this.line.remove();
       this.fetchSounds();
@@ -509,6 +519,8 @@ export class App {
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
     if (this.way.state === 'coming') this.way.hear(this.host?.firstFiles);
+    this.magazine?.tick();
+    if (this.magazine && this.stack.current === 'menu') this.magazine.fill(this.mainMenu.root, this.way.share);
     const dualsense = this.controls.connectedPadKind === 'dualsense';
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
@@ -677,10 +689,15 @@ export class App {
     this.disposeScreen = undefined;
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready';
-    const nodes = [...this.render(current), ...(waits ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = base === 'menu' && magazine?.has(current) === true;
+    const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
-    if (!stands) this.ui.replaceChildren(...nodes);
+    const change = () => {
+      if (!stands) this.ui.replaceChildren(...nodes);
+      if (waits) magazine?.dress(this.line, this.way.state === 'failed', own);
+    };
+    if (magazine) magazine.turn(own ? current : undefined, change);
+    else change();
     wake(this.ui, this.way.state === 'ready');
     if (playing) this.host?.canvas.focus({ preventScroll: true });
     else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
@@ -707,6 +724,7 @@ export class App {
         schoolStarted: this.schoolProgress.started, muted: this.sound.muted,
         steam: this.steam && steamStrip(this.steam.status, this.settings.value.seen.steamController),
       });
+      this.magazine?.home(this.mainMenu.root, this.surfChoice, this.way.share);
       return [this.mainMenu.root];
     }
     if (id === 'surf') {
@@ -1139,7 +1157,8 @@ export class App {
     const pending = this.root.classList.contains('is-scene-pending'), tested = this.behind === 'still' && this.backdropReady && this.benchmark !== undefined;
     this.covered = !this.loading.classList.contains('is-hidden') || (pending && !tested);
     this.host?.setCovered(this.covered);
-    this.film.show(this.rested && !tested && this.menuStands);
+    // The magazine's film goes on while a ride is on its way: the page gives it the whole window then.
+    this.film.show(this.rested && !tested && (this.magazine ? this.stack.base === 'menu' : this.menuStands));
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {

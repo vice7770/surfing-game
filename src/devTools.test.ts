@@ -16,6 +16,8 @@ describe('devTools', () => {
     expect(gameSearch('?', own)).toBe('?rider=new&foamEngine=on');
     expect(gameSearch('?room=ABCDEF&sound', own)).toBe('?rider=new&foamEngine=on&room=ABCDEF&sound=');
     expect(devParam('foamEngine', gameSearch('?graphics=high', own), true)).toBe('on');
+    // The look of the menus is no part of the game: the address may name the other, and keeps the rest.
+    expect(gameSearch('?menuLook=today', `${own}&menuLook=magazine`)).toBe('?rider=new&foamEngine=on&menuLook=today');
     // Any other word, and the address is played as written.
     expect(gameSearch('?plain', own)).toBe('?plain');
     expect(gameSearch('?rider=old&graphics=high', own)).toBe('?rider=old&graphics=high');

@@ -6,8 +6,8 @@
  */
 export const DEV_TOOLS = true;
 
-/** What an address may hold and still be the game as it comes: these name no part of the game itself. */
-const BESIDE = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind']);
+/** What an address may hold and still be the game as it comes: these name no part of the game itself. The page's first script knows them too (index.html). */
+export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook']);
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
 let brought: string | undefined;
@@ -25,7 +25,9 @@ export function gameSearch(search = globalThis.location?.search ?? '', switches 
   const given = new URLSearchParams(search);
   for (const name of given.keys()) if (!BESIDE.has(name)) return search;
   const beside = given.toString();
-  return `?${switches}${beside && `&${beside}`}`;
+  // What the address says itself, it says instead of the page.
+  const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).join('&');
+  return `?${own}${beside && `&${beside}`}`;
 }
 
 /** The address as last filled in: some flags are asked for with every drawing. */

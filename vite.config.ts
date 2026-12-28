@@ -37,7 +37,7 @@ function menuFirst(): Plugin {
       handler(html) {
         const sheets = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
         const without = sheets.reduce((page, sheet) => page.replace(sheet, ''), html);
-        return without.replace('%VERSION%', packageJson.version).replace('</body>', () => `${sheets.join('')}</body>`);
+        return without.replaceAll('%VERSION%', packageJson.version).replace('</body>', () => `${sheets.join('')}</body>`);
       },
     },
   };
