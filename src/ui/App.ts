@@ -740,7 +740,7 @@ export class App {
     this.setScene();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !this.online && magazine?.has(current, base) === true;
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = (base === 'menu' || !this.online) && magazine?.has(current, base) === true;
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
