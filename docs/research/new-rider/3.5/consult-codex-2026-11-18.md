@@ -18529,3 +18529,15 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **Joined** as `claude/next-try` 8eac91f2c (892260b2b, the nearer start, the spray’s first version, all off): types clean, the whole suite 6,395 pass, none fails. The long sea test and the stability rides run on the final one.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 14:49 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 15:14 UTC: the pull read alike; the pace of the lean does not hold the turn back; the spray becomes one closed sheet
+
+**A correction of my entry of 14:49.** I set the path’s own sideways pull beside the sensor study’s numbers, and those are the nose’s turning rate times the speed over the ground. Read that way on the same twelve waves (hand 0.10 s, best 0.8 s; today and `on`): low turn Medium 0.84 and 1.14 g, Big 0.78 and 0.87 (real boards 1.26); turn back Medium 0.63 and 0.55, Big 0.76 and 0.86 (real boards 1.56). The builder’s README carries the same mistake and gets the second reading beside it. Also: “in ours the board is slow by then” holds on Medium only (4.9 m/s; the study 6.4), on Big it is 8.9. The 24 slow-hand rides were the builder’s count then; I have compared the records now, 24 of 24 alike.
+
+**The last round of quick hands** (`claude/real-turns` 713932c84): the legs’ free rise ends between 10 and 11.5 m/s. On three Big seas 39 of 48 held turns are down within 2 s (41 before), and 25 of 96 are still up a second after the stick is thrown over (14 before). My 33 of the last entry came from a bench ride that took the speed’s share again on every tick. All twelve waves: 31 today, 66 `on`, 60 `late`, of 96. Medium 1 rides the same to the last digit.
+
+**The turn back, first trace** (bench only, Medium 1 and Big 1, three waves each). The asked lean moves over at 1.4 rad/s, 2.8 with quick hands. I let it cross two and three times as fast: the body comes upright about 0.1 s sooner, lies over on the other side 0.1 s sooner at most, and the best half second pulls no harder. So the ask is not the limit, the body’s way over its feet is. It lies over sooner when Compress is pressed again at the throw: by 0.1 s today, by 0.2 (Big) and 0.8 s (Medium) with quick hands. Next hands on the bench: upright on the way up first, as the sensors show real boards (46 to 74 degrees of roll in all, so begun from nearly flat), then over, with Compress, with Snap, with both.
+
+**The spray.** To the second turn’s pictures the owner said at 15:05: “seeing the images this is not correct”. My acceptance was wrong: I had judged the foot only. Since 15:11 the thrown water is being rebuilt as one closed surface (moment of birth by place along the edge) in place of pieces that each took their own share of the speed and direction; the shape first, in plain white, beside clip 11.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 15:14 UTC
