@@ -421,7 +421,59 @@ Read by eye from the clip, which runs about five times slowed (4 to 5.5); times 
 
 The owner likes the analysis of the snap and asked for the same for its water: our snap has none. All clips are measured in [the table of the moves' water](../timing/WATER.md).
 
-### The law now: set to the clips (28 December, order 33)
+### The law now: along the bottom, and opened in three directions (28 December, order 36)
+
+This is the law in the code. The two parts after it, orders 33 and 34, tell how the amount was set and why the water begins in the wave. Where a number there differs, this part holds.
+
+The owner on the drawn wall beside clip 46: "oh yes much better, but in the spray of the image in the game there is a Y axis expansion but it is missing the X axis. this is a 3d movement and calculation". They were right. In the calm turn back the water left at 50 to 75°, while the bottom that throws it is tilted only 27 to 55°, and all of a step's water went one way.
+
+**The law** (`THROWN` and `throwPressed` in `boardSpray.ts`). For every wet spot of the bottom:
+
+- **Way:** level it goes where the bottom pushes the water along the surface. Upward it is as steep as the bottom itself stands against the horizon, but at least 15° over the surface that way and at most 80°.
+- **Speed:** as fast as the spot goes through the water.
+- **Kilos:** the spot's share of the push over that speed, and beside it as much slow water again. The bounds of order 34 stay. The owner has settled the amount: "Yes, this much".
+- **When:** it grows from 20 to 60° a second of turning and from 8 to 16° between bottom and way; for a board whose nose goes up and down as well from 30 to 100° a second and from 12 to 20°. Under 18 kg a second in all the splash stays the water without the switch, from 28 on all of it is thrown.
+
+**The opening** (`snapFan.ts`; `SNAP_FAN` has the numbers). What the law gives is the middle. Round it the same step's water goes:
+
+- **up and out:** from half the middle's steepness to 31° over it, never over 80°, as much water and as fast every way. At 44° that is 22 to 75°.
+- **along the edge:** 20° astern at the tail's end, 20° ahead at the front foot, evenly between.
+- **from slow to fast** (`fanSpeed`): 1.25 × u^1.5 of the law's speed, where u is the share of the water that is slower. Twice the law's kilos then carry once its momentum and 0.78 of its work. Shared out evenly from none to 1.25 they carried 1.25 and 1.04 times.
+
+**What it gives** (stored rides; a table moves the surfer in the two snaps, a stored hand in the others; no wind). "Before" is commit 3fd5ae7e3 with the even speeds of the drawn wall, "now" the law of 088afbee3 with the opening and `fanSpeed`. The speeds are the middle of the kilos at the law's own speed; push and work are of the thrown water alone, on average and in the worst step.
+
+| Ride | kilos, before / now | up, m/s | over the sea, m/s | push, before | push, now | work, before | work, now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| calm turn back, Medium, wave 3 | 99.7 / 98.9 | 3.8 / 2.8 | 1.4 / 2.8 | 65 (85) % | 49 (65) % | 65 (83) % | 49 (63) % |
+| snap `gturn` | 73.9 / 73.9 | 5.4 / 4.0 | 2.2 / 3.7 | 77 (124) % | 59 (95) % | 88 (103) % | 67 (77) % |
+| snap `N-a3` | 63.1 / 63.1 | 5.0 / 4.0 | 1.9 / 3.1 | 85 (125) % | 66 (96) % | 91 (103) % | 69 (78) % |
+| ordinary low turn, the same ride as the first | 0 / 0 | | | | | | |
+| straight, Medium, wave 1 | 44.2 / 44.2 | 2.1 / 1.5 | 0.6 / 1.5 | 64 (125) % | 49 (96) % | 34 (63) % | 26 (47) % |
+
+- **Up and out are alike now** in the calm turn. In the two snaps the water goes up a little faster than out.
+- **The low turn** throws nothing by this law. Its 78 kg are the water that is there without the switch, too.
+- **The straight ride** throws by this law in 30 of 278 steps: under 1 kg in four steps at 43.1 to 43.5 s, the rest in its last half second (49.9 to 50.3 s), when the board tilts by up to 57° and turns at up to 114° a second.
+- **The kilos** are 0.8 % less in the calm turn and 0.1 to 0.4 % less over all stored rides. The bound "all thrown water together never carries more than the push" also counts today's jet, and the flatter water goes more the same way as that jet. The bound is right, so it stays.
+
+**The steepness beside the clips** (degrees over the horizon, by thirds of the thrown kilos; the clips' are read in the picture, where water that also comes toward the camera looks steeper):
+
+| Ride | the bottom | the water's middle | its steepest | clip |
+| --- | --- | --- | --- | --- |
+| calm turn back | 38, 44, 45 | 38, 44, 45 | 69, 75, 76 | clip 46: 30, 60, 30 |
+| `gturn` | 29, 63, 64 | 30, 63, 62 | 61, 80, 80 | clip 49: 70, 80, 55 |
+| `N-a3` | 47, 74, 36 | 47, 74, 36 | 78, 80, 67 | clip 49: 70, 80, 55 |
+
+So the snap gets the clip's steepness from the board alone only in its middle third. `gturn` begins too flat: 0.15 s before the highest nose, where it throws most (188 kg a second), its bottom stands at 29°. That is the ride's, not the law's.
+
+**What was tried and why it went:**
+
+- **Three times the angle at which the bottom meets the water, between 50 and 75°.** It came from the sharp snap. In a calm turn it threw the water far steeper than the bottom that throws it.
+- **All of a step's water in one direction.** Every column of the wall was a line, so the wall rose and never opened. Seen along it, it was a thin blade.
+- **Five parallel sheets, 3° apart** (`snapSheet.ts`, `SnapSheetMesh.ts`, `snapWallGlsl.ts`, `snapSkin.ts`). They gave the wall a thickness of about 0.7 m at the foot and at the top alike. With the opening they would come apart like petals, and one closed body round each column was begun in their place.
+
+**The drawn wall is parked by the owner's choice** (28 December): of the two versions they chose "The wave's own foam", which draws the same law and the same opening with the foam's single pieces (`?snapSplash=foam`, on `claude/spray-foam`). `?snapSplash=on` still draws the wall with its five sheets. It has the new steepness, but not the opening and not `fanSpeed`, so its worst steps still carry more than the push. No picture was taken of it since the law changed, and its price was never measured.
+
+### How the amount was set: to the clips (28 December, order 33)
 
 The owner saw the film of the law before it and said: "splash of the snap is not good yet, need more water. It barely carries any, use the videos as reference". So the clips are now what the water is **set** to, no longer only a check. The measure for the look is the owner's clip 11, 8.00 to 8.80 s: one white, connected sheet that rises behind the surfer from the tail to over the head, with long threads at its rim, and still hangs there when the board already points down.
 
@@ -441,7 +493,7 @@ The owner saw the film of the law before it and said: "splash of the snap is not
 - **The height does not go with how hard the turn is.** With the nose's rate and the times of the turn it goes at r = 0.0 to 0.3, over 57 turns. So the clips give no slope for it.
 - A wall of 2.4 by 2.8 m, 0.67 closed, is 20 kg in drops of 4 mm and 11 kg in drops of 2.25 mm. By its momentum our push can throw 24 to 73 kg at 5.4 m/s from 0.15 s before to 0.25 s after the highest nose, by its work 15 to 63 kg. So the clips' wall fits inside the push our turns have.
 
-**The law** (`THROWN` and `throwPressed` in `boardSpray.ts`). For every wet spot of the bottom:
+**The law as it was then** (its steepness and its thresholds have changed since, see above). For every wet spot of the bottom:
 
 - **Way:** level it goes where the bottom pushes the water along the surface. Upward it goes at 50 to 75° over the horizon, three times the angle at which the bottom meets the water, and at least 15° off the surface there. Water can't go into the water it comes from.
 - **Speed:** as fast as the spot goes through the water.
