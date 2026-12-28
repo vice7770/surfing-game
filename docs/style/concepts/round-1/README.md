@@ -8,7 +8,7 @@ Every sea, surfer and beach is our own game.
 
 ![Home](a-slow-film-2-home.jpg)
 
-A film of our own sea fills the whole screen, and the words stand in the empty sky. One orange sun shows where you are: it rises while the game gets ready, stands behind the word you are on, and becomes a line on the horizon when you press. There is no box anywhere.
+A film of our own sea fills the whole screen, and the words stand in the empty sky. One orange sun shows where you are: it rises while the game gets ready, stands behind the word you are on, and sinks flat into the horizon when you press. There is no box anywhere.
 
 - **Good:** nearest to the owner's words. The wave is the star, the film never stops, and the sun belongs to this game only.
 - **Weak:** it needs good films with calm sky, and those are the biggest download (1.7 MB each). Long lists fit badly into a sky.
@@ -31,7 +31,7 @@ White paper, big narrow letters, one large picture and clear figures. A yellow b
 The menu is a stack of record sleeves in flat sunny colours, printed from pictures of our game. A record looks out of the sleeve, and its groove fills while the game gets ready. The Canyon is an opened sleeve, with the wave sizes as its songs.
 
 - **Good:** you know it again at once, even on a T-shirt. Tiny to load. It carries the music best.
-- **Weak:** it shows the least of the real sea, and it is the loudest.
+- **Weak:** it shows the least of the real sea, its home has no film, and it is the loudest.
 - Pictures: [first second](c-record-sleeve-1-first-second.jpg), [home](c-record-sleeve-2-home.jpg), [Canyon](c-record-sleeve-3-canyon.jpg)
 
 ## Buttons
@@ -41,6 +41,8 @@ The menu is a stack of record sleeves in flat sunny colours, printed from pictur
 ## Which one I would take
 
 **A.** The owner asked for films while you move through the menus and for a chill feeling. In A the film *is* the menu. From B I would keep the table of wave sizes for places with many figures, and C's prints would make good pictures for Surf School or a loading page. But first the owner chooses.
+
+Codex looked twice, without knowing my choice, and finds A nearest to the owner's words too. Its reviews and my answers: [first look](../../reviews/2026-12-28-round-1-codex.md), [second look](../../reviews/2026-12-28-round-1-codex-2.md), [answers](../../reviews/2026-12-28-round-1-keeper.md).
 
 ## The one question for the owner
 

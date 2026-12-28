@@ -45,8 +45,11 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .a button small { display: block; font-size: max(14px, 2rem); letter-spacing: 0; margin-top: .4rem; }
 .a .fields { position: absolute; right: 12rem; top: 16.2rem; display: grid; grid-template-columns: auto auto; column-gap: 3.6rem; row-gap: 1.7rem; align-items: baseline; }
 .a .fields h3 { font-size: max(14px, 2rem); }
-.a .fields .pick { display: grid; grid-template-columns: repeat(3, 16.4rem); font-size: max(14px, 2.4rem); line-height: 1.12; justify-items: start; }
-.a .fields .pick small { font-size: max(14px, 2rem); margin-top: .9rem; }
+.a .fields .pick { display: grid; grid-template-columns: repeat(3, 19rem); font-size: max(14px, 2.4rem); line-height: 1.12; justify-items: start; }
+.a .fields .pick small { font-size: max(14px, 2.3rem); margin-top: 1.5rem; }
+.a .fields u { text-decoration: none; position: relative; }
+.a .fields [data-pick="Size"]::after { display: none; }
+.a .fields [data-pick="Size"][aria-checked="true"] u::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.55rem; height: .5rem; background: var(--ink); }
 .a .title { position: absolute; left: 12rem; top: 11.6rem; font-size: 19rem; line-height: 1; letter-spacing: -.035em; margin-left: -.05em; white-space: nowrap; }
 .a .figs { position: absolute; left: 12.4rem; top: 34.4rem; font-size: max(14px, 2.6rem); line-height: 1.4; }
 .a .figs b { font-weight: 500; font-size: 5.2rem; line-height: 1.1; letter-spacing: -.02em; margin-right: 1.8rem; }
@@ -76,7 +79,7 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .narrow .a .figs b { font-size: 3rem; }
 .narrow .a .fields { left: 2.4rem; right: 2.4rem; top: 25.6rem; column-gap: 1.4rem; row-gap: 1.2rem; }
 .narrow .a .fields .pick { grid-template-columns: repeat(3, 8.4rem); font-size: 1.6rem; }
-.narrow .a .fields .pick small { font-size: 1.4rem; margin-top: .6rem; white-space: normal; width: 7.6rem; line-height: 1.25; }
+.narrow .a .fields .pick small { font-size: 1.4rem; margin-top: 1.2rem; white-space: normal; width: 7.6rem; line-height: 1.25; }
 .narrow .a .figs br:last-of-type { display: none; }
 .narrow .a .fields h3, .narrow .a .dress h3, .narrow .a .dress2 h3 { font-size: 1.4rem; margin-bottom: 1rem; }
 .narrow .a .wave .low { gap: 1.8rem; font-size: 2rem; }
@@ -108,7 +111,6 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .b button.go:active > i, .b button.is-down > i { background: var(--ink); color: var(--flag); }
 .b .wait button.go > i, .b button.is-wait > i { color: #6c777e; }
 .b .wait button.go.first > i, .b button.is-wait > i { background: linear-gradient(90deg, var(--flag) calc(var(--ready, .44) * 100%), transparent 0); }
-.b .wait button.go.first > i { color: var(--ink); }
 .b .list em { position: absolute; left: 100%; bottom: .15em; margin-left: 2.4rem; font: italic max(14px, 2.4rem)/1.25 Charter, "Source Serif 4", Georgia, serif; letter-spacing: 0; width: 21rem; white-space: normal; opacity: 0; }
 .b .list .first em { bottom: 5rem; }
 .b section:not(.wait) .list button:focus em { opacity: 1; }
@@ -127,7 +129,7 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .b .cap { position: absolute; left: 82rem; right: 7.2rem; top: 76rem; display: flex; justify-content: space-between; font-size: max(14px, 2.4rem); line-height: 1.3; }
 .b .cap em { color: var(--ink); }
 .b .strip { position: absolute; left: 82rem; right: 0; bottom: 6.4rem; height: 16.6rem; display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
-.b .strip div { background: #e6ebee; overflow: hidden; }
+.b .strip div { overflow: hidden; }
 .b .strip img { transition: opacity .3s; }
 .b .strip .empty img { opacity: 0; }
 .b .wide { position: absolute; left: 0; right: 0; top: 0; height: 54rem; overflow: hidden; background: #e6ebee; }
@@ -151,6 +153,7 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .b .rows .pick { display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; margin-bottom: 1.5rem; }
 .b .rows .opt { font-size: max(17px, 3.4rem); }
 .b .foot { position: absolute; left: 70rem; right: 7.2rem; bottom: 4.8rem; display: flex; align-items: baseline; gap: 4.4rem; font-size: max(14px, 2.6rem); }
+.b .foot button.plain:not(:focus) { text-decoration: underline; text-decoration-thickness: max(1px, .2rem); text-underline-offset: .5rem; }
 .b .foot .go { font-size: 8rem; }
 .b .portrait { position: absolute; left: 0; top: 0; bottom: 0; width: 88rem; background: #e6ebee; }
 .b .who { position: absolute; left: 98rem; right: 7.2rem; top: 7.2rem; }
@@ -171,7 +174,12 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .c .sleeve b { position: absolute; left: 2.8rem; top: 66.8rem; font-weight: 700; white-space: nowrap; transform-origin: 0 0; transition: transform .38s cubic-bezier(.2,.8,.2,1); }
 .c .sleeve.front b { transform: translate(-.2rem, -64rem) scale(2.7); letter-spacing: -.03em; }
 .c .wait .sleeve b { opacity: .74; }
+.c .sleeve em { position: absolute; left: 3rem; top: 14rem; font-style: normal; font-weight: 400; font-size: max(14px, 2.8rem); line-height: 1.3; opacity: 0; transition: opacity .2s; text-align: left; width: 60rem; }
+.c section:not(.wait) .sleeve.front em { opacity: 1; }
+.c section:not(.wait) .words .about { display: none; }
 .c .sleeve img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c .sleeve[data-menu="multi"] img { top: 11rem; }
+.c .sleeve[data-menu="school"] img { top: 5rem; }
 .c .sleeve .soon { position: absolute; right: 2.8rem; top: 2.6rem; font-size: max(14px, 2.2rem); font-weight: 400; }
 .c .disc { position: absolute; border-radius: 50%; background: var(--ink); }
 .c .disc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -179,7 +187,7 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .c .words { position: absolute; left: 124rem; right: 9.6rem; top: 0; bottom: 0; }
 .c .words .name { position: absolute; top: 9rem; left: 0; font-size: 8.4rem; letter-spacing: -.035em; line-height: 1; }
 .c .words .about { position: absolute; top: 20.4rem; left: .3rem; font-size: max(15px, 2.8rem); font-weight: 400; line-height: 1.5; width: 58rem; }
-.c .words .song { position: absolute; bottom: 21rem; left: .3rem; font-size: max(14px, 2.4rem); font-weight: 400; line-height: 1.5; }
+.c .words .song { position: absolute; top: 20.2rem; left: .3rem; font-size: max(14px, 2.4rem); font-weight: 400; line-height: 1.5; }
 .c .words .song b { font-size: 3.4rem; }
 .c .words .set { position: absolute; bottom: 9.2rem; left: .3rem; display: flex; gap: 2.8rem; font-size: max(14px, 2.4rem); font-weight: 400; white-space: nowrap; }
 .c .set button, .c .crumbs button { padding: .7rem 0; border-bottom: .4rem solid transparent; }
@@ -206,6 +214,9 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 .c .chips { display: flex; flex-wrap: wrap; gap: .6rem .8rem; margin-left: -1.4rem; }
 .c .chip { font-size: max(15px, 2.6rem); line-height: 1; padding: 1rem 1.4rem; white-space: nowrap; }
 .c .act { position: absolute; left: 8.4rem; bottom: 6.4rem; display: flex; gap: 8rem; align-items: center; }
+.c .ways { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; font-size: max(14px, 2.6rem); white-space: nowrap; }
+.c .ways button { padding: .2rem 0; line-height: 1.15; border-bottom: .25rem solid var(--ink); }
+.c .ways button:focus { background: var(--paper); border-color: transparent; box-shadow: 0 0 0 .7rem var(--paper), 0 0 0 1.1rem var(--ink); }
 .c .key { font-size: 4.2rem; line-height: 1; padding: 2.4rem 3.2rem; background: var(--ink); color: var(--paper); border: .6rem solid var(--ink); position: relative; transition: transform .12s; white-space: nowrap; }
 .c .key.second { background: transparent; color: var(--ink); }
 .c .key::before { content: ""; position: absolute; z-index: -1; right: 0; top: 4%; height: 92%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle closest-side, var(--coral) 0 34%, var(--ink) 35% 62%, #2c4350 63% 65%, var(--ink) 66% 80%, #2c4350 81% 83%, var(--ink) 84%); transition: transform .22s cubic-bezier(.2,.8,.2,1); }
@@ -243,7 +254,7 @@ section.on { visibility: visible; opacity: 1; transition: opacity .45s ease; }
 #sheet .a .cell button.plain { font-size: 3rem; }
 #sheet .a i.disc { position: absolute; border-radius: 50%; background: var(--sun); width: 13rem; height: 13rem; left: 50%; top: 50%; transform: translate(-50%, -42%); }
 #sheet .a i.disc.s { width: 7.4rem; height: 7.4rem; transform: translate(-50%, -50%); }
-#sheet .a i.disc.down { width: 112%; height: 1rem; border-radius: 50%; top: auto; bottom: 0; transform: translate(-50%, 0); }
+#sheet .a i.disc.down { width: 98%; height: 3rem; border-radius: 50%; top: auto; bottom: 0; transform: translate(-50%, 50%); }
 #sheet .a i.disc.up { transform: translate(-50%, 10%); }
 #sheet .a i.cut { position: absolute; left: -9rem; right: -9rem; top: -6rem; height: 13.9rem; overflow: hidden; }
 #sheet .b .cell button.go { font-size: 6.4rem; }
