@@ -136,7 +136,7 @@
 .bl-links a { color: inherit; text-decoration: none; scroll-margin: 2em .5em; }
 .bl-row:last-of-type .bl-links a { scroll-margin-bottom: 6em; }
 .bl-settings .bl-note { margin-top: 1.5em; }
-.bl-settings .bl-error:not(:empty) { position: sticky; z-index: 2; bottom: 0; padding: .6em 0; background: var(--bl-paper); }
+:is(.bl-settings, .bl-set) .bl-error:not(:empty) { position: sticky; z-index: 2; bottom: 0; padding: .6em 0; background: var(--bl-paper); }
 
 /* ---- the film has the window: the page left alone, or a ride on its way ---- */
 .bl-app :is(.bl-view, .bl-stand) { transition: opacity .5s, transform .8s; }
@@ -356,6 +356,27 @@
   .bl-band > :first-child { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: baseline; gap: 0 .8em; }
   .bl-band .bl-title { font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
 }
+
+/* ---- Settings from a pause: on the pause's own paper, so that the picture stays where it is while a row changes it. The tabs stay, and the rows scroll. ---- */
+.bl-set { overflow: hidden; padding-bottom: 0; }
+.bl-set-head { padding: 0 var(--bl-edge) calc(1.8 * var(--bl-u)); }
+.bl-set .bl-title { margin: calc(3.2 * var(--bl-u)) 0 calc(4.4 * var(--bl-u)); font-size: calc(max(34px, 9.4 * var(--bl-u)) * var(--bl-half)); }
+.bl-set .bl-tabs { flex-flow: row wrap; gap: calc(.7 * var(--bl-t)) calc(1 * var(--bl-t)); }
+.bl-set .bl-tabs .bl-choice { font-size: max(17px * var(--bl-more), 3.2 * var(--bl-t)); }
+.bl-set .bl-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--bl-edge) calc(4 * var(--bl-u)); scroll-padding: 2em; }
+/* The label above its choices; one switch or one word stands beside it. */
+.bl-set .bl-row { grid-template-columns: 1fr; gap: calc(1.2 * var(--bl-u)); padding: calc(1.5 * var(--bl-u)) 0; }
+.bl-set .bl-row:has(> :is(.bl-switch, .bl-small)) { grid-template-columns: 1fr auto; gap: calc(3 * var(--bl-u)); }
+.bl-set .bl-row > .bl-small { justify-self: start; }
+@media (max-aspect-ratio: 1/1), (max-height: 520px) {
+  .bl-set-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--bl-gap); }
+  .bl-set .bl-title { margin: 0; font-size: calc(max(28px, 4.4 * var(--bl-u)) * var(--bl-half)); }
+  .bl-set .bl-tabs { grid-column: 1 / -1; margin-top: max(15px, 2.2 * var(--bl-u)); }
+}
+@media (max-aspect-ratio: 1/1) { .bl-set .bl-tabs .bl-choice { font-size: var(--bl-size-choice); } }
+/* A small phone: with large type the tabs would leave no room for the rows, so all of it scrolls. */
+@media (max-aspect-ratio: 31/50) and (max-height: 700px) { .bl-set { overflow-y: auto; } .bl-set .bl-body { flex: none; overflow: visible; } }
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 31/50) { .bl-set .bl-row, .bl-set .bl-row:has(> :is(.bl-switch, .bl-small)) { grid-template-columns: 36% 1fr; gap: calc(3 * var(--bl-u)); } }
 
 /* ---- the Wave Lab: a tool, every control where it is, in the kit's paper, letters and buttons. ---- */
 #app[data-look='magazine'] .screen-lab :is(.lab-toolbar, .lab-panel, .lab-info) { border: 0; border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font-family: var(--bl-serif); backdrop-filter: none; }

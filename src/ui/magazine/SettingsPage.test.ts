@@ -14,6 +14,7 @@ class Part extends EventTarget {
   className = '';
   textContent = '';
   content = { firstElementChild: null };
+  style = { setProperty() {} };
   setAttribute(name: string, value: string) { this.attrs[name] = value; }
   append(...items: Part[]) { this.children.push(...items); }
   replaceChildren(...items: Part[]) { this.children = items; }
@@ -80,4 +81,21 @@ it('adds Credits only to the magazine, with links for every song, then returns t
   expect(store.value.gameplay.scoreRides).toBe(initial);
   old.dispose();
   page.dispose();
+});
+
+it('has the same tabs and rows on the paper beside a pause', () => {
+  vi.stubGlobal('document', { createElement: (tag: string) => new Part(tag), activeElement: null });
+  const onBack = vi.fn(), options = { store: new SettingsStore(), context: () => ({ devTools: false, detecting: false }), onBack, onCapture: vi.fn(), onRedetect: vi.fn() };
+  const [page, paper] = [false, true].map(beside => createSettingsPage(options, beside).root as unknown as Part);
+  const pressed = (part: Part) => part.all().filter(item => item.tag === 'button');
+  const back = (part: Part) => pressed(part).filter(item => item.text() === 'Back');
+  const names = (part: Part) => part.all().filter(item => item.attrs.role === 'tab').map(item => item.text());
+  expect(paper.className).toBe('bl bl-sheet bl-set');
+  expect(names(paper)).toEqual(names(page));
+  names(page).forEach((_, tab) => {
+    for (const part of [page, paper]) part.all().filter(item => item.attrs.role === 'tab')[tab].click();
+    expect(pressed(paper).map(item => item.text()).sort()).toEqual(pressed(page).map(item => item.text()).sort());
+  });
+  back(paper)[0].click();
+  expect(onBack).toHaveBeenCalledOnce();
 });

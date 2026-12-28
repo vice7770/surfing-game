@@ -1,7 +1,8 @@
 // Pauses the real game in the look of the magazine in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/pause-check.mjs <dist> [--only=<beside|again|calm|words|lab>, several with | between] [--kinds=canyon,pool,beach,lesson,lab,card,passed] [--sizes=1280x720,390x844] [--pictures=<folder>] [--port=9487]
+//   node scripts/browser/pause-check.mjs <dist> [--only=<beside|settings|again|calm|words|lab>, several with | between] [--kinds=canyon,pool,beach,lesson,lab,card,passed] [--sizes=1280x720,390x844] [--pictures=<folder>] [--port=9487]
 // beside: the paper takes no more than its part, the picture has made room by half of it, nothing lies on the picture, and the surfer is in sight, in five shapes of window.
-// again: ten pauses in one ride. The sea stands (the steps already begun still come, for 0.2 s at most), moves only once the picture is back at its place, and goes on from the same moment; a key held before the pause and let go in it does not stick.
+// settings: from the pause and back nothing moves, the mark comes back to the word that led there, the figures come and go with their switch, and a change of the graphics is seen on the wave.
+// again: ten pauses in one ride. The sea stands: of the steps already asked for at most 0.15 s of sea still come, and in the last 200 ms of the pause none. It moves only once the picture is back at its place, and goes on from the same moment; a key held before the pause and let go in it does not stick.
 // calm: with less motion the paper and the picture are there, and gone, at once.
 // words: over the ride no text and no button is larger than in the old look, none comes nearer to the middle and none goes further than 20 px; the letters are the kit's, the grounds plain.
 // lab: the Wave Lab's bar, panel, card and hint are where they were and no larger, their words are 14 px or more and fit.
@@ -148,8 +149,27 @@ const checks = {
     if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${KINDS.length} kinds in ${SIZES.length} shapes\n  ${said.join('\n  ')}`;
   },
+  settings: async () => {
+    await begin('canyon'); await sleep(2500); await page.press('Escape'); await screen('pause'); await sleep(400);
+    const place = () => page.eval(`['#scene canvas', '.bl-sheet', '.ride-telemetry'].map((one) => { const { x, y, width, height } = document.querySelector(one).getBoundingClientRect(); return one + ' ' + [x, y, width, height].map(Math.round).join(' '); }).join(', ')`), same = async (when, was) => { const now = await place(); if (now !== was) throw new Error(`${when}: ${now}; in the pause ${was}`); };
+    const tab = (name) => page.click('.bl-tabs .bl-choice', name), marked = () => page.eval(`document.activeElement.textContent + (document.activeElement.classList.contains('is-focus') ? '' : ', without its mark')`);
+    for (const [width, height] of SIZES) {
+      const at = `at ${width}x${height}`; await size(width, height); await sleep(350); const was = await place();
+      await page.eval(`[...document.querySelectorAll('.bl-pause .bl-small')].find((one) => one.textContent === 'Settings').click()`); await screen('settings'); await same(`${at}, in the settings`, was);
+      await tab('Graphics'); await sleep(120); const { faults } = await page.eval(`(${beside})()`); if (faults.length) throw new Error(`${at}: ${faults.join('; ')}`); await picture(`settings-${width}x${height}`);
+      await page.press('Escape', 30); await screen('pause'); await sleep(60); await same(`${at}, back in the pause`, was); if (await marked() !== 'Settings') throw new Error(`${at}: the mark is on ${await marked()}`);
+    }
+    await size(1440, 810); await sleep(350); await page.click('.bl-small', 'Settings'); await screen('settings');
+    const figures = () => page.eval(`!!document.querySelector('.ride-telemetry')`); for (const should of [false, true]) { await page.click('[data-focus-key="showTelemetry"]'); if (await figures() !== should) throw new Error(`the figures ${should ? 'do not come back' : 'stay'} with their switch`); }
+    // The free part of the window, twice as it is, and then with the other water.
+    const shot = async () => { await sleep(1200); return (await page.send('Page.captureScreenshot', { format: 'png', clip: { x: 760, y: 300, width: 640, height: 480, scale: 1 } })).data; };
+    await tab('Graphics'); const before = await shot(), again = await shot(), other = await page.eval(`(() => { const one = document.querySelector('[data-focus-key^="waterLook:"][aria-pressed="false"]'); one.click(); return one.textContent; })()`), after = await shot();
+    if (before !== again) throw new Error('the picture moves in the pause'); if (after === before) throw new Error(`${other} is not seen on the wave`); await picture('settings-other-water');
+    await page.press('Escape', 30); await screen('pause'); await page.press('Escape', 30); await screen('ride'); await sleep(300); if (await page.eval(`getComputedStyle(document.getElementById('scene')).translate`) !== 'none') throw new Error('the picture stays moved in the ride');
+    return `${SIZES.length} shapes: nothing moves on the way in or out, the mark comes back to "Settings"; the figures go and come; "${other}" is seen on the wave at once`;
+  },
   again: async () => {
-    await begin('canyon'); await sleep(2500); const jumps = [], glides = [], first = [];
+    await begin('canyon'); await sleep(2500); const jumps = [], glides = [], first = [], late = [];
     for (let n = 0; n < 10; n += 1) {
       await page.eval(`(${record})()`); await sleep(400);
       // Half of the times a key is down when the pause comes, and up again before it goes.
@@ -157,8 +177,9 @@ const checks = {
       await sleep(500); await (n % 3 ? page.press('Escape', 30) : page.press('Enter', 30)); await screen('ride'); await sleep(500);
       const film = await page.eval('(window.filming = false, window.film)'), steer = await page.eval(`new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(window.asked?.input ?? null))))`);
       const stood = film.filter((one) => one.screen === 'pause'), at = film.indexOf(stood[0]), back = film.indexOf(stood.at(-1)) + 1;
-      // The steps the worker was on its way with still come.
-      if (new Set(stood.filter((one) => one.at > stood[0].at + 200).map((one) => one.sea)).size !== 1) throw new Error(`pause ${n + 1}: the sea moved in the pause: ${stood.slice(0, 12).map((one) => `${(one.at - stood[0].at).toFixed(0)} ms ${one.x} px ${one.sea.toFixed(3)}`).join(', ')}`);
+      // The steps the worker was on its way with still come, on a busy computer later: the rule goes by the sea's clock, not by ours.
+      const more = stood.at(-1).sea - stood[0].sea; late.push(more);
+      if (more > .15 || stood.some((one) => one.at > stood.at(-1).at - 200 && one.sea !== stood.at(-1).sea)) throw new Error(`pause ${n + 1}: the sea moved in the pause: ${stood.filter((one, i) => i && one.sea !== stood[i - 1].sea).map((one) => `${(one.at - stood[0].at).toFixed(0)} ms ${one.sea.toFixed(3)}`).join(', ')}; the pause stood ${(stood.at(-1).at - stood[0].at).toFixed(0)} ms`);
       if (film.slice(back).some((one) => one.x !== 0 || one.set !== 'none')) throw new Error(`pause ${n + 1}: the picture was not back when the ride went on`);
       const going = stood.filter((one, i) => i && one.x < stood[i - 1].x), whole = Math.max(...stood.map((one) => one.x));
       if (going.length > 2) glides.push(Math.round(film[back].at - going[0].at)); jumps.push(Math.max(...stood.slice(1).map((one, i) => Math.abs(one.x - stood[i].x))) / whole);
@@ -167,7 +188,7 @@ const checks = {
       if (at < 1) throw new Error('nothing was seen before the pause');
     }
     if (Math.max(...glides) > 260) throw new Error(`the way back took ${Math.max(...glides)} ms`);
-    return `10 pauses; the way back ${Math.min(...glides)} to ${Math.max(...glides)} ms; the sea's first move after it ${first.map((s) => s.toFixed(3)).join(', ')} s; the longest step of the picture ${(Math.max(...jumps) * 100).toFixed(0)} % of the way`;
+    return `10 pauses; after each at most ${Math.max(...late).toFixed(3)} s of sea still came; the way back ${Math.min(...glides)} to ${Math.max(...glides)} ms; the sea's first move after it ${first.map((s) => s.toFixed(3)).join(', ')} s; the longest step of the picture ${(Math.max(...jumps) * 100).toFixed(0)} % of the way`;
   },
   words: async () => {
     await begin('canyon'); await sleep(800); const bad = [], small = new Set(); let shown = 0;
