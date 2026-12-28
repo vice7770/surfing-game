@@ -203,7 +203,7 @@ export class Magazine {
     }
     // A press beside the words, or a word that went to sleep: the mark never goes, so the keyboard comes back to it.
     if (!now || !this.ui.contains(now)) {
-      if (this.marked?.isConnected && this.marked.matches('[data-nav]:enabled') && this.marked.getClientRects().length) (this.marked as HTMLElement).focus({ preventScroll: true });
+      if (this.marked?.isConnected && this.marked.matches('[data-nav]:not(:disabled)') && this.marked.getClientRects().length) (this.marked as HTMLElement).focus({ preventScroll: true });
       // The song's "Next" goes with its song: the mark waits beside it, not on a word that leads away.
       else if (this.marked?.closest('[data-song]')) (this.ui.querySelector<HTMLElement>('[data-sound-toggle]') ?? this.ui.querySelector<HTMLElement>('.bl-top .bl-small'))?.focus({ preventScroll: true });
       else this.options.focusDefault();
@@ -224,7 +224,7 @@ export class Magazine {
   /** The mouse takes the mark along. */
   private point({ buttons, target }: PointerEvent): void {
     if (buttons || !this.stands || document.activeElement?.matches('input:not([type=range])')) return;
-    const word = target instanceof Element ? target.closest<HTMLElement>('[data-nav]:enabled') : null;
+    const word = target instanceof Element ? target.closest<HTMLElement>('[data-nav]:not(:disabled)') : null;
     if (word && this.ui.contains(word) && word !== document.activeElement) word.focus({ preventScroll: true });
   }
 }

@@ -15,7 +15,7 @@
 | Main menu | The words can be pressed before any script has come. The strip fills with the six pictures of a ride as the first files come. |
 | Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. The Canyon's note about its light shows only at dawn and sunset, and keeps its place free at midday. |
 | Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. The sun stands behind her there, so a soft light goes round with the camera (`SURFER_ANGLE` and `SURFER_FILL` in `SurferPage.ts`); the old card has none. |
-| Settings | Draws whatever `settingsModel` lists. A pad can move a slider now. |
+| Settings | Draws the rows of `settingsModel` and adds Credits from `src/ui/credits.ts`. A pad can move a slider or open a link. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
 | Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. While the game is on its way, or can't come, the page stays: its line has something to say. |
 
@@ -36,7 +36,7 @@ node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`magazine-check.mjs` walks the real menus, 11 pages: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+`magazine-check.mjs` walks the real menus, 12 pages: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 ## The start times
 
