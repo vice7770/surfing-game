@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-27T23:14:08+00:00',
+  updated: '2026-12-28T00:57:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -90,14 +90,11 @@ window.LINEUP = {
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap, and the new way of standing. Since 11:29 on 25 December the repairs are in it too: the hands lie on the board when your surfer gets up, before they hung up to 4 centimetres over it; the toes stay out of the board; a picture that comes late no longer throws the hands off; the head no longer jumps round after a fall. With them came three more: no lilac cloud after a fall in white water, hair that keeps its colour under water, and the steady camera at a fall. The ride itself stays the same, and your link only got one more word at its end.',
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
-    { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'you', agents: 0, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Your yes of 27 December. The living body passed its count (51 of 100 starts stand up on big waves, 39 today; 43 of 88 on medium waves, 36 today). Then a second reader checked its code and found three real faults that the count could not see: getting up works worse when the board runs along the wave than when it points to the beach; standing up a second time after holding L2 makes the body jump; and the front pump keeps pushing while the surfer lies down. All three are small repairs and are being made now.',
-      next: 'Because the repairs change the rides, the count runs once more through the night, with a new part: lying down and standing up again in the running sea. In the morning come the stability report, the time map and all tests. If that holds, it goes into your game without another question; if not, you get the numbers. Later, on its own: the thighs that go through a turned-over board under water for up to a third of a second, the stroke and the speed, and lying down again at the end of a ride.',
-      crew: [
-        { does: 'Counts the rides of the living body beside today’s surfer', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Reads its code with fresh eyes before it goes in', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The living body is repaired and counted again, beside today’s surfer on the same eight seas. It stands up more often: 51 of 100 starts on big waves (39 today), 43 of 88 on medium waves (36). More tries are still riding after five seconds: 668 of 2,000 on big waves (551), 364 of 1,760 on medium waves (337). And lying down on a wave and standing up again works for the first time: 61 of 81 tries on big waves (4 today), 50 of 84 on medium waves (5). All tests of the code passed. One weak spot was found: on one of the test starts it falls 0.3 to 0.8 seconds sooner than today’s surfer. That is rare: of 73 starts it fell clearly sooner on 2 and clearly later on 19.',
+      next: 'Your word on the weak spot. With your yes it goes into your game and into main the same hour. Afterwards, on its own: why it wobbles on that one start, the thighs that go through a turned-over board under water for up to a third of a second, the stroke and the speed, and lying down again at the end of a ride.',
+      need: 'Shall the living body go into your game with this one weak spot? Answer in the chat: “Put it in” or “Cure it first”. I recommend putting it in.' },
 
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
