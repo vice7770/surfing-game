@@ -29,8 +29,8 @@ export interface SettingsContext {
   backFoot?: boolean;
   /** `?slowBoard=square`: the row that turns the slow-board cure on or off is shown; without the switch there is nothing to turn on and it is not listed. */
   slowBoard?: boolean;
-  /** `?quickHands=on|late`: the row "Quick moves" is shown, on what the address says until the player chooses; without the switch it is not listed. */
-  quickHands?: 'on' | 'late';
+  /** `?quickHands=off|on|late`: the row "Quick moves" is shown, on what the address says until the player chooses; without the switch it is not listed. */
+  quickHands?: 'off' | 'on' | 'late';
   /** `?bodyMoves=clips`: the row that turns the surfer's new movements on or off is shown; without the switch it is not listed. */
   bodyMoves?: boolean;
   /** `?waterMood=bold`: the row that turns the Canyon's big-wave light on or off is shown, where the settings can draw it; without the switch it is not listed. */

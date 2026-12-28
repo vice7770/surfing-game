@@ -164,7 +164,7 @@ const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsReq
  */
 const inPage = typeof Worker === 'undefined' || (devFlag('inpage') && !devToolOnDevice);
 /** A surf zone with a rider the player controls, or none (the menu's waves, plan P8). */
-function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean, quickHands?: GameplaySettings['quickHands']): SurfZoneHostFactory {
+function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean, quickHands: GameplaySettings['quickHands']): SurfZoneHostFactory {
   // `?renderSpacing=0.5` draws the water on a finer grid, for close recordings (dev flag).
   const renderSpacing = Number(devParam('renderSpacing')) || undefined;
   return inPage
@@ -177,7 +177,7 @@ function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean,
  * room's clock.
  */
 /** Surf School (spec L2): a surf zone with the player's rider, starting from a recorded sea. */
-function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName, slowBoard: boolean, quickHands?: GameplaySettings['quickHands']): SurfZoneHostFactory {
+function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName, slowBoard: boolean, quickHands: GameplaySettings['quickHands']): SurfZoneHostFactory {
   return inPage
     ? (config, extra) => new LocalSurfZone(config, { rider: true, stance, slowBoard, quickHands, ...extra }, sea)
     : (config, extra) => new WorkerSurfZone(config, undefined, { rider: true, stance, slowBoard, quickHands, ...extra }, { sea });
@@ -342,7 +342,7 @@ class SurfGame {
   private stance: StanceName = 'regular';
   /** Settings: the slow-board row (`?slowBoard=square`), from the next ride. */
   private slowBoard = true;
-  /** Settings: the row "Quick moves" (`?quickHands=on|late`), from the next ride; undefined until the player has chosen. */
+  /** Settings: the row "Quick moves" (`?quickHands=off|on|late`), from the next ride; undefined until the player has chosen. */
   private quickHands?: GameplaySettings['quickHands'];
   /** The sun the environment shows now, whoever set it. */
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
@@ -944,7 +944,7 @@ class SurfGame {
     this.physicalMode.slowBoard = on;
   }
 
-  /** Settings: the row "Quick moves", taken up as the stance is; undefined, and the address counts. Nothing without `?quickHands`, nor online, where the room pins it off. */
+  /** Settings: the row "Quick moves", taken up while nobody stands; undefined, and the address counts. Nothing without `?quickHands`, nor online, where the room pins it off. */
   setQuickHands(said: GameplaySettings['quickHands']): void {
     this.quickHands = said;
     this.physicalMode.quickHands = said;

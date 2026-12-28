@@ -1,5 +1,5 @@
 /**
- * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the surfers of the owner's clips go round about twice as fast as ours in the low turn, and their legs are long
+ * **A quick hand gets a quick turn** (`?quickHands=off|on|late`; `docs/research/stability/real-turns/README.md`): the surfers of the owner's clips go round about twice as fast as ours in the low turn, and their legs are long
  * again in half the time. What held ours back was not the body but three limits of its balance. So a quick push of the stick, and Compress let go quickly, ask for more:
  *   - the stick: for `QUICK_FOR` the balance goes for up to QUICK_LEAN of lean, twice as fast, and pays more for being late with it (`lean`). Over the next QUICK_FADES it comes back to today's limits;
  *   - Compress let go with the stick out: the legs come up as fast as they can, and wait neither for the stance's spring nor for the feet (`legs`). With the stick in the middle they come up as today: a surfer who
@@ -12,9 +12,10 @@
 const TICK = 1 / 60;
 /**
  * The pace of a hand, whole travels a second at its quickest, from which it asks for something, and from which for all of it. A thumb starts and stops gently, so its quickest moment is 1.875 times its mean: over the whole
- * travel in 0.30 s it reads 6.0, in 0.15 s 10.7 to 11.0. A key's ramp reads 5 (`RAMP_TIME`), so keys ride as today.
+ * travel in 0.30 s it reads 6.0, in 0.15 s 10.7 to 11.0. A gamepad's dead zone (0.15, `Sticks.ts`) is cut off
+ * and the rest stretched to the whole travel, so there the thumb of 0.30 s reads 7.1 and one of 0.20 s 10.2: the gate begins above the first. A key's ramp reads 5 (`RAMP_TIME`), so keys ride as today.
  */
-export const HAND_SLOW = 6.2;
+export const HAND_SLOW = 7.2;
 export const HAND_QUICK = 10.7;
 /** The most lean the balance goes for after a quick hand, rad, in place of `plannedLeanLimit`'s 35 to 45 degrees. The clips' boards lie at 46 to 74 at the top. */
 export const QUICK_LEAN = (50 * Math.PI) / 180;
@@ -49,11 +50,14 @@ export class HandPace {
   /** Where the hand started from: the last place it stood still or turned round. */
   private from = 0;
   private way = 0;
+  /** Not read yet: the first reading is where the hand stands, and a stick or a key already out is no push. */
+  private fresh = true;
   /** `least`: the axis's other end, −1 of a stick, 0 of a trigger. */
   constructor(private readonly least: -1 | 0) {}
 
   read(now: number): number {
     const { was } = this;
+    if (this.fresh) { this.fresh = false; was.fill(now); this.from = now; }
     was.copyWithin(1, 0, 4);
     was[0] = now;
     const way = Math.sign(now - was[1]);
@@ -66,8 +70,7 @@ export class HandPace {
   }
 
   clear(): void {
-    this.was.fill(0);
-    this.from = 0;
+    this.fresh = true;
     this.way = 0;
   }
 }

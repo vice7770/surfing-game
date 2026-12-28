@@ -57,10 +57,10 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'slowBoard', false)).toEqual({ tab: 'gameplay', patch: { slowBoard: false } });
   });
 
-  // `?quickHands=on|late`: the quick moves between two rides, for whoever has the switch in the address; the row stands on what the address says until the player chooses.
+  // `?quickHands=off|on|late`: the quick moves between two rides, for whoever has the switch in the address; the row stands on what the address says until the player chooses.
   it('shows the row for the quick moves only with `?quickHands`, and what it says', () => {
     expect(settingsModel('gameplay', defaultSettings(), context).some((r) => r.id === 'quickHands')).toBe(false);
-    for (const value of ['on', 'late'] as const) {
+    for (const value of ['off', 'on', 'late'] as const) {
       const rows = settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true, quickHands: value }), row = rows.find((r) => r.id === 'quickHands')!;
       expect(rows[rows.indexOf(row) - 1].id).toBe('slowBoard');
       expect(row).toMatchObject({ kind: 'choice', label: 'Quick moves', value });
@@ -69,6 +69,8 @@ describe('settingsModel', () => {
     const settings = defaultSettings();
     settings.gameplay.quickHands = 'off';
     expect(settingsModel('gameplay', settings, { ...context, quickHands: 'late' }).find((r) => r.id === 'quickHands')).toMatchObject({ value: 'off' });
+    settings.gameplay.quickHands = 'on';
+    expect(settingsModel('gameplay', settings, { ...context, quickHands: 'off' }).find((r) => r.id === 'quickHands')).toMatchObject({ value: 'on' });
     expect(applyRow(defaultSettings(), 'quickHands', 'late')).toEqual({ tab: 'gameplay', patch: { quickHands: 'late' } });
   });
 

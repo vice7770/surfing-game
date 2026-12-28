@@ -268,7 +268,7 @@ describe('SettingsStore', () => {
     expect(saved({ slowBoard: 'off' })).toBe(true);
   });
 
-  // `?quickHands=on|late`: the row "Quick moves"; nothing is saved until the player chooses, and then the address says.
+  // `?quickHands=off|on|late`: the row "Quick moves"; nothing is saved until the player chooses, and then the address says.
   it('keeps what the player chose for the quick moves, and says nothing before that', () => {
     expect(defaultSettings().gameplay).not.toHaveProperty('quickHands');
     const saved = (gameplay: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ gameplay }) })).value.gameplay;

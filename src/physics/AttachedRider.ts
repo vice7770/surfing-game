@@ -2389,12 +2389,12 @@ export interface AttachedRiderOptions {
    */
   leanIn?: 'quick';
   /**
-   * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the stick pushed out in 0.15 s or quicker and the balance goes for up to 50 degrees of lean, twice as fast, for 0.8 s;
+   * **A quick hand gets a quick turn** (`?quickHands=off|on|late`; `docs/research/stability/real-turns/README.md`): the stick pushed out in 0.15 s or quicker and the balance goes for up to 50 degrees of lean, twice as fast, for 0.8 s;
    * Compress let go as quickly with the stick out and the legs come up as fast as they can. A hand of 0.30 s or slower rides as without the switch, straight between (`QuickHands`). `late`: and the balance is lost only once the body's fall has
-   * been past the feet for 0.3 s (LATE_FALL), whatever the hands do. Only once he has stood for 0.8 s and not in Snap; only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for
-   * online rooms; the new rider only.
+   * been past the feet for 0.3 s (LATE_FALL), whatever the hands do. Only once he has stood for 0.8 s and not in Snap; only with a planned balance (`waterPicture: 'plan' | 'face'`). `off`: as without the switch,
+   * until the settings say otherwise (`setQuickHands`). Opt-in, pinned off for online rooms; the new rider only.
    */
-  quickHands?: 'on' | 'late';
+  quickHands?: 'off' | 'on' | 'late';
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -3799,7 +3799,7 @@ export class AttachedRider {
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
-    if (planned && (options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
+    if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -4988,6 +4988,8 @@ export class AttachedRider {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.quickSaid !== 'off') {
+      // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
+      if (!this.freeBody) this.beyond = 0;
       this.quickHands!.step(dt, {
         steer: this.steer, out: Math.abs(this.steer) > STEER_DEADBAND, compress: this.compress, foot: this.footDown, rises: this.restRate > 0,
         able: this.phase === 'standing' && this.freeBody && this.snap <= 0 && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY),
@@ -6862,9 +6864,9 @@ export class AttachedRider {
     tb.coupled = false;
   }
 
-  /** The row "Quick moves" in the settings: `quickHands`'s two values, or without. To be called between rides; nothing on a ride built without it. */
+  /** The row "Quick moves" in the settings: `quickHands`'s two values, or without. To be called while nobody stands; nothing on a ride built without it, or for what is ridden already. */
   setQuickHands(said: 'off' | 'on' | 'late'): void {
-    if (!this.quickHands) return;
+    if (!this.quickHands || said === this.quickSaid) return;
     this.quickSaid = said;
     this.quickHands.clear();
     this.quickLean = 0;

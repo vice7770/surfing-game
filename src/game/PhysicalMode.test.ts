@@ -2113,10 +2113,10 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?quickHands` dev switch (`docs/research/stability/real-turns/README.md`, 2026-12-28): opt-in; only `on` and `late`, as written; online rooms pin it off.
-  it('gives a quick hand a quick turn with `?quickHands=on|late` (an opt-in dev switch), and not otherwise', () => {
-    for (const value of ['on', 'late'] as const) expect(quickHandsSwitch(`?rider=new&waterPicture=face&quickHands=${value}`)).toEqual({ quickHands: value });
-    for (const search of ['', '?quickHands', '?quickHands=', '?quickHands=On', '?quickHands=off', '?quickHands=1', '?quickhands=on', '?quickHands=%20on']) expect(quickHandsSwitch(search), search).toEqual({});
+  // The `?quickHands` dev switch (`docs/research/stability/real-turns/README.md`, 2026-12-28): only `off` (the row in the settings, and nothing until it is turned on there), `on` and `late`, as written; online rooms pin it off.
+  it('gives a quick hand a quick turn with `?quickHands=off|on|late`, and not otherwise', () => {
+    for (const value of ['off', 'on', 'late'] as const) expect(quickHandsSwitch(`?rider=new&waterPicture=face&quickHands=${value}`)).toEqual({ quickHands: value });
+    for (const search of ['', '?quickHands', '?quickHands=', '?quickHands=On', '?quickHands=Off', '?quickHands=1', '?quickhands=on', '?quickHands=%20on']) expect(quickHandsSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {

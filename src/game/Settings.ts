@@ -32,7 +32,7 @@ export interface GameplaySettings {
   stance: StanceName;
   /** `?slowBoard=square` only: on a slow board the surfer stands square to the water, or as without the switch; a change rides from the next ride. */
   slowBoard: boolean;
-  /** `?quickHands=on|late` only: a quick hand turns the surfer quicker, or not (`late`: and a lost balance counts 0.3 s later); not said until the player chooses, and then what the address says; a change rides from the next ride. */
+  /** `?quickHands=off|on|late` only: a quick hand turns the surfer quicker, or not (`late`: and a lost balance counts 0.3 s later); not said until the player chooses, and then what the address says; a change rides from the next ride. */
   quickHands?: 'off' | 'on' | 'late';
   /** `?bodyMoves=clips` only: the drawn surfer moves as the surfers in the owner's clips do, or as without the switch; a change is drawn at once. */
   bodyMoves: boolean;
