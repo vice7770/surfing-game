@@ -12,11 +12,12 @@ export const WATER_MS = 3;
 export const BETWEEN_MS = 4.5;
 
 const IN_WORKER = `(() => {
-  let slow = 1, loops = 0, mark = performance.now(), device, own = false, kit, tell = false, sent = 0, diary = [];
+  let slow = 1, loops = 0, mark = performance.now(), device, own = false, kit, tell = false, sent = 0, diary = [], open = false;
   // The diary, [what, when, how many steps]: 0 a hand-over has come in, 1 a water step is with the card, 2 its water is back, 3 the answer is out.
   const talk = new BroadcastChannel('weaker'), note = (what, steps = 0) => { if (diary.length < 60000) diary.push(what, +(performance.timeOrigin + performance.now()).toFixed(2), steps); };
   talk.onmessage = ({ data: d }) => { if (d.slow !== undefined) { slow = d.slow; loops = d.loops; } if (d.tell !== undefined) tell = d.tell; if (d.fresh) diary = []; if (d.give) talk.postMessage({ diary }); };
   const spin = () => { if (slow > 1) { const until = performance.now() + (slow - 1) * (performance.now() - mark); while (performance.now() < until); } mark = performance.now(); };
+  const end = new MessageChannel(), close = () => { if (open) { open = false; spin(); } }; end.port1.onmessage = close;
   if (self.GPUQueue) {
     const ask = GPUAdapter.prototype.requestDevice, submit = GPUQueue.prototype.submit, map = GPUBuffer.prototype.mapAsync;
     GPUAdapter.prototype.requestDevice = async function (...a) { device = await ask.apply(this, a); return device; };
@@ -34,11 +35,11 @@ const IN_WORKER = `(() => {
       submit.call(queue, [encoder.finish()]);
       own = false;
     };
-    GPUQueue.prototype.submit = function (...a) { if (own) return submit.apply(this, a); spin(); if (loops > 0) extra(this); const r = submit.apply(this, a); mark = performance.now(); note(1); sent += 1; if (tell) post({ type: 'with the card', sent }); return r; };
-    GPUBuffer.prototype.mapAsync = function (...a) { const n = sent; return map.apply(this, a).then((v) => { mark = performance.now(); note(2, n); if (tell) post({ type: 'back', sent: n }); return v; }); };
+    GPUQueue.prototype.submit = function (...a) { if (own) return submit.apply(this, a); spin(); if (loops > 0) extra(this); const r = submit.apply(this, a); mark = performance.now(); open = true; end.port2.postMessage(0); note(1); sent += 1; if (tell) post({ type: 'with the card', sent }); return r; };
+    GPUBuffer.prototype.mapAsync = function (...a) { const n = sent; return map.apply(this, a).then((v) => { note(2, n); close(); mark = performance.now(); if (tell) post({ type: 'back', sent: n }); return v; }); };
   }
   const post = self.postMessage.bind(self);
-  self.postMessage = (m, ...r) => { if (m?.type === 'snapshot') { spin(); note(3); } return post(m, ...r); };
+  self.postMessage = (m, ...r) => { if (m?.type === 'snapshot') { open = false; spin(); note(3); } return post(m, ...r); };
   self.addEventListener('message', (e) => { if (e.data?.type === 'advance') { mark = performance.now(); sent = 0; note(0, e.data.steps); } });
 })();\n`;
 
