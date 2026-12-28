@@ -9,7 +9,7 @@ function buildId(command: 'build' | 'serve'): string {
   if (process.env.BUILD_ID) return process.env.BUILD_ID;
   if (command === 'serve') return 'dev';
   try {
-    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim() || 'unknown';
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8', cwd: new URL('.', import.meta.url) }).trim() || 'unknown';
   } catch {
     return 'unknown';
   }
@@ -28,7 +28,7 @@ function buildManifest(build: string): Plugin {
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ build }) });
-      for (const [name, path] of Object.entries(LICENCES)) this.emitFile({ type: 'asset', fileName: `licences/${name}`, source: readFileSync(path) });
+      for (const [name, path] of Object.entries(LICENCES)) this.emitFile({ type: 'asset', fileName: `licences/${name}`, source: readFileSync(new URL(path, import.meta.url)) });
     },
   };
 }
