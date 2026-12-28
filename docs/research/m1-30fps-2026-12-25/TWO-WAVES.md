@@ -122,7 +122,30 @@ Four of the 152 end more than 10 mm off; three of them do so by the same amount 
 
 ## Stability
 
-(The two quick runs are under way.)
+Quick mode, 26 rides each, the code of 43fc12849 (`main` is fe9f12668):
+
+- **On the report's own address** every ride is the same to the last digit as the committed baseline (`baseline-quick.json`).
+- **With the wall's address** (`canyonLine=reef`, `canyonFace=steep`, `steepPace=half`), against `main`: no ride that lasted falls now (none lasted in either), no fall comes 0.25 s or more sooner (the most is 0.12 s, `tw-ride:none:right`, 3.55 to 3.43) and no lowest reserve is down by more than 0.10 (the most is 0.03). One ride falls later, by 2.15 s (`tw-ride:compress:right`, 2.35 to 4.50).
+- **All 26 rides use a wall with one wave and none a wall with two** (4.8 million answers from the stand to the fall). So the quick run says nothing of two waves; only a full one can.
+
+A full run with the wall's address, on a checkout of each; the second reads what the first wrote:
+
+```
+# main
+npm run report:stability -- --mode full --jobs 3 --extra '&canyonLine=reef&canyonFace=steep&steepPace=half' --out dist/stability/wall-main --baseline dist/stability/wall-main.json --update-baseline
+# claude/big-waves
+npm run report:stability -- --mode full --jobs 3 --extra '&canyonLine=reef&canyonFace=steep&steepPace=half' --out dist/stability/wall-top --baseline <main's checkout>/dist/stability/wall-main.json
+```
+
+## The hole, alone on `main`
+
+Change 3 is also a commit of its own on `main`: branch `claude/wall-hole`, 27d29ad22 on cd0bf562d, three lines and a test that fails without them. The same rides on both codes, half a second each, a start in every fourth step, on the eight kept seas (34 s of sea, 2,052 steps, 516 of them with two waves over each other):
+
+- **How often:** in 12 of the 2,052 steps, on two of the eight seas (Medium 7232, 219 to 221: ten; Big 7232, 256.6: two). It comes each time the second wave grows on to one more lane, so 2 m of the shore at once and up to 6.5, and it lasts one moment, the first part-step of that step.
+- **Who meets it:** 23 of 423 rides, all of them on Medium 7232, in one or two steps each. 22 of those differ from that very step on, and after their half second half of them are 66 mm or more apart, the furthest 666. No ride differs before it.
+- **The other 400** are the same to the last digit to the end, on one wave and on two.
+
+When both go in, `SteepPatch.ts` and its test meet in the same lines: take those of `claude/big-waves`, whole. `main` has changed nothing else in them.
 
 ## Not tried, and open
 
