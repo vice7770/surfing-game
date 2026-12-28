@@ -3,6 +3,7 @@ import { BOARD_SHEET_STRIDE, SHEET_AT, SPLASH_SHEETS } from '../physics/boardSpr
 import { SPLASH_AT, SPLASH_STRIDE } from './boardSplash';
 import { SNAP_SHEET, SnapSheet } from './snapSheet';
 
+const MIDDLE = (SNAP_SHEET.sheets - 1) / 2;
 const DT = 1 / 60, FROM = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE, flat = () => 0;
 /** A step: the tail at (0, 0, z), and `flux` kg/s thrown up and to +x from the metre in front of it, in two sheets. */
 function step(time: number, z: number, flux: number): Float64Array {
@@ -15,7 +16,7 @@ function step(time: number, z: number, flux: number): Float64Array {
   }
   return row;
 }
-const where = (sheet: SnapSheet, n: number, speed: number, now: number) => { const p = [0, 0, 0]; SnapSheet.place(sheet.columns[n], speed, now, p, 0); return p; };
+const where = (sheet: SnapSheet, n: number, speed: number, now: number) => { const p = [0, 0, 0]; SnapSheet.place(sheet.columns[n], MIDDLE, speed, now, p, 0); return p; };
 
 describe('the wall of water of a sharp turn (snap-splash)', () => {
   it('has one column a step, its foot at the outside fin and its top at the speed of all the water together', () => {
@@ -23,12 +24,25 @@ describe('the wall of water of a sharp turn (snap-splash)', () => {
     for (let n = 0; n < 20; n += 1) sheet.push(step(1 + n * DT, n * 0.08, 100), 1);
     const now = 1 + 19 * DT;
     expect(sheet.columns).toHaveLength(20);
-    expect(sheet.columns[19].over).toEqual([1.5, 5, 0]);
+    // The middle of the two sheets' ways, a quarter faster at the top.
+    const { over } = sheet.columns[19].sheets[MIDDLE];
+    expect(over[0]).toBeCloseTo(1.5 * SNAP_SHEET.top, 6);
+    expect(over[1]).toBeCloseTo(5 * SNAP_SHEET.top, 6);
     expect(where(sheet, 19, 1, now)[2]).toBeCloseTo(19 * 0.08 + SNAP_SHEET.fin, 5);
-    // 5 m/s upward for 19 steps: 1.09 m without the air, a little less with it.
+    // 6.25 m/s upward for 19 steps, a little less with the air.
     const top = where(sheet, 0, 1, now)[1];
-    expect(top).toBeLessThan(5 * 19 * DT - 0.5 * 9.81 * (19 * DT) ** 2);
-    expect(top).toBeGreaterThan(0.9);
+    expect(top).toBeLessThan(6.25 * 19 * DT - 0.5 * 9.81 * (19 * DT) ** 2);
+    expect(top).toBeGreaterThan(1.2);
+    // The sheets beside the middle one: their feet along the edge, the outer one flatter.
+    const [inner, middle, outer] = sheet.columns[19].sheets.slice(MIDDLE - 1);
+    expect(outer.at[2] - inner.at[2]).toBeCloseTo(2 * SNAP_SHEET.along, 6);
+    expect(outer.at[0] - inner.at[0]).toBeCloseTo(2 * SNAP_SHEET.across, 6);
+    const up = ({ over: [x, y, z] }: typeof middle) => (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI, fast = ({ over: o }: typeof middle) => Math.hypot(...o);
+    expect(up(inner) - up(middle)).toBeCloseTo(SNAP_SHEET.apart, 6);
+    expect(up(middle) - up(outer)).toBeCloseTo(SNAP_SHEET.apart, 6);
+    // The rim is a rounded ridge: highest in the middle.
+    expect(fast(outer)).toBeLessThan(fast(middle));
+    expect(fast(sheet.columns[19].sheets[0])).toBeLessThan(fast(inner));
     // The kilos are all of the step's.
     expect(sheet.columns.reduce((sum, column) => sum + column.kilos, 0)).toBeCloseTo(100 * 19 * DT + 100 * 0.1, 4);
   });
@@ -39,7 +53,7 @@ describe('the wall of water of a sharp turn (snap-splash)', () => {
     const landed: number[] = [];
     for (let now = 1 + 19 * DT; now < 1 + SNAP_SHEET.keeps; now += DT) {
       for (const [n, column] of sheet.columns.entries()) {
-        const lowest = SnapSheet.lowest(column, now, flat);
+        const lowest = SnapSheet.lowest(column, MIDDLE, now, flat);
         if (lowest < 0) { if (!landed.includes(n)) landed.push(n); continue; }
         // Its lowest point is under the water, a hand's width at most.
         const foot = where(sheet, n, lowest, now)[1];
@@ -58,7 +72,7 @@ describe('the wall of water of a sharp turn (snap-splash)', () => {
     go(6, 0);
     const last = sheet.columns[sheet.columns.length - 1];
     expect(last.pace).toBe(0);
-    expect(last.at[1]).toBeCloseTo(0, 9);
+    expect(last.sheets[MIDDLE].at[1]).toBeCloseTo(0, 9);
     go(5, 100);
     expect(new Set(sheet.columns.map((column) => column.strip)).size).toBe(1);
     expect(sheet.bridged).toBeCloseTo(7 * DT, 4);

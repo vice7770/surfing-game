@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
-import { SPLASH, SPLASH_AT, SPLASH_BORN, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_AT, SPLASH_BORN, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, splashIsWall, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
 import { grooveOnWallUniforms, withWallPieces } from '../water/grooveOnWall';
 import { steepLook } from '../water/steepGlsl';
@@ -252,6 +252,8 @@ export class FoamBoard {
       this.lastRow = at;
       // Rows of a time long gone: the page stood still.
       if (time - at > 0.6) continue;
+      // Where a wall of water stands (`SnapSheetMesh`) no pieces fly.
+      if (splashIsWall(rows, o)) continue;
       born = this.write(splashBirths(rows, o, FOAM_STEP, this.surfaceAt, this.births, amount), time, Math.max(0, time - at), born);
     }
     if (!had && born === 0) { this.hadWater = false; return; }
