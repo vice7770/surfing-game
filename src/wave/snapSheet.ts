@@ -9,7 +9,7 @@ import { SPLASH, SPLASH_AT, SPLASH_STRIDE } from './boardSplash';
  * every speed from none to a quarter over the law's (`throwPressed` in `boardSpray.ts`, which gives the middle of it), all in the law's own direction, and each point flies by
  * itself. So the slow water stays low and joins the top to the wave, the oldest column is the first to be back in the water, and neighbouring columns make a wall
  * along the board's path; where the board turns on the spot they make a fan. The wall has a body: five such sheets with the step's water shared out, their feet along
- * the last half metre of the edge, the outer ones flatter and the inner ones steeper, so that it is open at the top. It only reads what the ride has written for the splash.
+ * the last 0.6 m of the edge, the outer ones flatter and the inner ones steeper, so that it is open at the top. It only reads what the ride has written for the splash.
  */
 export const SNAP_SHEET = {
   /** Points up a column, less one. */
@@ -22,11 +22,11 @@ export const SNAP_SHEET = {
   top: 1.25,
   /** The sheets of the wall; their feet lie so far apart along the edge and across it, m, and their ways so many degrees, the outer one the flatter. */
   sheets: 5,
-  along: 0.09,
+  along: 0.14,
   across: 0.05,
   apart: 3,
   /** The outer sheets' tops fly slower, by the first for the next to the middle one and by the second for the outermost, so that the rim is a rounded ridge. */
-  slower: [0.94, 0.84] as const,
+  slower: [0.87, 0.7] as const,
   /** Under this many kg/s the push fades, and the speed with it to nothing, so that the wall comes down to the wave at its two ends. */
   fades: 15,
   /** From nothing to all of its speed it takes at least so long, s: a wall begins low, however suddenly the push is there. */

@@ -3437,6 +3437,7 @@ export class PhysicalMode {
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
+    if (this.foamLive) this.snapSheet?.prepare(renderer, this.foamLive.pieces.asset);
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
   }
 
