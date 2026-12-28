@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import {
   BOARD_SHEET_STRIDE, CURTAIN_CLOCK, createBoardSpraySheet, createHullSprayBuffers, hullSprayLayout, hullSpraySheets, packBoardSheets,
-  pileUp, sheetDrops, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
+  BOARD_SHEETS, SHEET_AT, SPLASH_SHEETS, THROWN, pileUp, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
 } from './boardSpray';
 
 const DEGREE = Math.PI / 180;
@@ -180,7 +181,8 @@ describe('the spray off a planing board (board-spray)', () => {
       for (const trim of [4, 10, 16, 25]) for (const bank of [0, 8, 14, 33]) for (const sink of [0.03, 0.08, 0.15]) for (const drift of [0, 6]) {
         const hull = hullAt({ speed: 7, bank: bank * DEGREE, trim: trim * DEGREE, sink, drift: drift * DEGREE });
         if (exits) hull.exits = exits;
-        all.push(...packBoardSheets(sheetsOf(hull)));
+        // The fields of then. Those that came with the root on the waterline (order 34) are nought without the push on the hull.
+        packBoardSheets(sheetsOf(hull)).forEach((value, k) => { if (k % BOARD_SHEET_STRIDE < SHEET_AT.rise) all.push(value); else expect(value).toBe(0); });
       }
       return all;
     };
@@ -203,6 +205,131 @@ describe('the spray off a planing board (board-spray)', () => {
       for (const key of Object.keys(sheet) as (keyof typeof sheet)[]) expect(sheet[key]).toBeCloseTo(sheets[n][key], 4);
     }
   });
+});
+
+describe('what a turning board throws (`?snapSplash=on`)', () => {
+  const RHO = 1025;
+  type V = [number, number, number];
+  const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  /** The hull over water that stands still: nose up by `trim`, its +x rail up by `roll`, going at `go` and swept round its own up by `sweep` degrees a second, its middle `sink` m under; then hull, water and all turned by `turn` (the water lies on a wall). */
+  function pressed(o: { trim?: number; roll?: number; go: V; sweep?: number; sink?: number; turn?: (v: V) => V }): HullSprayBuffers {
+    const { trim = 0, roll = 0, go, sweep = 200, sink = 0, turn = (v: V) => v } = o, hull = hullAt({ speed: 0, bank: roll * DEGREE, trim: trim * DEGREE }), n = layout.stations * layout.lanes, up = turn([0, 1, 0]);
+    const X: V = [...hull.axisX] as V, Y: V = [...hull.axisY] as V, Z: V = [...hull.axisZ] as V;
+    for (let k = 0; k < n; k += 1) {
+      const x = layout.local[k * 3], z = layout.local[k * 3 + 2], at: V = [X[0] * x + Z[0] * z, X[1] * x + Z[1] * z - sink, X[2] * x + Z[2] * z];
+      hull.point.set(turn(at), k * 3); hull.hull.set(turn([0, 1, 2].map((m) => go[m] + sweep * DEGREE * (z * X[m] - x * Z[m])) as V), k * 3); hull.normal.set(up, k * 3); hull.deep[k] = -at[1]; hull.depth[k] = -at[1] * up[1];
+    }
+    hull.axisX.set(turn(X)); hull.axisY.set(turn(Y)); hull.axisZ.set(turn(Z));
+    return hull;
+  }
+  const push = (hull: HullSprayBuffers, newtons: number) => ({ x: hull.axisY[0] * newtons, y: hull.axisY[1] * newtons, z: hull.axisY[2] * newtons });
+  const thrown = (hull: HullSprayBuffers, newtons = 700) => { const out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet); return out.slice(0, splashSheets(hull, push(hull, newtons), out)); };
+  const own = (hull: HullSprayBuffers, newtons = 700) => thrown(hull, newtons).filter((s) => s.fan === 1);
+  const speed = (s: { vx: number; vy: number; vz: number }) => Math.hypot(s.vx, s.vy, s.vz), kilos = (sheets: { flux: number }[]) => sheets.reduce((a, s) => a + s.flux, 0);
+
+  it('leaves toward where the bottom pushes the water, as steeply as the bottom stands', () => {
+    // Its -x rail up, sliding toward -x: the bottom faces -x and pushes the water there.
+    const [s, ...rest] = own(pressed({ roll: -40, go: [-4, -2, 0] })), over = Math.atan2(s.vy, Math.hypot(s.vx, s.vz)) / DEGREE;
+    expect(rest.length).toBeLessThan(2); expect(s.vx).toBeLessThan(-1); expect(Math.abs(s.vz)).toBeLessThan(0.2 * Math.abs(s.vx));
+    expect(over).toBeCloseTo(40, 0);
+    // 1.1 times as fast as the bottom goes through the water.
+    expect(speed(s)).toBeGreaterThan(4.4); expect(speed(s)).toBeLessThan(6.5);
+  });
+  it('goes up over the crest off a wall, never into the water it comes from', () => {
+    const [c, s] = [Math.cos(60 * DEGREE), Math.sin(60 * DEGREE)], turn = ([x, y, z]: V): V => [x, c * y - s * z, c * z + s * y], up = turn([0, 1, 0]);
+    let seen = 0;
+    for (const o of [{ trim: 30, go: [0, -2, 0] as V }, { trim: 30, go: [0, -1, 3] as V }, { trim: 20, roll: 30, go: [2, -2, 1] as V }, { roll: -35, go: [-3, -2, 0] as V }, { trim: -25, go: [0, -2, -2] as V }]) for (const q of own(pressed({ ...o, turn }))) {
+      seen += 1; expect(Math.asin(Math.min(1, (q.vx * up[0] + q.vy * up[1] + q.vz * up[2]) / speed(q))) / DEGREE).toBeGreaterThan(THROWN.off - 1); expect(q.vy).toBeGreaterThan(0);
+    }
+    expect(seen).toBeGreaterThan(4);
+  });
+  it('never takes more than the push\'s momentum or its work with it, nor more water than the bottom pushes aside', () => {
+    let most = 0;
+    for (const trim of [0, 10, 25, 45, 60]) for (const roll of [0, 20, 50]) for (const sink of [-0.1, 0.05, 0.2]) for (const go of [[0, -2, 0], [0, -1, 5], [3, -0.5, 3], [0, 0.6, 5], [-4, -1, 1], [0, -0.01, 0]] as V[]) for (const N of [50, 700, 2500]) {
+      const hull = pressed({ trim, roll, sink, go }), sheets = own(hull, N); if (!sheets.length) continue;
+      let into = 0, aside = 0; for (let k = 0; k < layout.stations * layout.lanes; k += 1) { const v = -dot(hull.hull.subarray(k * 3, k * 3 + 3), hull.axisY); if (hull.depth[k] > 0 && v > 0) { into = Math.max(into, v); aside += RHO * hull.width[k] * hull.stationLength * v; } }
+      const work = sheets.reduce((a, s) => a + 0.5 * s.flux * speed(s) ** 2, 0), carried = Math.hypot(...(['vx', 'vy', 'vz'] as const).map((k) => sheets.reduce((a, s) => a + s.flux * s[k], 0)));
+      most = Math.max(most, carried / N); expect(work).toBeLessThanOrEqual(N * into * (1 + 1e-9)); expect(carried).toBeLessThanOrEqual(N * (1 + 1e-9)); expect(kilos(sheets)).toBeLessThanOrEqual(aside * (1 + 1e-9));
+    }
+    expect(most).toBeGreaterThan(0.5);
+  });
+  it('grows with how fast the board is swept round and how squarely it meets the water, and knows neither below', () => {
+    const at = (sweep: number) => kilos(own(pressed({ roll: 35, go: [2, -1.5, 0], sweep })));
+    expect(at(THROWN.sweeps[0] - 0.1)).toBe(0); expect(at(30)).toBeGreaterThan(0); expect(at(45)).toBeGreaterThan(at(30)); expect(at(THROWN.sweeps[1])).toBeGreaterThan(at(45));
+    // A fast rail turn meets the water at a few degrees: today's jet alone.
+    expect(own(pressed({ roll: 35, go: [0.5, -0.8, 10], sweep: 120 }))).toEqual([]);
+  });
+  describe('is the same water however the ride lies, on stored steps of two rides (`boardSpray.steps.json`)', () => {
+    type Step = Omit<HullSprayBuffers, 'broad'> & { push: V };
+    const stored = JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, Step>;
+    /** The step with every place, direction and speed put through `turn`, and `drift` added to the hull's and the water's speed. */
+    const moved = (q: Step, turn: (v: V) => V, drift: V = [0, 0, 0]) => {
+      const each = (a: ArrayLike<number>, add: V = [0, 0, 0]) => Float64Array.from(Array.from({ length: a.length / 3 }, (_, k) => turn([a[k * 3], a[k * 3 + 1], a[k * 3 + 2]]).map((x, m) => x + add[m])).flat());
+      const hull = { ...q, wind: 0, point: each(q.point), normal: each(q.normal), water: each(q.water, drift), hull: each(q.hull, drift), axisX: each(q.axisX), axisY: each(q.axisY), axisZ: each(q.axisZ) } as HullSprayBuffers;
+      const [x, y, z] = turn(q.push), out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+      return out.slice(0, splashSheets(hull, { x, y, z }, out));
+    };
+    const same: (v: V) => V = (v) => v, near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-9 * Math.max(1, Math.abs(b)));
+    for (const [name, step] of Object.entries(stored)) {
+      const was = moved(step, same);
+      it(`${name}: turned by 30, 60 and 90 deg about the vertical`, () => {
+        expect(was.length).toBeGreaterThan(0); expect(was.some((s) => s.fan === 1)).toBe(true);
+        for (const angle of [30, 60, 90]) {
+          const [c, s] = [Math.cos(angle * DEGREE), Math.sin(angle * DEGREE)], turn = ([x, y, z]: V): V => [c * x + s * z, y, c * z - s * x], now = moved(step, turn);
+          expect(now.map((q) => [q.fan, q.side])).toEqual(was.map((q) => [q.fan, q.side]));
+          now.forEach((q, n) => {
+            const b = was[n], v = turn([b.vx, b.vy, b.vz]), at = turn([b.x, b.y, b.z]), along = turn([b.alongX, 0, b.alongZ]);
+            near(q.flux, b.flux); near(q.vx, v[0]); near(q.vy, v[1]); near(q.vz, v[2]); near(q.x, at[0]); near(q.y, at[1]); near(q.z, at[2]); near(q.length, b.length); near(q.alongX, along[0]); near(q.alongZ, along[2]);
+          });
+        }
+      });
+      it(`${name}: with 5 m/s more for hull and water alike`, () => {
+        for (const drift of [[5, 0, 0], [0, 0, 5], [-3, 0, 4]] as V[]) {
+          const now = moved(step, same, drift); expect(now).toHaveLength(was.length);
+          now.forEach((q, n) => { const b = was[n]; near(q.flux, b.flux); near(q.vx, b.vx + drift[0]); near(q.vy, b.vy); near(q.vz, b.vz + drift[2]); near(q.x, b.x); near(q.y, b.y); near(q.z, b.z); });
+        }
+      });
+    }
+  });
+  it('is nothing new for a hull whose path runs along the surface', () => {
+    for (const bank of [0, 20, 33]) for (const drift of [0, 10]) for (const sink of [0.03, 0.06]) {
+      const hull = hullAt({ speed: 10, bank: bank * DEGREE, drift: drift * DEGREE, sink }), was = sheetsOf(hull), now = thrown(hull, 1500);
+      expect(now.filter((s) => s.fan === 1)).toEqual([]); expect(now).toEqual(was);
+    }
+    expect(BOARD_SHEETS).toBe(2);
+  });
+  it('throws nothing without a push, nothing out of the water, and hardly any off a bottom that stands still in it, however hard the hull is pushed', () => {
+    const o = { trim: 35, go: [0, -2, 0] as V }; expect(kilos(own(pressed(o)))).toBeGreaterThan(5);
+    expect(own(pressed(o), 0)).toEqual([]); expect(own(pressed({ ...o, go: [0, 4, 0] }))).toEqual([]); expect(own(pressed({ ...o, sink: -2 }))).toEqual([]);
+    expect(kilos(own(pressed({ ...o, go: [0, -0.01, 0], sweep: THROWN.sweeps[1] }), 5000))).toBeLessThan(10);
+  });
+  it('gives a snap of a ride a sheet as the clips have it: 4 to 9 m/s in a picture from the beach, 40 degrees up or more in it, over 50 kg a second', () => {
+    const step = (JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)['N-a3 at its highest nose'], out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+    const mine = out.slice(0, splashSheets({ ...step, wind: 0 }, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1), most = mine.reduce((a, s) => (s.flux > a.flux ? s : a));
+    expect(kilos(mine)).toBeGreaterThan(50); const seen = Math.hypot(most.vx, most.vy); expect(seen).toBeGreaterThan(4); expect(seen).toBeLessThan(9); expect(Math.asin(most.vy / seen) / DEGREE).toBeGreaterThan(40);
+  });
+  it('comes out of the wave: its root lies on the water from the first wet station of the pressed edge to the last, and no more water leaves than the bottom pushes aside', () => {
+    const steps = JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>;
+    for (const step of Object.values(steps)) {
+      const { stations, lanes, stationLength, width, point, normal, deep, depth, sea, water, hull, axisY: Y } = step, out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+      const mine = out.slice(0, splashSheets({ ...step, wind: 0 }, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1), wet = new Set<number>(); let aside = 0;
+      for (let p = 0; p < stations * lanes; p += 1) {
+        const into = -[0, 1, 2].reduce((a, m) => a + (hull[p * 3 + m] - water[p * 3 + m]) * Y[m], 0);
+        if (depth[p] > 0 && sea[p] > 0 && into > 0) { wet.add(Math.floor(p / lanes)); aside += 1025 * width[p] * stationLength * into; }
+      }
+      // How far a place is over the water, square to it: over the patch nearest to it, whose own depth and direction are known.
+      const over = (x: number, y: number, z: number) => { let least = Infinity, h = 0; for (let p = 0; p < stations * lanes; p += 1) { if (!(depth[p] > 0)) continue; const d = [x - point[p * 3], y - point[p * 3 + 1], z - point[p * 3 + 2]], far = Math.hypot(...d); if (far < least) { least = far; h = d[0] * normal![p * 3] + d[1] * normal![p * 3 + 1] + d[2] * normal![p * 3 + 2] - deep![p]; } } return h; };
+      expect(mine.length).toBeGreaterThan(0);
+      for (const s of mine) {
+        expect(Math.hypot(s.alongX, s.rise, s.alongZ)).toBeCloseTo(1, 6);
+        for (const at of [0, s.length]) expect(Math.abs(over(s.x + s.alongX * at, s.y + s.rise * at, s.z + s.alongZ * at))).toBeLessThan(0.12);
+        expect(s.foot).toBeGreaterThan(0); expect(s.foot).toBeLessThanOrEqual(THROWN.foot * s.flux + 1e-9);
+      }
+      expect(mine.reduce((a, s) => a + s.length, 0)).toBeGreaterThan(0.75 * (wet.size - 1) * stationLength);
+      expect(mine.reduce((a, s) => a + s.flux + s.foot, 0)).toBeLessThanOrEqual(aside + 1e-9);
+    }
+  });
+  it('only reads the hull: asked again without the push it throws as ever', () => { const hull = pressed({ trim: 30, go: [0, -2, 4] }), was = JSON.stringify(sheetsOf(hull)); thrown(hull); expect(hull.broad).toBeUndefined(); expect(JSON.stringify(sheetsOf(hull))).toBe(was); });
 });
 
 describe('the spray sheet\'s curtain (spray-sheet)', () => {

@@ -852,6 +852,15 @@ describe('PhysicalMode', () => {
     expect(rideLineupAlong({ spot: 'canyon' })).toBe(-10);
     expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'old' })).toBe(0);
     expect(rideLineupAlong({ spot: 'pool' })).toBe(0);
+    // `near`: 24 m along and 30 m in from the straight map's own start, from Medium up; on Small, and on every other map and spot, today's.
+    expect(canyonStartSwitch('?canyonStart=near')).toEqual({ canyonStart: 'near' });
+    const straight = { spot: 'canyon', canyonBed: 'b', canyonLine: 'reef' } as const, near = { ...straight, canyonStart: 'near' } as const;
+    for (const [height, along, inward] of [[0.9, 0, 0], [1.15, 12, 15], [1.4, 24, 30], [2.4, 24, 30], [3, 24, 30]]) {
+      expect(rideLineupAlong({ ...straight, significantHeight: height }) - rideLineupAlong({ ...near, significantHeight: height }), `${height}`).toBeCloseTo(along, 9);
+      expect(rideLineupOffset({ ...straight, significantHeight: height }) - rideLineupOffset({ ...near, significantHeight: height }), `${height}`).toBeCloseTo(inward, 9);
+    }
+    expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'near' })).toBe(-10);
+    expect(rideLineupAlong({ spot: 'pool', canyonStart: 'near' })).toBe(0);
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?canyonStart=old' });
