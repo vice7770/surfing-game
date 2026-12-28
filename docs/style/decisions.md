@@ -2,6 +2,18 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 12:25 UTC: B is the base
+
+The owner, after seeing the three looks of [round 1](concepts/round-1/README.md) side by side and the page to click through:
+
+> i think b is a good base for what i want
+
+| What | State |
+|---|---|
+| Look B, "Surf magazine", is the base of the game's style | decided |
+| What is added to it, and what comes over from A and C | open: [round 2](orders/round-2.md) |
+| A and C as looks of their own | dropped: the owner chose B. Single ideas from them may live on in B |
+
 ## 28 December 2026, about 11:30 UTC: Codex looks too
 
 The owner, to the coordinator on the M1:
@@ -27,7 +39,7 @@ The owner, to the coordinator on the M1:
 | The way through the menus is part of the style, with films while one moves through them | decided |
 | Buttons and the whole app get a style of their own; today's look is "a default style" | decided |
 | The main menu is seen at once; its buttons come alive when the game is ready | decided |
-| Which look exactly | open: round 1 of the concepts |
+| Which look exactly | B is the base (see above); round 2 works it out |
 | Which tracks | open. 14 tracks we may use are listed in [music.md](music.md): proposed, the owner listens and chooses |
 
 ### Music the owner gave as examples
