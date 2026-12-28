@@ -95,4 +95,6 @@ Better: none:right lasts 5 s (4.63 today). The course one second after the stick
 
 `late`: the same six lines, by the same causes; the rides fall 0.01 to 0.3 s after the ones of `on` (4.68, 2.43, 2.33, 2.22 and 2.50 s). Two rides straight on that fall today at 3.13 s do so at 3.43: the wait counts without quick hands too.
 
+With the legs' limit by speed (build 1433ad8e8) both reports were ridden again: every frame of the 27 runs is the same as before (4,268 with `on`, 4,429 with `late`), so the table stands. Compress is never let go in these rides, and the limit acts on nothing else.
+
 The rides are in `rides/`: `a-*` the turns and whole rides of six seas (build 16525b796: 1.1 s is `on11`, the legs free with the stick in the middle too), `p-*` and `v-*` the switch's parts apart (`lean`, `legs`, `legsv`: the legs held to the lean's speeds, `out`: only with the stick out), `w-*` and `x-*` whole rides of the build 57e6d1787 (without the legs' limit by speed), `f-*` the turns of the final build, and the timing report (57e6d1787 too).
