@@ -285,6 +285,11 @@ describe('GpuBoussinesq host', () => {
       expect(destroyed).toHaveLength(1);
       expect(bindings).toHaveLength(2);
       expect(bindings.at(-1)![3]).toMatchObject({ binding: 3, resource: { size: PARAM_WORDS * 4, buffer: { size: 4 * 2 ** Math.ceil(Math.log2(most / 4)) * 256 } } });
+      // The parts are the solver's own choice (`stepParts`, which `?waterSteps=one` changes).
+      solver.stepParts = () => 3;
+      await host.step(1 / 60);
+      expect(host.diagnostics.substeps).toBe(3);
+      expect(submissions.at(-1)).toBe(3);
       host.dispose();
     } finally {
       vi.unstubAllGlobals();
