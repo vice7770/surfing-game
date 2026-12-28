@@ -52,7 +52,7 @@ import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
 import { DEFAULT_CONDITIONS, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
-import { poolFoamOf } from './scene/water/poolSea';
+import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
@@ -688,7 +688,7 @@ export class SurfGame implements GameHost {
   async prepareRide(spot: SpotName, conditions: SurfConditions, seed: number, camera?: RideView | 'overview'): Promise<boolean> {
     if (this.stopped) return false;
     // The buttons wait for the sky even when the sea can only be made at play time.
-    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions.time);
+    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions);
     if (inPage || demoMode !== null || testWave.testWave) return false;
     // The menu's waves may still be in the making: this ride goes before them, and has the machine for itself.
     if (camera) this.physicalMode.cancel();
@@ -707,9 +707,10 @@ export class SurfGame implements GameHost {
     return { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
   }
 
-  /** The sky a ride will stand under: the mood's own where that is drawn, else the one of its time of day. */
-  private async fetchSkyAhead(spot: SpotName, time: TimeOfDay): Promise<void> {
-    const mood = this.graphics?.bigWaveLight !== false && waterMoodConfig(spot).waterMood !== undefined && this.graphics?.waterLook === 'rich';
+  /** The sky a ride will stand under: the mood's own where its sea is drawn with it (the Canyon's, the Peeling tube's), else the one of its time of day. */
+  private async fetchSkyAhead(spot: SpotName, { time, waves }: SurfConditions): Promise<void> {
+    const { waterMood: asked } = spot === 'pool' && waves === 'peeling' ? poolSeaConfig() : waterMoodConfig(spot);
+    const mood = this.graphics?.bigWaveLight !== false && asked !== undefined && this.graphics?.waterLook === 'rich';
     const sky = mood ? this.moodPhotoSky : this.daySky;
     this.skyAhead = sky;
     try {
@@ -723,7 +724,7 @@ export class SurfGame implements GameHost {
   async startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean> {
     this.leaveOnline();
     // Beside the sea, where neither was made ahead (an address that starts a ride).
-    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions.time);
+    void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions);
     if (testWave.testWave) return this.startTestWave(testWave.testWave, conditions, camera);
     this.surfSwell = ridesAsPractice(spot, conditions.swell, conditions.waves) ? 'practice' : conditions.swell;
     this.physicalMode.idleView = 'overview';

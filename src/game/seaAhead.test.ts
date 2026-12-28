@@ -1,5 +1,5 @@
 import { Scene } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FlatSurfaceSource } from '../scene/FlatSurfaceSource';
 import { WaterSurface } from '../scene/WaterSurface';
 import { DEFAULT_CONDITIONS, physicalSettingsFor } from './SurfConditions';
@@ -30,10 +30,25 @@ describe('the sea of the next ride, made in the menus', () => {
     const { SurfGame } = await import('../main');
     const asked: string[] = [];
     const game = Object.assign(Object.create(SurfGame.prototype), {
-      fetchSkyAhead: (spot: string, time: string) => asked.push(spot, time),
+      fetchSkyAhead: (spot: string, { time }: { time: string }) => asked.push(spot, time),
     });
     expect(await game.prepareRide('pool', DEFAULT_CONDITIONS, 1)).toBe(false);
     expect(asked).toEqual(['pool', DEFAULT_CONDITIONS.time]);
+  });
+
+  it("asks for the big-wave light's sky for the two waves that are drawn under it, the Canyon's and the Peeling tube's", async () => {
+    const { SurfGame } = await import('../main');
+    vi.stubGlobal('location', { search: '?waterMood=bold&poolSea=new' });
+    const skyOf = async (spot: string, waves: string, graphics: object) => {
+      const sky = (name: string) => ({ name, fetchAhead: async () => {} }), game = Object.assign(Object.create(SurfGame.prototype), { graphics, daySky: sky('day'), moodSky: sky('bold') });
+      await game.fetchSkyAhead(spot, { ...DEFAULT_CONDITIONS, waves });
+      return game.skyAhead.name;
+    };
+    try {
+      const rich = { waterLook: 'rich' };
+      expect([await skyOf('canyon', 'training', rich), await skyOf('canyon', 'peeling', rich), await skyOf('pool', 'peeling', rich), await skyOf('pool', 'training', rich)]).toEqual(['bold', 'bold', 'bold', 'day']);
+      for (const graphics of [{ waterLook: 'classic' }, { waterLook: 'rich', bigWaveLight: false }]) for (const spot of ['canyon', 'pool']) expect(await skyOf(spot, 'peeling', graphics)).toBe('day');
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('is the very sea its ride asks for, at every break, size, seed and tier', async () => {
