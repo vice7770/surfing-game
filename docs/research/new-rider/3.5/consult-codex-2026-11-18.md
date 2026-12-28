@@ -18632,3 +18632,14 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 - **Next in line:** the six films behind the menus (the other computer’s order from the owner, recorded here), then after 29 December, 14:00 UTC, the comparison of the other computer’s two speed repairs, then the turn back.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 21:29 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 22:07 UTC: everything finished is on `main`, with six films behind the menus
+
+The owner, about 21:36 UTC: “merge all to main. M1 told you to make the video of the waves is all there already?” `main` and the owner’s game are f5246fd1e since 22:07 UTC (the code is 9ec04e781, after it only documents).
+
+- **In it:** the six films behind the menus (Canyon and Wave Pool at dawn, midday and sunset, made on the M4 with the other computer’s tool), the camera that stands at the surfer at once after R (`claude/r-camera` ca132aaa7), and the project’s notes, `CLAUDE.md` and `AGENTS.md` among them, which `main` had lacked since November.
+- **Checked:** the whole suite in eight parts, 6,696 tests pass, none fails; types and build; the menus’ own check in the browser (song, rest, film) holds; the bare address on Medium, Big and in the pool, with R pressed in each. After a fall the older game stood up to 16.5 m from the surfer and needed about a second to settle; now it is 10 m in all 180 pictures after R. No ride changes: the repair moves the camera only, so the stability report and the time map were not run again.
+- **Found while filming:** with the big-wave light on, dawn and sunset look like midday at the Canyon and in the Peeling tube, so a page can show a film of dawn before a ride in midday light. The Canyon’s page says so, the Wave Pool’s doesn’t. Nothing is changed in the game; the owner is asked whether the light shall get a dawn and a sunset, with my yes beside it.
+- **Left out:** the M1’s two speed repairs for Big waves until they are compared here (from 29 December, 14:00 UTC), the nearer start, and the switches that wait for the owner’s choice.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 22:07 UTC
