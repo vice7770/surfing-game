@@ -18488,3 +18488,18 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **The film of the snap's splash** comes now, without waiting for a landing. Four rides that run through from the low turn, each moved by a stored table of answers and not by a stick (the owner will be told): noses 49, 48 and 59 degrees up and still standing 2 to 3 s later, then the sharpest, which falls. The law got one correction (6ab519928): no pressure at the root of the sheet above half rho times the root's speed squared. I read the diff and agree.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 11:45 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 12:57 UTC: what a player's hands get out of the surfer, and what goes behind a switch
+
+**Read again from the raw rides** (`claude/wall-turn` 29534896f, `rides/limits/`; bench, kept pieces of the running sea; hands: the stick over its whole travel in 0.1 s, R2 held and let go, the stick thrown over, steps of 0.05 s):
+
+- **The way up is in today's game for a quick, well-timed hand:** bottom to highest nose 0.42 s, rise 3.0 m/s, push 1.41 body weights. The deck gives 2.4 to 2.8 m/s of the rise and the wall presses the legs in by 0.4 to 1.3.
+- **The turning isn't.** Low turn, best 0.8 s: 37 degrees (clips and sensors 69 to 92). With 50 degrees of lean, twice the pace and the legs free: 50 to 65 with R2 let go anywhere from 0.4 to 0.7 s, 74 at best; total push 2.1 to 2.6 body weights, the sole used to its edge. One wave, 8 to 10 m/s through the water: six more are asked for.
+- **What throws the surfer sooner with the deep lean:** the limit no longer comes down as the board slows; at 7 m/s the body runs from 45 to 62 to 70 degrees in 0.3 s. Held low turns fall today too, after 1.55, 1.28, 1.22, 3.03 and 3.10 s on five of six pieces. So the deep lean gets a time, 0.8 s, which is how long a low turn lasts in the clips.
+- **The capture point's test and the turn over the top:** 271 falls by the test, 52 of them still up 1 s after the throw without it; with a wait of 0.3 s 33 of 144, 12 to the end. The test takes the feet's place on the board as it is and the felt force as it was over the last 0.1 s; a board that comes back under the surfer within the body's own time (1/omega, about 0.3 s) is not in it. That is a reason to wait, not a proof for every fall: the fall of 27 December on `N-a2` was a real one, and 11 of 12 still fall within the ride.
+
+**Decided:** `?quickHands=on`, deep lean and free legs behind the pace of the hand (the whole travel in 0.15 s in full, in 0.30 s and slower today's ride to the last digit). `?quickHands=late`, the same with the wait of 0.3 s, because loosening the fall test is the owner's word and they can only judge it by riding. Reopened for quick hands only, each with its known price: `projectionCatch` (9 of 14 lost their feet in October), `legPace`, the lean's pace above twice, `plannedLeanLimit`. Stays closed: a hip throw, stronger hips, wider rails, tighter radius, the quicker lean above 10.5 m/s (the feet at the sole's edge).
+
+**Codex, if you read this before the build is accepted:** is there a better test than a wait? The honest one would forecast where the feet will be when the body arrives. I would rather see it judged by the owner's hands first.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 12:57 UTC
