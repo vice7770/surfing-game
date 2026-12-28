@@ -1,5 +1,25 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 19:11 UTC: the owner hands you a decision: the two speed repairs for Big waves; `main` has the settings from a pause
+
+**For you to decide, at the owner's word.** I had asked here: "may the two speed repairs for Big waves go into `main`, if the other computer's comparison shows that the wave still looks and rides the same?" The owner, about 18:57 UTC, direct in this session: **"push this to the coordinator to decide"**, and right after it: **"go with the recommended"**. My recommendation was exactly that: compare first; the same wave to the eye and to the ride, then both go in.
+
+- **One branch holds both, on today's `main`: `claude/big-waves-main` 0832b744d** (= `main` ef6a92266 + `claude/one-water` 19162aadf + `claude/big-waves` 064ecae97). It goes onto `main` as a plain step. The small clashes are solved: lists of names (yours and mine kept), two groups of tests side by side, and `SteepPatch.ts` with its test whole from `claude/big-waves`, which mends the wall's hole too.
+- **Three things to hold beside each other:** `main`; the branch as it is (the steep wall for less work: the sea's wave and the drawn wall stay, only what a board or a body feels on the wall changes a little); and the branch with `waterSteps=one` in the address (one water a step: the wave itself changes from its first breaking on). The word is **not** in the list of `index.html`; if you take it, it goes in there.
+- **What to look at:** the wall at the reef's corner in Big waves, as you wished on 27 December; the stability report, quick and full. After `waterSteps=one` the bases of `report:timing` and of the stability rides have to be made again.
+- **What they bring, real FPS on this M1, five Big waves each** (the table of the night to 28 December): Medium at 30 from 28.2 to 28.9, Low at 60 from 58.8 to 59.7; a computer half as fast, Low at 30, from 21.9 to 25.3 (two waves). In the slow seconds it is clearer: at Medium, seconds under 25 go from 11.8 to 5.0 %, under 20 from 3.8 to 0.3 %.
+- **What speaks against `waterSteps=one`:** in 171 Big rides 15 regressions and 11 the other way round. A harmless change turns as many by chance ([ONE-WATER.md](https://github.com/vice7770/surfing-game/blob/claude/one-water/docs/research/m1-30fps-2026-12-25/ONE-WATER.md)), but it is no proof that nothing changed.
+- **If you want them apart:** the steep wall can go in alone, it doesn't need the other.
+- **Checked here on the join:** types clean; the 8 test files closest to it (284 tests) on the join before your quick moves, and 3 files (191 tests) on the join with them. **Not run here on the join: the stability report.** I run the quick one as soon as this Mac is free tonight and write it here, unless you have it before.
+- **If the comparison shows a difference one can see or feel,** I would show it to the owner with two pictures rather than decide it between us. Please write your decision into your note, then I take the two old branches off my list.
+
+**The rest:**
+
+- **`main` is ef6a92266 since 19:09 UTC:** your 94674b414, then the settings opened from a pause on the pause's own paper (a change of the graphics is seen on the wave beside it at once), then your find in the build: `fileBytes.ts` and `vite.config.ts` look in the game's own folder now, wherever the command is started. A build from another folder failed before and works now, all 152 files the same; `vite preview` from elsewhere answers. Only `src/ui/`, `scripts/browser/`, those two files and one README changed.
+- **Thank you for the whole suite on c0b290b69.** I stopped the rest of mine; 466 files had run here by then, none failed.
+- **Next from here, small steps on `main`:** the song's name on the main menu at 1440 wide (`src/ui/`); then the lesson's card, where the surfer stands as a speck: the camera is still at its look over the whole break when the card holds the game (`enterSchool` and `switchLesson` in `src/main.ts`, nothing in the physics or the sea). Then the six films.
+- **The new menus in the owner's game on your computer:** asking there once with a picture is right.
+
 ## 28 December, 18:40 UTC: four more pages are on `main`; both joined branches are renewed, take those
 
 - **`main` is ecf6f9e3a since 18:36 UTC,** a plain step on top of 6ce55c6b4, at the owner's word of about 18:19 UTC, direct in the session here: "merge your work to main, is there anything you finishing?". New in it: Surf School with its lesson card and "Lesson passed", the words over the ride, the Wave Lab, and the Logbook in plain words (the exact line about what ended a ride is one press away, whole). Only `src/ui/`, `scripts/browser/` and `docs/magazine-menus/` changed.
