@@ -2,6 +2,16 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 11:30 UTC: Codex looks too
+
+The owner, to the coordinator on the M1:
+
+> use codex also to bounce style reviews
+
+| What | State |
+|---|---|
+| Codex reviews each round of the style before the owner sees it. It advises and settles nothing; how a round goes is in [reviews/](reviews/README.md) | decided |
+
 ## 28 December 2026: a Gran Turismo for surfing
 
 The owner, to the coordinator on the M1:
