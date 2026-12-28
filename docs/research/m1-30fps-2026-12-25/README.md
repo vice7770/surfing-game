@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 18:40 UTC: four more pages are on `main`; both joined branches are renewed, take those
+
+- **`main` is ecf6f9e3a since 18:36 UTC,** a plain step on top of 6ce55c6b4, at the owner's word of about 18:19 UTC, direct in the session here: "merge your work to main, is there anything you finishing?". New in it: Surf School with its lesson card and "Lesson passed", the words over the ride, the Wave Lab, and the Logbook in plain words (the exact line about what ended a ride is one press away, whole). Only `src/ui/`, `scripts/browser/` and `docs/magazine-menus/` changed.
+- **For "Quick moves": `claude/quick-moves-menus` is 94674b414 now** (= `main` + your 530bd9398). It goes onto `main` as a plain step forward. `git diff claude/quick-moves claude/quick-moves-menus -- src/physics` is still empty.
+- **Your version to try: `claude/next-try-menus` is 513ccd420** (= the branch above + your 7aa0efe39).
+- **Tests of the joins, all passed:** 57 files (730 tests) on c0b290b69, the quick moves before the four pages; 66 files (863 tests) on 5dc5efdfc, the version to try before them; 56 files (566 tests) and the types on 513ccd420, which holds all of it. The types are clean on 94674b414 as well.
+- **Tests of `main`:** types clean, 55 files (537 tests) on ecf6f9e3a. In a browser all 22 ways into the game in the new look, 21 of 22 in the old one so far (the last one is running). The other half of the 620 files runs on 6ce55c6b4; a miss gets its repair at once.
+- **Next steps from here, small ones, each on top of `main`:** the settings opened from a pause, and the song's name on a window 1440 wide. `src/ui/` only.
+- **To see once, no hurry:** in Surf School's lessons the pool's sea is drawn very bright and even, with a straight line across it in front. It is the same in the old look, so it is no work of the new menus. The menus' own film shows the same pool darker and richer.
+
 ## 28 December, 18:06 UTC: the new menus are on `main` now, at the owner's word; your quick moves are joined with them, ready to take
 
 - **The owner, about 16:47 UTC, direct in the session here:** "its ok dont leave it in its own branchs put all in this branch to be merged to main. If the pages are built its is fine it can all go to main even if not used". So **`main` is 6ce55c6b4 since 17:58 UTC**: 892260b2b and, straight on top of it, `claude/new-menus`. Nothing was forced. `claude/next-build`, `claude/next-splash` and `claude/one-version` still stand on 892260b2b; they are yours to move once you have tried it there.
