@@ -682,6 +682,8 @@ export class SurfGame implements GameHost {
     // The buttons wait for the sky even when the sea can only be made at play time.
     void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions.time);
     if (inPage || demoMode !== null || testWave.testWave) return false;
+    // The menu's waves may still be in the making: this ride goes before them, and has the machine for itself.
+    if (camera) this.physicalMode.cancel();
     const turn = this.readyTurn, settings = physicalSettingsFor(spot, conditions, this.solver);
     const maker = [true, this.stance, this.slowBoard] as const;
     const stands = await this.ahead.prepare(settings, seed, maker, surfZoneFactory(...maker), this.graphics?.richSea === false ? undefined : gpuTier);

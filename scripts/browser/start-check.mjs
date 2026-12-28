@@ -144,7 +144,7 @@ const checks = {
     host = { ...calm }; await again(); await page.waitFor(`${screen('menu')} && ${ready}`, 60000);
   },
 };
-const ONLY_STILL = 'a still behind the menus (?behind=still): the game makes the ride ready, then draws nothing, and the film plays', TESTED = 'the test of the graphics behind a still: unseen, and then nothing is drawn';
+const ONLY_STILL = 'a still behind the menus (?behind=still): the game makes the ride ready, then draws nothing, and the film plays', TESTED = 'the test of the graphics behind a still: unseen, and then nothing is drawn', FIRST_VISIT = 'another break chosen during the test of the graphics: its ride comes at once, and the test comes back in the menu';
 /** The game has drawn, and then for a second and a half nothing. */
 const rests = async () => {
   for (let from = Date.now(), before = -1; ; await sleep(1500)) {
@@ -174,11 +174,25 @@ checks[ONLY_STILL] = async () => {
   await sleep(1300); await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${plays}`, 5000);
   await sleep(1300); await rests();
 };
+const detected = `JSON.parse(localStorage.getItem('breakline.settings.v1') ?? '{}').detected?.preset`;
 checks[TESTED] = async () => {
-  const detected = `JSON.parse(localStorage.getItem('breakline.settings.v1') ?? '{}').detected?.preset`;
   await page.waitFor(`${ready} && ${stands}`, 60000);
   await page.waitFor(`${detected} !== undefined`, 90000);
   await rests();
+};
+checks[FIRST_VISIT] = async () => {
+  await page.waitFor(ready, 60000);
+  // The test has begun once the game draws for two seconds on end.
+  for (let runs = 0, last = 0; runs < 4; await sleep(500)) { const now = await page.eval('window.drawn'); runs = now > last ? runs + 1 : 0; last = now; }
+  await page.click('.tile', 'Surf'); await page.eval(`${otherBreak}.click()`); const spot = await page.eval(chosenBreak);
+  // The Canyon's sea takes an M1 six to seven seconds, its picture programs two.
+  await sleep(15000);
+  if (await page.eval(`${detected} !== undefined`)) throw new Error('the test did not wait for the ride');
+  await page.click('.button-primary', 'Paddle out'); const from = Date.now(); await page.waitFor(rides, 60000);
+  if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
+  if (await page.eval('window.breaklinePhysical.host.config.spot') !== spot) throw new Error('the ride is at another break');
+  await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit');
+  await page.waitFor(`${screen('menu')} && ${detected} !== undefined`, 90000);
 };
 const address = { 'the browser loses its graphics in a ride: back to the menu, which says so, and Try again brings the game': '?physical&canyonWaves=true&rider=new', 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills', [ONLY_STILL]: '?behind=still', [TESTED]: '?behind=still' };
 
@@ -197,7 +211,7 @@ const NO_WEBGL = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCan
 /** Counts what is drawn by WebGL on the page; the graphics level given goes before what an earlier check left. */
 const counted = (settings) => `{ window.drawn = 0; const gl = WebGL2RenderingContext.prototype; for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { const own = gl[name]; gl[name] = function (...given) { window.drawn += 1; return own.apply(this, given); }; }
   if (location.protocol === 'http:') { localStorage.clear(); localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))}); } }`;
-const scripts = { 'a browser without WebGL 2': NO_WEBGL, [ONLY_STILL]: counted({ graphics: { preset: 'medium' } }), [TESTED]: counted({}) };
+const scripts = { 'a browser without WebGL 2': NO_WEBGL, [ONLY_STILL]: counted({ graphics: { preset: 'medium' } }), [TESTED]: counted({}), [FIRST_VISIT]: counted({}) };
 
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {
