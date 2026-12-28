@@ -42,13 +42,17 @@ node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=tod
 
 Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `scripts/browser/boot-times.mjs` (`--look=magazine` for this look), beside the same starts of the build before. Known already: `index.html` is 9.7 KB packed (gzip); the build before had 5.9 KB.
 
+## The songs
+
+Six songs play behind the menus: two by day, two in the evening, two at any hour. The list is `public/music/songs.json`; it is built in, so build again after a change. Makers and licences: `public/music/CREDITS.txt`. The game starts muted. "Next song" takes the next one of the hour.
+
 ## What is open
 
 - **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
-- **Safari.** Our own server (`server/staticFiles.ts`) does not know `.mp4` and can't send a part of a file, which Safari asks for. There the still would stay.
+- **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`claude/server-files`, joined). Nobody has looked at the menus in Safari yet.
 - **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next song" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 150 px then; it was not tried. On a phone with large type (from about 1.25) the line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
-- **First visit.** The test of the graphics runs before the film comes, so the still stands longer on that visit. How long was not measured here.
+- **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
 
 ## For the next builder
 
