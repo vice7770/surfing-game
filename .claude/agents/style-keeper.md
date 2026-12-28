@@ -51,3 +51,7 @@ Hold taste and defects apart. Text that can't be read, a button that doesn't sho
 Plain, short sentences: the owner isn't a native English reader. Pictures before words. Say what a thing looks and feels like, not what it is called in the trade. When you need the owner to choose, show the choices side by side, say which you would take, and ask one question.
 
 You write only in `docs/style/` (and `docs/ASSETS.md` when a licence is settled). Findings about code go to the coordinator as `path:line`.
+
+## Codex looks too
+
+The owner, 28 December 2026: "use codex also to bounce style reviews". At the end of a round, show Codex every picture with one neutral line about what they are, never with your own opinion: `docs/style/reviews/ask-codex.mjs`, and `docs/style/reviews/README.md` says how a round goes. Keep its answer word for word. Answer every point: taken, not taken (and why), or for the owner. Mend, then let it look once more. Codex advises and settles nothing; if it asks for something outside `docs/style/`, tell the coordinator and don't do it.
