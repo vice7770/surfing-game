@@ -18,6 +18,7 @@
 //
 // How it gets to the water. An address can't say the break and the conditions. So the choice is written where the page keeps the player's last one, and two buttons are
 // pressed, "Surf" and "Paddle out", in whichever look the menus have. No button is found by its words.
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -180,17 +181,33 @@ if (!switches.length) stop('This page brings no switches: it is not the owner\'s
 mkdirSync(out, { recursive: true });
 const server = await serveDist(folder), work = mkdtempSync(join(tmpdir(), 'breakline-films-')), build = JSON.parse(readFileSync(join(folder, 'build.json'), 'utf8')).build;
 let page;
-const leave = async () => { await page?.close(); server.close(); rmSync(work, { recursive: true, force: true }); };
+const port = +(flags.port || 9500);
+/** Ends the browser this tool started, and no other: also one that no longer answers. */
+const endOwn = () => spawnSync('pkill', ['-KILL', '-P', String(process.pid)]);
+const leave = async () => { await page?.close(); endOwn(); server.close(); rmSync(work, { recursive: true, force: true }); };
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => leave().finally(() => process.exit(1)));
 console.log(`Build ${build}, ${graphics}, with the page's own ${switches.length} switches: ${switches.join(' ')}\n`);
 
-/** Each film has a browser of its own: one that dies takes only its own film with it. */
+/** On a busy machine a browser can stand still while it starts: then once more. */
+async function open() {
+  for (let tries = 0; tries < 2; tries += 1) {
+    const started = launch({ url: `${server.origin}build.json`, width: 960, height: 540, port, args: ['--headless=new', '--mute-audio', '--hide-scrollbars'] }).catch(() => undefined);
+    const browser = await Promise.race([started, sleep(60000)]);
+    if (browser) return browser;
+    endOwn(); await sleep(3000);
+  }
+  throw new Error('Chrome does not start: tried twice');
+}
+
+/** Each film has a browser of its own: one that dies, or doesn't answer for three minutes, takes only its own film with it. */
 async function withBrowser(job) {
-  page = await launch({ url: `${server.origin}build.json`, width: 960, height: 540, port: +(flags.port || 9500), args: ['--headless=new', '--mute-audio', '--hide-scrollbars'] });
+  page = await open();
   const { socket, pending } = page;
+  let deaf = 0;
+  const listens = setInterval(async () => { deaf = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(20000) }).then(() => 0, () => deaf + 1); if (deaf > 5) endOwn(); }, 30000);
   socket.addEventListener('close', () => { for (const { reject } of pending.values()) reject(new Error('The browser has gone')); });
   try { await page.send('Page.addScriptToEvaluateOnNewDocument', { source: BEFORE_THE_GAME }); return await job(); }
-  finally { await page.close(); page = undefined; await sleep(1500); }
+  finally { clearInterval(listens); await page.close(); endOwn(); page = undefined; await sleep(1500); }
 }
 
 /** From the page's first moment to the water, through the menus. `drawn`: how many times larger than w by h the game draws. */
