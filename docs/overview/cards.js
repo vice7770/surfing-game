@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T17:06:29+00:00',
+  updated: '2026-12-28T17:18:16+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,20 +17,19 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. The spray made of the wave’s own foam now spreads sideways as well as up, and its picture beside your calm clip is in our chat. It opens like a fan from the tail, begins low and torn, and runs into the white of the breaking wave. Two small things are still being improved: the last bit right at the board looks too smooth, and the upper half is a little faint. The version you play is being joined at the same time, so it is ready when the look is right. The part where the wave swells beside the board is finished.',
-      next: 'When you say the look is right, the version to play opens with it. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
-      need: 'Look at the new picture of the foam spray in our chat and say whether this is the look you want.',
+      now: 'First in line at your word. You accepted the look on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. It is in the version you can play now, together with the wave that swells beside the board. In a test turn there the game held 60 pictures a second at full speed. Being worked on: what it costs in speed in the hardest moments, and the last bit right at the board, which looked too smooth.',
+      next: 'Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: 'A version to try is ready since 28 December: quick moves as a setting (Off, On, and On with a later fall) and two starting places. A quick thumb gets a quicker turn; tested in the running game with a pretended controller. Counted on twelve waves with the stick held out, read the way the sensors on real boards are read: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. With the setting off, all 27 test rides are the same as in your game today.',
-      next: 'You play it and say what feels right. The work on the turn back to the white water waits until the spray is finished. It stays at about half to two thirds of a real one. A tighter circle, tried on six seas, does not help. A deeper lean is being counted on the computer in the meantime, with the falls beside it.',
-      need: 'Play the version to try (two links in our chat, with the controller) and say whether the quick moves go into your game.' },
+      next: 'My recommendation: yes, as a setting that is off at first, so your game rides exactly as today until you turn it on. Before it goes in, a second pair of eyes reads the code and all tests run. The start stays where it is; the nearer one is only in the version to try. The work on the turn back to the white water goes on when the spray is finished.',
+      need: 'Say whether the quick moves go into your game as a setting that is off at first. I recommend yes. You can play them first: the link is in our chat.' },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
