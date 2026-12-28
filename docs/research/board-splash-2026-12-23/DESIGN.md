@@ -525,11 +525,23 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 
 - **Where and how.** The board still lies flat (its bottom 10 to 18° to the surface, rail 2 to 6°) and leans into the low turn. The water comes from the root line 0.5 to 0.8 m before the tail's end. That line stands nearly still over the water, 0.8 to 1.5 m/s, and the sheet leaves at 1.7 to 3.0 m/s along the surface. Upward it goes at 0.4 to 0.7 m/s while the water under it rises at 0.5 to 0.8. So it never flies: it lies on the wall, and the wall lifts it while the board runs on. That is why it comes alone.
 - **The pressure.** In the steps 91 and 92 half of its kilos stand at the bound ½ ρ (k W)², in step 93 a fifth, later none.
-- **The reading is partly not the hull's own movement.** The spots are told 0.5 to 0.6 m/s into the water, but the deepest place grows by only 0.1 m/s (6.5 to 7.1 cm from −0.80 to −0.75 s) and the wet places get fewer (28 to 25 of 48). It is the same kind of reading as in the stretches above.
-- **It is also outside the law's own range:** gravity is left out while the water runs up the bottom, which counts under about 2 m/s of W, and 94 to 100 % of these kilos come from such spots.
-- **Proposal, not built:** the limit the leading rail already has, for the root line too: only the share 1 − 2 g h / W² of the water leaves (h how deep the spot lies under the surface). It fits no number. In `stands` it takes the five steps from 0.52 to 0.29 kg, but also the turn at the top from 7.0 to 4.7 kg of new water (`holds` 3.5 to 2.6, `N-a3` 6.9 to 5.4, `gturn` 4.7 to 3.6), because there most kilos leave slowly too. So the patch would become thinner, not go, and the snap's splash would lose a quarter to a third. To decide first: which of the two readings of the water's speed is right.
+- **The reading is right.** Square to the surface these spots are told −0.10 to +0.05 m/s and their depth grows by −0.08 to +0.06 (steps 90 to 96, slope 8 to 15°). Over the whole turn, on slopes up to 64°, the two agree within 0.18 m/s.
+- **The cause: the law is outside its own range.** It leaves gravity out while the water runs up the bottom, which counts under about 2 m/s of W, and 94 to 100 % of the kilos of steps 91 to 93 come from such spots (step 95: 58 %).
+- **A known small fault; nothing is built** (28 December). The cure would be the limit the leading rail already has, for the root line too: only the share 1 − 2 g h / W² of the water leaves (h how deep the spot lies under the surface). It fits no number. In `stands` it takes the five steps from 0.52 to 0.29 kg, but also the turn at the top from 7.0 to 4.7 kg of new water (`holds` 3.5 to 2.6, `N-a3` 6.9 to 5.4, `gturn` 4.7 to 3.6), because there many kilos leave slowly too.
 
-**The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps. The drawing's price is not measured.
+**The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps.
+
+**The price of the picture** (28 December, an M4 Pro; `stands` on Big; `snapSplash` on minus off, ms a picture). Two pages, one with the switch and one without, held the same moment and drew it in turn for two seconds each, six turns each, twice. Single pages one after the other differed by 2 to 4 ms by themselves and say nothing.
+
+| from the highest nose | High, 2646×1718: a picture without | with minus without, both rounds | Medium, 1512×982: a picture without | with minus without, both rounds |
+| --- | --- | --- | --- | --- |
+| −1.6 s, riding | 14.7, 16.3 | +0.27, +0.35 | 6.5 | +0.03, +0.03 |
+| −0.45 s, the low turn | 15.2, 16.5 | +0.12, +0.15 | 6.2 | 0.00, +0.08 |
+| +0.1 s, the turn at the top | 16.0, 16.3 | +0.07, +0.15 | 7.5 | +0.07, −0.02 |
+| +0.4 s, after its most water | 16.3, 16.5 | −0.07, −0.02 | 8.6 | +0.02, −0.03 |
+| +0.9 s, after | 16.1, 16.3 | +0.07, +0.12 | 7.1 | +0.05, +0.03 |
+
+`?grooveFold=out` costs nothing to be measured (single pairs −0.05 to +0.25 ms, most 0.00 to 0.03) and 0.01 ms on the processor. Not timed: a running game, births and flight of the pieces in the step itself, a computer with less power, and `gturn`, which has the most pieces alive.
 
 ### The angle in the picture
 
@@ -580,8 +592,30 @@ The splash of the hard turn has the owner's yes, so there today's law is the mea
 | `pump`, 3 | 61.57 to 61.73 | 2.9 → 2.5 | 0.54 → 0.39 |
 
 - **What the hull does then.** In the two large ones the board runs at 6 to 7 m/s on a wave that carries it up, leaned 14 to 28°, in no turn of the time map. The law reads it as sinking into the water at 0.55 to 0.85 m/s, takes that share of the jet out of the planing part and gives it to the pressed front, which throws nothing at so small an angle. The hull's depth does not grow in that time. So it is no sinking.
-- **Open question.** The water's speed told to the hull is 3.2 m/s square to the surface there; the surface itself moves at 2.5. Where the difference comes from is not found.
+- **Open question:** the water's speed told to the hull there is not the surface's own. See the next heading.
 - To take the sinking from the growth of the depth and not from the two speeds was proposed and is not to be built now. It would have to be judged on other waves than these.
+
+### Open question: the told water and the moving surface don't belong together on one wave
+
+Where a spot of the hull is under water, the water's speed over it square to the surface must be the growth of its depth square to the surface (the depth straight up × the cosine of the slope). In two stored rides on one wave it is not. Sea 1, Big, wave 1; means over the wet spots; x and z in the sea's own metres.
+
+| Ride | second of the sea | place x, z | slope | water told, square to the surface, m/s | surface over the board, m/s | apart, m/s |
+| --- | --- | --- | --- | --- | --- | --- |
+| `top-0.6-20` | 49.10 | 91.4, −179.3 | 12° | 1.38 | 1.33 | 0.05 |
+| | 49.52 | 88.7, −178.8 | 19° | 2.52 | 2.12 | 0.39 |
+| | 49.78 | 87.1, −177.9 | 20° | 2.91 | 2.32 | 0.59 |
+| | 50.05 | 85.5, −176.7 | 21° | 3.07 | 2.39 | 0.68 |
+| | 50.32 | 84.2, −175.2 | 21° | 3.11 | 2.40 | 0.71 |
+| | 51.10 | 81.7, −168.8 | 19° | 2.67 | 2.25 | 0.43 |
+| | 51.77 | 79.3, −162.8 | 13° | 1.68 | 1.63 | 0.06 |
+| `pump` | 49.45 | 88.4, −178.4 | 16° | 2.05 | 1.82 | 0.22 |
+| | 49.85 | 85.9, −177.3 | 20° | 2.90 | 2.32 | 0.57 |
+| | 50.25 | 83.5, −176.1 | 20° | 3.13 | 2.32 | 0.80 |
+
+- Earlier and later in the same ride (47.0 to 49.1 s and from 51.8 s) the two agree within 0.06 m/s.
+- The steep wall alone is not the cause. `stands` (Big 1, wave 7) and `holds` ride on it, on slopes up to 64° and 71°, and agree within 0.18 and 0.09 m/s.
+- It matters beyond the splash: the same told speed goes into the water's push on the hull. What it does to the ride is not worked out.
+- Not looked for: the cause, and other waves with the same gap.
 
 ### What was measured with the law of 27 December
 
@@ -642,7 +676,7 @@ That law took the push N, the speed U and the angle τ between bottom and path: 
 
 **The pictures** (`gturn`, High, today beside new, the game's camera and from the channel). Running straight after the stand, today shows almost nothing beside the board and the new one a fan of drops on both sides, with a few soft round puffs close to the board. In the hard low turn the two are nearly the same. In the turn at the top there is still no wall of water: a few more drops at the tail. So the switch does not do yet what it was made for.
 
-**The price** is not measured. The most pieces alive at once go from 2853 to 3596 in `gturn` (the most of a hard turn before: 2151), so on the card this may cost more than today's worst moment. Until it is measured the switch is not safe for ordinary rides. To measure: a quiet machine, High, today and new in turn on the same water, in the two seconds of a hard turn and in the first second after the stand, as the closed wall was timed on 26 December (0.66 ms on Big 1).
+**The price** was not measured with that law. The most pieces alive at once went from 2853 to 3596 in `gturn` (the most of a hard turn before: 2151). The price of the law of 28 December stands above.
 
 **Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only.
 
