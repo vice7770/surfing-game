@@ -1,5 +1,5 @@
 // `?waterAhead=one` on the card, held against today's sea with a surfer on it, or alone for a long time (dev only; the page: scripts/water-ahead-card.ts):
-//   node scripts/browser/water-ahead-card.mjs --address address.txt [--alone [--off]] --sizes big --seeds 7232,1,2 --from 60 --seconds 24 [--tide low] [--wind onshore] [--tier] --out rows.jsonl
+//   node scripts/browser/water-ahead-card.mjs --address address.txt [--alone [--off]] --sizes big --seeds 7232,1,2 --from 60 --seconds 24 [--tide low] [--wind onshore] [--tier] [--arms ahead,digit,digit1] --out rows.jsonl
 // `--address`: a file with the game's switches, or the switches (without waterAhead: the tool sets it). `--from`: the seconds of sea before it begins. `--tier`: High's sea.
 import { spawn, execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,7 +35,7 @@ try {
   await page.waitFor('typeof waterRun === "function"', 60000);
   const seas = option('sizes', 'big').split(',').flatMap((size) => option('seeds', '7232').split(',').map((seed) => ({
     size, seed: Number(seed), from: Number(option('from', 60)), seconds: Number(option('seconds', 24)), ...(option('tide') ? { tide: option('tide') } : {}), ...(option('wind') ? { wind: option('wind') } : {}),
-    ...(has('tier') ? { tier: true } : {}), ...(has('off') ? { off: true } : {}),
+    ...(has('tier') ? { tier: true } : {}), ...(has('off') ? { off: true } : {}), ...(option('arms') ? { arms: option('arms').split(',') } : {}),
   })));
   await page.eval(`(() => { globalThis.waterState = 'runs'; waterRun(${JSON.stringify(seas)}, ${JSON.stringify(has('alone') ? 'alone' : 'side')}).then((t) => { waterState = t; }, (e) => { waterState = 'FAILED: ' + (e?.stack ?? e); }); return 1; })()`);
   let taken = 0;

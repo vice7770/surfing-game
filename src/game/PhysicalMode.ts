@@ -1230,7 +1230,7 @@ export function deviceTrafficSwitches(search?: string): { deviceWater?: 'old'; l
 
 /**
  * The `?waterAhead=one` dev switch (`SurfZoneConfig.waterAhead`, 2026-12-28), the Canyon alone: the next step's water goes to the GPU before this
- * step's breaking and bodies, whose pushes then enter the water one step later. 'one', else nothing.
+ * step's bodies have moved, whose pushes then enter the water one step later. 'one', else nothing.
  */
 export function waterAheadSwitch(search?: string): { waterAhead?: 'one' } {
   return devParam('waterAhead', search)?.trim().toLowerCase() === 'one' ? { waterAhead: 'one' } : {};

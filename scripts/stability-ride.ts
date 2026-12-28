@@ -23,7 +23,7 @@
  * weights), `stand`, `f` (each frame from the stand while attached, and the first frame off), `tw` (the twin's speed through
  * the water each frame), `summary`, `done`.
  *
- * `?waterAhead=one` (`EXTRA='&waterAhead=one'`) acts on the card alone: here the pushes and the break's holds are moved one step on by hand (`water-ahead-by-hand.ts`).
+ * `?waterAhead=one` (`EXTRA='&waterAhead=one'`) acts on the card alone: here the pushes are moved one step on by hand (`water-ahead-by-hand.ts`).
  *
  * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.

@@ -41,7 +41,7 @@ describe('the pushes a step later, on flat water', () => {
     expect(ahead.highest).toBeLessThan(today.highest + 0.0005);
   });
 
-  it('gives a step\'s pushes and holds to the water after the next one, and stands still for anything else that writes it', () => {
+  it('gives a step\'s pushes to the water after the next one, and stands still for anything else that writes it', () => {
     const plain = flat(2, false).solver, { solver } = flat(2, true), cell = 20 * 40 + 20;
     const push = (s: BoussinesqSolver) => { s.beforePush(cell, 0.3, -0.2); s.qx[cell] += 0.3; s.qz[cell] -= 0.2; s.markWater(cell); };
     push(solver); solver.step(STEP);

@@ -174,7 +174,7 @@ export interface SurfZoneConfig {
    */
   devicePlunge?: 'old';
   /**
-   * 'one': the next step's water goes to the card as soon as this step's is in, and what the breaking and the bodies give the water enters it one
+   * 'one': the next step's water goes to the card as soon as this step's is in and the break's holds are told, and what the bodies push enters it one
    * step (1/60 s) later, always exactly one (docs/research/m1-30fps-2026-12-25/WATER-AHEAD.md): the card and the processor then work at the same
    * time. Absent: as before. Only the solo sea whose picture waits (`SurfZoneSimulation.leavesPicture`, the Canyon) on the card. The
    * `?waterAhead=one` dev switch; online rooms run without it.
@@ -1554,11 +1554,8 @@ export interface PreparedWaterStep {
 export interface SolverDevice {
   step(dt: number): Promise<void>;
   dispose(): void;
-  /**
-   * Private solo worker capability; other devices and generic callers retain the ordinary step path. `ahead` (`?waterAhead=one`): the break's
-   * holds may change before the commit, and are then the next step's.
-   */
-  prepareStep?(dt: number, ahead?: boolean): Promise<PreparedWaterStep | undefined>;
+  /** Private solo worker capability; other devices and generic callers retain the ordinary step path. */
+  prepareStep?(dt: number): Promise<PreparedWaterStep | undefined>;
   /** Optional timing of its latest step; hosts without a GPU can omit it. */
   readonly diagnostics?: { substeps: number; pack: number; cfl: number; encode: number; map: number; unpack: number };
   /** Optional traffic of its latest step: bytes uploaded and read back, readback maps and queue submissions. */
@@ -2724,7 +2721,7 @@ export class SurfZoneSimulation {
   enableSoloWaterPrefetch(): void { this.waterPrefetchEnabled = true; }
   get hasWaterPrefetch(): boolean { return this.futureWater !== undefined; }
 
-  /** Whether the next water sets out before this step's breaking and bodies (`SurfZoneConfig.waterAhead`). */
+  /** Whether the next water sets out before this step's bodies have pushed (`SurfZoneConfig.waterAhead`). */
   private get sendsAhead(): boolean { return this.config.waterAhead === 'one' && this.leavesPicture; }
 
   /** Start one future water-only step after the current runner's complete CPU feedback, before its fill/reply; `ahead` of that feedback with `sendsAhead`. */
@@ -2732,7 +2729,7 @@ export class SurfZoneSimulation {
     const { device, solver } = this;
     if (!this.waterPrefetchEnabled || this.futureWater || !device?.prepareStep || !(solver instanceof BoussinesqSolver)) return;
     const generation = this.waterGeneration;
-    const ready = (ahead ? device.prepareStep(dt, true) : device.prepareStep(dt)).then((result) => {
+    const ready = device.prepareStep(dt).then((result) => {
       if (generation !== this.waterGeneration) result?.discard();
       return { ok: true as const, result };
     }, (error: unknown) => ({ ok: false as const, error }));
@@ -2864,7 +2861,6 @@ export class SurfZoneSimulation {
       this.solver.forgetLatePushes();
       this.solver.step(dt);
     }
-    if (leave && this.sendsAhead) this.prefetchWater(dt, true);
     this.afterWater(dt, start, leave && this.leavesPicture);
   }
 
@@ -2887,6 +2883,13 @@ export class SurfZoneSimulation {
     this.stepCosts.water = phase - start;
     // The held break reads the sea as this step left it and sets which cells may break in the next.
     this.hold?.update(this.solver.time);
+    if (leave && this.sendsAhead) {
+      // Nothing after the hold writes this water but the bodies: the next one goes to the card now, and all the rest is worked out beside it.
+      this.prefetchWater(dt, true);
+      const sent = performance.now();
+      this.stepCosts.water = sent - start;
+      phase = sent;
+    }
     this.breaking.update(dt);
     this.markBreakingOnsets();
     // A spilling spot's whitewater follows its front (`SpillingFront`): it reads the breaking, never writes it. With the

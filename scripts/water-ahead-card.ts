@@ -2,8 +2,8 @@
  * `?waterAhead=one` on the card (dev only; the page `scripts/browser/water-ahead-card.mjs` opens; docs/research/m1-30fps-2026-12-25/WATER-AHEAD.md).
  *
  * Side by side (`side`): the Canyon's sea five times from one state, with a surfer who is put standing on a steep clean face again a second after each fall. He rides `today`, and each of his pushes is
- * given to the other seas too, in the same step: `ahead`, the real way with the switch, whose water gets them and the break's holds a step later; and beside it three seas by today's rule: `digit`, the last
- * digit of each cell's height (single precision) one up or down by chance after each step; `two`, every step in two parts at least; `still`, without his pushes.
+ * given to the other seas too, in the same step: `ahead`, the real way with the switch, whose water gets them a step later; and beside it three seas by today's rule: `digit`, the last
+ * digit of each cell's height (single precision) one up or down by chance after each step; `two`, every step in two parts at least; `still`, without his pushes. And `calm`: with the switch and without his pushes, which must be `still` bit for bit (`hash`).
  * A row for each stretch and sea: its largest values against `today`. The measures are those of `claude/one-water`'s scripts/water-apart-card.ts.
  *
  * Alone (`alone`): the game's own runner two steps at a time with the switch (or without: `off`), the surfer on it: what the water does over a long time, and whether every water sent ahead was used.
@@ -19,11 +19,13 @@ import { SurfZoneSimulation, type SurfZoneConfig } from '../src/wave/SurfZoneSim
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Inner = any;
 const STEP = 1 / 60;
-const ARMS = ['ahead', 'digit', 'two', 'still'] as const;
+const ARMS = ['ahead', 'digit', 'two', 'still', 'calm'];
 export interface Sea {
   size: SwellSize; seed: number; tide?: TideLevel; wind?: WindKind; tier?: boolean;
   /** The seconds of sea before it begins, and how many it lasts. */
   from: number; seconds: number;
+  /** Side by side: other seas than the four; `digit1`, `digit2` ...: the last digit with other chances; `holds`, `pushes`: by today's way, the one or the other alone a step late. */
+  arms?: string[];
   /** Alone: without the switch. */
   off?: boolean;
 }
@@ -79,14 +81,13 @@ function surfer(runner: SurfZoneRunner): { next(): RideRequest; stood: number; p
 }
 
 const bits = new Float32Array(1), word = new Uint32Array(bits.buffer);
-let chance = 1;
 /** Each cell's height one step of single precision up or down. */
-function lastDigit(s: Inner): void {
+function lastDigit(s: Inner, chances: { now: number }): void {
   const { h } = s;
   for (let i = 0; i < h.length; i += 1) {
     if (!(h[i] > 0)) continue;
-    chance = (Math.imul(chance, 1664525) + 1013904223) >>> 0;
-    bits[0] = h[i]; word[0] += chance & 0x80000000 ? 1 : -1; h[i] = bits[0];
+    chances.now = (Math.imul(chances.now, 1664525) + 1013904223) >>> 0;
+    bits[0] = h[i]; word[0] += chances.now & 0x80000000 ? 1 : -1; h[i] = bits[0];
   }
   s.markAllWater();
 }
@@ -121,6 +122,8 @@ interface Apart {
   breaks: number; breaksAlone: number; breakTimes: number[]; breakPlaces: number[];
   /** Over all moments: the columns with a lip in both, and in one sea alone; how far apart its crest stands across shore, and its height, m: the usual, 95 of 100; the columns with a tube. */
   lips: number; lipsAlone: number; lipPlaces: number[]; lipHeights: number[]; tubes: Pair;
+  /** The moments a column's lip stands over 2 m apart: how many, and each second's (sea second: columns, from which x to which). */
+  lipsFar: number; far: Record<string, number[]>;
   /** Summed over all moments: the roller's area over the columns, m2; how much of the steep wall stands, in columns. */
   roller: Pair; wall: Pair;
   /** The moments it differs by over a column: sea second, today's, this one's. */
@@ -132,7 +135,7 @@ interface Break { column: number; at: number; place: number }
 interface Gathered { breaks: Break[]; last: Float64Array; places: number[]; heights: number[]; zig: Pair[] }
 const nothing = (): Apart => ({
   parts: 0, board: 0, most: 0, where: [0, 0], usual: 0, high: [0, 0], white: 0, alone: 0, edge: [0, 0], breaks: 0, breaksAlone: 0, breakTimes: [], breakPlaces: [],
-  lips: 0, lipsAlone: 0, lipPlaces: [], lipHeights: [], tubes: [0, 0], roller: [0, 0], wall: [0, 0], walls: [], zigAll: [], zig: [0, 0, 0, 0], zigToday: 0,
+  lips: 0, lipsAlone: 0, lipPlaces: [], lipHeights: [], tubes: [0, 0], lipsFar: 0, far: {}, roller: [0, 0], wall: [0, 0], walls: [], zigAll: [], zig: [0, 0, 0, 0], zigToday: 0,
 });
 const share = (values: number[], q: number) => { const v = values.slice().sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : 0; };
 const spread = (values: number[]) => [share(values, 0.5), share(values, 0.95)];
@@ -177,6 +180,7 @@ function compare(a: Inner, b: Inner, o: Apart, g: Gathered, tables: [Float32Arra
   if (a.curl) for (let c = 0; c < nx; c += 1) {
     const p = a.curl, q = b.curl, d = Math.abs(p.crest[c] - q.crest[c]);
     // For a moment a column's youngest wave can be the one behind in one sea and the one before in the other: a lip in one sea alone.
+    if (d > 2) { o.lipsFar += 1; const f = (o.far[Math.floor(a.seaTime)] ??= [0, 1e9, -1e9]); f[0] += 1; f[1] = Math.min(f[1], s.xCenters[c]); f[2] = Math.max(f[2], s.xCenters[c]); }
     if (d < 20) { o.lips += 1; g.places.push(d); if (Number.isFinite(p.height[c] - q.height[c])) g.heights.push(Math.abs(p.height[c] - q.height[c])); } else if (p.crest[c] === p.crest[c] || q.crest[c] === q.crest[c]) o.lipsAlone += 1;
     o.tubes = plus(o.tubes, p.tube[c] ? 1 : 0, q.tube[c] ? 1 : 0);
   }
@@ -208,37 +212,49 @@ function pairBreaks(o: Apart, today: Break[], here: Break[]): void {
   o.breaks = times.length; o.breaksAlone += rest.length; o.breakTimes = [...spread(times), times.filter((v) => v > 0.1).length]; o.breakPlaces = spread(places);
 }
 
+/** One number for the water, the foam and the board, bit for bit. */
+const hash = (values: Float64Array[]): string => { let a = 0x811c9dc5; for (const v of values) { const words = new Uint32Array(v.buffer, v.byteOffset, v.length * 2); for (let i = 0; i < words.length; i += 1) a = Math.imul(a ^ words[i], 0x01000193); } return (a >>> 0).toString(16); };
+
+/** The seas that send their next water ahead. */
+const goes = (arm: string): boolean => arm === 'ahead' || arm === 'calm';
 type Push = [cell: number, dqx: number, dqz: number];
+const give = (s: Inner, pushes: Push[]): void => { for (const [cell, dqx, dqz] of pushes) if (s.h[cell] > 0.01) { s.beforePush(cell, dqx, dqz); s.qx[cell] += dqx; s.qz[cell] += dqz; s.markWater(cell); } };
 export async function side(where: Sea, out: (row: object) => void): Promise<void> {
-  const config = configOf(where), runner = await ridden(config), today = runner.simulation as Inner, man = surfer(runner);
+  const config = configOf(where), runner = await ridden(config), today = runner.simulation as Inner, man = surfer(runner), arms = where.arms ?? ARMS;
   for (let k = 0; k < where.from * 60; k += 1) await runner.advanceAsync(1, idle);
   const state = today.exportState(), seas: Record<string, Inner> = {}, found: Record<string, Apart> = {}, gathered: Record<string, Gathered> = {};
+  const late: Record<string, Push[]> = {};
   const gather = (sim: Inner): Gathered => ({ breaks: [], last: Float64Array.from(sim.lastOnset), places: [], heights: [], zig: [[0, 0], [0, 0], [0, 0], [0, 0]] });
   // A sea taken over begins some of what is drawn afresh (the lip, the steep wall): today's as well, so that all begin alike.
   today.importState(structuredClone(state));
-  for (const arm of ARMS) {
-    const sim = new SurfZoneSimulation(arm === 'ahead' ? { ...config, waterAhead: 'one' } : config, 'warm') as Inner, s = sim.solver;
+  for (const arm of arms) {
+    const sim = new SurfZoneSimulation(goes(arm) ? { ...config, waterAhead: 'one' } : config, 'warm') as Inner, s = sim.solver;
     sim.device = await card(s); sim.importState(structuredClone(state));
-    if (arm === 'ahead') { sim.enableSoloWaterPrefetch(); if (!sim.sendsAhead) throw new Error('This sea sends nothing ahead'); }
+    if (goes(arm)) { sim.enableSoloWaterPrefetch(); if (!sim.sendsAhead) throw new Error('This sea sends nothing ahead'); }
     if (arm === 'two') { const most = s.maxStableStep; s.maxStableStep = function (this: Inner) { return Math.min(STEP / 1.5, most.call(this)); }; }
+    if (arm === 'holds' || arm === 'pushes') {
+      const { step } = sim.device, { holdBreak } = s; let told: [number, boolean][] = []; late[arm] = [];
+      if (arm === 'holds') s.holdBreak = (cell: number, held: boolean) => { told.push([cell, held]); };
+      sim.device.step = async (dt: number) => { const now = told, given = late[arm]; told = []; late[arm] = []; await step.call(sim.device, dt); for (const [cell, held] of now) holdBreak.call(s, cell, held); give(s, given); };
+    }
     seas[arm] = sim; found[arm] = nothing(); gathered[arm] = gather(sim);
   }
   const mine = gather(today), size = ROLLER_SLOTS * today.solver.nx * ROLLER_STRIDE, tables: [Float32Array, Float32Array] = [new Float32Array(size), new Float32Array(size)], from = today.seaTime, bySecond: number[] = [];
   let pushes: Push[] = [], given = 0; const { beforePush } = today.solver;
   today.solver.beforePush = function (this: Inner, cell: number, dqx: number, dqz: number) { pushes.push([cell, dqx, dqz]); beforePush.call(this, cell, dqx, dqz); };
-  chance = 1;
+  const chances = Object.fromEntries(arms.map((arm) => [arm, { now: Number(arm.slice(5) || 0) * 7919 + 1 }]));
   for (let k = 1; k <= where.seconds * 60; k += 1) {
     pushes = []; await runner.advanceAsync(1, man.next()); begins(today, mine); given += pushes.length;
-    for (const arm of ARMS) {
+    for (const arm of arms) {
       const sim = seas[arm], s = sim.solver;
-      await sim.stepAsync(STEP, arm === 'ahead');
+      await sim.stepAsync(STEP, goes(arm));
       if (sim.device.lastSubsteps > 1) found[arm].parts += 1;
-      if (arm !== 'still') for (const [cell, dqx, dqz] of pushes) if (s.h[cell] > 0.01) { s.beforePush(cell, dqx, dqz); s.qx[cell] += dqx; s.qz[cell] += dqz; s.markWater(cell); }
-      if (arm === 'ahead') sim.finishStep();
-      if (arm === 'digit') lastDigit(s);
+      if (arm === 'pushes') late[arm] = pushes; else if (arm !== 'still' && arm !== 'calm') give(s, pushes);
+      if (goes(arm)) sim.finishStep();
+      if (arm.startsWith('digit')) lastDigit(s, chances[arm]);
       begins(sim, gathered[arm]);
     }
-    if (k % 20 === 0) for (const arm of ARMS) {
+    if (k % 20 === 0) for (const arm of arms) {
       const o = found[arm], before = o.most, { where: place } = o;
       o.most = 0; compare(today, seas[arm], o, gathered[arm], tables);
       if (k % 60 === 0 && arm === 'ahead') bySecond.push(Number(o.most.toFixed(3)));
@@ -249,10 +265,10 @@ export async function side(where: Sea, out: (row: object) => void): Promise<void
       }
     }
   }
-  for (const arm of ARMS) {
+  for (const arm of arms) {
     const o = found[arm];
     pairBreaks(o, mine.breaks, gathered[arm].breaks); o.lipPlaces = spread(gathered[arm].places); o.lipHeights = spread(gathered[arm].heights); o.zigAll = gathered[arm].zig.map(([a, b]) => (a > 0 ? b / a : 0));
-    out({ side: { size: where.size, seed: where.seed }, from, seconds: where.seconds, arm, pushes: given, placed: man.placed, stood: man.stood, ...o, ...(arm === 'ahead' ? { bySecond } : {}) });
+    out({ side: { size: where.size, seed: where.seed }, from, seconds: where.seconds, arm, pushes: given, placed: man.placed, stood: man.stood, ...o, hash: hash([seas[arm].solver.h, seas[arm].solver.qx, seas[arm].solver.qz, seas[arm].solver.breakingStrength, seas[arm].foam.dense]), ...(arm === 'ahead' ? { bySecond } : {}) });
     await seas[arm].discardWaterPrefetch(); seas[arm].device.dispose();
   }
   today.device.dispose();
@@ -279,7 +295,7 @@ export async function alone(where: Sea, out: (row: object) => void): Promise<voi
       const z = zigzag(s); zig = Math.max(zig, z[0], z[1]);
     }
   }
-  out({ alone: { size: where.size, seed: where.seed, tide: where.tide, wind: where.wind, tier: where.tier, off: where.off }, from, steps, own, onCard: sim.device !== undefined, two, high, fast, bad, zig, held, caps: s.froudeCaps, capsDeep: s.froudeCapsInWater, placed: man.placed, stood: man.stood });
+  out({ alone: { size: where.size, seed: where.seed, tide: where.tide, wind: where.wind, tier: where.tier, off: where.off }, from, steps, own, onCard: sim.device !== undefined, two, high, fast, bad, zig, held, caps: s.froudeCaps, capsDeep: s.froudeCapsInWater, placed: man.placed, stood: man.stood, hash: hash([s.h, s.qx, s.qz, s.breakingStrength, sim.foam.dense, sim.foam.residual, Float64Array.from([...runner.board!.position.toArray(), ...runner.board!.velocity.toArray()])]) });
   await sim.discardWaterPrefetch(); sim.device?.dispose();
 }
 
