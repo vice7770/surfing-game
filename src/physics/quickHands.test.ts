@@ -137,6 +137,15 @@ describe('what a quick hand asks for, and for how long', () => {
     quick.lean = 1;
     expect([7, QUICK_SPEED[0], 10.75, QUICK_SPEED[1], 13].map((v) => quick.leanAt(v))).toEqual([1, 1, 0.5, 0, 0]);
   });
+  it('the legs come up freely at the same speeds, by the speed now: a board that speeds up in the turn takes it back', () => {
+    const quick = new QuickHands();
+    quick.legs = 1;
+    expect([7, QUICK_SPEED[0], 10.75, QUICK_SPEED[1], 13].map((v) => quick.legsAt(v))).toEqual([1, 1, 0.5, 0, 0]);
+    quick.legs = 0.4;
+    expect(quick.legsAt(10.75)).toBeCloseTo(0.2, 9);
+    quick.legs = 0;
+    expect(quick.legsAt(7)).toBe(0);
+  });
 });
 
 describe('the balance', () => {

@@ -21,7 +21,10 @@ export const QUICK_LEAN = (50 * Math.PI) / 180;
 /** How long after the quick hand it holds in full, s, and over how long it then comes back to today's: a low turn of the clips lasts 0.8 s, and a board that has slowed in it can't bring a body up from so far over. */
 export const QUICK_FOR = 0.8;
 export const QUICK_FADES = 0.3;
-/** Up to this speed through the water, m/s, it holds in full, and from the second not at all: faster, the feet are at the edge of the sole before the lean is there. */
+/**
+ * Up to this speed through the water, m/s, the deep lean and the legs' free rise hold in full, and from the second not at all: faster, the feet are at the edge of the sole before the lean is there, and legs that come up
+ * freely only throw the surfer (three Big seas: the same pull, 33 of 48 held turns down in place of 41).
+ */
 export const QUICK_SPEED: readonly [number, number] = [10, 11.5];
 /** What the plan pays for being off the lean asked, against today's (`PLAN_LEAN` 0.5 to 0.35). */
 export const QUICK_COST = 1 / 0.7 ** 2;
@@ -33,6 +36,8 @@ const RISE_BEGINS = 0.1;
 const STILL = 0.02;
 
 const share = (x: number): number => Math.max(0, Math.min(1, x));
+/** How much of what a quick hand asks for a speed through the water allows, 0 to 1. */
+const slowEnough = (speed: number): number => share((QUICK_SPEED[1] - speed) / (QUICK_SPEED[1] - QUICK_SPEED[0]));
 
 /**
  * How quick a hand is, from an axis read once a tick: whole travels a second, + outward. It is the travel over the last three ticks or over the last four, whichever is slower, because at 30 pictures a second the axis
@@ -133,7 +138,12 @@ export class QuickHands {
 
   /** The share of the quick turn's limits at a speed through the water, m/s. */
   leanAt(speed: number): number {
-    return this.lean > 0 ? this.lean * share((QUICK_SPEED[1] - speed) / (QUICK_SPEED[1] - QUICK_SPEED[0])) : 0;
+    return this.lean > 0 ? this.lean * slowEnough(speed) : 0;
+  }
+
+  /** The same for the legs' free rise. Live, not as it was when Compress was let go: the board speeds up in the turn, so a share kept from its beginning would leave the legs free at 12 m/s. */
+  legsAt(speed: number): number {
+    return this.legs > 0 ? this.legs * slowEnough(speed) : 0;
   }
 
   /** Nothing goes on; the hands are still read. */

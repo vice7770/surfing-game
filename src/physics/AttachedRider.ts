@@ -3066,6 +3066,8 @@ export class AttachedRider {
   /** The same: what the settings say (`setQuickHands`); what holds now at the board's speed, 0 to 1; and for how long the body's fall has been past the feet, s. */
   private quickSaid: 'off' | 'on' | 'late' = 'off';
   private quickLean = 0;
+  /** The speed through the water `quickLean` was read at, for the legs too, m/s. */
+  private quickSpeed = 0;
   private beyond = 0;
   /** The press of the back foot (`backFoot: 'press'`, with `comeUp` and a planned balance); without it, undefined. */
   readonly press?: BackFootPress;
@@ -4415,6 +4417,7 @@ export class AttachedRider {
     this.restRate = 0;
     this.quickHands?.clear();
     this.quickLean = 0;
+    this.quickSpeed = 0;
     this.beyond = 0;
     this.extending = false;
     this.tall = 0;
@@ -5404,6 +5407,7 @@ export class AttachedRider {
       // `quickHands`: after a quick push of the stick up to twice as fast again, on the way out alone. Off, or after a slow one, `quickLean` is 0 and nothing is touched.
       if (this.quickHands) {
         this.quickLean = this.quickHands.leanAt(speed);
+        this.quickSpeed = speed;
         if (this.quickLean > 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace *= 1 + this.quickLean;
       }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
@@ -7157,8 +7161,8 @@ export class AttachedRider {
         speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
       }
     }
-    // `quickHands`: Compress let go quickly in a turn, the legs come up as fast as they can (MAX_LEG_SPEED) and wait neither for the spring nor for the feet.
-    if (this.quickHands && !down && !fpPress && this.quickHands.legs > 0 && snap === 0) speedLimit += this.quickHands.legs * (Math.max(speedLimit, MAX_LEG_SPEED) - speedLimit);
+    // `quickHands`: Compress let go quickly in a turn, the legs come up as fast as they can (MAX_LEG_SPEED) and wait neither for the spring nor for the feet, up to the deep lean's own speeds.
+    if (this.quickHands && !down && !fpPress && this.quickHands.legs > 0 && snap === 0) speedLimit += this.quickHands.legsAt(this.quickSpeed) * (Math.max(speedLimit, MAX_LEG_SPEED) - speedLimit);
     const acceleration = fpPress
       ? Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
