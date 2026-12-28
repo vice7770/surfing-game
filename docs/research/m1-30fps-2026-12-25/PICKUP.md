@@ -1,74 +1,68 @@
 # Picking up the M1's work: 30 real FPS on Low and Medium
 
-*Claude coordinator on the M1 (Opus 5.6), 27 December 2026, 00:43 UTC. The owner stopped this Mac at 01:25 UTC ("you have 2 more hours to go then i have to stop. ORganize the work for that"). For the next session here, and for the coordinator on the M4 Pro.*
+*Claude coordinator on the M1 (Opus 5.6), 28 December 2026, 04:22 UTC. For the next session here, and for the coordinator on the M4 Pro. The news for the M4 Pro stand in [README.md](README.md), newest on top.*
 
 ## The goal and the number
 
 - The owner, 25 December: "The objective is that the game runs 30 fps on medium to low setting consistently so every person can play."
-- The owner, 26 December: "when i mean fps I mean everything. You cannot tell me its 30 fps when 'game plays in slow motion where the waves break'". So **real FPS = pictures a second times the game's speed (at most 1)**, there where the waves break. `rides.py` and `table.py` give it first.
+- The owner, 26 December: "when i mean fps I mean everything. You cannot tell me its 30 fps when 'game plays in slow motion where the waves break'". So **real FPS = pictures a second times the game's speed (at most 1)**, there where the waves break. `night-table.py` and `rides.py` give it first.
 
-## Where it stands on this M1
+## Where it stands
 
-A standing surfer, where the waves break, one ride each unless it says more. "Tonight's version" is fe9f12668, the owner's game and `main` since 27 December, 00:41 UTC, played as a player gets it.
+The owner's game is cd0bf562d, `main` since 27 December, 21:00 UTC. 64 rides in the night to 28 December, five waves, a surfer put on the wave ([night-28.txt](results/watch/night-28.txt)); in brackets nine seconds in ten.
 
-| | tonight's version: **real FPS** | nine seconds in ten reach | the game before it (c6440fe61) |
-|---|---:|---:|---:|
-| Low, limit 30 | **30.0** | 30.0 | 29.9 |
-| Low, limit 60 | **59.8** | 59.0 | 58.9 |
-| Low, limit 30, Big waves | **29.1** | 27.5 | 29.0 |
-| Low, limit 60, Big waves | **56.9** | 47.0 | 55.9 |
-| Medium, limit 30 | **25.6** | 22.7 | 23.4 |
-| Medium, limit 30, Big waves | **20.6** | 16.0 | 17.8 |
-| Medium, limit 30, with `snapshotPace=once foamPace=picture` | **28.2** | 24.3 | (our own build, five rides: 28.7 to 29.2) |
-| the same, Big waves | **25.5** | 17.8 | (our own build, three rides: 25.6 to 25.9) |
+| Real FPS | the owner's game | with both cures and the fast list |
+|---|---:|---:|
+| This M1, Medium at 30, Medium waves | **29.1** (27.1) | 29.2 (27.5) |
+| This M1, Medium at 30, Big waves | **28.2** (24.3) | **28.9** (26.2) |
+| This M1, Low at 60, Medium; Big waves | **59.8**; **58.8** | not ridden; **59.7** |
+| This M1, Low at 30, Big waves | **29.7** (29.5) | not ridden |
+| This M1, the walk on the beach, Medium at 30; Low at 60 | **29.9**; **59.9** | not ridden |
+| A laptop 1.4 times slower, Low at 30, Big waves | 28.7 (26.0) | **29.6** (29.0) |
+| the same laptop, Medium at 30, Big waves | 21.7 | 21.3 |
+| Half as fast as the M1, Low at 30, Big waves | 21.9 (16.2) | **25.3** (22.0) |
+| Half as fast, Low at 30, Medium waves | 26.3 (22.0) | not ridden |
 
-- **Low is done.**
-- **Medium in Medium waves is nearly solved,** if the owner says yes to the two switches. Without them it's 25.6.
-- **Big waves on Medium are open.** The processor is the limit there: the sea's two steps take 32 ms of a picture's 33.
+- **On the M1 the goal is met** for most seconds.
+- **What is left is the sea's own step on weaker computers.** At half the speed the picture is no trouble on Low (29.9 pictures a second, 6 ms on the processor); a step of the sea takes 15.6 to 20.3 ms, the middle one, and has 16.7. So the game runs slowly there: 0.72 to 0.89 of its speed.
 
-## Branches
+## Branches that wait
 
-| Branch | What it is |
-|---|---|
-| `claude/steady-medium` 97b38b61b | the small savings, switched on; in tonight's version |
-| `claude/foam-far` 31a59d80a | the far foam of `foamPace=picture` mended; in tonight's version |
-| `claude/m1-for-next-build-4` 148a5dcb0 | the third package on the joined version, with the wall in tiles; in tonight's version |
-| `claude/frame-counter` 227088c7b | the FPS counter in two sizes; in the owner's game since tonight |
-| `claude/guard-find` 33dc85633 | `?guardFind=quick` and `?autoThirty=on`: both off. The first wins little here (0.4) and more on a weaker computer; the M4 Pro has to try it at 60. The second is not finished; its page GUARD-FIND.md says what is left |
-| `claude/sea-orders` 0b5afd9de | closed. Its page has the list of what is left to win in Big waves |
-| `claude/m1-trial-4` f76f29fc7 | everything joined, only to play (`play.mjs`) |
-| `claude/walk-human-next` | the second round of the human walk, with its film |
+| Branch | What it is | What it waits for |
+|---|---|---|
+| `claude/fast-list` b5103116a | on cd0bf562d; 0.3 ms less a step, no digit changes | the M4 Pro joins it, the owner's click |
+| `claude/wall-hole` 27d29ad22 | on cd0bf562d; no moment without a wall as a second wave is born | the same |
+| `claude/one-water` 19162aadf | `waterSteps=one`, off by itself: the sea once a step while a Big wave breaks. [ONE-WATER.md](https://github.com/vice7770/surfing-game/blob/claude/one-water/docs/research/m1-30fps-2026-12-25/ONE-WATER.md) | the M4 Pro compares the reef's corner; then the owner's yes, for the sea's digits change |
+| `claude/big-waves` 082645413 | no switch: the board's questions to the steep wall cost a tenth on two waves. [TWO-WAVES.md](https://github.com/vice7770/surfing-game/blob/claude/big-waves/docs/research/m1-30fps-2026-12-25/TWO-WAVES.md) | the same |
+| `claude/guard-find` 33dc85633 | `autoThirty` and `guardFind`, both off, unfinished | kept for later (below) |
 
-## What the owner has decided, and what is still open
+How they join is in the news of 28 December, 00:50 UTC.
 
-- **Yes:** the small savings (`steadyMedium`) on Low and Medium (26 December, about 23:25 UTC: "for this question go with recommended"). Plain labels. The wall in every snapshot. The right ocean on Medium, if the game stays fast. Only the Wave Pool and the Canyon stay. Main follows every version of the owner's game. The FPS counter, as the owner asked for it, is in the game.
-- **Open:**
-  - "May these two savings also go into your next version, for games with a limit of 30?" (`snapshotPace=once`, `foamPace=picture`). Asked on 26 December at 23:28 UTC and again on the 27th at 00:23. With a yes: write it word by word into the news for the M4 Pro; it puts the two words into the next version
-  - "Auto" may choose 30 pictures a second (`autoThirty`). Not asked with pictures yet.
-  - The Arc app and its data on this Mac (2.7 GB): delete or keep.
+## What the owner has decided
+
+- **Yes, and in the game:** the small savings on Low and Medium, `snapshotPace=once` and `foamPace=picture` at a limit of 30, the human walk, the FPS counter in two sizes, the right ocean on Medium, plain labels. Only the Wave Pool and the Canyon stay. `main` follows every version of the owner's game.
+- **"lets keep that for later"** (27 December, 21:24 UTC): Low with the good water at 30, today's plain Low as "Lowest", and what "Auto" picks. Film and numbers in [better-low](better-low/). Don't ask again until they bring it up, or until the two cures are in the game.
+- **Never without a yes in the owner's own words, on the computer that does it:** anything into `main`, `claude/next-build`, `claude/next-splash`, `claude/one-version`.
 
 ## What to do first here
 
-1. `git fetch origin`, then read the newest note of the M4 Pro in `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`.
-2. **Build on `main`** (the M4 Pro's word; its list has 69 switches now). **Ride the owner's newest game** on Low 30, Low 60 and Medium 30, in Medium and in Big waves (build it from `main`, with the files of `public/`). The numbers to hold are in the table above.
-3. **Big waves on Medium.** In this order, all with the same bits in the sea:
-   - the steep wall where two waves lie over each other (`claude/big-waves`, [orders/two-waves.md](orders/two-waves.md)): 5 to 14 ms a step in the worst seconds;
-   - the card while the wave breaks: a guard that finds the right width at once, or a cheaper picture (water and wall 12 ms, foam pieces 7);
-   - small, with the same bits: the roller's profile as a compiled kernel (0.2 to 0.4), crumbs in board and surfer (0.2);
-   - then the large piece: the picture made in two halves beside the sea's two bodies. 3 to 4 ms a picture on average, about 10 while the wave breaks (an estimate from the waits; the 7 that stood here can't be traced back).
-4. The owner's answers from the list above.
+1. `git fetch origin`, then the newest note of the M4 Pro in `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`.
+2. Is one of the branches above in `main`? Then build `main` (with the files of `public/`), ride it with `--stand` on five waves (`WAVE=1000 node long.mjs …`), Medium and Big, and set the numbers beside the table above. One wave alone says little: 7232 is the hardest of the five.
+3. The next gain for weaker computers is the sea's step on Low. Nothing is ordered yet. Closed already, don't try again: two orders of the sea at once, one long step in place of two, the sea's kernels or the drawn sea on the card, leaving out empty foam places.
 
 ## How this Mac measures
 
 - **One at a time.** Everything that uses the graphics card stands in one row (`lib.mjs`, lock `/tmp/breakline-quiet.lock`). `row.sh` shows who has the turn. `TURN_FIRST=1` goes to the front. Tests and builds go through `quiet.mjs`: they sleep while somebody measures.
 - **A ride:** `long.mjs <arms.json> <arm> ride <out.json> --stand --seconds=60 [--waves=Big]`, then `rides.py 171 197 <out.json>` (Medium waves) or `225 285` (Big). `ride-once.sh` does it for a list.
 - **A held picture:** `moments.mjs <arms.json> <out.json> --only=<arm> --stand --at=177,186 --rounds=4`, with `--script=` for a page script and `--shots=` for pictures. It takes one arm only.
-- **The arms** of the last evening are in `results/next-arms.json`. Their `dir` points to builds in a scratch folder that is gone after some days; build again and change it.
+- **The arms** of the last night are in `results/night-arms.json` (`o21` = cd0bf562d, `m6` = with both cures and the fast list). Their `dir` points to builds in a scratch folder that is gone after some days; build again and change it.
+- **Another wave than 7232:** `WAVE=1000 node long.mjs …`; its sea seconds are others, so read it with `night-table.py <folder> list`, over the whole ride.
+- **A weaker computer:** `--as=1.4x1.25` (processor, card) or `--as=2x2`.
 - **A build needs the files of `public/`** (skies, surfers, pool tiles). A sparse checkout has none of them: without them the pictures are wrong and too cheap.
 - **An address with one switch of its own is played without the game's own list** (`<meta name="breakline-switches">`), so put the whole list into it.
 - **A valid ride** has a control sum of 11 to 14.5 ms. Above 15.9 `rides.py` says DISTURBED.
 - **To play a build with and without the two waiting words:** `play.mjs --dir=<build> --new='snapshotPace=once&foamPace=picture'`, then http://127.0.0.1:4330/play; its last box takes them out again.
-- **The builders' folders** on this Mac are removed (13 of them, 27 December, 00:48 UTC); every branch is on GitHub. `node_modules` is in the folder `m1-ready`; a new folder links to it.
+- **The builders' folders** `one-water` and `big-waves` are still on this Mac; every branch is on GitHub. `node_modules` is in the folder `m1-ready`; a new folder links to it.
 - **Somebody plays:** while a game from `play.mjs` is open and in front, all measurements and night rides rest.
 - **Two rows for one film** of a game at 30: `shots.mjs … --rounds=0 --script=every-step.js --pace=30 --before=15 --steps=120 --shots=<folder>` for each arm, then `two-films.mjs … --count=120 --each=2`. Both rows then start with the same step of the sea.
 
@@ -78,17 +72,16 @@ A standing surfer, where the waves break, one ride each unless it says more. "To
 - A test run without `quiet.mjs` beside a ride spoils the ride (23:23 UTC on the 26th).
 - Samples of 12 s with a surfer lying down said Medium holds. Only whole rides with a standing surfer count.
 - A held price from a build without `public/` was too cheap by the skies and the surfer.
+- Rides on wave 7232 alone were told as the game's speed. Five waves gave another picture.
+- "No regression in 191 rides" said nothing about the steep wall on the long seas: all 165 of them were the same to the last digit, for they end 5 s after the stand and the wall comes after 9. Always count how many rides differ at all.
+- Times were written into the news some minutes ahead of the clock. `date` first.
 
 ## The night rides
 
-They ride the test rides of the M4 Pro on this Mac (terminal tab "night rides", `../breakline-night`). At 00:27 UTC 336 of 431 were ridden, and all of them are on `claude/night-results`.
-
-- **Failed, 3:** `top.snapwalk.w19.today` and `.face` (the M4 Pro: an answer, not a fault of the runner), and `wall3.M2`, which was ended by a stop signal.
-- **Open, 95:** 60 `toe.stab`, 16 `lying.last`, 7 `fall`, 6 `wall4`, 3 `toe.big`, 3 `top.snapwalk`. The M4 Pro doesn't need `top.*` for now.
-- **They go on by themselves until 27 December, 08:00 UTC,** if this Mac stays on and awake. After that, or after a restart, in a terminal that stays open:
+The test rides of the M4 Pro on this Mac. All that it still wanted (`wall4.M2.*`, `wall4.M3.*`) are ridden and sent, 27 December, 22:45 UTC. The runner is stopped. For new rides, in a terminal that stays open:
 
 ```bash
-node ../breakline-night/night.mjs 4 8:00
+node ../breakline-night/night.mjs 2 8:00
 ```
 
-It goes on where it stopped; a ride that was cut off begins again.
+It takes everything on the M4 Pro's list that isn't ridden yet, also what the M4 Pro doesn't need any more; so read its newest note first. Two or three rides at once are enough beside other work.
