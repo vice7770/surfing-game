@@ -4,6 +4,8 @@
 
 What the owner asked for: "can you record a actual video of surfing a wave ... just surfing and cutting the wave with all thing you worked on". So these films show surfing: whole rides, no labels, no meters, no test clutter.
 
+And of the page of round 2 with its three small loops: "looks great, exactly images of the game in a relaxed setting" (28 December). **So every film is as calm as those:** half speed, one long look, no cut, no zoom.
+
 ## One film, five frames
 
 The same film runs on while the menu changes. Only its frame moves. The words take the room they need, and the film gets what is left. So the frame can have almost any shape, and every film must work in all of these.
@@ -26,8 +28,8 @@ Every film is 1920 by 1080, H.264 in an mp4, without sound, with a still beside 
 
 | | Name | What it shows | Break and light | Camera | Length | Loop | Largest file |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `canyon-midday` | One whole ride: take-off, bottom turn, a cutback, out over the shoulder. Then two seconds of empty sea | Canyon, Big, offshore wind, midday | On the water beside the wave, low, moving with the surfer. Calm: no cuts, no zoom | 16 to 20 s, true speed, 30 pictures a second | yes, blended in the empty sea | 7 MB |
-| 2 | `pool-midday` | One ride through the tube, seen from the side, and out again | Wave Pool, Peeling tube, 1.8 m, midday, with the palms | As the present loop, moving with the tube | 10 to 14 s, true speed, 30 a second | yes | 5 MB |
+| 1 | `canyon-midday` | One whole ride: take-off, bottom turn, a cutback, out over the shoulder. Then two seconds of empty sea | Canyon, Big, offshore wind, midday | On the water beside the wave, low, moving with the surfer. Calm: no cuts, no zoom | 16 to 20 s, half speed, 30 pictures a second | yes, blended in the empty sea | 7 MB |
+| 2 | `pool-midday` | One ride through the tube, seen from the side, and out again | Wave Pool, Peeling tube, 1.8 m, midday, with the palms | As the present loop, moving with the tube | 10 to 14 s, half speed, 30 a second | yes | 5 MB |
 | 3 | `ride-strip` | Six pictures of the ride in film 1, **each a different move**: take-off, drop, bottom turn, climb, top turn, out. Side by side one must see a turn. In the present six the surfer stands almost the same way | as film 1 | The same camera, nearer. The surfer is as large in all six | six stills, 600 by 400 | | 40 KB each |
 | 4 | `canyon-sunset` | Quiet: the big wave breaks and nobody is on it, then a surfer comes by | Canyon, Medium, calm, sunset | Low, still, or drifting slowly | 12 to 16 s, half speed | yes | 5 MB |
 | 5 | `canyon-dawn` | The same, with the first light behind the wave | Canyon, Medium, offshore, dawn | as film 4 | 12 to 16 s, half speed | yes | 5 MB |

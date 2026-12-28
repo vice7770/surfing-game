@@ -2,6 +2,19 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 13:45 UTC: round 2 looks great
+
+The owner, after the page of [round 2](concepts/round-2/README.md) and its pictures:
+
+> looks great, exactly images of the game in a relaxed setting
+
+| What | State |
+|---|---|
+| Round 2 is the way the menus go: big words on paper, the film in its frame, the strip | decided |
+| The films and pictures are the game itself, in a relaxed setting. The clips they saw run at half speed, with no cut, on the wave alone | decided |
+| Always white paper, or paper that takes the light of the hour | asked, not answered. The coordinator suggests the light; both are built, and one line decides |
+| The name as a mark, the songs, the page after a ride | open |
+
 ## 28 December 2026, about 12:25 UTC: B is the base
 
 The owner, after seeing the three looks of [round 1](concepts/round-1/README.md) side by side and the page to click through:
@@ -11,7 +24,7 @@ The owner, after seeing the three looks of [round 1](concepts/round-1/README.md)
 | What | State |
 |---|---|
 | Look B, "Surf magazine", is the base of the game's style | decided |
-| What is added to it, and what comes over from A and C | open: [round 2](orders/round-2.md) |
+| What is added to it, and what comes over from A and C | [round 2](orders/round-2.md), see above |
 | Its two typefaces, Barlow Condensed and Source Serif 4, are fetched from Google Fonts into the project ("yes", about 12:40 UTC). Both are free to ship under the Open Font License 1.1; the files and the licence texts are in [kit/fonts/](kit/fonts/) | decided |
 | A and C as looks of their own | dropped: the owner chose B. Single ideas from them may live on in B |
 
