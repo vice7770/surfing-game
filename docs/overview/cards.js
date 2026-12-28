@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T13:56:02+00:00',
+  updated: '2026-12-28T13:58:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,7 +20,7 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your answer to the film on 28 December: not good yet, it needs more water, with your videos as the reference. The cause is known: the board throws 13 to 16 kilos, but nearly all of it goes along or into the face of the wave, and only 1 to 2 kilos stand in the air. In your videos the water stands as a wall: about 2.4 metres high, 2.8 metres long and two thirds closed. Since 13:57 UTC the helper sets the spray to those numbers: more of the push goes into the water, and it leaves away from the wave.',
+      now: 'Your answer to the film on 28 December: not good yet, it needs more water, with your videos as the reference. The picture you sent is the target: a turn of clip 11, where the water stands behind the surfer as one connected sheet, 2.6 metres high, 2.7 long and about two thirds closed. At the same nine moments ours lies flat on the wave and nothing stands above the crest: of 13 to 16 kilos thrown, only 1 to 2 stand in the air. The helper now sets the spray to that sheet: more of the push goes into the water, and it leaves up and over the back of the wave.',
       next: 'First pictures of five sharp turns, today beside new, come to you before anything is polished. Then the film. The older version does not go into your game. The glass-like triangle behind the board is cured as a switch of its own and waits.',
       crew: [
         { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
