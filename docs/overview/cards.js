@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T17:30:06+00:00',
+  updated: '2026-12-28T17:44:29+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,18 +20,15 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. You accepted the look on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. It is in the version you can play now, together with the wave that swells beside the board. In a test turn there the game held 60 pictures a second at full speed. Being worked on: what it costs in speed in the hardest moments, and the last bit right at the board, which looked too smooth.',
-      next: 'Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
+      now: 'First in line at your word. You accepted the look on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. It is in the version you can play now, together with the wave that swells beside the board. New: in the sharp snap the spray now opens to both sides, a broad wall of foam where it was a narrow column. Being measured: what it costs in speed in the hardest moments.',
+      next: 'Then the sharp snap beside your second clip once more, moment by moment and at the same size. At the end a film and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
+    { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'Your word of 28 December: “Yes, as a setting”. The quick moves are being put into your game as a setting that is off at first, so your game rides exactly as today until you turn it on under Settings, Gameplay. The setting is built; another agent is reading the code, and all tests and test rides are running. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, today 31.',
-      next: 'Then into your game and into main. The start stays where it is; the nearer one is only in the version to try. The work on the turn back to the white water goes on when the spray is finished.',
-      crew: [
-        { does: 'Reads the code of the quick moves before they go in', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'Your word of 28 December: “Yes, as a setting”. The setting is built and stands on Off at first. Another agent has checked the code: with it off, every ride is the same as in your game today. It found two real faults in the setting itself, both cured now: after Reset the row said Off but the ride stayed on, and turned on while lying in the water it did nothing for the next wave. All tests run again on the cured version. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, today 31.',
+      next: 'Then into your game and into main. The start stays where it is; the nearer one is only in the version to try. The work on the turn back to the white water goes on when the spray is finished.' },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
