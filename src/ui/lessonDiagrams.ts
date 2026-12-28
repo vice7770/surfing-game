@@ -21,15 +21,17 @@ const surfer = (x: number, y: number, bend = 0) => {
     + `<path d="M${x} ${hip} L${x} ${shoulder}"/><circle cx="${x}" cy="${shoulder - 4}" r="3.5"/>`
     + `<path d="M${x - 11} ${shoulder + 4} L${x} ${shoulder + 1} L${x + 11} ${shoulder + 4}"/>`;
 };
+/** The same surfer, leaning with the board by `angle`, degrees: to the left below 0. */
+const leaning = (x: number, y: number, angle: number) => `<g transform="rotate(${angle} ${x} ${y})">${surfer(x, y, 0.4)}</g>`;
 /** A surfer lying on a board at (x, y), head to the right. */
 const prone = (x: number, y: number) =>
   `<path d="M${x - 16} ${y} L${x + 16} ${y}"/><path d="M${x - 12} ${y - 4} L${x + 6} ${y - 4}"/><circle cx="${x + 10}" cy="${y - 6}" r="3.5"/>`;
 
 /** Each lesson's diagram (spec L2), beside its explanation. */
 export const LESSON_DIAGRAMS: Record<LessonId, string> = {
-  // The board from behind, tipped onto one rail and then the other, with the carve each way.
-  lean: svg('<path d="M44 58 L76 50"/><path d="M60 54 L60 30"/><circle cx="60" cy="25" r="4"/>'
-    + '<path d="M40 40 C 30 36 24 28 24 18"/>' + head(24, 18, -90) + '<path d="M80 40 C 90 36 96 28 96 18"/>' + head(96, 18, -90)),
+  // From behind: rider and board lean as one, the low rail in the water, and the board turns to that side; then the other way.
+  lean: svg('<path d="M4 58 L116 58" opacity=".45"/>' + leaning(42, 57, -24) + leaning(78, 57, 24)
+    + `<path d="M20 48 C 12 44 8 36 8 26"/>${head(8, 26, -90)}<path d="M100 48 C 108 44 112 36 112 26"/>${head(112, 26, -90)}`),
   // The board from the side: weight forward runs, weight back slows.
   trim: svg('<path d="M14 56 C 40 60 80 60 106 52"/><circle cx="60" cy="40" r="5"/>'
     + '<path d="M66 40 L88 40"/>' + head(88, 40, 0) + '<path d="M54 40 L32 40"/>' + head(32, 40, 180)
