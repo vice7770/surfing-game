@@ -449,42 +449,53 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 
 | Ride | Law | kg | first water, s | degrees over the horizon, first / highest | m/s over the water | kg over the water after 0.1 / 0.3 / 0.5 s | height at 0.3 s / most, m | drawn at 0.3 s, m² |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `land0` | today | 4.6 | +0.18 | 20 / 41 | 5.2 | 0.0 / 0.8 / 1.7 | 0.32 / 0.45 | 0.1 |
+| `land0` | today | 4.6 | +0.18 | 20 / 41 | 5.2 | 0.0 / 0.7 / 1.6 | 0.32 / 0.45 | 0.1 |
 | `land0` | 27 Dec | 7.2 | +0.12 | 44 / 41 | 5.9 | 0.0 / 1.2 / 2.4 | 0.48 / 0.48 | 0.3 |
-| `land0` | **new** | 8.2 | +0.07 | 51 / 51 | 4.2 | 0.2 / 1.0 / 2.2 | 0.61 / 0.72 | 0.3 |
+| `land0` | at gate 1 | 8.2 | +0.07 | 51 / 51 | 4.2 | 0.2 / 1.1 / 2.3 | 0.61 / 0.72 | 0.3 |
+| `land0` | **new** | 6.6 | +0.07 | 51 / 51 | 4.8 | 0.2 / 1.1 / 2.3 | 0.63 / 0.76 | 0.3 |
 | `land0` | whole | 26.0 | +0.02 | 65 / 65 | 4.0 | 1.5 / 7.4 / 9.6 | 0.77 / 0.89 | 4.9 |
-| `land1` | today | 18.1 | +0.17 | 23 / 34 | 8.2 | 0.0 / 0.8 / 1.3 | 0.35 / 1.00 | 0.1 |
+| `land1` | today | 18.1 | +0.17 | 23 / 34 | 8.2 | 0.0 / 0.6 / 1.2 | 0.35 / 1.00 | 0.1 |
 | `land1` | 27 Dec | 19.7 | +0.10 | 42 / 44 | 7.9 | 0.0 / 1.5 / 2.2 | 0.69 / 0.93 | 0.4 |
-| `land1` | **new** | 19.6 | +0.05 | 54 / 35 | 7.3 | 0.2 / 0.9 / 1.5 | 0.55 / 0.87 | 0.3 |
+| `land1` | at gate 1 | 19.6 | +0.05 | 54 / 35 | 7.3 | 0.2 / 1.1 / 1.7 | 0.55 / 0.87 | 0.3 |
+| `land1` | **new** | 18.9 | +0.05 | 54 / 34 | 7.6 | 0.2 / 1.0 / 1.7 | 0.57 / 0.90 | 0.3 |
 | `land1` | whole | 52.1 | +0.02 | 64 / 35 | 5.3 | 1.8 / 6.9 / 9.2 | 0.78 / 0.82 | 5.0 |
-| `mon2` | today | 4.3 | -0.10 | 73 / 73 | 2.5 | 0.4 / 0.4 / 0.4 | 0.71 / 0.73 | 0.1 |
+| `mon2` | today | 4.3 | -0.10 | 73 / 73 | 2.5 | 0.5 / 0.3 / 0.4 | 0.71 / 0.73 | 0.1 |
 | `mon2` | 27 Dec | 4.6 | -0.10 | 42 / 42 | 6.1 | 0.3 / 0.3 / 0.4 | 0.83 / 0.87 | 0.1 |
-| `mon2` | **new** | 12.9 | -0.10 | 68 / 46 | 3.3 | 0.6 / 0.9 / 1.2 | 0.98 / 1.07 | 0.4 |
+| `mon2` | at gate 1 | 12.9 | -0.10 | 68 / 46 | 3.3 | 0.7 / 0.6 / 0.9 | 0.98 / 1.07 | 0.4 |
+| `mon2` | **new** | 4.5 | -0.10 | 68 / 46 | 3.4 | 0.7 / 0.6 / 0.8 | 1.00 / 1.37 | 0.3 |
 | `mon2` | whole | 6.0 | +0.10 | 45 / 45 | 3.8 | 0.1 / 1.8 / 3.0 | 0.53 / 0.56 | 1.4 |
-| `eown` | today | 2.0 | -0.13 | 58 / 58 | 2.1 | 0.3 / 0.1 / 0.0 | 0.86 / 0.91 | 0.0 |
+| `eown` | today | 2.0 | -0.13 | 58 / 58 | 2.1 | 0.2 / 0.1 / 0.1 | 0.86 / 0.91 | 0.0 |
 | `eown` | 27 Dec | 3.4 | -0.13 | 38 / 38 | 5.4 | 0.4 / 0.1 / 0.1 | 0.82 / 0.86 | 0.0 |
+| `eown` | at gate 1 | 2.0 | -0.13 | 53 / 53 | 2.6 | 0.3 / 0.2 / 0.1 | 0.81 / 0.85 | 0.1 |
 | `eown` | **new** | 2.0 | -0.13 | 53 / 53 | 2.6 | 0.3 / 0.2 / 0.1 | 0.81 / 0.85 | 0.1 |
 | `eown` | whole | 0.0 | – | – | – | – | – | – |
-| `gturn` | today | 2.8 | +0.17 | 36 / 36 | 4.4 | 0.0 / 0.5 / 0.6 | 0.76 / 0.76 | 0.1 |
+| `gturn` | today | 2.8 | +0.17 | 36 / 36 | 4.4 | 0.0 / 0.5 / 0.5 | 0.76 / 0.76 | 0.1 |
 | `gturn` | 27 Dec | 5.4 | +0.12 | 51 / 49 | 5.9 | 0.0 / 1.0 / 1.3 | 1.11 / 1.28 | 0.4 |
-| `gturn` | **new** | 5.9 | +0.03 | 65 / 65 | 3.4 | 0.2 / 0.6 / 0.9 | 0.89 / 1.04 | 0.2 |
+| `gturn` | at gate 1 | 5.9 | +0.03 | 65 / 65 | 3.4 | 0.2 / 0.6 / 0.9 | 0.89 / 1.04 | 0.2 |
+| `gturn` | **new** | 5.0 | +0.03 | 65 / 65 | 3.9 | 0.2 / 0.6 / 0.9 | 0.87 / 1.04 | 0.2 |
 | `gturn` | whole | 42.9 | -0.15 | 24 / 54 | 5.0 | 1.7 / 5.4 / 10.3 | 1.16 / 1.34 | 3.8 |
-| `fast1` | today | 2.6 | -0.15 | 42 / 43 | 4.2 | 1.9 / 1.3 / 0.7 | 1.13 / 1.27 | 0.3 |
+| `fast1` | today | 2.6 | -0.15 | 42 / 43 | 4.2 | 2.0 / 1.4 / 0.7 | 1.13 / 1.27 | 0.3 |
 | `fast1` | 27 Dec | 5.1 | -0.15 | 37 / 37 | 6.5 | 4.0 / 2.4 / 1.1 | 1.05 / 1.15 | 1.2 |
-| `fast1` | **new** | 2.8 | -0.15 | 34 / 36 | 4.5 | 2.4 / 1.4 / 0.6 | 0.83 / 0.89 | 0.6 |
+| `fast1` | at gate 1 | 2.8 | -0.15 | 34 / 36 | 4.5 | 2.6 / 1.6 / 0.7 | 0.83 / 0.89 | 0.6 |
+| `fast1` | **new** | 2.7 | -0.15 | 34 / 37 | 4.6 | 2.5 / 1.6 / 0.7 | 0.84 / 0.90 | 0.6 |
 | `fast1` | whole | 7.9 | -0.15 | 18 / 19 | 5.9 | 5.7 / 2.6 / 0.7 | 0.46 / 0.46 | 1.7 |
-| `G2-all` | today | 3.7 | +0.20 | 44 / 44 | 4.0 | 0.0 / 0.2 / 1.1 | 0.72 / 0.82 | 0.0 |
+| `G2-all` | today | 3.7 | +0.20 | 44 / 44 | 4.0 | 0.0 / 0.3 / 1.1 | 0.72 / 0.82 | 0.0 |
 | `G2-all` | 27 Dec | 12.1 | -0.12 | 46 / 48 | 6.5 | 0.1 / 1.0 / 2.6 | 1.16 / 1.22 | 0.7 |
-| `G2-all` | **new** | 9.3 | +0.05 | 54 / 54 | 3.0 | 0.4 / 0.6 / 1.8 | 0.70 / 0.77 | 0.3 |
+| `G2-all` | at gate 1 | 9.3 | +0.05 | 54 / 54 | 3.0 | 0.4 / 0.7 / 1.8 | 0.70 / 0.77 | 0.3 |
+| `G2-all` | **new** | 7.6 | +0.05 | 54 / 54 | 3.4 | 0.2 / 0.6 / 1.6 | 0.67 / 0.76 | 0.3 |
 | `G2-all` | whole | 73.0 | -0.15 | 26 / 53 | 3.3 | 3.3 / 6.6 / 14.7 | 1.38 / 1.62 | 4.0 |
 | `N-a2` | today | 4.3 | +0.33 | 28 / 54 | 3.4 | 0.0 / 0.0 / 0.8 | 1.10 / 1.23 | 0.0 |
 | `N-a2` | 27 Dec | 5.5 | +0.15 | 42 / 42 | 4.5 | 0.0 / 0.2 / 1.0 | 0.58 / 1.11 | 0.1 |
-| `N-a2` | **new** | 8.3 | +0.08 | 41 / 34 | 4.1 | 0.1 / 1.0 / 2.0 | 0.55 / 0.81 | 0.7 |
+| `N-a2` | at gate 1 | 8.3 | +0.08 | 41 / 34 | 4.1 | 0.1 / 0.8 / 1.8 | 0.55 / 0.81 | 0.7 |
+| `N-a2` | **new** | 7.2 | +0.15 | 40 / 34 | 4.6 | 0.0 / 0.5 / 1.4 | 0.53 / 0.87 | 0.4 |
 | `N-a2` | whole | 25.1 | -0.15 | 34 / 55 | 3.1 | 1.9 / 12.7 / 14.4 | 1.49 / 1.83 | 8.7 |
-| `N-a3` | today | 5.7 | -0.07 | 58 / 54 | 3.1 | 0.8 / 1.8 / 3.2 | 1.05 / 1.16 | 0.5 |
+| `N-a3` | today | 5.7 | -0.07 | 58 / 54 | 3.1 | 0.7 / 1.8 / 3.1 | 1.05 / 1.16 | 0.5 |
 | `N-a3` | 27 Dec | 14.1 | -0.15 | 56 / 54 | 6.3 | 0.9 / 2.1 / 2.9 | 1.22 / 1.38 | 1.4 |
-| `N-a3` | **new** | 15.6 | -0.15 | 67 / 65 | 3.6 | 1.4 / 3.5 / 4.6 | 1.22 / 1.22 | 2.1 |
+| `N-a3` | at gate 1 | 15.6 | -0.15 | 67 / 65 | 3.6 | 1.3 / 3.3 / 3.9 | 1.22 / 1.22 | 2.1 |
+| `N-a3` | **new** | 13.6 | -0.15 | 67 / 65 | 3.9 | 1.3 / 3.1 / 3.9 | 1.23 / 1.24 | 1.8 |
 | `N-a3` | whole | 29.3 | -0.15 | 21 / 42 | 3.8 | 2.2 / 7.0 / 6.5 | 1.09 / 1.39 | 4.5 |
+
+**Corrected on 28 December, 12:15 UTC.** The kilos over the water of the first version gave every sheet of a step the same share of its kilos. Now each sheet is weighed by itself, for `today`, `at gate 1` and **new**. It moves them by 0.6 kg at most (`N-a3` at gate 1 after 0.5 s: 4.6 → 3.9; `mon2` after 0.3 s: 0.9 → 0.6). The rows `27 Dec` and `whole` still have the old count. **new** is the law with the bound on the pressure below; `at gate 1` is without it. `mon2` goes from 12.9 to 4.5 kg mostly by the count's end: the turn's water is counted until it stops, and one standing spot at +0.65 s (163 kg/s for one step) had tied the next moves to it. From −0.15 to +0.6 s it goes from 8.0 to 7.6 kg.
 
 `eown` leaves its stored way by 18 cm at +0.4 s. `land1`'s kilos run on to +0.80 s, into what comes after the turn. `whole` is the upper end: the whole push works for the front.
 
@@ -502,11 +513,31 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 - The push is there, but at the wrong place: the board turns about its waterline. In `land0` 0.2 s after the highest nose the tail goes in at 3.6 m/s and the waterline at 1.1.
 - By then the bottom no longer rises up the wall but 30 to 45° to the side, so the water leaves at 15 to 35° over the horizon.
 
-**The sheet.** What the pressed bottom throws is a thin sheet of its own, its root lying across the board where the waterline is. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
+**The sheet.** What the pressed bottom throws is a thin sheet of its own, its root lying across the board where the waterline is. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size. How closed it is drawn where it leaves is worked out from its own kilos on its own square metre, whichever way it goes (`splashClosed`). Until then the height of the throw decided (`splashDense`), and a sheet of 4 to 6 kg/s that leaves a steep wall toward the beach counted as thrown flat along the water: it was drawn as single dots in rows. Kilos, speeds and directions are the same.
 
 **The bound on the pressure (after gate 1, 28 December).** `eown` threw 27.4 kg before its turn, today's law 20.6. The 33 % came from one step, 0.68 s before the highest nose: one ninth of a patch stood nearly still over the water (0.4 cm/s square to the bottom), and its share of the push divided by that speed gave 363 kg/s. Water that comes at k W can't press harder than ½ ρ (k W)², so the push a spot works with ends there. With it `eown` throws 20.1 kg before its turn, and the other eight stored snaps change by 1 kg at most there. In the turn itself (0.15 s before the highest nose to 0.6 s after it) they lose 0 to 2 kg.
 
 **The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps. The drawing's price is not measured.
+
+### The angle in the picture
+
+The clips' 40° at the first water and 70° at the highest are read in a picture, in which part of every sideways speed points at the camera or away from it. So the same is worked out for our sheets, for a camera on the beach that looks square at the wave. `still`: the camera stands. `along`: it moves with the board, as most clips are filmed. Over 90° would be backward; negative is downward or forward of the board, as said. Law of gate 1, seconds from the highest nose.
+
+| Ride | first water | in space / still / along | highest water | in space / still / along |
+| --- | --- | --- | --- | --- |
+| `land0` | +0.07 | 51 / 65 / 51 | +0.07 | the same |
+| `land1` | +0.05 | 54 / 68 / 44 | +0.80 | 35 / 67 / 71 |
+| `mon2` | −0.10 | 68 / 75 / 9 | +0.02 | 46 / 51 / 89 |
+| `eown` | −0.13 | 53 / 63 / −10 | −0.13 | the same |
+| `gturn` | +0.03 | 65 / 69 / 57 | +0.03 | the same |
+| `fast1` | −0.15 | 34 / 49 / −84 | −0.13 | 36 / 51 / −38 |
+| `G2-all` | +0.05 | 54 / 74 / 45 | +0.05 | the same |
+| `N-a2` | +0.08 | 41 / 83 / 27 | +0.67 | 34 / 84 / 88 |
+| `N-a3` | −0.15 | 67 / 75 / 20 | −0.12 | 65 / 77 / 16 |
+
+- Before a still camera the first water leaves at 49 to 83° (clips 40°) and the highest at 51 to 84° (clips 70°). Before one that moves along the numbers scatter from −84 to 89°, because our board still rises fast along the wall when the first water leaves.
+- So the angle in the picture is no longer what is missing. The speed and the kilos are.
+- Whether a clip's camera stands or moves along is not told in the table of the moves' water, so no one number decides.
 
 ### May the law stay in ordinary riding? The line, written before the rides (28 December, 11:15 UTC)
 
@@ -517,6 +548,28 @@ The splash of the hard turn has the owner's yes, so there today's law is the mea
 - **A turn** is every low turn (0.5 s before its moment to 0.6 s after it), turn at the top (−0.15 to +0.6 s) and cutback (0 to 1.0 s) that the time map finds in a ride, whatever its hand was meant for. It is a hard one if today's law throws 5 kg or more in it. As a second look, so that no hand is left out: every stretch in which today's law throws 10 kg/s or more (gaps up to 0.15 s closed) with 2 kg or more in all.
 - **Line:** in the sum over all rides, and in the sum over all hard turns, each of the three numbers changes by 10 % at most (the highest water: its mean), on Big and on Medium each. No hard turn, and no such stretch, loses more than a quarter of today's kilos over the water at 0.3 s.
 - These waves are not used to change the law.
+
+**The count (28 December, 12:00 UTC; law with the bound).** All 60 rides that were stored on Big (six waves) and all 50 on Medium were counted; the 30 rides of the line on Big are the first three waves.
+
+| | thrown, kg | over the water 0.3 s later | highest water | hard turns | thrown in them, kg | over the water in them | hard turns that lose over a quarter | stretches that lose over a quarter |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| line | ±10 % | ±10 % | ±10 % | | ±10 % | ±10 % | 0 | 0 |
+| Big, 30 rides | 4634 → 4477 (−3 %) | −5 % | −1 % | 14 | 964 → 941 (−2 %) | −5 % | 0 | **3** |
+| Big, 60 rides | 9048 → 8802 (−3 %) | −4 % | −1 % | 32 | 1933 → 1905 (−1 %) | −5 % | 0 | **4 of 87** |
+| Medium, 50 rides | 9706 → 9328 (−4 %) | −7 % | −1 % | 30 | 1974 → 1904 (−4 %) | −7 % | 0 | 0 of 75 |
+
+**One part of the line is missed**, on Big: four stretches lose more than a quarter of the water over the surface.
+
+| Hand, wave | seconds of the sea | thrown, kg | over the water after 0.3 s, kg |
+| --- | --- | --- | --- |
+| `top-0.6-20`, 1 | 49.47 to 50.62 (4.1 s after the stand) | 46.4 → 30.6 | 15.97 → 9.66 |
+| `pump`, 1 | 49.35 to 50.35 | 27.6 → 19.9 | 10.08 → 6.84 |
+| `top-0.3-20`, 8 | 107.98 to 108.23 | 6.7 → 3.7 | 0.23 → 0.10 |
+| `pump`, 3 | 61.57 to 61.73 | 2.9 → 2.5 | 0.54 → 0.39 |
+
+- **What the hull does then.** In the two large ones the board runs at 6 to 7 m/s on a wave that carries it up, leaned 14 to 28°, in no turn of the time map. The law reads it as sinking into the water at 0.55 to 0.85 m/s, takes that share of the jet out of the planing part and gives it to the pressed front, which throws nothing at so small an angle. The hull's depth does not grow in that time. So it is no sinking.
+- **Why it reads so.** The water's speed told to the hull is 3.2 m/s square to the surface there; the surface itself moves at 2.5. Where the difference comes from is not found.
+- **Proposal, not built:** take the sinking from the growth of the depth, not from the two speeds. It would have to be judged on other waves than these.
 
 ### What was measured with the law of 27 December
 

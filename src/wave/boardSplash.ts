@@ -174,7 +174,7 @@ const between = ([least, most]: readonly [number, number], share: number) => lea
 
 /** How many pieces a second a sheet asks for, and how large: the wall one sees, not the kilos (DESIGN, section 4). `count`: the sheets of the step. */
 export function splashOf(flux: number, length: number, speed: number, thickness: number, count: number, rail = 0): { births: number; radius: number; layers: number } {
-  const wall = Math.min(SPLASH.wall[1], Math.max(SPLASH.wall[0], length + SPLASH.edge)) * speed * SPLASH.slows;
+  const wall = wideOf(length) * speed * SPLASH.slows;
   if (!(flux > 0) || !(wall > 0)) return { births: 0, radius: SPLASH.radius[0], layers: 0 };
   const radius = Math.min(SPLASH.radius[1], Math.max(SPLASH.radius[0], SPLASH.thick * thickness));
   const layers = Math.min(SPLASH.layers, flux / wall / between([SPLASH.layer, SPLASH.rail.layer], rail));
@@ -196,6 +196,16 @@ export function splashDense(flux: number, up: number, board: number, speed: numb
   if (!(flux > 0) || !(speed > 0)) return 0;
   const kilos = flux / Math.max(1, board) / high;
   return between([smooth(...SPLASH.dense, kilos), rail > 0 ? 1 - Math.exp(-kilos / SPLASH.rail.layer) : 0], rail) * smooth(...SPLASH.flat, up / speed);
+}
+
+/** So wide does a sheet stand, m, with the pieces beside its own ends (`splashOf`). */
+const wideOf = (length: number) => Math.min(SPLASH.wall[1], Math.max(SPLASH.wall[0], length + SPLASH.edge));
+/**
+ * How closed the sheet a pressed bottom throws (`fan` 1) stands where it leaves the water, 0 to 1: by its own kilos on its own square metre, whichever way it goes. At the top of a steep wall it leaves toward the beach
+ * and not up, so by the height of the throw (`splashDense`) it counted as thrown flat along the water, and 4 to 15 kg/s were drawn as single dots.
+ */
+export function splashClosed(flux: number, length: number, speed: number): number {
+  return flux > 0 && speed > 0 ? 1 - Math.exp(-flux / (wideOf(length) * speed * SPLASH.slows) / SPLASH.rail.layer) : 0;
 }
 
 const hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -298,7 +308,8 @@ export function splashBirths(
     const radius = whole_ * Math.min(1, Math.max(between([SPLASH.thin, 1], rail), (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
     if (!(births > 0)) continue;
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
-    const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean), rail));
+    const { cover, rate } = splashLanding(flux, mean, bx, bz), closed = of('fan') >= 1 ? splashClosed(flux, length, Math.hypot(...mean)) : 0;
+    const dense = Math.round(SPLASH_DENSE * Math.max(closed, splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean), rail)));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
     const patched = Math.min(1, SPLASH.lands.thin[0] * cover), most_ = Math.min(1, cover / SPLASH.lands.thin[1]), [nearest, farthest] = SPLASH.lands.pace;
     // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
