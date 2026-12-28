@@ -1,21 +1,23 @@
 import { SWELLS, surfForecastFor, type SurfConditions, type SwellSize } from '../../game/SurfConditions';
 import { practiceSwell } from '../../game/physicalSettings';
+import { cleanName } from '../../net/protocol';
+import { CAP_CHOICES, multiplayerModel, type MultiplayerHandlers, type MultiplayerState } from '../MultiplayerScreen';
 import { el } from '../dom';
 import { labelSound } from '../MainMenu';
-import { needsGame } from '../gameWay';
+import { hold, needsGame } from '../gameWay';
 import { formatSurfRange, hawaiianFeet, surfName, type SurfWords } from '../surfHeight';
 import { surfModel, type SurfChoice, type SurfModelOptions } from '../SurfScreen';
 import { t } from '../strings';
 import { choices, redraw, small, word } from './parts';
 
-export interface WaveHandlers {
+export type WaveHandlers = {
   change(choice: SurfChoice): void;
-  paddleOut(): void;
-  walkBeach(): void;
-  surfer(): void;
   sound(): void;
   back(): void;
-}
+} & (
+  | { paddleOut(): void; walkBeach(): void; surfer(): void }
+  | { room: MultiplayerState; create: MultiplayerHandlers['create'] }
+);
 
 export interface WavePage {
   root: HTMLElement;
@@ -39,7 +41,13 @@ export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words:
 export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, words: () => SurfWords, audio: { muted: boolean; needsGesture: boolean }, status: HTMLElement, options: SurfModelOptions = {}): WavePage {
   const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
   const body = el('div', { class: 'bl-body' }), next = small('', () => turn(), { key: 'next' });
-  const beach = needsGame(small(t('surf.walkBeach'), handlers.walkBeach));
+  const room = 'room' in handlers ? handlers.room : undefined;
+  const beach = 'walkBeach' in handlers ? needsGame(small(t('surf.walkBeach'), handlers.walkBeach)) : null;
+  const players = (state: MultiplayerState) => el('div', {}, el('h3', { text: t('online.cap') }),
+    choices('cap', t('online.cap'), CAP_CHOICES.map(cap => ({ label: String(cap), value: String(cap), selected: state.settings.cap === cap })), value => {
+      state.settings.cap = Number(value);
+      draw();
+    }));
 
   const pick = (id: string, value: string) => {
     (choice.conditions as unknown as Record<string, string>)[id] = value;
@@ -60,15 +68,17 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
   const draw = () => {
     const { spots, rows } = surfModel(choice, options), at = spots.findIndex((spot) => spot.selected), spot = spots[at], size = rows.find((row) => row.id === 'swell')!, note = rows.find((row) => row.note)?.note;
     next.textContent = t('surf.next', { spot: t(spots[(at + 1) % spots.length].name) });
-    beach.hidden = choice.spot !== 'canyon';
+    if (beach) beach.hidden = choice.spot !== 'canyon';
     root.setAttribute('aria-label', t(spot.name));
     redraw(body,
       el('div', {}, el('h2', { class: 'bl-title', dataset: { spot: spot.id }, text: t(spot.name) }), el('p', { text: t(spot.blurb) }), 
         // Why another hour changes nothing: said only where somebody would wonder. Its place stays free.
         note && el('p', { class: 'bl-note', text: t(note), attrs: choice.conditions.time === 'midday' ? { style: 'visibility: hidden' } : {} })),
       sizes(size),
-      el('div', { class: 'bl-sets' }, ...rows.filter((row) => row !== size).map((row) => el('div', {}, el('h3', { text: t(row.label) }),
-        choices(row.id, t(row.label), row.options.map((option) => ({ ...option, label: t(option.label) })), (value) => pick(row.id, value))))));
+      el('div', { class: 'bl-sets' },
+        ...rows.filter((row) => row !== size).map((row) => el('div', {}, el('h3', { text: t(row.label) }),
+          choices(row.id, t(row.label), row.options.map((option) => ({ ...option, label: t(option.label) })), (value) => pick(row.id, value)))),
+        room && players(room)));
   };
   const turn = () => {
     const { spots } = surfModel(choice, options), at = spots.findIndex((spot) => spot.selected);
@@ -81,10 +91,17 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
   sound.dataset.soundToggle = '';
   sound.append(el('span', { class: 'sound-label' }));
   labelSound(sound, audio.muted, audio.needsGesture);
+  const start = needsGame('room' in handlers
+    ? word(t('online.create'), () => {
+      const { room } = handlers;
+      if (multiplayerModel(room).canCreate) handlers.create(room.settings, cleanName(room.name)!);
+    }, { first: true })
+    : word(t('surf.paddleOut'), handlers.paddleOut, { first: true }));
+  if (room) hold(start, !multiplayerModel(room).canCreate);
   const root = el('section', { class: 'bl-view bl-wave' },
     el('div', { class: 'bl-top' }, small(t('surf.back'), handlers.back), next, status, el('span', { dataset: { song: '' } }), sound),
     body,
-    el('div', { class: 'bl-foot' }, small(t('surfer.title'), handlers.surfer), beach, el('span', { dataset: { line: '' } }), needsGame(word(t('surf.paddleOut'), handlers.paddleOut, { first: true }))));
+    el('div', { class: 'bl-foot' }, 'surfer' in handlers && small(t('surfer.title'), handlers.surfer), beach, el('span', { dataset: { line: '' } }), start));
   draw();
   return { root, turn };
 }

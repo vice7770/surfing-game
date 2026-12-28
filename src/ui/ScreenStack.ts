@@ -1,7 +1,7 @@
 /**
  * Every screen of the game. A scene can have panels stacked over it.
  */
-export type ScreenId = 'menu' | 'surf' | 'surfer' | 'multiplayer' | 'logbook' | 'settings' | 'ride' | 'beach' | 'pause' | 'wavelab' | 'stage' | 'school' | 'lesson';
+export type ScreenId = 'menu' | 'surf' | 'surfer' | 'multiplayer' | 'logbook' | 'settings' | 'ride' | 'beach' | 'pause' | 'wavelab' | 'stage' | 'school' | 'lesson' | 'room';
 
 /** `surfer` is the magazine's page of the player's surfer; the old look has that card on `surf`. `lesson` (spec L2) is a Surf School lesson's scene; `school` is its list, a panel over the menu. */
 const SCENES: ReadonlySet<ScreenId> = new Set(['menu', 'ride', 'beach', 'wavelab', 'stage', 'lesson']);

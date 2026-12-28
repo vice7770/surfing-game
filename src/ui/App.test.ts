@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CAP_CHOICES } from './MultiplayerScreen';
+import { endingLine } from './LogbookScreen';
+import { t } from './strings';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
 import { AudioEngine } from '../audio/AudioEngine';
@@ -569,6 +572,9 @@ describe('the menu and loading card', () => {
   /** The page's buttons, card and line. No scene or screen needs drawing. */
   function page(magazine = false, earlySound = false) {
     class Part extends EventTarget {
+      constructor(readonly tag = '') { super(); }
+      value = '';
+      all(): Part[] { return [this, ...this.children.flatMap(child => child instanceof Part ? child.all() : [])]; }
       content = { firstElementChild: this };
       dataset: DOMStringMap = {};
       children: Part[] = [];
@@ -589,7 +595,7 @@ describe('the menu and loading card', () => {
       attrs = new Map<string, string>();
       setAttribute(key: string, value: string) { this.attrs.set(key, value); }
       getAttribute(key: string) { return this.attrs.get(key); }
-      click() { this.dispatchEvent(new Event('click')); }
+      click() { if (!this.disabled) this.dispatchEvent(new Event('click')); }
       getBoundingClientRect() { return {}; }
       decode() { return Promise.resolve(); }
       prepend(part: Part) { this.children.unshift(part); }
@@ -616,7 +622,7 @@ describe('the menu and loading card', () => {
           const toggle = this.find(p => p.dataset.soundToggle !== undefined);
           return toggle ? [toggle] : [];
         }
-        return selector === '[data-needs-game]' ? [lab] : [];
+        return selector === '[data-needs-game]' ? [lab, ...this.all().filter(p => p.dataset.needsGame !== undefined)] : [];
       }
     }
     const button = new Part(), lab = new Part(), ui = new Part(), loading = new Part(), root = new Part(), line = new Part();
@@ -634,7 +640,7 @@ describe('the menu and loading card', () => {
     line.append(new Part(), new Part());
     const parts: Record<string, Part> = { app: root, frame, ui, loading, 'game-line': line };
     vi.stubGlobal('document', Object.assign(new EventTarget(), {
-      getElementById: (id: string) => parts[id], querySelector: () => null, createElement: () => new Part(), createElementNS: () => new Part(),
+      getElementById: (id: string) => parts[id], querySelector: () => null, createElement: (tag: string) => new Part(tag), createElementNS: () => new Part(),
     }));
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('KeyboardEvent', class extends Event {});
@@ -655,6 +661,180 @@ describe('the menu and loading card', () => {
     if (!magazine) app['surfChoice'].spot = 'canyon';
     return { app, ui, root, frame, film, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
   }
+
+  function magazinePages() {
+    const { app, ui, button, root, frame } = page(true);
+    app['render'] = id => id === 'menu' ? [button as unknown as Node] : App.prototype['render'].call(app, id);
+    Object.assign(app['game'].screens, { SurferPreview: { create: () => undefined } });
+    app['webGpuAsked'] = true;
+    app['multiplayer'].webGpu = true;
+    const keyed = (key: string) => ui.find(p => p.dataset.focusKey === key)!;
+    const press = (label: string) => ui.find(p => p.tag === 'button' && (p.textContent === label || p.children[0]?.textContent === label))!;
+    const write = (key: string, value: string) => {
+      keyed(key).value = value;
+      keyed(key).dispatchEvent(new Event('input'));
+    };
+    // Supply the positions a browser would measure. Both input devices use the magazine's step.
+    vi.stubGlobal('HTMLInputElement', class {});
+    const step = (items: typeof button[], from: number, direction: 'up' | 'down' | 'left' | 'right', across = false) => {
+      items.forEach((item, i) => { item.getBoundingClientRect = () => ({ x: across ? i * 70 : 0, y: across ? 0 : i * 80, width: 60, height: 65 }); });
+      return app['magazine']!.step(items as unknown as HTMLElement[], from, direction, false);
+    };
+    return { app, ui, root, frame, keyed, press, write, step };
+  }
+
+  it('opens the selected break from an empty magazine Logbook and backs up one step', () => {
+    const { app, ui, root, press } = magazinePages();
+    app.go('logbook');
+    expect(ui.find(p => p.textContent === t('log.empty'))).toBeDefined();
+    expect(ui.all().filter(p => p.className === 'bl-figure').map(p => p.textContent)).toEqual(Array(6).fill('—'));
+    press('Surf').click();
+    expect(root.dataset.blPage).toBe('surf');
+    press('Back').click();
+    expect(root.dataset.blPage).toBe('logbook');
+    press('Back').click();
+    expect(root.dataset.blPage).toBe('menu');
+  });
+
+  it('reads the bests and every whole ending in order, even after pressing a ride', () => {
+    const { app, ui, step } = magazinePages();
+    for (let seed = 1; seed <= 12; seed++) app['logbook'].add({
+      spot: 'canyon', conditions: app['surfChoice'].conditions, seed, at: Date.now(), distance: seed, topSpeed: 10, seconds: seed,
+      reason: 'ride.reason.balance', outcome: 'wipeout', fall: { limit: 'posture', across: true, speed: 9, steer: -1 },
+    });
+    app.go('logbook');
+    const table = ui.find(p => p.tag === 'table')!;
+    expect(table.all().filter(p => p.tag === 'th').map(p => p.textContent)).toEqual(['Wave Pool', 'Canyon', 'Distance', 'Top speed', 'Ride time']);
+    expect(table.all().filter(p => p.className === 'bl-figure').map(p => p.textContent)).toEqual(['—', '12 m', '—', '36 km/h', '—', '12.0 s']);
+    const rides = ui.find(p => p.tag === 'ol')!.children;
+    expect(rides).toHaveLength(12);
+    const items = [table, ...rides];
+    rides.forEach((ride, i) => {
+      expect(ride).toMatchObject({ tag: 'li', dataset: { nav: '' } });
+      expect(ride.getAttribute('tabindex')).toBe('0');
+      expect(ride.getAttribute('role')).toBeUndefined();
+      expect(ride.children[2].textContent).toBe(endingLine(app['logbook'].recent[i]));
+      expect(step(items, i, 'down')).toBe(ride);
+      ride.click();
+      expect(step(items, i + 1, 'up')).toBe(items[i]);
+    });
+    expect(app['stack'].current).toBe('logbook');
+  });
+
+  it('holds Join for the files and code, opens Make a room with a name, and joins on Enter', () => {
+    const { app, ui, write, keyed, press, step } = magazinePages();
+    const online = vi.fn();
+    Object.assign(app, { goOnline: online });
+    app['way'].come();
+    app.go('multiplayer');
+    const make = press('Make a room'), join = press('Join'), hint = ui.find(p => p.textContent === t('online.nameFirst'))!;
+    write('name', '  ');
+    expect([make.disabled, join.disabled, hint.hidden]).toEqual([true, true, false]);
+    write('name', '  Ana  ');
+    keyed('name').dispatchEvent(new Event('change'));
+    expect(app.settings.value.online.name).toBe('Ana');
+    write('code', 'k7px-3mqa');
+    expect([make.disabled, join.disabled, hint.hidden]).toEqual([false, true, true]);
+    const enter = () => keyed('code').dispatchEvent(Object.assign(new Event('keydown'), { key: 'Enter' }));
+    enter();
+    expect(online).not.toHaveBeenCalled();
+    app['way'].hear({ done: 1, total: 1, lost: false });
+    expect(join.disabled).toBe(false);
+    write('code', 'ABC');
+    expect(join.disabled).toBe(true);
+    write('code', 'k7px-3mqa');
+    const parts = [keyed('name'), press('Your surfer'), keyed('code'), make];
+    parts.slice(1).forEach((part, i) => expect(step(parts, i, 'down')).toBe(part));
+    expect(step([keyed('code'), join], 0, 'right', true)).toBe(join);
+    enter();
+    expect(online).toHaveBeenCalledExactlyOnceWith({ join: 'K7PX3MQA' }, 'Ana');
+  });
+
+  it.each([undefined, false])('puts the browser status under the title and holds both words (WebGPU %s)', webGpu => {
+    const { app, ui, press } = magazinePages();
+    Object.assign(app['multiplayer'], { webGpu, name: 'Ana', code: 'K7PX3MQA' });
+    app.go('multiplayer');
+    const side = ui.find(p => p.className === 'bl-side')!;
+    expect(side.find(p => p.getAttribute('role') === 'status')!.textContent).toBe(t(webGpu === false ? 'online.noWebGpu' : 'online.checkingGpu'));
+    expect([press('Join').disabled, press('Make a room').disabled]).toEqual([true, true]);
+  });
+
+  it('keeps both fields across Your surfer, Settings and Make a room, restoring the solo film and light', () => {
+    const { app, root, frame, ui, press, keyed, write, step } = magazinePages();
+    const own = structuredClone(app['surfChoice']), prepare = vi.fn();
+    Object.assign(app, { prepareSoon: prepare });
+    app.go('multiplayer');
+    write('name', 'Ana');
+    write('code', 'k7px-3mqa');
+    press('Your surfer').click();
+    expect(root.dataset.blPage).toBe('surfer');
+    press('Back').click();
+    expect(root.dataset.blPage).toBe('multiplayer');
+    press('Back').click();
+    app.go('settings');
+    app.back();
+    app.go('multiplayer');
+    press('Make a room').click();
+    expect(root.dataset.blPage).toBe('room');
+    expect(ui.find(p => p.dataset.focusKey?.startsWith('waves:') === true)).toBeUndefined();
+    expect([press('Walk the beach'), press('Your surfer'), press('Paddle out')]).toEqual([undefined, undefined, undefined]);
+    const caps = ui.all().filter(p => p.dataset.focusKey?.startsWith('cap:'));
+    expect(caps.map(p => p.dataset.focusKey)).toEqual(CAP_CHOICES.map(n => 'cap:' + n));
+    caps.slice(1).forEach((part, i) => expect(step(caps, i, 'right', true)).toBe(part));
+    const create = press('Create room');
+    expect(step([caps[0], create], 1, 'left', true)).toBe(create);
+    expect(app['multiplayer'].settings.spot).toBe('canyon');
+    expect(step([create, keyed('cap:2')], 0, 'right', true)).toBe(create);
+    expect(app['multiplayer'].settings.spot).toBe('pool');
+    keyed('cap:10').click();
+    expect(keyed('cap:10').getAttribute('aria-pressed')).toBe('true');
+    keyed('next').click();
+    keyed('time:sunset').click();
+    expect([frame.dataset.shows, root.dataset.blLight]).toEqual(['canyon-sunset', 'sunset']);
+    expect(app['multiplayer'].settings).toMatchObject({ cap: 10, spot: 'canyon', conditions: { time: 'sunset' } });
+    press('Back').click();
+    expect(root.dataset.blPage).toBe('multiplayer');
+    expect([keyed('name').value, keyed('code').value]).toEqual(['Ana', 'k7px-3mqa']);
+    expect([frame.dataset.shows, root.dataset.blLight]).toEqual(['pool-midday', 'midday']);
+    expect(app['surfChoice']).toEqual(own);
+    expect(prepare).not.toHaveBeenCalled();
+    expect(app['magazine']!.turnWave).toBeUndefined();
+  });
+
+  it('keeps Create room asleep while a request is busy even with all files present', () => {
+    const { app, press } = magazinePages();
+    Object.assign(app['multiplayer'], { name: 'Ana', busy: true });
+    app.go('room');
+    expect(press('Create room').disabled).toBe(true);
+  });
+
+  it('waits for the game before creating and returns a refusal beside the code', async () => {
+    const { app, ui, root, press, keyed, write } = magazinePages();
+    const welcomed = vi.fn(async () => 'full');
+    Object.assign(app, { welcomed });
+    app['way'].come();
+    app.go('multiplayer');
+    write('name', ' Ana ');
+    press('Make a room').click();
+    const create = press('Create room');
+    expect(create.disabled).toBe(true);
+    app['way'].hear({ done: 1, total: 1, lost: false });
+    expect(create.disabled).toBe(false);
+    const start = vi.spyOn(app as unknown as { goOnline: App['goOnline'] }, 'goOnline');
+    keyed('next').click();
+    keyed('time:sunset').click();
+    keyed('cap:5').click();
+    create.click();
+    expect(start).toHaveBeenCalledExactlyOnceWith({ create: app['multiplayer'].settings }, 'Ana');
+    await start.mock.results[0].value;
+    expect(root.dataset.blPage).toBe('multiplayer');
+    expect(root.dataset.blLight).toBe('midday');
+    const refusal = ui.find(p => p.className === 'bl-refusal')!;
+    expect(refusal.getAttribute('role')).toBe('status');
+    expect(refusal.textContent).toBe(t('online.refused.full'));
+    write('code', 'K7PX3MQA');
+    expect(refusal.textContent).toBe('');
+  });
 
   function bindings(magazine: boolean) {
     const { app, button } = page(magazine);

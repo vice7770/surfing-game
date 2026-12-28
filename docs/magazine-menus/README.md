@@ -18,8 +18,11 @@
 | Settings | Draws the rows of `settingsModel` and adds Credits from `src/ui/credits.ts`. A pad can move a slider or open a link. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
 | Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. While the game is on its way, or can't come, the page stays: its line has something to say. |
+| Logbook | Compare bests across breaks and move down the recent rides with the arrows or a pad to read what ended each one. An empty book opens Surf. |
+| Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
+| Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
 
-Surf School, the Logbook, Multiplayer, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/orders/round-3.md).
+Surf School, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/orders/round-3.md).
 
 ## Where things are
 
@@ -36,7 +39,7 @@ node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`magazine-check.mjs` walks the real menus, 12 pages: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 ## The start times
 
