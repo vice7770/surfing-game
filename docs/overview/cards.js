@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T14:50:06+00:00',
+  updated: '2026-12-28T15:13:49+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,15 +20,15 @@ window.LINEUP = {
     { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your two answers of 28 December set it: the amount of water stays ("Yes, this much"), and the water has to come out of the wave, a mass of it pushed away by the sharp, fast board, in the snap and in every sharp turn. In our pictures it does not yet: the fan narrows to a point at the tail, as if the board sprayed it, and soon floats free above the wave. Being built now: the water rises along the whole edge that cuts the wave, thick and green at its foot, white where it tears, and stays joined to the wave. Then the wave itself: it swells beside the board and keeps a hollow where the water was taken. The dusty look is already cured in the first pictures.',
-      next: 'Pictures of the two sharpest turns with the water rising out of the wave, then the swelling and the hollow, then a film, the other hard turns and the price. After that the question whether it goes into your game.',
+      now: 'Your answers of 28 December set it: the amount of water stays ("Yes, this much"), the water has to come out of the wave, a mass of it pushed away by the sharp, fast board, and the pictures of the second turn at 15:04 UTC are "not correct". Beside your clip the faults are plain. There it is one closed white sheet that starts at the tail and curves up behind the surfer. Ours was hundreds of loose strokes bursting from one spot, with green water in the air and water in front of the board. So the strokes go. Being built since 15:11 UTC: the same water as one closed sheet that stands on the path of the cutting edge, first only its shape, in plain white.',
+      next: 'Pictures of the plain sheet beside your clip. Then its look: white, streaked, torn into single drops only where it gets thin. Then the wave itself, which swells beside the board and keeps a hollow. Then a film, the other hard turns and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out: the sideways pull in the low turn goes from 0.72 to 0.98 body weights on Medium waves and from 0.69 to 0.82 on Big ones; real boards with sensors on them pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 68 of 96 surfers are down within two seconds, today 31. The turn back to the white water gains nothing yet, it stays at half of the real one.',
-      next: 'One last change is being built since 14:46 UTC on 28 December: on fast Big waves the legs rise as today, which saves falls and costs no pull. Then you get a version to play with the setting and both starts. After that: what holds the turn back.',
+      now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out, and read the way the sensors on real boards are read (the first numbers here were not): the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. The turn back to the white water stays at half of the real one or less.',
+      next: 'The quick moves and both starts are joined in one version for you to try; its tests run since 15:13 UTC on 28 December. At the same time: what holds the turn back. The pace at which the game moves the lean over, my first guess, is not it.',
       crew: [
         { does: 'Finishes the quick moves and rides them once more', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
