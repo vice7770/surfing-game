@@ -190,7 +190,6 @@ describe('the board\'s own pieces on the card', () => {
     // … and over the patches of a sharp snap's (`vFpNext.z` below 0) a mask and a shade, which for every other piece are 1.
     const plain = shader.fragmentShader
       .replace(/\nfloat fpStreak\([\s\S]*?\n\}\n/, '')
-      .replace(/if \( vFpNext\.z < 0\.0 \) \{ fpIn .*\}\n/, '')
       .replace(/float fpShade = 1\.0, fpKept = 1\.0;\nif \( vFpNext\.z < 0\.0 \) \{\n[\s\S]*?\n\}\n/, '')
       .replace(' ) * fpKept;', ' ) * vFpNext.y;').replace(/outgoingLight = mix\( vec3\( [\d., ]+ \), vec3\( 1\.0 \), fpShade \) \* /, 'outgoingLight = ');
     expect(plain).toBe(wave.fragmentShader);
