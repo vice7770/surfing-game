@@ -116,7 +116,8 @@ export class Magazine {
 
   /** Once a picture. `share`: how much of the first ride has come, 0 to 1. */
   tick(share: number): void {
-    if (!this.stands) return;
+    // Under the loading card nothing can take the mark.
+    if (!this.stands || this.ui.inert) return;
     if (share !== this.share) this.app.style.setProperty('--bl-ready', String(this.share = share));
     const now = document.activeElement;
     if (this.waits) {

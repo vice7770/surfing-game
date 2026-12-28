@@ -79,6 +79,19 @@ describe("a game that can't come", () => {
     }
   });
 
+  it('offers retry after 60 silent seconds', async () => {
+    const { game, outside } = way();
+    game.hear(files(1));
+    for (const second of [20, 40, 59, 60]) {
+      outside.clock = second * 1000;
+      game.hear(files(1));
+      await settled();
+      expect(game.offersAgain).toBe(second === 60);
+    }
+    await game.again();
+    expect(outside.reloads).toBe(1);
+  });
+
   it('plays with the stand-ins when only a file is missing, and waits for the line when that is gone', async () => {
     for (const line of [true, false]) {
       const { game } = way(line);

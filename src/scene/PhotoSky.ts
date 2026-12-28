@@ -207,6 +207,7 @@ export class PhotoSky {
     if (request !== this.request) return false;
     this.asked = entry;
     const changed = entry !== this.current;
+    if (!changed) this.dropComing();
     if (changed) {
       const ahead = this.coming?.entry === entry ? this.coming.sky : undefined;
       if (ahead) this.coming = undefined;
@@ -237,9 +238,10 @@ export class PhotoSky {
   /** Fetches the sky nearest `elevationDegrees` for a scene still to come; nothing is shown. One at a time. */
   async fetchAhead(elevationDegrees: number): Promise<void> {
     const entry = nearestSky(await this.loadManifest(), elevationDegrees);
-    if (entry === this.current || entry === this.selecting || entry === this.coming?.entry) return;
-    this.dropComing();
     this.asked = entry;
+    if (entry === this.coming?.entry) return;
+    this.dropComing();
+    if (entry === this.current || entry === this.selecting) return;
     const coming = { entry, sky: this.loads.sky(entry) };
     this.coming = coming;
     try {

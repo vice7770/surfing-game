@@ -1,5 +1,5 @@
 // Walks every way into the game in a browser without a window, and says which held. Dev only; the dist needs the files of public/.
-//   node scripts/browser/start-check.mjs <dist> [--only=<words of a check>] [--shots=<folder>] [--phone] [--port=9482]
+//   node scripts/browser/start-check.mjs <dist> [--only=<words of a check, or of several with | between>] [--shots=<folder>] [--phone] [--port=9482]
 // Each check opens the page anew. An error in the browser's console counts as a failure too, but where the check itself takes something away.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,6 +29,10 @@ const ready = `!document.getElementById('game-line')`;
 const button = (words) => `[...document.querySelectorAll('#ui button')].find((b) => b.textContent.includes(${JSON.stringify(words)}))`;
 /** Holds the game's own code back until let go, and its surfer for a second and a half after it. */
 const heldBack = () => { let go; const held = new Promise((done) => { go = done; }); host.hold = (path) => (ENGINE.test(path) ? held : path.endsWith('.glb') ? sleep(1500) : undefined); return go; };
+
+/** A break that is not the chosen one, and the chosen one's name in the game. */
+const otherBreak = `document.querySelector('.spot-card[aria-pressed="false"]')`;
+const chosenBreak = `document.querySelector('.spot-card[aria-pressed="true"]').textContent.includes('Pool') ? 'pool' : 'canyon'`;
 
 const checks = {
   'the menu, then a ride at the Wave Pool, then back to the menu': async () => {
@@ -95,6 +99,45 @@ const checks = {
   'a dev tool on the bare stage (?inpage&lookStills)': async () => {
     await page.waitFor(`${screen('stage')} && ${hidden} && !!window.breaklineStills && !!window.breaklinePhysical`, 60000);
   },
+  'the browser loses its graphics in a ride: back to the menu, which says so, and Try again brings the game': async () => {
+    await page.waitFor(rides, 60000);
+    await page.eval(`document.querySelector('#scene canvas, canvas#scene').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`);
+    await page.waitFor(`${screen('menu')} && ${hidden}`, 5000); await line('The browser lost'); await sleep(1300); await shot('lost');
+    if (!(await page.eval(stands))) throw new Error('the picture does not stand behind the menu');
+    await again(); await page.waitFor(`${rides} || (${screen('menu')} && ${ready})`, 60000);
+  },
+  'the sea’s own code gone: the card goes, the page says so, and a second press rides once it is back': async () => {
+    await page.waitFor(ready, 60000); await page.click('.tile', 'Surf'); await page.click('.button-primary', 'Paddle out');
+    await page.waitFor(`${screen('surf')} && ${hidden} && document.querySelector('.notice h2')?.textContent.startsWith('The sea')`, 30000); await shot('no-sea');
+    host.gone = () => false; await page.click('.button-primary', 'Paddle out'); await page.waitFor(rides, 60000);
+    if (await page.eval(`document.querySelector('.notice') !== null`)) throw new Error('the notice stands over the ride');
+  },
+  'keys under the loading card do nothing': async () => {
+    await page.waitFor(`${ready} && ${waves}`, 60000); await page.click('.tile', 'Surf');
+    // A break chosen just now has no sea yet, so the card stands for a while.
+    await page.eval(`${otherBreak}.click()`); const spot = await page.eval(chosenBreak); await page.click('.button-primary', 'Paddle out');
+    await page.waitFor(`!${hidden}`, 3000);
+    for (const key of ['ArrowDown', 'Escape', 'ArrowLeft', 'Enter', 'Escape']) { await page.press(key); await sleep(60); }
+    if (await page.eval(hidden)) throw new Error('the card was gone before the keys were pressed');
+    if (!(await page.eval(screen('surf')))) throw new Error('a key reached the page under the card');
+    await page.waitFor(rides, 60000);
+    const ridden = await page.eval('window.breaklinePhysical.host.config.spot'); if (ridden !== spot) throw new Error(`chosen ${spot}, ridden ${ridden}`);
+    await page.press('Escape'); await page.waitFor(screen('pause'), 5000);
+  },
+  'another break chosen while the first sea is being made: the menu’s waves and its sounds still come': async () => {
+    await page.waitFor('!!window.breaklinePhysical', 60000); await page.click('.tile', 'Surf'); await page.eval(`${otherBreak}.click()`);
+    await page.waitFor(`${ready} && ${waves} && performance.getEntriesByType('resource').some(({ name }) => /\\/assets\\/audio\\/.*\\.(m4a|mp3|ogg|wav)/.test(name))`, 60000);
+  },
+  'Escape in the Wave Lab pauses it, and once more goes back to it': async () => {
+    await page.click('.tile', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
+    await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await sleep(300);
+    await page.press('Escape'); await page.waitFor(screen('wavelab'), 5000); await sleep(500);
+    if (!(await page.eval(screen('wavelab')))) throw new Error('it paused again by itself');
+  },
+  'a download that stands still: after a minute the page says so, and Try again brings it': async () => {
+    await line('Getting the sea ready, '); await page.waitFor(`document.querySelector('#game-line span')?.textContent.startsWith('The download stopped')`, 90000); await shot('stalled');
+    host = { ...calm }; await again(); await page.waitFor(`${screen('menu')} && ${ready}`, 60000);
+  },
 };
 const ONLY_STILL = 'a still behind the menus (?behind=still): the game makes the ride ready, then draws nothing, and the film plays', TESTED = 'the test of the graphics behind a still: unseen, and then nothing is drawn';
 /** The game has drawn, and then for a second and a half nothing. */
@@ -132,7 +175,7 @@ checks[TESTED] = async () => {
   await page.waitFor(`${detected} !== undefined`, 90000);
   await rests();
 };
-const address = { 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills', [ONLY_STILL]: '?behind=still', [TESTED]: '?behind=still' };
+const address = { 'the browser loses its graphics in a ride: back to the menu, which says so, and Try again brings the game': '?physical&canyonWaves=true&rider=new', 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills', [ONLY_STILL]: '?behind=still', [TESTED]: '?behind=still' };
 
 let letGo = () => {};
 const before = {
@@ -141,6 +184,8 @@ const before = {
   'no line': () => { letGo = heldBack(); },
   'the menus’ own code gone': () => { host.gone = (path) => FIRST.test(path); },
   'a surfer’s file gone': () => { host.gone = (path) => path.endsWith('.glb'); },
+  'the sea’s own code gone': () => { host.gone = (path) => /\/surfZoneWorker-/.test(path); },
+  'a download that stands still': () => { host.hold = (path) => (path.endsWith('.glb') ? new Promise(() => {}) : undefined); },
 };
 const NO_WEBGL = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest); }; }`;
 
@@ -151,7 +196,7 @@ const scripts = { 'a browser without WebGL 2': NO_WEBGL, [ONLY_STILL]: counted({
 
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {
-  if (flags.only && !name.includes(flags.only)) continue;
+  if (flags.only && !flags.only.split('|').some((words) => name.includes(words))) continue;
   errors = []; host = { ...calm };
   const breaks = Object.keys(before).find((words) => name.startsWith(words));
   if (breaks) before[breaks]();

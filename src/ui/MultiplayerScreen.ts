@@ -16,7 +16,7 @@ export interface MultiplayerState {
   /** Whether this browser offers WebGPU; undefined while it is being asked. */
   webGpu: boolean | undefined;
   /** Why the last attempt failed. */
-  refusal?: Refusal | 'unreachable';
+  refusal?: Refusal | 'unreachable' | 'load';
   /** A create or join is on its way. */
   busy?: boolean;
 }
@@ -35,8 +35,9 @@ export function multiplayerModel(state: MultiplayerState): MultiplayerModel {
   const able = state.webGpu === true && cleanName(state.name) !== undefined && !state.busy;
   const message: StringKey | undefined = state.webGpu === false ? 'online.noWebGpu'
     : state.webGpu === undefined ? 'online.checkingGpu'
-      : state.refusal === 'unreachable' ? 'online.unreachable'
-        : state.refusal ? `online.refused.${state.refusal}` as StringKey : undefined;
+      : state.refusal === 'load' ? 'loading.error'
+        : state.refusal === 'unreachable' ? 'online.unreachable'
+          : state.refusal ? `online.refused.${state.refusal}` as StringKey : undefined;
   return { canCreate: able, canJoin: able && normalizeRoomCode(state.code) !== undefined, message };
 }
 

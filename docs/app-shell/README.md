@@ -64,6 +64,21 @@ On the slowest line the button still sleeps after 10 seconds, so the wait has mo
 - **The menu stays smooth** while the sea of another break is made: 60 pictures a second, the longest 33 ms (one count of 5 seconds for each kind).
 - **Tests:** 1710 passed. Two fail only because this checkout leaves out `docs/research`, which they read.
 
+## Repaired after Codex's review
+
+Codex read the branch and found eight faults ([its text](review-codex.md)). All eight were right and are repaired. Six of them now have a check of their own in `start-check.mjs`. Run on the game before the repair (08f44a362), five of these fail as Codex said; the sixth, the minute of silence, was only run after it.
+
+| What went wrong | Now |
+|---|---|
+| Another break chosen early: the menu's waves and sounds never came | They come |
+| The sea's own code could not be fetched: the loading card stayed for good | The card goes, the page says so, a second press tries again |
+| The browser lost its graphics: a dead picture without a word | Back to the menu, which says so and offers "Try again" |
+| Keys and pad reached the menu under the loading card | They wait until the card is gone |
+| Escape could not go back into the Wave Lab | It does |
+| A download that stood still: asleep for good | After 60 s without a new byte the page says so and offers "Try again" |
+| "Re-detect" could step the sea that was made ready for the ride | It has a sea of its own; one that is lent can't be stepped (unit tests) |
+| A sky fetched and not used kept its graphics memory | It is let go (unit test) |
+
 ## What isn't done, or isn't as before
 
 - **The menu's own waves come later than before**, because the ride goes first: at 50 Mbit/s the pool's after 7.3 to 7.6 s, before 4.0 to 5.1; the Canyon's not within the 12 s that were watched, before 8.3 to 8.5. With the still or a film behind the menu this no longer matters.

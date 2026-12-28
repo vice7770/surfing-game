@@ -20,6 +20,14 @@ function setup() {
 }
 
 describe('FlyInput', () => {
+  it('leaves used Escape alone', () => {
+    const keys = new EventTarget(), { actions } = setup();
+    keys.addEventListener('keydown', (event) => event.preventDefault());
+    new FlyInput(actions, { keys, pads: () => [] });
+    keys.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { code: 'Escape' }));
+    expect(actions.pause).not.toHaveBeenCalled();
+  });
+
   it('flies with WASD, Q/E and Shift', () => {
     const { input, key } = setup();
     key('keydown', 'KeyW');

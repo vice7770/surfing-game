@@ -71,6 +71,23 @@ describe('photo sky loading', () => {
     expect(disposed).toEqual(['noon', 'sunrise']);
   });
 
+  it.each(['select', 'fetchAhead'] as const)('drops unused dawn on %s', async (ask) => {
+    const { loads, disposed, finish } = controlledLoads();
+    const sky = new PhotoSky(undefined as never, 'assets/', loads);
+    const noon = sky.select(48, 0);
+    await settle();
+    finish('noon');
+    await noon;
+    const dawn = sky.fetchAhead(2);
+    await settle();
+    finish('sunrise');
+    await dawn;
+    await sky[ask](48, 90);
+    await settle();
+    expect(disposed).toEqual(['sunrise']);
+    expect(sky.timeOfDay).toBe('midday');
+  });
+
   it('releases its sky on dispose, and discards a load still under way when it finishes', async () => {
     const { loads, disposed, finish } = controlledLoads();
     const sky = new PhotoSky(undefined as never, 'assets/', loads);
