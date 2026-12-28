@@ -1,0 +1,169 @@
+--- a/src/physics/AttachedRider.ts
++++ b/src/physics/AttachedRider.ts
+@@ -20,6 +20,7 @@
+ import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
+ import type { SurfWater, WaterSample } from './SurfWater';
+ import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
++import { LIM } from './limits';
+ import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
+ import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
+ import { CONTROL_STEP, DEFAULT_WEIGHTS, FEET_STATION, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
+@@ -5237,14 +5238,14 @@
+     // Snap: the lean a tail-weighted turn can hold (SNAP_RADIUS). Step 3.5a (`askCap`): `askRadius` is TURN_RADIUS as
+     // it ships and the switch's own R_min with it on, and the blend toward Snap's tighter turn is unchanged either way.
+     const radius = this.snapping > 0 ? this.askRadius + this.snapping * (SNAP_RADIUS - this.askRadius) : this.askRadius;
+-    const held = Math.min(MAX_BANK, Math.atan((speed * speed) / (WATER.gravity * radius)));
++    const held = Math.min(MAX_BANK, Math.atan((speed * speed) / (WATER.gravity * radius * LIM.radius)));
+     // Shipped, a board that is not planing asks for no lean at all; with `askCap` the formula is the bound at every
+     // speed, which is what the owner was shown ("about 5° at walking pace") and what a 0 cannot be.
+-    const most = this.askUngated || this.planing ? held : 0;
++    const most = this.askUngated || LIM.ungate !== 0 || this.planing ? held : 0;
+     // `snapPivot: 'lean'`: under Snap the steer asks for as much lean as the tight turn holds (SNAP_RAIL_RANGE).
+     // snap-upturn: a Snap turning the board up the face (a bottom turn) asks for the steer's rail, not the top turn's.
+     const snapLeans = this.snapLean && this.snapping > 0 && !(this.upturnKept && this.turningUp());
+-    const railRange = snapLeans ? RAIL_RANGE + this.snapping * (SNAP_RAIL_RANGE - RAIL_RANGE) : RAIL_RANGE;
++    const railRange = snapLeans ? RAIL_RANGE + this.snapping * (SNAP_RAIL_RANGE - RAIL_RANGE) : RAIL_RANGE * LIM.rail;
+     const wantRef = this.steer * railRange + (this.standingHold + HAND_BEND * this.handBend) * HOLD_BANK;
+     const asked = Math.max(-most, Math.min(most, wantRef));
+     const toward = (asked - this.bankReference) * (1 - Math.exp(-h / REFERENCE_TIME));
+@@ -5279,14 +5280,14 @@
+       if (this.hipLead) this.hipLeadStick(h);
+       const turned = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
+       // How many times as fast the lean asked goes now: 1, but for a surfer who comes up (`comeUpStep`) or presses the back foot (`backFootStep`).
+-      let pace = this.askedPace * turned;
++      let pace = this.askedPace * turned * LIM.pace;
+       if (this.leanIn) {
+         const out = own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9;
+         const up = this.phaseDuration === 0 || this.phaseTime >= STAND_READY;
+         const still = Math.abs(this.leg.rest - this.leanIn.rest) < LEAN_IN_STILL * h;
+         this.leanIn.rest = this.leg.rest;
+         const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
+-        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, (-this.leg.rest - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced);
++        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, (-this.leg.rest - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced * LIM.pace);
+       }
+       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
+       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
+@@ -5615,6 +5616,7 @@
+       // part, on this tick. With no plan these are the lean and twist asked, and nothing else is touched, bit for bit.
+       let leanIn = this.leanAsked;
+       let twistIn = this.twistAsked;
++      if (LIM.twist !== 0 && Math.abs(this.steer) > STEER_DEADBAND) twistIn = this.steer * LIM.twist * TWIST_BODY_RANGE;
+       // Step 3.6z (`flows`): the planner's own plan ends once its window is over and the stick is back inside the
+       // deadband, so the next press chooses again. Without a library entry it never set one, and nothing happens here.
+       if (this.flows) this.flowRelease();
+@@ -5632,12 +5634,12 @@
+       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
+       if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; }
+       const u =this.turnFirstMode !== undefined
+-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
++        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE * LIM.hipsRound, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
+           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
+         : this.entryMarked
+         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
+-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
+-        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
++        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE * LIM.hipsRound, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
++        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE * LIM.hipsRound, grip) }, rail, faceTilt, faceSense, hold);
+       // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
+       // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
+       // latched on this tick would. With an empty library nothing is chosen and nothing is set.
+@@ -5649,7 +5651,7 @@
+     }
+     this.controlDue -= h;
+     const wanted = this.heldAnkleRaw - this.anklePlumb * roll;
+-    const room = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE) / RAIL_EASE);
++    const room = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE * LIM.bite) / RAIL_EASE);
+     this.ankleBite = room;
+     const lean = rail > 0 ? Math.max(-room, Math.min(range, wanted)) : Math.max(-range, Math.min(room, wanted));
+     const leanSide = Math.sign(this.bankReference);
+@@ -5658,7 +5660,7 @@
+     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
+     const hipDemand = -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human);
+     // Step 3.9l (`hipLead`): the throw's planned demand added to the rotor's own, inside its window. Off, the demand as it ships.
+-    this.humanSwingStep(h, this.hipLead ? hipDemand + this.hlDemand : hipDemand, stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
++    this.humanSwingStep(h, (this.hipLead ? hipDemand + this.hlDemand : hipDemand) + this.limThrow(h), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
+     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
+     if (this.ankleLevered || WOBBLE.ankleLever >= 0) {
+       // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the ankle's impedance × L / L₀.
+@@ -6494,9 +6496,19 @@
+    * its range (a rotor holds no steady torque), and brought back upright once nothing is asked. As `swingStep`, its
+    * reaction turns the body on its feet and the board feels only the push at the feet.
+    */
++  private limClock = 9; private limSide = 0; private limSteer = 0;
++  /** Bench only: the capture point's fall counts once it has stood for LIM.fallWait seconds. */
++  private limFallen(h: number): boolean { this.limBeyond = this.human.fallen ? (this.limBeyond ?? 0) + h : 0; return this.human.fallen && this.limBeyond > LIM.fallWait; }
++  private limBeyond?: number;
++  private limThrow(h: number): number {
++    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, quick = Math.abs(this.steer - (this.limSteer ?? 0)) / h; this.limSteer = this.steer; this.limClock ??= 9; this.limSide ??= 0;
++    if (side !== this.limSide) { this.limSide = side; if (side !== 0 && quick >= LIM.from) this.limClock = 0; }
++    this.limClock += h;
++    return this.limClock <= LIM.throwFor && side !== 0 ? -side * LIM.throw : 0;
++  }
+   private humanSwingStep(h: number, demand: number, range: number, inertia: number): void {
+     this.swingLagged += (demand - this.swingLagged) * (1 - Math.exp(-h / MOTOR_LAG));
+-    let burst = Math.max(-SWING_TORQUE, Math.min(SWING_TORQUE, this.swingLagged));
++    let burst = Math.max(-SWING_TORQUE * LIM.hips, Math.min(SWING_TORQUE * LIM.hips, this.swingLagged));
+     // The upper body turns the other way to the body (its acceleration is −burst / inertia).
+     const outward = -burst * (this.swing.angle !== 0 ? Math.sign(this.swing.angle) : -Math.sign(burst)) > 0;
+     const braking = (this.swing.rate * Math.abs(this.swing.rate) * inertia) / (2 * SWING_TORQUE);
+@@ -7011,12 +7023,13 @@
+     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
+     // The flex yields to the load as Compress does.
+     const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping || (fpDown && !fpRising);
+-    const accelerationLimit = !down ? EXTEND_ACCELERATION
++    const accelerationLimit = !down ? EXTEND_ACCELERATION * LIM.legs
+       : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
+     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
+-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
++    const caught = LIM.catch === 0 ? Infinity : (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
+       ? projectionCatch(this.mass, this.legStiffness) : Infinity;
+-    let speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
++    let speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED * LIM.legs, caught);
++    const legFrequency = down ? LEG_FREQUENCY : LEG_FREQUENCY * LIM.legFreq;
+     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
+     const hold = this.banking && !compressing
+       ? Math.max(0, Math.min(1, (Math.abs(this.ankleRest) / ANKLE_REST_RANGE - CROUCH_HOLD) / (1 - CROUCH_HOLD))) : 0;
+@@ -7024,7 +7037,7 @@
+     // `legPace: 'feet'`: what the feet need of the load to hold the board on its edge is what they carry times how near its edge they press, both as the last
+     // substep left them (`project`). Folding takes load away now, so the fold speeds up by no more than the feet can spare. A rise takes it away as it stops, so the legs come
+     // up no faster than the share of the load the feet don't need, and a rise under way is braked, not stopped. The braking at a rise's end stays as it is.
+-    if (this.legsWait && this.phase === 'standing' && this.freeBody && !fpPress && !dipping && !flexing && snap === 0) {
++    if (this.legsWait && (LIM.wait !== 0 || down) && this.phase === 'standing' && this.freeBody && !fpPress && !dipping && !flexing && snap === 0) {
+       if (down) foldLimit = Math.min(foldLimit, (this.legLoad / this.mass) * Math.max(0, Math.min(1, (this.rawMargin - LEG_PACE_KEEP) / (1 - LEG_PACE_KEEP))));
+       else {
+         const left = Math.max(0, Math.min(1, 1 - (this.feetLoad * (1 - this.rawMargin)) / Math.max(1, this.legLoad)));
+@@ -7035,7 +7048,7 @@
+       ? Math.max(-foldLimit, Math.min(accelerationLimit,
+         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
+       : Math.max(-foldLimit, Math.min(accelerationLimit,
+-        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
++        legFrequency * legFrequency * (rest - this.leg.rest) - 2 * legFrequency * this.restRate));
+     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
+     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
+     // retains its current travel limit while extending, so release cannot snap the body up.
+@@ -8095,7 +8108,7 @@
+     // Pushed too far off the posture, swayed past recovery, or airborne too long: the rider lets go of the board.
+     // Step 3.6z (Part A): `fallTest` names which test it was, for the probes; nothing reads it.
+     if (this.flightTime > MAX_FLIGHT) { this.fallTest = 'flight'; this.separate('lost board'); }
+-    else if (free && this.human.fallen) { this.fallTest = 'capture'; this.separate(this.limit === 'slip' ? 'foot slip' : 'balance'); }
++    else if (free && this.limFallen(h) && LIM.fall !== 0) { this.fallTest = 'capture'; this.separate(this.limit === 'slip' ? 'foot slip' : 'balance'); }
+     else if (this.upright && Math.hypot(this.sway.x, this.sway.z) > RECOVERABLE_ERROR) { this.fallTest = 'sway'; this.separate('balance'); }
+     else if (this.postureError > RECOVERABLE_ERROR && this.limit !== 'none') { this.fallTest = 'posture'; this.separate(SEPARATION[this.dominantLimit()]); }
+   }
+--- /dev/null
++++ b/src/physics/limits.ts
+@@ -0,0 +1,14 @@
++/** Bench only (`docs/research/stability/wall-turn/limits.ts`): every limit of the surfer that is taken off one at a time, as a factor (1: as the game has it) or a switch. Never in the game's own code. */
++export const LIM = {
++  /** Compress let go: 1 the spring's catch (`projectionCatch`), 0 without it. */ catch: 1,
++  /** `legPace: 'feet'`: 1 the legs wait for what the feet can spare, 0 not. */ wait: 1,
++  /** The rise's own bounds: MAX_LEG_SPEED and EXTEND_ACCELERATION, and LEG_FREQUENCY. */ legs: 1, legFreq: 1,
++  /** How fast the lean asked goes (LEAN_IN_RATE and `leanIn`), how far the stick asks for (RAIL_RANGE), the least radius (`askRadius`). */ pace: 1, rail: 1, radius: 1, /** A board under planing speed still leans as asked (`askCap`'s form). */ ungate: 0,
++  /** The upper body thrown by the stick: N m on the hip across for `throwFor` s from the stick's leaving the middle or changing sides (`hipLead`'s form), and how fast the stick has to go for it, 1/s. */ throw: 0, throwFor: 0.15, from: 0,
++  /** The shoulders asked ahead of the board while the stick is out, share of TWIST_BODY_RANGE. */ twist: 0,
++  /** The most lean the balance goes for, deg, in place of `plannedLeanLimit` (0: as it is); the plan's costs: of the lean's error and of the two commands (`PLAN_LEAN`, `PLAN_COMMAND_SCALE`), as factors. */ cap: 0, planLean: 1, planCommand: 1,
++  /** The fall test of the capture point (0: none; the body then falls until its posture is lost): only to see what the muscles could still do. */ fall: 1, /** It counts only once it has stood for so many seconds. */ fallWait: 0,
++  /** The feet: the ankle's rest range, its lag, and where the rail's bite takes it away. */ feet: 1, bite: 1,
++  /** The hips' strength across and round. */ hips: 1, hipsRound: 1,
++};
++export const LIM0 = { ...LIM };
