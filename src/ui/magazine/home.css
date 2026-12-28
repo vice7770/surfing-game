@@ -108,6 +108,9 @@
 .bl .bl-words .bl-word { margin-left: 0; padding-right: .22em; padding-left: var(--bl-edge); }
 .bl .bl-words .bl-word--lead { margin-bottom: calc(4.6 * var(--bl-u)); }
 .bl-corner { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em var(--bl-gap); max-width: max(82 * var(--bl-u), 45vw); margin-top: auto; padding: calc(3 * var(--bl-u)) 1em 0 var(--bl-edge); }
+/* Large type in a small window: no room beside the words for what they open. "Start here" is short enough. */
+.bl-home .bl-words { align-self: stretch; font-size: var(--bl-size-small); container-type: inline-size; }
+@container (max-width: 22.4em) { .bl .bl-home .bl-word em:not([data-start-here]) { display: none; } }
 /* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
 .bl-line { display: flex; flex-wrap: wrap; grid-area: 2 / 2; align-items: center; align-content: start; gap: .5em calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
 .bl-line > p { flex: 1000 1 calc(9.4 * var(--bl-size-small)); max-width: max-content; }

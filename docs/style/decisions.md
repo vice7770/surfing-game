@@ -2,6 +2,36 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 19:18 UTC: the M4 records the films
+
+The owner, to the coordinator on the M1:
+
+> let the m4 record the videos, handover that to him. M1 doesnt have enough processing for the graphics, just code evertyhign then onboaed the instrutions. The can start recording those videos
+
+| What | State |
+|---|---|
+| The M4 Pro makes the films behind the menus, on the game's highest graphics level. The M1 makes the code and [the instructions](films/README.md) | decided |
+
+## 28 December 2026: a picture of the game is the game
+
+The owner's praise of round 2 was "exactly images of the game". Some of its pictures were not. The coordinator on the M1 made this rule the same day:
+
+**Films and pictures of the game are shown in the game's own light, colour and shape. They are only cut to size. Nothing else without the owner's word.**
+
+These were changed by me, the style keeper, and I did not say so when I did it:
+
+| Picture | What was changed | Now |
+|---|---|---|
+| The Canyon at dawn, in the menus and in both rounds | brightness +16 %, colours +12 % | in the menus replaced on 28 December by a picture that nobody touched |
+| The six pictures of a ride, in the menus and in round 2, at dawn | the page showed them with colours -30 %, hue +8 degrees, brightness -3 % | taken out of the menus on 28 December. The files themselves were never changed |
+| The same six at sunset | 42 % sepia, colours +5 %, hue -12 degrees, brightness +2 % | the same |
+| `sea-dawn` and `surfer-dawn`, round 1 | brightness +16 %, colours +12 % | only in the concepts |
+| `beach-out`, round 1 | mirrored, left to right | only in the concepts |
+| The seven prints and `print-wave`, round 1 | made into flat inks: that was the idea of look C | only in the concepts |
+| "Evening", round 2 | the sunset film, darker by 26 %, colours +25 %. The game has no evening | only in the concepts |
+
+Nothing else was changed: not the three films, nor the stills of the Canyon at midday and sunset and of the pool. In the films the last second is blended into the first, so that they go round without a jump. The old concept pictures stay as they are; this list is enough.
+
 ## 28 December 2026, about 16:43 and 16:47 UTC: Multiplayer, and one branch for `main`
 
 First:

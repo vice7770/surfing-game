@@ -27,7 +27,7 @@ import packageJson from '../../package.json';
 import { el } from './dom';
 import { localStore } from './localStore';
 import { createLogbookScreen, logbookModel } from './LogbookScreen';
-import { createSettingsScreen } from './SettingsScreen';
+import { createSettingsScreen, type SettingsScreenOptions } from './SettingsScreen';
 import { MainMenu, refreshSoundToggles, steamStrip } from './MainMenu';
 import { MenuInput } from './MenuInput';
 import { createLessonPauseMenu, createOnlinePauseMenu, createPauseMenu, createScenePauseMenu } from './PauseMenu';
@@ -111,12 +111,10 @@ export interface SchoolHost {
    * throws when the wave will not load. `freePractice` rides with the pocket reflex as its setting says; a lesson never does.
    */
   enter(start: LessonStart, camera: RideView, freePractice: boolean): Promise<boolean>;
-  /** The same wave again from `start`'s recording, the rider placed. */
-  restart(start: LessonStart): Promise<void>;
+  /** The same wave again from `start`'s recording, the rider placed; with a `view` the picture is cut to them in it ('kept': in the one it has). */
+  restart(start: LessonStart, view?: RideView | 'kept'): Promise<void>;
   /** Slow motion at 0.5× (a pause-menu toggle). */
   setSlowMotion(on: boolean): void;
-  /** The next lesson's view. */
-  setView(view: RideView): void;
   readonly slowMotion: boolean;
   /** This frame of the attempt, as the lesson's goal and flow read it; none without a rider. */
   frame(): FlowFrame | undefined;
@@ -336,7 +334,7 @@ export class App {
       root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
-      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: () => songLine(this.sound.music).root });
+      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: (begins) => songLine(this.sound.music, begins).root });
       // Another window may have changed the choice since the inline script read it.
       this.magazine.sea(this.surfChoice);
     }
@@ -350,6 +348,11 @@ export class App {
     this.settings.subscribe((_, change) => {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
       if (change === 'accessibility' && this.behind === 'still') this.cover();
+      // On the paper beside the game the figures come and go with their switch.
+      if (change === 'gameplay' && this.stack.current === 'settings' && this.paper('settings')) {
+        this.telemetry.root.remove();
+        this.ui.append(...this.figures());
+      }
       // The stance and the graphics are part of the ride's sea.
       if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
@@ -646,10 +649,11 @@ export class App {
   /** The telemetry's count and texts; nothing is counted while it is off the screen (a menu, a pause) or a scene is being loaded. */
   private telemetryFrame(intervalMs: number, seaTime?: number): void {
     // Over a sea that stands still the last figures stay.
-    if (!this.telemetry.root.isConnected || this.covered || this.stack.current === 'pause') this.frameRate.reset();
+    const { current } = this.stack;
+    if (!this.telemetry.root.isConnected || this.covered || current === 'pause' || current === 'settings') this.frameRate.reset();
     else if (this.frameRate.frame(intervalMs, this.game.picturesDrawn, seaTime)) {
       // The speed as the ride display has it; nobody rides on the beach.
-      const speed = this.stack.current === 'ride' ? formatSpeed(this.game.rideStatus?.speed ?? 0, this.settings.value.gameplay.units) : undefined;
+      const speed = current === 'ride' ? formatSpeed(this.game.rideStatus?.speed ?? 0, this.settings.value.gameplay.units) : undefined;
       this.telemetry.update(this.frameRate.fps, speed);
     }
   }
@@ -711,7 +715,11 @@ export class App {
     if (current === 'pause' && !this.lessonOverlay) this.resume();
     // From a paper beside the lesson one step back leads where its small word does; the old cards stay.
     else if (current === 'lesson' && this.magazine) this.closeOverlay();
-    else if (this.stack.back() !== undefined) this.show();
+    else if (this.stack.back() !== undefined) {
+      this.show();
+      // Back on the pause's paper the mark stands on the word that led away.
+      if (current === 'settings' && this.stack.current === 'pause' && this.paper('pause')) this.ui.querySelector<HTMLElement>('[data-focus-key="settings"]')?.focus({ preventScroll: true });
+    }
   }
 
   /** Out of the pause. */
@@ -739,6 +747,12 @@ export class App {
     this.show();
   }
 
+  /** Whether the magazine has a page or a paper for this screen. What stands over a room's sea keeps the old look, whole. */
+  private paper(id: ScreenId): boolean {
+    const { base } = this.stack;
+    return (base === 'menu' || !this.online) && this.magazine?.has(id, base) === true;
+  }
+
   private show(): void {
     const { current, base } = this.stack;
     this.root.dataset.screen = current;
@@ -753,7 +767,7 @@ export class App {
     this.setScene();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = (base === 'menu' || !this.online) && !playing && magazine?.has(current, base) === true;
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !playing && this.paper(current);
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
@@ -821,7 +835,7 @@ export class App {
       return [createMultiplayerScreen(this.multiplayer, handlers, card.root)];
     }
     if (id === 'settings') {
-      const screen = (this.magazine && this.stack.base === 'menu' ? createSettingsPage : createSettingsScreen)({
+      const options: SettingsScreenOptions = {
         store: this.settings,
         context: () => ({ devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
@@ -832,9 +846,10 @@ export class App {
           if (consumed !== undefined) this.menuInput.consume(consumed);
           this.menuInput.active = !capturing && !this.ui.inert;
         },
-      });
+      };
+      const screen = this.paper(id) ? createSettingsPage(options, this.stack.base !== 'menu') : createSettingsScreen(options);
       this.disposeScreen = screen.dispose;
-      return [screen.root];
+      return [screen.root, ...this.figures()];
     }
     if (id === 'logbook') {
       const model = logbookModel(this.logbook, this.settings.value.gameplay.units, Date.now());
@@ -936,10 +951,10 @@ export class App {
     return [];
   }
 
-  /** What the player has switched on over the ride stands beside the magazine's pause too, as it stood there; the old pause has none. */
+  /** What the player has switched on over the ride stands beside the magazine's pause and its settings too, as it stood there; the old pause has none. */
   private figures(): Node[] {
     const { base } = this.stack;
-    return this.magazine && this.settings.value.gameplay.showTelemetry && (base === 'ride' || base === 'beach') ? [this.telemetry.on({ full: DEV_TOOLS && base === 'ride' })] : [];
+    return this.magazine && !this.online && this.settings.value.gameplay.showTelemetry && (base === 'ride' || base === 'beach') ? [this.telemetry.on({ full: DEV_TOOLS && base === 'ride' })] : [];
   }
 
   /** The magazine's page of the break. */
@@ -1490,7 +1505,7 @@ export class App {
     if (!flow) return;
     this.lessonOverlay = undefined;
     if (flow.state !== 'attempt') {
-      if (!this.lessonFresh) await this.game.school.restart(this.lessonStart);
+      if (!this.lessonFresh) await this.game.school.restart(this.lessonStart, 'kept');
       flow.start();
     }
     this.lessonFresh = false;
@@ -1498,10 +1513,10 @@ export class App {
   }
 
   /** The same wave again, now: a miss's restart, R, or Restart. */
-  private async restartAttempt(): Promise<void> {
+  private async restartAttempt(view?: 'kept'): Promise<void> {
     const flow = this.lessonFlow;
     if (!flow) return;
-    await this.game.school.restart(this.lessonStart);
+    await this.game.school.restart(this.lessonStart, view);
     flow.start();
     this.lessonFresh = false;
   }
@@ -1519,7 +1534,7 @@ export class App {
 
   private async againLesson(): Promise<void> {
     this.lessonOverlay = undefined;
-    await this.restartAttempt();
+    await this.restartAttempt('kept');
     this.show();
   }
 
@@ -1528,8 +1543,7 @@ export class App {
     this.lessonStart = lesson.start;
     this.lessonFlow = new LessonFlow(lesson);
     this.lessonOverlay = 'card';
-    this.game.school.setView(lesson.view);
-    await this.game.school.restart(lesson.start);
+    await this.game.school.restart(lesson.start, lesson.view);
     this.lessonFresh = true;
     this.show();
   }

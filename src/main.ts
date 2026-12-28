@@ -1382,16 +1382,15 @@ export class SurfGame implements GameHost {
         this.schoolFreePractice = freePractice;
         return this.enterSchool(start, camera);
       },
-      restart: async (start) => {
+      restart: async (start, view) => {
         const host = this.physicalMode.host;
         if (!host || !this.schoolActive) return;
-        this.placeRider(await this.schoolSession.restart(host, start));
+        this.placeRider(await this.schoolSession.restart(host, start), view);
         this.schoolSeaTime = Number.NaN;
       },
       setSlowMotion: (on) => {
         this.schoolSlow = on;
       },
-      setView: (view) => this.physicalMode.setRideView(view),
       get slowMotion() {
         return game.schoolSlow;
       },
@@ -1417,14 +1416,14 @@ export class SurfGame implements GameHost {
       sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard, this.quickHands), overrides: lessonConfig(wave), school: true,
     });
     if (!started) return false;
-    this.placeRider(startPlacement(wave, start));
+    this.placeRider(startPlacement(wave, start), camera);
     this.schoolSeaTime = Number.NaN;
     return true;
   }
 
-  /** Put the rider in place now, one step on, so it shows placed behind the lesson's card. */
-  private placeRider(placement: RiderPlacement): void {
-    this.physicalMode.place(placement);
+  /** Put the rider in place now, one step on, so it shows placed behind the lesson's card; `view` cuts the picture to them (`PhysicalMode.place`). */
+  private placeRider(placement: RiderPlacement, view?: RideView | 'kept'): void {
+    this.physicalMode.place(placement, view);
     this.physicalMode.advance(1);
   }
 

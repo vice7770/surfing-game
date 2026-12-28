@@ -41,8 +41,15 @@
 .bl .bl-song { display: flex; align-items: center; justify-content: flex-end; gap: .7em; font-size: var(--bl-size-small); line-height: 1.2; }
 .bl .bl-song[hidden] { display: none; }
 .bl-song > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
-/* No room for a name: the record and "Next" are enough. */
-@container (max-width: 14em) { .bl-song > span { display: none; } }
+/* No room for a name: the record and "Next" are enough for the eye. A screen reader finds it here all the same. */
+@container (max-width: 14em) { .bl-song > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } }
+/* A new song's name, for a while in place of the film's caption: its row, its place and everything beside it stay as they are. */
+.bl-line > p { position: relative; }
+.bl-line [data-caption] { transition: opacity .3s; }
+.bl-line > p:has(.bl-now) > [data-caption] { opacity: 0; }
+.bl-now { position: absolute; top: 50%; left: 0; width: max-content; max-width: 100%; line-height: 1.2; text-wrap: balance; translate: 0 -50%; font-style: normal; animation: bl-now .3s; }
+.bl-now em { font-style: italic; }
+@keyframes bl-now { from { opacity: 0; } }
 @container (max-width: 7.8em) { .bl .bl-song { display: none; } }
 .bl-disc { flex: none; width: 1.9em; height: 1.9em; margin: -.4em 0; border-radius: 50%; background: radial-gradient(circle, var(--bl-paper) 0 7%, #e9603a 8% 34%, var(--bl-ink) 35% 47%, var(--bl-soft) 48% 49%, var(--bl-ink) 50% 60%, var(--bl-soft) 61% 62%, var(--bl-ink) 63% 69%, transparent 70%); animation: bl-turn 1.8s linear infinite; }
 @keyframes bl-turn { to { transform: rotate(1turn); } }
@@ -75,10 +82,6 @@
 .bl .bl-key { min-width: 3.7em; padding: .35em .5em; border: var(--bl-line) solid var(--bl-ink); font-size: var(--bl-size-small); line-height: 1.2; text-align: center; }
 .bl .bl-key:is(:focus, .is-focus) { background: var(--bl-mark); color: var(--bl-on-mark); }
 .bl .bl-key.is-capturing { background: var(--bl-press); color: var(--bl-on-press); }
-
-/* The strip in the light of the hour, until each hour has its own pictures. */
-.bl[data-paper='hour'][data-bl-light='dawn'] .bl-strip img { filter: saturate(.7) hue-rotate(8deg) brightness(.97); }
-.bl[data-paper='hour'][data-bl-light='sunset'] .bl-strip img { filter: sepia(.42) saturate(1.05) hue-rotate(-12deg) brightness(1.02); }
 
 /* ---- pages ---- */
 .bl-app .bl-view { display: flex; flex-direction: column; }
@@ -136,7 +139,7 @@
 .bl-links a { color: inherit; text-decoration: none; scroll-margin: 2em .5em; }
 .bl-row:last-of-type .bl-links a { scroll-margin-bottom: 6em; }
 .bl-settings .bl-note { margin-top: 1.5em; }
-.bl-settings .bl-error:not(:empty) { position: sticky; z-index: 2; bottom: 0; padding: .6em 0; background: var(--bl-paper); }
+:is(.bl-settings, .bl-set) .bl-error:not(:empty) { position: sticky; z-index: 2; bottom: 0; padding: .6em 0; background: var(--bl-paper); }
 
 /* ---- the film has the window: the page left alone, or a ride on its way ---- */
 .bl-app :is(.bl-view, .bl-stand) { transition: opacity .5s, transform .8s; }
@@ -356,6 +359,27 @@
   .bl-band > :first-child { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: baseline; gap: 0 .8em; }
   .bl-band .bl-title { font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
 }
+
+/* ---- Settings from a pause: on the pause's own paper, so that the picture stays where it is while a row changes it. The tabs stay, and the rows scroll. ---- */
+.bl-set { overflow: hidden; padding-bottom: 0; }
+.bl-set-head { padding: 0 var(--bl-edge) calc(1.8 * var(--bl-u)); }
+.bl-set .bl-title { margin: calc(3.2 * var(--bl-u)) 0 calc(4.4 * var(--bl-u)); font-size: calc(max(34px, 9.4 * var(--bl-u)) * var(--bl-half)); }
+.bl-set .bl-tabs { flex-flow: row wrap; gap: calc(.7 * var(--bl-t)) calc(1 * var(--bl-t)); }
+.bl-set .bl-tabs .bl-choice { font-size: max(17px * var(--bl-more), 3.2 * var(--bl-t)); }
+.bl-set .bl-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--bl-edge) calc(4 * var(--bl-u)); scroll-padding: 2em; }
+/* The label above its choices; one switch or one word stands beside it. */
+.bl-set .bl-row { grid-template-columns: 1fr; gap: calc(1.2 * var(--bl-u)); padding: calc(1.5 * var(--bl-u)) 0; }
+.bl-set .bl-row:has(> :is(.bl-switch, .bl-small)) { grid-template-columns: 1fr auto; gap: calc(3 * var(--bl-u)); }
+.bl-set .bl-row > .bl-small { justify-self: start; }
+@media (max-aspect-ratio: 1/1), (max-height: 520px) {
+  .bl-set-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--bl-gap); }
+  .bl-set .bl-title { margin: 0; font-size: calc(max(28px, 4.4 * var(--bl-u)) * var(--bl-half)); }
+  .bl-set .bl-tabs { grid-column: 1 / -1; margin-top: max(15px, 2.2 * var(--bl-u)); }
+}
+@media (max-aspect-ratio: 1/1) { .bl-set .bl-tabs .bl-choice { font-size: var(--bl-size-choice); } }
+/* A small phone: with large type the tabs would leave no room for the rows, so all of it scrolls. */
+@media (max-aspect-ratio: 31/50) and (max-height: 700px) { .bl-set { overflow-y: auto; } .bl-set .bl-body { flex: none; overflow: visible; } }
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 31/50) { .bl-set .bl-row, .bl-set .bl-row:has(> :is(.bl-switch, .bl-small)) { grid-template-columns: 36% 1fr; gap: calc(3 * var(--bl-u)); } }
 
 /* ---- the Wave Lab: a tool, every control where it is, in the kit's paper, letters and buttons. ---- */
 #app[data-look='magazine'] .screen-lab :is(.lab-toolbar, .lab-panel, .lab-info) { border: 0; border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font-family: var(--bl-serif); backdrop-filter: none; }

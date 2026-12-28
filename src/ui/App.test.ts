@@ -4,12 +4,14 @@ import { endingLine } from './LogbookScreen';
 import { t } from './strings';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
+import { LESSONS } from '../game/school/lessons';
 import { AudioEngine } from '../audio/AudioEngine';
 import { FilmFrame } from './magazine/FilmFrame';
+import { Magazine } from './magazine/Magazine';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
 import { FrameRate } from './FrameRate';
-import { ScreenStack } from './ScreenStack';
+import { ScreenStack, type ScreenId } from './ScreenStack';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
 function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true, newFoam = true): string {
@@ -67,7 +69,7 @@ describe("the performance log's note", () => {
 
 describe("the telemetry's frames", () => {
   /** One frame after the other, 40 ms apart, of an App on this screen; what the panel was told, in turn. */
-  function told(screen: 'ride' | 'beach' | 'pause', { shown = true, covered = false, pace = 1 } = {}) {
+  function told(screen: 'ride' | 'beach' | 'pause' | 'settings', { shown = true, covered = false, pace = 1 } = {}) {
     const update = vi.fn(), game = { picturesDrawn: 0, rideStatus: { speed: 9 } };
     const app = { telemetry: { root: { isConnected: shown }, update }, covered, game, frameRate: new FrameRate(), stack: { current: screen }, settings: { value: defaultSettings() } };
     for (let i = 0; i < 60; i += 1) {
@@ -94,6 +96,7 @@ describe("the telemetry's frames", () => {
 
   it('leaves the last figures over a sea that stands still', () => {
     expect(told('pause').calls).toEqual([]);
+    expect(told('settings').calls).toEqual([]);
   });
 
   it('counts nothing while the panel is off the screen (a pause, a menu) or a scene is being loaded', () => {
@@ -171,6 +174,55 @@ describe("one step back from a lesson's paper", () => {
 
   it('does nothing in the old look', () => {
     expect(reading('card', 'card', false)).toEqual([]);
+  });
+});
+
+describe("the camera at a lesson's start", () => {
+  /** What the game is asked for when this happens in a lesson. */
+  const asked = async (what: (app: App) => Promise<void>, more = {}) => {
+    const did: unknown[] = [], app = Object.create(App.prototype) as App;
+    Object.assign(app, {
+      lessonStart: 'pocket', lessonFlow: { state: 'passed', start() {}, retry: () => true }, show() {},
+      host: { school: { restart: async (...how: unknown[]) => { did.push(how); } } }, ...more,
+    });
+    await what(app);
+    return did;
+  };
+  const popUp = LESSONS.find(({ id }) => id === 'popUp')!;
+
+  it('is the next lesson\'s own, "Again" keeps the one there is, and a miss lets the camera travel', async () => {
+    expect(await asked((app) => app['switchLesson'](popUp))).toEqual([['caught', 'front']]);
+    expect(await asked((app) => app['againLesson']())).toEqual([['pocket', 'kept']]);
+    expect(await asked((app) => app['beginAttempt'](), { lessonFresh: false })).toEqual([['pocket', 'kept']]);
+    expect(await asked((app) => app['restartAttempt']())).toEqual([['pocket', undefined]]);
+  });
+
+  it('is not touched where the wave still stands as it was placed', async () => {
+    expect(await asked((app) => app['beginAttempt'](), { lessonFresh: true })).toEqual([]);
+  });
+});
+
+describe('Settings opened from a pause', () => {
+  /** One step back from them: what is shown then, and the word the mark was put on. */
+  const back = ({ magazine = true, online = false, over = 'ride' as ScreenId } = {}) => {
+    const did: string[] = [], stack = new ScreenStack(over), app = Object.create(App.prototype) as App;
+    stack.push('pause'); stack.push('settings');
+    Object.assign(app, {
+      stack, online: online ? {} : undefined, show: () => { did.push(stack.current); },
+      magazine: magazine ? Object.create(Magazine.prototype) as Magazine : undefined,
+      ui: { querySelector: (name: string) => ({ focus: () => { did.push(name); } }) },
+    });
+    app.back();
+    return did;
+  };
+
+  it('leads back to the pause, with the mark on the word that led away', () => {
+    for (const over of ['ride', 'beach', 'lesson', 'wavelab'] as const) expect(back({ over })).toEqual(['pause', '[data-focus-key="settings"]']);
+  });
+
+  it('keeps the old way in a room and in the old look', () => {
+    expect(back({ online: true })).toEqual(['pause']);
+    expect(back({ magazine: false })).toEqual(['pause']);
   });
 });
 

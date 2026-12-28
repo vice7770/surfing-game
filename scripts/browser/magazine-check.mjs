@@ -1,11 +1,12 @@
 // Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
 // shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
+// name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
 // film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { launch, sleep } from './cdp.mjs';
@@ -94,6 +95,7 @@ const pass = async () => {
   for (let n = 0; n < 12 && !(await page.eval(`!!document.querySelector('.bl-band')`)); n += 1) { const key = n % 2 ? 'ArrowRight' : 'ArrowLeft'; await page.keyDown(key); await page.waitFor(`!!document.querySelector('.bl-band')`, 1500).catch(() => {}); await page.keyUp(key); }
   await page.waitFor(`!!document.querySelector('.bl-band')`, 3000); await sleep(300);
 };
+const PAUSE = async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); };
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
@@ -105,12 +107,14 @@ const PAGES = {
   room: async () => { await multiplayer(); await page.click('.bl-word', 'Make a room'); await on('room'); },
   'room-canyon': async () => { await PAGES.room(); await small('Next:'); },
   // Beside the game.
-  pause: async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  pause: () => PAUSE(),
   school: async () => { await school(); },
   'lesson-card': async () => { await lesson(); },
   'lesson-passed': async () => { await lesson(); await pass(); },
   'how-to': async () => { await school(); await page.click('.bl-starts .bl-word'); await screen('lesson'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); await page.click('.bl-pause button', 'How to'); await page.waitFor(`!!document.querySelector('.bl-card .bl-choices')`, 5000); await sleep(300); },
   'pause-lesson': async () => { await lesson(); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  // The settings, opened from the pause.
+  ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Credits'].map((name) => [`pause-${name.toLowerCase()}`, async () => { await PAUSE(); await small('Settings'); await screen('settings'); await page.click('.bl-tabs .bl-choice', name); await sleep(200); }])),
 };
 
 if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
@@ -202,6 +206,9 @@ const oneMark = async (step) => {
 const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { connected: true, mapping: 'standard', id: 'a pad', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: n === ${button}, value: n === ${button} ? 1 : 0 })) }, 0`); await sleep(ms); await page.eval(`for (const button of window.pad.buttons) { button.pressed = false; button.value = 0; }`); await sleep(ms); };
 const A = 0, B = 1, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
+/** Where everything on the page stands, but the song's line and its name. */
+const PLACES = `[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song], .bl-now') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`;
+
 const checks = {
   shapes: async () => {
     await open(); await ready(); const bad = [], type = {};
@@ -215,6 +222,8 @@ const checks = {
         await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
         await picture(`${name}-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
         const { film, faults, scrolls } = await page.eval(`(${faultsOf})()`);
+        // The main menu's words say something more once they are marked.
+        if (name === 'home') for (const word of ['school', 'multiplayer', 'logbook', 'surf']) { await page.eval(`document.querySelector('[data-tile="${word}"]').focus()`); await sleep(150); faults.push(...(await page.eval(`(${faultsOf})()`)).faults.filter((one) => !faults.includes(one))); }
         // On a computer's screen the main menu stands whole, with the largest type too.
         if (name === 'home' && width >= 1280 && scrolls > 0) faults.push(`${scrolls} px of the page lie below the window`);
         if (faults.length) bad.push(`${name} at ${width}x${height}, type ${scale} (film ${film}): ${faults.slice(0, 4).join('; ')}`);
@@ -227,7 +236,7 @@ const checks = {
   },
   song: async () => {
     await open(); await ready(); const bad = []; let pages = 0;
-    const places = () => page.eval(`[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song]') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`);
+    const places = () => page.eval(PLACES);
     for (const [name, go] of Object.entries(PAGES)) {
       await size(1440, 810); await go(); if (!(await page.eval(`!!document.querySelector('.bl-song')`))) continue; pages += 1;
       for (const scale of SCALES) for (const [width, height] of SIZES) {
@@ -246,6 +255,41 @@ const checks = {
     await size(1440, 810);
     if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${pages} pages, ${SIZES.length} shapes, type ${SCALES.join(' and ')}, a short name and a long one`;
+  },
+  name: async () => {
+    await open('&sound'); await ready(); await size(1440, 810); await page.press('ArrowDown'); await page.press('ArrowUp'); const music = 'window.breaklineSound.music';
+    await page.waitFor(`${music}.nowPlaying`, 60000); const bad = [], places = async () => { await page.eval(`document.getElementById('app').scrollTop = 0`); return page.eval(PLACES); };
+    /** Where the song's whole name can be read now. */
+    const read = () => page.eval(`(() => {
+      const { title, maker } = ${music}.nowPlaying, disc = document.querySelector('.bl-song .bl-disc')?.getBoundingClientRect();
+      for (const one of document.querySelectorAll('.bl-home .bl-now, .bl-home .bl-song > span')) {
+        if (one.textContent !== title + ', ' + maker || !one.checkVisibility({ opacityProperty: true })) continue;
+        const r = one.getBoundingClientRect(), line = document.createRange(); line.selectNodeContents(one); const all = line.getBoundingClientRect();
+        if (r.width < 2 || all.right > r.right + 1 || one.scrollWidth > one.clientWidth + 1) continue;
+        if (one.matches('.bl-now') && disc?.width && r.right > disc.left && r.left < disc.right && r.bottom > disc.top && r.top < disc.bottom) return 'on the record';
+        const top = document.elementFromPoint(r.left + 4, r.top + r.height / 2); return top && (one.contains(top) || top.contains(one)) ? one.className || 'its line' : 'covered';
+      }
+      return 'nowhere';
+    })()`), whole = (at) => ['bl-now', 'its line'].includes(at);
+    // The first song, as a player hears it begin.
+    await sleep(500); const first = await read(), title = await page.eval(`${music}.nowPlaying.title`); if (!whole(first)) throw new Error(`"${title}" begins, and its name is ${first}`); await picture('name-1440x810');
+    const caption = `(() => { const c = document.querySelector('.bl-home [data-caption]'); return !document.querySelector('.bl-now') && c.checkVisibility({ opacityProperty: true }); })()`;
+    await page.waitFor(caption, 7000); const songs = JSON.parse(readFileSync(new URL('../../public/music/songs.json', import.meta.url))).songs, at = {};
+    for (const scale of SCALES) for (const [width, height] of [[1440, 900], ...SIZES]) {
+      await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`);
+      // A key now and then, or the page would rest.
+      await page.press('ArrowDown', 20); await page.eval(`document.querySelector('.bl-home [data-nav-default]').focus()`); await size(width, height); let was = await places();
+      for (let before; before !== String(was);) { before = String(was); await sleep(200); was = await places(); }
+      for (const { title, maker } of songs) {
+        await page.eval(`${music}.tell(${JSON.stringify({ title, maker })})`); await sleep(350); let now = await read(); for (let tries = 0; !whole(now) && tries < 5; tries += 1) { await sleep(200); now = await read(); } const where = `"${title}" at ${width}x${height}, type ${scale}`; at[now] = (at[now] ?? 0) + 1;
+        if (!whole(now)) bad.push(`${where}: its name is ${now}`); const moved = (await places()).filter((place) => !was.includes(place)); if (moved.length) bad.push(`${where}: moves ${moved[0]}`);
+        if (now === 'bl-now') { const { faults } = await page.eval(`(${faultsOf})()`); if (faults.length) bad.push(`${where}: ${faults.slice(0, 3).join('; ')}`); }
+      }
+      await picture(`name-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
+    }
+    await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810); await page.press('ArrowDown', 20); await page.waitFor(caption, 7000);
+    if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${songs.length} songs in ${SIZES.length + 1} shapes, type ${SCALES.join(' and ')}: ${at['its line'] ?? 0} in their own line, ${at['bl-now'] ?? 0} in place of the caption, which comes back`;
   },
   marks: async () => {
     let let_go; const held = new Promise((done) => { let_go = done; });
@@ -287,7 +331,9 @@ const checks = {
         await pressPad(B); await on('multiplayer'); await step('B from Make a room');
       }
     }
-    await home(); for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
+    // A fresh page only learns from the first move where the mouse is.
+    await home(); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 }); await sleep(60);
+    for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
     // A press beside the words.
     for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 1100, y: 200, button: 'left', clickCount: 1 }); await step('a press on the film');
     return `${steps} steps`;

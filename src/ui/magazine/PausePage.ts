@@ -31,17 +31,20 @@ const sound = ({ muted, toggle }: Sound) => {
   return button;
 };
 
+/** By its name the mark finds it again, back from the settings. */
+const settings = (press: () => void) => small(t('pause.settings'), press, { key: 'settings' });
+
 const page = (words: HTMLElement[], corner: HTMLElement[], caption?: string) => el('section', { class: 'bl bl-sheet bl-pause', attrs: { 'aria-label': t('pause.title') } },
   el('div', { class: 'bl-words' }, ...words), caption ? el('p', { class: 'bl-caption', text: caption }) : null, el('div', { class: 'bl-corner' }, ...corner));
 
 /** `surf`: the surf as measured; nothing while there is no figure yet. */
 export function createPausePage(handlers: PauseHandlers, viewName: string, surf?: string): HTMLElement {
   return page([resume(handlers.resume), word(t('pause.replay'), handlers.replay), word(t('pause.newWave'), handlers.newWave), camera(handlers.camera, viewName)],
-    [small(t('pause.settings'), handlers.settings), sound(handlers.sound), small(t('pause.quit'), handlers.quit)], surf && t('pause.surf', { surf }));
+    [settings(handlers.settings), sound(handlers.sound), small(t('pause.quit'), handlers.quit)], surf && t('pause.surf', { surf }));
 }
 
 export function createScenePausePage(handlers: ScenePauseHandlers): HTMLElement {
-  return page([resume(handlers.resume)], [small(t('pause.settings'), handlers.settings), sound(handlers.sound), small(t('pause.quit'), handlers.quit)]);
+  return page([resume(handlers.resume)], [settings(handlers.settings), sound(handlers.sound), small(t('pause.quit'), handlers.quit)]);
 }
 
 export function createLessonPausePage(handlers: LessonPauseHandlers, viewName: string): HTMLElement {
@@ -49,5 +52,5 @@ export function createLessonPausePage(handlers: LessonPauseHandlers, viewName: s
   return page([
     resume(handlers.resume), word(t('school.restart'), handlers.restart), handlers.howTo ? word(t('school.howTo'), handlers.howTo) : word(t('school.explain'), handlers.explain),
     telling(slow(handlers.slowMotionOn), () => slow(handlers.slowMotion())), camera(handlers.camera, viewName),
-  ], [small(t('pause.settings'), handlers.settings), sound(handlers.sound), small(t('school.list'), handlers.lessons), small(t('pause.quit'), handlers.quit)]);
+  ], [settings(handlers.settings), sound(handlers.sound), small(t('school.list'), handlers.lessons), small(t('pause.quit'), handlers.quit)]);
 }

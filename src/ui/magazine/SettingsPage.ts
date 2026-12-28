@@ -25,7 +25,8 @@ function creditRows(): HTMLElement[] {
   return [...rows, el('p', { class: 'bl-note', text: t('credits.rest') })];
 }
 
-export function createSettingsPage(options: SettingsScreenOptions): { root: HTMLElement; dispose(): void } {
+/** `beside`: opened from a pause, on the pause's own paper, so that the game's picture stays in view and nothing moves. */
+export function createSettingsPage(options: SettingsScreenOptions, beside = false): { root: HTMLElement; dispose(): void } {
   const { store } = options;
   let tab: SettingsTab | 'credits' = 'gameplay';
   const tabs = el('div', { class: 'bl-tabs', attrs: { role: 'tablist', 'aria-label': t('settings.title') } });
@@ -88,7 +89,10 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
     }), status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(current), { key: 'reset' })));
   };
 
-  const root = sidePage(t('settings.title'), small(t('surf.back'), options.onBack), body, tabs);
+  const title = t('settings.title'), back = small(t('surf.back'), options.onBack);
+  const root = beside
+    ? el('section', { class: 'bl bl-sheet bl-set', attrs: { 'aria-label': title } }, el('div', { class: 'bl-set-head' }, back, el('h2', { class: 'bl-title', text: title }), tabs), body)
+    : sidePage(title, back, body, tabs);
   const stop = store.subscribe(draw), stopExternal = options.external?.(draw);
   draw();
   return { root, dispose: () => { works.cancelCapture(); stop(); stopExternal?.(); } };

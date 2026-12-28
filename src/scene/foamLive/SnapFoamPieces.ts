@@ -370,19 +370,24 @@ ${early ? '    gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix
  */
 const streaks = (color: string, L = PIECES_LOOK, S = SNAP_LOOK_FOAM.cover, cdf = [0.211, 0.788]) => {
   const own = `( vFpIn * vec2( ${f(+Math.sqrt(S.long).toFixed(4))}, ${f(+Math.sqrt(1 / S.long).toFixed(4))} ) * vFpCell.w / ${f(L.relief)} )`;
-  // A clump covers a third of its square: a patch reads the middle of one, and its outline is the mask's.
-  let p = put(color, 'vec2 fpUv = vFpCell.xy', `if ( vFpNext.z < 0.0 ) { fpIn *= ${f(S.middle)}; fpLevel = max( 0.0, fpLevel + ${f(+Math.log2(S.middle).toFixed(3))} ); }\nvec2 fpUv = vFpCell.xy`);
-  p = put(p, '// Small in the picture', `float fpShade = 1.0, fpKept = 1.0;
+  // The mask first: the program leaves out what covers less than 0.05, and a patch's holes needn't be looked up in the sheets for that. A clump covers a third of its square: a patch
+  // reads the middle of one, and its outline is the mask's.
+  const p = put(color, 'vec2 fpUv = vFpCell.xy', `float fpShade = 1.0, fpKept = 1.0;
 if ( vFpNext.z < 0.0 ) {
+  float fpFar = dot( vFpIn, vFpIn );
+  if ( fpFar >= 1.0 ) discard;
   vec2 fpAt = ${own};
-  float fpFar = min( 1.0, dot( vFpIn, vFpIn ) ), fpOf = fract( - vFpNext.z ), fpHigh = ${S.streaks.map(([long, wide], n) => `${[0.5, 0.3, 0.2][n]} * fpStreak( fpAt / vec2( ${f(long)}, ${f(wide)} ) + ${f(40 + 60 * n)} * ( 1.0 + fpOf ), fpOf )`).join(' + ')};
+  float fpOf = fract( - vFpNext.z ), fpHigh = ${S.streaks.map(([long, wide], n) => `${[0.5, 0.3, 0.2][n]} * fpStreak( fpAt / vec2( ${f(long)}, ${f(wide)} ) + ${f(40 + 60 * n)} * ( 1.0 + fpOf ), fpOf )`).join(' + ')};
   fpHigh = smoothstep( ${f(cdf[0])}, ${f(cdf[1])}, fpHigh );
   // Its rim opens first, so that no patch has an outline.
   float fpGone = 1.0 - clamp( 2.0 * vFpNext.y * ( 1.0 - fpFar ), 0.0, 1.0 );
   fpKept = fpGone <= 0.0 ? 1.0 : fpGone >= 1.0 ? 0.0 : smoothstep( fpGone - ${f(S.soft)}, fpGone + ${f(S.soft)}, fpHigh );
+  if ( fpKept < 0.05 ) discard;
   fpShade = mix( ${f(S.shade[0])}, ${f(S.shade[1])}, fpHigh ) * mix( ${f(S.light[0])}, ${f(S.light[1])}, fract( 113.0 * fpOf ) );
+  fpIn *= ${f(S.middle)};
+  fpLevel = max( 0.0, fpLevel + ${f(+Math.log2(S.middle).toFixed(3))} );
 }
-// Small in the picture`);
+vec2 fpUv = vFpCell.xy`);
   return put(p, ') * vFpNext.y;', ') * fpKept;');
 };
 const STREAK = /* glsl */ `
