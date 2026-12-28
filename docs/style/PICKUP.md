@@ -1,6 +1,6 @@
 # Where the style and the quick start stand
 
-*By the coordinator on the M1, 28 December 2026, 17:00 UTC.*
+*By the coordinator on the M1, 28 December 2026, 16:55 UTC.*
 
 ## What the owner wants
 
