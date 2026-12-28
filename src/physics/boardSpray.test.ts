@@ -317,6 +317,13 @@ describe('what a bottom pressed into the water throws (`?snapSplash=on`)', () =>
     expect(kilos(own(pressed(o), 1400))).toBeCloseTo(2 * kilos(own(pressed(o))), 6); expect(own(pressed(o), 0)).toEqual([]);
     expect(own(pressed({ ...o, go: [0, 2, 0] }))).toEqual([]); expect(own(pressed({ ...o, sink: -2 }))).toEqual([]); expect(own(pressed({ ...o, sink: 1.5 }))).toEqual([]);
   });
+  it('throws nothing off a waterline that stands still, however hard the hull is pushed: seen from the root no pressure is higher than half rho (k W)^2', () => {
+    const at = (v: number) => kilos(own(pressed({ trim: 35, go: [0, -v, 0] }), 700));
+    // One body weight at 1 cm/s was 1.8 tonnes a second: a push divided by a speed near nothing (`eown`, 0.68 s before its highest nose).
+    expect(at(0.01)).toBeLessThan(0.5); expect(at(0.1)).toBeLessThan(5); expect(at(0.1)).toBeGreaterThan(5 * at(0.01));
+    // Pressed in fast the push is all there, as ever.
+    expect(at(3)).toBeGreaterThan(1);
+  });
   it('only reads the hull: asked again without the push it throws as ever', () => { const hull = pressed({ trim: 30, go: [0, -2, 4] }), was = JSON.stringify(sheetsOf(hull)); thrown(hull); expect(hull.broad).toBeUndefined(); expect(JSON.stringify(sheetsOf(hull))).toBe(was); });
 });
 

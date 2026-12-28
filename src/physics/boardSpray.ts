@@ -509,10 +509,11 @@ function throwPressed(hull: HullSprayState): number {
         if (!(v > 0)) continue;
         growing(((g0 * s0 + g1 * s1 + g2 * s2) * sin) / v, beta, grown);
         if (way * (1 - grown.front) > grown.front * (z - tail)) continue;
-        // On a turning board the root may stand nearly still while the spot is pushed in: then its water is as much as its own push can set going, no more.
+        // On a turning board, or where the water under it goes along with it, the root may stand nearly still while the spot is pushed in. Seen from the root the water comes at k W, so no pressure
+        // there is higher than half rho (k W)^2: more of the push than that does not work for it. And its water has no more momentum than its own push gives.
         pressedSheet(1, v, beta, grown.k, sheetOf);
-        const { flux, speed } = sheetOf, kg = Math.min((flux * work) / v, mine / speed), each = (KAPPA * speed) / Math.sqrt(2 + 2 * cos), qx = rx - across[at], qz = rz - along[at];
-        taken += mine; over += kg * (tx >= 0 ? 1 : -1);
+        const { flux, speed } = sheetOf, most = 0.5 * WATER_DENSITY * ((grown.k * v) / sin) ** 2 * ((width[p] * stationLength) / (SPOTS * SPOTS)), fit = Math.min(1, most / mine), kg = Math.min((flux * work) / v, mine / speed) * fit, each = (KAPPA * speed) / Math.sqrt(2 + 2 * cos), qx = rx - across[at], qz = rz - along[at];
+        taken += mine * fit; over += kg * (tx >= 0 ? 1 : -1);
         rails[0].jet += kg; rails[0].run += kg * Math.max(0, halfOf[there] - Math.abs(rx));
         add(rails[0], hull, at, kg, point[at * 3] + X[0] * qx + Z[0] * qz + LIFT_OFF * under[at * step], point[at * 3 + 1] + X[1] * qx + Z[1] * qz + LIFT_OFF * under[at * step + 1],
           point[at * 3 + 2] + X[2] * qx + Z[2] * qz + LIFT_OFF * under[at * step + 2], rx * lineX + rz * lineZ, water[at * 3] + each * (t0 + s0), water[at * 3 + 1] + each * (t1 + s1), water[at * 3 + 2] + each * (t2 + s2));

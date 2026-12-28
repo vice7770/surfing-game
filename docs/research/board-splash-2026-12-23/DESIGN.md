@@ -431,6 +431,7 @@ The owner likes the analysis of the snap and asked for the same for its water: o
 | k | 1.33 | 1.31 | 1.27 | 1.20 | 1.12 | 1 |
 | share of the work in the jet | 0.50 | 0.55 | 0.62 | 0.73 | 0.84 | 1 |
 
+- Seen from the front the water comes at k W, so no pressure there is higher than ½ ρ (k W)². More of the push than that does not work for the front.
 - A board is narrow: water under a pressed plate leaves over the edge that is nearest. So every wet spot gives its own push's work to the front, to a rail or to the tail, and only the front throws. Over the leading rail, where it lies under water, the layer on it has to be thrown too: more water, slower, mostly not at all.
 - Between 5° and 15° it blends with the blister. A station's jet of part 4 keeps the share of its path that runs along the surface.
 
@@ -493,15 +494,17 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 | --- | --- | --- | --- |
 | 20° | 5.7 / 3.6 m / 1.4 and 4.0 kg | 11.4 / 9.6 / 0.7 and 2.0 | 17.1 / 18.6 / 0.5 and 1.3 |
 | 30° | 3.7 / 2.2 / 3.5 and 9.7 | 7.4 / 5.2 / 1.7 and 4.9 | 11.1 / 9.6 / 1.2 and 3.2 |
-| 40° | 2.7 / 1.6 / 7.0 and 19.6 | 5.3 / 3.5 / 3.5 and 9.8 | 8.0 / 6.0 / 2.3 and 6.5 |
-| 50° | 2.1 / 1.3 / 11.8 and 33.2 | 4.1 / 2.6 / 5.9 and 16.6 | 6.2 / 4.3 / 3.9 and 11.1 |
-| 60° | 1.8 / 1.2 / 17.0 and 48.2 | 3.5 / 2.2 / 8.5 and 24.1 | 5.3 / 3.5 / 5.7 and 16.1 |
+| 40° | 2.7 / 1.6 / 3.7 and 13.4 | 5.3 / 3.5 / 3.5 and 9.8 | 8.0 / 6.0 / 2.3 and 6.5 |
+| 50° | 2.1 / 1.3 / 4.0 and 14.4 | 4.1 / 2.6 / 5.9 and 16.6 | 6.2 / 4.3 / 3.9 and 11.1 |
+| 60° | 1.8 / 1.2 / 4.4 and 15.9 | 3.5 / 2.2 / 8.5 and 24.1 | 5.3 / 3.5 / 5.7 and 16.1 |
 
 - Our snaps throw fast enough only at the highest nose itself (4.3 to 9.5 m/s without `fast1`). From 0.1 to 0.3 s after it their waterline goes in at 0.2 to 1.7 m/s, and the sheet leaves at 1 to 5 m/s.
 - The push is there, but at the wrong place: the board turns about its waterline. In `land0` 0.2 s after the highest nose the tail goes in at 3.6 m/s and the waterline at 1.1.
 - By then the bottom no longer rises up the wall but 30 to 45° to the side, so the water leaves at 15 to 35° over the horizon.
 
 **The sheet.** What the pressed bottom throws is a thin sheet of its own, its root lying across the board where the waterline is. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
+
+**The bound on the pressure (after gate 1, 28 December).** `eown` threw 27.4 kg before its turn, today's law 20.6. The 33 % came from one step, 0.68 s before the highest nose: one ninth of a patch stood nearly still over the water (0.4 cm/s square to the bottom), and its share of the push divided by that speed gave 363 kg/s. Water that comes at k W can't press harder than ½ ρ (k W)², so the push a spot works with ends there. With it `eown` throws 20.1 kg before its turn, and the other eight stored snaps change by 1 kg at most there. In the turn itself (0.15 s before the highest nose to 0.6 s after it) they lose 0 to 2 kg.
 
 **The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps. The drawing's price is not measured.
 
