@@ -48,7 +48,7 @@ How they join is in the news of 28 December, 00:50 UTC.
 
 1. `git fetch origin`, then the newest note of the M4 Pro in `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`.
 2. Is one of the branches above in `main`? Then build `main` (with the files of `public/`), ride it with `--stand` on five waves (`WAVE=1000 node long.mjs …`), Medium and Big, and set the numbers beside the table above. One wave alone says little: 7232 is the hardest of the five.
-3. The next gain for weaker computers is the sea's step on Low. Nothing is ordered yet. Closed already, don't try again: two orders of the sea at once, one long step in place of two, the sea's kernels or the drawn sea on the card, leaving out empty foam places.
+3. The next gain for weaker computers is the wait for the card in each step of the sea: [orders/water-ahead.md](orders/water-ahead.md), branch `claude/water-ahead`, begun on 28 December. Closed already, don't try again: two orders of the sea at once, one long step in place of two, the sea's kernels or the drawn sea on the card, leaving out empty foam places.
 
 ## How this Mac measures
 
