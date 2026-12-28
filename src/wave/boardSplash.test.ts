@@ -65,7 +65,7 @@ describe('the splash of the board from single pieces', () => {
   });
 
   it('asks for what goes over a leading rail only beside the splash itself, and off by default', () => {
-    expect(snapSplashConfig('canyon', '?boardSplash=engine&snapSplash=on')).toEqual({ snapSplash: 'on' }); expect(snapSplashConfig('canyon', '?boardSplash=engine')).toEqual({}); expect(snapSplashConfig('canyon', '?snapSplash=on')).toEqual({}); expect(snapSplashConfig('pool', '?boardSplash=engine&snapSplash=on')).toEqual({});
+    expect(snapSplashConfig('canyon', '?boardSplash=engine&snapSplash=on')).toEqual({ snapSplash: 'on' }); expect(snapSplashConfig('canyon', '?boardSplash=engine&snapSplash=foam')).toEqual({ snapSplash: 'foam' }); expect(snapSplashConfig('canyon', '?boardSplash=engine&snapSplash=yes')).toEqual({}); expect(snapSplashConfig('canyon', '?snapSplash=foam')).toEqual({}); expect(snapSplashConfig('canyon', '?boardSplash=engine')).toEqual({}); expect(snapSplashConfig('canyon', '?snapSplash=on')).toEqual({}); expect(snapSplashConfig('pool', '?boardSplash=engine&snapSplash=on')).toEqual({});
   });
   it('stands closed on less water where it goes over a leading rail, thin as that sheet is, and keeps its pieces whole', () => {
     const s = { ...sheetOf(TURNS[5]), flux: 25, thickness: 0.004, vx: 3, vy: 6, vz: 3, aftVX: 3, aftVY: 6, aftVZ: 3, foreVX: 3, foreVY: 6, foreVZ: 3 }, dense = (fan: number) => splashDense(25, 6, 5, Math.hypot(3, 6, 3), fan), of = (fan: number) => births(ride(5, { ...s, fan }, 1), 0).filter((p) => p.kind === SPLASH_KIND.flies || p.kind === SPLASH_KIND.lands);

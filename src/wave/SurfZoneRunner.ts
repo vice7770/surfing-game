@@ -1106,7 +1106,7 @@ export class SurfZoneRunner {
     const { board, session } = this;
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
     // `?snapSplash=on`: the same hull read once more for the splash alone, with the water's push on it.
-    const state = board?.['sprayState'], rail = this.config.snapSplash === 'on' && state;
+    const state = board?.['sprayState'], rail = this.config.snapSplash && state;
     const thrown = rail ? splashSheets(rail, board!.forces.pressure, this.railSheets) : count;
     this.flies = 0;
     for (let n = 0; n < thrown; n += 1) { const sheet = (rail ? this.railSheets : this.boardSheets)[n]; this.flies += sheet.flux + sheet.foot; }

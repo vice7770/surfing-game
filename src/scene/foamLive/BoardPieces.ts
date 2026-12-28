@@ -8,6 +8,7 @@ import { SPLASH, SPLASH_DENSE, SPLASH_FAN, SPLASH_FILM, SPLASH_LIES } from '../.
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
+import { besideSnapFoam } from './SnapFoamPieces';
 import { withSteepHeights } from './steepHeights';
 
 /**
@@ -420,7 +421,7 @@ export class BoardPieces {
         .replace('#include <common>', `#include <common>\n${pars(info)}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3( 0.0 );')
-        .replace('#include <project_vertex>', project(info));
+        .replace('#include <project_vertex>', board.wall ? besideSnapFoam(project(info)) : project(info));
       // Beside the Canyon's steep face the foam lies on the wall as it is drawn, not on the sea's own heights.
       if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
@@ -435,7 +436,7 @@ export class BoardPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-board-splash${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-board-splash${board.wall ? '-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(screen); };

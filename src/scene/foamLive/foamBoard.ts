@@ -6,6 +6,8 @@ import { steepLook } from '../water/steepGlsl';
 import { foamWaterPars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { FOAM_STEP, FoamPass, foamPasses, foamTarget } from './foamState';
+import type { SnapFoam } from '../../wave/snapFoam';
+import { withSnapFoam } from './SnapFoamPieces';
 
 /**
  * The board's splash on the graphics card (`?boardSplash=engine`; `docs/research/board-splash-2026-12-23/DESIGN.md`): what
@@ -225,13 +227,15 @@ export class FoamBoard {
   /** The surfer's line from foot to head, as the pieces' flight has it (`BoardPieces`). */
   readonly body: Vector4[];
 
-  constructor(private readonly motion: FoamMotion, private readonly surfaceAt: (x: number, z: number) => number) {
+  /** `wall`: a turning board's wall is thrown as the wave's own foam (`?snapSplash=foam`), and not drawn elsewhere. */
+  constructor(private readonly motion: FoamMotion, private readonly surfaceAt: (x: number, z: number) => number, readonly wall?: SnapFoam) {
+    const flight = wall ? withSnapFoam(MOTION) : MOTION;
     this.body = motion.body as Vector4[];
     this.uniforms = { splashPlace: { value: this.now.textures[0] }, splashMove: { value: this.now.textures[1] }, splashIs: { value: this.now.textures[2] } };
     this.bear = new FoamPass({ rows: { value: this.rowTexture } }, BIRTH_FRAGMENT, { vertex: BIRTH_VERTEX });
     this.fly = new FoamPass({
       ...this.uniforms, ...motion.pile.waterUniforms, ...grooveUniforms, ...(steepLook.on ? grooveOnWallUniforms : {}), foamBody: { value: motion.body as Vector4[] }, splashWind: { value: motion.wind }, splashLarger: { value: 1 },
-    }, `uniform float splashLarger;\n${steepLook.on ? withWallPieces(MOTION) : MOTION}`);
+    }, `uniform float splashLarger;\n${steepLook.on ? withWallPieces(flight) : flight}`);
   }
 
   /** Whether anything flies or lies. */
@@ -252,9 +256,10 @@ export class FoamBoard {
       this.lastRow = at;
       // Rows of a time long gone: the page stood still.
       if (time - at > 0.6) continue;
-      // Where a wall of water stands (`SnapSheetMesh`) no pieces fly.
-      if (splashIsWall(rows, o)) continue;
-      born = this.write(splashBirths(rows, o, FOAM_STEP, this.surfaceAt, this.births, amount), time, Math.max(0, time - at), born);
+      // Where a wall of water stands (`SnapSheetMesh`) no pieces fly but its own (`SnapFoam`, which has to see every step).
+      const own = this.wall?.births(rows, o, FOAM_STEP, this.surfaceAt, this.births, this.amount, amount);
+      if (!own && splashIsWall(rows, o)) continue;
+      born = this.write(own || splashBirths(rows, o, FOAM_STEP, this.surfaceAt, this.births, amount), time, Math.max(0, time - at), born);
     }
     if (!had && born === 0) { this.hadWater = false; return; }
     foamPasses(renderer, () => {
@@ -320,6 +325,7 @@ export class FoamBoard {
   /** Another sea, or time run back. */
   clear(): void {
     this.places.clear();
+    this.wall?.clear();
     this.lastRow = -Infinity;
     this.empty = true;
     this.hadWater = false;

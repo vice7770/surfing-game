@@ -106,9 +106,10 @@ export function boardSplashConfig(spot: string, search?: string): { boardSplash?
   return spot === 'canyon' && devParam('boardSplash', search)?.trim().toLowerCase() === 'engine' ? { boardSplash: 'engine' } : {};
 }
 
-/** `?snapSplash=on` beside `?boardSplash=engine`: a bottom that is pressed into the water throws by the push on it (`throwPressed` in `boardSpray.ts`). Off by default. */
-export function snapSplashConfig(spot: string, search?: string): { snapSplash?: 'on' } {
-  return boardSplashConfig(spot, search).boardSplash && devParam('snapSplash', search)?.trim().toLowerCase() === 'on' ? { snapSplash: 'on' } : {};
+/** `?snapSplash=on|foam` beside `?boardSplash=engine`: a bottom that is pressed into the water throws by the push on it (`throwPressed` in `boardSpray.ts`), drawn as one white wall (`SnapSheetMesh`) or made of the wave's own foam (`SnapFoam`). Off by default. */
+export function snapSplashConfig(spot: string, search?: string): { snapSplash?: 'on' | 'foam' } {
+  const said = devParam('snapSplash', search)?.trim().toLowerCase();
+  return boardSplashConfig(spot, search).boardSplash && (said === 'on' || said === 'foam') ? { snapSplash: said } : {};
 }
 
 /** `&splashAmount=less|full` (dev): that amount whatever the player's row "Splash" says, for pictures side by side; anything else leaves the row. */
