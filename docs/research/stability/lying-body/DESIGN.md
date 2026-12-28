@@ -1464,7 +1464,71 @@ over 30 cm for 1.10 s for 0.45.
 **A second stand in the running sea** (`AGAIN=1`, `tools/again.mjs`), new, both bodies: Big 31 and Medium 31, every start that gave a stand. 1.5 s after the first stand the button to lie down, 0.8 s later the button to get up (as soon as the surfer lies); L2 held, L2 held with R2 pulsed, nothing held, the same at both stands; the first stand straight, or with the first turn to either side.
 Told: how far a part is put off its way, the load in the first step, up 2 s after the second stand. **The line,** for each size with all hands together: falls between the button to lie down and 2 s after the second stand, at most 2 more of 24 pairs than today's surfer. Each hand is told too.
 
+**What came out of the recount** (*eight seas, bench, ridden 27 December, 22:24 to 23:18 UTC; today's rides are the stored ones*). **Both builds hold all 50 lines. B goes on:** on their feet at 5 s, all hands together, today's surfer 551 of 2,000 tries on Big and 337 of 1,760 on Medium; A 667 and 364; B 668 and 364. Build B in full:
+
+| | Big | Medium |
+| --- | --- | --- |
+| Surfers who stand up, of all starts | 39 > **51** of 100 | 36 > **43** of 88 |
+| On their feet at 5 s, of all tries: L2 | 137 > 167 of 400 | 84 > 91 of 352 |
+| L2 held, R2 pulsed | 117 > 139 | 85 > 93 |
+| R2 alone | 125 > 144 | 85 > 90 |
+| nothing held, the stick for 1 s | 117 > 146 | 79 > 85 |
+| nothing held, the stick for 2.5 s | 55 > 72 | 4 > 5 |
+| Down by 2 s, of the pairs in which both stand: L2 | 12 > 10 of 152 | 16 > 9 of 140 |
+| L2 held, R2 pulsed | 23 > 17 | 15 > 9 |
+| R2 alone | 20 > 19 | 14 > 9 |
+| nothing held, 1 s; 2.5 s | 29 > 19; 34 > 21 | 21 > 11; 22 > 11 |
+| Down by 5 s, of the same pairs: L2 | 19 > 13 | 56 > 61 (+3.6 of 100) |
+| L2 held, R2 pulsed | 39 > 35 | 55 > 59 (+2.9) |
+| R2 alone | 31 > 27 | 55 > 57 (+1.4) |
+| nothing held, 1 s; 2.5 s | 39 > 30; 100 > 90 | 61 > 59; 136 > 135 |
+| The nose at 2 and 5 s against today's, worst row, degrees | -0.6; 0.0 | -0.7; -1.4 |
+
+The three rows of Medium with more falls by 5 s are the ones of the first count, and what is said there about them holds.
+
+**What came out of the second stands** (*Big 31 and Medium 31, bench, build B; pairs: both bodies stood up from that start and were up as the button to lie down was pressed*). The line holds on both sizes and for every hand. Today's surfer, then the living body:
+
+| | Big, 81 pairs | Medium, 84 pairs |
+| --- | --- | --- |
+| Falls from the button to lie down to 2 s after the second stand | 77 > **20** | 79 > **34** |
+| of them lying down or lying | 50 > 3 | 67 > 4 |
+| getting up | 26 > 12 | 6 > 4 |
+| in the 2 s after the second stand | 1 > 5 | 6 > 26 |
+| Stood a second time | 5 > **66** | 11 > **76** |
+| Up 2 s after it | 4 > **61** | 5 > **50** |
+| A part put off its way at the second stand, cm, middle / most | 0.5 / 0.5 > 0.2 / 0.5 | 0.5 / 10.2 > 0.2 / 0.4 |
+| Load in the first step, body weights, middle / most | 0.96 / 1.11 > 1.22 / 1.36 | 0.97 / 1.10 > 1.21 / 1.30 |
+
+**Today's surfer can hardly lie down on a wave:** of 120 that fell lying down or lying, 81 lost the board within 0.2 s of the button. One of them, ridden without a copy, fell at the same step. So the second stands compare the living body with a surfer who seldom gets that far; the falls after its own second stand on Medium (26 of 76) have no partner to be judged by.
+
+### The stability report, the time map and the suites, build B
+
+*28 December. Bench; the page's 70 switches, with and without `lying=body`.*
+
+**The stability report (quick, 26 rides).** The 13 rides that are put down standing are the same as today's to the last digit. The 13 that catch the recorded test wave all fall within 5 s with both bodies (10 of the living body's within 3 s, 13 of today's). **Six count as regressions, one as an improvement:** nothing held 1.97 s for 2.57; L2 with a turn 2.35 for 2.72 and 2.12 for 2.43;
+the snap 1.17 for 1.95, 1.18 for 2.02 and 1.18 for 2.00; better, L2 straight 3.25 for 2.97.
+
+All 13 are one take-off. The living body gets the cue there 0.12 s sooner, stands 0.20 s sooner and is 0.65 m/s slower through the water. So both bodies rode that wave again with the same nine moments of the button, 3.45 to 3.85 s, three hands each (27 rides a body):
+
+| Falls after the stand, s, the mean | Today's surfer | Living body |
+| --- | --- | --- |
+| The button at 3.55 and 3.60 s: nothing held; L2 and a turn; the snap | 2.53; 2.67; 1.53 | **1.78; 2.38; 1.10** |
+| The other seven moments | 2.55; 2.70; 1.59 | 2.45; 2.65; 1.67 |
+
+**The living body has a weak place there, a tenth of a second wide, and its own cue on this wave falls into it.** At the other moments the two are within 0.1 s of each other. The same moment ridden again in one process scatters (the sea put back is not the same to the last digit): 1.45 to 1.97 s for the living body, 2.53 to 2.63 for today's, so the weak place is no accident of one ride.
+Why it is there has not been found. The count doesn't show it: on 29 waves the living surfers fall less often in the first 2 s in every row.
+
+**The time map (quick, one sea a size, 10 waves).** Standing up from the last stroke: hands down 0.30 s for both, arms straight 0.30, the feet leave the deck after 0.12, the second foot is down 0.35 s later (today's 0.38), and from the deepest crouch to standing tall 0.82 s (0.88; the one clip 0.58). Two seconds after the stand, with no turn, all are up: 22 of 22 (18 of 18).
+The low turn is as fast as today's (47 degrees a second), the turn at the top 73 for 65, on 21 and 17 turns; wave by wave the two differ by 2 degrees at most in the middle.
+
+**The whole suite** on `ca0539d28`, whose `src` is build B's: 601 files, 6,299 tests pass, none fails. **The long sea test:** all 78 pass (without Padang Padang).
+
 ## Not checked
+
+**On the game of 27 December, build B:** nothing in the page or on the M1, neither the picture nor the price; the pictures above are of the build before the cures, and only the front knee at the end of the way up was looked at again (by numbers). Goofy in the running sea (the counts ride regular only). The second stand on other seas than Big 31 and Medium 31, and after the front pump in the running sea.
+Named and not cured: the water 2 or 3 m lower from one step to the next still ends in numbers that run out in 2 of 672 tries; one front knee clears the other by 4.96 cm where 5 was asked; the thighs in the board before a fall while lying; the weak place on the test wave.
+
+**Older:**
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
 the last four seas and 4 of them fell. Two of the six seas (seed 1) were stopped early. The roll tries used a guessed trunk weight.
