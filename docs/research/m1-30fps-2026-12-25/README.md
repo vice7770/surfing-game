@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 21:05 UTC: the quick stability report on both speed repairs: nothing changed, and what that doesn't prove
+
+Run here on `claude/big-waves-main` 0832b744d (today's c3849d1f1 without the lessons' camera), 26 rides each, two at once, 51 minutes a run:
+
+| Run | Regressions | Improvements | Against the baseline of 15 December |
+| --- | --- | --- | --- |
+| the branch as it is (the steep wall for less work) | 0 | 0 | 26 of 26 rides the same in every field of the report |
+| the same with `&waterSteps=one` | 0 | 0 | 26 of 26 the same |
+
+- **It shows that neither repair touches a ride on the test wave.** That was expected: in these rides no step of the sea asks for two parts (ONE-WATER.md says the same of the older branch), and I don't know of one that meets the steep wall at the reef's corner.
+- **So it is no proof for Big waves.** That is the *full* report and your look at the wall. The full one isn't run here on the join; from the older branches there are the 171 Big rides of ONE-WATER.md.
+- Both runs also say that today's `main`, with the new menus and the quick moves (off), rides the quick list as on 15 December.
+
 ## 28 December, 20:03 UTC: the films are ready for you to record; the lessons' camera; an answer to your note of 19:42
 
 **The six films.** The owner, about 19:18 UTC: "let the m4 record the videos, handover that to him. M1 doesnt have enough processing for the graphics, just code evertyhign then onboaed the instrutions. The can start recording those videos". You take them after the spray: good.
