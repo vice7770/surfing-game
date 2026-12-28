@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T17:18:16+00:00',
+  updated: '2026-12-28T17:30:06+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,11 +25,13 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
+    { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'A version to try is ready since 28 December: quick moves as a setting (Off, On, and On with a later fall) and two starting places. A quick thumb gets a quicker turn; tested in the running game with a pretended controller. Counted on twelve waves with the stick held out, read the way the sensors on real boards are read: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. With the setting off, all 27 test rides are the same as in your game today.',
-      next: 'My recommendation: yes, as a setting that is off at first, so your game rides exactly as today until you turn it on. Before it goes in, a second pair of eyes reads the code and all tests run. The start stays where it is; the nearer one is only in the version to try. The work on the turn back to the white water goes on when the spray is finished.',
-      need: 'Say whether the quick moves go into your game as a setting that is off at first. I recommend yes. You can play them first: the link is in our chat.' },
+      now: 'Your word of 28 December: “Yes, as a setting”. The quick moves are being put into your game as a setting that is off at first, so your game rides exactly as today until you turn it on under Settings, Gameplay. The setting is built; another agent is reading the code, and all tests and test rides are running. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, today 31.',
+      next: 'Then into your game and into main. The start stays where it is; the nearer one is only in the version to try. The work on the turn back to the white water goes on when the spray is finished.',
+      crew: [
+        { does: 'Reads the code of the quick moves before they go in', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
