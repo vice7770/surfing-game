@@ -590,3 +590,19 @@ Ours are read as theirs: the slope of the body's middle over 0.1 s to both sides
 - The queue may run until 29 December, 12:00 UTC. It stands still while a timing window is open.
 - Once an hour every told ride goes into `rides/found.jsonl`, with its body's numbers, and is pushed. The queue's scripts lie in `queue/`.
 - Told for every ride, no wish: the angle between the board's bottom and the wall's surface, and the board's speed square to its bottom into the water, at 0, 0.1, 0.2 and 0.3 s after the highest nose. The splash's builder needs them.
+
+**One more wish, and the places shared out (28 December, 11:03 UTC, before any landing search or long search of this queue; the coordinator's order of 11:05 UTC).** The three beginnings go on as they were written: `N-a2` and `N-a3` are through, `mix` runs. The splash's builder found that the water of a snap leaves at the waterline, and that a board whose leading rail is lifted off the wall throws 2.8 times as much as one that is only nose up.
+
+- **The soft wish,** in every stage from the landing on and in both long searches. For each tick, counted as the other wishes are (half the square of what is missing over its unit):
+
+| From the highest nose | Wish | Unit |
+| --- | --- | --: |
+| 0 to 0.2 s | leading rail 20 to 35 degrees off the face | 15 degrees |
+| 0 to 0.2 s | sideways through the water at 3.5 m/s or more | 1.5 m/s |
+| 0 to 0.15 s | feet carry 1 body weight or more | 0.35 |
+| 0.16 to 0.3 s | feet carry 0.5 body weights or more | 0.25 |
+
+- **Its weight:** it costs the known rides 14 (`N-a3`), 15 (`G2-all` and tonight's turn from `N-a2`) and 25 (`N-a2`), out of 410 to 780. One lost tick costs 20, a nose 5 degrees short 12, a turn at 0.55 of the wall in place of 0.8 costs 35. So it is weaker than every line and can only choose between rides that have them.
+- **The places:** a raised rail is 10 degrees or more in the mean of 0, 0.1 and 0.2 s. Of the two places for the landing one goes to the cheapest ride that has the lines, the other to the cheapest with a raised rail, whatever it costs more. If that one misses the lines (`N-a3` does, its board is 0.8 m in the air), it first gets 800 rides of a turn stage with the new wish. The first long search begins from the rides with a raised rail, the second from the others.
+- **The question that is tested:** whether the feet can keep a load up to 0.3 s when the rail is raised. `N-a3` loses it at 0.22 s.
+- **Told besides, no wish:** the bottom's speed into the water square to it at the waterline (`physics.ts`, `lined`: the mean along the line where the bottom crosses the surface). `N-a3` has 1.8, 1.7, 1.3 and 1.6 m/s at 0, 0.1, 0.2 and 0.3 s, `N-a2` 0.8, 0.2, 0.4, 1.3, `G2-all` 1.0, 0.5, 1.0, 1.5.
