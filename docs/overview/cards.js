@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T19:02:45+00:00',
+  updated: '2026-12-28T19:08:32+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,13 +17,14 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. You accepted the look on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. New: in the sharp snap it is now a closed dome with fine streaks, about as wide and as high as in your second clip. Before, most of its water was drawn too thin to see. The last films are being made, then its price in speed is measured, also beside a breaking Big wave.',
-      next: 'A picture of the sharp snap: before, now, and your clip. Then a film and the price, and the question whether the spray goes into your game.',
+      now: 'First in line at your word. You accepted the look of the calm turn on 28 December: a spray made of the wave’s own foam that opens sideways as well as up. The sharp snap is now a closed curtain of water with fine streaks, about as wide as in your second clip; the picture is in the chat since 19:02 UTC. Its price in speed is being measured now, also beside a breaking Big wave. A second agent, who has not worked on it, reads the code for faults.',
+      next: 'A film with the calm turn and the sharp snap, the price beside it, and one question: does the spray go into your game? I ask it once the tests have passed too.',
       crew: [
-        { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the spray and measures its price', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads the code for faults, on its own', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
@@ -40,8 +41,7 @@ window.LINEUP = {
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game on this Mac since 19:02 UTC on 28 December, as you said, and in the main version: a look like a magazine, six songs, a logbook in plain words, and a pause beside the wave. The Wave Pool’s water has lost its thin dark marks. Your rides are the same.',
-      next: 'The Claude on your M1 goes on with the menus and asks you its questions there. This Mac still owes it a ride film for them.',
-      need: 'Shall your game on this Mac get the new menus too, as the main version has them? I recommend yes. The picture is in the chat. Answer in the chat: yes or not now.' },
+      next: 'The Claude on your M1 goes on with the menus and asks you its questions there. This Mac still owes it a ride film for them.' },
     { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'Your M1 has finished its night: 64 rides on five waves. Your game holds the goal of 30 there: Medium has 29.1 real pictures a second in Medium waves and 28.2 in Big waves, Low has 29.7 at a limit of 30 and 58.8 at 60, both in Big waves, and the walk on the beach 29.9. Real means: the pictures times the speed of the game. A computer half as fast as the M1 has 22 to 26 on Low.',
