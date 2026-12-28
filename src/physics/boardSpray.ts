@@ -1,4 +1,5 @@
 import type { BoardSpraySheet } from '../wave/SprayCloud';
+import { SNAP_FAN } from '../wave/snapFan';
 import type { BoardShape } from './boardShape';
 
 /**
@@ -211,8 +212,9 @@ export interface HullSprayState {
  * planing hull's. In a turn at the top the tail is swept round and pressed into the wall, and in the clips a closed fan stands over it, 2.2 m high and 2.8 m long (docs/research/timing/README.md).
  *
  * Each wet spot of the bottom that is pushed into the water throws the water its push can carry: it leaves `pace` times as fast as the spot goes through the water (the clips' 5.4 m/s, 2.3 to
- * 6.7, at the 5 m/s a tail is swept with), toward where the bottom pushes it, and the higher the more squarely the bottom meets the water: so many degrees over the horizon a degree (`rises`),
- * between the clips' 50 and 75. It can't go into the water it comes from: it leaves at least `off` degrees over the surface, so on a wall it goes up over the crest.
+ * 6.7, at the 5 m/s a tail is swept with), toward where the bottom pushes it, and as steeply as the bottom itself stands against the horizon: water runs off a plate along
+ * the plate. It can't go into the water it comes from: it leaves at least `off` degrees over the surface, so on a wall it goes up over the crest. That is the middle of a step's water; round it the
+ * water opens up, out and along the edge (`SNAP_FAN` in `wave/snapFan.ts`), where it is drawn.
  *
  * Three bounds hold always: it carries no more momentum than the push that throws it, no more energy than that push's own work (N times the speed into the water), and it is no more water than the
  * spot pushes aside. It grows with both: with
@@ -225,7 +227,7 @@ export interface HullSprayState {
  * slower water down to none, up to `foot` times as much, so that the sheet hangs together from the wave to its rim. Three bounds hold with it too: what flies has 0.78 of the speed on average and the slow water 0.2
  * (`SPLASH.fan`), so together they carry no more than the push and its work, and they are never more water than the patch pushes aside.
  */
-export const THROWN = { pace: 1, rises: 3, between: [50, 75], off: 15, meets: [12, 20], sweeps: [20, 60], meetsRound: [8, 16], nods: [30, 100], real: [18, 28], aft: 3, foot: 1 } as const;
+export const THROWN = { pace: 1, off: 15, meets: [12, 20], sweeps: [20, 60], meetsRound: [8, 16], nods: [30, 100], real: [18, 28], aft: 3, foot: 1 } as const;
 
 /** A `HullSprayState` to fill: its arrays made for `stations` × `lanes` patches. */
 export interface HullSprayBuffers extends HullSprayState {
@@ -433,6 +435,7 @@ function throwPressed(hull: HullSprayState): number {
     // The hull's patches make the push so: speed into the water times speed.
     patchInto[p] = into; patchShare[p] = width[p] * into * Math.hypot(ux, uy, uz); all += patchShare[p];
   }
+  const tilt = Math.acos(Math.min(1, Math.max(-1, Y[1])));
   let taken = 0, toward = 0;
   slow[0] = 0; slow[1] = 0;
   for (let i = 0; i < stations; i += 1) (waterline[i] ??= new Float64Array(4)).fill(0);
@@ -453,7 +456,7 @@ function throwPressed(hull: HullSprayState): number {
     // The edge's line has it whether it throws or not: the whole wetted length of the pressed edge.
     waterline[station][0] += patchShare[p]; toward += (patchShare[p] * tx) / l;
     if (!(mine > 0) || !Number.isFinite(go)) continue;
-    const rises = Math.max(Math.min(THROWN.between[1], Math.max(THROWN.between[0], THROWN.rises * meets)) * DEGREE, Math.atan2(py, level) + THROWN.off * DEGREE);
+    const rises = Math.min(SNAP_FAN.most * DEGREE, Math.max(tilt, Math.atan2(py, level) + THROWN.off * DEGREE));
     const speed = THROWN.pace * fast, out = (speed * Math.cos(rises)) / level, kg = Math.min(mine / speed, (2 * mine * into) / (speed * speed), WATER_DENSITY * width[p] * stationLength * into);
     const part = station < THROWN.aft ? 0 : 1, sum = rails[part];
     // Beside it the slow water: as much, but with it no more than the patch pushes aside.
