@@ -1,11 +1,13 @@
 // How long a player waits for the first picture, for the main menu and for the ride, with an empty cache and a given line.
-//   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--ride[=<spot card>]] [--stay=<s>]
+//   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--place=pool|canyon] [--ride] [--stay=<s>]
 // The server packs text as a real host does (gzip). Bytes are what goes over the line; what a worker fetches by itself isn't counted.
 // The page itself notes each mark in the first picture that shows it, on its own clock: menuSeen, the whole main menu with nothing over
 // it; pictureSeen, the still behind it too, if it has one; menuUsable, its Surf button can be pressed; gameReady, the buttons that
 // need the game wake (before there was a line for it: at once); wavesBehindMenu, the sea has taken the still's place.
-// `--ride` also presses Surf and Paddle out, and times the ride from that press: at the Canyon unless another card is named, and
-// after `--stay` seconds in the menu, counted from menuUsable (without it: once the waves stand behind the menu).
+// `--place`: the break this player chose last (without it, nobody has been here before). An older build, which takes the waves behind the
+// menu by chance, is given the same place there: the two need very different files and seas, so never set one beside the other.
+// `--ride` also presses Surf, the place's card and Paddle out, and times the ride from that press, `--stay` seconds after the menu could
+// be used, or as soon as the button wakes (without it: once the waves stand behind the menu).
 // Dev only; the dist needs the files of public/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,6 +18,7 @@ import { serveDist } from './dist-server.mjs';
 const HEADLESS = ['--headless=new', '--force-device-scale-factor=2', '--hide-scrollbars'];
 
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
+const PLACES = { pool: { card: 'Wave Pool', chance: 0.2 }, canyon: { card: 'Canyon', chance: 0.8 } }, place = PLACES[flags.place];
 const [DIR, MBIT, LATENCY, OUT] = argv.filter((a) => !a.startsWith('--'));
 const root = resolve(DIR), server = await serveDist(root), ORIGIN = server.origin;
 
@@ -51,6 +54,10 @@ try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${watch})()` });
   /** A mark the page notes by itself, and what had come over the line by then. */
   const mark = async (name, ms = 60000) => { const at = (await page.waitFor(`window.bootMarks?.${name}`, ms)) / 1000; marks[name] = { s: +at.toFixed(2), ...over(at) }; };
+  if (place) {
+    const kept = JSON.stringify({ spot: flags.place, conditions: { swell: 'practice', tide: 'mid', wind: 'calm', time: 'midday' } });
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `Math.random = () => ${place.chance}; localStorage.setItem('breakline.surf.v1', ${JSON.stringify(kept)});` });
+  }
   await page.send('Page.navigate', { url: ORIGIN });
   await sleep(300);
   await page.waitFor(`performance.getEntriesByName('first-contentful-paint').length > 0`, 15000);
@@ -63,7 +70,7 @@ try {
   if (flags.ride) {
     if (flags.stay) await sleep(Math.max(0, marks.menuUsable.s * 1000 + Number(flags.stay) * 1000 - await clock()));
     await page.click('.tile', 'Surf'); await page.waitFor(`document.querySelector('#app')?.dataset.screen === 'surf'`, 60000); await sleep(900); await shot('4-surf');
-    const spot = flags.ride === true ? 'Canyon' : flags.ride;
+    const spot = (place ?? PLACES.canyon).card;
     await page.click('.spot-card', spot); await sleep(300);
     await page.eval('window.bootMarks.ride = 0');
     // As a player's: a button that still waits is not pressed.
@@ -71,9 +78,10 @@ try {
     const from = await page.waitFor('window.bootMarks.press', 15000), before = over(from / 1000), until = await page.waitFor('window.bootMarks.ride', 90000), now = over(until / 1000);
     marks.rideAfterClick = { s: +((until - from) / 1000).toFixed(2), spot, pressedAt: +(from / 1000).toFixed(2), files: now.files - before.files, MB: +(now.MB - before.MB).toFixed(2) }; await sleep(1500); await shot('5-ride');
   }
-  // The menu shows the pool or the Canyon, and the Canyon needs far more: never set one beside the other.
-  const place = { canyon: 'Canyon', pool: 'Wave Pool' }[await page.eval('window.bootMarks.place')] ?? 'nothing yet';
+  const waves = await page.eval('window.bootMarks.wavesBehindMenu ?? 0');
+  if (waves) marks.wavesBehindMenu ??= { s: +(waves / 1000).toFixed(2), ...over(waves / 1000) };
+  const behind = PLACES[await page.eval('window.bootMarks.place ?? null')]?.card ?? 'nothing yet';
   const list = [...files.values()].filter((f) => f.bytes && f.url.startsWith('/')).sort((a, b) => b.bytes - a.bytes);
-  writeFileSync(OUT, JSON.stringify({ dir: root, line: `${MBIT} Mbit/s, ${LATENCY} ms`, behindTheMenu: place, marks, files: list }, null, 1));
-  console.log(`${MBIT} Mbit/s, ${LATENCY} ms, ${place} behind the menu:`, Object.entries(marks).map(([k, m]) => `${k} ${m.s} s (${m.files} files, ${m.MB} MB)`).join(' | '));
+  writeFileSync(OUT, JSON.stringify({ dir: root, line: `${MBIT} Mbit/s, ${LATENCY} ms`, behindTheMenu: behind, marks, files: list }, null, 1));
+  console.log(`${MBIT} Mbit/s, ${LATENCY} ms, ${behind} behind the menu:`, Object.entries(marks).map(([k, m]) => `${k} ${m.s} s (${m.files} files, ${m.MB} MB)`).join(' | '));
 } finally { await page.close?.(); server.close(); setTimeout(() => process.exit(0), 500); }

@@ -221,7 +221,7 @@ describe('surf conditions', () => {
       expect(SURF_SPOTS).toContain(next);
       previous = next;
     }
-    expect(backdropSettings('canyon', water)).toMatchObject({ spot: 'canyon', source: 'practice', windSpeed: 0 });
+    expect(backdropSettings('canyon', water, 'midday')).toMatchObject({ spot: 'canyon', source: 'practice', windSpeed: 0 });
   });
 
   it('lights each time of day with its own photographed sky (G7)', () => {

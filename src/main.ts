@@ -50,13 +50,14 @@ import { NameTags, type TagEntry } from './ui/NameTags';
 import { t } from './ui/strings';
 import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
-import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
+import { DEFAULT_CONDITIONS, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
 import { poolFoamOf } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
+import { WATER_MOOD, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
+import { SeaAhead } from './game/seaAhead';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
 import { SmoothedPicture } from './scene/SmoothedPicture';
 import { PICTURE_SAMPLES, setSteadyMediumWanted, steadyAsked, steadyMedium } from './scene/water/steadyMedium';
@@ -123,7 +124,8 @@ const testWave = testWaveSwitch();
 const UNDERWATER = '#367e83';
 const UNDERWATER_FOG = 0.035;
 /** The light before any scene sets its own: the menu's. */
-const START_SUN = TIMES[BACKDROP_TIME];
+/** The light before a scene has its own (the dev tools' bare stage). */
+const START_SUN = TIMES[DEFAULT_CONDITIONS.time];
 /** Seconds the menu's waves run before holding still on the Low preset. */
 const BACKDROP_SETTLE_SECONDS = 1.5;
 /** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
@@ -225,6 +227,12 @@ class SurfGame implements GameHost {
   private photoSky: PhotoSky;
   private readonly daySky: PhotoSky;
   private moodSky?: PhotoSky;
+  /** The sky a scene has been lit by, or waits for. */
+  private skyAsked?: PhotoSky;
+  /** The sky fetched for the first ride (`prepareRide`), before any scene stands under it. */
+  private skyAhead?: PhotoSky;
+  /** The next ride's sea, made while the player is in the menus. */
+  private readonly ahead = new SeaAhead();
   /** A sky, or the list of them, could not be fetched. */
   private skyLost = false;
   /** The sun's shadow around the rider (G7); `?shadows=` picks the level until P8's presets do. */
@@ -434,7 +442,8 @@ class SurfGame implements GameHost {
 
     this.refreshSun();
     this.refreshReflection();
-    this.applySun(START_SUN);
+    // Behind the menus the first scene brings its own sky: no other is fetched for the picture in front of it.
+    if (pageStart() === 'stage') this.applySun(START_SUN);
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -522,7 +531,7 @@ class SurfGame implements GameHost {
 
   /** What the first ride needs over the line, the chosen surfer and the sky, and how much of it has come, bytes; nothing until the skies' list is here. */
   get firstFiles(): FirstFiles | undefined {
-    const surfer = surferFile(this.surferChoice.body), sky = this.photoSky.files;
+    const surfer = surferFile(this.surferChoice.body), sky = (this.skyAhead ?? this.photoSky).files;
     if (sky) return filesHere([surfer, ...sky]);
     return this.skyLost ? { ...filesHere([surfer]), lost: true } : undefined;
   }
@@ -594,10 +603,17 @@ class SurfGame implements GameHost {
       lab?: boolean;
       /** A Surf School lesson's sea (spec L2); any other scene ends the school. */
       school?: boolean;
+      /** The menu's own waves: the next ride's sea, made ahead, stays. */
+      menu?: boolean;
+      /** The next ride's scene, set up before anybody sees it, on the sea made ahead: that sea stays the ride's. */
+      rehearsal?: boolean;
     } = {},
   ): Promise<boolean> {
     this.readyTurn += 1;
-    const factory = options.factory ?? surfZoneFactory(options.rider ?? true, this.stance, this.slowBoard);
+    const maker = [options.rider ?? true, this.stance, this.slowBoard] as const;
+    if (options.factory) this.ahead.letGo();
+    const make = surfZoneFactory(...maker);
+    const factory = options.factory ?? (options.rehearsal ? this.ahead.lending(maker, make) : this.ahead.handingOver(maker, make, options.menu));
     // An online room fixes its own sea (components included); otherwise the GPU tier decides.
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
@@ -634,8 +650,9 @@ class SurfGame implements GameHost {
     this.physicalMode.camera.setView(this.physicalMode.homeView);
     this.environment.group.scale.setScalar(5);
     this.environment.group.position.set(this.physicalMode.focus.x, 0, this.physicalMode.focus.z);
-    const { sun } = options;
-    if (sun && (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction)) this.applySun(sun);
+    const sun = options.sun ?? { sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction };
+    // The first scene of the page finds no sky at all.
+    if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky) void this.applySun(sun);
     this.accumulator = 0;
     return true;
   }
@@ -644,23 +661,60 @@ class SurfGame implements GameHost {
    * The menu's waves (plan P8): a riderless surf zone on the practice groundswell,
    * seen by the cinematic sweep. On the Low preset it runs briefly, then holds still.
    */
-  async showBackdrop(spot: SpotName): Promise<boolean> {
+  async showBackdrop(spot: SpotName, time: TimeOfDay): Promise<boolean> {
     this.leaveOnline();
     this.physicalMode.idleView = 'cinematic';
-    const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
-    if (!(await this.startPhysical(this.seed, backdropSettings(spot, water), { sun: TIMES[BACKDROP_TIME], rider: false }))) return false;
+    const water = this.solver;
+    if (!(await this.startPhysical(this.seed, backdropSettings(spot, water, time), { sun: TIMES[time], rider: false, menu: true }))) return false;
     if (this.graphics?.stillBackdrop) this.freezeIn = BACKDROP_SETTLE_SECONDS;
     return this.makeReady(false);
+  }
+
+  /**
+   * The sea of a Surf session still to come, and its sky, made while the player is in the menus (`seaAhead.ts`): the session that asks for the same begins on
+   * it at once. With a `camera` its scene is set up too and its picture programs are made: only while the page shows none of the game, as this takes the place of
+   * what the game stands ready to draw. True once all is there. The dev ways to ride have their own seas.
+   */
+  async prepareRide(spot: SpotName, conditions: SurfConditions, seed: number, camera?: RideView | 'overview'): Promise<boolean> {
+    if (inPage || demoMode !== null || testWave.testWave) return false;
+    void this.fetchSkyAhead(spot, conditions.time);
+    const turn = this.readyTurn, settings = physicalSettingsFor(spot, conditions, this.solver);
+    const maker = [true, this.stance, this.slowBoard] as const;
+    const stands = await this.ahead.prepare(settings, seed, maker, surfZoneFactory(...maker), this.graphics?.richSea === false ? undefined : gpuTier);
+    // A scene asked for meanwhile goes before.
+    if (!stands || !camera || turn !== this.readyTurn) return stands;
+    this.physicalMode.idleView = 'overview';
+    this.physicalMode.defaultView = camera;
+    return await this.startPhysical(seed, settings, { sun: TIMES[conditions.time], rider: true, rehearsal: true }) && this.makeReady(true);
+  }
+
+  /** The solver the graphics settings ask for. */
+  private get solver() {
+    return { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
+  }
+
+  /** The sky a ride will stand under: the mood's own where that is drawn, else the one of its time of day. */
+  private async fetchSkyAhead(spot: SpotName, time: TimeOfDay): Promise<void> {
+    const mood = this.graphics?.bigWaveLight !== false && waterMoodConfig(spot).waterMood !== undefined && this.graphics?.waterLook === 'rich';
+    const sky = mood ? this.moodPhotoSky : this.daySky;
+    this.skyAhead = sky;
+    try {
+      await sky.fetchAhead(sunElevationFromSlider(TIMES[time].sunHeight));
+    } catch {
+      this.skyLost = true;
+    }
   }
 
   /** A Surf session (plan P8): the physical surf zone with the player's rider, in the chosen conditions and camera. */
   async startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean> {
     this.leaveOnline();
     if (testWave.testWave) return this.startTestWave(testWave.testWave, conditions, camera);
+    // Beside the sea, where neither was made ahead (an address that starts a ride).
+    void this.fetchSkyAhead(spot, conditions.time);
     this.surfSwell = ridesAsPractice(spot, conditions.swell, conditions.waves) ? 'practice' : conditions.swell;
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
-    const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
+    const water = this.solver;
     const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
     if (started && this.physicalMode.poolWave && demoMode === null) controls.resetPoolLineup();
     return started && this.makeReady(true);
@@ -1771,9 +1825,13 @@ class SurfGame implements GameHost {
     return waterMood.on && this.water.drawnLook === 'rich';
   }
 
+  private get moodPhotoSky(): PhotoSky {
+    return this.moodSky ??= new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/')));
+  }
+
   /** The mood's sky while it is drawn, else the game's; a change lights the scene again. */
   private syncMoodSky(): void {
-    const sky = this.moodDrawn ? (this.moodSky ??= new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/')))) : this.daySky;
+    const sky = this.moodDrawn ? this.moodPhotoSky : this.daySky;
     if (sky === this.photoSky) return;
     this.photoSky = sky;
     // A paused game draws again once the sky is in.
@@ -1863,7 +1921,7 @@ class SurfGame implements GameHost {
     this.shownSun = { height: settings.sunHeight, direction: settings.sunDirection };
     // The mood has one sun, whatever the time of day chosen.
     if (this.moodDrawn) settings = { sunHeight: WATER_MOOD.sunElevation / 60, sunDirection: WATER_MOOD.sunAzimuth };
-    const sky = this.photoSky;
+    const sky = this.skyAsked = this.photoSky;
     this.environment.setSunPosition(settings.sunHeight, settings.sunDirection);
     if (!this.photoSky.ready) {
       this.sunlight.position.copy(this.environment.sunPosition).normalize().multiplyScalar(45);

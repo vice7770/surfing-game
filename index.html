@@ -27,9 +27,11 @@
     <style>@import '/src/ui/page/page.css';</style>
   </head>
   <body>
-    <main id="app" class="is-scene-pending" aria-label="Surfing simulator">
-      <!-- The picture behind the menu until the game's own sea stands there; the place for a film too. Its look: src/ui/page/page.css. -->
+    <main id="app" class="is-scene-pending" data-behind="live" aria-label="Surfing simulator">
+      <!-- What stands behind the menus (src/ui/behindMenu.ts; its look: src/ui/page/page.css). data-behind="live": the picture, until the game's own sea
+           stands there. data-behind="still": the picture, and then the film if data-src names one; the game rests behind it. -->
       <img id="still" src="/src/ui/page/waves.webp" alt="" fetchpriority="high" />
+      <video id="film" muted loop playsinline preload="none" aria-hidden="true"></video>
       <div id="scene" aria-label="3D surf scene"></div>
       <div id="touch-controls" class="touch-controls" aria-label="Touch surf controls">
         <button id="touch-left" class="touch-button" type="button" aria-label="Steer left">←</button>

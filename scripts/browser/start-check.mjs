@@ -96,7 +96,41 @@ const checks = {
     await page.waitFor(`${screen('stage')} && ${hidden} && !!window.breaklineStills && !!window.breaklinePhysical`, 60000);
   },
 };
-const address = { 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills' };
+const ONLY_STILL = 'a still behind the menus (?behind=still): the game makes the ride ready, then draws nothing, and the film plays', TESTED = 'the test of the graphics behind a still: unseen, and then nothing is drawn';
+/** The game has drawn, and then for a second and a half nothing. */
+const rests = async () => {
+  for (let from = Date.now(), before = -1; ; await sleep(1500)) {
+    const { drawn, still } = JSON.parse(await page.eval(`JSON.stringify({ drawn: window.drawn, still: ${stands} })`));
+    if (!still) throw new Error('something else than the still is behind the menu');
+    if (drawn > 0 && drawn === before) return;
+    before = drawn;
+    if (Date.now() - from > 90000) throw new Error(`the game goes on drawing: ${drawn}`);
+  }
+};
+const stands = `document.querySelector('.is-scene-pending') !== null && getComputedStyle(document.getElementById('scene')).opacity === '0' && getComputedStyle(document.getElementById('still')).visibility === 'visible'`;
+checks[ONLY_STILL] = async () => {
+  // The page names no film yet: one of a second is made here, before the game is ready.
+  await page.waitFor(`document.getElementById('film')`, 5000);
+  await page.eval(`(async () => { const canvas = document.createElement('canvas'), ink = canvas.getContext('2d'), film = new MediaRecorder(canvas.captureStream(20)), parts = []; canvas.width = 320; canvas.height = 180;
+    film.ondataavailable = ({ data }) => parts.push(data); film.start(); for (let i = 0; i < 20; i += 1) { ink.fillStyle = 'hsl(' + i * 9 + ' 60% 50%)'; ink.fillRect(0, 0, 320, 180); await new Promise((next) => setTimeout(next, 50)); }
+    await new Promise((done) => { film.onstop = done; film.stop(); }); document.getElementById('film').dataset.src = URL.createObjectURL(new Blob(parts, { type: 'video/webm' })); })()`);
+  await rests();
+  const plays = `document.getElementById('film').dataset.plays === '' && !document.getElementById('film').paused`;
+  await page.waitFor(plays, 5000); await sleep(1300); await shot('film');
+  await page.click('.tile', 'Surf'); await page.click('.button-primary', 'Paddle out'); const from = Date.now();
+  await page.waitFor(rides, 60000);
+  if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
+  if (await page.eval(plays)) throw new Error('the film plays on behind the ride');
+  await sleep(1300); await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${plays}`, 5000);
+  await sleep(1300); await rests();
+};
+checks[TESTED] = async () => {
+  const detected = `JSON.parse(localStorage.getItem('breakline.settings.v1') ?? '{}').detected?.preset`;
+  await page.waitFor(`${ready} && ${stands}`, 60000);
+  await page.waitFor(`${detected} !== undefined`, 90000);
+  await rests();
+};
+const address = { 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills', [ONLY_STILL]: '?behind=still', [TESTED]: '?behind=still' };
 
 let letGo = () => {};
 const before = {
@@ -108,6 +142,11 @@ const before = {
 };
 const NO_WEBGL = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest); }; }`;
 
+/** Counts what is drawn by WebGL on the page; the graphics level given goes before what an earlier check left. */
+const counted = (settings) => `{ window.drawn = 0; const gl = WebGL2RenderingContext.prototype; for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { const own = gl[name]; gl[name] = function (...given) { window.drawn += 1; return own.apply(this, given); }; }
+  if (location.protocol === 'http:') { localStorage.clear(); localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))}); } }`;
+const scripts = { 'a browser without WebGL 2': NO_WEBGL, [ONLY_STILL]: counted({ graphics: { preset: 'medium' } }), [TESTED]: counted({}) };
+
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {
   if (flags.only && !name.includes(flags.only)) continue;
@@ -117,15 +156,15 @@ for (const [name, check] of Object.entries(checks)) {
   const from = Date.now();
   await page.send('Page.navigate', { url: 'about:blank' }); await sleep(200);
   await page.send('Network.setCacheDisabled', { cacheDisabled: breaks !== undefined });
-  const blind = name.includes('WebGL') ? (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: NO_WEBGL })).identifier : undefined;
+  const first = scripts[name], script = first && (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: first })).identifier;
   await page.eval('0');
   try {
     await page.send('Page.navigate', { url: origin + (address[name] ?? '') }); await sleep(100);
     await check();
-    if (errors.length && (!breaks || breaks.includes('while')) && !blind) throw new Error(`the console says: ${errors[0].slice(0, 300)}`);
+    if (errors.length && (!breaks || breaks.includes('while')) && first !== NO_WEBGL) throw new Error(`the console says: ${errors[0].slice(0, 300)}`);
     console.log(`held   ${name} (${((Date.now() - from) / 1000).toFixed(1)} s)`);
   } catch (error) { failed += 1; console.log(`FAILED ${name}: ${error.message.slice(0, 400)}`); }
-  if (blind) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blind });
+  if (script) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
   await shot(name.replace(/[^a-z]+/gi, '-').toLowerCase());
 }
 await page.close(); close();

@@ -46,6 +46,31 @@ describe('photo sky loading', () => {
     expect(sky.sunDirection.x / Math.hypot(sky.sunDirection.x, sky.sunDirection.z)).toBeCloseTo(Math.sin(a), 6);
   });
 
+  it('takes the sky fetched ahead, still on its way or there, and lets go of one no scene took', async () => {
+    const { loads, disposed, started, finish } = controlledLoads();
+    let asked = 0;
+    const sky = new PhotoSky(undefined as never, 'assets/', { ...loads, sky: (entry) => { asked += 1; return loads.sky(entry); } });
+    const ahead = sky.fetchAhead(48);
+    await settle();
+    expect([started('noon'), sky.ready]).toEqual([true, false]);
+    const shown = sky.select(48, 0);
+    await settle();
+    await sky.fetchAhead(48);
+    finish('noon');
+    await ahead;
+    expect([await shown, sky.ready, asked]).toEqual([true, true, 1]);
+    // The sky that is shown is not fetched again, and one fetched for a scene that never came goes with the next.
+    await sky.fetchAhead(48);
+    expect(asked).toBe(1);
+    const unused = sky.fetchAhead(2);
+    await settle();
+    finish('sunrise');
+    await unused;
+    sky.dispose();
+    await settle();
+    expect(disposed).toEqual(['noon', 'sunrise']);
+  });
+
   it('releases its sky on dispose, and discards a load still under way when it finishes', async () => {
     const { loads, disposed, finish } = controlledLoads();
     const sky = new PhotoSky(undefined as never, 'assets/', loads);

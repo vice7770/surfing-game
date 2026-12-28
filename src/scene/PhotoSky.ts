@@ -163,6 +163,10 @@ export class PhotoSky {
   /** The sky asked for last, there already or on its way. */
   private asked?: SkyEntry;
   private loaded?: LoadedSky;
+  /** The sky a `select` waits for. */
+  private selecting?: SkyEntry;
+  /** A sky fetched before its scene (`fetchAhead`): the next `select` of it takes it. */
+  private coming?: { entry: SkyEntry; sky: Promise<LoadedSky> };
   /** Counts requests, so only the latest one's sky is kept when loads finish out of order. */
   private request = 0;
 
@@ -204,7 +208,11 @@ export class PhotoSky {
     this.asked = entry;
     const changed = entry !== this.current;
     if (changed) {
-      const loaded = await this.loads.sky(entry);
+      const ahead = this.coming?.entry === entry ? this.coming.sky : undefined;
+      if (ahead) this.coming = undefined;
+      else this.dropComing();
+      this.selecting = entry;
+      const loaded = await (ahead ?? this.loads.sky(entry)).finally(() => { if (request === this.request) this.selecting = undefined; });
       if (request !== this.request) {
         loaded.dispose();
         return false;
@@ -226,9 +234,32 @@ export class PhotoSky {
     return changed;
   }
 
+  /** Fetches the sky nearest `elevationDegrees` for a scene still to come; nothing is shown. One at a time. */
+  async fetchAhead(elevationDegrees: number): Promise<void> {
+    const entry = nearestSky(await this.loadManifest(), elevationDegrees);
+    if (entry === this.current || entry === this.selecting || entry === this.coming?.entry) return;
+    this.dropComing();
+    this.asked = entry;
+    const coming = { entry, sky: this.loads.sky(entry) };
+    this.coming = coming;
+    try {
+      await coming.sky;
+    } catch (error) {
+      if (this.coming === coming) this.coming = undefined;
+      throw error;
+    }
+  }
+
+  private dropComing(): void {
+    void this.coming?.sky.then((sky) => sky.dispose(), () => { /* nobody waits for it */ });
+    this.coming = undefined;
+  }
+
   /** Releases the loaded sky; a load still under way is discarded when it finishes. */
   dispose(): void {
     this.request += 1;
+    this.selecting = undefined;
+    this.dropComing();
     this.loaded?.dispose();
     this.loaded = undefined;
     this.environment = undefined;

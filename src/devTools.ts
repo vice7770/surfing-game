@@ -7,7 +7,7 @@
 export const DEV_TOOLS = true;
 
 /** What an address may hold and still be the game as it comes: these name no part of the game itself. */
-const BESIDE = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog']);
+const BESIDE = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind']);
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
 let brought: string | undefined;

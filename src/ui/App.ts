@@ -8,7 +8,7 @@ import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
-import { DEFAULT_CONDITIONS, DEFAULT_SPOT, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { DEFAULT_CONDITIONS, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { surferHeight } from '../game/SurferChoice';
 import type { SurfReading } from '../wave/SurfMeter';
 import { describeSurf, type SurfWords } from './surfHeight';
@@ -60,7 +60,9 @@ import { createSurfScreen, type SurfChoice } from './SurfScreen';
 import { createBeachScreen } from './BeachScreen';
 import { createSurferCard, type SurferCard } from './SurferCard';
 import type * as GameScreens from './gameScreens';
+import { MenuFilm, behindMenu, type BehindMenu } from './behindMenu';
 import { oncePerFlight } from './oncePerFlight';
+import { keepChoice, lastChoice } from '../game/lastChoice';
 import { GameWay, wake, type FirstFiles, type WhyNot } from './gameWay';
 import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
@@ -134,7 +136,13 @@ export interface GameHost {
   setTesting?(testing: boolean): void;
   /** In that test: the card's time for the last picture it finished, ms, once. */
   takePictureMs?(): number | undefined;
-  showBackdrop(spot: SpotName): Promise<boolean>;
+  /** The menu's waves, in the light of `time`. */
+  showBackdrop(spot: SpotName, time: TimeOfDay): Promise<boolean>;
+  /**
+   * Makes the sea and fetches the sky of a ride still to come: that ride, asked for with the same words, begins on it at once. With its `camera` the whole
+   * scene is set up as well, in place of the one the game shows: only while the page shows none of it.
+   */
+  prepareRide(spot: SpotName, conditions: SurfConditions, seed: number, camera?: RideView | 'overview'): Promise<boolean>;
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
   startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
@@ -167,6 +175,9 @@ export interface GameHost {
 const WELCOME_TIMEOUT_MS = 10_000;
 /** After the welcome, wait at most this long for the first clock reading, ms. */
 const CLOCK_WAIT_MS = 3000;
+
+/** A choice on the Surf screen rests this long before its sea is made, ms: the player may still be going through them. */
+const PREPARE_AFTER_MS = 600;
 
 /** Frames skipped after the menu's waves start, before the benchmark counts (shaders compile, caches fill). */
 const BENCHMARK_WARMUP_FRAMES = 30;
@@ -232,7 +243,13 @@ export class App {
   private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
-  private surfChoice: SurfChoice = { spot: DEFAULT_SPOT, conditions: { ...DEFAULT_CONDITIONS } };
+  private surfChoice: SurfChoice = lastChoice(localStore());
+  private prepareTimer?: ReturnType<typeof setTimeout>;
+  /** What stands behind the menus, and the film for it. */
+  private readonly behind: BehindMenu;
+  private readonly film: MenuFilm;
+  /** A still behind the menus: the game has made the first ride ready and rests, so the film may be fetched. */
+  private rested = false;
   /** The running sea's measured surf, for the pause card (the wave-sizes spec). */
   private surf?: SurfReading;
   /** The current wave's seed: Replay keeps it, New wave moves on. */
@@ -298,6 +315,8 @@ export class App {
     this.multiplayer = { name: settings.value.online.name, code: linked ?? '', settings: { ...DEFAULT_ROOM_SETTINGS }, webGpu: undefined };
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
+    this.behind = behindMenu(this.root.dataset.behind);
+    this.film = new MenuFilm(settings.value.accessibility.reducedMotion ? undefined : document.querySelector<HTMLVideoElement>('#film'));
     this.menuInput = new MenuInput({ root: () => this.ui, onBack: () => this.back() });
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
@@ -306,6 +325,8 @@ export class App {
     this.bindTouch();
     this.settings.subscribe((_, change) => {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
+      // The stance and the graphics are part of the ride's sea.
+      if (change === 'gameplay' || change === 'graphics' || change === 'detected') this.prepareSoon();
     });
     this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted));
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
@@ -482,7 +503,9 @@ export class App {
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
     const dt = intervalMs / 1000;
-    if (this.host) this.sound.frame(this.host.soundFrame(dt, this.stack.stack.includes('pause')), this.host.listenerPose, dt);
+    // Nor is a sea heard that stands still behind a picture.
+    const quiet = this.behind === 'still' && this.stack.base === 'menu';
+    if (this.host) this.sound.frame(quiet ? undefined : this.host.soundFrame(dt, this.stack.stack.includes('pause')), this.host.listenerPose, dt);
     if (this.perfLog && this.stack.current === 'ride') {
       const before = this.perfLog.seconds;
       this.perfLog.frame(intervalMs, status);
@@ -576,7 +599,9 @@ export class App {
   redetect(): void {
     this.earlier = undefined;
     this.settings.setDetected(undefined);
-    this.startBenchmarkIfNeeded();
+    // Behind a still there are no waves to test on until they are asked for.
+    if (this.behind === 'still' && this.scene === 'backdrop' && !this.backdropReady) this.openBackdrop();
+    else this.startBenchmarkIfNeeded();
   }
 
   get detecting(): boolean {
@@ -678,6 +703,8 @@ export class App {
       return [createSurfScreen(this.surfChoice, {
         change: (choice) => {
           this.surfChoice = choice;
+          keepChoice(choice, localStore());
+          this.prepareSoon();
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
@@ -1089,10 +1116,15 @@ export class App {
     this.cover();
   }
 
-  /** The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. */
+  /**
+   * The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. Behind a still it rests all the
+   * time, but for the test of the graphics: that needs its pictures, drawn where nobody sees them.
+   */
   private cover(): void {
-    this.covered = !this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending');
+    const pending = this.root.classList.contains('is-scene-pending'), tested = this.behind === 'still' && this.backdropReady && this.benchmark !== undefined;
+    this.covered = !this.loading.classList.contains('is-hidden') || (pending && !tested);
     this.host?.setCovered(this.covered);
+    this.film.show(this.rested && !tested && this.menuStands);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
@@ -1488,21 +1520,65 @@ export class App {
     this.backdropReady = false;
     // `?autoThirty=on`: the test runs on the Canyon, the dearest sea of the menu; another's says nothing of a ride there (AUTO30.md).
     const testing = this.autoThirty && needsDetection(this.settings.value.graphics, this.settings.value.detected, this.adapter, true);
-    this.backdropSpot = testing ? 'canyon' : nextBackdropSpot(this.backdropSpot);
+    // The break chosen last, whose sky and programs its ride needs too. Only the test of the graphics takes either spot, as it has since it was made.
+    const due = this.testDue;
+    const spot = testing ? 'canyon' : due ? nextBackdropSpot(this.backdropSpot) : this.surfChoice.spot;
+    // Nothing of the game is seen yet at the page's first: the ride is made ready first, and by itself.
+    const still = this.behind === 'still', first = this.backdropSpot === undefined && !testing;
+    this.backdropSpot = spot;
     this.root.classList.add('is-scene-pending');
     this.cover();
     this.clearEarlier();
-    void this.game.showBackdrop(this.backdropSpot).then((shown) => {
+    void (async () => {
+      if (first || (still && !due)) await this.prepareRide(true);
+      if (this.scene !== 'backdrop') return;
+      // A ride, a lesson, a room or the lab is on its way: the waves come if it doesn't.
+      if (first && !this.menuStands) {
+        this.scene = undefined;
+        return;
+      }
+      if (still && !due) return;
+      const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time);
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.
       if (!shown) return;
-      this.root.classList.remove('is-scene-pending');
+      if (!still) this.root.classList.remove('is-scene-pending');
       this.cover();
       // Another scene is on its way already, behind its own card (`startSession` fetches the walker first, a room its sea).
-      this.backdropReady = this.stack.base === 'menu' && this.loading.classList.contains('is-hidden');
+      this.backdropReady = this.menuStands;
       if (!this.backdropReady) return;
       this.warmup = 0;
       this.startBenchmarkIfNeeded();
-    });
+      this.cover();
+      this.prepareSoon();
+    })();
+  }
+
+  /** The menus are what the player sees, with no card over them. */
+  private get menuStands(): boolean {
+    return this.stack.base === 'menu' && this.loading.classList.contains('is-hidden');
+  }
+
+  /** The graphics are to be tested on the menu's waves. */
+  private get testDue(): boolean {
+    return needsDetection(this.settings.value.graphics, this.settings.value.detected, this.adapter, this.autoThirty);
+  }
+
+  /** The next ride's sea and sky; `whole`: its scene too, while nothing of the game is seen. */
+  private async prepareRide(whole: boolean): Promise<void> {
+    const { spot, conditions } = this.surfChoice;
+    // What fails here (a file of the sea not to be had) is asked for again by the ride itself, which can say so.
+    const ready = await this.game.prepareRide(spot, conditions, this.seed, whole ? this.settings.value.gameplay.defaultCamera : undefined).catch(() => false);
+    if (!ready || this.behind !== 'still' || this.testDue) return;
+    this.rested = true;
+    this.cover();
+  }
+
+  /** The next ride's sea, once the choice has rested a moment. Not during the test of the graphics: it times the menu's waves, which this would slow. */
+  private prepareSoon(): void {
+    clearTimeout(this.prepareTimer);
+    this.prepareTimer = setTimeout(() => {
+      if (this.host && this.scene === 'backdrop' && this.menuStands && !this.benchmark) void this.prepareRide(this.behind === 'still');
+    }, PREPARE_AFTER_MS);
   }
 
   /**
@@ -1543,6 +1619,8 @@ export class App {
 
   private take(result: Detection): void {
     this.benchmark = undefined;
+    this.cover();
+    this.prepareSoon();
     this.earlier = undefined;
     this.settings.setDetected(result);
     const { graphics } = this.settings.value;

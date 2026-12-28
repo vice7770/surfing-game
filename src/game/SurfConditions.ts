@@ -178,8 +178,6 @@ export const TIMES: Record<TimeOfDay, { sunHeight: number; sunDirection: number 
   midday: { sunHeight: 0.8, sunDirection: -15 },
   sunset: { sunHeight: 0.1, sunDirection: 110 },
 };
-/** The light behind the main menu. */
-export const BACKDROP_TIME: TimeOfDay = 'sunset';
 
 type WaterTier = { stage: 1 | 2; compute: 'auto' | 'cpu' };
 
@@ -221,9 +219,9 @@ function raisedWater(spot: SpotName, water: WaterTier): WaterTier {
   return { stage, compute: stage !== water.stage ? 'auto' : water.compute };
 }
 
-/** The menu's waves: the practice groundswell at mid tide in calm air. */
-export function backdropSettings(spot: SpotName, water: WaterTier): PhysicalSettings {
-  return physicalSettingsFor(spot, { swell: 'practice', tide: 'mid', wind: 'calm', time: BACKDROP_TIME }, water);
+/** The menu's waves: the practice groundswell at mid tide in calm air, in the light of `time`. */
+export function backdropSettings(spot: SpotName, water: WaterTier, time: TimeOfDay): PhysicalSettings {
+  return physicalSettingsFor(spot, { swell: 'practice', tide: 'mid', wind: 'calm', time }, water);
 }
 
 /** A spot for the menu's waves, never the one it showed last: with two of them, the other one. */
