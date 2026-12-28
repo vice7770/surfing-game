@@ -904,6 +904,36 @@ Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), wat
 
 So the turn was whole by the line of then (2 s to the game's fall), and the hop on the flat is what a player would notice next. What has been done against it stands above, under "What makes the landing stand".
 
+## What a player's hands get out of the surfer (28 December, order 32, step 1)
+
+Bench, kept pieces of the running sea, no table. `limits.ts` rides a grid of hands and takes the limits off; the rides are in `rides/limits/`, the changed copy of the surfer in `limits.patch`. The hands: R2 held in the trough with the stick to the wave; both let go; the stick thrown over with R2 pressed again.
+
+| Line | Clips | Quick hand, today: best (share of the window) | With the three changes |
+| --- | ---: | ---: | ---: |
+| A1 low turn begins, to leaving the bottom | 0.32 s | 0.47 (40 %) | 0.45 (54 %) |
+| A2 deepest crouch, to the longest legs | 0.50 s | 0.50 (53 %) | 0.50 (53 %) |
+| A3 nose from 20 to 45 up | 0.20 s | 0.19 (34 %) | 0.21 (28 %) |
+| A4 leaving the bottom, to the highest nose | 0.42 s | 0.42 (14 %) | 0.42 (18 %) |
+| A5 quickest rise of the body | 3.0 m/s | 3.0 (66 %) | 3.0 (91 %) |
+| A6 the feet's push on the way up | 1.45 | 1.41 (40 %) | 1.45 (71 %) |
+| A7 highest nose, to 45 below | 0.40 s | never | never (3 % with the third change alone) |
+| A8 the push in the 0.4 s after it | 0.39 | 0.40 (20 %) | 0.41 (23 %) |
+| A9 the whole move | 1.06 s | never | never (4 % with the third change alone) |
+| A10 turn back, to 120 degrees round | 1.01 s | 1.5 to 1.8 | 1.3 to 1.55 |
+| A11 low turn, best 0.8 s | 69 to 92 deg | 37 deg, 0.84 g | 74 deg, 1.69 g |
+
+A1 to A9: a window of 0.3 by 0.3 s in steps of 0.05 s round the best hand of each of the four kept pieces (245 hands). A10 and A11: one wave, `M4`, at 8 to 10 m/s.
+
+**The three changes:** (1) the most lean the balance allows 50 degrees in place of 38 to 45, twice the pace into it, the plan's cost of a missing lean doubled; (2) R2 let go at once: no `projectionCatch`, no waiting of the legs (`legPace`); (3) the capture point's fall counts only after 0.3 s.
+
+- **The way up was mostly the ordinary hand's.** A quick, well-timed hand gets A1 to A6 out of today's game. Usual hands (0.3 s) and keys (0.2 s) do as well as quick ones on the coarse grid, so it is the timing, not the pace.
+- **A5 at its quickest:** the deck gives 2.4 to 2.8 m/s, the legs take away 0.4 to 1.3, because the wall presses them together. No rule for the legs is missing there.
+- **The low turn is held by the lean's limit.** The body is 30 degrees over at 0.6 s but stops at 38 to 41, and the board reaches 34 only at 2.7 s. Its pull is about the tangent of the board's tilt. The deeper lean gives 48 degrees in 0.8 s, with the legs free 69 to 74. R2 has to go between 0.45 and 0.60 s; at 0.40 and sooner the surfer falls.
+- **The turn over the top is held by the fall test.** Of 271 rides that it ended, 52 still stood 1 s after the throw without it, with the feet's own force limits on. With the readings on the board (`axis body roll`) it was 109 of 238. This does not undo the finding of 27 December that `N-a2`'s fall was a real one.
+- **What it costs:** with R2 held on, change (1) throws the surfer at 2.4 s on `M4`, where today they ride on. From 10.5 m/s in the trough it throws them within 0.3 to 1 s on two of three waves (`B1`, `G2`). On `B1` the feet are at the sole's edge; on `G2` they aren't, and the cause isn't read.
+- **Not solved:** A7 and A9 came on two of the four pieces, in a few hundredths of a second, and change (1) takes most of that away again. 58 to 100 % of the rides at the wall fall, today as well.
+- **No use or worse:** `RAIL_RANGE`, `TURN_RADIUS`, the rail's bite, a throw of the hips of 100 to 200 N m, stronger hips. The shoulders ahead of the board help the low turn a little and the top not.
+
 ## The tools
 
 - `wholeRide.ts`: a ride, a wall, when a ride is whole, steering with full knowledge. `answers.ts`: the table, and riding with it. `tables.ts`: the door. `walk.ts`: carries a ride from wall to wall with its table. `search.ts`, `settle.ts`, `grow.ts`: looking for rides and making them safer by steering.

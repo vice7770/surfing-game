@@ -1,3 +1,7 @@
+The bench's own changes for `limits.ts` (never in the game's code). By hand besides, in `src/physics/waterPicture.ts`: `import { LIM } from './limits'`, and at the end of `plannedLeanLimit`:
+  const today = Math.min(deep, 38 + part(speed, 8.5, 10.5) * 7);
+  return (LIM.cap > 0 ? LIM.cap + (today - LIM.cap) * (LIM.capTill > 0 ? part(speed, LIM.capTill, LIM.capTill + 1.5) : 0) : today) / DEG;
+
 --- a/src/physics/AttachedRider.ts
 +++ b/src/physics/AttachedRider.ts
 @@ -20,6 +20,7 @@
@@ -161,7 +165,7 @@
 +  /** How fast the lean asked goes (LEAN_IN_RATE and `leanIn`), how far the stick asks for (RAIL_RANGE), the least radius (`askRadius`). */ pace: 1, rail: 1, radius: 1, /** A board under planing speed still leans as asked (`askCap`'s form). */ ungate: 0,
 +  /** The upper body thrown by the stick: N m on the hip across for `throwFor` s from the stick's leaving the middle or changing sides (`hipLead`'s form), and how fast the stick has to go for it, 1/s. */ throw: 0, throwFor: 0.15, from: 0,
 +  /** The shoulders asked ahead of the board while the stick is out, share of TWIST_BODY_RANGE. */ twist: 0,
-+  /** The most lean the balance goes for, deg, in place of `plannedLeanLimit` (0: as it is); the plan's costs: of the lean's error and of the two commands (`PLAN_LEAN`, `PLAN_COMMAND_SCALE`), as factors. */ cap: 0, planLean: 1, planCommand: 1,
++  /** The most lean the balance goes for, deg, in place of `plannedLeanLimit` (0: as it is); the plan's costs: of the lean's error and of the two commands (`PLAN_LEAN`, `PLAN_COMMAND_SCALE`), as factors. */ cap: 0, /** The speed through the water up to which it holds, m/s; from 1.5 m/s more on the game's own (0: at every speed). */ capTill: 0, planLean: 1, planCommand: 1,
 +  /** The fall test of the capture point (0: none; the body then falls until its posture is lost): only to see what the muscles could still do. */ fall: 1, /** It counts only once it has stood for so many seconds. */ fallWait: 0,
 +  /** The feet: the ankle's rest range, its lag, and where the rail's bite takes it away. */ feet: 1, bite: 1,
 +  /** The hips' strength across and round. */ hips: 1, hipsRound: 1,

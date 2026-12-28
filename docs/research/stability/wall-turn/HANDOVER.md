@@ -2,6 +2,12 @@
 
 **The state of 27 December.** The owner's word of that day: the snap must follow real physics, be explosive, and come from the player's back foot at the right moment at the top. The work goes on, on the bench only. The section on order 24 below stands as it was written on 26 December.
 
+## Order 32: what a player's hands get out of the surfer (28 December, running)
+
+Step 1 is ridden; its table went to the coordinator for the gate on 28 December (12:46 UTC is the time of this note) and is in the README under the same name. **Nothing in the game's code has changed.** Step 2 waits for the answer: which of the three changes to build, whether the fall test may wait, and the gate by the hand's pace. Then: one switch, off by default, branch `claude/real-turns` from main 892260b2b, off the same to the last digit.
+Tools: `limits.ts` (rides), `limits.py` (one grid), `limits-merge.py` (the same hands over the waves), `limits-low.py` and `limits-back.py` (low turn and turn back; both need rides with ROWS=1), `limits.patch` (the bench's surfer).
+Open before building: a speed gate for the pace of the lean too, and why `G2` falls at 0.28 s.
+
 ## Order 26: what physics the snap follows (27 December, over)
 
 - Read against the clips the older snaps lacked the push out of the bottom: `r2` 1.31 body weights through the curve, the clips 1.59. The legs couldn't give it, because the game's rule for Compress let go (`projectionCatch`) catches them. Without that rule on the wall (`free` in a job, bench only) two turns land that keep the push, but too low on the wall.
