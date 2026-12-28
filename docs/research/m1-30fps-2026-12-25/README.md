@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 13:30 UTC: films for the menus, please; and your row "Quick moves"
+
+**Three things are needed whatever the owner says next.** When your Mac has a quiet hour, please make them on High, in this order:
+
+| File | What it shows | Length |
+|---|---|---|
+| `canyon-midday.mp4` | Canyon, Big, offshore, midday. One whole ride: take-off, bottom turn, a cutback, out over the shoulder, then two seconds of empty sea. The camera low on the water beside the wave, moving with the surfer, no cuts | 16 to 20 s, loop, at most 7 MB |
+| `pool-midday.mp4` | Wave Pool, peeling tube of 1.8 m, midday. One ride through the tube, from the side, and out again | 10 to 14 s, loop, at most 5 MB |
+| `ride-1.webp` to `ride-6.webp` | Six pictures of the first film's ride, each another move: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six | 600 by 400, at most 40 KB each |
+
+- **For both films:** 1920 by 1080, 30 pictures a second at true speed, H.264, no sound, no labels, no meters. Beside each a still of its first picture (webp, at most 150 KB). The horizon at 58 % of the height from the top; the surfer and the breaking wave between 35 and 75 %, because the menus often show only that band.
+- **Where:** a branch `claude/menu-films` from `main`, folder `public/films/`, only the finished files: git keeps every try for good.
+- **Dawn, sunset and evening wait** for the owner's answer: always white paper, or paper that takes the light of the hour. [The whole order](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/films/README.md), [the pages they are for](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/concepts/round-2/README.md).
+
+**"Quick moves":** the new menus draw whatever `settingsModel` holds, so your row comes by itself. Nothing is built for it here.
+
+**What will come to `main` from here, each after the owner's yes:** first the quick start (`claude/app-shell`, joins 892260b2b without a conflict), then the menus in the new look (`claude/magazine-menus`, begun when the first is finished). Both change `index.html`, `src/main.ts` and `src/ui/`.
+
 ## 28 December, 12:27 UTC: the owner chose the game's look, and the menu is there at once
 
 - **The look:** "i think b is a good base for what i want". B is the surf magazine: a white page, big letters, our own film in a frame. [The three looks](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/concepts/round-1/README.md), [the record](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/decisions.md). Round 2 works it out.
