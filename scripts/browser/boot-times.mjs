@@ -59,7 +59,7 @@ try {
     const kept = JSON.stringify({ spot: flags.place, conditions: { swell: 'practice', tide: 'mid', wind: 'calm', time: 'midday' } });
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `Math.random = () => ${place.chance}; localStorage.setItem('breakline.surf.v1', ${JSON.stringify(kept)});` });
   }
-  await page.send('Page.navigate', { url: ORIGIN });
+  await page.send('Page.navigate', { url: magazine ? `${ORIGIN}?menuLook=magazine` : ORIGIN });
   await sleep(300);
   await page.waitFor(`performance.getEntriesByName('first-contentful-paint').length > 0`, 15000);
   const first = (await page.eval(`performance.getEntriesByName('first-contentful-paint')[0].startTime`)) / 1000;

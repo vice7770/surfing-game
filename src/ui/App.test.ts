@@ -856,6 +856,23 @@ describe('the menu and loading card', () => {
     expect(press('Create room').disabled).toBe(true);
   });
 
+  it('keeps the menu\'s page while a room answers, and gives the ride in a room its old pause', async () => {
+    const { app, root } = magazinePages();
+    let answer!: (outcome: string) => void;
+    Object.assign(app, { welcomed: () => new Promise((resolve) => { answer = resolve; }) });
+    app.go('multiplayer');
+    const joined = app['joinOnce']({ join: 'ABCD2345' }, 'Ana');
+    await vi.waitFor(() => expect(app['online']).toBeDefined());
+    app['show']();
+    expect([root.classList.contains('bl-app'), root.dataset.blPage]).toEqual([true, 'multiplayer']);
+    app['stack'].reset('ride');
+    Object.assign(app, { render: () => [] });
+    app.go('pause');
+    expect([root.classList.contains('bl-app'), root.classList.contains('is-beside')]).toEqual([false, false]);
+    answer('full');
+    await joined;
+  });
+
   it('waits for the game before creating and returns a refusal beside the code', async () => {
     const { app, ui, root, press, keyed, write } = magazinePages();
     const welcomed = vi.fn(async () => 'full');

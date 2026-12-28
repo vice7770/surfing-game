@@ -650,7 +650,8 @@ export class SurfGame implements GameHost {
     this.schoolActive = options.school === true;
     // Any new scene ends a test wave session; `startTestWave` begins the next one.
     this.testWaveRun = undefined;
-    this.seed = seed;
+    // Nobody has seen a rehearsal: the Wave Lab and the menu's waves go on with the sea shown last.
+    if (!options.rehearsal) this.seed = seed;
     this.physicalSettings = { ...settings };
     this.water.mesh.visible = true;
     this.physicalMode.setVisible(true);

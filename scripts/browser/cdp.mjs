@@ -8,6 +8,17 @@ import { join } from 'node:path';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The address a tool opens, with the menus it knows how to press: the ones from before the magazine, unless it names a look itself (docs/magazine-menus/README.md).
+ * A build that has no such word gets none: it would drop its own switches for it.
+ */
+async function withMenus(url) {
+  if (!/^https?:/.test(url) || /[?&]menuLook=/.test(url)) return url;
+  const [page, ...hash] = url.split('#');
+  const knows = await fetch(page).then((answer) => answer.text()).then((text) => text.includes('menuLook='), () => false);
+  return knows ? [`${page}${page.includes('?') ? '&' : '?'}menuLook=today`, ...hash].join('#') : url;
+}
+
 /** Launch Chrome as an app window on a fresh profile, with the page kept running when covered. */
 export async function launch({ url, width = 1280, height = 720, port = 9333, args = [] }) {
   const profile = mkdtempSync(join(tmpdir(), 'breakline-chrome-'));
@@ -20,7 +31,7 @@ export async function launch({ url, width = 1280, height = 720, port = 9333, arg
     '--autoplay-policy=no-user-gesture-required',
     '--auto-accept-this-tab-capture',
     `--window-size=${width},${height + 40}`, '--window-position=60,60',
-    `--app=${url}`,
+    `--app=${await withMenus(url)}`,
     ...args,
   ], { stdio: 'ignore' });
   let target;
@@ -81,7 +92,8 @@ export class Page {
     });
   }
 
-  send(method, params = {}) {
+  async send(method, params = {}) {
+    if (method === 'Page.navigate') params = { ...params, url: await withMenus(params.url) };
     const id = ++this.id;
     this.socket.send(JSON.stringify({ id, method, params }));
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, method }));

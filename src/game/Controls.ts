@@ -64,6 +64,8 @@ const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
  */
 export class Controls {
   private readonly held = new Set<string>();
+  /** The keys that are down, whoever listens: a restart at the pool finds them behind the loading card too. */
+  private readonly down = new Set<string>();
   private readonly lineupKeys = new Set<string>();
   private readonly lineupHeld = new Map<string, { buttons: boolean[]; axes: number[] }>();
   private padHeld = new Set<Action>();
@@ -128,11 +130,15 @@ export class Controls {
     target.addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
     target.addEventListener('keyup', (event) => {
       const { code } = event as KeyboardEvent;
+      this.down.delete(code);
       this.held.delete(code);
       this.footInputs.delete(code);
       this.lineupKeys.delete(code);
     });
-    target.addEventListener('blur', () => this.release());
+    target.addEventListener('blur', () => {
+      this.down.clear();
+      this.release();
+    });
     const page = environment.document ?? globalThis.document;
     if (page) {
       this.bindTouchButton(page, 'touch-paddle', (held) => { this.touchPaddle = held; });
@@ -327,7 +333,7 @@ export class Controls {
 
   /** A solo pool restart discards the previous ride's inputs, even while the player is still holding them. */
   resetPoolLineup(): void {
-    for (const code of this.held) this.lineupKeys.add(code);
+    for (const code of this.down) this.lineupKeys.add(code);
     this.release();
     this.compressStale = false;
     for (const ramp of Object.values(this.ramps)) ramp.reset();
@@ -422,6 +428,7 @@ export class Controls {
     // A form control keeps its own keys, except the pause key, so Esc always pauses the Wave Lab.
     if (tag && EDITABLE.has(tag) && !this.bindings().keyboard.pause.includes(event.code)) return;
     this.lastDevice = 'keyboard';
+    this.down.add(event.code);
     if (!this.active) return;
     this.takeFootInputs(new Set([event.code]));
     const actions = heldActions(new Set([event.code]), [], this.bindings(), this.footInputs);

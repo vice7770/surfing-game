@@ -39,6 +39,20 @@ describe('Peeling tube controls', () => {
     expect(controls.rideRequest(1 / 60, false)).toMatchObject({ paddle: true, popUp: true, sprint: false });
   });
 
+  it('ignores the keys held through the loading card of a restart until each is let go', () => {
+    const { controls, key } = setup();
+    key('keydown', 'KeyD');
+    controls.enabled = false;
+    key('keydown', 'KeyS');
+    controls.resetPoolLineup();
+    controls.enabled = true;
+    for (const code of ['KeyD', 'KeyS']) key('keydown', code, true);
+    expect(controls.rideRequest(0.3, false)).toMatchObject({ steer: 0, duckDive: 0 });
+    key('keyup', 'KeyD');
+    key('keydown', 'KeyD');
+    expect(controls.rideRequest(0.3, false)).toMatchObject({ steer: 1, duckDive: 0 });
+  });
+
   it('ignores a held DualSense turn, camera and trigger until each is released or reversed', () => {
     const { controls, setPads, target } = setup();
     setPads([{ ...pad([7, 0, 15, 13]), kind: 'dualsense', axes: [1, 0, -1, 1] }]);
