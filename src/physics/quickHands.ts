@@ -43,6 +43,8 @@ export class HandPace {
   /** Where the hand started from: the last place it stood still or turned round. */
   private from = 0;
   private way = 0;
+  /** `least`: the axis's other end, −1 of a stick, 0 of a trigger. */
+  constructor(private readonly least: -1 | 0) {}
 
   read(now: number): number {
     const { was } = this;
@@ -54,7 +56,7 @@ export class HandPace {
     const four = (now - was[4]) / (4 * TICK);
     if (three * four <= 0) return 0;
     const pace = Math.abs(three) < Math.abs(four) ? three : four;
-    return pace / Math.max(1, Math.abs(Math.sign(pace) - this.from));
+    return pace / Math.max(1, Math.abs((pace > 0 ? 1 : this.least) - this.from));
   }
 
   clear(): void {
@@ -85,8 +87,12 @@ export class QuickHands {
   lean = 0;
   /** How free the legs' rise is now, 0 to 1. */
   legs = 0;
-  private readonly stick = new HandPace();
-  private readonly trigger = new HandPace();
+  /** How long the deep lean holds in full, s (`QUICK_FOR`; the bench tries others). */
+  lasts = QUICK_FOR;
+  /** The bench: the legs are free only with the stick out. */
+  stickToo = false;
+  private readonly stick = new HandPace(-1);
+  private readonly trigger = new HandPace(0);
   /** Since the hands were last read, s. */
   private since = TICK;
   /** The side of the quick move under way (0: none), how quick its hand was, and how long ago it was, s. */
@@ -113,15 +119,15 @@ export class QuickHands {
     if (side !== this.side) this.side = 0;
     const asked = side !== 0 && stick * side > 0 ? of(stick) : 0;
     if (asked > 0) {
-      if (this.side === 0 || this.clock > QUICK_FOR + QUICK_FADES) { this.side = side; this.quick = asked; this.clock = 0; } else this.quick = Math.max(this.quick, asked);
+      if (this.side === 0 || this.clock > this.lasts + QUICK_FADES) { this.side = side; this.quick = asked; this.clock = 0; } else this.quick = Math.max(this.quick, asked);
     }
-    const full = this.side !== 0 && this.clock <= QUICK_FOR + 1e-9 ? this.quick : 0;
+    const full = this.side !== 0 && this.clock <= this.lasts + 1e-9 ? this.quick : 0;
     if (full >= this.lean) { this.lean = full; this.fades = (full * TICK) / QUICK_FADES; } else this.lean = Math.max(full, this.lean - this.fades);
     if (this.lean < 1e-9) this.lean = 0;
 
     // Compress let go. The rise is free until the legs are up, or until it is pressed again.
     this.freed += TICK;
-    const loose = trigger < 0 ? of(trigger) : 0;
+    const loose = trigger < 0 && (now.out || !this.stickToo) ? of(trigger) : 0;
     if (loose > 0) {
       if (this.legs === 0) this.freed = 0;
       this.legs = Math.max(this.legs, loose);
