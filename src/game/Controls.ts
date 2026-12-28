@@ -64,7 +64,7 @@ const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
  */
 export class Controls {
   private readonly held = new Set<string>();
-  /** The keys that are down, whoever listens: a restart at the pool finds them behind the loading card too. */
+  /** The keys pressed in the ride and not let go since: a restart at the pool finds them after the loading card has let go of `held`. */
   private readonly down = new Set<string>();
   private readonly lineupKeys = new Set<string>();
   private readonly lineupHeld = new Map<string, { buttons: boolean[]; axes: number[] }>();
@@ -428,8 +428,8 @@ export class Controls {
     // A form control keeps its own keys, except the pause key, so Esc always pauses the Wave Lab.
     if (tag && EDITABLE.has(tag) && !this.bindings().keyboard.pause.includes(event.code)) return;
     this.lastDevice = 'keyboard';
-    this.down.add(event.code);
     if (!this.active) return;
+    this.down.add(event.code);
     this.takeFootInputs(new Set([event.code]));
     const actions = heldActions(new Set([event.code]), [], this.bindings(), this.footInputs);
     if (actions.size > 0 || event.code === 'Space') event.preventDefault();

@@ -6,6 +6,8 @@ dist-server
 .superpowers
 recordings
 docs
+# The type check of `npm run build` takes in one test that reads these.
+!docs/research/stability/recorded-sea
 server/bots
 scripts/assets/.cache
 scripts/assets/.build

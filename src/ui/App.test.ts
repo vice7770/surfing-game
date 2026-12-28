@@ -1167,6 +1167,14 @@ describe('the menu and loading card', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it('keeps the light set in the Wave Lab when the graphics are lost', () => {
+    const { app, canvas } = page();
+    app['scene'] = 'wavelab';
+    app['labDraft'] = { ...app['labStore'].value, sunHeight: 0.35 };
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect([app['labStore'].value.sunHeight, app['labDraft']]).toEqual([0.35, undefined]);
+  });
+
   it.each(['ride', 'beach', 'lesson', 'lab', 'room'])('clears a failed %s start', async (scene) => {
     const { app, hidden, close } = page();
     vi.spyOn(console, 'warn').mockImplementation(() => {});

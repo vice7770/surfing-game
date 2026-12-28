@@ -18,7 +18,9 @@ for (const entry of fs.readdirSync(folder, { recursive: true, withFileTypes: tru
     // A changed file may no longer pack well.
     fs.rmSync(file + suffix, { force: true });
     if (packed.length > data.length * 0.85) continue;
-    fs.writeFileSync(file + suffix, packed);
+    // Half a copy, from a full disk or a stopped run, must never carry the name that the server looks for.
+    fs.writeFileSync(`${file}${suffix}.tmp`, packed);
+    fs.renameSync(`${file}${suffix}.tmp`, file + suffix);
     count++;
     bytes += packed.length;
   }

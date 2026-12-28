@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
@@ -22,4 +23,13 @@ it('packs twice and keeps only copies saving at least 15%', ({ onTestFinished })
     expect(gunzipSync(fs.readFileSync(file + '.gz'))).toEqual(data);
     expect(brotliDecompressSync(fs.readFileSync(file + '.br'))).toEqual(data);
   }
+});
+
+it('never leaves half a copy under a name that the server looks for', ({ onTestFinished }) => {
+  const root = fs.mkdtempSync(join(import.meta.dirname, 'pack-'));
+  onTestFinished(() => fs.rmSync(root, { recursive: true }));
+  fs.writeFileSync(join(root, 'wave.txt'), randomBytes(32768).toString('hex'));
+  // The shell lets no file grow past a few kilobytes, as a full disk would.
+  expect(() => execFileSync('sh', ['-c', 'ulimit -f 8; "$0" scripts/pack-files.mjs "$1"', process.execPath, root], { stdio: 'ignore' })).toThrow();
+  expect(fs.readdirSync(root).filter((name) => /\.(br|gz)$/.test(name))).toEqual([]);
 });
