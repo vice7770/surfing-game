@@ -41,4 +41,4 @@ On Medium twice as many rides meet the wall from the nearer start, and almost no
 
 ## Waiting there
 
-In the running game, Big, the surfer left alone for about two minutes: they drift towards the reef at 0.2 to 0.25 m/s, from z −195 to −165, as they do from today's start (−225 to −188). No wave throws them and no white water reaches them in that time.
+In the running game, Big, the surfer left alone for about two minutes: they drift towards the reef at 0.2 to 0.25 m/s, from z −195 to −165, as they do from today's start (−225 to −188). No wave throws them and no white water reaches them in that time. On Medium the same, over a little more than two minutes: from the nearer start the surfer stays between z −168 and −177, from today's between −184 and −200, and nobody is thrown.
