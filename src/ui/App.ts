@@ -248,6 +248,8 @@ export class App {
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
   private readonly film: MenuFilm;
+  /** The first ride has been made ready, as far as its files had come. */
+  private prepared = false;
   /** A still behind the menus: the game has made the first ride ready and rests, so the film may be fetched. */
   private rested = false;
   /** The running sea's measured surf, for the pause card (the wave-sizes spec). */
@@ -418,8 +420,16 @@ export class App {
     const [words, again] = this.line.children as unknown as [HTMLElement, HTMLButtonElement];
     words.textContent = this.way.words;
     again.hidden = !this.way.offersAgain;
-    if (this.way.state === 'ready') this.line.remove();
+    if (this.way.state === 'ready') {
+      this.line.remove();
+      this.fetchSounds();
+    }
     wake(this.ui, this.way.state === 'ready');
+  }
+
+  /** The sounds' recordings, once the line is free for them: the ride's files are there, and its scene has been made. */
+  private fetchSounds(): void {
+    if (this.way.state === 'ready' && this.prepared) this.sound.fetchRecordings();
   }
 
   /** The game as soon as it is there, or none when it can't come. */
@@ -687,6 +697,7 @@ export class App {
       // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
       this.root.classList.remove('is-scene-pending');
       this.cover();
+      this.sound.fetchRecordings();
     } else if (this.scene !== 'backdrop' && !this.starting) this.openBackdrop();
   }
 
@@ -702,9 +713,13 @@ export class App {
       const card = this.surferCard(this.surfChoice.conditions.time);
       return [createSurfScreen(this.surfChoice, {
         change: (choice) => {
+          // A press on the card that is chosen already changes nothing.
+          const other = JSON.stringify(choice) !== JSON.stringify(this.surfChoice);
           this.surfChoice = choice;
-          keepChoice(choice, localStore());
-          this.prepareSoon();
+          if (other) {
+            keepChoice(choice, localStore());
+            this.prepareSoon();
+          }
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
@@ -1537,6 +1552,8 @@ export class App {
         this.scene = undefined;
         return;
       }
+      this.prepared = true;
+      this.fetchSounds();
       if (still && !due) return;
       const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time);
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.

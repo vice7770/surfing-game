@@ -57,6 +57,18 @@ describe('the sea of the next ride, made in the menus', () => {
     expect(seas.map(({ gone }) => gone)).toEqual([false, false]);
   });
 
+  it('is there for everybody who asked for it, while it was made and after', async () => {
+    const { seas, make } = yard(), ahead = new SeaAhead();
+    const asked = [ahead.prepare(pool, 1, maker, make)];
+    await turn();
+    asked.push(ahead.prepare(pool, 1, maker, make));
+    await turn();
+    seas[0].up();
+    expect(await Promise.all(asked)).toEqual([true, true]);
+    expect(await ahead.prepare(pool, 1, maker, make)).toBe(true);
+    expect(seas).toHaveLength(1);
+  });
+
   it('is let go when another is asked for, by the menus or by a ride; the menu’s own waves leave it', async () => {
     const { seas, make } = yard(), ahead = new SeaAhead();
     const first = ahead.prepare(pool, 1, maker, make);

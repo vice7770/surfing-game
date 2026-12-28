@@ -102,7 +102,7 @@ describe("the menu's waves before a test (`?autoThirty=on`)", () => {
     const starts: { spot: string; detected?: Detection }[] = [];
     const app = Object.create(App.prototype) as Record<string, unknown>;
     Object.assign(app, {
-      autoThirty, settings, adapter: 'M1', root: { classList: { add() {}, remove() {}, contains: () => true } }, loading: { classList: { contains: () => true } }, stack: { base: 'menu' }, surfChoice: { spot: 'pool', conditions: { time: 'midday' } }, prepareSoon() {}, behind: 'live', film: { show() {} },
+      autoThirty, settings, adapter: 'M1', root: { classList: { add() {}, remove() {}, contains: () => true } }, loading: { classList: { contains: () => true } }, stack: { base: 'menu' }, surfChoice: { spot: 'pool', conditions: { time: 'midday' } }, prepareSoon() {}, way: { state: 'coming' }, behind: 'live', film: { show() {} },
       host: { setCovered() {}, prepareRide: () => new Promise(() => {}), showBackdrop: (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return new Promise(() => {}); } },
     });
     // Not the page's first waves: those wait for the ride's own sea (below).
@@ -134,7 +134,7 @@ describe('behind the menus', () => {
   const settled = () => new Promise((next) => setTimeout(next));
   const page = (behind: 'live' | 'still', tested = true) => {
     const done: string[] = [], classes = new Set<string>(), rides: ((ready: boolean) => void)[] = [];
-    let card = false, covered = false;
+    let card = false, covered = false, sounds = 0;
     const settings = new SettingsStore(undefined, defaultSettings());
     if (tested) settings.setDetected({ preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
     const film = { src: '', dataset: { src: '/film.webm' } as DOMStringMap, play: async () => { done.push('film'); }, pause: () => { done.push('film rests'); } };
@@ -142,7 +142,7 @@ describe('behind the menus', () => {
     Object.assign(app, {
       behind, film: new MenuFilm(film), rested: false, settings, adapter: 'M1', stack: { base: 'menu', current: 'menu', stack: [] },
       root: { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name), contains: (name: string) => classes.has(name) } },
-      loading: { classList: { contains: () => !card } }, surfChoice: { spot: 'canyon', conditions }, seed: 7, prepareSoon() { done.push('soon'); },
+      loading: { classList: { contains: () => !card } }, surfChoice: { spot: 'canyon', conditions }, seed: 7, prepareSoon() { done.push('soon'); }, way: { state: 'ready' }, sound: { fetchRecordings: () => { sounds += 1; } },
       host: {
         lab: { input: {} }, setPaused() {}, setCovered: (is: boolean) => { covered = is; },
         prepareRide: (...ride: unknown[]) => { done.push(`ride ${JSON.stringify(ride)}`); return new Promise<boolean>((resolve) => rides.push(resolve)); },
@@ -151,16 +151,16 @@ describe('behind the menus', () => {
     });
     app.openBackdrop();
     return {
-      app, done, card: (shown: boolean) => { card = shown; }, get covered() { return covered; }, get picture() { return classes.has('is-scene-pending'); },
+      app, done, card: (shown: boolean) => { card = shown; }, get covered() { return covered; }, get sounds() { return sounds; }, get picture() { return classes.has('is-scene-pending'); },
       ready: async () => { rides.shift()!(true); await settled(); },
     };
   };
 
   it("the next ride is made ready first, all of it, and then the menu's waves come, at that break and in its light", async () => {
     const menu = page('live');
-    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE], true, true]);
+    expect([menu.done, menu.covered, menu.picture, menu.sounds]).toEqual([[WHOLE], true, true, 0]);
     await menu.ready();
-    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE, WAVES, 'soon'], false, false]);
+    expect([menu.done, menu.covered, menu.picture, menu.sounds]).toEqual([[WHOLE, WAVES, 'soon'], false, false, 1]);
     // Over the waves only its sea: the picture is theirs.
     void menu.app.prepareRide(false);
     expect(menu.done.at(-1)).toBe(RIDE);
@@ -173,6 +173,8 @@ describe('behind the menus', () => {
       await menu.ready();
       expect(menu.done).toEqual([WHOLE]);
       expect(menu.app.scene).toBeUndefined();
+      // The line is still the ride's: the sounds wait until it has begun.
+      expect(menu.sounds).toBe(0);
     }
   });
 

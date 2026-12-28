@@ -29,7 +29,7 @@ export class SeaAhead {
   private turn = 0;
 
   /**
-   * Makes the sea of these settings, or finds it made; resolves once it stands, true, or once another was asked for or it failed, false.
+   * Makes the sea of these settings, or finds it made; resolves once it stands here, true, or once it was taken, let go or failed, false.
    * `maker` names what `make` gives a surf zone besides its config (the stance, for one).
    */
   async prepare(settings: PhysicalSettings, seed: number, maker: unknown, make: SurfZoneHostFactory, gpuTier?: () => Promise<boolean>): Promise<boolean> {
@@ -54,7 +54,7 @@ export class SeaAhead {
       if (this.made?.host === host) this.drop();
       return false;
     }
-    return turn === this.turn;
+    return this.made?.host === host;
   }
 
   /** `make`, but for the sea that stands ready, or is on its way: that one is handed over. Any other sea lets it go, unless it is to be kept (the menu's own waves). */

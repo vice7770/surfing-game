@@ -1,5 +1,5 @@
 // Walks every way into the game in a browser without a window, and says which held. Dev only; the dist needs the files of public/.
-//   node scripts/browser/start-check.mjs <dist> [--only=<words of a check>] [--shots=<folder>] [--port=9482]
+//   node scripts/browser/start-check.mjs <dist> [--only=<words of a check>] [--shots=<folder>] [--phone] [--port=9482]
 // Each check opens the page anew. An error in the browser's console counts as a failure too, but where the check itself takes something away.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const calm = { gone: () => false, down: () => false, hold: () => undefined };
 let host = { ...calm };
 const { origin, close } = await serveDist(argv.find((a) => !a.startsWith('--')), { gone: (path) => host.gone(path), down: () => host.down(), hold: (path) => host.hold(path) });
 const ENGINE = /\/main-[^/]*\.js$/, FIRST = /\/index-[^/]*\.js$/;
-const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flags.port ?? 9482), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+const page = await launch({ url: `${origin}build.json`, width: flags.phone ? 390 : 1440, height: flags.phone ? 844 : 810, port: Number(flags.port ?? 9482), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
 let errors = [];
 page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push(e.exception?.description ?? e.text));
 page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error') errors.push(args.map((a) => a.value ?? a.description).join(' ')); });

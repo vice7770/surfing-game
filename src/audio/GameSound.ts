@@ -23,6 +23,9 @@ const SILENCE: SoundTargets = soundTargets({
 export class GameSound {
   private engine?: AudioEngine;
   private state: AudioState;
+  /** The recordings may be fetched (`fetchRecordings`), and have been asked for. */
+  private wanted = false;
+  private asked = false;
   private readonly gesture = () => this.dispatch({ type: 'gesture' });
   /** Gathers landings and strokes across frames into crashes and splashes. */
   private readonly shaper = new OneShotShaper();
@@ -89,6 +92,18 @@ export class GameSound {
     if (!this.engine) return;
     this.engine.setVolumes(settings.audio);
     this.engine.setMono(settings.accessibility.monoAudio);
+    this.askRecordings();
+  }
+
+  /** The recordings may come now: the first ride is ready, or has begun. Until each has come, its synthesised sound plays. */
+  fetchRecordings(): void {
+    this.wanted = true;
+    this.askRecordings();
+  }
+
+  private askRecordings(): void {
+    if (!this.wanted || !this.engine || this.asked) return;
+    this.asked = true;
     void fetch('assets/audio/sounds.json')
       .then((response) => (response.ok ? response.json() : { sounds: {} }))
       .then((raw) => this.engine?.useManifest(parseManifest(raw)))
