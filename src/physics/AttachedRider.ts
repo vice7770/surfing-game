@@ -9,6 +9,7 @@ import { WATER } from './hullForces';
 import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
+import { LATE_FALL, QuickHands } from './quickHands';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPressForce, frontPumpProfile, frontPumpRoom, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
@@ -2388,6 +2389,13 @@ export interface AttachedRiderOptions {
    */
   leanIn?: 'quick';
   /**
+   * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the stick pushed out in 0.15 s or quicker and the balance goes for up to 50 degrees of lean, twice as fast, for 0.8 s;
+   * Compress let go as quickly and the legs come up as fast as they can. A hand of 0.30 s or slower rides as without the switch, straight between (`QuickHands`). `late`: and the balance is lost only once the body's fall has
+   * been past the feet for 0.3 s (LATE_FALL), whatever the hands do. Only once he has stood for 0.8 s and not in Snap; only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for
+   * online rooms; the new rider only.
+   */
+  quickHands?: 'on' | 'late';
+  /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
    * It waits from the stand until the stick was out or the board did 6 m/s: a board still coming up to speed has not slowed.
@@ -3053,6 +3061,12 @@ export class AttachedRider {
   private readonly comesUp: boolean;
   /** The legs' rest on the last substep, m, for the quicker lean (`leanIn: 'quick'`, with a planned balance); without it, undefined. */
   private readonly leanIn?: { rest: number };
+  /** `quickHands`: how quick the player's hands are and what they ask for now; undefined on a ride built without it. */
+  private readonly quickHands?: QuickHands;
+  /** The same: what the settings say (`setQuickHands`); what holds now at the board's speed, 0 to 1; and for how long the body's fall has been past the feet, s. */
+  private quickSaid: 'off' | 'on' | 'late' = 'off';
+  private quickLean = 0;
+  private beyond = 0;
   /** The press of the back foot (`backFoot: 'press'`, with `comeUp` and a planned balance); without it, undefined. */
   readonly press?: BackFootPress;
   /** The button of the back foot is down on this step; the session sets it. */
@@ -3783,6 +3797,7 @@ export class AttachedRider {
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
+    if (planned && (options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -4398,6 +4413,9 @@ export class AttachedRider {
     this.leg.rate = 0;
     this.leg.rest = 0;
     this.restRate = 0;
+    this.quickHands?.clear();
+    this.quickLean = 0;
+    this.beyond = 0;
     this.extending = false;
     this.tall = 0;
     this.tallReached = false;
@@ -4966,6 +4984,12 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
+    if (this.quickSaid !== 'off') {
+      this.quickHands!.step(dt, {
+        steer: this.steer, out: Math.abs(this.steer) > STEER_DEADBAND, compress: this.compress, foot: this.footDown, rises: this.restRate > 0,
+        able: this.phase === 'standing' && this.freeBody && this.snap <= 0 && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY),
+      });
+    }
     this.markParts();
     this.lastLipImpulse.set(0, 0, 0);
     this.reaction.fill(0);
@@ -5377,6 +5401,11 @@ export class AttachedRider {
         const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
         if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, (-this.leg.rest - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced);
       }
+      // `quickHands`: after a quick push of the stick up to twice as fast again, on the way out alone. Off, or after a slow one, `quickLean` is 0 and nothing is touched.
+      if (this.quickHands) {
+        this.quickLean = this.quickHands.leanAt(speed);
+        if (this.quickLean > 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace *= 1 + this.quickLean;
+      }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
@@ -5718,7 +5747,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -6829,6 +6858,15 @@ export class AttachedRider {
     tb.coupled = false;
   }
 
+  /** The row "Quick moves" in the settings: `quickHands`'s two values, or without. To be called between rides; nothing on a ride built without it. */
+  setQuickHands(said: 'off' | 'on' | 'late'): void {
+    if (!this.quickHands) return;
+    this.quickSaid = said;
+    this.quickHands.clear();
+    this.quickLean = 0;
+    this.beyond = 0;
+  }
+
   /** The slow-board row in the settings: `slowBoard: 'square'` on, or today's balance. To be called between rides; nothing on a ride built without it. */
   setSlowBoard(on: boolean): void {
     if (this.slowBoardBuilt) this.waterBalance!.squares = on;
@@ -7119,6 +7157,8 @@ export class AttachedRider {
         speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
       }
     }
+    // `quickHands`: Compress let go quickly, the legs come up as fast as they can (MAX_LEG_SPEED) and wait neither for the spring nor for the feet.
+    if (this.quickHands && !down && !fpPress && this.quickHands.legs > 0 && snap === 0) speedLimit += this.quickHands.legs * (Math.max(speedLimit, MAX_LEG_SPEED) - speedLimit);
     const acceleration = fpPress
       ? Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
@@ -8239,9 +8279,17 @@ export class AttachedRider {
     // Pushed too far off the posture, swayed past recovery, or airborne too long: the rider lets go of the board.
     // Step 3.6z (Part A): `fallTest` names which test it was, for the probes; nothing reads it.
     if (this.flightTime > MAX_FLIGHT) { this.fallTest = 'flight'; this.separate('lost board'); }
-    else if (free && this.human.fallen) { this.fallTest = 'capture'; this.separate(this.limit === 'slip' ? 'foot slip' : 'balance'); }
+    else if (free && this.fallCounts(h)) { this.fallTest = 'capture'; this.separate(this.limit === 'slip' ? 'foot slip' : 'balance'); }
     else if (this.upright && Math.hypot(this.sway.x, this.sway.z) > RECOVERABLE_ERROR) { this.fallTest = 'sway'; this.separate('balance'); }
     else if (this.postureError > RECOVERABLE_ERROR && this.limit !== 'none') { this.fallTest = 'posture'; this.separate(SEPARATION[this.dominantLimit()]); }
+  }
+
+  /** Whether the capture point's fall counts on this substep: at once, or with `quickHands: 'late'` once it has stood for LATE_FALL. */
+  private fallCounts(h: number): boolean {
+    const { fallen } = this.human;
+    if (this.quickSaid !== 'late') return fallen;
+    this.beyond = fallen ? this.beyond + h : 0;
+    return this.beyond > LATE_FALL;
   }
 
   /**

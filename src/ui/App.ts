@@ -61,7 +61,7 @@ import { createBeachScreen } from './BeachScreen';
 import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
-import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
+import { backFootSwitch, quickHandsSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
 import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { foamEngineSwitch } from '../scene/water/foamEngine';
 import { mediumLightSwitch } from '../scene/water/mediumLight';
@@ -632,7 +632,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', mediumLight: mediumLightSwitch(), boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, ...quickHandsSwitch(), bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', mediumLight: mediumLightSwitch(), boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
