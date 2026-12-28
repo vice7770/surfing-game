@@ -58,6 +58,9 @@ None of the three may be put into the game as it is: each needs its owner's lice
 |---|---|---|
 | 26 December 2026 | "all i want is the fps counter in telemetry, you can toggle down and see everything but i want to toggle and see the fps and see speed. Things that matter for the final user" | decided |
 | 26 December 2026 | Only the Wave Pool and the Canyon stay in the game | decided |
+| 26 December 2026, about 21:31 UTC | "Yes, plain", to the question whether labels over the running game shall lose their blurred glass. So anything drawn over the running game stands on a plain ground (told by the M4 Pro's coordinator) | decided |
+| 25 December 2026, 22:57 UTC | On films: "can you record a actual video of surfing a wave, none of the videos you posted is good. just surfing and cutting the wave with all thing you worked on". So our films show whole rides and the wave being cut, with no labels and no test clutter (told by the M4 Pro's coordinator) | decided |
+| 14 December 2026, about 15:20 UTC | "run the app by default muted because its annoying for testing". So while the game is a test version it starts silent, and the menu's music begins only when the player turns the sound on (told by the M4 Pro's coordinator) | decided |
 | 26 September 2026 | English only for now; native CSS, no frameworks | decided |
 | 26 September 2026 | Live waves behind the menu, to be replaced by a filmed wave once the physics is finished. The words of 28 December ("videos while navigating the app") now ask for films | decided |
 | 26 September 2026 | The Wave Lab and the telemetry are tools for us and will probably be switched off for players later | decided |
