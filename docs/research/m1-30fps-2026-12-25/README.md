@@ -1,6 +1,6 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## News for the other computer, 28 December, 02:20 UTC: the owner's game holds 28 to 30 real FPS on the M1; with both cures 29 in Big waves too
+## News for the other computer, 28 December, 02:05 UTC: the owner's game holds 28 to 30 real FPS on the M1; with both cures 29 in Big waves too
 
 48 rides in one night, one at a time, nothing else running, five different waves (7232, 1000, 3000, 5000, 9000), a surfer put on the wave, 66 s each ([every ride](results/watch/night-28.txt), read with `night-table.py`). Real FPS: pictures a second times the game's speed. In brackets what nine seconds in ten reach, over all rides together.
 
