@@ -18,8 +18,9 @@ describe("the table of sizes on a break's page", () => {
         for (const { value } of surfModel(choice).rows.find((row) => row.id === 'swell')!.options) {
           const swell = value as SurfConditions['swell'], { height, name } = surfOf(choice, swell, words);
           const said = surfForecastText({ ...choice, conditions: { ...choice.conditions, swell } }, words);
-          // But for a height that is the same twice.
-          expect(t('surf.forecast', { surf: `${height} · ${name}` })).toBe(said.replace(/([\d.]+)–\1 /, '$1 '));
+          // But for a height that is the same twice, and for "Hawaiian", which stands over the column: a narrow one has no room for it.
+          expect(height).not.toMatch(/hawaiian/i);
+          expect(t('surf.forecast', { surf: `${height} · ${name}` })).toBe(said.replace(/([\d.]+)–\1 /, '$1 ').replace(' Hawaiian', ''));
         }
       }
     }

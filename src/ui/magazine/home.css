@@ -11,12 +11,13 @@
   --bl-serif: 'Source Serif 4', Charter, Georgia, serif;
   --bl-high: 100dvh;
   --bl-u: min(100vw / 192, var(--bl-high) / 108); /* one step: 10 px on a screen of 1920 by 1080 */
-  --bl-t: calc(var(--bl-u) * min(var(--ui-scale, 1), 1.25)); /* the player's interface size */
-  --bl-size-small: max(14px, 2.4 * var(--bl-t));
-  --bl-size-text: max(15px, 2.8 * var(--bl-t));
-  --bl-size-choice: max(17px, 3.4 * var(--bl-t));
-  --bl-size-figure: max(20px, 4.6 * var(--bl-t));
-  --bl-size-word: max(28px, 7.6 * var(--bl-t));
+  --bl-t: calc(var(--bl-u) * var(--ui-scale, 1)); /* the player's interface size */
+  --bl-more: max(1, var(--ui-scale, 1)); /* in a small window, too, where the least sizes hold */
+  --bl-size-small: max(14px * var(--bl-more), 2.4 * var(--bl-t));
+  --bl-size-text: max(15px * var(--bl-more), 2.8 * var(--bl-t));
+  --bl-size-choice: max(17px * var(--bl-more), 3.4 * var(--bl-t));
+  --bl-size-figure: max(20px * var(--bl-more), 4.6 * var(--bl-t));
+  --bl-size-word: max(28px * var(--bl-more), 7.6 * var(--bl-t));
   --bl-size-title: max(48px, 17 * var(--bl-u));
   --bl-size-lead: max(72px, 31 * var(--bl-u));
   --bl-edge: calc(7.2 * var(--bl-u));
@@ -104,13 +105,14 @@
 .bl-words { display: flex; flex-direction: column; align-items: flex-start; }
 .bl .bl-words .bl-word { margin-left: 0; padding-right: .22em; padding-left: var(--bl-edge); }
 .bl .bl-words .bl-word--lead { margin-bottom: calc(4.6 * var(--bl-u)); }
-.bl-corner { display: flex; align-items: baseline; gap: var(--bl-gap); margin-top: auto; padding: calc(3 * var(--bl-u)) 1em 0 var(--bl-edge); }
+.bl-corner { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em var(--bl-gap); max-width: max(82 * var(--bl-u), 45vw); margin-top: auto; padding: calc(3 * var(--bl-u)) 1em 0 var(--bl-edge); }
 /* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
-.bl-line { display: grid; grid-area: 2 / 2; grid-template-columns: minmax(0, auto) minmax(calc(7.9 * var(--bl-size-small)), 1fr) auto; align-items: center; align-content: start; gap: 0 calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
+.bl-line { display: flex; flex-wrap: wrap; grid-area: 2 / 2; align-items: center; align-content: start; gap: .5em calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
+.bl-line > p { flex: 1000 1 calc(9.4 * var(--bl-size-small)); max-width: max-content; }
 .bl-line .bl-loading ~ .bl-caption { display: none; }
 [data-song] { min-width: 0; font-size: var(--bl-size-small); container-type: inline-size; }
-.bl-line [data-song] { grid-column: 2; }
-.bl-aside { display: flex; grid-column: 3; align-items: baseline; min-height: 1.6em; gap: var(--bl-gap); color: var(--bl-grey); font-size: var(--bl-size-small); }
+.bl-line [data-song] { flex: 1 0 calc(7.9 * var(--bl-size-small)); min-height: 1.6em; }
+.bl-aside { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; align-items: baseline; min-height: 1.6em; gap: var(--bl-gap); color: var(--bl-grey); font-size: var(--bl-size-small); }
 .bl-aside button { color: var(--bl-ink); }
 .bl .bl-home .bl-strip { grid-area: 3 / 2; margin-bottom: calc(6.4 * var(--bl-u)); }
 
@@ -118,7 +120,7 @@
 @media (max-aspect-ratio: 1/1) {
   .bl {
     --bl-u: min(100vw / 46, var(--bl-high) / 100); --bl-edge: calc(2.6 * var(--bl-u)); --bl-gap: calc(1.7 * var(--bl-u));
-    --bl-size-small: max(14px, 1.8 * var(--bl-t)); --bl-size-text: max(15px, 2 * var(--bl-t)); --bl-size-choice: max(18px, 2.3 * var(--bl-t)); --bl-size-figure: calc(2.9 * var(--bl-t));
+    --bl-size-small: max(14px * var(--bl-more), 1.8 * var(--bl-t)); --bl-size-text: max(15px * var(--bl-more), 2 * var(--bl-t)); --bl-size-choice: max(18px * var(--bl-more), 2.3 * var(--bl-t)); --bl-size-figure: calc(2.9 * var(--bl-t));
     --bl-size-word: calc(5.4 * var(--bl-t)); --bl-size-title: calc(10 * var(--bl-u)); --bl-size-lead: calc(20 * var(--bl-u));
   }
   #app.bl-app { grid-template: 1fr auto / minmax(0, 1fr); }
@@ -131,7 +133,7 @@
   .bl .bl-word em { display: none; }
   .bl-line { min-height: 0; padding: calc(2.4 * var(--bl-u)) 0 var(--bl-u); }
   .bl .bl-home .bl-strip { margin: 0 calc(-1 * var(--bl-edge)); }
-  .bl-corner { flex-wrap: wrap; order: 1; justify-content: space-between; gap: var(--bl-u); margin: 0; padding: calc(2.4 * var(--bl-u)) 0; }
+  .bl-corner { order: 1; justify-content: space-between; gap: var(--bl-u); max-width: none; margin: 0; padding: calc(2.4 * var(--bl-u)) 0; }
 }
 /* Wide enough for two things side by side: a tablet, half a screen. */
 @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 31/50) {
@@ -144,10 +146,10 @@
 /* A phone held upright: what it says has a row of its own. */
 @media (max-aspect-ratio: 31/50) {
   /* The song's place, or what the controller's word leaves of it: then its line steps back (pages.css). */
-  .bl-line { grid-template-columns: minmax(min(7.9 * var(--bl-size-small), 100% - 12.4 * var(--bl-size-small) - 1.8 * var(--bl-u)), 1fr) minmax(0, auto); }
-  .bl-line > p { grid-column: 1 / -1; }
+  .bl-line { display: grid; row-gap: 0; grid-template-columns: minmax(min(7.9 * var(--bl-size-small), 100% - 12.4 * var(--bl-size-small) - 1.8 * var(--bl-u)), 1fr) minmax(0, auto); }
+  .bl-line > p { grid-column: 1 / -1; max-width: none; }
   .bl-line [data-song] { grid-column: 1; }
-  .bl-aside { flex-wrap: wrap; grid-column: 2; justify-content: flex-end; gap: 0 var(--bl-gap); }
+  .bl-aside { grid-column: 2; gap: 0 var(--bl-gap); }
 }
 
 /* ---- less motion ---- */

@@ -42,15 +42,18 @@ export function surfName(face: number, surferHeight = DEFAULT_SURFER_HEIGHT): st
 
 const whole = (value: number) => Math.max(0, Math.round(value));
 
+/** A range of faces, m, as feet on the Hawaiian scale: "5–6 ft". */
+export function hawaiianFeet(from: number, to: number): string {
+  return `${whole(from * FEET_PER_METRE * HAWAIIAN_SHARE)}–${whole(to * FEET_PER_METRE * HAWAIIAN_SHARE)} ft`;
+}
+
 /** A range of faces as surf reports give it: "2.1–2.7 m", "7–9 ft", or "5–6 ft Hawaiian". */
 export function formatSurfRange(low: number, high: number, units: Units, scale: SurfScale): string {
   const from = Math.max(0, Math.min(low, high));
   const to = Math.max(0, low, high);
   // Every wave the same (the Wave Pool): one height, to the centimetre it is set in.
   const single = to - from < 0.005;
-  if (scale === 'hawaiian') {
-    return t('surf.hawaiian', { low: whole(from * FEET_PER_METRE * HAWAIIAN_SHARE), high: whole(to * FEET_PER_METRE * HAWAIIAN_SHARE) });
-  }
+  if (scale === 'hawaiian') return t('surf.hawaiian', { feet: hawaiianFeet(from, to) });
   if (units === 'imperial') return single ? `${whole(from * FEET_PER_METRE)} ft` : `${whole(from * FEET_PER_METRE)}–${whole(to * FEET_PER_METRE)} ft`;
   if (single) return `${Math.abs(from * 10 - Math.round(from * 10)) < 0.01 ? from.toFixed(1) : from.toFixed(2)} m`;
   return `${from.toFixed(1)}–${to.toFixed(1)} m`;
