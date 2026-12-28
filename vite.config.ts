@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { fileBytes } from './fileBytes.ts';
 import packageJson from './package.json' with { type: 'json' };
@@ -14,13 +15,20 @@ function buildId(command: 'build' | 'serve'): string {
   }
 }
 
-/** Writes `build.json` beside the built game, which the room server reads. */
+/** The licences that must travel with the game: the typefaces' and the libraries'. */
+const LICENCES = {
+  'barlow-condensed-OFL.txt': 'src/ui/magazine/fonts/barlow-condensed-OFL.txt', 'source-serif-4-OFL.txt': 'src/ui/magazine/fonts/source-serif-4-OFL.txt',
+  'three-LICENSE.txt': 'node_modules/three/LICENSE', 'meshoptimizer-LICENSE.txt': 'node_modules/meshoptimizer/LICENSE.md', 'mp4-muxer-LICENSE.txt': 'node_modules/mp4-muxer/LICENSE',
+};
+
+/** Writes `build.json`, which the room server reads, and the licences beside the built game. */
 function buildManifest(build: string): Plugin {
   return {
     name: 'breakline-build-id',
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ build }) });
+      for (const [name, path] of Object.entries(LICENCES)) this.emitFile({ type: 'asset', fileName: `licences/${name}`, source: readFileSync(path) });
     },
   };
 }

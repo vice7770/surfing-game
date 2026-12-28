@@ -1,6 +1,19 @@
 # Third-party assets
 
-Every image, model, texture and sound the game ships, with its source and licence. Nothing here is known to need in-game attribution: all of it is CC0 except the generated sounds, which are used under the owner's paid ElevenLabs plan: commercial use, no attribution (see Sounds). The one ported piece of code, under Code, is zlib-licensed, which asks for no in-game credit either. An in-game credits screen becomes necessary only if a CC-BY asset comes in, or if the ElevenLabs plan's terms ask for credit.
+The menu songs require attribution. Players can find every title, maker, licence and source under **Settings → Credits** in the magazine menus. The page reads the songs from `public/music/songs.json`. The shipped music notice is [CREDITS.txt](../public/music/CREDITS.txt).
+
+## Menu music
+
+All six tracks are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as recorded on 28 December 2026. Breakline converted them to AAC at 112 kbit/s and matched their loudness. The files are uncut.
+
+| Title and source | Maker | Licence | File in `public/music/` |
+| --- | --- | --- | --- |
+| [Bossa Antigua](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700069) | Kevin MacLeod | CC BY 4.0 | `bossa-antigua.m4a` |
+| [Beach Resort](https://opengameart.org/content/beach-resort) | Purrple Cat | CC BY 4.0 | `beach-resort.m4a` |
+| [Local Forecast - Slower](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300011) | Kevin MacLeod | CC BY 4.0 | `local-forecast-slower.m4a` |
+| [Tropical Contact](https://audionautix.com/free-music/lo-fi) | Jason Shaw | CC BY 4.0 | `tropical-contact.m4a` |
+| [Quiet Night](https://opengameart.org/content/quiet-night) | Purrple Cat | CC BY 4.0 | `quiet-night.m4a` |
+| [Backbay Lounge](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700068) | Kevin MacLeod | CC BY 4.0 | `backbay-lounge.m4a` |
 
 ## Skies (G7)
 
@@ -16,25 +29,42 @@ Measured suns: dawn 2.1° up (weak and red, the sky dominates), midday 47.9°, s
 
 ## Surfers (G7)
 
-Four bodies built from MakeHuman's base mesh with [MPFB 2](https://static.makehumancommunity.org/mpfb.html) in headless Blender (`scripts/assets/build_surfers.py`, recipes in `scripts/assets/surfers.json`). They share MPFB's Mixamo-compatible skeleton (52 bones), so Mixamo clips can be retargeted onto them later. Each GLB holds:
+The five bodies in `public/assets/surfers/surfer1.glb` through `surfer5.glb` were built from MakeHuman's base mesh with [MPFB 2](https://static.makehumancommunity.org/mpfb.html) in headless Blender (`scripts/assets/build_surfers.py`, recipes in `scripts/assets/surfers.json`). They share MPFB's Mixamo-compatible skeleton (52 bones), so Mixamo clips can be retargeted onto them later. Each GLB holds:
 - the full body (`LOD0`, about 14.5k vertices);
 - a low-poly proxy body (`LOD1`, about 1.9k);
 - eyes, eyebrows, eyelashes and hair.
 
 Geometry is meshopt-compressed. Textures are WebP at most 2048 px.
 
-The skin, eye, eyebrow, eyelash, hair and proxy assets come from the [MakeHuman system asset pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), which lists every item as CC0 by the MakeHuman team. [MakeHuman's licence FAQ](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) states that exported models are CC0; MPFB itself is GPL tooling and does not ship in the game.
+The skin, eye, eyebrow, eyelash, men's hair and proxy assets come from the [MakeHuman system asset pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), which lists every item as CC0 by the MakeHuman team. [MakeHuman's licence FAQ](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) states that exported models are CC0; MPFB itself is GPL tooling and does not ship in the game.
 
 | Surfer | Body | Skin | Hair | Brows / lashes | LOD1 proxy | Height | File size |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `surfer1` | woman | young_african_female | braid01 | eyebrow010 / eyelashes01 | female1605 | 1.65 m | 1.0 MB |
-| `surfer2` | woman | young_caucasian_female | ponytail01 | eyebrow001 / eyelashes02 | female1605 | 1.66 m | 1.6 MB |
-| `surfer3` | man | young_african_male | short01 | eyebrow002 / eyelashes01 | male1591 | 1.73 m | 1.5 MB |
-| `surfer4` | man | young_asian_male | short04 | eyebrow006 / eyelashes01 | male1591 | 1.72 m | 1.2 MB |
+| `surfer1` | woman | young_african_female | twists | eyebrow010 / eyelashes01 | female1605 | 1.65 m | 2.2 MB |
+| `surfer2` | woman | young_caucasian_female | saltpony | eyebrow001 / eyelashes02 | female1605 | 1.66 m | 2.4 MB |
+| `surfer3` | man | young_african_male | coils | eyebrow002 / eyelashes01 | male1591 | 1.73 m | 3.8 MB |
+| `surfer4` | man | young_asian_male | sidesweep | eyebrow006 / eyelashes01 | male1591 | 1.72 m | 3.7 MB |
+| `surfer5` | man | young_caucasian_male | curls | eyebrow002 / eyelashes01 | male1591 | 1.75 m | 3.9 MB |
+
+The women's hair comes from `scripts/assets/surf_ties.py`. The men's cuts adapt the pack's `short01`, `short04` and `long01` in `surf_cuts.py` and `swept_hair.py`.
 
 The eyes are MakeHuman's `high-poly` eyes with their default brown material.
 
 The men also carry MPFB shape targets on top of their macros (the recipe's `targets`, applied before the rig is fitted): a V-shaped torso, a little more shoulder width, lats, chest, shoulder and arm muscle, a thicker neck and a squarer jaw, so they read as surfers rather than slim boys.
+
+### New surfers
+
+The five bodies in `public/assets/surfers/new/surfer1.glb` through `surfer5.glb` use **Human Base Meshes 1.4.1** by [Blender Studio](https://studio.blender.org/characters/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). [base_bodies.py](../scripts/assets/people/base_bodies.py) names the bundle and reads its two realistic bodies and eyes. The [build scripts](../scripts/assets/people/README.md) fit them to the existing skeletons and make the skin, hair and clothing. `shirt.py` draws the jacket textures in `surfer1-jacket.glb` and `surfer2-jacket.glb` for Breakline.
+
+### Fabric
+
+[Bi Stretch](https://polyhaven.com/a/bi_stretch) from Poly Haven (CC0) supplies the clothing detail in `src/scene/character/stretch-fabric.webp`. [surferMaterial.ts](../src/scene/character/surferMaterial.ts) describes how the channels store slopes, roughness, luminance and occlusion.
+
+## Beach
+
+[Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) and [Coast Sand 01](https://polyhaven.com/a/coast_sand_01) come from [Poly Haven under CC0](https://polyhaven.com/license). The [Medão notes](../public/assets/medao/README.md) identify the original 1k and 2k diffuse and OpenGL normal maps, renamed `wood-*.jpg` and `sand-*.jpg` in `public/assets/medao/`. Breakline's [Blender script](../scripts/assets/build_medao.py) builds `pavilion.glb`.
+
+The Canyon sand uses [Sand 03](https://polyhaven.com/a/sand_03) from Poly Haven and [Ground 061](https://ambientcg.com/view?id=Ground061) from ambientCG, both CC0. [sandTexture.ts](../src/scene/water/sandTexture.ts) identifies the two scans packed as centred luminance in the red and green channels of `src/scene/water/textures/canyon-sand-detail.webp`.
 
 ## Sounds (S1)
 
@@ -190,7 +220,11 @@ Known limits:
 ## The menus' films, pictures and type (the magazine look, 28 December 2026)
 
 - **Films and stills** in `public/films/`: filmed in the game itself on the M1 for the style's concept page (branch `claude/style`, `docs/style/films/README.md`, which also names what is to come). `canyon-midday`, `canyon-sunset`, `pool-midday` as film and still, `canyon-dawn` as a still, and `ride-strip-1` to `-6`. The stills were made smaller here (1600 by 900, webp), so that the first page stays as quick as it was. To add one: put `<name>.webp` (at most 80 KB) and `<name>.mp4` there and name it on `#frame` in `index.html`.
-- **Type** in `src/ui/magazine/fonts/`: Barlow Condensed Bold and Source Serif 4 (regular and italic), Latin letters only, from Google Fonts. Both under the **SIL Open Font License 1.1**; the two licence texts lie beside the files and go wherever they go.
+- **Type** in `src/ui/magazine/fonts/`: [Barlow Condensed](https://github.com/jpt/barlow) Bold by The Barlow Project Authors and [Source Serif 4](https://github.com/adobe-fonts/source-serif) (regular and italic) by The Source Serif 4 Project Authors. Both are Latin subsets from Google Fonts under the [SIL Open Font License 1.1](https://openfontlicense.org/). The two licence texts lie beside the fonts.
+
+## Libraries
+
+The built game carries [three.js](https://github.com/mrdoob/three.js) (three.js authors), the decoder of [meshoptimizer](https://github.com/zeux/meshoptimizer) (Arseny Kapoulkine), which three.js brings along, and [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (Vanilagy) in the ride recorder. All three are under the **MIT licence**, whose text must go with every copy: `vite.config.ts` puts it, and the licences of the type, into `licences/` beside the built game. `src/ui/credits.test.ts` fails when a library is used and not named.
 
 ## Code (C1)
 

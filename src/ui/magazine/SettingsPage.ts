@@ -1,4 +1,5 @@
 import type { SettingsTab } from '../../game/Settings';
+import { credits } from '../credits';
 import { el } from '../dom';
 import { settingsModel, type Row } from '../settingsModel';
 import { settingsWorks, TABS, type SettingsScreenOptions } from '../SettingsScreen';
@@ -6,11 +7,27 @@ import { t, type StringKey } from '../strings';
 import { choices, redraw, small } from './parts';
 
 type Binding = Extract<Row, { kind: 'binding' }>;
+const MAGAZINE_TABS = [...TABS, 'credits'] as const;
 
-/** Settings in the look of the magazine: the same tabs, and whatever rows `settingsModel` lists. What a press does is the old screen's own (`settingsWorks`). */
+function creditRows(): HTMLElement[] {
+  const rows = credits.flatMap(({ heading, note, entries }) => [
+    el('h3', { class: 'bl-heading', text: heading }),
+    ...entries.map(({ title, maker, licence, licenceUrl, page }, index) => {
+      const link = (label: string, href: string) => el('a', {
+        class: 'bl-small', text: label, dataset: { nav: '', focusKey: `credit:${heading}:${index}:${label}` },
+        attrs: { href, target: '_blank', rel: 'noopener', 'aria-label': t('credits.link', { label, title, maker }) },
+      });
+      return el('div', { class: 'bl-row' }, el('span', {}, title, el('small', { text: maker })),
+        el('div', { class: 'bl-links' }, link(licence, licenceUrl), link(t('credits.source'), page)));
+    }),
+    ...(note ? [el('p', { class: 'bl-note', text: note })] : []),
+  ]);
+  return [...rows, el('p', { class: 'bl-note', text: t('credits.rest') })];
+}
+
 export function createSettingsPage(options: SettingsScreenOptions): { root: HTMLElement; dispose(): void } {
   const { store } = options;
-  let tab: SettingsTab = 'gameplay';
+  let tab: SettingsTab | 'credits' = 'gameplay';
   const tabs = el('div', { class: 'bl-tabs', attrs: { role: 'tablist', 'aria-label': t('settings.title') } });
   const status = el('p', { class: 'bl-error', attrs: { role: 'status' } }), rows = el('div'), body = el('div', { class: 'bl-body' }, rows);
   const works = settingsWorks(options, status, () => draw());
@@ -52,11 +69,13 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
   };
 
   const draw = () => {
-    redraw(tabs, ...TABS.map((id) => el('button', {
+    redraw(tabs, ...MAGAZINE_TABS.map((id) => el('button', {
       class: 'bl-choice', attrs: { type: 'button', role: 'tab', 'aria-selected': String(id === tab) }, dataset: { nav: '', focusKey: `tab:${id}`, ...(id === 'gameplay' ? { navDefault: '' } : {}) },
       on: { click: () => { tab = id; status.textContent = ''; draw(); body.scrollTop = 0; } },
     }, el('span', { text: t(`settings.${id}` as StringKey) }))));
-    const model = settingsModel(tab, store.value, options.context());
+    if (tab === 'credits') return redraw(rows, ...creditRows());
+    const current = tab;
+    const model = settingsModel(current, store.value, options.context());
     redraw(rows, ...model.map((row, n) => {
       if (row.kind === 'heading') return el('h3', { class: 'bl-heading', text: row.label });
       // The model lists a move's four one after the other.
@@ -65,10 +84,9 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
       const more = [('nextWave' in row && row.nextWave) ? t('settings.nextWave') : '', row.help ?? ''].filter(Boolean).join('. ');
       return el('div', { class: 'bl-row' }, el('span', {}, row.label, more ? el('small', { text: more }) : null),
         row.kind === 'binding' ? keys(model.filter((one): one is Binding => one.kind === 'binding' && one.action === row.action)) : part(row));
-    }));
+    }), status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(current), { key: 'reset' })));
   };
 
-  body.append(status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(tab), { key: 'reset' })));
   const root = el('section', { class: 'bl-view bl-settings', attrs: { 'aria-label': t('settings.title') } },
     el('div', { class: 'bl-side' }, el('div', { class: 'bl-top' }, small(t('surf.back'), options.onBack), el('span', { dataset: { song: '' } })), el('h2', { class: 'bl-title', text: t('settings.title') }), tabs, el('span', { dataset: { line: '' } })),
     body);

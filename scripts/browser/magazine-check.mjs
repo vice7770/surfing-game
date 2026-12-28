@@ -39,7 +39,7 @@ const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
   surfer: async () => { await wave('canyon'); await small('Your surfer'); await on('surfer'); },
-  ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
+  ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
 };
 
 /** Runs in the page: what can't be seen or reached there. */
@@ -63,7 +63,7 @@ const faultsOf = () => {
   for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
   if (app.scrollWidth > app.clientWidth + 1) faults.push('the page is wider than the window');
-  const parts = [...view.querySelectorAll('button, input, h1, h2, h3, p, output, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
+  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
     const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
@@ -74,7 +74,7 @@ const faultsOf = () => {
 };
 
 /** Runs in the page: how many yellow marks stand, and on what. */
-const MARKS = `[...document.querySelectorAll('#ui button, #ui input')].filter((e) => e.getClientRects().length && (e.matches('.is-focus, :focus') || getComputedStyle(e).backgroundColor === 'rgb(255, 214, 10)')).map((e) => e.dataset.focusKey ?? e.textContent.trim())`;
+const MARKS = `[...document.querySelectorAll('#ui button, #ui input, #ui a[data-nav]')].filter((e) => e.getClientRects().length && (e.matches('.is-focus, :focus') || getComputedStyle(e).backgroundColor === 'rgb(255, 214, 10)')).map((e) => e.dataset.focusKey ?? e.textContent.trim())`;
 const oneMark = async (step) => { const marks = await page.eval(MARKS); if (marks.length !== 1) throw new Error(`${step}: ${marks.length} marks (${marks.join(' | ')})`); return marks[0]; };
 const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { connected: true, mapping: 'standard', id: 'a pad', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: n === ${button}, value: n === ${button} ? 1 : 0 })) }, 0`); await sleep(ms); await page.eval(`for (const button of window.pad.buttons) { button.pressed = false; button.value = 0; }`); await sleep(ms); };
 const A = 0, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;

@@ -125,6 +125,10 @@
 .bl-settings .bl-row:first-child, .bl-heading + .bl-row { border-top: 0; }
 .bl-settings .bl-row > .bl-small { justify-self: start; }
 .bl-settings .bl-row--last > .bl-small { grid-column: 2; }
+.bl-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .8em 1.2em; }
+.bl-links a { color: inherit; text-decoration: none; scroll-margin: 2em .5em; }
+.bl-row:last-of-type .bl-links a { scroll-margin-bottom: 6em; }
+.bl-settings .bl-note { margin-top: 1.5em; }
 .bl-settings .bl-error:not(:empty) { position: sticky; z-index: 2; bottom: 0; padding: .6em 0; background: var(--bl-paper); }
 
 /* ---- the film has the window: the page left alone, or a ride on its way ---- */
