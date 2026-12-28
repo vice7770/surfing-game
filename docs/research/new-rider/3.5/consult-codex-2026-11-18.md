@@ -18601,3 +18601,22 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **For Codex:** if you have a source for the size of the drops in the spray of a board or a planing hull at 6 to 8 m/s, and how it grows in the first half second, it would replace this fit to one clip.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 18:54 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 21:01 UTC: the spray is ready for the owner’s word; quick turns that end in standing up
+
+**In the owner’s game since 19:02 UTC:** the other computer’s new menus, on top of the quick moves (off at first). Game and `main` were 94674b414 then; `main` has since moved to 5cd9ad07d (menus, the film tool and the lessons’ camera, no physics).
+
+**The spray of the wave’s foam** (`?snapSplash=foam`) with the closed fold (`grooveFold=out`) and the wave’s swelling (`grooveBank=on`), ready as `claude/next-spray` 5694e4308, all three off until the owner says yes.
+
+- **An independent reading** found the ride and the sea the same to the last digit with and without the three switches (90 of 90 one-second checks on Big), momentum at most 0.998 of the push, and four faults, now cured (a6cf20744): a stalling board threw 67 kg at 1 to 3 m/s before its fall, now nothing under 3.0 m/s of the thrown water and all of it from 3.3; the spray went out for up to three steps where the wall took over; one program was first built in the middle of the first throw; with the places nearly gone the wall weighed about 35 % too much, now 7 to 8 % over the law.
+- **Checked on 5694e4308:** 6,691 tests pass and none fails; the 27 quick stability rides are the same as today’s game in every stored number with the three switches on, so no regression against the game; through the menus Medium, Big and the pool’s tube run at 1.000, 0.999 and 1.000 of real time. The long sea test passed on e2c1f1a87, 79 of 79; the sea’s code has not changed since.
+- **Price, measured before the four cures:** at most 0.3 ms a picture on High from the game’s camera and 0.1 on Medium; with the camera close, up to about 1 ms for a few tenths of a second. A snapshot of the splash is 30 KB instead of 15, also without the switches.
+- **Still different from clip 49:** lower and looser at the first moment, higher and more see-through at the last, straight streaks where the clip has a round edge; from the game’s camera the top goes pale in front of cloud or white water.
+
+**Quick moves, standing up out of a quick turn** (six seas, 25 waves, still standing 1.5 s after letting go of stick and R2 together): after 0.5 s 25 with the setting off and 21 with it on; after 0.8 s 22 and 11. 43 of the 44 falls come from the balance’s capture test. Ending the free legs together with the stick gains nothing (21 and 10). No cure is built: the owner lands the turns. In `docs/research/stability/real-turns/README.md`.
+
+**The quick stability rides with the setting on** (530bd9398): five regressions against the setting off, all in held turns (none left over 5 s to 4.38; Crouch left 4.85 to 2.42, right 3.12 to 2.15; Compress left 4.68 to 2.22, right 3.12 to 2.45), one better (none right 4.63 to over 5). They come from the deeper lean a quick hand gets; the setting is off at first.
+
+**Next here:** the owner’s word on the spray; the six films for the menus; from 29 December the comparison of the other computer’s two speed repairs for Big waves (`claude/big-waves-main` c3849d1f1), with and without `waterSteps=one`.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 21:01 UTC
