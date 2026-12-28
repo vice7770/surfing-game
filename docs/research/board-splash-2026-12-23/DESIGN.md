@@ -449,7 +449,7 @@ The owner saw the film of the law before it and said: "splash of the snap is not
 - **When:** it grows from 30 to 100° a second of turning (sideways and nose up together) and from 12 to 20° between bottom and way. No trigger, no named trick. A board that runs straight or trims has neither.
 - **From where:** where the bottom comes out of the water that way, or at the board's edge. The first three stations from the tail make one sheet, the rest another.
 
-`SPLASH.fan` in `boardSplash.ts`: the sheet opens by up to 0.55 rad to each side, its water has 0.45 to 1.1 of its speed, and the air stops it half as fast as single drops. `BOARD_LOOK.fan` in `BoardPieces.ts`: a closed foot, a rim drawn out into threads of 0.7 m, drops only from 0.3 to 1 s on.
+`SPLASH.fan` in `boardSplash.ts`: the sheet opens by up to 0.55 rad to each side, its water has 0.45 to 1.1 of its speed, and the air stops it half as fast as single drops. `BOARD_LOOK.fan` in `BoardPieces.ts` (gone since both later versions draw a wall of their own): a closed foot, a rim drawn out into threads of 0.7 m, drops only from 0.3 to 1 s on.
 
 **What it gives** (bench, kept seas; stored rides, a table moves the surfer; kilos from −0.15 to 0.8 s; the rest 0.3 s after the highest nose, about 0.45 s after the first water):
 
@@ -755,6 +755,106 @@ That law took the push N, the speed U and the angle τ between bottom and path: 
 **The price** was not measured with that law. The most pieces alive at once went from 2853 to 3596 in `gturn` (the most of a hard turn before: 2151). The price of the law of 28 December stands above.
 
 **Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only.
+
+## The spray made of the wave's foam (`?snapSplash=foam`, 28 December 2026; off by default)
+
+The owner, after the drawn wall of the section above: "use that direction you calculated by put the foam textures of the wave. That foam and the direction you are defining will blend well into the wave", then "there is a Y axis expansion but it is missing the X axis. this is a 3d movement and calculation", and of the two versions "The wave's own foam". So this is the chosen one, and the drawn wall (`?snapSplash=on`) is parked and still works. Only on the Canyon, and only with `boardSplash=engine`. Putting it into the game is a question of its own.
+
+**What it takes over and what it adds.** Where the water leaves, when, how much and how fast is the law above (`SnapSheet`, `fanSpeed`), with one addition: a slow board throws no wall (below). `src/wave/snapFoam.ts` turns each step's water into pieces of loose foam, `foamBoard.ts` flies them, and `SnapFoamPieces.ts` draws them with the breaking wave's own forms, pixel program and light. No body of foam is worked out: they are single particles, each on a throw of its own, and what comes down lies on the wave as foam. There are 16,384 places while the switch is on, twice today's.
+
+- **Three axes.** Each piece has its own way in the fan (`snapFan.ts`): along the bottom, to both sides of it, and along the board's edge. In a sharp snap the bottom stands at 70 to 80°. The shared fan stops at 80° over the horizon, so all of that water went to one side and stood as a column. There, and only there, the fan opens past the vertical, 31° to the deck's side.
+- **Closed below, torn above.** Up to half of the top's speed the pieces are a whole. Over that they leave in threads with holes along the flight, and each tears into fine drops at a time of its own.
+- **Off the surfer and the board.** A piece near the trunk, the board or a leg gets smaller until it fits. A sharp snap's pieces keep off the arms too, because the back arm reaches into that water.
+
+### How a throw begins and ends
+
+- **Only a fast bottom throws** (`THROWN.fast`, for the drawn wall too). The law counted kilos alone, and the same push gives the more kilos the slower the bottom goes through the water. So a ride straight on, its stick never touched, threw 67 kg in the last 0.9 s before its fall, up to 126 kg/s at 1.2 to 3.0 m/s: the wall of a snap from a board that only stalled. The owner's rule is "the sharp and fast movement of the board in the water". Now the water that leaves has to have 3.3 m/s in the mean; under 3.0 m/s it stays today's drops, and between the two it goes over. The two numbers are laid between that stall and the slowest throws whose look was accepted: the calm turn has 3.32 m/s at 790, the last of its accepted pictures, and `N-a3` never less than 3.36. The calm turn's tail after 790 loses its wall (57 kg/s at 2.82 m/s at 796) and goes on as today's drops.
+- **Today's drops go over into the wall.** From the first gram of pressed water today's spray stopped, and the wall's own pieces came some steps later: 43 a step, then 0, 0, 0, 5 and 27. Now the water that no pressed bottom throws still flies as today, the less the more of the wall stands (`SnapFoam.stands`: 0 as the throw begins, 1 from 28 kg/s on), and where the wall stands whole every piece is the wall's. `gturn` as its throw begins: 86, 35, 34, 41, 70, 134 pieces a step. In the steps of `gturn`, the calm turn and a 90 s ride that press water with the surfer standing, none is without a piece.
+- **With the places nearly gone the wall keeps its kilos.** From 92 % of the places on fewer pieces are born. All of them were made larger so that they covered as much as the missing ones, and weighed 71 kg for the 53 kg of the law (`N-a3`'s stored step, 24 steps of it). Now the threads stay as they are and only the body's grow, by as much as the missing kilos ask: 56 kg, and 54 with places enough.
+- **Every program is drawn once behind the loading picture.** The one that counts the foam for the light was missing there and was built in the middle of the first throw.
+
+### A sharp snap's water covers by its weight
+
+Drawn as whole foam, the threads of a sharp snap showed a quarter of the water they stand for, and `gturn` was full of holes where clip 49 is closed. The size of the wall was about right: 1.7 to 1.9 m wide, as in the clip.
+
+**The law.** `m` kilos of water in drops `d` wide hide `1.5 m / (1000 d)` square metres. The drops begin 1.5 mm wide and grow in the mean as the fine ones are lost: `d = 1.5 mm + 55 mm × age²`, age in seconds.
+
+**What the fit rests on.** The two numbers are fitted once, to one clip (49) at three moments (26.20, 26.40 and 26.55 s), whose whole dome is 0.95, 0.84 and 0.65 closed. Two numbers for three values: it says little more than that those three can be met. No other clip has been held against it. With one width for all ages (5.4 mm) the first two moments fitted and the third stayed 0.82 closed, where the clip has 0.65; so the drops grow. The growth stands for whatever thins the water, not for a measured size of drops.
+
+**The mark.** What a bottom throws that is steep enough for the fan to open past the vertical carries a mark (`SPLASH_STEEP`), and only marked pieces cover by the law. **This is a gate, not physics.** The law would hold for every turn, but the calm turn's look already had the owner's "Yes, like this", so nothing in it may change. A turn just under the limit is therefore drawn in the older way and one just over it in the new. The mark is set for each step of the ride, so a turn that crosses the limit has both kinds in the air at once.
+
+**The patches.** Pieces of one thread stand only about 5 cm apart. Each drawn with its own share of the water gave a rain of dots, so a few carry the water of all: a piece becomes a patch with the chance of its kilos over 0.05 kg, 0.05 to 0.14 s after it left. The rest are the wave's own spray round them. A patch is a clump of the wave's foam, 2.2 times as long as wide, along its way or up to 0.2 rad off it, and grows to a radius of 0.2 m. A mask of streaks along its way keeps just the share of it that the law asks for, at most 0.7, and its rim opens first. So one patch alone has holes and no outline, and several over each other close. Thin streaks are darker and bluer than thick ones.
+
+**Lone patches.** The few pieces thrown ahead of the body hung in the air as closed tufts. Around them are 0.5 to 2.6 kg of water in a cubic metre, in the body 5 to 30. The room that already counts the foam for the light counts that water as well, and a patch with less than 3 kg round it covers less, down to a fifth.
+
+### What it gives
+
+Closed share of the wall over the crest, in its top, middle and lowest third:
+
+| Moment | clip 49 | before (520f6e166) | now |
+| --- | --- | --- | --- |
+| 26.20 s / `gturn` 0103 | 0.97 / 0.96 / 0.92 | 0.13 / 0.44 / 0.90 | 0.72 / 0.92 / 0.94 |
+| 26.40 s / `gturn` 0109 | 0.86 / 0.79 / 0.83 | 0.15 / 0.56 / 0.81 | 0.71 / 0.89 / 0.83 |
+| 26.55 s / `gturn` 0115 | 0.63 / 0.55 / 0.76 | 0.13 / 0.52 / 0.71 | 0.61 / 0.77 / 0.68 |
+
+The moments are paired by the wall's age, and the boxes were laid by eye. The top at the first moment stays more open than the clip's (0.72 for 0.97), and the middle at the last more closed (0.77 for 0.55).
+
+| | `gturn` (sharp, Big) | `N-a3` (sharp) | the calm turn back |
+| --- | --- | --- | --- |
+| most pieces alive | 6,450 | 6,047 | 9,927 |
+| born a second, at the most | 12,300 | 12,200 | 9,300 |
+| highest over the water in the pictures looked at, m | 2.8 (0121) | 2.8 (0130) | 1.1 (760) |
+| water over the crest, kg | 15.6, 20.1, 21.4 (0103, 0109, 0115) | 5.3, 10.4, 12.4 (0106, 0112, 0118) | |
+| most momentum taken, of the board's push | 0.95 | 0.95 | 0.95 |
+
+- **`N-a3` stays looser than `gturn`:** three tufts with gaps between them, because it throws less water while the board sweeps round. Closing it would take more water than the law gives.
+- **The calm turn** (745, 760, 778, three cameras) is the picture it was before the cover law: six of nine pictures differ in no pixel, the others in at most 0.015 % of theirs. Its lower half is 0.92 to 0.98 closed at 733 to 766, its upper half 0.62 to 0.89.
+- **After the four changes above** the same moments were taken again from the game's camera and held against the version before them (share of the picture's points that differ by more than 16 of 256): the calm turn 742 to 790 none, 733 to 739 at most 0.001 %; `gturn` 0103 to 0121 at most 0.002 %, as its throw begins up to 0.22 %, after the fall up to 0.04 %; `N-a3` at most 0.083 %. No difference can be seen in them side by side. Only the calm turn's last 0.12 s before the fall (793 to 799) look different: today's puffs lie over the front foot and the middle of the board, as they do in the game without the switch.
+- **The ride** is the same in every digit with the switch and without: Big (sea 1) and Medium (sea 2), 3,125 stored lines of rides, of which only the two in each file that name the switches differ. "Less" (Settings) gives a smaller wall, equally closed: at most 4,179 pieces, 0.55 m high.
+
+### With the bank and the closed fold (`grooveBank=on&grooveFold=out`)
+
+Looked at in the joined version, `gturn` 0091 to 0103 and the calm turn 745 to 778, near and from the game's camera. The foot of the spray stands clear of the swelling, so no piece's start was lifted. By the bank's bare law up to 320 of 452 pieces younger than 0.05 s would be inside it (778), by 8 cm. The drawing keeps the bank flat up to 3 cm beside the rail and full only from 20 cm on, and there the water has risen over it: drawn, it covers none of them at 745, 760 and in `gturn`, and 5 of 452 at 778, by about 1 cm. (How far a piece is from the rail was estimated from the newest pieces.) Earlier in `gturn`, at 0079, 54 of 592 start under it, by 3 cm in the middle.
+
+### Without the switch
+
+The programs that fly and draw the board's pieces have the old text again, to the letter (compared with main at 892260b2b, with the steep wall and without), and as many pieces are born from as many places. One thing is different: a row of the splash's snapshot holds up to four sheets of 43 numbers instead of two of 38, so the snapshot the ride hands to the page is 30 KB instead of 15.
+
+The older drawing of the thrown water as a fan (`BOARD_LOOK.fan`) is gone from the pieces' program: since both versions draw their own wall nobody asked for it.
+
+### The price
+
+Picture time the spray adds, in ms (the middle of 100 pairs, drawn in turn with and without it on an otherwise idle machine; picture 2646 × 1718):
+
+| Moment | High, game's camera | High, near | Medium, game's camera | Medium, near |
+| --- | --- | --- | --- | --- |
+| `gturn` 0091 | 0.00 | 0.12 | 0.00 | 0.05 |
+| `gturn` 0103 | −0.30 | 0.48 | −0.17 | 0.10 |
+| `gturn` 0109 | 0.10 | 0.98 | −0.07 | 0.38 |
+| `gturn` 0115 | 0.22 | 0.98 | 0.07 | 0.45 |
+| `N-a3` 0112 | 0.08 | 0.57 | −0.05 | 0.12 |
+| `N-a3` 0118 | 0.28 | 1.08 | 0.07 | −0.12 |
+| calm turn 733 / 760 / 778 | 0.20 / 0.15 / 0.30 | | 0.08 / 0.05 / 0.10 | |
+
+- The middle half of the pairs spreads by about 0.3 to 0.4 ms to each side, so less than about 0.3 ms can't be told from nothing.
+- The line was 1 ms on High. From the game's camera it holds easily. From the near camera High is at the line for the few tenths of a second in which the patches are largest, and `N-a3` 0118 is just over it.
+- `gturn` is on Big with the crest breaking beside the snap, so it is also the case of a breaking crest.
+- The flight of all 16,384 places takes about 0.005 ms a step, as much as half of them. The births take 0.1 ms of the processor in a step (0.2 at most in 95 of 100).
+- A patch works out its mask before it reads the foam's sheets, so its holes cost no reading of them.
+
+### Tried and gone
+
+- **Every piece with its own share of the water, as flecks.** It looked like the noise of a television; with larger flecks like confetti. The water has to sit on few places.
+- **Only one of the two halves.** All the water without the law gave 0.16 / 0.54 / 0.89 at the first moment, the law without all the water 0.09 / 0.24 / 0.63. Neither closes the top.
+- **Patches with an even edge.** Fresh ones showed as squares and feathers. The rim now opens first, and no patch is more than 0.7 closed.
+- **Shade by darkening the white.** It turned brownish, and shading the sun and sky had no effect, because the wave's light evens its own brightness out. So the finished light is mixed with a blue-grey.
+- **All patches exactly along their way.** They stood like a comb.
+
+### What is not known
+
+- Whether the law of the drops holds for any clip but 49.
+- How deep the clips' walls are, and so their kilos. A side view does not tell.
+- How a turn looks that stays near the mark's limit for long. I filmed none.
 
 ## The bank (`?grooveBank=on`, 28 December 2026; off by default)
 

@@ -1,3 +1,4 @@
+import { THROWN } from '../physics/boardSpray';
 import { landingTime } from './boardFan';
 import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_DENSE, SPLASH_FOOT, SPLASH_KIND, SPLASH_LIES, SPLASH_STRIDE, type SplashAmount } from './boardSplash';
 import { FOAM_LAWS } from './foamEngine/foamBirths';
@@ -114,13 +115,16 @@ export class SnapFoam {
   /** When this wall began, and the sea's time of the last step that threw, s. */
   private began = -Infinity;
   threw = -Infinity;
+  /** How far the wall stood in the last step, 0 to 1: 1 from the kilos on that make a real push, once it has begun. So much less is drawn of the water beside it that no pressed bottom throws (`FoamBoard`), so that the one goes over into the other. */
+  stands = 0;
 
   /**
    * One step of the ride (its row at `o`), after all before it; its pieces into `out` as `splashBirths` has them, how many. None where the board throws no wall.
-   * The same rows give the same pieces. `surfaceAt`: the water's height; `amount`: how much of the water is drawn (`SPLASH.less`): so much less of the wall, not a thinner one; `crowd`: the same with few places left, fewer and larger ones. In a piece's kind the part after the point, of 0.45, is how long it holds, of `tears.most`.
+   * The same rows give the same pieces. `surfaceAt`: the water's height; `amount`: how much of the water is drawn (`SPLASH.less`): so much less of the wall, not a thinner one; `crowd`: the same with few places left, fewer pieces, as heavy together: those of the threads stay as they are, for each stands for its own kilos, and the body's are so much larger that they carry what the missing ones would. In a piece's kind the part after the point, of 0.45, is how long it holds, of `tears.most`.
    */
   births(rows: ArrayLike<number>, o: number, dt: number, surfaceAt: (x: number, z: number) => number, out: Float32Array, amount: SplashAmount, crowd = amount): number {
     const { sheet, row, throws } = this;
+    this.stands = 0;
     for (let k = 0; k < SPLASH_STRIDE; k += 1) row[k] = rows[o + k];
     sheet.share = amount.share;
     sheet.push(row, 1);
@@ -132,10 +136,11 @@ export class SnapFoam {
     throws.push(now);
     this.threw = time;
     const { wide, inside, net, burst, fingers, threads, begins } = SNAP_FOAM, tick = Math.round(time / dt), random = seededRandom(tick, 0x5f0a), holds = Math.floor(out.length / SPLASH_BIRTH_STRIDE);
-    const kilos = Math.min(column.kilos, 5) * smooth((column.pace - begins.pace[0]) / (begins.pace[1] - begins.pace[0])), whole = (many: number) => Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0);
+    const begun = smooth((column.pace - begins.pace[0]) / (begins.pace[1] - begins.pace[0])), kilos = Math.min(column.kilos, 5) * begun, whole = (many: number) => Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0);
     // The body has as many, with the burst at the board, as their foam makes the kilos that fly that slowly.
     const each = (1 - inside.share) * meanFoam(wide) + inside.share * meanFoam(inside.wide), asked = [Math.max(0, (kilos * SNAP_FOAM.whole * BODY) / (SNAP_FOAM.water * SEA) - kilos * burst.kilo * meanFoam(burst.wide)) / each, kilos * net.kilo, kilos * burst.kilo];
-    const fits = Math.min(crowd.share / amount.share, holds / Math.max(1, asked[0] + asked[1] + asked[2] + 3)), larger = 1 / Math.sqrt(fits), counts = asked.map((many) => whole(many * fits));
+    this.stands = begun * Math.min(1, column.kilos / (dt * amount.share * THROWN.real[1]));
+    const fits = Math.min(crowd.share / amount.share, holds / Math.max(1, asked[0] + asked[1] + asked[2] + 3)), larger = fits < 1 ? Math.cbrt((1 - fits * (1 - BODY)) / (BODY * fits)) : 1, counts = asked.map((many) => whole(many * fits));
     const all = Math.min(holds, counts[0] + counts[1] + counts[2]), landing = this.landing(before, now, all), top = SNAP_SHEET.sheets - 1, bell = () => random() + random() + random() - 1.5;
     const soon = mix(begins.soon, 1, smooth((time - this.began) / begins.s));
     const steep = snapSteep(now.middle);
@@ -159,7 +164,7 @@ export class SnapFoam {
       snapWay(middle, ahead, along + aside / SNAP_FAN.along, up, goes, way);
       const v = way.map((over, k) => mix(before.column.water[k], column.water[k], t) + over + fast * spread * (random() + random() - 1) * (k === 1 ? 0.5 : 1));
       const x = at(0) + v[0] * early, z = at(2) + v[2] * early, y = at(1) + v[1] * early - (GRAVITY * early * early) / 2;
-      const size = wideBy(part === 'net' ? net.wide : part === 'burst' ? burst.wide : large ? inside.wide : wide, random()) * larger;
+      const size = part === 'net' ? wideBy(net.wide, random()) : wideBy(part === 'burst' ? burst.wide : large ? inside.wide : wide, random()) * larger;
       const held = (snapTears(share, off) * (share > 0.2 ? soon : 1) * (0.85 + 0.3 * random())) / SNAP_FOAM.tears.most;
       // The fastest are the lowest of fract(47 own), as in `splashBirths`.
       const own = (Math.floor(47 * random()) + Math.min(0.98, Math.max(0, 1 - share))) / 47, lies = random() < landing * share;
@@ -199,6 +204,6 @@ export class SnapFoam {
     return least[0] < Infinity ? { x: (least[0] + most[0]) / 2, y: throws[throws.length - 1].column.sheets[sheet].at[1], z: (least[1] + most[1]) / 2 } : undefined;
   }
 
-  clear(): void { this.sheet.clear(); this.throws.length = 0; this.threw = this.began = -Infinity; }
+  clear(): void { this.sheet.clear(); this.throws.length = this.stands = 0; this.threw = this.began = -Infinity; }
 }
 const way = [0, 0, 0];

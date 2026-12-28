@@ -16,12 +16,12 @@ function step(time: number, z: number, flux: number, aside = 1): Float64Array {
 }
 interface Piece { x: number; y: number; z: number; r: number; v: number[]; kind: number; flies: number; mark: number; born: number }
 /** `steps` of a turn at 70 kg/s, as a board goes that does 5 m/s; what they threw. */
-function turn(steps: number, flux: number | ((n: number) => number) = 70, amount = SPLASH_FULL, aside = 1) {
+function turn(steps: number, flux: number | ((n: number) => number) = 70, amount = SPLASH_FULL, aside = 1, crowd = amount) {
   const wall = new SnapFoam(), out = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE), pieces: Piece[] = [], counts: number[] = [];
   // As in the ride, where every step is told, also those before the turn.
   wall.births(step(1 - DT, -0.08, 0), 0, DT, flat, out, amount);
   for (let n = 0; n < steps; n += 1) {
-    const many = wall.births(step(1 + n * DT, n * 0.08, typeof flux === 'number' ? flux : flux(n), aside), 0, DT, flat, out, amount);
+    const many = wall.births(step(1 + n * DT, n * 0.08, typeof flux === 'number' ? flux : flux(n), aside), 0, DT, flat, out, amount, crowd);
     counts.push(many);
     for (let k = 0; k < many; k += 1) { const b = out.slice(k * SPLASH_BIRTH_STRIDE, (k + 1) * SPLASH_BIRTH_STRIDE); pieces.push({ x: b[0], y: b[1], z: b[2], r: b[3], v: [b[4], b[5], b[6]], kind: b[7], flies: b[8], mark: b[11], born: 1 + n * DT }); }
   }
@@ -123,6 +123,35 @@ describe("the wall of a turning board made of the wave's foam (snapSplash=foam)"
     const less = turn(60, 70, SPLASH.less), all = turn(60);
     expect(less.pieces.length / all.pieces.length).toBeCloseTo(SPLASH.less.share, 1);
     expect(Math.max(...less.pieces.map(fast))).toBeLessThan(0.8 * Math.max(...all.pieces.map(fast)));
+  });
+
+  it('is as heavy with its places nearly gone, in fewer pieces of which the body\'s are larger; and to the last digit the same while there is room', () => {
+    const heavy = (pieces: Piece[]) => { const late = pieces.filter(({ born }) => born > 1 + 19.5 * DT), thread = ({ r }: Piece) => r <= SNAP_FOAM.net.wide[1] / 2 + 1e-6; return late.filter(thread).length * SNAP_THREAD_WATER + late.filter((one) => !thread(one)).reduce((sum, { r }) => sum + ((4 / 3) * Math.PI * r ** 3) / 1.25, 0) * SNAP_FOAM.water * 1025; };
+    const all = turn(80), crowded = (share: number) => turn(80, 70, SPLASH_FULL, 1, { share, larger: 1 / Math.sqrt(share) });
+    expect(crowded(1).pieces).toEqual(all.pieces);
+    for (const share of [0.8, 0.5, 0.3]) {
+      const { pieces } = crowded(share);
+      expect(pieces.length / all.pieces.length).toBeCloseTo(share, 1);
+      expect(heavy(pieces) / heavy(all.pieces)).toBeGreaterThan(0.9);
+      expect(heavy(pieces) / heavy(all.pieces)).toBeLessThan(1.1);
+    }
+  });
+
+  it('opens to the left as to the right, as many pieces as fast', () => {
+    const { pieces } = turn(60), other = turn(60, 70, SPLASH_FULL, -2).pieces, mean = (some: Piece[], k: number) => some.reduce((sum, { v }) => sum + v[k], 0) / some.length;
+    // `step`'s two sheets go to one side with 1 and 2 m/s, and so to the other.
+    expect(other).toHaveLength(pieces.length);
+    expect(mean(other, 0)).toBeCloseTo(-mean(pieces, 0), 1);
+    for (const k of [1, 2]) expect(mean(other, k)).toBeCloseTo(mean(pieces, k), 1);
+  });
+
+  it('tells how far it stands: not at all without a throw, more and more as it begins, and wholly under a real push', () => {
+    const wall = new SnapFoam(), out = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE), stands: number[] = [];
+    for (let n = 0; n < 40; n += 1) { wall.births(step(1 + n * DT, n * 0.08, n < 5 ? 0 : n < 30 ? 70 : 7), 0, DT, flat, out, SPLASH_FULL); stands.push(wall.stands); }
+    expect(stands.slice(0, 5)).toEqual([0, 0, 0, 0, 0]);
+    for (let n = 6; n < 20; n += 1) expect(stands[n]).toBeGreaterThanOrEqual(stands[n - 1]);
+    expect(stands[25]).toBe(1);
+    expect(stands[39]).toBeLessThan(0.3);
   });
 
   it('tells the middle of what stands, for its light', () => {

@@ -119,10 +119,10 @@ export class FoamLive {
   /** The sea's time the drawn board stands at, s: the splash is drawn there (not a number: at its own last step). */
   drawnAt = Number.NaN;
 
-  /** The board throws its water as pieces from now on; its mesh is the caller's to show. `foam`: a turning board's wall as the wave's own foam (`?snapSplash=foam`), drawn with it, but never over the legs of the drawn surfer `body`. */
-  takeBoard(foam = false, body?: Object3D): BoardPieces {
+  /** The board throws its water as pieces from now on; its mesh is the caller's to show. `foam`: a turning board's wall as the wave's own foam (`?snapSplash=foam`), drawn with it, but never over the legs of the drawn surfer `body`. `film`: `FoamBoard.film`. */
+  takeBoard(foam = false, body?: Object3D, film = foam): BoardPieces {
     const { pieces: { asset }, water: { materialUniforms, mesh: { material } } } = this, snap = foam ? new SnapFoam() : undefined;
-    const places = new FoamBoard(this.motion, this.surface.height, snap), pieces = new BoardPieces(asset, materialUniforms, places, material), wall = snap && new SnapFoamPieces(asset, materialUniforms, places, snap, material);
+    const places = new FoamBoard(this.motion, this.surface.height, snap, film), pieces = new BoardPieces(asset, materialUniforms, places, material), wall = snap && new SnapFoamPieces(asset, materialUniforms, places, snap, material);
     if (wall) { pieces.mesh.add(wall.mesh); wall.body = body; }
     this.board = { places, pieces, wall };
     this.boardReady = false;
@@ -221,7 +221,8 @@ export class FoamLive {
     if (this.board && this.boardThrows) {
       this.board.places.rehearse(renderer);
       this.board.pieces.takeSky();
-      this.board.wall?.takeSky();
+      // With the program that counts the wall's light, on nobody, or it was made in the middle of the first throw.
+      this.board.wall?.follow(renderer, 0, 0, true);
       this.boardReady = true;
     }
     this.forget();

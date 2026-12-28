@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
-import { SPLASH, SPLASH_AT, SPLASH_BORN, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, splashIsWall, type SplashAmount } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_AT, SPLASH_BORN, SPLASH_BIRTH_STRIDE, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, splashIsWall, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
 import { grooveOnWallUniforms, withWallPieces } from '../water/grooveOnWall';
 import { steepLook } from '../water/steepGlsl';
@@ -27,7 +27,6 @@ const WIDTH = 128;
 /** With a turning board's wall in them (`SnapFoam`) twice as many places: up to 4000 pieces lie on the water from before the turn, and they may not keep its water out. */
 const WALL_PLACES = 2 * SPLASH.places;
 const BIRTH_COLUMNS = 3 * 64;
-const ROWS = Math.ceil((3 * SPLASH_BORN) / BIRTH_COLUMNS);
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 const GRAVITY = 9.81;
 
@@ -106,7 +105,7 @@ void main() {
   vec4 water = foamWaterAt( place.xz, slope );
   if ( is.x < 2.5 || is.x > 3.5 ) {
     if ( place.w > is.y ) { is.x = 0.0; return; }
-    float tau = mix( ${f(SPLASH.drag[0])}, ${f(SPLASH.drag[1])}, fract( is.w * 53.0 ) ) * ( is.w >= ${f(SPLASH_FAN)} ? ${f(SPLASH.fan.heavy)} : 1.0 );
+    float tau = mix( ${f(SPLASH.drag[0])}, ${f(SPLASH.drag[1])}, fract( is.w * 53.0 ) );
     vec3 v = move.xyz + dt * ( ( vec3( splashWind.x, 0.0, splashWind.y ) - move.xyz ) / tau - vec3( 0.0, is.x > 3.5 ? ${f(+(GRAVITY * SPLASH.mist.sinks).toFixed(3))} : ${f(GRAVITY)}, 0.0 ) );
     vec3 at = place.xyz + v * dt;
     besideBoard( at, v, move.w );
@@ -213,9 +212,11 @@ export function splashCrowd(amount: SplashAmount, alive: number, places: number 
 export class FoamBoard {
   private now: ReturnType<typeof foamTarget>;
   private next: ReturnType<typeof foamTarget>;
-  private readonly births = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE);
-  private readonly rows = new Float32Array(BIRTH_COLUMNS * ROWS * 4);
-  private readonly rowTexture = new DataTexture(this.rows, BIRTH_COLUMNS, ROWS, RGBAFormat, FloatType);
+  /** A step's pieces (`splashBirths`, `SnapFoam`); and those of all steps that come at once, as the card gets them, with room for so many: beside a wall today's spray has places of its own. */
+  private readonly births: Float32Array;
+  private readonly most: number;
+  private readonly rows: Float32Array;
+  private readonly rowTexture: DataTexture;
   private readonly bear: FoamPass;
   private readonly fly: FoamPass;
   readonly places: SplashPlaces;
@@ -231,8 +232,13 @@ export class FoamBoard {
   /** The surfer's line from foot to head, as the pieces' flight has it (`BoardPieces`). */
   readonly body: Vector4[];
 
-  /** `wall`: a turning board's wall is thrown as the wave's own foam (`?snapSplash=foam`), and not drawn elsewhere. */
-  constructor(private readonly motion: FoamMotion, private readonly surfaceAt: (x: number, z: number) => number, readonly wall?: SnapFoam) {
+  /** `wall`: a turning board's wall is thrown as the wave's own foam (`?snapSplash=foam`), and not drawn elsewhere. `film`: the rows are those of `?snapSplash`, in which a thin film shows what its kilos hide (`SPLASH_FILM`). */
+  constructor(private readonly motion: FoamMotion, private readonly surfaceAt: (x: number, z: number) => number, readonly wall?: SnapFoam, readonly film = wall !== undefined) {
+    this.births = new Float32Array((wall ? SPLASH_BORN : SPLASH.most) * SPLASH_BIRTH_STRIDE);
+    const height = Math.ceil((3 * (wall ? SPLASH_BORN : SPLASH.most)) / BIRTH_COLUMNS);
+    this.most = wall ? (height * BIRTH_COLUMNS) / 3 : SPLASH.most;
+    this.rows = new Float32Array(BIRTH_COLUMNS * height * 4);
+    this.rowTexture = new DataTexture(this.rows, BIRTH_COLUMNS, height, RGBAFormat, FloatType);
     const flight = wall ? withSnapFoam(MOTION) : MOTION, places = wall ? WALL_PLACES : SPLASH.places;
     this.places = new SplashPlaces(places);
     [this.now, this.next] = [foamTarget(WIDTH, places / WIDTH, 3), foamTarget(WIDTH, places / WIDTH, 3)];
@@ -262,10 +268,15 @@ export class FoamBoard {
       this.lastRow = at;
       // Rows of a time long gone: the page stood still.
       if (time - at > 0.6) continue;
-      // Where a wall of water stands (`SnapSheetMesh`) no pieces fly but its own (`SnapFoam`, which has to see every step).
-      const own = this.wall?.births(rows, o, FOAM_STEP, this.surfaceAt, this.births, this.amount, amount);
-      if (!own && splashIsWall(rows, o)) continue;
-      born = this.write(own || splashBirths(rows, o, FOAM_STEP, this.surfaceAt, this.births, amount), time, Math.max(0, time - at), born);
+      const late = Math.max(0, time - at);
+      let beside = amount;
+      if (this.wall) {
+        // The wall's own pieces; it has to see every step (`SnapFoam`). As it begins and ends, the water that no pressed bottom throws still flies as today, the less the more of the wall stands: without it the spray went out for some steps.
+        born = this.write(this.wall.births(rows, o, FOAM_STEP, this.surfaceAt, this.births, this.amount, amount), time, late, born);
+        if (this.wall.stands >= 1) continue;
+        if (this.wall.stands > 0) beside = { ...amount, share: amount.share * (1 - this.wall.stands) };
+      } else if (splashIsWall(rows, o)) continue; // Beside the drawn wall (`SnapSheetMesh`) none fly.
+      born = this.write(splashBirths(rows, o, FOAM_STEP, this.surfaceAt, this.births, beside, true), time, late, born);
     }
     if (!had && born === 0) { this.hadWater = false; return; }
     foamPasses(renderer, () => {
@@ -288,7 +299,7 @@ export class FoamBoard {
   /** `count` births into the picture of rows after `from` others, each with a free place; how many there are then. A row `late` s old is that much further. */
   private write(count: number, time: number, late: number, from: number): number {
     let to = from;
-    for (let n = 0; n < count && to < SPLASH_BORN; n += 1) {
+    for (let n = 0; n < count && to < this.most; n += 1) {
       const b = n * SPLASH_BIRTH_STRIDE, { births, rows } = this;
       const age = births[b + 10] + late, lasts = births[b + 8] + births[b + 9] - age;
       const slot = this.places.take(time, time + lasts + 2 * FOAM_STEP);
