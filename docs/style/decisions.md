@@ -1,0 +1,42 @@
+# What the owner said about the style
+
+The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
+
+## 28 December 2026: a Gran Turismo for surfing
+
+The owner, to the coordinator on the M1:
+
+> Now I want to work on the style of the app, feeling philosophy. What i need now is a agent or reviewer that keeps a record of the style and concept art for the game. Example the game right now is a default style. I want the game to be like a grand tourism type for surfing but instead of jazz is surf chill beach music but can be jazz too. Then also the type of menu flow and videos while navigating the app too. then the styles of the button and the app.
+
+> Also I would like to struture my app as a lazy loading so the user doesnt wait for download or someting. Right now is local but for the future i dont want the user do download and waigt for the page to load. I want a static probably shell and for the user to see the main menu and then enable the buttons once the game is good to go.
+
+| What | State |
+|---|---|
+| The feeling: Gran Turismo, for surfing | decided |
+| Music: chill surf and beach music; jazz is welcome too | decided |
+| The way through the menus is part of the style, with films while one moves through them | decided |
+| Buttons and the whole app get a style of their own; today's look is "a default style" | decided |
+| The main menu is seen at once; its buttons come alive when the game is ready | decided |
+| Which look exactly | open: round 1 of the concepts |
+| Which tracks | open: see *Music* below |
+
+### Music the owner gave as examples
+
+| Link | What it is | What the owner said |
+|---|---|---|
+| [Soft Sunday](https://youtu.be/n2guBXa2Bg4), slowerpace 音楽 | 28 min; its tags say lo-fi, lounge, downtempo, jazzwave, barber beats, retro, calm | "then the 2 min after is enough" |
+| [Offshore Thoughts](https://www.youtube.com/watch?v=v81wzQl-d3s), Bon Chic | 3 min 28 s, from "Corporate Dreams III: Offshore Thoughts" | an example |
+| [Tropical Division VI](https://www.youtube.com/watch?v=y1KjZm14biI), Bon Chic | 2 min 45 s, from "Corporate Dreams VI: Tropical Division" | an example |
+
+None of the three may be put into the game as it is: each needs its owner's licence. "Can i use directly music on my app from youtube like a player": only as a player one can see, at least 200 by 200 px, with nothing over it and its adverts left in. YouTube's [rules](https://developers.google.com/youtube/terms/developer-policies) forbid a player that plays in the background or isn't on the screen, and taking the sound apart from the picture. Spotify's [rules](https://developer.spotify.com/policy) forbid games altogether. Read on 28 December 2026.
+
+## Earlier words that bind the style
+
+| Date | The owner's word or decision | State |
+|---|---|---|
+| 26 December 2026 | "all i want is the fps counter in telemetry, you can toggle down and see everything but i want to toggle and see the fps and see speed. Things that matter for the final user" | decided |
+| 26 December 2026 | Only the Wave Pool and the Canyon stay in the game | decided |
+| 26 September 2026 | English only for now; native CSS, no frameworks | decided |
+| 26 September 2026 | Live waves behind the menu, to be replaced by a filmed wave once the physics is finished. The words of 28 December ("videos while navigating the app") now ask for films | decided |
+| 26 September 2026 | The Wave Lab and the telemetry are tools for us and will probably be switched off for players later | decided |
+| 26 September 2026 | Later: playing together starts on the sand, with a beach bar to meet in | decided, not begun |
