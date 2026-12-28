@@ -1,6 +1,6 @@
 # The menus as a surf magazine
 
-*28 December 2026, branch `claude/new-menus`, on its way to `main` by the owner's word. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, in [the style's guide](../style/README.md). The pages that are still missing are built on `claude/magazine-menus`.*
+*28 December 2026, branch `claude/new-menus`, on its way to `main` by the owner's word. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, in [the style's guide](../style/README.md).*
 
 ## How to try it
 
@@ -21,15 +21,21 @@
 | Logbook | Compare bests across breaks and move down the recent rides with the arrows or a pad to read what ended each one. An empty book opens Surf. |
 | Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
 | Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
+| Surf School | The lessons as a table; the mark begins on the first one not passed yet. Below them the two starts of Free Practice. |
+| A lesson's card, How to… | A paper beside the wave, which stands still. Where the words are longer than the paper, up and down read on. Esc or B leads to the lessons, in the middle of an attempt back to the wave. |
+| Lesson passed | A low band of paper; the wave stands above it. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
+| Over a ride and at the beach | The same words at the same places, on plain paper and in the kit's letters. Nothing is larger than it was. |
+| Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
-Surf School, the Wave Lab, the words over a ride and the end of a ride stand whole in the old look, and so does Settings when it is opened from a pause. They are [round 3](../style/orders/round-3.md). In a room with others everything over the ride is the old look too, and stays so for now.
+Still in the old look, whole: Settings when it is opened from a pause; the card at the end of a ride; the sound check of the Wave Lab (a tool for us). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).
 
 ## Where things are
 
 - `index.html`: the main menu's markup, the film's frame with the names of its files, and the script that picks the look before the first picture.
 - `src/ui/magazine/home.css`: the values and what the first page needs, inside the page. `pages.css`: the rest. The names are the kit's.
-- `Magazine.ts`: turning pages, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`: the pages, on the models of the old screens.
+- `Magazine.ts`: turning pages, the papers beside the game, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`, `LogbookPage.ts`, `OnlinePage.ts`, `SchoolPage.ts`, `PausePage.ts`: the pages and papers, on the models of the old screens.
+- What stands over a ride and in the Wave Lab has no page of its own: `RideHud.ts`, `BeachScreen.ts` and `WaveLabScreen.ts` serve both looks, and the last two parts of `pages.css` dress them.
 - `public/films/`: the stills and films of the concept page, until better ones come. One name for a break and an hour: `canyon-midday.webp`, `canyon-midday.mp4`.
 
 ## The checks
@@ -46,7 +52,7 @@ node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=tod
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
-`pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause, in five shapes of window; ten pauses in one ride, picture by picture; less motion.
+`pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause and for a lesson's papers, in five shapes of window; ten pauses in one ride, picture by picture; less motion; the words over a ride and the Wave Lab beside the old look, box by box.
 
 The tools that measure the game press the menus from before (`menuLook=today`): `scripts/browser/cdp.mjs` asks for them unless the address names a look.
 
@@ -76,12 +82,14 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 
 **What `Magazine` must be told when a page comes or goes**
 
-1. The page's `ScreenId` in `PAGES` (`Magazine.ts`). An id that is not there gets the old look, whole. One that stands over the main menu belongs there, a paper beside the game (the pause) in `SHEETS`.
+1. The page's `ScreenId` in `PAGES` (`Magazine.ts`) if it stands over the main menu, in `SHEETS` if it is a paper beside the game. An id that is in neither gets the old look, whole.
 2. `data-bl-page` on `#app` is that id. Give it a grid in `pages.css`, for wide windows and for tall ones. `data-nav-default` marks the word that is first.
 3. A slot `[data-line]` takes the game's quiet line and `[data-song]` the song's. Without a slot it is simply not there.
 4. `turnWave` is set by a break's page alone; `turn()` clears it.
 5. `RESTS` lists the pages that may give way to the film.
 6. A page that holds something open gives its `dispose` to `App.disposeScreen`, as before.
+
+**A paper beside the game** (`SHEETS`) is not a page: `#app` gets the class `is-beside` and no `bl`, so its root carries `bl` itself, with `bl-sheet`. The game's own picture, `#scene`, moves by half of the paper with CSS (`--bl-sheet`, `--bl-make-room`); nothing is drawn anew. To the game it goes only through `App.home()`, which lets `Magazine.leave()` bring the picture back and calls the game after that; until then no key counts.
 
 **Who calls what.** `App.frame()` calls `tick()` in every picture: it keeps the mark and counts the quiet time. `MenuInput` calls `step()` for an arrow or a pad, and `wake()` for a new press on a pad. `rest()` counts only while neither a notice nor the game's line stands: what must be read has to be one of the two. Keys, clicks and the mouse are heard first by `touched()`, before anyone else. `App.showLoading()` calls `wait()`: the page slides away and only the card's words stay.
 
@@ -96,11 +104,16 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 - An address with other words than those in `BESIDE` (`src/devTools.ts`) drops the page's own switches: add `menuLook=magazine` to it.
 - The songs are built in. For a test, fill the list in the built file, not in `public/music/songs.json`.
 - Two hidden browsers on one port hang each other: wait two seconds between runs, or give `--port`.
+- `.bl .bl-pause …` never matches: on a paper beside the game both classes are on the same element. Write `.bl-pause …`.
+- The picture that has moved reaches out of the window: `#app.is-beside` cuts it off (`overflow: clip`). Measure a paper by itself, not `#app`.
+- After a pause begins, the steps of the sea that were on their way still arrive, for about 0.1 s. It was so before.
+- Over a ride `#app` has no `bl` either: the values for the words there stand on `.ride-hud` and its neighbours, and the rules hang on `#app[data-look='magazine']`.
+- Nothing over the running game may have a `backdrop-filter` (`plainLabels.test.ts` says why).
 
 **Old rules that reach a page of the magazine**
 
 - From `page.css`: `* { box-sizing }`, `button` and `input` inherit type and colour, `[hidden]` with `!important`, `.ui > * { pointer-events: auto }`, `.ui button:focus-visible` (an orange ring; `.bl` takes it off again), `.screen-menu` (its shade; taken off for `.bl-home`), `.loading` (dressed anew by `.bl-out`), `#app::after` (the veil; taken off).
 - From `ui.css`: `.notice` with its `.strip-button` (dressed anew), `.controller-status`.
-- A lesson's card, the pause and the end card have classes of their own in `ui.css`. Give the new ones new names; don't write over the old.
+- The end card has classes of its own in `ui.css`. Give the new one new names; don't write over the old.
 
-**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.
+**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `pause-check.mjs` takes `--only=beside|again|calm|words|lab`, `--kinds=canyon,pool,beach,lesson,lab,card,passed`, `--sizes` and `--pictures`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.

@@ -519,6 +519,8 @@ export const EN = {
   'school.list': 'Lessons',
   'school.close': 'Close',
   'school.passed': 'Nice — lesson passed',
+  'school.lessonPassed': 'Lesson passed',
+  'school.done': 'passed',
   'school.keys': 'Your controls',
   'school.restart': 'Restart',
   'school.explain': 'Show explanation',

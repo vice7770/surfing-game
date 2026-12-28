@@ -147,6 +147,33 @@ describe('out of the pause', () => {
   });
 });
 
+describe("one step back from a lesson's paper", () => {
+  /** An App in a lesson with something of it over the wave. */
+  const reading = (lessonOverlay: 'card' | 'pass' | 'howto', state: 'card' | 'attempt' | 'passed', magazine = true) => {
+    const did: string[] = [], stack = new ScreenStack('lesson'), app = Object.create(App.prototype) as App;
+    Object.assign(app, {
+      stack, lessonOverlay, lessonFlow: { state }, menuInput: { active: true }, show: () => { did.push(`${stack.current}, ${(app as unknown as { lessonOverlay?: string }).lessonOverlay ?? 'riding'}`); },
+      toSchool: () => { did.push('lessons'); }, magazine: magazine ? { leave: (then: () => void) => { did.push('the picture glides'); then(); } } : undefined,
+    });
+    app.back();
+    return did;
+  };
+
+  it('leads to the list of lessons before an attempt and after a pass', () => {
+    expect(reading('card', 'card')).toEqual(['lessons']);
+    expect(reading('pass', 'passed')).toEqual(['lessons']);
+  });
+
+  it('leads to the wave that is being ridden', () => {
+    expect(reading('card', 'attempt')).toEqual(['the picture glides', 'lesson, riding']);
+    expect(reading('howto', 'attempt')).toEqual(['the picture glides', 'lesson, riding']);
+  });
+
+  it('does nothing in the old look', () => {
+    expect(reading('card', 'card', false)).toEqual([]);
+  });
+});
+
 describe("the menu's waves before a test (`?autoThirty=on`)", () => {
   const saved: Detection = { preset: 'low', water: 'accurate', lowPerformance: false, adapter: 'M1' };
   /** What the menu's waves start with: their spot, and the result the settings then hold. */

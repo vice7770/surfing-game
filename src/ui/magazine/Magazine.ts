@@ -6,10 +6,10 @@ import { FilmFrame } from './FilmFrame';
 import { nextWord } from './nextWord';
 
 /** The screens that have a page of their own in the magazine. Any other stands whole in the game's old look, over the film. */
-const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings', 'logbook', 'multiplayer', 'room']);
+const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings', 'logbook', 'multiplayer', 'room', 'school']);
 
 /** The papers beside the game's own picture, which stands still (pages.css, "beside the game"). They come in from the left, in a tall window from below, and the picture makes room. */
-const SHEETS: ReadonlySet<ScreenId> = new Set(['pause']);
+const SHEETS: ReadonlySet<ScreenId> = new Set(['pause', 'lesson']);
 
 /** So long the picture takes back to its place, ms: a little more than the way itself in pages.css. */
 const LEAVE_MS = 240;
@@ -88,8 +88,8 @@ export class Magazine {
     this.frame.move(() => {
       if (id !== 'surf' && id !== 'room') this.turnWave = undefined;
       change();
-      // A paper in place of another stands there at once.
-      this.app.classList.toggle('is-coming', sheet && !this.beside);
+      // A paper in place of another stands there at once, unless that one went away.
+      this.app.classList.toggle('is-coming', sheet && (!this.beside || this.app.classList.contains('is-leaving')));
       this.app.classList.toggle('is-beside', sheet);
       this.app.classList.remove('is-leaving');
       if (sheet) this.ui.querySelectorAll<HTMLElement>('.bl-sheet').forEach((paper) => this.lit(paper));
@@ -235,6 +235,13 @@ export class Magazine {
     if (across && this.app.dataset.blPage === 'room' && now.dataset.navDefault !== undefined) {
       if (!held) this.turnWave?.();
       return now;
+    }
+    // A card longer than its paper: up and down read on, before they go to another word.
+    const text = across || !this.beside ? null : this.ui.querySelector('.bl-card .bl-body');
+    if (text && now.closest('.bl-foot')) {
+      const from = text.scrollTop;
+      text.scrollTop += (direction === 'up' ? -.7 : .7) * text.clientHeight;
+      if (text.scrollTop !== from) return now;
     }
     // Settings: from a tab to what stands beside it, and back to the tab that is open.
     const side = now.role === 'tab', body = this.ui.querySelector('.bl-settings .bl-body');

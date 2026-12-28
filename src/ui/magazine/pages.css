@@ -258,3 +258,119 @@
 @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 31/50) { #app.is-beside { --bl-sheet: min(45dvh, max(34dvh, 17rem * var(--ui-scale, 1))); } }
 .is-reduced-motion .bl-sheet, .is-reduced-motion.is-beside :is(#scene, .name-tags) { transition: none; }
 @media (prefers-reduced-motion: reduce) { .bl-sheet, .is-beside :is(#scene, .name-tags) { transition: none; } }
+
+/* ---- over the ride: the words that stood there, in the kit's letters, and their grounds plain paper. #app has no .bl in the game, so these hang on its look; in a room all stays as it was.
+   No box is larger than it was, and none stands elsewhere (pause-check.mjs, "words"): these letters are narrow, so they can be larger in the same box. ---- */
+.ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab {
+  --bl-big: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif; --bl-serif: 'Source Serif 4', Charter, Georgia, serif;
+  --bl-paper: #fff; --bl-ink: #101820; --bl-grey: #616c74; --bl-soft: #c9d0d4; --bl-mark: #ffd60a;
+}
+#app[data-look='magazine']:not([data-room]) :is(.hud-prompt, .hud-coach, .rotate-hint, .beach-hint) { border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-family: var(--bl-serif); font-weight: 400; letter-spacing: 0; text-shadow: none; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .beach-hint { font-size: .9em; }
+#app[data-look='magazine']:not([data-room]) .hud-hints { font: 700 .9em/1.2 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-size: 14px; }
+#app[data-look='magazine']:not([data-room]) .hud-speed strong { font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }
+#app[data-look='magazine']:not([data-room]) .hud-speed small { font: 700 1em/1 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); }
+#app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause:active { background: var(--bl-ink); color: var(--bl-mark); }
+#app[data-look='magazine']:not([data-room]) .hud-callout { font: 700 1.5em/1.2 var(--bl-big); letter-spacing: .01em; text-transform: lowercase; }
+#app[data-look='magazine']:not([data-room]) .hud-callout::first-letter { text-transform: uppercase; }
+#app[data-look='magazine']:not([data-room]) .hud-stance { min-width: 8.55em; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 .875em/1.1 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-stance .hud-stance-level { color: inherit; }
+#app[data-look='magazine']:not([data-room]) .hud-stance-row small { font-size: 1em; opacity: 1; }
+#app[data-look='magazine']:not([data-room]) .hud-stance .hud-track { border-radius: 0; background: var(--bl-soft); }
+#app[data-look='magazine']:not([data-room]) .hud-stance .hud-track i { border-radius: 0; background: var(--bl-ink); }
+#app[data-look='magazine']:not([data-room]) .hud-balance-limit { font: 700 .8em/1.1 var(--bl-big); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .touch-button { font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .ride-telemetry { border-radius: 0; background: var(--bl-paper); box-shadow: none; }
+#app[data-look='magazine']:not([data-room]) .telemetry-head { color: var(--bl-ink); font: 700 1em/1.28 var(--bl-big); }
+#app[data-look='magazine']:not([data-room]) .telemetry-head small { color: var(--bl-grey); font: 400 .95em/1 var(--bl-serif); text-transform: none; }
+
+/* ---- Surf School ---- */
+#app.bl-app[data-bl-page='school'] { grid-template: minmax(0, 1fr) / min(100%, max(158 * var(--bl-u), 46em)) minmax(0, 1fr); }
+.bl[data-bl-page='school'] .bl-title { font-size: max(38px, 14 * var(--bl-u)); line-height: .9; }
+.bl[data-bl-page='school'] .bl-side > p { padding: 0 1em .8em 0; }
+.bl-school { container-type: inline-size; }
+.bl-lessons { display: grid; grid-template-columns: auto auto 1fr auto; margin: 0 calc(-1 * var(--bl-t)); }
+.bl .bl-lesson { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: calc(2.2 * var(--bl-t)); padding: calc(1.35 * var(--bl-u)) var(--bl-t); border-top: var(--bl-line) solid var(--bl-ink); font-size: var(--bl-size-small); line-height: 1.2; }
+.bl .bl-lesson:is(:focus, .is-focus) { background: var(--bl-mark); color: var(--bl-on-mark); }
+.bl .bl-lesson:active:enabled { background: var(--bl-press); color: var(--bl-on-press); }
+.bl .bl-lesson:disabled { color: var(--bl-grey); }
+.bl-starts { display: flex; flex-wrap: wrap; gap: calc(.8 * var(--bl-u)) calc(3 * var(--bl-u)); padding-top: calc(1.4 * var(--bl-u)); }
+.bl .bl-starts .bl-word { margin-left: calc(-1 * var(--bl-t)); padding: .3em var(--bl-t); font-size: var(--bl-size-figure); }
+/* No room for the line beside the title: it stands below it. */
+@container (max-width: 36em) {
+  .bl-lessons { grid-template-columns: auto 1fr auto; }
+  .bl-lesson > :nth-child(3) { grid-area: 2 / 2 / auto / -1; margin-top: .4em; }
+  .bl-lesson > :nth-child(4) { grid-area: 1 / 3; }
+}
+
+/* A lesson's explanation and How to…: the words read on inside the paper, and its last line stays. */
+.bl-card { overflow: hidden; padding-bottom: 0; }
+.bl-card .bl-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--bl-edge) calc(2 * var(--bl-u)); }
+.bl-card .bl-foot { position: static; padding: calc(1.6 * var(--bl-u)) var(--bl-edge) calc(3.6 * var(--bl-u)); }
+.bl-card .bl-title { margin: calc(2.6 * var(--bl-u)) 0; font-size: calc(max(34px, 9.4 * var(--bl-u)) * var(--bl-half)); }
+.bl-drawing svg { display: block; width: min(100%, 38 * var(--bl-u)); margin: 0 auto; }
+.bl-card .bl-explain { padding: calc(2 * var(--bl-u)) 0; }
+.bl-with { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em 1em; }
+.bl-with strong { font: 700 var(--bl-size-choice)/1.2 var(--bl-big); }
+.bl-card .bl-choices { gap: calc(.5 * var(--bl-t)) calc(.6 * var(--bl-t)); margin-bottom: calc(3 * var(--bl-u)); padding: var(--bl-ringed); }
+.bl-card .bl-choice { font-size: max(16px * var(--bl-more), 2.7 * var(--bl-t)); }
+
+/* Lesson passed: a low band. */
+#app.is-beside:has(.bl-band) { --bl-sheet: max(20dvh, 5.2rem * var(--ui-scale, 1)); --bl-make-room: 0 round(var(--bl-sheet) / -2, 1px); }
+.bl-band { inset: auto 0 0; flex-flow: row wrap; align-items: center; gap: calc(1.2 * var(--bl-u)) var(--bl-gap); width: auto; height: var(--bl-sheet); padding: var(--bl-u) var(--bl-edge); }
+.bl-band > :first-child { flex: 1; }
+.bl-band .bl-title { margin-bottom: calc(1.6 * var(--bl-u)); font-size: calc(max(30px, 8 * var(--bl-u)) * var(--bl-half)); white-space: nowrap; }
+.is-leaving .bl-band { translate: 0 100%; }
+@starting-style { .is-coming .bl-band { translate: 0 100%; } }
+
+/* A low paper: the drawing stands beside the title. */
+@media (max-aspect-ratio: 1/1), (max-height: 520px) {
+  .bl-card .bl-body { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; column-gap: var(--bl-gap); }
+  .bl-card .bl-body > :not(.bl-lesson-head, .bl-drawing) { grid-column: 1 / -1; }
+  .bl-card .bl-title { margin-bottom: 0; }
+  .bl-drawing svg { width: 6.5rem; }
+}
+@media (max-aspect-ratio: 1/1) {
+  #app.bl-app[data-bl-page='school'] { grid-template: auto 1fr / minmax(0, 1fr); }
+  .bl-app[data-bl-page='school'] .bl-film { min-height: calc(.12 * var(--bl-high)); }
+  .bl.bl-app[data-bl-page='school'] .bl-title { font-size: max(38px, 7 * var(--bl-u)); }
+  .bl-card .bl-foot { padding: calc(1.2 * var(--bl-u)) var(--bl-edge) max(1.4 * var(--bl-u), env(safe-area-inset-bottom)); }
+  .bl-card .bl-title { margin-top: calc(1.2 * var(--bl-u)); font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
+  #app.is-beside:has(.bl-band) { --bl-sheet: max(20dvh, 9rem * var(--ui-scale, 1)); }
+  .bl-band > :first-child { flex-basis: 100%; }
+  .bl-band .bl-title { font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
+}
+
+/* ---- the Wave Lab: a tool, every control where it is, in the kit's paper, letters and buttons. ---- */
+#app[data-look='magazine'] .screen-lab :is(.lab-toolbar, .lab-panel, .lab-info) { border: 0; border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font-family: var(--bl-serif); backdrop-filter: none; }
+#app[data-look='magazine'] .screen-lab :is(.lab-tool, .segmented button, .lab-menu, .lab-actions button, .lab-show) { border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--bl-ink); font: 700 .95em/1 var(--bl-big); letter-spacing: 0; text-transform: none; opacity: 1; }
+#app[data-look='magazine'] .screen-lab .lab-tool { min-height: 2.07em; padding: 0 .77em; }
+#app[data-look='magazine'] .screen-lab .lab-speed button { min-height: 1.77em; padding: 0 .5em; font-size: .875em; }
+#app[data-look='magazine'] .screen-lab .lab-group .segmented button { min-height: 1.76em; padding: 0 .48em; font-size: 1em; }
+#app[data-look='magazine'] .screen-lab :is(.lab-tool, .segmented button):is([aria-pressed='true'], [aria-expanded='true']), #app[data-look='magazine'] .screen-lab .lab-actions .button-primary { background: var(--bl-ink); color: var(--bl-paper); }
+#app[data-look='magazine'] .screen-lab .lab-actions .button-secondary { box-shadow: inset 0 0 0 2px var(--bl-ink); }
+#app[data-look='magazine'] .screen-lab :is(.lab-tool, .lab-actions button):disabled { background: none; color: var(--bl-grey); opacity: 1; }
+#app[data-look='magazine'] .screen-lab .lab-actions button { min-height: 2.35em; font-size: 1.05em; }
+#app[data-look='magazine'] .screen-lab :is(button, input):focus-visible { outline: 3px solid var(--bl-mark); outline-offset: 0; box-shadow: 0 0 0 4.5px var(--bl-ink); }
+#app[data-look='magazine'] .screen-lab .lab-group legend { color: inherit; font: 700 1.15em/1.2 var(--bl-big); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine'] .screen-lab .lab-group .slider { font-size: .9em; }
+#app[data-look='magazine'] .screen-lab .slider output { color: inherit; font: 700 1.1em/1 var(--bl-big); }
+#app[data-look='magazine'] .screen-lab .slider input { height: 24px; margin: 0; background: linear-gradient(var(--bl-ink) 0 0) center / 100% 3px no-repeat; -webkit-appearance: none; appearance: none; }
+#app[data-look='magazine'] .screen-lab .slider input::-webkit-slider-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); -webkit-appearance: none; }
+#app[data-look='magazine'] .screen-lab .slider input::-moz-range-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); }
+#app[data-look='magazine'] .screen-lab .slider input:disabled { opacity: .35; }
+#app[data-look='magazine'] .screen-lab :is(.lab-note, .lab-derived, .lab-info-head small, .lab-info-rows dt) { color: var(--bl-grey); font: 400 .9em/1.4 var(--bl-serif); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine'] .screen-lab .lab-pending { color: #b3261e; font-size: .9em; }
+#app[data-look='magazine'] .screen-lab .lab-info-head { color: inherit; }
+#app[data-look='magazine'] .screen-lab .lab-info-head strong { font: 700 1.2em/1.2 var(--bl-big); letter-spacing: 0; }
+#app[data-look='magazine'] .screen-lab .lab-info-rows div { font-size: 1em; }
+#app[data-look='magazine'] .screen-lab .lab-info-rows dd { font: 700 1em/1.3 var(--bl-big); }
+#app[data-look='magazine'] .screen-lab .physics-readout dl { gap: 1px; }
+#app[data-look='magazine'] .screen-lab .physics-readout dl div { font: 700 14px/1.15 var(--bl-big); }
+#app[data-look='magazine'] .screen-lab .physics-readout dt { color: var(--bl-grey); }
+#app[data-look='magazine'] .screen-lab .physics-readout dd { color: inherit; }
+#app[data-look='magazine'] .screen-lab .lab-hint { padding: .3em .7em; background: var(--bl-paper); color: var(--bl-ink); font: 400 .875em/1.3 var(--bl-serif); letter-spacing: 0; text-shadow: none; text-transform: none; }
+#app[data-look='magazine'] .screen-lab .lab-show { min-height: 1.65em; background: var(--bl-paper); font-size: .95em; }
+#app[data-look='magazine'] .screen-lab .lab-touch button { font: 700 1em/1 var(--bl-big); letter-spacing: 0; text-transform: none; }
