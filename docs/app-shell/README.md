@@ -25,6 +25,7 @@ One piece with two kinds. The page says which one: `data-behind` on `#app` in `i
 - A film goes in `<video id="film" data-src="…">` in `index.html`. It is fetched only after the ride is ready.
 - Someone who asked for less motion keeps the picture.
 - The Auto test of the graphics needs moving waves. Behind a still it runs once where nobody sees it, and then the game rests.
+- The ride chosen last is always made ready before that test. Another choice stops the test, and it begins again from its start afterwards.
 
 ## Where the look is
 

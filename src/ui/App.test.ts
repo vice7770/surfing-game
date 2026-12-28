@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
+import { AutoBenchmark, PRESETS } from '../game/Graphics';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
 import { FrameRate } from './FrameRate';
@@ -96,23 +97,22 @@ describe("the telemetry's frames", () => {
 describe("the menu's waves before a test (`?autoThirty=on`)", () => {
   const saved: Detection = { preset: 'low', water: 'accurate', lowPerformance: false, adapter: 'M1' };
   /** What the menu's waves start with: their spot, and the result the settings then hold. */
-  const open = (autoThirty: boolean, detected: Detection | undefined) => {
+  const open = async (autoThirty: boolean, detected: Detection | undefined) => {
     const settings = new SettingsStore(undefined, defaultSettings());
     settings.setDetected(detected);
     const starts: { spot: string; detected?: Detection }[] = [];
     const app = Object.create(App.prototype) as Record<string, unknown>;
     Object.assign(app, {
       autoThirty, settings, adapter: 'M1', root: { classList: { add() {}, remove() {}, contains: () => true } }, loading: { classList: { contains: () => true } }, stack: { base: 'menu' }, surfChoice: { spot: 'pool', conditions: { time: 'midday' } }, prepareSoon() {}, way: { state: 'coming' }, behind: 'live', film: { show() {} },
-      host: { setCovered() {}, prepareRide: () => new Promise(() => {}), showBackdrop: (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return new Promise(() => {}); } },
+      host: { setCovered() {}, prepareRide: async () => true, showBackdrop: async (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return true; } },
     });
-    // Not the page's first waves: those wait for the ride's own sea (below).
     app.backdropSpot = 'canyon';
-    for (let i = 0; i < 12; i += 1) (app as unknown as { openBackdrop(): void }).openBackdrop();
+    for (let i = 0; i < 12; i += 1) await (app as unknown as { openBackdrop(): Promise<void> }).openBackdrop();
     return { starts, app, settings };
   };
 
-  it('shows the Canyon, running and not held still by the old result, and keeps that result for a menu left early', () => {
-    const { starts, app, settings } = open(true, saved);
+  it('shows the Canyon, running and not held still by the old result, and keeps that result for a menu left early', async () => {
+    const { starts, app, settings } = await open(true, saved);
     expect(starts.every((start) => start.spot === 'canyon' && start.detected === undefined)).toBe(true);
     expect(app.earlier).toEqual(saved);
     (app as unknown as { take(result: Detection): void }).take(app.earlier as Detection);
@@ -120,39 +120,59 @@ describe("the menu's waves before a test (`?autoThirty=on`)", () => {
     expect(settings.value.graphics.waterLook).toBe('classic');
   });
 
-  it('takes either spot without the switch, and where no test is due the break chosen last', () => {
-    for (const { starts } of [open(false, saved), open(true, { ...saved, triedThirty: true })]) {
+  it('takes either spot without the switch, and where no test is due the break chosen last', async () => {
+    for (const { starts } of [await open(false, saved), await open(true, { ...saved, triedThirty: true })]) {
       expect(starts.every((start) => start.detected?.preset === 'low' && start.spot === 'pool')).toBe(true);
     }
-    expect(new Set(open(false, undefined).starts.map((start) => start.spot)).size).toBeGreaterThan(1);
+    expect(new Set((await open(false, undefined)).starts.map((start) => start.spot)).size).toBeGreaterThan(1);
   });
 });
 
 describe('behind the menus', () => {
   const conditions = { swell: 'big', time: 'sunset' };
   const RIDE = `ride ${JSON.stringify(['canyon', conditions, 7, undefined])}`, WHOLE = `ride ${JSON.stringify(['canyon', conditions, 7, defaultSettings().gameplay.defaultCamera])}`, WAVES = 'waves "sunset"';
-  const settled = () => new Promise((next) => setTimeout(next));
-  const page = (behind: 'live' | 'still', tested = true) => {
+  afterEach(() => { vi.useRealTimers(); });
+  const settled = () => vi.advanceTimersByTimeAsync(0);
+  const rest = () => vi.advanceTimersByTimeAsync(600);
+  const page = (behind: 'live' | 'still', tested: boolean | 'old' = true, autoThirty = false) => {
+    vi.useFakeTimers();
     const done: string[] = [], classes = new Set<string>(), rides: ((ready: boolean) => void)[] = [];
     let card = false, covered = false, sounds = 0;
     const settings = new SettingsStore(undefined, defaultSettings());
-    if (tested) settings.setDetected({ preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
+    if (tested === 'old') {
+      settings.setDetected({ preset: 'low', water: 'fast', lowPerformance: false, adapter: 'old' });
+      settings.update('graphics', PRESETS.low);
+    } else if (tested) settings.setDetected({ preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
     const film = { src: '', dataset: { src: '/film.webm' } as DOMStringMap, play: async () => { done.push('film'); }, pause: () => { done.push('film rests'); } };
-    const app = Object.create(App.prototype) as Record<string, unknown> & { openBackdrop(): void; prepareRide(whole: boolean): Promise<void>; setScene(): void; take(result: Detection): void };
+    const app = Object.create(App.prototype) as Record<string, unknown> & {
+      openBackdrop(): Promise<void>; prepareRide(whole: boolean): Promise<void>; setScene(): void; take(result: Detection): void;
+      choose(choice: { spot: string; conditions: typeof conditions }): void; prepareSoon(): void; redetect(): void; frame(ms: number, status: unknown): void;
+    };
     Object.assign(app, {
+      autoThirty, menuInput: { poll() {} }, controls: {}, controllerStatus: {}, telemetryFrame() {},
       behind, film: new MenuFilm(film), rested: false, settings, adapter: 'M1', stack: { base: 'menu', current: 'menu', stack: [] },
       root: { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name), contains: (name: string) => classes.has(name) } },
-      loading: { classList: { contains: () => !card } }, surfChoice: { spot: 'canyon', conditions }, seed: 7, prepareSoon() { done.push('soon'); }, way: { state: 'ready' }, sound: { fetchRecordings: () => { sounds += 1; } },
+      loading: { classList: { contains: () => !card } }, surfChoice: { spot: 'canyon', conditions }, seed: 7, way: { state: 'ready' }, sound: { frame() {}, fetchRecordings: () => { sounds += 1; } },
       host: {
-        lab: { input: {} }, setPaused() {}, setCovered: (is: boolean) => { covered = is; },
+        soundFrame() {}, backdropRunning: true, lab: { input: {} }, setPaused() {}, setCovered: (is: boolean) => { covered = is; },
         prepareRide: (...ride: unknown[]) => { done.push(`ride ${JSON.stringify(ride)}`); return new Promise<boolean>((resolve) => rides.push(resolve)); },
         showBackdrop: async (_spot: string, time: string) => { done.push(`waves ${JSON.stringify(time)}`); return true; },
       },
     });
-    app.openBackdrop();
+    settings.subscribe((_, change) => {
+      if (change === 'graphics' || change === 'gameplay' || (autoThirty && change === 'detected')) app.prepareSoon();
+    });
+    let time = 0;
+    void app.openBackdrop();
     return {
-      app, done, card: (shown: boolean) => { card = shown; }, get covered() { return covered; }, get sounds() { return sounds; }, get picture() { return classes.has('is-scene-pending'); },
-      ready: async () => { rides.shift()!(true); await settled(); },
+      app, settings, done,
+      choose: (spot: string, light = conditions.time) => app.choose({ spot, conditions: { ...conditions, time: light } }),
+      // At 20 ms a frame, each trial takes 30 warm-up frames and 300 measured frames.
+      frames: (count: number) => {
+        for (let i = 0; i < count; i++) app.frame(20, { compute: 'gpu', stepMs: 8, seaTime: time += 0.02 });
+      },
+      card: (shown: boolean) => { card = shown; }, get covered() { return covered; }, get sounds() { return sounds; }, get picture() { return classes.has('is-scene-pending'); },
+      ready: async (ok = true) => { rides.shift()!(ok); await settled(); },
     };
   };
 
@@ -160,7 +180,7 @@ describe('behind the menus', () => {
     const menu = page('live');
     expect([menu.done, menu.covered, menu.picture, menu.sounds]).toEqual([[WHOLE], true, true, 0]);
     await menu.ready();
-    expect([menu.done, menu.covered, menu.picture, menu.sounds]).toEqual([[WHOLE, WAVES, 'soon'], false, false, 1]);
+    expect([menu.done, menu.covered, menu.picture, menu.sounds]).toEqual([[WHOLE, WAVES], false, false, 1]);
     // Over the waves only its sea: the picture is theirs.
     void menu.app.prepareRide(false);
     expect(menu.done.at(-1)).toBe(RIDE);
@@ -188,8 +208,202 @@ describe('behind the menus', () => {
     expect([menu.done.at(-1), menu.covered, menu.picture]).toEqual(['film rests', false, false]);
     // Back in the menu: the picture and the film at once, and the next ride behind them.
     (menu.app.stack as { base: string }).base = 'menu';
-    menu.app.openBackdrop();
+    void menu.app.openBackdrop();
     expect([menu.done.slice(-2), menu.covered, menu.picture]).toEqual([['film', WHOLE], true, true]);
+  });
+
+  it('clears an old card’s Low verdict before the first ride and waves', async () => {
+    const menu = page('live', 'old');
+    expect(menu.done).toEqual([WHOLE]);
+    expect(menu.settings.value.detected).toBeUndefined();
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
+    await rest();
+    expect(menu.done).toEqual([WHOLE]);
+    await menu.ready();
+    expect(menu.app.detecting).toBe(true);
+  });
+
+  it.each(['still', 'live'] as const)('prepares again before testing on return to a %s menu', async (kind) => {
+    const menu = page(kind, false);
+    await menu.ready();
+    menu.frames(100);
+    const previous = menu.app.benchmark;
+    const stack = menu.app.stack as { base: string };
+    stack.base = menu.app.scene = 'ride';
+    menu.app.setScene();
+    stack.base = 'menu';
+    menu.app.setScene();
+    expect([menu.done, menu.app.detecting]).toEqual([[WHOLE, WAVES, WHOLE], false]);
+    await menu.ready();
+    expect(menu.app.detecting).toBe(true);
+    expect(menu.app.benchmark).not.toBe(previous);
+  });
+
+  it('ignores a superseded ride even during the next choice’s delay', async () => {
+    const menu = page('live', false);
+    menu.choose('pool');
+    await menu.ready();
+    expect(menu.done).toEqual([WHOLE]);
+    await rest();
+    menu.choose('canyon', 'dawn');
+    await rest();
+    await menu.ready();
+    expect(menu.done).toEqual([WHOLE, WHOLE.replace('canyon', 'pool'), WHOLE.replace('sunset', 'dawn')]);
+    expect(menu.app.detecting).toBe(false);
+    await menu.ready();
+    expect([menu.done.at(-1), menu.app.detecting]).toEqual(['waves "dawn"', true]);
+  });
+
+  it('keeps late waves covered until the newest ride and its waves are ready', async () => {
+    const menu = page('live', false);
+    let finish!: (shown: boolean) => void;
+    const game = menu.app.host as GameHost;
+    const show = game.showBackdrop;
+    game.showBackdrop = () => new Promise((resolve) => { finish = resolve; });
+    await menu.ready();
+    menu.choose('pool', 'dawn');
+    await rest();
+    finish(true);
+    await settled();
+    expect([menu.covered, menu.app.detecting]).toEqual([true, false]);
+    game.showBackdrop = show;
+    await menu.ready();
+    expect([menu.done.at(-1), menu.covered, menu.app.detecting]).toEqual(['waves "dawn"', false, true]);
+  });
+
+  it.each(['still', 'live'] as const)('drops High and prepares on Medium over a %s menu', async (kind) => {
+    const menu = page(kind, false);
+    await menu.ready();
+    menu.frames(330);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.high);
+    menu.choose('pool');
+    expect(menu.app.detecting).toBe(false);
+    expect(menu.settings.value.detected).toBeUndefined();
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
+    menu.settings.update('gameplay', { stance: 'goofy' });
+    await rest();
+    const still = kind === 'still';
+    expect(menu.covered).toBe(still);
+    expect(menu.done.at(-1)).toBe((still ? WHOLE : RIDE).replace('canyon', 'pool'));
+    menu.frames(700);
+    expect(menu.settings.value.detected).toBeUndefined();
+    await menu.ready();
+    expect(menu.done.filter((step) => step === WAVES)).toHaveLength(still ? 2 : 1);
+    expect(menu.covered).toBe(false);
+    menu.frames(329);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
+    menu.frames(1);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.high);
+  });
+
+  it('keeps the trial through its own settings changes and a repeated choice', async () => {
+    const menu = page('live', false);
+    await menu.ready();
+    menu.frames(330);
+    menu.choose('canyon');
+    await rest();
+    expect(menu.done).toEqual([WHOLE, WAVES]);
+    menu.frames(329);
+    expect(menu.settings.value.detected).toBeUndefined();
+    menu.frames(1);
+    expect(menu.settings.value.detected?.preset).toBe('high');
+    await rest();
+    expect(menu.done).toEqual([WHOLE, WAVES, RIDE]);
+  });
+
+  it('tests once even if the new ride fails to prepare', async () => {
+    const menu = page('still', false);
+    await menu.ready();
+    menu.frames(120);
+    menu.choose('pool');
+    expect(menu.app.detecting).toBe(false);
+    await rest();
+    await menu.ready(false);
+    await rest();
+    expect(menu.app.detecting).toBe(true);
+    menu.frames(329);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
+    menu.frames(331);
+    await rest();
+    await menu.ready(false);
+    await rest();
+    expect(menu.app.detecting).toBe(false);
+    expect(menu.done.filter((step) => step === WAVES)).toHaveLength(2);
+    expect(menu.done.filter((step) => step.startsWith('ride'))).toHaveLength(3);
+  });
+
+  it('waits for a new choice on Re-detect, then tests live waves at once on a ready ride', async () => {
+    const menu = page('live');
+    await menu.ready();
+    menu.choose('pool');
+    menu.app.redetect();
+    expect(menu.app.detecting).toBe(false);
+    await rest();
+    await menu.ready();
+    expect(menu.app.detecting).toBe(true);
+    menu.app.take({ preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
+    await rest();
+    await menu.ready();
+    menu.app.redetect();
+    expect(menu.app.detecting).toBe(true);
+  });
+
+  it('restarts frozen Low waves for Re-detect without preparing again', async () => {
+    const menu = page('live');
+    await menu.ready();
+    Object.assign(menu.app.host as GameHost, { backdropRunning: false });
+    menu.app.redetect();
+    await settled();
+    expect(menu.done).toEqual([WHOLE, WAVES, WAVES]);
+    expect(menu.app.detecting).toBe(true);
+  });
+
+  it('keeps settings changes while the ride is being prepared', async () => {
+    const menu = page('still');
+    menu.settings.update('gameplay', { defaultCamera: 'side' });
+    await rest();
+    expect(menu.done).toEqual([WHOLE, WHOLE.replace('front', 'side')]);
+    await menu.ready();
+    expect(menu.sounds).toBe(0);
+    await menu.ready();
+    expect(menu.sounds).toBe(1);
+  });
+
+  it('keeps the loading card ahead of the test during a live change', async () => {
+    const menu = page('live', false);
+    await menu.ready();
+    menu.choose('pool');
+    await rest();
+    menu.card(true);
+    await menu.ready(false);
+    expect(menu.app.detecting).toBe(false);
+    expect(menu.done).toEqual([WHOLE, WAVES, RIDE.replace('canyon', 'pool')]);
+  });
+
+  it('resumes a pending choice if Paddle out fails during the delay', async () => {
+    const menu = page('live', false);
+    await menu.ready();
+    menu.choose('pool');
+    menu.card(true);
+    await rest();
+    expect(menu.done).toEqual([WHOLE, WAVES]);
+    menu.card(false);
+    menu.app.setScene();
+    await rest();
+    expect(menu.done.at(-1)).toContain('"pool"');
+    await menu.ready();
+    expect(menu.app.detecting).toBe(true);
+  });
+
+  it('leaves the Canyon test first with autoThirty', async () => {
+    const menu = page('still', false, true);
+    await settled();
+    const test = menu.app.benchmark;
+    menu.choose('pool');
+    await rest();
+    expect(menu.done).toEqual([WAVES]);
+    expect(menu.app.detecting).toBe(true);
+    expect(menu.app.benchmark).toBe(test);
   });
 
   it('rebuilds waves for Re-detect', async () => {
@@ -197,24 +411,24 @@ describe('behind the menus', () => {
     await menu.ready();
     const result = { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' } as const;
     menu.app.take(result);
-    void menu.app.prepareRide(true);
+    await rest();
     await menu.ready();
-    (menu.app as unknown as App).redetect();
+    menu.app.redetect();
     await settled();
     expect(menu.done.filter((step) => step === WAVES)).toHaveLength(2);
     expect([menu.app.detecting, menu.covered]).toEqual([true, false]);
     menu.app.take(result);
-    expect([menu.done.at(-1), menu.covered]).toEqual(['soon', true]);
+    expect(menu.covered).toBe(true);
   });
 
   it('behind a still the graphics are tested unseen, on waves that then stop', async () => {
     const menu = page('still', false);
     await menu.ready();
-    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE, WAVES, 'soon'], false, true]);
+    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE, WAVES], false, true]);
     menu.app.take({ preset: 'low', water: 'fast', lowPerformance: false, adapter: 'M1' });
     expect([menu.covered, menu.picture]).toEqual([true, true]);
     // The film once the ride stands ready again, for the graphics the test found.
-    void menu.app.prepareRide(true);
+    await rest();
     await menu.ready();
     expect(menu.done.slice(-2)).toEqual([WHOLE, 'film']);
   });
@@ -275,6 +489,22 @@ describe('the loading card', () => {
     app['surfChoice'].spot = 'canyon';
     return { app, ui, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
   }
+
+  it('ends a High trial before Paddle out asks for the prepared sea', async () => {
+    const { app } = page();
+    const test = new AutoBenchmark();
+    for (let i = 0; i < 300; i++) test.add(20, 8, true, { seaTime: i * 0.02 });
+    expect(test.trying).toBe(true);
+    app['benchmark'] = test;
+    app.settings.update('graphics', PRESETS.high);
+    let asked;
+    app['game'].startSurf = async () => {
+      asked = app.settings.value;
+      return true;
+    };
+    await app['paddleOut']();
+    expect(asked).toMatchObject({ detected: { preset: 'medium' }, graphics: PRESETS.medium });
+  });
 
   it('locks input and restores focus', () => {
     const { app, ui, button } = page();

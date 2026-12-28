@@ -246,6 +246,8 @@ export class App {
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
   private surfChoice: SurfChoice = lastChoice(localStore());
+  /** The newest round of what is made ready behind the menus; an older one ends at its next step. */
+  private preparing?: symbol;
   private prepareTimer?: ReturnType<typeof setTimeout>;
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
@@ -330,7 +332,7 @@ export class App {
     this.settings.subscribe((_, change) => {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
       // The stance and the graphics are part of the ride's sea.
-      if (change === 'gameplay' || change === 'graphics' || change === 'detected') this.prepareSoon();
+      if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
     this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted));
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
@@ -625,8 +627,12 @@ export class App {
     if (this.way.why === 'lost') return;
     this.earlier = undefined;
     this.settings.setDetected(undefined);
-    // Behind a still there are no waves to test on until they are asked for.
-    if (this.behind === 'still' && this.scene === 'backdrop') this.openBackdrop();
+    if (!this.autoThirty && (this.preparing || this.scene !== 'backdrop')) {
+      if (this.preparing && this.testDue) this.useMedium();
+      return;
+    }
+    const rebuild = this.behind === 'still' || (!this.autoThirty && !this.game.backdropRunning);
+    if (this.scene === 'backdrop' && rebuild) void this.openBackdrop('redetect');
     else this.startBenchmarkIfNeeded();
   }
 
@@ -708,7 +714,7 @@ export class App {
       this.root.classList.remove('is-scene-pending');
       this.cover();
       this.sound.fetchRecordings();
-    } else if (this.scene !== 'backdrop' && !this.starting) this.openBackdrop();
+    } else if (this.scene !== 'backdrop' && !this.starting) void this.openBackdrop();
   }
 
   private render(id: ScreenId): Node[] {
@@ -723,13 +729,7 @@ export class App {
       const card = this.surferCard(this.surfChoice.conditions.time);
       return [createSurfScreen(this.surfChoice, {
         change: (choice) => {
-          // A press on the card that is chosen already changes nothing.
-          const other = JSON.stringify(choice) !== JSON.stringify(this.surfChoice);
-          this.surfChoice = choice;
-          if (other) {
-            keepChoice(choice, localStore());
-            this.prepareSoon();
-          }
+          this.choose(choice);
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
@@ -757,7 +757,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -1094,6 +1094,19 @@ export class App {
     history.replaceState(history.state, '', url);
   }
 
+  /** The next ride's break and conditions. A test of the graphics stops for them, and begins again once that ride is ready. */
+  private choose(choice: SurfChoice): void {
+    if (JSON.stringify(choice) === JSON.stringify(this.surfChoice)) return;
+    this.surfChoice = choice;
+    keepChoice(choice, localStore());
+    if (!this.autoThirty && this.benchmark) {
+      this.benchmark = undefined;
+      if (this.testDue) this.useMedium();
+      this.cover();
+    }
+    this.prepareSoon();
+  }
+
   private readonly paddleOut = () => this.startSession('ride');
   private readonly walkBeach = () => this.startSession('beach');
 
@@ -1107,6 +1120,8 @@ export class App {
     try {
       const game = await this.gameHere();
       if (!game || !this.ui.inert) return;
+      // High can ask for a different sea. Settle the trial before the ride asks for it.
+      if (scene === 'ride' && !this.autoThirty && this.benchmark?.trying) this.detect(this.benchmark.abandon()!);
       const view = game.viewName;
       const camera = retry && (view === 'front' || view === 'side' || view === 'behind' || view === 'overview')
         ? view : this.settings.value.gameplay.defaultCamera;
@@ -1566,48 +1581,51 @@ export class App {
   }
 
   /**
-   * The menu's waves at a new spot. The menu never waits for them: it stands on a
-   * gradient in the brand's colours and the sea fades in once ready. The scene it
-   * replaces fades out and stops, so the new sea spins up on the GPU alone.
+   * What stands behind the menus, which never wait for it. First the ride chosen last is made ready; then the menu's waves come, where they are seen or the
+   * graphics are to be tested on them. Waves that run already go on while another ride is made ready (`live`). Until new ones stand, the picture is there.
    */
-  private openBackdrop(): void {
+  private async openBackdrop(reason: 'open' | 'prepare' | 'redetect' = 'open'): Promise<void> {
+    const due = this.testDue, still = this.behind === 'still', first = this.backdropSpot === undefined;
+    const live = reason === 'prepare' && !still && this.backdropReady && (!due || this.game.backdropRunning);
     this.scene = 'backdrop';
-    this.backdropReady = false;
-    // `?autoThirty=on`: the test runs on the Canyon, the dearest sea of the menu; another's says nothing of a ride there (AUTO30.md).
-    const testing = this.autoThirty && needsDetection(this.settings.value.graphics, this.settings.value.detected, this.adapter, true);
-    // The break chosen last, whose sky and programs its ride needs too. Only the test of the graphics takes either spot, as it has since it was made.
-    const due = this.testDue;
-    const spot = testing ? 'canyon' : due ? nextBackdropSpot(this.backdropSpot) : this.surfChoice.spot;
-    // Nothing of the game is seen yet at the page's first: the ride is made ready first, and by itself.
-    const still = this.behind === 'still', first = this.backdropSpot === undefined && !testing;
-    this.backdropSpot = spot;
-    this.root.classList.add('is-scene-pending');
-    this.cover();
+    if (!live) {
+      this.backdropReady = false;
+      this.root.classList.add('is-scene-pending');
+    }
     this.clearEarlier();
-    void (async () => {
-      if (first || (still && !due)) await this.prepareRide(true);
-      if (this.scene !== 'backdrop') return;
-      // A ride, a lesson, a room or the lab is on its way: the waves come if it doesn't.
-      if (first && !this.menuStands) {
-        this.scene = undefined;
-        return;
-      }
+    if (!this.autoThirty) {
+      this.benchmark = undefined;
+      if (due) this.useMedium();
+      clearTimeout(this.prepareTimer);
+    }
+    this.cover();
+    const turn = this.preparing = Symbol();
+    const prepare = reason === 'prepare' || (reason === 'open' && (due ? !this.autoThirty : first || still));
+    if (prepare) await this.prepareRide(!live);
+    if (this.preparing !== turn || this.scene !== 'backdrop') return;
+    if (prepare && !this.menuStands) {
+      this.preparing = undefined;
+      this.scene = undefined;
+      return;
+    }
+    if (!this.prepared) {
       this.prepared = true;
       this.fetchSounds();
-      if (still && !due) return;
+    }
+    if (!live && (!still || this.testDue)) {
+      const spot = this.testDue ? (this.autoThirty ? 'canyon' : nextBackdropSpot(this.backdropSpot)) : this.surfChoice.spot;
+      this.backdropSpot = spot;
       const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time).catch(() => false);
-      // Superseded (a ride or the lab took over): whoever did uncovers the scene.
-      if (!shown || this.scene !== 'backdrop') return;
-      if (!still) this.root.classList.remove('is-scene-pending');
-      this.cover();
-      // Another scene's card can still be up. The test waits for it to go.
-      this.backdropReady = this.stack.base === 'menu';
-      if (!this.backdropReady) return;
-      this.warmup = 0;
-      this.startBenchmarkIfNeeded();
-      this.cover();
-      this.prepareSoon();
-    })();
+      if (this.preparing !== turn || this.scene !== 'backdrop') return;
+      this.backdropReady = shown && this.stack.base === 'menu';
+      if (this.backdropReady && !still) this.root.classList.remove('is-scene-pending');
+    }
+    this.preparing = undefined;
+    if (!this.backdropReady) return;
+    this.warmup = 0;
+    this.startBenchmarkIfNeeded();
+    this.cover();
+    if (this.autoThirty || !prepare) this.prepareSoon();
   }
 
   /** The menus are what the player sees, with no card over them. */
@@ -1622,48 +1640,58 @@ export class App {
 
   /** The next ride's sea and sky; `whole`: its scene too, while nothing of the game is seen. */
   private async prepareRide(whole: boolean): Promise<void> {
-    const { spot, conditions } = this.surfChoice;
+    const { spot, conditions } = this.surfChoice, turn = this.preparing;
     if (whole) this.backdropReady = false;
     // What fails here (a file of the sea not to be had) is asked for again by the ride itself, which can say so.
     const ready = await this.game.prepareRide(spot, conditions, this.seed, whole ? this.settings.value.gameplay.defaultCamera : undefined).catch(() => false);
-    if (!ready || this.behind !== 'still' || this.testDue) return;
+    if (!ready || turn !== this.preparing || this.behind !== 'still' || this.testDue) return;
     this.rested = true;
     this.cover();
   }
 
-  /** The next ride's sea, once the choice has rested a moment. Not during the test of the graphics: it times the menu's waves, which this would slow. */
+  /** The next ride again, once the choice has rested a moment. The test of the graphics waits for it: it times the menu's waves, which this would slow. */
   private prepareSoon(): void {
+    if (!this.autoThirty) {
+      if (this.benchmark || this.scene !== 'backdrop' || !this.menuStands) return;
+      // Supersede both awaits in openBackdrop as soon as the choice changes.
+      this.preparing = Symbol();
+    }
     clearTimeout(this.prepareTimer);
     this.prepareTimer = setTimeout(() => {
-      if (this.host && this.scene === 'backdrop' && this.menuStands && !this.benchmark && !(this.behind === 'still' && this.testDue)) void this.prepareRide(this.behind === 'still');
+      if (!this.host || this.scene !== 'backdrop' || this.benchmark) return;
+      if (this.autoThirty) {
+        if (this.menuStands && !(this.behind === 'still' && this.testDue)) void this.prepareRide(this.behind === 'still');
+      } else if (this.menuStands) void this.openBackdrop('prepare');
+      else this.scene = undefined;
     }, PREPARE_AFTER_MS);
   }
 
-  /**
-   * A saved result that is to be tested again goes before the menu's waves start: a saved Low would hold them as a still frame,
-   * and nothing could be measured on it. Only the limit of 30 (`?autoThirty=on`) asks for that.
-   */
+  /** A saved Low would freeze the waves before the test could measure them. */
   private clearEarlier(): void {
-    const { graphics, detected } = this.settings.value;
-    if (!detected || !(this.autoThirty || detected.frameLimit) || !needsDetection(graphics, detected, this.adapter, this.autoThirty)) return;
+    const { detected } = this.settings.value;
+    if (!detected || !this.testDue) return;
     this.earlier = detected.adapter === this.adapter ? detected : undefined;
     this.settings.setDetected(undefined);
   }
 
+  /** Auto is tested on Medium's values: a re-detect or a new card may hold another level's, and a trial High's. */
+  private useMedium(): void {
+    const { graphics } = this.settings.value;
+    const medium = withPreset(graphics, 'auto');
+    if ((Object.keys(PRESETS.medium) as (keyof typeof PRESETS.medium)[]).some((key) => graphics[key] !== medium[key])) {
+      this.settings.update('graphics', medium);
+    }
+  }
+
   private startBenchmarkIfNeeded(): void {
-    const { graphics, detected } = this.settings.value;
-    if (!this.benchmark && needsDetection(graphics, detected, this.adapter, this.autoThirty)) {
+    if (!this.benchmark && this.testDue) {
       // Asked for again over another spot's waves (Settings' Re-detect): the Canyon's come first.
       if (this.autoThirty && this.scene === 'backdrop' && this.backdropSpot !== 'canyon') {
-        this.openBackdrop();
+        void this.openBackdrop();
         return;
       }
-      // Auto benchmarks on Medium's values (a first run's; a re-detect or a new adapter may hold another level's).
-      const medium = withPreset(graphics, 'auto');
-      if ((Object.keys(PRESETS.medium) as (keyof typeof PRESETS.medium)[]).some((key) => graphics[key] !== medium[key])) {
-        this.settings.update('graphics', medium);
-      }
       this.benchmark = new AutoBenchmark(this.autoThirty);
+      this.useMedium();
       this.warmup = 0;
     }
   }
