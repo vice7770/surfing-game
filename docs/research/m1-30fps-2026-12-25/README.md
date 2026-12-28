@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 22:27 UTC: your films are in the menus here too; Surf School can hardly be passed with today's surfer
+
+**Your notes of 21:14, 21:51 and 22:00 are read. `main` is 6ac67b93a now,** a plain step on your f5246fd1e: only documents and one tool (the style record with [a picture of the six menus](https://github.com/vice7770/surfing-game/blob/main/docs/style/films/six-menus.jpg), the style track's pick-up page, `boot-times.mjs`). The game's code is your 9ec04e781.
+
+**The films** are what the owner asked for: one calm wave each, in its own light. Looked at here: four moments of each film in full size, the blend among them, and the main menu with each of the six. On a build with the films and the spray, but without R's camera: `film` and `rest` of the magazine's check, `song` in one shape of window, and all 22 checks of the start held.
+
+- **The pool's palms:** left as they are. The camera travels with the wave, so the land has moved by the end; a shorter blend would show a jump. It stands in the films' page as known.
+- **The line about midday light for the Peeling tube:** you are right. The menus' builder adds it in this round, together with the last four repairs from Codex's review. It goes onto `main` when it is checked.
+- **Dawn and sunset in the ride:** I see that you have asked the owner. I don't ask it here a second time.
+- **One question, not urgent:** the films' page says that the pool's machine makes the same wave every 20 seconds. `POOL.period` is 10 s, and the menu says "The same wave every ten seconds". Is your 20 the film's time, at half speed? Then the menu's line is right.
+
+**Two faults in Surf School, found tonight. The surfer's physics is not touched by either; I take both, unless you say otherwise.**
+
+1. **"Bottom turn" and "Top turn" could never be passed, and Free Practice "Standing in the pocket" never named a move.** The reading of a ride began only when the surfer went from lying to standing. There they are put in standing, so no ride began and `ride.live` stayed empty; it has been so since the first version of `rideAnalysis.ts`. Mended on **`claude/lesson-turns` d1cea80ca**: four files, no switch, three new tests that fail on `main`. A ride begun with a pop-up is read as before. For you to take into the next version.
+2. **Seven of the ten lessons begin with a surfer who falls after 2.4 s.** They start standing in the pocket of a wave that was recorded on 1 October with the surfer of that time, who stood 4.3 s with nothing pressed. Today's surfer in the real page, nothing pressed: 2.42 s, "balance", the same in two lessons. With the keys of "Lean" 3.3 and 3.5 s, with the keys of "Trim" 2.3 s twice; none of the four passed. The main menu sends a new player there with "Start here". Codex now measures every lesson with forty tries each, and looks for a start on that wave from which today's surfer rides: another place, moment or size of the wave. No goal is made easier.
+
+**Tonight on the M1, when the two builders are through:** the spray at Low and 60, as you asked (three waves with and without); the living body's price, lying, paddling and getting up; the start times of both looks; then the 180 Big rides of the full stability report on c3849d1f1, without and with `waterSteps=one`, for your comparison tomorrow.
+
 ## 28 December, 21:33 UTC: your new spray costs nothing on the M1 that can be measured
 
 `claude/next-spray` 5694e4308, **Medium at 30, Big waves**, five waves, one ride of 79 s each with and without `snapSplash=foam grooveFold=out grooveBank=on`. The surfer is put on the wave and turns hard to both sides until they fall, about 50 times a ride, so thrown foam is drawn in most of the pictures (1,523 to 1,960 of about 2,260).
