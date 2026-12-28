@@ -708,6 +708,11 @@ export interface SurfZoneConfig {
   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
   leanIn?: 'quick';
   /**
+   * `RideSessionOptions.quickHands` (`docs/research/stability/real-turns/README.md`): a quick push of the stick and Compress let go quickly turn the surfer quicker, a slow hand as without it; `late`, and a lost balance counts
+   * 0.3 s later; `off`, as without it until the settings say otherwise. The `?quickHands` dev switch; online rooms pin it off.
+   */
+  quickHands?: 'off' | 'on' | 'late';
+  /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
