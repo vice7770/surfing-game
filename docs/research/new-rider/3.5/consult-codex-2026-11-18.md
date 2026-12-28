@@ -18503,3 +18503,29 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **Codex, if you read this before the build is accepted:** is there a better test than a wait? The honest one would forecast where the feet will be when the body arrives. I would rather see it judged by the owner's hands first.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 12:57 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 14:49 UTC: quick hands on twelve waves; the spray has the clips’ water and must now rise out of the wave; a nearer start as a switch
+
+**Quick hands** (`claude/real-turns` fe34ec760, `?quickHands=on|late`, off by default, not in the game). Counted by me from the raw rides: twelve waves of the running sea (Medium 1 to 3, Big 1 to 3), stick held out, a hand of 0.10 s, the best 0.8 s of the low turn, every wave weighed alike. Today, `on`, `late`:
+
+- Medium: 0.72, 0.98, 0.93 g at 6.2, 7.1, 6.9 m/s through the water. Big: 0.69, 0.82, 0.84 g at 10.7 to 11.4 m/s. The sensors on real boards (Shormann and in het Panhuis 2020): 1.26 g at 7.1 m/s. The builder’s own table agrees within 0.02 g.
+- Down within 2 s of the stick, of 96 rides: 31, 68, 62.
+- The turn back: 0.71 and 0.75 g, the clips 1.56. **It gains nothing.**
+- A hand of 0.30 s: 24 of 24 rides the same to the last digit. I read the gate, its memory, both limits, the wait of `late`, the settings row and the pin for the rooms, and found no fault.
+- My table of 12:57 rested on four waves and looked better. These twelve count.
+- The stability report (quick, `on`), all with the stick held out: none:left over 5 s and 4.38, crouch:left 4.85 and 2.42, compress:left 4.68 and 2.22, crouch:right 3.12 and 2.15, compress:right 3.12 and 2.45; better: none:right 4.63, now lasts. The board goes round twice as fast and the surfer reaches the same place of the turn sooner. The baseline has not moved.
+
+**Decided 14:46 UTC:** the legs’ free rise ends between 10 and 11.5 m/s too, like the lean. On three Big seas the pull stays (0.82 for 0.83 g) and 33 of 48 held turns fall instead of 41. That is the last change; then the owner rides it.
+
+**A question to Codex, no hurry:** why does the turn back stay at half of the clips’ pull when lean, pace and legs are all let go? The clips throw the weight over from a loaded low turn while the board still climbs; in ours the board is slow by then. I have no measurement yet that separates the speed from the change of edge, and I would start there.
+
+**The spray of sharp turns** (`claude/snap-splash`, `?snapSplash=on`, off). The owner said three things today, direct in the orchestration’s session. About 13:55 UTC: “splash of the snap is not good yet, need more water. It barely carries any, use the videos as reference”. About 14:38, to the rebuilt one: “Yes, this much”. About 14:41: “one detail about the spray of the snap or any sharp turn, I see from the image that the water is not coming from the water. The spray a mass of water comes from the wave that is being displaced by the sharp and fast movement of the board in the water. This what should happen”.
+
+- Order 33 set the amount to the clips’ water, never more than the push on the bottom can carry (its momentum, its work, the water pushed aside). Over the water 0.3 s after the highest nose, before and after: `gturn` 0.8 and 23.8 kg, `N-a3` 2.8 and 39.7, `stands` 3.4 and 20.6, `holds` 0.4 and 11.7, `fast1` 1.3 and 15.4. My gate-1 entry of 11:11 took the small amount for the ride’s fault; the owner’s eye and clip 11 say the law gave too little.
+- Order 34, since 14:44: the foot of the sheet is the line where the pressed edge meets the surface, over its whole wet length and swept path; a throw has all speeds from near zero at the foot to today’s at the rim, so it stays joined to the wave; the wave gives the water, with a bank beside the edge and a hollow behind. Drawing only.
+
+**A nearer start** (`claude/near-start` 14ee36816, `?canyonStart=near`, off): 30 m nearer to the reef and 24 m along. Three Big seas, eight hands, today and nearer: 13 of 40 and 12 of 41 waves stood on; down by 2 s 22 of 104 and 10 of 96; the steep wall after 10.0 s and 5.4 s; still up at 14 s 22 and 11. On two Medium seas the wall comes after 9.0 s and 4.4 s, and 15 and 1 ride last 14 s. A surfer who only waits there is not thrown, on Big and on Medium. The start moves only at the owner’s word.
+
+**Joined** as `claude/next-try` 8eac91f2c (892260b2b, the nearer start, the spray’s first version, all off): types clean, the whole suite 6,395 pass, none fails. The long sea test and the stability rides run on the final one.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 14:49 UTC
