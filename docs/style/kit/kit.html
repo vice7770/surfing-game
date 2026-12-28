@@ -9,6 +9,15 @@ body { margin: 0; } main { padding: calc(6 * var(--bl-u)) var(--bl-edge); } sect
 <h1 class="bl-title">The kit</h1>
 <section class="two"><div><h2>How to take it over</h2><p>Put <b>class="bl"</b> on the page's root and copy the parts from this page. Yellow means one thing: you are here. So there is only ever one yellow mark: when the pointer moves over a button, give that button the focus. A dark block means chosen.</p></div><div><h2>What must stay true</h2><p>A word that waits has its place already and wakes without moving. The film's frame moves from page to page, and the film in it runs on. The loading line shows real figures. Load <b>fonts.css</b> before <b>kit.css</b>.</p></div></section>
 
+<section><h2>A page</h2><p>The words take the room they need, and the film gets what is left. When there is too little room, the page scrolls and the last line, <b>bl-foot</b>, stays in sight. There is one film for all pages, and <b>data-bl-page</b> on the root (home, wave, surfer, settings) says where its frame is. <b>move-film.js</b> lets the frame glide there. The pages of round 2 are the full example.</p><pre style="margin:calc(2 * var(--bl-u)) 0 0;font-size:max(14px, 1.8 * var(--bl-t));line-height:1.5;overflow-x:auto">
+&lt;main class="bl bl-app" data-bl-page="home"&gt;
+  &lt;div class="bl-film"&gt; still, video &lt;/div&gt;
+  &lt;section class="bl-view bl-home is-on"&gt;  bl-side ( bl-name, bl-words, bl-corner ), bl-line, bl-strip  &lt;/section&gt;
+  &lt;section class="bl-view bl-wave"&gt;       bl-top, bl-body ( name and text, bl-sizes, bl-sets ), bl-foot  &lt;/section&gt;
+  &lt;section class="bl-view bl-surfer"&gt;     bl-body ( bl-title, bl-row ... ), bl-foot  &lt;/section&gt;
+  &lt;section class="bl-view bl-settings"&gt;   bl-side ( bl-title, bl-choice ... ), bl-body ( bl-row ... )  &lt;/section&gt;
+  &lt;div class="bl-rest"&gt; bl-plate with the song &lt;/div&gt;
+&lt;/main&gt;</pre></section>
 <section><h2>A main word</h2><div class="show">
 <div><p>Getting ready</p><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Surf</span></button></div>
 <div><p>Ready</p><button class="bl-word"><span>Surf</span></button></div>

@@ -6,17 +6,19 @@ What the owner asked for: "can you record a actual video of surfing a wave ... j
 
 ## One film, five frames
 
-The same film runs on while the menu changes. Only its frame moves. So every film must work in all five frames.
+The same film runs on while the menu changes. Only its frame moves. The words take the room they need, and the film gets what is left. So the frame can have almost any shape, and every film must work in all of these.
 
-| Where | Size on a 1920 by 1080 screen | Part of the film one sees |
+| Where | Size | Part of the film one sees |
 | --- | --- | --- |
-| Home | 1100 by 740 | nearly all of it: 8 % is cut off left and right |
-| A wave's page | 1920 by 480 | the band from 33 % to 77 % of the height |
-| Settings | 400 by 1080 | the middle, from 40 % to 60 % of the width |
-| Left alone, or paddling out | 1920 by 1080 | all of it |
-| A phone held upright | 390 by 287, on a wave's page 390 by 160 | nearly all of it, small |
+| Home on a 1920 by 1080 screen | 1100 by 730 | nearly all of it: 8 % is cut off left and right |
+| A wave's page there | 1920 by 456 | the band from 34 % to 76 % of the height |
+| Settings there | 400 by 1080 | the middle, from 40 % to 60 % of the width |
+| Left alone, or paddling out | the whole window | all of it |
+| A window taller than wide, 944 by 1163 | 944 by 576 to 590 | nearly all of it |
+| A phone held upright | 390 by 283, on a wave's page 390 by 232 | nearly all of it, small |
+| A phone held sideways, a wave's page | 844 by about 140 | the least: from 44 % to 71 % of the height |
 
-**So:** the horizon stands at 58 % of the height, counted from the top. The surfer and the breaking part of the wave stay between 35 % and 75 % of the height, and mostly near the middle. Nobody's head leaves the band.
+**So:** the horizon stands at 58 % of the height, counted from the top. The surfer and the breaking part of the wave stay between 35 % and 75 % of the height, and mostly near the middle. Nobody's head leaves the band. On a phone held sideways one sees less than that, and that is all right.
 
 ## The order, most important first
 

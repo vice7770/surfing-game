@@ -18,6 +18,7 @@ A test for every screen: *would you leave it on while you make coffee?*
 1. Every screen shows our own water, surfers or beach. No stock pictures and no empty panels.
 2. Each break has its own page, as a car has in Gran Turismo: name, one line about it, height, seconds between waves, which way it breaks. Every figure comes from the game.
 3. One thing leads on each screen. On the main menu that is Surf.
+   **In a window of any shape:** the words and the choices take the room they need, and the film gets what is left. If there is too little room, the page scrolls and "Paddle out" stays in sight. [A test](tools/shapes.mjs) walks through all pages and must find nothing: `node docs/style/tools/shapes.mjs 944x1163 1024x768 844x390 390x844 1920x1080`.
 
 **Type**
 

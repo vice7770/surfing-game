@@ -42,10 +42,10 @@ On 31 October the owner had the window at the end of a ride taken away. So this 
 
 ## Checked
 
-Measured at 1280 by 720, 1440 by 810, 1920 by 1080 and 2560 by 1440, with normal and with the largest type: no words are cut off or touch each other. On a phone, 390 by 844. The smallest type is 15 px and the weakest contrast is 4.1 to 1: the big waiting "Surf" on its grey at dawn. All small words have 4.9 or more. With "less motion" there are only stills. Nothing is fetched from outside.
+**It holds in a window of any shape.** The words and choices take the room they need, the film gets what is left, and "Paddle out" is always in sight. [A test](../../tools/shapes.mjs) walked through all pages in 23 windows, from 320 by 568 to 3440 by 1440: phones held upright and sideways, tablets, half screens, a square. In twelve of them it did so again with the largest type. No button, title or figure is hidden, and no words lie on the film or on other words.
 
-The page after a ride is drawn for a wide screen only.
+The smallest type is 14 px, and the weakest contrast is 4.1 to 1: the big waiting "Surf" on its grey at dawn. All small words have 4.9 or more. With "less motion" there are only stills. Nothing is fetched from outside.
 
-Not checked: a real game pad (only a made-up one), a phone held sideways, other browsers than Chrome.
+Not checked: a real game pad (only a made-up one), a real phone (only its window size), other browsers than Chrome.
 
 The parts for the builders are in [the kit](../../kit/kit.html). Codex looked twice: [first look](../../reviews/2026-12-28-round-2-codex.md), [second look](../../reviews/2026-12-28-round-2-codex-2.md), [my answers](../../reviews/2026-12-28-round-2-keeper.md).
