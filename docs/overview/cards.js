@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:54:57+00:00',
+  updated: '2026-12-28T17:00:00+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,14 +17,13 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 3,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. You chose the version made of the wave’s own foam, so all work goes into it; the drawn white wall stops and stays behind its switch. Your point about the missing sideways spread was right: the water left at 4.9 metres a second up and only 1.3 sideways. The calculation is corrected: it now leaves along the tilt of the board’s bottom, as fast sideways as up, and opens like a fan from there. The foam version is taking that over now, and the foam that still lies on the back foot goes.',
+      now: 'First in line at your word. You chose the version made of the wave’s own foam, so all work goes into it; the drawn white wall stays behind its switch. Your point about the missing sideways spread was right. The calculation of the thrown water is finished and corrected: it leaves along the tilt of the board’s bottom, as fast sideways as up, opens like a fan, and never carries more than the push the board really gives it. The first pictures of the foam with this spread are being taken. The part where the wave swells beside the board looks right.',
       next: 'The next picture shows the foam spray with the sideways spread beside your calm clip, at the same size. When the look is right, the version to play opens with it. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the end a film and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Builds the spray from the wave’s own foam', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Finishes the calculation of the thrown water', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Lets the wave swell beside the board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
