@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
+import { FilmFrame } from './magazine/FilmFrame';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
 import { FrameRate } from './FrameRate';
@@ -120,11 +121,11 @@ describe("the menu's waves before a test (`?autoThirty=on`)", () => {
     expect(settings.value.graphics.waterLook).toBe('classic');
   });
 
-  it('takes either spot without the switch, and where no test is due the break chosen last', async () => {
+  it('tests on the Canyon even with the pool chosen, and shows the chosen break when no test is due', async () => {
     for (const { starts } of [await open(false, saved), await open(true, { ...saved, triedThirty: true })]) {
       expect(starts.every((start) => start.detected?.preset === 'low' && start.spot === 'pool')).toBe(true);
     }
-    expect(new Set((await open(false, undefined)).starts.map((start) => start.spot)).size).toBeGreaterThan(1);
+    expect(new Set((await open(false, undefined)).starts.map((start) => start.spot))).toEqual(new Set(['canyon']));
   });
 });
 
@@ -134,29 +135,29 @@ describe('behind the menus', () => {
   afterEach(() => { vi.useRealTimers(); });
   const settled = () => vi.advanceTimersByTimeAsync(0);
   const rest = () => vi.advanceTimersByTimeAsync(600);
-  const page = (behind: 'live' | 'still', tested: boolean | 'old' = true, autoThirty = false) => {
+  const page = (behind: 'live' | 'still', tested: boolean | 'old' = true, autoThirty = false, spot = 'canyon') => {
     vi.useFakeTimers();
-    const done: string[] = [], classes = new Set<string>(), rides: ((ready: boolean) => void)[] = [];
+    const done: string[] = [], waves: string[] = [], classes = new Set<string>(), rides: ((ready: boolean) => void)[] = [];
     let card = false, covered = false, sounds = 0;
     const settings = new SettingsStore(undefined, defaultSettings());
     if (tested === 'old') {
       settings.setDetected({ preset: 'low', water: 'fast', lowPerformance: false, adapter: 'old' });
       settings.update('graphics', PRESETS.low);
-    } else if (tested) settings.setDetected({ preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
-    const film = { src: '', dataset: { src: '/film.webm' } as DOMStringMap, play: async () => { done.push('film'); }, pause: () => { done.push('film rests'); } };
+    } else if (tested) settings.setDetected({ triedThirty: autoThirty || undefined, preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'M1' });
+    const film = { src: '', paused: false, dataset: { src: '/film.webm' } as DOMStringMap, play: async () => { done.push('film'); }, pause: () => { done.push('film rests'); } };
     const app = Object.create(App.prototype) as Record<string, unknown> & {
       openBackdrop(): Promise<void>; prepareRide(whole: boolean): Promise<void>; setScene(): void; take(result: Detection): void;
       choose(choice: { spot: string; conditions: typeof conditions }): void; prepareSoon(): void; redetect(): void; frame(ms: number, status: unknown): void;
     };
     Object.assign(app, {
-      autoThirty, menuInput: { poll() {} }, controls: {}, controllerStatus: {}, telemetryFrame() {},
+      autoThirty, showLowPerformanceNotice: vi.fn(), tellSlowSea() {}, menuInput: { poll() {} }, controls: {}, controllerStatus: {}, telemetryFrame() {},
       behind, film: new MenuFilm(film), rested: false, settings, adapter: 'M1', stack: { base: 'menu', current: 'menu', stack: [] },
       root: { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name), contains: (name: string) => classes.has(name) } },
-      loading: { classList: { contains: () => !card } }, surfChoice: { spot: 'canyon', conditions }, seed: 7, way: { state: 'ready' }, sound: { frame() {}, music: { menu() {} }, fetchRecordings: () => { sounds += 1; } },
+      loading: { classList: { contains: () => !card } }, surfChoice: { spot, conditions }, seed: 7, way: { state: 'ready' }, sound: { frame() {}, music: { menu() {} }, fetchRecordings: () => { sounds += 1; } },
       host: {
         soundFrame() {}, backdropRunning: true, lab: { input: {} }, setPaused() {}, setCovered: (is: boolean) => { covered = is; },
         prepareRide: (...ride: unknown[]) => { done.push(`ride ${JSON.stringify(ride)}`); return new Promise<boolean>((resolve) => rides.push(resolve)); },
-        showBackdrop: async (_spot: string, time: string) => { done.push(`waves ${JSON.stringify(time)}`); return true; },
+        showBackdrop: async (spot: string, time: string) => { waves.push(spot); done.push(`waves ${JSON.stringify(time)}`); return true; },
       },
     });
     settings.subscribe((_, change) => {
@@ -165,11 +166,11 @@ describe('behind the menus', () => {
     let time = 0;
     void app.openBackdrop();
     return {
-      app, settings, done,
+      app, settings, done, waves, film,
       choose: (spot: string, light = conditions.time) => app.choose({ spot, conditions: { ...conditions, time: light } }),
       // At 20 ms a frame, each trial takes 30 warm-up frames and 300 measured frames.
-      frames: (count: number) => {
-        for (let i = 0; i < count; i++) app.frame(20, { compute: 'gpu', stepMs: 8, seaTime: time += 0.02 });
+      frames: (count: number, rate = 1, ms = 20, compute = 'gpu') => {
+        for (let i = 0; i < count; i++) app.frame(ms, { compute, stepMs: 8, seaTime: time += rate * ms / 1000 });
       },
       card: (shown: boolean) => { card = shown; }, get covered() { return covered; }, get sounds() { return sounds; }, get picture() { return classes.has('is-scene-pending'); },
       ready: async (ok = true) => { rides.shift()!(ok); await settled(); },
@@ -233,7 +234,8 @@ describe('behind the menus', () => {
     menu.app.setScene();
     stack.base = 'menu';
     menu.app.setScene();
-    expect([menu.done, menu.app.detecting]).toEqual([[WHOLE, WAVES, WHOLE], false]);
+    const steps = kind === 'still' ? [WHOLE, 'film', WAVES, 'film rests', 'film', WHOLE] : [WHOLE, WAVES, WHOLE];
+    expect([menu.done, menu.app.detecting]).toEqual([steps, false]);
     await menu.ready();
     expect(menu.app.detecting).toBe(true);
     expect(menu.app.benchmark).not.toBe(previous);
@@ -421,16 +423,142 @@ describe('behind the menus', () => {
     expect(menu.covered).toBe(true);
   });
 
-  it('behind a still the graphics are tested unseen, on waves that then stop', async () => {
+  it('plays the film as soon as the ride is ready while the test runs out of sight', async () => {
     const menu = page('still', false);
+    expect(menu.done).toEqual([WHOLE]);
     await menu.ready();
-    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE, WAVES], false, true]);
-    menu.app.take({ preset: 'low', water: 'fast', lowPerformance: false, adapter: 'M1' });
+    expect([menu.done, menu.covered, menu.picture]).toEqual([[WHOLE, 'film', WAVES], false, true]);
+    menu.frames(330);
+    menu.frames(330, 0.8);
+    expect(menu.settings.value.detected?.preset).toBe('medium');
     expect([menu.covered, menu.picture]).toEqual([true, true]);
-    // The film once the ride stands ready again, for the graphics the test found.
     await rest();
     await menu.ready();
-    expect(menu.done.slice(-2)).toEqual([WHOLE, 'film']);
+    expect(menu.done).toEqual([WHOLE, 'film', WAVES, WHOLE]);
+  });
+
+  it('repeats a Low beside the film from warm-up and can still reach High', async () => {
+    const menu = page('still', false);
+    await menu.ready();
+    menu.frames(200, 0.89);
+    menu.film.paused = true;
+    menu.frames(130, 0.89);
+    expect(menu.settings.value.detected).toBeUndefined();
+    expect(menu.done.at(-1)).toBe('film rests');
+    expect(menu.film.dataset.plays).toBeUndefined();
+    expect(menu.covered).toBe(false);
+    menu.frames(329);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.medium);
+    menu.frames(1);
+    expect(menu.settings.value.graphics).toMatchObject(PRESETS.high);
+    menu.frames(329);
+    expect(menu.done.at(-1)).toBe('film rests');
+    menu.frames(1);
+    expect(menu.settings.value.detected?.preset).toBe('high');
+    expect(menu.done).toEqual([WHOLE, 'film', WAVES, 'film rests', 'film']);
+    expect(menu.covered).toBe(true);
+  });
+
+  it('accepts a second Low and only then tells the player about late frames', async () => {
+    const menu = page('still', false);
+    await menu.ready();
+    const late = () => { menu.frames(130); menu.frames(100, 1, 40); };
+    late();
+    expect(menu.app.showLowPerformanceNotice).not.toHaveBeenCalled();
+    expect(menu.settings.value.detected).toBeUndefined();
+    late();
+    expect(menu.settings.value.detected).toMatchObject({ preset: 'low', lowPerformance: true });
+    expect(menu.app.showLowPerformanceNotice).toHaveBeenCalledOnce();
+    expect(menu.done.slice(-2)).toEqual(['film rests', 'film']);
+  });
+
+  it.each(['missing', 'blocked', 'live'] as const)('takes the first Low when the film never played (%s)', async (kind) => {
+    const menu = page(kind === 'live' ? 'live' : 'still', false);
+    if (kind === 'missing') delete menu.film.dataset.src;
+    if (kind === 'blocked') menu.film.play = async () => { throw new Error('blocked'); };
+    await menu.ready();
+    menu.frames(330, 0.8);
+    expect(menu.settings.value.detected?.preset).toBe('low');
+    expect(menu.done).toEqual([WHOLE, WAVES]);
+  });
+
+  it.each(['playing', 'paused', 'reduced motion'])('repeats only for a playing magazine film (%s)', async (state) => {
+    const menu = page('still', false);
+    const calm = state === 'reduced motion', playing = state === 'playing';
+    const classes = new Set<string>();
+    const video = {
+      dataset: { film: 'pool-midday' }, paused: state === 'paused', play: async () => {}, pause: vi.fn(),
+      classList: { contains: (name: string) => classes.has(name), remove: (name: string) => classes.delete(name),
+        toggle: (name: string, on: boolean) => on ? classes.add(name) : classes.delete(name) },
+    };
+    menu.app.film = new FilmFrame({
+      dataset: { shows: 'pool-midday', films: 'pool-midday', stills: 'pool-midday' },
+      children: [video], querySelectorAll: () => [video], querySelector: () => classes.has('is-on') ? video : null,
+    } as unknown as HTMLElement, () => calm);
+    await menu.ready();
+    expect(classes.has('is-on')).toBe(!calm);
+    menu.frames(330, 0.8);
+    expect(menu.app.detecting).toBe(playing);
+    if (playing) {
+      expect(classes.has('is-on')).toBe(false);
+      expect(video.pause).toHaveBeenCalledOnce();
+      menu.frames(330, 0.8);
+      await settled();
+      expect(classes.has('is-on')).toBe(true);
+    }
+    expect(menu.settings.value.detected?.preset).toBe('low');
+  });
+
+  it('with autoThirty the film still waits for Re-detect and a Low is final', async () => {
+    const menu = page('still', true, true);
+    await menu.ready();
+    menu.app.redetect();
+    await settled();
+    expect(menu.done).toEqual([WHOLE, 'film', WAVES, 'film rests']);
+    menu.frames(330, 0.8, 20, 'cpu');
+    expect(menu.settings.value.detected).toMatchObject({ preset: 'low', triedThirty: true });
+    expect(menu.done.at(-1)).toBe('film');
+  });
+
+  it.each(['choice', 'ride', 'open'] as const)('drops the repeat and lets the film play again after a new %s', async (change) => {
+    const menu = page('still', false);
+    await menu.ready();
+    menu.frames(330, 0.8);
+    expect(menu.done.at(-1)).toBe('film rests');
+    if (change === 'choice') {
+      menu.choose('pool');
+      expect(menu.done.at(-1)).toBe('film');
+      await rest();
+    } else if (change === 'ride') {
+      const stack = menu.app.stack as { base: string };
+      stack.base = menu.app.scene = 'ride';
+      menu.app.setScene();
+      stack.base = 'menu';
+      menu.app.setScene();
+    } else void menu.app.openBackdrop();
+    expect(menu.app.detecting).toBe(false);
+    expect(menu.done.at(-2)).toBe('film');
+    expect(menu.settings.value.detected).toBeUndefined();
+    await menu.ready();
+    menu.frames(330, 0.8);
+    expect(menu.done.at(-1)).toBe('film rests');
+    expect(menu.settings.value.detected).toBeUndefined();
+  });
+
+  it.each(['ready', 'preparing'] as const)('rebuilds live pool waves for Re-detect with the ride %s', async (state) => {
+    const menu = page('live', true, false, 'pool');
+    await menu.ready();
+    expect(menu.waves).toEqual(['pool']);
+    if (state === 'preparing') {
+      menu.choose('canyon');
+      await rest();
+    }
+    menu.app.redetect();
+    expect(menu.app.detecting).toBe(false);
+    if (state === 'preparing') await menu.ready();
+    await settled();
+    expect(menu.waves).toEqual(['pool', 'canyon']);
+    expect(menu.app.detecting).toBe(true);
   });
 });
 

@@ -223,9 +223,3 @@ function raisedWater(spot: SpotName, water: WaterTier): WaterTier {
 export function backdropSettings(spot: SpotName, water: WaterTier, time: TimeOfDay): PhysicalSettings {
   return physicalSettingsFor(spot, { swell: 'practice', tide: 'mid', wind: 'calm', time }, water);
 }
-
-/** A spot for the menu's waves, never the one it showed last: with two of them, the other one. */
-export function nextBackdropSpot(previous: SpotName | undefined, random: () => number = Math.random): SpotName {
-  const choices = SURF_SPOTS.filter((spot) => spot !== previous);
-  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
-}

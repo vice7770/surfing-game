@@ -35,15 +35,25 @@ export class FilmFrame {
   }
 
   /** Whether the film may run: not while the game needs the line and the card for itself, nor behind a ride. */
-  show(runs: boolean): void {
+  show(runs: boolean, still = false): void {
     if (runs === this.runs) return;
     this.runs = runs;
     this.play();
+    if (still) this.visibleFilm?.classList.remove('is-on');
+  }
+
+  private get visibleFilm(): HTMLVideoElement | null {
+    return this.root.querySelector('video.is-on');
   }
 
   /** A film is there and can be seen, not only a still. */
   get running(): boolean {
-    return this.runs && this.root.querySelector('video.is-on') !== null;
+    return this.runs && this.visibleFilm !== null;
+  }
+
+  /** A paused film can still show its last picture. Only playback matters for the graphics test. */
+  get playing(): boolean {
+    return this.runs && this.visibleFilm?.paused === false;
   }
 
   private play(): void {

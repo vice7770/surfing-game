@@ -412,6 +412,9 @@ export class AutoBenchmark {
   /** What each part saw (for `?diagnostics`): its late share, sea rate and median worker step, ms. */
   readonly seen: { values: 'medium' | 'high' | 'medium at 30' | 'low'; late: number; seaRate?: number; workerMs?: number; pictureMs?: number; ownMs?: number; waterMs?: number; needs?: number }[] = [];
 
+  /** The menu's film beside this test: it has played, or it was stopped for it. Undefined: there was none. */
+  film?: 'played' | 'paused';
+
   constructor(private readonly thirty = false) {}
 
   /** Whether other values than Medium's at 60 are on trial. */

@@ -2,7 +2,7 @@ import { devParam } from '../devTools';
 
 /**
  * What stands behind the menus. 'live': the game's own sea, once it is there (today's). 'still': a picture, and then a film where the page names one; the game
- * makes the next ride ready behind it and then stands still, and draws nothing until that ride. The page says which (`data-behind` on #app, index.html), and
+ * makes the next ride ready behind it and then draws only for the graphics test. The page says which (`data-behind` on #app, index.html), and
  * the look of both is in src/ui/page/page.css.
  */
 export type BehindMenu = 'live' | 'still';
@@ -22,14 +22,19 @@ export function behindMenu(page?: string, asked = devParam('behind')): BehindMen
 export class MenuFilm {
   private shown = false;
 
-  constructor(private readonly video?: Pick<HTMLVideoElement, 'src' | 'dataset' | 'play' | 'pause'> | null) {}
+  constructor(private readonly video?: Pick<HTMLVideoElement, 'src' | 'dataset' | 'play' | 'pause' | 'paused'> | null) {}
 
-  show(shown: boolean): void {
+  get playing(): boolean {
+    return this.shown && this.video?.dataset.plays !== undefined && !this.video.paused;
+  }
+
+  show(shown: boolean, still = false): void {
     const { video } = this;
     if (!video?.dataset.src || shown === this.shown) return;
     this.shown = shown;
     if (!shown) {
       video.pause();
+      if (still) delete video.dataset.plays;
       return;
     }
     if (!video.src) video.src = video.dataset.src;

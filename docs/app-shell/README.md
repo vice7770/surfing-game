@@ -8,7 +8,7 @@
 2. **The menus' own code comes next** (`src/start.ts`), and has nothing of three.js or the sea in it. Every screen can be opened. A button that needs the game sleeps, and one quiet line says what the game is waiting for.
 3. **The game comes behind them** (`src/main.ts`), then the chosen surfer and only the sky that will be shown. When these are there, the sleeping buttons wake.
 4. **The next ride is made ready while the player is in the menus**: the sea of the break chosen last (or the Wave Pool, the first time), and the ride's picture programs. "Paddle out" takes that sea as it stands. Another choice on the Surf screen lets it go, and the new one is made after 0.6 s of rest.
-5. **Then the menu's own waves come**, at the break and in the light chosen last, and the recorded sounds are fetched.
+5. **The game loads the sounds** and starts the menu waves if the page or the graphics test needs them.
 
 If the game can't come, the line says why (no connection, a newer version, no WebGL 2, it broke) and offers "Try again" where that can help. The menus go on working.
 
@@ -18,14 +18,14 @@ One piece with two kinds. The page says which one: `data-behind` on `#app` in `i
 
 | Kind | Behind the menu | The game meanwhile |
 |---|---|---|
-| `live` (as it is now) | the picture, then the game's own sea | draws the sea |
-| `still` | the picture, then a film if there is one | makes the ride ready, then draws nothing |
+| `live` | the picture, then the game's own sea | draws the sea |
+| `still` (magazine) | the picture, then a film if there is one | makes the ride ready, then draws only for the test |
 
-- To see the second kind, open the game with `?behind=still`.
-- A film goes in `<video id="film" data-src="…">` in `index.html`. It is fetched only after the ride is ready.
+- The magazine uses `still`. The other look can use `?behind=still` with a film in `<video id="film" data-src="…">` in `index.html`.
 - Someone who asked for less motion keeps the picture.
-- The Auto test of the graphics needs moving waves. Behind a still it runs once where nobody sees it, and then the game rests.
-- The ride chosen last is always made ready before that test. Another choice stops the test, and it begins again from its start afterwards.
+- A new choice stops the test. The test starts again once the new ride is ready.
+
+The film starts as soon as the first ride is ready, even during the graphics test. On the first visit, with a new graphics card or after “Re-detect”, Auto tests on Canyon waves even if you chose the pool. If Auto finds Low while the film plays, it pauses the film for one full test, uses that result and starts the film again.
 
 ## Where the look is
 

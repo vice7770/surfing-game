@@ -5,7 +5,7 @@ import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
   DEFAULT_CONDITIONS, DEFAULT_SPOT, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
-  nextBackdropSpot, physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
+  physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
 } from './SurfConditions';
 import { POOL_STRAIGHT_EDGE_HEIGHT } from '../wave/pool';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -207,20 +207,7 @@ describe('surf conditions', () => {
     expect(tubeFaceWith(face, { ...barrelConfig, thrownSheet: 'smooth' })).toEqual(face);
   });
 
-  it('shows the menu a different spot each time, on calm practice water', () => {
-    expect(nextBackdropSpot(undefined, () => 0)).toBe('pool');
-    expect(nextBackdropSpot(undefined, () => 0.99)).toBe('canyon');
-    for (const random of [() => 0, () => 0.99]) {
-      expect(nextBackdropSpot('pool', random)).toBe('canyon');
-      expect(nextBackdropSpot('canyon', random)).toBe('pool');
-    }
-    let previous = nextBackdropSpot(undefined);
-    for (let i = 0; i < 100; i += 1) {
-      const next = nextBackdropSpot(previous);
-      expect(next).not.toBe(previous);
-      expect(SURF_SPOTS).toContain(next);
-      previous = next;
-    }
+  it('shows the menu calm practice water', () => {
     expect(backdropSettings('canyon', water, 'midday')).toMatchObject({ spot: 'canyon', source: 'practice', windSpeed: 0 });
   });
 

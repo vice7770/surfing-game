@@ -8,7 +8,7 @@ import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
-import { DEFAULT_CONDITIONS, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { DEFAULT_CONDITIONS, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { surferHeight } from '../game/SurferChoice';
 import type { SurfReading } from '../wave/SurfMeter';
 import { describeSurf, type SurfWords } from './surfHeight';
@@ -258,10 +258,10 @@ export class App {
   private readonly magazine?: Magazine;
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
-  private readonly film: Pick<MenuFilm, 'show'>;
+  private readonly film: Pick<MenuFilm, 'show' | 'playing'>;
   /** The first ride has been made ready, as far as its files had come. */
   private prepared = false;
-  /** A still behind the menus: the game has made the first ride ready and rests, so the film may be fetched. */
+  /** Behind a still the film may be fetched as soon as the first ride is ready. */
   private rested = false;
   /** The running sea's measured surf, for the pause card (the wave-sizes spec). */
   private surf?: SurfReading;
@@ -605,6 +605,7 @@ export class App {
     if (this.autoThirty) this.tellSlowSea(status);
     if (this.autoThirty) this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || !this.menuStands || !this.backdropReady || !this.game.backdropRunning) return;
+    if (!this.autoThirty && this.behind === 'still' && !this.benchmark.film && this.film.playing) this.benchmark.film = 'played';
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
       this.warmup += 1;
       return;
@@ -1236,7 +1237,9 @@ export class App {
     this.covered = !this.loading.classList.contains('is-hidden') || (pending && !tested);
     this.host?.setCovered(this.covered);
     // The magazine's film goes on while a ride is on its way: the page gives it the whole window then.
-    this.film.show(this.rested && !tested && (this.magazine ? this.stack.base === 'menu' : this.menuStands));
+    const repeat = this.benchmark?.film === 'paused' && this.menuStands;
+    const menu = this.magazine ? this.stack.base === 'menu' : this.menuStands;
+    this.film.show(this.rested && menu && !(this.autoThirty && tested) && !repeat, repeat);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
@@ -1664,7 +1667,7 @@ export class App {
       this.fetchSounds();
     }
     if (!live && (!still || this.testDue)) {
-      const spot = this.testDue ? (this.autoThirty ? 'canyon' : nextBackdropSpot(this.backdropSpot)) : this.surfChoice.spot;
+      const spot = this.testDue ? 'canyon' : this.surfChoice.spot;
       this.backdropSpot = spot;
       const shown = await this.game.showBackdrop(spot, this.surfChoice.conditions.time).catch(() => false);
       if (this.preparing !== turn || this.scene !== 'backdrop') return;
@@ -1695,7 +1698,7 @@ export class App {
     if (whole) this.backdropReady = false;
     // What fails here (a file of the sea not to be had) is asked for again by the ride itself, which can say so.
     const ready = await this.game.prepareRide(spot, conditions, this.seed, whole ? this.settings.value.gameplay.defaultCamera : undefined).catch(() => false);
-    if (!ready || turn !== this.preparing || this.behind !== 'still' || this.testDue) return;
+    if (!ready || turn !== this.preparing || this.behind !== 'still' || (this.autoThirty && this.testDue)) return;
     this.rested = true;
     this.cover();
   }
@@ -1737,8 +1740,8 @@ export class App {
   private startBenchmarkIfNeeded(): void {
     if (!this.benchmark && this.testDue) {
       // Asked for again over another spot's waves (Settings' Re-detect): the Canyon's come first.
-      if (this.autoThirty && this.scene === 'backdrop' && this.backdropSpot !== 'canyon') {
-        void this.openBackdrop();
+      if (this.scene === 'backdrop' && this.backdropSpot !== 'canyon') {
+        void this.openBackdrop('redetect');
         return;
       }
       this.benchmark = new AutoBenchmark(this.autoThirty);
@@ -1749,6 +1752,14 @@ export class App {
 
   /** Take the benchmark's verdict: Auto's values follow it. */
   private detect(verdict: Omit<Detection, 'adapter'>): void {
+    // Beside the film a computer near the limit looks slower than it is: a Low is asked for once more, over the still alone.
+    if (verdict.preset === 'low' && this.benchmark?.film === 'played') {
+      this.benchmark = new AutoBenchmark();
+      this.benchmark.film = 'paused';
+      this.warmup = 0;
+      this.cover();
+      return;
+    }
     const result = { ...verdict, adapter: this.adapter };
     this.take(result);
     if (result.lowPerformance && !this.slowSeaTold && !this.settings.value.seen.lowPerformanceNotice) this.showLowPerformanceNotice();

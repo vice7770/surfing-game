@@ -18,7 +18,7 @@ describe('what stands behind the menus', () => {
 describe('the film over the still', () => {
   const video = (src?: string, plays = true) => {
     const done: string[] = [];
-    return { done, src: '', dataset: (src ? { src } : {}) as DOMStringMap, pause: () => { done.push('pause'); }, play: async () => { done.push('play'); if (!plays) throw new Error('no such film'); } };
+    return { done, src: '', paused: false, dataset: (src ? { src } : {}) as DOMStringMap, pause: () => { done.push('pause'); }, play: async () => { done.push('play'); if (!plays) throw new Error('no such film'); } };
   };
   const settled = () => new Promise((next) => setTimeout(next));
 
@@ -28,9 +28,12 @@ describe('the film over the still', () => {
     expect([own.src, own.done]).toEqual(['', []]);
     film.show(true);
     film.show(true);
+    expect(film.playing).toBe(false);
     await settled();
+    expect(film.playing).toBe(true);
     expect([own.src, own.done, own.dataset.plays]).toEqual(['/film.webm', ['play'], '']);
     film.show(false);
+    expect(film.playing).toBe(false);
     film.show(true);
     expect(own.done).toEqual(['play', 'pause', 'play']);
   });
