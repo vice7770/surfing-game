@@ -1,7 +1,7 @@
 /**
  * What `?quickHands` changes, ridden (order 32, step 2): one sea of the game, a surfer who paddles in and pops up by the game's own cue; at the pop-up every hand goes on from a copy of that surfer, so all of them ride the same
  * catch. Made after `scripts/timing-ride.ts` of `claude/move-timing`, and it needs that branch's scripts beside it (copy it to `scripts/` there).
- *   env ADDRESS=<file, with quickHands=on> SWELL=medium|big SEED=1 PERIODS=6 [TURNS=1: waves with the turns] [ONLY=<regular expression on the ride's name>] [ROWS=<same>] OUT=<jsonl> node quickRides.mjs
+ *   env ADDRESS=<file, with quickHands=on> SWELL=medium|big SEED=1 PERIODS=6 [TURNS=2: waves with the turns] [ONLY=<regular expression on the ride's name>] [ROWS=<same>] OUT=<jsonl> node quickRides.mjs
  * Two sorts of ride. `turn`: R2 from 0.2 s after the stand and leaning forward, the stick to the wave from FROM s, R2 let go AFTER s later, the stick kept there or thrown over GAP s after that; every hand goes gently from one place to the
  * other in TIME s (least jerk). `whole`: the pumps and the other ways of riding with no turn asked, HOLD s long.
  */
@@ -33,12 +33,13 @@ class Thumb {
 }
 interface Plan { name: string; mode: 'off' | 'on' | 'late'; lasts: number; stickToo: boolean; time: number; turn?: { from: number; after: number; gap: number | null }; whole?: string; trims: boolean; ends: number }
 interface Ride { plan: Plan; session: RideSession; stick: Thumb; l2: Thumb; r2: Thumb; stand?: number; fell?: number; cause?: string; test?: string; trimmed: boolean; along: boolean; rows: number[][]; after: number; done: boolean; most: number; mostAt: number; mostLeg: number }
-const MODES: [string, Plan['mode'], number, boolean][] = [['off', 'off', 0.8, false], ['on', 'on', 0.8, false], ['on11', 'on', 1.1, false], ['late', 'late', 0.8, false], ['out', 'on', 0.8, true]];
+const MODES: [string, Plan['mode'], number, boolean][] = [['off', 'off', 0.8, false], ['on', 'on', 0.8, false], ['on11', 'on', 1.1, false], ['late', 'late', 0.8, false]];
 function plans(turns: boolean): Plan[] {
   const list: Plan[] = [];
-  if (turns) for (const time of [0.3, 0.15, 0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (word === 'out' || (time === 0.3 && word !== 'off' && word !== 'on')) continue;
-    for (const from of FROM) for (const after of [0.4, 0.5, 0.6, 0.8]) for (const gap of [null, 0, 0.2]) list.push({ name: `turn ${word} ${time} ${from} ${after} ${gap ?? 'kept'}`, mode, lasts, stickToo, time, turn: { from, after, gap }, trims: true, ends: from + after + (gap === null ? 2 : gap + 1.8) }); }
-  for (const whole of ['pump', 'pump3', 'pumpRight', 'r2', 'r2Right', 'held', 'back']) for (const time of [0.3, 0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (word === 'on11' || (time === 0.3 && word !== 'off' && word !== 'on')) continue; list.push({ name: `whole ${word} ${time} ${whole}`, mode, lasts, stickToo, time, whole, trims: true, ends: HOLD }); }
+  if (turns) for (const time of [0.3, 0.15, 0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (time === 0.3 && word !== 'off' && word !== 'on') continue;
+    // A slow hand with the switch on is there once, to be the same ride as without it.
+    for (const from of FROM) for (const after of time === 0.3 && word === 'on' ? [0.5] : [0.4, 0.5, 0.6, 0.8]) for (const gap of time === 0.3 && word === 'on' ? [null] : [null, 0.3, 0.7]) list.push({ name: `turn ${word} ${time} ${from} ${after} ${gap ?? 'kept'}`, mode, lasts, stickToo, time, turn: { from, after, gap }, trims: true, ends: from + after + (gap === null ? 2 : gap + 1.8) }); }
+  for (const whole of ['pump', 'pump3', 'pumpRight', 'r2', 'r2Right', 'held', 'back']) for (const time of [0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (word === 'on11') continue; list.push({ name: `whole ${word} ${time} ${whole}`, mode, lasts, stickToo, time, whole, trims: true, ends: HOLD }); }
   return list.filter((p) => ONLY.test(p.name));
 }
 /** What the hands want now, `t` s after the stand; the nose `round` from along the wave, deg. */
