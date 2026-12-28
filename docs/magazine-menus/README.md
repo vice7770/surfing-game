@@ -36,7 +36,7 @@ Still in the old look, whole: the sound check of the Wave Lab (a tool for us). T
 - `index.html`: the main menu's markup, the film's frame with the names of its files, and the script that picks the look before the first picture.
 - `src/ui/magazine/home.css`: the values and what the first page needs, inside the page. `pages.css`: the rest. The names are the kit's.
 - `Magazine.ts`: turning pages, the papers beside the game, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`, `LogbookPage.ts`, `OnlinePage.ts`, `SchoolPage.ts`, `PausePage.ts`: the pages and papers, on the models of the old screens.
-- What stands over a ride and in the Wave Lab has no page of its own: `RideHud.ts`, `BeachScreen.ts` and `WaveLabScreen.ts` serve both looks, and the last two parts of `pages.css` dress them.
+- What stands over a ride and in the Wave Lab has no page of its own: `RideHud.ts`, `BeachScreen.ts` and `WaveLabScreen.ts` serve both looks, and two parts of `pages.css` with their names dress them.
 - `public/films/`: the stills and films of the concept page, until better ones come. One name for a break and an hour: `canyon-midday.webp`, `canyon-midday.mp4`.
 
 ## The checks
@@ -69,7 +69,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 
 - **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
 - **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
-- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and "Next song" stand (the name comes for six seconds when a song begins, see below). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
+- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and "Next song" stand (the name comes for six seconds when a song begins, see above). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
 
