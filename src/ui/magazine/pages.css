@@ -315,6 +315,14 @@
 .bl .bl-lesson:disabled { color: var(--bl-grey); }
 .bl-starts { display: flex; flex-wrap: wrap; gap: calc(.8 * var(--bl-u)) calc(3 * var(--bl-u)); padding-top: calc(1.4 * var(--bl-u)); }
 .bl .bl-starts .bl-word { margin-left: calc(-1 * var(--bl-t)); padding: .3em var(--bl-t); font-size: var(--bl-size-figure); }
+/* Free Practice stands under the introduction where the window is wide and high enough for both, and then every lesson is in sight at once. Else, or where a fault has to be told at the side, below the lessons. */
+.bl-side .bl-practice { display: none; }
+@media not (max-aspect-ratio: 1/1) { .bl-app[data-bl-page='school'] .bl-view { container: bl-school / size; } }
+@container bl-school (min-height: 38em) {
+  .bl-side:not(:has(.bl-error, .is-failed)) .bl-practice { display: block; padding: calc(2 * var(--bl-u)) 1em 0 0; }
+  .bl-side:not(:has(.bl-error, .is-failed)) + .bl-school { padding-bottom: calc(2 * var(--bl-u)); }
+  .bl-side:not(:has(.bl-error, .is-failed)) + .bl-school .bl-practice { display: none; }
+}
 /* No room for the line beside the title: it stands below it. */
 @container (max-width: 36em) {
   .bl-lessons { grid-template-columns: auto 1fr auto; }

@@ -29,10 +29,13 @@ describe('the Surf School on paper', () => {
     expect(all(page).find(({ attrs }) => attrs.role === 'alert')?.textContent).toBe('No wave');
   });
 
-  it('opens each lesson and both starts of Free Practice', () => {
-    const page = list([]);
-    buttons(page).forEach((button) => button.dispatchEvent(new Event('click')));
-    expect(did).toEqual(['back', ...LESSONS.map(({ id }) => id), 'pocket', 'waiting']);
+  it('opens each lesson and both starts of Free Practice, which stands at the side and below the lessons', () => {
+    const [side, body] = (list([]) as unknown as Part).children;
+    for (const [part, words] of [[side, ['back', 'pocket', 'waiting']], [body, [...LESSONS.map(({ id }) => id), 'pocket', 'waiting']]] as const) {
+      did.length = 0;
+      buttons(part as unknown as HTMLElement).forEach((button) => button.dispatchEvent(new Event('click')));
+      expect(did).toEqual(words);
+    }
   });
 
   it("a lesson's card leads with Start; read in an attempt, with Resume", () => {

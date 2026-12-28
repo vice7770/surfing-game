@@ -12,20 +12,21 @@ import { choices, redraw, sidePage, small, word } from './parts';
 type ListModel = ReturnType<typeof schoolListModel>;
 type CardModel = ReturnType<typeof lessonCardModel>;
 
-/** The lessons as a table, every row one button; the mark begins on the first one not passed yet. Below it Free Practice. A lesson wave that would not load says so at the side. */
+/** The lessons as a table, every row one button; the mark begins on the first one not passed yet. A lesson wave that would not load says so at the side. */
 export function createSchoolPage({ rows, progress }: ListModel, handlers: SchoolHandlers, error?: string): HTMLElement {
   const next = rows.find((row) => !row.passed) ?? rows[0];
   const lesson = (row: ListModel['rows'][number]) => needsGame(el('button', {
     class: 'bl-lesson', attrs: { type: 'button' }, dataset: { nav: '', ...(row === next ? { navDefault: '' } : {}) }, on: { click: () => handlers.lesson(row.id) },
   }, el('span', { class: 'bl-figure', text: String(row.number) }), el('span', { class: 'bl-figure', text: row.title }), el('span', { text: row.blurb }), el('span', { class: 'bl-caption', text: row.passed ? t('school.done') : '' })));
   const start = (label: StringKey, which: 'pocket' | 'waiting') => needsGame(word(t(label), () => handlers.freePractice(which)));
+  /** Free Practice is on the page twice, and seen once: under the introduction where there is room, else below the lessons (pages.css). */
+  const practice = () => el('div', { class: 'bl-practice' },
+    el('h3', { class: 'bl-heading', text: t('school.freePractice') }), el('p', { class: 'bl-caption', text: t('school.freePractice.blurb') }),
+    el('div', { class: 'bl-starts' }, start('school.start.pocket', 'pocket'), start('school.start.waiting', 'waiting')));
   return sidePage(t('school.title'), small(t('surf.back'), handlers.back),
-    el('div', { class: 'bl-body bl-school' },
-      el('div', { class: 'bl-lessons' }, ...rows.map(lesson)),
-      el('h3', { class: 'bl-heading', text: t('school.freePractice') }), el('p', { class: 'bl-caption', text: t('school.freePractice.blurb') }),
-      el('div', { class: 'bl-starts' }, start('school.start.pocket', 'pocket'), start('school.start.waiting', 'waiting'))),
+    el('div', { class: 'bl-body bl-school' }, el('div', { class: 'bl-lessons' }, ...rows.map(lesson)), practice()),
     el('p', { class: 'bl-caption', text: progress }), el('p', { class: 'bl-note', text: t('school.lead') }),
-    ...(error ? [el('p', { class: 'bl-error', attrs: { role: 'alert' }, text: error })] : []));
+    ...(error ? [el('p', { class: 'bl-error', attrs: { role: 'alert' }, text: error })] : []), practice());
 }
 
 function drawing(id: LessonId): HTMLElement {

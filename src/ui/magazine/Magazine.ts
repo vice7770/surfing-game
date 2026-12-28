@@ -286,8 +286,11 @@ export class Magazine {
       const { top } = body.getBoundingClientRect();
       return items.find((item) => body.contains(item) && item.getBoundingClientRect().top >= top) ?? now;
     }
-    const next = nextWord(items.map((item) => item.getBoundingClientRect()), from, direction);
-    if (next !== undefined) return !side && items[next].role === 'tab' ? items.find((item) => item.ariaSelected === 'true') : items[next];
+    const to = (words: HTMLElement[]) => { const next = nextWord(words.map((word) => word.getBoundingClientRect()), words.indexOf(now), direction); return next === undefined ? undefined : words[next]; };
+    // From a word at the side, up and down lead to the next one there, not over to the nearest beside them.
+    const words = across ? null : this.ui.querySelector('.bl-settings .bl-side');
+    const next = (words?.contains(now) ? to(items.filter((item) => words.contains(item))) : undefined) ?? to(items);
+    if (next) return !side && next.role === 'tab' ? items.find((item) => item.ariaSelected === 'true') : next;
     if (across && !held && !now.closest('.bl-body')) this.turnWave?.();
     return document.activeElement as HTMLElement;
   }

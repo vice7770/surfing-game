@@ -21,7 +21,7 @@
 | Logbook | The bests of both breaks as a table. Under each ride one plain sentence says how it ended; a press opens the whole line of what let go (`endingLine`), the next closes it. The arrows or a pad walk down the rides. An empty book has only the word "Surf". |
 | Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
 | Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
-| Surf School | The lessons as a table; the mark begins on the first one not passed yet. Below them the two starts of Free Practice. |
+| Surf School | The lessons as a table; the mark begins on the first one not passed yet. The two starts of Free Practice stand under the introduction where the window is wide and high enough for all of it, and there left and right lead from the lessons to them and back; else, or when something has to be said about the loading, below the lessons. |
 | A lesson's card, How to… | A paper beside the wave, which stands still. The camera is at the surfer already, as Start will show them. Where the words are longer than the paper, up and down read on. Esc or B leads to the lessons, in the middle of an attempt back to the wave. |
 | Lesson passed | A low band of paper; the wave stands above it. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |

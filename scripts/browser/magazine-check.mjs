@@ -340,8 +340,9 @@ const checks = {
   },
   reach: async () => {
     await open(); await ready(); let all = 0;
-    for (const [name, go] of Object.entries(PAGES)) {
-      await go(); await song('Low tone, <em>Test</em>'); const spot = await page.eval(`document.querySelector('.bl-title')?.dataset.spot`);
+    // Surf School has another order of its parts in a low window.
+    for (const [name, go, low] of Object.entries(PAGES).flatMap((page) => (page[0] === 'school' ? [page, [...page, true]] : [page]))) {
+      await size(...(low ? [844, 390] : [1440, 810])); await go(); await song('Low tone, <em>Test</em>'); const spot = await page.eval(`document.querySelector('.bl-title')?.dataset.spot`);
       await page.eval(`(() => { window.parts = () => [...document.querySelectorAll('${PARTS}')].filter((e) => e.getClientRects().length); const first = document.querySelector('[data-nav-default]:enabled'); first.focus(); })()`);
       const parts = await page.eval('window.parts().length'), found = new Set([await page.eval('window.parts().indexOf(document.activeElement)')]);
       for (const from of found) for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
@@ -351,6 +352,14 @@ const checks = {
         // One step to the side of the last word is the other break: back again.
         if (spot && await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) { await small('Next:'); await sleep(50); continue; }
         const at = await page.eval('window.parts().indexOf(document.activeElement)'); if (at >= 0) found.add(at);
+      }
+      // Free Practice is in sight at once, beside the lessons: left leads there from the last of them, and right leads back.
+      if (name === 'school' && !low) {
+        const seen = await page.eval(`[...document.querySelectorAll('.bl-starts .bl-word')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.x + 9, r.y + r.height / 2)?.closest('.bl-word') === e; }).map((e) => e.textContent)`);
+        if (seen.length !== 2) throw new Error(`of Free Practice's two starts ${seen.length} are in sight at 1440x810`);
+        const at = `document.activeElement.closest('.bl-starts') ? 'start' : document.activeElement.closest('.bl-lesson') ? 'lesson' : document.activeElement.textContent`;
+        await page.eval(`[...document.querySelectorAll('.bl-lesson')].at(-1).focus()`); await page.press('ArrowLeft', 20); const left = await page.eval(at); await page.press('ArrowRight', 20); const back = await page.eval(at);
+        if (left !== 'start' || back !== 'lesson') throw new Error(`from the last lesson left leads to ${left}, and right from there to ${back}`);
       }
       if (found.size !== parts) { const lost = await page.eval(`window.parts().filter((_, n) => !${JSON.stringify([...found])}.includes(n)).map((e) => e.dataset.focusKey ?? e.textContent)`); throw new Error(`${name}: ${parts - found.size} of ${parts} can't be reached: ${lost.join(', ')}`); }
       all += parts;
@@ -364,7 +373,7 @@ const checks = {
         await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810);
       }
     }
-    return `${all} parts on ${Object.keys(PAGES).length} pages`;
+    await size(1440, 810); return `${all} parts on ${Object.keys(PAGES).length} pages`;
   },
   pad: async () => {
     await open(); await ready();
