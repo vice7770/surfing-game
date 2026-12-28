@@ -57,11 +57,14 @@ describe('the Surf School on paper', () => {
     expect(first(page)).toEqual(['Close']);
   });
 
-  it('"Lesson passed" leads to the next lesson; after the last one to the same again', () => {
-    const page = createPassPage('Lean', { next: tell('next'), again: tell('again'), list: tell('list') });
+  it('"Lesson passed" leads to the next lesson and names it; after the last one to the same again', () => {
+    const page = createPassPage('Lean', { next: { title: 'Trim', go: tell('next') }, again: tell('again'), list: tell('list') });
     expect(first(page)).toEqual(['Next lesson']);
     for (const word of ['Next lesson', 'Again', 'Lessons']) press(page, word);
     expect(did).toEqual(['next', 'again', 'list']);
-    expect(first(createPassPage('Duck-dive', { again: tell('again'), list: tell('list') }))).toEqual(['Again']);
+    const names = (root: HTMLElement) => all(root).filter(({ className }) => className === 'bl-caption').map(({ textContent }) => textContent);
+    expect(names(page)).toEqual(['Lean', 'Trim']);
+    const last = createPassPage('Duck-dive', { again: tell('again'), list: tell('list') });
+    expect([first(last), names(last)]).toEqual([['Again'], ['Duck-dive']]);
   });
 });

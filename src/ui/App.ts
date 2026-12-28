@@ -1415,9 +1415,9 @@ export class App {
     const flow = this.lessonFlow!, { lesson } = flow, list = () => this.toSchool(), card = (each: Lesson) => lessonCardModel(each, this.actionLabel);
     if (!lesson || this.lessonOverlay === 'howto') return createHowToPage(LESSONS.map(card), () => this.closeOverlay());
     if (this.lessonOverlay === 'card') return createLessonPage(card(lesson), { go: () => this.home(() => void this.beginAttempt()), list }, flow.state === 'attempt' ? 'pause.resume' : 'school.go');
-    const next = LESSONS[LESSONS.indexOf(lesson) + 1];
-    return createPassPage(t(`lesson.${lesson.id}.title` as StringKey), {
-      ...(next ? { next: () => this.home(() => void this.switchLesson(next)) } : {}), again: () => this.home(() => void this.againLesson()), list,
+    const next = LESSONS[LESSONS.indexOf(lesson) + 1], title = ({ id }: Lesson) => t(`lesson.${id}.title` as StringKey);
+    return createPassPage(title(lesson), {
+      ...(next ? { next: { title: title(next), go: () => this.home(() => void this.switchLesson(next)) } } : {}), again: () => this.home(() => void this.againLesson()), list,
     });
   }
 

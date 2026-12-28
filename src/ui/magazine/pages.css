@@ -342,11 +342,11 @@
 .bl-card .bl-choices { gap: calc(.5 * var(--bl-t)) calc(.6 * var(--bl-t)); margin-bottom: calc(3 * var(--bl-u)); padding: var(--bl-ringed); }
 .bl-card .bl-choice { font-size: max(16px * var(--bl-more), 2.7 * var(--bl-t)); }
 
-/* Lesson passed: a low band. */
+/* Lesson passed: a low band. Its big words stand on one line, and under two of them the lesson passed and the one that comes, on one line too. */
 #app.is-beside:has(.bl-band) { --bl-sheet: max(20dvh, 5.2rem * var(--ui-scale, 1)); --bl-make-room: 0 round(var(--bl-sheet) / -2, 1px); }
-.bl-band { inset: auto 0 0; flex-flow: row wrap; align-items: center; gap: calc(1.2 * var(--bl-u)) var(--bl-gap); width: auto; height: var(--bl-sheet); padding: var(--bl-u) var(--bl-edge); }
+.bl-band { inset: auto 0 0; flex-flow: row wrap; align-items: baseline; align-content: center; gap: calc(1.2 * var(--bl-u)) var(--bl-gap); width: auto; height: var(--bl-sheet); padding: var(--bl-u) var(--bl-edge); }
 .bl-band > :first-child { flex: 1; }
-.bl-band .bl-title { margin-bottom: calc(1.6 * var(--bl-u)); font-size: calc(max(30px, 8 * var(--bl-u)) * var(--bl-half)); white-space: nowrap; }
+.bl-band .bl-title { margin-bottom: calc(.23 * var(--bl-size-word)); font-size: calc(max(30px, 8 * var(--bl-u)) * var(--bl-half)); white-space: nowrap; }
 .is-leaving .bl-band { translate: 0 100%; }
 @starting-style { .is-coming .bl-band { translate: 0 100%; } }
 

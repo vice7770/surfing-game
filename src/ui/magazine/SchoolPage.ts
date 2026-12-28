@@ -57,9 +57,11 @@ export function createHowToPage(models: readonly CardModel[], close: () => void)
   return card(t('school.howTo'), body, word(t('school.close'), close, { first: true }));
 }
 
-/** Lesson passed: a low band of paper, and the wave waits above it. */
-export function createPassPage(title: string, handlers: { next?(): void; again(): void; list(): void }): HTMLElement {
+/** Lesson passed: a low band of paper, and the wave waits above it. Under "Next lesson" stands which one that is, as the passed one stands under its words. */
+export function createPassPage(title: string, handlers: { next?: { title: string; go(): void }; again(): void; list(): void }): HTMLElement {
+  const { next } = handlers;
   return el('aside', { class: 'bl bl-sheet bl-band', attrs: { role: 'status' } },
     el('div', {}, el('h2', { class: 'bl-title', text: t('school.lessonPassed') }), el('p', { class: 'bl-caption', text: title })),
-    ...(handlers.next ? [word(t('school.next'), handlers.next, { first: true })] : []), word(t('school.again'), handlers.again, { first: !handlers.next }), small(t('school.list'), handlers.list));
+    ...(next ? [el('div', {}, word(t('school.next'), next.go, { first: true, attrs: { 'aria-label': `${t('school.next')}, ${next.title}` } }), el('p', { class: 'bl-caption', text: next.title }))] : []),
+    word(t('school.again'), handlers.again, { first: !next }), small(t('school.list'), handlers.list));
 }
