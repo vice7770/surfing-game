@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T20:41:05+00:00',
+  updated: '2026-12-28T21:06:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,11 +17,12 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 0,
+    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 0,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. The four small faults are repaired; a board that stalls no longer throws water like a snap. The calm turn looks as you accepted it. The repaired spray is in the version you can try on this Mac since 20:41 UTC. Medium, Big and the Wave Pool ran at full speed with it. All tests are running once more.',
-      next: 'When the tests pass: the film with the calm turn and the sharp snap, the price, and one question: does the spray go into your game?' },
+      now: 'Finished and tested. The spray is made of the wave’s own foam and leaves where the board pushes the water. All 6,691 tests pass, and the 27 test rides are the same as in today’s game in every number. It is in the version you can try on this Mac (port 5193).',
+      next: 'On your yes it goes into your game and into main. After that: the six films for the new menus, then the turn back.',
+      need: 'One question: does the new spray go into your game? I recommend yes. Two small things come with it: the repaired groove, without the dark glassy slivers behind a sharp turn, and the wave’s small swelling beside the board. In the chat you have a 13-second film and a picture of the snap, today beside new. It takes at most about half a millisecond a picture on High and changes nothing in your rides. Answer in the chat: yes, or not yet.' },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. Being ridden now: how the surfer comes up when stick and Compress are let go together.',
