@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
-import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_AT, SPLASH_BORN, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
 import { grooveOnWallUniforms, withWallPieces } from '../water/grooveOnWall';
 import { steepLook } from '../water/steepGlsl';
@@ -23,7 +23,7 @@ import { FOAM_STEP, FoamPass, foamPasses, foamTarget } from './foamState';
  */
 const WIDTH = 128, HEIGHT = SPLASH.places / WIDTH;
 const BIRTH_COLUMNS = 3 * 64;
-const ROWS = Math.ceil((3 * SPLASH.most) / BIRTH_COLUMNS);
+const ROWS = Math.ceil((3 * SPLASH_BORN) / BIRTH_COLUMNS);
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 const GRAVITY = 9.81;
 
@@ -207,7 +207,7 @@ export function splashCrowd(amount: SplashAmount, alive: number): SplashAmount {
 export class FoamBoard {
   private now = foamTarget(WIDTH, HEIGHT, 3);
   private next = foamTarget(WIDTH, HEIGHT, 3);
-  private readonly births = new Float32Array(SPLASH.most * SPLASH_BIRTH_STRIDE);
+  private readonly births = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE);
   private readonly rows = new Float32Array(BIRTH_COLUMNS * ROWS * 4);
   private readonly rowTexture = new DataTexture(this.rows, BIRTH_COLUMNS, ROWS, RGBAFormat, FloatType);
   private readonly bear: FoamPass;
@@ -275,7 +275,7 @@ export class FoamBoard {
   /** `count` births into the picture of rows after `from` others, each with a free place; how many there are then. A row `late` s old is that much further. */
   private write(count: number, time: number, late: number, from: number): number {
     let to = from;
-    for (let n = 0; n < count && to < SPLASH.most; n += 1) {
+    for (let n = 0; n < count && to < SPLASH_BORN; n += 1) {
       const b = n * SPLASH_BIRTH_STRIDE, { births, rows } = this;
       const age = births[b + 10] + late, lasts = births[b + 8] + births[b + 9] - age;
       const slot = this.places.take(time, time + lasts + 2 * FOAM_STEP);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPLASH_SHEETS, createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
-import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_FAN, SPLASH_FILM, SPLASH_LIES, splashClosed, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, snapSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
+import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_FAN, SPLASH_FILM, SPLASH_LIES, splashClosed, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_BORN, SPLASH_FOOT, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, snapSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
 
 const DT = 1 / 60;
 
@@ -78,6 +78,18 @@ describe('the splash of the board from single pieces', () => {
     const closed = (x: Parameters<typeof ride>[1]) => { const flying = births(ride(20, x, 1), 0).filter((p) => p.kind === SPLASH_KIND.flies || p.kind === SPLASH_KIND.lands); return [...new Set(flying.map((p) => (Math.floor(p.own) % SPLASH_LIES) / SPLASH_DENSE))]; };
     expect(splashClosed(5.1, 0.41, 5.92)).toBeCloseTo(0.46, 1); expect(closed({ ...s, fan: 1 })).toEqual([3 / 7]); expect(closed({ ...s, fan: 0 })).toEqual([0]);
     expect(splashClosed(1.2, 0.41, 5.92)).toBeLessThan(0.15); expect(splashClosed(0, 0.41, 5.92)).toBe(0);
+  });
+  it('has slow water under the fan, born on the water along the whole root, that goes with the wave, and takes no piece from the fan', () => {
+    const v = [3, 6, 3], flow = [0.5, 3, 4], base = { ...sheetOf(TURNS[5]), flux: 60, fan: 1, length: 0.6, thickness: 0.004, vx: 3, vy: 6, vz: 3, aftVX: 3, aftVY: 6, aftVZ: 3, foreVX: 3, foreVY: 6, foreVZ: 3 };
+    const at = (foot: number) => { const rows = ride(5, { ...base, foot, waterX: flow[0], waterY: flow[1], waterZ: flow[2] }, 1), out = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE), count = splashBirths(rows, 0, DT, () => 0, out); return Array.from({ length: count }, (_, k) => [...out.subarray(k * SPLASH_BIRTH_STRIDE, (k + 1) * SPLASH_BIRTH_STRIDE)]); };
+    const without = at(0), all = at(60), slow = all.filter((b) => b[11] >= SPLASH_FOOT), fan = all.filter((b) => b[11] < SPLASH_FOOT);
+    expect(fan).toEqual(without); expect(slow.length).toBeGreaterThan(10); expect(slow.length).toBeLessThanOrEqual(SPLASH.foot.most);
+    for (const b of slow) {
+      expect(Math.abs(b[1] - b[5] * b[10])).toBeLessThan(1e-3);
+      // Between the water's own speed and the slowest of the fan's.
+      expect(b[5]).toBeGreaterThan(Math.min(flow[1], SPLASH.fan.speed[0] * v[1]) - 0.05); expect(b[5]).toBeLessThan(Math.max(flow[1], SPLASH.fan.speed[0] * v[1]) + 0.05);
+      expect(splashDrag(b[11])).toBeGreaterThan(SPLASH.drag[1]* 0.8);
+    }
   });
   it('opens what a turning board throws like a fan, its water of every speed at once, the air slow to stop it, and leaves every other sheet as it was', () => {
     const v = [3, 6, 0] as const, s = { ...sheetOf(TURNS[5]), flux: 60, thickness: 0.03, vx: v[0], vy: v[1], vz: v[2], aftVX: v[0], aftVY: v[1], aftVZ: v[2], foreVX: v[0], foreVY: v[1], foreVZ: v[2] };

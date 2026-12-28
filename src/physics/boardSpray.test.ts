@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import {
   BOARD_SHEET_STRIDE, CURTAIN_CLOCK, createBoardSpraySheet, createHullSprayBuffers, hullSprayLayout, hullSpraySheets, packBoardSheets,
-  BOARD_SHEETS, SPLASH_SHEETS, THROWN, pileUp, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
+  BOARD_SHEETS, SHEET_AT, SPLASH_SHEETS, THROWN, pileUp, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
 } from './boardSpray';
 
 const DEGREE = Math.PI / 180;
@@ -181,7 +181,8 @@ describe('the spray off a planing board (board-spray)', () => {
       for (const trim of [4, 10, 16, 25]) for (const bank of [0, 8, 14, 33]) for (const sink of [0.03, 0.08, 0.15]) for (const drift of [0, 6]) {
         const hull = hullAt({ speed: 7, bank: bank * DEGREE, trim: trim * DEGREE, sink, drift: drift * DEGREE });
         if (exits) hull.exits = exits;
-        all.push(...packBoardSheets(sheetsOf(hull)));
+        // The fields of then. Those that came with the root on the waterline (order 34) are nought without the push on the hull.
+        packBoardSheets(sheetsOf(hull)).forEach((value, k) => { if (k % BOARD_SHEET_STRIDE < SHEET_AT.rise) all.push(value); else expect(value).toBe(0); });
       }
       return all;
     };
@@ -306,6 +307,27 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
     const step = (JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)['N-a3 at its highest nose'], out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
     const mine = out.slice(0, splashSheets({ ...step, wind: 0 }, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1), most = mine.reduce((a, s) => (s.flux > a.flux ? s : a));
     expect(kilos(mine)).toBeGreaterThan(50); const seen = Math.hypot(most.vx, most.vy); expect(seen).toBeGreaterThan(4); expect(seen).toBeLessThan(9); expect(Math.asin(most.vy / seen) / DEGREE).toBeGreaterThan(40);
+  });
+  it('comes out of the wave: its root lies on the water from the first wet station of the pressed edge to the last, and no more water leaves than the bottom pushes aside', () => {
+    const steps = JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>;
+    for (const step of Object.values(steps)) {
+      const { stations, lanes, stationLength, width, point, normal, deep, depth, sea, water, hull, axisY: Y } = step, out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+      const mine = out.slice(0, splashSheets({ ...step, wind: 0 }, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1), wet = new Set<number>(); let aside = 0;
+      for (let p = 0; p < stations * lanes; p += 1) {
+        const into = -[0, 1, 2].reduce((a, m) => a + (hull[p * 3 + m] - water[p * 3 + m]) * Y[m], 0);
+        if (depth[p] > 0 && sea[p] > 0 && into > 0) { wet.add(Math.floor(p / lanes)); aside += 1025 * width[p] * stationLength * into; }
+      }
+      // How far a place is over the water, square to it: over the patch nearest to it, whose own depth and direction are known.
+      const over = (x: number, y: number, z: number) => { let least = Infinity, h = 0; for (let p = 0; p < stations * lanes; p += 1) { if (!(depth[p] > 0)) continue; const d = [x - point[p * 3], y - point[p * 3 + 1], z - point[p * 3 + 2]], far = Math.hypot(...d); if (far < least) { least = far; h = d[0] * normal![p * 3] + d[1] * normal![p * 3 + 1] + d[2] * normal![p * 3 + 2] - deep![p]; } } return h; };
+      expect(mine.length).toBeGreaterThan(0);
+      for (const s of mine) {
+        expect(Math.hypot(s.alongX, s.rise, s.alongZ)).toBeCloseTo(1, 6);
+        for (const at of [0, s.length]) expect(Math.abs(over(s.x + s.alongX * at, s.y + s.rise * at, s.z + s.alongZ * at))).toBeLessThan(0.12);
+        expect(s.foot).toBeGreaterThan(0); expect(s.foot).toBeLessThanOrEqual(THROWN.foot * s.flux + 1e-9);
+      }
+      expect(mine.reduce((a, s) => a + s.length, 0)).toBeGreaterThan(0.75 * (wet.size - 1) * stationLength);
+      expect(mine.reduce((a, s) => a + s.flux + s.foot, 0)).toBeLessThanOrEqual(aside + 1e-9);
+    }
   });
   it('only reads the hull: asked again without the push it throws as ever', () => { const hull = pressed({ trim: 30, go: [0, -2, 4] }), was = JSON.stringify(sheetsOf(hull)); thrown(hull); expect(hull.broad).toBeUndefined(); expect(JSON.stringify(sheetsOf(hull))).toBe(was); });
 });

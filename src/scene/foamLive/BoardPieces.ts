@@ -38,14 +38,15 @@ export const BOARD_LOOK = {
    * What a turning board throws (`SPLASH.fan`), after the owner's clip 11: one white sheet, closed at its foot, drawn out into long threads at its rim. So `share` of its pieces carry the body, closed until the
    * times `closed`, s (rim, foot), a veil of `veil` of their cover after it; each reaches so far along its throw (`reach`, for `grows` s), up to `most`, m, but never back behind the place it left; it tears between the ages `tears`, its threads are `comb` long and wide, m,
    * and its drops open only at the times `from`. What stands alone counts so much less so (`alone`), and where its kilos hide less its body stays `spray` of the time.
-   * At the rim they are narrower, down to `threads`; everywhere, once they fly, no wider than their length over `slim`, or slow ones that stand by themselves are balls of cotton. So long a piece would be cut straight where it goes into a slope: each corner of it goes out within `foot`, m, over the water under it.
+   * At the rim they are narrower, down to `threads`; everywhere, once they fly, no wider than their length over `slim`, or slow ones that stand by themselves are balls of cotton. So long a piece would be cut straight where it goes into a slope: each corner of it that falls goes out within `foot`, m, over the water under it; what rises out of the water is cut by the water itself, so that nothing parts the two.
+   * What has just left the wave is the wave's own water still (`glass`): closed, `cover`, and of the `colour` a wall has with the light behind it, against white, with lighter streaks along it; it has `light` of the light and `glows` of the glow that white drops have, and its lower end goes over into the wave between `ends` of its length, or it hangs down the face like a shard of ice; it turns white as it tears, from so high over the water on to so high (`high`, m) and from so old to so old (`lasts`, s).
    * Its threads are cut crisp, not faded: what lies under the first of `eaten` is gone, under the second where it is torn, the third more at its rim; the cut is `crisp` wide, and by so much wider where a pixel is as wide as a thread.
    * Where it meets the surfer, nearer to the line from foot to head than the second of `body`, m, and wholly from the first, it breaks into single drops: as a sheet it lay over arms and legs like milk.
    * Drops and thin sheets hand the sun on ahead and let the sky through from all sides: they have no shaded foot like a pile of foam, but `light` of the sun and of the sky, and `glows` of the glow against the sun (closed, open), a little toward the sky's blue (`white`), lighter and darker from rope to rope (`ropes`).
    * With the shade of the pile and a fifth of the glow it was darker than the clouds behind it, and beige. Between its threads it is darker by up to `tone`, or it burns out to flat paper. Of the drops those over the first of `glint` flash, brighter by the second.
    */
-  fan: { share: 0.7, closed: [0.3, 1.1] as const, veil: 0.45, reach: 0.075, grows: 0.4, most: 0.9, tears: [0.1, 0.9] as const, comb: [0.55, 0.022] as const, eaten: [0.46, 0.8, 0.3] as const, crisp: [0.07, 0.6] as const, from: [0.12, 0.6] as const, alone: 0.35, spray: 0.7, threads: 0.45, slim: 2.6, foot: 0.15,
-    body: [0.4, 0.7] as const, light: [0.62, 1.3] as const, glows: [0.3, 0.6] as const, white: [0.95, 1, 1.05] as const, ropes: [0.8, 1.06] as const, tone: 0.5, glint: [0.75, 1.5] as const },
+  fan: { share: 0.7, closed: [0.3, 1.1] as const, veil: 0.45, reach: 0.075, grows: 0.4, most: 0.9, tears: [0.1, 0.9] as const, comb: [0.55, 0.022] as const, eaten: [0.34, 0.8, 0.3] as const, crisp: [0.07, 0.6] as const, from: [0.12, 0.6] as const, alone: 0.35, spray: 0.7, threads: 0.45, slim: 2.6, foot: 0.05, glass: { high: [0.12, 0.5] as const, lasts: [0.2, 0.5] as const, colour: [0.03, 0.36, 0.32] as const, light: 0.3, glows: 0.05, streaks: 0.4, cover: 0.85, ends: [-1, -0.2] as const },
+    body: [0.4, 0.7] as const, light: [0.8, 1.55] as const, glows: [0.45, 0.8] as const, white: [0.92, 1, 1.06] as const, ropes: [0.8, 1.06] as const, tone: 0.5, glint: [0.75, 1.5] as const },
   /**
    * Drops at the rim: of the pieces so many (in thin spray that shows its kilos all that carry no body, and sooner by the share `film`: `SPLASH_FILM`) open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
    * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
@@ -89,7 +90,7 @@ if ( vSpForm.x > 1.5 ) {
   if ( spOut >= 1.0 ) discard;
   vec4 fpA = vec4( 1.0 ), fpB = vec4( 0.0 );
   vec3 outgoingLight;
-  float spTorn = max( 0.0, vSpForm.x - 2.0 ) / 0.9, spTone = 1.0;
+  float spTorn = max( 0.0, vSpForm.x - 2.0 ) / 0.9, spTone = 1.0, spGrain = 0.5;
   // The outline of a puff that has flown for a while bulges and gapes, each its own way: an even oval by itself is a ball of cotton.
   vec2 spWanders = vFpIn + vSpWanders.x * sin( 3.0 * vFpIn.yx + vec2( 50.0, 77.0 ) * vSpForm.w );
   float spSoft = 1.0 - min( 1.0, max( spOut, dot( spWanders, spWanders ) ) );
@@ -102,8 +103,10 @@ if ( vSpForm.x > 1.5 ) {
     float spComb = 0.6 * spThread( spAt / spCombed + 40.0 * vSpForm.w ) + 0.4 * spThread( spAt / ( spCombed / vec2( 3.0, 2.6 ) ) + 90.0 * vSpForm.w );
     if ( vSpWanders.z > 0.5 ) {
       float spEaten = mix( ${f(BOARD_LOOK.fan.eaten[0])}, ${f(BOARD_LOOK.fan.eaten[1])}, spTorn ) + ${f(BOARD_LOOK.fan.eaten[2])} * ( 1.0 - spSoft ), spCrisp = ${f(BOARD_LOOK.fan.crisp[0])} + ${f(BOARD_LOOK.fan.crisp[1])} * min( 1.0, 0.5 * vSpDrops.z / ${f(BOARD_LOOK.fan.comb[1])} );
-      fpCover = vSpForm.y * smoothstep( spEaten - spCrisp, spEaten + spCrisp, spComb ) * smoothstep( 0.0, 0.12, spSoft );
+      spEaten = mix( spEaten, 0.55 * ( 1.0 - spSoft ) - 0.1, vSpGlass.x );
+      fpCover = mix( vSpForm.y, ${f(BOARD_LOOK.fan.glass.cover)} * step( 0.01, vSpForm.y ) * smoothstep( ${f(BOARD_LOOK.fan.glass.ends[0])}, ${f(BOARD_LOOK.fan.glass.ends[1])}, vSpGlass.y ), vSpGlass.x ) * smoothstep( spEaten - spCrisp, spEaten + spCrisp, spComb ) * smoothstep( 0.0, 0.12, spSoft );
     } else fpCover = vSpForm.y * smoothstep( 0.0, ${f(BOARD_LOOK.body.cut)}, spSoft * ( 1.0 - ${f(BOARD_LOOK.body.streaks)} * ( 1.0 - spComb ) * mix( 1.0 - spSoft, 1.0, spTorn ) ) - 0.3 * spTorn );
+    spGrain = spComb;
     spTone = 1.0 - mix( ${f(BOARD_LOOK.body.tone)}, ${f(BOARD_LOOK.fan.tone)}, vSpWanders.z ) * ( 1.0 - spComb );
   }
   if ( vSpDrops.x > 0.0 ) {
@@ -137,6 +140,7 @@ if ( vSpForm.x > 1.5 ) {
   fpCover *= clamp( vFpFoot, 0.0, 1.0 ) * vFpNext.y;
   if ( fpCover < 0.006 ) discard;
   diffuseColor = vec4( spTone * max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) * mix( vec3( 1.0 ), vec3( ${BOARD_LOOK.fan.white.map(f).join(', ')} ), vSpWanders.z ), fpCover );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${BOARD_LOOK.fan.glass.colour.map(f).join(', ')} ) * ( 1.0 + ${f(BOARD_LOOK.fan.glass.streaks)} * ( 2.0 * smoothstep( 0.35, 0.8, spGrain ) - 0.6 ) ), vSpGlass.x );
 ${pieceLight(ALONE).replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, fpCover );')}
 #if defined( TONE_MAPPING )
   gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
@@ -162,6 +166,7 @@ ${set}`);
 const pixelPars = /* glsl */ `
 flat varying vec4 vSpForm; // 0 a strand of the sheet, 1 it lies, 2 it is soft; how far eaten away, or how much it covers; its radius, m; its own number
 flat varying vec4 vSpDrops; // how far it has opened into drops; how many side by side, and as its fraction how much longer than wide (the body: minus how long to wide); how wide a pixel is there, m; how large its drops are, 1 a turn's
+varying vec2 vSpGlass; // how far it is the wave's own water still, by its height over the water and its age; and where along its throw, -1 to 1, whichever way it is turned over
 flat varying vec3 vSpWanders; // how far the outline of a puff wanders, a share of its radius; how much the drops stand alone, 1 where they are few; 1 where a turning board threw it
 float spThread( vec2 at ) {
   vec2 on = floor( at ), in_ = fract( at );
@@ -193,6 +198,7 @@ varying vec3 vFpLight;
 flat varying vec4 vSpForm;
 flat varying vec4 vSpDrops;
 flat varying vec3 vSpWanders;
+varying vec2 vSpGlass;
 ${pieceMeans(info)}
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${pieceCells(info, PIECE_KIND.clump)} : kind < 1.5 ? ${pieceCells(info, PIECE_KIND.crumb)} : ${pieceCells(info, PIECE_KIND.strand)}; }
 `;
@@ -373,15 +379,19 @@ if ( spIs.x > 0.5 ) {
       vFpSkyB /= mean;
       // What is soft has no light of its own: the mean everywhere.
       if ( vSpForm.x > 1.5 ) { vFpSunA = vFpSkyA = vec3( 1.0, 0.0, 0.0 ); vFpSunB = vFpSkyB = vec3( 0.0 ); }
+      vSpGlass = vec2( 0.0, corner.x );
       vec3 off_ = radius * ( corner.x * out_ * right + corner.y / out_ * up ) + starts * right;
       if ( ! lies && ! mist && spIs.w >= ${f(SPLASH_FAN)} ) {
         vec3 to = at + off_ * mat3( viewMatrix );
-        vFpFoot = min( vFpFoot, mix( 1.0, ( to.y - waterHeightAt( to.xz ) ) / ${f(BOARD_LOOK.fan.foot)}, smoothstep( 0.06, 0.2, age ) ) );
+        float over_ = to.y - waterHeightAt( to.xz );
+        vFpFoot = min( vFpFoot, mix( 1.0, over_ / ${f(BOARD_LOOK.fan.foot)}, smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) ) );
+        vSpGlass.x = ( 1.0 - smoothstep( ${f(BOARD_LOOK.fan.glass.high[0])}, ${f(BOARD_LOOK.fan.glass.high[1])}, over_ ) ) * ( 1.0 - smoothstep( ${f(BOARD_LOOK.fan.glass.lasts[0])}, ${f(BOARD_LOOK.fan.glass.lasts[1])}, age ) );
       }
       mvPosition.xyz += off_ + bends * viewMatrix[ 1 ].xyz;
       // Flat on the water, a little nearer to the eye than it, on the same line of sight: the two are never at odds.
       if ( lies ) mvPosition.xyz *= 1.0 - min( 0.2, ( ${f(BOARD_LOOK.lies.near)} + min( ${f(BOARD_LOOK.lies.wall)}, 0.3 * abs( place.y ) ) + 0.004 * away ) / max( 0.1, away ) );
-      vFpLight = vec3( light, mvPosition.z );
+      vFpLight = vec3( light * mix( 1.0, ${f(BOARD_LOOK.fan.glass.light)}, vSpGlass.x ), mvPosition.z );
+      vFpThrough *= mix( 1.0, ${f(BOARD_LOOK.fan.glass.glows)}, vSpGlass.x );
       vFpDepth = vec2( projectionMatrix[ 2 ][ 2 ], projectionMatrix[ 3 ][ 2 ] );
       gl_Position = projectionMatrix * mvPosition;
     }

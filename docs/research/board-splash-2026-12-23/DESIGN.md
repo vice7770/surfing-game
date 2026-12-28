@@ -466,6 +466,33 @@ The owner saw the film of the law before it and said: "splash of the snap is not
 - **Ordinary riding** (60 stored rides on Big, 50 on Medium). Straight ahead (under 20° a second, tilted under 20°) 294 → 290 and 469 → 472 kg; one ride of 18 and one of 28 differ by more than 5 %. In hard turns (tilted 40° and more, over 60° a second) 1928 → 2718 and 3351 → 4536 kg.
 - **Clip 11 turns faster than `stands`.** Its nose goes from highest to straight down in 0.48 s, about 280 to 375° a second. `stands` turns at 60 to 150° a second there, `holds` at 210 to 380, `fast1` at 140 to 450, `N-a3` at 300 to 410, `gturn` at 90 to 360. So the fan of `stands` rises before the board turns down, and not while it does.
 
+### It comes out of the wave (28 December, order 34)
+
+The owner: "one detail about the spray of the snap or any sharp turn, I see from the image that the water is not coming from the water. The spray a mass of water comes from the wave that is being displaced by the sharp and fast movement of the board in the water. This what should happen". Before, they had said yes to the amount: "Yes, this much". So the fan above stays as it is, and this comes under it.
+
+**Why it floated.** Three things: the root was a level line along the board's axis at a mean height, as long as the few stations that throw; nothing left more slowly than 0.45 of the throw's speed, so a gap opened at the foot as soon as nothing followed; and each piece faded out within 15 cm over the water, which hid the very place where the two should meet.
+
+**The rule**, for the snap and every sharp turn:
+
+- **It begins in the wave.** The root is the line on the water over the pressed rail, from its first wet station to its last (`waterline` and `layRoot` in `boardSpray.ts`), as steep as the water there. Where the edge is not in the water nothing is born. (Taken where the bottom itself comes out of the water, the places of a deep tail lie close together: in one stored step 0.23 m for 0.74 m of pressed edge.)
+- **It stays joined.** Beside what flies there is as much slow water again (`THROWN.foot`, `SPLASH.foot`), from the wave's own speed at the root to the slowest of the fan's, the more the slower. It has places of its own in a step, so the fan loses none.
+- **The bounds hold with it.** The fan has 0.78 of the throw's speed on average, the slow water about 0.2, so together they stay under the push and its work; and they are never more than the spot pushes aside.
+- **Its foot is the wave's own water** (`BOARD_LOOK.fan.glass`): closed and green up to about 0.1 m over the water, white from 0.5 m on or after half a second. Its lower end goes over into the wave.
+
+**The water the hull pushes aside** (bench, the same five rides, from 0.15 s before the highest nose to the last water):
+
+| Ride | pushed aside, kg | flies | at the foot | left for the bank | wet edge / root, m (middle values) |
+| --- | --- | --- | --- | --- | --- |
+| `stands` | 308 | 46 | 46 | 215 | 1.04 / 0.90 |
+| `holds` | 310 | 22 | 22 | 265 | 1.48 / 0.88 |
+| `fast1` | 166 | 26 | 26 | 114 | 0.89 / 0.76 |
+| `N-a3` | 275 | 55 | 55 | 165 | 1.04 / 0.86 |
+| `gturn` | 354 | 57 | 57 | 239 | 0.89 / 0.67 |
+
+("Flies" counts the fan's sheets alone, so it is less than the table above, which has the jet and the blister too. The wet edge counts whole stations, the root goes from the middle of the first to the middle of the last.) What is left for the bank is not drawn yet.
+
+**The fan is still the one the owner said yes to:** over the water 0.3 s after the highest nose 21.1, 11.5, 16.0, 36.8 and 22.6 kg, against 20.6, 11.7, 15.4, 39.7 and 23.8.
+
 ### The law before it (28 December, until 13:40 UTC; replaced)
 
 The next parts, up to "What was measured with the law of 27 December", describe a law that is no longer in the code. They stay for what was learned: how a pressed plate throws water, what our turns press with, and one wave whose told water does not fit its surface.

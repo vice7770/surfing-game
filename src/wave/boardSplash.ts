@@ -49,6 +49,11 @@ export const SPLASH = {
    * speed, for it is thrown all at once; up to so many layers deep where it leaves, its pieces up to so many times larger where there is no room for as many; the air stops it `heavy` times later than single drops.
    */
   fan: { opens: 0.55, speed: [0.45, 1.1] as const, layers: 14, larger: 2, heavy: 2 },
+  /**
+   * The slow water under it (order 34: "the spray a mass of water comes from the wave"), from where the fan's speeds begin down to none, the more the slower: it keeps the water's own speed, stands between the wave
+   * and the fan along the whole of the pressed edge, and is the last to sink back. Places of its own, `most` a step, so that the fan keeps all of its own: `each` for one of the fan's, and larger, for it is closed.
+   */
+  foot: { most: 48, each: 0.3, larger: 1.7 },
   /** Thrown with the first share of its speed upward, or less, it is no wall; with the second it is (the turn table's throws have 0.55 and more). */
   flat: [0.2, 0.45] as const,
   /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
@@ -194,6 +199,10 @@ export const SPLASH_LIES = SPLASH_DENSE + 1;
 export const SPLASH_FILM = SPLASH_LIES * (SPLASH_DENSE + 1);
 /** And whether a turning board threw it (a sheet with `fan` 1), 1, times this: heavy water in sheets and strings, which the air stops later (`SPLASH.fan.heavy`). */
 export const SPLASH_FAN = 2 * SPLASH_FILM;
+/** And, beside that, whether it is of the slow water at the fan's foot (`SPLASH.foot`). */
+export const SPLASH_FOOT = 2 * SPLASH_FAN;
+/** The most pieces a step bears, the foot's with them. */
+export const SPLASH_BORN = SPLASH.most + SPLASH.foot.most;
 /**
  * How closed the wall of a sheet stands, 0 to 1: by its kilos on a square metre of the wall that the board draws behind it, as long as its way and as high as the
  * throw. What is thrown flat (`up` of its `speed`) makes no wall: its pieces fly apart along the water, and closed they would be single white balls there.
@@ -267,7 +276,8 @@ export function splashBirths(
   const time = rows[o + SPLASH_AT.time];
   if (!(rows[o + SPLASH_AT.ridden] > 1)) return 0;
   const random = seededRandom(Math.round(time / dt), 0x5b1a);
-  const most = Math.min(SPLASH.most, Math.floor(out.length / SPLASH_BIRTH_STRIDE));
+  const holds = Math.floor(out.length / SPLASH_BIRTH_STRIDE);
+  let most = Math.min(SPLASH.most, holds);
   const sheets = rows[o + SPLASH_AT.sheets];
   let count = 0;
   const whole = (many: number) => Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0);
@@ -326,7 +336,7 @@ export function splashBirths(
     // Level and square to the sheet's edge: opening that way it comes no higher than the law says.
     const square = [-of('alongZ'), 0, of('alongX')], long = Math.hypot(...square);
     for (let many = whole(births * dt * amount.share * fits); many > 0; many -= 1) {
-      const early = random() * dt, along = random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
+      const early = random() * dt, along = fan ? leaning(random(), of('fluxMean')) : random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
       const pace = between(paces, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
       const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));
       const place = length * along + SPLASH.edge * (random() - 0.5), middle = () => random() + random() - 1;
@@ -342,7 +352,7 @@ export function splashBirths(
         for (let k = 0; k < 3; k += 1) v[k] = v[k] * Math.cos(by_) + aside[k] * fast * Math.sin(by_);
       }
       const x = of('x') + of('alongX') * place + (thick * square[0]) / (long || 1) + (v[0] - bx) * early, z = of('z') + of('alongZ') * place + (thick * square[2]) / (long || 1) + (v[2] - bz) * early;
-      const y = of('y') + (v[1] - by) * early;
+      const y = of('y') + of('rise') * place + (v[1] - by) * early;
       // The fastest open into drops first: fract(47 own) says when (`BoardPieces`), the rest of the number is chance.
       const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random()) * (1 - side)) / 47, marked = own + (fan ? SPLASH_FAN : 0), tau = splashDrag(marked);
       const lies = u > SPLASH.lands.pace[0] && u < SPLASH.lands.pace[1] && random() < lands && patchy(n, (time - early) * over, u * wide) < 0.1 + 0.9 * patched;
@@ -352,8 +362,34 @@ export function splashBirths(
       put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + (rail > 0.5 ? SPLASH_FILM : 0) + marked);
     }
   }
+  // The slow water at the foot of what a turning board throws: evenly along the whole wet edge, out of the water's surface.
+  most = Math.min(most + SPLASH.foot.most, holds);
+  const { foot } = SPLASH;
+  let wants = 0;
+  const footOf = (s: number) => (rows[s + SHEET_AT.foot] > 0 ? (splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets, 1).births * rows[s + SHEET_AT.foot]) / rows[s + SHEET_AT.flux] : 0) * foot.each * dt * amount.share;
+  for (let n = 0; n < sheets; n += 1) wants += footOf(o + ROW.length + n * BOARD_SHEET_STRIDE);
+  const few = wants > foot.most * amount.share ? (foot.most * amount.share) / wants : 1;
+  for (let n = 0; n < sheets && wants > 0; n += 1) {
+    const s = o + ROW.length + n * BOARD_SHEET_STRIDE, of = (name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]], length = of('length'), level = Math.hypot(of('vx'), of('vz')) || 1;
+    for (let many = whole(footOf(s) * few); many > 0; many -= 1) {
+      const early = random() * dt, along = random(), place = length * along + SPLASH.edge * (random() - 0.5), rope = splashRope(n * 40 + length * along, time - early);
+      // So many the more, the slower: twice as many a step of speed at none as where the fan begins.
+      // From the water's own speed at none to the slowest of the fan's, so that the two are one sheet.
+      const goes = 2 - Math.sqrt(4 - 3 * random()), pace = SPLASH.fan.speed[0] * goes, opens = SPLASH.fan.opens * (2 * random() - 1), cos = Math.cos(opens), sin = Math.sin(opens);
+      const [tx, ty, tz] = (['X', 'Y', 'Z'] as const).map((c) => of(`aftV${c}`) + (of(`foreV${c}`) - of(`aftV${c}`)) * along);
+      const v = [pace * (tx * cos + (of('vz') / level) * Math.hypot(tx, tz) * sin) + (1 - goes) * of('waterX'), pace * ty + (1 - goes) * of('waterY'), pace * (tz * cos - (of('vx') / level) * Math.hypot(tx, tz) * sin) + (1 - goes) * of('waterZ')];
+      const rx = of('x') + of('alongX') * place - of('boardX') * early, rz = of('z') + of('alongZ') * place - of('boardZ') * early, x = rx + v[0] * early, z = rz + v[2] * early;
+      const lies = surfaceAt(rx, rz), root = of('y') + of('rise') * place - of('boardY') * early, y = (Math.abs(lies - root) < 0.4 ? lies : root) + v[1] * early, surface = surfaceAt(x, z);
+      const marked = (Math.floor(47 * random()) + 0.75 + 0.25 * random()) / 47.001 + SPLASH_FAN + SPLASH_FOOT, tau = splashDrag(marked);
+      const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
+      put(x, y, z, SPLASH.radius[1] * foot.larger * amount.larger * Math.min(1.5, 1 / Math.sqrt(few)) * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], SPLASH_KIND.flies + 0.45 * rope, flies, 0, early, SPLASH_DENSE + marked);
+    }
+  }
   return count;
 }
+
+/** A share of a length, 0 to 1, by chance `u`, so that its mean is `mean`. */
+const leaning = (u: number, mean: number): number => { const m = Math.min(0.8, Math.max(0.2, mean || 0.5)); return m >= 0.5 ? u ** (1 / m - 1) : 1 - (1 - u) ** (1 / (1 - m) - 1); };
 
 /** How fast the air stops a piece, s, by its own number; the program that flies it does the same. */
 export const splashDrag = (own: number): number => between(SPLASH.drag, (own * 53) % 1) * (own >= SPLASH_FAN ? SPLASH.fan.heavy : 1);
