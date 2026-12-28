@@ -413,27 +413,101 @@ Read by eye from the clip, which runs about five times slowed (4 to 5.5); times 
 
 **The track.** Behind the low turn a smooth band about as wide as the board, a thin pale line on its inner side and the broad foam wall on its outer side; almost no foam in the middle at first. Its depth cannot be read.
 
-## The splash of the turn at the top (`?snapSplash=on`, 27 December 2026; off by default)
+## The splash of the turn at the top (`?snapSplash=on`, law of 28 December 2026; off by default)
 
 The owner likes the analysis of the snap and asked for the same for its water: our snap has none. All clips are measured in [the table of the moves' water](../timing/WATER.md).
 
-**What was missing.** The jet of part 4 needs the waterline to cross the bottom: one edge in, the other out. In the turn at the top both edges of the tail are under water and the tail goes sideways through it at 3 to 5 m/s, with the surfer's whole push on it. The game's rule gave such a station only the flat board's low blister, so the hardest turn threw the least.
+**What was missing.** The jet of part 4 is a planing hull's: its path runs along the surface. In the turn at the top the board is also pressed into the wall. Its nose is up, so the waterline runs across the bottom about 0.7 m from the tail, and the game's rule gave that only the flat board's low blister. The law of 27 December used the planing plate's formula for a path along the surface, so its water went along the wave's face or into it.
 
-**The law** (`BROADSIDE` in `boardSpray.ts`) is the planing plate's own (Wagner 1932; Pierson and Leshnover 1948; Savitsky and Breslin 1958, the sources of the jet). Without gravity and friction a flat plate's whole pressure drag goes into the spray at its leading edge. With the push N square to the bottom, the speed U through the water and the angle τ between bottom and path:
+**The law** (`pressedSheet`, `growing` and `throwPressed` in `boardSpray.ts`). N is the push square to the bottom, V the speed into the water square to it, β the angle between bottom and surface, all at the waterline.
 
-- mass thrown a second = N tan(τ/2) / U;
-- it leaves at 2 U cos(τ/2) over the still water, times the measured 0.8, 8° off the bottom's plane;
-- it carries 2 sin(τ/2) of the push's momentum: 0.17 of it at 10°, 0.52 at 30°. All thrown water together never carries more than the hull's own push in that step.
+- The line where still water and bottom cross runs along the surface at W = V / sin β, whatever the plate does along itself.
+- Seen from there the water comes in along the surface at W and leaves along the bottom at W. Over the still water that is 2 W cos(β/2), half of β off the surface, the way the bottom rises. It is multiplied by k, for the water that has risen before the line, and by the measured 0.8.
+- The jet takes work with it, and that work is the push's: mass a second = 2 N V / speed². For a path along the surface this is the planing plate's N tan(τ/2) / U.
+- How much of the push works for the front depends on `reach`, the speed of the wetted part's back edge along the surface over the front's. Solved for a flat plate at a small angle, without gravity (`growing-plate.mjs` beside this file):
 
-Three shares decide where this holds. None is fitted to a clip:
+| reach | 0 (pressed straight in) | 0.25 | 0.5 | 0.75 | 0.9 | 1 (steady planing) |
+| --- | --- | --- | --- | --- | --- | --- |
+| k | 1.33 | 1.31 | 1.27 | 1.20 | 1.12 | 1 |
+| share of the work in the jet | 0.50 | 0.55 | 0.62 | 0.73 | 0.84 | 1 |
 
-| Share | What it asks | Rule |
-| --- | --- | --- |
-| `clear` | is the leading edge dug in so far that the jet runs into the wall of water? | the jet's own 8° lift against the edge's tilt |
-| `lead` | does the water leave over the leading edge, or run forward to the wetted front? | the station's own path over the bottom; the rest stays the flat blister |
-| `dry` | does it break through the water that lies over the edge? | the hollow's own limits: none under 1.5, all from 2.5 (speed over √(g · depth)) |
+- A board is narrow: water under a pressed plate leaves over the edge that is nearest. So every wet spot gives its own push's work to the front, to a rail or to the tail, and only the front throws. Over the leading rail, where it lies under water, the layer on it has to be thrown too: more water, slower, mostly not at all.
+- Between 5° and 15° it blends with the blister. A station's jet of part 4 keeps the share of its path that runs along the surface.
 
-**The sheet.** What goes over an edge is a thin sheet of its own on that side, beside the two there were, so today's splash keeps its form. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
+No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law for a path along the surface; the 20° wedge of Zhao and Faltinsen within 5 % (their force and highest pressure are quoted from memory); never more than the push's work or momentum; the same water on a wall as on the flat; nothing new for a hull that runs along the surface.
+
+**Where it stops being valid**
+
+- Gravity is left out while the water runs up the bottom. Under about 2 m/s of W it counts.
+- A narrow plate that travels fast leaves part of the work in its wake. With `reach` near 1 the kilos are an upper estimate, by up to about two.
+- The "nearest edge" is a simple picture of the flow under a plate, not a solution.
+- At very small β the formula gives a very fast, very thin film. The blend with the blister keeps it out.
+- On the steep wall the hull's depth is told square to the wall (`BoardBody.spraySheets` turns it back). Where the wall's shape is only partly there, that is an approximation.
+
+**What it gives** (28 December, bench, kept seas, Big waves; the turn's own water as `timing-water-ours.ts` finds it; seconds from the highest nose). The clips: first water +0.02 s, 40° over the horizon, 70° at the highest water, 5.4 m/s, 1.8 m or more after 0.3 s, 2.2 m or more at most, two thirds closed.
+
+| Ride | Law | kg | first water, s | degrees over the horizon, first / highest | m/s over the water | kg over the water after 0.1 / 0.3 / 0.5 s | height at 0.3 s / most, m | drawn at 0.3 s, m² |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `land0` | today | 4.6 | +0.18 | 20 / 41 | 5.2 | 0.0 / 0.8 / 1.7 | 0.32 / 0.45 | 0.1 |
+| `land0` | 27 Dec | 7.2 | +0.12 | 44 / 41 | 5.9 | 0.0 / 1.2 / 2.4 | 0.48 / 0.48 | 0.3 |
+| `land0` | **new** | 8.2 | +0.07 | 51 / 51 | 4.2 | 0.2 / 1.0 / 2.2 | 0.61 / 0.72 | 0.3 |
+| `land0` | whole | 26.0 | +0.02 | 65 / 65 | 4.0 | 1.5 / 7.4 / 9.6 | 0.77 / 0.89 | 4.9 |
+| `land1` | today | 18.1 | +0.17 | 23 / 34 | 8.2 | 0.0 / 0.8 / 1.3 | 0.35 / 1.00 | 0.1 |
+| `land1` | 27 Dec | 19.7 | +0.10 | 42 / 44 | 7.9 | 0.0 / 1.5 / 2.2 | 0.69 / 0.93 | 0.4 |
+| `land1` | **new** | 19.6 | +0.05 | 54 / 35 | 7.3 | 0.2 / 0.9 / 1.5 | 0.55 / 0.87 | 0.3 |
+| `land1` | whole | 52.1 | +0.02 | 64 / 35 | 5.3 | 1.8 / 6.9 / 9.2 | 0.78 / 0.82 | 5.0 |
+| `mon2` | today | 4.3 | -0.10 | 73 / 73 | 2.5 | 0.4 / 0.4 / 0.4 | 0.71 / 0.73 | 0.1 |
+| `mon2` | 27 Dec | 4.6 | -0.10 | 42 / 42 | 6.1 | 0.3 / 0.3 / 0.4 | 0.83 / 0.87 | 0.1 |
+| `mon2` | **new** | 12.9 | -0.10 | 68 / 46 | 3.3 | 0.6 / 0.9 / 1.2 | 0.98 / 1.07 | 0.4 |
+| `mon2` | whole | 6.0 | +0.10 | 45 / 45 | 3.8 | 0.1 / 1.8 / 3.0 | 0.53 / 0.56 | 1.4 |
+| `eown` | today | 2.0 | -0.13 | 58 / 58 | 2.1 | 0.3 / 0.1 / 0.0 | 0.86 / 0.91 | 0.0 |
+| `eown` | 27 Dec | 3.4 | -0.13 | 38 / 38 | 5.4 | 0.4 / 0.1 / 0.1 | 0.82 / 0.86 | 0.0 |
+| `eown` | **new** | 2.0 | -0.13 | 53 / 53 | 2.6 | 0.3 / 0.2 / 0.1 | 0.81 / 0.85 | 0.1 |
+| `eown` | whole | 0.0 | – | – | – | – | – | – |
+| `gturn` | today | 2.8 | +0.17 | 36 / 36 | 4.4 | 0.0 / 0.5 / 0.6 | 0.76 / 0.76 | 0.1 |
+| `gturn` | 27 Dec | 5.4 | +0.12 | 51 / 49 | 5.9 | 0.0 / 1.0 / 1.3 | 1.11 / 1.28 | 0.4 |
+| `gturn` | **new** | 5.9 | +0.03 | 65 / 65 | 3.4 | 0.2 / 0.6 / 0.9 | 0.89 / 1.04 | 0.2 |
+| `gturn` | whole | 42.9 | -0.15 | 24 / 54 | 5.0 | 1.7 / 5.4 / 10.3 | 1.16 / 1.34 | 3.8 |
+| `fast1` | today | 2.6 | -0.15 | 42 / 43 | 4.2 | 1.9 / 1.3 / 0.7 | 1.13 / 1.27 | 0.3 |
+| `fast1` | 27 Dec | 5.1 | -0.15 | 37 / 37 | 6.5 | 4.0 / 2.4 / 1.1 | 1.05 / 1.15 | 1.2 |
+| `fast1` | **new** | 2.8 | -0.15 | 34 / 36 | 4.5 | 2.4 / 1.4 / 0.6 | 0.83 / 0.89 | 0.6 |
+| `fast1` | whole | 7.9 | -0.15 | 18 / 19 | 5.9 | 5.7 / 2.6 / 0.7 | 0.46 / 0.46 | 1.7 |
+| `G2-all` | today | 3.7 | +0.20 | 44 / 44 | 4.0 | 0.0 / 0.2 / 1.1 | 0.72 / 0.82 | 0.0 |
+| `G2-all` | 27 Dec | 12.1 | -0.12 | 46 / 48 | 6.5 | 0.1 / 1.0 / 2.6 | 1.16 / 1.22 | 0.7 |
+| `G2-all` | **new** | 9.3 | +0.05 | 54 / 54 | 3.0 | 0.4 / 0.6 / 1.8 | 0.70 / 0.77 | 0.3 |
+| `G2-all` | whole | 73.0 | -0.15 | 26 / 53 | 3.3 | 3.3 / 6.6 / 14.7 | 1.38 / 1.62 | 4.0 |
+| `N-a2` | today | 4.3 | +0.33 | 28 / 54 | 3.4 | 0.0 / 0.0 / 0.8 | 1.10 / 1.23 | 0.0 |
+| `N-a2` | 27 Dec | 5.5 | +0.15 | 42 / 42 | 4.5 | 0.0 / 0.2 / 1.0 | 0.58 / 1.11 | 0.1 |
+| `N-a2` | **new** | 8.3 | +0.08 | 41 / 34 | 4.1 | 0.1 / 1.0 / 2.0 | 0.55 / 0.81 | 0.7 |
+| `N-a2` | whole | 25.1 | -0.15 | 34 / 55 | 3.1 | 1.9 / 12.7 / 14.4 | 1.49 / 1.83 | 8.7 |
+| `N-a3` | today | 5.7 | -0.07 | 58 / 54 | 3.1 | 0.8 / 1.8 / 3.2 | 1.05 / 1.16 | 0.5 |
+| `N-a3` | 27 Dec | 14.1 | -0.15 | 56 / 54 | 6.3 | 0.9 / 2.1 / 2.9 | 1.22 / 1.38 | 1.4 |
+| `N-a3` | **new** | 15.6 | -0.15 | 67 / 65 | 3.6 | 1.4 / 3.5 / 4.6 | 1.22 / 1.22 | 2.1 |
+| `N-a3` | whole | 29.3 | -0.15 | 21 / 42 | 3.8 | 2.2 / 7.0 / 6.5 | 1.09 / 1.39 | 4.5 |
+
+`eown` leaves its stored way by 18 cm at +0.4 s. `land1`'s kilos run on to +0.80 s, into what comes after the turn. `whole` is the upper end: the whole push works for the front.
+
+**What a snap must press with.** One body weight, 0.3 s, a wall of 60°, the bottom rising straight up the wall. Speed over the water / height over the place it left with the water itself rising at 3 m/s / kilos on our hull nose up (0.7 m wet) and rail up (waterline along the middle line):
+
+| β | V 1 m/s | V 2 m/s | V 3 m/s |
+| --- | --- | --- | --- |
+| 20° | 5.7 / 3.6 m / 1.4 and 4.0 kg | 11.4 / 9.6 / 0.7 and 2.0 | 17.1 / 18.6 / 0.5 and 1.3 |
+| 30° | 3.7 / 2.2 / 3.5 and 9.7 | 7.4 / 5.2 / 1.7 and 4.9 | 11.1 / 9.6 / 1.2 and 3.2 |
+| 40° | 2.7 / 1.6 / 7.0 and 19.6 | 5.3 / 3.5 / 3.5 and 9.8 | 8.0 / 6.0 / 2.3 and 6.5 |
+| 50° | 2.1 / 1.3 / 11.8 and 33.2 | 4.1 / 2.6 / 5.9 and 16.6 | 6.2 / 4.3 / 3.9 and 11.1 |
+| 60° | 1.8 / 1.2 / 17.0 and 48.2 | 3.5 / 2.2 / 8.5 and 24.1 | 5.3 / 3.5 / 5.7 and 16.1 |
+
+- Our snaps throw fast enough only at the highest nose itself (4.3 to 9.5 m/s without `fast1`). From 0.1 to 0.3 s after it their waterline goes in at 0.2 to 1.7 m/s, and the sheet leaves at 1 to 5 m/s.
+- The push is there, but at the wrong place: the board turns about its waterline. In `land0` 0.2 s after the highest nose the tail goes in at 3.6 m/s and the waterline at 1.1.
+- By then the bottom no longer rises up the wall but 30 to 45° to the side, so the water leaves at 15 to 35° over the horizon.
+
+**The sheet.** What the pressed bottom throws is a thin sheet of its own, its root lying across the board where the waterline is. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
+
+**The price of the law** is 56 µs a step on the bench (1.5 for today's sheets). The drawing's is not measured.
+
+### What was measured with the law of 27 December
+
+That law took the push N, the speed U and the angle τ between bottom and path: N tan(τ/2) / U at 2 U cos(τ/2), 8° off the bottom's plane, wherever a leading rail lay under water. Everything below was measured with it.
 
 **What holds**
 
@@ -486,7 +560,7 @@ Three shares decide where this holds. None is fitted to a clip:
 
 - No height on the wall makes the wall of water stand. Higher helps `gturn` (about twice to three times the kilos), `land0` little.
 - The direction is the larger fault, the speed the smaller one. In the turn the sheet leaves at −1° (`land0`) and −10° (`gturn`) to the wave's face, so along it or into it, at 3.6 and 4.6 m/s over the water. The clips' water leaves at 5.4 m/s from a tenth of the board and stands 1.5 m or more after 0.3 s. Turned to 45°, the same water brings 2.3 to 2.6 times the kilos over the face in `gturn` and 1.8 to 2.0 times in `land0`; the clips' speed alone (taken as speed over the water, which the clips don't tell) 1.2 to 1.3 and 1.7 to 1.8 times. So `gturn` names the direction clearly, `land0` both about equally, and only both together come near the clips.
-- The bottom itself is raised by 20° and 9° toward the side the water goes to, so the sheet does not follow it. The formula takes the path as steady along the surface; here the board is also pressed into the wall. A plate that sinks drives its wetted edge outward faster than it travels, and its jet follows the plate. That reading is not calculated yet, and no law was changed for it.
+- The bottom itself is raised by 20° and 9° toward the side the water goes to, so the sheet does not follow it. The formula takes the path as steady along the surface; here the board is also pressed into the wall. A plate that sinks drives its wetted edge outward faster than it travels, and its jet follows the plate: the law of 28 December, above.
 
 **The pictures** (`gturn`, High, today beside new, the game's camera and from the channel). Running straight after the stand, today shows almost nothing beside the board and the new one a fan of drops on both sides, with a few soft round puffs close to the board. In the hard low turn the two are nearly the same. In the turn at the top there is still no wall of water: a few more drops at the tail. So the switch does not do yet what it was made for.
 

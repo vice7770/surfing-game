@@ -37,7 +37,7 @@ export const SPLASH = {
   /** With so many kg on a square metre of wall, or fewer, it is spray from the start; with the second or more it stands closed (a ridden hard turn throws about 7, the turn of clip 56 from 10 to 100). */
   dense: [6, 10] as const,
   /**
-   * What goes over a leading rail (`?snapSplash=on`, `BROADSIDE` in `boardSpray.ts`; a sheet with `fan` 1) is a thin sheet that tears into drops of its own thickness,
+   * What a bottom pressed into the water throws (`?snapSplash=on`, `throwPressed` in `boardSpray.ts`; a sheet with `fan` 1) is a thin sheet that tears into drops of its own thickness,
    * a few mm: a square metre of wall with so many kg on it hides once what stands behind it (drops of `d` hide 1.5 m / (rho d): 2.7 kg at 4 mm), so K kg on it leave the share exp(-K / `layer`) of it to be seen.
    * Its pieces keep their size however thin it is: each stands for the drops the sheet tears into there (`BoardPieces` draws them so). Clips 52 to 55 show it: 1.7 to 4.2 m2 stand 60 to 80 % closed, on at most 5 to 20 kg (docs/research/timing/README.md, "The water").
    * With that switch the same holds for the flat board's film where it is thrown up as a wall (`flat`) and is no thicker than the first of `film`, m; from the second on it is a jet and stays as it was.
@@ -96,7 +96,7 @@ export function boardSplashConfig(spot: string, search?: string): { boardSplash?
   return spot === 'canyon' && devParam('boardSplash', search)?.trim().toLowerCase() === 'engine' ? { boardSplash: 'engine' } : {};
 }
 
-/** `?snapSplash=on` beside `?boardSplash=engine`: an edge under the water throws too when the hull is pushed broadside through the surface (`BROADSIDE` in `boardSpray.ts`). Off by default. */
+/** `?snapSplash=on` beside `?boardSplash=engine`: a bottom that is pressed into the water throws by the push on it (`throwPressed` in `boardSpray.ts`). Off by default. */
 export function snapSplashConfig(spot: string, search?: string): { snapSplash?: 'on' } {
   return boardSplashConfig(spot, search).boardSplash && devParam('snapSplash', search)?.trim().toLowerCase() === 'on' ? { snapSplash: 'on' } : {};
 }
