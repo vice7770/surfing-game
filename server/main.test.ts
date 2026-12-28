@@ -20,7 +20,7 @@ function site(): string {
   writeFileSync(join(root, 'index.html'), '<!doctype html><title>Breakline</title>');
   writeFileSync(join(root, 'build.json'), JSON.stringify({ build: 'b9' }));
   mkdirSync(join(root, 'assets'));
-  writeFileSync(join(root, 'assets', 'main-abc123.js'), 'console.log(1)');
+  writeFileSync(join(root, 'assets', 'main-D9oNos76.js'), 'console.log(1)');
   return root;
 }
 
@@ -66,7 +66,7 @@ describe('server', () => {
     expect(await page.text()).toContain('Breakline');
     expect(page.headers.get('content-type')).toContain('text/html');
     expect(page.headers.get('cache-control')).toBe('no-cache');
-    const asset = await fetch(`${base}/assets/main-abc123.js`);
+    const asset = await fetch(`${base}/assets/main-D9oNos76.js`);
     expect(asset.headers.get('content-type')).toContain('javascript');
     expect(asset.headers.get('cache-control')).toContain('immutable');
     expect((await fetch(`${base}/missing.js`)).status).toBe(404);
