@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T20:10:19+00:00',
+  updated: '2026-12-28T20:41:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,14 +17,11 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 0,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'First in line at your word. The spray made of the wave’s own foam is in the version you can try on this Mac since 19:43 UTC. Its price is small: at most 0.3 milliseconds a picture on High, 0.1 on Medium. A second agent has read the code: your rides stay exactly the same, but it found four small faults. The one you would notice most: a board that stalls throws water as if it had snapped. They are being repaired now.',
-      next: 'All tests once more. Then the film with the calm turn and the sharp snap, and one question: does the spray go into your game?',
-      crew: [
-        { does: 'Repairs the four faults the reading found', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'First in line at your word. The four small faults are repaired; a board that stalls no longer throws water like a snap. The calm turn looks as you accepted it. The repaired spray is in the version you can try on this Mac since 20:41 UTC. Medium, Big and the Wave Pool ran at full speed with it. All tests are running once more.',
+      next: 'When the tests pass: the film with the calm turn and the sharp snap, the price, and one question: does the spray go into your game?' },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. Being ridden now: how the surfer comes up when stick and Compress are let go together.',
