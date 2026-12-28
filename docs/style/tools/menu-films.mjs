@@ -40,10 +40,10 @@ const BEFORE = 10;
  * tool will not film it. Look for waves with --scout, choose one, write its line here and leave `unseen` out.
  */
 const WAVES = {
-  // Found on an M1 on 28 December 2026, and looked at in small pictures: the breaking point keeps its place from first to last.
-  canyon: { from: 527.81, x: [36.895, -5.286, -0.148], z: [-126.227, 5.54, 0.02] },
-  // Found on the simpler sea on an M1, and not looked at: search first.
-  pool: { from: 31.17, x: [4.056, -6.115, 0.16], z: [-133.76, 3.607, 0.09], unseen: true },
+  // Found on an M4 Pro on 28 December 2026, and looked at in small pictures: the breaking point keeps its place and the wave its height, 2.1 m, from first to last.
+  canyon: { from: 579.13, x: [28.257, -6.743, -0.118], z: [-118.043, 7.067, -0.012] },
+  // The pool makes the same wave every 20 s, on every computer. Looked at on an M4 Pro on 28 December 2026: steady for 5.5 s of the sea, then the tube opens, so film it with --seconds=10.
+  pool: { from: 31.17, x: [4.056, -6.115, 0.16], z: [-133.76, 3.607, 0.09] },
 };
 /** Where --scout begins to look for a wave, m, and which way it breaks, m/s. */
 const PLACES = { canyon: { at: [43, -132], go: [-6.9, 6.25] }, pool: { at: [31, -158], go: [-5.1, 4.1] } };
@@ -54,9 +54,9 @@ const CAMERAS = {
   lip: (p) => level([p.x - 11, 1, p.z + 7], [p.x + 5, p.z], 30),
   tube: (p) => level([p.x - 9.5, 2, p.z + 11], [p.x + 7, p.z - 1], 46),
 };
-/** The sea of each film as the page keeps a choice, the light and the camera. With the big-wave light every hour at the Canyon looks like midday, so dawn and sunset go without it. */
+/** The sea of each film as the page keeps a choice, the light and the camera. With the big-wave light every hour looks like midday, at the Canyon and at the pool, so dawn and sunset go without it. */
 const canyon = (time, camera) => ({ spot: 'canyon', conditions: { swell: 'big', tide: 'mid', wind: 'offshore', time }, bigWaveLight: time === 'midday', camera });
-const pool = (time) => ({ spot: 'pool', conditions: { swell: 'big', tide: 'mid', wind: 'calm', time, waves: 'peeling' }, bigWaveLight: true, camera: 'tube' });
+const pool = (time) => ({ spot: 'pool', conditions: { swell: 'big', tide: 'mid', wind: 'calm', time, waves: 'peeling' }, bigWaveLight: time === 'midday', camera: 'tube' });
 const FILMS = {
   'canyon-dawn': canyon('dawn', 'lip'), 'canyon-midday': canyon('midday', 'near'), 'canyon-sunset': canyon('sunset', 'far'),
   'pool-dawn': pool('dawn'), 'pool-midday': pool('midday'), 'pool-sunset': pool('sunset'),
@@ -226,8 +226,8 @@ async function paddleOut({ spot, conditions, bigWaveLight }, w, h, drawn) {
   const chosen = await page.eval(`({ ...JSON.parse(localStorage.getItem('breakline.surf.v1')), bigWaveLight: JSON.parse(localStorage.getItem('breakline.settings.v1')).graphics.bigWaveLight })`), asked = { spot, ...conditions, bigWaveLight }, has = { spot: chosen.spot, ...chosen.conditions, bigWaveLight: chosen.bigWaveLight };
   const lost = Object.keys(asked).filter((key) => asked[key] !== has[key]); if (lost.length) throw new Error(`The game did not take: ${lost.map((key) => `${key} ${asked[key]}`).join(', ')}`);
   const sea = await page.eval(`(${ON_THE_WATER})(${w}, ${h}, ${drawn})`);
-  // The rich sea has 64 wave parts and is stepped on the graphics card.
-  if (['high', 'ultra'].includes(graphics) && !(sea.card && sea.parts === 64)) throw new Error(`This is not the rich sea: ${sea.parts} wave parts, ${sea.card ? 'on the graphics card' : 'not on the graphics card (does this Chrome have WebGPU?)'}`);
+  // The rich sea has 64 wave parts and is stepped on the graphics card; the Wave Pool's is stepped on the processor on every computer (`useDevice` in src/wave/SurfZoneRunner.ts).
+  if (['high', 'ultra'].includes(graphics) && !((sea.card || spot === 'pool') && sea.parts === 64)) throw new Error(`This is not the rich sea: ${sea.parts} wave parts, ${sea.card ? 'on the graphics card' : 'not on the graphics card (does this Chrome have WebGPU?)'}`);
   return sea;
 }
 
