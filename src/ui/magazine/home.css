@@ -25,6 +25,7 @@
   --bl-gap: calc(3.6 * var(--bl-u));
   --bl-line: max(1px, .2 * var(--bl-u));
   --bl-ring: max(3px, .5 * var(--bl-u));
+  --bl-ringed: calc(var(--bl-ring) + max(1.5px, .25 * var(--bl-u))); /* the whole ring, with the dark line round it */
   --bl-fill: color-mix(in srgb, var(--bl-soft) 55%, var(--bl-paper));
   --bl-mark: #ffd60a; --bl-on-mark: #101820; /* "you are here", and nothing else is yellow */
   --bl-press: #101820; --bl-on-press: #ffd60a;

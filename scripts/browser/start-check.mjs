@@ -24,6 +24,7 @@ const hidden = `document.getElementById('loading').classList.contains('is-hidden
 const shot = async (name) => { if (!flags.shots) return; mkdirSync(flags.shots, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 }); writeFileSync(join(flags.shots, `${name}.jpg`), Buffer.from(data, 'base64')); };
 /** The menus in either look: what a player presses for the same thing. */
 const look = flags.look ?? 'magazine', magazine = look === 'magazine', GO = magazine ? '.bl-foot .bl-word' : '.button-primary', WALK = magazine ? '.bl-foot .bl-small' : '.button-secondary', STILL = magazine ? 'frame' : 'still', QUIT = magazine ? '.bl-pause .bl-small' : '.pause-item';
+const roomCode = magazine ? '.bl-online [data-focus-key="code"]' : '.text-field-code';
 const chosen = magazine ? `document.querySelector('.bl-title').dataset.spot` : `(document.querySelector('.spot-card[aria-pressed="true"]').textContent.includes('Pool') ? 'pool' : 'canyon')`;
 const another = async () => { if (magazine) await page.click('.bl-small', 'Next:'); else await page.eval(`document.querySelector('.spot-card[aria-pressed="false"]').click()`); };
 const choose = async (spot) => { await page.waitFor(screen('surf'), 5000); if (await page.eval(chosen) !== spot) await another(); };
@@ -98,7 +99,7 @@ const checks = {
   'a browser without WebGL 2': async () => { await line('The game needs WebGL 2'); await shot('no-webgl'); },
   'an address that starts a ride (?physical)': async () => { await page.waitFor(rides, 60000); },
   'a room’s link (?room=)': async () => {
-    await page.waitFor(`${screen('multiplayer')} && document.querySelector('.text-field-code').value === 'KQW7ABCD'`, 10000);
+    await page.waitFor(`${screen('multiplayer')} && document.querySelector('${roomCode}')?.value === 'KQW7ABCD'`, 10000);
     if (await page.eval(`document.querySelector('.screen-menu')?.getClientRects().length ?? 0`)) throw new Error('the main menu stands there too');
   },
   'a dev tool on the bare stage (?inpage&lookStills)': async () => {

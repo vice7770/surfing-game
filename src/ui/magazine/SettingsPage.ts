@@ -4,7 +4,7 @@ import { el } from '../dom';
 import { settingsModel, type Row } from '../settingsModel';
 import { settingsWorks, TABS, type SettingsScreenOptions } from '../SettingsScreen';
 import { t, type StringKey } from '../strings';
-import { choices, redraw, small } from './parts';
+import { choices, redraw, sidePage, small } from './parts';
 
 type Binding = Extract<Row, { kind: 'binding' }>;
 const MAGAZINE_TABS = [...TABS, 'credits'] as const;
@@ -88,9 +88,7 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
     }), status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(current), { key: 'reset' })));
   };
 
-  const root = el('section', { class: 'bl-view bl-settings', attrs: { 'aria-label': t('settings.title') } },
-    el('div', { class: 'bl-side' }, el('div', { class: 'bl-top' }, small(t('surf.back'), options.onBack), el('span', { dataset: { song: '' } })), el('h2', { class: 'bl-title', text: t('settings.title') }), tabs, el('span', { dataset: { line: '' } })),
-    body);
+  const root = sidePage(t('settings.title'), small(t('surf.back'), options.onBack), body, tabs);
   const stop = store.subscribe(draw), stopExternal = options.external?.(draw);
   draw();
   return { root, dispose: () => { works.cancelCapture(); stop(); stopExternal?.(); } };

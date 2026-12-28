@@ -6,7 +6,7 @@ import { FilmFrame } from './FilmFrame';
 import { nextWord } from './nextWord';
 
 /** The screens that have a page of their own in the magazine. Any other stands whole in the game's old look, over the film. */
-const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings']);
+const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings', 'logbook', 'multiplayer', 'room']);
 
 /** The papers beside the game's own picture, which stands still (pages.css, "beside the game"). They come in from the left, in a tall window from below, and the picture makes room. */
 const SHEETS: ReadonlySet<ScreenId> = new Set(['pause']);
@@ -86,7 +86,7 @@ export class Magazine {
     clearTimeout(this.leaving);
     this.leaving = undefined;
     this.frame.move(() => {
-      if (id !== 'surf') this.turnWave = undefined;
+      if (id !== 'surf' && id !== 'room') this.turnWave = undefined;
       change();
       // A paper in place of another stands there at once.
       this.app.classList.toggle('is-coming', sheet && !this.beside);
@@ -229,6 +229,11 @@ export class Magazine {
       if (across > 0) now.stepUp();
       else now.stepDown();
       for (const told of ['input', 'change']) now.dispatchEvent(new Event(told, { bubbles: true }));
+      return now;
+    }
+    // Create room stands alone. A sideways step there turns the page even with choices diagonally above it.
+    if (across && this.app.dataset.blPage === 'room' && now.dataset.navDefault !== undefined) {
+      if (!held) this.turnWave?.();
       return now;
     }
     // Settings: from a tab to what stands beside it, and back to the tab that is open.

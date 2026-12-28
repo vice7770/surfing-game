@@ -40,6 +40,36 @@ const ashore = async () => { if (await page.eval(`document.getElementById('app')
 const home = async () => { await ashore(); for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
 const wave = async (spot) => { await home(); await page.click('[data-tile]', 'Surf'); await on('surf'); if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) await small('Next:'); };
 const tab = async (name) => { await home(); await small('Settings'); await on('settings'); await page.click('.bl-tabs .bl-choice', name); };
+const logbook = async () => { await home(); await page.click('[data-tile="logbook"]'); await on('logbook'); };
+const withRides = async () => {
+  // App reads the book once, at startup. Reload without clearing this visit's storage.
+  await page.eval(`(() => {
+    const best = { distance: 134, topSpeed: 12, seconds: 18.2 };
+    const recent = Array.from({ length: 10 }, (_, n) => ({
+      ...best, spot: n % 2 ? 'pool' : 'canyon', at: Date.now() - 180000 * n, seed: n, online: n === 0,
+      conditions: { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' },
+      outcome: 'wipeout', reason: 'ride.reason.balance', fall: { limit: 'posture', across: true, speed: 9, steer: -1 },
+    }));
+    localStorage.setItem('breakline.logbook.v1', JSON.stringify({ recent, bests: { canyon: best, pool: best } }));
+    window.beforeRides = true;
+  })()`);
+  await page.send('Page.reload');
+  await page.waitFor(`!window.beforeRides && document.getElementById('app')?.dataset.screen === 'menu'`);
+  await ready(); await logbook();
+  await page.waitFor(`document.querySelectorAll('.bl-rides li').length === 10 && document.querySelector('.bl-rides').textContent.includes('turn asked 100 % right')`, 5000);
+};
+const multiplayer = async () => {
+  await home();
+  // Headless Chrome can lack an adapter. Only the menu's availability check needs one here.
+  await page.eval(`Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: async () => ({}) } }), 0`);
+  try { await page.click('[data-tile="multiplayer"]'); await on('multiplayer'); }
+  finally { await page.eval('delete navigator.gpu'); }
+  await page.eval(`for (const [key, value] of [['name', 'Ana'], ['code', 'K7PX-3MQA']]) {
+    const field = document.querySelector('[data-focus-key="' + key + '"]');
+    field.value = value; field.dispatchEvent(new Event('input', { bubbles: true }));
+  }`);
+  await page.waitFor(`document.querySelectorAll('.bl-online .bl-word:enabled').length === 2`, 5000);
+};
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
@@ -47,6 +77,9 @@ const PAGES = {
   ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
   // From here on the heights are Hawaiian ones.
   hawaiian: async () => { await tab('Gameplay'); await choice('Hawaiian'); await wave('canyon'); await choice('Midday'); },
+  'logbook-empty': logbook, logbook: withRides, multiplayer,
+  room: async () => { await multiplayer(); await page.click('.bl-word', 'Make a room'); await on('room'); },
+  'room-canyon': async () => { await PAGES.room(); await small('Next:'); },
   // Beside the game.
   pause: async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
   'pause-lesson': async () => { await home(); await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(400); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
@@ -78,7 +111,19 @@ const faultsOf = () => {
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
   // Beside the game the picture reaches out at the side, and is cut off there.
   const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
-  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
+  // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
+  const probe = view.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:var(--bl-ringed)'; const ring = probe.getBoundingClientRect().width; probe.remove();
+  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li')) {
+    let part = e.parentElement; for (let style; part !== view && ((style = getComputedStyle(part)).overflowY === 'visible' || style.display === 'contents'); ) part = part.parentElement;
+    if (!e.getClientRects().length) continue;
+    const foot = view.querySelector('.bl-foot'), r = e.getBoundingClientRect();
+    // The foot sticks to the window's edge; its own place is the end of the page.
+    if (part === view) { const v = view.getBoundingClientRect(), end = view.scrollHeight > view.clientHeight ? v.top - view.scrollTop + view.scrollHeight : v.bottom, room = foot ? end - foot.getBoundingClientRect().height - r.bottom : ring; if (room < ring - 1) faults.push(`${(ring - room).toFixed(1)} px of its ring are under the foot: ${name(e)}`); continue; }
+    const b = part.getBoundingClientRect(), top = r.top - b.top + part.scrollTop, left = r.left - b.left + part.scrollLeft;
+    const room = Math.min(top, left, part.scrollHeight - top - r.height, part.scrollWidth - left - r.width);
+    if (room < ring - 1) faults.push(`its ring is cut by ${(ring - room).toFixed(1)} px: ${name(e)}`);
+  }
+  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-rides strong, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
     const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
@@ -98,6 +143,7 @@ const paintedMarks = async () => {
   const marked = element => {
     const style = getComputedStyle(element);
     if (style.backgroundColor === yellow) return true;
+    if (style.borderBottomColor === yellow && parseFloat(style.borderBottomWidth) > 0) return true;
     if (style.outlineColor === yellow && parseFloat(style.outlineWidth) > 0) return true;
     // A choice has two shadows. The inner one spreads yellow on all four sides.
     return style.boxShadow.split(/, (?=rgb)/).some(shadow => {
@@ -126,7 +172,7 @@ const oneMark = async (step) => {
   return marks[0];
 };
 const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { connected: true, mapping: 'standard', id: 'a pad', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: n === ${button}, value: n === ${button} ? 1 : 0 })) }, 0`); await sleep(ms); await page.eval(`for (const button of window.pad.buttons) { button.pressed = false; button.value = 0; }`); await sleep(ms); };
-const A = 0, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+const A = 0, B = 1, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
 const checks = {
   shapes: async () => {
@@ -188,7 +234,30 @@ const checks = {
     // A window without the keyboard shows no :focus; the class stands all the same.
     await page.send('Emulation.setFocusEmulationEnabled', { enabled: false }); await step('no keyboard'); await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'Enter', 'Escape']) { await page.press(key, 30); await step(key); }
-    for (const [name, go] of Object.entries(PAGES)) { await go(); await step(name); }
+    for (const [name, go] of Object.entries(PAGES)) {
+      await go(); await step(name);
+      if (name === 'logbook') {
+        await page.eval(`document.querySelector('.bl-bests').focus()`);
+        for (let n = 0; n < 10; n += 1) {
+          await pressPad(DOWN); await step(`ride ${n + 1}`);
+          if (!await page.eval(`document.activeElement === document.querySelectorAll('.bl-rides li')[${n}]`)) throw new Error(`skipped ride ${n + 1}`);
+        }
+        await pressPad(A); await step('press the last ride');
+        if (!await page.eval(`document.activeElement.matches('.bl-rides li:last-child')`)) throw new Error('pressing a ride moved the mark');
+      }
+      if (name === 'multiplayer') {
+        for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowDown']) { await page.press(key, 30); await step(key); }
+        if (await oneMark(name) !== 'Make a room') throw new Error('could not walk from the name to Make a room');
+      }
+      if (name === 'room') {
+        const spot = () => page.eval(`document.querySelector('.bl-title').dataset.spot`), first = await spot();
+        await pressPad(LEFT); await step('previous room break');
+        if (await spot() === first) throw new Error('the room stayed at the same break');
+        await pressPad(RIGHT); await step('next room break');
+        if (await spot() !== first) throw new Error('the room did not return to the first break');
+        await pressPad(B); await on('multiplayer'); await step('B from Make a room');
+      }
+    }
     await home(); for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
     // A press beside the words.
     for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 1100, y: 200, button: 'left', clickCount: 1 }); await step('a press on the film');

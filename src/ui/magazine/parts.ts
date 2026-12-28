@@ -34,3 +34,10 @@ export function redraw(root: HTMLElement, ...children: (Node | null | undefined 
   const named = root.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`) ?? root.querySelector<HTMLElement>(`[data-focus-key^="${CSS.escape(key.split(':')[0])}:"][aria-pressed="true"]`);
   named?.focus({ preventScroll: true });
 }
+
+export function sidePage(title: string, back: HTMLButtonElement, body: HTMLElement, ...beside: HTMLElement[]): HTMLElement {
+  return el('section', { class: 'bl-view bl-settings', attrs: { 'aria-label': title } },
+    el('div', { class: 'bl-side' }, el('div', { class: 'bl-top' }, back, el('span', { dataset: { song: '' } })),
+      el('h2', { class: 'bl-title', text: title }), ...beside, el('span', { dataset: { line: '' } })),
+    body);
+}
