@@ -400,11 +400,11 @@ export class GpuBoussinesq {
   }
 
   /** Internal solo-worker preparation: all GPU work/readback, with one mapped result held until an actual advance. */
-  async prepareStep(dt: number): Promise<PreparedWaterStep | undefined> {
+  async prepareStep(dt: number, ahead = false): Promise<PreparedWaterStep | undefined> {
     if (this.privateOwnerUsed && !this.canonicalReadback()) this.privateUnusable = true;
     if (!this.prefetchEligible() || !(dt > 0) || !Number.isFinite(dt)) return undefined;
     this.privateOwnerUsed = true;
-    return this.runWaterStep(dt, true);
+    return this.runWaterStep(dt, true, ahead);
   }
 
   private canonicalReadback(): boolean {
@@ -413,7 +413,7 @@ export class GpuBoussinesq {
 
   private prefetchEligible(): boolean { return !this.disposed && !this.privateUnusable && this.canonicalReadback(); }
 
-  private async runWaterStep(dt: number, deferred: boolean): Promise<PreparedWaterStep | undefined> {
+  private async runWaterStep(dt: number, deferred: boolean, ahead = false): Promise<PreparedWaterStep | undefined> {
     if (this.privateUnusable) throw new Error('Private water prefetch device no longer supports canonical readback');
     if (this.disposed || !(dt > 0) || !Number.isFinite(dt)) return;
     if (this.preparing) throw new Error('A private water result still owns the device staging buffer');
@@ -585,7 +585,9 @@ export class GpuBoussinesq {
               this.privateUnusable = true; discard();
               throw new Error('Private water prefetch device no longer supports canonical readback');
             }
-            if (solver.time !== sourceTime || solver.deviceLayout().version !== sourceVersion || solver.plungeVersion !== sourcePlunge || solver.breakHoldVersion !== sourceBreak) {
+            if (solver.time !== sourceTime || solver.deviceLayout().version !== sourceVersion || solver.plungeVersion !== sourcePlunge
+              // Sent ahead of the break's holds (`?waterAhead=one`): the cells held or freed since go up with the next water.
+              || (!ahead && solver.breakHoldVersion !== sourceBreak)) {
               discard(); return false;
             }
             const unpackStart = performance.now();

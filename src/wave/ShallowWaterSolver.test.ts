@@ -266,7 +266,7 @@ describe('ShallowWaterSolver', () => {
   it('shows the currents from before the pushes, and puts the pushed ones back bit for bit', () => {
     const solver = new ShallowWaterSolver({ nx: 8, xMin: -8, dx: 2, zEdges: uniformEdges(-8, 8, 8) }, () => 2);
     solver.qx.forEach((_, i) => { solver.qx[i] = Math.sin(i); solver.qz[i] = Math.cos(i) / 3; });
-    const push = (cell: number, by: number) => { solver.beforePush(cell); solver.qx[cell] -= by; solver.qz[cell] += by / 7; };
+    const push = (cell: number, by: number) => { solver.beforePush(cell, -by, by / 7); solver.qx[cell] -= by; solver.qz[cell] += by / 7; };
     push(3, 0.1);
     const before = [solver.qx.slice(), solver.qz.slice()];
     solver.keepCurrents();

@@ -174,6 +174,13 @@ export interface SurfZoneConfig {
    */
   devicePlunge?: 'old';
   /**
+   * 'one': the next step's water goes to the card as soon as this step's is in, and what the breaking and the bodies give the water enters it one
+   * step (1/60 s) later, always exactly one (docs/research/m1-30fps-2026-12-25/WATER-AHEAD.md): the card and the processor then work at the same
+   * time. Absent: as before. Only the solo sea whose picture waits (`SurfZoneSimulation.leavesPicture`, the Canyon) on the card. The
+   * `?waterAhead=one` dev switch; online rooms run without it.
+   */
+  waterAhead?: 'one';
+  /**
    * 'off': a sea periodic along shore (the Wave Pool's straight Barrel) steps on the CPU, as before barrel-gpu (2026-11-06),
    * where by default the GPU steps it as every other spot (its rows' cyclic solves on the device). The `?barrelGpu=off` dev
    * switch, for A/Bs; online rooms run the default.
@@ -1547,8 +1554,11 @@ export interface PreparedWaterStep {
 export interface SolverDevice {
   step(dt: number): Promise<void>;
   dispose(): void;
-  /** Private solo worker capability; other devices and generic callers retain the ordinary step path. */
-  prepareStep?(dt: number): Promise<PreparedWaterStep | undefined>;
+  /**
+   * Private solo worker capability; other devices and generic callers retain the ordinary step path. `ahead` (`?waterAhead=one`): the break's
+   * holds may change before the commit, and are then the next step's.
+   */
+  prepareStep?(dt: number, ahead?: boolean): Promise<PreparedWaterStep | undefined>;
   /** Optional timing of its latest step; hosts without a GPU can omit it. */
   readonly diagnostics?: { substeps: number; pack: number; cfl: number; encode: number; map: number; unpack: number };
   /** Optional traffic of its latest step: bytes uploaded and read back, readback maps and queue submissions. */
@@ -2707,24 +2717,28 @@ export class SurfZoneSimulation {
   private waterGeneration = 0;
   private futureWaterFailure?: { device: SolverDevice; error: unknown };
   private futureWater?: {
-    device: SolverDevice; dt: number; time: number; version: number; plunge: number; generation: number;
+    device: SolverDevice; dt: number; time: number; version: number; plunge: number; generation: number; ahead: boolean;
     ready: Promise<{ ok: true; result: PreparedWaterStep | undefined } | { ok: false; error: unknown }>;
   };
 
   enableSoloWaterPrefetch(): void { this.waterPrefetchEnabled = true; }
   get hasWaterPrefetch(): boolean { return this.futureWater !== undefined; }
 
-  /** Start one future water-only step after the current runner's complete CPU feedback, before its fill/reply. */
-  prefetchWater(dt: number): void {
+  /** Whether the next water sets out before this step's breaking and bodies (`SurfZoneConfig.waterAhead`). */
+  private get sendsAhead(): boolean { return this.config.waterAhead === 'one' && this.leavesPicture; }
+
+  /** Start one future water-only step after the current runner's complete CPU feedback, before its fill/reply; `ahead` of that feedback with `sendsAhead`. */
+  prefetchWater(dt: number, ahead = false): void {
     const { device, solver } = this;
     if (!this.waterPrefetchEnabled || this.futureWater || !device?.prepareStep || !(solver instanceof BoussinesqSolver)) return;
     const generation = this.waterGeneration;
-    const ready = device.prepareStep(dt).then((result) => {
+    const ready = (ahead ? device.prepareStep(dt, true) : device.prepareStep(dt)).then((result) => {
       if (generation !== this.waterGeneration) result?.discard();
       return { ok: true as const, result };
     }, (error: unknown) => ({ ok: false as const, error }));
     this.futureWater = { device, dt, time: solver.time, version: solver.deviceLayout().version,
-      plunge: solver.plungeVersion, generation, ready };
+      plunge: solver.plungeVersion, generation, ahead, ready };
+    if (ahead) solver.notePushes();
   }
 
   /** Before a restore, remote push or incompatible request; discard never advances the CPU or falls back speculatively. */
@@ -2745,14 +2759,18 @@ export class SurfZoneSimulation {
     const solver = this.solver;
     const matches = future.device === device && future.device === this.device && future.dt === dt
       && future.generation === this.waterGeneration && future.time === solver.time
-      && solver instanceof BoussinesqSolver && future.version === solver.deviceLayout().version && future.plunge === solver.plungeVersion;
+      && solver instanceof BoussinesqSolver && future.version === solver.deviceLayout().version && future.plunge === solver.plungeVersion
+      // Sent ahead, it lacks the pushes, and only them: anything else that wrote this water makes it void.
+      && (!future.ahead || solver.onlyPushed);
     if (!matches) {
       if (settled.ok) settled.result?.discard();
       else if (future.device === device) throw settled.error;
       return false;
     }
     if (!settled.ok) throw settled.error;
-    return settled.result?.commit() ?? false;
+    const taken = settled.result?.commit() ?? false;
+    if (taken && future.ahead) solver.addLatePushes();
+    return taken;
   }
 
   step(dt: number): void {
@@ -2820,6 +2838,7 @@ export class SurfZoneSimulation {
     if (!device) {
       if (this.futureWater) await this.discardWaterPrefetch();
       this.futureWaterFailure = undefined;
+      this.solver.forgetLatePushes();
       this.step(dt);
       return;
     }
@@ -2830,7 +2849,10 @@ export class SurfZoneSimulation {
       this.futureWaterFailure = undefined;
       if (failure?.device === device) throw failure.error;
       const consumed = this.futureWater ? await this.consumeWaterPrefetch(dt, device) : false;
-      if (!consumed) await device.step(dt);
+      if (!consumed) {
+        this.solver.forgetLatePushes();
+        await device.step(dt);
+      }
     } catch (error) {
       console.warn('Surf zone device step failed; stepping on the CPU from here.', error);
       device.dispose();
@@ -2839,8 +2861,10 @@ export class SurfZoneSimulation {
       this.finishStep();
       // The processor's step does its foam whole: of a pair the card failed in, the foam goes one step too far.
       this.foamAhead = 0;
+      this.solver.forgetLatePushes();
       this.solver.step(dt);
     }
+    if (leave && this.sendsAhead) this.prefetchWater(dt, true);
     this.afterWater(dt, start, leave && this.leavesPicture);
   }
 

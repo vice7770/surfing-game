@@ -405,8 +405,53 @@ export class ShallowWaterSolver {
     kept.cells.length = kept.qx.length = kept.qz.length = 0;
   }
 
-  /** A body is about to push cell `cell`'s water: its current is noted while somebody keeps them. */
-  beforePush(cell: number): void {
+  /**
+   * `?waterAhead=one`: the bodies' pushes since the next water set out for the card without them, push by push. This water holds them already; the
+   * next has them added when it comes in (`addLatePushes`). `marks`: the cells marked changed meanwhile, one for each push if nothing else wrote.
+   */
+  private late?: { cells: number[]; qx: number[]; qz: number[]; marks: number };
+
+  /** The next water sets out now: from here on each push is noted for it. */
+  notePushes(): void {
+    const late = (this.late ??= { cells: [], qx: [], qz: [], marks: 0 });
+    late.cells.length = late.qx.length = late.qz.length = late.marks = 0;
+  }
+
+  /** Whether the pushes noted are all that changed this water since `notePushes`: then the next water lacks nothing else. */
+  get onlyPushed(): boolean {
+    return this.late !== undefined && !this.waterChangedAll && this.late.marks === this.late.cells.length;
+  }
+
+  /**
+   * The water that set out before the pushes is in: it gets them now, each whole and once, so the card has them for the step after. What a body
+   * pushed in a cell that has run dry meanwhile stays with the sand, as the solver itself drops a dry cell's current.
+   */
+  addLatePushes(): void {
+    const { late, h, qx, qz, dryDepth } = this;
+    this.late = undefined;
+    if (!late) return;
+    for (let n = 0; n < late.cells.length; n += 1) {
+      const cell = late.cells[n];
+      if (!(h[cell] > dryDepth)) continue;
+      qx[cell] += late.qx[n];
+      qz[cell] += late.qz[n];
+      this.markWater(cell);
+    }
+  }
+
+  /** The next step starts from this water itself, which holds the pushes: none is owed any more. */
+  forgetLatePushes(): void {
+    this.late = undefined;
+  }
+
+  /** A body is about to push cell `cell`'s water, changing its current by (dqx, dqz): both are noted while somebody keeps them. */
+  beforePush(cell: number, dqx: number, dqz: number): void {
+    const { late } = this;
+    if (late) {
+      late.cells.push(cell);
+      late.qx.push(dqx);
+      late.qz.push(dqz);
+    }
     const kept = this.replaced;
     if (!kept) return;
     kept.cells.push(cell);
@@ -442,6 +487,7 @@ export class ShallowWaterSolver {
 
   /** Cell `cell`'s water (h, qx or qz) was changed on the CPU (`waterChangedAll`). */
   markWater(cell: number): void {
+    if (this.late) this.late.marks += 1;
     if (cell < this.waterChangedFrom) this.waterChangedFrom = cell;
     if (cell > this.waterChangedTo) this.waterChangedTo = cell;
     // While all of it is marked a device sends it all: the cells need no list.

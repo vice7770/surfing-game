@@ -18,7 +18,7 @@ const config: SurfZoneConfig = {
 };
 const options = { rider: true, renderSpacing: 2, barrelCases: [encodeCase(tubeCase(0.3))] };
 type Solver = Pick<BoussinesqSolver, 'h' | 'qx' | 'qz' | 'bed' | 'time' | 'surfaceRiseRate' | 'breakingStrength' | 'breakingAge'
-  | 'viscosity' | 'predictor' | 'plungeHold' | 'plungeVersion' | 'deviceLayout' | 'adoptDeviceStep' | 'step'>;
+  | 'viscosity' | 'predictor' | 'plungeHold' | 'plungeVersion' | 'deviceLayout' | 'adoptDeviceStep' | 'waterHeld' | 'step'>;
 function field(s: Solver, index: number): Float64Array {
   switch (index) {
     case FIELD.H: return s.h; case FIELD.QX: return s.qx; case FIELD.QZ: return s.qz;
@@ -85,6 +85,7 @@ class TransportDevice {
   }
   private install(dt: number, packet: Float32Array[]) {
     DEVICE_READBACK.forEach((index, k) => field(this.solver, index).set(packet[k]));
+    this.solver.waterHeld();
     this.solver.adoptDeviceStep(dt);
   }
   async step(dt: number) {
@@ -346,6 +347,58 @@ describe('ordinary solo water prefetch lifecycle', () => {
     }
     expect(told(pairs)!.broke!.speed).toBeGreaterThan(0);
     for (const one of [pairs, single]) { await one.runner.simulation.discardWaterPrefetch(); one.device.dispose(); }
+  });
+
+  // `?waterAhead=one` (docs/research/m1-30fps-2026-12-25/WATER-AHEAD.md, 2026-12-28).
+  describe('sent ahead of the pushes', () => {
+    const opts = { rider: true, renderSpacing: 2 };
+    const inputs: RideRequest[] = [idle, { ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: -0.3 }, { ...idle, steer: 0.5 }, idle, idle];
+    /** The rider put on the water of this small sea first. */
+    const from = ({ runner: { focus } }: Arm): RideRequest[] => inputs.map((input, n) => (n > 0 ? input : { ...input, place: { x: focus.x, z: focus.z, heading: 0, speed: 2, phase: 'prone' } }));
+    /** The same by hand on the ordinary path: a step's pushes come out of the water before it moves, and go into what it has become. */
+    function byHand(one: Arm) {
+      const solver = one.runner.simulation.solver as BoussinesqSolver;
+      const given = { pushes: 0, x: 0, z: 0 }, { beforePush } = solver;
+      let log: [cell: number, qx: number, qz: number, dqx: number, dqz: number][] = [];
+      solver.beforePush = function (cell, dqx, dqz) { log.push([cell, solver.qx[cell], solver.qz[cell], dqx, dqz]); beforePush.call(solver, cell, dqx, dqz); };
+      const step = one.device.step.bind(one.device);
+      one.device.step = async (dt) => {
+        const pushes = log; log = [];
+        for (const [cell, qx, qz] of [...pushes].reverse()) { solver.qx[cell] = qx; solver.qz[cell] = qz; }
+        await step(dt);
+        for (const [cell, , , dqx, dqz] of pushes) {
+          expect(solver.h[cell]).toBeGreaterThan(1e-4);
+          solver.qx[cell] += dqx; solver.qz[cell] += dqz;
+          given.pushes += 1; given.x += dqx; given.z += dqz;
+        }
+      };
+      return given;
+    }
+
+    it('gives each push to the water one step later, whole and once, one step or two at a time', async () => {
+      for (const steps of [1, 2]) {
+        const ahead = await arm(true, canyon.seed, { ...canyon, waterAhead: 'one' }, opts), late = await arm(false, canyon.seed, canyon, opts);
+        const given = byHand(late);
+        for (const input of from(ahead)) { await advance(late, input, undefined, steps); await advance(ahead, input, undefined, steps); sameState(ahead, late); }
+        expect(given.pushes).toBeGreaterThan(100); expect(Math.hypot(given.x, given.z)).toBeGreaterThan(0);
+        // The next water leaves as this one comes in, before the bodies' step.
+        expect(ahead.events.slice(-3)).toEqual(['commit', 'prepare', 'snapshot']);
+        expect(ahead.device.normalSteps).toBe(1); expect(ahead.device.commits).toBe(steps * inputs.length - 1); expect(ahead.device.discards).toBe(0);
+        await ahead.runner.simulation.discardWaterPrefetch(); ahead.device.dispose(); late.device.dispose();
+      }
+    });
+
+    it('is another sea than today\'s, and leaves the Wave Pool and a sea without the card as they are', async () => {
+      const ahead = await arm(true, canyon.seed, { ...canyon, waterAhead: 'one' }, opts), today = await arm(true, canyon.seed, canyon, opts);
+      for (const input of from(ahead)) { await advance(ahead, input); await advance(today, input); }
+      expect(() => sameState(ahead, today)).toThrow();
+      const pool = await arm(true, config.seed, { ...config, waterAhead: 'one' }), before = await arm(true);
+      const alone = await arm(false, canyon.seed, { ...canyon, waterAhead: 'one' }, opts), asToday = await arm(false, canyon.seed, canyon, opts);
+      for (const one of [pool, before, alone, asToday]) for (const input of from(one)) await advance(one, input);
+      sameState(pool, before); sameState(alone, asToday);
+      for (const one of [ahead, today, pool, before]) await one.runner.simulation.discardWaterPrefetch();
+      for (const { device } of [ahead, today, pool, before, alone, asToday]) device.dispose();
+    });
   });
 
   it('publishes current state with latest controls and invalidates future water for remote, zero, multi and restore requests', async () => {

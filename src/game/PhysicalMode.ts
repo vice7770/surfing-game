@@ -632,6 +632,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
     // (one span of water, all of it at a launch, the plunge zone whole); the same water on the device.
     ...deviceTrafficSwitches(),
+    // `?waterAhead=one`: the Canyon's next water goes to the GPU as soon as this step's is in, a step ahead of the pushes.
+    ...(settings.spot === 'canyon' ? waterAheadSwitch() : {}),
     // `?barrelGpu=off`: the straight Barrel's periodic sea steps on the CPU, as before barrel-gpu.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? barrelGpuSwitch() : {}),
     // `?swim=old`: back on the board after a wipeout as before swim-back (the reel to the ankle, the springs' pull), for A/Bs.
@@ -1224,6 +1226,14 @@ export function deviceTrafficSwitches(search?: string): { deviceWater?: 'old'; l
     ...(old('launchWater') ? { launchWater: 'old' as const } : {}),
     ...(old('devicePlunge') ? { devicePlunge: 'old' as const } : {}),
   };
+}
+
+/**
+ * The `?waterAhead=one` dev switch (`SurfZoneConfig.waterAhead`, 2026-12-28), the Canyon alone: the next step's water goes to the GPU before this
+ * step's breaking and bodies, whose pushes then enter the water one step later. 'one', else nothing.
+ */
+export function waterAheadSwitch(search?: string): { waterAhead?: 'one' } {
+  return devParam('waterAhead', search)?.trim().toLowerCase() === 'one' ? { waterAhead: 'one' } : {};
 }
 
 /**
