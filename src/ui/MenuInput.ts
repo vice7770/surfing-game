@@ -38,6 +38,8 @@ export class MenuInput {
     pads?: () => PadState[];
     target?: EventTarget;
     /** Where a page has its own way from item to item (the magazine's): the one next in that direction, or the same. `held`: the direction is held down. */
+    /** A new press on a pad. True when that only woke the page: then it does nothing else. */
+    wakes?(): boolean;
     step?(items: HTMLElement[], from: number, direction: Direction, held: boolean): HTMLElement | undefined;
   }) {
     (options.target ?? window).addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
@@ -57,7 +59,11 @@ export class MenuInput {
     const pressed = new Set<number>();
     for (const pad of pads) pad.buttons.forEach((down, index) => { if (down) pressed.add(index); });
     const direction = padDirection(pads);
-    if (this.active) {
+    const fresh = [...pressed].some((button) => !this.previous.has(button)) || (direction !== undefined && direction !== this.held);
+    if (fresh && this.active && this.options.wakes?.()) {
+      // Nor does it repeat, however long it is held.
+      this.repeatAt = Infinity;
+    } else if (this.active) {
       if (pressed.has(CONFIRM) && !this.previous.has(CONFIRM)) this.focused()?.click();
       if (pressed.has(BACK) && !this.previous.has(BACK)) this.options.onBack();
       if (direction && (direction !== this.held || now >= this.repeatAt)) {

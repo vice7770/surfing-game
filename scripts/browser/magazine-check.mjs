@@ -1,0 +1,189 @@
+// Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pictures=<folder>] [--port=9486]
+// shapes: every page in windows of twelve shapes, with the normal and the largest type: nothing covered, cut off, on the film or on other words.
+// marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
+// pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
+// film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { launch, sleep } from './cdp.mjs';
+import { serveDist } from './dist-server.mjs';
+
+const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
+const SIZES = (flags.sizes ?? '1280x720,1366x768,1440x810,1920x1080,2560x1080,1024x768,900x600,800x800,944x1163,768x1024,390x844,360x640').split(',').map((size) => size.split('x').map(Number)), SCALES = (flags.scale ?? '1,1.5').split(',').map(Number);
+let hold;
+const { origin, close } = await serveDist(argv.find((a) => !a.startsWith('--')), { hold: (path) => hold?.(path) });
+const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flags.port ?? 9486), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+const errors = [];
+page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push(e.exception?.description ?? e.text));
+page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error') errors.push(args.map((a) => a.value ?? a.description).join(' ')); });
+// A level is kept already, so the test of the graphics does not come between. window.pad is a pad to press.
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'http:' && !sessionStorage.begun) { sessionStorage.begun = 1; localStorage.clear(); localStorage.setItem('breakline.settings.v1', '{"graphics":{"preset":"medium"}}'); }
+  window.pad = undefined; const pads = navigator.getGamepads.bind(navigator); navigator.getGamepads = () => (window.pad ? [window.pad] : pads());` });
+
+const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+const open = async (query = '') => { await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: `${origin}?menuLook=magazine${query}` }); await page.waitFor(`document.readyState === 'complete' && document.getElementById('app').dataset.screen`, 30000); };
+const ready = () => page.waitFor(`!document.getElementById('game-line')`, 90000), filmRuns = () => page.waitFor(`document.querySelector('#frame video.is-on:not([data-off])')`, 120000);
+const on = (id) => page.waitFor(`document.getElementById('app').dataset.blPage === '${id}' && document.querySelector('.bl-view')`, 5000).then(() => sleep(120));
+const picture = async (name) => { if (!flags.pictures) return; mkdirSync(flags.pictures, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 }); writeFileSync(join(flags.pictures, `${name}.jpg`), Buffer.from(data, 'base64')); };
+const small = (words) => page.click('.bl-small', words), choice = (words) => page.click('.bl-choice', words);
+/** From any page to the main menu. */
+const home = async () => { for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
+const wave = async (spot) => { await home(); await page.click('[data-tile]', 'Surf'); await on('surf'); if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) await small('Next:'); };
+const tab = async (name) => { await home(); await small('Settings'); await on('settings'); await page.click('.bl-tabs .bl-choice', name); };
+const PAGES = {
+  home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
+  pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
+  surfer: async () => { await wave('canyon'); await small('Your surfer'); await on('surfer'); },
+  ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
+};
+
+/** Runs in the page: what can't be seen or reached there. */
+const faultsOf = () => {
+  const app = document.getElementById('app'), view = document.querySelector('.bl-view'), film = document.getElementById('frame').getBoundingClientRect(), bottom = app.getBoundingClientRect().bottom, faults = [];
+  const name = (e) => (e.textContent || e.ariaLabel || e.className).replace(/\s+/g, ' ').trim().slice(0, 24), foot = view.querySelector('.bl-foot');
+  const drawn = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
+  const lines = (e) => { const range = document.createRange(); range.selectNodeContents(e); return [...range.getClientRects()].filter((r) => r.width > 1); };
+  const words = [], walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const e = walker.currentNode.parentElement; if (!walker.currentNode.textContent.trim() || !e.offsetParent || !drawn(e)) continue;
+    const px = parseFloat(getComputedStyle(e).fontSize);
+    for (const r of lines(walker.currentNode)) { const cut = Math.max(0, (r.height - px * .8) / 2); words.push({ e, px, l: r.left, r: r.right, t: r.top + cut, b: r.bottom - cut, foot: foot?.contains(e) === true }); }
+  }
+  const meet = (a, b, x, y) => Math.min(a.r ?? a.right, b.r ?? b.right) - Math.max(a.l ?? a.left, b.l ?? b.left) > x && Math.min(a.b ?? a.bottom, b.b ?? b.bottom) - Math.max(a.t ?? a.top, b.t ?? b.top) > y;
+  const go = foot?.querySelector('.bl-word');
+  if (go) { const r = go.getBoundingClientRect(); if (r.top < 0 || r.bottom > bottom + 1 || r.left < 0 || r.right > innerWidth + 1) faults.push(`not in sight at once: ${name(go)}`); }
+  if (['menu', 'surf'].includes(app.dataset.blPage) && (film.height < bottom * .15 || film.width < innerWidth * .3)) faults.push(`the film is only ${Math.round(film.width)}x${Math.round(film.height)}`);
+  const least = Math.min(...words.map((w) => w.px)); if (least < 14) faults.push(`type of ${least} px`);
+  for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
+  words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
+  if (app.scrollWidth > app.clientWidth + 1) faults.push('the page is wider than the window');
+  const parts = [...view.querySelectorAll('button, input, h1, h2, h3, p, output, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
+  for (const e of parts) {
+    e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
+    const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
+    if (!seen) faults.push(`covered or out of sight: ${name(e)}`);
+  }
+  app.scrollTop = 0; for (const body of view.querySelectorAll('.bl-body')) body.scrollTop = 0;
+  return { parts: parts.length, film: `${Math.round(film.width)}x${Math.round(film.height)}`, scrolls: app.scrollHeight - app.clientHeight, faults: [...new Set(faults)] };
+};
+
+/** Runs in the page: how many yellow marks stand, and on what. */
+const MARKS = `[...document.querySelectorAll('#ui button, #ui input')].filter((e) => e.getClientRects().length && (e.matches('.is-focus, :focus') || getComputedStyle(e).backgroundColor === 'rgb(255, 214, 10)')).map((e) => e.dataset.focusKey ?? e.textContent.trim())`;
+const oneMark = async (step) => { const marks = await page.eval(MARKS); if (marks.length !== 1) throw new Error(`${step}: ${marks.length} marks (${marks.join(' | ')})`); return marks[0]; };
+const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { connected: true, mapping: 'standard', id: 'a pad', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: n === ${button}, value: n === ${button} ? 1 : 0 })) }, 0`); await sleep(ms); await page.eval(`for (const button of window.pad.buttons) { button.pressed = false; button.value = 0; }`); await sleep(ms); };
+const A = 0, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+
+const checks = {
+  shapes: async () => {
+    await open(); await ready(); const bad = [];
+    for (const [name, go] of Object.entries(PAGES)) {
+      await size(1440, 810); await go();
+      for (const scale of SCALES) for (const [width, height] of SIZES) {
+        await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(60);
+        await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
+        await picture(`${name}-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
+        const { film, faults } = await page.eval(`(${faultsOf})()`);
+        if (faults.length) bad.push(`${name} at ${width}x${height}, type ${scale} (film ${film}): ${faults.slice(0, 4).join('; ')}`);
+      }
+      await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`);
+    }
+    await size(1440, 810);
+    if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${Object.keys(PAGES).length} pages, ${SIZES.length} shapes, type ${SCALES.join(' and ')}`;
+  },
+  marks: async () => {
+    let let_go; const held = new Promise((done) => { let_go = done; });
+    hold = (path) => (/\/index-[^/]*\.js$/.test(path) ? held : undefined);
+    await page.send('Network.enable'); await page.send('Network.setCacheDisabled', { cacheDisabled: true });
+    await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: `${origin}?menuLook=magazine` }); await page.waitFor(`document.querySelector('.bl-home')`, 10000); await sleep(400);
+    const first = await oneMark('before any script'); hold = undefined; let_go(); await page.send('Network.setCacheDisabled', { cacheDisabled: false });
+    if (!first.startsWith('Surf')) throw new Error(`it begins on ${first}`);
+    await page.waitFor(`document.getElementById('app').dataset.screen`, 30000); await oneMark('with the scripts'); await ready(); await oneMark('ready');
+    let steps = 3;
+    const step = async (name) => { await sleep(150); await oneMark(name); steps += 1; };
+    // A window without the keyboard shows no :focus; the class stands all the same.
+    await page.send('Emulation.setFocusEmulationEnabled', { enabled: false }); await step('no keyboard'); await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'Enter', 'Escape']) { await page.press(key, 30); await step(key); }
+    for (const [name, go] of Object.entries(PAGES)) { await go(); await step(name); }
+    await home(); for (const words of ['Settings', 'Fullscreen', 'Sound']) { const at = await page.eval(`(() => { const r = [...document.querySelectorAll('.bl-small')].find((e) => e.textContent.includes('${words}')).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await step(`mouse over ${words}`); if (!(await oneMark('')).includes(words)) throw new Error(`the mark did not go along to ${words}`); }
+    // A press beside the words.
+    for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 1100, y: 200, button: 'left', clickCount: 1 }); await step('a press on the film');
+    return `${steps} steps`;
+  },
+  reach: async () => {
+    await open(); await ready(); let all = 0;
+    for (const [name, go] of Object.entries(PAGES)) {
+      await go(); const spot = await page.eval(`document.querySelector('.bl-title')?.dataset.spot`);
+      await page.eval(`(() => { window.parts = () => [...document.querySelectorAll('.bl-view [data-nav]:not([disabled])')].filter((e) => e.getClientRects().length); const first = document.querySelector('[data-nav-default]:enabled'); first.focus(); })()`);
+      const parts = await page.eval('window.parts().length'), found = new Set([await page.eval('window.parts().indexOf(document.activeElement)')]);
+      for (const from of found) for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
+        // A slider keeps left and right for itself, and what is on its left stays reachable another way.
+        if (key.match(/Left|Right/) && await page.eval(`window.parts()[${from}].type === 'range'`)) continue;
+        await page.eval(`window.parts()[${from}].focus(), 0`); await page.press(key, 5);
+        // One step to the side of the last word is the other break: back again.
+        if (spot && await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) { await small('Next:'); await sleep(50); continue; }
+        const at = await page.eval('window.parts().indexOf(document.activeElement)'); if (at >= 0) found.add(at);
+      }
+      if (found.size !== parts) { const lost = await page.eval(`window.parts().filter((_, n) => !${JSON.stringify([...found])}.includes(n)).map((e) => e.dataset.focusKey ?? e.textContent)`); throw new Error(`${name}: ${parts - found.size} of ${parts} can't be reached: ${lost.join(', ')}`); }
+      all += parts;
+    }
+    return `${all} parts on ${Object.keys(PAGES).length} pages`;
+  },
+  pad: async () => {
+    await open(); await ready();
+    await pressPad(A); await on('surf'); const spot = () => page.eval(`document.querySelector('.bl-title').dataset.spot`), first = await spot();
+    if (await oneMark('the break') !== 'Paddle out') throw new Error('the mark is not on Paddle out');
+    await pressPad(RIGHT); if (await spot() === first) throw new Error('one step to the right is not the other break');
+    if (await spot() !== 'canyon') await pressPad(LEFT);
+    await pressPad(UP); for (let i = 0; i < 12 && !(await oneMark('to the left')).startsWith('swell:'); i += 1) await pressPad(LEFT);
+    const size = await oneMark('a size'); await pressPad(A); if (!(await page.eval(`document.querySelector('.bl-size[aria-pressed="true"]').dataset.focusKey === '${size}'`))) throw new Error(`${size} was not chosen`);
+    // A slider, too: it can't be moved by a pad in the old look.
+    await tab('Audio'); await pressPad(RIGHT); const value = `document.activeElement.value`, before = await page.eval(value); await pressPad(LEFT); await pressPad(LEFT); const after = await page.eval(value);
+    if (!(after < before)) throw new Error(`the slider stays at ${after}`);
+    await wave('canyon'); await pressPad(UP); await pressPad(DOWN); if (await oneMark('down') !== 'Paddle out') throw new Error('down does not lead back to Paddle out');
+    await pressPad(A); await page.waitFor(`document.getElementById('app').dataset.screen === 'ride' && document.getElementById('loading').classList.contains('is-hidden')`, 60000);
+    return `${size} chosen, a slider from ${before} to ${after}, and in the water`;
+  },
+  rest: async () => {
+    await open(); await ready(); await filmRuns();
+    const rests = `document.getElementById('app').classList.contains('is-resting')`, state = () => page.eval(`document.getElementById('app').dataset.blPage + ' ' + document.activeElement.textContent`), times = [];
+    const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) });
+    await mouse('mouseMoved', 200, 270);
+    const wakers = { Enter: () => page.press('Enter', 700), Escape: () => page.press('Escape'), 'a click on a word': async () => { await mouse('mousePressed', 200, 270); await sleep(60); await mouse('mouseReleased', 200, 270); }, 'a pad button': () => pressPad(A, 500), 'the mouse': () => mouse('mouseMoved', 260, 300) };
+    for (const [name, wake] of Object.entries(wakers)) {
+      const from = Date.now(), before = await state(); await page.waitFor(rests, 45000); times.push(Math.round((Date.now() - from) / 1000));
+      if (times.length === 1) { await sleep(1200); await picture('rest'); const { width, height } = await page.eval(`document.getElementById('frame').getBoundingClientRect().toJSON()`); if (width !== 1440 || height !== 810) throw new Error(`the film is ${width}x${height}`); }
+      await wake(); await sleep(300);
+      if (await page.eval(rests)) throw new Error(`${name} does not bring the page back`);
+      if (name !== 'the mouse' && await state() !== before) throw new Error(`${name} did something else too: ${before}, then ${await state()}`);
+      await oneMark(name);
+    }
+    // Awake, the same key does its work again.
+    await page.eval(`document.querySelector('[data-nav-default]').focus()`); await page.press('Enter'); await on('surf');
+    // The settings are read: there it never rests.
+    await tab('Audio'); await sleep(24000); if (await page.eval(rests)) throw new Error('the settings went away');
+    return `after ${times.join(', ')} s`;
+  },
+  film: async () => {
+    await open(); await ready(); await filmRuns(); await page.eval(`window.frameWas = document.getElementById('frame'), window.filmWas = document.querySelector('#frame video.is-on'), 0`);
+    const at = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'); return document.getElementById('frame') === window.frameWas && film === window.filmWas && !film.paused ? film.currentTime : -1; })()`), spot = await page.eval(`document.getElementById('frame').dataset.shows.split('-')[0]`);
+    let before = await at(), pages = 0;
+    for (const go of [() => wave(spot), async () => { await small('Your surfer'); await on('surfer'); }, () => tab('Audio'), home]) { await go(); await sleep(350); const now = await at(); if (now < 0 || (now <= before && before < 3)) throw new Error(`the film was at ${before}, now ${now}`); before = now; pages += 1; }
+    return `${pages} changes of page, film at ${before.toFixed(1)} s`;
+  },
+};
+
+let failed = 0;
+for (const [name, check] of Object.entries(checks)) {
+  if (flags.only && !flags.only.split('|').includes(name)) continue;
+  errors.length = 0; await size(1440, 810);
+  try {
+    const said = await check();
+    if (errors.length) throw new Error(`the console says: ${errors[0].slice(0, 300)}`);
+    console.log(`held   ${name}: ${said}`);
+  } catch (error) { failed += 1; console.log(`FAILED ${name}: ${error.message}`); await picture(`failed-${name}`); }
+}
+await page.close(); close();
+process.exit(failed ? 1 : 0);

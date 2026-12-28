@@ -6,7 +6,11 @@ import { FilmFrame } from './FilmFrame';
 import { nextWord } from './nextWord';
 
 /** The screens that have a page of their own in the magazine. Any other stands whole in the game's old look, over the film. */
-const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer']);
+const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings']);
+
+/** Left alone this long on one of these, the page gives the film the whole window, ms. */
+const REST_MS = 20_000;
+const RESTS: ReadonlySet<string | undefined> = new Set<ScreenId>(['menu', 'surf']);
 
 /** Where each picture of the strip has its surfer, across. */
 const STRIP = [50, 50, 50, 54, 66, 82];
@@ -24,6 +28,10 @@ export class Magazine {
   private waits?: Element;
   private pointer?: { x: number; y: number };
   private share?: number;
+  /** Since the last touch while the film runs, ms. */
+  private quiet = 0;
+  /** What woke the page, until it is let go: a held key repeats, and a press of the mouse ends in a click. */
+  private woke?: string;
 
   constructor(private readonly app: HTMLElement, private readonly ui: HTMLElement, private readonly options: {
     /** Less motion. */
@@ -34,6 +42,8 @@ export class Magazine {
     this.frame = new FilmFrame(document.getElementById('frame')!, () => options.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.marked = ui.querySelector('.is-focus') ?? undefined;
     ui.addEventListener('pointermove', (event) => this.point(event));
+    // Before anyone else hears them.
+    for (const type of ['keydown', 'keyup', 'pointerdown', 'click', 'wheel', 'pointermove']) window.addEventListener(type, (event) => this.touched(event), { capture: true, passive: false });
   }
 
   has(id: ScreenId): boolean {
@@ -56,8 +66,63 @@ export class Magazine {
       if (own && this.app.dataset.blPage !== id) {
         this.app.dataset.blPage = id;
         this.app.scrollTop = 0;
+        this.quiet = 0;
       }
     });
+  }
+
+  /** The loading card. Over a page of the magazine only its words stand there, and the film has the window; the card keeps that look while it fades. */
+  wait(card: HTMLElement, shown: boolean): void {
+    // An address that starts a ride has that look from the page's first moment (index.html).
+    const own = this.stands || this.app.classList.contains('is-out');
+    if (shown) for (const name of ['bl', 'bl-out']) card.classList.toggle(name, own);
+    this.away('is-out', shown && own);
+  }
+
+  private away(why: 'is-out' | 'is-resting', on: boolean): void {
+    if (this.app.classList.contains(why) !== on) this.frame.move(() => this.app.classList.toggle(why, on));
+  }
+
+  private get resting(): boolean {
+    return this.app.classList.contains('is-resting');
+  }
+
+  /** A touch of any kind. True when it woke the page: then it does nothing else. */
+  wake(): boolean {
+    const was = this.resting;
+    this.quiet = 0;
+    this.away('is-resting', false);
+    return was;
+  }
+
+  private touched(event: Event): void {
+    const { type } = event, key = event instanceof KeyboardEvent ? event.code : undefined;
+    if (type === 'pointermove') {
+      const { clientX: x, clientY: y } = event as PointerEvent;
+      if (this.pointer && (this.pointer.x !== x || this.pointer.y !== y)) this.wake();
+      return;
+    }
+    let mine = false;
+    if (type === 'keyup' || type === 'click') mine = this.woke === (key ?? 'press');
+    if (type === 'keydown') mine = this.woke === key && (event as KeyboardEvent).repeat;
+    if (type !== 'keydown' || !mine) this.woke = undefined;
+    if (type !== 'keyup' && this.wake()) {
+      // The browser's own shortcuts still do what they do.
+      if (event instanceof KeyboardEvent && (event.metaKey || event.ctrlKey || event.altKey)) return;
+      mine = true;
+      if (type !== 'click') this.woke = key ?? 'press';
+    }
+    if (!mine) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  /** Once a picture: left alone long enough, the page rests. Only where a film runs, and not while something is being said. */
+  private rest(intervalMs: number): void {
+    const may = RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice');
+    // A window that was hidden, or a long halt, is no time that somebody looked at.
+    this.quiet = may ? this.quiet + Math.min(intervalMs, 100) : 0;
+    this.away('is-resting', this.quiet >= REST_MS);
   }
 
   /** The break and the hour: the film's sea, the paper's light, the words under the film. */
@@ -108,14 +173,20 @@ export class Magazine {
       for (const told of ['input', 'change']) now.dispatchEvent(new Event(told, { bubbles: true }));
       return now;
     }
+    // Settings: from a tab to what stands beside it, and back to the tab that is open.
+    const side = now.role === 'tab', body = this.ui.querySelector('.bl-settings .bl-body');
+    if (side && body && direction === 'right' && body.getBoundingClientRect().top < now.getBoundingClientRect().top) {
+      const { top } = body.getBoundingClientRect();
+      return items.find((item) => body.contains(item) && item.getBoundingClientRect().top >= top) ?? now;
+    }
     const next = nextWord(items.map((item) => item.getBoundingClientRect()), from, direction);
-    if (next !== undefined) return items[next];
+    if (next !== undefined) return !side && items[next].role === 'tab' ? items.find((item) => item.ariaSelected === 'true') : items[next];
     if (across && !held && !now.closest('.bl-body')) this.turnWave?.();
     return document.activeElement as HTMLElement;
   }
 
   /** Once a picture. `share`: how much of the first ride has come, 0 to 1. */
-  tick(share: number): void {
+  tick(share: number, intervalMs: number): void {
     // Under the loading card nothing can take the mark.
     if (!this.stands || this.ui.inert) return;
     if (share !== this.share) this.app.style.setProperty('--bl-ready', String(this.share = share));
@@ -131,6 +202,7 @@ export class Magazine {
       else this.options.focusDefault();
     }
     this.mark();
+    this.rest(intervalMs);
   }
 
   /** The one yellow mark stands where the keyboard is, also while the window has none: a browser shows no `:focus` then. */

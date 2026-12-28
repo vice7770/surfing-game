@@ -1,5 +1,5 @@
 // How long a player waits for the first picture, for the main menu and for the ride, with an empty cache and a given line.
-//   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--place=pool|canyon] [--ride] [--stay=<s>]
+//   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--place=pool|canyon] [--ride] [--stay=<s>] [--look=magazine]
 // The server packs text as a real host does (gzip). Bytes are what goes over the line; what a worker fetches by itself isn't counted.
 // The page itself notes each mark in the first picture that shows it, on its own clock: menuSeen, the whole main menu with nothing over
 // it; pictureSeen, the still behind it too, if it has one; menuUsable, its Surf button can be pressed; gameReady, the buttons that
@@ -8,6 +8,7 @@
 // menu by chance, is given the same place there: the two need very different files and seas, so never set one beside the other.
 // `--ride` also presses Surf, the place's card and Paddle out, and times the ride from that press, `--stay` seconds after the menu could
 // be used, or as soon as the button wakes (without it: once the waves stand behind the menu).
+// `--look=magazine`: the menus are walked in that look, which the build must have; there the still is the first one in the film's frame.
 // Dev only; the dist needs the files of public/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -18,7 +19,7 @@ import { serveDist } from './dist-server.mjs';
 const HEADLESS = ['--headless=new', '--force-device-scale-factor=2', '--hide-scrollbars'];
 
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
-const PLACES = { pool: { card: 'Wave Pool', chance: 0.2 }, canyon: { card: 'Canyon', chance: 0.8 } }, place = PLACES[flags.place];
+const PLACES = { pool: { card: 'Wave Pool', chance: 0.2 }, canyon: { card: 'Canyon', chance: 0.8 } }, place = PLACES[flags.place], magazine = flags.look === 'magazine';
 const [DIR, MBIT, LATENCY, OUT] = argv.filter((a) => !a.startsWith('--'));
 const root = resolve(DIR), server = await serveDist(root), ORIGIN = server.origin;
 
@@ -26,7 +27,7 @@ const root = resolve(DIR), server = await serveDist(root), ORIGIN = server.origi
 function watch() {
   const marks = window.bootMarks = {}, note = (name, seen) => { if (seen && !marks[name]) marks[name] = performance.now(); };
   const look = () => {
-    const app = document.getElementById('app'), menu = document.querySelector('.screen-menu'), still = document.querySelector('#still'), surf = menu?.querySelector('[data-nav-default]');
+    const app = document.getElementById('app'), menu = document.querySelector('.screen-menu'), still = document.querySelector('#still, #frame img'), surf = menu?.querySelector('[data-nav-default]');
     const clear = document.getElementById('loading')?.classList.contains('is-hidden');
     note('menuSeen', clear && performance.getEntriesByName('first-paint').length && menu?.getClientRects().length);
     note('pictureSeen', marks.menuSeen && (!still || still.complete));
@@ -38,7 +39,7 @@ function watch() {
     requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
-  addEventListener('click', (event) => { if (event.target.closest?.('.button-primary')) marks.press = performance.now(); }, true);
+  addEventListener('click', (event) => { if (event.target.closest?.('.button-primary, .bl-foot .bl-word')) marks.press = performance.now(); }, true);
 }
 
 const page = await launch({ url: `${ORIGIN}build.json`, width: 1440, height: 810, port: 9481, args: ['--mute-audio', ...HEADLESS] });
@@ -69,12 +70,14 @@ try {
   if (!flags.stay) { await mark('wavesBehindMenu'); await sleep(1500); await shot('3-menu'); }
   if (flags.ride) {
     if (flags.stay) await sleep(Math.max(0, marks.menuUsable.s * 1000 + Number(flags.stay) * 1000 - await clock()));
-    await page.click('.tile', 'Surf'); await page.waitFor(`document.querySelector('#app')?.dataset.screen === 'surf'`, 60000); await sleep(900); await shot('4-surf');
+    await page.click('[data-tile]', 'Surf'); await page.waitFor(`document.querySelector('#app')?.dataset.screen === 'surf'`, 60000); await sleep(900); await shot('4-surf');
     const spot = (place ?? PLACES.canyon).card;
-    await page.click('.spot-card', spot); await sleep(300);
+    if (!magazine) await page.click('.spot-card', spot);
+    else if (!(await page.eval(`document.querySelector('.bl-title').textContent`)).includes(spot)) await page.click('.bl-small', 'Next:');
+    await sleep(300);
     await page.eval('window.bootMarks.ride = 0');
     // As a player's: a button that still waits is not pressed.
-    await page.click('.button-primary', 'Paddle out');
+    await page.click(magazine ? '.bl-foot .bl-word' : '.button-primary', 'Paddle out');
     const from = await page.waitFor('window.bootMarks.press', 15000), before = over(from / 1000), until = await page.waitFor('window.bootMarks.ride', 90000), now = over(until / 1000);
     marks.rideAfterClick = { s: +((until - from) / 1000).toFixed(2), spot, pressedAt: +(from / 1000).toFixed(2), files: now.files - before.files, MB: +(now.MB - before.MB).toFixed(2) }; await sleep(1500); await shot('5-ride');
   }

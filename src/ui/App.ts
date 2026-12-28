@@ -68,7 +68,8 @@ import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
 import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
-import { createSurferPage } from './magazine/SurferPage';
+import { createSurferPage, SURFER_ANGLE } from './magazine/SurferPage';
+import { createSettingsPage } from './magazine/SettingsPage';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -325,7 +326,7 @@ export class App {
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
     this.menuInput = new MenuInput({
-      root: () => this.ui, onBack: () => this.back(), step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
+      root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
       this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault() });
@@ -538,7 +539,7 @@ export class App {
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
     if (this.way.state === 'coming') this.way.hear(this.host?.firstFiles);
-    this.magazine?.tick(this.way.share);
+    this.magazine?.tick(this.way.share, intervalMs);
     if (this.magazine && this.stack.current === 'menu') this.magazine.fill(this.mainMenu.root, this.way.share);
     const dualsense = this.controls.connectedPadKind === 'dualsense';
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
@@ -780,7 +781,7 @@ export class App {
       }, card.root)];
     }
     if (id === 'settings') {
-      const screen = createSettingsScreen({
+      const screen = (this.magazine && this.stack.base === 'menu' ? createSettingsPage : createSettingsScreen)({
         store: this.settings,
         context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
@@ -930,7 +931,7 @@ export class App {
 
   private showSurfer(): void {
     const { host } = this, { reducedMotion } = this.settings.value.accessibility;
-    if (host) this.surfer?.stand((canvas) => host.screens.SurferPreview.create(canvas, { reducedMotion }));
+    if (host) this.surfer?.stand((canvas) => host.screens.SurferPreview.create(canvas, { reducedMotion, ...(this.magazine ? { angle: SURFER_ANGLE } : {}) }));
   }
 
   private viewLabel(): string {
@@ -1191,6 +1192,7 @@ export class App {
     }
     const wasInert = this.ui.inert;
     for (const part of this.root.children) if (part !== this.loading) (part as HTMLElement).inert = shown;
+    this.magazine?.wait(this.loading, shown);
     this.loading.classList.toggle('is-hidden', !shown);
     const playing = this.setInput();
     if (wasInert && !shown) {

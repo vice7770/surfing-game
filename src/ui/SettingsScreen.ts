@@ -5,7 +5,7 @@ import { ICONS } from './icons';
 import { applyRow, settingsModel, type Row, type SettingsContext } from './settingsModel';
 import { t, type StringKey } from './strings';
 
-const TABS: readonly SettingsTab[] = ['gameplay', 'graphics', 'controls', 'audio', 'accessibility'];
+export const TABS: readonly SettingsTab[] = ['gameplay', 'graphics', 'controls', 'audio', 'accessibility'];
 /** Pressing B while waiting for a gamepad button cancels, as Esc does for a key. */
 const CANCEL_BUTTON = 1;
 
@@ -23,36 +23,21 @@ export interface SettingsScreenOptions {
   external?(listener: () => void): () => void;
 }
 
-/**
- * Settings (plan P8): four tabs whose rows come from `settingsModel`. Every change
- * applies at once through the store; each tab has its own Reset.
- */
-export function createSettingsScreen(options: SettingsScreenOptions): { root: HTMLElement; dispose(): void } {
-  const { store } = options;
-  let tab: SettingsTab = 'gameplay';
-  const tabBar = el('div', { class: 'settings-tabs', attrs: { role: 'tablist' } });
-  const body = el('div', { class: 'settings-body' });
-  const status = el('p', { class: 'settings-status', attrs: { role: 'status' } });
-  const root = el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('settings.title') } },
-    el('div', { class: 'panel panel-settings' },
-      el('header', { class: 'panel-header' },
-        el('button', { class: 'icon-back', attrs: { type: 'button', 'aria-label': t('settings.back') }, dataset: { nav: '' }, on: { click: options.onBack } }, icon(ICONS.back)),
-        el('h2', { text: t('settings.title') })),
-      tabBar,
-      body,
-      status,
-      el('footer', { class: 'panel-footer' },
-        el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('settings.reset'), on: { click: () => store.resetTab(tab) } }))));
-
+/** What a press on a row does, whatever the screen looks like. `status` says why a key can't be used; `render` puts the row back as it was. */
+export function settingsWorks(options: SettingsScreenOptions, status: HTMLElement, render: () => void): {
+  apply(id: string, value: string | number | boolean): void;
+  captureBinding(button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>): void;
+  press(id: string): void;
+} {
   const apply = (id: string, value: string | number | boolean) => {
-    const change = applyRow(store.value, id, value, options.context());
+    const change = applyRow(options.store.value, id, value, options.context());
     if (!change) {
       status.textContent = t('settings.cantBind');
       render();
       return;
     }
     status.textContent = '';
-    store.update(change.tab, change.patch as never);
+    options.store.update(change.tab, change.patch as never);
   };
 
   const captureBinding = (button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>) => {
@@ -94,6 +79,32 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
     }
   };
 
+  return { apply, captureBinding, press: (id) => (id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect()) };
+}
+
+/**
+ * Settings (plan P8): four tabs whose rows come from `settingsModel`. Every change
+ * applies at once through the store; each tab has its own Reset.
+ */
+export function createSettingsScreen(options: SettingsScreenOptions): { root: HTMLElement; dispose(): void } {
+  const { store } = options;
+  let tab: SettingsTab = 'gameplay';
+  const tabBar = el('div', { class: 'settings-tabs', attrs: { role: 'tablist' } });
+  const body = el('div', { class: 'settings-body' });
+  const status = el('p', { class: 'settings-status', attrs: { role: 'status' } });
+  const root = el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('settings.title') } },
+    el('div', { class: 'panel panel-settings' },
+      el('header', { class: 'panel-header' },
+        el('button', { class: 'icon-back', attrs: { type: 'button', 'aria-label': t('settings.back') }, dataset: { nav: '' }, on: { click: options.onBack } }, icon(ICONS.back)),
+        el('h2', { text: t('settings.title') })),
+      tabBar,
+      body,
+      status,
+      el('footer', { class: 'panel-footer' },
+        el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('settings.reset'), on: { click: () => store.resetTab(tab) } }))));
+
+  const { apply, captureBinding, press } = settingsWorks(options, status, () => render());
+
   const control = (row: Row): HTMLElement => {
     if (row.kind === 'choice') {
       return el('div', { class: 'segmented', attrs: { role: 'group', 'aria-label': row.label } }, ...row.options.map((option) => el('button', {
@@ -125,8 +136,7 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
       return el('div', { class: 'slider' }, input, output);
     }
     if (row.kind === 'button') {
-      const click = () => (row.id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect());
-      const button = el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '', focusKey: row.id }, text: row.action, on: { click } });
+      const button = el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '', focusKey: row.id }, text: row.action, on: { click: () => press(row.id) } });
       button.disabled = row.disabled;
       return button;
     }

@@ -41,6 +41,11 @@ export class FilmFrame {
     this.play();
   }
 
+  /** A film is there and can be seen, not only a still. */
+  get running(): boolean {
+    return this.runs && this.root.querySelector('video.is-on') !== null;
+  }
+
   private play(): void {
     const name = this.root.dataset.shows!, runs = this.runs && this.films.includes(name) && !this.calm();
     for (const film of this.root.querySelectorAll('video')) if (!runs || film.dataset.film !== name) film.pause();

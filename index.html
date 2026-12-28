@@ -164,7 +164,13 @@
         part('[data-fullscreen]').hidden = !document.fullscreenEnabled;
         const steam = settings?.seen?.steamController === true ? '' : 'hid' in navigator ? 'disconnected' : 'unsupported';
         for (const button of menu.querySelectorAll('[data-steam]')) button.hidden = button.dataset.steam !== steam;
-        if (magazine && menu.hidden) app.classList.remove('bl', 'bl-app');
+        if (magazine && menu.hidden) {
+          app.classList.remove('bl', 'bl-app');
+          if (card) {
+            app.classList.add('is-out');
+            document.getElementById('loading').classList.add('bl', 'bl-out');
+          }
+        }
         else if (magazine) {
           [line.className, again.className] = ['bl-loading', 'bl-small'];
           part('[data-line]').prepend(line);

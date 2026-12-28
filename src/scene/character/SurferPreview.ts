@@ -35,7 +35,6 @@ export class SurferPreview {
   private board?: Group;
   private boardDesign?: string;
   private body?: string;
-  private angle = 0.7;
   private frame = 0;
   private last = 0;
   private readonly ready: ReadyPrograms;
@@ -44,7 +43,7 @@ export class SurferPreview {
   /** Something new is in the picture, perhaps with programs of its own. */
   private changed = true;
 
-  private constructor(private readonly canvas: HTMLCanvasElement, private readonly renderer: WebGLRenderer, private readonly reducedMotion: boolean) {
+  private constructor(private readonly canvas: HTMLCanvasElement, private readonly renderer: WebGLRenderer, private readonly reducedMotion: boolean, private angle: number) {
     renderer.outputColorSpace = 'srgb';
     renderer.toneMapping = NeutralToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -59,10 +58,10 @@ export class SurferPreview {
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  /** A preview on `canvas`, or none where WebGL is unavailable. */
-  static create(canvas: HTMLCanvasElement, options: { reducedMotion: boolean }): SurferPreview | undefined {
+  /** A preview on `canvas`, or none where WebGL is unavailable. `angle`: where round the surfer the camera begins, rad. */
+  static create(canvas: HTMLCanvasElement, { reducedMotion, angle = 0.7 }: { reducedMotion: boolean; angle?: number }): SurferPreview | undefined {
     try {
-      return new SurferPreview(canvas, new WebGLRenderer({ canvas, alpha: true, antialias: true }), options.reducedMotion);
+      return new SurferPreview(canvas, new WebGLRenderer({ canvas, alpha: true, antialias: true }), reducedMotion, angle);
     } catch {
       return undefined;
     }

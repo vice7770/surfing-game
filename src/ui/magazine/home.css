@@ -73,6 +73,12 @@
 .bl-loading.is-failed { font-style: normal; }
 .bl-loading.is-failed > span::before { content: ''; display: inline-block; width: .7em; height: .7em; margin-right: .6em; background: var(--bl-bad); }
 
+/* A label over the film or the running game: plain paper, never glass. */
+.bl-plate, .bl-out #loading-text { display: inline-block; padding: .5em .8em; background: var(--bl-paper); color: var(--bl-ink); font-size: var(--bl-size-small); line-height: 1.25; }
+/* A ride on its way: the loading card is only its words, on the film. */
+.loading.bl-out { align-items: flex-start; justify-content: flex-end; padding: 0 var(--bl-edge) calc(5.6 * var(--bl-u)); background: none; letter-spacing: 0; text-transform: none; }
+.bl-out .loading-mark { display: none; }
+
 /* ---- the film: one frame for all pages, and it belongs to none. Behind a screen that isn't the magazine's it fills the window, as #still does. ---- */
 .bl-film { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #7f9bb5; }
 /* The one that comes lies on top and fades in; the one before it stays until then. */

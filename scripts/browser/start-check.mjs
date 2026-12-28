@@ -1,5 +1,6 @@
 // Walks every way into the game in a browser without a window, and says which held. Dev only; the dist needs the files of public/.
-//   node scripts/browser/start-check.mjs <dist> [--only=<words of a check, or of several with | between>] [--shots=<folder>] [--phone] [--port=9482]
+//   node scripts/browser/start-check.mjs <dist> [--look=today|magazine] [--only=<words of a check, or of several with | between>] [--shots=<folder>] [--phone] [--port=9482]
+// `--look`: which menus are walked (`menuLook`; the magazine without it).
 // Each check opens the page anew. An error in the browser's console counts as a failure too, but where the check itself takes something away.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +22,14 @@ await page.send('Network.enable');
 
 const hidden = `document.getElementById('loading').classList.contains('is-hidden')`, screen = (id) => `document.getElementById('app').dataset.screen === '${id}'`;
 const shot = async (name) => { if (!flags.shots) return; mkdirSync(flags.shots, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 }); writeFileSync(join(flags.shots, `${name}.jpg`), Buffer.from(data, 'base64')); };
-const waves = `!document.querySelector('.is-scene-pending')`, rides = `${screen('ride')} && ${hidden} && window.breaklinePhysical?.host?.snapshot.status.ride`;
+/** The menus in either look: what a player presses for the same thing. */
+const look = flags.look ?? 'magazine', magazine = look === 'magazine', GO = magazine ? '.bl-foot .bl-word' : '.button-primary', WALK = magazine ? '.bl-foot .bl-small' : '.button-secondary', STILL = magazine ? 'frame' : 'still';
+const chosen = magazine ? `document.querySelector('.bl-title').dataset.spot` : `(document.querySelector('.spot-card[aria-pressed="true"]').textContent.includes('Pool') ? 'pool' : 'canyon')`;
+const another = async () => { if (magazine) await page.click('.bl-small', 'Next:'); else await page.eval(`document.querySelector('.spot-card[aria-pressed="false"]').click()`); };
+const choose = async (spot) => { await page.waitFor(screen('surf'), 5000); if (await page.eval(chosen) !== spot) await another(); };
+const FILM = magazine ? `[...document.querySelectorAll('#frame video')].some((film) => film.classList.contains('is-on') && !film.paused)` : `document.getElementById('film').dataset.plays === '' && !document.getElementById('film').paused`;
+// Behind the magazine the game's own waves never stand: there the menu is whole once the game is ready.
+const waves = magazine ? `!document.getElementById('game-line')` : `!document.querySelector('.is-scene-pending')`, rides = `${screen('ride')} && ${hidden} && window.breaklinePhysical?.host?.snapshot.status.ride`;
 
 const line = async (words) => { await page.waitFor(`document.querySelector('#game-line span')?.textContent.startsWith(${JSON.stringify(words)})`, 30000); };
 const again = async () => { await page.click('#game-line button'); };
@@ -30,37 +38,34 @@ const button = (words) => `[...document.querySelectorAll('#ui button')].find((b)
 /** Holds the game's own code back until let go, and its surfer for a second and a half after it. */
 const heldBack = () => { let go; const held = new Promise((done) => { go = done; }); host.hold = (path) => (ENGINE.test(path) ? held : path.endsWith('.glb') ? sleep(1500) : undefined); return go; };
 
-/** A break that is not the chosen one, and the chosen one's name in the game. */
-const otherBreak = `document.querySelector('.spot-card[aria-pressed="false"]')`;
-const chosenBreak = `document.querySelector('.spot-card[aria-pressed="true"]').textContent.includes('Pool') ? 'pool' : 'canyon'`;
-
 const checks = {
   'the menu, then a ride at the Wave Pool, then back to the menu': async () => {
     await page.waitFor(`${screen('menu')} && ${waves}`, 60000);
-    await page.click('.tile', 'Surf'); await page.click('.spot-card', 'Wave Pool'); await page.click('.button-primary', 'Paddle out');
+    await page.click('[data-tile]', 'Surf'); await choose('pool'); await page.click(GO, 'Paddle out');
     await page.waitFor(rides, 60000); await page.press('Escape'); await page.waitFor(screen('pause'), 5000);
     await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${waves}`, 60000);
   },
   'the menu, then the beach walk': async () => {
-    await page.click('.tile', 'Surf'); await page.click('.spot-card', 'Canyon'); await page.click('.button-secondary', 'Walk');
+    await page.click('[data-tile]', 'Surf'); await choose('canyon'); await page.click(WALK, 'Walk');
     await page.waitFor(`${screen('beach')} && ${hidden}`, 90000);
   },
   'a lesson': async () => {
-    await page.click('.tile', 'Surf School'); await page.click('.lesson-row'); await page.waitFor(`${screen('lesson')} && ${hidden}`, 60000);
+    await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row'); await page.waitFor(`${screen('lesson')} && ${hidden}`, 60000);
   },
   'the Wave Lab': async () => {
-    await page.click('.tile', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
+    await page.click('[data-tile]', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
   },
   'the menus while the game is on its way: what needs it sleeps, wakes where it stands, and is pressed once': async () => {
     await line('Getting the game ready');
-    const asleep = await page.eval(`[...document.querySelectorAll('.tile')].filter((tile) => tile.disabled).map((tile) => tile.dataset.tile).join()`);
+    const asleep = await page.eval(`[...document.querySelectorAll('[data-tile]')].filter((tile) => tile.disabled).map((tile) => tile.dataset.tile).join()`);
     if (asleep !== 'waveLab') throw new Error(`asleep on the main menu: ${asleep}`);
     if (await page.eval(`document.activeElement.dataset.tile`) !== 'surf') throw new Error('the focus is not on Surf');
     await page.press('Enter');
     await page.waitFor(`${screen('surf')} && ${button('Paddle out')}.disabled`, 2000);
-    if (!(await page.eval(`document.activeElement.className`)).includes('spot-card')) throw new Error('the focus is not on the break chosen');
+    if (!(await page.eval(`document.activeElement.matches('.spot-card, .bl-size[aria-pressed="true"]')`))) throw new Error('the focus is not on what is chosen');
     // By the keyboard to another surfer, before the game is there: it is told.
-    await page.click('.surfer-card button', 'Man');
+    if (magazine) await page.click('.bl-foot .bl-small', 'Your surfer');
+    await page.click(magazine ? '.bl-surfer .bl-choice' : '.surfer-card button', 'Man');
     const before = await page.eval(`JSON.stringify([${button('Paddle out')}.getBoundingClientRect(), document.activeElement.textContent])`);
     await shot('waiting');
     letGo();
@@ -83,7 +88,7 @@ const checks = {
     await page.waitFor(`document.activeElement?.dataset.tile === 'surf'`, 10000);
     host.down = () => true; letGo();
     await line('No connection.'); await again(); await line('Still no connection.'); await shot('no-line');
-    if (await page.eval(`document.querySelectorAll('.tile:not(:disabled)').length`) !== 5) throw new Error('the menus do not work');
+    if (await page.eval(`document.querySelectorAll('[data-tile]:not(:disabled)').length`) !== 5) throw new Error('the menus do not work');
     host = { ...calm }; await again(); await page.waitFor(`${screen('menu')} && ${ready}`, 60000);
   },
   'the menus’ own code gone: the page says so itself': async () => {
@@ -107,15 +112,15 @@ const checks = {
     await again(); await page.waitFor(`${rides} || (${screen('menu')} && ${ready})`, 60000);
   },
   'the sea’s own code gone: the card goes, the page says so, and a second press rides once it is back': async () => {
-    await page.waitFor(ready, 60000); await page.click('.tile', 'Surf'); await page.click('.button-primary', 'Paddle out');
+    await page.waitFor(ready, 60000); await page.click('[data-tile]', 'Surf'); await page.click(GO, 'Paddle out');
     await page.waitFor(`${screen('surf')} && ${hidden} && document.querySelector('.notice h2')?.textContent.startsWith('The sea')`, 30000); await shot('no-sea');
-    host.gone = () => false; await page.click('.button-primary', 'Paddle out'); await page.waitFor(rides, 60000);
+    host.gone = () => false; await page.click(GO, 'Paddle out'); await page.waitFor(rides, 60000);
     if (await page.eval(`document.querySelector('.notice') !== null`)) throw new Error('the notice stands over the ride');
   },
   'keys under the loading card do nothing': async () => {
-    await page.waitFor(`${ready} && ${waves}`, 60000); await page.click('.tile', 'Surf');
+    await page.waitFor(`${ready} && ${waves}`, 60000); await page.click('[data-tile]', 'Surf'); await page.waitFor(screen('surf'), 5000);
     // A break chosen just now has no sea yet, so the card stands for a while.
-    await page.eval(`${otherBreak}.click()`); const spot = await page.eval(chosenBreak); await page.click('.button-primary', 'Paddle out');
+    await another(); const spot = await page.eval(chosen); await page.click(GO, 'Paddle out');
     await page.waitFor(`!${hidden}`, 3000);
     for (const key of ['ArrowDown', 'Escape', 'ArrowLeft', 'Enter', 'Escape']) { await page.press(key); await sleep(60); }
     if (await page.eval(hidden)) throw new Error('the card was gone before the keys were pressed');
@@ -125,11 +130,11 @@ const checks = {
     await page.press('Escape'); await page.waitFor(screen('pause'), 5000);
   },
   'another break chosen while the first sea is being made: the menu’s waves and its sounds still come': async () => {
-    await page.waitFor('!!window.breaklinePhysical', 60000); await page.click('.tile', 'Surf'); await page.eval(`${otherBreak}.click()`);
+    await page.waitFor('!!window.breaklinePhysical', 60000); await page.click('[data-tile]', 'Surf'); await page.waitFor(screen('surf'), 5000); await another();
     await page.waitFor(`${ready} && ${waves} && performance.getEntriesByType('resource').some(({ name }) => /\\/assets\\/audio\\/.*\\.(m4a|mp3|ogg|wav)/.test(name))`, 60000);
   },
   'Escape in the Wave Lab pauses it, and once more goes back to it': async () => {
-    await page.click('.tile', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
+    await page.click('[data-tile]', 'Wave Lab'); await page.waitFor(`${screen('wavelab')} && ${hidden}`, 60000);
     await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await sleep(300);
     await page.press('Escape'); await page.waitFor(screen('wavelab'), 5000); await sleep(500);
     if (!(await page.eval(screen('wavelab')))) throw new Error('it paused again by itself');
@@ -150,17 +155,17 @@ const rests = async () => {
     if (Date.now() - from > 90000) throw new Error(`the game goes on drawing: ${drawn}`);
   }
 };
-const stands = `document.querySelector('.is-scene-pending') !== null && getComputedStyle(document.getElementById('scene')).opacity === '0' && getComputedStyle(document.getElementById('still')).visibility === 'visible'`;
+const stands = `document.querySelector('.is-scene-pending') !== null && getComputedStyle(document.getElementById('scene')).opacity === '0' && getComputedStyle(document.getElementById('${STILL}')).visibility === 'visible'`;
 checks[ONLY_STILL] = async () => {
   // The page names no film yet: one of a second is made here, before the game is ready.
-  await page.waitFor(`document.getElementById('film')`, 5000);
-  await page.eval(`(async () => { const canvas = document.createElement('canvas'), ink = canvas.getContext('2d'), film = new MediaRecorder(canvas.captureStream(20)), parts = []; canvas.width = 320; canvas.height = 180;
+  if (!magazine) await page.waitFor(`document.getElementById('film')`, 5000);
+  if (!magazine) await page.eval(`(async () => { const canvas = document.createElement('canvas'), ink = canvas.getContext('2d'), film = new MediaRecorder(canvas.captureStream(20)), parts = []; canvas.width = 320; canvas.height = 180;
     film.ondataavailable = ({ data }) => parts.push(data); film.start(); for (let i = 0; i < 20; i += 1) { ink.fillStyle = 'hsl(' + i * 9 + ' 60% 50%)'; ink.fillRect(0, 0, 320, 180); await new Promise((next) => setTimeout(next, 50)); }
     await new Promise((done) => { film.onstop = done; film.stop(); }); document.getElementById('film').dataset.src = URL.createObjectURL(new Blob(parts, { type: 'video/webm' })); })()`);
   await rests();
-  const plays = `document.getElementById('film').dataset.plays === '' && !document.getElementById('film').paused`;
-  await page.waitFor(plays, 5000); await sleep(1300); await shot('film');
-  await page.click('.tile', 'Surf'); await page.click('.button-primary', 'Paddle out'); const from = Date.now();
+  const plays = FILM;
+  await page.waitFor(plays, 10000); await sleep(1300); await shot('film');
+  await page.click('[data-tile]', 'Surf'); await page.click(GO, 'Paddle out'); const from = Date.now();
   await page.waitFor(rides, 60000);
   if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
   if (await page.eval(plays)) throw new Error('the film plays on behind the ride');
@@ -206,7 +211,7 @@ for (const [name, check] of Object.entries(checks)) {
   const first = scripts[name], script = first && (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: first })).identifier;
   await page.eval('0');
   try {
-    await page.send('Page.navigate', { url: origin + (address[name] ?? '') }); await sleep(100);
+    await page.send('Page.navigate', { url: `${origin}${address[name] ?? '?'}${address[name] ? '&' : ''}menuLook=${look}` }); await sleep(100);
     await check();
     if (errors.length && (!breaks || breaks.includes('while')) && first !== NO_WEBGL) throw new Error(`the console says: ${errors[0].slice(0, 300)}`);
     console.log(`held   ${name} (${((Date.now() - from) / 1000).toFixed(1)} s)`);
