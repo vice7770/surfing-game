@@ -3428,6 +3428,44 @@ describe('PhysicalMode', () => {
     expect(mode.homeView).toBe('side');
   });
 
+  it("stands at a lesson's rider from the first picture that shows them placed, and does not leap when the held sea goes on", async () => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
+    const { camera } = mode.camera, here = { x: mode.focus.x + 10, z: mode.focus.z + 20, heading: 0, speed: 0, phase: 'prone' as const };
+    const away = () => camera.position.distanceTo(mode.board.position), still = () => { mode.update(0); mode.update(0); };
+    // Pictures of the sea before anybody was placed, while the card holds it.
+    still();
+    const first = camera.position.clone();
+    mode.place(here, 'side');
+    still();
+    expect(camera.position.distanceTo(first)).toBe(0);
+    mode.advance(1);
+    still();
+    expect(mode.camera.view).toBe('side');
+    expect(away()).toBeLessThan(15);
+    const placed = camera.position.clone(), look = camera.getWorldDirection(new Vector3());
+    for (let step = 0; step < 6; step += 1) {
+      mode.advance(1);
+      mode.update(1 / 60);
+      expect(camera.position.distanceTo(placed)).toBeLessThan(0.5);
+      expect(camera.getWorldDirection(new Vector3()).angleTo(look)).toBeLessThan(0.05);
+    }
+    // The same start again in the view the player has taken meanwhile, unswung; and without a word of the view, as R does it, the camera travels.
+    mode.camera.setView('behind');
+    mode.place({ ...here, x: here.x - 20, z: here.z - 30 }, 'kept');
+    mode.advance(1);
+    mode.update(0);
+    expect(mode.camera.view).toBe('behind');
+    expect(away()).toBeLessThan(8);
+    mode.place(here);
+    mode.advance(1);
+    mode.update(1 / 60);
+    expect(away()).toBeGreaterThan(25);
+    mode.stop();
+    water.dispose();
+  });
+
   it('rides as the chosen surfer: the body loaded once, dressed, and the board in its design', () => {
     const mode = new PhysicalMode(new Scene());
     const load = vi.spyOn(mode.surfer, 'load').mockResolvedValue();

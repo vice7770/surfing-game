@@ -219,7 +219,7 @@ Known limits:
 
 ## The menus' films, pictures and type (the magazine look, 28 December 2026)
 
-- **Films and stills** in `public/films/`: filmed in the game itself on the M1 for the style's concept page (branch `claude/style`, `docs/style/films/README.md`, which also names what is to come). `canyon-midday`, `canyon-sunset`, `pool-midday` as film and still, `canyon-dawn` as a still, and `ride-strip-1` to `-6`. The stills were made smaller here (1600 by 900, webp), so that the first page stays as quick as it was. To add one: put `<name>.webp` (at most 80 KB) and `<name>.mp4` there and name it on `#frame` in `index.html`.
+- **Films and stills** in `public/films/`: filmed in the game itself on the M1 for the style's concept page (branch `claude/style`, `docs/style/films/README.md`, which also names what is to come). `canyon-midday`, `canyon-sunset`, `pool-midday` as film and still, `canyon-dawn` as a still, and `ride-strip-1` to `-6`. The stills were made smaller here (1600 by 900, webp), so that the first page stays as quick as it was. To add one: put `<name>.webp` (at most 78 KB) and `<name>.mp4` there and build again; `menuFilms.ts` has the names. `docs/style/films/README.md` says how they are made.
 - **Type** in `src/ui/magazine/fonts/`: [Barlow Condensed](https://github.com/jpt/barlow) Bold by The Barlow Project Authors and [Source Serif 4](https://github.com/adobe-fonts/source-serif) (regular and italic) by The Source Serif 4 Project Authors. Both are Latin subsets from Google Fonts under the [SIL Open Font License 1.1](https://openfontlicense.org/). The two licence texts lie beside the fonts.
 
 ## Libraries

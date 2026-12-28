@@ -21,7 +21,7 @@ In `claude/new-menus`, switched on by the word `menuLook=magazine` in the list `
 | The game's server sends its files packed, and only when they changed; a first visit loads 6.8 MB in place of 12.6 (one try) | `server/staticFiles.ts` |
 | This record: the guide, the kit, two rounds of concepts to click through | [README.md](README.md) |
 
-Not there yet: the pause, the words over the ride, Surf School with its lesson card, the Wave Lab ([the order for round 3](orders/round-3.md)). They keep the old look, whole, until they come; they are built on `claude/magazine-menus` and follow the same way. The films for the menus are [ordered](films/README.md) from the M4 Pro; until they come, three short ones from round 2 run.
+Not there yet: the pause, the words over the ride, Surf School with its lesson card, the Wave Lab ([the order for round 3](orders/round-3.md)). They keep the old look, whole, until they come; they are built on `claude/magazine-menus` and follow the same way. The six films for the menus come from the M4 Pro, by the owner's word; [this page](films/README.md) says how, step by step. Until they come, three short ones from round 2 run. The code is ready for them: the build names the films that are there.
 
 ## Questions kept for the owner, one at a time
 

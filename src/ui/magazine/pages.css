@@ -41,8 +41,15 @@
 .bl .bl-song { display: flex; align-items: center; justify-content: flex-end; gap: .7em; font-size: var(--bl-size-small); line-height: 1.2; }
 .bl .bl-song[hidden] { display: none; }
 .bl-song > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
-/* No room for a name: the record and "Next" are enough. */
-@container (max-width: 14em) { .bl-song > span { display: none; } }
+/* No room for a name: the record and "Next" are enough for the eye. A screen reader finds it here all the same. */
+@container (max-width: 14em) { .bl-song > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } }
+/* A new song's name, for a while in place of the film's caption: its row, its place and everything beside it stay as they are. */
+.bl-line > p { position: relative; }
+.bl-line [data-caption] { transition: opacity .3s; }
+.bl-line > p:has(.bl-now) > [data-caption] { opacity: 0; }
+.bl-now { position: absolute; top: 50%; left: 0; width: max-content; max-width: 100%; line-height: 1.2; text-wrap: balance; translate: 0 -50%; font-style: normal; animation: bl-now .3s; }
+.bl-now em { font-style: italic; }
+@keyframes bl-now { from { opacity: 0; } }
 @container (max-width: 7.8em) { .bl .bl-song { display: none; } }
 .bl-disc { flex: none; width: 1.9em; height: 1.9em; margin: -.4em 0; border-radius: 50%; background: radial-gradient(circle, var(--bl-paper) 0 7%, #e9603a 8% 34%, var(--bl-ink) 35% 47%, var(--bl-soft) 48% 49%, var(--bl-ink) 50% 60%, var(--bl-soft) 61% 62%, var(--bl-ink) 63% 69%, transparent 70%); animation: bl-turn 1.8s linear infinite; }
 @keyframes bl-turn { to { transform: rotate(1turn); } }
@@ -75,10 +82,6 @@
 .bl .bl-key { min-width: 3.7em; padding: .35em .5em; border: var(--bl-line) solid var(--bl-ink); font-size: var(--bl-size-small); line-height: 1.2; text-align: center; }
 .bl .bl-key:is(:focus, .is-focus) { background: var(--bl-mark); color: var(--bl-on-mark); }
 .bl .bl-key.is-capturing { background: var(--bl-press); color: var(--bl-on-press); }
-
-/* The strip in the light of the hour, until each hour has its own pictures. */
-.bl[data-paper='hour'][data-bl-light='dawn'] .bl-strip img { filter: saturate(.7) hue-rotate(8deg) brightness(.97); }
-.bl[data-paper='hour'][data-bl-light='sunset'] .bl-strip img { filter: sepia(.42) saturate(1.05) hue-rotate(-12deg) brightness(1.02); }
 
 /* ---- pages ---- */
 .bl-app .bl-view { display: flex; flex-direction: column; }

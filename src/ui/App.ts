@@ -111,12 +111,10 @@ export interface SchoolHost {
    * throws when the wave will not load. `freePractice` rides with the pocket reflex as its setting says; a lesson never does.
    */
   enter(start: LessonStart, camera: RideView, freePractice: boolean): Promise<boolean>;
-  /** The same wave again from `start`'s recording, the rider placed. */
-  restart(start: LessonStart): Promise<void>;
+  /** The same wave again from `start`'s recording, the rider placed; with a `view` the picture is cut to them in it ('kept': in the one it has). */
+  restart(start: LessonStart, view?: RideView | 'kept'): Promise<void>;
   /** Slow motion at 0.5× (a pause-menu toggle). */
   setSlowMotion(on: boolean): void;
-  /** The next lesson's view. */
-  setView(view: RideView): void;
   readonly slowMotion: boolean;
   /** This frame of the attempt, as the lesson's goal and flow read it; none without a rider. */
   frame(): FlowFrame | undefined;
@@ -336,7 +334,7 @@ export class App {
       root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
-      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: () => songLine(this.sound.music).root });
+      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: (begins) => songLine(this.sound.music, begins).root });
       // Another window may have changed the choice since the inline script read it.
       this.magazine.sea(this.surfChoice);
     }
@@ -1507,7 +1505,7 @@ export class App {
     if (!flow) return;
     this.lessonOverlay = undefined;
     if (flow.state !== 'attempt') {
-      if (!this.lessonFresh) await this.game.school.restart(this.lessonStart);
+      if (!this.lessonFresh) await this.game.school.restart(this.lessonStart, 'kept');
       flow.start();
     }
     this.lessonFresh = false;
@@ -1515,10 +1513,10 @@ export class App {
   }
 
   /** The same wave again, now: a miss's restart, R, or Restart. */
-  private async restartAttempt(): Promise<void> {
+  private async restartAttempt(view?: 'kept'): Promise<void> {
     const flow = this.lessonFlow;
     if (!flow) return;
-    await this.game.school.restart(this.lessonStart);
+    await this.game.school.restart(this.lessonStart, view);
     flow.start();
     this.lessonFresh = false;
   }
@@ -1536,7 +1534,7 @@ export class App {
 
   private async againLesson(): Promise<void> {
     this.lessonOverlay = undefined;
-    await this.restartAttempt();
+    await this.restartAttempt('kept');
     this.show();
   }
 
@@ -1545,8 +1543,7 @@ export class App {
     this.lessonStart = lesson.start;
     this.lessonFlow = new LessonFlow(lesson);
     this.lessonOverlay = 'card';
-    this.game.school.setView(lesson.view);
-    await this.game.school.restart(lesson.start);
+    await this.game.school.restart(lesson.start, lesson.view);
     this.lessonFresh = true;
     this.show();
   }

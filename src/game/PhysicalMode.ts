@@ -2366,6 +2366,9 @@ export function waveCaseBytes(): Promise<Uint8Array[] | undefined> {
 /** No front points: the swept barrel draws nothing. */
 const NO_FRONT = new Float32Array(0);
 
+/** A rider this near to where they were to be placed, m, is there: a snapshot shows them a few steps on at most, and at 10 m/s a step makes 0.17 m. */
+const PLACED_WITHIN = 2;
+
 export class PhysicalMode {
   readonly camera = new SpectatorCamera();
   readonly seabed = new SpotSeabed();
@@ -2886,6 +2889,7 @@ export class PhysicalMode {
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
     this.steadyFollow?.reset();
+    this.cut = undefined;
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
@@ -2975,12 +2979,34 @@ export class PhysicalMode {
     this.spawnAt = spawnAt;
   }
 
-  /** Put the rider here on the next advance (a lesson's start, spec L2); the waves carry on from wherever they are. */
   /** The other players' boards' sheets for the next batch (`setRemoteSheets`). */
   private boardSheets?: Float32Array;
 
-  place(placement: RiderPlacement): void {
+  /**
+   * Put the rider here on the next advance (a lesson's start, spec L2); the waves carry on from wherever they are. With `view` the picture is cut to the
+   * rider in that view ('kept': the one it has), once, by the first snapshot that has them here (`cutToPlaced`).
+   */
+  place(placement: RiderPlacement, view?: RideView | 'kept'): void {
     this.placePending = placement;
+    this.cut = view === undefined ? undefined : { placement, view };
+  }
+
+  /** The cut a placement asked for, until the rider is there. */
+  private cut?: { placement: RiderPlacement; view: RideView | 'kept' };
+
+  /**
+   * A lesson's start (spec L2): behind its card the sea stands, so a camera on its way from anywhere else would stand still too, and set off once the wave
+   * goes on. So it stands at the rider from the first picture that shows them, and the way there is no speed for it to lead by.
+   */
+  private cutToPlaced(pose: ArrayLike<number>): void {
+    if (!this.cut) return;
+    const { placement, view } = this.cut;
+    if (!(pose[7] > 0) || Math.hypot(pose[0] - placement.x, pose[2] - placement.z) > PLACED_WITHIN) return;
+    this.cut = undefined;
+    this.followedAt.seaTime = Number.NaN;
+    this.steadyFollow?.reset();
+    if (view === 'kept') this.camera.setView(this.camera.view);
+    else this.setRideView(view);
   }
 
   /** Request `steps` fixed physics steps, with the player's input and (online) other boards' pushes on the water. */
@@ -3051,6 +3077,7 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
+    this.cutToPlaced(pose);
     this.followMotion(host, time, fallen);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {

@@ -1,5 +1,7 @@
 import type { ScreenId } from '../ScreenStack';
 import type { SurfChoice } from '../SurfScreen';
+import { el } from '../dom';
+import { nameOf, type SongName } from '../songLine';
 import { t, type StringKey } from '../strings';
 import type { Direction } from '../spatialNav';
 import { FilmFrame } from './FilmFrame';
@@ -13,6 +15,9 @@ const SHEETS: ReadonlySet<ScreenId> = new Set(['pause', 'lesson', 'settings']);
 
 /** So long the picture takes back to its place, ms: a little more than the way itself in pages.css. */
 const LEAVE_MS = 240;
+
+/** So long a new song's name stands in place of the film's caption, ms. */
+const NAME_MS = 6000;
 
 /** Left alone this long on one of these, the page gives the film the whole window, ms. */
 const REST_MS = 20_000;
@@ -35,6 +40,9 @@ export class Magazine {
   private pointer?: { x: number; y: number };
   private share?: number;
   private song?: HTMLElement;
+  /** The song that has begun, until its name has been seen. */
+  private begun?: SongName;
+  private named?: { root: HTMLElement; ends: ReturnType<typeof setTimeout> };
   /** Since the last touch while the film runs, ms. */
   private quiet = 0;
   /** The paper beside the game is on its way out. */
@@ -47,8 +55,8 @@ export class Magazine {
     calm(): boolean;
     /** Puts the keyboard on the page's own first word. */
     focusDefault(): void;
-    /** The song that plays, while there is one: it goes along from page to page. */
-    song(): HTMLElement;
+    /** The song that plays, while there is one: it goes along from page to page. `begins` is told of every new one, and when the music stops. */
+    song(begins: (song?: SongName) => void): HTMLElement;
   }) {
     this.frame = new FilmFrame(document.getElementById('frame')!, () => this.calm);
     this.marked = ui.querySelector('.is-focus') ?? undefined;
@@ -204,6 +212,35 @@ export class Magazine {
     });
   }
 
+  private begins(song?: SongName): void {
+    this.begun = song;
+    this.unname();
+  }
+
+  /**
+   * A song has begun. Where its line has no room for the name, the name stands in place of the film's caption for a while, as a record player shows it, so that
+   * its maker is named. Only for the eye: a screen reader finds the name in the song's line, at any width.
+   */
+  private name(song: SongName): void {
+    const words = this.song?.querySelector<HTMLElement>('span'), caption = this.ui.querySelector<HTMLElement>('.bl-home [data-caption]');
+    if (words && words.offsetWidth > 1 && words.scrollWidth <= words.clientWidth) this.begun = undefined;
+    // On a page without the caption, and while the game's own line has its place, the name waits.
+    else if (caption?.getClientRects().length) {
+      const root = el('span', { class: 'bl-now', attrs: { 'aria-hidden': 'true' } }, ...nameOf(song)), at = caption.getBoundingClientRect(), record = this.song!.getBoundingClientRect();
+      // As far as the record, where that stands in the same row; a longer name takes a second line.
+      if (record.width && record.top < at.bottom && record.bottom > at.top) root.style.maxWidth = `${Math.floor(this.song!.firstElementChild!.getBoundingClientRect().left - at.left - 8)}px`;
+      this.begun = undefined;
+      this.named = { root, ends: setTimeout(() => this.unname(), NAME_MS) };
+      caption.after(root);
+    }
+  }
+
+  private unname(): void {
+    clearTimeout(this.named?.ends);
+    this.named?.root.remove();
+    this.named = undefined;
+  }
+
   /** The game's quiet line, on a page of the magazine or in its old place. */
   dress(line: HTMLElement, failed: boolean, own: boolean): void {
     line.className = own ? 'bl-loading' : 'game-line';
@@ -215,7 +252,7 @@ export class Magazine {
 
   /** A page has been put up, and the mark on it. */
   settled(): void {
-    if (this.stands) this.ui.querySelector('[data-song]')?.append(this.song ??= this.options.song());
+    if (this.stands) this.ui.querySelector('[data-song]')?.append(this.song ??= this.options.song((song) => this.begins(song)));
     this.waits = this.stands && this.ui.querySelector('[data-nav-default]:disabled') ? document.activeElement ?? undefined : undefined;
     this.mark();
   }
@@ -275,6 +312,7 @@ export class Magazine {
     }
     this.mark();
     this.rest(intervalMs);
+    if (this.begun && !this.resting) this.name(this.begun);
   }
 
   /** The one yellow mark stands where the keyboard is, also while the window has none: a browser shows no `:focus` then. */
