@@ -33,7 +33,7 @@ Read latest `origin/main`, not a local checkout that may lag; parallel sessions 
   - `src/scene/LipSheetMesh.ts` and `src/scene/water/richLip.ts` draw the sheet.
 - **Whitewater:** `src/wave/FoamField.ts`, `src/wave/AerationField.ts`, `src/wave/SprayCloud.ts` and `src/scene/foamPattern.ts`; sourced values in `docs/research/whitewater-sources.md`.
 - **Looks:** Classic and Rich water (`src/scene/water/`).
-- **Dev views:** `?inpage&waterSheet&spot=reef` (open tube) and `&whitewater`. Pass `&receiver=` to a port you own, never another session's.
+- **Dev views:** `?inpage&waterSheet` (the Canyon; `&spot=pool` is the Wave Pool) and `&whitewater`. Pass `&receiver=` to a port you own, never another session's.
 
 ## The owner's standing decisions
 
