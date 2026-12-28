@@ -3279,10 +3279,12 @@ export class PhysicalMode {
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     if (host.config.snapSplash === 'on' && this.splashOn && host.snapshot.splash) {
-      if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh()).mesh);
+      const water = this.rollerFront?.water;
+      if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh(water?.materialUniforms, water?.mesh.material)).group);
+      this.snapSheet!.sheet.share = this.splashSaid === 'less' ? SPLASH.less.share : 1;
       this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset, this.surfaceAt);
-      this.snapSheet!.mesh.visible &&= this.shown && this.sprayShown;
-    } else if (this.snapSheet) this.snapSheet.mesh.visible = false;
+      this.snapSheet!.group.visible = this.shown && this.sprayShown;
+    } else if (this.snapSheet) this.snapSheet.group.visible = false;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;
     this.surfer.group.visible = this.shown && riding;
@@ -3435,6 +3437,7 @@ export class PhysicalMode {
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
+    if (this.foamLive) this.snapSheet?.prepare(renderer, this.foamLive.pieces.asset);
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
   }
 
@@ -3635,7 +3638,7 @@ export class PhysicalMode {
     this.bubbles.mesh.visible = visible;
     this.spray.mesh.visible = visible && this.sprayShown;
     this.curtains.mesh.visible = visible && this.sprayShown;
-    if (this.snapSheet) this.snapSheet.mesh.visible &&= visible && this.sprayShown;
+    if (this.snapSheet) this.snapSheet.group.visible &&= visible && this.sprayShown;
     this.fan.group.visible = visible && this.sprayShown && this.host?.config.boardSpray === undefined;
   }
 

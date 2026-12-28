@@ -227,11 +227,11 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
   const own = (hull: HullSprayBuffers, newtons = 700) => thrown(hull, newtons).filter((s) => s.fan === 1);
   const speed = (s: { vx: number; vy: number; vz: number }) => Math.hypot(s.vx, s.vy, s.vz), kilos = (sheets: { flux: number }[]) => sheets.reduce((a, s) => a + s.flux, 0);
 
-  it('leaves up and toward where the bottom pushes the water, between the clips\' angles over the horizon', () => {
+  it('leaves toward where the bottom pushes the water, as steeply as the bottom stands', () => {
     // Its -x rail up, sliding toward -x: the bottom faces -x and pushes the water there.
     const [s, ...rest] = own(pressed({ roll: -40, go: [-4, -2, 0] })), over = Math.atan2(s.vy, Math.hypot(s.vx, s.vz)) / DEGREE;
     expect(rest.length).toBeLessThan(2); expect(s.vx).toBeLessThan(-1); expect(Math.abs(s.vz)).toBeLessThan(0.2 * Math.abs(s.vx));
-    expect(over).toBeGreaterThan(THROWN.between[0] - 1); expect(over).toBeLessThan(THROWN.between[1] + 1);
+    expect(over).toBeCloseTo(40, 0);
     // 1.1 times as fast as the bottom goes through the water.
     expect(speed(s)).toBeGreaterThan(4.4); expect(speed(s)).toBeLessThan(6.5);
   });
@@ -239,7 +239,7 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
     const [c, s] = [Math.cos(60 * DEGREE), Math.sin(60 * DEGREE)], turn = ([x, y, z]: V): V => [x, c * y - s * z, c * z + s * y], up = turn([0, 1, 0]);
     let seen = 0;
     for (const o of [{ trim: 30, go: [0, -2, 0] as V }, { trim: 30, go: [0, -1, 3] as V }, { trim: 20, roll: 30, go: [2, -2, 1] as V }, { roll: -35, go: [-3, -2, 0] as V }, { trim: -25, go: [0, -2, -2] as V }]) for (const q of own(pressed({ ...o, turn }))) {
-      seen += 1; expect(Math.asin((q.vx * up[0] + q.vy * up[1] + q.vz * up[2]) / speed(q)) / DEGREE).toBeGreaterThan(THROWN.off - 1); expect(q.vy).toBeGreaterThan(0);
+      seen += 1; expect(Math.asin(Math.min(1, (q.vx * up[0] + q.vy * up[1] + q.vz * up[2]) / speed(q))) / DEGREE).toBeGreaterThan(THROWN.off - 1); expect(q.vy).toBeGreaterThan(0);
     }
     expect(seen).toBeGreaterThan(4);
   });
@@ -255,7 +255,7 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
   });
   it('grows with how fast the board is swept round and how squarely it meets the water, and knows neither below', () => {
     const at = (sweep: number) => kilos(own(pressed({ roll: 35, go: [2, -1.5, 0], sweep })));
-    expect(at(THROWN.sweeps[0])).toBe(0); expect(at(50)).toBeGreaterThan(0); expect(at(70)).toBeGreaterThan(at(50)); expect(at(THROWN.sweeps[1])).toBeGreaterThan(at(70));
+    expect(at(THROWN.sweeps[0] - 0.1)).toBe(0); expect(at(30)).toBeGreaterThan(0); expect(at(45)).toBeGreaterThan(at(30)); expect(at(THROWN.sweeps[1])).toBeGreaterThan(at(45));
     // A fast rail turn meets the water at a few degrees: today's jet alone.
     expect(own(pressed({ roll: 35, go: [0.5, -0.8, 10], sweep: 120 }))).toEqual([]);
   });

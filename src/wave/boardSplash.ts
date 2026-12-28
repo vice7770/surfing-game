@@ -264,6 +264,12 @@ export function splashFeed(rows: ArrayLike<number>, o: number): number {
   return smooth(...band.speed, speed) * smooth(...band.tilt, tilt) * (1 - Math.exp(-thrown / speed / band.kilos));
 }
 
+/** Whether a turning board throws its wall of water in this step (its row at `o`): then nothing else flies beside it (`SnapSheet`). */
+export function splashIsWall(rows: ArrayLike<number>, o: number): boolean {
+  for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) if (rows[o + ROW.length + n * BOARD_SHEET_STRIDE + SHEET_AT.fan] >= 1) return true;
+  return false;
+}
+
 /**
  * The pieces born in one step of the ride (its row at `o`), into `out`; how many.
  * None under a lying surfer: that water stays the fan's few drops (`BoardFanMesh.bare`); of pieces, a paddling hand's was a soft grey puff.
