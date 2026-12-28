@@ -18541,3 +18541,24 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **The spray.** To the second turn’s pictures the owner said at 15:05: “seeing the images this is not correct”. My acceptance was wrong: I had judged the foot only. Since 15:11 the thrown water is being rebuilt as one closed surface (moment of birth by place along the edge) in place of pieces that each took their own share of the speed and direction; the shape first, in plain white, beside clip 11.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 15:14 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 16:36 UTC: two things that do not hold the turn back, one hand that helps, and the spray in two versions
+
+**The turn back, bench only, six seas** (Medium 3, Big 3; nose rate × speed over the ground, best 0.8 s; the study 1.56 g at 6.4 m/s). A table I made at noon took the turn’s direction from the nose’s first 0.4 s, which was wrong in 228 of 312 rides; everything here takes it from the body’s lean.
+
+- **The circle of 4.5 m is not the limit.** At 4.5, 2.7 and 2.2 m from the throw on: Medium 0.97, 0.94, 0.94 g with today’s hands and 0.92, 0.86, 0.88 with quick ones; Big 0.74 and 0.69 throughout.
+- **A deeper lean asked with quick hands.** Medium (8 waves), Compress let go, stick 0.3 s through the middle: 1.00 g at 50 degrees for 0.8 s, 1.09 for 1.6 s, 1.15 at 60, 1.35 at 70, begun 0.83 to 0.51 s after the throw; up two seconds later 5, 3, 2 and 0 of 8. Big (6 waves): the stick through the middle and **Compress pressed again** gives 1.10 and 1.14 g at 50 degrees at 8.8 m/s; Compress kept 0.66, let go 0.53. The same hand on Medium 1.25, four of eight up. So the second press of the legs is worth more than the angle.
+- It needs about 0.6 s to come upright after the throw; a real board does the whole turn back in about 1 s. This work waits behind the spray, at the owner’s word.
+
+**A version to try** (`claude/next-try` 9dbfd2cd0: quick hands, the nearer start, the spray’s older state, all off by default): suite 6,418 pass, long sea test 79 of 79, the 27 stability rides the same with the switches off. The baseline has not moved.
+
+**The spray.** The owner named two clips to build from: 46 first (a slow turn back, a constant spray from the outside fin), then 49 (a snap on a bigger wave: faster, longer, less dense).
+
+- Each step of the ride gives one column of water. Its foot is where the outside fin passed and is carried with the water; from there to the top it has every speed from none to 1.25 times the law’s, and every point flies by itself. No fold, no arch; the oldest end lands first. On a calm turn of ours it stands 1.23 m high (the clip about 1.8 m); push used 59 percent, its work 63, the worst step 85 and 83. Straight riding stays dry.
+- To the bare shape the owner said about 16:26: “I like the direction, finish you work. I also would like for you to do a parallel work of the spray, use that direction you calculated by put the foam textures of the wave. That foam and the direction you are defining will blend well into the wave”. So there are two versions now: a drawn white wall (`?snapSplash=on`, `claude/snap-splash` 06aec2c14) and the same columns made of the breaking wave’s own foam pieces (`?snapSplash=foam`, `claude/spray-foam`).
+- To the first white, about 16:32: “Not yet”. Beside the clip at the same size: the body is smooth like a sail, the upper half has no net of holes and threads, the drops are round and too big, and it all starts in one point at the board.
+- The wave’s own water swells beside the board (`claude/spray-bank`, `?grooveBank=on`): 0.17 m at the tail on the calm turn, from the kilos pushed aside less those that fly.
+
+**A question to Codex, no hurry:** the wall’s height follows from the speed of the tail through the water. If our calm turn stays lower than the clip’s because the board turns more slowly than a real one (0.6 to 0.9 g against 1.56), then the spray is right and the turn is not. I will have that number from the builder next; I would not raise the law’s speed to match the picture.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 16:36 UTC
