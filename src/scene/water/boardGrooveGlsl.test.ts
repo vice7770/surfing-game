@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { buildBoardShape } from '../../physics/boardShape';
-import { boardGrooveConfig, GROOVE_STRIDE } from '../../wave/boardGroove';
+import { boardGrooveConfig, GROOVE, GROOVE_STRIDE } from '../../wave/boardGroove';
 import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms, setGrooveFoam } from './boardGrooveGlsl';
@@ -519,5 +519,101 @@ describe('?grooveWall=broken: the groove\'s wall for a low camera', () => {
       return Math.sin(5 * (grooveWallUniforms.grooveWall.value.y - GROOVE_WALL.pace * age));
     };
     for (const later of [0.1, 0.37, 0.9]) expect(wave(1234.5 + later, 0.05 + later)).toBeCloseTo(wave(1234.5, 0.05), 6);
+  });
+});
+
+describe('?grooveFold=out: a groove whose path turns within its own width', () => {
+  afterEach(() => {
+    applyBoardGrooveConfig(undefined);
+    setGrooveFoam(false);
+  });
+  const deep = 0.22, way = 0.25;
+  /** The hull's two slices, then marks `way` m apart along a path of the given turns, degrees from mark to mark; those in `cut` don't run on. */
+  const drawn = (turns: number[], cut: number[] = []) => {
+    const packed = [[0, 1, 0, 1, deep, deep / 2, 0.5, 1, 0.04, 0.05, 1, -1], [0, 0, 0, 1, deep, deep / 2, 0.5, 1, 0.04, 0.05, 1, -1]];
+    let x = 0, z = 0, at = 0;
+    turns.forEach((turn, k) => {
+      const half = (turn * Math.PI) / 360;
+      at += half;
+      x -= way * Math.sin(at);
+      z -= way * Math.cos(at);
+      at += half;
+      packed.push([x, z, Math.sin(at), Math.cos(at), deep, deep / 2, cut.includes(k) ? -0.5 : 0.5, 1, 0.04, 0.05, 1, 0.03 * (k + 1)]);
+    });
+    const groove = new BoardGrooveView(buildBoardShape());
+    // Twice: its look hangs on the speed, which is there with the second picture.
+    for (const time of [5, 5]) groove.update(packed.flat(), packed.length, time, 0, { x: 0, z: 0 }, [0, 0.4, 1, 0, 0, 0, 1, 1]);
+    return { depth: Array.from({ length: groove.count }, (_, i) => groove.slices[i * GROOVE_STRIDE + 4]), hard: [...groove.hard.slice(0, groove.count)], all: [...groove.slices.slice(0, groove.count * GROOVE_STRIDE), ...groove.hard, ...groove.foam] };
+  };
+  const both = (turns: number[], cut?: number[]) => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    const today = drawn(turns, cut);
+    applyBoardGrooveConfig({ boardGroove: 'on', grooveFold: 'out' });
+    return { today, now: drawn(turns, cut) };
+  };
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveFold=out')).toEqual({ boardGroove: 'on', grooveFold: 'out' });
+    expect(boardGrooveConfig('canyon', '?grooveFold=out')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveFold=out')).toEqual({});
+  });
+
+  it('leaves a hard turn of 3 m to the last digit as it is', () => {
+    const { today, now } = both(Array.from({ length: 16 }, () => (way / 3) * (180 / Math.PI)));
+    expect(Math.max(...today.hard)).toBeGreaterThan(0.9);
+    expect(now.all).toEqual(today.all);
+  });
+
+  it('runs out toward a fold from both sides and is soft there, and leaves the rest and the hull\'s own part', () => {
+    const turns = Array.from({ length: 20 }, (_, k) => (k === 7 || k === 8 ? 50 : 3));
+    const { today, now } = both(turns);
+    const at = now.depth.indexOf(Math.min(...now.depth));
+    expect(at).toBeGreaterThanOrEqual(8);
+    expect(at).toBeLessThanOrEqual(10);
+    expect(now.depth[at]).toBeLessThan(0.01);
+    expect(now.hard[at]).toBeLessThan(0.05);
+    for (let i = 3; i < now.depth.length; i += 1) expect(Math.abs(now.depth[i] - now.depth[i - 1])).toBeLessThanOrEqual(GROOVE_LOOK.runOut * way * 1.02);
+    expect(now.depth.slice(0, 4)).toEqual(today.depth.slice(0, 4));
+    expect(now.depth.slice(-4)).toEqual(today.depth.slice(-4));
+  });
+
+  it('takes the groove away without a jump from picture to picture, while the board lays the fold', () => {
+    const views = [0, 1].map(() => new BoardGrooveView(buildBoardShape())), marks: number[][] = [];
+    const before = [new Map<string, number>(), new Map<string, number>()];
+    let x = 0, z = 0, at = 0, laid = 0, most = 0, least = deep;
+    for (let picture = 0; picture < 90; picture += 1) {
+      const time = picture / 60;
+      while (laid * GROOVE.every <= time) {
+        at += ((laid === 16 || laid === 17 ? 80 : 3) * Math.PI) / 180;
+        x += way * Math.sin(at); z += way * Math.cos(at);
+        marks.unshift([x, z, Math.sin(at), Math.cos(at), deep, deep / 2, laid === 17 ? -0.5 : 0.5, 1, 0.04, 0.05, 1, laid * GROOVE.every]);
+        laid += 1;
+      }
+      const lives = [1, 0].map((k) => [x + k * Math.sin(at), z + k * Math.cos(at), Math.sin(at), Math.cos(at), deep, deep / 2, 0.5, 1, 0.04, 0.05, 1, -1]);
+      const packed = [...lives, ...marks.map((mark) => [...mark.slice(0, 11), time - mark[11]])].slice(0, 30);
+      // How much each mark's depth changed since the picture before, today and with the fold.
+      const [today, now] = views.map((groove, k) => {
+        applyBoardGrooveConfig({ boardGroove: 'on', ...(k ? { grooveFold: 'out' as const } : {}) });
+        groove.update(packed.flat(), packed.length, time, 0, { x: 0, z: 0 }, [x, 0.4, z, 0, Math.sin(at / 2), 0, Math.cos(at / 2), 1]);
+        const depths = new Map<string, number>(), changes = new Map<string, number>();
+        for (let i = 2; i < groove.count; i += 1) {
+          const born = (time - groove.slices[i * GROOVE_STRIDE + 11]).toFixed(3), depth = groove.slices[i * GROOVE_STRIDE + 4];
+          depths.set(born, depth); changes.set(born, Math.abs(depth - (before[k].get(born) ?? depth)));
+          if (k && picture > 60) least = Math.min(least, depth);
+        }
+        before[k] = depths;
+        return changes;
+      });
+      for (const [born, change] of now) most = Math.max(most, change - today.get(born)!);
+    }
+    expect(least).toBeLessThan(0.01);
+    expect(most).toBeLessThan((deep / GROOVE_LOOK.folds / 60) * 1.5);
+  });
+
+  it('runs out before a cut as well as after it: today only the older side does', () => {
+    const { today, now } = both(Array.from({ length: 16 }, () => 3), [8]), at = today.depth.indexOf(0);
+    expect(today.depth[at - 1]).toBeCloseTo(deep, 5);
+    expect(now.depth[at - 1]).toBe(0);
+    expect(now.depth.slice(at)).toEqual(today.depth.slice(at));
   });
 });

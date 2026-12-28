@@ -161,6 +161,10 @@ the ripples and the darker water come with it. The wide water leaves out its own
 - *Nor do the small ripples run on through a fresh hollow* behind a board that does not turn hard: the hull has wiped them out. Over the whole width of a cut 1 to 5 cm deep or more they go down to a tenth, and they come back as the groove fades; beyond it the water is today's. Left on, a slow turn's hollow, 20 to 30 cm deep, bent them like uneven glass. A hard turn is drawn as before.
 - *Drawing only:* this and the mesh's rule change only what is drawn. `src/wave/boardGroove.ts`, which reads the hull, and everything the ride works with are untouched, so ride pairs made before them still count.
 - *Where a groove ends* because the board came up quickly, its depth runs out over about half a metre, and a hard turn's look goes over into the soft one along 1.2 m of the path, its foam along 0.35 m. The mean speed that look hangs on is eased over a quarter of a second. Before, both changed from one mark to the next, and the groove ended like a tube cut through.
+- *Where a groove folds* (`?grooveFold=out`, `BoardGrooveView.foldOut`, 28 December, off by default). The groove is drawn as a section along the board's path. That holds while the path turns wider than the groove is. In a snap the tail turns within the groove's own width: in `gturn` (sea 2, Big) its way goes round by about 90° within 1 m, 0.1 s after the highest nose, on the crest. There today's game draws a glassy triangle, square on its right side, from +0.2 to +0.5 s: the marks laid just before the link that `grooveFolds` cuts, still 22 cm deep (only the older side of a cut runs out today). Drawn without these marks' depth the triangle is gone.
+  - **The rule.** For each mark the bend of the path is read over the groove's half width to both sides. Where the path's radius is wider than the groove nothing changes; from there down to half of that radius the depth goes to nothing, and also at both sides of a cut link. Toward such a spot the groove runs out as at its other ends (0.5 m a metre), its hard look over 1.2 m. A mark takes 0.12 s at least to go over. The foam that lies in the groove stays.
+  - **Checked.** `gturn` at +0.1, +0.17, +0.23, +0.3, +0.4 and +0.5 s, near and from the game's camera: the triangle is gone. In `gturn`, `N-a3`, `stands` and `holds` no mark's depth changes more from one step to the next than in today's groove. Eight scripted rides on the test wave: in 596 pictures of a hard turn 2 change. After three of the eight turns it acts when the board has slowed to 5 to 6 m/s and its path folds.
+  - **What it doesn't cure.** Square white patches behind the board 0.1 to 0.2 s after the highest nose (the groove's white band on the wall), and the dark stripe down the wall in `holds` at +0.8 s. That stripe is no fold: it is the groove itself, only 2 to 10 cm deep there, its ripples wiped away and its side in shade. `?grooveWall=broken` does take the triangle away, near and from the game's camera, but with the whole groove around it (at +0.3 s in `gturn` its edge under the crest is gone too). The white patches stay with it. The stripe of `holds` goes for the low camera and stays from the game's.
 
 **From behind at 4 to 8 m:** straight behind the tail a smooth dark hollow about 0.4 m wide, a light edge on each side, a low hump 2 to 3 m back with some white on it, then lace. In a turn it bends with the path; the inner wall is steep and dark, and the outer edge carries the white wall.
 
@@ -517,6 +521,14 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 
 **The bound on the pressure (after gate 1, 28 December).** `eown` threw 27.4 kg before its turn, today's law 20.6. The 33 % came from one step, 0.68 s before the highest nose: one ninth of a patch stood nearly still over the water (0.4 cm/s square to the bottom), and its share of the push divided by that speed gave 363 kg/s. Water that comes at k W can't press harder than ½ ρ (k W)², so the push a spot works with ends there. With it `eown` throws 20.1 kg before its turn, and the other eight stored snaps change by 1 kg at most there. In the turn itself (0.15 s before the highest nose to 0.6 s after it) they lose 0 to 2 kg.
 
+**One patch that stands alone** (seen in the film of `stands`, one of the stored rides on Big 1's seventh wave, 0.33 to 0.25 s before the highest nose: closed white high on the wall, 1.5 m over the rest of the splash). It is thrown 0.78 to 0.70 s before the highest nose, in the five steps 91 to 95 of the ride: 0.06, 0.16, 0.16, 0.09 and 0.05 kg, 0.52 kg in all. Without the new sheets of steps 90 to 97 the patch is gone and the rest of the splash is as it was.
+
+- **Where and how.** The board still lies flat (its bottom 10 to 18° to the surface, rail 2 to 6°) and leans into the low turn. The water comes from the root line 0.5 to 0.8 m before the tail's end. That line stands nearly still over the water, 0.8 to 1.5 m/s, and the sheet leaves at 1.7 to 3.0 m/s along the surface. Upward it goes at 0.4 to 0.7 m/s while the water under it rises at 0.5 to 0.8. So it never flies: it lies on the wall, and the wall lifts it while the board runs on. That is why it comes alone.
+- **The pressure.** In the steps 91 and 92 half of its kilos stand at the bound ½ ρ (k W)², in step 93 a fifth, later none.
+- **The reading is partly not the hull's own movement.** The spots are told 0.5 to 0.6 m/s into the water, but the deepest place grows by only 0.1 m/s (6.5 to 7.1 cm from −0.80 to −0.75 s) and the wet places get fewer (28 to 25 of 48). It is the same kind of reading as in the stretches above.
+- **It is also outside the law's own range:** gravity is left out while the water runs up the bottom, which counts under about 2 m/s of W, and 94 to 100 % of these kilos come from such spots.
+- **Proposal, not built:** the limit the leading rail already has, for the root line too: only the share 1 − 2 g h / W² of the water leaves (h how deep the spot lies under the surface). It fits no number. In `stands` it takes the five steps from 0.52 to 0.29 kg, but also the turn at the top from 7.0 to 4.7 kg of new water (`holds` 3.5 to 2.6, `N-a3` 6.9 to 5.4, `gturn` 4.7 to 3.6), because there most kilos leave slowly too. So the patch would become thinner, not go, and the snap's splash would lose a quarter to a third. To decide first: which of the two readings of the water's speed is right.
+
 **The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps. The drawing's price is not measured.
 
 ### The angle in the picture
@@ -558,7 +570,7 @@ The splash of the hard turn has the owner's yes, so there today's law is the mea
 | Big, 60 rides | 9048 → 8802 (−3 %) | −4 % | −1 % | 32 | 1933 → 1905 (−1 %) | −5 % | 0 | **4 of 87** |
 | Medium, 50 rides | 9706 → 9328 (−4 %) | −7 % | −1 % | 30 | 1974 → 1904 (−4 %) | −7 % | 0 | 0 of 75 |
 
-**One part of the line is missed**, on Big: four stretches lose more than a quarter of the water over the surface.
+**The line is met for the sums and for every hard turn** (each number within 10 %, no hard turn loses more than a quarter), on Big and on Medium. **One part is missed**, on Big: four of 87 stretches outside the hard turns lose more than a quarter of the water over the surface. The orchestration accepted them as they stand (28 December).
 
 | Hand, wave | seconds of the sea | thrown, kg | over the water after 0.3 s, kg |
 | --- | --- | --- | --- |
@@ -568,8 +580,8 @@ The splash of the hard turn has the owner's yes, so there today's law is the mea
 | `pump`, 3 | 61.57 to 61.73 | 2.9 → 2.5 | 0.54 → 0.39 |
 
 - **What the hull does then.** In the two large ones the board runs at 6 to 7 m/s on a wave that carries it up, leaned 14 to 28°, in no turn of the time map. The law reads it as sinking into the water at 0.55 to 0.85 m/s, takes that share of the jet out of the planing part and gives it to the pressed front, which throws nothing at so small an angle. The hull's depth does not grow in that time. So it is no sinking.
-- **Why it reads so.** The water's speed told to the hull is 3.2 m/s square to the surface there; the surface itself moves at 2.5. Where the difference comes from is not found.
-- **Proposal, not built:** take the sinking from the growth of the depth, not from the two speeds. It would have to be judged on other waves than these.
+- **Open question.** The water's speed told to the hull is 3.2 m/s square to the surface there; the surface itself moves at 2.5. Where the difference comes from is not found.
+- To take the sinking from the growth of the depth and not from the two speeds was proposed and is not to be built now. It would have to be judged on other waves than these.
 
 ### What was measured with the law of 27 December
 
