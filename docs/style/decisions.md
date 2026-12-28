@@ -2,6 +2,15 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 28 December 2026, about 16:43 UTC: Multiplayer comes later
+
+> skip the multiplayer screens this will come later
+
+| What | State |
+|---|---|
+| Nobody works on Multiplayer's pages now: not the first page, not "Make a room", not the pause or the signs in a room. They keep the old look, whole | decided |
+| The first page and "Make a room" had just been built in the new look. They are parked on `claude/multiplayer-pages` (675e169e8), tried on the game's own server | waits for the owner's word |
+
 ## 28 December 2026, about 15:44 UTC: the six songs
 
 The coordinator had asked: "May I download these six songs from the makers' pages and put them in the menus? You can also name only the ones you like." The owner:
