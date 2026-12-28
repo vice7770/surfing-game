@@ -2,11 +2,14 @@
 
 **The state of 27 December.** The owner's word of that day: the snap must follow real physics, be explosive, and come from the player's back foot at the right moment at the top. The work goes on, on the bench only. The section on order 24 below stands as it was written on 26 December.
 
-## Order 32: what a player's hands get out of the surfer (28 December, running)
+## Order 32: what a player's hands get out of the surfer (28 December, 14:44 UTC: step 2 built and ridden, nothing runs)
 
-Step 1 is ridden; its table went to the coordinator for the gate on 28 December (12:46 UTC is the time of this note) and is in the README under the same name. **Nothing in the game's code has changed.** Step 2 waits for the answer: which of the three changes to build, whether the fall test may wait, and the gate by the hand's pace. Then: one switch, off by default, branch `claude/real-turns` from main 892260b2b, off the same to the last digit.
-Tools: `limits.ts` (rides), `limits.py` (one grid), `limits-merge.py` (the same hands over the waves), `limits-low.py` and `limits-back.py` (low turn and turn back; both need rides with ROWS=1), `limits.patch` (the bench's surfer).
-Open before building: a speed gate for the pace of the lean too, since from 10.5 m/s in the trough the feet reach the sole's edge.
+Step 1 (the table, the limits, the time limit of the deep lean) is in the README. Step 2 is the switch `?quickHands=on|late` on `claude/real-turns` (fe34ec760, from main 892260b2b, off by default, not in the game); what it does, its rides and both reports are in `docs/research/stability/real-turns/README.md` there.
+
+- **Settled there:** the deep lean holds 0.8 s (1.1 brings 0.03 g and sooner falls); the legs come up freely only with the stick out (with it in the middle R2 alone threw the surfer after 1.8 s).
+- **Open, for the coordinator:** whether the free legs end with the speed like the lean (in full up to 10 m/s, not at all from 11.5). Ridden on three Big seas, not built: the pull stays, 8 of 41 falls go away.
+- **Not reached:** the clips' pull (Medium 0.99 g, Big 0.83, the clips 1.26) and the turn back (no better than today, and more falls in it). A stick pushed in the first 0.8 s after the stand isn't counted as quick.
+- Tools of step 1: `limits.ts` (rides), `limits.py` (one grid), `limits-merge.py` (the same hands over the waves), `limits-low.py` and `limits-back.py` (low turn and turn back; both need rides with ROWS=1), `limits.patch` (the bench's surfer). Those of step 2 are on `claude/real-turns`.
 
 ## Order 26: what physics the snap follows (27 December, over)
 
