@@ -934,7 +934,7 @@ export class BoardBody implements BoardContactBody {
     const lanes = this.strips.length;
     const stations = this.strips[0].length;
     const spray = this.sprayState ??= createHullSprayBuffers(stations, lanes, this.stationLength);
-    const { width, across, along, point, depth, water, hull, sea, axisX, axisY, axisZ } = spray;
+    const { width, across, along, point, depth, water, hull, sea, normal, deep, axisX, axisY, axisZ } = spray;
     // What the water holds up, N (the step's mean pressure and buoyancy): the flat board's blister turns its momentum.
     spray.lift = Math.max(0, this.forces.pressure.y + this.forces.buoyancy.y);
     spray.wind = wind;
@@ -957,6 +957,11 @@ export class BoardBody implements BoardContactBody {
         point[o * 3 + 1] = this.point[k * 3 + 1];
         point[o * 3 + 2] = this.point[k * 3 + 2];
         depth[o] = sample.surfaceY - this.point[k * 3 + 1];
+        // Square to the surface: level water tells the depth straight up, the steep wall (it says what a thing weighs in it) that depth times its normal's rise (`SteepPatch.apply`).
+        deep[o] = sample.buoyancyNormal === undefined ? depth[o] * sample.normalY : depth[o] / Math.max(0.1, sample.normalY);
+        normal[o * 3] = sample.normalX;
+        normal[o * 3 + 1] = sample.normalY;
+        normal[o * 3 + 2] = sample.normalZ;
         water[o * 3] = sample.flowX;
         water[o * 3 + 1] = sample.flowY;
         water[o * 3 + 2] = sample.flowZ;

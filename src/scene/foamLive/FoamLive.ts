@@ -1,6 +1,6 @@
 import { SteepWall } from './foamSteep';
 import { SteepBreak } from './steepBreak';
-import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type Vector3, type WebGLRenderer } from 'three';
+import { DataTexture, FloatType, NearestFilter, RGBAFormat, type Object3D, type PerspectiveCamera, type Vector3, type WebGLRenderer } from 'three';
 import { BreakLine, type BreakingLine } from '../../wave/foamEngine/breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
@@ -14,6 +14,8 @@ import type { PiecesAsset } from './piecesAsset';
 import { SPLASH_AT, SPLASH_STRIDE } from '../../wave/boardSplash';
 import { BoardPieces } from './BoardPieces';
 import { FoamBoard } from './foamBoard';
+import { SnapFoam } from '../../wave/snapFoam';
+import { SnapFoamPieces } from './SnapFoamPieces';
 import { FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
 
 /** What the foam reads of the sea's snapshot. */
@@ -105,7 +107,7 @@ export class FoamLive {
   }
 
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
-  board?: { places: FoamBoard; pieces: BoardPieces };
+  board?: { places: FoamBoard; pieces: BoardPieces; wall?: SnapFoamPieces };
   /** Whether the splash's programs have been drawn once. */
   private boardReady = false;
   /** Whether the board throws pieces now (its row says so): turned off, those there are gone at once. */
@@ -117,10 +119,12 @@ export class FoamLive {
   /** The sea's time the drawn board stands at, s: the splash is drawn there (not a number: at its own last step). */
   drawnAt = Number.NaN;
 
-  /** The board throws its water as pieces from now on; its mesh is the caller's to show. */
-  takeBoard(): BoardPieces {
-    const places = new FoamBoard(this.motion, this.surface.height);
-    this.board = { places, pieces: new BoardPieces(this.pieces.asset, this.water.materialUniforms, places, this.water.mesh.material) };
+  /** The board throws its water as pieces from now on; its mesh is the caller's to show. `foam`: a turning board's wall as the wave's own foam (`?snapSplash=foam`), drawn with it, but never over the legs of the drawn surfer `body`. `film`: `FoamBoard.film`. */
+  takeBoard(foam = false, body?: Object3D, film = foam): BoardPieces {
+    const { pieces: { asset }, water: { materialUniforms, mesh: { material } } } = this, snap = foam ? new SnapFoam() : undefined;
+    const places = new FoamBoard(this.motion, this.surface.height, snap, film), pieces = new BoardPieces(asset, materialUniforms, places, material), wall = snap && new SnapFoamPieces(asset, materialUniforms, places, snap, material);
+    if (wall) { pieces.mesh.add(wall.mesh); wall.body = body; }
+    this.board = { places, pieces, wall };
     this.boardReady = false;
     return this.board.pieces;
   }
@@ -201,7 +205,9 @@ export class FoamLive {
       const prepare = !this.boardReady;
       if (prepare) this.board.places.prepare(renderer);
       this.boardReady = true;
-      this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z }, true, prepare);
+      const lag = Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time;
+      this.board.pieces.follow(lag, { x, y, z }, true, prepare);
+      this.board.wall?.follow(renderer, this.time, lag, prepare);
     } else this.board?.pieces.follow(0, STILL, false);
   }
 
@@ -215,6 +221,8 @@ export class FoamLive {
     if (this.board && this.boardThrows) {
       this.board.places.rehearse(renderer);
       this.board.pieces.takeSky();
+      // With the program that counts the wall's light, on nobody, or it was made in the middle of the first throw.
+      this.board.wall?.follow(renderer, 0, 0, true);
       this.boardReady = true;
     }
     this.forget();
@@ -319,6 +327,7 @@ export class FoamLive {
     this.motion.dispose();
     this.board?.places.dispose();
     this.board?.pieces.dispose();
+    this.board?.wall?.dispose();
     this.pieces.dispose();
     this.lanes?.dispose();
     this.front.dispose();
