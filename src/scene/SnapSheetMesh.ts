@@ -1,15 +1,27 @@
-import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, Vector2, Vector3, Vector4, type WebGLRenderer, ZeroFactor } from 'three';
+import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, type Texture, Vector2, Vector3, Vector4, type WebGLRenderer, ZeroFactor } from 'three';
 import { SNAP_SHEET, SnapSheet, type SnapColumn } from '../wave/snapSheet';
 import type { FoamSky } from './foamLive/FoamPieces';
-import { DROPS, SNAP_LOOK, snapProgram, WALL } from './snapWallGlsl';
+import { kindCells, PIECE_KIND, type PiecesAsset } from './foamLive/piecesAsset';
+import { bakeSnapSkin, row, type SnapSkin } from './snapSkin';
+import { DROPS, PUFFS, SNAP_LOOK, type SnapPart, snapProgram, WALL } from './snapWallGlsl';
 import { onHazeLandChange } from './water/hazeLand';
 
 /** The most columns drawn: a step's each, and one at the board as it is drawn now. */
 const COLUMNS = Math.ceil(SNAP_SHEET.keeps * 60) + 4, POINTS = SNAP_SHEET.points + 1, SHEETS = SNAP_SHEET.sheets;
 /** Every so many steps' water has a sheet across the wall as well, and the newest: seen from its end the wall is closed, too. */
 const ACROSS = 3, RIBS = Math.ceil(COLUMNS / ACROSS) + 1, PLACES = (SHEETS * COLUMNS + SHEETS * RIBS) * POINTS;
-/** Drops (P): so many for a kilo, at most so many a step; of them so many leave from the rim, the rest from where the old wall tears; radius, m, most of them small; how fast they spread, m/s; and how many there are at most. */
-const DROP = { kilo: 90, most: 170, rim: 0.75, radius: [0.0035, 0.019] as const, spread: 0.3, room: 14336 } as const;
+/**
+ * Splinters (P): so many for a kilo, at most so many a step; of them so many leave from the rim, the rest from where the old wall tears; half as thick, m, most of them the least; how fast they
+ * spread, m/s; they go in so many clusters a step, each so wide (share of the top's speed; m/s), and so many alone; and how many there are at most.
+ */
+const DROP = { kilo: 300, most: 520, rim: 0.78, radius: [0.0025, 0.008] as const, spread: 0.45, clusters: 5, close: [0.05, 0.22] as const, alone: 0.12, room: 40960 } as const;
+/**
+ * Lumps of the wave's own foam at the wall's outlines (P): so many for a kilo, at most so many a step; so many of them where it comes off the board, so many at its rim, the rest where it comes
+ * down to the water; half their side, m, and so many times that at the board; and how many there are at most.
+ */
+const PUFF = { kilo: 13, most: 24, board: 0.42, rim: 0.12, half: [0.04, 0.095] as const, burst: 1.45, room: 2048 } as const;
+/** So far the sheets bulge, m, in lumps so large, m. */
+const BULGE = { most: 0.055, wide: 0.21 } as const;
 /** The wall goes on so far under the water, m: the board's groove, which `sea` doesn't know, may lie under its foot. */
 const DEEP = 0.3;
 /** The wall's own metres along the flight are measured at this age, s. */
@@ -17,14 +29,22 @@ const DRAWN_OUT = 0.35;
 
 const material = () => new MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, side: DoubleSide, transparent: true, depthWrite: false,
   blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor });
-/** The same number for the same drop, 0 to 1. */
-const dice = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const NOISE = 64, dice = row(77), TABLE = Float32Array.from({ length: NOISE * NOISE }, () => 2 * dice() - 1);
+/** Smooth noise, -1 to 1. */
+const noise = (x: number, y: number) => {
+  const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), at = (m: number, n: number) => TABLE[((((n % NOISE) + NOISE) % NOISE) * NOISE) + (((m % NOISE) + NOISE) % NOISE)];
+  return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+};
+/** Things that fly by themselves: their numbers, which comes next, and until when any fly, s. */
+interface Flying { data: Record<string, Float32Array>; mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>; room: number; next: number; until: number }
+const NEVER = Number.NEGATIVE_INFINITY;
 
-/** The wall of water of a turn (`SnapSheet`), laid anew each picture, and the drops that part from it (`snapWallGlsl.ts`: their look). */
+/** The wall of water of a turn (`SnapSheet`), laid anew each picture, the lumps of foam at its outlines and the splinters that part from it (`snapWallGlsl.ts`: their look). Not seen before `prepare` has made its skin. */
 export class SnapSheetMesh {
   readonly group = new Group();
   readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
   readonly drops: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
+  puffs?: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   readonly sheet = new SnapSheet();
   private readonly positions = new Float32Array(PLACES * 3);
   private readonly normals = new Float32Array(PLACES * 3);
@@ -43,14 +63,14 @@ export class SnapSheetMesh {
   private readonly stands = new Uint8Array(COLUMNS);
   private readonly shares = new Float32Array(COLUMNS);
   private readonly inputs = { snapNow: { value: 0 }, snapWind: { value: new Vector2() }, snapDrag: { value: SNAP_SHEET.drag }, snapScreen: { value: new Vector4(0, 0, 1280, 720) } };
-  private readonly dropData = { dropAt: new Float32Array(DROP.room * 4), dropOver: new Float32Array(DROP.room * 4), dropWater: new Float32Array(DROP.room * 4), dropOwn: new Float32Array(DROP.room * 3) };
-  /** Which drop comes next, the last water that has given its drops, and until when any fly, s. */
-  private next = 0;
-  private given = Number.NEGATIVE_INFINITY;
-  private until = Number.NEGATIVE_INFINITY;
+  private readonly skins: Record<string, { value: Texture | null }> = { snapSkinA: { value: null }, snapSkinB: { value: null }, snapNet: { value: null }, snapPiecesA: { value: null }, snapPiecesB: { value: null } };
+  private skin?: SnapSkin;
+  private readonly flying: { drops: Flying; puffs?: Flying };
+  /** The last water that has given its splinters and its lumps, s. */
+  private given = NEVER;
 
   /** `water`: the water's own uniforms (its sun, its foam's colour); `sky`: its material, whose sky lights the wall. */
-  constructor(water: Record<string, { value: unknown }> = {}, private readonly sky?: FoamSky) {
+  constructor(private readonly water: Record<string, { value: unknown }> = {}, private readonly sky?: FoamSky) {
     const geometry = new BufferGeometry(), dynamic = (array: Float32Array, size: number) => new BufferAttribute(array, size).setUsage(DynamicDrawUsage);
     geometry.setAttribute('position', dynamic(this.positions, 3));
     geometry.setAttribute('normal', dynamic(this.normals, 3));
@@ -58,33 +78,57 @@ export class SnapSheetMesh {
     geometry.setAttribute('snapFilm', dynamic(this.films, 4));
     geometry.setIndex(new BufferAttribute(this.indices, 1).setUsage(DynamicDrawUsage));
     geometry.setDrawRange(0, 0);
-    this.mesh = new Mesh(geometry, snapProgram(material(), 'wall', WALL, water));
+    this.mesh = new Mesh(geometry, snapProgram(material(), 'wall', WALL, { ...water, ...this.skins }));
     this.mesh.onBeforeRender = (_renderer, _scene, camera) => { this.eye.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(this.ahead); };
-    const quads = new InstancedBufferGeometry();
+    this.show(this.mesh);
+    this.flying = { drops: this.flies('drops', DROPS, 'drop', [4, 4, 4, 3], DROP.room) };
+    this.drops = this.flying.drops.mesh;
+  }
+
+  /** Quads that fly by themselves: `name`At, `name`Over, `name`Water, `name`Own. */
+  private flies(kind: string, part: SnapPart, name: string, sizes: readonly number[], room: number): Flying {
+    const quads = new InstancedBufferGeometry(), data = Object.fromEntries(['At', 'Over', 'Water', 'Own', 'Faces'].slice(0, sizes.length).map((what, n) => [name + what, new Float32Array(room * sizes[n])]));
     quads.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
     quads.setIndex([0, 1, 2, 0, 2, 3]);
-    for (const [name, array] of Object.entries(this.dropData)) quads.setAttribute(name, new InstancedBufferAttribute(array, name === 'dropOwn' ? 3 : 4).setUsage(DynamicDrawUsage));
+    for (const [n, [key, array]] of Object.entries(data).entries()) quads.setAttribute(key, new InstancedBufferAttribute(array, sizes[n]).setUsage(DynamicDrawUsage));
     quads.instanceCount = 0;
-    this.drops = new Mesh(quads, snapProgram(material(), 'drops', DROPS, { ...water, ...this.inputs }));
-    this.drops.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(this.inputs.snapScreen.value); };
-    for (const mesh of [this.mesh, this.drops]) {
-      mesh.frustumCulled = false;
-      // After the water, which covers what is under it, as the board's pieces are (`BoardPieces`).
-      mesh.renderOrder = 0.5;
-      onHazeLandChange(() => { mesh.material.needsUpdate = true; });
-      this.group.add(mesh);
-    }
+    const mesh = new Mesh(quads, snapProgram(material(), kind, part, { ...this.water, ...this.skins, ...this.inputs }));
+    mesh.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(this.inputs.snapScreen.value); };
+    this.show(mesh);
+    return { data, mesh, room, next: 0, until: NEVER };
+  }
+
+  private show(mesh: Mesh<BufferGeometry, MeshStandardMaterial>): void {
+    mesh.frustumCulled = false;
+    // After the water, which covers what is under it, as the board's pieces are (`BoardPieces`).
+    mesh.renderOrder = 0.5 + 0.001 * this.group.children.length;
+    onHazeLandChange(() => { mesh.material.needsUpdate = true; });
+    this.group.add(mesh);
+  }
+
+  /** Before the first picture: the skin, from the pieces the wave's foam is drawn with. */
+  prepare(renderer: WebGLRenderer, asset: PiecesAsset): void {
+    if (this.skin) return;
+    this.skin = bakeSnapSkin(renderer, asset);
+    const { skins } = this, clump = kindCells(asset.info, PIECE_KIND.clump);
+    skins.snapSkinA.value = this.skin.a; skins.snapSkinB.value = this.skin.b; skins.snapNet.value = this.skin.net; skins.snapPiecesA.value = asset.a; skins.snapPiecesB.value = asset.b;
+    this.flying.puffs = this.flies('puffs', PUFFS(asset.info.cells, clump.count, clump.ages), 'puff', [4, 4, 4, 4, 3], PUFF.room);
+    this.puffs = this.flying.puffs.mesh;
   }
 
   /** `rows`, `count`: the splash's steps (`BoardSplash.pack`); `now`: the sea's time; `offset`: the drawn board over the snapshot's, m; `sea`: the water's height, m; the wind, m/s. */
   update(now: number, rows: ArrayLike<number>, count: number, offset: Readonly<Vector3>, sea: (x: number, z: number) => number, windX = 0, windZ = 0): void {
     const { sheet, positions, places, films, strips, stands, shares, mesh: { geometry } } = this;
     sheet.push(rows, count);
-    this.throwDrops();
+    this.throwPieces();
     this.inputs.snapNow.value = now;
     this.inputs.snapWind.value.set(windX, windZ);
-    this.drops.visible = now < this.until;
-    if (now < this.given - 1) { this.until = this.given = Number.NEGATIVE_INFINITY; this.dropData.dropWater.fill(0); this.drops.visible = false; }
+    const { flying: { drops, puffs } } = this;
+    for (const of of [drops, puffs]) if (of) {
+      if (now < this.given - 1) { of.until = NEVER; of.data[of === drops ? 'dropWater' : 'puffWater'].fill(0); }
+      of.mesh.visible = now < of.until;
+    }
+    if (now < this.given - 1) this.given = NEVER;
     const drawn: SnapColumn[] = sheet.columns.slice(-(COLUMNS - 1)), newest = drawn[drawn.length - 1];
     // The fin as it is drawn now, while water still leaves it.
     const head = newest && newest.pace > 0;
@@ -99,15 +143,13 @@ export class SnapSheetMesh {
         const column = drawn[c], from = (first + c) * POINTS * 3, { at, over } = column.sheets[sheetNo], fast = Math.hypot(over[0], over[1], over[2]);
         let lowest = 0;
         if (head && c === n - 1) {
-          for (let j = 0; j < POINTS; j += 1) for (let k = 0; k < 3; k += 1) positions[from + j * 3 + k] = at[k] + offset.getComponent(k) - (k === 1 && j === 0 ? DEEP : 0);
+          for (let j = 0; j < POINTS; j += 1) for (let k = 0; k < 3; k += 1) positions[from + j * 3 + k] = at[k] + offset.getComponent(k);
           stands[c] = 1;
         } else {
           lowest = SnapSheet.lowest(column, sheetNo, now, sea, windX, windZ);
           stands[c] = lowest < 0 ? 0 : 1;
           if (lowest >= 0) {
             for (let j = 0; j < POINTS; j += 1) SnapSheet.place(column, sheetNo, lowest + ((1 - lowest) * j) / SNAP_SHEET.points, now, positions, from + j * 3, windX, windZ);
-            // Where the water falls away under it, the foot goes down with it.
-            positions[from + 1] = Math.min(positions[from + 1], sea(positions[from], positions[from + 2]) - DEEP);
           } else lowest = 1;
         }
         shares[c] = lowest;
@@ -116,6 +158,12 @@ export class SnapSheetMesh {
           const share = lowest + ((1 - lowest) * j) / SNAP_SHEET.points, o = (first + c) * POINTS + j;
           // Each sheet has its own streaks and holes, each wall too.
           places[o * 4] = lies + 31.3 * (column.strip % 7); places[o * 4 + 1] = share * fast * DRAWN_OUT; places[o * 4 + 2] = Math.max(0, now - column.born); places[o * 4 + 3] = share;
+          if (j > 0) {
+            // It bulges across its flight, on the spot of its own water: outward where it comes off the board, and more the farther it has gone.
+            const gone = Math.min(share * fast * places[o * 4 + 2], 0.35), level = Math.hypot(over[0], over[2]) / Math.max(1e-6, fast), rise = over[1] / Math.max(1e-6, fast), side = noise(places[o * 4] / BULGE.wide + 17 * sheetNo, places[o * 4 + 1] / BULGE.wide);
+            const far = BULGE.most * (side * Math.min(1, gone / 0.2) + 0.5 * (sheetNo - (SHEETS - 1) / 2) * Math.min(1, gone / 0.12) * (1 - gone / 0.35)), flat = Math.max(1e-6, Math.hypot(over[0], over[2]));
+            positions[o * 3] += (far * rise * over[0]) / flat; positions[o * 3 + 1] -= far * level; positions[o * 3 + 2] += (far * rise * over[2]) / flat;
+          }
           films[o * 4 + 1] = j / SNAP_SHEET.points; films[o * 4 + 2] = head && column.strip === newest.strip ? lies - this.begins(drawn, c) : ends; films[o * 4 + 3] = sheetNo;
         }
         if (c === 0 || !stands[c] || !stands[c - 1] || column.strip !== drawn[c - 1].strip) continue;
@@ -123,10 +171,17 @@ export class SnapSheetMesh {
         i += 1;
       }
     }
-    this.mesh.visible = i > 0;
+    this.mesh.visible = i > 0 && this.skin !== undefined;
     this.takeSky();
     if (!i) return;
     this.light(SHEETS * n, i, drawn);
+    // Where the water falls away under it, the foot goes down with it; its light is the wall's over it.
+    for (let o = 0; o < SHEETS * n * POINTS; o += POINTS) if (stands[(o / POINTS) % n]) {
+      const down = positions[o * 3 + 1] - Math.min(positions[o * 3 + 1], sea(positions[o * 3], positions[o * 3 + 2])) + DEEP;
+      positions[o * 3 + 1] -= down; places[o * 4 + 1] -= Math.min(4, (down * DRAWN_OUT) / Math.max(0.05, places[o * 4 + 2]));
+      for (let k = 0; k < 3; k += 1) this.normals[o * 3 + k] = this.normals[(o + 1) * 3 + k];
+      films[o * 4] = films[(o + 1) * 4];
+    }
     this.order(this.across(n, i, drawn));
     for (const name of ['position', 'normal', 'snapAt', 'snapFilm']) (geometry.getAttribute(name) as BufferAttribute).needsUpdate = true;
     geometry.index!.needsUpdate = true;
@@ -136,33 +191,69 @@ export class SnapSheetMesh {
   private begins(drawn: readonly SnapColumn[], c: number): number { let k = c; while (k > 0 && drawn[k - 1].strip === drawn[c].strip) k -= 1; return drawn[k].run; }
   private finishes(drawn: readonly SnapColumn[], c: number): number { let k = c; while (k < drawn.length - 1 && drawn[k + 1].strip === drawn[c].strip) k += 1; return drawn[k].run; }
 
-  /** New water gives its drops: at the rim as soon as the film there tears, from the rest of the wall when that is old. */
-  private throwDrops(): void {
-    const { sheet: { columns }, dropData: d, drops: { geometry } } = this;
+  /** New water gives its splinters, at the rim as soon as the wall stands there and from the rest of it when that is old, and its lumps. */
+  private throwPieces(): void {
+    const { sheet: { columns }, flying: { drops, puffs } } = this;
     let k = columns.length;
     while (k > 0 && columns[k - 1].born > this.given) k -= 1;
     if (k === columns.length) return;
-    const start = this.next;
-    let made = 0;
+    let [made, lumps] = [0, 0];
     for (; k < columns.length; k += 1) {
-      const column = columns[k], count = Math.min(DROP.most, Math.round(column.kilos * DROP.kilo * 2));
+      const column = columns[k], random = row(Math.round(column.born * 6000) + 1), whole = (x: number) => Math.floor(x + random()), any = (a: number, b: number) => a + (b - a) * random(), round = () => random() + random() - 1;
       this.given = column.born;
+      const clusters = Array.from({ length: DROP.clusters }, () => { const rim = random() < DROP.rim; return { rim, share: rim ? 0.76 + 0.27 * random() ** 0.7 : any(0.15, 0.85), sheet: rim ? 1 + Math.floor(3 * random()) : Math.floor(SHEETS * random()), own: [round(), round(), round()].map((v) => v * DROP.spread), late: random() }; });
+      const count = Math.min(DROP.most, whole(column.kilos * DROP.kilo)), tears = Math.min(0.6, column.film / SNAP_LOOK.whole[1]);
       for (let m = 0; m < count; m += 1) {
-        const n = this.next, own = (q: number) => dice(column.born * 61.7 + m * 7.31 + q * 3.77), { at, over } = column.sheets[Math.floor(own(1) * SHEETS) % SHEETS], rim = own(2) < DROP.rim;
-        const share = rim ? 0.74 + 0.31 * own(3) ** 0.7 : 0.15 + 0.75 * own(3), tears = Math.min(0.6, column.film / SNAP_LOOK.whole[1]);
-        const leaves = rim ? tears * (0.45 + 1.1 * own(4)) * (1 + 4 * Math.max(0, 0.95 - share)) : SNAP_LOOK.foot[0] + SNAP_LOOK.foot[1] * share + 0.25 * own(4);
-        for (let q = 0; q < 3; q += 1) { d.dropAt[n * 4 + q] = at[q]; d.dropOver[n * 4 + q] = over[q] * share; d.dropWater[n * 4 + q] = column.water[q]; d.dropOwn[n * 3 + q] = DROP.spread * (own(5 + q) + own(8 + q) - 1); }
-        d.dropAt[n * 4 + 3] = column.born; d.dropOver[n * 4 + 3] = leaves; d.dropWater[n * 4 + 3] = DROP.radius[0] + (DROP.radius[1] - DROP.radius[0]) * own(11) ** 5;
-        this.next = (n + 1) % DROP.room; made += 1;
+        const alone = random() < DROP.alone, of = clusters[Math.floor(random() * DROP.clusters)], share = alone ? any(0.6, 1.08) : of.share + DROP.close[0] * round(), stood = (column.pace < 1 ? 0.04 : 0.17) + 0.12 * of.late + 0.05 * random();
+        // Not before the wall stands there: a young wall's edge down to the board has none of its own, only a wall that begins has them at once.
+        const leaves = of.rim || alone ? Math.max(stood, tears * (0.45 + 1.1 * of.late) * (1 + 4 * Math.max(0, 0.95 - share))) : SNAP_LOOK.foot[0] + SNAP_LOOK.foot[1] * share + 0.25 * of.late;
+        this.give(drops, 'drop', column, alone ? Math.floor(SHEETS * random()) : of.sheet, share, 0, leaves, DROP.radius[0] + (DROP.radius[1] - DROP.radius[0]) * random() ** 3.5, of.own.map((v) => (alone ? DROP.spread : DROP.close[1]) * round() + (alone ? 0 : v)));
+        made += 1;
       }
-      this.until = column.born + 2.2;
+      drops.until = column.born + 2.2;
+      if (!puffs) continue;
+      const faces = this.faces(column, columns[k - 1]);
+      for (let m = Math.min(PUFF.most, whole(column.kilos * PUFF.kilo)); m > 0; m -= 1) {
+        const kind = random(), board = kind < PUFF.board, rim = !board && kind < PUFF.board + PUFF.rim, sheet = Math.floor(SHEETS * random()), share = board ? 0.03 + 0.45 * random() ** 1.6 : rim ? any(0.8, 0.98) : any(0.25, 0.85);
+        // What comes down to the water is seen only there.
+        const falls = Math.min(0.85, (1.9 * column.sheets[sheet].over[1] * share) / 9.81), begins = board ? 0 : rim ? any(0.03, 0.12) : Math.max(0, falls - 0.16), lasts = board ? any(0.16, 0.4) : rim ? any(0.2, 0.36) : falls + 0.1;
+        const n = puffs.next * 3;
+        for (let q = 0; q < 3; q += 1) puffs.data.puffFaces[n + q] = faces[q];
+        this.give(puffs, 'puff', column, sheet, share, any(-0.5, 0.5), lasts, any(...PUFF.half) * (board ? PUFF.burst : 1), [round() * 0.35, round() * 0.25, round() * 0.35, Math.floor(begins * 100) + 0.001 + 0.998 * random()]);
+        lumps += 1;
+      }
+      puffs.until = column.born + 1;
     }
+    this.sent(drops, made);
+    if (puffs) this.sent(puffs, lumps);
+  }
+
+  /** Which way the wall faces there: across its flight and across the way from the column before, as wide as it is when it has stood a while. */
+  private faces(column: SnapColumn, before?: SnapColumn): number[] {
+    const { at, over } = column.sheets[SHEETS >> 1], was = before?.strip === column.strip ? before.sheets[SHEETS >> 1] : undefined, dt = before ? column.born - before.born : 0;
+    const way = was ? at.map((v, q) => v - was.at[q] - before!.water[q] * dt + 0.3 * (over[q] - was.over[q])) : [-over[2], 0, over[0]], n = [over[1] * way[2] - over[2] * way[1], over[2] * way[0] - over[0] * way[2], over[0] * way[1] - over[1] * way[0]], long = Math.hypot(...n);
+    return long > 1e-9 ? n.map((v) => v / long) : [0, 1, 0];
+  }
+
+  /** One more that flies: from the sheet's foot (`along` of the way to the next sheet's) with this share of its speed. */
+  private give(of: Flying, name: string, column: SnapColumn, sheet: number, share: number, along: number, w: number, size: number, own: readonly number[]): void {
+    const { data, next: n } = of, { at, over } = column.sheets[sheet], other = column.sheets[Math.min(SHEETS - 1, Math.max(0, sheet + Math.sign(along)))].at, part = Math.abs(along), wide = own.length;
+    const [a, o, w_, own_] = [data[`${name}At`], data[`${name}Over`], data[`${name}Water`], data[`${name}Own`]];
+    for (let q = 0; q < 3; q += 1) { a[n * 4 + q] = at[q] * (1 - part) + other[q] * part; o[n * 4 + q] = over[q] * share; w_[n * 4 + q] = column.water[q]; }
+    a[n * 4 + 3] = column.born; o[n * 4 + 3] = w; w_[n * 4 + 3] = size;
+    for (let q = 0; q < wide; q += 1) own_[n * wide + q] = own[q];
+    of.next = (n + 1) % of.room;
+  }
+
+  /** The last `made` go to the card. */
+  private sent(of: Flying, made: number): void {
     if (!made) return;
-    geometry.instanceCount = Math.min(DROP.room, Math.max(geometry.instanceCount, start + made));
-    for (const name of Object.keys(d)) {
+    const { mesh: { geometry }, room } = of, start = (((of.next - made) % room) + room) % room;
+    geometry.instanceCount = Math.min(room, Math.max(geometry.instanceCount, start + made));
+    for (const name of Object.keys(of.data)) {
       const attribute = geometry.getAttribute(name) as InstancedBufferAttribute, size = attribute.itemSize;
-      attribute.addUpdateRange(start * size, Math.min(made, DROP.room - start) * size);
-      if (start + made > DROP.room) attribute.addUpdateRange(0, (start + made - DROP.room) * size);
+      attribute.addUpdateRange(start * size, Math.min(made, room - start) * size);
+      if (start + made > room) attribute.addUpdateRange(0, (start + made - room) * size);
       attribute.needsUpdate = true;
     }
   }
@@ -236,8 +327,8 @@ export class SnapSheetMesh {
   private takeSky(): void {
     const { sky } = this;
     if (!sky) return;
-    for (const { material: m } of [this.mesh, this.drops]) { m.envMap = sky.envMap; m.envMapIntensity = sky.envMapIntensity; m.envMapRotation.copy(sky.envMapRotation); }
+    for (const { material: m } of this.group.children as Mesh<BufferGeometry, MeshStandardMaterial>[]) { m.envMap = sky.envMap; m.envMapIntensity = sky.envMapIntensity; m.envMapRotation.copy(sky.envMapRotation); }
   }
 
-  dispose(): void { for (const { geometry, material: m } of [this.mesh, this.drops]) { geometry.dispose(); m.dispose(); } }
+  dispose(): void { this.skin?.dispose(); for (const { geometry, material: m } of this.group.children as Mesh<BufferGeometry, MeshStandardMaterial>[]) { geometry.dispose(); m.dispose(); } }
 }

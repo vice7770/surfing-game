@@ -21,6 +21,7 @@ const where = (sheet: SnapSheet, n: number, speed: number, now: number) => { con
 describe('the wall of water of a sharp turn (snap-splash)', () => {
   it('has one column a step, its foot at the outside fin and its top at the speed of all the water together', () => {
     const sheet = new SnapSheet();
+    sheet.push(step(1 - DT, -0.08, 0), 1);
     for (let n = 0; n < 20; n += 1) sheet.push(step(1 + n * DT, n * 0.08, 100), 1);
     const now = 1 + 19 * DT;
     expect(sheet.columns).toHaveLength(20);
@@ -29,10 +30,13 @@ describe('the wall of water of a sharp turn (snap-splash)', () => {
     expect(over[0]).toBeCloseTo(1.5 * SNAP_SHEET.top, 6);
     expect(over[1]).toBeCloseTo(5 * SNAP_SHEET.top, 6);
     expect(where(sheet, 19, 1, now)[2]).toBeCloseTo(19 * 0.08 + SNAP_SHEET.fin, 5);
-    // 6.25 m/s upward for 19 steps, a little less with the air.
-    const top = where(sheet, 0, 1, now)[1];
-    expect(top).toBeLessThan(6.25 * 19 * DT - 0.5 * 9.81 * (19 * DT) ** 2);
-    expect(top).toBeGreaterThan(1.2);
+    // It begins low; from `grows` on the water has all of its speed: 6.25 m/s upward for 9 steps, a little less with the air.
+    const low = Math.hypot(...sheet.columns[0].sheets[MIDDLE].over), all = Math.hypot(...over), full = Math.ceil(SNAP_SHEET.grows / DT);
+    expect(low).toBeCloseTo((all * DT) / SNAP_SHEET.grows, 6);
+    expect(full).toBeLessThan(11);
+    const top = where(sheet, 10, 1, now)[1];
+    expect(top).toBeLessThan(6.25 * 9 * DT - 0.5 * 9.81 * (9 * DT) ** 2);
+    expect(top).toBeGreaterThan(0.75);
     // The sheets beside the middle one: their feet along the edge, the outer one flatter.
     const [inner, middle, outer] = sheet.columns[19].sheets.slice(MIDDLE - 1);
     expect(outer.at[2] - inner.at[2]).toBeCloseTo(2 * SNAP_SHEET.along, 6);
@@ -44,7 +48,13 @@ describe('the wall of water of a sharp turn (snap-splash)', () => {
     expect(fast(outer)).toBeLessThan(fast(middle));
     expect(fast(sheet.columns[19].sheets[0])).toBeLessThan(fast(inner));
     // The kilos are all of the step's.
-    expect(sheet.columns.reduce((sum, column) => sum + column.kilos, 0)).toBeCloseTo(100 * 19 * DT + 100 * 0.1, 4);
+    expect(sheet.columns.reduce((sum, column) => sum + column.kilos, 0)).toBeCloseTo(100 * 20 * DT, 4);
+  });
+
+  it('has less water and stands lower at the row "Splash: Less"', () => {
+    const [full, less] = [1, 0.5].map((share) => { const sheet = new SnapSheet(); sheet.share = share; for (let n = 0; n < 20; n += 1) sheet.push(step(1 + n * DT, n * 0.08, 100), 1); return sheet.columns[19]; });
+    expect(less.kilos).toBeCloseTo(full.kilos / 2, 6);
+    expect(less.sheets[MIDDLE].over[1] ** 2).toBeCloseTo(full.sheets[MIDDLE].over[1] ** 2 / 2, 5);
   });
 
   it('reaches from the water to its top while it stands, and is back in the water oldest first', () => {
