@@ -36,11 +36,16 @@ export const BOARD_LOOK = {
   body: { drawn: 1.6, long: 2, cover: 0.85, between: 0.72, single: [0.75, 0.02, 0.12] as const, reach: 0.028, widens: 0.45, most: 0.3, rim: 0.8, share: 0.45, few: [0.02, 0.12] as const, closed: [0.04, 0.72] as const, whole: [0.06, 0.34] as const, veils: [0.1, 0.32] as const, veil: 0.55, tears: [0.03, 0.5, 0.35, 0.9] as const, streaks: 0.95, comb: [0.25, 0.03] as const, bulges: [0.6, 0.05, 0.2] as const, cut: 0.85, tone: 0.28, spray: 0.2, grain: [22, 0.1, 0.75, 0.1] as const, alone: [1, 2, 0.18, 1, 0.35, 0.5] as const },
   /**
    * What a turning board throws (`SPLASH.fan`), after the owner's clip 11: one white sheet, closed at its foot, drawn out into long threads at its rim. So `share` of its pieces carry the body, closed until the
-   * times `closed`, s (rim, foot), a veil of `veil` of their cover after it; each reaches so far along its throw (`reach`), up to `most`, m; it tears between the ages `tears`, its threads are `comb` long and wide, m,
+   * times `closed`, s (rim, foot), a veil of `veil` of their cover after it; each reaches so far along its throw (`reach`, for `grows` s), up to `most`, m, but never back behind the place it left; it tears between the ages `tears`, its threads are `comb` long and wide, m,
    * and its drops open only at the times `from`. What stands alone counts so much less so (`alone`), and where its kilos hide less its body stays `spray` of the time.
    * At the rim they are narrower, down to `threads`; everywhere, once they fly, no wider than their length over `slim`, or slow ones that stand by themselves are balls of cotton. So long a piece would be cut straight where it goes into a slope: each corner of it goes out within `foot`, m, over the water under it.
+   * Its threads are cut crisp, not faded: what lies under the first of `eaten` is gone, under the second where it is torn, the third more at its rim; the cut is `crisp` wide, and by so much wider where a pixel is as wide as a thread.
+   * Where it meets the surfer, nearer to the line from foot to head than the second of `body`, m, and wholly from the first, it breaks into single drops: as a sheet it lay over arms and legs like milk.
+   * Drops and thin sheets hand the sun on ahead and let the sky through from all sides: they have no shaded foot like a pile of foam, but `light` of the sun and of the sky, and `glows` of the glow against the sun (closed, open), a little toward the sky's blue (`white`), lighter and darker from rope to rope (`ropes`).
+   * With the shade of the pile and a fifth of the glow it was darker than the clouds behind it, and beige. Between its threads it is darker by up to `tone`, or it burns out to flat paper. Of the drops those over the first of `glint` flash, brighter by the second.
    */
-  fan: { share: 0.8, closed: [0.3, 1.1] as const, veil: 0.8, reach: 0.075, most: 0.95, tears: [0.2, 1.2] as const, comb: [0.7, 0.035] as const, from: [0.3, 1] as const, alone: 0.35, spray: 0.7, threads: 0.45, slim: 2.6, foot: 0.15 },
+  fan: { share: 0.7, closed: [0.3, 1.1] as const, veil: 0.45, reach: 0.075, grows: 0.4, most: 0.9, tears: [0.1, 0.9] as const, comb: [0.55, 0.022] as const, eaten: [0.46, 0.8, 0.3] as const, crisp: [0.07, 0.6] as const, from: [0.12, 0.6] as const, alone: 0.35, spray: 0.7, threads: 0.45, slim: 2.6, foot: 0.15,
+    body: [0.4, 0.7] as const, light: [0.62, 1.3] as const, glows: [0.3, 0.6] as const, white: [0.95, 1, 1.05] as const, ropes: [0.8, 1.06] as const, tone: 0.5, glint: [0.75, 1.5] as const },
   /**
    * Drops at the rim: of the pieces so many (in thin spray that shows its kilos all that carry no body, and sooner by the share `film`: `SPLASH_FILM`) open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
    * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
@@ -95,8 +100,11 @@ if ( vSpForm.x > 1.5 ) {
     vec2 spAt = vFpIn * vSpForm.z * vec2( - vSpDrops.y, - 1.0 / vSpDrops.y );
     vec2 spCombed = mix( vec2( ${f(BOARD_LOOK.body.comb[0])}, ${f(BOARD_LOOK.body.comb[1])} ), vec2( ${f(BOARD_LOOK.fan.comb[0])}, ${f(BOARD_LOOK.fan.comb[1])} ), vSpWanders.z );
     float spComb = 0.6 * spThread( spAt / spCombed + 40.0 * vSpForm.w ) + 0.4 * spThread( spAt / ( spCombed / vec2( 3.0, 2.6 ) ) + 90.0 * vSpForm.w );
-    fpCover = vSpForm.y * smoothstep( 0.0, ${f(BOARD_LOOK.body.cut)}, spSoft * ( 1.0 - ${f(BOARD_LOOK.body.streaks)} * ( 1.0 - spComb ) * mix( 1.0 - spSoft, 1.0, spTorn ) ) - 0.3 * spTorn );
-    spTone = 1.0 - ${f(BOARD_LOOK.body.tone)} * ( 1.0 - spComb );
+    if ( vSpWanders.z > 0.5 ) {
+      float spEaten = mix( ${f(BOARD_LOOK.fan.eaten[0])}, ${f(BOARD_LOOK.fan.eaten[1])}, spTorn ) + ${f(BOARD_LOOK.fan.eaten[2])} * ( 1.0 - spSoft ), spCrisp = ${f(BOARD_LOOK.fan.crisp[0])} + ${f(BOARD_LOOK.fan.crisp[1])} * min( 1.0, 0.5 * vSpDrops.z / ${f(BOARD_LOOK.fan.comb[1])} );
+      fpCover = vSpForm.y * smoothstep( spEaten - spCrisp, spEaten + spCrisp, spComb ) * smoothstep( 0.0, 0.12, spSoft );
+    } else fpCover = vSpForm.y * smoothstep( 0.0, ${f(BOARD_LOOK.body.cut)}, spSoft * ( 1.0 - ${f(BOARD_LOOK.body.streaks)} * ( 1.0 - spComb ) * mix( 1.0 - spSoft, 1.0, spTorn ) ) - 0.3 * spTorn );
+    spTone = 1.0 - mix( ${f(BOARD_LOOK.body.tone)}, ${f(BOARD_LOOK.fan.tone)}, vSpWanders.z ) * ( 1.0 - spComb );
   }
   if ( vSpDrops.x > 0.0 ) {
     // A puff of the body is longer than wide, and its drops stand as close along it as across.
@@ -123,11 +131,12 @@ if ( vSpForm.x > 1.5 ) {
       float spFar = length( spOff ) * spRoom * 2.0 / spDrawn;
       spDrop = ( 1.0 - smoothstep( 0.35 * spNear, 1.0, spFar ) ) * mix( 0.6, 1.0, spNear ) * mix( mix( 0.6, ${f(drops.alone[2])}, spAlone ), 1.0, fract( 37.0 * spDie.w ) ) * min( 1.0, mix( spFew * spFew, 1.0, ${f(drops.alone[3])} * spAlone ) * spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
     }
+    if ( vSpWanders.z > 0.5 && spDie.x > ${f(BOARD_LOOK.fan.glint[0])} ) spTone += ${f(BOARD_LOOK.fan.glint[1])} * spDrop;
     fpCover = 1.0 - ( 1.0 - min( 1.0, fpCover ) ) * ( 1.0 - vSpDrops.x * spDrop );
   }
   fpCover *= clamp( vFpFoot, 0.0, 1.0 ) * vFpNext.y;
   if ( fpCover < 0.006 ) discard;
-  diffuseColor = vec4( vec3( spTone * max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ), fpCover );
+  diffuseColor = vec4( spTone * max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) * mix( vec3( 1.0 ), vec3( ${BOARD_LOOK.fan.white.map(f).join(', ')} ), vSpWanders.z ), fpCover );
 ${pieceLight(ALONE).replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, fpCover );')}
 #if defined( TONE_MAPPING )
   gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
@@ -167,6 +176,7 @@ uniform highp sampler2D splashPlace, splashMove, splashIs;
 uniform vec4 fpScreen;
 uniform float splashLag;
 uniform vec3 splashPace;
+uniform vec4 foamBody[ 4 ];
 uniform vec3 waterSunDirection;
 ${waterHeightPars}
 varying vec2 vFpIn;
@@ -220,7 +230,7 @@ if ( spIs.x > 0.5 ) {
     vSpForm = vec4( 0.0, 0.0, 1.0, own );
     vSpDrops = vec4( 0.0, 1.0, 2.0 * away / ( projectionMatrix[ 1 ][ 1 ] * fpScreen.w ), min( 1.0, 1.5 * move.w / ${f(SPLASH.radius[0])} ) );
     vSpWanders = vec3( 0.0 );
-    float covers = 1.0, bends = 0.0;
+    float covers = 1.0, bends = 0.0, starts = 0.0;
     if ( lies ) {
       vec2 e = vec2( 0.3, 0.0 );
       vec2 falls = vec2( waterHeightAt( at.xz - e ) - waterHeightAt( at.xz + e ), waterHeightAt( at.xz - e.yx ) - waterHeightAt( at.xz + e.yx ) );
@@ -255,6 +265,16 @@ if ( spIs.x > 0.5 ) {
       // What a turning board throws stands as one sheet, its rim drawn out into threads.
       float fanned = step( ${f(SPLASH_FAN)}, spIs.w ), share = mix( ${f(BOARD_LOOK.body.share)}, ${f(BOARD_LOOK.fan.share)}, fanned ), drop = step( share, third );
       // Spray that shows what its kilos hide: as many pieces fly as the kilos ask for, so where it is thin none is left out; each opens into its drops, and sooner, for a thin film tears at once.
+      float met = 0.0;
+      if ( fanned > 0.5 && foamBody[ 0 ].w > 0.0 ) {
+        // Long as it is, its two ends count too.
+        vec3 line_ = foamBody[ 1 ].xyz - foamBody[ 0 ].xyz, goes_ = move.xyz + vec3( 0.0, ${f(9.81)} * age, 0.0 ), end_ = goes_ * ( 0.2 / max( 0.5, length( goes_ ) ) + ${f(BOARD_LOOK.fan.reach)} * min( age, ${f(BOARD_LOOK.fan.grows)} ) );
+        for ( int k = -1; k < 2; k += 1 ) {
+          vec3 to_ = at + float( k ) * end_ - foamBody[ 0 ].xyz;
+          float t_ = clamp( dot( to_, line_ ) / max( 1e-4, dot( line_, line_ ) ), 0.0, 1.0 );
+          met = max( met, ( 1.0 - smoothstep( ${f(BOARD_LOOK.fan.body[0])}, ${f(BOARD_LOOK.fan.body[1])}, length( to_ - line_ * t_ ) ) ) * smoothstep( 0.05, 0.25, t_ ) );
+        }
+      }
       float film = step( ${f(SPLASH_FILM)}, spIs.w ) * ( 1.0 - dense ) * ( 1.0 - fanned );
       float opens = mix( mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.fan.from[0])}, fanned ), mix( ${f(BOARD_LOOK.drops.from[1])}, ${f(BOARD_LOOK.fan.from[1])}, fanned ), smoothstep( 0.0, 0.5, second ) ) * ( 1.0 - ${f(BOARD_LOOK.drops.film)} * film );
       float open_ = mist ? 0.0 : smoothstep( opens, opens + mix( ${f(BOARD_LOOK.drops.over[0])}, ${f(BOARD_LOOK.drops.over[1])}, second ), age );
@@ -284,22 +304,24 @@ if ( spIs.x > 0.5 ) {
         float foreshort = goes / max( 0.05, length( mix( move.xyz - splashPace, thrown, old ) ) );
         // Where few stand beside each other, at the rim and in spray, a puff must not read as a ball: it is drawn out further, covers less and is torn from the start.
         float thin = max( 1.0 - dense, 1.0 - smoothstep( 0.0, mix( ${f(BOARD_LOOK.body.alone[4])}, ${f(BOARD_LOOK.body.alone[5])}, dense ), second ) ) * mix( 1.0, ${f(BOARD_LOOK.fan.alone)}, fanned ), alone = thin * old;
-        float half_ = begins * sqrt( ${f(BOARD_LOOK.body.long)} ) + mix( ${f(BOARD_LOOK.body.reach)}, ${f(BOARD_LOOK.fan.reach)}, fanned ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[1])}, alone ) * length( thrown ) * age * foreshort, wide = begins / sqrt( ${f(BOARD_LOOK.body.long)} ) + ${f(BOARD_LOOK.body.widens)} * mix( 1.0, ${f(BOARD_LOOK.body.alone[0])}, alone ) * full * age;
+        float half_ = begins * sqrt( ${f(BOARD_LOOK.body.long)} ) + mix( ${f(BOARD_LOOK.body.reach)}, ${f(BOARD_LOOK.fan.reach)}, fanned ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[1])}, alone ) * length( thrown ) * mix( age, min( age, ${f(BOARD_LOOK.fan.grows)} ), fanned ) * foreshort, wide = begins / sqrt( ${f(BOARD_LOOK.body.long)} ) + ${f(BOARD_LOOK.body.widens)} * mix( 1.0, ${f(BOARD_LOOK.body.alone[0])}, alone ) * full * age;
         float small = mix( ${f(BOARD_LOOK.body.rim)}, 1.0, max( 1.0 - few, smoothstep( 0.0, 0.35, second ) ) );
         half_ = small * min( mix( ${f(2 * BOARD_LOOK.body.most)}, ${f(BOARD_LOOK.fan.most)}, fanned ), max( half_, wide ) ); wide = small * min( wide, ${f(BOARD_LOOK.body.most)} );
         if ( fanned > 0.5 ) wide = min( wide, half_ * mix( 1.0, ${f(+(1 / BOARD_LOOK.fan.slim).toFixed(4))}, old ) );
         wide *= mix( 1.0, ${f(BOARD_LOOK.fan.threads)}, fanned * ( 1.0 - smoothstep( 0.0, 0.5, second ) ) * smoothstep( 0.05, 0.3, age ) );
         radius = sqrt( half_ * wide ) * whole * mix( 0.7, 1.0, smoothstep( 0.0, 0.04, age ) );
         out_ = sqrt( half_ / wide );
+        starts = fanned * max( 0.0, 0.85 * radius * out_ - length( thrown ) * age * foreshort );
         high = 0.3 * wide;
         vSpDrops.y = - out_;
         // Where the wall opens a puff goes over into its own drops, and what is left of it is the haze between them.
         vSpDrops.x = smoothstep( mix( ${f(BOARD_LOOK.body.grain[1])}, ${f(BOARD_LOOK.body.grain[2])}, dense * smoothstep( 0.1, 0.4, second ) ) * closed, closed + ${f(BOARD_LOOK.body.grain[3])}, age ) * gone * stays;
         vSpWanders.x = ${f(BOARD_LOOK.body.bulges[0])} * dense * smoothstep( ${f(BOARD_LOOK.body.bulges[1])}, ${f(BOARD_LOOK.body.bulges[2])}, age );
         vSpWanders.z = fanned;
-        vSpWanders.y = max( 1.0 - dense, smoothstep( ${f(BOARD_LOOK.drops.thins[0])}, ${f(BOARD_LOOK.drops.thins[1])}, age * ( 1.5 - second ) ) );
+        vSpDrops.x = max( vSpDrops.x, met * gone * stays );
+        vSpWanders.y = max( max( met, 1.0 - dense ), smoothstep( ${f(BOARD_LOOK.drops.thins[0])}, ${f(BOARD_LOOK.drops.thins[1])}, age * ( 1.5 - second ) ) );
         // The older and the nearer the rim, the more its middle tears too.
-        vSpForm.xy = vec2( 2.0 + 0.9 * max( smoothstep( mix( mix( ${f(BOARD_LOOK.body.tears[2])}, ${f(BOARD_LOOK.body.tears[0])}, dense ), ${f(BOARD_LOOK.fan.tears[0])}, fanned ), mix( mix( ${f(BOARD_LOOK.body.tears[3])}, ${f(BOARD_LOOK.body.tears[1])}, dense ), ${f(BOARD_LOOK.fan.tears[1])}, fanned ), age ), max( 1.0 - smoothstep( 0.0, 0.25, second ), ${f(BOARD_LOOK.body.alone[3])} * thin ) ), mix( ${f(BOARD_LOOK.body.between)}, ${f(BOARD_LOOK.body.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.body.single[0])}, dense * smoothstep( ${f(BOARD_LOOK.body.single[1])}, ${f(BOARD_LOOK.body.single[2])}, age ) ) * mix( 1.0, mix( ${f(BOARD_LOOK.body.veil)}, ${f(BOARD_LOOK.fan.veil)}, fanned ), max( veiled, vSpDrops.x ) ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[2])}, alone ) * gone * stays );
+        vSpForm.xy = vec2( 1.0, 1.0 - met ) * vec2( 2.0 + 0.9 * max( smoothstep( mix( mix( ${f(BOARD_LOOK.body.tears[2])}, ${f(BOARD_LOOK.body.tears[0])}, dense ), ${f(BOARD_LOOK.fan.tears[0])}, fanned ), mix( mix( ${f(BOARD_LOOK.body.tears[3])}, ${f(BOARD_LOOK.body.tears[1])}, dense ), ${f(BOARD_LOOK.fan.tears[1])}, fanned ), age ), max( 1.0 - smoothstep( 0.0, 0.25, second ), ${f(BOARD_LOOK.body.alone[3])} * thin ) ), mix( ${f(BOARD_LOOK.body.between)}, ${f(BOARD_LOOK.body.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.body.single[0])}, dense * smoothstep( ${f(BOARD_LOOK.body.single[1])}, ${f(BOARD_LOOK.body.single[2])}, age ) ) * mix( 1.0, mix( ${f(BOARD_LOOK.body.veil)}, ${f(BOARD_LOOK.fan.veil)}, fanned ), max( veiled, vSpDrops.x ) ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[2])}, alone ) * gone * stays );
         if ( drop > 0.5 && third < share + mix( ${f(BOARD_LOOK.drops.share)}, 1.0, film ) && open_ > 0.0 ) {
           radius = min( ${f(BOARD_LOOK.drops.most)}, mix( ${f(BOARD_LOOK.drops.starts[0])}, ${f(BOARD_LOOK.drops.starts[1])}, second ) * move.w + mix( ${f(BOARD_LOOK.drops.opens[0])}, ${f(BOARD_LOOK.drops.opens[1])}, second ) * max( 0.0, age - opens ) ) * whole;
           out_ = mix( ${f(BOARD_LOOK.drops.long[0])}, ${f(BOARD_LOOK.drops.long[1])}, fract( own * 71.0 ) );
@@ -318,10 +340,10 @@ if ( spIs.x > 0.5 ) {
       vFpFoot = mix( 1.0, ( at.y - sea ) / high, mist ? 1.0 : smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) );
       if ( mist ) covers = smoothstep( 0.0, 0.25, at.y - sea );
       float stands = mix( ${f(BOARD_LOOK.shade.foot)}, ${f(BOARD_LOOK.shade.rim)}, mist ? 1.0 : 1.0 - smoothstep( 0.0, ${f(BOARD_LOOK.shade.until)}, second ) ) * ( 1.0 - ${f(BOARD_LOOK.shade.ropes)} * ( 1.0 - rope ) * ( 1.0 - 0.6 * open_ ) );
-      light = vec2( stands * stands, stands );
+      light = mix( vec2( stands * stands, stands ), vec2( ${f(BOARD_LOOK.fan.light[0])}, ${f(BOARD_LOOK.fan.light[1])} ) * mix( ${f(BOARD_LOOK.fan.ropes[0])}, ${f(BOARD_LOOK.fan.ropes[1])}, rope ), fanned );
       float ahead = dot( normalize( at - cameraPosition ), waterSunDirection );
       float glow = max( 0.0, ${f(+(1 - PIECES_LOOK.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + PIECES_LOOK.through.ahead ** 2).toFixed(4))} - ${f(2 * PIECES_LOOK.through.ahead)} * ahead, 1.5 ) - 1.0 );
-      vFpThrough = ${f(PIECES_LOOK.through.most)} * mix( ${f(BOARD_LOOK.glows[0])}, ${f(BOARD_LOOK.glows[1])}, open_ ) * glow / ( 1.0 + glow ) * stands;
+      vFpThrough = ${f(PIECES_LOOK.through.most)} * mix( mix( ${f(BOARD_LOOK.glows[0])}, ${f(BOARD_LOOK.glows[1])}, open_ ) * stands, mix( ${f(BOARD_LOOK.fan.glows[0])}, ${f(BOARD_LOOK.fan.glows[1])}, open_ ), fanned ) * glow / ( 1.0 + glow );
     }
     if ( seen && radius > 0.0 ) {
       vec3 cells = fpCells( kind );
@@ -351,7 +373,7 @@ if ( spIs.x > 0.5 ) {
       vFpSkyB /= mean;
       // What is soft has no light of its own: the mean everywhere.
       if ( vSpForm.x > 1.5 ) { vFpSunA = vFpSkyA = vec3( 1.0, 0.0, 0.0 ); vFpSunB = vFpSkyB = vec3( 0.0 ); }
-      vec3 off_ = radius * ( corner.x * out_ * right + corner.y / out_ * up );
+      vec3 off_ = radius * ( corner.x * out_ * right + corner.y / out_ * up ) + starts * right;
       if ( ! lies && ! mist && spIs.w >= ${f(SPLASH_FAN)} ) {
         vec3 to = at + off_ * mat3( viewMatrix );
         vFpFoot = min( vFpFoot, mix( 1.0, ( to.y - waterHeightAt( to.xz ) ) / ${f(BOARD_LOOK.fan.foot)}, smoothstep( 0.06, 0.2, age ) ) );
@@ -383,7 +405,7 @@ export class BoardPieces {
       blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     });
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, water, board.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      Object.assign(shader.uniforms, water, board.uniforms, this.inputs, { foamBody: { value: board.body }, fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${pars(info)}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')

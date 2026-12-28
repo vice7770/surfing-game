@@ -222,8 +222,11 @@ export class FoamBoard {
   /** Pieces born so far (the tests and the tools). */
   born = 0;
   private hadWater = false;
+  /** The surfer's line from foot to head, as the pieces' flight has it (`BoardPieces`). */
+  readonly body: Vector4[];
 
   constructor(private readonly motion: FoamMotion, private readonly surfaceAt: (x: number, z: number) => number) {
+    this.body = motion.body as Vector4[];
     this.uniforms = { splashPlace: { value: this.now.textures[0] }, splashMove: { value: this.now.textures[1] }, splashIs: { value: this.now.textures[2] } };
     this.bear = new FoamPass({ rows: { value: this.rowTexture } }, BIRTH_FRAGMENT, { vertex: BIRTH_VERTEX });
     this.fly = new FoamPass({
