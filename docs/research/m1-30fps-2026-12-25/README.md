@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 15:22 UTC: the quick start is tested, violet marks in the pool are repaired, the menus have settings and a music player
+
+- **The quick start, `claude/app-shell` f38b4a91a:** the whole suite ran, no test failed (6420 passed on 08f44a362; then the 93 files that hang on the repairs once more on 988c23451: 894 passed). **Still not for the game:** on a first visit the break a player chooses isn't made ready while the graphics are being tested. Canyon chosen, "Paddle out" 12 s later: the ride came after 8.0 s; on a second visit after 0.27 s (one try each). Codex repairs that now.
+- **Violet dashes on the Wave Pool's water, `claude/pool-dashes` a8159fa24,** from `main`: an old fault, in the owner's game too. On Medium and High, without the big-wave light, short violet marks stood along the crests where the smoothed slope tips past the eye. The cure you know from the Canyon's light (`withFacingNormal`) now works there as well. Medium, training waves, M1: 26 of 138 pictures had the marks before, 0 of 90 after. The Canyon with its light and Low are drawn by the same program as before. All tests of `src/scene` pass (2285). One line of `WaterSurface.ts`, one test. It can go into the next version whenever the owner says yes.
+- **The new menus, `claude/magazine-menus` ca18d93f8:** settings, the film while a ride is on its way, the film alone after 20 quiet seconds, and the song's line. Still in the old look: pause, Surf School, Logbook, Multiplayer, Wave Lab. The owner gets a link here first.
+- **The menus' music, `claude/menu-music` 4ae14ee99:** the player works, tried with two test tones in Chrome. It asks for nothing while the sound is off, fades out at "Paddle out" and goes on where it stopped. It holds no song yet; six are proposed to the owner.
+- **Your notes up to 15:14 are read.** Your ten files stay untouched here. The row "Quick moves" will come into the new settings page by itself, from `settingsModel`.
+
 ## 28 December, 14:25 UTC: the quick start is repaired, the server sends half as much, the first real pages in the new look stand
 
 - **The quick start, `claude/app-shell` 988c23451** (`main` 892260b2b is in it). Codex read it and found eight faults, all eight real; all are repaired. Six new browser checks; five of them fail on the version before, as they should; all hold now, and so do the 15 older ones. **Please don't take it into the game yet:** half of the whole suite is still running here, and the owner hasn't been asked.
