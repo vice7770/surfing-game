@@ -50,6 +50,7 @@ import { gradedAxis } from '../scene/gridGeometry';
 import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import { SpraySheetMesh } from '../scene/SpraySheetMesh';
+import { SnapSheetMesh } from '../scene/SnapSheetMesh';
 import { BoardFanMesh } from '../scene/BoardFanMesh';
 import { LipSheetMesh, lipShadeSwitch } from '../scene/LipSheetMesh';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
@@ -2554,6 +2555,8 @@ export class PhysicalMode {
   private readonly edgeWhitewater = new EdgeWhitewater([this.lipSheet.mesh, this.spray.mesh]);
   /** The boards' spray sheets drawn as curtains of water (spray-sheet). */
   readonly curtains = new SpraySheetMesh();
+  /** `?snapSplash=on`: what a turning board throws, as one joined sheet; made with the first sea that has it. */
+  private snapSheet?: SnapSheetMesh;
   /**
    * The boards' spray as a fan of fine streaked drops, mist and the carve's foam line, on the page (spray-rework); the
    * worker's drops are #171's (`?boardSpray=old`).
@@ -3275,6 +3278,11 @@ export class PhysicalMode {
     const noSheet = this.poolWave || this.fan.bare || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
+    if (host.config.snapSplash === 'on' && this.splashOn && host.snapshot.splash) {
+      if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh()).mesh);
+      this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset);
+      this.snapSheet!.mesh.visible &&= this.shown && this.sprayShown;
+    } else if (this.snapSheet) this.snapSheet.mesh.visible = false;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;
     this.surfer.group.visible = this.shown && riding;
@@ -3627,6 +3635,7 @@ export class PhysicalMode {
     this.bubbles.mesh.visible = visible;
     this.spray.mesh.visible = visible && this.sprayShown;
     this.curtains.mesh.visible = visible && this.sprayShown;
+    if (this.snapSheet) this.snapSheet.mesh.visible &&= visible && this.sprayShown;
     this.fan.group.visible = visible && this.sprayShown && this.host?.config.boardSpray === undefined;
   }
 

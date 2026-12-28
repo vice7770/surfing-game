@@ -483,7 +483,9 @@ function layRoot(sheet: BoardSpraySheet, hull: HullSprayState, part: number, mea
   if (!(a[0] > 0) || !(b[0] > 0) || last === first) return;
   const dx = b[1] - a[1], dy = b[2] - a[2], dz = b[3] - a[3], length = Math.hypot(dx, dy, dz);
   if (!(length > 0.5 * hull.stationLength)) return;
-  sheet.x = a[1]; sheet.y = a[2]; sheet.z = a[3]; sheet.length = length;
+  // The line's points are the stations' middles; at its own ends the edge goes on for half a station.
+  const half = hull.stationLength / 2, before = part === 0 || !(rails[0].flux > 0) ? half : 0, behind = part === 1 || !(rails[1].flux > 0) ? half : 0;
+  sheet.x = a[1] - (dx / length) * before; sheet.y = a[2] - (dy / length) * before; sheet.z = a[3] - (dz / length) * before; sheet.length = length + before + behind;
   sheet.alongX = dx / length; sheet.alongZ = dz / length; sheet.rise = dy / length;
   sheet.fluxMean = Math.min(0.8, Math.max(0.2, (mean - from) / (to - from)));
 }
