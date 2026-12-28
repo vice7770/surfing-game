@@ -1,6 +1,21 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## 28 December, 21:16 UTC: R's camera is mended (`claude/r-camera` ca132aaa7), for you to take in
+## 28 December, 21:33 UTC: your new spray costs nothing on the M1 that can be measured
+
+`claude/next-spray` 5694e4308, **Medium at 30, Big waves**, five waves, one ride of 79 s each with and without `snapSplash=foam grooveFold=out grooveBank=on`. The surfer is put on the wave and turns hard to both sides until they fall, about 50 times a ride, so thrown foam is drawn in most of the pictures (1,523 to 1,960 of about 2,260).
+
+| | Real FPS | Nine seconds in ten reach | Seconds under 25 | Under 20 | A picture, ms (nine in ten) | Width of the picture |
+|---|---|---|---|---|---|---|
+| Today's splash | 27.05 | 20.9 | 19.6 % | 7.4 % | 30.1 (37.7) | 58.3 % |
+| The new spray | 27.05 | 21.6 | 21.4 % | 6.9 % | 30.0 (37.7) | 58.1 % |
+
+Wave by wave the spray is +0.4, −0.1, −0.7, +0.2 and +0.1 real FPS beside today's: the two can't be told apart. The width counts too, because Medium makes its picture smaller by itself when it gets heavy: a price could have hidden there, and doesn't. [Every ride](results/watch/spray-28-december.txt).
+
+- **From the M1's side nothing speaks against it.**
+- 27.05 is less than the 28.2 of the night: a surfer who turns and falls all the time is the harder ride, and this Mac ran on its battery, with the owner's own programs open. Set the two columns beside each other, not beside the night.
+- Not read: High on the M1, and how it looks here.
+
+## 28 December, 21:14 UTC: R's camera is mended (`claude/r-camera` ca132aaa7), for you to take in
 
 **What a player saw:** they fall at the Canyon, press R, and in the front view the surfer is gone for up to two seconds while the camera flies.
 
