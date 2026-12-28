@@ -525,6 +525,12 @@ export const CANYON_TERRACE = {
    */
   starts: [{ height: 0.9, x: 60, out: 155 }, { height: 1.4, x: 105, out: 215 }, { height: 2.4, x: 105, out: 225 }],
   /**
+   * `?canyonStart=near` (off by default): the surfer waits this much nearer to the reef's corner, m along x and m in, from
+   * Medium up; on Small the start is at the corner already. The steep wall stands only there, and from here it comes about
+   * 5 s after standing up in place of 10; the wave ends sooner too (docs/research/near-start.md).
+   */
+  nearer: { along: -24, in: 30 },
+  /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
    */
@@ -546,14 +552,17 @@ export function canyonDay(height: number): number {
   return Math.min(1, Math.max(0, (height - medium) / (big - medium)));
 }
 
-/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them. */
-export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0]): { x: number; out: number } {
+/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them; with `near`, nearer to the reef's corner (`CANYON_TERRACE.nearer`). */
+export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0], near = false): { x: number; out: number } {
   const starts = CANYON_TERRACE.starts;
   let k = 1;
   while (k < starts.length - 1 && height > starts[k].height) k += 1;
   const from = starts[k - 1], to = starts[k];
   const part = Math.min(1, Math.max(0, (height - from.height) / (to.height - from.height)));
-  return { x: from.x + (to.x - from.x) * part, out: from.out + (to.out - from.out) * part };
+  const at = { x: from.x + (to.x - from.x) * part, out: from.out + (to.out - from.out) * part };
+  if (!near) return at;
+  const { along, in: inward } = CANYON_TERRACE.nearer, day = k > 1 ? 1 : part;
+  return { x: at.x + along * day, out: at.out - inward * day };
 }
 
 /** One of `CANYON_TERRACE`'s pairs on a day (`canyonDay`). */

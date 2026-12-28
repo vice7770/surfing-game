@@ -31,7 +31,7 @@ import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
-import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
@@ -50,6 +50,7 @@ import { gradedAxis } from '../scene/gridGeometry';
 import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import { SpraySheetMesh } from '../scene/SpraySheetMesh';
+import { SnapSheetMesh } from '../scene/SnapSheetMesh';
 import { BoardFanMesh } from '../scene/BoardFanMesh';
 import { LipSheetMesh, lipShadeSwitch } from '../scene/LipSheetMesh';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
@@ -342,7 +343,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
-    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
+    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it); `near`: nearer to the reef's corner.
     ...(settings.spot === 'canyon' ? canyonStartSwitch() : {}),
     // `?tubeShape=c`: the swept barrel drawn and felt as the authored bounded-C (2026-10-05 to 2026-10-22), for A/Bs.
     ...tubeShapeSwitch(),
@@ -436,6 +437,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
     ...boardSplashConfig(settings.spot),
+    ...snapSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?boardStep=water`: the board, the rider and the camera's target drawn at the water's own moment, not a step behind it; drawn only.
@@ -2301,8 +2303,9 @@ export function testWaveSwitch(search?: string): { testWave?: TestWaveMode; test
  * zone (rule A to x +31, the reef's gate up the line from there: the branch's head at ca567450), in place of its bed (rule A
  * on its face, the gate behind its edge; the water-physics advisor's second ruling, 2026-11-04). 'zone', else nothing.
  */
-export function canyonStartSwitch(search?: string): { canyonStart?: 'old' } {
-  return devParam('canyonStart', search)?.trim().toLowerCase() === 'old' ? { canyonStart: 'old' } : {};
+export function canyonStartSwitch(search?: string): { canyonStart?: 'old' | 'near' } {
+  const start = devParam('canyonStart', search)?.trim().toLowerCase();
+  return start === 'old' || start === 'near' ? { canyonStart: start } : {};
 }
 
 /** See canyonStartSwitch above for `?canyonStart=old`; below, `?canyonJoin=zone`. */
@@ -2377,6 +2380,8 @@ export class PhysicalMode {
   private readonly edgeWhitewater = new EdgeWhitewater([this.lipSheet.mesh, this.spray.mesh]);
   /** The boards' spray sheets drawn as curtains of water (spray-sheet). */
   readonly curtains = new SpraySheetMesh();
+  /** `?snapSplash=on`: what a turning board throws, as one joined sheet; made with the first sea that has it. */
+  private snapSheet?: SnapSheetMesh;
   /**
    * The boards' spray as a fan of fine streaked drops, mist and the carve's foam line, on the page (spray-rework); the
    * worker's drops are #171's (`?boardSpray=old`).
@@ -3104,6 +3109,13 @@ export class PhysicalMode {
     const noSheet = this.poolWave || this.fan.bare || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
+    if (host.config.snapSplash === 'on' && this.splashOn && host.snapshot.splash) {
+      const water = this.rollerFront?.water;
+      if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh(water?.materialUniforms, water?.mesh.material)).group);
+      this.snapSheet!.sheet.share = this.splashSaid === 'less' ? SPLASH.less.share : 1;
+      this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset, this.surfaceAt);
+      this.snapSheet!.group.visible = this.shown && this.sprayShown;
+    } else if (this.snapSheet) this.snapSheet.group.visible = false;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;
     this.surfer.group.visible = this.shown && riding;
@@ -3252,10 +3264,11 @@ export class PhysicalMode {
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     if (this.foamLive) this.foamLive.boardOn = this.splashOn;
     if (this.foamLive && this.splashOn) {
-      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard().mesh);
+      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group).mesh);
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
+    if (this.foamLive) this.snapSheet?.prepare(renderer, this.foamLive.pieces.asset);
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
   }
 
@@ -3456,6 +3469,7 @@ export class PhysicalMode {
     this.bubbles.mesh.visible = visible;
     this.spray.mesh.visible = visible && this.sprayShown;
     this.curtains.mesh.visible = visible && this.sprayShown;
+    if (this.snapSheet) this.snapSheet.group.visible &&= visible && this.sprayShown;
     this.fan.group.visible = visible && this.sprayShown && this.host?.config.boardSpray === undefined;
   }
 

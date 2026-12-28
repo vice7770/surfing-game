@@ -1034,9 +1034,10 @@ export interface SurfZoneConfig {
   /**
    * The Canyon's start along the shore: by default CANYON_START_ALONG m along x from its take-off (screen-left in the start's
    * front view), clear of the waves breaking on the rider; 'old' (the `?canyonStart=old` dev switch) at the take-off, as
-   * before 2026-11-08. Every other spot ignores it; online rooms always run the default.
+   * before 2026-11-08; 'near' (`?canyonStart=near`), on the straight map only, nearer to the reef's corner
+   * (`CANYON_TERRACE.nearer`). Every other spot ignores it; online rooms always run the default.
    */
-  canyonStart?: 'old';
+  canyonStart?: 'old' | 'near';
   /**
    * The Wave Pool's Barrel floor's breaking-age join, in place of its own (`POOL_BARREL.ageJoin`): the `?poolAgeJoin=<J>`
    * dev switch, 0 for rule A as the training floor runs, to A/B the gate alone. Every other floor and spot ignores it;
@@ -1315,12 +1316,18 @@ export interface SurfZoneConfig {
   boardGroove?: 'on';
   /** That groove for a low camera, its older wall broken up (`?grooveWall=broken`, `src/scene/water/grooveWall.ts`). Drawn only. Absent: as before. Online rooms pin it absent. */
   grooveWall?: 'broken';
+  /** That groove runs out toward where its path turns within its own width (`?grooveFold=out`, `BoardGrooveView.foldOut`). Drawn only. Absent: as before. */
+  grooveFold?: 'out';
+  /** With that groove, the wave's own water a turn pushes aside, standing beside it (`?grooveBank=on`, `GROOVE_BANK` in `src/wave/boardGroove.ts`). Drawn only. Absent: as before. */
+  grooveBank?: 'on';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
    * felt water are untouched. Absent: as before. Online rooms pin it absent.
    */
   boardSplash?: 'engine';
+  /** `?snapSplash=on|foam`: with it a bottom that is pressed into the water throws by the push on it (`throwPressed`, `src/physics/boardSpray.ts`), drawn as a white wall or as the wave's own foam (`src/wave/snapFoam.ts`). Drawn only; absent = off. */
+  snapSplash?: 'on' | 'foam';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**
@@ -1874,7 +1881,7 @@ export const CANYON_HALF_RIDE_LINEUP: readonly { readonly significantHeight: num
  * Where the rider starts and relaunches, m seaward of the take-off: the config's (`startOut`, the `?startOut` dev switch),
  * else the Canyon's for its size (`CANYON_RIDE_LINEUP`), else RIDE_LINEUP_OFFSET. Online spawns start here too.
  */
-export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
+export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolWaves' | 'poolBarrel' | 'poolSize'> & { canyonStart?: 'old' | 'near' }): number {
   if (config.startOut !== undefined && Number.isFinite(config.startOut)) return config.startOut;
   // The Wave Pool's Barrel floors: their own starts (`POOL_STRAIGHT.startOut`, `POOL_BARREL.startOut`, the catch probe's).
   if (config.spot === 'pool' && config.poolWaves === 'barrel') {
@@ -1884,7 +1891,7 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
   // Version C's start on its bank (canyon-c); versions B and A at the upcoast peak (canyon-b left it as it was).
   const c = canyonShapeOf(config);
   // The straight map's own (`CANYON_TERRACE.starts`).
-  if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight).out;
+  if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight, config.canyonStart === 'near').out;
   const sizes = config.canyonBed === 'half' ? CANYON_HALF_RIDE_LINEUP : canyonBankOn(c) ? CANYON_BANK_RIDE_LINEUP : CANYON_RIDE_LINEUP;
   const height = config.significantHeight;
   if (!(height > sizes[0].significantHeight)) return sizes[0].offset;
@@ -1905,7 +1912,7 @@ export const CANYON_START_ALONG = -10;
  * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
 export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
-  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight).x - CANYON_TERRACE.tip;
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, config.canyonStart === 'near').x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
