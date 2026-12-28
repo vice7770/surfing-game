@@ -218,3 +218,43 @@
 .bl :is(.bl-online > .bl-word, .bl-logbook .bl-word) { margin-left: max(-.17em, -1 * var(--bl-t)); } /* as far left as the scrolling part lets the yellow stand */
 .bl .bl-join .bl-word { margin-left: 0; }
 .bl-app[data-bl-page='room'] .bl-sets { min-width: 0; max-width: 100%; }
+
+/* ---- beside the game: a paper from the left, in a tall window from below. The game's own picture stands still with nothing over it, and moves by half of the
+   paper: what stood in the middle of the window stands in the middle of the free part. The gap it leaves lies under the paper. ---- */
+#app.is-beside { overflow: clip; --bl-sheet: min(40vw, max(72dvh, 21rem * var(--ui-scale, 1))); --bl-make-room: round(var(--bl-sheet) / 2, 1px) 0; }
+#app.is-beside::after { content: none; }
+.is-beside :is(#scene, .name-tags) { transition: opacity var(--scene-fade) ease, translate .22s ease-out; }
+.is-beside:not(.is-leaving) :is(#scene, .name-tags) { translate: var(--bl-make-room); }
+.bl-sheet { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: var(--bl-sheet); overflow: hidden auto; padding: calc(6 * var(--bl-u)) 0 calc(4 * var(--bl-u)); background: var(--bl-paper); scroll-padding: 1em 0; transition: translate .22s ease-out; }
+.is-leaving .bl-sheet { translate: -100% 0; pointer-events: none; }
+@starting-style { .is-coming .bl-sheet { translate: -100% 0; } }
+.bl-sheet::-webkit-scrollbar { width: 8px; background: var(--bl-fill); }
+.bl-sheet::-webkit-scrollbar-thumb { background: var(--bl-grey); }
+.bl-sheet .bl-corner { max-width: none; }
+
+/* The pause. */
+.bl-pause { --bl-size-lead: max(48px, 20 * var(--bl-u)); }
+.bl-pause > .bl-caption { order: -1; padding: 0 1em calc(2 * var(--bl-u)) var(--bl-edge); }
+.bl-pause .bl-words .bl-word--lead { margin-bottom: calc(3 * var(--bl-u)); }
+
+/* From one ride to the next. */
+.loading.bl:not(.bl-out) { align-items: flex-start; justify-content: flex-end; padding: 0 var(--bl-edge) calc(5.6 * var(--bl-u)); background: var(--bl-paper); color: var(--bl-ink); letter-spacing: 0; text-transform: none; }
+.loading.bl .loading-mark { display: none; }
+.loading.bl:not(.bl-out) #loading-text { font: 700 var(--bl-size-word)/1.1 var(--bl-big); }
+
+@media (max-aspect-ratio: 1/1) {
+  #app.is-beside { --bl-sheet: 45dvh; --bl-make-room: 0 round(var(--bl-sheet) / -2, 1px); }
+  .bl-sheet { inset: auto 0 0; width: auto; height: var(--bl-sheet); padding: calc(1.6 * var(--bl-u)) 0 max(1.4 * var(--bl-u), env(safe-area-inset-bottom)); }
+  .is-leaving .bl-sheet { translate: 0 100%; }
+  @starting-style { .is-coming .bl-sheet { translate: 0 100%; } }
+  .bl-pause { --bl-size-lead: max(48px, 9 * var(--bl-u)); --bl-size-word: calc(max(24px, 4 * var(--bl-u)) * var(--bl-half)); }
+  .bl-pause .bl-words { margin: 0; }
+  .bl-pause .bl-words .bl-word--lead { grid-row: 1 / 9; margin-bottom: var(--bl-u); }
+  .bl-sheet .bl-corner { justify-content: flex-start; gap: .5em var(--bl-gap); margin-top: auto; padding: var(--bl-u) var(--bl-edge) 0; }
+  /* What stands over the picture, in the free part. */
+  .is-beside .ride-telemetry { top: max(12px, 2vh); max-height: 50vh; }
+}
+/* Wide enough for "Resume" beside the others: less paper is enough. */
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 31/50) { #app.is-beside { --bl-sheet: min(45dvh, max(34dvh, 17rem * var(--ui-scale, 1))); } }
+.is-reduced-motion .bl-sheet, .is-reduced-motion.is-beside :is(#scene, .name-tags) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bl-sheet, .is-beside :is(#scene, .name-tags) { transition: none; } }

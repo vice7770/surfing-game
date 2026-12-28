@@ -70,6 +70,7 @@ import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
 import { createSettingsPage } from './magazine/SettingsPage';
+import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
 import { createLogbookPage } from './magazine/LogbookPage';
 import { createOnlinePage } from './magazine/OnlinePage';
 import { songLine } from './songLine';
@@ -641,7 +642,8 @@ export class App {
 
   /** The telemetry's count and texts; nothing is counted while it is off the screen (a menu, a pause) or a scene is being loaded. */
   private telemetryFrame(intervalMs: number, seaTime?: number): void {
-    if (!this.telemetry.root.isConnected || this.covered) this.frameRate.reset();
+    // Over a sea that stands still the last figures stay.
+    if (!this.telemetry.root.isConnected || this.covered || this.stack.current === 'pause') this.frameRate.reset();
     else if (this.frameRate.frame(intervalMs, this.game.picturesDrawn, seaTime)) {
       // The speed as the ride display has it; nobody rides on the beach.
       const speed = this.stack.current === 'ride' ? formatSpeed(this.game.rideStatus?.speed ?? 0, this.settings.value.gameplay.units) : undefined;
@@ -702,7 +704,24 @@ export class App {
   }
 
   back(): void {
-    if (this.stack.back() !== undefined) this.show();
+    if (this.stack.current === 'pause' && !this.lessonOverlay) this.resume();
+    else if (this.stack.back() !== undefined) this.show();
+  }
+
+  /** Out of the pause. In the magazine the picture glides back to its place first; only then the sea moves, and the player's keys count. */
+  private resume(then?: () => void): void {
+    const go = () => {
+      if (this.stack.current !== 'pause') return;
+      this.stack.back();
+      this.show();
+      then?.();
+    };
+    if (!this.magazine) {
+      go();
+      return;
+    }
+    this.menuInput.active = false;
+    this.magazine.leave(go);
   }
 
   go(id: ScreenId): void {
@@ -721,7 +740,7 @@ export class App {
     this.setScene();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = base === 'menu' && magazine?.has(current) === true;
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !this.online && magazine?.has(current, base) === true;
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
@@ -730,7 +749,7 @@ export class App {
     };
     if (magazine) magazine.turn(own ? current : undefined, change);
     else change();
-    if (!own && this.sound.needsGesture) refreshSoundToggles(this.ui, this.sound.muted, true);
+    if ((!own || base !== 'menu') && this.sound.needsGesture) refreshSoundToggles(this.ui, this.sound.muted, true);
     wake(this.ui, this.way.state === 'ready');
     if (playing) this.host?.canvas.focus({ preventScroll: true });
     else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
@@ -848,12 +867,9 @@ export class App {
     if (id === 'pause' && this.stack.base === 'lesson') {
       const flow = this.lessonFlow;
       const { school } = this.game;
-      return [createLessonPauseMenu({
+      return [(this.magazine ? createLessonPausePage : createLessonPauseMenu)({
         resume: () => this.back(),
-        restart: () => {
-          this.back();
-          void this.restartAttempt();
-        },
+        restart: () => this.resume(() => void this.restartAttempt()),
         explain: () => {
           this.lessonOverlay = 'card';
           this.back();
@@ -880,16 +896,18 @@ export class App {
       }, this.viewLabel())];
     }
     if (id === 'pause' && (this.stack.base === 'wavelab' || this.stack.base === 'beach')) {
-      return [createScenePauseMenu({
+      return [(this.magazine ? createScenePausePage : createScenePauseMenu)({
         resume: () => this.back(),
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
         sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
-      })];
+      }), ...this.figures()];
     }
     if (id === 'wavelab') return [this.createLabScreen()];
     if (id === 'pause') {
-      return [createPauseMenu({
+      // The magazine says a height only once there is one.
+      const surf = !this.magazine || this.surf ? describeSurf(this.surf, this.surfWords()) : undefined;
+      return [(this.magazine ? createPausePage : createPauseMenu)({
         resume: () => this.back(),
         replay: () => void this.paddleOut(),
         newWave: () => this.nextWave(),
@@ -900,9 +918,15 @@ export class App {
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
         sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
-      }, this.viewLabel(), describeSurf(this.surf, this.surfWords()))];
+      }, this.viewLabel(), surf), ...this.figures()];
     }
     return [];
+  }
+
+  /** What the player has switched on over the ride stands beside the magazine's pause too, as it stood there; the old pause has none. */
+  private figures(): Node[] {
+    const { base } = this.stack;
+    return this.magazine && this.settings.value.gameplay.showTelemetry && (base === 'ride' || base === 'beach') ? [this.telemetry.on({ full: DEV_TOOLS && base === 'ride' })] : [];
   }
 
   /** The magazine's page of the break. */

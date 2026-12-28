@@ -8,6 +8,12 @@ import { nextWord } from './nextWord';
 /** The screens that have a page of their own in the magazine. Any other stands whole in the game's old look, over the film. */
 const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer', 'settings', 'logbook', 'multiplayer', 'room']);
 
+/** The papers beside the game's own picture, which stands still (pages.css, "beside the game"). They come in from the left, in a tall window from below, and the picture makes room. */
+const SHEETS: ReadonlySet<ScreenId> = new Set(['pause']);
+
+/** So long the picture takes back to its place, ms: a little more than the way itself in pages.css. */
+const LEAVE_MS = 240;
+
 /** Left alone this long on one of these, the page gives the film the whole window, ms. */
 const REST_MS = 20_000;
 const RESTS: ReadonlySet<string | undefined> = new Set<ScreenId>(['menu', 'surf']);
@@ -31,6 +37,8 @@ export class Magazine {
   private song?: HTMLElement;
   /** Since the last touch while the film runs, ms. */
   private quiet = 0;
+  /** The paper beside the game is on its way out. */
+  private leaving?: ReturnType<typeof setTimeout>;
   /** What woke the page, until it is let go: a held key repeats, and a press of the mouse ends in a click. */
   private woke?: string;
 
@@ -42,27 +50,49 @@ export class Magazine {
     /** The song that plays, while there is one: it goes along from page to page. */
     song(): HTMLElement;
   }) {
-    this.frame = new FilmFrame(document.getElementById('frame')!, () => options.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.frame = new FilmFrame(document.getElementById('frame')!, () => this.calm);
     this.marked = ui.querySelector('.is-focus') ?? undefined;
     // Before anyone else hears them.
     for (const type of ['keydown', 'keyup', 'pointerdown', 'click', 'wheel', 'pointermove']) window.addEventListener(type, (event) => this.touched(event), { capture: true, passive: false });
   }
 
-  has(id: ScreenId): boolean {
-    return PAGES.has(id);
+  /** Whether it has a page for this screen, over the menu or over another scene. */
+  has(id: ScreenId, base: ScreenId): boolean {
+    return (base === 'menu' ? PAGES : SHEETS).has(id);
   }
 
   /** Whether one of its pages stands. */
   get stands(): boolean {
+    return this.whole || this.beside;
+  }
+
+  /** A page that has the window, with the film. */
+  private get whole(): boolean {
     return this.app.classList.contains('bl-app');
+  }
+
+  /** A paper beside the game. */
+  private get beside(): boolean {
+    return this.app.classList.contains('is-beside');
+  }
+
+  private get calm(): boolean {
+    return this.options.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   /** Turns to the page of this screen, or gives way to one of the old look or to the game (none): `change` puts it up. */
   turn(id: ScreenId | undefined, change: () => void): void {
-    const own = id !== undefined && this.has(id);
+    const sheet = id !== undefined && SHEETS.has(id), own = id !== undefined && !sheet;
+    clearTimeout(this.leaving);
+    this.leaving = undefined;
     this.frame.move(() => {
       if (id !== 'surf' && id !== 'room') this.turnWave = undefined;
       change();
+      // A paper in place of another stands there at once.
+      this.app.classList.toggle('is-coming', sheet && !this.beside);
+      this.app.classList.toggle('is-beside', sheet);
+      this.app.classList.remove('is-leaving');
+      if (sheet) this.ui.querySelectorAll<HTMLElement>('.bl-sheet').forEach((paper) => this.lit(paper));
       this.app.classList.toggle('bl', own);
       this.app.classList.toggle('bl-app', own);
       if (own && this.app.dataset.blPage !== id) {
@@ -73,11 +103,32 @@ export class Magazine {
     });
   }
 
+  /** A paper of its own, outside the page: in the same light. */
+  private lit(paper: HTMLElement): void {
+    for (const name of ['paper', 'blLight']) if (this.app.dataset[name]) paper.dataset[name] = this.app.dataset[name];
+  }
+
+  /** Back to the game: the paper goes, the picture glides home, and then comes `then`. With less motion at once. */
+  leave(then: () => void): void {
+    if (this.leaving !== undefined) return;
+    if (!this.beside || this.calm) {
+      then();
+      return;
+    }
+    this.app.classList.add('is-leaving');
+    this.leaving = setTimeout(then, LEAVE_MS);
+  }
+
   /** The loading card. Over a page of the magazine only its words stand there, and the film has the window; the card keeps that look while it fades. */
   wait(card: HTMLElement, shown: boolean): void {
     // An address that starts a ride has that look from the page's first moment (index.html).
-    const own = this.stands || this.app.classList.contains('is-out');
-    if (shown) for (const name of ['bl', 'bl-out']) card.classList.toggle(name, own);
+    const own = this.whole || this.app.classList.contains('is-out');
+    if (shown) {
+      // From one ride to the next there is no film to show: the card is a sheet of paper then.
+      card.classList.add('bl');
+      card.classList.toggle('bl-out', own);
+      this.lit(card);
+    }
     this.away('is-out', shown && own);
   }
 
@@ -125,7 +176,7 @@ export class Magazine {
 
   /** Once a picture: left alone long enough, the page rests. Only where a film runs, and not while something is being said: a notice, or the line about the game's way. */
   private rest(intervalMs: number): void {
-    const may = RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice, .bl-loading');
+    const may = this.whole && RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice, .bl-loading');
     // A window that was hidden, or a long halt, is no time that somebody looked at.
     this.quiet = may ? this.quiet + Math.min(intervalMs, 100) : 0;
     this.away('is-resting', this.quiet >= REST_MS);
