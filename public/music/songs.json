@@ -1,1 +1,10 @@
-{ "songs": [] }
+{
+  "songs": [
+    { "file": "bossa-antigua.m4a", "title": "Bossa Antigua", "maker": "Kevin MacLeod", "when": "day", "level": 2.6, "licence": "CC BY 4.0", "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700069" },
+    { "file": "beach-resort.m4a", "title": "Beach Resort", "maker": "Purrple Cat", "when": "day", "level": -6.8, "licence": "CC BY 4.0", "page": "https://opengameart.org/content/beach-resort" },
+    { "file": "local-forecast-slower.m4a", "title": "Local Forecast - Slower", "maker": "Kevin MacLeod", "when": "both", "level": -8.3, "licence": "CC BY 4.0", "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300011" },
+    { "file": "tropical-contact.m4a", "title": "Tropical Contact", "maker": "Jason Shaw", "when": "both", "level": -7.2, "licence": "CC BY 4.0", "page": "https://audionautix.com/free-music/lo-fi" },
+    { "file": "quiet-night.m4a", "title": "Quiet Night", "maker": "Purrple Cat", "when": "evening", "level": -7.8, "licence": "CC BY 4.0", "page": "https://opengameart.org/content/quiet-night" },
+    { "file": "backbay-lounge.m4a", "title": "Backbay Lounge", "maker": "Kevin MacLeod", "when": "evening", "level": 2.1, "licence": "CC BY 4.0", "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700068" }
+  ]
+}

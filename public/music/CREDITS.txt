@@ -1,0 +1,16 @@
+The music of the menus. Taken from the makers' pages on 28 December 2026; that day each page named the licence CC BY 4.0.
+Changed: made smaller (AAC, 112 kbit/s) and set to one loudness. Not cut.
+
+"Bossa Antigua", "Local Forecast - Slower", "Backbay Lounge" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+"Beach Resort", "Quiet Night" by Purrple Cat (purrplecat.com)
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+"Tropical Contact" by Jason Shaw (audionautix.com)
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Kept to in the game: maker and title stand beside "Next song" while a song plays.
