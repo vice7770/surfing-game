@@ -187,7 +187,13 @@ describe('the board\'s own pieces on the card', () => {
     for (const name of ['splashPlace', 'splashMove', 'splashIs', 'fpSheetA', 'snapRoom', 'snapLegs', 'foamBody']) expect(shader.uniforms[name], name).toBeDefined();
     const wave = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
     new FoamPieces(on.asset, {}).mesh.material.onBeforeCompile(wave as never, undefined as never);
-    expect(shader.fragmentShader).toBe(wave.fragmentShader);
+    // … and over the patches of a sharp snap's (`vFpNext.z` below 0) a mask and a shade, which for every other piece are 1.
+    const plain = shader.fragmentShader
+      .replace(/\nfloat fpStreak\([\s\S]*?\n\}\n/, '')
+      .replace(/if \( vFpNext\.z < 0\.0 \) \{ fpIn .*\}\n/, '')
+      .replace(/float fpShade = 1\.0, fpKept = 1\.0;\nif \( vFpNext\.z < 0\.0 \) \{\n[\s\S]*?\n\}\n/, '')
+      .replace(' ) * fpKept;', ' ) * vFpNext.y;').replace(/outgoingLight = mix\( vec3\( [\d., ]+ \), vec3\( 1\.0 \), fpShade \) \* /, 'outgoingLight = ');
+    expect(plain).toBe(wave.fragmentShader);
     expect([wall.mesh.renderOrder, wall.mesh.material.transparent, wall.mesh.material.alphaToCoverage]).toEqual([-0.35, false, true]);
     // Nobody has thrown: it is not drawn, and costs nothing.
     wall.follow(noting().renderer, 1, 0);

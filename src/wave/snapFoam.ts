@@ -49,8 +49,8 @@ export const SNAP_FOAM = {
   sinks: 0.45,
 } as const;
 
-/** In the whole part of a piece's own number: it is of the wall (`SPLASH_FOOT`, the highest mark before it). */
-export const SPLASH_WALL = 2 * SPLASH_FOOT;
+/** In the whole part of a piece's own number: it is of the wall (`SPLASH_FOOT`, the highest mark before it); and beside that, it was thrown by a bottom that stands steep (`snapSteep`). */
+export const SPLASH_WALL = 2 * SPLASH_FOOT, SPLASH_STEEP = 2 * SPLASH_WALL;
 
 const BALL = (4 / 3) * Math.PI, SEA = 1025, GRAVITY = 9.81, DEGREE = Math.PI / 180;
 /** The balls round the pieces of a cubic metre of loose foam add up to this many (`FOAM_PACKED`, `foamFill.ts`). */
@@ -96,6 +96,12 @@ export function snapWay(middle: ArrayLike<number>, ahead: readonly [number, numb
   out[1] = Math.sqrt(Math.max(0, all * all - out[0] * out[0] - out[2] * out[2]));
 }
 
+/** Whether the bottom stands so steep that its water opens past the vertical: a sharp snap, and no other turn. */
+const snapSteep = (middle: ArrayLike<number>) => fanRises(Math.atan2(middle[1], Math.hypot(middle[0], middle[2])), 0) + SNAP_FAN.over * DEGREE > SNAP_FAN.most * DEGREE + 1e-9;
+
+/** The water, kg, of a piece of the threads: what all of them share, for each kilo of the law's. Drawn as whole foam they would be a quarter of it, and the rest had no cover. */
+export const SNAP_THREAD_WATER = (SNAP_FOAM.whole * (1 - BODY)) / SNAP_FOAM.net.kilo;
+
 /** A step of the wall: when, the velocity over the water of the fastest in the fan's middle (m/s), the way along the edge toward the nose (x, z), and the drawn wall's column with its feet. */
 interface Throw { born: number; strip: number; middle: number[]; ahead: [number, number]; column: SnapColumn }
 
@@ -132,6 +138,7 @@ export class SnapFoam {
     const fits = Math.min(crowd.share / amount.share, holds / Math.max(1, asked[0] + asked[1] + asked[2] + 3)), larger = 1 / Math.sqrt(fits), counts = asked.map((many) => whole(many * fits));
     const all = Math.min(holds, counts[0] + counts[1] + counts[2]), landing = this.landing(before, now, all), top = SNAP_SHEET.sheets - 1, bell = () => random() + random() + random() - 1.5;
     const soon = mix(begins.soon, 1, smooth((time - this.began) / begins.s));
+    const steep = snapSteep(now.middle);
     for (let m = 0; m < all; m += 1) {
       const n = tick * 211 + m, part = m < counts[0] ? 'body' : m < counts[0] + counts[1] ? 'net' : 'burst';
       const t = even(n, 0), early = (1 - t) * dt, u = even(n, 2), share = part === 'body' ? fanSpeed(BODY * u) / SNAP_FAN.top : part === 'net' ? fanSpeed(BODY + (1 - BODY) * u) / SNAP_FAN.top : burst.share * u;
@@ -160,7 +167,7 @@ export class SnapFoam {
       const surface = surfaceAt(x, z), flies = Math.min(SPLASH.longest, landingTime(y, v[1], SNAP_SHEET.drag, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35), b = m * SPLASH_BIRTH_STRIDE;
       out[b] = x; out[b + 1] = y; out[b + 2] = z; out[b + 3] = size / 2;
       out[b + 4] = v[0]; out[b + 5] = v[1]; out[b + 6] = v[2]; out[b + 7] = (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * Math.min(1, held);
-      out[b + 8] = flies; out[b + 9] = lies ? this.lasts(random) * mix(SPLASH.lands.stays, 1, full / SPLASH_DENSE) : SNAP_FOAM.sinks; out[b + 10] = early; out[b + 11] = SPLASH_DENSE + SPLASH_LIES * full + SPLASH_WALL + own;
+      out[b + 8] = flies; out[b + 9] = lies ? this.lasts(random) * mix(SPLASH.lands.stays, 1, full / SPLASH_DENSE) : SNAP_FOAM.sinks; out[b + 10] = early; out[b + 11] = SPLASH_DENSE + SPLASH_LIES * full + SPLASH_WALL + (steep ? SPLASH_STEEP : 0) + own;
     }
     return all;
   }
