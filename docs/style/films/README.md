@@ -137,8 +137,9 @@ Faults in the water itself are not yours to mend. Write down the film, the secon
 | --- | --- |
 | "The wave is not where the list says" | Your sea is another one. Search, choose, write the line in (steps 1 to 3) |
 | "Nobody has looked at this wave yet" | The same |
+| "The browser has gone" | It stood still for three minutes, or died. The other films are made all the same; make this one again |
 | "This is not the rich sea" | Chrome steps the water without the graphics card. Update Chrome, close other heavy programs, try again |
-| "Chrome did not open the page" | Another tool uses the same port: `--port=9510`. If Chrome is not in Applications: `CHROME=<its path>` before the command |
+| "Chrome does not start" | Another tool uses the same port: `--port=9510`. If Chrome is not in Applications: `CHROME=<its path>` before the command |
 | "drops the game's own switches" | The list of words in `src/devTools.ts` (`BESIDE`) has changed. The tool's address must only use words from it |
 | The wave is good for 8 seconds and then not | Make it shorter: `--seconds=9`. Shorter is better than worse, but at least 8. Say so |
 | The fine water is soft | Shorter is better than softer. On the M1, against its own pictures: 12 s gave 39.9 dB, 10 s 40.9, 8 s 41.6, each at 4.4 MB. Or allow more: `--largest=6`. The menus take 7 MB at most |
@@ -158,7 +159,7 @@ Only known from an M1 that had other work beside it. The M4 Pro will be quicker;
 | What | Machine | Time |
 | --- | --- | --- |
 | Search, 50 seconds of the Canyon's rich sea, two waves with pictures | M1 | 4 min |
-| A trial of 2 seconds at 640 by 360, rich sea | M1 | 75 s |
+| A trial of 1 or 2 seconds, small, rich sea | M1 | 75 to 122 s, most of it before the first picture |
 | A whole film, 12 seconds at 1920 by 1080, drawn 1.5 times larger, on the simpler sea | M1 | 110 to 180 s |
 | A whole film on Ultra, drawn twice as large | M4 Pro | not known yet |
 
@@ -185,6 +186,6 @@ What one sees of a film changes from page to page, because its frame does:
 
 ## Wishes for after the six
 
-1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. If they look wrong beside the new films of dawn and sunset, make six more for each: the same six moves in that light, with the big-wave light off. The page needs a small change for them.
+1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light off, and like the films they then show what a player gets only with that row off. The page needs a small change for them.
 2. **A better strip:** each picture another move, so that one sees a turn: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six.
 3. **Films with a surfer.** The owner asked for "a actual video of surfing a wave ... just surfing and cutting the wave". One whole ride at the Canyon and one through the tube, as calm as these. Nobody's head may leave the band from 35 % to 75 % of the height. This needs a ride that is worth it, so it comes later.
