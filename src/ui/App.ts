@@ -836,7 +836,7 @@ export class App {
     }
     if (id === 'logbook') {
       const model = logbookModel(this.logbook, this.settings.value.gameplay.units, Date.now());
-      return [this.magazine ? createLogbookPage(model, () => this.back(), () => this.go('surf')) : createLogbookScreen(model, () => this.back())];
+      return [this.magazine ? createLogbookPage(this.logbook, model, () => this.back(), () => this.go('surf')) : createLogbookScreen(model, () => this.back())];
     }
     if (id === 'ride') {
       const { gameplay } = this.settings.value;

@@ -2,28 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LESSONS, type LessonId } from '../../game/school/lessons';
 import { lessonCardModel, schoolListModel } from '../schoolModel';
 import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } from './SchoolPage';
+import { all, buttons, first, Part, press } from './testPart';
 
-class Part extends EventTarget {
-  constructor(readonly tag: string) { super(); }
-  attrs: Record<string, string> = {};
-  dataset: Record<string, string> = {};
-  children: Part[] = [];
-  own = '';
-  className = '';
-  innerHTML = '';
-  disabled = false;
-  setAttribute(name: string, value: string) { this.attrs[name] = value; }
-  append(...items: Part[]) { this.children.push(...items); }
-  replaceChildren(...items: Part[]) { this.children = items; }
-  contains() { return false; }
-  get textContent(): string { return this.own + this.children.map((child) => (child as Part | null)?.textContent ?? '').join(''); }
-  set textContent(text: string) { this.own = text; this.children = []; }
-  all(): Part[] { return [this, ...this.children.filter(Boolean).flatMap((child) => child.all())]; }
-}
-
-const all = (root: HTMLElement) => (root as unknown as Part).all(), buttons = (root: HTMLElement) => all(root).filter(({ tag }) => tag === 'button');
-const press = (root: HTMLElement, text: string) => buttons(root).find((button) => button.textContent.includes(text))!.dispatchEvent(new Event('click'));
-const first = (root: HTMLElement) => all(root).filter(({ dataset }) => 'navDefault' in dataset).map(({ textContent }) => textContent);
 const cards = LESSONS.map((lesson) => lessonCardModel(lesson, () => 'K'));
 
 describe('the Surf School on paper', () => {

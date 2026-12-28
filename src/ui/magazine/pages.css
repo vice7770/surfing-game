@@ -15,7 +15,7 @@
 .bl-choices { display: flex; flex-wrap: wrap; gap: calc(1.1 * var(--bl-t)) calc(1.2 * var(--bl-t)); margin-left: calc(-1 * var(--bl-t)); }
 .bl .bl-choice { display: inline-flex; align-items: center; gap: .4em; padding: .32em calc(1 * var(--bl-t)); font: 700 var(--bl-size-choice)/1 var(--bl-big); white-space: nowrap; }
 .bl .bl-choice:is([aria-pressed='true'], [aria-selected='true']), .bl .bl-size[aria-pressed='true'] .bl-choice { background: var(--bl-ink); color: var(--bl-paper); }
-.bl :is(.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li):is(:focus, .is-focus) { position: relative; z-index: 1; box-shadow: 0 0 0 var(--bl-ring) var(--bl-mark), 0 0 0 var(--bl-ringed) var(--bl-ink); }
+.bl :is(.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride):is(:focus, .is-focus) { position: relative; z-index: 1; box-shadow: 0 0 0 var(--bl-ring) var(--bl-mark), 0 0 0 var(--bl-ringed) var(--bl-ink); }
 .bl .bl-choice i { flex: none; width: .8em; height: .8em; background: var(--bl-dot); box-shadow: 0 0 0 1px var(--bl-paper); }
 
 /* The table of sizes: every row is one button. */
@@ -194,9 +194,14 @@
 .bl-bests .bl-figure { line-height: 1.15; white-space: normal; }
 .bl .bl-bests + .bl-heading { margin-top: 1em; }
 .bl-rides { list-style: none; }
-.bl-rides li { padding: .85em .4em; border-top: var(--bl-line) solid var(--bl-soft); overflow-wrap: anywhere; }
-.bl-rides strong { display: block; font: 700 var(--bl-size-choice)/1.1 var(--bl-big); }
-.bl-rides .bl-detail { margin: .35em 0; color: var(--bl-grey); font-size: var(--bl-size-small); }
+.bl-rides li { border-top: var(--bl-line) solid var(--bl-soft); overflow-wrap: anywhere; }
+.bl-rides .bl-ride { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .35em 1.2em; width: 100%; padding: .85em .4em; }
+.bl-ride > span { grid-column: 1; }
+.bl-ride strong { margin-right: .6em; font: 700 var(--bl-size-choice)/1.1 var(--bl-big); }
+.bl-rides :is(.bl-detail, .bl-ending) { color: var(--bl-grey); font-size: var(--bl-size-small); }
+.bl-rides .bl-ending { padding: 0 .55em .85em; }
+/* As a small word looks: "you can press this". */
+.bl-ride > .bl-more { grid-area: 3 / 2; padding: .2em 0; box-shadow: 0 var(--bl-line) 0 var(--bl-soft); font-size: var(--bl-size-small); line-height: 1.2; }
 
 .bl[data-bl-page='multiplayer'] .bl-title { font-size: max(32px, 9.2 * var(--bl-u)); }
 .bl[data-bl-page='multiplayer'] .bl-side p { padding-right: 1em; }

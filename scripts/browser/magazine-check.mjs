@@ -50,6 +50,8 @@ const withRides = async () => {
       conditions: { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' },
       outcome: 'wipeout', reason: 'ride.reason.balance', fall: { limit: 'posture', across: true, speed: 9, steer: -1 },
     }));
+    // One turned to the left, one went straight, one did not end in a fall.
+    recent[1].fall.steer = .6; recent[2].fall.steer = .05; Object.assign(recent[3], { outcome: 'complete', reason: 'ride.reason.kickedOut', fall: undefined, distance: 60, topSpeed: 8, seconds: 9 });
     localStorage.setItem('breakline.logbook.v1', JSON.stringify({ recent, bests: { canyon: best, pool: best } }));
     window.beforeRides = true;
   })()`);
@@ -57,6 +59,11 @@ const withRides = async () => {
   await page.waitFor(`!window.beforeRides && document.getElementById('app')?.dataset.screen === 'menu'`);
   await ready(); await logbook();
   await page.waitFor(`document.querySelectorAll('.bl-rides li').length === 10 && document.querySelector('.bl-rides').textContent.includes('turn asked 100 % right')`, 5000);
+  const said = await page.eval(`[...document.querySelectorAll('.bl-ride')].slice(0, 4).map((ride) => [ride.children[2].textContent, ride.ariaExpanded, ride.textContent.includes('Personal best')].join())`);
+  const should = ['Lost balance turning right.,false,true', 'Lost balance turning left.,false,true', 'Lost balance going straight.,false,true', 'Kicked out.,,false'];
+  if (said.join('|') !== should.join('|')) throw new Error(`the rides say ${said.join(' | ')}`);
+  // Its whole line, the longest text of the page, has to hold in every window too.
+  await page.click('.bl-ride', 'turning left'); if (!await page.eval(`document.querySelectorAll('.bl-rides .bl-ending')[1].getClientRects().length`)) throw new Error('a press does not open the whole line');
 };
 const multiplayer = async () => {
   await home();
@@ -125,7 +132,7 @@ const faultsOf = () => {
   const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
   // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
   const probe = view.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:var(--bl-ringed)'; const ring = probe.getBoundingClientRect().width; probe.remove();
-  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li')) {
+  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride')) {
     let part = e.parentElement; for (let style; part !== view && ((style = getComputedStyle(part)).overflowY === 'visible' || style.display === 'contents'); ) part = part.parentElement;
     if (!e.getClientRects().length) continue;
     const foot = view.querySelector('.bl-foot'), r = e.getBoundingClientRect();
@@ -135,7 +142,7 @@ const faultsOf = () => {
     const room = Math.min(top, left, part.scrollHeight - top - r.height, part.scrollWidth - left - r.width);
     if (room < ring - 1) faults.push(`its ring is cut by ${(ring - room).toFixed(1)} px: ${name(e)}`);
   }
-  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-rides strong, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
+  const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-ride > span, .bl-ending, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
     const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
@@ -252,10 +259,11 @@ const checks = {
         await page.eval(`document.querySelector('.bl-bests').focus()`);
         for (let n = 0; n < 10; n += 1) {
           await pressPad(DOWN); await step(`ride ${n + 1}`);
-          if (!await page.eval(`document.activeElement === document.querySelectorAll('.bl-rides li')[${n}]`)) throw new Error(`skipped ride ${n + 1}`);
+          if (!await page.eval(`document.activeElement === document.querySelectorAll('.bl-ride')[${n}]`)) throw new Error(`skipped ride ${n + 1}`);
         }
         await pressPad(A); await step('press the last ride');
-        if (!await page.eval(`document.activeElement.matches('.bl-rides li:last-child')`)) throw new Error('pressing a ride moved the mark');
+        if (!await page.eval(`document.activeElement.matches('.bl-rides li:last-child .bl-ride[aria-expanded="true"]')`)) throw new Error('pressing a ride moved the mark, or did not open it');
+        await pressPad(A); if (!await page.eval(`document.activeElement.matches('.bl-ride[aria-expanded="false"]')`)) throw new Error('the next press does not close it');
       }
       if (name === 'multiplayer') {
         for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowDown']) { await page.press(key, 30); await step(key); }

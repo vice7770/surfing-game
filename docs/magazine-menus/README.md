@@ -18,7 +18,7 @@
 | Settings | Draws the rows of `settingsModel` and adds Credits from `src/ui/credits.ts`. A pad can move a slider or open a link. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
 | Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. While the game is on its way, or can't come, the page stays: its line has something to say. |
-| Logbook | Compare bests across breaks and move down the recent rides with the arrows or a pad to read what ended each one. An empty book opens Surf. |
+| Logbook | The bests of both breaks as a table. Under each ride one plain sentence says how it ended; a press opens the whole line of what let go (`endingLine`), the next closes it. The arrows or a pad walk down the rides. An empty book has only the word "Surf". |
 | Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
 | Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
 | Surf School | The lessons as a table; the mark begins on the first one not passed yet. Below them the two starts of Free Practice. |
@@ -97,6 +97,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 
 - `.ui` is `display: contents` under `.bl-app`: its children are the grid's children, and `position: absolute` in them is measured from `#app`.
 - Under the loading card everything is `inert`, and nothing there can take the focus. `tick()` rests then.
+- The tests have no browser: `testPart.ts` stands in for an element. Give it what a page newly asks of one.
 - `redraw()` and `store.subscribe()` make new elements. Don't keep one over a press; find it again by its `focusKey`.
 - The film covers everything when the page rests, so a mouse move there never reaches `.ui`. Listen on `window`.
 - What comes and goes keeps its place free. `magazine-check.mjs --only=song` finds what moves.
