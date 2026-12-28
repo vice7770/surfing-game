@@ -1,10 +1,10 @@
 # The menus as a surf magazine
 
-*Branch `claude/new-menus` (joined and checked) and `claude/magazine-menus` (where the pages are built), 28 December 2026. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, on `claude/style`.*
+*28 December 2026, branch `claude/new-menus`, on its way to `main` by the owner's word. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, in [the style's guide](../style/README.md). The pages that are still missing are built on `claude/magazine-menus`.*
 
 ## How to try it
 
-- The page of this branch has the look switched on: open it as it is. `?menuLook=today` shows the menus as they were, `?menuLook=magazine` brings the look back.
+- The look is switched on: open the page as it is. `?menuLook=today` shows the menus as they were, `?menuLook=magazine` brings the look back.
 - The switch is a word in the page's own list, `breakline-switches` in `index.html`. Take `menuLook=magazine` out there and every menu is the old one.
 - The paper takes the light of the hour chosen last. To keep it white at every hour, write `data-paper="white"` on `#app` in `index.html`.
 
@@ -22,7 +22,7 @@
 | Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
 | Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
 
-Surf School, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/orders/round-3.md).
+Surf School, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](../style/orders/round-3.md). In a room with others everything over the ride is the old look too, and stays so for now.
 
 ## Where things are
 
@@ -55,7 +55,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 ## What is open
 
 - **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
-- **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`claude/server-files`, joined). Nobody has looked at the menus in Safari yet.
+- **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
 - **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next song" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 150 px then; it was not tried. On a phone with large type (from about 1.25) the line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
