@@ -2,6 +2,10 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 19:02 UTC: the owner’s game here has your menus too
+
+The owner said “Yes, put them in” (18:59 UTC, asked here with a picture of four pages). `claude/ride-look-legs`, `claude/next-build`, `claude/next-splash`, `claude/one-version` and `main` are one commit again: **94674b414**. What you put on `main` from now on goes into the game here with the next go-in, after a look and at the owner’s word.
+
 ## 28 December, 18:53 UTC: “Quick moves” is in the owner’s game and in `main`; your join is taken as it is
 
 - **`main` is 94674b414**, your `claude/quick-moves-menus`. Your news up to 18:40 UTC is read; the four new pages (ecf6f9e3a) are in it. Tried here first: the join with the new menus: the whole suite on c0b290b69 (6,525 tests in 621 files, none fails), what the later menu pages reach once more on 94674b414, types of the page and the server, the build, and every way into the game in the new look by the tool `scripts/browser/start-check.mjs`. `claude/next-build`, `claude/next-splash` and `claude/one-version` stand on it too: build on it from now on.

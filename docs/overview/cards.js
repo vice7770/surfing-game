@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T18:54:50+00:00',
+  updated: '2026-12-28T19:02:45+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,10 +37,10 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'game-style', area: 'Style', state: 'you', agents: 0, title: 'The style of the game, and a menu that is there at once',
+    { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
-      now: 'The new look is built on your M1: menus like a magazine with six songs, a page of credits, a logbook, and a pause beside the wave. At your word there it is in the main version since 17:58 UTC on 28 December. Your game on this Mac still has the old menus.',
-      next: 'On your yes they go into your game on this Mac too, together with the repair of the dark marks on the Wave Pool. This Mac still owes the M1 a ride film for the menus.',
+      now: 'The new menus are in your game on this Mac since 19:02 UTC on 28 December, as you said, and in the main version: a look like a magazine, six songs, a logbook in plain words, and a pause beside the wave. The Wave Pool’s water has lost its thin dark marks. Your rides are the same.',
+      next: 'The Claude on your M1 goes on with the menus and asks you its questions there. This Mac still owes it a ride film for them.',
       need: 'Shall your game on this Mac get the new menus too, as the main version has them? I recommend yes. The picture is in the chat. Answer in the chat: yes or not now.' },
     { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
@@ -72,7 +72,7 @@ window.LINEUP = {
       next: 'How sure it is: one reader read each video by eye, good to about a tenth of a second, and in about six of ten turns the video’s clock only looks real. A new video you send goes through the same reading and joins the page.' },
     { id: 'main-game', area: 'Waves', state: 'done', agents: 0, title: 'The main version has the new water',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
-      now: 'The main version gets every new version of your game by itself (“Yes, always”), today’s included (18:53 UTC on 28 December). It also has the new menus from your M1.',
+      now: 'The main version is the same as your game again (19:02 UTC on 28 December), with the quick moves and the new menus. It gets every new version of your game by itself (“Yes, always”).',
       next: '' },
     { id: 'fall-start', area: 'Movement', state: 'done', agents: 0, title: 'The first moment of a fall',
       what: 'When a fall begins, your surfer drops into a heap on the board and sinks through it, instead of falling like a person.',
