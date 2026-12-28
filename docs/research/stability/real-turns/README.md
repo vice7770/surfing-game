@@ -10,15 +10,29 @@ Order 32, step 2, 28 December 2026. The owner: "Make sure the basic value like s
 2. **Compress (R2) let go quickly with the stick out**: the legs come up as fast as they can (2.5 m/s; up to the same speeds through the water as the deep lean) and wait neither for the stance's spring (`projectionCatch`) nor for the feet (`legPace=feet`), until they are up or Compress is pressed again.
 3. **`late` only**: a lost balance counts once the body's fall has been past the feet for 0.3 s, not at once. This one doesn't ask how quick the hands are.
 
-**How quick is quick** goes by the time the hand takes over the whole travel, smoothly: 0.30 s or slower changes nothing, to the last digit; 0.15 s or quicker gets all of it; straight between. The stick thrown over from one side to the other counts by its whole way, and it is a new move by its own pace. A key's ramp takes 0.2 s at an even pace and changes nothing; with the button of the back foot held (`backFoot=press`) any hand is quick. Nothing begins before the surfer has stood for 0.8 s, or while Snap is on.
+**How quick is quick** goes by the pace at which the axis crosses its whole travel, as the game gets it. A smooth hand of 0.30 s or slower changes nothing with the stick settings the game starts with, and one of 0.15 s or quicker gets all of it; straight between. Other stick settings move that (the table below). The stick thrown over from one side to the other counts by its whole way, and it is a new move by its own pace. A key's ramp takes 0.2 s at an even pace and changes nothing; with the button of the back foot held (`backFoot=press`) any hand is quick. Nothing begins before the surfer has stood for 0.8 s, or while Snap is on.
 
-The hand is read over the last three ticks and over the last four, and the slower counts: at 30 pictures a second the axis goes on every second tick only, and three ticks alone would read a 0.30 s hand as 0.23 s. On paper (300 smooth hands each): 0.30 s reads 6.0 whole travels a second at 60 and at 30 pictures, 0.15 s 10.7 to 11.0 at 60 and 10.0 to 11.0 at 30; the gate goes from 7.2 to 10.7. It began at 6.2 in all the rides below; in the running game, whose pictures and steps of the sea do not fall together, the thumb of 0.30 s read 7.1 and got a fifth of the quick turn, so the gate was raised before the go-in. A hand of 0.15 s or quicker is not touched by that; one of 0.20 s gets 0.43 of the quick turn in place of 0.56. With pictures that come very unevenly a 0.30 s hand can read up to 8.1, a quarter of the way in.
+The hand is read over the last three ticks and over the last four, and the slower counts: at 30 pictures a second the axis goes on every second tick only, and three ticks alone would read a 0.30 s hand as 0.23 s. On paper (300 smooth hands each, the bare axis): 0.30 s reads 6.0 whole travels a second at 60 and at 30 pictures, 0.15 s 10.7 to 11.0 at 60 and 10.0 to 11.0 at 30; the gate goes from 7.2 to 10.7. Where a surfer is put on the wave standing, the first reading is where the hand stands: a stick or a key already out is no push.
+
+**A gamepad makes a hand quicker than it was moved.** The stick's dead zone is cut off and the rest stretched over the whole travel (`src/game/Sticks.ts`), so the same thumb has less way to go in the same time. Read with the game's own stick settings, 60 pictures a second:
+
+| hand | stick settings | reads, travels a second | share of the quick turn |
+| --- | --- | --- | --- |
+| 0.30 s | gamepad as the game starts (dead zone 0.15) | 7.1 | 0 |
+| 0.30 s | the same, each picture up to a quarter early or late | up to 9.0 | up to 0.5 |
+| 0.30 s | gamepad, "Precise" | 7.7 | 0.13 |
+| 0.30 s | gamepad, dead zone 0.30 | 8.5 | 0.39 |
+| 0.30 s | Steam Controller as the game starts (dead zone 0.05) | 6.4 | 0 |
+| 0.20 s | the bare axis | 8.7 | 0.43 |
+| 0.20 s | gamepad as the game starts | 10.2 | 0.86 |
+
+The gate began at 6.2 in all the rides below. In the running game the thumb of 0.30 s read 7.1 there and got a fifth of the quick turn, so it was raised to 7.2 before the go-in; a hand of 0.15 s or quicker is not touched by that. (The cause first written here, pictures and steps of the sea that do not fall together, was wrong: perfectly even pictures read 7.1 too. Uneven ones come on top.)
 
 Not covered: the game's own clock is meant. Where a machine runs the game slower than real time, a hand is quicker in the game than in the room.
 
 ## Where it is
 
-`src/physics/quickHands.ts` (the gate and its memory); in `AttachedRider.ts` the pace of the lean, the legs' rise and the fall test; in `waterPicture.ts` the most lean and the plan's cost. The row "Quick moves" (Off / On / On, later fall) is in Settings > Gameplay when the address has the switch; it stands on what the address says until the player chooses, and rides from the next ride. `quickHands=off` in the address shows the row and begins with Off.
+`src/physics/quickHands.ts` (the gate and its memory); in `AttachedRider.ts` the pace of the lean, the legs' rise and the fall test; in `waterPicture.ts` the most lean and the plan's cost. The row "Quick moves" (Off / On / On, later fall) is in Settings > Gameplay when the address has the switch; it stands on what the address says until the player chooses, and again after Reset. It is taken up whenever nobody stands: turned on while the surfer lies or paddles, it counts on the wave that comes; turned on in the middle of a ride, it waits for the next one. `quickHands=off` in the address shows the row and begins with Off.
 
 ## What it brings (running sea, the owner's game of 28 December, 892260b2b)
 
@@ -100,3 +114,13 @@ Better: none:right lasts 5 s (4.63 today). The course one second after the stick
 With the legs' limit by speed (build 1433ad8e8) both reports were ridden again: every frame of the 27 runs is the same as before (4,268 with `on`, 4,429 with `late`), so the table stands. Compress is never let go in these rides, and the limit acts on nothing else.
 
 The rides are in `rides/`: `a-*` the turns and whole rides of six seas (build 16525b796: 1.1 s is `on11`, the legs free with the stick in the middle too), `p-*` and `v-*` the switch's parts apart (`lean`, `legs`, `legsv`: the legs held to the lean's speeds, `out`: only with the stick out), `w-*` and `x-*` whole rides of the build 57e6d1787 (without the legs' limit by speed), `f-*` the turns of the final build, and the timing report (57e6d1787 too).
+
+## The independent reading before the go-in (28 December)
+
+An agent that had not worked on it read the switch and rode it. **Off is the game before it**: 61,356 of 61,356 steps the same to the last bit (lying, paddling, getting up, standing, Snap, the front pump, coming up, lying down, falling, swimming, climbing back on; both stances, the Canyon's and the Wave Pool's surfers). `on` and `late`: no number runs out, the left is the right to 4e-11, no new force, the feet's push at most 2.4 body weights there. What it found, all cured before the go-in, each with a test:
+
+1. After Reset in the settings the row said Off and the surfer went on with On, because "nothing said" reached the ride as "no change". Now nothing said means what the address says.
+2. Turned on while the surfer lay in the water, the row did nothing for the whole next wave: it was taken up only at a new start or off the board.
+3. The cause given for the gate's 7.2 was wrong (above).
+4. A stick or a key already out counted as a push in one tick where the surfer is put on the wave standing (Surf School).
+5. The clock of `late` went on over lying down and getting up again.

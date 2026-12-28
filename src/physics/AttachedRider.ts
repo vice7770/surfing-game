@@ -4988,6 +4988,8 @@ export class AttachedRider {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.quickSaid !== 'off') {
+      // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
+      if (!this.freeBody) this.beyond = 0;
       this.quickHands!.step(dt, {
         steer: this.steer, out: Math.abs(this.steer) > STEER_DEADBAND, compress: this.compress, foot: this.footDown, rises: this.restRate > 0,
         able: this.phase === 'standing' && this.freeBody && this.snap <= 0 && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY),
@@ -6862,9 +6864,9 @@ export class AttachedRider {
     tb.coupled = false;
   }
 
-  /** The row "Quick moves" in the settings: `quickHands`'s two values, or without. To be called between rides; nothing on a ride built without it. */
+  /** The row "Quick moves" in the settings: `quickHands`'s two values, or without. To be called while nobody stands; nothing on a ride built without it, or for what is ridden already. */
   setQuickHands(said: 'off' | 'on' | 'late'): void {
-    if (!this.quickHands) return;
+    if (!this.quickHands || said === this.quickSaid) return;
     this.quickSaid = said;
     this.quickHands.clear();
     this.quickLean = 0;
