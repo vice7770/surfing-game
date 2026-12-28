@@ -3554,7 +3554,18 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      The owner rides both and decides. Evidence asked for: six waves from the game’s own stand, the timing report, the stability report with every regression named, the ride turned by 30, 60 and 90 degrees.
    - **The film of the spray is with the owner since 12:43 UTC** (`reports/spray-of-the-snap-2026-12-28.mp4`, 39.2 s, four sharp turns with the new spray, today beside new at the end; a test program moves the surfer, two of the four fall). On 110 ordinary rides the new law throws 3 to 4 percent less water than today’s, no hard turn loses more than a quarter. Open: the owner’s answer whether the spray goes in, the groove’s glass-like triangle, a lone white patch at the start of a low turn, the price, an independent reading of the code.
    - **A start nearer to the reef, counted** (three Big seas, eight hands, the build of 26 December, bench; the steep wall stands only at the reef’s corner): today’s start (x 105, z −225) stands on 13 of 40 waves and meets the wall after 10.0 s; 30 m nearer and 24 m along (81, −195) on 12 of 41 and after 5.4 s, down by 2 s 10 of 96 rides (22 of 104 today), by 5 s 45 (53 today), but only half as many rides last 14 s, because the wave ends sooner; 40 m nearer is too near (83 of 112 down by 5 s).
-     Not looked at: Medium, and whether the white reaches a waiting surfer there. The owner gets both starts to try with the version to play; a start is moved only at their word.
+     The owner gets both starts to try with the version to play; a start is moved only at their word. Built as `?canyonStart=near`, off by default (`claude/near-start` ec5906726, `docs/research/near-start.md`). Left alone there for about two minutes on Big in the running game the surfer drifts in at 0.2 to 0.25 m/s, as from today’s start, and no wave throws them. Medium is being counted.
+   - **The turning on four waves in place of one** (13:11 UTC, the builder’s rides read again by the coordinator; quick stick kept to the wave, mean over R2 let go at 0.4 to 0.8 s; the best 0.8 s of the low turn; pull = speed times the nose’s turning rate, read the same way as in the sensor study):
+
+     | Wave | Today | 50 degrees and twice the pace for 0.8 s, legs free |
+     | --- | --- | --- |
+     | Medium 1, wave 4 | 47 degrees from 2.2 s on, 0.81 g | 52 from 0.6 s on, 1.08 g |
+     | Big 2, wave 6, start F | 53 from 0.7 s on, 0.98 g | 56 from 0.35 s on, 1.09 g |
+     | Big 1, wave 7 (B) | 52 from 0.5 s on, 1.04 g | 58 from 0.3 s on, 1.21 g |
+     | Big 2, wave 6, start G | 58 from 0.4 s on, 1.12 g | 73 from 0.25 s on, 1.49 g |
+
+     The study’s low turn, 97 to 109 degrees a second at 7.1 m/s, is 1.23 to 1.38 g; at our 8.3 to 10 m/s that is 55 to 75 degrees in 0.8 s, not 69 to 92. **So the measure for the turn is the pull, not the degrees**, and “37 degrees in 0.8 s” is the one Medium wave with the stick thrown over. Price: a held low turn falls 0.13 to 0.17 s sooner on F, B and G, and on Medium 1 it falls (after 1.1 to 2.9 s) where today’s surfer rides on.
+   - **The groove’s glass-like triangle is cured behind `?grooveFold=out`** (`claude/snap-splash` 81565de1a, off, drawing only): the tail’s path folds by about 90 degrees within the groove’s own width on the crest, and the marks before the fold stayed 22 cm deep and ended square; now the groove runs out toward such a fold from both sides. Pictures looked at by the coordinator: gone near and from the game’s camera, an ordinary hard turn looks the same. The lone white patch at the start of a low turn is traced (five steps, 0.52 kg, lying on the wall) and stays: its cure would take a quarter to a third of the snap’s new water.
 
 ## Surfer track — where it actually is
 
