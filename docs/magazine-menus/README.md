@@ -21,8 +21,9 @@
 | Logbook | Compare bests across breaks and move down the recent rides with the arrows or a pad to read what ended each one. An empty book opens Surf. |
 | Multiplayer | Write your name, visit Your surfer, join by code or open Make a room. A room link fills in the code. |
 | Make a room | Choose a break, conditions and player limit. The film and paper follow the room until you leave, and your own ride stays as you chose it. |
+| The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
 
-Surf School, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](../style/orders/round-3.md). In a room with others everything over the ride is the old look too, and stays so for now.
+Surf School, the Wave Lab, the words over a ride and the end of a ride stand whole in the old look, and so does Settings when it is opened from a pause. They are [round 3](../style/orders/round-3.md). In a room with others everything over the ride is the old look too, and stays so for now.
 
 ## Where things are
 
@@ -37,12 +38,17 @@ Surf School, the Wave Lab, the pause and the end of a ride stand whole in the ol
 npx vite build --outDir <folder>
 node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/menu-habits-check.mjs <folder>
+node scripts/browser/pause-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
 `magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
+
+`pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause, in five shapes of window; ten pauses in one ride, picture by picture; less motion.
+
+The tools that measure the game press the menus from before (`menuLook=today`): `scripts/browser/cdp.mjs` asks for them unless the address names a look.
 
 ## The start times
 
@@ -70,7 +76,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 
 **What `Magazine` must be told when a page comes or goes**
 
-1. The page's `ScreenId` in `PAGES` (`Magazine.ts`). An id that is not there gets the old look, whole. Only screens over the main menu count (`base === 'menu'`): for the pause, look at `own` in `App.show()` first.
+1. The page's `ScreenId` in `PAGES` (`Magazine.ts`). An id that is not there gets the old look, whole. One that stands over the main menu belongs there, a paper beside the game (the pause) in `SHEETS`.
 2. `data-bl-page` on `#app` is that id. Give it a grid in `pages.css`, for wide windows and for tall ones. `data-nav-default` marks the word that is first.
 3. A slot `[data-line]` takes the game's quiet line and `[data-song]` the song's. Without a slot it is simply not there.
 4. `turnWave` is set by a break's page alone; `turn()` clears it.
