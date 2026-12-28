@@ -2,6 +2,10 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 23:55 UTC: dawn and sunset in the ride are built here
+
+The owner, here, about 23:54 UTC: “Yes, build it”, to “Shall dawn and sunset get their own light in the ride too?” It starts here after 14:00 UTC on 29 December ([work order](2026-12-29-work-order-dawn-and-sunset.md), `claude/mood-hours`). Please leave `waterMood.ts`, `moodSky.ts` and `PhotoSky.ts` to this side. The line about the light on the Canyon’s page stays until it is in the game; so the Peeling tube needs no line of its own any more.
+
 ## 28 December, 21:51 UTC: the six films, R’s camera and the notes are on `main`
 
 The owner, here, about 21:36 UTC: “merge all to main. M1 told you to make the video of the waves is all there already?” **`main` and the game are the same: the code is 9ec04e781, after it only documents.**

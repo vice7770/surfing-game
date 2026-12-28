@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T22:07:26+00:00',
+  updated: '2026-12-28T23:55:39+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,11 +29,10 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'dawn-light', area: 'Waves', state: 'you', agents: 0, title: 'Dawn and sunset in the ride too',
+    { id: 'dawn-light', area: 'Waves', state: 'next', agents: 0, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'Found on 28 December while recording the films. Nothing is changed in the game. The Canyon’s page says so in small print, the Wave Pool’s page doesn’t.',
-      next: 'If you say yes, one agent builds a dawn and a sunset for the big-wave light, beside the riding work, after 29 December, 14:00 UTC. You see pictures before it goes into your game.',
-      need: 'Yes or no: shall dawn and sunset get their own light in the ride too? I recommend yes. The picture is in the chat.' },
+      now: 'You said “Yes, build it” on 28 December, about 23:54 UTC. The work order is written. Nothing is changed in the game yet: the Canyon’s page says in small print that the light stays the same, the Wave Pool’s page doesn’t.',
+      next: 'One agent (Opus 5.6, xhigh) starts after 14:00 UTC on 29 December, beside the riding work. First you get pictures of the Canyon at dawn and at sunset. It goes into your game only after your yes to those.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 22:07 UTC on 28 December the six films behind them too: the Canyon and the Wave Pool, each at dawn, midday and sunset, recorded on this Mac in the game’s own light, at half speed. Leave a page alone for 20 seconds and the film has the whole window.',

@@ -3646,6 +3646,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
       - **R’s camera** (`claude/r-camera` ca132aaa7, built on the other computer): `resets` travels with the pose, and the camera stands at the surfer in the picture in which they were put somewhere else. The ride’s physics and an ordinary ride’s camera are the same.
       - **The notes:** `CLAUDE.md`, `AGENTS.md`, the living documents and 84 documents `main` lacked. Where `main` had the later text it stayed. From now on they go along with every version (the script `notes-to-main.sh` in the scratch tools).
       - **Left out, with the reason:** `claude/big-waves-main` (compared here from 29 December, 14:00 UTC; `waterSteps=one` changes the wave itself), `claude/near-start` and the other switches that wait for the owner’s choice, the long records on `claude/the-record` and the readings of clips on their own branches.
+58. **A dawn and a sunset for the big-wave light.** The owner, 28 December, about 23:54 UTC: “Yes, build it”, to “Shall dawn and sunset get their own light in the ride too?” Today that light has one sun, so the ride looks like midday at every hour, at the Canyon and in the Peeling tube, while the menus show films of dawn and sunset. The order: [work order](2026-12-29-work-order-dawn-and-sunset.md), branch `claude/mood-hours`, from 29 December, 14:00 UTC. Pictures to the owner before it goes in.
 
 ## Surfer track — where it actually is
 
