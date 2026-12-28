@@ -946,7 +946,7 @@ Bench, kept pieces, no table; the stick kept to the wave, a quick hand (0.1 s). 
 
 - Over the four the limit costs 5 % of the heading, but 18 % on Medium and 11 % on `F`: over the line there.
 - The runaway lean is gone (Medium: 31 to 35 degrees from 1.6 to 2.4 s, without the limit up to 70).
-- The held falls stay sooner. Read on Medium and `G`: the surfer has gone further round and meets the wall sooner and squarer (`G`: 35 degrees round at 1.02 s, today 25 at 1.18). That is inside the 1.1 s, so no limit of that length changes it. The coordinator: "right and stays: coming up in time is the owner's part."
+- The held falls stay sooner. Read on Medium and `G`: the surfer has gone further round and meets the wall sooner and squarer (`G`, one tick before the fall: 35 degrees round at 1.02 s, today 25 at 1.18). That is inside the 1.1 s, so no limit of that length changes it. The coordinator: "right and stays: coming up in time is the owner's part."
 - The hard push of 3.13 body weights (R2 let go at 0.50 s, 0.70 s later) is the wall under a surfer who already stands on almost straight legs (rest 3 cm over the riding stance). The legs don't drive it, they hold it, and the game's knees bear 3.0 there. Today's surfer has the same at 2.73 (`F`) and 2.77 (`G`).
 
 ## The tools
