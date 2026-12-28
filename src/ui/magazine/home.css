@@ -105,9 +105,12 @@
 .bl .bl-words .bl-word { margin-left: 0; padding-right: .22em; padding-left: var(--bl-edge); }
 .bl .bl-words .bl-word--lead { margin-bottom: calc(4.6 * var(--bl-u)); }
 .bl-corner { display: flex; align-items: baseline; gap: var(--bl-gap); margin-top: auto; padding: calc(3 * var(--bl-u)) 1em 0 var(--bl-edge); }
-.bl-line { display: flex; flex-wrap: wrap; grid-area: 2 / 2; align-items: baseline; align-content: flex-start; justify-content: space-between; gap: 0 var(--bl-gap); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
+/* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
+.bl-line { display: grid; grid-area: 2 / 2; grid-template-columns: minmax(0, auto) minmax(calc(4.9 * var(--bl-size-small)), 1fr) auto; align-items: center; align-content: start; gap: 0 calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
 .bl-line .bl-loading ~ .bl-caption { display: none; }
-.bl-aside { display: flex; align-items: baseline; gap: var(--bl-gap); color: var(--bl-grey); font-size: var(--bl-size-small); }
+[data-song] { min-width: 0; font-size: var(--bl-size-small); container-type: inline-size; }
+.bl-line [data-song] { grid-column: 2; }
+.bl-aside { display: flex; grid-column: 3; align-items: baseline; min-height: 1.6em; gap: var(--bl-gap); color: var(--bl-grey); font-size: var(--bl-size-small); }
 .bl-aside button { color: var(--bl-ink); }
 .bl .bl-home .bl-strip { grid-area: 3 / 2; margin-bottom: calc(6.4 * var(--bl-u)); }
 
@@ -136,6 +139,14 @@
   .bl-words { display: grid; grid-template-columns: max-content 1fr; align-content: center; justify-items: start; column-gap: calc(2 * var(--bl-u)); }
   .bl .bl-words .bl-word--lead { grid-row: 1 / 4; margin: 0; }
   .bl .bl-words .bl-word:not(.bl-word--lead) { padding-left: .2em; }
+}
+
+/* A phone held upright: what it says has a row of its own. */
+@media (max-aspect-ratio: 31/50) {
+  .bl-line { grid-template-columns: minmax(calc(4.9 * var(--bl-size-small)), 1fr) minmax(0, auto); }
+  .bl-line > p { grid-column: 1 / -1; }
+  .bl-line [data-song] { grid-column: 1; }
+  .bl-aside { flex-wrap: wrap; grid-column: 2; justify-content: flex-end; gap: 0 var(--bl-gap); }
 }
 
 /* ---- less motion ---- */

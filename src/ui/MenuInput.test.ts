@@ -20,4 +20,23 @@ describe('MenuInput', () => {
     target.dispatchEvent(escape());
     expect(onBack).not.toHaveBeenCalled();
   });
+
+  it('a pad button that woke a resting page does nothing else, however long it is held; the next press does', () => {
+    vi.stubGlobal('document', { activeElement: null });
+    const held = new Set<number>(), onBack = vi.fn(), wakes = vi.fn(() => true), querySelectorAll = vi.fn(() => []);
+    const input = new MenuInput({
+      root: () => ({ querySelector: () => null, querySelectorAll }) as unknown as HTMLElement, onBack, wakes, target: new EventTarget(),
+      pads: () => [{ axes: [0, 0], buttons: Array.from({ length: 16 }, (_, n) => held.has(n)) } as never],
+    });
+    held.add(1).add(13);
+    for (let now = 0; now < 5000; now += 100) input.poll(now);
+    expect([wakes.mock.calls.length, onBack.mock.calls.length, querySelectorAll.mock.calls.length]).toEqual([1, 0, 0]);
+    held.clear();
+    input.poll(5000);
+    wakes.mockReturnValue(false);
+    held.add(1).add(13);
+    input.poll(5100);
+    expect([onBack.mock.calls.length, querySelectorAll.mock.calls.length > 0]).toEqual([1, true]);
+    vi.unstubAllGlobals();
+  });
 });

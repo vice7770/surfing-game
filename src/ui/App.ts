@@ -70,6 +70,7 @@ import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE } from './magazine/SurferPage';
 import { createSettingsPage } from './magazine/SettingsPage';
+import { songLine } from './songLine';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -329,7 +330,7 @@ export class App {
       root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
-      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault() });
+      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: () => songLine(this.sound.music).root });
     }
     this.behind = this.magazine ? 'still' : behindMenu(this.root.dataset.behind);
     this.film = this.magazine?.frame ?? new MenuFilm(settings.value.accessibility.reducedMotion ? undefined : document.querySelector<HTMLVideoElement>('#film'));
@@ -898,6 +899,7 @@ export class App {
     // A press on what is chosen already changes nothing.
     const other = JSON.stringify(choice) !== JSON.stringify(this.surfChoice);
     this.surfChoice = choice;
+    this.sound.music.menu(this.menuStands, choice.conditions.time);
     if (!other) return;
     keepChoice(choice, localStore());
     this.prepareSoon();
@@ -1207,6 +1209,7 @@ export class App {
     const { current } = this.stack;
     const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
     const playing = ride || current === 'wavelab' || current === 'stage';
+    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time);
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
     if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';

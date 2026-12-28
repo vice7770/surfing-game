@@ -9,6 +9,9 @@ import { soundTargets, type SoundFrame, type SoundTargets } from './soundMapping
  * source's sound goes (through the muffle? through the air's low-pass?) without a browser.
  */
 class Param {
+  cancelScheduledValues = vi.fn();
+  setValueAtTime = vi.fn();
+  linearRampToValueAtTime = vi.fn();
   constructor(public value = 0) {}
   setTargetAtTime(value: number): void {
     this.value = value;
@@ -55,6 +58,8 @@ class FakeContext {
   readonly filters: Biquad[] = [];
   readonly sources: Source[] = [];
   readonly panners: Panner[] = [];
+  readonly media = new Node();
+  createMediaElementSource = vi.fn(() => this.media);
   createDynamicsCompressor = () => new Compressor();
   createGain = () => { const n = new Gain(); this.gains.push(n); return n; };
   createBiquadFilter = () => { const n = new Biquad(); this.filters.push(n); return n; };
@@ -135,6 +140,29 @@ describe('AudioEngine context', () => {
 });
 
 describe('AudioEngine routing', () => {
+  it('streams through its own fade and Music bus to Master, mute and limiter, clear of both muffles', () => {
+    vi.stubGlobal('Audio', class {});
+    const { audio, fade } = engine.connectMusic();
+    expect(audio.preload).toBe('none');
+    expect(context.createMediaElementSource).toHaveBeenCalledWith(audio);
+    engine.setVolumes({ master: 0.8, music: 0.6, sea: 1, board: 1, ui: 1, muteInBackground: true });
+    engine.setMuted(true);
+    engine.setMono(true);
+    const chain = path(context.media, context.destination)!;
+    expect(chain.map(n => n.constructor.name)).toEqual(['Node', 'Gain', 'Gain', 'Gain', 'Gain', 'Compressor', 'Node']);
+    expect(chain.slice(1, 5).map(n => (n as Gain).gain.value)).toEqual([0, 0.6, 0.8, 0]);
+    expect(context.destination.channelCount).toBe(1);
+    const gain = (chain[1] as Gain).gain;
+    fade(1, 1.5);
+    expect(gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 2.5);
+    context.currentTime = 1.75;
+    gain.value = 0.5;
+    fade(0, 1.2);
+    expect(gain.cancelScheduledValues).toHaveBeenCalledWith(1.75);
+    expect(gain.setValueAtTime).toHaveBeenLastCalledWith(0.5, 1.75);
+    expect(gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 2.95);
+  });
+
   it('sends the bubbles to Master without passing the muffle, and the world through it', () => {
     const roar = new Float32Array(ROAR_SECTORS * 3);
     roar.set([300, 10, -80], 0);
@@ -169,7 +197,7 @@ describe('AudioEngine routing', () => {
   });
 
   it('keeps the bubbles at the Sea level, wherever the volume is set', () => {
-    engine.setVolumes({ master: 1, sea: 0.4, board: 1, ui: 1, muteInBackground: true });
+    engine.setVolumes({ master: 1, music: 0.6, sea: 0.4, board: 1, ui: 1, muteInBackground: true });
     engine.update(soundTargets(frame({ listener: { x: 0, y: -1, z: 0, underwater: true } })), LISTENER, 1 / 60);
     const dryGain = engine['seaDry'] as unknown as Gain;
     expect(dryGain.gain.value).toBeCloseTo(0.4, 9);

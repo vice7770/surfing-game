@@ -28,6 +28,7 @@ export class Magazine {
   private waits?: Element;
   private pointer?: { x: number; y: number };
   private share?: number;
+  private song?: HTMLElement;
   /** Since the last touch while the film runs, ms. */
   private quiet = 0;
   /** What woke the page, until it is let go: a held key repeats, and a press of the mouse ends in a click. */
@@ -38,6 +39,8 @@ export class Magazine {
     calm(): boolean;
     /** Puts the keyboard on the page's own first word. */
     focusDefault(): void;
+    /** The song that plays, while there is one: it goes along from page to page. */
+    song(): HTMLElement;
   }) {
     this.frame = new FilmFrame(document.getElementById('frame')!, () => options.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.marked = ui.querySelector('.is-focus') ?? undefined;
@@ -158,6 +161,7 @@ export class Magazine {
 
   /** A page has been put up, and the mark on it. */
   settled(): void {
+    if (this.stands) this.ui.querySelector('[data-song]')?.append(this.song ??= this.options.song());
     this.waits = this.stands && this.ui.querySelector('[data-nav-default]:disabled') ? document.activeElement ?? undefined : undefined;
     this.mark();
   }
@@ -198,7 +202,9 @@ export class Magazine {
     }
     // A press beside the words, or a word that went to sleep: the mark never goes, so the keyboard comes back to it.
     if (!now || !this.ui.contains(now)) {
-      if (this.marked?.isConnected && this.marked.matches('[data-nav]:enabled')) (this.marked as HTMLElement).focus({ preventScroll: true });
+      if (this.marked?.isConnected && this.marked.matches('[data-nav]:enabled') && this.marked.getClientRects().length) (this.marked as HTMLElement).focus({ preventScroll: true });
+      // The song's "Next" goes with its song: the mark waits beside it, not on a word that leads away.
+      else if (this.marked?.closest('[data-song]')) (this.ui.querySelector<HTMLElement>('[data-sound-toggle]') ?? this.ui.querySelector<HTMLElement>('.bl-top .bl-small'))?.focus({ preventScroll: true });
       else this.options.focusDefault();
     }
     this.mark();

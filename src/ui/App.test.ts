@@ -276,6 +276,18 @@ describe('the loading card', () => {
     return { app, ui, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
   }
 
+  it('restores music after a failed start and keeps the ride pause page quiet', async () => {
+    const { app } = page();
+    const menu = vi.spyOn(app['sound'].music, 'menu');
+    app['surfChoice'].conditions.time = 'sunset';
+    await app['startSession']('ride');
+    expect(menu.mock.calls).toEqual([[false, 'sunset'], [true, 'sunset']]);
+    app['stack'].reset('ride');
+    app['stack'].push('pause');
+    app['show']();
+    expect(menu).toHaveBeenLastCalledWith(false, 'sunset');
+  });
+
   it('locks input and restores focus', () => {
     const { app, ui, button } = page();
     const back = vi.spyOn(app, 'back');

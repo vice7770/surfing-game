@@ -1,3 +1,5 @@
+import list from '../../public/music/songs.json';
+import { MenuMusic } from './MenuMusic';
 import type { GameSettings, SettingsStore } from '../game/Settings';
 import { LIP_HIT_STRIDE, ROAR_SECTORS, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE } from './soundEvents';
 import { AudioEngine, type ListenerPose } from './AudioEngine';
@@ -22,6 +24,16 @@ const SILENCE: SoundTargets = soundTargets({
  */
 export class GameSound {
   private engine?: AudioEngine;
+  // Vite includes the list in the build. An empty list costs no request.
+  readonly music = new MenuMusic(() => list, () => {
+    const retry = () => this.music.retry();
+    window.addEventListener('click', retry, true);
+    window.addEventListener('keydown', retry, true);
+    return this.engine!.connectMusic();
+  }, (ms, task) => {
+    const timer = setTimeout(task, ms);
+    return () => clearTimeout(timer);
+  }, Math.random);
   private state: AudioState;
   /** The recordings may be fetched (`fetchRecordings`), and have been asked for. */
   private wanted = false;
@@ -80,6 +92,7 @@ export class GameSound {
       if (shouldRun(next)) this.engine.resume();
       else this.engine.suspend();
       this.engine.setMuted(next.muted);
+      this.updateMusic();
     }
     if (next.phase !== 'idle') {
       window.removeEventListener('pointerdown', this.gesture, { capture: true });
@@ -99,6 +112,12 @@ export class GameSound {
   fetchRecordings(): void {
     this.wanted = true;
     this.askRecordings();
+    this.updateMusic();
+  }
+
+  private updateMusic(): void {
+    const { master, music } = this.settings.value.audio;
+    this.music.enable(this.wanted && !!this.engine && audible(this.state) && master > 0 && music > 0);
   }
 
   private askRecordings(): void {

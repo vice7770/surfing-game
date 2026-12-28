@@ -30,6 +30,16 @@
 .bl-row { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: calc(3 * var(--bl-u)); padding: calc(1.15 * var(--bl-u)) 0; border-top: var(--bl-line) solid var(--bl-soft); font-size: var(--bl-size-text); line-height: 1.25; }
 .bl-row small { display: block; margin-top: .2em; color: var(--bl-grey); font-size: var(--bl-size-small); }
 
+/* The song that plays: a record that turns, its name and its maker. It is as low as its row, and its place is kept free without it too: nothing moves when it comes or goes. */
+.bl .bl-song { display: flex; align-items: center; justify-content: flex-end; gap: .7em; font-size: var(--bl-size-small); line-height: 1.2; }
+.bl .bl-song[hidden] { display: none; }
+.bl-song > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+/* No room for a name: the record and "Next" are enough. */
+@container (max-width: 11em) { .bl-song > span { display: none; } }
+@container (max-width: 4.5em) { .bl .bl-song { display: none; } }
+.bl-disc { flex: none; width: 1.9em; height: 1.9em; margin: -.4em 0; border-radius: 50%; background: radial-gradient(circle, var(--bl-paper) 0 7%, #e9603a 8% 34%, var(--bl-ink) 35% 47%, var(--bl-soft) 48% 49%, var(--bl-ink) 50% 60%, var(--bl-soft) 61% 62%, var(--bl-ink) 63% 69%, transparent 70%); animation: bl-turn 1.8s linear infinite; }
+@keyframes bl-turn { to { transform: rotate(1turn); } }
+
 /* What the game has to say, over the page. */
 .bl-app .notice { position: fixed; z-index: 3; width: min(92vw, max(46 * var(--bl-u), 24em)); padding: calc(3 * var(--bl-u)) calc(3.4 * var(--bl-u)); border-radius: 0; background: var(--bl-paper); box-shadow: 0 0 0 max(2px, .3 * var(--bl-u)) var(--bl-ink); font: 400 var(--bl-size-text)/1.35 var(--bl-serif); }
 .bl-app .notice h2 { margin: 0 0 calc(1.6 * var(--bl-u)); font: 700 var(--bl-size-choice)/1.15 var(--bl-big); }
@@ -81,8 +91,8 @@
 
 /* A break: Canyon, Wave Pool. */
 .bl-wave { --bl-first: max(48 * var(--bl-u), 10em); grid-area: 2 / 1; min-height: calc(60 * var(--bl-u)); padding: calc(2.4 * var(--bl-u)) var(--bl-edge) 0; }
-.bl-top { display: flex; align-items: baseline; gap: var(--bl-gap); }
-.bl-push { margin-left: auto; }
+.bl-top { display: flex; align-items: center; gap: var(--bl-gap); }
+.bl-top [data-song] { flex: 1; }
 .bl-top .controller-status { color: var(--bl-grey); font: 400 var(--bl-size-small)/1.2 var(--bl-serif); }
 .bl-wave .bl-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(2 * var(--bl-u)) calc(7 * var(--bl-u)); padding-top: calc(4 * var(--bl-u)); }
 .bl-wave .bl-body > :first-child { flex: 0 0 var(--bl-first); }
@@ -104,6 +114,7 @@
 
 /* Settings: the tabs, and beside them the rows, which scroll by themselves. */
 .bl-app .bl-settings { display: grid; grid-area: 1 / 1; grid-template: minmax(0, 1fr) / max(44.8 * var(--bl-u), 9.5em) minmax(0, 1fr); padding-left: calc(6 * var(--bl-u)); }
+.bl-settings .bl-top { align-self: stretch; padding-right: calc(3 * var(--bl-u)); }
 .bl-settings .bl-side { display: flex; flex-direction: column; align-items: flex-start; overflow-y: auto; padding: calc(6 * var(--bl-u)) 0 calc(4 * var(--bl-u)) calc(1.2 * var(--bl-u)); }
 .bl .bl-settings .bl-title { margin: calc(5 * var(--bl-u)) 0 calc(4 * var(--bl-u)); font-size: max(34px, 10 * var(--bl-t)); }
 .bl-tabs { display: flex; flex-direction: column; align-items: flex-start; gap: calc(1.2 * var(--bl-u)); margin-left: calc(-1 * var(--bl-t)); }
@@ -144,7 +155,7 @@
   .bl .bl-foot .bl-word { font-size: calc(3.7 * var(--bl-u)); }
   .bl-app .bl-settings { display: flex; }
   .bl-settings .bl-side { display: contents; }
-  .bl .bl-settings .bl-side > .bl-small { align-self: flex-start; }
+  .bl-settings .bl-top { padding-right: 0; }
   .bl .bl-settings .bl-title { margin: calc(2.4 * var(--bl-u)) 0 calc(2.8 * var(--bl-u)); }
   .bl .bl-tabs .bl-choice { font-size: max(18px, 2.8 * var(--bl-t)); }
   .bl-tabs { flex-flow: row wrap; }

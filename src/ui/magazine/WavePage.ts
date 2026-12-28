@@ -77,7 +77,7 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
   sound.dataset.soundToggle = '';
   sound.append(el('span', { class: 'sound-label', text: soundLabel }));
   const root = el('section', { class: 'bl-view bl-wave' },
-    el('div', { class: 'bl-top' }, small(t('surf.back'), handlers.back), next, el('span', { class: 'bl-push' }), status, sound),
+    el('div', { class: 'bl-top' }, small(t('surf.back'), handlers.back), next, status, el('span', { dataset: { song: '' } }), sound),
     body,
     el('div', { class: 'bl-foot' }, small(t('surfer.title'), handlers.surfer), beach, el('span', { dataset: { line: '' } }), needsGame(word(t('surf.paddleOut'), handlers.paddleOut, { first: true }))));
   draw();

@@ -70,7 +70,7 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
 
   body.append(status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(tab), { key: 'reset' })));
   const root = el('section', { class: 'bl-view bl-settings', attrs: { 'aria-label': t('settings.title') } },
-    el('div', { class: 'bl-side' }, small(t('surf.back'), options.onBack), el('h2', { class: 'bl-title', text: t('settings.title') }), tabs, el('span', { dataset: { line: '' } })),
+    el('div', { class: 'bl-side' }, el('div', { class: 'bl-top' }, small(t('surf.back'), options.onBack), el('span', { dataset: { song: '' } })), el('h2', { class: 'bl-title', text: t('settings.title') }), tabs, el('span', { dataset: { line: '' } })),
     body);
   const stop = store.subscribe(draw), stopExternal = options.external?.(draw);
   draw();

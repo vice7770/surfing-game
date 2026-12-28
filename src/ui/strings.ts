@@ -291,6 +291,8 @@ export const EN = {
   'settings.accessibility': 'Accessibility',
   'settings.audio': 'Audio',
   'settings.master': 'Master',
+  'settings.music': 'Music',
+  'music.next': 'Next',
   'settings.sea': 'Sea',
   'settings.boardRider': 'Board and rider',
   'settings.interface': 'Interface',

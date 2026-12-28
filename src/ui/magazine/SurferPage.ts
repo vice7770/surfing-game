@@ -25,7 +25,7 @@ export function createSurferPage(initial: SurferSettings, time: TimeOfDay, handl
   draw();
   const stand = el('div', { class: 'bl-stand' }, canvas);
   const root = el('section', { class: 'bl-view bl-surfer', attrs: { 'aria-label': t('surfer.title') } },
-    el('div', { class: 'bl-body' }, small(t('surf.back'), handlers.back), el('h2', { class: 'bl-title', text: t('surfer.title') }), rows),
+    el('div', { class: 'bl-body' }, el('div', { class: 'bl-top' }, small(t('surf.back'), handlers.back), el('span', { dataset: { song: '' } })), el('h2', { class: 'bl-title', text: t('surfer.title') }), rows),
     el('div', { class: 'bl-foot' }, el('span', { dataset: { line: '' } }), needsGame(word(t('surf.paddleOut'), handlers.paddleOut, { first: true }))));
   return {
     root, nodes: [stand, root],

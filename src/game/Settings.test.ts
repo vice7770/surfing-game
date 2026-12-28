@@ -358,10 +358,21 @@ describe('SettingsStore', () => {
   });
 
   // S1: the Audio tab and Mono audio.
-  it('starts the Audio tab at full volume with muting out of view on, and Mono off', () => {
+  it('starts Music at 60% and the other volumes at full with muting out of view on, and Mono off', () => {
     const { audio, accessibility } = new SettingsStore(memory()).value;
-    expect(audio).toEqual({ master: 1, sea: 1, board: 1, ui: 1, muteInBackground: true });
+    expect(audio).toEqual({ master: 1, music: 0.6, sea: 1, board: 1, ui: 1, muteInBackground: true });
     expect(accessibility.monoAudio).toBe(false);
+  });
+
+  it('adds Music to an old mix and remembers the new level', () => {
+    const mix = { master: 0.5, sea: 0.2, board: 0, ui: 1, muteInBackground: false };
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ audio: mix }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.audio).toEqual({ ...mix, music: 0.6 });
+    store.update('audio', { music: 0.35 });
+    expect(new SettingsStore(storage).value.audio.music).toBe(0.35);
+    store.update('audio', { music: -1 });
+    expect(store.value.audio.music).toBe(0.6);
   });
 
   it('loads an older save without an Audio tab, and replaces a volume out of range', () => {
