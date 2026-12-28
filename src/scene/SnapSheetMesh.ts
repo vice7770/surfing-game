@@ -150,7 +150,8 @@ export class SnapSheetMesh {
       for (let m = 0; m < count; m += 1) {
         const n = this.next, own = (q: number) => dice(column.born * 61.7 + m * 7.31 + q * 3.77), { at, over } = column.sheets[Math.floor(own(1) * SHEETS) % SHEETS], rim = own(2) < DROP.rim;
         const share = rim ? 0.74 + 0.31 * own(3) ** 0.7 : 0.15 + 0.75 * own(3), tears = Math.min(0.6, column.film / SNAP_LOOK.whole[1]);
-        const leaves = rim ? tears * (0.45 + 1.1 * own(4)) * (1 + 4 * Math.max(0, 0.95 - share)) : SNAP_LOOK.foot[0] + SNAP_LOOK.foot[1] * share + 0.25 * own(4);
+        // Not before the wall stands there: a young wall's edge down to the board has no drops of its own, only a wall that begins has them at once.
+        const stood = (column.pace < 1 ? 0.04 : 0.2) + 0.12 * own(4), leaves = rim ? Math.max(stood, tears * (0.45 + 1.1 * own(4)) * (1 + 4 * Math.max(0, 0.95 - share))) : SNAP_LOOK.foot[0] + SNAP_LOOK.foot[1] * share + 0.25 * own(4);
         for (let q = 0; q < 3; q += 1) { d.dropAt[n * 4 + q] = at[q]; d.dropOver[n * 4 + q] = over[q] * share; d.dropWater[n * 4 + q] = column.water[q]; d.dropOwn[n * 3 + q] = DROP.spread * (own(5 + q) + own(8 + q) - 1); }
         d.dropAt[n * 4 + 3] = column.born; d.dropOver[n * 4 + 3] = leaves; d.dropWater[n * 4 + 3] = DROP.radius[0] + (DROP.radius[1] - DROP.radius[0]) * own(11) ** 5;
         this.next = (n + 1) % DROP.room; made += 1;

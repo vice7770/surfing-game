@@ -29,6 +29,8 @@ export const SNAP_SHEET = {
   slower: [0.94, 0.84] as const,
   /** Under this many kg/s the push fades, and the speed with it to nothing, so that the wall comes down to the wave at its two ends. */
   fades: 15,
+  /** From nothing to all of its speed it takes at least so long, s: a wall begins low, however suddenly the push is there. */
+  grows: 0.15,
   /** From all of its speed to none it takes at least so long, s, also where the throw ends at once. */
   runsOut: 0.07,
   /** A throw that stops for no longer than this, s, is one wall: its columns have no height meanwhile. */
@@ -53,6 +55,8 @@ const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t 
 export class SnapSheet {
   /** Oldest first. */
   readonly columns: SnapColumn[] = [];
+  /** So much of the water is drawn (the player's row "Splash"): of its kilos, and of its height. */
+  share = 1;
   /** The longest stop that was bridged, s. */
   bridged = 0;
   private last = -Infinity;
@@ -106,8 +110,8 @@ export class SnapSheet {
       for (let k = 0; k < 3; k += 1) foot[k] += tail[k] - now[k] + water[k] * dt;
     }
     for (let k = 0; k < 3; k += 1) tail[k] = now[k];
-    this.pace = Math.max(smooth(flux / SNAP_SHEET.fades), this.pace - dt / SNAP_SHEET.runsOut);
-    const column: SnapColumn = { born: time, strip: this.strip, kilos: flux * dt, pace: this.pace, run: 0, film: 0, water: [...water], sheets: Array.from({ length: SNAP_SHEET.sheets }, (_, n) => this.sheet(n - (SNAP_SHEET.sheets - 1) / 2, now)) };
+    this.pace = Math.min(this.pace + dt / SNAP_SHEET.grows, Math.max(smooth(flux / SNAP_SHEET.fades), this.pace - dt / SNAP_SHEET.runsOut));
+    const column: SnapColumn = { born: time, strip: this.strip, kilos: flux * dt * this.share, pace: this.pace, run: 0, film: 0, water: [...water], sheets: Array.from({ length: SNAP_SHEET.sheets }, (_, n) => this.sheet(n - (SNAP_SHEET.sheets - 1) / 2, now)) };
     const before = this.columns[this.columns.length - 1], middle = (SNAP_SHEET.sheets - 1) / 2;
     // The wall's own length lies between its foot's, which on the spot is none, and its top's.
     if (before?.strip === column.strip) {
@@ -125,7 +129,7 @@ export class SnapSheet {
     const { foot, over, edge } = this, level = Math.hypot(over[0], over[2]), all = Math.hypot(level, over[1]);
     if (!(level > 1e-6)) return { at: foot.map((v, k) => v + now[k]), over: [0, 0, 0] };
     const along = Math.min(edge[4], Math.max(-edge[3], n * SNAP_SHEET.along)), across = n * SNAP_SHEET.across, x = over[0] / level, z = over[2] / level;
-    const up = Math.atan2(over[1], level) - (n * SNAP_SHEET.apart * Math.PI) / 180, out = Math.abs(n), slower = out < 0.5 ? 1 : SNAP_SHEET.slower[Math.min(1, Math.round(out) - 1)], fast = all * SNAP_SHEET.top * slower * this.pace;
+    const up = Math.atan2(over[1], level) - (n * SNAP_SHEET.apart * Math.PI) / 180, out = Math.abs(n), slower = out < 0.5 ? 1 : SNAP_SHEET.slower[Math.min(1, Math.round(out) - 1)], fast = all * SNAP_SHEET.top * slower * this.pace * Math.sqrt(this.share);
     return {
       at: [now[0] + foot[0] + edge[0] * along + x * across, now[1] + foot[1] + edge[1] * along, now[2] + foot[2] + edge[2] * along + z * across],
       over: [x * Math.cos(up) * fast, Math.sin(up) * fast, z * Math.cos(up) * fast],

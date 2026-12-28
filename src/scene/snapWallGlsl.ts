@@ -22,7 +22,7 @@ export const SNAP_LOOK = {
   /** The oldest part tears from its foot up: from this age on, s, its top so much later, each within the third. */
   foot: [0.4, 0.5, 0.3] as const,
   /** Toward the first and the last water of a wall it tears over so many metres. */
-  ends: 0.35,
+  ends: 0.45,
   /** The net's holes: how wide and how long along the flight, m, the large ones and the small. */
   net: [0.085, 0.15, 0.034, 0.055] as const,
   /** In a hole stands a thin skin for a while: it covers so much. */
@@ -30,7 +30,7 @@ export const SNAP_LOOK = {
   /** Streaks along the flight, two sizes and a grain: how wide and long, m; how far they wander, m; how much lighter and darker they are in the closed wall and where it tears, and how bright the few flecks are there that catch the light. */
   streaks: [0.045, 0.42, 0.016, 0.15, 0.008, 0.035] as const,
   wanders: 0.09,
-  tone: [0.16, 0.34] as const,
+  tone: [0.26, 0.4] as const,
   flecks: 0.5,
   /** White water is a little blue; with all of the light it burnt out beside the wave's own foam. */
   white: [0.77, 0.815, 0.84] as const,
@@ -133,10 +133,13 @@ float snTone, snThin, snFace;
   // Its threads hold long after it is thin; only with its age they part.
   if ( torn > 0.0 ) torn = 0.82 * ( 1.0 - exp( - 1.4 * torn ) ) + 0.5 * upper * smoothstep( ${f(L.parts[0])}, ${f(L.parts[1])}, vSnapAt.z );
   torn = max( torn, 1.15 * smoothstep( 0.0, ${f(L.foot[2])}, vSnapAt.z - ${f(L.foot[0])} - ${f(L.foot[1])} * vSnapFilm.y ) );
-  torn += 0.9 * ( 1.0 - smoothstep( 0.0, ${f(L.ends)}, vSnapFilm.z ) ) * smoothstep( 0.0, 0.3, vSnapFilm.y );
   // The rim is no line: tongues of different length.
   float tongue = 0.65 * snNoise( vec2( one.x / 0.16, 3.0 ) ) + 0.35 * snNoise( vec2( at.x / 0.05, 9.0 ) );
-  torn += 0.9 * smoothstep( 0.0, 0.25, vSnapFilm.y - 0.7 - 0.3 * tongue );
+  float edge = 1.1 * smoothstep( 0.0, 0.25, vSnapFilm.y - 0.7 - 0.3 * tongue );
+  // Nor are its two ends: they go out in spray, the higher the sooner.
+  edge = max( edge, 1.35 * ( 1.0 - smoothstep( 0.0, ${f(L.ends)}, vSnapFilm.z - 0.12 * snNoise( vec2( at.y / 0.07, 5.0 + vSnapFilm.w ) ) ) ) );
+  // However thick the water is behind an edge, the edge itself is torn.
+  torn = mix( torn, max( torn, 0.0 ), smoothstep( 0.0, 0.1, edge ) ) + edge;
   torn += ${f(L.patches[0])} * patchy * smoothstep( -0.1, 0.5, torn );
   vec2 large = one / vec2( ${f(L.net[0])}, ${f(L.net[1])} ), small = at / vec2( ${f(L.net[2])}, ${f(L.net[3])} );
   // Threads wander: no net stands in rows.
@@ -190,7 +193,8 @@ gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
     vec3 at = dropAt.xyz + wind * t + ( dropWater.xyz + dropOver.xyz - wind ) * far + dropOwn * free;
     at.y -= 9.81 * snapDrag * ( t - far );
     mvPosition = viewMatrix * vec4( at, 1.0 );
-    float pixels = dropWater.w * projectionMatrix[ 1 ][ 1 ] / max( 0.05, - mvPosition.z ) * 0.5 * snapScreen.w, drawn = max( pixels, 0.75 );
+    // Fine where it leaves; what is left later are the larger ones.
+    float pixels = dropWater.w * mix( 0.45, 1.0, smoothstep( 0.0, 0.3, free ) ) * projectionMatrix[ 1 ][ 1 ] / max( 0.05, - mvPosition.z ) * 0.5 * snapScreen.w, drawn = max( pixels, 0.75 );
     // What is smaller than a pixel keeps a pixel's size and covers less.
     // No two are alike: each its own way round, longer or rounder, brighter or duller.
     vec3 own = fract( dropOwn * vec3( 91.7, 53.3, 77.1 ) );
@@ -198,7 +202,7 @@ gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
     vec2 quad = vec2( position.x * long_, position.y / long_ );
     vDropCovers = vec4( min( 1.0, pixels * pixels / ( drawn * drawn ) ) * smoothstep( 0.0, 0.05, free ) * 0.95, 0.8 + 0.6 * own.z * own.z * own.z, own.xy );
     if ( mvPosition.z < -0.15 && vDropCovers.x > 0.01 ) {
-      mvPosition.xy += mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) ) * quad * dropWater.w * drawn / pixels;
+      mvPosition.xy += mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) ) * quad * dropWater.w * mix( 0.45, 1.0, smoothstep( 0.0, 0.3, free ) ) * drawn / pixels;
       gl_Position = projectionMatrix * mvPosition;
     }
   }

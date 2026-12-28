@@ -3281,6 +3281,7 @@ export class PhysicalMode {
     if (host.config.snapSplash === 'on' && this.splashOn && host.snapshot.splash) {
       const water = this.rollerFront?.water;
       if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh(water?.materialUniforms, water?.mesh.material)).group);
+      this.snapSheet!.sheet.share = this.splashSaid === 'less' ? SPLASH.less.share : 1;
       this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset, this.surfaceAt);
       this.snapSheet!.group.visible = this.shown && this.sprayShown;
     } else if (this.snapSheet) this.snapSheet.group.visible = false;
