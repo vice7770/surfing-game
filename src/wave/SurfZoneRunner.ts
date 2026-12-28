@@ -24,7 +24,7 @@ import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type LipImpact, type SprayLook, type StrokeSplash } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, SPLASH_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets, splashSheets } from '../physics/boardSpray';
-import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE, type GrooveSea } from './boardGroove';
+import { BoardGroove, grooveFloats, type GrooveSea } from './boardGroove';
 import { BoardSplash, SPLASH_STEPS, SPLASH_STRIDE } from './boardSplash';
 import type { ParticleLevel } from './particleBudget';
 import { TUBE_CAPACITY, TUBE_STRIDE } from './tubeTable';
@@ -400,7 +400,7 @@ export interface SurfZoneBuffers {
   /** The board's spray sheets this step (spray-sheet; `BOARD_SHEET_STRIDE` each), drawn as curtains; none with them off. */
   sheets: Float32Array;
   sheetCount: number;
-  /** `?boardGroove=on`: the slices of the groove the board has cut, newest first (`GROOVE_STRIDE` each); absent without it. */
+  /** `?boardGroove=on`: the slices of the groove the board has cut, newest first (`GROOVE_STRIDE` each), and with `?grooveBank=on` behind them the banks (`GROOVE_BANK_AT`); absent without it. */
   groove?: Float32Array;
   grooveCount?: number;
   /** `?boardSplash=engine`: what the hull threw in the last steps, oldest first (`SPLASH_STRIDE` each); absent without it. */
@@ -612,7 +612,7 @@ export class SurfZoneRunner {
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
     if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);
-    this.groove = config.boardGroove === 'on' ? new BoardGroove() : undefined;
+    this.groove = config.boardGroove === 'on' ? new BoardGroove(config.grooveBank === 'on') : undefined;
     this.splash = config.boardSplash === 'engine' ? new BoardSplash() : undefined;
     this.grid = requestedGrid.spacing === renderSpacing ? requestedGrid : this.simulation.renderGrid(renderSpacing);
     this.bed = new Float32Array(this.grid.nx * this.grid.nz);
@@ -979,8 +979,9 @@ export class SurfZoneRunner {
       this.thrown.drawn.push(...this.simulation.drawnImpacts);
     }
     let phase = performance.now();
-    if (this.groove) this.cutGroove(this.groove, SURF_ZONE_STEP + waited);
+    // The splash first: the bank beside the groove is what it leaves of the water pushed aside.
     if (this.splash) this.throwSplash(this.splash);
+    if (this.groove) this.cutGroove(this.groove, SURF_ZONE_STEP + waited);
     const end = performance.now();
     this.sprayMs += end - phase;
     phase = end;
@@ -1078,7 +1079,7 @@ export class SurfZoneRunner {
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
     groove.step(dt, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
-      ridden: this.session?.rider.attached ?? true, ...(wall ? { wall } : {}),
+      ridden: this.session?.rider.attached ?? true, ...(wall ? { wall } : {}), ...(this.splash ? { flies: this.flies } : {}),
     }, (x, z, out) => {
       if (wall) water.seaSample(x, this.simulation.heightAt(x, z) - 0.05, z, sample);
       else water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
@@ -1101,6 +1102,8 @@ export class SurfZoneRunner {
   private readonly grooveStack = new SteepStack();
   private readonly grooveSpot = { z: 0, y: 0 };
 
+  /** What the hull threw at the splash's last step and what stood at its foot, kg/s. */
+  private flies = 0;
   /** `?boardSplash=engine`: this step's sheets and the tail, from the hull as `spraySheets` left it. Reads only, as `cutGroove`. */
   private throwSplash(splash: BoardSplash): void {
     const { board, session } = this;
@@ -1108,6 +1111,8 @@ export class SurfZoneRunner {
     // `?snapSplash=on`: the same hull read once more for the splash alone, with the water's push on it.
     const state = board?.['sprayState'], rail = this.config.snapSplash && state;
     const thrown = rail ? splashSheets(rail, board!.forces.pressure, this.railSheets) : count;
+    this.flies = 0;
+    for (let n = 0; n < thrown; n += 1) { const sheet = (rail ? this.railSheets : this.boardSheets)[n]; this.flies += sheet.flux + sheet.foot; }
     splash.step(this.simulation.seaTime, state, rail ? this.railSheets : this.boardSheets, thrown, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up', Boolean(rail));
   }
 
@@ -1296,7 +1301,7 @@ export class SurfZoneRunner {
       sprayCount: 0,
       sheets: new Float32Array((BOARD_SHEETS + (this.config.fallBody === 'muscles' ? BODY_SHEETS : 0)) * BOARD_SHEET_STRIDE),
       sheetCount: 0,
-      ...(this.groove ? { groove: new Float32Array(GROOVE_SLICES * GROOVE_STRIDE), grooveCount: 0 } : {}),
+      ...(this.groove ? { groove: new Float32Array(grooveFloats(this.config.grooveBank === 'on')), grooveCount: 0 } : {}),
       ...(this.splash ? { splash: new Float32Array(SPLASH_STEPS * SPLASH_STRIDE), splashCount: 0 } : {}),
       board: new Float64Array(8),
       rider: new Float64Array(RIDER_SNAPSHOT.length),

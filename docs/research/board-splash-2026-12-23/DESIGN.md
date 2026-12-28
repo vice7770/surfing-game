@@ -489,7 +489,7 @@ The owner: "one detail about the spray of the snap or any sharp turn, I see from
 | `N-a3` | 275 | 55 | 55 | 165 | 1.04 / 0.86 |
 | `gturn` | 354 | 57 | 57 | 239 | 0.89 / 0.67 |
 
-("Flies" counts the fan's sheets alone, so it is less than the table above, which has the jet and the blister too. The wet edge counts whole stations, the root goes from the middle of the first to the middle of the last.) What is left for the bank is not drawn yet.
+("Flies" counts the fan's sheets alone, so it is less than the table above, which has the jet and the blister too. The wet edge counts whole stations, the root goes from the middle of the first to the middle of the last.) What is left for the bank is drawn with `?grooveBank=on` ("The bank", below).
 
 **The fan is still the one the owner said yes to:** over the water 0.3 s after the highest nose 21.1, 11.5, 16.0, 36.8 and 22.6 kg, against 20.6, 11.7, 15.4, 39.7 and 23.8.
 
@@ -755,6 +755,50 @@ That law took the push N, the speed U and the angle τ between bottom and path: 
 **The price** was not measured with that law. The most pieces alive at once went from 2853 to 3596 in `gturn` (the most of a hard turn before: 2151). The price of the law of 28 December stands above.
 
 **Not known.** How wide the clips' walls are in depth, and so their kilos: a side view gives height and length only.
+
+## The bank (`?grooveBank=on`, 28 December 2026; off by default)
+
+The owner: "The spray a mass of water comes from the wave that is being displaced by the sharp and fast movement of the board in the water." A hard turn pushes far more water aside than it throws ("It comes out of the wave", above). What does not fly stands up beside the board for a moment, as a low shoulder of the wave's own dark water on the outside of the curve, and the thrown wall rises out of it. It needs `boardGroove=on` and the Canyon. Its amount takes off what flies with `boardSplash=engine`; without that switch it takes off what the ride's spray says.
+
+**What is drawn.** The sea's own surface, higher by the bank: same material, no colour and no foam of its own, lit by its slope.
+
+- Its crest lies on the outer edge of the groove, where the wall's foot stands. The inner side runs down into the groove over 0.2 m, the outer side out over 1 to 2.5 m.
+- It rises along the hull as the edge passes, with the square of the share of water that the stations ahead have pushed aside. So it is full at the tail and leaves the front foot free.
+- It sinks by spreading, and goes outward with the edge of the groove.
+
+**The law** (`GROOVE_BANK`, `pushed`, `pile` and `grooveBank` in `src/wave/boardGroove.ts`).
+
+- *Water:* every wet spot of the bottom pushes its area times its speed into the water. The section of the bank, m², is that sum less what flies and what stands at the wall's foot, over the speed along the path (at least 2 m/s), at most 0.35 m².
+- *Which side:* where the bottom pushes. A board tilted by less than about 7° has no bank, one tilted by more than 24° all of it.
+- *Height:* 0.6 of the root of the section, at most 0.30 m. Its outer side is (1 + s) e^−s.
+- *Time:* the length of the outer side grows by 0.65 m/s and half of the water is left after 0.55 s. Both come from linear waves worked out in the slice: a heap this small runs apart as waves, and what stays near is gone in about a second.
+- *Beyond a bend* a metre of the path is more than a metre of the bank, so the section is divided by that (0.7 to 3).
+
+**Numbers** (bench, stored rides through the game's own `BoardGroove`, with the throw's law of 28 December, 16:53 UTC; the five turns from 0.15 s before the highest nose to 0.8 s after, the calm turn over its 1.4 s, the low turn before it over 2.4 s; heights at the tail's place):
+
+| Ride | height after 0 / 0.1 / 0.3 / 0.5 / 1 s, usual, m | highest, m | litres a metre, usual / most | pushed aside, kg | flies + foot + bank, kg | of it |
+| --- | --- | --- | --- | --- | --- | --- |
+| calm turn | 0.16 / 0.12 / 0.06 / 0.03 / 0 | 0.22 / 0.16 / 0.09 / 0.05 / 0 | 75 / 129 | 851 | 170 + 95 + 679 | 111 % |
+| low turn | 0.11 / 0.07 / 0.03 / 0.02 / 0 | 0.13 / 0.09 / 0.04 / 0.02 / 0 | 34 / 48 | 568 | 80 + 0 + 422 | 88 % |
+| `stands` | 0.13 / 0.08 / 0.04 / 0.02 / 0 | 0.17 / 0.13 / 0.07 / 0.04 / 0 | 45 / 83 | 328 | 70 + 51 + 230 | 107 % |
+| `holds` | 0.07 / 0.04 / 0.02 / 0.01 / 0 | 0.13 / 0.09 / 0.04 / 0.02 / 0 | 15 / 48 | 260 | 14 + 11 + 155 | 69 % |
+| `fast1` | 0.01 / 0 / 0 / 0 / 0 | 0.13 / 0.09 / 0.04 / 0.02 / 0 | 2 / 49 | 64 | 10 + 8 + 30 | 74 % |
+| `N-a3` | 0.05 / 0.03 / 0.01 / 0.01 / 0 | 0.13 / 0.09 / 0.04 / 0.02 / 0 | 11 / 49 | 204 | 45 + 44 + 58 | 72 % |
+| `gturn` | 0.10 / 0.07 / 0.03 / 0.02 / 0 | 0.15 / 0.11 / 0.05 / 0.03 / 0 | 31 / 64 | 355 | 58 + 55 + 206 | 90 % |
+
+- **Three turns miss the 20 %** (`holds`, `fast1`, `N-a3`). There the board lies flat for a part of the time: 124, 25 and 66 kg go down and to both sides, not to one. That water is left out of the picture; with it the three come to 117, 114 and 104 %.
+- The sum may pass 100 %: the bank is measured along its own crest, which moves outward while the groove widens.
+- Ahead of the tail the bank is lower: 0.10 m at 0.36 m, 0.07 m at 0.5 m, 0.05 m at 0.6 m (calm turn and `stands`, usual). The thrown water's feet reach that far.
+
+**When the board comes up out of the water** the bank beside it sinks within 0.15 s and does not go with the board; where the board comes down it begins at nothing. On the crest, where the path folds, the bank fades out as the groove does (`?grooveFold=out`).
+
+**The picture.** Only the points of the sea work the bank out, and hand its slope to the pixels. Worked out by the pixels it drew thin double lines in `gturn`, because a pixel looks at a few pieces of the groove only. A piece cut off at a fold keeps its bank: the fold is on the inner side, the bank on the outer. The thrown water's feet are laid on the water without the bank (`surfaceAt` does not know it), so the bank covers their lowest part: that is why the white seems to rise out of it. At the front end, where the bank is low, a foot can stand before the crest, and a small dark gap opens between two feet (calm turn, seen from 3 m).
+
+**What changes with the switch off:** nothing. The programs' text, their uniforms and the packed slices are byte for byte the same (17 programs, 814 steps of three rides). And the ride's digits do not hang on it: 24 rides (7902 steps, 6 of them held and 18 fallen, half from the stand and half with paddling and pop-up) with and without the switch are the same to the bit, the board, the drawn surfer and the whole water's state (`scripts/groove-ride-check.ts`, one process an arm).
+
+**The price** (High, a window of 1323 × 859 at scale 2, M4 Pro, `gturn` near the breaking crest, the held picture drawn 4 times with and without in turn on one page, 120 pairs a moment): the middle of the pairs is +0.05, 0.00, +0.18 and +0.08 ms at the highest nose, 0.23, 0.47 and 0.6 s after it, in pictures of 13 to 16 ms. An earlier run of 60 pairs beside other programs gave +0.13, +0.45, +0.13 and 0.00. The single pairs differ by more than that. On the processor the ride's step takes 0.0006 ms more. The budget was 0.3 ms.
+
+**Left out.** The bank lifts nothing: not the board, not the surfer, not the foam's pieces, and the ride does not know it. No bank under a flat board, none from a board that has lost its surfer, none in the Wave Pool. In the game's own camera it is hardly seen; its height is what the water gives and was not raised for the picture. It is as fine as the points of the patch round the board (`GROOVE_PATCH`): one every 3 to 6 cm close by, every second or fourth of them for the ride's camera. Seen from 2 m its crest can show single edges.
 
 ## What I am least sure of
 
