@@ -901,8 +901,11 @@ export class SurfZoneRunner {
       if (request.retry || request.place || !session.rider.attached) {
         if (request.stance) session.rider.stance = request.stance;
         if (request.slowBoard !== undefined) session.rider.setSlowBoard(request.slowBoard);
-        if (request.quickHands !== undefined) session.rider.setQuickHands(request.quickHands);
       }
+      // "Quick moves" acts on a standing surfer only, so its row is taken up while one lies on the board or gets up, too: turned on before the wave, it counts on it.
+      // Nothing said (never chosen, or the settings reset), and the address counts.
+      const quick = request.quickHands ?? this.config.quickHands;
+      if (quick !== undefined && (request.retry || request.place || !session.rider.attached || session.rider.phase !== 'standing')) session.rider.setQuickHands(quick);
       if (request.retry) {
         if (request.spawnAt) this.rideLineup.set(request.spawnAt.x, 0, request.spawnAt.z);
         this.rideResets += 1;

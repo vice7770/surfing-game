@@ -506,6 +506,7 @@ export class App {
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
       ...(rows.slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
+      ...(rows.quickHands ? [`quick moves ${gameplay.quickHands ?? rows.quickHands}`] : []),
       ...(rows.bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
       ...(rows.bigWaveLight ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
       ...(rows.boardWater ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),

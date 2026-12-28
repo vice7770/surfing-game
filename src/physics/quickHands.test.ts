@@ -47,11 +47,19 @@ describe('how quick a hand is', () => {
     for (let i = 0; i < 60; i += 1) { const pace = trigger.read(out((i - 20) * STEP)); if (i > 8) most = Math.min(most, pace); }
     expect(most).toBeLessThan(-HAND_QUICK * 0.995);
   });
-  // Written down inside the running game's worker on 28 December 2026: the stick of a smooth thumb of 0.30 s, tick by tick, as it reached the surfer.
-  it('takes the thumb of 0.30 s as slow in the running game too, whose pictures and steps do not fall together', () => {
+  // Written down inside the running game's worker on 28 December 2026: the stick of a smooth thumb of 0.30 s, tick by tick, as it reached the surfer from a gamepad, whose dead zone (0.15) is cut off and the rest stretched.
+  it('takes the thumb of 0.30 s as slow from a gamepad too, which has less way to go in the same time', () => {
     const out = [0, 0.064, 0.168, 0.305, 0.403, 0.524, 0.661, 0.744, 0.836, 0.919, 0.953, 0.984, 0.999, 1, 1, 1], hand = new HandPace(-1), read = [0, 0, 0, 0, 0, ...out].map((x) => hand.read(x));
     expect(Math.max(...read)).toBeGreaterThan(6.2);
     expect(Math.max(...read)).toBeLessThan(HAND_SLOW);
+  });
+  it('takes a stick already out at the first reading, or after a new start, as where the hand stands', () => {
+    const hand = new HandPace(-1);
+    expect([1, 1, 1, 1, 1, 1].map((x) => hand.read(x)).every((x) => x === 0)).toBe(true);
+    hand.clear();
+    expect([-1, -1, -1, -1, -1].map((x) => hand.read(x)).every((x) => x === 0)).toBe(true);
+    // From there it reads as ever: thrown over in 0.1 s.
+    expect(Math.max(...Array.from({ length: 20 }, (_, i) => hand.read(thumb(0.1, -1, 1)(i * STEP))))).toBeGreaterThan(HAND_QUICK);
   });
   it("leaves a key's ramp alone", () => {
     expect(quickest((t) => Math.max(0, Math.min(1, t / 0.2)))).toBeLessThan(HAND_SLOW);
@@ -216,6 +224,16 @@ describe('the ride', () => {
     // The legs' own strength stays: no quicker than MAX_LEG_SPEED.
     expect(quick.rise).toBeLessThanOrEqual(2.5 + 1e-9);
   });
+  it('is no quick hand to be put on the wave standing with the stick or a key already out', () => {
+    const held: Hands = () => ({ steer: -1, compress: 1 });
+    expect(ride({ ...HIS, quickHands: 'on' }, held, { frames: 60 }).rows).toEqual(ride(HIS, held, { frames: 60 }).rows);
+  });
+  it('is the same to the left as to the right', () => {
+    // On flat water, the feet the other way round: the same surfer in a mirror.
+    const level = { slope: 0, frames: 75 }, left = ride({ ...HIS, quickHands: 'on' }, turn(0.1, -1), level), right = ride({ ...HIS, quickHands: 'on', stance: 'goofy' }, turn(0.1, 1), level);
+    expect(left.lean / DEG).toBeGreaterThan(40);
+    left.rows.forEach((row, i) => [9, 10, 11].forEach((k) => expect(Math.abs(row[k + 1]), `${i} ${k}`).toBeCloseTo(Math.abs(right.rows[i][k + 1]), 6)));
+  });
   // To the thousandth of a millimetre, as without the switch.
   it('is the same ride whichever way the wave runs', () => {
     const straight = ride({ ...HIS, quickHands: 'on' }, turn(0.1), { frames: 60 });
@@ -226,6 +244,15 @@ describe('the ride', () => {
     expect(ride({ ...older, quickHands: 'on' }, turn(0.1)).rows).toEqual(ride(older, turn(0.1)).rows);
     const snap: Hands = (t) => ({ ...turn(0.1)(t), snap: 1 });
     expect(ride({ ...HIS, quickHands: 'on' }, snap).rows).toEqual(ride(HIS, snap).rows);
+  });
+  it('Snap begun in the middle of it takes it back at once', () => {
+    const session = new RideSession({ ...HIS, quickHands: 'on' }), rider: Any = session.rider, water = new PlaneWater({ slopeX: Math.tan(12 * DEG) }), hands = turn(0.1);
+    session.place({ x: 0, z: 0, heading: 0, speed: 8, phase: 'standing' }, water);
+    const seen = Array.from({ length: 48 }, (_, i) => { const t = i * STEP; session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...hands(t), ...(t >= 0.7 ? { snap: 1 } : {}) }); return [t, rider.quickHands.lean, rider.snap] as const; });
+    expect(Math.max(...seen.filter(([t]) => t < 0.7).map(([, lean]) => lean))).toBe(1);
+    expect(seen.filter(([, , snap]) => snap > 0).length).toBeGreaterThan(0);
+    expect(seen.filter(([t, , snap]) => t > 0.75 && snap > 0).every(([, lean]) => lean === 0)).toBe(true);
+    expect([rider.position, rider.velocity, session.board.position].every((v) => [v.x, v.y, v.z].every(Number.isFinite))).toBe(true);
   });
   it('`late` counts a lost balance once it has lasted 0.3 s, and `on` at once', () => {
     const lost = (options: RideSessionOptions, from: number, to: number): number => {
@@ -241,6 +268,18 @@ describe('the ride', () => {
     expect(lost({ ...HIS, quickHands: 'late' }, 0.2, 9)).toBeLessThan(0.2 + LATE_FALL + 0.05);
     expect(lost({ ...HIS, quickHands: 'late' }, 0.2, 0.4)).toBe(-1);
   });
+  it('`late` counts anew after lying down in the middle of a lost balance', () => {
+    const water = new PlaneWater(), session = new RideSession({ ...HIS, quickHands: 'late' }), rider: Any = session.rider;
+    session.place({ x: 0, z: 0, heading: 0, speed: 8, phase: 'standing' }, water);
+    vi.spyOn(rider.human, 'fallen', 'get').mockReturnValue(true);
+    const step = (popUp = false): void => session.step(STEP, water, { paddle: false, popUp, steer: 0 });
+    for (let i = 0; i < 12; i += 1) step();
+    expect(rider.beyond).toBeGreaterThan(0.15);
+    step(true);
+    expect(rider.phase).toBe('recover');
+    step();
+    expect([rider.attached, rider.beyond]).toEqual([true, 0]);
+  });
 });
 
 describe('the switch in the game', () => {
@@ -255,14 +294,28 @@ describe('the switch in the game', () => {
     const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
     expect(keys.slice(0, keys.indexOf('] as const'))).toMatch(/'quickHands'/);
   });
-  it('takes the settings row up at the first ride and at the next one, never in the middle; without the switch the row is nothing', () => {
+  it('is in the page as a row that is off at first', () => {
+    const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), list = page.slice(page.indexOf('name="breakline-switches"'));
+    expect(list.slice(0, list.indexOf('/>'))).toMatch(/\squickHands=off\s/);
+  });
+  it('takes the settings row up while nobody stands, never in the middle of a ride; without the switch the row is nothing', () => {
     const idle = { paddle: false, popUp: false, steer: 0, retry: false } as RideRequest;
     const r = new SurfZoneRunner({ ...sea, quickHands: 'on' }, { rider: true, quickHands: 'off' }, 'warm');
     expect(said(r)).toBe('off');
+    // Lying in the water: turned on now, it counts on the wave that comes.
     r.advance(1, { ...idle, quickHands: 'late' });
-    expect(said(r)).toBe('off');
-    r.advance(1, { ...idle, quickHands: 'late', retry: true });
     expect(said(r)).toBe('late');
+    // On a wave it waits for the next ride.
+    const { rider } = r.session! as Any;
+    rider.phase = 'standing';
+    r.advance(1, { ...idle, quickHands: 'off' });
+    expect(said(r)).toBe('late');
+    rider.phase = 'prone';
+    r.advance(1, { ...idle, quickHands: 'off', retry: true });
+    expect(said(r)).toBe('off');
+    // The settings reset: what the address says.
+    r.advance(1, { ...idle, retry: true });
+    expect(said(r)).toBe('on');
     // `off` in the address: the row is there, and nothing until it is turned on.
     const offered = new SurfZoneRunner({ ...sea, quickHands: 'off' }, { rider: true }, 'warm');
     expect(said(offered)).toBe('off');
