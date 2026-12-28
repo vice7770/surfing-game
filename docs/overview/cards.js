@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T13:58:43+00:00',
+  updated: '2026-12-28T14:28:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,11 +17,12 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Your answer to the film on 28 December: not good yet, it needs more water, with your videos as the reference. The picture you sent is the target: a turn of clip 11, where the water stands behind the surfer as one connected sheet, 2.6 metres high, 2.7 long and about two thirds closed. At the same nine moments ours lies flat on the wave and nothing stands above the crest: of 13 to 16 kilos thrown, only 1 to 2 stand in the air. The helper now sets the spray to that sheet: more of the push goes into the water, and it leaves up and over the back of the wave.',
-      next: 'First pictures of five sharp turns, today beside new, come to you before anything is polished. Then the film. The older version does not go into your game. The glass-like triangle behind the board is cured as a switch of its own and waits.',
+      now: 'The first pictures of the rebuilt spray are in the chat since 14:28 UTC on 28 December. In the sharpest turns the water now stands behind the surfer as a wall: 24 to 40 kilos in the air 0.3 seconds after the highest point, where today it is 1 to 3, and 2.5 metres high (your clip 11: 2.6). In the softer turns it is lower, about 1.6 to 2 metres, because the board turns more slowly there. What is still wrong is the look: close up it is cream-coloured and soft like dust, where your clip shows white threads and sharp drops. The helper is curing that now.',
+      next: 'Pictures and a film of the two sharpest turns with the water white and sharp, a look at the other hard turns (they throw a third more now), and the price. The older version does not go into your game. The glass-like triangle behind the board is cured as a switch of its own and waits.',
+      need: 'Look at the two pictures of the new spray in the chat: is this enough water in a sharp turn? Yes, or more.',
       crew: [
         { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
