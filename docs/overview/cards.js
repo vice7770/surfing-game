@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:03:44+00:00',
+  updated: '2026-12-28T16:12:45+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,18 +17,19 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 2,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Being built from your two clips of 28 December, 15:30 UTC. First the calm one, the slow turn back on a small wave, with "a constant spray from the outside fin": the water leaves in one place at the tail, all through the turn, and draws one closed white wall along the board’s path. Only its top tears into drops, and the oldest end comes down first. The first plain sheet, tried on the sharp turn, folded like crumpled cloth, because a sharp turn swings the throw round too fast. So the spray is built on a calm turn of ours first, as a bare white shape. The amount of water stays ("Yes, this much").',
-      next: 'Pictures of the bare shape beside your calm clip. Then its look: white, streaked, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. Then the wave itself, which swells beside the board and keeps a hollow. Then a film and the price, and the question whether it goes into your game.',
+      now: 'First in line since 28 December, 16:06 UTC, at your word: "finish the spray work". The bare shape stands on a calm turn of ours: one closed white wall from the outside fin, curved behind the surfer, the oldest end down first, clean water in front of the board (picture in our chat, under your calm clip). Its speed is calculated from the board: the water leaves as fast as each wet spot of the board moves through the water, and the push on the board limits how much there is. The wall is still too low, 0.85 m against about 1.8 m in your clip, and it begins too late. Both are being changed now. The amount of water stays ("Yes, this much").',
+      next: 'The white itself: streaks, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the same time a second agent builds the wave’s own water, which swells beside the board and gives the wall its foot. Then both together, a film and the price, and the question whether it goes into your game.',
       crew: [
-        { does: 'Sets the spray of the sharp turns to the water in your videos', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the white wall: height, thickness, streaks, holes and drops', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the wave’s own water that swells beside the board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'you', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: 'A version to try is ready since 28 December: quick moves as a setting (Off, On, and On with a later fall) and two starting places. A quick thumb gets a quicker turn; tested in the running game with a pretended controller. Counted on twelve waves with the stick held out, read the way the sensors on real boards are read: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 66 of 96 surfers are down within two seconds, today 31. With the setting off, all 27 test rides are the same as in your game today.',
-      next: 'You play it and say what feels right. In the meantime the turn back to the white water, which stays at about half to two thirds of a real one. A tighter circle, tried on six seas, does not help. What I see is time: after the stick is thrown over, the surfer needs about 0.6 seconds to come upright, and a whole real turn back takes about one second. A deeper lean, held longer, is being tested now, with the falls counted beside it.',
+      next: 'You play it and say what feels right. The work on the turn back to the white water waits until the spray is finished. It stays at about half to two thirds of a real one. A tighter circle, tried on six seas, does not help. A deeper lean is being counted on the computer in the meantime, with the falls beside it.',
       need: 'Play the version to try (two links in our chat, with the controller) and say whether the quick moves go into your game.' },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
