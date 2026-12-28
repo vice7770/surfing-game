@@ -615,6 +615,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...comeUpSwitch(),
     // `?leanIn=quick`: in Crouch and Compress the lean follows the stick quicker on its way into a turn, opt-in, to ride.
     ...leanInSwitch(),
+    // `?quickHands=off|on|late`: a quick push of the stick and Compress let go quickly turn the surfer quicker, opt-in, to ride.
+    ...quickHandsSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
@@ -2068,6 +2070,15 @@ export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' }
 }
 
 /**
+ * The `?quickHands=off|on|late` dev switch (`SurfZoneConfig.quickHands`; `docs/research/stability/real-turns/README.md`): the stick or Compress moved in 0.15 s or quicker turns the surfer quicker, in 0.30 s or slower as without it; with
+ * `late` a lost balance also counts 0.3 s later. With any of the three the row "Quick moves" is in Settings > Gameplay; `off` rides as without the switch until the player turns it on there. Only the three values, as written. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
+ */
+export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' | 'late' } {
+  const v = devParam('quickHands', search);
+  return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
+}
+
+/**
  * The `?slowBoard=square` dev switch (`SurfZoneConfig.slowBoard`; `docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to
  * the water, and a small lean is answered at once instead of being left to grow. Only the one value, as written; anything else, the balance as it ships. Nothing without
  * `?waterPicture=face`, and nothing on the default rider.
@@ -2438,6 +2449,8 @@ export class PhysicalMode {
   stance?: StanceName;
   /** The slow-board row in the settings, sent and taken up as the stance is; nothing without `?slowBoard=square`. */
   slowBoard?: boolean;
+  /** The row "Quick moves", sent and taken up the same way; undefined until the player has chosen, and then the address counts. Nothing without `?quickHands`. */
+  quickHands?: 'off' | 'on' | 'late';
   /** The running surf zone, once it has spun up. */
   host?: SurfZoneHost;
   /** The water look the sea's spray is drawn in (G9: Classic keeps its lip-impact spray as it was). */
@@ -2992,7 +3005,7 @@ export class PhysicalMode {
     const request = input || retry || place
       ? {
         paddle: false, popUp: false, steer: 0, ...input, retry,
-        ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}),
+        ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}), ...(this.quickHands !== undefined ? { quickHands: this.quickHands } : {}),
         ...(RIG_SWITCHES.bodyMoves === 'clips' ? { seesWhite: true } : {}),
         ...(this.boardSheets && this.host?.config.boardSpray === 'old' ? { boardSheets: this.boardSheets } : {}),
       } : undefined;

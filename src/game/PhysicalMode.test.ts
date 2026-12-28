@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, lyingSwitch, waterStepsSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, waterStepsSwitch, railWetSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2119,6 +2119,25 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // The `?quickHands` dev switch (`docs/research/stability/real-turns/README.md`, 2026-12-28): only `off` (the row in the settings, and nothing until it is turned on there), `on` and `late`, as written; online rooms pin it off.
+  it('gives a quick hand a quick turn with `?quickHands=off|on|late`, and not otherwise', () => {
+    for (const value of ['off', 'on', 'late'] as const) expect(quickHandsSwitch(`?rider=new&waterPicture=face&quickHands=${value}`)).toEqual({ quickHands: value });
+    for (const search of ['', '?quickHands', '?quickHands=', '?quickHands=On', '?quickHands=Off', '?quickHands=1', '?quickhands=on', '?quickHands=%20on']) expect(quickHandsSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&quickHands=late' });
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).quickHands, spot).toBe('late');
+      const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bquickHands: undefined\b/);
+      vi.stubGlobal('location', { search: '' });
+      expect(config().quickHands).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // The `?slowBoard` dev switch (`docs/research/stability/slow-square/BRIEF.md`, 2026-12-23): opt-in; only `square`, as written; online rooms pin it off.
   it('stands the surfer square to the water on a slow board with `?slowBoard=square` (an opt-in dev switch), and not otherwise', () => {
     expect(slowBoardSwitch('?rider=new&waterPicture=face&slowBoard=square')).toEqual({ slowBoard: 'square' });
@@ -3319,10 +3338,14 @@ describe('PhysicalMode', () => {
     const sent = vi.spyOn(local, 'advance');
     mode.advance(1);
     expect(sent.mock.lastCall![1]).toMatchObject({ retry: true, slowBoard: false });
+    // The row "Quick moves" too, but only once the player has chosen: until then the address counts.
+    expect(sent.mock.lastCall![1]).not.toHaveProperty('quickHands');
+    mode.quickHands = 'late';
     mode.update(1 / 60);
     expect(local.runner.session!.rider.phase).toBe('prone');
     // White water is looked for only for the drawing that shows it (`?bodyMoves=clips`).
     mode.advance(1, { paddle: false, popUp: false, steer: 0 });
+    expect(sent.mock.lastCall![1]).toMatchObject({ quickHands: 'late' });
     expect(sent.mock.lastCall![1]).not.toHaveProperty('seesWhite');
     try {
       RIG_SWITCHES.bodyMoves = 'clips';

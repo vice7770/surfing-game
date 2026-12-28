@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backFootSwitch, slowBoardSwitch } from '../game/PhysicalMode';
+import { backFootSwitch, quickHandsSwitch, slowBoardSwitch } from '../game/PhysicalMode';
 import { boardDropsConfig } from '../scene/boardDrops';
 import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { foamEngineSwitch } from '../scene/water/foamEngine';
@@ -13,6 +13,7 @@ import { rowSwitches } from './rowSwitches';
 const byTheGame = (search: string): Omit<ReturnType<typeof rowSwitches>, 'frontPump'> => ({
   backFoot: backFootSwitch(search).backFoot !== undefined,
   slowBoard: slowBoardSwitch(search).slowBoard !== undefined,
+  quickHands: quickHandsSwitch(search).quickHands,
   bodyMoves: bodyMovesSwitch(search).bodyMoves !== undefined,
   bigWaveLight: waterMoodSwitch(search) === 'bold',
   mediumLight: mediumLightSwitch(search),
@@ -22,7 +23,7 @@ const byTheGame = (search: string): Omit<ReturnType<typeof rowSwitches>, 'frontP
 });
 
 describe('rowSwitches', () => {
-  const values = { backFoot: 'press', slowBoard: 'square', bodyMoves: 'clips', waterMood: 'bold', mediumLight: 'on', boardGroove: 'on', boardDrops: 'on', foamEngine: 'on', boardSplash: 'engine' };
+  const values = { backFoot: 'press', slowBoard: 'square', quickHands: 'late', bodyMoves: 'clips', waterMood: 'bold', mediumLight: 'on', boardGroove: 'on', boardDrops: 'on', foamEngine: 'on', boardSplash: 'engine' };
 
   it('shows the rows the game itself has a switch for, however the switch is written', () => {
     for (const [name, value] of Object.entries(values)) {

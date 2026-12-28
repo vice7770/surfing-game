@@ -29,6 +29,8 @@ export interface SettingsContext {
   backFoot?: boolean;
   /** `?slowBoard=square`: the row that turns the slow-board cure on or off is shown; without the switch there is nothing to turn on and it is not listed. */
   slowBoard?: boolean;
+  /** `?quickHands=off|on|late`: the row "Quick moves" is shown, on what the address says until the player chooses; without the switch it is not listed. */
+  quickHands?: 'off' | 'on' | 'late';
   /** `?bodyMoves=clips`: the row that turns the surfer's new movements on or off is shown; without the switch it is not listed. */
   bodyMoves?: boolean;
   /** `?waterMood=bold`: the row that turns the Canyon's big-wave light on or off is shown, where the settings can draw it; without the switch it is not listed. */
@@ -145,6 +147,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
       { kind: 'choice', id: 'pocketReflex', label: t('settings.pocketReflex'), value: g.pocketReflex, options: options('settings.pocketReflex', ['practice', 'always', 'never']) },
       { kind: 'choice', id: 'stance', label: t('settings.stance'), value: g.stance, options: options('settings.stance', ['regular', 'goofy']) },
       ...(context.slowBoard ? [{ kind: 'toggle' as const, id: 'slowBoard', label: t('settings.slowBoard'), value: g.slowBoard }] : []),
+      ...(context.quickHands ? [{ kind: 'choice' as const, id: 'quickHands', label: t('settings.quickHands'), value: g.quickHands ?? context.quickHands, options: options('settings.quickHands', ['off', 'on', 'late']) }] : []),
       ...(context.bodyMoves ? [{ kind: 'toggle' as const, id: 'bodyMoves', label: t('settings.bodyMoves'), value: g.bodyMoves }] : []),
       { kind: 'toggle', id: 'scoreRides', label: t('settings.scoreRides'), value: g.scoreRides },
       { kind: 'toggle', id: 'nameTags', label: t('settings.nameTags'), value: g.nameTags },
@@ -174,7 +177,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
   ];
 }
 
-const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
+const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'quickHands', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
 const ACCESSIBILITY = new Set(['reducedMotion', 'uiScale', 'highContrastHud', 'monoAudio']);
 const AUDIO = new Set(['master', 'music', 'sea', 'board', 'ui', 'muteInBackground']);
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);

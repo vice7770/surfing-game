@@ -165,12 +165,12 @@ const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsReq
  */
 const inPage = typeof Worker === 'undefined' || (devFlag('inpage') && !devToolOnDevice);
 /** A surf zone with a rider the player controls, or none (the menu's waves, plan P8). */
-function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean): SurfZoneHostFactory {
+function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean, quickHands: GameplaySettings['quickHands']): SurfZoneHostFactory {
   // `?renderSpacing=0.5` draws the water on a finer grid, for close recordings (dev flag).
   const renderSpacing = Number(devParam('renderSpacing')) || undefined;
   return inPage
-    ? (config, extra) => new LocalSurfZone(config, { rider, renderSpacing, stance, slowBoard, ...extra })
-    : (config, extra) => new WorkerSurfZone(config, undefined, { rider, renderSpacing, stance, slowBoard, ...extra });
+    ? (config, extra) => new LocalSurfZone(config, { rider, renderSpacing, stance, slowBoard, quickHands, ...extra })
+    : (config, extra) => new WorkerSurfZone(config, undefined, { rider, renderSpacing, stance, slowBoard, quickHands, ...extra });
 }
 /**
  * Online (spec N1): the rider starts at `spawn` (m along shore from the take-off, and
@@ -178,10 +178,10 @@ function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean)
  * room's clock.
  */
 /** Surf School (spec L2): a surf zone with the player's rider, starting from a recorded sea. */
-function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName, slowBoard: boolean): SurfZoneHostFactory {
+function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName, slowBoard: boolean, quickHands: GameplaySettings['quickHands']): SurfZoneHostFactory {
   return inPage
-    ? (config, extra) => new LocalSurfZone(config, { rider: true, stance, slowBoard, ...extra }, sea)
-    : (config, extra) => new WorkerSurfZone(config, undefined, { rider: true, stance, slowBoard, ...extra }, { sea });
+    ? (config, extra) => new LocalSurfZone(config, { rider: true, stance, slowBoard, quickHands, ...extra }, sea)
+    : (config, extra) => new WorkerSurfZone(config, undefined, { rider: true, stance, slowBoard, quickHands, ...extra }, { sea });
 }
 function onlineSurfZoneFactory(spawn: { spawnAlong: number; spawnOut: number }, sea: Uint8Array | undefined, stance: StanceName): SurfZoneHostFactory {
   return inPage
@@ -349,6 +349,8 @@ export class SurfGame implements GameHost {
   private stance: StanceName = 'regular';
   /** Settings: the slow-board row (`?slowBoard=square`), from the next ride. */
   private slowBoard = true;
+  /** Settings: the row "Quick moves" (`?quickHands=off|on|late`), from the next ride; undefined until the player has chosen. */
+  private quickHands?: GameplaySettings['quickHands'];
   /** The sun the environment shows now, whoever set it. */
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
@@ -597,7 +599,7 @@ export class SurfGame implements GameHost {
 
   /** What the maker of a surf zone is given besides its config. The sea made ahead and the ride that takes it both ask here: were they to part, every ride would make a sea of its own. */
   private makerOf(rider: boolean) {
-    return [rider, this.stance, this.slowBoard] as const;
+    return [rider, this.stance, this.slowBoard, this.quickHands] as const;
   }
 
   /** Build the physical surf zone (with the player's rider unless `rider` is false) and show it in `sun`, or the light already shown. */
@@ -947,7 +949,7 @@ export class SurfGame implements GameHost {
     const overrides: Partial<SurfZoneConfig> = {
       stage: 2, compute: 'auto', componentCount: GPU_TIER_COMPONENTS, startSeaTime: controller.seaTimeNow(), ...(sea ? { spinUpPeriods: 0 } : {}),
       testWave: undefined, testFoam: undefined, canyonBed: 'reef', canyonPocket: undefined, pocketBand: undefined, canyonJoin: undefined, canyonStart: undefined, canyonAgeJoin: undefined, barBreak: undefined, canyonMiddle: undefined, canyonLine: undefined, canyonFace: undefined, canyonFaceTop: undefined, steepPace: undefined, canyonHold: undefined, canyonHoldLimit: undefined, foamLayer: undefined, poolAgeJoin: undefined, poolBarrel: undefined, poolFloor: undefined, poolSize: undefined, canyonReefSeq: undefined, canyonBeachLook: undefined, tubeShape: 'basilisk',
-      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, waterMood: undefined, limbLight: undefined, poolSea: undefined, boardGroove: undefined, boardSplash: undefined, grooveWall: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, lying: undefined, waterSteps: undefined, railWet: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined,
+      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, waterMood: undefined, limbLight: undefined, poolSea: undefined, boardGroove: undefined, boardSplash: undefined, grooveWall: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, quickHands: undefined, waterSteps: undefined, lying: undefined, railWet: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined,
       // The game has one tube, the Wave Pool's Peeling tube, and it is solo only: a room has none, whatever `?oldTubes` and `?canyonTube` say.
       ...withoutOldTubes({ spot: room.spot }),
     };
@@ -1009,6 +1011,12 @@ export class SurfGame implements GameHost {
   setSlowBoard(on: boolean): void {
     this.slowBoard = on;
     this.physicalMode.slowBoard = on;
+  }
+
+  /** Settings: the row "Quick moves", taken up while nobody stands; undefined, and the address counts. Nothing without `?quickHands`, nor online, where the room pins it off. */
+  setQuickHands(said: GameplaySettings['quickHands']): void {
+    this.quickHands = said;
+    this.physicalMode.quickHands = said;
   }
 
   /** Settings: the surfer's new movements on or off, drawn at once. Nothing without `?bodyMoves=clips`. */
@@ -1406,7 +1414,7 @@ export class SurfGame implements GameHost {
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const started = await this.startPhysical(wave.config.seed, settings, {
-      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard), overrides: lessonConfig(wave), school: true,
+      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard, this.quickHands), overrides: lessonConfig(wave), school: true,
     });
     if (!started) return false;
     this.placeRider(startPlacement(wave, start));
@@ -2115,6 +2123,7 @@ export function startGame(given: Controls, settings: SettingsStore): GameHost {
     game.setPocketReflex(gameplay.pocketReflex);
     game.setStance(gameplay.stance);
     game.setSlowBoard(gameplay.slowBoard);
+    game.setQuickHands(gameplay.quickHands);
     game.setBodyMoves(gameplay.bodyMoves);
   };
   applyGraphics();

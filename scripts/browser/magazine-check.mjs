@@ -94,6 +94,7 @@ const pass = async () => {
   for (let n = 0; n < 12 && !(await page.eval(`!!document.querySelector('.bl-band')`)); n += 1) { const key = n % 2 ? 'ArrowRight' : 'ArrowLeft'; await page.keyDown(key); await page.waitFor(`!!document.querySelector('.bl-band')`, 1500).catch(() => {}); await page.keyUp(key); }
   await page.waitFor(`!!document.querySelector('.bl-band')`, 3000); await sleep(300);
 };
+const PAUSE = async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); };
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
   pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
@@ -105,12 +106,14 @@ const PAGES = {
   room: async () => { await multiplayer(); await page.click('.bl-word', 'Make a room'); await on('room'); },
   'room-canyon': async () => { await PAGES.room(); await small('Next:'); },
   // Beside the game.
-  pause: async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  pause: () => PAUSE(),
   school: async () => { await school(); },
   'lesson-card': async () => { await lesson(); },
   'lesson-passed': async () => { await lesson(); await pass(); },
   'how-to': async () => { await school(); await page.click('.bl-starts .bl-word'); await screen('lesson'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); await page.click('.bl-pause button', 'How to'); await page.waitFor(`!!document.querySelector('.bl-card .bl-choices')`, 5000); await sleep(300); },
   'pause-lesson': async () => { await lesson(); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  // The settings, opened from the pause.
+  ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Credits'].map((name) => [`pause-${name.toLowerCase()}`, async () => { await PAUSE(); await small('Settings'); await screen('settings'); await page.click('.bl-tabs .bl-choice', name); await sleep(200); }])),
 };
 
 if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
