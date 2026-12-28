@@ -505,6 +505,16 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 
 **The price of the law** is 56 µs a step on the bench (1.5 for today's sheets). The drawing's is not measured.
 
+### May the law stay in ordinary riding? The line, written before the rides (28 December, 11:20 UTC)
+
+The splash of the hard turn has the owner's yes, so there today's law is the measure.
+
+- **Rides:** sea 1, the time map's ten hands, today's address: 5 wave periods on Big and 7 on Medium, 30 and 20 rides as on 27 December. Both laws read the same ride at every step.
+- **Numbers**, today against new: kilos thrown; of them the kilos that are over the sea's surface 0.3 s after they left; the highest water (the height over the place it left that 5 of 100 kilos reach). For each whole ride from the stand to the fall or the end, and for each turn.
+- **A turn** is every low turn (0.5 s before its moment to 0.6 s after it), turn at the top (−0.15 to +0.6 s) and cutback (0 to 1.0 s) that the time map finds in a ride, whatever its hand was meant for. It is a hard one if today's law throws 5 kg or more in it. As a second look, so that no hand is left out: every stretch in which today's law throws 10 kg/s or more (gaps up to 0.15 s closed) with 2 kg or more in all.
+- **Line:** in the sum over all rides, and in the sum over all hard turns, each of the three numbers changes by 10 % at most (the highest water: its mean), on Big and on Medium each. No hard turn, and no such stretch, loses more than a quarter of today's kilos over the water at 0.3 s.
+- These waves are not used to change the law.
+
 ### What was measured with the law of 27 December
 
 That law took the push N, the speed U and the angle τ between bottom and path: N tan(τ/2) / U at 2 U cos(τ/2), 8° off the bottom's plane, wherever a leading rail lay under water. Everything below was measured with it.
