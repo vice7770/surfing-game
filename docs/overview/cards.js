@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T11:19:28+00:00',
+  updated: '2026-12-28T11:39:26+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -34,17 +34,21 @@ window.LINEUP = {
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
       now: 'Started at your word on 28 December. The new rule is ready and checked, but not switched on: the water now leaves up and over the raised edge, as in your clips, and no longer into the wave. With it we see why our snap has no wall of water: the board presses too softly where it meets the water, about 1 metre a second. Your clips need about 2, with the outer edge of the board raised 30 to 40 degrees. The best of our nine test turns has that edge raised 12 to 22 degrees and throws 15.6 kilos, 1.2 metres high; your clips show 2.2 metres and more.',
-      next: 'First the new rule is checked on 50 ordinary rides: the splash of the hard turn, which has your yes, must stay as it is. The search for the snap now also looks for turns with the edge raised like that. When one lands, its splash is drawn, and you get a film, today beside new. Nothing of it is in your game before that.',
+      next: 'A film for you today: three gentler snaps and the sharpest one with the new spray, from the game’s camera and from near, and at the end today beside new. Then the new rule is checked on 50 ordinary rides, because the splash of the hard turn has your yes and must stay as it is. Nothing of it is in your game yet.',
       crew: [
-        { does: 'Checks the new rule on 50 ordinary rides', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the film of the new spray, then checks it on 50 ordinary rides', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
+      what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
+      now: 'The numbers of your clips are set beside the game. Along the wave the speed already fits. Four things are too slow: the legs need 3.6 seconds from the deepest crouch to long (0.5 in your clips), the low turn starts in 1.8 (0.3), the climb takes 1.0 (0.4), and the turn at the top never comes round (0.4). A first cause is found: after Compress the legs may only stretch slowly, however fast you let go. A helper now checks which rule in the game holds back each of these numbers.',
+      next: 'The idea on trial: quick hands give quick moves, slow hands ride as today. Then you get a version to play, with this as a switch.',
+      crew: [
+        { does: 'Finds what holds back the speed and the turning, then changes it', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Goes on at your yes of 27 December. The best turn so far turns as your clips do: the nose 59 degrees up at 0.62 of the wall, 0.35 seconds later 45 degrees down (0.40 in your clips). It doesn’t land yet. The Mac’s restart at 02:09 on 28 December wiped three hours of the search; it runs again since 10:38, has found that turn again, and saves every find outside this Mac once an hour. Since 11:00 it also looks for turns with the outer edge of the board raised, because those throw the wall of water.',
-      next: 'The search looks for a ride that turns like that and lands. Then the whole ride in one go in the running game, from the usual start, and you get a film. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
-      crew: [
-        { does: 'Searches for the quick turn that also lands', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
+      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.' },
 
     { id: 'mist', area: 'Waves', state: 'done', agents: 0,
       title: 'Three small repairs of the picture',

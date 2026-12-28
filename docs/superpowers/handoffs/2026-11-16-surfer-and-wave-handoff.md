@@ -3524,6 +3524,28 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the same push throws 2.8 times the water of a board that is only nose up. The best of the nine rides is the one with its leading rail raised 12 to 22 degrees (`N-a3`: 15.6 kg, 1.22 m, 2.1 m² drawn; today's rule 5.7 kg, 0.5 m²).
      **What follows:** the raised leading rail goes to the snap's search as a wish, weaker than nose, height, time and landing. The drawing, the ordinary rides, the price and the film (step 5) wait for such a snap. Not done: ordinary rides on many waves with this law; why `eown` throws 33 % more before its turn; the law costs 0.056 ms a step.
      In the clips the legs do not push in the turn: they are longest 0.19 s before the highest nose and bend after it (7 turns in 4 clips with a settled clock).
+56. **The game gives the speed and the turning of the clips; the owner lands the tricks** (the owner, 2026-12-28, about 11:37 UTC, direct in the orchestration's session; cards `real-turns`, `snap-splash`, `steep-turn`): "I dont care if the snap lands, I will be the judge of that. Make surf the values match the study that was done from the videos. I don't
+    need you to land this complex skills. Make sure the basic value like speed a capability of turning are set, I will land the dificult snaps. You can do a video with the lets sharp ones for me to also see the spray that you are working on". ("lets sharp" is read as "less sharp"; the owner was told so.)
+   - **What follows, standing:** nothing is searched for a landing any more, and a fall is no failure of such a round. What counts is what a player’s hands can get out of the surfer, measured against the study of every video (item 55). The timing and the landing are the owner’s. The stability report still rides in every round and tells what a change costs.
+   - **The study beside today’s game** (middle and range of the clips; today’s game with ordinary hands):
+
+     | Value | Clips | Today |
+     | --- | --- | --- |
+     | the low turn begins, to leaving the bottom | 0.32 s (0 to 0.73) | 1.76 s |
+     | deepest crouch, to the longest legs | 0.50 s (0.34 to 0.83) | 3.64 s |
+     | leaving the bottom, to the highest nose | 0.42 s (0.25 to 0.57) | 1.00 s |
+     | the body’s quickest rise | 3.0 m/s (1.9 to 3.7) | 1.7 m/s |
+     | the feet’s push on the way up, body weights | 1.45 (1.23 to 1.86) | 0.82 in the last 0.4 s |
+     | highest nose, to 45 below | 0.40 s (0.27 to 0.65) | never |
+     | the whole move | 1.06 s (0.86 to 1.83) | never |
+     | the turn back, leaving the line to pointing back | 1.01 s (0.59 to 1.37) | 1.49 s |
+     | the pump’s stroke | 1.17 s (0.72 to 1.77) | 1.02 s |
+
+     The speed along the wave and through the water already fits (7.6 m/s through the water in the low turn). What is missing is the speed UP the wave.
+   - **First cause, read in the code:** after Compress the legs rise at 0.40 to 0.57 m/s, however fast the trigger is let go (`projectionCatch`, `src/physics/AttachedRider.ts` 1281 and 7104); the clips need about 0.9 on average. The rule was made on 29 October because a free rise cost 9 of 14 rides on one wave.
+   - **Order 32** (11:41 UTC, Opus 5.6 at xhigh, the snap’s builder; the search for a landing is stopped, its finds are on `claude/wall-turn`): first a table which limit in the code holds which value, limits taken off one at a time; then a gate at the coordinator; then one switch, off by default, on `claude/real-turns` from 892260b2b. The idea on trial: the surfer’s pace follows the hand’s pace, up to the clips’ pace;
+     slow hands ride as today. Then a build the owner plays.
+   - **The film** (the splash’s builder, order 31): three gentler snaps that ride on and the sharpest one, with the new spray, from the game’s camera and from near; at the end today beside new.
 
 ## Surfer track — where it actually is
 
