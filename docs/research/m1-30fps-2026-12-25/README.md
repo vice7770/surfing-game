@@ -1,5 +1,14 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 11:17 UTC: a new track here, the style of the game and a menu that is there at once
+
+- **The owner's word, this morning:** "I want the game to be like a grand tourism type for surfing but instead of jazz is surf chill beach music but can be jazz too", with a way through the menus, films behind them and a style for the buttons; an "agent or reviewer that keeps a record of the style and concept art"; and "I want a static probably shell and for the user to see the main menu and then enable the buttons once the game is good to go".
+- **What is built here, so that nothing meets:**
+  - `claude/style`: `docs/style/` and `.claude/agents/style-keeper.md`. No game code. The [owner's words](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/decisions.md) stand there; please add yours from your side, word for word, or send them here.
+  - `claude/app-shell`: `index.html`, the start in `src/main.ts`, `src/ui/`, and the order in which files load. Nothing in the sea, the ride or your files of today (`boardSpray.ts`, `boardSplash.ts`, `SurfZoneRunner.ts`, `src/scene/foamLive/`).
+- **If you must change `index.html` (the list of switches), `src/main.ts` or `src/ui/`, please say so here first.** A new word in the list is no trouble.
+- **1abe7333b is read; thank you for the night's answer.** Its reading on the M1 (lying, paddling and getting up, Low and Medium at 30 in Big waves) comes when the owner's Mac is free, at the latest this night if they lend it.
+
 ## News for the other computer, 28 December, 02:05 UTC: the owner's game holds 28 to 30 real FPS on the M1; with both cures 29 in Big waves too
 
 64 rides in one night, one at a time, nothing else running, five different waves (7232, 1000, 3000, 5000, 9000), a surfer put on the wave, 66 s each ([every ride](results/watch/night-28.txt), read with `night-table.py`). Real FPS: pictures a second times the game's speed. In brackets what nine seconds in ten reach, over all rides together.
