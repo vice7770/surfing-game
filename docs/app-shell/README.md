@@ -25,7 +25,9 @@ One piece with two kinds. The page says which one: `data-behind` on `#app` in `i
 - Someone who asked for less motion keeps the picture.
 - A new choice stops the test. The test starts again once the new ride is ready.
 
-The film starts as soon as the first ride is ready, even during the graphics test. On the first visit, with a new graphics card or after “Re-detect”, Auto tests on Canyon waves even if you chose the pool. If Auto finds Low while the film plays, it pauses the film for one full test, uses that result and starts the film again.
+The film starts as soon as the first ride is ready, even during the graphics test. On the first visit, with a new graphics card or after “Re-detect”, Auto tests on Canyon waves even if you chose the pool. If Auto finds Low while the film plays, it shows the still and asks once more. That answer counts, it is Medium at most, and then the film is back.
+
+Three first visits on an M1 while other programs ran (28 December): beside the film the sea ran at 0.76, 0.84 and 1.00 of real time. The two repeats without it gave 0.90 and 1.01. The limit is 0.9.
 
 ## Where the look is
 

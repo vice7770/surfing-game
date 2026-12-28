@@ -178,6 +178,8 @@ checks[ONLY_STILL] = async () => {
 const detected = `JSON.parse(localStorage.getItem('breakline.settings.v1') ?? '{}').detected?.preset`;
 checks[TESTED] = async () => {
   await page.waitFor(`${ready} && ${stands}`, 60000);
+  // Only the magazine's page names a film: it doesn't wait for the test.
+  if (magazine) { await page.waitFor(FILM, 30000); if (await page.eval(`${detected} !== undefined`)) throw new Error('the film waited for the test'); }
   await page.waitFor(`${detected} !== undefined`, 90000);
   await rests();
 };
@@ -185,11 +187,11 @@ checks[FIRST_VISIT] = async () => {
   await page.waitFor(ready, 60000);
   // The test has begun once the game draws for two seconds on end.
   for (let runs = 0, last = 0; runs < 4; await sleep(500)) { const now = await page.eval('window.drawn'); runs = now > last ? runs + 1 : 0; last = now; }
-  await page.click('.tile', 'Surf'); await page.eval(`${otherBreak}.click()`); const spot = await page.eval(chosenBreak);
+  await page.click('[data-tile]', 'Surf'); await page.waitFor(screen('surf'), 5000); await another(); await sleep(900); const spot = await page.eval(chosen);
   // The Canyon's sea takes an M1 six to seven seconds, its picture programs two.
   await sleep(15000);
   if (await page.eval(`${detected} !== undefined`)) throw new Error('the test did not wait for the ride');
-  await page.click('.button-primary', 'Paddle out'); const from = Date.now(); await page.waitFor(rides, 60000);
+  await page.click(GO, 'Paddle out'); const from = Date.now(); await page.waitFor(rides, 60000);
   if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
   if (await page.eval('window.breaklinePhysical.host.config.spot') !== spot) throw new Error('the ride is at another break');
   await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit');
