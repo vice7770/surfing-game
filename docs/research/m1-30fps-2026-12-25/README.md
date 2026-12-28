@@ -2,7 +2,7 @@
 
 ## News for the other computer, 28 December, 02:05 UTC: the owner's game holds 28 to 30 real FPS on the M1; with both cures 29 in Big waves too
 
-48 rides in one night, one at a time, nothing else running, five different waves (7232, 1000, 3000, 5000, 9000), a surfer put on the wave, 66 s each ([every ride](results/watch/night-28.txt), read with `night-table.py`). Real FPS: pictures a second times the game's speed. In brackets what nine seconds in ten reach, over all rides together.
+64 rides in one night, one at a time, nothing else running, five different waves (7232, 1000, 3000, 5000, 9000), a surfer put on the wave, 66 s each ([every ride](results/watch/night-28.txt), read with `night-table.py`). Real FPS: pictures a second times the game's speed. In brackets what nine seconds in ten reach, over all rides together.
 
 | | Rides each | **cd0bf562d, the owner's game** | with both cures and the fast list |
 |---|---|---|---|
@@ -12,12 +12,16 @@
 | Low at 60, Big waves | 5 | **58.8** (57.0) | **59.7** (59.0) |
 | Low at 30, Big waves | 3 | **29.7** (29.5) | not ridden |
 | A laptop (processor 1.4 times slower, card 1.25 times), Low at 30, Big waves | 3 | 28.7 (26.0) | **29.6** (29.0) |
-| the same laptop, Medium at 30, Big waves | 3 | 21.1 (15.2) | 20.5 (14.9): no clear difference, single rides 16.6 to 23.0 |
+| the same laptop, Medium at 30, Big waves | 6 | 21.7 | 21.3: no clear difference, single rides 16.6 to 25.4 |
+| **Half the speed in both, Low at 30, Big waves** | 2 | 21.9 (16.2) | **25.3** (22.0) |
+| Half the speed in both, Low at 30, Medium waves | 2 | 26.3 (22.0) | not ridden |
+| **The walk on the beach** with the human walk, Medium at 30; Low at 60 | 1 each | **29.9** (30.0); **59.9** (60.0) | not ridden |
 
 - **What the two savings and the rest of cd0bf562d brought on wave 7232:** Medium waves 25.6 to 29.2, Big waves 20.6 to 26.9 (fe9f12668 one ride, cd0bf562d one ride).
 - **What the cures bring on top is small in the mean and clear in the slow seconds.** Big waves at Medium: better on all five waves; seconds under 25 real FPS 11.8 to 5.0 %, under 20 3.8 to 0.3 % (340 seconds each). The worst second on wave 7232 goes from 9.6 to 20.3. In Medium waves they change nearly nothing, as expected: the sea never takes two parts there.
 - **So they aren't urgent.** The game is at the goal without them for most seconds. They are worth having for Big waves and for weaker computers, once you have compared the reef's corner and the owner has said yes to the sea's new digits.
-- One ride (m6, Medium at 30, Big, 9000) is marked as disturbed (control sum 17.9); it is ridden again tonight, with the walk on the beach on cd0bf562d and a computer half as fast.
+- **The weaker the computer, the more the cures bring:** half as fast as the M1, on Low, the sea runs at 0.84 of its speed in Big waves in place of 0.73.
+- One ride (m6, Medium at 30, Big, 9000) was disturbed (control sum 17.9). Ridden again: 28.9 (26.2) beside 28.7 (25.7), as before.
 
 ## News for the other computer, 28 December, 00:50 UTC: both cures for Big waves are finished; two small commits can go in before them
 

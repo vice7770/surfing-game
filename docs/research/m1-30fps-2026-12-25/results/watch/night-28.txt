@@ -62,3 +62,31 @@ Big    as1.4x1.25 o21-med30  3 waves:  21.1 mean of the rides (19.6 to 22.7); ni
 Medium            m6-med30   5 waves:  29.2 mean of the rides (29.0 to 29.5); nine s in ten  27.5; seconds under 25:  2.4 %; game speed 0.993
 Medium            o21-low60  3 waves:  59.8 mean of the rides (59.7 to 59.9); nine s in ten  60.0; seconds under 25:  0.0 %; game speed 1.000
 Medium            o21-med30  5 waves:  29.1 mean of the rides (28.8 to 29.4); nine s in ten  27.1; seconds under 25:  4.7 %; game speed 0.991
+
+=== The second set, 03:54 to 04:20 UTC, the Mac warm from the stability runs before it (as2x2: processor and card half as fast; walk: round the beach with the human walk) ===
+m6-low30-Big-3000-as2x2             25.6  21.3  sea 0.852 worst s  18.0  sum 25.3  sea s 75-133 stood 20 s
+m6-low30-Big-7232-as2x2             25.1  22.0  sea 0.835 worst s  17.0  sum 25.6  sea s 230-286 stood 17 s
+m6-med30-Big-5000-as1.4x1.25        17.8  13.8  sea 0.753 worst s  12.0  sum 19.7  sea s 370-423 stood 25 s
+m6-med30-Big-7232-as1.4x1.25        25.4  20.9  sea 0.913 worst s  16.5  sum 18.8  sea s 230-294 stood 17 s
+m6-med30-Big-9000-as1.4x1.25        22.6  17.0  sea 0.852 worst s  12.9  sum 19.9  sea s 203-263 stood 11 s
+m6-med30-Big-9000                   28.9  26.2  sea 0.988 worst s  23.1  sum 14.5  sea s 198-267 stood 12 s
+o21-low30-Big-3000-as2x2            22.4  16.0  sea 0.749 worst s  10.0  sum 23.9  sea s 75-126 stood 20 s
+o21-low30-Big-7232-as2x2            21.4  17.0  sea 0.715 worst s   2.9  sum 25.3  sea s 230-279 stood 21 s
+o21-low30-Medium-3000-as2x2         26.0  22.0  sea 0.867 worst s  20.0  sum 27.1  sea s 39-98 stood 12 s
+o21-low30-Medium-7232-as2x2         26.5  21.0  sea 0.890 worst s  19.0  sum 24.4  sea s 147-207 stood 10 s
+o21-low60-walk-7232                 59.9  60.0  sea 1.000 worst s  59.0  sum 11.2  sea s 142-218 stood 0 s
+o21-med30-Big-5000-as1.4x1.25       21.7  14.9  sea 0.822 worst s   8.9  sum 19.4  sea s 370-428 stood 19 s
+o21-med30-Big-7232-as1.4x1.25       20.3  13.8  sea 0.791 worst s  11.0  sum 17.8  sea s 230-286 stood 13 s
+o21-med30-Big-9000-as1.4x1.25       24.7  17.6  sea 0.891 worst s  15.3  sum 20.6  sea s 204-266 stood 11 s
+o21-med30-Big-9000                  28.7  25.7  sea 0.989 worst s  22.3  sum 14.4  sea s 198-266 stood 10 s
+o21-med30-walk-7232                 29.9  30.0  sea 0.999 worst s  26.6  sum 11.1  sea s 142-210 stood 0 s
+
+Big               m6-med30   1 waves:  28.9 mean of the rides (28.9 to 28.9); nine s in ten  26.2; seconds under 25:  5.9 %; game speed 0.988
+Big               o21-med30  1 waves:  28.7 mean of the rides (28.7 to 28.7); nine s in ten  25.7; seconds under 25:  7.4 %; game speed 0.989
+Big    as1.4x1.25 m6-med30   3 waves:  22.0 mean of the rides (17.8 to 25.4); nine s in ten  16.2; seconds under 25: 70.7 %; game speed 0.839
+Big    as1.4x1.25 o21-med30  3 waves:  22.3 mean of the rides (20.3 to 24.7); nine s in ten  15.3; seconds under 25: 63.8 %; game speed 0.835
+Big    as2x2      m6-low30   2 waves:  25.3 mean of the rides (25.1 to 25.6); nine s in ten  22.0; seconds under 25: 44.8 %; game speed 0.844
+Big    as2x2      o21-low30  2 waves:  21.9 mean of the rides (21.4 to 22.4); nine s in ten  16.2; seconds under 25: 73.1 %; game speed 0.732
+Medium as2x2      o21-low30  2 waves:  26.3 mean of the rides (26.0 to 26.5); nine s in ten  22.0; seconds under 25: 35.8 %; game speed 0.879
+walk              o21-low60  1 waves:  59.9 mean of the rides (59.9 to 59.9); nine s in ten  60.0; seconds under 25:  0.0 %; game speed 1.000
+walk              o21-med30  1 waves:  29.9 mean of the rides (29.9 to 29.9); nine s in ten  30.0; seconds under 25:  0.0 %; game speed 0.999
