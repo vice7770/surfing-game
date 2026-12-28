@@ -7,17 +7,18 @@ import { gzipSync } from 'node:zlib';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2' };
 const TEXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt']);
 
-/** `rules.gone(path)`: a file this host no longer has, asked anew for each request; `rules.html(text)`: the page as it is to be sent. */
+/** `rules`, asked anew for each request: `gone(path)`, a file this host no longer has; `down()`, no answer at all; `hold(path)`, a promise the answer waits for. */
 export async function serveDist(dir, rules = {}) {
   const root = resolve(dir), packed = new Map();
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
+    if (rules.down?.()) { request.socket.destroy(); return; }
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = join(root, path === '/' ? 'index.html' : path), kind = extname(file);
+    await rules.hold?.(path);
     if (rules.gone?.(path) || !file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
     let body = packed.get(file);
     if (!body) {
       body = readFileSync(file);
-      if (kind === '.html' && rules.html) body = Buffer.from(rules.html(body.toString()));
       if (TEXT.has(kind)) body = gzipSync(body);
       packed.set(file, body);
     }

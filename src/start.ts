@@ -38,7 +38,24 @@ const tick = (now: number) => {
 };
 requestAnimationFrame(tick);
 
-import('./main').then(({ startGame }) => app.attach(startGame(controls, settings))).catch((error: unknown) => {
-  console.error('The game could not start:', error);
-  app.noGame(error);
-});
+/** Whether this browser can draw the game at all. */
+const canDraw = () => document.createElement('canvas').getContext('webgl2') !== null;
+
+async function bringGame(): Promise<void> {
+  let game: typeof import('./main');
+  try {
+    game = await import('./main');
+  } catch (error) {
+    console.error('The game could not be fetched:', error);
+    // Its place answers, and a piece is missing: this page is older than what stands there now.
+    app.noGame(await fetch(location.href, { cache: 'no-store' }).then(({ ok }) => ok, () => false) ? 'gone' : 'line');
+    return;
+  }
+  try {
+    app.attach(game.startGame(controls, settings));
+  } catch (error) {
+    console.error('The game could not start:', error);
+    app.noGame(canDraw() ? 'broken' : 'graphics');
+  }
+}
+void bringGame();

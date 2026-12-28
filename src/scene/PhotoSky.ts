@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { horizonBandRows, horizonGain, horizonRing, horizonRingFromImage } from './water/horizonHaze';
+import { hears } from './filesHere';
 
 export type TimeOfDay = 'dawn' | 'midday' | 'sunset';
 
@@ -120,7 +121,7 @@ export function webLoads(renderer: WebGLRenderer, baseUrl: string): PhotoSkyLoad
     },
     async sky(entry) {
       const [hdr, background] = await Promise.all([
-        new HDRLoader().loadAsync(`${baseUrl}${entry.hdr}`),
+        new HDRLoader().loadAsync(`${baseUrl}${entry.hdr}`, hears(`${baseUrl}${entry.hdr}`)),
         new TextureLoader().loadAsync(`${baseUrl}${entry.background}`),
       ]);
       hdr.mapping = EquirectangularReflectionMapping;
@@ -159,15 +160,22 @@ export class PhotoSky {
   rotation = 0;
   private skies?: readonly SkyEntry[];
   private current?: SkyEntry;
+  /** The sky asked for last, there already or on its way. */
+  private asked?: SkyEntry;
   private loaded?: LoadedSky;
   /** Counts requests, so only the latest one's sky is kept when loads finish out of order. */
   private request = 0;
 
   /** `baseUrl` is where `public/assets/` is served, relative to the page. */
-  constructor(renderer: WebGLRenderer, baseUrl = 'assets/', private readonly loads: PhotoSkyLoads = webLoads(renderer, baseUrl)) {}
+  constructor(renderer: WebGLRenderer, private readonly baseUrl = 'assets/', private readonly loads: PhotoSkyLoads = webLoads(renderer, baseUrl)) {}
 
   get ready(): boolean {
     return this.environment !== undefined;
+  }
+
+  /** The files of the sky asked for last, as the loaders name them; none until the manifest says which. */
+  get files(): readonly string[] | undefined {
+    return this.asked && [this.asked.hdr, this.asked.background].map((file) => `${this.baseUrl}${file}`);
   }
 
   get timeOfDay(): TimeOfDay | undefined {
@@ -193,6 +201,7 @@ export class PhotoSky {
     const request = ++this.request;
     const entry = nearestSky(await this.loadManifest(), elevationDegrees);
     if (request !== this.request) return false;
+    this.asked = entry;
     const changed = entry !== this.current;
     if (changed) {
       const loaded = await this.loads.sky(entry);

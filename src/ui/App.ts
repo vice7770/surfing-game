@@ -61,6 +61,7 @@ import { createBeachScreen } from './BeachScreen';
 import { createSurferCard, type SurferCard } from './SurferCard';
 import type * as GameScreens from './gameScreens';
 import { oncePerFlight } from './oncePerFlight';
+import { GameWay, wake, type FirstFiles, type WhyNot } from './gameWay';
 import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
 import { onlineUrl } from '../net/NetClient';
@@ -117,6 +118,8 @@ export interface SchoolHost {
 export interface GameHost {
   /** The menus' own parts that stand on the sea's code or on three.js: they come with the game. */
   readonly screens: typeof GameScreens;
+  /** The files the first ride waits for, once they are known: when all are here, the buttons that need the game wake. */
+  readonly firstFiles: FirstFiles | undefined;
   /** Set by the menus: once a picture, with the time since the last, ms. */
   onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
   readonly lab: LabHost;
@@ -218,6 +221,14 @@ export class App {
     sound: () => this.toggleMute(),
     steam: () => void this.steam?.request(),
   });
+  /** The game's way here: the quiet line of the page, and the buttons that sleep until it is ready. */
+  private readonly way = new GameWay({
+    answers: () => fetch(location.href, { cache: 'no-store' }).then(({ ok }) => ok, () => false),
+    reload: () => location.reload(),
+    now: () => performance.now(),
+    changed: () => this.wayChanged(),
+  });
+  private readonly line = document.getElementById('game-line')!;
   private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
@@ -326,6 +337,7 @@ export class App {
         this.savePerfLog();
       });
     }
+    this.line.querySelector('button')!.addEventListener('click', () => void this.way.again());
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
     this.show();
@@ -350,6 +362,7 @@ export class App {
   /** The game has come: it is told what the menus know, and the menu's waves begin. */
   attach(game: GameHost): void {
     this.host = game;
+    this.way.come();
     this.adapter = adapterName(game.gl);
     game.lab.onAction = (action) => {
       if (action === 'menu') this.pause();
@@ -368,9 +381,24 @@ export class App {
     return this.host !== undefined;
   }
 
-  /** The game can't come: whoever waits for it stops waiting. */
-  noGame(why: unknown): void {
+  /** The game can't come: the line says why, and whoever waits for it stops waiting. A dev tool's bare stage gives way to the menu, which has the line. */
+  noGame(why: WhyNot): void {
     this.arrived.never(why);
+    if (this.stack.base === 'stage') {
+      this.stack.reset('menu');
+      this.show();
+      this.showLoading(false);
+    }
+    this.way.fail(why);
+  }
+
+  /** The line has other words, or the game is ready, or can't come. */
+  private wayChanged(): void {
+    const [words, again] = this.line.children as unknown as [HTMLElement, HTMLButtonElement];
+    words.textContent = this.way.words;
+    again.hidden = !this.way.offersAgain;
+    if (this.way.state === 'ready') this.line.remove();
+    wake(this.ui, this.way.state === 'ready');
   }
 
   /** The game as soon as it is there, or none when it can't come. */
@@ -449,6 +477,7 @@ export class App {
   /** Called by the game once per rendered frame: the gamepad, and the Auto benchmark while the menu's waves run. */
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
+    if (this.way.state === 'coming') this.way.hear(this.host?.firstFiles);
     const dualsense = this.controls.connectedPadKind === 'dualsense';
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
@@ -613,9 +642,11 @@ export class App {
     this.disposeScreen = undefined;
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const nodes = [...this.render(current), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    const waits = base === 'menu' && this.way.state !== 'ready';
+    const nodes = [...this.render(current), ...(waits ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     if (!stands) this.ui.replaceChildren(...nodes);
+    wake(this.ui, this.way.state === 'ready');
     if (playing) this.host?.canvas.focus({ preventScroll: true });
     else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
   }

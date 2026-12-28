@@ -1,5 +1,6 @@
 import { BufferGeometry, BufferAttribute, Color, Group, MathUtils, Matrix4, Mesh, Texture, Vector3, type Bone, type Material, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { hears } from '../filesHere';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { SprayPoints } from '../SprayPoints';
@@ -122,7 +123,7 @@ export class SkinnedSurfer {
     const key = `${url}@${textureCap}`;
     let template = SkinnedSurfer.templates.get(key);
     if (!template) {
-      template = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
+      template = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, hears(url)).then((gltf) => {
         capTextures(gltf.scene, textureCap);
         return gltf.scene;
       });

@@ -82,6 +82,7 @@ import { WaterDrips } from './scene/WaterDrips';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { moodSkyLoads } from './scene/moodSky';
+import { filesHere } from './scene/filesHere';
 import { PhotoSky, sunElevationFromSlider, webLoads } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -103,6 +104,8 @@ import { Autopilot, autopilotView } from './dev/Autopilot';
 import type { SkinnedSurfer } from './scene/character/SkinnedSurfer';
 import type { SpotName } from './wave/Bathymetry';
 import type { GameHost, LabHost, SchoolHost } from './ui/App';
+import type { FirstFiles } from './ui/gameWay';
+import { surferFile } from './scene/character/surferFiles';
 import * as screens from './ui/gameScreens';
 import { WaveLab } from './game/waveLab/WaveLab';
 import { FlyInput } from './game/waveLab/FlyInput';
@@ -222,6 +225,8 @@ class SurfGame implements GameHost {
   private photoSky: PhotoSky;
   private readonly daySky: PhotoSky;
   private moodSky?: PhotoSky;
+  /** A sky, or the list of them, could not be fetched. */
+  private skyLost = false;
   /** The sun's shadow around the rider (G7); `?shadows=` picks the level until P8's presets do. */
   private readonly shadows: ShadowRig;
   /** What the sun's shadow falls on from the High preset up. */
@@ -513,6 +518,13 @@ class SurfGame implements GameHost {
     this.surferChoice = body ? { ...choice, body } : choice;
     this.physicalMode.setSurfer(this.surferChoice);
     if (this.beachTerrain) void this.beachWalker?.setSurfer(this.surferChoice);
+  }
+
+  /** What the first ride needs over the line, the chosen surfer and the sky, and how much of it has come, bytes; nothing until the skies' list is here. */
+  get firstFiles(): FirstFiles | undefined {
+    const surfer = surferFile(this.surferChoice.body), sky = this.photoSky.files;
+    if (sky) return filesHere([surfer, ...sky]);
+    return this.skyLost ? { ...filesHere([surfer]), lost: true } : undefined;
   }
 
   applyGraphics(resolved: ResolvedGraphics): void {
@@ -1865,7 +1877,10 @@ class SurfGame implements GameHost {
     }
     return sky.select(sunElevationFromSlider(settings.sunHeight), settings.sunDirection)
       .then(() => { if (sky === this.photoSky) this.usePhotoSky(); })
-      .catch((error) => console.warn('Photographed sky unavailable; keeping the painted sky.', error));
+      .catch((error) => {
+        this.skyLost = true;
+        console.warn('Photographed sky unavailable; keeping the painted sky.', error);
+      });
   }
 
   private applyPoolBounce(): void {

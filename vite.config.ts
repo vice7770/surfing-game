@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
+import { fileBytes } from './fileBytes.ts';
 import packageJson from './package.json' with { type: 'json' };
 
 /** The build's id (spec N1): a room only takes players on the build that created it. */
@@ -45,7 +46,7 @@ function menuFirst(): Plugin {
 export default defineConfig(({ command }) => {
   const build = buildId(command);
   return {
-    define: { __BUILD_ID__: JSON.stringify(build) },
+    define: { __BUILD_ID__: JSON.stringify(build), __FILE_BYTES__: JSON.stringify(fileBytes()) },
     plugins: [buildManifest(build), menuFirst()],
     // `npm run dev` beside `npm run server:dev`: the page's rooms go to the room server.
     server: { proxy: { '/ws': { target: 'ws://localhost:8787', ws: true } } },

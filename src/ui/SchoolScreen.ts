@@ -1,6 +1,7 @@
 import type { LessonId } from '../game/school/lessons';
 import type { LessonStart } from '../game/school/lessonWave';
 import { el, icon } from './dom';
+import { needsGame } from './gameWay';
 import { ICONS } from './icons';
 import type { schoolListModel } from './schoolModel';
 import { t } from './strings';
@@ -17,7 +18,7 @@ export interface SchoolHandlers {
  * its two starts. A lesson wave that would not load says so at the top.
  */
 export function createSchoolScreen(model: ReturnType<typeof schoolListModel>, handlers: SchoolHandlers, error?: string): HTMLElement {
-  const rows = model.rows.map((row, index) => el('button', {
+  const rows = model.rows.map((row, index) => needsGame(el('button', {
     class: row.passed ? 'lesson-row is-passed' : 'lesson-row',
     attrs: { type: 'button', ...(row.passed ? { 'aria-label': `${row.title}, ${t('school.passed')}` } : {}) },
     dataset: index === 0 ? { nav: '', navDefault: '' } : { nav: '' },
@@ -25,10 +26,10 @@ export function createSchoolScreen(model: ReturnType<typeof schoolListModel>, ha
   },
   el('span', { class: 'lesson-number', text: String(row.number) }),
   el('span', { class: 'lesson-text' }, el('strong', { text: row.title }), el('small', { text: row.blurb })),
-  el('span', { class: 'lesson-check', text: row.passed ? '✓' : '', attrs: { 'aria-hidden': 'true' } })));
-  const start = (which: LessonStart, label: Parameters<typeof t>[0]) => el('button', {
+  el('span', { class: 'lesson-check', text: row.passed ? '✓' : '', attrs: { 'aria-hidden': 'true' } }))));
+  const start = (which: LessonStart, label: Parameters<typeof t>[0]) => needsGame(el('button', {
     class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t(label), on: { click: () => handlers.freePractice(which) },
-  });
+  }));
   return el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('school.title') } },
     el('div', { class: 'panel panel-school' },
       el('header', { class: 'panel-header' },

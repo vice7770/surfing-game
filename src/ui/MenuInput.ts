@@ -41,10 +41,11 @@ export class MenuInput {
     (options.target ?? window).addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
   }
 
-  /** Focus the screen's default item, or its first. */
+  /** Focus the screen's default item. While that sleeps (it needs the game, gameWay.ts), what is chosen on the screen, which a press leaves as it is; else the first. */
   focusDefault(): void {
     const root = this.options.root();
-    const target = root?.querySelector<HTMLElement>('[data-nav-default]:not([disabled])') ?? this.items()[0];
+    const target = root?.querySelector<HTMLElement>('[data-nav-default]:not([disabled])') 
+      ?? (root?.querySelector('[data-nav-default]') ? root.querySelector<HTMLElement>('[data-nav][aria-pressed="true"]') : undefined) ?? this.items()[0];
     target?.focus({ preventScroll: true });
   }
 

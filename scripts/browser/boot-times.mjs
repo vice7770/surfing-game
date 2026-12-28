@@ -2,7 +2,8 @@
 //   node scripts/browser/boot-times.mjs <dist> <Mbit/s> <latency ms> <out.json> [--shots=<folder>] [--ride[=<spot card>]] [--stay=<s>]
 // The server packs text as a real host does (gzip). Bytes are what goes over the line; what a worker fetches by itself isn't counted.
 // The page itself notes each mark in the first picture that shows it, on its own clock: menuSeen, the whole main menu with nothing over
-// it; pictureSeen, the still behind it too, if it has one; menuUsable, its Surf button can be pressed; wavesBehindMenu, the sea has taken the still's place.
+// it; pictureSeen, the still behind it too, if it has one; menuUsable, its Surf button can be pressed; gameReady, the buttons that
+// need the game wake (before there was a line for it: at once); wavesBehindMenu, the sea has taken the still's place.
 // `--ride` also presses Surf and Paddle out, and times the ride from that press: at the Canyon unless another card is named, and
 // after `--stay` seconds in the menu, counted from menuUsable (without it: once the waves stand behind the menu).
 // Dev only; the dist needs the files of public/.
@@ -27,6 +28,7 @@ function watch() {
     note('menuSeen', clear && performance.getEntriesByName('first-paint').length && menu?.getClientRects().length);
     note('pictureSeen', marks.menuSeen && (!still || still.complete));
     note('menuUsable', marks.menuSeen && surf && !surf.disabled);
+    note('gameReady', marks.menuUsable && !document.getElementById('game-line'));
     note('wavesBehindMenu', marks.menuUsable && menu && !app.classList.contains('is-scene-pending'));
     if (marks.wavesBehindMenu) marks.place ??= window.breaklinePhysical?.config?.spot;
     if (marks.ride === 0) note('ride', app.dataset.screen === 'ride' && clear);

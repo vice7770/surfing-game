@@ -47,7 +47,7 @@ export async function launch({ url, width = 1280, height = 720, port = 9333, arg
 }
 
 const KEYS = {
-  Space: { key: ' ', keyCode: 32 }, Enter: { key: 'Enter', keyCode: 13 }, Escape: { key: 'Escape', keyCode: 27 },
+  Space: { key: ' ', keyCode: 32 }, Enter: { key: 'Enter', keyCode: 13, text: '\r' }, Escape: { key: 'Escape', keyCode: 27 },
   ArrowLeft: { key: 'ArrowLeft', keyCode: 37 }, ArrowUp: { key: 'ArrowUp', keyCode: 38 }, ArrowRight: { key: 'ArrowRight', keyCode: 39 },
   ArrowDown: { key: 'ArrowDown', keyCode: 40 }, KeyR: { key: 'r', keyCode: 82 }, KeyC: { key: 'c', keyCode: 67 }, KeyM: { key: 'm', keyCode: 77 },
   KeyA: { key: 'a', keyCode: 65 }, KeyD: { key: 'd', keyCode: 68 }, KeyW: { key: 'w', keyCode: 87 }, KeyS: { key: 's', keyCode: 83 },
@@ -141,8 +141,9 @@ export class Page {
   }
 
   async keyDown(code) {
-    const { key, keyCode } = KEYS[code];
-    await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', code, key, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
+    const { key, keyCode, text } = KEYS[code];
+    // Enter with its character presses the button in focus, as a real one does.
+    await this.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...(text ? { text } : {}), code, key, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
   }
 
   async keyUp(code) {

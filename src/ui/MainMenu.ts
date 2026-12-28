@@ -75,7 +75,8 @@ export class MainMenu {
   private wake(which: string, press: () => void): HTMLButtonElement {
     const button = this.root.querySelector<HTMLButtonElement>(which)!;
     button.addEventListener('click', press);
-    button.disabled = false;
+    // A tile of the game itself sleeps on until that is ready (gameWay.ts).
+    if (button.dataset.needsGame === undefined) button.disabled = false;
     return button;
   }
 }

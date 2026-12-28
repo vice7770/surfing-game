@@ -1,6 +1,7 @@
 import { cleanName, NAME_LENGTH, type Refusal, type RoomSettings } from '../net/protocol';
 import { normalizeRoomCode } from '../net/roomCode';
 import { el, icon } from './dom';
+import { hold, needsGame } from './gameWay';
 import { ICONS } from './icons';
 import { t, type StringKey } from './strings';
 import { createSurfChoices } from './SurfScreen';
@@ -51,18 +52,18 @@ export interface MultiplayerHandlers {
 export function createMultiplayerScreen(initial: MultiplayerState, handlers: MultiplayerHandlers, surfer: Node): HTMLElement {
   const state: MultiplayerState = { ...initial, settings: { ...initial.settings, conditions: { ...initial.settings.conditions } } };
   const message = el('p', { class: 'online-message', attrs: { role: 'status' } });
-  const createButton = el('button', {
+  const createButton = needsGame(el('button', {
     class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('online.create'),
     on: { click: () => { if (multiplayerModel(state).canCreate) handlers.create(state.settings, cleanName(state.name)!); } },
-  });
-  const joinButton = el('button', {
+  }));
+  const joinButton = needsGame(el('button', {
     class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('online.join'),
     on: { click: () => { if (multiplayerModel(state).canJoin) handlers.join(normalizeRoomCode(state.code)!, cleanName(state.name)!); } },
-  });
+  }));
   const refresh = () => {
     const model = multiplayerModel(state);
-    createButton.disabled = !model.canCreate;
-    joinButton.disabled = !model.canJoin;
+    hold(createButton, !model.canCreate);
+    hold(joinButton, !model.canJoin);
     message.textContent = model.message ? t(model.message) : '';
     message.hidden = !model.message;
   };

@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { hears } from './filesHere';
 import type { LoadedSky, PhotoSkyLoads, SkyEntry } from './PhotoSky';
 import { HAZE_RING_SIZE } from './water/horizonHaze';
 import { WATER_MOOD } from './water/waterMood';
@@ -92,7 +93,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
     },
     async sky(entry): Promise<LoadedSky> {
       const [hdr, photo] = await Promise.all([
-        new HDRLoader().loadAsync(`${baseUrl}${entry.hdr}`), new TextureLoader().loadAsync(`${baseUrl}${entry.background}`),
+        new HDRLoader().loadAsync(`${baseUrl}${entry.hdr}`, hears(`${baseUrl}${entry.hdr}`)), new TextureLoader().loadAsync(`${baseUrl}${entry.background}`),
       ]);
       photo.colorSpace = SRGBColorSpace; photo.wrapS = hdr.wrapS = RepeatWrapping; photo.needsUpdate = hdr.needsUpdate = true;
       const photoSun = Math.asin(high!.sun.direction[1]) / RAD;

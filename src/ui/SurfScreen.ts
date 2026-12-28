@@ -1,6 +1,7 @@
 import { OFFERED_POOL_WAVES, SURF_SPOTS, offeredPoolWaves, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
+import { needsGame } from './gameWay';
 import { ICONS } from './icons';
 import type { StringKey } from './strings';
 import { t } from './strings';
@@ -173,7 +174,7 @@ export function createSurfScreen(
   controllerStatus?: HTMLElement,
   options: SurfModelOptions = {},
 ): HTMLElement {
-  const beach = handlers.walkBeach ? el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('surf.walkBeach'), on: { click: handlers.walkBeach } }) : undefined;
+  const beach = handlers.walkBeach ? needsGame(el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('surf.walkBeach'), on: { click: handlers.walkBeach } })) : undefined;
   if (beach) beach.hidden = initial.spot !== 'canyon';
   return el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('surf.title') } },
     el('div', { class: 'panel' },
@@ -187,5 +188,5 @@ export function createSurfScreen(
       surfer,
       el('footer', { class: 'panel-footer' },
         controllerStatus, beach,
-        el('button', { class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '', navDefault: '' }, text: t('surf.paddleOut'), on: { click: handlers.paddleOut } }))));
+        needsGame(el('button', { class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '', navDefault: '' }, text: t('surf.paddleOut'), on: { click: handlers.paddleOut } })))));
 }
