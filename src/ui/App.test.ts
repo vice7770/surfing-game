@@ -6,6 +6,7 @@ import { FilmFrame } from './magazine/FilmFrame';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
 import { FrameRate } from './FrameRate';
+import { ScreenStack } from './ScreenStack';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
 function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true, newFoam = true): string {
@@ -63,7 +64,7 @@ describe("the performance log's note", () => {
 
 describe("the telemetry's frames", () => {
   /** One frame after the other, 40 ms apart, of an App on this screen; what the panel was told, in turn. */
-  function told(screen: 'ride' | 'beach', { shown = true, covered = false, pace = 1 } = {}) {
+  function told(screen: 'ride' | 'beach' | 'pause', { shown = true, covered = false, pace = 1 } = {}) {
     const update = vi.fn(), game = { picturesDrawn: 0, rideStatus: { speed: 9 } };
     const app = { telemetry: { root: { isConnected: shown }, update }, covered, game, frameRate: new FrameRate(), stack: { current: screen }, settings: { value: defaultSettings() } };
     for (let i = 0; i < 60; i += 1) {
@@ -88,11 +89,58 @@ describe("the telemetry's frames", () => {
     expect(told('beach').calls.at(-1)).toEqual([expect.closeTo(25, 5), undefined]);
   });
 
+  it('leaves the last figures over a sea that stands still', () => {
+    expect(told('pause').calls).toEqual([]);
+  });
+
   it('counts nothing while the panel is off the screen (a pause, a menu) or a scene is being loaded', () => {
     for (const { app, calls } of [told('ride', { shown: false }), told('ride', { covered: true })]) {
       expect(calls).toEqual([]);
       expect([app.frameRate.fps, app.frameRate.seaSpeed]).toEqual([undefined, undefined]);
     }
+  });
+});
+
+describe('out of the pause', () => {
+  /** An App in the pause over a ride, and what it did, in turn. `home()`: the magazine's picture has come back to its place. */
+  const paused = (magazine: boolean, lessonOverlay?: 'card') => {
+    const did: string[] = [], stack = new ScreenStack('ride');
+    let home = () => {};
+    stack.push('pause');
+    const menuInput = { active: true }, app = Object.create(App.prototype) as App;
+    Object.assign(app, {
+      stack, lessonOverlay, menuInput, show: () => { did.push(stack.current); }, magazine: magazine ? { leave: (then: () => void) => { did.push('the picture glides'); home = then; } } : undefined,
+    });
+    return { app, did, stack, menuInput, home: () => home() };
+  };
+
+  it('goes on at once in the old look', () => {
+    const { app, did } = paused(false);
+    app.back();
+    expect(did).toEqual(['ride']);
+  });
+
+  it('in the magazine only once the picture is back, and no key counts until then', () => {
+    const { app, did, menuInput, home } = paused(true);
+    app.back();
+    expect(did).toEqual(['the picture glides']);
+    expect(menuInput.active).toBe(false);
+    home();
+    expect(did).toEqual(['the picture glides', 'ride']);
+  });
+
+  it('stays where the game went meanwhile, as when a room closes', () => {
+    const { app, did, stack, home } = paused(true);
+    app.back();
+    stack.reset('menu');
+    home();
+    expect([did, stack.current]).toEqual([['the picture glides'], 'menu']);
+  });
+
+  it("goes straight to a lesson's explanation, where the picture stays put", () => {
+    const { app, did } = paused(true, 'card');
+    app.back();
+    expect(did).toEqual(['ride']);
   });
 });
 

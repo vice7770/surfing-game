@@ -23,7 +23,7 @@ await page.send('Network.enable');
 const hidden = `document.getElementById('loading').classList.contains('is-hidden')`, screen = (id) => `document.getElementById('app').dataset.screen === '${id}'`;
 const shot = async (name) => { if (!flags.shots) return; mkdirSync(flags.shots, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 }); writeFileSync(join(flags.shots, `${name}.jpg`), Buffer.from(data, 'base64')); };
 /** The menus in either look: what a player presses for the same thing. */
-const look = flags.look ?? 'magazine', magazine = look === 'magazine', GO = magazine ? '.bl-foot .bl-word' : '.button-primary', WALK = magazine ? '.bl-foot .bl-small' : '.button-secondary', STILL = magazine ? 'frame' : 'still';
+const look = flags.look ?? 'magazine', magazine = look === 'magazine', GO = magazine ? '.bl-foot .bl-word' : '.button-primary', WALK = magazine ? '.bl-foot .bl-small' : '.button-secondary', STILL = magazine ? 'frame' : 'still', QUIT = magazine ? '.bl-pause .bl-small' : '.pause-item';
 const chosen = magazine ? `document.querySelector('.bl-title').dataset.spot` : `(document.querySelector('.spot-card[aria-pressed="true"]').textContent.includes('Pool') ? 'pool' : 'canyon')`;
 const another = async () => { if (magazine) await page.click('.bl-small', 'Next:'); else await page.eval(`document.querySelector('.spot-card[aria-pressed="false"]').click()`); };
 const choose = async (spot) => { await page.waitFor(screen('surf'), 5000); if (await page.eval(chosen) !== spot) await another(); };
@@ -43,7 +43,7 @@ const checks = {
     await page.waitFor(`${screen('menu')} && ${waves}`, 60000);
     await page.click('[data-tile]', 'Surf'); await choose('pool'); await page.click(GO, 'Paddle out');
     await page.waitFor(rides, 60000); await page.press('Escape'); await page.waitFor(screen('pause'), 5000);
-    await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${waves}`, 60000);
+    await page.click(QUIT, 'Quit'); await page.waitFor(`${screen('menu')} && ${waves}`, 60000);
   },
   'the menu, then the beach walk': async () => {
     await page.click('[data-tile]', 'Surf'); await choose('canyon'); await page.click(WALK, 'Walk');
@@ -172,7 +172,7 @@ checks[ONLY_STILL] = async () => {
   if (await page.eval(plays)) throw new Error('the film plays on behind the ride');
   await sleep(500);
   if (await page.eval(`getComputedStyle(document.getElementById('scene')).opacity`) !== '1') throw new Error('half a second later the ride is not wholly seen');
-  await sleep(1300); await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit'); await page.waitFor(`${screen('menu')} && ${plays}`, 5000);
+  await sleep(1300); await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click(QUIT, 'Quit'); await page.waitFor(`${screen('menu')} && ${plays}`, 5000);
   await sleep(1300); await rests();
 };
 const detected = `JSON.parse(localStorage.getItem('breakline.settings.v1') ?? '{}').detected?.preset`;
@@ -194,7 +194,7 @@ checks[FIRST_VISIT] = async () => {
   await page.click(GO, 'Paddle out'); const from = Date.now(); await page.waitFor(rides, 60000);
   if (Date.now() - from > 3000) throw new Error(`the ride took ${Date.now() - from} ms`);
   if (await page.eval('window.breaklinePhysical.host.config.spot') !== spot) throw new Error('the ride is at another break');
-  await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click('.pause-item', 'Quit');
+  await page.press('Escape'); await page.waitFor(screen('pause'), 5000); await page.click(QUIT, 'Quit');
   await page.waitFor(`${screen('menu')} && ${detected} !== undefined`, 90000);
 };
 const address = { 'the browser loses its graphics in a ride: back to the menu, which says so, and Try again brings the game': '?physical&canyonWaves=true&rider=new', 'an address that starts a ride (?physical)': '?physical&canyonWaves=true&rider=new', 'a room’s link (?room=)': '?room=KQW7ABCD', 'a dev tool on the bare stage (?inpage&lookStills)': '?inpage&lookStills', [ONLY_STILL]: '?behind=still', [TESTED]: '?behind=still' };

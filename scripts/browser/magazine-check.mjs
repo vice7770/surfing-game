@@ -29,10 +29,15 @@ const ready = () => page.waitFor(`!document.getElementById('game-line')`, 90000)
 const on = (id) => page.waitFor(`document.getElementById('app').dataset.blPage === '${id}' && document.querySelector('.bl-view')`, 5000).then(() => sleep(120));
 const picture = async (name) => { if (!flags.pictures) return; mkdirSync(flags.pictures, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 }); writeFileSync(join(flags.pictures, `${name}.jpg`), Buffer.from(data, 'base64')); };
 const small = (words) => page.click('.bl-small', words), choice = (words) => page.click('.bl-choice', words);
-/** Whether a song plays or not, its line is on every page; here it is shown, or hidden without words, by hand. */
-const song = (words) => page.eval(`(() => { const line = document.querySelector('.bl-song'); line.hidden = ${words === undefined}; line.querySelector('span').innerHTML = ${JSON.stringify(words ?? '')}; })()`);
+/** A page over the menus, or a paper beside the game. */
+const PARTS = '.bl-view [data-nav]:not([disabled]), .bl-sheet [data-nav]:not([disabled])';
+/** Whether a song plays or not, its line is on every page of the menus; here it is shown, or hidden without words, by hand. */
+const song = (words) => page.eval(`(() => { const line = document.querySelector('.bl-song'); if (!line) return; line.hidden = ${words === undefined}; line.querySelector('span').innerHTML = ${JSON.stringify(words ?? '')}; })()`);
+const screen = (id) => page.waitFor(`document.getElementById('app').dataset.screen === '${id}' && document.getElementById('loading').classList.contains('is-hidden')`, 60000);
+/** Out of the game, by its pause. */
+const ashore = async () => { if (await page.eval(`document.getElementById('app').dataset.base`) === 'menu') return; if (!(await page.eval(`!!document.querySelector('.bl-pause')`))) { await page.press('Escape', 20); await sleep(400); } await small('Quit to menu'); await screen('menu'); await sleep(300); };
 /** From any page to the main menu. */
-const home = async () => { for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
+const home = async () => { await ashore(); for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
 const wave = async (spot) => { await home(); await page.click('[data-tile]', 'Surf'); await on('surf'); if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) await small('Next:'); };
 const tab = async (name) => { await home(); await small('Settings'); await on('settings'); await page.click('.bl-tabs .bl-choice', name); };
 const PAGES = {
@@ -42,13 +47,18 @@ const PAGES = {
   ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
   // From here on the heights are Hawaiian ones.
   hawaiian: async () => { await tab('Gameplay'); await choice('Hawaiian'); await wave('canyon'); await choice('Midday'); },
+  // Beside the game.
+  pause: async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
+  'pause-lesson': async () => { await home(); await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(400); await page.press('Enter'); await sleep(700); await page.press('Escape', 20); await screen('pause'); await sleep(400); },
 };
 
 if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
 
 /** Runs in the page: what can't be seen or reached there. */
 const faultsOf = () => {
-  const app = document.getElementById('app'), view = document.querySelector('.bl-view'), film = document.getElementById('frame').getBoundingClientRect(), bottom = app.getBoundingClientRect().bottom, faults = [];
+  const app = document.getElementById('app'), view = document.querySelector('.bl-view, .bl-sheet'), beside = view.matches('.bl-sheet'), paper = view.getBoundingClientRect(), bottom = app.getBoundingClientRect().bottom, faults = [];
+  // Beside the game its own picture is the film: what the paper leaves free.
+  const film = !beside ? document.getElementById('frame').getBoundingClientRect() : innerWidth <= innerHeight ? new DOMRect(0, 0, innerWidth, paper.top) : new DOMRect(paper.right, 0, innerWidth - paper.right, innerHeight);
   const name = (e) => (e.textContent || e.ariaLabel || e.className).replace(/\s+/g, ' ').trim().slice(0, 24), foot = view.querySelector('.bl-foot');
   const drawn = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
   const lines = (e) => { const range = document.createRange(); range.selectNodeContents(e); return [...range.getClientRects()].filter((r) => r.width > 1); };
@@ -62,25 +72,26 @@ const faultsOf = () => {
   const meet = (a, b, x, y) => Math.min(a.r ?? a.right, b.r ?? b.right) - Math.max(a.l ?? a.left, b.l ?? b.left) > x && Math.min(a.b ?? a.bottom, b.b ?? b.bottom) - Math.max(a.t ?? a.top, b.t ?? b.top) > y;
   const go = foot?.querySelector('.bl-word');
   if (go) { const r = go.getBoundingClientRect(); if (r.top < 0 || r.bottom > bottom + 1 || r.left < 0 || r.right > innerWidth + 1) faults.push(`not in sight at once: ${name(go)}`); }
-  if (['menu', 'surf'].includes(app.dataset.blPage) && (film.height < bottom * .15 || film.width < innerWidth * .3)) faults.push(`the film is only ${Math.round(film.width)}x${Math.round(film.height)}`);
+  if (!beside && ['menu', 'surf'].includes(app.dataset.blPage) && (film.height < bottom * .15 || film.width < innerWidth * .3)) faults.push(`the film is only ${Math.round(film.width)}x${Math.round(film.height)}`);
   const least = Math.min(...words.map((w) => w.px)); if (least < 14) faults.push(`type of ${least} px`);
   for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
-  if (app.scrollWidth > app.clientWidth + 1) faults.push('the page is wider than the window');
+  // Beside the game the picture reaches out at the side, and is cut off there.
+  const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
   const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
     const seen = [.15, .5, .85].every((f) => { const y = r.top + r.height / 2, top = document.elementFromPoint(r.left + r.width * f, y); return top && y < bottom && (e.contains(top) || (top.contains(e) && !top.matches('.bl-foot'))); });
     if (!seen) faults.push(`covered or out of sight: ${name(e)}`);
   }
-  app.scrollTop = 0; for (const body of view.querySelectorAll('.bl-body')) body.scrollTop = 0;
+  app.scrollTop = view.scrollTop = 0; for (const body of view.querySelectorAll('.bl-body')) body.scrollTop = 0;
   return { parts: parts.length, film: `${Math.round(film.width)}x${Math.round(film.height)}`, scrolls: app.scrollHeight - app.clientHeight, faults: [...new Set(faults)] };
 };
 
 /** Runs in the page: how many yellow marks are seen, and on what. */
 const paintedMarks = async () => {
   // The incoming page starts transparent, even when its first word already has focus.
-  const entrance = document.querySelector('.bl-view')?.getAnimations() ?? [];
+  const entrance = document.querySelector('.bl-view, .bl-sheet')?.getAnimations() ?? [];
   await Promise.allSettled(entrance.filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished));
 
   const yellow = 'rgb(255, 214, 10)';
@@ -129,7 +140,9 @@ const checks = {
         if (scale > 1 && at[1] && !at.told && at[scale] / at[1] < scale - .01) { at.told = true; bad.push(`type ${scale} at ${width}x${height}: small words are ${at[scale]} px, ${at[1]} px at type 1`); }
         await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
         await picture(`${name}-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
-        const { film, faults } = await page.eval(`(${faultsOf})()`);
+        const { film, faults, scrolls } = await page.eval(`(${faultsOf})()`);
+        // On a computer's screen the main menu stands whole, with the largest type too.
+        if (name === 'home' && width >= 1280 && scrolls > 0) faults.push(`${scrolls} px of the page lie below the window`);
         if (faults.length) bad.push(`${name} at ${width}x${height}, type ${scale} (film ${film}): ${faults.slice(0, 4).join('; ')}`);
       }
       await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`);
@@ -139,10 +152,10 @@ const checks = {
     return `${Object.keys(PAGES).length} pages, ${SIZES.length} shapes, type ${SCALES.join(' and ')}`;
   },
   song: async () => {
-    await open(); await ready(); const bad = [];
+    await open(); await ready(); const bad = []; let pages = 0;
     const places = () => page.eval(`[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song]') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`);
     for (const [name, go] of Object.entries(PAGES)) {
-      await size(1440, 810); await go();
+      await size(1440, 810); await go(); if (!(await page.eval(`!!document.querySelector('.bl-song')`))) continue; pages += 1;
       for (const scale of SCALES) for (const [width, height] of SIZES) {
         await song(); await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(60);
         await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
@@ -158,7 +171,7 @@ const checks = {
     }
     await size(1440, 810);
     if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
-    return `${Object.keys(PAGES).length} pages, ${SIZES.length} shapes, type ${SCALES.join(' and ')}, a short name and a long one`;
+    return `${pages} pages, ${SIZES.length} shapes, type ${SCALES.join(' and ')}, a short name and a long one`;
   },
   marks: async () => {
     let let_go; const held = new Promise((done) => { let_go = done; });
@@ -185,7 +198,7 @@ const checks = {
     await open(); await ready(); let all = 0;
     for (const [name, go] of Object.entries(PAGES)) {
       await go(); await song('Low tone, <em>Test</em>'); const spot = await page.eval(`document.querySelector('.bl-title')?.dataset.spot`);
-      await page.eval(`(() => { window.parts = () => [...document.querySelectorAll('.bl-view [data-nav]:not([disabled])')].filter((e) => e.getClientRects().length); const first = document.querySelector('[data-nav-default]:enabled'); first.focus(); })()`);
+      await page.eval(`(() => { window.parts = () => [...document.querySelectorAll('${PARTS}')].filter((e) => e.getClientRects().length); const first = document.querySelector('[data-nav-default]:enabled'); first.focus(); })()`);
       const parts = await page.eval('window.parts().length'), found = new Set([await page.eval('window.parts().indexOf(document.activeElement)')]);
       for (const from of found) for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
         // A slider keeps left and right for itself, and what is on its left stays reachable another way.

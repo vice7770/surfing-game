@@ -13,11 +13,12 @@
   --bl-u: min(100vw / 192, var(--bl-high) / 108); /* one step: 10 px on a screen of 1920 by 1080 */
   --bl-t: calc(var(--bl-u) * var(--ui-scale, 1)); /* the player's interface size */
   --bl-more: max(1, var(--ui-scale, 1)); /* in a small window, too, where the least sizes hold */
+  --bl-half: min(var(--ui-scale, 1), .5 + var(--ui-scale, 1) / 2); /* big words can be read as they are: they grow by half of it, so that the small ones keep their room */
   --bl-size-small: max(14px * var(--bl-more), 2.4 * var(--bl-t));
   --bl-size-text: max(15px * var(--bl-more), 2.8 * var(--bl-t));
   --bl-size-choice: max(17px * var(--bl-more), 3.4 * var(--bl-t));
   --bl-size-figure: max(20px * var(--bl-more), 4.6 * var(--bl-t));
-  --bl-size-word: max(28px * var(--bl-more), 7.6 * var(--bl-t));
+  --bl-size-word: calc(max(28px, 7.6 * var(--bl-u)) * var(--bl-half));
   --bl-size-title: max(48px, 17 * var(--bl-u));
   --bl-size-lead: max(72px, 31 * var(--bl-u));
   --bl-edge: calc(7.2 * var(--bl-u));
@@ -101,7 +102,7 @@
 /* The main menu: the side with the name and the words; beside it the film, the line and the strip. */
 .bl-app .bl-home { display: grid; grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; background: none; }
 .bl-home .bl-side { display: flex; flex-direction: column; align-items: flex-start; grid-area: 1 / 1 / -1 / 2; padding: calc(6 * var(--bl-u)) 0; }
-.bl .bl-name { margin-bottom: calc(7 * var(--bl-u)); padding-left: var(--bl-edge); font-size: max(30px, 8.8 * var(--bl-t)); font-weight: 700; }
+.bl .bl-name { margin-bottom: calc(7 * var(--bl-u)); padding-left: var(--bl-edge); font-size: calc(max(30px, 8.8 * var(--bl-u)) * var(--bl-half)); font-weight: 700; }
 .bl-words { display: flex; flex-direction: column; align-items: flex-start; }
 .bl .bl-words .bl-word { margin-left: 0; padding-right: .22em; padding-left: var(--bl-edge); }
 .bl .bl-words .bl-word--lead { margin-bottom: calc(4.6 * var(--bl-u)); }
@@ -121,7 +122,7 @@
   .bl {
     --bl-u: min(100vw / 46, var(--bl-high) / 100); --bl-edge: calc(2.6 * var(--bl-u)); --bl-gap: calc(1.7 * var(--bl-u));
     --bl-size-small: max(14px * var(--bl-more), 1.8 * var(--bl-t)); --bl-size-text: max(15px * var(--bl-more), 2 * var(--bl-t)); --bl-size-choice: max(18px * var(--bl-more), 2.3 * var(--bl-t)); --bl-size-figure: calc(2.9 * var(--bl-t));
-    --bl-size-word: calc(5.4 * var(--bl-t)); --bl-size-title: calc(10 * var(--bl-u)); --bl-size-lead: calc(20 * var(--bl-u));
+    --bl-size-word: calc(5.4 * var(--bl-u) * var(--bl-half)); --bl-size-title: calc(10 * var(--bl-u)); --bl-size-lead: calc(20 * var(--bl-u));
   }
   #app.bl-app { grid-template: 1fr auto / minmax(0, 1fr); }
   .bl-app .bl-film { grid-area: 1 / 1; min-height: calc(.19 * var(--bl-high)); }

@@ -1,0 +1,128 @@
+// Pauses the real game in the look of the magazine in a browser without a window, and says what holds. Dev only.
+//   node scripts/browser/pause-check.mjs <dist> [--only=<beside|again|calm>, several with | between] [--kinds=canyon,pool,beach,lesson,lab] [--sizes=1280x720,390x844] [--pictures=<folder>] [--port=9487]
+// beside: the paper takes no more than its part, the picture has made room by half of it, nothing lies on the picture, and the surfer is in sight, in five shapes of window.
+// again: ten pauses in one ride. The sea stands (the steps already begun still come, for 0.2 s at most), moves only once the picture is back at its place, and goes on from the same moment; a key held before the pause and let go in it does not stick.
+// calm: with less motion the paper and the picture are there, and gone, at once.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { launch, sleep } from './cdp.mjs';
+import { serveDist } from './dist-server.mjs';
+
+const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const at = a.indexOf('='); return at < 0 ? [a.slice(2), true] : [a.slice(2, at), a.slice(at + 1)]; }));
+const SIZES = (flags.sizes ?? '1280x720,1920x1080,944x1163,844x390,390x844').split(',').map((size) => size.split('x').map(Number)), KINDS = (flags.kinds ?? 'canyon,pool,beach,lesson,lab').split(',');
+const { origin, close } = await serveDist(argv.find((a) => !a.startsWith('--')), {});
+const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flags.port ?? 9487), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+const errors = [];
+page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push(e.exception?.description ?? e.text));
+page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error') errors.push(args.map((a) => a.value ?? a.description).join(' ')); });
+const settings = (more = {}) => JSON.stringify({ graphics: { preset: 'medium' }, gameplay: { showTelemetry: true }, ...more });
+let kept = settings();
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'http:' && !sessionStorage.begun) { sessionStorage.begun = 1; localStorage.clear(); localStorage.setItem('breakline.settings.v1', new URLSearchParams(location.hash.slice(1)).get('settings')); }` });
+
+const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+const picture = async (name) => { if (!flags.pictures) return; mkdirSync(flags.pictures, { recursive: true }); const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 }); writeFileSync(join(flags.pictures, `${name}.jpg`), Buffer.from(data, 'base64')); };
+const screen = (id) => page.waitFor(`document.getElementById('app').dataset.screen === '${id}' && document.getElementById('loading').classList.contains('is-hidden')`, 90000);
+/** The menus afresh, and from there into the game. */
+const begin = async (kind) => {
+  await size(1440, 810); await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: 'about:blank' });
+  await page.send('Page.navigate', { url: `${origin}?menuLook=magazine#settings=${encodeURIComponent(kept)}` });
+  await page.waitFor(`document.readyState === 'complete' && document.getElementById('app')?.dataset.screen && !document.getElementById('game-line')`, 90000);
+  if (kind === 'lab') { await page.click('[data-tile]', 'Wave Lab'); await screen('wavelab'); return 'wavelab'; }
+  if (kind === 'lesson') { await page.click('[data-tile]', 'Surf School'); await page.click('.lesson-row, .bl-lesson'); await screen('lesson'); await sleep(400); await page.press('Enter'); await sleep(700); return 'lesson'; }
+  await page.click('[data-tile]', 'Surf'); await sleep(300);
+  if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== (kind === 'pool' ? 'pool' : 'canyon')) { await page.click('.bl-small', 'Next:'); await sleep(200); }
+  await page.click(kind === 'beach' ? '.bl-foot .bl-small' : '.bl-foot .bl-word', kind === 'beach' ? 'Walk' : ''); await screen(kind === 'beach' ? 'beach' : 'ride'); return kind === 'beach' ? 'beach' : 'ride';
+};
+
+/** Runs in the page: the paper, the picture, the surfer in it, and what lies over the picture. */
+const beside = () => {
+  const app = document.getElementById('app'), paper = document.querySelector('.bl-sheet')?.getBoundingClientRect(), scene = document.querySelector('#scene canvas').getBoundingClientRect(), mode = window.breaklinePhysical, faults = [];
+  if (!paper) return { faults: ['no paper'] };
+  const tall = innerWidth <= innerHeight, share = tall ? paper.height / innerHeight : paper.width / innerWidth, half = tall ? -paper.height / 2 : paper.width / 2, moved = tall ? scene.top : scene.left;
+  if (share > (tall ? .45 : .4) + .001) faults.push(`the paper takes ${(share * 100).toFixed(1)} %`);
+  if (Math.abs(moved - half) > 1 || (tall ? scene.left : scene.top) !== 0) faults.push(`the picture stands at ${scene.left}, ${scene.top}, half of the paper is ${half}`);
+  const free = tall ? { l: 0, t: 0, r: innerWidth, b: paper.top } : { l: paper.right, t: 0, r: innerWidth, b: innerHeight }, over = new Set();
+  for (let x = 1; x < 24; x += 1) for (let y = 1; y < 16; y += 1) for (const e of document.elementsFromPoint(free.l + (free.r - free.l) * x / 24, free.t + (free.b - free.t) * y / 16)) {
+    if (e.matches('canvas') || !app.contains(e) || e === app) break;
+    if (!e.closest('.ride-telemetry, .name-tags') && e.id !== 'ui') over.add(e.className || e.id || e.tagName);
+  }
+  if (over.size) faults.push(`over the picture: ${[...over].join(', ')}`);
+  if (getComputedStyle(app, '::after').content !== 'none') faults.push('the veil lies over the picture');
+  for (const e of [app, document.getElementById('scene'), document.querySelector('#scene canvas')]) { const { opacity, filter } = getComputedStyle(e); if (opacity !== '1' || filter !== 'none') faults.push(`the picture is dimmed: opacity ${opacity}, filter ${filter}`); }
+  const figures = document.querySelector('.ride-telemetry')?.getBoundingClientRect();
+  if (figures && !(figures.left >= free.l && figures.right <= free.r && figures.top >= 0 && figures.bottom <= free.b)) faults.push('the telemetry is not in the free part');
+  if (['ride', 'beach'].includes(app.dataset.base) && !figures) faults.push('the telemetry the player switched on is gone');
+  const board = mode.host?.snapshot.board; let surfer;
+  if (board?.[7] > 0) {
+    const { camera } = mode.camera, at = camera.position.clone().set(board[0], board[1] + .5, board[2]).project(camera), x = (at.x + 1) / 2, y = (1 - at.y) / 2;
+    surfer = { x: Math.round(scene.left + x * scene.width), y: Math.round(scene.top + y * scene.height), was: [+x.toFixed(2), +y.toFixed(2)] };
+    // Somebody the ride itself does not show is nobody the paper hides.
+    if (x > 0 && x < 1 && y > 0 && y < 1 && !(surfer.x > free.l && surfer.x < free.r && surfer.y > free.t && surfer.y < free.b)) faults.push(`the surfer, at ${surfer.x}, ${surfer.y}, is not in the free part`);
+  }
+  return { share: +(share * 100).toFixed(1), surfer, faults };
+};
+
+/** Runs in the page: writes down every picture of the window: where the game's picture stands, the sea's clock, the screen; and what the ride was asked for. */
+const record = () => {
+  const mode = window.breaklinePhysical, scene = document.getElementById('scene'), app = document.getElementById('app'), list = window.film = [];
+  if (!mode.watched) { mode.watched = mode.advance; mode.advance = function advance(steps, input) { window.asked = { steps, input }; return mode.watched.call(this, steps, input); }; }
+  window.filming = true;
+  const next = () => { if (!window.filming) return; list.push({ at: performance.now(), x: scene.getBoundingClientRect().left, set: getComputedStyle(scene).translate, sea: mode.host.snapshot.status.seaTime, screen: app.dataset.screen, steps: window.asked?.steps }); window.asked = undefined; requestAnimationFrame(next); };
+  requestAnimationFrame(next);
+};
+
+const checks = {
+  beside: async () => {
+    const bad = [], said = [];
+    for (const kind of KINDS) {
+      const base = await begin(kind); await sleep(3000); await page.press('Escape'); await screen('pause'); await sleep(400);
+      for (const [width, height] of SIZES) {
+        await size(width, height); await sleep(350); const { faults, surfer, share } = await page.eval(`(${beside})()`); await picture(`${kind}-${width}x${height}`);
+        said.push(`${kind} ${width}x${height}: ${share} %${surfer ? `, surfer at ${surfer.x}, ${surfer.y}` : ''}`); for (const fault of faults) bad.push(`${kind} at ${width}x${height}: ${fault}`);
+      }
+      await size(1440, 810); await page.press('Escape'); await screen(base); const left = await page.eval(`getComputedStyle(document.getElementById('scene')).translate`); if (left !== 'none') bad.push(`${kind}: the picture stays moved in the game (${left})`);
+    }
+    if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${KINDS.length} kinds in ${SIZES.length} shapes\n  ${said.join('\n  ')}`;
+  },
+  again: async () => {
+    await begin('canyon'); await sleep(2500); const jumps = [], glides = [], first = [];
+    for (let n = 0; n < 10; n += 1) {
+      await page.eval(`(${record})()`); await sleep(400);
+      // Half of the times a key is down when the pause comes, and up again before it goes.
+      if (n % 2) await page.keyDown('ArrowLeft'); await sleep(120); await page.press('Escape', 30); await screen('pause'); if (n % 2) await page.keyUp('ArrowLeft');
+      await sleep(500); await (n % 3 ? page.press('Escape', 30) : page.press('Enter', 30)); await screen('ride'); await sleep(500);
+      const film = await page.eval('(window.filming = false, window.film)'), steer = await page.eval(`new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(window.asked?.input ?? null))))`);
+      const stood = film.filter((one) => one.screen === 'pause'), at = film.indexOf(stood[0]), back = film.indexOf(stood.at(-1)) + 1;
+      // The steps the worker was on its way with still come.
+      if (new Set(stood.filter((one) => one.at > stood[0].at + 200).map((one) => one.sea)).size !== 1) throw new Error(`pause ${n + 1}: the sea moved in the pause: ${stood.slice(0, 12).map((one) => `${(one.at - stood[0].at).toFixed(0)} ms ${one.x} px ${one.sea.toFixed(3)}`).join(', ')}`);
+      if (film.slice(back).some((one) => one.x !== 0 || one.set !== 'none')) throw new Error(`pause ${n + 1}: the picture was not back when the ride went on`);
+      const going = stood.filter((one, i) => i && one.x < stood[i - 1].x), whole = Math.max(...stood.map((one) => one.x));
+      if (going.length > 2) glides.push(Math.round(film[back].at - going[0].at)); jumps.push(Math.max(...stood.slice(1).map((one, i) => Math.abs(one.x - stood[i].x))) / whole);
+      const seas = film.slice(back).map((one) => one.sea), moved = seas.findIndex((sea) => sea > stood.at(-1).sea); first.push(seas[moved] - stood.at(-1).sea);
+      if (steer && (steer.steer || steer.rotate)) throw new Error(`pause ${n + 1}: a key sticks: ${JSON.stringify(steer)}`);
+      if (at < 1) throw new Error('nothing was seen before the pause');
+    }
+    if (Math.max(...glides) > 260) throw new Error(`the way back took ${Math.max(...glides)} ms`);
+    return `10 pauses; the way back ${Math.min(...glides)} to ${Math.max(...glides)} ms; the sea's first move after it ${first.map((s) => s.toFixed(3)).join(', ')} s; the longest step of the picture ${(Math.max(...jumps) * 100).toFixed(0)} % of the way`;
+  },
+  calm: async () => {
+    kept = settings({ accessibility: { reducedMotion: true } }); await begin('canyon'); await sleep(1500); await page.eval(`(${record})()`); await page.press('Escape', 30); await screen('pause'); await sleep(200); await page.press('Escape', 30); await screen('ride'); await sleep(200);
+    const places = new Set(await page.eval('(window.filming = false, window.film.map((one) => one.x))')); kept = settings();
+    if (places.size !== 2) throw new Error(`the picture stood at ${[...places].join(', ')}`);
+    return `the picture stood at ${[...places].join(' and ')} px, nowhere between`;
+  },
+};
+
+let failed = 0;
+for (const [name, check] of Object.entries(checks)) {
+  if (flags.only && !flags.only.split('|').includes(name)) continue;
+  errors.length = 0;
+  try {
+    const said = await check(); if (errors.length) throw new Error(`the console says: ${errors[0].slice(0, 300)}`);
+    console.log(`held   ${name}: ${said}`);
+  } catch (error) { failed += 1; console.log(`FAILED ${name}: ${error.message}`); await picture(`failed-${name}`); }
+}
+await page.close(); close();
+process.exit(failed ? 1 : 0);
