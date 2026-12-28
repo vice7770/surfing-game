@@ -74,6 +74,7 @@ const PAGES = {
   hawaiian: async () => { await tab('Gameplay'); await choice('Hawaiian'); await wave('canyon'); await choice('Midday'); },
   'logbook-empty': logbook, logbook: withRides, multiplayer,
   room: async () => { await multiplayer(); await page.click('.bl-word', 'Make a room'); await on('room'); },
+  'room-canyon': async () => { await PAGES.room(); await small('Next:'); },
 };
 
 if (flags.pages) for (const name of Object.keys(PAGES)) if (!flags.pages.split(',').includes(name)) delete PAGES[name];
@@ -99,6 +100,18 @@ const faultsOf = () => {
   for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
   if (app.scrollWidth > app.clientWidth + 1) faults.push('the page is wider than the window');
+  // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
+  const probe = app.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:calc(var(--bl-ring) + max(1.5px, .25 * var(--bl-u)))'; const ring = probe.getBoundingClientRect().width; probe.remove();
+  for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li')) {
+    let part = e.parentElement; for (let style; part !== view && ((style = getComputedStyle(part)).overflowY === 'visible' || style.display === 'contents'); ) part = part.parentElement;
+    if (!e.getClientRects().length) continue;
+    const foot = view.querySelector('.bl-foot'), r = e.getBoundingClientRect();
+    // The foot sticks to the window's edge; its own place is the end of the page.
+    if (part === view) { const room = foot ? view.getBoundingClientRect().bottom - foot.offsetHeight - r.bottom : ring; if (room < ring - .6) faults.push(`its ring is under the foot: ${name(e)}`); continue; }
+    const b = part.getBoundingClientRect(), top = r.top - b.top + part.scrollTop, left = r.left - b.left + part.scrollLeft;
+    const room = Math.min(top, left, part.scrollHeight - top - r.height, part.scrollWidth - left - r.width);
+    if (room < ring - .6) faults.push(`its ring is cut by ${(ring - room).toFixed(1)} px: ${name(e)}`);
+  }
   const parts = [...view.querySelectorAll('button, input, a[data-nav], h1, h2, h3, p, output, th, .bl-rides strong, .bl-figure, .bl-strip li')].filter((e) => e.offsetParent && drawn(e) && e.getClientRects().length && e.getBoundingClientRect().height > 1);
   for (const e of parts) {
     e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
