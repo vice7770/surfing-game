@@ -1,6 +1,7 @@
 import { SWELLS, surfForecastFor, type SurfConditions, type SwellSize } from '../../game/SurfConditions';
 import { practiceSwell } from '../../game/physicalSettings';
 import { el } from '../dom';
+import { labelSound } from '../MainMenu';
 import { needsGame } from '../gameWay';
 import { formatSurfRange, surfName, type SurfWords } from '../surfHeight';
 import { surfModel, type SurfChoice, type SurfModelOptions } from '../SurfScreen';
@@ -34,7 +35,7 @@ export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words:
  * The page of a break, in place of the old form "Pick a break": the same choices (`surfModel`), with the sizes as a table that says what each is. The other
  * break is one step to the left or right. Choices apply as they are made.
  */
-export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, words: () => SurfWords, soundLabel: string, status: HTMLElement, options: SurfModelOptions = {}): WavePage {
+export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, words: () => SurfWords, audio: { muted: boolean; needsGesture: boolean }, status: HTMLElement, options: SurfModelOptions = {}): WavePage {
   const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
   const body = el('div', { class: 'bl-body' }), next = small('', () => turn(), { key: 'next' });
   const beach = needsGame(small(t('surf.walkBeach'), handlers.walkBeach));
@@ -75,9 +76,10 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
     handlers.change({ ...choice, conditions: { ...choice.conditions } as SurfConditions });
   };
 
-  const sound = small('', handlers.sound, { attrs: { 'aria-pressed': 'false' } });
+  const sound = small('', handlers.sound);
   sound.dataset.soundToggle = '';
-  sound.append(el('span', { class: 'sound-label', text: soundLabel }));
+  sound.append(el('span', { class: 'sound-label' }));
+  labelSound(sound, audio.muted, audio.needsGesture);
   const root = el('section', { class: 'bl-view bl-wave' },
     el('div', { class: 'bl-top' }, small(t('surf.back'), handlers.back), next, status, el('span', { dataset: { song: '' } }), sound),
     body,

@@ -107,14 +107,16 @@ export class Magazine {
       return;
     }
     let mine = false;
-    if (type === 'keyup' || type === 'click') mine = this.woke === (key ?? 'press');
+    if (type === 'keyup') mine = this.woke === key;
+    if (type === 'click') mine = this.woke === 'press' && (event as MouseEvent).detail > 0;
     if (type === 'keydown') mine = this.woke === key && (event as KeyboardEvent).repeat;
     if (type !== 'keydown' || !mine) this.woke = undefined;
     if (type !== 'keyup' && this.wake()) {
       // The browser's own shortcuts still do what they do.
       if (event instanceof KeyboardEvent && (event.metaKey || event.ctrlKey || event.altKey)) return;
       mine = true;
-      if (type !== 'click') this.woke = key ?? 'press';
+      if (type === 'pointerdown') this.woke = 'press';
+      if (type === 'keydown') this.woke = key;
     }
     if (!mine) return;
     event.preventDefault();

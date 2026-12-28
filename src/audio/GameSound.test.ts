@@ -13,7 +13,7 @@ describe("the sound's recordings", () => {
       vi.stubGlobal('window', target);
       vi.stubGlobal('document', { ...target, hidden: false });
       vi.stubGlobal('fetch', (url: string) => { fetched.push(url); return new Promise(() => {}); });
-      vi.spyOn(AudioEngine, 'create').mockReturnValue({ setVolumes() {}, setMono() {}, setMuted() {}, resume() {}, suspend() {} } as unknown as AudioEngine);
+      vi.spyOn(AudioEngine, 'create').mockReturnValue({ context: Object.assign(new EventTarget(), { state: 'running' }), setVolumes() {}, setMono() {}, setMuted() {}, resume() {}, suspend() {} } as unknown as AudioEngine);
       const sound = new GameSound(new SettingsStore(undefined, defaultSettings()));
       const steps = [() => heard.get('pointerdown')!(), () => sound.fetchRecordings()];
       if (!clickFirst) steps.reverse();
@@ -43,7 +43,7 @@ describe('menu music', () => {
     });
     const connectMusic = vi.fn(() => ({ audio, fade() {} }));
     vi.spyOn(AudioEngine, 'create').mockReturnValue({
-      setVolumes() {}, setMono() {}, setMuted() {}, resume() {}, suspend() {}, connectMusic,
+      context: Object.assign(new EventTarget(), { state: 'running' }), setVolumes() {}, setMono() {}, setMuted() {}, resume() {}, suspend() {}, connectMusic,
     } as unknown as AudioEngine);
     const settings = new SettingsStore();
     const sound = new GameSound(settings);

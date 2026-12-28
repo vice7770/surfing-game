@@ -35,7 +35,7 @@ describe('the main menu in the page', () => {
 
   it('holds the strip the app wakes, with the words the app changes them to', () => {
     expect(menu).toMatch(new RegExp(`data-fullscreen[^>]* disabled>\\s*<svg.*</svg><span>${EN['menu.fullscreen']}</span>`));
-    const [, pressed, icon, label] = menu.match(/data-sound-toggle[^>]*aria-pressed="(\w+)" disabled>\s*(<svg.*<\/svg>)<span class="sound-label">([^<]*)</)!;
+    const [, pressed, icon, label] = menu.match(/data-sound-toggle[^>]*aria-pressed="(\w+)">\s*(<svg.*<\/svg>)<span class="sound-label">([^<]*)</)!;
     // While the dev tools are on the game starts without its sound (App.ts).
     expect({ pressed, label }).toEqual({ pressed: String(!DEV_TOOLS), label: EN[DEV_TOOLS ? 'menu.muted' : 'menu.sound'] });
     expect(icon).toBe(ICONS[DEV_TOOLS ? 'muted' : 'sound']);
@@ -123,22 +123,31 @@ describe('the look of the menus', () => {
 });
 
 /** The page's second script, run on a page of names only. */
-function firstLook(search: string, kept: Record<string, string>, browser: { hid: boolean; fullscreen: boolean }) {
+function firstLook(search: string, kept: Record<string, string>, browser: { hid: boolean; fullscreen: boolean }, own = false) {
   const parts: Record<string, { hidden: boolean }> = {};
   const part = (what: string) => (parts[what] ??= { hidden: false });
   let scale = 1, card = false;
   const steam = ['disconnected', 'unsupported'].map((state) => Object.assign(part(state), { dataset: { steam: state } }));
-  const section = Object.assign(part('menu'), { querySelector: part, querySelectorAll: () => steam });
-  const app = { dataset: {}, querySelector: (what: string) => (what === '.screen' ? section : { remove: () => {} }), style: { setProperty: (_: string, value: number) => { scale = value; } } };
+  type Click = (event: { target: { closest(selector: string): { dataset: DOMStringMap } | null } }) => void;
+  const section = Object.assign(part('menu'), {
+    dataset: {} as DOMStringMap, onclick: undefined as Click | undefined,
+    addEventListener(_type: string, press: Click) { this.onclick = press; },
+    querySelector: (what: string) => Object.assign(part(what), { prepend() {}, focus() {} }), querySelectorAll: () => steam,
+  });
+  const app = { dataset: { look: own ? 'magazine' : 'today' }, querySelector: (what: string) => (what === (own ? '.bl-home' : '.screen') ? section : { remove: () => {} }), style: { setProperty: (_: string, value: number) => { scale = value; } } };
   runInNewContext(menuScript, {
     URLSearchParams, JSON, addEventListener: () => {}, location: { search }, localStorage: { getItem: (key: string) => kept[key] ?? null },
     navigator: browser.hid ? { hid: {} } : {},
     document: {
       fullscreenEnabled: browser.fullscreen,
-      getElementById: (id: string) => (id === 'app' ? app : { children: [], classList: { toggle: (_: string, hidden: boolean) => { card = !hidden; } } }),
+      getElementById: (id: string) => (id === 'app' ? app : { children: [{}, {}], classList: { toggle: (_: string, hidden: boolean) => { card = !hidden; } } }),
     },
   });
   return {
+    press: (selector: string, dataset: DOMStringMap) => {
+      section.onclick?.({ target: { closest: what => what === selector ? { dataset } : null } });
+      return section.dataset;
+    },
     card, scale, menu: !parts.menu.hidden, badge: !parts['[data-start-here]'].hidden, fullscreen: !parts['[data-fullscreen]'].hidden,
     steam: steam.find((words) => !words.hidden)?.dataset.steam,
   };
@@ -146,6 +155,20 @@ function firstLook(search: string, kept: Record<string, string>, browser: { hid:
 
 describe('what the page knows of this player before the app is there', () => {
   const browser = { hid: true, fullscreen: true };
+
+  it.each([true, false])('keeps early Sound separately and disables controls needing a live press (magazine %s)', own => {
+    const { press } = firstLook('', {}, browser, own);
+    expect(own ? magazine : menu).toMatch(/data-sound-toggle data-nav aria-pressed="false">/);
+    if (own) press('[data-tile]', { tile: 'surf' });
+    const kept = press('[data-sound-toggle]', { soundToggle: '' });
+    expect(kept.soundPressed).toBeDefined();
+    for (const attr of ['data-fullscreen', 'data-steam="disconnected"']) {
+      expect(own ? magazine : menu).toMatch(new RegExp(attr + '[^>]* disabled>'));
+      press('[' + attr + ']', {});
+    }
+    if (own) expect(kept.pressed).toBe('surf');
+    expect(kept.soundPressed).toBeDefined();
+  });
 
   it('is what the app says: the place an address opens at', () => {
     const plain = ['', '?sound', '?plain', '?perfLog=on', '?canyonWaves=true&rider=new'];

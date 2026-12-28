@@ -14,6 +14,7 @@ const GLIDE = { duration: 700, easing: 'cubic-bezier(.3, .7, .1, 1)' };
  */
 export class FilmFrame {
   private runs = false;
+  private attempt?: Promise<void>;
   private glide?: Animation;
   private readonly stills: readonly string[];
   private readonly films: readonly string[];
@@ -36,33 +37,44 @@ export class FilmFrame {
 
   /** Whether the film may run: not while the game needs the line and the card for itself, nor behind a ride. */
   show(runs: boolean, still = false): void {
-    if (runs === this.runs) return;
+    if (this.calm()) still = true;
+    if (still) {
+      runs = false;
+      this.visibleFilm?.classList.remove('is-on');
+    }
+    if (runs === this.runs && (!runs || this.attempt || this.running)) return;
     this.runs = runs;
     this.play();
-    if (still) this.visibleFilm?.classList.remove('is-on');
   }
 
   private get visibleFilm(): HTMLVideoElement | null {
     return this.root.querySelector('video.is-on');
   }
 
-  /** A film is there and can be seen, not only a still. */
+  /** The film of this break and hour is seen, and it moves. */
   get running(): boolean {
-    return this.runs && this.visibleFilm !== null;
-  }
-
-  /** A paused film can still show its last picture. Only playback matters for the graphics test. */
-  get playing(): boolean {
-    return this.runs && this.visibleFilm?.paused === false;
+    const film = this.visibleFilm;
+    return this.runs && !this.attempt && !!film && film.dataset.film === this.root.dataset.shows && !film.paused && !film.error;
   }
 
   private play(): void {
-    const name = this.root.dataset.shows!, runs = this.runs && this.films.includes(name) && !this.calm();
+    this.attempt = undefined;
+    const name = this.root.dataset.shows!, runs = this.runs && this.films.includes(name);
     for (const film of this.root.querySelectorAll('video')) if (!runs || film.dataset.film !== name) film.pause();
     if (!runs) return;
     const film = this.layer('video', name);
-    // It comes over the still with its first picture. Can't it be fetched or played, the still stays.
-    film.play().then(() => { if (this.root.dataset.shows === name) this.turnOn(film); }, () => undefined);
+    if (film.error) film.load();
+    // A previous play can settle after a stop, a retry or a change of break.
+    const attempt = this.attempt = film.play();
+    attempt.then(() => {
+      if (this.attempt !== attempt) return;
+      this.attempt = undefined;
+      this.turnOn(film);
+    }, () => {
+      if (this.attempt !== attempt) return;
+      this.attempt = undefined;
+      film.classList.remove('is-on');
+    });
   }
 
   private layer<K extends 'img' | 'video'>(tag: K, name: string): HTMLElementTagNameMap[K] {

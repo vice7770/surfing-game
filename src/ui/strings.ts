@@ -314,6 +314,7 @@ export const EN = {
   'settings.muteInBackground': 'Mute when out of view',
   'settings.monoAudio': 'Mono audio',
   'menu.sound': 'Sound on',
+  'menu.soundKey': 'Sound: press a key',
   'menu.muted': 'Sound off',
   'settings.reset': 'Reset',
   'settings.back': 'Back',

@@ -103,7 +103,7 @@
               <button class="strip-button" type="button" data-fullscreen data-nav disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span>
               </button>
-              <button class="strip-button" type="button" data-sound-toggle data-nav aria-pressed="false" disabled>
+              <button class="strip-button" type="button" data-sound-toggle data-nav aria-pressed="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg><span class="sound-label">Sound off</span>
               </button>
               <button class="strip-button" type="button" data-steam="disconnected" data-nav disabled>Connect Steam Controller</button>
@@ -125,7 +125,7 @@
             <div class="bl-corner">
               <button class="bl-small" type="button" data-tile="waveLab" data-nav data-needs-game="asleep" disabled>Wave Lab</button>
               <button class="bl-small" type="button" data-tile="settings" data-nav>Settings</button>
-              <button class="bl-small" type="button" data-fullscreen data-nav><span>Fullscreen</span></button>
+              <button class="bl-small" type="button" data-fullscreen data-nav disabled><span>Fullscreen</span></button>
               <button class="bl-small" type="button" data-sound-toggle data-nav aria-pressed="false"><span class="sound-label">Sound off</span></button>
             </div>
           </div>
@@ -133,7 +133,7 @@
             <p class="bl-caption" data-caption></p>
             <span data-song></span>
             <span class="bl-aside">
-              <button class="bl-small" type="button" data-steam="disconnected" data-nav>Connect Steam Controller</button>
+              <button class="bl-small" type="button" data-steam="disconnected" data-nav disabled>Connect Steam Controller</button>
               <span data-steam="unsupported" hidden>Steam Controller needs Chrome or Arc</span>
               <span>v%VERSION%</span>
             </span>
@@ -175,9 +175,13 @@
         else if (magazine) {
           [line.className, again.className] = ['bl-loading', 'bl-small'];
           part('[data-line]').prepend(line);
-          menu.addEventListener('click', ({ target }) => { menu.dataset.pressed = target.closest('[data-tile]')?.dataset.tile ?? ''; });
           part('[data-nav-default]').focus({ preventScroll: true });
         }
+        menu.onclick = ({ target }) => {
+          const tile = target.closest('[data-tile]');
+          if (tile) menu.dataset.pressed = tile.dataset.tile;
+          if (target.closest('[data-sound-toggle]')) menu.dataset.soundPressed = '';
+        };
         // The menus' own code may not come either: then this is all there is to say so.
         addEventListener('error', ({ target }) => {
           if (target.tagName !== 'SCRIPT') return;

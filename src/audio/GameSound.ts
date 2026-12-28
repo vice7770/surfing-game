@@ -18,7 +18,7 @@ const SILENCE: SoundTargets = soundTargets({
 });
 
 /**
- * The game's sound (S1): starts the engine at the first click or key, follows
+ * The game's sound (S1): starts the engine at the first click, key or unmute, follows
  * the page's visibility and the player's settings, and each frame turns the
  * surf zone's report into sound. Without Web Audio the game runs silently.
  */
@@ -64,9 +64,12 @@ export class GameSound {
     return this.state.muted;
   }
 
+  get needsGesture(): boolean {
+    return audible(this.state) && this.engine?.context.state !== 'running';
+  }
+
   toggleMute(): void {
     this.dispatch({ type: 'toggleMute' });
-    this.onMuteChange();
   }
 
   /** One frame: the surf zone's report as sound, or every loop fading out where there is none. */
@@ -76,7 +79,7 @@ export class GameSound {
   }
 
   playUi(id: 'click' | 'chime'): void {
-    if (this.engine && audible(this.state)) this.engine.playUi(id);
+    if (this.engine && audible(this.state) && !this.needsGesture) this.engine.playUi(id);
   }
 
   /** The engine, for the sound check (dev tools). */
@@ -85,7 +88,8 @@ export class GameSound {
   }
 
   private dispatch(event: AudioEvent): void {
-    const next = audioState(this.state, event);
+    let next = audioState(this.state, event);
+    if (event.type === 'toggleMute' && !next.muted) next = audioState(next, { type: 'gesture' });
     if (next.phase !== 'idle' && !this.engine) this.start(this.settings.value);
     this.state = next;
     if (this.engine) {
@@ -94,15 +98,30 @@ export class GameSound {
       this.engine.setMuted(next.muted);
       this.updateMusic();
     }
-    if (next.phase !== 'idle') {
-      window.removeEventListener('pointerdown', this.gesture, { capture: true });
-      window.removeEventListener('keydown', this.gesture, { capture: true });
-    }
+    this.syncPlayback();
   }
 
+  // A blocked resume can stay pending until a real gesture. Keep listening until the context runs.
+  private readonly syncPlayback = () => {
+    if (this.engine?.context.state === 'running') {
+      window.removeEventListener('pointerdown', this.gesture, { capture: true });
+      window.removeEventListener('keydown', this.gesture, { capture: true });
+    } else {
+      window.addEventListener('pointerdown', this.gesture, { capture: true });
+      window.addEventListener('keydown', this.gesture, { capture: true });
+    }
+    this.onMuteChange();
+  };
+
   private start(settings: GameSettings): void {
-    this.engine = AudioEngine.create();
+    try {
+      this.engine = AudioEngine.create();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'NotAllowedError') return;
+      throw error;
+    }
     if (!this.engine) return;
+    this.engine.context.addEventListener('statechange', this.syncPlayback);
     this.engine.setVolumes(settings.audio);
     this.engine.setMono(settings.accessibility.monoAudio);
     this.askRecordings();

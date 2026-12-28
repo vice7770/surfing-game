@@ -59,7 +59,7 @@
 .bl .bl-small { padding: .2em 0; box-shadow: 0 var(--bl-line) 0 var(--bl-soft); font-size: var(--bl-size-small); line-height: 1.2; white-space: nowrap; }
 .bl .bl-small:is(:focus, .is-focus) { background: var(--bl-mark); box-shadow: 0 0 0 .3em var(--bl-mark); color: var(--bl-on-mark); }
 .bl .bl-small:active:enabled { background: var(--bl-press); box-shadow: 0 0 0 .3em var(--bl-press); color: var(--bl-on-press); }
-.bl .bl-small:disabled { box-shadow: none; color: var(--bl-grey); }
+.bl .bl-small:disabled:not([data-fullscreen], [data-steam]) { box-shadow: none; color: var(--bl-grey); }
 
 /* One ride, picture by picture. A place that waits is grey. */
 .bl .bl-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: max(2px, .3 * var(--bl-u)); list-style: none; }
