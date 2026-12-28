@@ -1,10 +1,12 @@
 import type { ScreenId } from '../ScreenStack';
 import type { SurfChoice } from '../SurfScreen';
 import { t, type StringKey } from '../strings';
+import type { Direction } from '../spatialNav';
 import { FilmFrame } from './FilmFrame';
+import { nextWord } from './nextWord';
 
 /** The screens that have a page of their own in the magazine. Any other stands whole in the game's old look, over the film. */
-const PAGES: ReadonlySet<ScreenId> = new Set(['menu']);
+const PAGES: ReadonlySet<ScreenId> = new Set(['menu', 'surf', 'surfer']);
 
 /** Where each picture of the strip has its surfer, across. */
 const STRIP = [50, 50, 50, 54, 66, 82];
@@ -15,8 +17,13 @@ const STRIP = [50, 50, 50, 54, 66, 82];
  */
 export class Magazine {
   readonly frame: FilmFrame;
+  /** On a break's page: to the other break, one step to the left or right. */
+  turnWave?: () => void;
   private marked?: Element;
+  /** Where the mark was put while the page's own first word slept: it goes there when that wakes, unless the player has moved it. */
+  private waits?: Element;
   private pointer?: { x: number; y: number };
+  private share?: number;
 
   constructor(private readonly app: HTMLElement, private readonly ui: HTMLElement, private readonly options: {
     /** Less motion. */
@@ -42,6 +49,7 @@ export class Magazine {
   turn(id: ScreenId | undefined, change: () => void): void {
     const own = id !== undefined && this.has(id);
     this.frame.move(() => {
+      if (id !== 'surf') this.turnWave = undefined;
       change();
       this.app.classList.toggle('bl', own);
       this.app.classList.toggle('bl-app', own);
@@ -50,7 +58,6 @@ export class Magazine {
         this.app.scrollTop = 0;
       }
     });
-    this.mark();
   }
 
   /** The break and the hour: the film's sea, the paper's light, the words under the film. */
@@ -84,10 +91,39 @@ export class Magazine {
     if (place && line.parentElement !== place) place.prepend(line);
   }
 
-  /** Once a picture. */
-  tick(): void {
+  /** A page has been put up, and the mark on it. */
+  settled(): void {
+    this.waits = this.stands && this.ui.querySelector('[data-nav-default]:disabled') ? document.activeElement ?? undefined : undefined;
+    this.mark();
+  }
+
+  /** One step with an arrow or a pad, from word to word. */
+  step(items: HTMLElement[], from: number, direction: Direction, held: boolean): HTMLElement | undefined {
+    if (!this.stands) return undefined;
+    const now = items[from], across = direction === 'left' ? -1 : direction === 'right' ? 1 : 0;
+    // A pad moves a slider, as the arrows do.
+    if (now instanceof HTMLInputElement && now.type === 'range' && across) {
+      if (across > 0) now.stepUp();
+      else now.stepDown();
+      for (const told of ['input', 'change']) now.dispatchEvent(new Event(told, { bubbles: true }));
+      return now;
+    }
+    const next = nextWord(items.map((item) => item.getBoundingClientRect()), from, direction);
+    if (next !== undefined) return items[next];
+    if (across && !held && !now.closest('.bl-body')) this.turnWave?.();
+    return document.activeElement as HTMLElement;
+  }
+
+  /** Once a picture. `share`: how much of the first ride has come, 0 to 1. */
+  tick(share: number): void {
     if (!this.stands) return;
+    if (share !== this.share) this.app.style.setProperty('--bl-ready', String(this.share = share));
     const now = document.activeElement;
+    if (this.waits) {
+      const first = now === this.waits && this.ui.querySelector('[data-nav-default]:enabled');
+      if (now !== this.waits || first) this.waits = undefined;
+      if (first) (first as HTMLElement).focus({ preventScroll: true });
+    }
     // A press beside the words, or a word that went to sleep: the mark never goes, so the keyboard comes back to it.
     if (!now || !this.ui.contains(now)) {
       if (this.marked?.isConnected && this.marked.matches('[data-nav]:enabled')) (this.marked as HTMLElement).focus({ preventScroll: true });

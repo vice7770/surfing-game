@@ -7,6 +7,7 @@ import { App } from './ui/App';
 import { localStore } from './ui/localStore';
 import './style.css';
 import './ui/ui.css';
+import './ui/magazine/pages.css';
 
 /*
  * The page's first script: the menus, and nothing of the sea or of three.js (`menuBundle.test.ts`). The game (`main.ts`) is fetched once

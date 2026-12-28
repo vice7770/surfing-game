@@ -67,6 +67,8 @@ import { GameWay, wake, type FirstFiles, type WhyNot } from './gameWay';
 import { webGpuAvailable } from '../game/physicalSettings';
 import { rowSwitches } from './rowSwitches';
 import { Magazine } from './magazine/Magazine';
+import { createWavePage } from './magazine/WavePage';
+import { createSurferPage } from './magazine/SurferPage';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -320,7 +322,9 @@ export class App {
     this.multiplayer = { name: settings.value.online.name, code: linked ?? '', settings: { ...DEFAULT_ROOM_SETTINGS }, webGpu: undefined };
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
-    this.menuInput = new MenuInput({ root: () => this.ui, onBack: () => this.back() });
+    this.menuInput = new MenuInput({
+      root: () => this.ui, onBack: () => this.back(), step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
+    });
     if (this.root.dataset.look === 'magazine') {
       this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault() });
     }
@@ -519,7 +523,7 @@ export class App {
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
     if (this.way.state === 'coming') this.way.hear(this.host?.firstFiles);
-    this.magazine?.tick();
+    this.magazine?.tick(this.way.share);
     if (this.magazine && this.stack.current === 'menu') this.magazine.fill(this.mainMenu.root, this.way.share);
     const dualsense = this.controls.connectedPadKind === 'dualsense';
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
@@ -701,6 +705,7 @@ export class App {
     wake(this.ui, this.way.state === 'ready');
     if (playing) this.host?.canvas.focus({ preventScroll: true });
     else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
+    magazine?.settled();
   }
 
   /** Tells the game which scene is under the screen now shown, and whether it runs; nothing before it has come. */
@@ -727,17 +732,19 @@ export class App {
       this.magazine?.home(this.mainMenu.root, this.surfChoice, this.way.share);
       return [this.mainMenu.root];
     }
+    if (id === 'surf' && this.magazine) return [this.wavePage(this.magazine)];
+    if (id === 'surfer') {
+      const page = createSurferPage(this.settings.value.surfer, this.surfChoice.conditions.time, {
+        change: (patch) => this.settings.setSurfer(patch), paddleOut: () => void this.paddleOut(), back: () => this.back(),
+      });
+      this.standOn(page);
+      return page.nodes;
+    }
     if (id === 'surf') {
       const card = this.surferCard(this.surfChoice.conditions.time);
       return [createSurfScreen(this.surfChoice, {
         change: (choice) => {
-          // A press on the card that is chosen already changes nothing.
-          const other = JSON.stringify(choice) !== JSON.stringify(this.surfChoice);
-          this.surfChoice = choice;
-          if (other) {
-            keepChoice(choice, localStore());
-            this.prepareSoon();
-          }
+          this.choose(choice);
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
@@ -875,9 +882,33 @@ export class App {
     return [];
   }
 
+  /** The break and the conditions of the next ride. */
+  private choose(choice: SurfChoice): void {
+    // A press on what is chosen already changes nothing.
+    const other = JSON.stringify(choice) !== JSON.stringify(this.surfChoice);
+    this.surfChoice = choice;
+    if (!other) return;
+    keepChoice(choice, localStore());
+    this.prepareSoon();
+    this.magazine?.sea(choice);
+  }
+
+  /** The magazine's page of the break. */
+  private wavePage(magazine: Magazine): Node {
+    const page = createWavePage(this.surfChoice, {
+      change: (choice) => this.choose(choice), paddleOut: () => void this.paddleOut(), walkBeach: () => void this.walkBeach(),
+      surfer: () => this.go('surfer'), sound: () => this.toggleMute(), back: () => this.back(),
+    }, () => this.surfWords(), t(this.sound.muted ? 'menu.muted' : 'menu.sound'), this.controllerStatus, { bigWaveLight: this.bigWaveLight() });
+    magazine.turnWave = page.turn;
+    return page.root;
+  }
+
   /** The card with the player's surfer; who stands beside the choices comes with the game. */
   private surferCard(time: TimeOfDay): SurferCard {
-    const card = createSurferCard(this.settings.value.surfer, time, { change: (patch) => this.settings.setSurfer(patch) });
+    return this.standOn(createSurferCard(this.settings.value.surfer, time, { change: (patch) => this.settings.setSurfer(patch) }));
+  }
+
+  private standOn<Card extends SurferCard>(card: Card): Card {
     this.surfer = card;
     this.disposeScreen = () => {
       card.dispose();
@@ -1121,8 +1152,8 @@ export class App {
         : await game.startSurf(spot, conditions, this.seed, camera);
       if (!started) {
         if (scene === 'beach' && this.stack.current === 'surf') {
-          this.ui.querySelector('.panel-footer')?.before(el('p', {
-            class: 'choice-note beach-load-error', attrs: { role: 'alert' }, text: t('beach.loadError'),
+          this.ui.querySelector('.panel-footer, .bl-foot')?.before(el('p', {
+            class: `${this.magazine ? 'bl-error' : 'choice-note'} beach-load-error`, attrs: { role: 'alert' }, text: t('beach.loadError'),
           }));
         }
         return;

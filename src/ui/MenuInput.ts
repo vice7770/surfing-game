@@ -37,6 +37,8 @@ export class MenuInput {
     onBack(): void;
     pads?: () => PadState[];
     target?: EventTarget;
+    /** Where a page has its own way from item to item (the magazine's): the one next in that direction, or the same. `held`: the direction is held down. */
+    step?(items: HTMLElement[], from: number, direction: Direction, held: boolean): HTMLElement | undefined;
   }) {
     (options.target ?? window).addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
   }
@@ -59,7 +61,7 @@ export class MenuInput {
       if (pressed.has(CONFIRM) && !this.previous.has(CONFIRM)) this.focused()?.click();
       if (pressed.has(BACK) && !this.previous.has(BACK)) this.options.onBack();
       if (direction && (direction !== this.held || now >= this.repeatAt)) {
-        this.move(direction);
+        this.move(direction, direction === this.held);
         this.repeatAt = now + (direction === this.held ? REPEAT_MS : REPEAT_MS * 2);
       }
     }
@@ -81,7 +83,7 @@ export class MenuInput {
     // A slider keeps left and right for its value.
     if (target?.tagName === 'INPUT' && target.type === 'range' && (direction === 'left' || direction === 'right')) return;
     event.preventDefault();
-    this.move(direction);
+    this.move(direction, event.repeat);
   }
 
   private items(): HTMLElement[] {
@@ -95,14 +97,14 @@ export class MenuInput {
     return active && this.options.root()?.contains(active) ? active : undefined;
   }
 
-  private move(direction: Direction): void {
+  private move(direction: Direction, held: boolean): void {
     const items = this.items();
     const index = items.indexOf(document.activeElement as HTMLElement);
     if (index < 0) {
       this.focusDefault();
       return;
     }
-    const next = items[spatialNext(items.map((item) => item.getBoundingClientRect()), index, direction)];
+    const next = this.options.step?.(items, index, direction, held) ?? items[spatialNext(items.map((item) => item.getBoundingClientRect()), index, direction)];
     next.focus({ preventScroll: true });
     next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
