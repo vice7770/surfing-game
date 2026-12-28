@@ -82,7 +82,13 @@ describe('the worker snapshot\'s fields', () => {
     it(`match main's bytes at the ${spot === 'canyon' ? 'Canyon (with its curl)' : 'Wave Pool'}, ${seaKernels ? 'in JavaScript' : 'on the kernels'}`, () => {
       const simulation = new SurfZoneSimulation({ ...tiny, spot, seaKernels } as SurfZoneConfig, 'warm');
       expect(simulation.solver.fields === undefined).toBe(seaKernels === 'off');
+      const solver = simulation.solver as unknown as { listPositive(field: Float64Array): number | undefined; adoptDeviceStep(elapsed: number): void }, listed = vi.spyOn(solver, 'listPositive');
       for (let k = 0; k < 20; k += 1) simulation.step(1 / 60);
+      solver.adoptDeviceStep(0);
+      // With the whole sea's fields in the kernels' memory there is still room for those they list the cells of.
+      expect(listed).toHaveBeenCalled();
+      for (const { value } of listed.mock.results) expect(value === undefined).toBe(seaKernels === 'off');
+      listed.mockRestore();
       const sim = simulation as unknown as Insides;
       const { h, qx, qz, nx, nz } = sim.solver;
       const { dense, residual } = sim.foam;

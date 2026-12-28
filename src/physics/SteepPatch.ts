@@ -706,7 +706,9 @@ export class SteepPatch {
       on = slot;
       most = rank;
     }
-    return on >= 0 && this.laneAt(on, x, offset, asked) && this.section(x, z);
+    if (on < 0) return false;
+    // One that is only just born has no share yet at a part-step's moment: then the place is the next one's behind it, as anywhere else where the first has none.
+    return (this.laneAt(on, x, offset, asked) && this.section(x, z)) || this.topOf(x, z, offset, asked, on);
   }
 
   /** Where the water at (x, z) stands in the sea's own field, z; the same place where the sea is its own. `front`: only of the waves behind that slot's. */
