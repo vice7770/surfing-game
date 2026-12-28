@@ -37,7 +37,7 @@ Still in the old look, whole: the sound check of the Wave Lab (a tool for us). T
 - `src/ui/magazine/home.css`: the values and what the first page needs, inside the page. `pages.css`: the rest. The names are the kit's.
 - `Magazine.ts`: turning pages, the papers beside the game, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`, `LogbookPage.ts`, `OnlinePage.ts`, `SchoolPage.ts`, `PausePage.ts`: the pages and papers, on the models of the old screens.
 - What stands over a ride and in the Wave Lab has no page of its own: `RideHud.ts`, `BeachScreen.ts` and `WaveLabScreen.ts` serve both looks, and the last two parts of `pages.css` dress them.
-- `public/films/`: the stills and films of the concept page, until better ones come. One name for a break and an hour: `canyon-midday.webp`, `canyon-midday.mp4`.
+- `public/films/`: a still and a film for each break and hour, by one name: `canyon-midday.webp`, `canyon-midday.mp4`. The one list is `menuFilms.ts` in the root; the build writes on `#frame` which of them are there. An hour without a film shows its still, and without a still the film of midday. How they are made: [the films](../style/films/README.md).
 
 ## The checks
 
@@ -67,7 +67,7 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 
 ## What is open
 
-- **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
+- **Films.** The M4 Pro makes all six ([how](../style/films/README.md)); no code has to change for them. The pictures of the strip were taken at midday and look so at every hour.
 - **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
 - **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next song" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 150 px then; it was not tried. On a phone with large type (from about 1.25) the line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
