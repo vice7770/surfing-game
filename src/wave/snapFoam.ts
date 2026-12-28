@@ -38,7 +38,7 @@ export const SNAP_FOAM = {
   /** A piece of the threads tears after so many s: at their foot and at the rim; one far from its thread's middle after the third's share of that, in the middle after the fourth's. No piece is told a longer time than `most`: that holds as long as it flies, as all do up to the share `whole` of the top's speed. */
   tears: { whole: 0.3, foot: 0.7, rim: 0.2, hole: 0.12, thread: 1.9, most: 1.2 },
   /** The soft burst at the board: so many pieces for a kilo, up to this share of the top's speed, thrown aside by up to so much of it, over `edge` m of the board's edge. */
-  burst: { kilo: 12, share: 0.38, aside: 0.4, wide: [0.045, 0.09] as const },
+  burst: { kilo: 14, share: 0.42, aside: 0.7, wide: [0.045, 0.09] as const },
   /** The feet lie over so many m of the edge, from the tail to the back foot, thinning out at both ends. */
   edge: 0.6,
   /** Each flies by itself a little: faster or slower by this share, and to a side. */

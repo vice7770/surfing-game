@@ -169,7 +169,10 @@ describe('the board\'s own pieces on the card', () => {
     expect(born.length).toBeGreaterThan(3000);
     expect(born.every((b) => b[11] >= SPLASH_WALL)).toBe(true);
     expect(run(3, 60, new SnapFoam(), 1).births).toEqual(born);
-    expect(run(1, 60, new SnapFoam(), 0).births).toEqual(run(1).births);
+    // The place among the places is the one number that may differ: there are twice as many.
+    const but = (births: number[][]) => births.map((b) => b.filter((_, k) => k !== 7));
+    expect(but(run(1, 60, new SnapFoam(), 0).births)).toEqual(but(run(1).births));
+    expect([run(1, 1).board.places.many, run(1, 1, new SnapFoam()).board.places.many]).toEqual([SPLASH.places, 2 * SPLASH.places]);
     const off = made(), on = made(new SnapFoam()), mark = `${SPLASH_WALL}.0`;
     for (const text of [off.flies, off.corners]) expect(text).not.toContain(mark);
     expect(off.key).not.toContain('foam');
