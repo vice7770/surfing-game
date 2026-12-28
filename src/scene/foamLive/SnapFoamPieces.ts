@@ -42,17 +42,18 @@ export const SNAP_LOOK_FOAM = {
   long: PIECES_LOOK.long, threads: { long: [1.3, 3] as const, strands: 0.6 },
   /**
    * A sharp snap's water covers by its weight: m kg in drops d m wide hide 1.5 m / (1000 d) square metres. The drops are `drop[0]` m wide as they leave, and wider by `drop[1]` times their age
-   * squared, for the fine ones are lost first: fitted once to the owner's clip 49, whose dome is 0.95, 0.84 and 0.65 closed at 26.20, 26.40 and 26.55 s. `thread`: the water a thread's piece
-   * stands for, kg, which is over three times what it is drawn as.
+   * squared, for the fine ones are lost first: fitted once to the owner's clip 49, whose dome is 0.95, 0.84 and 0.65 closed at 26.20, 26.40 and 26.55 s. With
+   * less water round it than the last of `lone` a patch covers less, and with the second, kg in a cubic metre, only so much as the first says: the body has 5 to 30, the few pieces that a turn
+   * throws ahead of it 0.5 to 2.6, and as closed as the body they hung in the air as tufts.
    *
    * Whole foam the water is only at the board: the air tears each piece after a time of its own between the two of `after`, s. Then a few carry the water of all as patches of the wave's foam, each
-   * at least `patch` kg; the others are the wave's own spray round them. A patch lies along its way, `long` times as long as wide, and grows from its piece's size to a radius of `from` m, by
+   * at least `patch` kg; the others are the wave's own spray round them. A patch lies along its way, up to `leans` off it, rad, `long` times as long as wide, and grows from its piece's size to a radius of `from` m, by
    * `opens` a second and to `most`. It shows the middle of a clump of the sheet (`middle` of its cell) through a mask of streaks along its way, `streaks` m long and wide with edges as soft as
    * `soft`, which keeps the share the law asks, but no more than `closed`: alone a patch has holes and no outline, and several over each other close.
    *
    * A thin streak is darker than a thick one (`shade`), and each patch has a light of its own (`light`): 1 is the wave's own white, 0 the colour `dark` of it, which is bluer, as shaded water is.
    */
-  cover: { drop: [0.0015, 0.055] as const, thread: SNAP_THREAD_WATER, after: [0.05, 0.14] as const, patch: 0.05, from: 0.08, opens: 0.5, most: 0.2, closed: 0.7, long: 2.2, middle: 0.35, streaks: [[0.11, 0.022], [0.045, 0.011], [0.02, 0.007]] as const, soft: 0.35, shade: [0.05, 1.1] as const, light: [0.6, 1.02] as const, dark: [0.3, 0.4, 0.52] as const },
+  cover: { drop: [0.0015, 0.055] as const, lone: [0.2, 0.5, 3] as const, after: [0.05, 0.14] as const, patch: 0.05, from: 0.08, opens: 0.5, most: 0.2, closed: 0.7, long: 2.2, leans: 0.2, middle: 0.35, streaks: [[0.11, 0.022], [0.045, 0.011], [0.02, 0.007]] as const, soft: 0.35, shade: [0.05, 1.1] as const, light: [0.6, 1.02] as const, dark: [0.3, 0.4, 0.52] as const },
   /** Half as thick as this are the thigh with its shorts (and the hips), the shin and the foot, m: what of the wall stands over them, no farther before them than so many m, gives way. */
   legs: { thick: [0.12, 0.07, 0.06] as const, before: [1, 1.3] as const },
   /** Thinner than this it has no lit and no shaded side, m of loose foam: it is as light as the second says, of foam full in the sun; and so much of the wave's own glow goes through it. */
@@ -114,16 +115,22 @@ bool snapPiece( int n, out vec3 at, out vec4 move, out float age, out float size
   torn = holds > ${f(0.97 * SNAP_FOAM.tears.most)} ? 0.0 : clamp( ( age - holds ) / ${f(SNAP_LOOK_FOAM.tears)} + 1.0, 0.0, 1.0 );
   return true;
 }
+/** The water a sharp snap's piece of this counted radius stands for in the air, kg; none for any other. */
+float snapWater( int n, float size ) {
+  vec4 is = texelFetch( splashIs, ivec2( n % textureSize( splashIs, 0 ).x, n / textureSize( splashIs, 0 ).x ), 0 );
+  if ( is.x > 2.5 || mod( floor( is.w / ${f(SPLASH_STEEP)} ), 2.0 ) < 0.5 ) return 0.0;
+  return size < ${f(+((SNAP_FOAM.net.wide[1] / 2) + 0.0005).toFixed(4))} ? ${f(+SNAP_THREAD_WATER.toFixed(5))} : ${f(+((4.18879 / 1.25) * SNAP_FOAM.water * 1025).toFixed(3))} * size * size * size;
+}
 `;
 
 const COUNT_VERTEX = /* glsl */ `
 uniform vec3 snapRoomFrom;
 ${PIECE}
-flat out float foam;
+flat out vec2 foam;
 void main() {
   gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
   gl_PointSize = 1.0;
-  foam = 0.0;
+  foam = vec2( 0.0 );
   vec3 at;
   vec4 move;
   float age, size, torn, under, own;
@@ -133,30 +140,37 @@ void main() {
   ivec3 to = ivec3( low ) + k;
   if ( any( lessThan( to, ivec3( 1 ) ) ) || any( greaterThan( to, ivec3( ${N - 2}, ${H - 2}, ${N - 2} ) ) ) ) return;
   vec3 share = mix( 1.0 - on, on, vec3( k ) );
-  foam = ${f(+((4.18879 / 1.25 / CELL ** 3)).toFixed(4))} * size * size * size * share.x * share.y * share.z * ( 1.0 - torn ) * ( 1.0 - under ) * smoothstep( 0.0, ${f(SNAP_LOOK_FOAM.comes)}, age + 0.02 );
+  float part = share.x * share.y * share.z * smoothstep( 0.0, ${f(SNAP_LOOK_FOAM.comes)}, age + 0.02 );
+  foam = part * vec2( ${f(+((4.18879 / 1.25 / CELL ** 3)).toFixed(4))} * size * size * size * ( 1.0 - torn ) * ( 1.0 - under ), ${f(+(1 / CELL ** 3).toFixed(3))} * snapWater( gl_VertexID / 8, size ) );
   vec2 texel = vec2( float( to.y % ${ACROSS} ), float( to.y / ${ACROSS} ) ) * ${f(N)} + vec2( to.xz ) + 0.5;
   gl_Position = vec4( texel / vec2( ${f(N * ACROSS)}, ${f(N * DOWN)} ) * 2.0 - 1.0, 0.0, 1.0 );
 }
 `;
 const COUNT_FRAGMENT = /* glsl */ `
-flat in float foam;
+flat in vec2 foam;
 out vec4 sum;
-void main() { sum = vec4( foam, 0.0, 0.0, 1.0 ); }
+void main() { sum = vec4( foam, 0.0, 1.0 ); }
 `;
 
 /** GLSL: the light at a place of the wall by the foam counted round it, as `fpLight` (`foamShade.ts`) has it for the pile: of the sun, of the sky, and how near the edge the eye sees it is. `ray`: the eye's way to it. */
 const LIGHT = (L: typeof PIECES_LOOK) => /* glsl */ `
 uniform sampler2D snapRoom;
 uniform vec3 snapRoomFrom;
-/** Loose foam in a cubic metre there, m³. */
-float snapFoamAt( vec3 at ) {
+/** What is in a cubic metre there: loose foam, m³, no more than fits; and a sharp snap's water, whole or torn, kg. */
+vec2 snapRoomAt( vec3 at ) {
   vec3 cell = ( at - snapRoomFrom ) / ${f(CELL)};
-  if ( any( lessThan( cell, vec3( 1.0 ) ) ) || any( greaterThan( cell, vec3( ${f(N - 1)}, ${f(H - 1)}, ${f(N - 1)} ) ) ) ) return 0.0;
+  if ( any( lessThan( cell, vec3( 1.0 ) ) ) || any( greaterThan( cell, vec3( ${f(N - 1)}, ${f(H - 1)}, ${f(N - 1)} ) ) ) ) return vec2( 0.0 );
   float up = cell.y - 0.5, low = floor( up );
   vec2 size = vec2( ${f(N * ACROSS)}, ${f(N * DOWN)} );
   vec2 a = vec2( mod( low, ${f(ACROSS)} ), floor( low / ${f(ACROSS)} ) ), b = vec2( mod( low + 1.0, ${f(ACROSS)} ), floor( ( low + 1.0 ) / ${f(ACROSS)} ) );
   // No more than fits: at the edge a whole step's water leaves from one place, and counted in full it stood in its own deep shade there, a smooth blue wedge.
-  return min( ${f(SNAP_LOOK_FOAM.full)}, mix( textureLod( snapRoom, ( a * ${f(N)} + cell.xz ) / size, 0.0 ).r, textureLod( snapRoom, ( b * ${f(N)} + cell.xz ) / size, 0.0 ).r, up - low ) );
+  return min( vec2( ${f(SNAP_LOOK_FOAM.full)}, 1e3 ), mix( textureLod( snapRoom, ( a * ${f(N)} + cell.xz ) / size, 0.0 ).rg, textureLod( snapRoom, ( b * ${f(N)} + cell.xz ) / size, 0.0 ).rg, up - low ) );
+}
+float snapFoamAt( vec3 at ) { return snapRoomAt( at ).x; }
+/** A sharp snap's water round there, kg in a cubic metre: a step to each side, so that a piece doesn't count itself. */
+float snapWaterRound( vec3 at ) {
+  vec2 e = vec2( ${f(CELL)}, 0.0 );
+  return ( snapRoomAt( at + e.xyy ).y + snapRoomAt( at - e.xyy ).y + snapRoomAt( at + e.yxy ).y + snapRoomAt( at - e.yxy ).y + snapRoomAt( at + e.yyx ).y + snapRoomAt( at - e.yyx ).y ) / 6.0;
 }
 /** The foam on a way from there, m. */
 float snapAlong( vec3 at, vec3 way ) {
@@ -247,14 +261,12 @@ if ( snapPiece( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpPlace, fpMove, fpA
   bool spray = fpTorn > 0.5;
   radius *= 1.0 - 0.75 * smoothstep( 0.0, 0.5, fpTorn );
   // A sharp snap's: its water covers by its weight, whole or torn.
-  int me = gl_InstanceID * ${BATCH} + gl_VertexID / 4, across = textureSize( splashIs, 0 ).x;
-  bool steep = fpUnder == 0.0 && mod( floor( texelFetch( splashIs, ivec2( me % across, me / across ), 0 ).w / ${f(SPLASH_STEEP)} ), 2.0 ) > 0.5;
+  float water = fpUnder > 0.0 ? 0.0 : snapWater( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpSize );
   bool thin = fpSize < ${f(+((SNAP_FOAM.net.wide[1] / 2) + 0.0005).toFixed(4))};
   float fills = 1.0;
   bool patch_ = false;
-  if ( steep ) {
+  if ( water > 0.0 ) {
     float tears = mix( ${f(S.cover.after[0])}, ${f(S.cover.after[1])}, fract( own * 43.0 ) ), since = fpAge - tears;
-    float water = thin ? ${f(+S.cover.thread.toFixed(5))} : ${f(+((4.18879 / 1.25) * SNAP_FOAM.water * 1025).toFixed(3))} * fpSize * fpSize * fpSize;
     // It does not shrink before it tears: the patch covers what the piece did.
     radius = ${f(L.drawn)} * fpSize * whole;
     spray = false;
@@ -266,7 +278,7 @@ if ( snapPiece( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpPlace, fpMove, fpA
     }
     if ( patch_ ) {
       radius = whole * mix( ${f(L.drawn)} * fpSize, ( 0.8 + 0.4 * fract( own * 61.0 ) ) * min( ${f(S.cover.from)} + ${f(S.cover.opens)} * since, ${f(S.cover.most)} ), smoothstep( 0.0, 0.06, since ) );
-      fills = clamp( 0.0015 * max( water, ${f(S.cover.patch)} ) / ( ${f(S.cover.drop[0])} + ${f(S.cover.drop[1])} * fpAge * fpAge ) / ( ${f(4 * S_OUTLINE)} * radius * radius + 1e-5 ), 0.0, ${f(S.cover.closed)} );
+      fills = clamp( 0.0015 * max( water, ${f(S.cover.patch)} ) / ( ${f(S.cover.drop[0])} + ${f(S.cover.drop[1])} * fpAge * fpAge ) / ( ${f(4 * S_OUTLINE)} * radius * radius + 1e-5 ), 0.0, ${f(S.cover.closed)} ) * mix( ${f(S.cover.lone[0])}, 1.0, smoothstep( ${f(S.cover.lone[1])}, ${f(S.cover.lone[2])}, snapWaterRound( fpPlace ) ) );
     }
   }
   float times = spray ? floor( mix( ${f(S.drops.times[0])}, ${f(S.drops.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
@@ -288,7 +300,8 @@ if ( snapPiece( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpPlace, fpMove, fpA
     // Along its throw: what the board gave it, whatever has pulled it down since.
     vec2 way = ( viewMatrix * vec4( fpUnder > 0.0 ? vec3( 0.0 ) : fpMove.xyz + vec3( 0.0, 9.81 * fpAge, 0.0 ), 0.0 ) ).xy;
     float goes = length( way );
-    vec2 along = normalize( way + ( patch_ ? 0.25 : spray || thread ? 0.55 : 1.0 ) * ${f(L.combed)} * vec2( cos( turn ), sin( turn ) ) + 1e-4 );
+    vec2 along = normalize( way + ( spray || thread ? 0.55 : 1.0 ) * ${f(L.combed)} * vec2( cos( turn ), sin( turn ) ) + 1e-4 );
+    if ( patch_ ) { float leans = atan( way.y, way.x ) + ${f(S.cover.leans)} * ( 2.0 * fract( own * 83.0 ) - 1.0 ); along = vec2( cos( leans ), sin( leans ) ); }
     vec2 corner = vec2( gl_VertexID % 4 == 0 || gl_VertexID % 4 == 3 ? -1.0 : 1.0, gl_VertexID % 4 < 2 ? -1.0 : 1.0 );
     vFpIn = corner;
     float flip = fract( own * 23.0 ) < 0.5 ? -1.0 : 1.0;
