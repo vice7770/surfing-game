@@ -22,12 +22,15 @@ Everything is in `main` and switched on by the word `menuLook=magazine` in the l
 | The game's server sends its files packed, and only when they changed; a first visit loads 6.8 MB in place of 12.6 (one try) | `server/staticFiles.ts` |
 | This record: the guide, the kit, two rounds of concepts to click through, and the reviews | [README.md](README.md) |
 
-**On its way:** the last four repairs of Codex's third review, on `claude/magazine-menus`: every line over a ride on paper, Free Practice under the introduction of Surf School, "Next lesson" with its name, better drawings on the lesson cards.
+The last four repairs of Codex's third review are in too: every line that comes and goes over a ride stands on paper, Free Practice stands under the introduction of Surf School, "Next lesson" names it, and four drawings on the lesson cards are new.
+
+**On its way:** Surf School for today's surfer. Seven of its ten lessons begin with a surfer who falls after 2.4 s with nothing pressed, because their wave was recorded on 1 October with the surfer of that time. Codex measures every lesson and looks for a better start, on `claude/lesson-turns`; the same branch lets "Bottom turn" and "Top turn" be passed at all. It touches the reading of a ride, so the M4 Pro's coordinator takes it in.
 **Not begun:** pictures of the move each lesson teaches ([the wish list](films/README.md)); the instruments over a ride (speed, balance, breath) in this look.
 
 ## Questions kept for the owner, one at a time
 
-- A ride at dawn or sunset at the Canyon looks like midday, because the big-wave light is on at every hour; the films behind the menu do show dawn and sunset. Shall the light follow the hour?
+Asked on the M4 Pro on 28 December, so not here again: shall dawn and sunset get their own light in the ride too? Until then the pages of both breaks say that the big-wave light doesn't change with the hour.
+
 - The pool one rides in is brighter and barer than the pool in the film.
 - Where "Connect Steam Controller" stands: in Settings, and on the main menu only while a known one is not connected?
 - Bon Chic, from the owner's own examples, can be asked for a licence; the owner would send that message.
