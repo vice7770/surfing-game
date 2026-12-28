@@ -40,19 +40,29 @@ function run(): void {
   const range = (words: string): number[] => { const [a, b, by] = words.split(',').map(Number), list: number[] = []; for (let v = a; v <= b + 1e-9; v += by) list.push(Math.round(v * 1000) / 1000); return list; }, [T1, GAP] = (E.GRID ?? '0.1,0.9,0.1;0,0.5,0.1').split(';').map(range), X = (E.X ?? '0').split(',').map(Number), AGAIN = (E.AGAIN ?? '0').split(',').map(Number), LET = (E.LET ?? '0').split(',').map(Number), cases = (E.CASES ?? 'today:{}').split(';').map((c): [string, Any] => { const i = c.indexOf(':'); return [c.slice(0, i), JSON.parse(c.slice(i + 1))]; });
   writeFileSync(out, '');
   for (const [name, what] of cases) for (const kind of (E.HANDS ?? 'quick').split(',')) {
-    const began = Date.now(), ramp = RAMP[kind], { reads, low, ...limits } = what; Object.assign(LIM, LIM0, limits); let ticks = 0, count = 0;
+    const began = Date.now(), ramp = RAMP[kind], { reads, low, held: lasts, ...limits } = what; Object.assign(LIM, LIM0, limits); let ticks = 0, count = 0;
     face.time = 0; const trunk: State = { session: forkOf(root, shared, true), n: 0 }; if (reads) readOnBoard(trunk.session.rider, trunk.session.board, reads);
     { const { planner } = trunk.session.rider.predictor; if (planner) { planner.quickCost[2] /= LIM.planLean ** 2; for (const q of [0, 1]) planner.quickCommandCost[q] /= LIM.planCommand ** 2; } }
     const rowsT: Row[] = []; let alive = true; const copy = (s: State): State => ({ session: forkOf(s.session, shared), n: s.n });
     /** Rides on until `n` ticks are over. */
-    const till = (s: State, rows: Row[], hands: Hands, n: number): boolean => { while (s.n < n) { ticks += 1; part(s.n, 99); if (!go(s, held(hands, s.n + 1), rows)) return false; } return true; };
+    const till = (s: State, rows: Row[], hands: Hands, n: number): boolean => { while (s.n < n) { ticks += 1; part(s, rows, 99); if (!go(s, held(hands, s.n + 1), rows)) return false; } return true; };
     const never = { ramp, t1: 99, t2: 99, x: 0 };
-    /** `low`: the lean's limit and pace of the case hold only until the stick is thrown over. */ const part = (n: number, t2: number): void => { if (!low) return; const on = n * STEP < t2; LIM.cap = on ? (limits.cap ?? 0) : 0; LIM.pace = on ? (limits.pace ?? 1) : 1; };
+    /** `low`: the lean's limit and pace of the case hold only until the stick is thrown over. `held`: [s, s, m/s, m/s]: from the stick's going out (and again from its being thrown over) in full for so long, then back over so long; in full up to that speed through the water, not at all from the second. */
+    const base = lasts ? (trunk.session.rider.predictor.planner?.quickCost[2] ?? 0) * limits.planLean ** 2 : 0;
+    const part = (s: State, rows: Row[], t2: number): void => {
+      const t = s.n * STEP;
+      if (low) { const on = t < t2; LIM.cap = on ? (limits.cap ?? 0) : 0; LIM.pace = on ? (limits.pace ?? 1) : 1; }
+      if (!lasts) return;
+      const since = t < t2 ? t : t - t2, v = (rows[rows.length - 1] as Any)?.through ?? 9, share = Math.max(0, Math.min(1, 1 - (since - lasts[0]) / lasts[1])) * Math.max(0, Math.min(1, (lasts[3] - v) / (lasts[3] - lasts[2])));
+      LIM.cap = limits.cap ?? 0; LIM.capShare = share; LIM.pace = 1 + ((limits.pace ?? 1) - 1) * share; const { planner } = s.session.rider.predictor; if (planner) planner.quickCost[2] = base * (1 + (1 / limits.planLean ** 2 - 1) * share);
+    };
     for (const t1 of T1) {
       if (alive) alive = till(trunk, rowsT, never, Math.round(t1 / STEP)); if (!alive) break; for (const free of LET) { const mid = copy(trunk), rowsM = rowsT.slice(); let on = true;
+      // NOTHROW=1: R2 let go and the stick kept to the wave till the end.
+      if (E.NOTHROW) { till(mid, rowsM, { ...never, t1, let: free }, Math.min(last, Math.round((t1 + long) / STEP))); count += 1; appendFileSync(out, `${JSON.stringify({ case: name, hands: kind, t1, t2: 99, let: free, ...lowTurn(rowsM, way), rows: rowsM })}\n`); continue; }
       for (const gap of GAP) {
         const t2 = t1 + gap; on = on && till(mid, rowsM, { ...never, t1, let: free }, Math.round(t2 / STEP)); if (!on) break;
-        for (const again of AGAIN) for (const x of X) { const one = copy(mid), rows = rowsM.slice(), hands = { ramp, t1, t2, x, again, let: free }, end = Math.min(last, Math.round((t2 + long) / STEP)); while (one.n < end) { ticks += 1; part(one.n, t2); if (!go(one, held(hands, one.n + 1), rows)) break; } count += 1; appendFileSync(out, `${JSON.stringify({ case: name, hands: kind, t1, t2: r(t2), x, again, let: free, ...told(rows, way), ...(E.ROWS ? { rows } : {}) })}\n`); }
+        for (const again of AGAIN) for (const x of X) { const one = copy(mid), rows = rowsM.slice(), hands = { ramp, t1, t2, x, again, let: free }, end = Math.min(last, Math.round((t2 + long) / STEP)); while (one.n < end) { ticks += 1; part(one, rows, t2); if (!go(one, held(hands, one.n + 1), rows)) break; } count += 1; appendFileSync(out, `${JSON.stringify({ case: name, hands: kind, t1, t2: r(t2), x, again, let: free, ...told(rows, way), ...(E.ROWS ? { rows } : {}) })}\n`); }
       } }
     }
     // The low turn itself, with R2 held and the stick kept to the wave: how quickly it goes round.

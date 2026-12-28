@@ -18,4 +18,4 @@ for f in sys.argv[1:]:
     S[(q['case'],q['hands'])].append((('held' if q.get('trunk') else q['t1']),best,i10,i80,q['fell']))
 for k,v in S.items():
     r=[x for x in v if x[1] and x[0]!='held']; 
-    print(k,'held:',[(round(x[1][0]),round(x[1][1],2),x[3] and round(x[3],2)) for x in v if x[0]=='held' and x[1]],'| let go at t1: deg in 0.8 s, g:',' '.join(f"{x[0]}:{x[1][0]:.0f}/{x[1][1]:.2f}" for x in r))
+    print(k,'fell',[x[4] for x in v],'held:',[(round(x[1][0]),round(x[1][1],2),x[3] and round(x[3],2)) for x in v if x[0]=='held' and x[1]],'| let go at t1: deg in 0.8 s, g:',' '.join(f"{x[0]}:{x[1][0]:.0f}/{x[1][1]:.2f}" for x in r))

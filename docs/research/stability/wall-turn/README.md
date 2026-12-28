@@ -934,6 +934,21 @@ A1 to A9: a window of 0.3 by 0.3 s in steps of 0.05 s round the best hand of eac
 - **Not solved:** A7 and A9 came on two of the four pieces, in a few hundredths of a second, and change (1) takes most of that away again. 58 to 100 % of the rides at the wall fall, today as well.
 - **No use or worse:** `RAIL_RANGE`, `TURN_RADIUS`, the rail's bite, a throw of the hips of 100 to 200 N m, stronger hips. The shoulders ahead of the board help the low turn a little and the top not.
 
+
+### The deep lean's limit in time (28 December, 12:58 UTC, order 32, before step 2)
+
+Bench, kept pieces, no table; the stick kept to the wave, a quick hand (0.1 s). Change 1 (50 degrees, twice the pace, the plan's cost) for 0.8 s from the hand, back over 0.3 s, in full up to 10 m/s and not at all from 11.5 (`held` in `limits.ts`; `time2-*`).
+
+| | Medium 1, wave 4 | Big 2, wave 6, start `F` | Big 1, wave 7 (`B`) | Big 2, wave 6, start `G` |
+|---|---|---|---|---|
+| Best 0.8 s, mean of R2 let go at 0.4 to 0.8 s: today / no limit / limit | 46 / 63 / 52 deg | 53 / 63 / 56 | 50 / 54 / 56 | 56 / 62 / 67 |
+| R2 held, falls at: today / no limit / limit | none by 3 s / 2.37 / 2.90 s | 1.55 / 1.35 / 1.42 | 1.28 / 1.15 / 1.15 | 1.22 / 1.05 / 1.05 |
+
+- Over the four the limit costs 5 % of the heading, but 18 % on Medium and 11 % on `F`: over the line there.
+- The runaway lean is gone (Medium: 31 to 35 degrees from 1.6 to 2.4 s, without the limit up to 70).
+- The held falls stay sooner. Read on Medium and `G`: the surfer has gone further round and meets the wall sooner and squarer (`G`: 35 degrees round at 1.02 s, today 25 at 1.18). That is inside the 1.1 s, so no limit of that length changes it. The coordinator: "right and stays: coming up in time is the owner's part."
+- The hard push of 3.13 body weights (R2 let go at 0.50 s, 0.70 s later) is the wall under a surfer who already stands on almost straight legs (rest 3 cm over the riding stance). The legs don't drive it, they hold it, and the game's knees bear 3.0 there. Today's surfer has the same at 2.73 (`F`) and 2.77 (`G`).
+
 ## The tools
 
 - `wholeRide.ts`: a ride, a wall, when a ride is whole, steering with full knowledge. `answers.ts`: the table, and riding with it. `tables.ts`: the door. `walk.ts`: carries a ride from wall to wall with its table. `search.ts`, `settle.ts`, `grow.ts`: looking for rides and making them safer by steering.

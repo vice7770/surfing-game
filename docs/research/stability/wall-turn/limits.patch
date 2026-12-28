@@ -1,6 +1,6 @@
-The bench's own changes for `limits.ts` (never in the game's code). By hand besides, in `src/physics/waterPicture.ts`: `import { LIM } from './limits'`, and at the end of `plannedLeanLimit`:
+The bench's own changes for `limits.ts` (never in the game's code; `capShare: 1` in `limits.ts` of `src/physics`). By hand besides, in `src/physics/waterPicture.ts`: `import { LIM } from './limits'`, and at the end of `plannedLeanLimit`:
   const today = Math.min(deep, 38 + part(speed, 8.5, 10.5) * 7);
-  return (LIM.cap > 0 ? LIM.cap + (today - LIM.cap) * (LIM.capTill > 0 ? part(speed, LIM.capTill, LIM.capTill + 1.5) : 0) : today) / DEG;
+  return (LIM.cap > 0 ? LIM.cap + (today - LIM.cap) * (LIM.capTill > 0 ? part(speed, LIM.capTill, LIM.capTill + 1.5) : 1 - LIM.capShare) : today) / DEG;
 
 --- a/src/physics/AttachedRider.ts
 +++ b/src/physics/AttachedRider.ts
