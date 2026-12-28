@@ -254,7 +254,7 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
     expect(most).toBeGreaterThan(0.5);
   });
   it('grows with how fast the board is swept round and how squarely it meets the water, and knows neither below', () => {
-    const at = (sweep: number) => kilos(own(pressed({ roll: 35, go: [2, -1.5, 0], sweep })));
+    const at = (sweep: number) => kilos(own(pressed({ roll: 35, go: [3, -2.5, 0], sweep })));
     expect(at(THROWN.sweeps[0] - 0.1)).toBe(0); expect(at(30)).toBeGreaterThan(0); expect(at(45)).toBeGreaterThan(at(30)); expect(at(THROWN.sweeps[1])).toBeGreaterThan(at(45));
     // A fast rail turn meets the water at a few degrees: today's jet alone.
     expect(own(pressed({ roll: 35, go: [0.5, -0.8, 10], sweep: 120 }))).toEqual([]);
@@ -299,9 +299,36 @@ describe('what a turning board throws (`?snapSplash=on`)', () => {
     expect(BOARD_SHEETS).toBe(2);
   });
   it('throws nothing without a push, nothing out of the water, and hardly any off a bottom that stands still in it, however hard the hull is pushed', () => {
-    const o = { trim: 35, go: [0, -2, 0] as V }; expect(kilos(own(pressed(o)))).toBeGreaterThan(5);
+    const o = { trim: 35, go: [0, -3.5, 0] as V }; expect(kilos(own(pressed(o)))).toBeGreaterThan(5);
     expect(own(pressed(o), 0)).toEqual([]); expect(own(pressed({ ...o, go: [0, 4, 0] }))).toEqual([]); expect(own(pressed({ ...o, sink: -2 }))).toEqual([]);
     expect(kilos(own(pressed({ ...o, go: [0, -0.01, 0], sweep: THROWN.sweeps[1] }), 5000))).toBeLessThan(10);
+  });
+  it('throws no wall off a board that only stalls, however hard it is pushed: that is no sharp and fast movement', () => {
+    for (const step of Object.values(JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)) {
+      // The same step with the hull going through the water at the share `slow` of its speed.
+      const at = (slow: number) => {
+        const hull = { ...step, wind: 0, hull: Float64Array.from(step.hull, (v, k) => step.water[k] + (v - step.water[k]) * slow) } as HullSprayBuffers, out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+        const all = out.slice(0, splashSheets(hull, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)), mine = all.filter((s) => s.fan === 1), sum = kilos(mine);
+        return { all, sum, pace: Math.hypot(...(['X', 'Y', 'Z'] as const).map((k) => mine.reduce((a, s) => a + s.flux * (s[`v${k.toLowerCase() as 'x'}`] - s[`water${k}`]), 0) / sum)), today: sheetsOf(hull) };
+      };
+      const whole = at(1), slowest = (THROWN.fast[0] - 0.3) / whole.pace;
+      expect(whole.sum).toBeGreaterThan(50); expect(whole.pace).toBeGreaterThan(THROWN.fast[1]);
+      // Still a throw a little slower; and today's water to the last drop where it stalls.
+      expect(at((THROWN.fast[1] + 0.2) / whole.pace).sum).toBeGreaterThan(50);
+      for (const slow of [slowest, slowest / 2]) { const { all, today } = at(slow); expect(all).toEqual(today); }
+    }
+  });
+  it('throws the mirrored water off the mirrored board: a turn to the left as one to the right', () => {
+    for (const step of Object.values(JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)) {
+      const { lanes, stations } = step, from = (p: number) => Math.floor(p / lanes) * lanes + (lanes - 1 - (p % lanes)), n = stations * lanes;
+      const one = (a: ArrayLike<number>, sign = 1) => Float64Array.from({ length: n }, (_, p) => sign * a[from(p)]), three = (a: ArrayLike<number>) => Float64Array.from({ length: 3 * n }, (_, k) => (k % 3 ? 1 : -1) * a[3 * from(Math.floor(k / 3)) + (k % 3)]);
+      const other = { ...step, wind: 0, width: one(step.width), across: one(step.across, -1), along: one(step.along), depth: one(step.depth), sea: one(step.sea), deep: one(step.deep), point: three(step.point), normal: three(step.normal), water: three(step.water), hull: three(step.hull),
+        axisX: Float64Array.from(step.axisX, (v, k) => (k ? -v : v)), axisY: Float64Array.from(step.axisY, (v, k) => (k ? v : -v)), axisZ: Float64Array.from(step.axisZ, (v, k) => (k ? v : -v)) } as HullSprayBuffers;
+      const thrownBy = (hull: HullSprayBuffers, x: number) => { const out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet); return out.slice(0, splashSheets(hull, { x, y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1); };
+      const right = thrownBy({ ...step, wind: 0 }, step.push[0]), left = thrownBy(other, -step.push[0]);
+      expect(left).toHaveLength(right.length);
+      left.forEach((s, k) => { const was = right[k]; for (const [a, b] of [[s.flux, was.flux], [-s.vx, was.vx], [s.vy, was.vy], [s.vz, was.vz], [-s.x, was.x], [s.z, was.z], [s.length, was.length]]) expect(Math.abs(a - b)).toBeLessThan(0.01 * Math.max(1, Math.abs(b))); });
+    }
   });
   it('gives a snap of a ride a sheet as the clips have it: 4 to 9 m/s in a picture from the beach, 40 degrees up or more in it, over 50 kg a second', () => {
     const step = (JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)['N-a3 at its highest nose'], out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);

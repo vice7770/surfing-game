@@ -3433,7 +3433,7 @@ export class PhysicalMode {
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     if (this.foamLive) this.foamLive.boardOn = this.splashOn;
     if (this.foamLive && this.splashOn) {
-      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group).mesh);
+      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group, this.host?.config.snapSplash !== undefined).mesh);
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }

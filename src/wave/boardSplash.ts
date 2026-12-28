@@ -274,18 +274,18 @@ export function splashIsWall(rows: ArrayLike<number>, o: number): boolean {
 /**
  * The pieces born in one step of the ride (its row at `o`), into `out`; how many.
  * None under a lying surfer: that water stays the fan's few drops (`BoardFanMesh.bare`); of pieces, a paddling hand's was a soft grey puff.
- * The same row always gives the same pieces. `surfaceAt`: the water's height; `amount`: how many of them (`SPLASH.less`).
+ * The same row always gives the same pieces. `surfaceAt`: the water's height; `amount`: how many of them (`SPLASH.less`). `beside`: only of the sheets no pressed bottom throws (`fan` under 1), whose water has pieces of its own (`SnapFoam`).
  */
 export function splashBirths(
   rows: ArrayLike<number>, o: number, dt: number, surfaceAt: (x: number, z: number) => number, out: Float32Array,
-  amount: SplashAmount = SPLASH_FULL,
+  amount: SplashAmount = SPLASH_FULL, beside = false,
 ): number {
   const time = rows[o + SPLASH_AT.time];
   if (!(rows[o + SPLASH_AT.ridden] > 1)) return 0;
   const random = seededRandom(Math.round(time / dt), 0x5b1a);
   const holds = Math.floor(out.length / SPLASH_BIRTH_STRIDE);
   let most = Math.min(SPLASH.most, holds);
-  const sheets = rows[o + SPLASH_AT.sheets];
+  const sheets = rows[o + SPLASH_AT.sheets], left = (n: number) => beside && rows[o + ROW.length + n * BOARD_SHEET_STRIDE + SHEET_AT.fan] >= 1;
   let count = 0;
   const whole = (many: number) => Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0);
   const put = (x: number, y: number, z: number, radius: number, vx: number, vy: number, vz: number, kind: number, flies: number, lies: number, age: number, own = random()) => {
@@ -300,6 +300,7 @@ export function splashBirths(
 
   // Mist before the drops, for what flies fills up what is left.
   for (let n = 0; n < sheets; n += 1) {
+    if (left(n)) continue;
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE, { mist } = SPLASH;
     const v = [rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]];
     const strong = smooth(...mist.speed, Math.hypot(...v)) * smooth(...mist.flux, rows[s + SHEET_AT.flux]);
@@ -317,12 +318,14 @@ export function splashBirths(
   };
   let asked = 0;
   for (let n = 0; n < sheets; n += 1) {
+    if (left(n)) continue;
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
     asked += splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets, railOf(s)).births * dt * amount.share;
   }
   // More than there is room for: fewer, and larger, so that they hide as much.
   const room = Math.max(0, SPLASH.most * amount.share - count), fits = asked > room ? room / asked : 1, bigger = 1 / Math.sqrt(Math.max(1e-3, fits));
   for (let n = 0; n < sheets; n += 1) {
+    if (left(n)) continue;
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
     const of = (name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]];
     const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')];
@@ -369,6 +372,7 @@ export function splashBirths(
       put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + (rail > 0.5 ? SPLASH_FILM : 0) + marked);
     }
   }
+  if (beside) return count;
   // The slow water at the foot of what a turning board throws: evenly along the whole wet edge, out of the water's surface.
   most = Math.min(most + SPLASH.foot.most, holds);
   const { foot } = SPLASH;

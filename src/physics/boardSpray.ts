@@ -220,14 +220,15 @@ export interface HullSprayState {
  * spot pushes aside. It grows with both: with
  * how squarely the bottom meets the water (`meets`, degrees; a board that rides straight is under them), with its tilt to the surface (`FLAT` to `JET`) and with how fast the board is swept
  * round (`sweeps`, degrees a second; with the nose going up and down as well `nods`, for a board that rides straight bobs at 30 and more). It knows no trick and no moment.
- * Only a real push throws a wall: under the first of `real`, kg/s, the water stays today's drops, from the second on all of it is thrown.
+ * Only a real push throws a wall: under the first of `real`, kg/s, the water stays today's drops, from the second on all of it is thrown. And only a fast one (the owner's "sharp and fast movement of the board in the water"): the same
+ * push gives the more kilos the slower the bottom goes through the water, so a board that only stalls threw 126 kg/s at 2 m/s. Its water leaves at `fast` m/s in the mean, or it stays today's as well: none under the first, all from the second.
  *
  * **It comes out of the wave** (order 34; the owner: "the spray a mass of water comes from the wave that is being displaced by the sharp and fast movement of the board in the water"). It leaves along the
  * line on the water over its pressed edge, from the first wet station of it to the last (`waterline`), however few of them throw. And water pulled out of a surface stretches: beside what flies there is
  * slower water down to none, up to `foot` times as much, so that the sheet hangs together from the wave to its rim. Three bounds hold with it too: what flies has 0.78 of the speed on average and the slow water 0.2
  * (`SPLASH.fan`), so together they carry no more than the push and its work, and they are never more water than the patch pushes aside.
  */
-export const THROWN = { pace: 1, off: 15, meets: [12, 20], sweeps: [20, 60], meetsRound: [8, 16], nods: [30, 100], real: [18, 28], aft: 3, foot: 1 } as const;
+export const THROWN = { pace: 1, off: 15, meets: [12, 20], sweeps: [20, 60], meetsRound: [8, 16], nods: [30, 100], real: [18, 28], fast: [3, 3.3], aft: 3, foot: 1 } as const;
 
 /** A `HullSprayState` to fill: its arrays made for `stations` × `lanes` patches. */
 export interface HullSprayBuffers extends HullSprayState {
@@ -436,7 +437,7 @@ function throwPressed(hull: HullSprayState): number {
     patchInto[p] = into; patchShare[p] = width[p] * into * Math.hypot(ux, uy, uz); all += patchShare[p];
   }
   const tilt = Math.acos(Math.min(1, Math.max(-1, Y[1])));
-  let taken = 0, toward = 0;
+  let taken = 0, toward = 0, paces = 0;
   slow[0] = 0; slow[1] = 0;
   for (let i = 0; i < stations; i += 1) (waterline[i] ??= new Float64Array(4)).fill(0);
   for (let p = 0; p < count; p += 1) {
@@ -460,7 +461,7 @@ function throwPressed(hull: HullSprayState): number {
     const speed = THROWN.pace * fast, out = (speed * Math.cos(rises)) / level, kg = Math.min(mine / speed, (2 * mine * into) / (speed * speed), WATER_DENSITY * width[p] * stationLength * into);
     const part = station < THROWN.aft ? 0 : 1, sum = rails[part];
     // Beside it the slow water: as much, but with it no more than the patch pushes aside.
-    taken += mine; sum.jet += kg; slow[part] += Math.min(THROWN.foot * kg, WATER_DENSITY * width[p] * stationLength * into - kg);
+    taken += mine; paces += kg * speed; sum.jet += kg; slow[part] += Math.min(THROWN.foot * kg, WATER_DENSITY * width[p] * stationLength * into - kg);
     add(sum, hull, p, kg, out3(0, still + LIFT_OFF), out3(1, still + LIFT_OFF), out3(2, still + LIFT_OFF), along[p] + dz,
       water[p * 3] + out * px, water[p * 3 + 1] + speed * Math.sin(rises), water[p * 3 + 2] + out * pz);
   }
@@ -471,7 +472,7 @@ function throwPressed(hull: HullSprayState): number {
     while (!(depth[p] > 0) || !(sea[p] > 0)) p += inward;
     for (let m = 0; m < 3; m += 1) line[m + 1] = point[p * 3 + m] - (inward * X[m] * width[p]) / 2 + (deep ? deep[p] : depth[p]) * under[p * step + m];
   }
-  const kilos = rails[0].jet + rails[1].jet, real = smoothstep(THROWN.real[0], THROWN.real[1], kilos);
+  const kilos = rails[0].jet + rails[1].jet, real = smoothstep(THROWN.real[0], THROWN.real[1], kilos) * smoothstep(THROWN.fast[0], THROWN.fast[1], paces / Math.max(1e-9, kilos));
   for (let part = 0; part < 2; part += 1) { if (real > 0) scale(rails[part], real); else clear(rails[part]); slow[part] *= real; }
   return Math.min(1, (real * taken) / newtons);
 }
