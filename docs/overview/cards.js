@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T14:43:06+00:00',
+  updated: '2026-12-28T14:46:37+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,10 +27,10 @@ window.LINEUP = {
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'With quick hands your game already gives the way up of your clips: 0.4 seconds from the bottom to the highest nose, rising 3 metres a second. The low turn is too soft and starts too late. Counted on four waves: your game pulls to the side with about 1.0 body weights, real boards with sensors on them with 1.2 to 1.4, the new version with about 1.2, and it starts 0.1 to 0.4 seconds sooner. On the Medium wave the gap is the largest. (The 37 degrees that stood here before came from that one wave.) Two rules hold the turning back: how far the surfer may lie over, and how slowly the legs stretch after Compress. A helper builds both as a switch since 12:56 UTC.',
-      next: 'Tests on six waves, then a version for you to play with three settings: as today, quick moves, and quick moves with a later fall. The later fall is your decision: of 271 falls in the test rides the game called 52 too early, the surfer was still up a second later. Slow hands ride as today in all three. One price is known: a turn that is held too long falls 0.1 to 0.2 seconds sooner on the big waves, and on the Medium wave it falls where the surfer rides on today.',
+      now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out: the sideways pull in the low turn goes from 0.72 to 0.98 body weights on Medium waves and from 0.69 to 0.82 on Big ones; the boards in your videos pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 68 of 96 surfers are down within two seconds, today 31. The turn back to the white water gains nothing yet, it stays at half of the real one.',
+      next: 'One last change is being built since 14:46 UTC on 28 December: on fast Big waves the legs rise as today, which saves falls and costs no pull. Then you get a version to play with the setting and both starts. After that: what holds the turn back.',
       crew: [
-        { does: 'Builds the quicker turning as a switch and tests it on six waves', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Finishes the quick moves and rides them once more', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
