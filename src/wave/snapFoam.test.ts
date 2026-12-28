@@ -2,26 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { BOARD_SHEET_STRIDE, SHEET_AT, SPLASH_SHEETS } from '../physics/boardSpray';
 import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_BORN, SPLASH_DENSE, SPLASH_FULL, SPLASH_KIND, SPLASH_LIES, SPLASH_STRIDE } from './boardSplash';
 import { fanVelocity } from './snapFan';
-import { SNAP_FOAM, SnapFoam, SPLASH_WALL, snapTears, snapWay } from './snapFoam';
+import { SNAP_FOAM, SNAP_THREAD_WATER, SnapFoam, SPLASH_STEEP, SPLASH_WALL, snapTears, snapWay } from './snapFoam';
 
 const DT = 1 / 60, FROM = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE, flat = () => 0;
 /** A step as in `snapSheet.test.ts`: the tail at (0, 0, z), and `flux` kg/s thrown up and to +x from the metre in front of it. */
-function step(time: number, z: number, flux: number): Float64Array {
+function step(time: number, z: number, flux: number, aside = 1): Float64Array {
   const row = new Float64Array(SPLASH_STRIDE), put = (n: number, name: keyof typeof SHEET_AT, v: number) => { row[FROM + n * BOARD_SHEET_STRIDE + SHEET_AT[name]] = v; };
   row[SPLASH_AT.time] = time; row[SPLASH_AT.ridden] = 2; row[SPLASH_AT.wet] = 1; row[SPLASH_AT.leftZ] = row[SPLASH_AT.rightZ] = z;
   if (!(flux > 0)) return row;
   row[SPLASH_AT.sheets] = 2;
-  for (const n of [0, 1]) for (const [name, v] of Object.entries({ z: z + 0.5 * n, alongZ: 1, length: 0.5, fluxMean: 0.5, flux: flux / 2, vx: 1 + n, vy: 5, fan: 1 })) put(n, name as keyof typeof SHEET_AT, v);
+  for (const n of [0, 1]) for (const [name, v] of Object.entries({ z: z + 0.5 * n, alongZ: 1, length: 0.5, fluxMean: 0.5, flux: flux / 2, vx: aside + n, vy: 5, fan: 1 })) put(n, name as keyof typeof SHEET_AT, v);
   return row;
 }
 interface Piece { x: number; y: number; z: number; r: number; v: number[]; kind: number; flies: number; mark: number; born: number }
 /** `steps` of a turn at 70 kg/s, as a board goes that does 5 m/s; what they threw. */
-function turn(steps: number, flux: number | ((n: number) => number) = 70, amount = SPLASH_FULL) {
+function turn(steps: number, flux: number | ((n: number) => number) = 70, amount = SPLASH_FULL, aside = 1) {
   const wall = new SnapFoam(), out = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE), pieces: Piece[] = [], counts: number[] = [];
   // As in the ride, where every step is told, also those before the turn.
   wall.births(step(1 - DT, -0.08, 0), 0, DT, flat, out, amount);
   for (let n = 0; n < steps; n += 1) {
-    const many = wall.births(step(1 + n * DT, n * 0.08, typeof flux === 'number' ? flux : flux(n)), 0, DT, flat, out, amount);
+    const many = wall.births(step(1 + n * DT, n * 0.08, typeof flux === 'number' ? flux : flux(n), aside), 0, DT, flat, out, amount);
     counts.push(many);
     for (let k = 0; k < many; k += 1) { const b = out.slice(k * SPLASH_BIRTH_STRIDE, (k + 1) * SPLASH_BIRTH_STRIDE); pieces.push({ x: b[0], y: b[1], z: b[2], r: b[3], v: [b[4], b[5], b[6]], kind: b[7], flies: b[8], mark: b[11], born: 1 + n * DT }); }
   }
@@ -75,6 +75,16 @@ describe("the wall of a turning board made of the wave's foam (snapSplash=foam)"
     for (let k = 0; k < 20; k += 1) expect(steep((k + 1) / 20) - steep(k / 20)).toBeCloseTo(31 / 20, 4);
     expect(way(80, 1, 0.8).own[2]).toBeCloseTo(way(80, 1, 0.8).shared[2], 6);
     expect(way(80, 1, 0.8).own[2]).toBeGreaterThan(0.1);
+  });
+
+  it('marks what a steep bottom throws, and no other turn, and its threads stand for all the water that is not in the body', () => {
+    const steep = ({ mark }: Piece) => Math.floor(mark / SPLASH_STEEP) % 2 === 1, { pieces } = turn(80), late = pieces.filter(({ born }) => born > 1 + 19.5 * DT);
+    expect(pieces.every(steep)).toBe(true);
+    expect(turn(40, 70, SPLASH_FULL, 6).pieces.some(steep)).toBe(false);
+    const threads = late.filter(({ r }) => r <= SNAP_FOAM.net.wide[1] / 2 + 1e-6).length * SNAP_THREAD_WATER, body = late.filter(({ r }) => r > SNAP_FOAM.net.wide[1] / 2 + 1e-6).reduce((sum, { r }) => sum + ((4 / 3) * Math.PI * r ** 3) / 1.25, 0) * SNAP_FOAM.water * 1025;
+    // 70 kg/s for a second, and as much slower water with it.
+    expect((threads + body) / (70 * SNAP_FOAM.whole)).toBeGreaterThan(0.88);
+    expect((threads + body) / (70 * SNAP_FOAM.whole)).toBeLessThan(1.12);
   });
 
   it('is whole in its lower half and tears above it, beside the threads first and the faster the sooner', () => {
