@@ -31,15 +31,17 @@ class Thumb {
     const x = Math.max(0, Math.min(1, (t - this.begun + STEP) / this.time)); this.now = this.from + (this.to - this.from) * x ** 3 * (10 - 15 * x + 6 * x * x); return this.now;
   }
 }
-interface Plan { name: string; mode: 'off' | 'on' | 'late'; lasts: number; stickToo: boolean; time: number; turn?: { from: number; after: number; gap: number | null }; whole?: string; trims: boolean; ends: number }
+interface Plan { name: string; mode: 'off' | 'on' | 'late'; time: number; turn?: { from: number; after: number; gap: number | null }; whole?: string; trims: boolean; ends: number }
 interface Ride { plan: Plan; session: RideSession; stick: Thumb; l2: Thumb; r2: Thumb; stand?: number; fell?: number; cause?: string; test?: string; trimmed: boolean; along: boolean; rows: number[][]; after: number; done: boolean; most: number; mostAt: number; mostLeg: number }
-const MODES: [string, Plan['mode'], number, boolean][] = [['off', 'off', 0.8, false], ['on', 'on', 0.8, false], ['on11', 'on', 1.1, false], ['late', 'late', 0.8, false]];
+const MODES: [string, Plan['mode']][] = [['off', 'off'], ['on', 'on'], ['late', 'late'],
+  // PARTS=1, for the cause of a fall: the deep lean alone, the free legs alone, and both with the legs held back by the speed as the lean is.
+  ...((E.PARTS ? [['lean', 'on'], ['legs', 'on'], ['legsv', 'on']] : []) as [string, Plan['mode']][])];
 function plans(turns: boolean): Plan[] {
   const list: Plan[] = [];
-  if (turns) for (const time of [0.3, 0.15, 0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (time === 0.3 && word !== 'off' && word !== 'on') continue;
+  if (turns) for (const time of [0.3, 0.15, 0.1]) for (const [word, mode] of MODES) { if (time === 0.3 && word !== 'off' && word !== 'on') continue;
     // A slow hand with the switch on is there once, to be the same ride as without it.
-    for (const from of FROM) for (const after of time === 0.3 && word === 'on' ? [0.5] : [0.4, 0.5, 0.6, 0.8]) for (const gap of time === 0.3 && word === 'on' ? [null] : [null, 0.3, 0.7]) list.push({ name: `turn ${word} ${time} ${from} ${after} ${gap ?? 'kept'}`, mode, lasts, stickToo, time, turn: { from, after, gap }, trims: true, ends: from + after + (gap === null ? 2 : gap + 1.8) }); }
-  for (const whole of ['pump', 'pump3', 'pumpRight', 'r2', 'r2Right', 'held', 'back']) for (const time of [0.1]) for (const [word, mode, lasts, stickToo] of MODES) { if (word === 'on11') continue; list.push({ name: `whole ${word} ${time} ${whole}`, mode, lasts, stickToo, time, whole, trims: true, ends: HOLD }); }
+    for (const from of FROM) for (const after of time === 0.3 && word === 'on' ? [0.5] : [0.4, 0.5, 0.6, 0.8]) for (const gap of time === 0.3 && word === 'on' ? [null] : [null, 0.3, 0.7]) list.push({ name: `turn ${word} ${time} ${from} ${after} ${gap ?? 'kept'}`, mode, time, turn: { from, after, gap }, trims: true, ends: from + after + (gap === null ? 2 : gap + 1.8) }); }
+  for (const whole of ['pump', 'pump3', 'pumpRight', 'r2', 'r2Right', 'held', 'back']) for (const time of [0.1]) for (const [word, mode] of MODES) { list.push({ name: `whole ${word} ${time} ${whole}`, mode, time, whole, trims: true, ends: HOLD }); }
   return list.filter((p) => ONLY.test(p.name));
 }
 /** What the hands want now, `t` s after the stand; the nose `round` from along the wave, deg. */
@@ -93,7 +95,8 @@ function run(): void {
       const { session } = w as { session: RideSession }, { board } = session, f = w.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55); if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) w.behind = true;
       const closing = f.crestSpeed - f.speedShoreward, toCrest = w.behind && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity; if (session.phase !== 'prone' || !session.rider.attached || t > 19) { emit({ kind: 'wave', wave: w.index, words: 'not caught' }); active.splice(k, 1); continue; }
       const today = !!(session.rider as Any).popUpCue || inTakeOffWindow(f), cue = playerCue(today, today && later ? speedThroughWater(board, water, sample) : 0, later); if (w.behind && toCrest <= 2) w.sprinting = true;
-      if (w.behind && cue) { const shared = [water, physical, sim, sim.solver, config, board.shape] as object[], list = plans(turned < TURNS); if (list.some((p) => p.turn)) turned += 1; w.rides = list.map((plan): Ride => { const one = forkOf(session, shared), q = (one.rider as Any).quickHands; one.rider.setQuickHands(plan.mode); q.lasts = plan.lasts; q.stickToo = plan.stickToo; const ride: Ride = { plan, session: one, stick: new Thumb(plan.time), l2: new Thumb(plan.time), r2: new Thumb(plan.time), trimmed: false, along: false, rows: [], after: 0, done: false, most: 0, mostAt: 0, mostLeg: 0 }; go(ride, t, true); return ride; }); continue; }
+      if (w.behind && cue) { const shared = [water, physical, sim, sim.solver, config, board.shape] as object[], list = plans(turned < TURNS); if (list.some((p) => p.turn)) turned += 1; w.rides = list.map((plan): Ride => { const one = forkOf(session, shared), q = (one.rider as Any).quickHands; one.rider.setQuickHands(plan.mode); const part = plan.name.split(' ')[1];
+        if (part === 'lean' || part === 'legs' || part === 'legsv') { const step = q.step.bind(q); q.step = (dt: number, now: unknown): void => { step(dt, now); if (part === 'lean') q.legs = 0; if (part === 'legs') q.lean = 0; if (part === 'legsv') q.legs *= Math.min(1, Math.max(0, (11.5 - speedThroughWater(one.board, water, sample)) / 1.5)); }; } const ride: Ride = { plan, session: one, stick: new Thumb(plan.time), l2: new Thumb(plan.time), r2: new Thumb(plan.time), trimmed: false, along: false, rows: [], after: 0, done: false, most: 0, mostAt: 0, mostLeg: 0 }; go(ride, t, true); return ride; }); continue; }
       session.step(STEP, water, { paddle: true, sprint: w.sprinting, popUp: false, steer: 0 });
     }
   }

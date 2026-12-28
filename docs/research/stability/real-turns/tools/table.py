@@ -14,7 +14,7 @@ for f in sys.argv[1:]:
             waves.add(q['w']); q['from_'] = float(n[3]); q['after'] = float(n[4]); T[(n[2], n[1], n[5] == 'kept')].append(q)
         else: W[(n[3], n[2], n[1])][q['w']] = q
 n5 = lambda q: q['name'].split()[5]
-order = ['off', 'on', 'on11', 'late']
+order = ['off', 'on', 'on11', 'late', 'lean', 'legs', 'legsv', 'out']
 m = lambda v, d=1: '-' if not v else f'{mean(v):.{d}f}'
 print('waves with the turns', sorted(waves))
 print('\nLOW TURN, stick kept: best 0.8 s [deg, m/s, g, board lies deg], mean; rides with 69 deg and more; falls within 2 s of the stick; lost by the capture test; pushes over 2.5')

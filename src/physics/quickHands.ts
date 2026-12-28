@@ -2,7 +2,8 @@
  * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the surfers of the owner's clips go round about twice as fast as ours in the low turn, and their legs are long
  * again in half the time. What held ours back was not the body but three limits of its balance. So a quick push of the stick, and Compress let go quickly, ask for more:
  *   - the stick: for `QUICK_FOR` the balance goes for up to QUICK_LEAN of lean, twice as fast, and pays more for being late with it (`lean`). Over the next QUICK_FADES it comes back to today's limits;
- *   - Compress let go: the legs come up as fast as they can, and wait neither for the stance's spring nor for the feet (`legs`).
+ *   - Compress let go with the stick out: the legs come up as fast as they can, and wait neither for the stance's spring nor for the feet (`legs`). With the stick in the middle they come up as today: a surfer who
+ *     pumps with Compress alone, straight along the wave, would be thrown by them (down after 1.8 s where today's is after 5.5; the README's "The legs").
  * A slow hand asks for nothing, and the ride is today's to the last digit. How quick a hand is, is the time it takes, not how far the axis went in one picture: see `HandPace`.
  * Only what is asked for changes. The forces stay those of the feet, the legs and the body's swing, so the turn costs what it costs: at the edge of the feet the surfer still falls.
  */
@@ -87,10 +88,6 @@ export class QuickHands {
   lean = 0;
   /** How free the legs' rise is now, 0 to 1. */
   legs = 0;
-  /** How long the deep lean holds in full, s (`QUICK_FOR`; the bench tries others). */
-  lasts = QUICK_FOR;
-  /** The bench: the legs are free only with the stick out. */
-  stickToo = false;
   private readonly stick = new HandPace(-1);
   private readonly trigger = new HandPace(0);
   /** Since the hands were last read, s. */
@@ -119,15 +116,15 @@ export class QuickHands {
     if (side !== this.side) this.side = 0;
     const asked = side !== 0 && stick * side > 0 ? of(stick) : 0;
     if (asked > 0) {
-      if (this.side === 0 || this.clock > this.lasts + QUICK_FADES) { this.side = side; this.quick = asked; this.clock = 0; } else this.quick = Math.max(this.quick, asked);
+      if (this.side === 0 || this.clock > QUICK_FOR + QUICK_FADES) { this.side = side; this.quick = asked; this.clock = 0; } else this.quick = Math.max(this.quick, asked);
     }
-    const full = this.side !== 0 && this.clock <= this.lasts + 1e-9 ? this.quick : 0;
+    const full = this.side !== 0 && this.clock <= QUICK_FOR + 1e-9 ? this.quick : 0;
     if (full >= this.lean) { this.lean = full; this.fades = (full * TICK) / QUICK_FADES; } else this.lean = Math.max(full, this.lean - this.fades);
     if (this.lean < 1e-9) this.lean = 0;
 
-    // Compress let go. The rise is free until the legs are up, or until it is pressed again.
+    // Compress let go in a turn. The rise is free until the legs are up, or until it is pressed again.
     this.freed += TICK;
-    const loose = trigger < 0 && (now.out || !this.stickToo) ? of(trigger) : 0;
+    const loose = trigger < 0 && now.out ? of(trigger) : 0;
     if (loose > 0) {
       if (this.legs === 0) this.freed = 0;
       this.legs = Math.max(this.legs, loose);

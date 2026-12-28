@@ -2390,7 +2390,7 @@ export interface AttachedRiderOptions {
   leanIn?: 'quick';
   /**
    * **A quick hand gets a quick turn** (`?quickHands=on|late`; `docs/research/stability/real-turns/README.md`): the stick pushed out in 0.15 s or quicker and the balance goes for up to 50 degrees of lean, twice as fast, for 0.8 s;
-   * Compress let go as quickly and the legs come up as fast as they can. A hand of 0.30 s or slower rides as without the switch, straight between (`QuickHands`). `late`: and the balance is lost only once the body's fall has
+   * Compress let go as quickly with the stick out and the legs come up as fast as they can. A hand of 0.30 s or slower rides as without the switch, straight between (`QuickHands`). `late`: and the balance is lost only once the body's fall has
    * been past the feet for 0.3 s (LATE_FALL), whatever the hands do. Only once he has stood for 0.8 s and not in Snap; only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for
    * online rooms; the new rider only.
    */
@@ -7157,7 +7157,7 @@ export class AttachedRider {
         speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
       }
     }
-    // `quickHands`: Compress let go quickly, the legs come up as fast as they can (MAX_LEG_SPEED) and wait neither for the spring nor for the feet.
+    // `quickHands`: Compress let go quickly in a turn, the legs come up as fast as they can (MAX_LEG_SPEED) and wait neither for the spring nor for the feet.
     if (this.quickHands && !down && !fpPress && this.quickHands.legs > 0 && snap === 0) speedLimit += this.quickHands.legs * (Math.max(speedLimit, MAX_LEG_SPEED) - speedLimit);
     const acceleration = fpPress
       ? Math.max(-foldLimit, Math.min(accelerationLimit,

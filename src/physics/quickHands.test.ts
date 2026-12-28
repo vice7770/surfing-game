@@ -95,15 +95,20 @@ describe('what a quick hand asks for, and for how long', () => {
     expect(Math.max(...again.filter((x) => x.t > 1.6 && x.t < 2.6).map((x) => x.lean))).toBe(0);
     expect(Math.max(...again.filter((x) => x.t > 2.6).map((x) => x.lean))).toBeGreaterThan(0.9);
   });
-  it('Compress let go: the legs are free until they are up, or until it is pressed again; pressing it asks for nothing', () => {
+  it('Compress let go in a turn: the legs are free until they are up, or until it is pressed again; pressing it asks for nothing', () => {
     const up = (t: number): boolean => t < 1;
-    const rows = gate(2, (t) => ({ compress: thumb(0.1)(t) - thumb(0.1)(t - 0.5), rises: up(t) }));
+    const rows = gate(2, (t) => ({ steer: 0.5, compress: thumb(0.1)(t) - thumb(0.1)(t - 0.5), rises: up(t) }));
     expect(rows.filter((x) => x.t < 0.5).every((x) => x.legs === 0)).toBe(true);
     expect(over(rows, 'legs')[0]).toBeLessThan(0.6);
     expect(over(rows, 'legs')[1]).toBeCloseTo(1, 1);
-    const pressed = gate(2, (t) => ({ compress: 1 - thumb(0.1)(t - 0.5) + thumb(0.1)(t - 0.8) }));
+    const pressed = gate(2, (t) => ({ steer: -0.5, compress: 1 - thumb(0.1)(t - 0.5) + thumb(0.1)(t - 0.8) }));
     expect(over(pressed, 'legs')[1]).toBeLessThan(0.85);
-    expect(gate(2, (t) => ({ compress: 1 - thumb(0.3)(t - 0.5) })).filter((x) => x.t > 0.4).every((x) => x.legs === 0)).toBe(true);
+    expect(gate(2, (t) => ({ steer: 1, compress: 1 - thumb(0.3)(t - 0.5) })).filter((x) => x.t > 0.4).every((x) => x.legs === 0)).toBe(true);
+  });
+  it('Compress let go with the stick in the middle asks for nothing: the pump with Compress alone rides as today; the stick let go after it takes nothing back', () => {
+    expect(gate(3, (t) => ({ compress: t % 1 < 0.5 ? thumb(0.1)(t % 1) : 1 - thumb(0.1)((t % 1) - 0.5) })).every((x) => x.legs === 0)).toBe(true);
+    const goes = gate(2, (t) => ({ steer: 1 - thumb(0.1)(t - 0.65), compress: 1 - thumb(0.1)(t - 0.5), rises: t < 1 }));
+    expect(over(goes, 'legs')[1]).toBeCloseTo(1, 1);
   });
   it("the back foot's button makes any hand quick, a key's too, and does nothing by itself", () => {
     const key = (t: number): number => Math.max(0, Math.min(1, (t - 0.2) / 0.2));
