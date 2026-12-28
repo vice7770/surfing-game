@@ -5,7 +5,7 @@
  */
 import type { HullSprayState } from '../src/physics/boardSpray';
 import type { BoardSpraySheet } from '../src/wave/SprayCloud';
-import { BoardSplash, SPLASH, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, splashBirths, splashDrag } from '../src/wave/boardSplash';
+import { BoardSplash, SPLASH_BIRTH_STRIDE, SPLASH_BORN, SPLASH_FOOT, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, splashBirths, splashDrag } from '../src/wave/boardSplash';
 
 const G = 9.81;
 /** One step's throw. `rise`: how high its water would go, m; `seen`: its speed as a camera on the beach sees it (along the wave and up), m/s; `from`: the share of the board from the tail; `push`: the water's own push on the hull, N; `kick`: what of it the thrown water carries, N. */
@@ -21,10 +21,12 @@ const share = (list: number[], q: number): number => { if (!list.length) return 
 export class SplashFlight {
   readonly steps: Thrown[] = [];
   private readonly pieces: Piece[] = [];
+  /** The slow water at the foot (`SPLASH.foot`), by itself: the wall is what is thrown. */
+  private readonly feet: Piece[] = [];
   private live: Piece[] = [];
   private readonly splash = new BoardSplash();
   private readonly rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
-  private readonly births = new Float32Array(SPLASH.most * SPLASH_BIRTH_STRIDE);
+  private readonly births = new Float32Array(SPLASH_BORN * SPLASH_BIRTH_STRIDE);
 
   constructor(private readonly surfaceAt: (x: number, z: number) => number) {}
 
@@ -48,7 +50,7 @@ export class SplashFlight {
       const b = births.subarray(n * SPLASH_BIRTH_STRIDE, (n + 1) * SPLASH_BIRTH_STRIDE);
       if (Math.floor(b[7] + 1e-3) >= SPLASH_KIND.lies) continue;
       const piece = { born: t, end: t + b[8], x: b[0], y: b[1], z: b[2], vx: b[4], vy: b[5], vz: b[6], tau: splashDrag(b[11]), r: b[3] };
-      this.pieces.push(piece); this.live.push(piece);
+      (b[11] >= SPLASH_FOOT ? this.feet : this.pieces).push(piece); this.live.push(piece);
     }
     this.live = this.live.filter((p) => {
       if (t >= p.end) return false;

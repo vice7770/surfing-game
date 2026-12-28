@@ -4,7 +4,7 @@ import { RIDER_PHASES, SURF_ZONE_STEP } from '../wave/SurfZoneRunner';
 import { AttachedRider } from '../physics/AttachedRider';
 import { BoardBody } from '../physics/BoardBody';
 import { PlaneWater } from '../physics/PlaneWater';
-import { BOARD_SHEET_STRIDE, createBoardSpraySheet, unpackBoardSheets } from '../physics/boardSpray';
+import { BOARD_SHEET_STRIDE, SHEET_AT, createBoardSpraySheet, unpackBoardSheets } from '../physics/boardSpray';
 import { POSE_BYTES, createPose, encodeBundle, encodePose } from './poseCodec';
 import { RemoteSurfers, createRemoteState } from './RemoteSurfers';
 import { RemoteSpray } from './remoteSpray';
@@ -151,7 +151,9 @@ describe('other players\' spray from their poses (board-spray)', () => {
 
   it('throws as before snap-fan with `snapFan: \'old\'`, bit for bit; spinning, the tail\'s faster jet', () => {
     // The same circling board on the code before snap-fan (main 0b515dff).
-    expect(hashOf(circling(new RemoteSpray({ snapFan: 'old' }), 7, 4))).toBe(BEFORE_SNAP_FAN);
+    // The fields of then; those that came with the root on the waterline (order 34) are nought here.
+    const then = circling(new RemoteSpray({ snapFan: 'old' }), 7, 4).map((packed) => packed.filter((value, k) => { const old = k % BOARD_SHEET_STRIDE < SHEET_AT.rise; if (!old) expect(value).toBe(0); return old; }));
+    expect(hashOf(then)).toBe(BEFORE_SNAP_FAN);
     // Spinning at 4 rad/s, the tail sweeps out under the high rail: its aft jet rises faster than without the spin.
     const spin = circling(new RemoteSpray(), 7, 4).map((packed) => unpackBoardSheets(packed));
     const old = circling(new RemoteSpray({ snapFan: 'old' }), 7, 4).map((packed) => unpackBoardSheets(packed));

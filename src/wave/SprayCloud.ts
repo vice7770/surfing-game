@@ -135,6 +135,11 @@ export interface BoardSpraySheet {
   foreVY: number;
   foreVZ: number;
   fluxMean: number;
+  /**
+   * Of what a pressed bottom throws (`fan` 1; nought else): how much its root rises over a metre of its own length, for it lies on the water however steep that is; the water's own velocity there
+   * (world, m/s), which the slowest of it keeps; and the slow water at its foot, kg/s beside `flux` (`THROWN.foot`).
+   */
+  rise: number; waterX: number; waterY: number; waterZ: number; foot: number;
 }
 
 /** What the spray needs from a surf zone: its grid and water, bore foam, the latest lip impacts and paddle strokes, and the wind. */

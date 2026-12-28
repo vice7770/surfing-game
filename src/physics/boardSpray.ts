@@ -34,6 +34,7 @@ const SHEET_FIELDS = [
   'x', 'y', 'z', 'alongX', 'alongZ', 'length', 'vx', 'vy', 'vz', 'flux', 'spread', 'fall', 'mist', 'boardX', 'boardY', 'boardZ',
   'thickness', 'fan', 'breakup', 'onset', 'side', 'source', 'tearX', 'tearY', 'tearZ', 'tearAlongX', 'tearAlongZ', 'tearLength',
   'tearVX', 'tearVY', 'tearVZ', 'aftVX', 'aftVY', 'aftVZ', 'foreVX', 'foreVY', 'foreVZ', 'fluxMean',
+  'rise', 'waterX', 'waterY', 'waterZ', 'foot',
 ] as const satisfies readonly (keyof BoardSpraySheet)[];
 /** Floats per packed sheet (`packBoardSheets`): `SHEET_FIELDS`. */
 export const BOARD_SHEET_STRIDE = SHEET_FIELDS.length;
@@ -106,6 +107,7 @@ export function createBoardSpraySheet(): BoardSpraySheet {
     boardX: 0, boardY: 0, boardZ: 0, thickness: 0, fan: 0, breakup: 0, onset: 0, side: 1, source: 0,
     tearX: 0, tearY: 0, tearZ: 0, tearAlongX: 0, tearAlongZ: 1, tearLength: 0, tearVX: 0, tearVY: 0, tearVZ: 0,
     aftVX: 0, aftVY: 0, aftVZ: 0, foreVX: 0, foreVY: 0, foreVZ: 0, fluxMean: 0.5,
+    rise: 0, waterX: 0, waterY: 0, waterZ: 0, foot: 0,
   };
 }
 
@@ -205,37 +207,25 @@ export interface HullSprayState {
 }
 
 /**
- * **What a bottom pressed into the water throws** (snap-splash, 28 December 2026; `?snapSplash=on`). The jet and the blister above are a planing hull's: its path runs along the surface.
- * In the turn at the top the board is also pressed into the wall, and then its waterline runs out over the bottom faster than the board travels.
+ * **What a turning board throws** (`?snapSplash=on`; order 33, 28 December 2026: set to the clips, for the owner said the splash "barely carries any" water). The jet and the blister above are a
+ * planing hull's. In a turn at the top the tail is swept round and pressed into the wall, and in the clips a closed fan stands over it, 2.2 m high and 2.8 m long (docs/research/timing/README.md).
  *
- * Where still water and bottom cross (the root), a flat plate at the angle beta to the surface that goes into the water at V square to itself moves its waterline at W = V / sin(beta) along
- * the surface, whatever it does along itself. Seen from there the water comes in along the surface at W and leaves along the bottom at W: over the still water 2 W cos(beta / 2), half of
- * beta off the surface, the way the bottom rises. The jet takes work with it, and that work is the push's own: mass a second = 2 N V / speed^2. For a path along the surface that is the
- * planing plate's N tan(tau / 2) / U at 2 U cos(tau / 2) (Wagner 1932; Pierson & Leshnover 1948).
+ * Each wet spot of the bottom that is pushed into the water throws the water its push can carry: it leaves `pace` times as fast as the spot goes through the water (the clips' 5.4 m/s, 2.3 to
+ * 6.7, at the 5 m/s a tail is swept with), toward where the bottom pushes it, and the higher the more squarely the bottom meets the water: so many degrees over the horizon a degree (`rises`),
+ * between the clips' 50 and 75. It can't go into the water it comes from: it leaves at least `off` degrees over the surface, so on a wall it goes up over the crest.
  *
- * How much of the push works for the root, and how far the water has risen before it (`k`, the root's speed over W), depends on whether the wetted part grows (`growing`). And a board is narrow:
- * water under a pressed plate goes out over the edge that is nearest. So each spot of the wetted bottom gives its own push's work to the root line, to a rail or to the tail (`throwPressed`).
- * With one long root that gives the plate's own shares. Under a rail that lies under the water the layer over it has to be thrown too: the same momentum, more water, slower.
+ * Three bounds hold always: it carries no more momentum than the push that throws it, no more energy than that push's own work (N times the speed into the water), and it is no more water than the
+ * spot pushes aside. It grows with both: with
+ * how squarely the bottom meets the water (`meets`, degrees; a board that rides straight is under them), with its tilt to the surface (`FLAT` to `JET`) and with how fast the board is swept
+ * round (`sweeps`, degrees a second; with the nose going up and down as well `nods`, for a board that rides straight bobs at 30 and more). It knows no trick and no moment.
+ * Only a real push throws a wall: under the first of `real`, kg/s, the water stays today's drops, from the second on all of it is thrown.
  *
- * No number here is fitted. What it leaves out: gravity while the water runs up the bottom, and the wake that a narrow plate leaves at a high speed along the surface.
+ * **It comes out of the wave** (order 34; the owner: "the spray a mass of water comes from the wave that is being displaced by the sharp and fast movement of the board in the water"). It leaves along the
+ * line on the water over its pressed edge, from the first wet station of it to the last (`waterline`), however few of them throw. And water pulled out of a surface stretches: beside what flies there is
+ * slower water down to none, up to `foot` times as much, so that the sheet hangs together from the wave to its rim. Three bounds hold with it too: what flies has 0.78 of the speed on average and the slow water 0.2
+ * (`SPLASH.fan`), so together they carry no more than the push and its work, and they are never more water than the patch pushes aside.
  */
-/**
- * A plate whose wetted part grows, by `reach`: the speed of its back edge along the surface over the root's (1: the steady planing plate; 0: pressed straight in). Solved for a flat plate at a
- * small angle, without gravity, its back edge leaving its own wake (docs/research/board-splash-2026-12-23/growing-plate.mjs); by hand 4/3 and 1/2 at 0, 1 and 1 at 1.
- */
-const GROWING = { reach: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.97, 1], k: [4 / 3, 1.323, 1.306, 1.268, 1.2, 1.123, 1.056, 1], front: [0.5, 0.518, 0.549, 0.617, 0.725, 0.84, 0.932, 1] } as const;
-/** Its root's speed over the still waterline's, less at a steep `beta`, rad, as Zhao & Faltinsen's wedges have it; and the share of the push's work that goes to the root, the rest to the back edge. */
-export function growing(reach: number, beta: number, out: { k: number; front: number } = { k: 1, front: 1 }): { k: number; front: number } {
-  out.k = 1 + ((interpolate(GROWING.reach, GROWING.k, reach) - 1) * (pileUp(beta) - 1)) / (PILE_UP.k[0] - 1);
-  out.front = interpolate(GROWING.reach, GROWING.front, reach);
-  return out;
-}
-/** The sheet of a push of `newtons` that works at `into` m/s, square to a bottom at `beta`, rad, to the surface: kg/s, and its speed over the still water, m/s (half of `beta` off the surface). */
-export function pressedSheet(newtons: number, into: number, beta: number, k: number, out: { flux: number; speed: number } = { flux: 0, speed: 0 }): { flux: number; speed: number } {
-  out.speed = (2 * k * into * Math.cos(beta / 2)) / Math.sin(beta);
-  out.flux = (2 * newtons * into) / (out.speed * out.speed);
-  return out;
-}
+export const THROWN = { pace: 1, rises: 3, between: [50, 75], off: 15, meets: [12, 20], sweeps: [20, 60], meetsRound: [8, 16], nods: [30, 100], real: [18, 28], aft: 3, foot: 1 } as const;
 
 /** A `HullSprayState` to fill: its arrays made for `stations` × `lanes` patches. */
 export interface HullSprayBuffers extends HullSprayState {
@@ -319,11 +309,8 @@ interface SideSum {
   aa: number; avx: number; avy: number; avz: number;
 }
 const sums: [SideSum, SideSum] = [createSum(), createSum()];
-/** The same for a bottom pressed into the water: what its root throws, and what goes over a leading rail under water. Sheets of their own. Empty without `HullSprayState.broad`. */
+/** The same for what a swept and pressed bottom throws (`throwPressed`): off the tail's stations, and off the rest. Sheets of their own. Empty without `HullSprayState.broad`. */
 const rails: [SideSum, SideSum] = [createSum(), createSum()];
-/** The root line's direction (world), and the sides the two leave over. */
-const rootLine = [1, 0, 0];
-const railSides: [number, number] = [-1, 1];
 const everySum = [...sums, ...rails] as const;
 function createSum(): SideSum {
   return {
@@ -336,6 +323,10 @@ function clear(sum: SideSum): void {
   sum.bx = 0; sum.by = 0; sum.bz = 0; sum.wx = 0; sum.wy = 0; sum.wz = 0; sum.jet = 0; sum.run = 0;
   sum.first = Infinity; sum.last = -Infinity; sum.along = 0;
   sum.aa = 0; sum.avx = 0; sum.avy = 0; sum.avz = 0;
+}
+/** Only the share `k` of a sum's water. */
+function scale(sum: SideSum, k: number): void {
+  for (const name of ['flux', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'fall', 'mist', 'bx', 'by', 'bz', 'wx', 'wy', 'wz', 'jet', 'run', 'along', 'aa', 'avx', 'avy', 'avz'] as const) sum[name] *= k;
 }
 const drops = { fall: 0, mist: 0 };
 /**
@@ -416,127 +407,94 @@ function alongSurface(hull: HullSprayState, i: number): number {
 }
 /** What today's jet has of each station's push in this step (`hullSpraySheets`). */
 const jetOf: number[] = [];
-/** Each patch is read in so many spots each way: whether a spot is wet, and which edge is its nearest. */
-const SPOTS = 3;
-/** What each station gives the leading rail: of the push's work, W, and of the push, N. And half its width, m. */
-const railWork: number[] = [];
-const railPush: number[] = [];
-const halfOf: number[] = [];
-/**
- * What `throwPressed` reads of each patch, kept from step to step so that a step makes nothing new: its speed into the water square to the bottom (0: it gives nothing), its share of the push,
- * the bottom's angle to the surface there (its cosine and sine), and how much a metre across and along the board rises square to the surface.
- */
+/** What `throwPressed` reads of each patch, kept from step to step so that a step makes nothing new: its speed into the water square to the bottom (0: it throws nothing), and its share of the push. */
 const patchInto: number[] = [];
 const patchShare: number[] = [];
-const patchCos: number[] = [];
-const patchSin: number[] = [];
-const patchRiseX: number[] = [];
-const patchRiseZ: number[] = [];
 const LEVEL = [0, 1, 0] as const;
-const grown = { k: 1, front: 1 };
-const sheetOf = { flux: 0, speed: 0 };
+/** The pressed edge's line on the water, station by station: how hard it presses there (0: it doesn't), and the place on the surface over its edge (x, y, z). */
+const waterline: Float64Array[] = [];
+/** How much of the slow water a patch throws, kg/s, over what it throws fast: summed for the two sheets. */
+const slow = [0, 0];
 
-/** The lane of station `i` whose middle is nearest to `x`, as a patch. */
-function laneAt(hull: HullSprayState, i: number, x: number): number {
-  const { lanes, across } = hull;
-  let best = i * lanes;
-  for (let j = 1; j < lanes; j += 1) if (Math.abs(across[i * lanes + j] - x) < Math.abs(across[best] - x)) best = i * lanes + j;
-  return best;
-}
-/** The hull's own speed at (x, z) of its bottom (world axis `m`): it is rigid, so three patches tell it. */
-function movesAt(hull: HullSprayState, x: number, z: number, m: number): number {
-  const { stations, lanes, across, along, hull: velocity } = hull, far = (stations - 1) * lanes, wide = across[lanes - 1] - across[0] || 1, long = along[far] - along[0] || 1;
-  return velocity[m] + ((velocity[(lanes - 1) * 3 + m] - velocity[m]) * (x - across[0])) / wide + ((velocity[far * 3 + m] - velocity[m]) * (z - along[0])) / long;
-}
-
-/**
- * What the pressed bottom throws (`pressedSheet`), into `rails`: every wet spot's share of the push (as the hull's patches make it: speed into the water times speed) goes with its work to the
- * edge it is nearest to. To the root line, where the waterline crosses the bottom: thrown there. To a rail or the tail: into the water beside and behind; of it only what goes over the leading
- * rail, and lifts the layer over it, is thrown. Bottoms under `FLAT` stay the blister's, over `JET` they are all this. Returns the share of the push whose water is thrown here.
- */
+/** What the swept and pressed bottom throws (`THROWN`), into `rails`: the first `aft` stations' into the one, for the tail lies much deeper than the rest on a steep board, all others' into the other. Returns the share of the push that throws. */
 function throwPressed(hull: HullSprayState): number {
   const { stations, lanes, stationLength, width, across, along, point, depth, water, hull: velocity, sea, axisX: X, axisY: Y, axisZ: Z } = hull;
-  const { normal, deep } = hull, under = normal ?? LEVEL, step = normal ? 3 : 0, count = stations * lanes;
+  const { normal, deep } = hull, under = normal ?? LEVEL, step = normal ? 3 : 0, count = stations * lanes, far = (count - lanes) * 3, long = along[count - lanes] - along[0] || 1;
   const newtons = hull.broad!.x * Y[0] + hull.broad!.y * Y[1] + hull.broad!.z * Y[2];
-  if (!(newtons > 0)) return 0;
-  const ends = stationLength / 2, tail = along[0] - ends, nose = along[(stations - 1) * lanes] + ends;
-  for (let i = 0; i < stations; i += 1) {
-    let beam = 0;
-    for (let j = 0; j < lanes; j += 1) beam += width[i * lanes + j];
-    halfOf[i] = beam / 2; railWork[i] = 0; railPush[i] = 0;
-  }
-  let all = 0, mx = 0, my = 0, mz = 0, drift = 0;
+  const turns = (A: ArrayLike<number>) => ((velocity[far] - velocity[0]) * A[0] + (velocity[far + 1] - velocity[1]) * A[1] + (velocity[far + 2] - velocity[2]) * A[2]) / long;
+  const turn = turns(X), round = smoothstep(THROWN.sweeps[0] * DEGREE, THROWN.sweeps[1] * DEGREE, Math.abs(turn)), nods = smoothstep(THROWN.nods[0] * DEGREE, THROWN.nods[1] * DEGREE, Math.hypot(turn, turns(Y)));
+  if (!(newtons > 0) || !(round > 0 || nods > 0)) return 0;
+  let all = 0;
   for (let p = 0; p < count; p += 1) {
     patchInto[p] = 0;
     if (!(depth[p] > 0) || !(sea[p] > 0)) continue;
-    const ux = velocity[p * 3] - water[p * 3], uy = velocity[p * 3 + 1] - water[p * 3 + 1], uz = velocity[p * 3 + 2] - water[p * 3 + 2], v = -(ux * Y[0] + uy * Y[1] + uz * Y[2]);
-    if (!(v > 0)) continue;
-    const nx = under[p * step], ny = under[p * step + 1], nz = under[p * step + 2], cos = Y[0] * nx + Y[1] * ny + Y[2] * nz, share = width[p] * v * Math.hypot(ux, uy, uz);
-    patchInto[p] = v; patchShare[p] = share; patchCos[p] = cos; patchSin[p] = Math.sqrt(Math.max(0, 1 - cos * cos));
-    patchRiseX[p] = nx * X[0] + ny * X[1] + nz * X[2]; patchRiseZ[p] = nx * Z[0] + ny * Z[1] + nz * Z[2];
-    const middle = deep ? deep[p] : depth[p], side = ux * X[0] + uy * X[1] + uz * X[2];
-    for (let a = 0; a < SPOTS; a += 1) for (let b = 0; b < SPOTS; b += 1) {
-      const dx = ((a + 0.5) / SPOTS - 0.5) * width[p], dz = ((b + 0.5) / SPOTS - 0.5) * stationLength;
-      if (!(middle - dx * patchRiseX[p] - dz * patchRiseZ[p] > 0)) continue;
-      all += share; mx += share * nx; my += share * ny; mz += share * nz; drift += share * side;
-    }
+    const ux = velocity[p * 3] - water[p * 3], uy = velocity[p * 3 + 1] - water[p * 3 + 1], uz = velocity[p * 3 + 2] - water[p * 3 + 2], into = -(ux * Y[0] + uy * Y[1] + uz * Y[2]);
+    if (!(into > 0)) continue;
+    // The hull's patches make the push so: speed into the water times speed.
+    patchInto[p] = into; patchShare[p] = width[p] * into * Math.hypot(ux, uy, uz); all += patchShare[p];
   }
-  if (!(all > 0)) return 0;
-  // The root line lies in the surface and in the bottom.
-  const ex = my * Y[2] - mz * Y[1], ey = mz * Y[0] - mx * Y[2], ez = mx * Y[1] - my * Y[0], line = Math.hypot(ex, ey, ez);
-  if (!(line > 1e-9 * Math.hypot(mx, my, mz))) return 0;
-  rootLine[0] = ex / line; rootLine[1] = ey / line; rootLine[2] = ez / line;
-  const lineX = rootLine[0] * X[0] + rootLine[1] * X[1] + rootLine[2] * X[2], lineZ = rootLine[0] * Z[0] + rootLine[1] * Z[1] + rootLine[2] * Z[2];
-  // The rail the hull goes toward.
-  const lead = drift >= 0 ? 1 : -1;
-  let taken = 0, over = 0;
+  let taken = 0, toward = 0;
+  slow[0] = 0; slow[1] = 0;
+  for (let i = 0; i < stations; i += 1) (waterline[i] ??= new Float64Array(4)).fill(0);
   for (let p = 0; p < count; p += 1) {
     if (!(patchInto[p] > 0)) continue;
-    const cos = patchCos[p], sin = patchSin[p], beta = Math.atan2(sin, cos), station = Math.floor(p / lanes);
-    const mine = (smoothstep(FLAT, JET, beta) * (1 - jetOf[station]) * (newtons * patchShare[p])) / all;
-    if (!(mine > 0) || !(cos > 0)) continue;
-    // The way up in the bottom (t), and along the surface under it (s).
-    const nx = under[p * step], ny = under[p * step + 1], nz = under[p * step + 2], t0 = (nx - cos * Y[0]) / sin, t1 = (ny - cos * Y[1]) / sin, t2 = (nz - cos * Y[2]) / sin;
-    const s0 = (cos * nx - Y[0]) / sin, s1 = (cos * ny - Y[1]) / sin, s2 = (cos * nz - Y[2]) / sin;
-    const tx = t0 * X[0] + t1 * X[1] + t2 * X[2], tz = t0 * Z[0] + t1 * Z[1] + t2 * Z[2], work = mine * patchInto[p], middle = deep ? deep[p] : depth[p];
-    for (let a = 0; a < SPOTS; a += 1) for (let b = 0; b < SPOTS; b += 1) {
-      const dx = ((a + 0.5) / SPOTS - 0.5) * width[p], dz = ((b + 0.5) / SPOTS - 0.5) * stationLength, down = middle - dx * patchRiseX[p] - dz * patchRiseZ[p];
-      if (!(down > 0)) continue;
-      const x = across[p] + dx, z = along[p] + dz, way = down / sin, rx = x + tx * way, rz = z + tz * way, beside = halfOf[station] - Math.abs(x);
-      const there = Math.min(stations - 1, Math.max(0, Math.round((rz - along[0]) / stationLength)));
-      if (way <= beside && rz < nose && rz > tail && Math.abs(rx) < halfOf[there]) {
-        const at = laneAt(hull, there, rx), g0 = movesAt(hull, rx, rz, 0) - water[at * 3], g1 = movesAt(hull, rx, rz, 1) - water[at * 3 + 1], g2 = movesAt(hull, rx, rz, 2) - water[at * 3 + 2], v = -(g0 * Y[0] + g1 * Y[1] + g2 * Y[2]);
-        if (!(v > 0)) continue;
-        growing(((g0 * s0 + g1 * s1 + g2 * s2) * sin) / v, beta, grown);
-        if (way * (1 - grown.front) > grown.front * (z - tail)) continue;
-        // On a turning board, or where the water under it goes along with it, the root may stand nearly still while the spot is pushed in. Seen from the root the water comes at k W, so no pressure
-        // there is higher than half rho (k W)^2: more of the push than that does not work for it. And its water has no more momentum than its own push gives.
-        pressedSheet(1, v, beta, grown.k, sheetOf);
-        const { flux, speed } = sheetOf, most = 0.5 * WATER_DENSITY * ((grown.k * v) / sin) ** 2 * ((width[p] * stationLength) / (SPOTS * SPOTS)), fit = Math.min(1, most / mine), kg = Math.min((flux * work) / v, mine / speed) * fit, each = (KAPPA * speed) / Math.sqrt(2 + 2 * cos), qx = rx - across[at], qz = rz - along[at];
-        taken += mine * fit; over += kg * (tx >= 0 ? 1 : -1);
-        rails[0].jet += kg; rails[0].run += kg * Math.max(0, halfOf[there] - Math.abs(rx));
-        add(rails[0], hull, at, kg, point[at * 3] + X[0] * qx + Z[0] * qz + LIFT_OFF * under[at * step], point[at * 3 + 1] + X[1] * qx + Z[1] * qz + LIFT_OFF * under[at * step + 1],
-          point[at * 3 + 2] + X[2] * qx + Z[2] * qz + LIFT_OFF * under[at * step + 2], rx * lineX + rz * lineZ, water[at * 3] + each * (t0 + s0), water[at * 3 + 1] + each * (t1 + s1), water[at * 3 + 2] + each * (t2 + s2));
-      } else if (x * lead > 0 && beside <= Math.min(way, z - tail, nose - z)) { railWork[station] += work; railPush[station] += mine; }
-    }
+    const nx = under[p * step], ny = under[p * step + 1], nz = under[p * step + 2], cos = Math.min(1, Y[0] * nx + Y[1] * ny + Y[2] * nz), beta = Math.acos(cos), station = Math.floor(p / lanes);
+    if (!(cos > 0) || !(beta > FLAT)) continue;
+    const into = patchInto[p], fast = patchShare[p] / (width[p] * into), meets = Math.asin(Math.min(1, into / fast)) / DEGREE;
+    const mine = (Math.max(round * smoothstep(THROWN.meetsRound[0], THROWN.meetsRound[1], meets), nods * smoothstep(THROWN.meets[0], THROWN.meets[1], meets)) * smoothstep(FLAT, JET, beta) * (1 - jetOf[station]) * newtons * patchShare[p]) / all;
+    // Along the surface, where the bottom pushes the water: how steep the surface is that way, and so how high the water leaves.
+    const px = cos * nx - Y[0], py = cos * ny - Y[1], pz = cos * nz - Y[2], level = Math.hypot(px, pz) || 1e-9;
+    // It leaves where the bottom comes out of the water that way, or at the board's edge before.
+    const tx = px * X[0] + py * X[1] + pz * X[2], tz = px * Z[0] + py * Z[1] + pz * Z[2], l = Math.hypot(tx, tz) || 1, down = deep ? deep[p] : depth[p];
+    let half = 0; for (let j = 0; j < lanes; j += 1) half += width[station * lanes + j] / 2;
+    const climbs = (tx * (nx * X[0] + ny * X[1] + nz * X[2]) + tz * (nx * Z[0] + ny * Z[1] + nz * Z[2])) / l, reach = (to: number, from: number, way: number) => (Math.abs(way) > 1e-6 ? (to - from) / way : Infinity);
+    const go = Math.max(0, Math.min(climbs > 1e-4 ? down / climbs : Infinity, reach(Math.sign(tx) * half, across[p], tx / l), reach(tz > 0 ? along[count - 1] + stationLength / 2 : along[0] - stationLength / 2, along[p], tz / l)));
+    const dx = (tx / l) * go, dz = (tz / l) * go, still = Math.max(0, down - go * climbs), out3 = (m: number, over: number) => point[p * 3 + m] + X[m] * dx + Z[m] * dz + over * under[p * step + m];
+    // The edge's line has it whether it throws or not: the whole wetted length of the pressed edge.
+    waterline[station][0] += patchShare[p]; toward += (patchShare[p] * tx) / l;
+    if (!(mine > 0) || !Number.isFinite(go)) continue;
+    const rises = Math.max(Math.min(THROWN.between[1], Math.max(THROWN.between[0], THROWN.rises * meets)) * DEGREE, Math.atan2(py, level) + THROWN.off * DEGREE);
+    const speed = THROWN.pace * fast, out = (speed * Math.cos(rises)) / level, kg = Math.min(mine / speed, (2 * mine * into) / (speed * speed), WATER_DENSITY * width[p] * stationLength * into);
+    const part = station < THROWN.aft ? 0 : 1, sum = rails[part];
+    // Beside it the slow water: as much, but with it no more than the patch pushes aside.
+    taken += mine; sum.jet += kg; slow[part] += Math.min(THROWN.foot * kg, WATER_DENSITY * width[p] * stationLength * into - kg);
+    add(sum, hull, p, kg, out3(0, still + LIFT_OFF), out3(1, still + LIFT_OFF), out3(2, still + LIFT_OFF), along[p] + dz,
+      water[p * 3] + out * px, water[p * 3 + 1] + speed * Math.sin(rises), water[p * 3 + 2] + out * pz);
   }
-  // Over the leading rail, which lies under water: seen from the hull the water leaves square to the rail, along the bottom, as fast as it comes; it takes the layer over the rail with it.
+  // That edge is the rail toward which the bottom pushes the water. (Where the water leaves the bottom itself, the places of a deep tail lie close together: a root of a hand's width.)
   for (let i = 0; i < stations; i += 1) {
-    if (!(railWork[i] > 0)) continue;
-    const at = i * lanes + (lead > 0 ? lanes - 1 : 0), ux = velocity[at * 3] - water[at * 3], uy = velocity[at * 3 + 1] - water[at * 3 + 1], uz = velocity[at * 3 + 2] - water[at * 3 + 2];
-    const v = -(ux * Y[0] + uy * Y[1] + uz * Y[2]), side = (ux * X[0] + uy * X[1] + uz * X[2]) * lead, c = Math.hypot(v, side);
-    if (!(v > 0) || !(side > 0)) continue;
-    const nx = under[at * step], ny = under[at * step + 1], nz = under[at * step + 2], edge = lead * halfOf[i] - across[at], down = Math.max(0, (deep ? deep[at] : depth[at]) - edge * (nx * X[0] + ny * X[1] + nz * X[2]));
-    const own = railWork[i] / (c * c * (1 + side / c)), more = 1 + (down * WATER_DENSITY * stationLength * c) / own;
-    const g0 = (KAPPA * (-v * Y[0] + (side + c) * lead * X[0])) / more, g1 = (KAPPA * (-v * Y[1] + (side + c) * lead * X[1])) / more, g2 = (KAPPA * (-v * Y[2] + (side + c) * lead * X[2])) / more, rises = g0 * nx + g1 * ny + g2 * nz;
-    const clears = rises > 0 ? 1 - (2 * GRAVITY * down) / (rises * rises) : 0, kg = own * more * Math.max(0, clears);
-    if (!(kg > 0)) continue;
-    taken += railPush[i] * clears; rails[1].jet += kg;
-    add(rails[1], hull, at, kg, point[at * 3] + X[0] * edge + LIFT_OFF * nx, point[at * 3 + 1] + X[1] * edge + down + LIFT_OFF, point[at * 3 + 2] + X[2] * edge + LIFT_OFF * nz, along[at],
-      water[at * 3] + g0, water[at * 3 + 1] + g1, water[at * 3 + 2] + g2);
+    const line = waterline[i]; if (!(line[0] > 0)) continue;
+    let p = toward < 0 ? i * lanes : (i + 1) * lanes - 1; const inward = toward < 0 ? 1 : -1;
+    while (!(depth[p] > 0) || !(sea[p] > 0)) p += inward;
+    for (let m = 0; m < 3; m += 1) line[m + 1] = point[p * 3 + m] - (inward * X[m] * width[p]) / 2 + (deep ? deep[p] : depth[p]) * under[p * step + m];
   }
-  railSides[0] = over >= 0 ? 1 : -1; railSides[1] = lead;
-  return Math.min(1, taken / newtons);
+  const kilos = rails[0].jet + rails[1].jet, real = smoothstep(THROWN.real[0], THROWN.real[1], kilos);
+  for (let part = 0; part < 2; part += 1) { if (real > 0) scale(rails[part], real); else clear(rails[part]); slow[part] *= real; }
+  return Math.min(1, (real * taken) / newtons);
+}
+
+/** A pressed bottom's sheet, laid on the waterline of its edge (`waterline`): the tail's from the first wet station, the other's to the last, and either the whole of it where the other throws nothing. */
+function layRoot(sheet: BoardSpraySheet, hull: HullSprayState, part: number, mean: number, foot: number, sum: SideSum): void {
+  const { stations, lanes, along } = hull, wet = (i: number) => waterline[i][0] > 0;
+  let first = 0, last = stations - 1;
+  while (first < last && !wet(first)) first += 1;
+  while (last > first && !wet(last)) last -= 1;
+  if (rails[1 - part].flux > 0) {
+    // The two meet where the tail's stations end.
+    if (part === 0) { last = Math.min(last, THROWN.aft); while (last > first && !wet(last)) last -= 1; }
+    else { first = Math.max(first, THROWN.aft); while (first < last && !wet(first)) first += 1; }
+  }
+  const a = waterline[first], b = waterline[last], from = along[first * lanes], to = along[last * lanes];
+  sheet.waterX = sum.wx / sum.flux; sheet.waterY = sum.wy / sum.flux; sheet.waterZ = sum.wz / sum.flux; sheet.foot = foot;
+  sheet.rise = 0;
+  if (!(a[0] > 0) || !(b[0] > 0) || last === first) return;
+  const dx = b[1] - a[1], dy = b[2] - a[2], dz = b[3] - a[3], length = Math.hypot(dx, dy, dz);
+  if (!(length > 0.5 * hull.stationLength)) return;
+  // The line's points are the stations' middles; at its own ends the edge goes on for half a station.
+  const half = hull.stationLength / 2, before = part === 0 || !(rails[0].flux > 0) ? half : 0, behind = part === 1 || !(rails[1].flux > 0) ? half : 0;
+  sheet.x = a[1] - (dx / length) * before; sheet.y = a[2] - (dy / length) * before; sheet.z = a[3] - (dz / length) * before; sheet.length = length + before + behind;
+  sheet.alongX = dx / length; sheet.alongZ = dz / length; sheet.rise = dy / length;
+  sheet.fluxMean = Math.min(0.8, Math.max(0.2, (mean - from) / (to - from)));
 }
 
 /**
@@ -671,17 +629,15 @@ export function hullSpraySheets(hull: HullSprayState, out: BoardSpraySheet[]): n
     const sheet = out[count];
     count += 1;
     const span = Math.max(stationLength, sum.last - sum.first);
-    // The root of a pressed bottom lies where it lies, across the board as well; every other sheet leaves along it.
-    const root = sum === rails[0], axis = root ? rootLine : axisZ;
-    sheet.alongX = root ? rootLine[0] : axisZ[0] / horizontal;
-    sheet.alongZ = root ? rootLine[2] : axisZ[2] / horizontal;
+    sheet.alongX = axisZ[0] / horizontal;
+    sheet.alongZ = axisZ[2] / horizontal;
     // From its aftmost exit to its foremost (spray-sheet: not centred on its water's mean, which a heavy tail and a
     // light nose put past the tail), about a station either side of a lone one.
     const mean = sum.along / sum.flux;
     const back = span > stationLength ? mean - sum.first : stationLength * 0.5;
-    sheet.x = sum.x / sum.flux - axis[0] * back;
+    sheet.x = sum.x / sum.flux - axisZ[0] * back;
     sheet.y = sum.y / sum.flux;
-    sheet.z = sum.z / sum.flux - axis[2] * back;
+    sheet.z = sum.z / sum.flux - axisZ[2] * back;
     sheet.length = span;
     sheet.vx = sum.vx / sum.flux;
     sheet.vy = sum.vy / sum.flux;
@@ -693,7 +649,7 @@ export function hullSpraySheets(hull: HullSprayState, out: BoardSpraySheet[]): n
     sheet.boardX = sum.bx / sum.flux;
     sheet.boardY = sum.by / sum.flux;
     sheet.boardZ = sum.bz / sum.flux;
-    sheet.side = root ? railSides[0] : sum === rails[1] ? railSides[1] : sum === sums[0] ? -1 : 1;
+    sheet.side = sum === sums[0] ? -1 : sum === sums[1] ? 1 : (sheet.vx - sheet.boardX) * axisX[0] + (sheet.vy - sheet.boardY) * axisX[1] + (sheet.vz - sheet.boardZ) * axisX[2] >= 0 ? 1 : -1;
     // Its launch along the root (spray-rework): the water-weighted straight-line fit against the place along it, at
     // its two ends (the tail's stations, sweeping wider with the yaw, throw faster than the mean); a lone station's is
     // the mean.
@@ -708,6 +664,9 @@ export function hullSpraySheets(hull: HullSprayState, out: BoardSpraySheet[]): n
     sheet.aftVX = sheet.vx + sx * aft; sheet.aftVY = sheet.vy + sy * aft; sheet.aftVZ = sheet.vz + sz * aft;
     sheet.foreVX = sheet.vx + sx * fore; sheet.foreVY = sheet.vy + sy * fore; sheet.foreVZ = sheet.vz + sz * fore;
     sheet.fluxMean = fit ? Math.min(1, Math.max(0, (mean - sum.first) / (sum.last - sum.first))) : 0.5;
+    const part = rails.indexOf(sum);
+    if (part >= 0) layRoot(sheet, hull, part, mean, spare * slow[part], sum);
+    else { sheet.rise = 0; sheet.waterX = 0; sheet.waterY = 0; sheet.waterZ = 0; sheet.foot = 0; }
     // The sheet itself (spray-sheet): how thick it leaves the hull, and when it sheds its first drops and tears.
     const rx = sheet.vx - sheet.boardX;
     const ry = sheet.vy - sheet.boardY;
@@ -732,7 +691,8 @@ export function splashSheets(hull: HullSprayState, push: { x: number; y: number;
   hull.broad = push;
   const count = hullSpraySheets(hull, out);
   hull.broad = undefined;
-  return count;
+  // Without a real push it is today's water to the last drop.
+  return out.slice(0, count).some((sheet) => sheet.fan === 1) ? count : hullSpraySheets(hull, out);
 }
 
 /** `sheets` packed for a message (`BOARD_SHEET_STRIDE` floats each). */
