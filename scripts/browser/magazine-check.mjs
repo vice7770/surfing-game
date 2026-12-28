@@ -176,14 +176,14 @@ const checks = {
     await open(); await ready(); await filmRuns();
     const rests = `document.getElementById('app').classList.contains('is-resting')`, state = () => page.eval(`document.getElementById('app').dataset.blPage + ' ' + document.activeElement.textContent`), times = [];
     const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) });
-    await mouse('mouseMoved', 200, 270);
-    const wakers = { Enter: () => page.press('Enter', 700), Escape: () => page.press('Escape'), 'a click on a word': async () => { await mouse('mousePressed', 200, 270); await sleep(60); await mouse('mouseReleased', 200, 270); }, 'a pad button': () => pressPad(A, 500), 'the mouse': () => mouse('mouseMoved', 260, 300) };
+    // The first move only says where the mouse is: a page that turned under a mouse at rest counts as no move.
+    const wakers = { 'a mouse that had not moved yet': async () => { await mouse('mouseMoved', 1000, 300); await mouse('mouseMoved', 1010, 300); }, Enter: () => page.press('Enter', 700), Escape: () => page.press('Escape'), 'a click on a word': async () => { await mouse('mousePressed', 200, 270); await sleep(60); await mouse('mouseReleased', 200, 270); }, 'a pad button': () => pressPad(A, 500), 'the mouse': () => mouse('mouseMoved', 1000, 300) };
     for (const [name, wake] of Object.entries(wakers)) {
       const from = Date.now(), before = await state(); await page.waitFor(rests, 45000); times.push(Math.round((Date.now() - from) / 1000));
       if (times.length === 1) { await sleep(1200); await picture('rest'); const { width, height } = await page.eval(`document.getElementById('frame').getBoundingClientRect().toJSON()`); if (width !== 1440 || height !== 810) throw new Error(`the film is ${width}x${height}`); }
       await wake(); await sleep(300);
       if (await page.eval(rests)) throw new Error(`${name} does not bring the page back`);
-      if (name !== 'the mouse' && await state() !== before) throw new Error(`${name} did something else too: ${before}, then ${await state()}`);
+      if (await state() !== before) throw new Error(`${name} did something else too: ${before}, then ${await state()}`);
       await oneMark(name);
     }
     // Awake, the same key does its work again.
