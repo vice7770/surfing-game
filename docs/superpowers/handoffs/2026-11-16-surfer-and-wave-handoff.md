@@ -1581,6 +1581,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      version (`claude/next-splash` ab20c87aa). The films and pages of the wall made here could not show it: `steepFilm.ts` writes the lanes itself, and `?inpage` has one set only. **For the wall, look at the game with its worker.**
    - **The wall’s flicker is mended in the owner’s game since 21:14 UTC, 26 December** (4f996e0ca: `emptyLike` has room for the wall’s lanes, so every snapshot brings the wall). Read as played with it: Medium 2, High, as played: 92 and 91 % of the width, least 72 % (before least 85 %), 60.0
      pictures, sea 0.997 and 1.000; without a wall 100 %; Big 3 was not a valid reading, nobody stood on the wave
+   - **28 December, 11:14 UTC, seen once and not measured: the old lip on a wave without the steep wall** (a look at 892260b2b, Canyon, Medium waves on Medium graphics, sea 109.7 s, from the place where the surfer waits; not from the two repairs, they draw nothing). The falling lip is a pale plate with a hard lower edge and a dark three-cornered end. `SteepLip`
+     (`src/scene/steepLip.ts`, `LIP_GOES`) lets the sea’s own lip go only where the steep wall has a share of 0.02 to 0.10; a crest without a wall keeps it. In 60 s of Medium waves on High and Medium from the same place no such lip came into view. To do after the reset: count on the kept sea, Medium and Big, how many metres of that lip hang for how long; then let the live pieces
+     take its place there too, behind a switch. Pictures: in the notes folder of 28 December, `old-lip-without-the-wall-Medium.jpg`.
+
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T11:10:39+00:00',
+  updated: '2026-12-28T11:17:52+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -30,17 +30,20 @@ window.LINEUP = {
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
       now: 'Done at your order of 27 December. All 55 videos are read: 376 moves in order, 162 of them measured, with the seconds between their moments, the speed, the push of the feet and the water they throw. The private page “Every video, measured” has the statistics for each kind of move and every video with its own numbers and pictures over time, our test snaps and today’s game beside them. The turn at the top: from the bottom to the highest nose real surfers take 0.42 seconds, our test snaps 1.00. On the way up their feet push with 1.45 times their weight, ours with 1.20, so they rise at 3.0 metres a second and ours at 2.1. From the highest nose until the board points down it is 0.40 seconds against 0.32. The water goes at least 2.2 metres high, ours 0.7. What we lack is the way up and the water, not the turn.',
       next: 'How sure it is: one reader read each video by eye, good to about a tenth of a second, and in about six of ten turns the video’s clock only looks real. A new video you send goes through the same reading and joins the page.' },
-    { id: 'snap-splash', area: 'Movement', state: 'next', agents: 0,
+    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
       now: 'Started at your word on 28 December. The new rule is ready and checked, but not switched on: the water now leaves up and over the raised edge, as in your clips, and no longer into the wave. With it we see why our snap has no wall of water: the board presses too softly where it meets the water, about 1 metre a second. Your clips need about 2, with the outer edge of the board raised 30 to 40 degrees. The best of our nine test turns has that edge raised 12 to 22 degrees and throws 15.6 kilos, 1.2 metres high; your clips show 2.2 metres and more.',
-      next: 'The search for the snap now also looks for turns with the edge raised like that. When one lands, its splash is drawn, and you get a film, today beside new. Nothing of it is in your game before that.' },
+      next: 'First the new rule is checked on 50 ordinary rides: the splash of the hard turn, which has your yes, must stay as it is. The search for the snap now also looks for turns with the edge raised like that. When one lands, its splash is drawn, and you get a film, today beside new. Nothing of it is in your game before that.',
+      crew: [
+        { does: 'Checks the new rule on 50 ordinary rides', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Goes on at your yes of 27 December. The best turn so far turns as your clips do: the nose 59 degrees up at 0.62 of the wall, 0.35 seconds later 45 degrees down (0.40 in your clips). It doesn’t land yet. The Mac’s restart at 02:09 on 28 December wiped three hours of the search; it runs again since 10:38, has found that turn again, and saves every find outside this Mac once an hour. Since 11:00 it also looks for turns with the outer edge of the board raised, because those throw the wall of water.',
       next: 'The search looks for a ride that turns like that and lands. Then the whole ride in one go in the running game, from the usual start, and you get a film. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.',
       crew: [
-        { does: 'Finds out what more speed into the wave does to the snap', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Searches for the quick turn that also lands', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'mist', area: 'Waves', state: 'done', agents: 0,
@@ -64,7 +67,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
-      next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. The tube on the reef has a card of its own.' },
+      next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your videos: how much of them can we rebuild?',
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
