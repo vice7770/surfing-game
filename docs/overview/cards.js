@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T16:12:45+00:00',
+  updated: '2026-12-28T16:14:33+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,7 +21,7 @@ window.LINEUP = {
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
       now: 'First in line since 28 December, 16:06 UTC, at your word: "finish the spray work". The bare shape stands on a calm turn of ours: one closed white wall from the outside fin, curved behind the surfer, the oldest end down first, clean water in front of the board (picture in our chat, under your calm clip). Its speed is calculated from the board: the water leaves as fast as each wet spot of the board moves through the water, and the push on the board limits how much there is. The wall is still too low, 0.85 m against about 1.8 m in your clip, and it begins too late. Both are being changed now. The amount of water stays ("Yes, this much").',
-      next: 'The white itself: streaks, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the same time a second agent builds the wave’s own water, which swells beside the board and gives the wall its foot. Then both together, a film and the price, and the question whether it goes into your game.',
+      next: 'First a picture of the white look beside your calm clip, for you to judge; then you play it, with the new spray switched on. The white itself: streaks, with holes and drops only at the top. Then your second clip, the snap on the bigger wave: faster, longer, less dense. At the same time a second agent builds the wave’s own water, which swells beside the board and gives the wall its foot. At the end a film and the price, and the question whether it goes into your game.',
       crew: [
         { does: 'Builds the white wall: height, thickness, streaks, holes and drops', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the wave’s own water that swells beside the board', model: 'Opus 5.6', effort: 'xhigh' },
