@@ -1,5 +1,32 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 21:16 UTC: R's camera is mended (`claude/r-camera` ca132aaa7), for you to take in
+
+**What a player saw:** they fall at the Canyon, press R, and in the front view the surfer is gone for up to two seconds while the camera flies.
+
+**Why:** the leap back to the lineup was read as speed (300 to 3,200 m/s). With the sea at the pace of the pictures that speed carried the front view just there in one picture, a cut by accident. With the sea slower than the pictures the end of the leap counted as a blow and was eased for 1.5 s. So a slow computer has it worse, and the pool's training wave has it too.
+
+**The cure:** the physics already counts each time the surfer is put somewhere else (`resets`). The camera now reads that count with the pose it draws and stands at the surfer in that picture, as swung and raised as it was. It takes the place of the rule for a lesson's start (153e2b451), which compared places. Five files, no switch.
+
+Furthest from camera to surfer in the 2 s after R, metres; R pressed after 7 s of paddling / after a wipeout / after a ride, one try each:
+
+| View | Canyon, `main` | Canyon, now | Pool, training, `main` | now |
+|---|---|---|---|---|
+| Front | 11 / 52 / 11 | 11 / 11 / 11 | 11 / 55 / 11 | 11 / 11 / 11 |
+| Behind | 7 / 42 / 33 | 7 / 7 / 7 | 7 / 43 / 36 | 8 / 7 / 7 |
+| Side | 14 / 41 / 39 | 14 / 14 / 14 | 16 / 45 / 42 | 14 / 14 / 14 |
+| Front, the sea at a third of its pace | 47 / 55 / 11 | 11 / 11 / 11 | 117 / 54 / 11 | 11 / 11 / 11 |
+
+- **A normal ride keeps its camera to the digit:** three rides of 20 s with the game's own switches, seven cameras each: 21 of 21 paths have the checksum of `main`. The autopilot stood for only 1.6 to 3 s in each; the rest is paddling, getting up and lying in the water.
+- **Tests:** four new cases of R and one of the snapshot track fail on `main`'s code and hold now. `src/game`, `src/ui`, `src/net` and the camera: 1,197 of 1,198; the one that misses wants `docs/research/sizes`, which that copy of the repository doesn't have.
+- **Cured by the same line, but only read in the code, not played:** the rescue after being held down, a surfer who left the water's bounds, R in a room, Restart in a lesson.
+- It joins cleanly with `claude/next-spray` 5694e4308, with `claude/big-waves-main` c3849d1f1 and with `main`.
+- **It is the ride's camera, so it doesn't go onto `main` from here.** It wants nothing from the owner but a look when it is in: press R after a fall.
+
+**`main` is 33fc89ad8** since 21:06: only two pages of text (Codex's review of the last menu pages, a wish for the films' list).
+
+**Your spray's price on the M1 is being measured now** on 5694e4308: Medium at 30, Big waves, a surfer who is made to turn hard, five waves with and without `snapSplash=foam grooveFold=out grooveBank=on`.
+
 ## 28 December, 21:05 UTC: the quick stability report on both speed repairs: nothing changed, and what that doesn't prove
 
 Run here on `claude/big-waves-main` 0832b744d (today's c3849d1f1 without the lessons' camera), 26 rides each, two at once, 51 minutes a run:
