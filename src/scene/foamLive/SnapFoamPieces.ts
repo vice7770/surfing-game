@@ -30,16 +30,18 @@ export const SNAP_ROOM = { cells: 64, high: 24, across: 6, cell: 0.14, under: 0.
 const { cells: N, high: H, across: ACROSS, cell: CELL } = SNAP_ROOM, DOWN = H / ACROSS;
 /** What the wall has beside the wave's own look. */
 export const SNAP_LOOK_FOAM = {
-  /** It comes up to its size in so many s: at the board the wall is there at once. */
-  comes: 0.07,
+  /** It comes up to its size in so many s, from so much of it: at the board the wall is there at once, and as rough as farther up. */
+  comes: 0.05, first: 0.5,
+  /** So much loose foam is in a cubic metre at most, m³. */
+  full: 0.6,
   /** Before it tears it is smaller and smaller for so long, s. */
   tears: 0.12,
   /** The drops it tears into: the handful's radius at first, how much it opens a second, and at most, m; so many side by side, least and most; and so much longer than wide along their way. */
   drops: { from: 0.045, opens: 0.2, most: 0.14, times: [12, 20] as const, long: [1.8, 3.2] as const },
   /** It is drawn out along its way by up to so much, the wave's own number; one of the threads over the body by so much, and so many of those are strands. */
   long: PIECES_LOOK.long, threads: { long: [1.3, 3] as const, strands: 0.6 },
-  /** Half as thick as this are the thigh, the shin and the foot, m: what of the wall stands over them, no farther before them than so many m, gives way. */
-  legs: { thick: [0.095, 0.065, 0.055] as const, before: [0.55, 0.8] as const },
+  /** Half as thick as this are the thigh with its shorts (and the hips), the shin and the foot, m: what of the wall stands over them, no farther before them than so many m, gives way. */
+  legs: { thick: [0.12, 0.07, 0.06] as const, before: [1, 1.3] as const },
   /** Thinner than this it has no lit and no shaded side, m of loose foam: it is as light as the second says, of foam full in the sun; and so much of the wave's own glow goes through it. */
   thin: 0.03, veil: 0.8, glow: 0.55,
   /** No piece comes nearer to the line of the surfer or of the board than this over its radius, m. */
@@ -138,7 +140,8 @@ float snapFoamAt( vec3 at ) {
   float up = cell.y - 0.5, low = floor( up );
   vec2 size = vec2( ${f(N * ACROSS)}, ${f(N * DOWN)} );
   vec2 a = vec2( mod( low, ${f(ACROSS)} ), floor( low / ${f(ACROSS)} ) ), b = vec2( mod( low + 1.0, ${f(ACROSS)} ), floor( ( low + 1.0 ) / ${f(ACROSS)} ) );
-  return mix( textureLod( snapRoom, ( a * ${f(N)} + cell.xz ) / size, 0.0 ).r, textureLod( snapRoom, ( b * ${f(N)} + cell.xz ) / size, 0.0 ).r, up - low );
+  // No more than fits: at the edge a whole step's water leaves from one place, and counted in full it stood in its own deep shade there, a smooth blue wedge.
+  return min( ${f(SNAP_LOOK_FOAM.full)}, mix( textureLod( snapRoom, ( a * ${f(N)} + cell.xz ) / size, 0.0 ).r, textureLod( snapRoom, ( b * ${f(N)} + cell.xz ) / size, 0.0 ).r, up - low ) );
 }
 /** The foam on a way from there, m. */
 float snapAlong( vec3 at, vec3 way ) {
@@ -196,13 +199,14 @@ float snapOverLegs( vec3 at ) {
   if ( snapLegsOn < 0.5 ) return 1e3;
   vec3 ray = normalize( at - cameraPosition );
   float room = 1e3;
-  for ( int k = 0; k < 7; k += 1 ) {
+  // Hip to knee to ankle to toes, of each leg; the last joins the hips.
+  for ( int k = 0; k < 8; k += 1 ) {
     if ( k == 3 ) continue;
-    vec3 a = snapLegs[ k ] - at, b = snapLegs[ k + 1 ] - at;
+    vec3 a = snapLegs[ k == 7 ? 0 : k ] - at, b = snapLegs[ k == 7 ? 4 : k + 1 ] - at;
     vec3 flatA = a - ray * dot( a, ray ), line = b - ray * dot( b, ray ) - flatA;
     float t = clamp( - dot( flatA, line ) / max( 1e-5, dot( line, line ) ), 0.0, 1.0 ), behind = dot( mix( a, b, t ), ray );
     if ( behind < -0.12 || behind > ${f(SNAP_LOOK_FOAM.legs.before[1])} ) continue;
-    float thick = k % 4 == 0 ? ${f(SNAP_LOOK_FOAM.legs.thick[0])} : k % 4 == 1 ? ${f(SNAP_LOOK_FOAM.legs.thick[1])} : ${f(SNAP_LOOK_FOAM.legs.thick[2])};
+    float thick = k % 4 == 0 || k == 7 ? ${f(SNAP_LOOK_FOAM.legs.thick[0])} : k % 4 == 1 ? ${f(SNAP_LOOK_FOAM.legs.thick[1])} : ${f(SNAP_LOOK_FOAM.legs.thick[2])};
     room = min( room, max( 0.0, length( flatA + line * t ) - thick ) + smoothstep( ${f(SNAP_LOOK_FOAM.legs.before[0])}, ${f(SNAP_LOOK_FOAM.legs.before[1])}, behind ) + smoothstep( -0.04, -0.12, behind ) );
   }
   return room;
@@ -223,7 +227,7 @@ if ( snapPiece( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpPlace, fpMove, fpA
   mvPosition = viewMatrix * vec4( fpPlace, 1.0 );
   float fpAway = - mvPosition.z;
   vec4 clip = projectionMatrix * mvPosition;
-  float whole = smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway ) * mix( 0.25, 1.0, smoothstep( 0.0, ${f(S.comes)}, fpAge + ( fpUnder > 0.0 ? 1.0 : 0.0 ) ) ) * ( 1.0 - fpUnder * fpUnder );
+  float whole = smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway ) * mix( ${f(S.first)}, 1.0, smoothstep( 0.0, ${f(S.comes)}, fpAge + ( fpUnder > 0.0 ? 1.0 : 0.0 ) ) ) * ( 1.0 - fpUnder * fpUnder );
   float radius = ${f(L.drawn)} * fpSize * whole;
   bool spray = fpTorn > 0.5;
   radius *= 1.0 - 0.75 * smoothstep( 0.0, 0.5, fpTorn );

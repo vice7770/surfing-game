@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SHEET_STRIDE, SHEET_AT, SPLASH_SHEETS } from '../physics/boardSpray';
 import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_BORN, SPLASH_DENSE, SPLASH_FULL, SPLASH_KIND, SPLASH_LIES, SPLASH_STRIDE } from './boardSplash';
-import { SNAP_FOAM, SnapFoam, SPLASH_WALL, snapTears } from './snapFoam';
+import { fanVelocity } from './snapFan';
+import { SNAP_FOAM, SnapFoam, SPLASH_WALL, snapTears, snapWay } from './snapFoam';
 
 const DT = 1 / 60, FROM = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE, flat = () => 0;
 /** A step as in `snapSheet.test.ts`: the tail at (0, 0, z), and `flux` kg/s thrown up and to +x from the metre in front of it. */
@@ -63,6 +64,17 @@ describe("the wall of a turning board made of the wave's foam (snapSplash=foam)"
     expect(Math.max(...steep) - Math.min(...steep)).toBeGreaterThan(25);
     const aside = (some: Piece[]) => some.reduce((sum, { v }) => sum + v[2] / Math.hypot(v[0], v[2]), 0) / some.length, by = [...quick].sort((a, b) => a.z - (a.born - 1) / DT * 0.08 - b.z + (b.born - 1) / DT * 0.08), third = Math.floor(by.length / 3);
     expect(aside(by.slice(-third)) - aside(by.slice(0, third))).toBeGreaterThan(0.3);
+  });
+
+  it('opens to both sides where the middle is steep, and has the way of the shared fan to the last digit in every flatter turn', () => {
+    const way = (degrees: number, opening: number, foot = 0.4) => { const a = (degrees * Math.PI) / 180, middle = [5 * Math.cos(a), 5 * Math.sin(a), 0], own = [0, 0, 0], shared = [0, 0, 0]; snapWay(middle, [0.6, 0.8], foot, opening, 0.8, own); fanVelocity(middle, [0.6, 0.8], foot, opening, 0.8, shared); return { own, shared }; };
+    for (const degrees of [5, 29, 44, 49]) for (const opening of [-1, -0.3, 0, 0.5, 1]) { const { own, shared } = way(degrees, opening); expect(own).toEqual(shared); }
+    const steep = (opening: number) => { const [x, y, z] = way(80, opening, 0).own; expect(Math.hypot(x, y, z)).toBeCloseTo(4, 6); expect(z).toBeCloseTo(0, 6); return (Math.atan2(y, x) * 180) / Math.PI; };
+    for (const [opening, degrees] of [[-1, 40], [0, 80], [1, 111]]) expect(steep(opening)).toBeCloseTo(degrees, 4);
+    // Without a jump on the way there, and astern or ahead as before.
+    for (let k = 0; k < 20; k += 1) expect(steep((k + 1) / 20) - steep(k / 20)).toBeCloseTo(31 / 20, 4);
+    expect(way(80, 1, 0.8).own[2]).toBeCloseTo(way(80, 1, 0.8).shared[2], 6);
+    expect(way(80, 1, 0.8).own[2]).toBeGreaterThan(0.1);
   });
 
   it('is whole in its lower half and tears above it, beside the threads first and the faster the sooner', () => {
