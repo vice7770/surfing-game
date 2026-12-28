@@ -49,7 +49,7 @@ node scripts/browser/pause-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
@@ -63,13 +63,13 @@ Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `script
 
 ## The songs
 
-Six songs play behind the menus: two by day, two in the evening, two at any hour. The list is `public/music/songs.json`; it is built in, so build again after a change. Makers and licences: `public/music/CREDITS.txt`. The game starts muted. "Next song" takes the next one of the hour.
+Six songs play behind the menus: two by day, two in the evening, two at any hour. The list is `public/music/songs.json`; it is built in, so build again after a change. Makers and licences: `public/music/CREDITS.txt`. The game starts muted. "Next song" takes the next one of the hour. Where the main menu has no room for the name of a song, it stands in place of the film's caption for six seconds when the song begins, title and maker; then the caption comes back. A screen reader finds the name in the song's line at any width.
 
 ## What is open
 
 - **Films.** The M4 Pro makes all six ([how](../style/films/README.md)); no code has to change for them. The pictures of the strip were taken at midday and look so at every hour.
 - **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
-- **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next song" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 150 px then; it was not tried. On a phone with large type (from about 1.25) the line is left out on the main menu and on a break's page.
+- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and "Next song" stand (the name comes for six seconds when a song begins, see below). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
 
@@ -118,4 +118,4 @@ Six songs play behind the menus: two by day, two in the evening, two at any hour
 - From `ui.css`: `.notice` with its `.strip-button` (dressed anew), `.controller-status`.
 - The end card has classes of its own in `ui.css`. Give the new one new names; don't write over the old.
 
-**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `pause-check.mjs` takes `--only=beside|settings|again|calm|words|lab`, `--kinds=canyon,pool,beach,lesson,lab,card,passed`, `--sizes` and `--pictures`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.
+**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|name|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `pause-check.mjs` takes `--only=beside|settings|again|calm|words|lab`, `--kinds=canyon,pool,beach,lesson,lab,card,passed`, `--sizes` and `--pictures`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.

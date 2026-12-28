@@ -336,7 +336,7 @@ export class App {
       root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
-      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: () => songLine(this.sound.music).root });
+      this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: (begins) => songLine(this.sound.music, begins).root });
       // Another window may have changed the choice since the inline script read it.
       this.magazine.sea(this.surfChoice);
     }
