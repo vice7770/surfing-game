@@ -115,6 +115,21 @@ With the legs' limit by speed (build 1433ad8e8) both reports were ridden again: 
 
 The rides are in `rides/`: `a-*` the turns and whole rides of six seas (build 16525b796: 1.1 s is `on11`, the legs free with the stick in the middle too), `p-*` and `v-*` the switch's parts apart (`lean`, `legs`, `legsv`: the legs held to the lean's speeds, `out`: only with the stick out), `w-*` and `x-*` whole rides of the build 57e6d1787 (without the legs' limit by speed), `f-*` the turns of the final build, and the timing report (57e6d1787 too).
 
+## Coming up out of a quick turn (28 December, 20:03 UTC; the version in the game)
+
+Six seas, 25 waves, each wave ridden with every hand from the same catch: R2 from 0.2 s, the stick out at 0.85 s, both let go together after 0.5 or 0.8 s (or the stick 0.05 s after R2), hands 0.10 s. How many still stand 1.5 s after letting go:
+
+| Turn, letting go | off | on | only the deep lean | only the free legs |
+| --- | --- | --- | --- | --- |
+| 0.5 s, together | 25 | 21 | 21 | 24 |
+| 0.5 s, the stick 0.05 s later | 25 | 18 | 21 | 23 |
+| 0.8 s, together | 22 | 11 | 10 | 22 |
+| 0.8 s, the stick 0.05 s later | 22 | 6 | 9 | 17 |
+
+- **The deep lean is the main cause:** the body stands up from 50 degrees, and the balance judges it out of reach (`capture`) in 43 of the 44 falls. The free legs add to it when the stick follows a moment after R2.
+- **Tried and not kept:** the free legs end as the stick comes back (21, 20, 10 and 6 in the four rows: two more in one row, one fewer in another; the legs are already on their way).
+- **For the player:** with the setting on, a quick turn that ends in standing up straight should be short, about half a second.
+
 ## The independent reading before the go-in (28 December)
 
 An agent that had not worked on it read the switch and rode it. **Off is the game before it**: 61,356 of 61,356 steps the same to the last bit (lying, paddling, getting up, standing, Snap, the front pump, coming up, lying down, falling, swimming, climbing back on; both stances, the Canyon's and the Wave Pool's surfers). `on` and `late`: no number runs out, the left is the right to 4e-11, no new force, the feet's push at most 2.4 body weights there. What it found, all cured before the go-in, each with a test:
