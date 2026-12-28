@@ -45,9 +45,9 @@ A test for every screen: *would you leave it on while you make coffee?*
 15. The film is slow. The menu answers fast: the focus moves in about a third of a second, a page changes in half a second.
 16. Move with one thing at a time. If the player asks their computer for less motion, films become stills and nothing slides.
 
-**Films** ([the order for films](films/README.md))
+**Films** ([how they are made](films/README.md))
 
-17. Films show real surfing: whole rides, no labels, no test clutter (**decided**). They are loops without a visible cut and load after the menu.
+17. Films show real surfing: whole rides, no labels, no test clutter (**decided**). They are loops without a visible cut and load after the menu. **Films and pictures of the game are shown in the game's own light, colour and shape.** They are only cut to size; nothing else without the owner's word ([what was changed before](decisions.md)).
 18. **The film never stops.** One film runs on while the page changes; only its frame moves. The horizon is at 58 % of the height in every film.
 19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back.
 20. The light may follow the time of day: dawn, midday, sunset. *Today the Canyon wears its big-wave light at every hour, so dawn and sunset look like midday there. This rule needs the owner's yes to change that.*

@@ -4,6 +4,7 @@ import { endingLine } from './LogbookScreen';
 import { t } from './strings';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
+import { LESSONS } from '../game/school/lessons';
 import { AudioEngine } from '../audio/AudioEngine';
 import { FilmFrame } from './magazine/FilmFrame';
 import { Magazine } from './magazine/Magazine';
@@ -173,6 +174,31 @@ describe("one step back from a lesson's paper", () => {
 
   it('does nothing in the old look', () => {
     expect(reading('card', 'card', false)).toEqual([]);
+  });
+});
+
+describe("the camera at a lesson's start", () => {
+  /** What the game is asked for when this happens in a lesson. */
+  const asked = async (what: (app: App) => Promise<void>, more = {}) => {
+    const did: unknown[] = [], app = Object.create(App.prototype) as App;
+    Object.assign(app, {
+      lessonStart: 'pocket', lessonFlow: { state: 'passed', start() {}, retry: () => true }, show() {},
+      host: { school: { restart: async (...how: unknown[]) => { did.push(how); } } }, ...more,
+    });
+    await what(app);
+    return did;
+  };
+  const popUp = LESSONS.find(({ id }) => id === 'popUp')!;
+
+  it('is the next lesson\'s own, "Again" keeps the one there is, and a miss lets the camera travel', async () => {
+    expect(await asked((app) => app['switchLesson'](popUp))).toEqual([['caught', 'front']]);
+    expect(await asked((app) => app['againLesson']())).toEqual([['pocket', 'kept']]);
+    expect(await asked((app) => app['beginAttempt'](), { lessonFresh: false })).toEqual([['pocket', 'kept']]);
+    expect(await asked((app) => app['restartAttempt']())).toEqual([['pocket', undefined]]);
+  });
+
+  it('is not touched where the wave still stands as it was placed', async () => {
+    expect(await asked((app) => app['beginAttempt'](), { lessonFresh: true })).toEqual([]);
   });
 });
 
