@@ -241,6 +241,11 @@ export class SpectatorCamera {
     this.following = false;
   }
 
+  /** Stand at once where the view wants the camera, from the next picture, as swung and raised as it is: for a rider put somewhere else. */
+  cut(): void {
+    this.settled = false;
+  }
+
   /**
    * Swing the ride view round the rider (the owner, 2026-10-22): `stick` is the pad's right stick across, −1 to 1 after
    * its dead zone and response, positive moving the camera to its right; `dt` is real time, s, so slow motion does not

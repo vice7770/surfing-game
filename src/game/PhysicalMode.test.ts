@@ -3436,17 +3436,56 @@ describe('PhysicalMode', () => {
       expect(camera.position.distanceTo(placed)).toBeLessThan(0.5);
       expect(camera.getWorldDirection(new Vector3()).angleTo(look)).toBeLessThan(0.05);
     }
-    // The same start again in the view the player has taken meanwhile, unswung; and without a word of the view, as R does it, the camera travels.
+    // The same start again in the view the player has taken meanwhile, unswung.
     mode.camera.setView('behind');
     mode.place({ ...here, x: here.x - 20, z: here.z - 30 }, 'kept');
     mode.advance(1);
     mode.update(0);
     expect(mode.camera.view).toBe('behind');
     expect(away()).toBeLessThan(8);
-    mode.place(here);
-    mode.advance(1);
-    mode.update(1 / 60);
-    expect(away()).toBeGreaterThan(25);
+    mode.stop();
+    water.dispose();
+  });
+
+  it.each([['steady', 1], ['steady', 4], [undefined, 1], [undefined, 4]] as const)('stands at the surfer at once after R, and takes the way there for no speed (`fallView` %s, the sea a step every %i pictures)', async (fallView, every) => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    mode.setFallView(fallView);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
+    const { camera } = mode.camera, { follow } = mode as unknown as { follow: { velocity: { x: number; z: number } } };
+    let picture = 0;
+    /** The furthest the camera is from the board, and the fastest it takes the surfer to be, over `pictures`. */
+    const watch = (pictures: number) => {
+      let far = 0, fast = 0;
+      for (let i = 0; i < pictures; i += 1) {
+        picture += 1;
+        if (picture % every === 0) mode.advance(1);
+        mode.update(1 / 60);
+        far = Math.max(far, camera.position.distanceTo(mode.board.position));
+        fast = Math.max(fast, Math.hypot(follow.velocity.x, follow.velocity.z));
+      }
+      return { far, fast };
+    };
+    watch(every);
+    for (const view of ['front', 'behind', 'side'] as const) {
+      mode.setRideView(view);
+      const lineup = { x: mode.board.position.x, z: mode.board.position.z };
+      for (const moved of [1, 6, 40]) {
+        mode.place({ x: lineup.x + moved / 5, z: lineup.z + moved, heading: 0, speed: 2, phase: 'prone' });
+        watch(20 * every);
+        // The player's own swing round the surfer is not lost by it.
+        for (let i = 0; i < 20; i += 1) mode.camera.steerSwing(1, 1 / 60);
+        const { swing } = mode.camera;
+        mode.retry();
+        const here = `${view}, ${moved} m`, from = mode.board.position.clone(), after = watch(60);
+        expect(from.distanceTo(mode.board.position), here).toBeGreaterThan(0.8 * moved);
+        expect(after.far, here).toBeLessThan(16);
+        expect(after.fast, here).toBeLessThan(5);
+        expect(mode.camera.view).toBe(view);
+        expect(mode.camera.swing, here).toBeCloseTo(swing, 6);
+        mode.camera.setView(view);
+      }
+    }
     mode.stop();
     water.dispose();
   });

@@ -2356,9 +2356,6 @@ export function waveCaseBytes(): Promise<Uint8Array[] | undefined> {
 /** No front points: the swept barrel draws nothing. */
 const NO_FRONT = new Float32Array(0);
 
-/** A rider this near to where they were to be placed, m, is there: a snapshot shows them a few steps on at most, and at 10 m/s a step makes 0.17 m. */
-const PLACED_WITHIN = 2;
-
 export class PhysicalMode {
   readonly camera = new SpectatorCamera();
   readonly seabed = new SpotSeabed();
@@ -2518,8 +2515,8 @@ export class PhysicalMode {
   private readonly cameraRight = new Vector3();
   private readonly boardLeft = new Vector3();
   private readonly follow: FollowTarget = { position: { x: 0, y: 0, z: 0 }, heading: 0, velocity: { x: 0, y: 0, z: 0 } };
-  /** The followed point and sea time at the latest new snapshot, for the ride view's lead. */
-  private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false };
+  /** The followed point and sea time at the latest new snapshot, for the ride view's lead; `moves`, how often the rider had been put somewhere else by then. */
+  private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false, moves: 0 };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
   /** `?fallView=steady`: the followed point without a jump at a fall, on every sea; without it the Wave Pool only stops the lead (`followMotion`). */
   private steadyFollow?: SteadyFollow;
@@ -2879,7 +2876,7 @@ export class PhysicalMode {
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
     this.steadyFollow?.reset();
-    this.cut = undefined;
+    this.placedView = undefined;
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
@@ -2974,28 +2971,31 @@ export class PhysicalMode {
 
   /**
    * Put the rider here on the next advance (a lesson's start, spec L2); the waves carry on from wherever they are. With `view` the picture is cut to the
-   * rider in that view ('kept': the one it has), once, by the first snapshot that has them here (`cutToPlaced`).
+   * rider in that view ('kept': the one it has, unswung), and without one in the view as it is (`cutToNewPlace`).
    */
   place(placement: RiderPlacement, view?: RideView | 'kept'): void {
     this.placePending = placement;
-    this.cut = view === undefined ? undefined : { placement, view };
+    this.placedView = view;
   }
 
-  /** The cut a placement asked for, until the rider is there. */
-  private cut?: { placement: RiderPlacement; view: RideView | 'kept' };
+  /** The view a placement asked for, until the rider is there. */
+  private placedView?: RideView | 'kept';
 
   /**
-   * A lesson's start (spec L2): behind its card the sea stands, so a camera on its way from anywhere else would stand still too, and set off once the wave
-   * goes on. So it stands at the rider from the first picture that shows them, and the way there is no speed for it to lead by.
+   * The rider was put somewhere else at once: R, a placement, the rescue of one held down too long. The camera stands at them from the first picture that
+   * shows them there. The way there is no speed for it to lead by: taken for one it is thousands of metres a second, and wherever the sea runs slower
+   * than the pictures it threw the front view tens of metres past them for a second. Nor would a camera on its way arrive behind a lesson's card, where
+   * the sea stands.
    */
-  private cutToPlaced(pose: ArrayLike<number>): void {
-    if (!this.cut) return;
-    const { placement, view } = this.cut;
-    if (!(pose[7] > 0) || Math.hypot(pose[0] - placement.x, pose[2] - placement.z) > PLACED_WITHIN) return;
-    this.cut = undefined;
+  private cutToNewPlace(moves: number): void {
+    if (moves === this.followedAt.moves) return;
+    const view = this.placedView;
+    this.placedView = undefined;
+    this.followedAt.moves = moves;
     this.followedAt.seaTime = Number.NaN;
     this.steadyFollow?.reset();
-    if (view === 'kept') this.camera.setView(this.camera.view);
+    if (view === undefined) this.camera.cut();
+    else if (view === 'kept') this.camera.setView(this.camera.view);
     else this.setRideView(view);
   }
 
@@ -3054,9 +3054,11 @@ export class PhysicalMode {
     // one step of lag can draw the board and rider inside the steep face.
     let time = status.seaTime;
     let { board: pose, rider } = host.snapshot;
+    let moves = status.ride?.resets ?? 0;
     if (!this.poolWave) {
-      this.track.push(time, rider, pose);
+      this.track.push(time, rider, pose, moves);
       time = this.track.sample(dt, this.drawnRider, this.drawnBoard) ?? time;
+      moves = this.track.moves;
       pose = this.drawnBoard;
       rider = this.drawnRider;
     }
@@ -3067,7 +3069,7 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
-    this.cutToPlaced(pose);
+    this.cutToNewPlace(moves);
     this.followMotion(host, time, fallen);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
