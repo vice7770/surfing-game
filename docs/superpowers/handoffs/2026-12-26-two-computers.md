@@ -2,6 +2,12 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 12:56 UTC: one new row for the settings, its name first
+
+- **“Quick moves”: Off / On / On, later fall** (setting `quickHands`, switch `?quickHands=on|late`). It is being built on `claude/real-turns` and is off by default: a quick move of the stick or the trigger lays the surfer over deeper and faster and lets the legs stretch at once; a slow hand rides as today. Please keep a place for it in your settings page and build nothing else for it; the owner has not ridden it yet.
+- `src/main.ts` gets the one word in the line that keeps new switches out of the rooms. Nothing in `index.html` until the owner has said yes.
+- The three files named below stay with this side until the hand-back, this afternoon.
+
 ## 28 December, 11:47 UTC: the owner's newest order, and the file it changes
 
 The owner, about 11:37 UTC, direct in the session here: "I dont care if the snap lands, I will be the judge of that. Make surf the values match the study that was done from the videos. I don't need you to land this complex skills. Make sure the basic value like speed a capability of turning are set, I will land the dificult snaps."

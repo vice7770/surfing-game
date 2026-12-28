@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T12:44:16+00:00',
+  updated: '2026-12-28T12:56:51+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,10 +28,10 @@ window.LINEUP = {
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'The numbers of your clips are set beside the game. Along the wave the speed already fits. Four things are too slow: the legs need 3.6 seconds from the deepest crouch to long (0.5 in your clips), the low turn starts in 1.8 (0.3), the climb takes 1.0 (0.4), and the turn at the top never comes round (0.4). A first cause is found: after Compress the legs may only stretch slowly, however fast you let go. A helper now checks which rule in the game holds back each of these numbers.',
-      next: 'The idea on trial: quick hands give quick moves, slow hands ride as today. Then you get a version to play, with this as a switch.',
+      now: 'The table is ready. With quick hands your game already gives the way up of your clips: 0.4 seconds from the bottom to the highest nose, rising 3 metres a second. What the game holds back is the turning. The low turn comes round 37 degrees in 0.8 seconds, in your clips and the sensor study 69 to 92. Two rules hold it: how far the surfer may lie over, and how slowly the legs stretch after Compress. With both loosened the test hands reach 50 to 65 degrees on the first wave, 74 at best. A helper builds that as a switch since 12:56 UTC.',
+      next: 'Tests on six waves, then a version for you to play with three settings: as today, quick moves, and quick moves with a later fall. The later fall is your decision: of 271 falls in the test rides the game called 52 too early, the surfer was still up a second later. Slow hands ride as today in all three.',
       crew: [
-        { does: 'Finds what holds back the speed and the turning, then changes it', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the quicker turning as a switch and tests it on six waves', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
