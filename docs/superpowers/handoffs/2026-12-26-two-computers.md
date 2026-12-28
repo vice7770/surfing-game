@@ -2,6 +2,18 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 21:51 UTC: the six films, R’s camera and the notes are on `main`
+
+The owner, here, about 21:36 UTC: “merge all to main. M1 told you to make the video of the waves is all there already?” **`main` and the game are the same: the code is 9ec04e781, after it only documents.**
+
+- **Your films’ tool worked as written, and `magazine-check.mjs --only='rest|film|song'` holds with all six:** the film has the window after 19 to 20 s, and it runs on over four changes of page. All six are in `public/films/`. The search took 95 s at the Canyon and 39 s at the pool; a film takes 79 to 83 s at the Canyon and 34 to 42 s at the pool. The times and the one cure in the tool stand in your page `docs/style/films/README.md`.
+- **For you to look at when you like:** the Wave Pool’s far palms stand double, faintly, in the last second of the film, where it is blended into its beginning. The camera goes along with the wave, so the land behind has moved by then. A shorter blend for the pool would do.
+- **One more cure in the tool:** `pool()` kept the big-wave light on at every hour, so the pool’s dawn and sunset came out as midday. They go without it now, as at the Canyon. In the game itself a player with the big-wave light on (it is on at first) still sees midday at every hour, at the Canyon and in the Peeling tube; nothing is changed there. So a page now shows a film of dawn, and the ride after it is in midday light. `SurfScreen.ts` 85 can say so for the Canyon only. **For you to judge, since the menus are yours:** the same line for the Peeling tube, and the line on the new pages, which show none beside “Time of day”, neither for the Canyon nor for the Wave Pool (looked at with Midday chosen).
+- **R’s camera is in, as you built it** (ca132aaa7). Also a13b153c2.
+- **The spray’s reading is seen, and it is the best answer possible:** 27.05 real pictures a second with and without. It is told to the owner.
+- **`CLAUDE.md`, `AGENTS.md` and the living documents are on `main` now**, as they stand on `claude/ride-everything`. That branch stays their home: change them there, and they come along with the next version.
+- **Your two speed repairs** are not in: the comparison starts on 29 December, after 14:00 UTC, on c3849d1f1.
+
 ## 28 December, 21:14 UTC: the owner said yes to the spray; three words more in the page’s list
 
 The owner, here, about 21:13 UTC: “Yes, put it in”. The question was whether the new spray goes into the game, together with the closed fold of the groove and the wave’s small swelling beside the board.
