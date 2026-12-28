@@ -56,6 +56,8 @@ export const SNAP_LOOK_FOAM = {
   cover: { drop: [0.0015, 0.055] as const, lone: [0.2, 0.5, 3] as const, after: [0.05, 0.14] as const, patch: 0.05, from: 0.08, opens: 0.5, most: 0.2, closed: 0.7, long: 2.2, leans: 0.2, middle: 0.35, streaks: [[0.11, 0.022], [0.045, 0.011], [0.02, 0.007]] as const, soft: 0.35, shade: [0.05, 1.1] as const, light: [0.6, 1.02] as const, dark: [0.3, 0.4, 0.52] as const },
   /** Half as thick as this are the thigh with its shorts (and the hips), the shin and the foot, m: what of the wall stands over them, no farther before them than so many m, gives way. */
   legs: { thick: [0.12, 0.07, 0.06] as const, before: [1, 1.3] as const },
+  /** Half as thick is an arm, m; and so far beyond the wrist the hand reaches. Nothing of a sharp snap's touches one: the back arm reaches into that water, and its patches cut through the sleeve. */
+  arms: { thick: 0.06, hand: 0.17 },
   /** Thinner than this it has no lit and no shaded side, m of loose foam: it is as light as the second says, of foam full in the sun; and so much of the wave's own glow goes through it. */
   thin: 0.03, veil: 0.8, glow: 0.55,
   /** No piece comes nearer to the line of the surfer or of the board than this over its radius, m. */
@@ -66,6 +68,8 @@ export const SNAP_LOOK_FOAM = {
 const LASTS = SPLASH.longest + SNAP_FOAM.sinks;
 const BATCH = 64;
 const LEGS = (['left', 'right'] as const).flatMap((side) => [BONES.upLeg[side], BONES.leg[side], BONES.foot[side], BONES.toe[side]]);
+/** Shoulder, elbow and wrist of each arm. */
+const ARMS = (['left', 'right'] as const).flatMap((side) => [BONES.arm[side], BONES.foreArm[side], BONES.hand[side]]);
 const within = (part: Object3D, whole: Object3D) => { for (let up: Object3D | null = part; up; up = up.parent) if (up === whole) return true; return false; };
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 const put = (program: string, line: string, by: string): string => {
@@ -221,8 +225,20 @@ float snapClear( vec3 at ) {
   }
   return far;
 }
-uniform vec3 snapLegs[ 8 ];
 uniform float snapLegsOn;
+uniform vec3 snapArms[ 6 ];
+/** How far a place is from the surfer's arms, less their thickness, m. */
+float snapOffArms( vec3 at ) {
+  if ( snapLegsOn < 0.5 ) return 1e3;
+  float far = 1e3;
+  for ( int k = 0; k < 5; k += 1 ) {
+    if ( k == 2 ) continue;
+    vec3 line = snapArms[ k + 1 ] - snapArms[ k ], d = at - snapArms[ k ];
+    far = min( far, length( d - line * clamp( dot( d, line ) / max( 1e-4, dot( line, line ) ), 0.0, 1.0 ) ) );
+  }
+  return max( 0.0, far - ${f(SNAP_LOOK_FOAM.arms.thick)} );
+}
+uniform vec3 snapLegs[ 8 ];
 /** How much room a piece has that the eye sees over a leg, or that is in it, m: beside it there is all, over it none. */
 float snapOverLegs( vec3 at ) {
   if ( snapLegsOn < 0.5 ) return 1e3;
@@ -285,6 +301,8 @@ if ( snapPiece( gl_InstanceID * ${BATCH} + gl_VertexID / 4, fpPlace, fpMove, fpA
   if ( spray ) radius = mix( 0.25, 1.0, smoothstep( 0.5, 1.0, fpTorn ) ) * whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(S.drops.from)} + ${f(S.drops.opens)} * fpAge, ${f(S.drops.most)} );
   bool thread = thin && ! spray && ! patch_;
   radius = min( min( radius, ${f(L.spans)} * fpAway ), min( snapClear( fpPlace ) - ${f(S.clear)}, snapOverLegs( fpPlace ) ) );
+  // A patch reaches farther than its radius along its way.
+  if ( water > 0.0 ) radius = min( radius, snapOffArms( fpPlace ) / ( patch_ ? ${f(+Math.sqrt(S.cover.long).toFixed(4))} : 1.0 ) );
   if ( fpAway > ${f(L.near[0])} && radius > 0.002 && all( lessThan( abs( clip.xy ), clip.ww + 2.0 * radius * ( 1.0 + vec2( projectionMatrix[ 0 ][ 0 ], projectionMatrix[ 1 ][ 1 ] ) ) ) ) ) {
     float kind = patch_ ? 0.0 : fract( own * 101.0 ) < ( thread ? ${f(S.threads.strands)} : 0.07 ) ? 2.0 : fpSize < ${f(+(0.7 * SNAP_FOAM.wide[0]).toFixed(4))} ? 1.0 : 0.0;
     bool torn = ! patch_ && kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
@@ -375,15 +393,18 @@ float fpStreak( vec2 at, float own ) {
 }
 `;
 
+const reach = new Vector3();
+
 export class SnapFoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   private readonly room = foamTarget(N * ACROSS, N * DOWN, 1, HalfFloatType, LinearFilter);
-  private readonly inputs: { splashLag: IUniform<number>; snapRoomFrom: IUniform<Vector3>; snapLegs: IUniform<Vector3[]>; snapLegsOn: IUniform<number> } = {
-    splashLag: { value: 0 }, snapRoomFrom: { value: new Vector3() }, snapLegs: { value: Array.from({ length: 8 }, () => new Vector3()) }, snapLegsOn: { value: 0 },
+  private readonly inputs: { splashLag: IUniform<number>; snapRoomFrom: IUniform<Vector3>; snapLegs: IUniform<Vector3[]>; snapArms: IUniform<Vector3[]>; snapLegsOn: IUniform<number> } = {
+    splashLag: { value: 0 }, snapRoomFrom: { value: new Vector3() }, snapLegs: { value: Array.from({ length: 8 }, () => new Vector3()) }, snapArms: { value: Array.from({ length: 6 }, () => new Vector3()) }, snapLegsOn: { value: 0 },
   };
-  /** The drawn surfer, whose legs the wall never covers, and their joints: hip, knee, ankle and toes, left and right. */
+  /** The drawn surfer, whose legs the wall never covers, and their joints: hip, knee, ankle and toes, left and right; and those of the arms: shoulder, elbow and wrist. */
   body?: Object3D;
   private legs: Object3D[] = [];
+  private arms: Object3D[] = [];
   private readonly count: FoamPass;
 
   /** `water`: the water's own uniforms; `sky`: its material, whose sky lights the foam; `wall`: whose pieces they are. */
@@ -442,12 +463,18 @@ export class SnapFoamPieces {
     this.takeSky();
   }
 
-  /** Where the drawn legs are now. */
+  /** Where the drawn legs and arms are now. */
   private takeLegs(): void {
     const { body, inputs } = this;
-    if (body && (this.legs.length < 8 || !within(this.legs[0], body))) this.legs = LEGS.map((name) => body.getObjectByName(name)).filter((bone) => bone !== undefined);
-    inputs.snapLegsOn.value = body?.visible && this.legs.length === LEGS.length ? 1 : 0;
-    if (inputs.snapLegsOn.value) this.legs.forEach((bone, n) => bone.getWorldPosition(inputs.snapLegs.value[n]));
+    const joints = (names: readonly string[]) => names.map((name) => body?.getObjectByName(name)).filter((bone) => bone !== undefined);
+    if (body && (this.legs.length < 8 || !within(this.legs[0], body))) { this.legs = joints(LEGS); this.arms = joints(ARMS); }
+    inputs.snapLegsOn.value = body?.visible && this.legs.length === LEGS.length && this.arms.length === ARMS.length ? 1 : 0;
+    if (!inputs.snapLegsOn.value) return;
+    this.legs.forEach((bone, n) => bone.getWorldPosition(inputs.snapLegs.value[n]));
+    const at = inputs.snapArms.value;
+    this.arms.forEach((bone, n) => bone.getWorldPosition(at[n]));
+    // The hand goes on from the wrist as the lower arm does.
+    for (const wrist of [2, 5]) at[wrist].addScaledVector(reach.subVectors(at[wrist], at[wrist - 1]).normalize(), SNAP_LOOK_FOAM.arms.hand);
   }
 
   /** The water's sky, as it is now; its kind is part of the program. */
