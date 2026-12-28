@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T13:11:56+00:00',
+  updated: '2026-12-28T13:45:39+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,15 +17,12 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 0,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
       now: 'The film is in the chat since 12:43 on 28 December: four sharp turns with the new spray, from the game’s camera and close up, at the end today beside new. In two of them the surfer stays up, in the other two the surfer falls. A test program moves the surfer in them, not a controller. New: where the board presses into the water at the top, water now leaves along its edge, 13.2 kilos in the sharpest turn (7.6 today). The big white water on the way up is nearly the same as today. It is still small: your clips throw it 2.2 metres high and more, and that takes a board that presses into the water about twice as fast as ours does. On 110 ordinary rides the board throws 3 to 4 percent less water than today, and no hard turn loses more than a quarter of it.',
-      next: 'The glass-like triangle behind the board is cured as a switch since 13:10 UTC, only the drawing changes. The single white patch high on the wave stays for now: its cure would take a quarter of the new water with it. Now the price is measured, then somebody else reads the code. Nothing of it is in your game yet.',
-      need: 'One answer in the chat: shall the new spray go into your game, if the last checks pass? Yes or no.',
-      crew: [
-        { does: 'Measures the price of the new spray and of the cured groove', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      next: 'The helper is finished. The price on this Mac: on High 0.3 milliseconds a picture while riding (a picture takes 15 to 16), in the turns half of that, on Medium almost nothing. The glass-like triangle behind the board is cured as a switch of its own, only the drawing changes. The single white patch high on the wave stays for now: its cure would take a quarter of the new water with it. Left before it can go in: all the tests are running since 13:45 UTC, and somebody else reads the code. Nothing of it is in your game yet.',
+      need: 'One answer in the chat: shall the new spray go into your game, if the last checks pass? Yes or no.' },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: 'With quick hands your game already gives the way up of your clips: 0.4 seconds from the bottom to the highest nose, rising 3 metres a second. The low turn is too soft and starts too late. Counted on four waves: your game pulls to the side with about 1.0 body weights, real boards with sensors on them with 1.2 to 1.4, the new version with about 1.2, and it starts 0.1 to 0.4 seconds sooner. On the Medium wave the gap is the largest. (The 37 degrees that stood here before came from that one wave.) Two rules hold the turning back: how far the surfer may lie over, and how slowly the legs stretch after Compress. A helper builds both as a switch since 12:56 UTC.',
