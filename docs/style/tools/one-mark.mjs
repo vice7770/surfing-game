@@ -1,0 +1,14 @@
+// Is there exactly one yellow mark, at every step, by keys and by mouse? Opens one hidden Chrome and closes it again; takes about 20 seconds.
+//   node docs/style/tools/one-mark.mjs [--round=round-2]
+// By the coordinator, 28 December 2026.
+import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
+const round = process.argv.find((a) => a.startsWith('--round='))?.slice(8) ?? 'round-2';
+const page = await launch({ url: new URL(`../concepts/${round}/index.html`, import.meta.url).href, width: 1440, height: 856, port: 9571, args: ['--headless=new', '--mute-audio'] });
+const errors = []; const K = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: K[k], nativeVirtualKeyCode: K[k], ...(type === 'keyDown' && k === 'Enter' ? { text: '\r' } : {}) }); await sleep(420); };
+const marks = async (step) => { const r = await page.eval(`(() => { const all = [...document.querySelectorAll('.bl-view.is-on button, .bl-view.is-on input')].filter((e) => e.offsetParent); const y = all.filter((e) => e.matches('.is-focus, :focus')).map((e) => (e.innerText || e.ariaLabel || e.type).replace(/\\s+/g, ' ').trim().slice(0, 22)); return [document.querySelector('main').dataset.blPage, y]; })()`); console.log(step.padEnd(26), r[0].padEnd(9), r[1].length === 1 ? 'one mark: ' + r[1][0] : 'MARKS ' + r[1].length + ' ' + r[1].join(' | ')); if (r[1].length !== 1) errors.push(step); };
+await sleep(6000); await marks('ready');
+for (const [k, s] of [['ArrowDown', 'down'], ['ArrowDown', 'down'], ['ArrowUp', 'up'], ['ArrowUp', 'up'], ['Enter', 'into the wave'], ['ArrowUp', 'up'], ['ArrowLeft', 'left'], ['ArrowUp', 'up'], ['Enter', 'choose'], ['Escape', 'back']]) { await key(k); await marks(s); }
+for (const text of ['Settings', 'Graphics', 'Back', 'Surf']) { const at = await page.eval(`(() => { const b = [...document.querySelectorAll('.bl-view.is-on button')].find((e) => e.offsetParent && e.innerText.trim().startsWith(${JSON.stringify(text)})); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await sleep(250); await marks('mouse over ' + text); await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: at[0], y: at[1], button: 'left', clickCount: 1 }); await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at[0], y: at[1], button: 'left', clickCount: 1 }); await sleep(500); await marks('clicked ' + text); }
+await page.close(); console.log(errors.length ? 'FAULTS: ' + errors.join(', ') : 'Exactly one mark at every step.'); process.exitCode = errors.length ? 1 : 0;

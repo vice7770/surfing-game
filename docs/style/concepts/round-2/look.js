@@ -57,7 +57,9 @@ const frame = $('.bl-film'); function draw(focus) { moveFilm(frame, () => redraw
 function redraw(focus) { const from = app.dataset.blPage, root = $(`[data-page="${S.page}"]`), keep = focus ?? where(document.activeElement); const top = $('.bl-body', root)?.scrollTop;
   root.innerHTML = PAGES[S.page](); if (top) $('.bl-body', root).scrollTop = top; $$('.bl-view').forEach((v) => v.classList.toggle('is-on', v === root)); app.dataset.blPage = S.page; app.dataset.hour = S.hour; if (from !== S.page) app.scrollTop = 0;
   if (S.light && S.hour !== 'midday') app.dataset.blLight = S.hour; else delete app.dataset.blLight; $('.bl-rest .bl-plate').textContent = track(); $('.bl-rest').hidden = !S.sound; film(); tell();
-  const next = (keep && $(keep, root)) || $('[data-first]:not([disabled])', root); if (next && !(still && ask.has('nofocus'))) next.focus({ preventScroll: true }); }
+  const next = (keep && $(keep, root)) || $('[data-first]:not([disabled])', root); if (next && !(still && ask.has('nofocus'))) next.focus({ preventScroll: true }); mark(); }
+// The mark stands even while the window has no keyboard: until one clicks into the page, a browser shows no :focus.
+function mark() { const now = document.activeElement; if (!app.contains(now)) return; $$('.is-focus', app).forEach((b) => b.classList.remove('is-focus')); if (now.matches('button, input')) now.classList.add('is-focus'); } app.addEventListener('focusin', mark);
 const where = (b) => { if (!b?.matches?.('#app button, #app input')) return ''; for (const a of ['data-value', 'data-switch', 'data-slide', 'data-tab', 'data-sound', 'data-spot', 'data-first', 'data-full', 'data-go']) if (b.hasAttribute(a)) return `${b.dataset.set ? `[data-set="${b.dataset.set}"]` : ''}[${a}="${CSS.escape(b.getAttribute(a))}"]`; return ''; };
 const go = (page) => { S.page = page; draw('[data-first]:not([disabled])'); clearTimeout(go.t); };
 

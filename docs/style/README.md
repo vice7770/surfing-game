@@ -29,7 +29,7 @@ A test for every screen: *would you leave it on while you make coffee?*
 
 **Colour**
 
-8. Colour comes from the sea and the light. One signal colour is added, yellow, and it means one thing: "you are here". So there is only ever one yellow mark, and nothing is yellow that can't be pressed. *Open, for the owner: is the paper always white, or does it take the light of the hour?*
+8. Colour comes from the sea and the light. One signal colour is added, yellow, and it means one thing: "you are here". So there is only ever one yellow mark, and nothing is yellow that can't be pressed. It stands from the first moment, also while the window has no keyboard yet: a browser shows no `:focus` then, so the page puts the class `is-focus` on the word itself. *Open, for the owner: is the paper always white, or does it take the light of the hour?*
 9. Text stands on calm ground: sky, paper or flat colour. Never on moving water, and never on a dark veil over a picture. Contrast 4.5 to 1 at least, 3 to 1 for big words.
 
 **Buttons**
