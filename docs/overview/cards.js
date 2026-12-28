@@ -1,9 +1,10 @@
 // What the overview page shows. The coordinator changes only this file; the page counts the agents itself.
 // state: now (being worked on), you (waits for you), next (not started), done (finished). agents: how many work on it at this moment.
 // need: only with state you, the one thing asked of you.
+// The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T12:00:21+00:00',
+  updated: '2026-12-28T12:44:16+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -16,13 +17,14 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'snap-splash', area: 'Movement', state: 'now', agents: 1,
+    { id: 'snap-splash', area: 'Movement', state: 'you', agents: 1,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
-      now: 'Started at your word on 28 December. The new rule is ready and checked, but not switched on: the water now leaves up and over the raised edge, as in your clips, and no longer into the wave. With it we see why our snap has no wall of water: the board presses too softly where it meets the water, about 1 metre a second. Your clips need about 2, with the outer edge of the board raised 30 to 40 degrees. The best of our nine test turns has that edge raised 12 to 22 degrees and throws 15.6 kilos, 1.2 metres high; your clips show 2.2 metres and more.',
-      next: 'A film for you today: three gentler snaps and the sharpest one with the new spray, from the game’s camera and from near, and at the end today beside new. Then the new rule is checked on 50 ordinary rides, because the splash of the hard turn has your yes and must stay as it is. Nothing of it is in your game yet.',
+      now: 'The film is in the chat since 12:43 on 28 December: four sharp turns with the new spray, from the game’s camera and close up, at the end today beside new. In two of them the surfer stays up, in the other two the surfer falls. A test program moves the surfer in them, not a controller. New: where the board presses into the water at the top, water now leaves along its edge, 13.2 kilos in the sharpest turn (7.6 today). The big white water on the way up is nearly the same as today. It is still small: your clips throw it 2.2 metres high and more, and that takes a board that presses into the water about twice as fast as ours does. On 110 ordinary rides the board throws 3 to 4 percent less water than today, and no hard turn loses more than a quarter of it.',
+      next: 'A helper looks at two faults: a glass-like triangle that the groove behind the board draws in one sharp turn (your game has it today too), and a single white patch high on the wave at the start of a low turn. Then the price is measured, and somebody else reads the code. Nothing of it is in your game yet.',
+      need: 'One answer in the chat: shall the new spray go into your game, if the last checks pass? Yes or no.',
       crew: [
-        { does: 'Makes the film of the new spray, then checks it on 50 ordinary rides', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Finds what draws the glass-like triangle behind the board, then measures the price of the new spray', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
@@ -34,7 +36,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
-      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 9 to 10 seconds after standing up; on medium waves two of the five waves followed to the reef get steep enough.' },
+      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 10 seconds after standing up. Counted on 28 December on three big seas: from a start 30 metres nearer to the reef it comes after 5 seconds, surfers get up on as many waves (12 of 41, today 13 of 40) and fall less often in the first two seconds. But only half as many rides last 14 seconds, because the wave ends sooner. You will get both starts to try.' },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
