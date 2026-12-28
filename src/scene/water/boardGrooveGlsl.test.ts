@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { buildBoardShape } from '../../physics/boardShape';
-import { boardGrooveConfig, GROOVE, GROOVE_STRIDE } from '../../wave/boardGroove';
+import { boardGrooveConfig, createGrooveSlice, GROOVE, GROOVE_BANK_AT, GROOVE_STRIDE, grooveBank, grooveFloats } from '../../wave/boardGroove';
 import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms, setGrooveFoam } from './boardGrooveGlsl';
@@ -615,5 +615,123 @@ describe('?grooveFold=out: a groove whose path turns within its own width', () =
     expect(today.depth[at - 1]).toBeCloseTo(deep, 5);
     expect(now.depth[at - 1]).toBe(0);
     expect(now.depth.slice(at)).toEqual(today.depth.slice(at));
+  });
+});
+
+describe('?grooveBank=on: the water pushed aside, drawn beside the groove', () => {
+  afterEach(() => {
+    applyBoardGrooveConfig(undefined);
+    applyWaterMoodConfig(undefined);
+  });
+  /** A path of marks 0.25 m apart that bends by \`turns\`, degrees each, with the same bank beside every one; the first two slices are the hull's. */
+  const drawn = (turns: number[], cut: number[] = [], live = 2, time = 5, groove = new BoardGrooveView(buildBoardShape())) => {
+    const packed = new Float32Array(grooveFloats(true)), count = turns.length;
+    let x = 0, z = 0, at = 0;
+    turns.forEach((turn, i) => {
+      at += (turn * Math.PI) / 180;
+      if (i > 0) { x -= 0.25 * Math.sin(at); z -= 0.25 * Math.cos(at); }
+      packed.set([x, z, Math.sin(at), Math.cos(at), 0.2, 0.1, cut.includes(i) ? -0.45 : 0.45, 1, 0.04, 0.05, 1, i < live ? -1 : 0.03 * (i - live + 1)], i * GROOVE_STRIDE);
+      packed[GROOVE_BANK_AT + i] = -0.1;
+    });
+    groove.update(packed, count, time, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+    return { groove, bank: [...groove.bank.slice(0, groove.count)] };
+  };
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveBank=on')).toEqual({ boardGroove: 'on', grooveBank: 'on' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveBank=on')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveBank=on')).toEqual({});
+  });
+
+  it('changes the fine patch\'s program alone, and off leaves it to the letter', () => {
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    const both = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    water.setBoardGroove(view(3, -2, 0.7));
+    const [sea, fine] = both();
+    applyBoardGrooveConfig({ boardGroove: 'on', grooveBank: 'on' });
+    const [bankedSea, banked] = both();
+    expect(banked.key).toBe(fine.key.replace('-groove', '-groove-bank'));
+    expect([bankedSea.vertex, bankedSea.fragment]).toEqual([sea.vertex, sea.fragment]);
+    expect(fine.vertex + fine.fragment).not.toMatch(/bank/i);
+    // The points work it out and hand the pixels its slope: a pixel that looked for it among the few pieces beside it drew thin lines.
+    expect(banked.vertex).toContain('float grooveBankAt(');
+    expect(banked.fragment.replace('varying vec2 vBankSlope;\n', '').replace('\n  waterSlope += vBankSlope;', '')).toBe(fine.fragment);
+    // It comes last, over the water that lies on the bottom, and under the board it stays below the bottom.
+    const last = banked.vertex.indexOf('waterHeight += mix( min( bankHere, bankRoom ), bankHere,');
+    expect(last).toBeGreaterThan(banked.vertex.indexOf('waterHeight = mix( waterHeight, min( waterHeight, grooveWas - grooveDeep )'));
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    expect(both()).toEqual([sea, fine]);
+    water.dispose();
+  });
+
+  it('draws the ride\'s own law', () => {
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    applyBoardGrooveConfig({ boardGroove: 'on', grooveBank: 'on' });
+    water.setBoardGroove(view(3, -2, 0.7));
+    const program = compiled(fineOf(water).material).vertex, from = program.indexOf('float grooveBankAt(');
+    const body = program.slice(program.indexOf('{', from) + 1, program.indexOf('\n}', from)).replace(/float (\w+) =/g, 'const $1 =');
+    const law = new Function('across', 'of', `const { abs, max, min, sqrt, exp } = Math, smoothstep = ( a, b, x ) => { const t = min( 1, max( 0, ( x - a ) / ( b - a ) ) ); return t * t * ( 3 - 2 * t ); };${body}`) as (across: number, of: { x: number; y: number; z: number }) => number;
+    let highest = 0;
+    for (const bank of [-0.3, -0.05, 0.004, 0.12]) for (const width of [0.3, 0.7]) for (const age of [0, 0.2, 0.7]) for (let across = -2; across <= 2; across += 0.07) {
+      const h = grooveBank({ ...createGrooveSlice(), left: 0.2, right: 0.1, width, bank, age }, across);
+      highest = Math.max(highest, h);
+      expect(Math.abs(law(across, { x: bank, y: width, z: age }) - h)).toBeLessThan(1e-5);
+    }
+    expect(highest).toBeGreaterThan(0.25);
+    water.dispose();
+  });
+
+  it('runs out along the path where the groove begins, at a cut and at a fold, and is whole between', () => {
+    for (const grooveFold of [undefined, 'out' as const]) {
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveBank: 'on', ...(grooveFold ? { grooveFold } : {}) });
+      const whole = drawn(Array.from({ length: 20 }, () => 3)).bank;
+      expect(whole[2]).toBeCloseTo(-0.1, 5);
+      expect(whole[10]).toBeCloseTo(-0.1, 5);
+      expect(whole[whole.length - 1]).toBe(-0);
+      const cut = drawn(Array.from({ length: 20 }, () => 3), [10]);
+      const at = cut.groove.slices.findIndex((width, k) => k % GROOVE_STRIDE === 6 && width < 0) / GROOVE_STRIDE | 0;
+      expect(Math.abs(cut.bank[at - 1])).toBeLessThan(0.001);
+      expect(Math.abs(cut.bank[at])).toBeLessThan(0.001);
+      for (const bank of [whole, cut.bank]) for (let i = 1; i < bank.length; i += 1) if (i !== at) expect(Math.abs(bank[i] - bank[i - 1])).toBeLessThan(0.06);
+    }
+    // The path folds: the bank goes with the groove.
+    const { groove } = drawn(Array.from({ length: 20 }, (_, k) => (k === 9 || k === 10 ? 50 : 3)));
+    drawn(Array.from({ length: 20 }, (_, k) => (k === 9 || k === 10 ? 50 : 3)), [], 2, 5, groove);
+    expect(Math.min(...groove.bank.slice(6, 14).map(Math.abs))).toBeLessThan(0.01);
+  });
+
+  it('goes over a moment where the board has left the water, not in one picture, and takes nothing of the groove\'s look with it', () => {
+    // As `BoardGroove` hands them on: what stood beside the hull, five slices of one age with no cut, then the marks.
+    const packed = (out: number, bank: number) => {
+      const all = new Float32Array(grooveFloats(true)), beside = bank ? GROOVE.live - 1 : 0;
+      for (let i = 0; i < beside + 16; i += 1) {
+        const mark = i - beside, age = out + 0.04 * Math.max(0, mark);
+        all.set([0, -0.2 * mark, 0, 1, mark < 0 ? 0 : 0.2, mark < 0 ? 0 : 0.1, 0.45, mark < 0 ? 0 : 1, 0, 0, 1, age], i * GROOVE_STRIDE);
+        all[GROOVE_BANK_AT + i] = mark < 0 ? bank * Math.max(0, 1 - out / 0.15) : bank;
+      }
+      return { all, count: beside + 16, first: beside };
+    };
+    applyBoardGrooveConfig({ boardGroove: 'on', grooveFold: 'out', grooveBank: 'on' });
+    const views = [-0.1, 0].map(() => new BoardGrooveView(buildBoardShape()));
+    let last = [0.1, 0.1, 0.1];
+    for (let picture = 1; picture <= 9; picture += 1) {
+      const out = picture / 60, [now, plain] = [-0.1, 0].map((bank, k) => {
+        const { all, count, first } = packed(out, bank);
+        views[k].update(all, count, 5 + out, 0, { x: 0, z: 0 }, [0, 1, 0, 0, 0, 0, 1, 1]);
+        return { first, view: views[k] };
+      });
+      expect(now.view.speed).toBeCloseTo(plain.view.speed, 5);
+      expect([...now.view.hard.slice(now.first + 3, now.first + 16)]).toEqual([...plain.view.hard.slice(3, 16)]);
+      const near = [0, 1, 8].map((k) => Math.abs(now.view.bank[now.first + k]));
+      near.forEach((bank, k) => { expect(bank).toBeLessThanOrEqual(last[k] + 1e-6); expect(last[k] - bank).toBeLessThan(0.02); });
+      last = near;
+    }
+    expect(last[0]).toBeLessThan(0.001);
+    expect(last[1]).toBeLessThan(0.03);
+    expect(last[2]).toBeCloseTo(0.1, 5);
   });
 });
