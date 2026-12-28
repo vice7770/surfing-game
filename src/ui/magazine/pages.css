@@ -35,8 +35,8 @@
 .bl .bl-song[hidden] { display: none; }
 .bl-song > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 /* No room for a name: the record and "Next" are enough. */
-@container (max-width: 11em) { .bl-song > span { display: none; } }
-@container (max-width: 4.5em) { .bl .bl-song { display: none; } }
+@container (max-width: 14em) { .bl-song > span { display: none; } }
+@container (max-width: 7.8em) { .bl .bl-song { display: none; } }
 .bl-disc { flex: none; width: 1.9em; height: 1.9em; margin: -.4em 0; border-radius: 50%; background: radial-gradient(circle, var(--bl-paper) 0 7%, #e9603a 8% 34%, var(--bl-ink) 35% 47%, var(--bl-soft) 48% 49%, var(--bl-ink) 50% 60%, var(--bl-soft) 61% 62%, var(--bl-ink) 63% 69%, transparent 70%); animation: bl-turn 1.8s linear infinite; }
 @keyframes bl-turn { to { transform: rotate(1turn); } }
 

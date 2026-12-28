@@ -27,6 +27,8 @@ export class SurferPreview {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(30, 1, 0.1, 100);
   private readonly sun = new DirectionalLight('#ffffff', 2);
+  /** A soft light that goes round with the camera, or none: the side that is seen is never only the sun's shadow. */
+  private readonly fill?: DirectionalLight;
   private readonly view = new SurferView();
   private readonly sky: PhotoSky;
   private readonly boardShape = buildBoardShape();
@@ -43,7 +45,7 @@ export class SurferPreview {
   /** Something new is in the picture, perhaps with programs of its own. */
   private changed = true;
 
-  private constructor(private readonly canvas: HTMLCanvasElement, private readonly renderer: WebGLRenderer, private readonly reducedMotion: boolean, private angle: number) {
+  private constructor(private readonly canvas: HTMLCanvasElement, private readonly renderer: WebGLRenderer, private readonly reducedMotion: boolean, private angle: number, fill: number) {
     renderer.outputColorSpace = 'srgb';
     renderer.toneMapping = NeutralToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -54,14 +56,15 @@ export class SurferPreview {
     this.view.setDetail(Infinity, 2048);
     posturePoints('standing', 'regular', this.boardPosition, new Quaternion(), this.state);
     this.scene.add(this.view.group, this.sun, this.sun.target);
+    if (fill > 0) this.scene.add(this.fill = new DirectionalLight('#ffffff', fill));
     this.tick = this.tick.bind(this);
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  /** A preview on `canvas`, or none where WebGL is unavailable. `angle`: where round the surfer the camera begins, rad. */
-  static create(canvas: HTMLCanvasElement, { reducedMotion, angle = 0.7 }: { reducedMotion: boolean; angle?: number }): SurferPreview | undefined {
+  /** A preview on `canvas`, or none where WebGL is unavailable. `angle`: where round the surfer the camera begins, rad; `fill`: how strong the light from the camera's side is. */
+  static create(canvas: HTMLCanvasElement, { reducedMotion, angle = 0.7, fill = 0 }: { reducedMotion: boolean; angle?: number; fill?: number }): SurferPreview | undefined {
     try {
-      return new SurferPreview(canvas, new WebGLRenderer({ canvas, alpha: true, antialias: true }), reducedMotion, angle);
+      return new SurferPreview(canvas, new WebGLRenderer({ canvas, alpha: true, antialias: true }), reducedMotion, angle, fill);
     } catch {
       return undefined;
     }
@@ -118,6 +121,7 @@ export class SurferPreview {
     }
     this.camera.position.set(Math.sin(this.angle) * ORBIT_RADIUS, ORBIT_HEIGHT, Math.cos(this.angle) * ORBIT_RADIUS);
     this.camera.lookAt(0, LOOK_HEIGHT, 0);
+    this.fill?.position.copy(this.camera.position).setY(ORBIT_RADIUS / 2);
     this.view.update(this.state, this.camera.position);
     this.draw();
     this.frame = requestAnimationFrame(this.tick);

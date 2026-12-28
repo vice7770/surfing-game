@@ -61,7 +61,9 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
     beach.hidden = choice.spot !== 'canyon';
     root.setAttribute('aria-label', t(spot.name));
     redraw(body,
-      el('div', {}, el('h2', { class: 'bl-title', dataset: { spot: spot.id }, text: t(spot.name) }), el('p', { text: t(spot.blurb) }), note && el('p', { class: 'bl-note', text: t(note) })),
+      el('div', {}, el('h2', { class: 'bl-title', dataset: { spot: spot.id }, text: t(spot.name) }), el('p', { text: t(spot.blurb) }), 
+        // Why another hour changes nothing: said only where somebody would wonder. Its place stays free.
+        note && el('p', { class: 'bl-note', text: t(note), attrs: choice.conditions.time === 'midday' ? { style: 'visibility: hidden' } : {} })),
       sizes(size),
       el('div', { class: 'bl-sets' }, ...rows.filter((row) => row !== size).map((row) => el('div', {}, el('h3', { text: t(row.label) }),
         choices(row.id, t(row.label), row.options.map((option) => ({ ...option, label: t(option.label) })), (value) => pick(row.id, value))))));

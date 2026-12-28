@@ -13,8 +13,8 @@
 | Page | What it does |
 |---|---|
 | Main menu | The words can be pressed before any script has come. The strip fills with the six pictures of a ride as the first files come. |
-| Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. |
-| Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. |
+| Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. The Canyon's note about its light shows only at dawn and sunset, and keeps its place free at midday. |
+| Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. The sun stands behind her there, so a soft light goes round with the camera (`SURFER_ANGLE` and `SURFER_FILL` in `SurferPage.ts`); the old card has none. |
 | Settings | Draws whatever `settingsModel` lists. A pad can move a slider now. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
 | Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. While the game is on its way, or can't come, the page stays: its line has something to say. |
@@ -46,7 +46,7 @@ Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `script
 
 - **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
 - **Safari.** Our own server (`server/staticFiles.ts`) does not know `.mp4` and can't send a part of a file, which Safari asks for. There the still would stay.
-- **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 200 px then; it was not tried. On a phone with the largest type the line is left out on a break's page.
+- **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next song" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 150 px then; it was not tried. On a phone with large type (from about 1.25) the line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The test of the graphics runs before the film comes, so the still stands longer on that visit. How long was not measured here.
 

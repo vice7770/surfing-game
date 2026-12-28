@@ -8,6 +8,8 @@ import { choices, redraw, small, word } from './parts';
 
 /** Where round the surfer the camera begins, rad: the face and the chest in view, a little from the side. */
 export const SURFER_ANGLE = 5.6;
+/** The light from the camera's side: the sun stands behind the surfer there, and the colours are to be told apart. */
+export const SURFER_FILL = 2;
 
 /** Your surfer on a page of its own: every row of the old card (`surferModel`), and the surfer itself where the film is. A pick applies at once. */
 export function createSurferPage(initial: SurferSettings, time: TimeOfDay, handlers: { change(patch: Partial<SurferSettings>): void; paddleOut(): void; back(): void }): SurferCard & { nodes: HTMLElement[] } {

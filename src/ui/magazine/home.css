@@ -106,7 +106,7 @@
 .bl .bl-words .bl-word--lead { margin-bottom: calc(4.6 * var(--bl-u)); }
 .bl-corner { display: flex; align-items: baseline; gap: var(--bl-gap); margin-top: auto; padding: calc(3 * var(--bl-u)) 1em 0 var(--bl-edge); }
 /* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
-.bl-line { display: grid; grid-area: 2 / 2; grid-template-columns: minmax(0, auto) minmax(calc(4.9 * var(--bl-size-small)), 1fr) auto; align-items: center; align-content: start; gap: 0 calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
+.bl-line { display: grid; grid-area: 2 / 2; grid-template-columns: minmax(0, auto) minmax(calc(7.9 * var(--bl-size-small)), 1fr) auto; align-items: center; align-content: start; gap: 0 calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
 .bl-line .bl-loading ~ .bl-caption { display: none; }
 [data-song] { min-width: 0; font-size: var(--bl-size-small); container-type: inline-size; }
 .bl-line [data-song] { grid-column: 2; }
@@ -143,7 +143,8 @@
 
 /* A phone held upright: what it says has a row of its own. */
 @media (max-aspect-ratio: 31/50) {
-  .bl-line { grid-template-columns: minmax(calc(4.9 * var(--bl-size-small)), 1fr) minmax(0, auto); }
+  /* The song's place, or what the controller's word leaves of it: then its line steps back (pages.css). */
+  .bl-line { grid-template-columns: minmax(min(7.9 * var(--bl-size-small), 100% - 12.4 * var(--bl-size-small) - 1.8 * var(--bl-u)), 1fr) minmax(0, auto); }
   .bl-line > p { grid-column: 1 / -1; }
   .bl-line [data-song] { grid-column: 1; }
   .bl-aside { flex-wrap: wrap; grid-column: 2; justify-content: flex-end; gap: 0 var(--bl-gap); }
