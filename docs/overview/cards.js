@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T14:46:37+00:00',
+  updated: '2026-12-28T14:48:47+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,7 +27,7 @@ window.LINEUP = {
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 1, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
-      now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out: the sideways pull in the low turn goes from 0.72 to 0.98 body weights on Medium waves and from 0.69 to 0.82 on Big ones; the boards in your videos pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 68 of 96 surfers are down within two seconds, today 31. The turn back to the white water gains nothing yet, it stays at half of the real one.',
+      now: 'Quick moves are built as a setting: Off, On, and On with a later fall. A quick thumb then gets a quicker turn, a slow one rides as today. Counted on twelve waves, with the stick held out: the sideways pull in the low turn goes from 0.72 to 0.98 body weights on Medium waves and from 0.69 to 0.82 on Big ones; real boards with sensors on them pull about 1.26. The way up the wave already matches your videos with quick hands. The price: 68 of 96 surfers are down within two seconds, today 31. The turn back to the white water gains nothing yet, it stays at half of the real one.',
       next: 'One last change is being built since 14:46 UTC on 28 December: on fast Big waves the legs rise as today, which saves falls and costs no pull. Then you get a version to play with the setting and both starts. After that: what holds the turn back.',
       crew: [
         { does: 'Finishes the quick moves and rides them once more', model: 'Opus 5.6', effort: 'xhigh' },
