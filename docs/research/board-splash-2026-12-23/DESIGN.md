@@ -434,7 +434,7 @@ The owner likes the analysis of the snap and asked for the same for its water: o
 - A board is narrow: water under a pressed plate leaves over the edge that is nearest. So every wet spot gives its own push's work to the front, to a rail or to the tail, and only the front throws. Over the leading rail, where it lies under water, the layer on it has to be thrown too: more water, slower, mostly not at all.
 - Between 5° and 15° it blends with the blister. A station's jet of part 4 keeps the share of its path that runs along the surface.
 
-No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law for a path along the surface; the 20° wedge of Zhao and Faltinsen within 5 % (their force and highest pressure are quoted from memory); never more than the push's work or momentum; the same water on a wall as on the flat; nothing new for a hull that runs along the surface.
+No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law for a path along the surface; the 20° wedge of Zhao and Faltinsen within 5 % (their force and highest pressure are quoted from memory); never more than the push's work or momentum; the same water on a wall as on the flat; the same water on two stored steps turned by 30, 60 and 90° about the vertical, and with the same level speed added to hull and water (to 1e-9); nothing new for a hull that runs along the surface.
 
 **Where it stops being valid**
 
@@ -503,9 +503,9 @@ No number is fitted to a clip. Checks in `boardSpray.test.ts`: the plate's law f
 
 **The sheet.** What the pressed bottom throws is a thin sheet of its own, its root lying across the board where the waterline is. Its drops are 4 mm: 2.7 kg/m² hide what is behind them (`SPLASH.rail`), so it stands closed on less water. The pieces keep their size.
 
-**The price of the law** is 56 µs a step on the bench (1.5 for today's sheets). The drawing's is not measured.
+**The price of the law** is 7 µs a step on the bench (1.5 for today's sheets) and about 12 kB of short-lived memory (3 for today's). Before its loops kept their buffers from step to step it was 45 to 56 µs and 50 kB; the result is the same to the last digit on 1831 stored steps. The drawing's price is not measured.
 
-### May the law stay in ordinary riding? The line, written before the rides (28 December, 11:20 UTC)
+### May the law stay in ordinary riding? The line, written before the rides (28 December, 11:15 UTC)
 
 The splash of the hard turn has the owner's yes, so there today's law is the measure.
 

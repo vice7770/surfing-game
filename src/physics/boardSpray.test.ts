@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import {
@@ -270,6 +271,38 @@ describe('what a bottom pressed into the water throws (`?snapSplash=on`)', () =>
       const flat = own(pressed(o)), wall = own(pressed({ ...o, turn }));
       expect(flat.length).toBeGreaterThan(0); expect(wall).toHaveLength(flat.length);
       flat.forEach((a, n) => { const v = turn([a.vx, a.vy, a.vz]), b = wall[n]; expect(b.flux).toBeCloseTo(a.flux, 9); expect(b.vx).toBeCloseTo(v[0], 9); expect(b.vy).toBeCloseTo(v[1], 9); expect(b.vz).toBeCloseTo(v[2], 9); });
+    }
+  });
+  describe('is the same water however the ride lies, on stored steps of two rides (`boardSpray.steps.json`)', () => {
+    type Step = Omit<HullSprayBuffers, 'broad'> & { push: V };
+    const stored = JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, Step>;
+    /** The step with every place, direction and speed put through `turn`, and `drift` added to the hull's and the water's speed. */
+    const moved = (q: Step, turn: (v: V) => V, drift: V = [0, 0, 0]) => {
+      const each = (a: ArrayLike<number>, add: V = [0, 0, 0]) => Float64Array.from(Array.from({ length: a.length / 3 }, (_, k) => turn([a[k * 3], a[k * 3 + 1], a[k * 3 + 2]]).map((x, m) => x + add[m])).flat());
+      const hull = { ...q, wind: 0, point: each(q.point), normal: each(q.normal), water: each(q.water, drift), hull: each(q.hull, drift), axisX: each(q.axisX), axisY: each(q.axisY), axisZ: each(q.axisZ) } as HullSprayBuffers;
+      const [x, y, z] = turn(q.push), out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+      return out.slice(0, splashSheets(hull, { x, y, z }, out));
+    };
+    const same: (v: V) => V = (v) => v, near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-9 * Math.max(1, Math.abs(b)));
+    for (const [name, step] of Object.entries(stored)) {
+      const was = moved(step, same);
+      it(`${name}: turned by 30, 60 and 90 deg about the vertical`, () => {
+        expect(was.length).toBeGreaterThan(0); expect(was.some((s) => s.fan === 1)).toBe(true);
+        for (const angle of [30, 60, 90]) {
+          const [c, s] = [Math.cos(angle * DEGREE), Math.sin(angle * DEGREE)], turn = ([x, y, z]: V): V => [c * x + s * z, y, c * z - s * x], now = moved(step, turn);
+          expect(now.map((q) => [q.fan, q.side])).toEqual(was.map((q) => [q.fan, q.side]));
+          now.forEach((q, n) => {
+            const b = was[n], v = turn([b.vx, b.vy, b.vz]), at = turn([b.x, b.y, b.z]), along = turn([b.alongX, 0, b.alongZ]);
+            near(q.flux, b.flux); near(q.vx, v[0]); near(q.vy, v[1]); near(q.vz, v[2]); near(q.x, at[0]); near(q.y, at[1]); near(q.z, at[2]); near(q.length, b.length); near(q.alongX, along[0]); near(q.alongZ, along[2]);
+          });
+        }
+      });
+      it(`${name}: with 5 m/s more for hull and water alike`, () => {
+        for (const drift of [[5, 0, 0], [0, 0, 5], [-3, 0, 4]] as V[]) {
+          const now = moved(step, same, drift); expect(now).toHaveLength(was.length);
+          now.forEach((q, n) => { const b = was[n]; near(q.flux, b.flux); near(q.vx, b.vx + drift[0]); near(q.vy, b.vy); near(q.vz, b.vz + drift[2]); near(q.x, b.x); near(q.y, b.y); near(q.z, b.z); });
+        }
+      });
     }
   });
   it('is nothing new for a hull whose path runs along the surface', () => {
