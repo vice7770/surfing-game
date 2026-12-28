@@ -15,7 +15,7 @@
 .bl-choices { display: flex; flex-wrap: wrap; gap: calc(1.1 * var(--bl-t)) calc(1.2 * var(--bl-t)); margin-left: calc(-1 * var(--bl-t)); }
 .bl .bl-choice { display: inline-flex; align-items: center; gap: .4em; padding: .32em calc(1 * var(--bl-t)); font: 700 var(--bl-size-choice)/1 var(--bl-big); white-space: nowrap; }
 .bl .bl-choice:is([aria-pressed='true'], [aria-selected='true']), .bl .bl-size[aria-pressed='true'] .bl-choice { background: var(--bl-ink); color: var(--bl-paper); }
-.bl :is(.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li):is(:focus, .is-focus) { position: relative; z-index: 1; box-shadow: 0 0 0 var(--bl-ring) var(--bl-mark), 0 0 0 calc(var(--bl-ring) + max(1.5px, .25 * var(--bl-u))) var(--bl-ink); }
+.bl :is(.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-rides li):is(:focus, .is-focus) { position: relative; z-index: 1; box-shadow: 0 0 0 var(--bl-ring) var(--bl-mark), 0 0 0 var(--bl-ringed) var(--bl-ink); }
 .bl .bl-choice i { flex: none; width: .8em; height: .8em; background: var(--bl-dot); box-shadow: 0 0 0 1px var(--bl-paper); }
 
 /* The table of sizes: every row is one button. */
@@ -101,7 +101,7 @@
 .bl-top { display: flex; flex-wrap: wrap; align-items: center; gap: .4em var(--bl-gap); }
 .bl-top [data-song] { flex: 1; }
 .bl-top .controller-status { color: var(--bl-grey); font: 400 var(--bl-size-small)/1.2 var(--bl-serif); }
-.bl-wave .bl-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(2 * var(--bl-u)) calc(7 * var(--bl-u)); padding-top: calc(4 * var(--bl-u)); }
+.bl-wave .bl-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(2 * var(--bl-u)) calc(7 * var(--bl-u)); padding: calc(4 * var(--bl-u)) 0 var(--bl-ringed); }
 .bl-wave .bl-body > :first-child { flex: 0 0 var(--bl-first); }
 .bl-wave .bl-sizes { flex: 0 0 max(70 * var(--bl-u), 21em); }
 .bl-wave .bl-sets { display: grid; flex: 1 0 auto; gap: max(1.4 * var(--bl-u), 8.6 * var(--bl-u) - 6 * var(--bl-t)); }
@@ -120,9 +120,9 @@
 .bl-stand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Settings: the tabs, and beside them the rows, which scroll by themselves. */
-.bl-app .bl-settings { display: grid; grid-area: 1 / 1; grid-template: minmax(0, 1fr) / max(44.8 * var(--bl-u), 9.5em) minmax(0, 1fr); padding-left: calc(6 * var(--bl-u)); }
+.bl-app .bl-settings { display: grid; grid-area: 1 / 1; --bl-in: calc(var(--bl-t) + var(--bl-ringed)); grid-template: minmax(0, 1fr) / calc(max(43.6 * var(--bl-u), 9.5em - 1.2 * var(--bl-u)) + var(--bl-in)) minmax(0, 1fr); padding-left: calc(var(--bl-edge) - var(--bl-in)); }
 .bl-settings .bl-top { align-self: stretch; padding-right: calc(3 * var(--bl-u)); }
-.bl-settings .bl-side { display: flex; flex-direction: column; align-items: flex-start; overflow-y: auto; padding: calc(6 * var(--bl-u)) 0 calc(4 * var(--bl-u)) calc(1.2 * var(--bl-u)); }
+.bl-settings .bl-side { display: flex; flex-direction: column; align-items: flex-start; overflow-y: auto; padding: calc(6 * var(--bl-u)) 0 calc(4 * var(--bl-u)) var(--bl-in); }
 .bl .bl-settings .bl-title { margin: calc(5 * var(--bl-u)) 0 calc(4 * var(--bl-u)); font-size: max(34px, min(10 * var(--bl-t), 12.5 * var(--bl-u))); }
 .bl-tabs { display: flex; flex-direction: column; align-items: flex-start; gap: calc(1.2 * var(--bl-u)); margin-left: calc(-1 * var(--bl-t)); }
 .bl .bl-tabs .bl-choice { font-size: max(20px, 4.4 * var(--bl-t)); }
@@ -156,7 +156,7 @@
   .bl-app .bl-view { grid-area: 2 / 1; overflow: visible; padding: calc(1.6 * var(--bl-u)) var(--bl-edge) 0; }
   .bl :is(.bl-wave, .bl-surfer) .bl-title { margin: calc(2.4 * var(--bl-u)) 0 calc(1.6 * var(--bl-u)); font-size: var(--bl-size-title); }
   .bl-wave [data-spot='pool'] { --bl-size-title: calc(9 * var(--bl-u)); }
-  .bl-wave .bl-body { gap: calc(2 * var(--bl-u)) calc(4 * var(--bl-u)); padding: 0; }
+  .bl-wave .bl-body { gap: calc(2 * var(--bl-u)) calc(4 * var(--bl-u)); padding-top: 0; }
   .bl-wave .bl-body > :first-child { flex: 1 0 100%; }
   .bl-wave .bl-sizes { flex: 1 0 min(100%, 34 * var(--bl-t)); }
   .bl-wave .bl-sets { flex: 1 0 min(100%, 22 * var(--bl-t)); gap: calc(1.4 * var(--bl-u)); }
@@ -184,7 +184,7 @@
 @media (pointer: coarse) { .bl .bl-choice { position: relative; } .bl .bl-choice::after { content: ''; position: absolute; inset: -10px -4px; } }
 
 /* ---- Logbook, Multiplayer and Make a room ---- */
-.bl-settings .bl-logbook { padding-inline: max(5px, var(--bl-t)); } /* the ring of a ride needs the room where the part scrolls */
+.bl-settings .bl-logbook { padding-inline: max(var(--bl-ringed), var(--bl-t)); } /* the part scrolls: a ring needs room in it */
 @media (max-aspect-ratio: 1/1) { .bl-settings .bl-logbook { padding-inline: 0; } }
 .bl-bests { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; }
 .bl .bl-bests caption { padding-top: 0; text-align: left; }
