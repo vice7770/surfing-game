@@ -6,7 +6,6 @@ import { applyRow, settingsModel, type Row, type SettingsContext } from './setti
 import { t, type StringKey } from './strings';
 
 export const TABS: readonly SettingsTab[] = ['gameplay', 'graphics', 'controls', 'audio', 'accessibility'];
-/** Pressing B while waiting for a gamepad button cancels, as Esc does for a key. */
 const CANCEL_BUTTON = 1;
 
 export interface SettingsScreenOptions {
@@ -15,7 +14,7 @@ export interface SettingsScreenOptions {
   onBack(): void;
   onRedetect(): void;
   /** While a binding waits for a key or button, the menu's own keys and buttons stand down. */
-  onCapture(capturing: boolean): void;
+  onCapture(capturing: boolean, consumedButton?: number): void;
   pads?: () => PadState[];
   /** Connect the Steam Controller: Chrome's chooser (spec C1). */
   onSteamConnect?(): void;
@@ -26,6 +25,7 @@ export interface SettingsScreenOptions {
 /** What a press on a row does, whatever the screen looks like. `status` says why a key can't be used; `render` puts the row back as it was. */
 export function settingsWorks(options: SettingsScreenOptions, status: HTMLElement, render: () => void): {
   apply(id: string, value: string | number | boolean): void;
+  cancelCapture(): void;
   captureBinding(button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>): void;
   press(id: string): void;
 } {
@@ -40,19 +40,24 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
     options.store.update(change.tab, change.patch as never);
   };
 
+  let cancelCapture: (() => void) | undefined;
   const captureBinding = (button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>) => {
+    cancelCapture?.();
     options.onCapture(true);
     button.textContent = t(row.device === 'keyboard' ? 'settings.pressKey' : 'settings.pressButton');
     button.classList.add('is-capturing');
-    let done = false;
-    const finish = (value?: string | number) => {
-      if (done) return;
-      done = true;
-      window.removeEventListener('keydown', onKey, true);
-      options.onCapture(false);
-      if (value === undefined) render();
-      else apply(row.id, value);
+    let frame: number;
+    const finish = (value?: string | number, consumedButton?: number) => {
+      if (cancelCapture !== finish) return;
+      cancelCapture = undefined;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKey, { capture: true });
+      button.textContent = row.value;
+      button.classList.remove('is-capturing');
+      options.onCapture(false, consumedButton);
+      if (value !== undefined) apply(row.id, value);
     };
+    cancelCapture = finish;
     // Capture phase, stopped there, so neither the ride controls nor the menu see the key.
     const onKey = (event: KeyboardEvent) => {
       event.preventDefault();
@@ -60,26 +65,27 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
       if (event.code === 'Escape') finish();
       else if (row.device === 'keyboard') finish(event.code);
     };
-    window.addEventListener('keydown', onKey, true);
-    if (row.device === 'gamepad') {
-      const read = options.pads ?? (() => readPads());
-      const held = new Set<number>();
-      for (const pad of read()) pad.buttons.forEach((down, index) => { if (down) held.add(index); });
-      const poll = () => {
-        if (done || !button.isConnected) return finish();
-        for (const pad of read()) {
+    window.addEventListener('keydown', onKey, { capture: true });
+    const read = options.pads ?? readPads;
+    const held = new Set<number>();
+    for (const pad of read()) pad.buttons.forEach((down, index) => { if (down) held.add(index); });
+    const poll = () => {
+      if (!button.isConnected) return finish();
+      const pads = read();
+      if (!held.has(CANCEL_BUTTON) && pads.some(pad => pad.buttons[CANCEL_BUTTON])) return finish(undefined, CANCEL_BUTTON);
+      if (row.device === 'gamepad') {
+        for (const pad of pads) {
           const index = pad.buttons.findIndex((down, i) => down && !held.has(i));
-          if (index === CANCEL_BUTTON) return finish();
-          if (index >= 0) return finish(index);
+          if (index >= 0) return finish(index, index);
         }
-        for (const index of [...held]) if (!read().some((pad) => pad.buttons[index])) held.delete(index);
-        requestAnimationFrame(poll);
-      };
-      requestAnimationFrame(poll);
-    }
+      }
+      for (const index of held) if (!pads.some(pad => pad.buttons[index])) held.delete(index);
+      frame = requestAnimationFrame(poll);
+    };
+    frame = requestAnimationFrame(poll);
   };
 
-  return { apply, captureBinding, press: (id) => (id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect()) };
+  return { apply, captureBinding, cancelCapture: () => cancelCapture?.(), press: (id) => (id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect()) };
 }
 
 /**
@@ -103,7 +109,7 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
       el('footer', { class: 'panel-footer' },
         el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('settings.reset'), on: { click: () => store.resetTab(tab) } }))));
 
-  const { apply, captureBinding, press } = settingsWorks(options, status, () => render());
+  const { apply, captureBinding, cancelCapture, press } = settingsWorks(options, status, () => render());
 
   const control = (row: Row): HTMLElement => {
     if (row.kind === 'choice') {
@@ -144,6 +150,7 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
   };
 
   const render = () => {
+    cancelCapture();
     const focusKey = (document.activeElement as HTMLElement | null)?.dataset?.focusKey;
     tabBar.replaceChildren(...TABS.map((id) => el('button', {
       class: 'settings-tab',
@@ -190,5 +197,5 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
   const stop = store.subscribe(render);
   const stopExternal = options.external?.(render);
   render();
-  return { root, dispose: () => { stop(); stopExternal?.(); } };
+  return { root, dispose: () => { cancelCapture(); stop(); stopExternal?.(); } };
 }

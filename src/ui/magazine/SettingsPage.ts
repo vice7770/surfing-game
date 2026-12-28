@@ -52,6 +52,7 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
   };
 
   const draw = () => {
+    works.cancelCapture();
     redraw(tabs, ...TABS.map((id) => el('button', {
       class: 'bl-choice', attrs: { type: 'button', role: 'tab', 'aria-selected': String(id === tab) }, dataset: { nav: '', focusKey: `tab:${id}`, ...(id === 'gameplay' ? { navDefault: '' } : {}) },
       on: { click: () => { tab = id; status.textContent = ''; draw(); body.scrollTop = 0; } },
@@ -74,5 +75,5 @@ export function createSettingsPage(options: SettingsScreenOptions): { root: HTML
     body);
   const stop = store.subscribe(draw), stopExternal = options.external?.(draw);
   draw();
-  return { root, dispose: () => { stop(); stopExternal?.(); } };
+  return { root, dispose: () => { works.cancelCapture(); stop(); stopExternal?.(); } };
 }

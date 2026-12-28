@@ -73,9 +73,42 @@ const faultsOf = () => {
   return { parts: parts.length, film: `${Math.round(film.width)}x${Math.round(film.height)}`, scrolls: app.scrollHeight - app.clientHeight, faults: [...new Set(faults)] };
 };
 
-/** Runs in the page: how many yellow marks stand, and on what. */
-const MARKS = `[...document.querySelectorAll('#ui button, #ui input')].filter((e) => e.getClientRects().length && (e.matches('.is-focus, :focus') || getComputedStyle(e).backgroundColor === 'rgb(255, 214, 10)')).map((e) => e.dataset.focusKey ?? e.textContent.trim())`;
-const oneMark = async (step) => { const marks = await page.eval(MARKS); if (marks.length !== 1) throw new Error(`${step}: ${marks.length} marks (${marks.join(' | ')})`); return marks[0]; };
+const paintedMarks = async () => {
+  // The incoming page starts transparent, even when its first word already has focus.
+  const entrance = document.querySelector('.bl-view')?.getAnimations() ?? [];
+  await Promise.allSettled(entrance.filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished));
+
+  const yellow = 'rgb(255, 214, 10)';
+  const marked = element => {
+    const style = getComputedStyle(element);
+    if (style.backgroundColor === yellow) return true;
+    if (style.outlineColor === yellow && parseFloat(style.outlineWidth) > 0) return true;
+    // A choice has two shadows. The inner one spreads yellow on all four sides.
+    return style.boxShadow.split(/, (?=rgb)/).some(shadow => {
+      if (!shadow.includes(yellow)) return false;
+      const [x, y, , spread] = shadow.replace(yellow, '').trim().split(' ').map(parseFloat);
+      return spread > Math.max(Math.abs(x), Math.abs(y));
+    });
+  };
+  const visible = (element, control) => {
+    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
+    if (!width || !height || left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return false;
+    const middle = document.elementFromPoint(left + width / 2, top + height / 2);
+    return control.contains(middle);
+  };
+  const marks = [];
+  for (const control of document.querySelectorAll('#ui button, #ui input')) {
+    const parts = [control, ...control.querySelectorAll('span')];
+    if (parts.some(part => marked(part) && visible(part, control))) marks.push(control.dataset.focusKey ?? control.textContent.trim());
+  }
+  return marks;
+};
+const oneMark = async (step) => {
+  const marks = await page.eval(`(${paintedMarks})()`);
+  if (marks.length !== 1) throw new Error(`${step}: ${marks.length} marks (${marks.join(' | ')})`);
+  return marks[0];
+};
 const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { connected: true, mapping: 'standard', id: 'a pad', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: n === ${button}, value: n === ${button} ? 1 : 0 })) }, 0`); await sleep(ms); await page.eval(`for (const button of window.pad.buttons) { button.pressed = false; button.value = 0; }`); await sleep(ms); };
 const A = 0, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
@@ -124,7 +157,9 @@ const checks = {
     hold = (path) => (/\/index-[^/]*\.js$/.test(path) ? held : undefined);
     await page.send('Network.enable'); await page.send('Network.setCacheDisabled', { cacheDisabled: true });
     await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: `${origin}?menuLook=magazine` }); await page.waitFor(`document.querySelector('.bl-home')`, 10000); await sleep(400);
-    const first = await oneMark('before any script'); hold = undefined; let_go(); await page.send('Network.setCacheDisabled', { cacheDisabled: false });
+    let first;
+    try { first = await oneMark('before any script'); }
+    finally { hold = undefined; let_go(); await page.send('Network.setCacheDisabled', { cacheDisabled: false }); }
     if (!first.startsWith('Surf')) throw new Error(`it begins on ${first}`);
     await page.waitFor(`document.getElementById('app').dataset.screen`, 30000); await oneMark('with the scripts'); await ready(); await oneMark('ready');
     let steps = 3;

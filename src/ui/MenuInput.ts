@@ -53,6 +53,11 @@ export class MenuInput {
     target?.focus({ preventScroll: true });
   }
 
+  /** A binding poll can see the press before the menu poll in the same frame. */
+  consume(button: number): void {
+    this.previous.add(button);
+  }
+
   /** Read the gamepads once a frame. */
   poll(now = performance.now()): void {
     const pads = (this.options.pads ?? (() => readPads()))();

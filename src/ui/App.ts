@@ -258,7 +258,7 @@ export class App {
   private readonly magazine?: Magazine;
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
-  private readonly film: Pick<MenuFilm, 'show' | 'playing'>;
+  private readonly film: Pick<MenuFilm, 'show' | 'running'>;
   /** The first ride has been made ready, as far as its files had come. */
   private prepared = false;
   /** Behind a still the film may be fetched as soon as the first ride is ready. */
@@ -333,9 +333,11 @@ export class App {
     });
     if (this.root.dataset.look === 'magazine') {
       this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: () => songLine(this.sound.music).root });
+      // Another window may have changed the choice since the inline script read it.
+      this.magazine.sea(this.surfChoice);
     }
     this.behind = this.magazine ? 'still' : behindMenu(this.root.dataset.behind);
-    this.film = this.magazine?.frame ?? new MenuFilm(settings.value.accessibility.reducedMotion ? undefined : document.querySelector<HTMLVideoElement>('#film'));
+    this.film = this.magazine?.frame ?? new MenuFilm(document.querySelector<HTMLVideoElement>('#film'));
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
@@ -343,10 +345,11 @@ export class App {
     this.bindTouch();
     this.settings.subscribe((_, change) => {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
+      if (change === 'accessibility' && this.behind === 'still') this.cover();
       // The stance and the graphics are part of the ride's sea.
       if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
-    this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted));
+    this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture));
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
     // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
     if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
@@ -379,9 +382,11 @@ export class App {
     this.line.querySelector('button')!.addEventListener('click', () => void this.way.again());
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
+    const menu = this.mainMenu.root;
+    menu.onclick = null;
+    const { pressed, soundPressed } = menu.dataset;
+    if (soundPressed !== undefined) this.toggleMute();
     this.show();
-    // What was pressed on the magazine's page before this code had come.
-    const { pressed } = this.mainMenu.root.dataset;
     if (this.magazine && pressed && this.stack.current === 'menu') this.mainMenu.root.querySelector<HTMLElement>(`[data-tile="${pressed}"]`)?.click();
     // The menu can be used from here on; a ride of its own address keeps the card until it begins, a dev tool until the game is there.
     if (options.start !== 'ride') this.showLoading(options.start === 'stage');
@@ -605,7 +610,7 @@ export class App {
     if (this.autoThirty) this.tellSlowSea(status);
     if (this.autoThirty) this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || !this.menuStands || !this.backdropReady || !this.game.backdropRunning) return;
-    if (!this.autoThirty && this.behind === 'still' && !this.benchmark.film && this.film.playing) this.benchmark.film = 'played';
+    if (!this.autoThirty && this.behind === 'still' && !this.benchmark.film && this.film.running) this.benchmark.film = 'played';
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
       this.warmup += 1;
       return;
@@ -707,11 +712,11 @@ export class App {
     const { current, base } = this.stack;
     this.root.dataset.screen = current;
     this.root.dataset.base = base;
+    this.disposeScreen?.();
+    this.disposeScreen = undefined;
     const playing = this.setInput();
     this.applyAccessibility();
     this.setScene();
-    this.disposeScreen?.();
-    this.disposeScreen = undefined;
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
     const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = base === 'menu' && magazine?.has(current) === true;
@@ -723,6 +728,7 @@ export class App {
     };
     if (magazine) magazine.turn(own ? current : undefined, change);
     else change();
+    if (!own && this.sound.needsGesture) refreshSoundToggles(this.ui, this.sound.muted, true);
     wake(this.ui, this.way.state === 'ready');
     if (playing) this.host?.canvas.focus({ preventScroll: true });
     else if (!stands || !this.ui.contains(document.activeElement)) this.menuInput.focusDefault();
@@ -746,7 +752,7 @@ export class App {
   private render(id: ScreenId): Node[] {
     if (id === 'menu') {
       this.mainMenu.update({
-        schoolStarted: this.schoolProgress.started, muted: this.sound.muted,
+        schoolStarted: this.schoolProgress.started, muted: this.sound.muted, needsGesture: this.sound.needsGesture,
         steam: this.steam && steamStrip(this.steam.status, this.settings.value.seen.steamController),
       });
       this.magazine?.home(this.mainMenu.root, this.surfChoice, this.way.share);
@@ -797,7 +803,10 @@ export class App {
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
         onRedetect: () => this.redetect(),
-        onCapture: (capturing) => { this.menuInput.active = !capturing; },
+        onCapture: (capturing, consumed) => {
+          if (consumed !== undefined) this.menuInput.consume(consumed);
+          this.menuInput.active = !capturing && !this.ui.inert;
+        },
       });
       this.disposeScreen = screen.dispose;
       return [screen.root];
@@ -907,7 +916,7 @@ export class App {
     const page = createWavePage(this.surfChoice, {
       change: (choice) => this.choose(choice), paddleOut: () => void this.paddleOut(), walkBeach: () => void this.walkBeach(),
       surfer: () => this.go('surfer'), sound: () => this.toggleMute(), back: () => this.back(),
-    }, () => this.surfWords(), t(this.sound.muted ? 'menu.muted' : 'menu.sound'), this.controllerStatus, { bigWaveLight: this.bigWaveLight() });
+    }, () => this.surfWords(), this.sound, this.controllerStatus, { bigWaveLight: this.bigWaveLight() });
     magazine.turnWave = page.turn;
     return page.root;
   }
@@ -1240,7 +1249,8 @@ export class App {
     // The magazine's film goes on while a ride is on its way: the page gives it the whole window then.
     const repeat = this.benchmark?.film === 'paused' && this.menuStands;
     const menu = this.magazine ? this.stack.base === 'menu' : this.menuStands;
-    this.film.show(this.rested && menu && !(this.autoThirty && tested) && !repeat, repeat);
+    const still = repeat || this.settings.value.accessibility.reducedMotion;
+    this.film.show(this.rested && menu && !(this.autoThirty && tested) && !still, still);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {

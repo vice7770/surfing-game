@@ -28,12 +28,12 @@ describe('the film over the still', () => {
     expect([own.src, own.done]).toEqual(['', []]);
     film.show(true);
     film.show(true);
-    expect(film.playing).toBe(false);
+    expect(film.running).toBe(false);
     await settled();
-    expect(film.playing).toBe(true);
+    expect(film.running).toBe(true);
     expect([own.src, own.done, own.dataset.plays]).toEqual(['/film.webm', ['play'], '']);
     film.show(false);
-    expect(film.playing).toBe(false);
+    expect(film.running).toBe(false);
     film.show(true);
     expect(own.done).toEqual(['play', 'pause', 'play']);
   });

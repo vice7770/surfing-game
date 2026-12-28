@@ -126,7 +126,8 @@ button { color: inherit; }
 .game-line .strip-button { pointer-events: auto; }
 .strip-button { display: inline-flex; align-items: center; gap: .6em; min-height: 2.4em; padding: 0 .9em; border: 1px solid rgba(248, 246, 234, .45); border-radius: 99px; background: rgba(23, 63, 67, .35); color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; backdrop-filter: blur(8px); }
 span.strip-button { cursor: default; }
-.strip-button:disabled { cursor: default; opacity: .62; }
+.strip-button:disabled { cursor: default; }
+.strip-button:disabled:not([data-fullscreen], [data-steam]) { opacity: .62; }
 .strip-button svg { width: 1.4em; height: 1.4em; }
 .strip-group { display: inline-flex; flex-wrap: wrap; gap: .5em; }
 

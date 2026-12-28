@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
+import { AudioEngine } from '../audio/AudioEngine';
 import { FilmFrame } from './magazine/FilmFrame';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
@@ -559,14 +560,14 @@ describe('behind the menus', () => {
   });
 });
 
-describe('the loading card', () => {
+describe('the menu and loading card', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   /** The page's buttons, card and line. No scene or screen needs drawing. */
-  function page() {
+  function page(magazine = false, earlySound = false) {
     class Part extends EventTarget {
       content = { firstElementChild: this };
       dataset: DOMStringMap = {};
@@ -583,22 +584,62 @@ describe('the loading card', () => {
       hidden = false;
       textContent = '';
       focus = vi.fn();
-      setAttribute() {}
+      isConnected = true;
+      className = '';
+      attrs = new Map<string, string>();
+      setAttribute(key: string, value: string) { this.attrs.set(key, value); }
+      getAttribute(key: string) { return this.attrs.get(key); }
+      click() { this.dispatchEvent(new Event('click')); }
+      getBoundingClientRect() { return {}; }
+      decode() { return Promise.resolve(); }
+      prepend(part: Part) { this.children.unshift(part); }
+      find(test: (part: Part) => boolean): Part | undefined {
+        if (test(this)) return this;
+        for (const child of this.children) {
+          const found = child instanceof Part && child.find(test);
+          if (found) return found;
+        }
+      }
       remove() {}
       append(...parts: Part[]) { this.children.push(...parts); }
       replaceChildren(...parts: Part[]) { this.children = parts; }
       contains(item: Part) { return this.children.includes(item); }
-      querySelector(): Part { return button; }
-      querySelectorAll(selector: string): Part[] { return selector === '[data-needs-game]' ? [lab] : []; }
+      querySelector(selector: string) {
+        if (selector === '.sound-label') return this.find(p => p.className === 'sound-label');
+        if (selector === 'svg') return null;
+        if (selector === 'video.is-on') return film.classes.has('is-on') ? film : null;
+        return button;
+      }
+      querySelectorAll(selector: string): Part[] {
+        if (selector === 'video') return [film];
+        if (selector === '[data-sound-toggle]') {
+          const toggle = this.find(p => p.dataset.soundToggle !== undefined);
+          return toggle ? [toggle] : [];
+        }
+        return selector === '[data-needs-game]' ? [lab] : [];
+      }
     }
     const button = new Part(), lab = new Part(), ui = new Part(), loading = new Part(), root = new Part(), line = new Part();
+    const frame = new Part();
+    const film = Object.assign(new Part(), {
+      paused: true, error: null as Error | null, load: vi.fn(() => { film.error = null; }),
+      play: vi.fn(async () => { film.paused = false; }), pause: () => { film.paused = true; },
+    });
+    frame.dataset = { stills: 'canyon-sunset pool-midday', films: 'pool-midday', shows: 'canyon-sunset' };
+    film.dataset.film = 'pool-midday';
+    frame.append(film);
+    if (magazine) Object.assign(root.dataset, { look: 'magazine', blLight: 'sunset' });
+    if (earlySound) button.dataset.soundPressed = '';
     root.append(ui, loading);
     line.append(new Part(), new Part());
-    const parts: Record<string, Part> = { app: root, ui, loading, 'game-line': line };
+    const parts: Record<string, Part> = { app: root, frame, ui, loading, 'game-line': line };
     vi.stubGlobal('document', Object.assign(new EventTarget(), {
       getElementById: (id: string) => parts[id], querySelector: () => null, createElement: () => new Part(), createElementNS: () => new Part(),
     }));
     vi.stubGlobal('window', new EventTarget());
+    vi.stubGlobal('KeyboardEvent', class extends Event {});
+    vi.stubGlobal('HTMLVideoElement', class {});
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal('location', { search: '' });
     const app = new App({} as never, new SettingsStore(undefined, defaultSettings()), { start: 'menu' });
     const canvas = new Part(), stop = vi.fn(), close = vi.fn();
@@ -611,9 +652,181 @@ describe('the loading card', () => {
     Object.assign(app, { openBackdrop() {}, render: () => [button], welcomed: async () => 'welcomed' });
     app.attach(game as unknown as GameHost);
     app['way'].hear({ done: 1, total: 1, lost: false });
-    app['surfChoice'].spot = 'canyon';
-    return { app, ui, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
+    if (!magazine) app['surfChoice'].spot = 'canyon';
+    return { app, ui, root, frame, film, button, lab, canvas, stop, close, line, hidden: () => loading.classes.has('is-hidden') };
   }
+
+  function bindings(magazine: boolean) {
+    const { app, button } = page(magazine);
+    let next: FrameRequestCallback | undefined;
+    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { next = fn; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => { next = undefined; });
+    const b = { pressed: false };
+    vi.stubGlobal('navigator', { getGamepads: () => [{ connected: true, axes: [], buttons: [{}, b] }] });
+    const root = App.prototype['render'].call(app, 'settings')[0] as unknown as typeof button;
+    const key = (prefix: string) => root.find(p => !!p.dataset.focusKey?.startsWith(prefix))!;
+    key('tab:controls').click();
+    key('bind:keyboard:').click();
+    expect(app['menuInput'].active).toBe(false);
+    return { app, key, b, poll: () => next?.(0) };
+  }
+
+  it.each([true, false])('drops a key capture on redraw, tab, replacement and exit (magazine %s)', magazine => {
+    const { app, key } = bindings(magazine);
+    const before = app.settings.value.controls.bindings;
+    app.settings.update('audio', { music: 0.3 });
+    expect(app['menuInput'].active).toBe(true);
+    key('bind:keyboard:').click();
+    key('tab:audio').click();
+    expect(app['menuInput'].active).toBe(true);
+    key('tab:controls').click();
+    key('bind:keyboard:').click();
+    key('bind:gamepad:').click();
+    const press = () => window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { code: 'KeyJ' }));
+    press();
+    expect(app.settings.value.controls.bindings).toEqual(before);
+    key('bind:keyboard:').click();
+    app['disposeScreen']!();
+    expect(press()).toBe(true);
+    expect(app['menuInput'].active).toBe(true);
+    expect(app.settings.value.controls.bindings).toEqual(before);
+  });
+
+  it.each(['keyboard', 'gamepad'])('B cancels %s capture without going back until a new press', device => {
+    const { app, key, b, poll } = bindings(true);
+    if (device === 'gamepad') key('bind:gamepad:').click();
+    const back = vi.spyOn(app, 'back').mockImplementation(() => {});
+    b.pressed = true;
+    poll();
+    const input = app['menuInput'];
+    expect(input.active).toBe(true);
+    for (let ms = 0; ms < 3000; ms += 100) input.poll(ms);
+    expect(back).not.toHaveBeenCalled();
+    b.pressed = false;
+    input.poll();
+    b.pressed = true;
+    input.poll();
+    expect(back).toHaveBeenCalledOnce();
+  });
+
+  function engine(state: string) {
+    const context = Object.assign(new EventTarget(), { state });
+    const resume = vi.fn();
+    vi.spyOn(AudioEngine, 'create').mockReturnValue({ context, resume, setVolumes() {}, setMono() {}, setMuted() {} } as unknown as AudioEngine);
+    return { context, resume };
+  }
+
+  it('opens a break with sound on and relabels it when muted', () => {
+    engine('running');
+    const { app, ui } = page(true);
+    window.dispatchEvent(new Event('pointerdown'));
+    app.toggleMute();
+    const wave = app['wavePage'](app['magazine']!) as unknown as typeof ui;
+    ui.replaceChildren(wave);
+    const toggle = wave.find(p => p.dataset.soundToggle !== undefined)!;
+    const label = () => [toggle.getAttribute('aria-pressed'), toggle.find(p => p.className === 'sound-label')!.textContent];
+    expect(label()).toEqual(['true', 'Sound on']);
+    toggle.click();
+    expect(label()).toEqual(['false', 'Sound off']);
+  });
+
+  it.each(['pointerdown', 'keydown'])('tries unmute without a gesture and retries on %s', event => {
+    const { context, resume } = engine('suspended');
+    const { app, ui, button } = page();
+    button.dataset.soundToggle = '';
+    const words = Object.assign(document.createElement('span'), { className: 'sound-label' });
+    button.append(words as unknown as typeof button);
+    ui.replaceChildren(button);
+    expect(resume).not.toHaveBeenCalled();
+    app.toggleMute();
+    expect(resume).toHaveBeenCalledOnce();
+    expect([words.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound: press a key', 'false']);
+    window.dispatchEvent(new Event(event));
+    expect(resume).toHaveBeenCalledTimes(2);
+    context.state = 'running';
+    context.dispatchEvent(new Event('statechange'));
+    expect([words.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound on', 'true']);
+    app.toggleMute();
+    expect(words.textContent).toBe('Sound off');
+  });
+
+  it('retries when the browser refuses to create the audio context', () => {
+    const { resume } = engine('running');
+    vi.mocked(AudioEngine.create).mockImplementationOnce(() => { throw new DOMException('blocked', 'NotAllowedError'); });
+    const { app } = page(true);
+    app.toggleMute();
+    expect(app['sound'].needsGesture).toBe(true);
+    window.dispatchEvent(new Event('keydown'));
+    expect(resume).toHaveBeenCalledOnce();
+    expect(app['sound'].needsGesture).toBe(false);
+  });
+
+  it('applies reduced motion to a playing film and resumes it on the same page', async () => {
+    const { app, film, frame } = page(true);
+    frame.dataset.shows = 'pool-midday';
+    Object.assign(app, { rested: true });
+    app['cover']();
+    await Promise.resolve();
+    expect(film.classes.has('is-on')).toBe(true);
+    app.settings.update('accessibility', { reducedMotion: true });
+    expect([film.paused, film.classes.has('is-on')]).toEqual([true, false]);
+    app.settings.update('accessibility', { reducedMotion: false });
+    app.settings.update('accessibility', { reducedMotion: true });
+    await Promise.resolve();
+    expect(film.classes.has('is-on')).toBe(false);
+    app.settings.update('accessibility', { reducedMotion: false });
+    await Promise.resolve();
+    expect([film.paused, film.classes.has('is-on')]).toEqual([false, true]);
+  });
+
+  it.each([true, false])('honours early Sound once (magazine %s)', magazine => {
+    const { resume } = engine('running');
+    const { app } = page(magazine, true);
+    expect(app['sound'].muted).toBe(false);
+    expect(resume).toHaveBeenCalledOnce();
+  });
+
+  it('a wheel wakes the page without taking the next pad click', () => {
+    const { root } = page(true);
+    const wake = (type: string) => {
+      root.classes.add('is-resting');
+      window.dispatchEvent(new Event(type));
+      expect(root.classes.has('is-resting')).toBe(false);
+    };
+    const click = (detail: number) => window.dispatchEvent(Object.assign(new Event('click', { cancelable: true }), { detail }));
+    wake('wheel');
+    expect(click(0)).toBe(true);
+    wake('pointerdown');
+    expect(click(1)).toBe(false);
+    expect(click(0)).toBe(true);
+  });
+
+  it('only counts successful playback and retries after a pause, refusal or error', async () => {
+    const { app, film, frame } = page(true);
+    frame.dataset.shows = 'pool-midday';
+    const player = app['magazine']!.frame;
+    const play = async () => { player.show(true); await Promise.resolve(); };
+    await play();
+    expect(player.running).toBe(true);
+    film.paused = true;
+    expect(player.running).toBe(false);
+    film.play.mockRejectedValueOnce(new Error('blocked'));
+    await play();
+    expect(film.play).toHaveBeenCalledTimes(2);
+    expect(player.running).toBe(false);
+    await play();
+    expect(player.running).toBe(true);
+    film.error = new Error('decode');
+    expect(player.running).toBe(false);
+    await play();
+    expect(player.running).toBe(true);
+  });
+
+  it('replaces an earlier window’s Canyon sunset with the choice read by App', () => {
+    const { root, frame, app } = page(true);
+    expect(app['surfChoice']).toMatchObject({ spot: 'pool', conditions: { time: 'midday' } });
+    expect([root.dataset.blLight, frame.dataset.shows]).toEqual(['midday', 'pool-midday']);
+  });
 
   it('restores music after a failed start and keeps the ride pause page quiet', async () => {
     const { app } = page();

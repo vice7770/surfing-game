@@ -22,15 +22,19 @@ export function soundToggle(className: string, muted: boolean, toggle: () => voi
   }, icon(ICONS[muted ? 'muted' : 'sound']), el('span', { class: 'sound-label', text: t(muted ? 'menu.muted' : 'menu.sound') }));
 }
 
-/** Relabel every speaker toggle on the page after the sound is muted or unmuted. */
-export function refreshSoundToggles(root: ParentNode, muted: boolean): void {
-  for (const button of root.querySelectorAll<HTMLElement>('[data-sound-toggle]')) {
-    if (button.getAttribute('aria-pressed') === String(!muted)) continue;
-    button.setAttribute('aria-pressed', String(!muted));
-    button.querySelector('svg')?.replaceWith(icon(ICONS[muted ? 'muted' : 'sound']));
-    const label = button.querySelector('.sound-label');
-    if (label) label.textContent = t(muted ? 'menu.muted' : 'menu.sound');
+export function labelSound(button: HTMLElement, muted: boolean, needsGesture = false): void {
+  const on = !muted && !needsGesture;
+  if (button.getAttribute('aria-pressed') !== String(on)) {
+    button.setAttribute('aria-pressed', String(on));
+    button.querySelector('svg')?.replaceWith(icon(ICONS[on ? 'sound' : 'muted']));
   }
+  const label = button.querySelector('.sound-label');
+  const words = t(muted ? 'menu.muted' : needsGesture ? 'menu.soundKey' : 'menu.sound');
+  if (label && label.textContent !== words) label.textContent = words;
+}
+
+export function refreshSoundToggles(root: ParentNode, muted: boolean, needsGesture = false): void {
+  for (const button of root.querySelectorAll<HTMLElement>('[data-sound-toggle]')) labelSound(button, muted, needsGesture);
 }
 
 export interface MainMenuHandlers {
@@ -44,6 +48,7 @@ export interface MainMenuState {
   /** The first lesson is passed (spec L2): "Start here" goes. */
   schoolStarted: boolean;
   muted: boolean;
+  needsGesture: boolean;
   steam: ReturnType<typeof steamStrip>;
 }
 
@@ -68,7 +73,7 @@ export class MainMenu {
   update(state: MainMenuState): void {
     this.root.hidden = false;
     this.root.querySelector<HTMLElement>('[data-start-here]')!.hidden = state.schoolStarted;
-    refreshSoundToggles(this.root, state.muted);
+    refreshSoundToggles(this.root, state.muted, state.needsGesture);
     for (const words of this.root.querySelectorAll<HTMLElement>('[data-steam]')) words.hidden = words.dataset.steam !== state.steam;
   }
 

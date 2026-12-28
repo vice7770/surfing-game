@@ -24,21 +24,22 @@ export class MenuFilm {
 
   constructor(private readonly video?: Pick<HTMLVideoElement, 'src' | 'dataset' | 'play' | 'pause' | 'paused'> | null) {}
 
-  get playing(): boolean {
+  get running(): boolean {
     return this.shown && this.video?.dataset.plays !== undefined && !this.video.paused;
   }
 
   show(shown: boolean, still = false): void {
     const { video } = this;
-    if (!video?.dataset.src || shown === this.shown) return;
+    if (!video?.dataset.src) return;
+    if (still) delete video.dataset.plays;
+    if (shown === this.shown) return;
     this.shown = shown;
     if (!shown) {
       video.pause();
-      if (still) delete video.dataset.plays;
       return;
     }
     if (!video.src) video.src = video.dataset.src;
     // It fades in over the still once its first picture is there (`data-plays`, page.css).
-    video.play().then(() => { video.dataset.plays = ''; }, () => { /* the still stays */ });
+    video.play().then(() => { if (this.shown) video.dataset.plays = ''; }, () => { /* the still stays */ });
   }
 }

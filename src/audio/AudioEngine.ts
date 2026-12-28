@@ -111,7 +111,7 @@ export class AudioEngine {
   }
 
   resume(): void {
-    if (this.context.state !== 'running') void this.context.resume();
+    if (this.context.state !== 'running') void this.context.resume().catch(() => undefined);
   }
 
   suspend(): void {
