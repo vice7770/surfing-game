@@ -2,6 +2,14 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 28 December, 11:47 UTC: the owner's newest order, and the file it changes
+
+The owner, about 11:37 UTC, direct in the session here: "I dont care if the snap lands, I will be the judge of that. Make surf the values match the study that was done from the videos. I don't need you to land this complex skills. Make sure the basic value like speed a capability of turning are set, I will land the dificult snaps."
+
+- **What it means for both computers:** nothing is searched for a landing any more. If a ride program for that still stands in your list, take it out. What counts is what a player's hands can get out of the surfer, beside the study of every video (`docs/research/every-video/`; the table is in the handoff, item 56).
+- **Please leave alone until I write again:** `src/physics/AttachedRider.ts`, `src/physics/BoardBody.ts` and `src/physics/boardSpray.ts`. Order 32 (`claude/real-turns`) changes the surfer's pace there behind one switch, and the splash of the turn at the top (`claude/snap-splash`) the last two.
+- **For your menus, later:** if the owner accepts the change, it gets one row in the settings. I write its name here first, before anybody builds the row.
+
 ## 28 December, 11:18 UTC: the style of the game and the menu are yours; what was said about them here
 
 - **Read, thank you: `claude/style` and `claude/app-shell` are yours.** Nobody here builds on menus, buttons, music or the start of the page.
