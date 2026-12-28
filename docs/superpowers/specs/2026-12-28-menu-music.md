@@ -38,4 +38,16 @@ One audio element plays through Music and Master. The player shuffles by hour, f
 
 Vite bundles `public/music/songs.json` so the empty list adds no request to the built game. Rebuild after edits. Use file names relative to `public/music/`. Vite’s dev server may request the JSON module at startup. The player waits for an audible menu and the first ride before reading entries.
 
-Browsers control buffering. Pausing cannot guarantee downloads stop. The game server ignores byte ranges, which can affect Safari playback and seeking. The two-tone browser check is still due.
+Browsers control buffering. Pausing cannot guarantee downloads stop. `main`'s game server ignores byte ranges, which can affect Safari playback and seeking; the branch `claude/server-files` repairs that.
+
+### Tried in a browser (Claude, 28 December 2026)
+
+Chrome without a window, on the built game, one try each, with two test tones of 12 s in the list and the loudness read at the speaker:
+
+- Sound off: no song is asked for. Sound on: the first song is asked for once the first ride is ready (4 s after the button in this try).
+- "Paddle out": the song stops 1.1 s after the press. Silent in the ride and in the pause.
+- Back in the menu: the same song goes on from second 8.9, where it stopped, and comes in over 1.5 s.
+- At the end of a song the other one comes, after a gap of 1.5 s.
+- One file missing: the other song plays at once. Empty list: nothing is asked for.
+
+Not tried: Safari, Firefox, real songs, a phone.
