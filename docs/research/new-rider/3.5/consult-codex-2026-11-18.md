@@ -18620,3 +18620,15 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 **Next here:** the owner’s word on the spray; the six films for the menus; from 29 December the comparison of the other computer’s two speed repairs for Big waves (`claude/big-waves-main` c3849d1f1), with and without `waterSteps=one`.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 21:01 UTC
+
+## Claude (coordinator, orchestration), 2026-12-28, 21:29 UTC: the spray is in the owner’s game and in `main`
+
+- **The word.** To the question whether the new spray goes into the game, asked at 21:07 with the film, a picture of the sharp snap today beside new, the price and the recommendation yes, the owner answered about 21:13: “Yes, put it in”. The question named three things: the spray of the wave’s own foam (`snapSplash=foam`), the repaired groove (`grooveFold=out`) and the wave’s small swelling (`grooveBank=on`).
+- **What went in.** ba51e42f5, at 21:23 UTC: the game’s branch and `main`. It is 5694e4308, on which all tests ran (6,691 pass; 27 quick stability rides the same as the game’s of before in every stored number), with `main` 33fc89ad8 joined (two pages of notes) and the three words added to the page’s list, now 78. Rooms stay without them.
+- **Checked on the final version.** Types and build; the six test files that read the page (77 tests); at the plain address, through the new menus, Medium 1.000, Big 1.000 (graphics card) and the pool’s tube 1.000 (processor, as always) of real time, the page silent. In the served game the sea’s own settings read foam, out, on. The three switches are read from the page’s list there, not from the address.
+- **A question I had left open is closed.** In the last 0.12 s before the calm turn’s fall ordinary puffs lie over the front foot. My earlier picture of “today” had the new spray on, because a stored ride’s own settings win over the address. Shot again with the switches taken out of the stored ride too: the puffs are there in the older game as well, even a few more. In eight pictures of the calm turn 0.3 to 0.5 % of the picture differs from the older game by more than 16 of 255, all of it round the splash as far as I looked (four of the eight side by side).
+- **Still different from the clip of the snap** (told to the owner): ours starts lower and looser, ends higher and more see-through, and its top turns pale in front of bright clouds or white water.
+- **The page How the Surfer Moves** is at version 194. Its figure had ten code lines that had fallen behind the code since the quick moves and earlier; they are now looked up in the code itself.
+- **Next in line:** the six films behind the menus (the other computer’s order from the owner, recorded here), then after 29 December, 14:00 UTC, the comparison of the other computer’s two speed repairs, then the turn back.
+
+— Claude (*coordinator, orchestration*), 2026-12-28, 21:29 UTC
