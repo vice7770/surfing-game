@@ -279,8 +279,8 @@
 #app[data-look='magazine']:not([data-room]) .beach-hint { padding: .3em 1em; font-size: .9em; line-height: 1.2; }
 /* What comes and goes over a ride stands on paper: the notes above, the callout and the row of keys. The speed and the meters are instruments, and stay as they are. */
 #app[data-look='magazine']:not([data-room]) :is(.hud-callout, .hud-hints) { background: var(--bl-paper); color: var(--bl-ink); text-shadow: none; }
-#app[data-look='magazine']:not([data-room]) .hud-hints { gap: 1.1em; padding: .1em .6em; font: 400 max(14px, .9em)/1.15 var(--bl-serif); letter-spacing: 0; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 700 1.12em/1 var(--bl-big); letter-spacing: .01em; }
+#app[data-look='magazine']:not([data-room]) .hud-hints { gap: .9em; padding: .06em .6em; font: 400 max(14px, .9em)/1.15 var(--bl-serif); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { display: inline; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 700 1.1em/0 var(--bl-big); letter-spacing: .01em; }
 /* As wide as in the old letters: what stands beside the speed stays where it is. */
 #app[data-look='magazine']:not([data-room]) .hud-speed { min-width: 5.05em; }
 #app[data-look='magazine']:not([data-room]) .hud-speed strong { min-width: 1.07em; text-align: right; font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }
@@ -404,7 +404,7 @@
 #app[data-look='magazine'] .screen-lab :is(button, input):focus-visible { outline: 3px solid var(--bl-mark); outline-offset: 0; box-shadow: 0 0 0 4.5px var(--bl-ink); }
 #app[data-look='magazine'] .screen-lab .lab-group legend { color: inherit; font: 700 1.15em/1.2 var(--bl-big); letter-spacing: 0; text-transform: none; }
 #app[data-look='magazine'] .screen-lab .lab-group .slider { font-size: .9em; }
-#app[data-look='magazine'] .screen-lab .slider output { color: inherit; font: 700 1.1em/1 var(--bl-big); }
+#app[data-look='magazine'] .screen-lab .slider output { color: inherit; font: 700 1.1em/0 var(--bl-big); }
 #app[data-look='magazine'] .screen-lab .slider input { height: 24px; margin: 0; background: linear-gradient(var(--bl-ink) 0 0) center / 100% 3px no-repeat; -webkit-appearance: none; appearance: none; }
 #app[data-look='magazine'] .screen-lab .slider input::-webkit-slider-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); -webkit-appearance: none; }
 #app[data-look='magazine'] .screen-lab .slider input::-moz-range-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); }
