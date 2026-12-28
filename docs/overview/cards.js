@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T14:48:47+00:00',
+  updated: '2026-12-28T14:50:06+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
-      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 10 seconds after standing up. Counted on 28 December on three big seas: from a start 30 metres nearer to the reef it comes after 5 seconds, surfers get up on as many waves (12 of 41, today 13 of 40) and fall less often in the first two seconds. But only half as many rides last 14 seconds, because the wave ends sooner. The nearer start is built as a choice since 13:09 UTC. A surfer who only waits there on Big waves is not thrown in two minutes. You will get both starts to try.' },
+      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 10 seconds after standing up. Counted on 28 December on three big seas: from a start 30 metres nearer to the reef it comes after 5 seconds, surfers get up on as many waves (12 of 41, today 13 of 40) and fall less often in the first two seconds. But only half as many rides last 14 seconds, because the wave ends sooner. The nearer start is built as a choice since 13:09 UTC. A surfer who only waits there is not thrown in two minutes, on Big and on Medium waves. On Medium waves the wall comes after 4 seconds instead of 9, and almost no ride lasts 14 seconds. You will get both starts to try.' },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
