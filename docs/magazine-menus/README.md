@@ -26,7 +26,7 @@
 | Lesson passed | A low band of paper; the wave stands above it. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
 | Settings from a pause | On the pause's own paper: a change can be seen on the wave at once, and nothing moves on the way in or out. The rows are those of the main menu's page. Back, Esc or B leads to the pause, with the mark on "Settings". |
-| Over a ride and at the beach | The same words at the same places, on plain paper and in the kit's letters. Nothing is larger than it was, and nothing comes nearer to the middle of the window. |
+| Over a ride and at the beach | The same words at the same places, in the kit's letters. Every line that comes and goes stands dark on white paper; the speed and the meters stay on the water. Nothing is larger than it was, nothing comes nearer to the middle of the window, and nothing covers the surfer. |
 | Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
 Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).

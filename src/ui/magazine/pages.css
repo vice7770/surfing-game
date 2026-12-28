@@ -268,7 +268,7 @@
 @media (prefers-reduced-motion: reduce) { .bl-sheet, .is-beside :is(#scene, .name-tags) { transition: none; } }
 
 /* ---- over the ride: the words that stood there, in the kit's letters, and their grounds plain paper. #app has no .bl in the game, so these hang on its look; in a room all stays as it was.
-   No box is larger than it was, and none stands elsewhere (pause-check.mjs, "words"): these letters are narrow, so they can be larger in the same box. ---- */
+   No box is larger than it was, none stands elsewhere and none covers the surfer (pause-check.mjs, "words"): these letters are narrow, so they can be larger in the same box. ---- */
 .ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab {
   --bl-big: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif; --bl-serif: 'Source Serif 4', Charter, Georgia, serif;
   --bl-paper: #fff; --bl-ink: #101820; --bl-grey: #616c74; --bl-soft: #c9d0d4; --bl-mark: #ffd60a;
@@ -277,15 +277,17 @@
 #app[data-look='magazine']:not([data-room]) .hud-coach { max-width: min(88vw, 29em); padding: .45em .6em; font-size: .875em; line-height: 1.22; }
 @media (max-width: 620px) { #app[data-look='magazine']:not([data-room]) .hud-coach { padding: .35em .6em; line-height: 1.1; } }
 #app[data-look='magazine']:not([data-room]) .beach-hint { padding: .3em 1em; font-size: .9em; line-height: 1.2; }
-#app[data-look='magazine']:not([data-room]) .hud-hints { font: 700 1em/1.15 var(--bl-big); letter-spacing: .01em; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-size: 14px; }
+/* What comes and goes over a ride stands on paper: the notes above, the callout and the row of keys. The speed and the meters are instruments, and stay as they are. */
+#app[data-look='magazine']:not([data-room]) :is(.hud-callout, .hud-hints) { background: var(--bl-paper); color: var(--bl-ink); text-shadow: none; }
+#app[data-look='magazine']:not([data-room]) .hud-hints { gap: 1.1em; padding: .1em .6em; font: 400 max(14px, .9em)/1.15 var(--bl-serif); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 700 1.12em/1 var(--bl-big); letter-spacing: .01em; }
 /* As wide as in the old letters: what stands beside the speed stays where it is. */
 #app[data-look='magazine']:not([data-room]) .hud-speed { min-width: 5.05em; }
 #app[data-look='magazine']:not([data-room]) .hud-speed strong { min-width: 1.07em; text-align: right; font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }
 #app[data-look='magazine']:not([data-room]) .hud-speed small { font: 700 .9em/.97 var(--bl-big); letter-spacing: .01em; text-transform: none; }
 #app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-family: var(--bl-big); }
 #app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause:active { background: var(--bl-ink); color: var(--bl-mark); }
-#app[data-look='magazine']:not([data-room]) .hud-callout { font: 700 1.5em/1.03 var(--bl-big); letter-spacing: .01em; text-transform: lowercase; }
+#app[data-look='magazine']:not([data-room]) .hud-callout { padding: .11em .5em; font: 700 1.25em/1 var(--bl-big); letter-spacing: .01em; text-align: center; text-transform: lowercase; text-wrap: balance; }
 #app[data-look='magazine']:not([data-room]) .hud-callout::first-letter { text-transform: uppercase; }
 #app[data-look='magazine']:not([data-room]) .hud-stance { gap: .15em; min-width: 8.55em; padding: .3em .7em; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 .875em/.92 var(--bl-big); letter-spacing: .01em; text-transform: none; }
 #app[data-look='magazine']:not([data-room]) .hud-stance-row { grid-template-columns: 3.2em minmax(3.1em, 1fr); }

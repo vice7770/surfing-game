@@ -6,6 +6,7 @@
 // lessons: beside the card of every lesson the camera stands at the surfer, from the first picture on, and Start sets off no leap; "Next lesson" and "Again" cut to the start once; free practice begins at the surfer.
 // calm: with less motion the paper and the picture are there, and gone, at once.
 // words: over the ride no text and no button is larger than in the old look, none comes nearer to the middle and none goes further than 20 px; the letters are the kit's, the grounds plain.
+//        Every line that comes and goes stands dark on white paper, and none covers the surfer, lying or standing, in any of the three views.
 // lab: the Wave Lab's bar, panel, card and hint are where they were and no larger, their words are 14 px or more and fit.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -131,6 +132,21 @@ const words = () => {
     if (part.textContent.trim() && !/^"?(Barlow Condensed|Source Serif 4)/.test(fontFamily)) faults.push(`${name} is written in ${fontFamily.slice(0, 24)}`);
     if (backgroundColor !== 'rgba(0, 0, 0, 0)' && (borderRadius !== '0px' || !/^rgb\(/.test(backgroundColor))) faults.push(`${name} stands on ${backgroundColor}, round by ${borderRadius}`);
   });
+  // The lines that come and go: dark letters on white paper, and clear of the surfer, 1.9 m tall on the board.
+  const lines = ['.hud-prompt', '.hud-coach', '.hud-callout', '.hud-hints', '.beach-hint'].map((name) => [name, parts.findIndex(([part]) => part === name)]).filter(([, n]) => now[n].shown);
+  for (const [name, n] of lines) for (const letters of [parts[n][1], ...parts[n][1].querySelectorAll('*')]) {
+    const { color, backgroundColor } = getComputedStyle(letters), dark = color.match(/\d+/g).slice(0, 3).every((part) => part < 60), ground = letters === parts[n][1] ? 'rgb(255, 255, 255)' : 'rgba(0, 0, 0, 0)';
+    if (!dark || backgroundColor !== ground) { faults.push(`${name} is written in ${color} on ${backgroundColor}`); break; }
+  }
+  const mode = window.breaklinePhysical, { camera } = mode.camera, { x, y, z } = mode.board.position, scene = document.querySelector('#scene canvas').getBoundingClientRect(), { view } = mode.camera;
+  for (const seen of ['front', 'behind', 'side']) {
+    mode.camera.setView(seen); mode.update(0); camera.updateMatrixWorld();
+    const spots = [-.6, .6].flatMap((a) => [-.6, .6].flatMap((b) => [0, 1.9].map((up) => camera.position.clone().set(x + a, y + up, z + b).project(camera))));
+    const across = spots.map((spot) => scene.left + (spot.x + 1) / 2 * scene.width), down = spots.map((spot) => scene.top + (1 - spot.y) / 2 * scene.height);
+    const surfer = { left: Math.min(...across), right: Math.max(...across), top: Math.min(...down), bottom: Math.max(...down) };
+    for (const [name, n] of lines) if (name !== '.beach-hint' && now[n].left < surfer.right && now[n].right > surfer.left && now[n].top < surfer.bottom && now[n].bottom > surfer.top) faults.push(`${name}, at ${round(now[n])}, covers the surfer, at ${round(surfer)}, seen from ${seen}`);
+  }
+  mode.camera.setView(view); mode.update(0);
   return { faults, least, shown: now.filter((box) => box.shown).length };
 };
 
@@ -219,7 +235,7 @@ const checks = {
       for (const fault of faults) bad.push(`${at}: ${fault}`);
     }
     if (bad.length) throw new Error(`${bad.length} grew or moved\n  ${bad.join('\n  ')}`);
-    return `${shown} boxes in ${SIZES.length} shapes, by keys and by touch: none larger, none nearer to the middle${small.size ? `; smaller than 14 px: ${[...small].join(', ')}` : ''}`;
+    return `${shown} boxes in ${SIZES.length} shapes, by keys and by touch: none larger, none nearer to the middle, none over the surfer; what comes and goes is dark on white paper${small.size ? `; smaller than 14 px: ${[...small].join(', ')}` : ''}`;
   },
   lab: async () => {
     await begin('lab'); await sleep(1200); const bad = []; let words = 0;
