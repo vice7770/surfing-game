@@ -12,6 +12,7 @@ The owner, after seeing the three looks of [round 1](concepts/round-1/README.md)
 |---|---|
 | Look B, "Surf magazine", is the base of the game's style | decided |
 | What is added to it, and what comes over from A and C | open: [round 2](orders/round-2.md) |
+| Its two typefaces, Barlow Condensed and Source Serif 4, are fetched from Google Fonts into the project ("yes", about 12:40 UTC). Both are free to ship under the Open Font License 1.1; the files and the licence texts are in [kit/fonts/](kit/fonts/) | decided |
 | A and C as looks of their own | dropped: the owner chose B. Single ideas from them may live on in B |
 
 ## 28 December 2026, about 11:30 UTC: Codex looks too
