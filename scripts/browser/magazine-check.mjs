@@ -222,6 +222,8 @@ const checks = {
         await page.waitFor(`document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getTiming().iterations === Infinity)`, 3000).catch(() => {});
         await picture(`${name}-${width}x${height}${scale === 1 ? '' : `-type-${scale}`}`);
         const { film, faults, scrolls } = await page.eval(`(${faultsOf})()`);
+        // The main menu's words say something more once they are marked.
+        if (name === 'home') for (const word of ['school', 'multiplayer', 'logbook', 'surf']) { await page.eval(`document.querySelector('[data-tile="${word}"]').focus()`); await sleep(150); faults.push(...(await page.eval(`(${faultsOf})()`)).faults.filter((one) => !faults.includes(one))); }
         // On a computer's screen the main menu stands whole, with the largest type too.
         if (name === 'home' && width >= 1280 && scrolls > 0) faults.push(`${scrolls} px of the page lie below the window`);
         if (faults.length) bad.push(`${name} at ${width}x${height}, type ${scale} (film ${film}): ${faults.slice(0, 4).join('; ')}`);
