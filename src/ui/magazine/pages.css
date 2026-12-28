@@ -369,6 +369,11 @@
   .bl-band > :first-child { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: baseline; gap: 0 .8em; }
   .bl-band .bl-title { font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
 }
+/* A phone held upright has no height for one line more: the next lesson's title stands beside its word, and both have a row to themselves. */
+@media (max-aspect-ratio: 1/1) and (max-width: 620px) {
+  .bl-band > div { display: flex; flex-basis: 100%; align-items: baseline; gap: 0 .8em; }
+  .bl-band .bl-title { margin-bottom: 0; }
+}
 
 /* ---- Settings from a pause: on the pause's own paper, so that the picture stays where it is while a row changes it. The tabs stay, and the rows scroll. ---- */
 .bl-set { overflow: hidden; padding-bottom: 0; }
