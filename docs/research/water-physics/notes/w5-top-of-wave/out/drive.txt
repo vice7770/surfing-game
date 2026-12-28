@@ -1,0 +1,14 @@
+gravity drive along the heading g sin(theta) cos(psi), km/h each s
+game (measured, all seeds)         psi 30: 0-1:   1.7  1-2:   6.1  2-4:   9.7  4-6:   9.4
+game (measured, all seeds)         psi 45: 0-1:   1.4  1-2:   5.0  2-4:   7.9  4-6:   7.7
+game (measured, all seeds)         psi 60: 0-1:   1.0  1-2:   3.5  2-4:   5.6  4-6:   5.4
+stream function d3.1 H2.25         psi 30: 0-1:   9.1  1-2:  12.3  2-4:   9.7  4-6:   5.9
+stream function d3.1 H2.25         psi 45: 0-1:   7.4  1-2:  10.1  2-4:   7.9  4-6:   4.8
+stream function d3.1 H2.25         psi 60: 0-1:   5.3  1-2:   7.1  2-4:   5.6  4-6:   3.4
+game equations steady d3.1 H2.25   psi 30: 0-1:   2.1  1-2:   5.7  2-4:   8.6  4-6:   8.5
+game equations steady d3.1 H2.25   psi 45: 0-1:   1.7  1-2:   4.7  2-4:   7.1  4-6:   7.0
+game equations steady d3.1 H2.25   psi 60: 0-1:   1.2  1-2:   3.3  2-4:   5.0  4-6:   4.9
+slope needed for drive = drag: drag 6-6.5 (flat) and 10-12 km/h/s (rail >=35 deg)
+psi 30: 6.25: 12 deg  11: 21 deg
+psi 45: 6.25: 14 deg  11: 26 deg
+psi 60: 6.25: 21 deg  11: 39 deg

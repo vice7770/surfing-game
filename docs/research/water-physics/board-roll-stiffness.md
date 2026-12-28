@@ -17,6 +17,13 @@ Tags: **[M]** measured, **[R]** read in our code, **[A]** derived here, **[I]** 
 **K_hull ≈ 100 N·m/rad at 5–7 m/s (bracket 65–145). Below 3 m/s it is 0–65 and falling toward zero; at 12 m/s it is
 about 350.** The speed dependence is the whole story and a single constant cannot carry it.
 
+> **Note (2026-12-02, the 3.8m consult; recorded by the coordinator):** counted with the high side's spray root (TN 4187's
+> rolled plate as a wedge; Zhao & Faltinsen's η_max), the advisor finds this law's K about 0.64× [I], and reads this section's
+> verdict as judged at about 4° of trim, while the board now planes at 9–12°. Its lab measured the shipped hull's righting
+> moment about the feet at 1.4–1.5× the spray-root version's at 20–30° of rail and 7–8 m/s [M], and it infers that the shipped
+> hull rights a heeled board 1.5–3× too hard [I; C_V 3–4.5 against TN 4187's 7–18]. The text above is unchanged; see the
+> consult log's 3.8m row.
+
 The law, derived here and checked against two measured sets:
 
 > **K_φ = C · Δ · b / (τ λ)**,  C = 0.055 ± 0.015 **[A]**

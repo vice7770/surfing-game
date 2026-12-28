@@ -1,0 +1,10 @@
+import { canyonSeaDepth, canyonShape } from '../../wt/w5/src/wave/Bathymetry';
+const a = canyonShape('b'), b = canyonShape('b', 'shifted');
+let worst = 0;
+for (let x = -140; x <= -100; x += 1) for (let z = -260; z <= 0; z += 1) worst = Math.max(worst, Math.abs(canyonSeaDepth(x, z, a) - canyonSeaDepth(x, z, b)));
+console.log('largest bed change from the shifted middle over x -140..-100, z -260..0:', worst);
+const prof = [] as string[];
+for (const z of [-250, -220, -200, -190, -180, -170, -165, -160, -150, -140, -130, -120, -100, -80, -60, -40, -20]) prof.push(`${z}:${canyonSeaDepth(-122, z, b).toFixed(2)}`);
+console.log('still depth at x -122 by z:', prof.join(' '));
+let s = []; for (const z of [-200, -180, -165, -150, -130]) s.push(`${z}: 1:${(1 / ((canyonSeaDepth(-122, z - 5, b) - canyonSeaDepth(-122, z + 5, b)) / 10)).toFixed(0)}`);
+console.log('bed slope along z at x -122:', s.join('  '));

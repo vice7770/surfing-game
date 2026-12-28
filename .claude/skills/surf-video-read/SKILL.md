@@ -76,6 +76,14 @@ Closing the artifact pane restored painting once. Posting canvas PNGs to a local
 - **`requestVideoFrameCallback` NEVER FIRES WHILE THE PANE IS HIDDEN.** Clip 11 had to replace it with **poll-based seeking**. So the seek method that removed the stale-frame problem at 1440p only works with the pane shown — check `tabs_context` before relying on it.
 - **BOTH CUT DETECTORS ARE BLIND when every shot would share the same rider, board, beach and light.** Luminance signatures and colour finders both failed on clip 11. **Only a whole-frame sheet at ≤0.1 s steps settles whether a clip is one ride** — and clip 11 called itself a montage **twice** from 0.3–0.5 s thumbnails before four independent checks proved it was one continuous 11.78 s ride. **Do not pronounce on cuts from a coarse sheet.**
 - **Do not rebuild an automated trunk tracer.** Clip 11 built one at 60 Hz, **validated it against hand measurement, found it read 9° where the hand read 39–43°, and discarded it.** Nothing from it is quoted. Hand-measure the trunk and state the ±.
+- **A pose model was tested and FAILED as a tracer (2026-12-10).**
+  - **What was tested:** MediaPipe Pose Landmarker heavy, loaded into the YouTube page. The recipe is
+    `docs/research/new-rider/3.5/pose-test/recipe.js` on `claude/the-record`.
+  - **The result:** it agreed with clip 11's hand-measured trunk on **17 of 33 frames, against an 80 % bar**.
+  - **Where it works:** steady riding seen side-on.
+  - **Where it fails:** where the rider turns against the lens, in the air and in heavy foam.
+  - **A known offset:** it reads the hip JOINT, about 10° shallower than a waistband line on moderate folds.
+  - **It caught four hand errors in that one clip.** So use it as a cross-check on a hand read, never as the read.
 - **Canvas→screenshot scale is 0.784 at a 1280×1000 viewport**, not 0.625, and the whole 1020×760 canvas is visible there.
 - **☠️ AN AUTO-CROP THAT FOLLOWS THE RIDER NORMALISES HIS APPARENT SIZE, AND IT WILL LIE TO YOU ABOUT HEIGHT.** **The structural fix, from video 10: use FIXED-SIZE source crops centred on the finder** — then the size trap cannot happen at all. Absolute landmarks still only come off single gridded frames. Video 9's crop varied the rider's apparent scale by **±15 % between tiles** and **produced a false "big extension" reading** before it was caught. **Never judge height or depth from a strip of auto-cropped tiles.** Crop to find the rider; measure on a fixed frame.
 - **Go beyond 1080p with the player's own API, but not to the top.** `setPlaybackQualityRange` reaches **1440p and 2160p** on long-form video, where "enlarge the viewport and reload" stops at 1080p. **2160p is the wrong choice — the pane dropped to ~1 fps and produced real stale frames. 1440p was reliable.** Note that a long-form watch page may have **no consent gate** at all, unlike a Short.

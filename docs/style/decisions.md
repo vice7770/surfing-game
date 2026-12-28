@@ -11,6 +11,7 @@ The owner, to the coordinator on the M1:
 | What | State |
 |---|---|
 | The M4 Pro makes the films behind the menus, on the game's highest graphics level. The M1 makes the code and [the instructions](films/README.md) | decided |
+| All six are made and in the menus since the same evening: the Canyon and the Wave Pool at dawn, midday and sunset ([how they look](films/six-menus.jpg)). Nothing was done to their colour | built; the owner's word on how they look is open |
 
 ## 28 December 2026: a picture of the game is the game
 

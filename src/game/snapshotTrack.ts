@@ -27,6 +27,7 @@ interface Slot {
   time: number;
   rider: Float64Array;
   board: Float64Array;
+  moves: number;
 }
 
 /** `?boardStep=water` as a sea's config spreads it (`SurfZoneConfig.boardStep`): absent when off. */
@@ -55,19 +56,25 @@ const qb = new Quaternion();
 export class SnapshotTrack {
   private readonly slots: Slot[] = [];
   private renderTime = Number.NaN;
+  /** How often the rider as drawn had been put somewhere else at once (`push`). */
+  moves = 0;
 
   constructor(private readonly inStep = false) {}
 
-  /** A snapshot of the sea at `seaTime`; one no later than the newest is ignored, and an earlier sea's time starts the track over. */
-  push(seaTime: number, rider: ArrayLike<number>, board: ArrayLike<number>): void {
+  /**
+   * A snapshot of the sea at `seaTime`; one no later than the newest is ignored, and an earlier sea's time starts the track over.
+   * `moves` counts the times the rider was put somewhere else at once (a retry, a placement): never blended across, however near.
+   */
+  push(seaTime: number, rider: ArrayLike<number>, board: ArrayLike<number>, moves = 0): void {
     const newest = this.slots[this.slots.length - 1];
     if (newest && seaTime <= newest.time) {
       // A new sea, or the same one set back (a replay): start over. The same snapshot again is ignored.
       if (seaTime < newest.time - 0.25) this.reset();
       else return;
     }
-    const slot = this.slots.length >= CAPACITY ? this.slots.shift()! : { time: 0, rider: new Float64Array(rider.length), board: new Float64Array(board.length) };
+    const slot = this.slots.length >= CAPACITY ? this.slots.shift()! : { time: 0, rider: new Float64Array(rider.length), board: new Float64Array(board.length), moves: 0 };
     slot.time = seaTime;
+    slot.moves = moves;
     slot.rider.set(rider);
     slot.board.set(board);
     this.slots.push(slot);
@@ -106,7 +113,8 @@ export class SnapshotTrack {
     const span = b.time - a.time;
     // Past 1 only in step with the water: carried on from the two newest.
     const t = span > 0 ? Math.min(this.inStep ? 1 + AHEAD / span : 1, Math.max(0, (this.renderTime - a.time) / span)) : 1;
-    const teleport = a.board[7] !== b.board[7] || a.rider[RIDER_SNAPSHOT.present] !== b.rider[RIDER_SNAPSHOT.present]
+    this.moves = b.moves;
+    const teleport = a.moves !== b.moves || a.board[7] !== b.board[7] || a.rider[RIDER_SNAPSHOT.present] !== b.rider[RIDER_SNAPSHOT.present]
       || Math.hypot(b.board[0] - a.board[0], b.board[1] - a.board[1], b.board[2] - a.board[2]) > TELEPORT;
     if (teleport || a === b) {
       // Never swept across: the newer is drawn.

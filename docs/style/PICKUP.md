@@ -1,31 +1,34 @@
 # Where the style and the quick start stand
 
-*By the coordinator on the M1, 28 December 2026, 16:55 UTC.*
+*By the coordinator on the M1, 28 December 2026, 22:15 UTC.*
 
 ## What the owner wants
 
 A "grand tourism type for surfing": chill beach music, films while one moves through the menus, buttons of its own. And a main menu that is there at once, whose buttons wake when the game is ready. Every word of theirs stands in [decisions.md](decisions.md); read it first.
 
-**Decided:** look B, the surf magazine; round 2 "looks great, exactly images of the game in a relaxed setting"; six songs; Codex reviews every round before the owner sees it, and may build pieces; no new work on Multiplayer for now; **everything that is built goes into one branch, `claude/new-menus`, and that branch goes to `main`.**
+**Decided:** look B, the surf magazine; round 2 "looks great, exactly images of the game in a relaxed setting"; six songs; the M4 Pro records the films; Codex reviews every round before the owner sees it, and may build pieces; no new work on Multiplayer for now; **a finished, checked page goes to `main` at once.**
 **Asked, not answered:** is the paper always white, or does it take the light of the hour? The menus take the light; `data-paper="white"` on `#app` in `index.html` makes it always white.
 
 ## Where things stand
 
-In `claude/new-menus`, switched on by the word `menuLook=magazine` in the list `breakline-switches` of `index.html` (without the word the old look comes back):
+Everything is in `main` and switched on by the word `menuLook=magazine` in the list `breakline-switches` of `index.html` (without the word the old look comes back):
 
 | What | Where it is described |
 |---|---|
 | The menu that is there at once, and the ride made ready behind it | [the order](../superpowers/specs/2026-12-28-app-shell.md) |
-| Main menu, both breaks, Your surfer, Settings with Credits, Logbook, Multiplayer, Make a room, the film on the way to a ride, the page that rests | [the menus' page](../magazine-menus/README.md) |
+| Every page: main menu, both breaks, Your surfer, Settings with Credits, Logbook, Multiplayer, Make a room, the way to a ride, the page that rests; Surf School with its lesson cards, the pause with its settings, the words over a ride, the Wave Lab | [the menus' page](../magazine-menus/README.md) |
+| Six films, one for each break and hour, from the M4 Pro ([how they look](films/six-menus.jpg)) | [the films](films/README.md) |
 | Six songs and their player | [music.md](music.md) |
 | The game's server sends its files packed, and only when they changed; a first visit loads 6.8 MB in place of 12.6 (one try) | `server/staticFiles.ts` |
-| This record: the guide, the kit, two rounds of concepts to click through | [README.md](README.md) |
+| This record: the guide, the kit, two rounds of concepts to click through, and the reviews | [README.md](README.md) |
 
-Not there yet: the pause, the words over the ride, Surf School with its lesson card, the Wave Lab ([the order for round 3](orders/round-3.md)). They keep the old look, whole, until they come; they are built on `claude/magazine-menus` and follow the same way. The six films for the menus come from the M4 Pro, by the owner's word; [this page](films/README.md) says how, step by step. Until they come, three short ones from round 2 run. The code is ready for them: the build names the films that are there.
+**On its way:** the last four repairs of Codex's third review, on `claude/magazine-menus`: every line over a ride on paper, Free Practice under the introduction of Surf School, "Next lesson" with its name, better drawings on the lesson cards.
+**Not begun:** pictures of the move each lesson teaches ([the wish list](films/README.md)); the instruments over a ride (speed, balance, breath) in this look.
 
 ## Questions kept for the owner, one at a time
 
-- Dawn and sunset at the Canyon look like midday, because the big-wave light is on at every hour. Shall it follow the hour?
+- A ride at dawn or sunset at the Canyon looks like midday, because the big-wave light is on at every hour; the films behind the menu do show dawn and sunset. Shall the light follow the hour?
+- The pool one rides in is brighter and barer than the pool in the film.
 - Where "Connect Steam Controller" stands: in Settings, and on the main menu only while a known one is not connected?
 - Bon Chic, from the owner's own examples, can be asked for a licence; the owner would send that message.
 - Three drafts of the name [as a mark](concepts/round-2/11-the-name.jpg).
