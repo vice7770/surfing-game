@@ -2,14 +2,21 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
-## 28 December 2026, about 16:43 UTC: Multiplayer comes later
+## 28 December 2026, about 16:43 and 16:47 UTC: Multiplayer, and one branch for `main`
+
+First:
 
 > skip the multiplayer screens this will come later
 
+Four minutes later, when they heard that two of its pages were built already and parked on a branch of their own:
+
+> its ok dont leave it in its own branchs put all in this branch to be merged to main. If the pages are built its is fine it can all go to main even if not used
+
 | What | State |
 |---|---|
-| Nobody works on Multiplayer's pages now: not the first page, not "Make a room", not the pause or the signs in a room. They keep the old look, whole | decided |
-| The first page and "Make a room" had just been built in the new look. They are parked on `claude/multiplayer-pages` (675e169e8), tried on the game's own server | waits for the owner's word |
+| Everything that is built of the new menus goes into one branch, `claude/new-menus`, and that branch goes to `main` | decided |
+| The first page of Multiplayer and "Make a room" are part of it, in the new look | decided |
+| No new work on Multiplayer now: the pause in a room, the signs and words in a room stay as they are | decided |
 
 ## 28 December 2026, about 15:44 UTC: the six songs
 

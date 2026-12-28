@@ -42,7 +42,7 @@ Your own ride is the picture of this page.
 
 ## 5. Multiplayer (later)
 
-**Not now.** The owner, 28 December, about 16:43 UTC: "skip the multiplayer screens this will come later". What stood here is built and parked on `claude/multiplayer-pages`.
+**No new work here now.** The owner, 28 December, about 16:43 UTC: "skip the multiplayer screens this will come later". What stands below was built already and is in `claude/new-menus`.
 
 - First page: your name on a line to write on, "Your surfer", the field for a room's code with "Join", and "Make a room".
 - "Make a room" opens the page of a break (`createWavePage` with `online`), with one more row, "Players", and "Create room" where "Paddle out" stands.
