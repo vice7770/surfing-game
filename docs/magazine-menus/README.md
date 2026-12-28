@@ -1,6 +1,6 @@
 # The menus as a surf magazine
 
-*Branch `claude/magazine-menus`, 28 December 2026. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, on `claude/style`.*
+*Branch `claude/new-menus` (joined and checked) and `claude/magazine-menus` (where the pages are built), 28 December 2026. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, on `claude/style`.*
 
 ## How to try it
 
@@ -33,10 +33,13 @@ Surf School, the Logbook, Multiplayer, the Wave Lab, the pause and the end of a 
 ```sh
 npx vite build --outDir <folder>
 node scripts/browser/magazine-check.mjs <folder>
+node scripts/browser/menu-habits-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
 `magazine-check.mjs` walks the real menus, 12 pages: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+
+`menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
 ## The start times
 
