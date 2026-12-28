@@ -1,0 +1,90 @@
+# The menus as a surf magazine
+
+*Branch `claude/magazine-menus`, 28 December 2026. The order: [2026-12-28-magazine-menus.md](../superpowers/specs/2026-12-28-magazine-menus.md). The look: look B, round 2, on `claude/style`.*
+
+## How to try it
+
+- The page of this branch has the look switched on: open it as it is. `?menuLook=today` shows the menus as they were, `?menuLook=magazine` brings the look back.
+- The switch is a word in the page's own list, `breakline-switches` in `index.html`. Take `menuLook=magazine` out there and every menu is the old one.
+- The paper takes the light of the hour chosen last. To keep it white at every hour, write `data-paper="white"` on `#app` in `index.html`.
+
+## What is new behind the switch
+
+| Page | What it does |
+|---|---|
+| Main menu | The words can be pressed before any script has come. The strip fills with the six pictures of a ride as the first files come. |
+| Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. |
+| Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. |
+| Settings | Draws whatever `settingsModel` lists. A pad can move a slider now. |
+| On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
+| Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. |
+
+Surf School, the Logbook, Multiplayer, the Wave Lab, the pause and the end of a ride stand whole in the old look. They are [round 3](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/orders/round-3.md).
+
+## Where things are
+
+- `index.html`: the main menu's markup, the film's frame with the names of its files, and the script that picks the look before the first picture.
+- `src/ui/magazine/home.css`: the values and what the first page needs, inside the page. `pages.css`: the rest. The names are the kit's.
+- `Magazine.ts`: turning pages, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`: the pages, on the models of the old screens.
+- `public/films/`: the stills and films of the concept page, until better ones come. One name for a break and an hour: `canyon-midday.webp`, `canyon-midday.mp4`.
+
+## The checks
+
+```sh
+npx vite build --outDir <folder>
+node scripts/browser/magazine-check.mjs <folder>
+node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
+```
+
+`magazine-check.mjs` walks the real menus, 11 pages: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+
+## The start times
+
+Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `scripts/browser/boot-times.mjs` (`--look=magazine` for this look), beside the same starts of the build before. Known already: `index.html` is 9.7 KB packed (gzip); the build before had 5.9 KB.
+
+## What is open
+
+- **Films.** There are three: Canyon at midday, Canyon at sunset, Wave Pool at midday. Canyon at dawn is a still, so that page never rests. The Wave Pool shows midday at every hour.
+- **Safari.** Our own server (`server/staticFiles.ts`) does not know `.mp4` and can't send a part of a file, which Safari asks for. There the still would stay.
+- **The song's name on the main menu: for the owner to choose.** At 1440 by 810 "Connect Steam Controller" takes its room, so only the record and "Next" show. Proposed: the controller's word goes to Settings, Controls, where its row stands already. It stands on the main menu only while the browser knows a Steam Controller that is not connected yet. A browser names such a controller only once it was allowed before (`navigator.hid.getDevices()`), so a new player would find the word in the settings alone. The version number can stay. Read off a picture, the name would have about 200 px then; it was not tried. On a phone with the largest type the line is left out on a break's page.
+- **`start-check.mjs --look=magazine`** held for the first 10 of its 21 checks (ca18d93f8) and was then stopped to leave this Mac quiet. The other 11, and all of `--look=today`, are still to run.
+- **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
+- **First visit.** The test of the graphics runs before the film comes, so the still stands longer on that visit. How long was not measured.
+
+## For the next builder
+
+**How it hangs together.** `App` stays the one that knows which screen stands. When `#app[data-look]` says magazine it makes one `Magazine`, and that is all it does differently: `render()` asks for another page, and `show()` hands the change to `turn()`. Without that word on `#app` no `Magazine` exists. Each `?.` on `magazine` in `App.ts` is a place where the two looks part.
+
+- `Magazine` holds what belongs to no page: the classes `bl` and `bl-app` on `#app` (all new CSS stands below them), the mark, the rest, the song's line.
+- `FilmFrame` is the picture. It stands in `#app` beside the pages, so it lives on when they change. `move(change)` does a change of layout and lets the frame glide from its old place to the new one: put every change of layout inside it.
+- A page is a function that gives back its root. It draws its rows from the old screen's model and calls the old handlers. `parts.ts` has the words, choices and `redraw()`, which keeps the mark on the part with the same `focusKey`.
+
+**What `Magazine` must be told when a page comes or goes**
+
+1. The page's `ScreenId` in `PAGES` (`Magazine.ts`). An id that is not there gets the old look, whole. Only screens over the main menu count (`base === 'menu'`): for the pause, look at `own` in `App.show()` first.
+2. `data-bl-page` on `#app` is that id. Give it a grid in `pages.css`, for wide windows and for tall ones. `data-nav-default` marks the word that is first.
+3. A slot `[data-line]` takes the game's quiet line and `[data-song]` the song's. Without a slot it is simply not there.
+4. `turnWave` is set by a break's page alone; `turn()` clears it.
+5. `RESTS` lists the pages that may give way to the film.
+6. A page that holds something open gives its `dispose` to `App.disposeScreen`, as before.
+
+**Who calls what.** `App.frame()` calls `tick()` in every picture: it keeps the mark and counts the quiet time. `MenuInput` calls `step()` for an arrow or a pad, and `wake()` for a new press on a pad. Keys, clicks and the mouse are heard first by `touched()`, before anyone else. `App.showLoading()` calls `wait()`: the page slides away and only the card's words stay.
+
+**Traps**
+
+- `.ui` is `display: contents` under `.bl-app`: its children are the grid's children, and `position: absolute` in them is measured from `#app`.
+- Under the loading card everything is `inert`, and nothing there can take the focus. `tick()` rests then.
+- `redraw()` and `store.subscribe()` make new elements. Don't keep one over a press; find it again by its `focusKey`.
+- What comes and goes keeps its place free. `magazine-check.mjs --only=song` finds what moves.
+- `container-type` on the song's slot takes away its text's base line, so its row is centred, not set on the base line.
+- An address with other words than those in `BESIDE` (`src/devTools.ts`) drops the page's own switches: add `menuLook=magazine` to it.
+- The songs are built in. For a test, fill the list in the built file, not in `public/music/songs.json`.
+- Two hidden browsers on one port hang each other: wait two seconds between runs, or give `--port`.
+
+**Old rules that reach a page of the magazine**
+
+- From `page.css`: `* { box-sizing }`, `button` and `input` inherit type and colour, `[hidden]` with `!important`, `.ui > * { pointer-events: auto }`, `.ui button:focus-visible` (an orange ring; `.bl` takes it off again), `.screen-menu` (its shade; taken off for `.bl-home`), `.loading` (dressed anew by `.bl-out`), `#app::after` (the veil; taken off).
+- From `ui.css`: `.notice` with its `.strip-button` (dressed anew), `.controller-status`.
+- A lesson's card, the pause and the end card have classes of their own in `ui.css`. Give the new ones new names; don't write over the old.
+
+**The checks.** Each opens a hidden browser and closes it. `magazine-check.mjs` takes `--only=shapes|song|marks|reach|pad|rest|film`, `--sizes=944x1163`, `--scale=1.5` and `--pictures=<folder>`. A new page joins all of them with one line in its `PAGES`. `start-check.mjs --look=magazine|today` takes `--only=<words of a check>`, `--shots=<folder>` and `--port`; the parts that differ between the looks are named at its top.
