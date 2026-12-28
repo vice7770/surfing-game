@@ -203,6 +203,7 @@ export const EN = {
   'cond.time.midday': 'Midday',
   'cond.time.sunset': 'Sunset',
   'cond.time.bigWaveLight': 'The Canyon uses its big-wave light. You can turn it off in the settings, under Graphics.',
+  'cond.time.bigWaveLight.tube': 'The Peeling tube uses the big-wave light. You can turn it off in the settings, under Graphics.',
   'hud.prompt.paddle': 'Hold {paddle} to paddle into a wave',
   'hud.prompt.popUp': 'Pop up now — {popUp}',
   'hud.prompt.rising': 'Getting up…',

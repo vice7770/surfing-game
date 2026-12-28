@@ -1,8 +1,9 @@
 // Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|note|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
 // shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
+// note: the note about the big-wave light shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone; no other hour moves anything, and Training keeps its place free.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
 // film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
@@ -98,7 +99,7 @@ const pass = async () => {
 const PAUSE = async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); };
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
-  pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); },
+  pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); }, 'tube-dawn': async () => { await wave('pool'); await choice('Peeling'); await choice('Dawn'); },
   surfer: async () => { await wave('canyon'); await small('Your surfer'); await on('surfer'); },
   ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
   // From here on the heights are Hawaiian ones.
@@ -290,6 +291,29 @@ const checks = {
     await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810); await page.press('ArrowDown', 20); await page.waitFor(caption, 7000);
     if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${songs.length} songs in ${SIZES.length + 1} shapes, type ${SCALES.join(' and ')}: ${at['its line'] ?? 0} in their own line, ${at['bl-now'] ?? 0} in place of the caption, which comes back`;
+  },
+  note: async () => {
+    await open(); await ready(); const bad = []; let hours = 0;
+    for (const [spot, kind] of [['canyon'], ['pool', 'Training'], ['pool', 'Peeling']]) for (const [width, height] of [[1440, 810], [1024, 768], [844, 390], [390, 844]]) {
+      await size(1440, 810); await wave(spot); if (kind) await choice(kind); await choice('Midday'); await size(width, height); await sleep(150);
+      const where = `${kind ?? 'Canyon'} at ${width}x${height}`, said = () => page.eval(`(() => { const note = document.querySelector('.bl-wave .bl-note'); return note ? { shown: note.checkVisibility({ visibilityProperty: true }), text: note.textContent } : undefined; })()`);
+      // Once the page and its film stand.
+      const places = async () => { await page.eval(`document.getElementById('app').scrollTop = 0`); let was = await page.eval(PLACES); for (let before; before !== String(was);) { before = String(was); await sleep(250); was = await page.eval(PLACES); } return was; }, midday = await places();
+      if (!(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? 'the note shows' : 'no place is kept for the note'}`);
+      for (const hour of ['Dawn', 'Sunset']) {
+        await choice(hour); const now = await places(), moved = now.filter((one, n) => one !== midday[n]), note = await said(); hours += 1;
+        if (moved.length || now.length !== midday.length) bad.push(`${where}, ${hour}: moves ${moved[0]}`);
+        if (Boolean(note?.shown) !== (kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
+        if (note?.shown && !note.text.startsWith(kind ? 'The Peeling tube' : 'The Canyon')) bad.push(`${where}, ${hour}: it says "${note.text}"`);
+      }
+      // From Peeling to Training the table loses or gets a size; what stands over it and beside it stays.
+      if (kind === 'Peeling') {
+        const still = () => page.eval(`['.bl-title', '.bl-title + p', '.bl-wave .bl-note', '.bl-sizes'].map((name) => { const r = document.querySelector(name)?.getBoundingClientRect(), top = document.querySelector('.bl-title').getBoundingClientRect().top; return r ? [name, Math.round(r.x), Math.round(r.y - top)].join(' ') : name + ' is not there'; })`);
+        const before = await still(); await choice('Training'); await places(); const after = await still(); for (const [n, one] of after.entries()) if (one !== before[n]) bad.push(`${where}: with Training ${one}, before ${before[n]}`);
+      }
+    }
+    await size(1440, 810); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${hours} changes of the hour on 3 pages in 4 shapes, and from Peeling to Training`;
   },
   marks: async () => {
     let let_go; const held = new Promise((done) => { let_go = done; });

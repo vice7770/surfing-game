@@ -27,6 +27,15 @@ describe('surfModel', () => {
     expect(notes('pool', { bigWaveLight: true })).toEqual([]);
   });
 
+  it('says so of the Peeling tube too, where its light is asked for, and never of Training', () => {
+    const notes = (waves: 'training' | 'peeling' | undefined, options: object) => surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves } }, options).rows.filter((row) => row.note).map((row) => [row.id, row.note]);
+    expect(notes('peeling', { bigWaveLight: true, tubeLight: true })).toEqual([['time', 'cond.time.bigWaveLight.tube']]);
+    for (const waves of ['training', undefined] as const) expect(notes(waves, { bigWaveLight: true, tubeLight: true })).toEqual([]);
+    expect(notes('peeling', { bigWaveLight: true })).toEqual([]);
+    expect(notes('peeling', { tubeLight: true, online: true })).toEqual([]);
+    expect(surfModel({ spot: 'canyon', conditions: DEFAULT_CONDITIONS }, { tubeLight: true }).rows.some((row) => row.note)).toBe(false);
+  });
+
   // The movement-flow spec: the pool's three sizes in place of the swell, no tide or wind; Practice rides Medium.
   it('gives the Wave Pool its waves, sizes and time of day only', () => {
     const model = surfModel({ spot: 'pool', conditions: DEFAULT_CONDITIONS });

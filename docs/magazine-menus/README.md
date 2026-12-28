@@ -13,7 +13,7 @@
 | Page | What it does |
 |---|---|
 | Main menu | The words can be pressed before any script has come. The strip fills with the six pictures of a ride as the first files come. |
-| Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. The Canyon's note about its light shows only at dawn and sunset, and keeps its place free at midday. |
+| Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. The note about the big-wave light shows only at dawn and sunset, on the Canyon's page and with the pool's Peeling tube, and its place stays free at midday and with Training: nothing moves when it comes or goes. |
 | Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. The sun stands behind her there, so a soft light goes round with the camera (`SURFER_ANGLE` and `SURFER_FILL` in `SurferPage.ts`); the old card has none. |
 | Settings | Draws the rows of `settingsModel` and adds Credits from `src/ui/credits.ts`. A pad can move a slider or open a link. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
@@ -49,7 +49,7 @@ node scripts/browser/pause-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; the note about the big-wave light, which comes and goes without moving anything; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 

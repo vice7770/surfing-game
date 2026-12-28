@@ -26,7 +26,11 @@ export interface SurfModelOptions {
   online?: boolean;
   /** The Canyon is drawn in its big-wave light (`?waterMood=bold` and its row), whose one sun no time of day changes: said under the choice. */
   bigWaveLight?: boolean;
+  /** So is the Peeling tube (`?poolSea=light|new`, with the same row): the magazine's page alone asks for it. */
+  tubeLight?: boolean;
 }
+
+export const TUBE_LIGHT: StringKey = 'cond.time.bigWaveLight.tube';
 
 /**
  * The rows each spot shows: the Wave Pool its waves, its sizes and the time of day; the Canyon its four conditions.
@@ -82,7 +86,7 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
         options: CONDITION_OPTIONS[id].map((value) => ({
           value, label: `cond.${id}.${value}` as StringKey, selected: choice.conditions[id] === value,
         })),
-        ...(id === 'time' && choice.spot === 'canyon' && options.bigWaveLight && !options.online ? { note: 'cond.time.bigWaveLight' as StringKey } : {}),
+        ...(id === 'time' && !options.online && (pool ? barrel && options.tubeLight : options.bigWaveLight) ? { note: (pool ? TUBE_LIGHT : 'cond.time.bigWaveLight') as StringKey } : {}),
       };
     }),
   };

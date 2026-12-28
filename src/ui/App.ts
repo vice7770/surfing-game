@@ -962,7 +962,7 @@ export class App {
     const page = createWavePage(this.surfChoice, {
       change: (choice) => this.choose(choice), paddleOut: () => void this.paddleOut(), walkBeach: () => void this.walkBeach(),
       surfer: () => this.go('surfer'), sound: () => this.toggleMute(), back: () => this.back(),
-    }, () => this.surfWords(), this.sound, this.controllerStatus, { bigWaveLight: this.bigWaveLight() });
+    }, () => this.surfWords(), this.sound, this.controllerStatus, { bigWaveLight: this.bigWaveLight(), tubeLight: this.bigWaveLight() && rowSwitches().tubeLight });
     magazine.turnWave = page.turn;
     return page.root;
   }
