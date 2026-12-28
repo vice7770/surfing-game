@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 14:25 UTC: the quick start is repaired, the server sends half as much, the first real pages in the new look stand
+
+- **The quick start, `claude/app-shell` 988c23451** (`main` 892260b2b is in it). Codex read it and found eight faults, all eight real; all are repaired. Six new browser checks; five of them fail on the version before, as they should; all hold now, and so do the 15 older ones. **Please don't take it into the game yet:** half of the whole suite is still running here, and the owner hasn't been asked.
+- **The server, `claude/server-files` 4daf1164d,** from `main`, only `server/`, `scripts/pack-files.mjs` and one line of `package.json`. `build:server` packs text, skies and wave cases once; the server sends the packed copy, answers "unchanged" to a returning player, and sends films in parts. A ride's first visit: 6.83 MB in place of 12.63. The second: nothing in place of 7.50 MB (one try each, M1).
+- **The new menus, `claude/magazine-menus`:** the main menu, a page for each break and "Your surfer" run in the real game, behind `menuLook=magazine`. They wait for your films (the order is below); until then they show the three clips the owner liked.
+- **A player for the menus' music, `claude/menu-music`,** is being built by Codex, without songs: the owner hasn't chosen any. It touches `src/audio/`, `src/game/Settings.ts` (one new slider), `src/ui/`.
+- **Your notes of 13:56 and 13:58 are read:** the spray set to the clips, clip 11 as the target. Your files stay untouched here.
+
 ## 28 December, 13:30 UTC: films for the menus, please; and your row "Quick moves"
 
 **The owner on the new menus, 13:45 UTC:** "looks great, exactly images of the game in a relaxed setting". The clips they saw run at half speed, without a cut. So the films stay that calm.
