@@ -38,9 +38,9 @@ export const BOARD_LOOK = {
    * What a turning board throws (`SPLASH.fan`), after the owner's clip 11: one white sheet, closed at its foot, drawn out into long threads at its rim. So `share` of its pieces carry the body, closed until the
    * times `closed`, s (rim, foot), a veil of `veil` of their cover after it; each reaches so far along its throw (`reach`), up to `most`, m; it tears between the ages `tears`, its threads are `comb` long and wide, m,
    * and its drops open only at the times `from`. What stands alone counts so much less so (`alone`), and where its kilos hide less its body stays `spray` of the time.
-   * At the rim they are narrower, down to `threads`. So long a piece would be cut straight where it goes into a slope: each corner of it goes out within `foot`, m, over the water under it.
+   * At the rim they are narrower, down to `threads`; everywhere, once they fly, no wider than their length over `slim`, or slow ones that stand by themselves are balls of cotton. So long a piece would be cut straight where it goes into a slope: each corner of it goes out within `foot`, m, over the water under it.
    */
-  fan: { share: 0.8, closed: [0.3, 1.1] as const, veil: 0.8, reach: 0.075, most: 0.95, tears: [0.2, 1.2] as const, comb: [0.7, 0.035] as const, from: [0.3, 1] as const, alone: 0.35, spray: 0.7, threads: 0.45, foot: 0.15 },
+  fan: { share: 0.8, closed: [0.3, 1.1] as const, veil: 0.8, reach: 0.075, most: 0.95, tears: [0.2, 1.2] as const, comb: [0.7, 0.035] as const, from: [0.3, 1] as const, alone: 0.35, spray: 0.7, threads: 0.45, slim: 2.6, foot: 0.15 },
   /**
    * Drops at the rim: of the pieces so many (in thin spray that shows its kilos all that carry no body, and sooner by the share `film`: `SPLASH_FILM`) open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
    * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
@@ -287,6 +287,7 @@ if ( spIs.x > 0.5 ) {
         float half_ = begins * sqrt( ${f(BOARD_LOOK.body.long)} ) + mix( ${f(BOARD_LOOK.body.reach)}, ${f(BOARD_LOOK.fan.reach)}, fanned ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[1])}, alone ) * length( thrown ) * age * foreshort, wide = begins / sqrt( ${f(BOARD_LOOK.body.long)} ) + ${f(BOARD_LOOK.body.widens)} * mix( 1.0, ${f(BOARD_LOOK.body.alone[0])}, alone ) * full * age;
         float small = mix( ${f(BOARD_LOOK.body.rim)}, 1.0, max( 1.0 - few, smoothstep( 0.0, 0.35, second ) ) );
         half_ = small * min( mix( ${f(2 * BOARD_LOOK.body.most)}, ${f(BOARD_LOOK.fan.most)}, fanned ), max( half_, wide ) ); wide = small * min( wide, ${f(BOARD_LOOK.body.most)} );
+        if ( fanned > 0.5 ) wide = min( wide, half_ * mix( 1.0, ${f(+(1 / BOARD_LOOK.fan.slim).toFixed(4))}, old ) );
         wide *= mix( 1.0, ${f(BOARD_LOOK.fan.threads)}, fanned * ( 1.0 - smoothstep( 0.0, 0.5, second ) ) * smoothstep( 0.05, 0.3, age ) );
         radius = sqrt( half_ * wide ) * whole * mix( 0.7, 1.0, smoothstep( 0.0, 0.04, age ) );
         out_ = sqrt( half_ / wide );

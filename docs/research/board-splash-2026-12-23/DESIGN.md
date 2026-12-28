@@ -417,9 +417,58 @@ Read by eye from the clip, which runs about five times slowed (4 to 5.5); times 
 
 **The track.** Behind the low turn a smooth band about as wide as the board, a thin pale line on its inner side and the broad foam wall on its outer side; almost no foam in the middle at first. Its depth cannot be read.
 
-## The splash of the turn at the top (`?snapSplash=on`, law of 28 December 2026; off by default)
+## The splash of the turn at the top (`?snapSplash=on`, 28 December 2026; off by default)
 
 The owner likes the analysis of the snap and asked for the same for its water: our snap has none. All clips are measured in [the table of the moves' water](../timing/WATER.md).
+
+### The law now: set to the clips (28 December, order 33)
+
+The owner saw the film of the law before it and said: "splash of the snap is not good yet, need more water. It barely carries any, use the videos as reference". So the clips are now what the water is **set** to, no longer only a check. The measure for the look is the owner's clip 11, 8.00 to 8.80 s: one white, connected sheet that rises behind the surfer from the tail to over the head, with long threads at its rim, and still hangs there when the board already points down.
+
+**The clips** (all 64 read files, unchecked readings included; the middle, in brackets the middle half; time from the first water):
+
+| | turn at the top (39 to 49 with water) | turn back (13 to 19) | low turn (3: clips 53, 54, 55) |
+| --- | --- | --- | --- |
+| height after 0.1 / 0.3 / 0.5 s, m | 0.77 / 1.32 / 1.80 | 0.70 / 1.26 / 1.63 | |
+| highest, m | 2.2 (1.3 to 3.1, most 4.0) | 2.1 (1.6 to 2.6) | 1.4, 0.6, 0.7 |
+| longest, m | 2.8 (1.8 to 4.0) | 3.0 | 2.4, 1.8, 1.8 |
+| closed after 0.3 s | 0.67 (0.54 to 0.85) | 0.63 | 0.6 to 0.75 |
+| degrees over the horizon in the picture, first / highest / last | 40 / 70 / 30 | 30 / 65 / 30 | 15 to 30 |
+| leaves from (share of the board from the tail) | 0.10, the pressed edge | 0.10 | 0.05 to 0.2 |
+| speed, m/s | 5.4 (2.3 to 6.7; 10 clips) | | |
+
+- It goes behind the surfer in 64 readings, over the wave's back in 27, ahead in 13.
+- **The height does not go with how hard the turn is.** With the nose's rate and the times of the turn it goes at r = 0.0 to 0.3, over 57 turns. So the clips give no slope for it.
+- A wall of 2.4 by 2.8 m, 0.67 closed, is 20 kg in drops of 4 mm and 11 kg in drops of 2.25 mm. By its momentum our push can throw 24 to 73 kg at 5.4 m/s from 0.15 s before to 0.25 s after the highest nose, by its work 15 to 63 kg. So the clips' wall fits inside the push our turns have.
+
+**The law** (`THROWN` and `throwPressed` in `boardSpray.ts`). For every wet spot of the bottom:
+
+- **Way:** level it goes where the bottom pushes the water along the surface. Upward it goes at 50 to 75° over the horizon, three times the angle at which the bottom meets the water, and at least 15° off the surface there. Water can't go into the water it comes from.
+- **Speed:** as fast as the spot goes through the water.
+- **Kilos:** the spot's share of the push over that speed. Three bounds: no more momentum than the push, no more energy than the push's work, no more water than the spot pushes aside.
+- **When:** it grows from 30 to 100° a second of turning (sideways and nose up together) and from 12 to 20° between bottom and way. No trigger, no named trick. A board that runs straight or trims has neither.
+- **From where:** where the bottom comes out of the water that way, or at the board's edge. The first three stations from the tail make one sheet, the rest another.
+
+`SPLASH.fan` in `boardSplash.ts`: the sheet opens by up to 0.55 rad to each side, its water has 0.45 to 1.1 of its speed, and the air stops it half as fast as single drops. `BOARD_LOOK.fan` in `BoardPieces.ts`: a closed foot, a rim drawn out into threads of 0.7 m, drops only from 0.3 to 1 s on.
+
+**What it gives** (bench, kept seas; stored rides, a table moves the surfer; kilos from −0.15 to 0.8 s; the rest 0.3 s after the highest nose, about 0.45 s after the first water):
+
+| Ride | thrown, kg, today / now | over the water, kg, today / now | height by length, m | closed (at 0.2 s) | highest, m | share of the push |
+| --- | --- | --- | --- | --- | --- | --- |
+| `stands` | 23.9 / 65.6 | 3.4 / 20.6 | 1.6 × 2.2 | 0.52 (0.69) | 1.6 | 0.83 |
+| `holds` | 3.7 / 24.8 | 0.4 / 11.7 | 1.6 × 2.4 | 0.40 (0.58) | 2.0 | 0.52 |
+| `fast1` | 5.3 / 30.0 | 1.3 / 15.4 | 1.6 × 2.0 | 0.53 (0.72) | 1.7 | 0.69 |
+| `N-a3` | 8.0 / 56.4 | 2.8 / 39.7 | 2.2 × 2.3 | 0.72 (0.74) | 2.5 | 0.91 |
+| `gturn` | 7.4 / 60.7 | 0.8 / 23.8 | 2.1 × 1.9 | 0.70 (0.69) | 2.6 | 0.76 |
+
+- The lines were: 1.4 m in the softest and about 2.2 m in the sharpest, 2 m long, half closed and 8 kg over the water after 0.3 s. **Two are missed:** `holds` is 0.40 closed (0.58 at 0.2 s) and `gturn` is 1.9 m long (2.5 m at 0.5 s). In `holds` the push is only 40 to 230 N after the highest nose: the surfer is nearly weightless, so nothing new follows the first throw.
+- The low turn before it stays as it is today: 9.8, 10.5, 8.9, 5.5 and 7.6 kg against 9.9, 11.6, 9.2, 5.8 and 8.0.
+- **Ordinary riding** (60 stored rides on Big, 50 on Medium). Straight ahead (under 20° a second, tilted under 20°) 294 → 290 and 469 → 472 kg; one ride of 18 and one of 28 differ by more than 5 %. In hard turns (tilted 40° and more, over 60° a second) 1928 → 2718 and 3351 → 4536 kg.
+- **Clip 11 turns faster than `stands`.** Its nose goes from highest to straight down in 0.48 s, about 280 to 375° a second. `stands` turns at 60 to 150° a second there, `holds` at 210 to 380, `fast1` at 140 to 450, `N-a3` at 300 to 410, `gturn` at 90 to 360. So the fan of `stands` rises before the board turns down, and not while it does.
+
+### The law before it (28 December, until 13:40 UTC; replaced)
+
+The next parts, up to "What was measured with the law of 27 December", describe a law that is no longer in the code. They stay for what was learned: how a pressed plate throws water, what our turns press with, and one wave whose told water does not fit its surface.
 
 **What was missing.** The jet of part 4 is a planing hull's: its path runs along the surface. In the turn at the top the board is also pressed into the wall. Its nose is up, so the waterline runs across the bottom about 0.7 m from the tail, and the game's rule gave that only the flat board's low blister. The law of 27 December used the planing plate's formula for a path along the surface, so its water went along the wave's face or into it.
 
