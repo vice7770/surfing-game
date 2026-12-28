@@ -2,48 +2,54 @@ import { BOARD_SHEET_STRIDE, SHEET_AT, SPLASH_SHEETS } from '../physics/boardSpr
 import { SPLASH, SPLASH_AT, SPLASH_STRIDE } from './boardSplash';
 
 /**
- * The water a turning board throws, as one joined sheet (`?snapSplash=on`). The owner, 28 December: "The spray a mass of water comes from the wave that is being
+ * The water a turning board throws, as one standing wall (`?snapSplash=on`). The owner, 28 December: "The spray a mass of water comes from the wave that is being
  * displaced by the sharp and fast movement of the board in the water", and of the same water drawn as single pieces: "seeing the images this is not correct".
  *
- * Every step of the ride gives a row: the line on the wave where the pressed edge throws then (`throwPressed` in `boardSpray.ts`), from the tail to the front, and the
- * law's own way and speed along it. Each row flies on by itself, as the pieces do, and neighbours in a row and from row to row stay joined. So the newest row
- * stands in the wave at the edge, the oldest is the rim, and the sheet has its width from the edge's path and from the way swinging round as the board turns.
- * It only reads what the ride has written for the splash.
+ * Every step of the ride gives one column. Its foot is where the outside fin passed, on the wave and carried along with it. From the foot to its top the water has
+ * every speed from none to the law's (`throwPressed` in `boardSpray.ts`), all in the law's own direction, and each point flies by itself. So the slow water stays low and
+ * joins the top to the wave, the oldest column is the first to be back in the water, and neighbouring columns make a wall along the board's path; where the
+ * board turns on the spot they make a fan. It only reads what the ride has written for the splash.
  */
 export const SNAP_SHEET = {
-  /** Points along a row, less one. */
-  columns: 24,
-  /** So long is a row kept, s: by then all of it is back in the water. */
-  keeps: 1.3,
-  /** Under this many kg/s the push fades, and the speed with it to nothing, so that the foot stays on the water when no more comes. */
+  /** Points up a column, less one. */
+  points: 12,
+  /** So long is a column kept at most, s: by then all of it is back in the water. */
+  keeps: 1.5,
+  /** The outside fin's place from the tail's end, m. */
+  fin: 0.28,
+  /** Under this many kg/s the push fades, and the speed with it to nothing, so that the wall comes down to the wave at its two ends. */
   fades: 15,
   /** From all of its speed to none it takes at least so long, s, also where the throw ends at once. */
   runsOut: 0.07,
-  /** A throw that stops for no longer than this, s, is one sheet: a row without speed lies on the edge's path meanwhile. */
+  /** A throw that stops for no longer than this, s, is one wall: its columns have no height meanwhile. */
   bridges: 0.35,
+  /** The foot goes so far under the water, m: the wave is hollow where the board has cut it. */
+  sinks: 0.1,
+  /** Younger than this, s, a column stands at the fin whatever its height. */
+  young: 0.1,
   /** The air stops it in so many s, as the middle one of a turning board's pieces. */
   drag: (SPLASH.fan.heavy * (SPLASH.drag[0] + SPLASH.drag[1])) / 2,
 } as const;
 
-const GRAVITY = 9.81, SHEETS_FROM = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE, POINTS = SNAP_SHEET.columns + 1;
+const GRAVITY = 9.81, SHEETS_FROM = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE;
 
-/** One step's water: where it left and how fast (x, y, z a point; over the ground), its kilos, and which sheet it belongs to. */
-export interface SnapRow { born: number; strip: number; kilos: number; pace: number; at: Float64Array; speed: Float64Array }
+/** One step's water: where it left, the water's own speed there and the top's speed over it (x, y, z; m/s), its kilos, and which wall it belongs to. */
+export interface SnapColumn { born: number; strip: number; kilos: number; pace: number; at: number[]; water: number[]; over: number[] }
 
 const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 export class SnapSheet {
   /** Oldest first. */
-  readonly rows: SnapRow[] = [];
+  readonly columns: SnapColumn[] = [];
   /** The longest stop that was bridged, s. */
   bridged = 0;
   private last = -Infinity;
   private strip = 0;
-  /** The latest throw: when, its way over the water at each point, the water's own speed, its line over the tail's place on the water, and that place. */
+  /** The latest throw: when, its speed over the water, the water's own, the foot over the tail's place on the water, and that place. */
   private threw = -Infinity;
-  private readonly over = new Float64Array(POINTS * 3);
+  private readonly over = [0, 0, 0];
   private readonly water = [0, 0, 0];
-  private readonly line = new Float64Array(6);
+  private readonly foot = [0, 0, 0];
   private readonly tail = [0, 0, 0];
   private pace = 0;
 
@@ -58,15 +64,15 @@ export class SnapSheet {
   }
 
   clear(): void {
-    this.rows.length = 0;
+    this.columns.length = 0;
     this.last = this.threw = -Infinity;
     this.pace = 0;
   }
 
   private step(rows: ArrayLike<number>, o: number, time: number): void {
-    const dt = Math.min(0.1, time - this.last), { over, water, line, tail } = this;
+    const dt = Math.min(0.1, time - this.last), { over, water, foot, tail } = this;
     this.last = time;
-    while (this.rows.length && time - this.rows[0].born > SNAP_SHEET.keeps) this.rows.shift();
+    while (this.columns.length && time - this.columns[0].born > SNAP_SHEET.keeps) this.columns.shift();
     const own: number[] = [];
     let flux = 0;
     if (rows[o + SPLASH_AT.ridden] > 1) for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) {
@@ -80,46 +86,45 @@ export class SnapSheet {
       else if (time - this.threw > 1.5 * dt) this.bridged = Math.max(this.bridged, time - this.threw);
       this.threw = time;
       this.read(rows, own, flux);
-      for (let k = 0; k < 6; k += 1) line[k] -= now[k % 3];
+      for (let k = 0; k < 3; k += 1) foot[k] -= now[k];
     } else if (!(time - this.threw < SNAP_SHEET.bridges)) return;
     else if (!(rows[o + SPLASH_AT.wet] > 0)) {
       // The tail is out of the water: what stood there goes on with the water.
-      for (let k = 0; k < 6; k += 1) line[k] += tail[k % 3] - now[k % 3] + water[k % 3] * dt;
+      for (let k = 0; k < 3; k += 1) foot[k] += tail[k] - now[k] + water[k] * dt;
     }
     for (let k = 0; k < 3; k += 1) tail[k] = now[k];
     this.pace = Math.max(smooth(flux / SNAP_SHEET.fades), this.pace - dt / SNAP_SHEET.runsOut);
-    const row: SnapRow = { born: time, strip: this.strip, kilos: flux * dt, pace: this.pace, at: new Float64Array(POINTS * 3), speed: new Float64Array(POINTS * 3) };
-    for (let j = 0; j < POINTS; j += 1) for (let k = 0; k < 3; k += 1) {
-      const u = j / SNAP_SHEET.columns;
-      row.at[j * 3 + k] = now[k] + line[k] + (line[k + 3] - line[k]) * u;
-      row.speed[j * 3 + k] = water[k] + over[j * 3 + k] * this.pace;
-    }
-    this.rows.push(row);
+    this.columns.push({ born: time, strip: this.strip, kilos: flux * dt, pace: this.pace, at: foot.map((v, k) => v + now[k]), water: [...water], over: over.map((v) => v * this.pace) });
   }
 
-  /** The tail's sheet and the rest's as one: its two ends into `line`, and its way over the water, running evenly from the one's middle to the other's, into `over`. */
+  /** All of a step's water as one: its mean speed over the water into `over`, the water's own into `water`; and the outside fin's place on the wetted edge, from the tail's end on, into `foot`. */
   private read(rows: ArrayLike<number>, own: readonly number[], flux: number): void {
-    const { over, water, line } = this, first = own[0], last = own[own.length - 1];
-    const of = (s: number, name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]];
-    const whole = own.reduce((sum, s) => sum + of(s, 'length'), 0) || 1;
-    line[0] = of(first, 'x'); line[1] = of(first, 'y'); line[2] = of(first, 'z');
-    line[3] = of(last, 'x') + of(last, 'alongX') * of(last, 'length'); line[4] = of(last, 'y') + of(last, 'rise') * of(last, 'length'); line[5] = of(last, 'z') + of(last, 'alongZ') * of(last, 'length');
-    water.fill(0);
-    for (const s of own) for (const [k, name] of (['waterX', 'waterY', 'waterZ'] as const).entries()) water[k] += (of(s, name) * of(s, 'flux')) / flux;
-    let from = 0;
-    const knots = own.map((s) => { const at = (from + of(s, 'fluxMean') * of(s, 'length')) / whole; from += of(s, 'length'); return { at, v: [of(s, 'vx') - water[0], of(s, 'vy') - water[1], of(s, 'vz') - water[2]] }; });
-    const a = knots[0], b = knots[knots.length - 1];
-    for (let j = 0; j < POINTS; j += 1) {
-      const t = b.at > a.at ? smooth((j / SNAP_SHEET.columns - a.at) / (b.at - a.at)) : 0;
-      for (let k = 0; k < 3; k += 1) over[j * 3 + k] = a.v[k] + (b.v[k] - a.v[k]) * t;
+    const { over, water, foot } = this, of = (s: number, name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]], first = own[0], along = Math.min(SNAP_SHEET.fin, of(first, 'length'));
+    foot[0] = of(first, 'x') + of(first, 'alongX') * along; foot[1] = of(first, 'y') + of(first, 'rise') * along; foot[2] = of(first, 'z') + of(first, 'alongZ') * along;
+    over.fill(0); water.fill(0);
+    for (const s of own) for (const [k, [out, still]] of ([['vx', 'waterX'], ['vy', 'waterY'], ['vz', 'waterZ']] as const).entries()) {
+      water[k] += (of(s, still) * of(s, 'flux')) / flux;
+      over[k] += ((of(s, out) - of(s, still)) * of(s, 'flux')) / flux;
     }
   }
 
-  /** Where point `j` of `row` is at `now`, into `out` at `to`: thrown, slowed by the air (`wind`, m/s) and pulled down. */
-  static place(row: SnapRow, j: number, now: number, out: Float32Array | Float64Array | number[], to: number, windX = 0, windZ = 0): void {
-    const t = Math.max(0, now - row.born), tau = SNAP_SHEET.drag, far = tau * (1 - Math.exp(-t / tau)), { at, speed } = row, o = j * 3;
-    out[to] = at[o] + windX * t + (speed[o] - windX) * far;
-    out[to + 1] = at[o + 1] - GRAVITY * tau * t + (speed[o + 1] + GRAVITY * tau) * far;
-    out[to + 2] = at[o + 2] + windZ * t + (speed[o + 2] - windZ) * far;
+  /** Where the water of `column` with the share `speed` of the top's speed is at `now`, into `out` at `to`: thrown, slowed by the air (`wind`, m/s) and pulled down. */
+  static place(column: SnapColumn, speed: number, now: number, out: Float32Array | Float64Array | number[], to: number, windX = 0, windZ = 0): void {
+    const t = Math.max(0, now - column.born), tau = SNAP_SHEET.drag, far = tau * (1 - Math.exp(-t / tau)), { at, water, over } = column;
+    out[to] = at[0] + windX * t + (water[0] + over[0] * speed - windX) * far;
+    out[to + 1] = at[1] - GRAVITY * tau * t + (water[1] + over[1] * speed + GRAVITY * tau) * far;
+    out[to + 2] = at[2] + windZ * t + (water[2] + over[2] * speed - windZ) * far;
+  }
+
+  /** The share of the top's speed that is just `sinks` under the water at `now` (0: even the slowest is not); below 0: all of the column is back in the water. `sea`: the surface, m. */
+  static lowest(column: SnapColumn, now: number, sea: (x: number, z: number) => number, windX = 0, windZ = 0): number {
+    const over = (speed: number) => { SnapSheet.place(column, speed, now, point, 0, windX, windZ); return point[1] - sea(point[0], point[2]); };
+    const top = over(1);
+    if (top <= 0 && now - column.born > SNAP_SHEET.young) return -1;
+    if (top <= -SNAP_SHEET.sinks || over(0) >= -SNAP_SHEET.sinks) return 0;
+    let low = 0, high = 1;
+    for (let n = 0; n < 6; n += 1) { const half = (low + high) / 2; if (over(half) < -SNAP_SHEET.sinks) low = half; else high = half; }
+    return low;
   }
 }
+const point = [0, 0, 0];

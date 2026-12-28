@@ -3280,7 +3280,7 @@ export class PhysicalMode {
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     if (host.config.snapSplash === 'on' && this.splashOn && host.snapshot.splash) {
       if (!this.snapSheet) this.scene?.add((this.snapSheet = new SnapSheetMesh()).mesh);
-      this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset);
+      this.snapSheet!.update(status.seaTime, host.snapshot.splash, host.snapshot.splashCount ?? 0, this.curtainOffset, this.surfaceAt);
       this.snapSheet!.mesh.visible &&= this.shown && this.sprayShown;
     } else if (this.snapSheet) this.snapSheet.mesh.visible = false;
     this.updateFan();
