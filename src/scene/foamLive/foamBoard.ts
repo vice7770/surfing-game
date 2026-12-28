@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
-import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FAN, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
 import { grooveOnWallUniforms, withWallPieces } from '../water/grooveOnWall';
 import { steepLook } from '../water/steepGlsl';
@@ -102,7 +102,7 @@ void main() {
   vec4 water = foamWaterAt( place.xz, slope );
   if ( is.x < 2.5 || is.x > 3.5 ) {
     if ( place.w > is.y ) { is.x = 0.0; return; }
-    float tau = mix( ${f(SPLASH.drag[0])}, ${f(SPLASH.drag[1])}, fract( is.w * 53.0 ) );
+    float tau = mix( ${f(SPLASH.drag[0])}, ${f(SPLASH.drag[1])}, fract( is.w * 53.0 ) ) * ( is.w >= ${f(SPLASH_FAN)} ? ${f(SPLASH.fan.heavy)} : 1.0 );
     vec3 v = move.xyz + dt * ( ( vec3( splashWind.x, 0.0, splashWind.y ) - move.xyz ) / tau - vec3( 0.0, is.x > 3.5 ? ${f(+(GRAVITY * SPLASH.mist.sinks).toFixed(3))} : ${f(GRAVITY)}, 0.0 ) );
     vec3 at = place.xyz + v * dt;
     besideBoard( at, v, move.w );

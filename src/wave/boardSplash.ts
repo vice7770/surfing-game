@@ -44,6 +44,11 @@ export const SPLASH = {
    * Drawn as specks (`thin`) it hid a seventh of what its kilos hide (`land0`'s turn at the top, 27 December 2026).
    */
   rail: { layer: 2.7, film: [0.004, 0.008] as const },
+  /**
+   * What a turning board throws (`THROWN` in `boardSpray.ts`, `fan` 1): one sheet that opens like a fan as it rises, by up to so many radians to each side (`opens`), its water between these shares of its
+   * speed, for it is thrown all at once; up to so many layers deep where it leaves, its pieces up to so many times larger where there is no room for as many; the air stops it `heavy` times later than single drops.
+   */
+  fan: { opens: 0.55, speed: [0.45, 1.1] as const, layers: 14, larger: 2, heavy: 2 },
   /** Thrown with the first share of its speed upward, or less, it is no wall; with the second it is (the turn table's throws have 0.55 and more). */
   flat: [0.2, 0.45] as const,
   /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
@@ -177,7 +182,7 @@ export function splashOf(flux: number, length: number, speed: number, thickness:
   const wall = wideOf(length) * speed * SPLASH.slows;
   if (!(flux > 0) || !(wall > 0)) return { births: 0, radius: SPLASH.radius[0], layers: 0 };
   const radius = Math.min(SPLASH.radius[1], Math.max(SPLASH.radius[0], SPLASH.thick * thickness));
-  const layers = Math.min(SPLASH.layers, flux / wall / between([SPLASH.layer, SPLASH.rail.layer], rail));
+  const layers = Math.min(between([SPLASH.layers, SPLASH.fan.layers], rail), flux / wall / between([SPLASH.layer, SPLASH.rail.layer], rail));
   return { births: (wall * layers) / (0.5 * Math.PI * radius * radius), radius, layers: count > 0 ? layers : 0 };
 }
 
@@ -187,6 +192,8 @@ export const SPLASH_DENSE = 7;
 export const SPLASH_LIES = SPLASH_DENSE + 1;
 /** And whether it comes from a sheet that shows what its kilos hide (`SPLASH.rail`), 1, times this: where such spray is thin all its pieces open into their drops, and sooner. */
 export const SPLASH_FILM = SPLASH_LIES * (SPLASH_DENSE + 1);
+/** And whether a turning board threw it (a sheet with `fan` 1), 1, times this: heavy water in sheets and strings, which the air stops later (`SPLASH.fan.heavy`). */
+export const SPLASH_FAN = 2 * SPLASH_FILM;
 /**
  * How closed the wall of a sheet stands, 0 to 1: by its kilos on a square metre of the wall that the board draws behind it, as long as its way and as high as the
  * throw. What is thrown flat (`up` of its `speed`) makes no wall: its pieces fly apart along the water, and closed they would be single white balls there.
@@ -297,7 +304,7 @@ export function splashBirths(
     asked += splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets, railOf(s)).births * dt * amount.share;
   }
   // More than there is room for: fewer, and larger, so that they hide as much.
-  const room = Math.max(0, SPLASH.most * amount.share - count), fits = asked > room ? room / asked : 1, larger = amount.larger * Math.min(1.5, 1 / Math.sqrt(Math.max(1e-3, fits)));
+  const room = Math.max(0, SPLASH.most * amount.share - count), fits = asked > room ? room / asked : 1, bigger = 1 / Math.sqrt(Math.max(1e-3, fits));
   for (let n = 0; n < sheets; n += 1) {
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
     const of = (name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]];
@@ -307,8 +314,9 @@ export function splashBirths(
     const { births, radius: whole_ } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets, rail);
     const radius = whole_ * Math.min(1, Math.max(between([SPLASH.thin, 1], rail), (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
     if (!(births > 0)) continue;
+    const fan = of('fan') >= 1, larger = amount.larger * Math.min(fan ? SPLASH.fan.larger : 1.5, bigger), paces = fan ? SPLASH.fan.speed : SPLASH.speed;
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
-    const { cover, rate } = splashLanding(flux, mean, bx, bz), closed = of('fan') >= 1 ? splashClosed(flux, length, Math.hypot(...mean)) : 0;
+    const { cover, rate } = splashLanding(flux, mean, bx, bz), closed = fan ? splashClosed(flux, length, Math.hypot(...mean)) : 0;
     const dense = Math.round(SPLASH_DENSE * Math.max(closed, splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean), rail)));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
     const patched = Math.min(1, SPLASH.lands.thin[0] * cover), most_ = Math.min(1, cover / SPLASH.lands.thin[1]), [nearest, farthest] = SPLASH.lands.pace;
@@ -319,7 +327,7 @@ export function splashBirths(
     const square = [-of('alongZ'), 0, of('alongX')], long = Math.hypot(...square);
     for (let many = whole(births * dt * amount.share * fits); many > 0; many -= 1) {
       const early = random() * dt, along = random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
-      const pace = between(SPLASH.speed, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
+      const pace = between(paces, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
       const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));
       const place = length * along + SPLASH.edge * (random() - 0.5), middle = () => random() + random() - 1;
       let thick = 0, side = 0;
@@ -329,19 +337,23 @@ export function splashBirths(
         side = smooth(SPLASH.opens.frays, 1, Math.max(Math.abs(off), Math.abs(root)));
         for (let k = 0; k < 3; k += 1) v[k] = v[k] * Math.cos(by_) + (square[k] / long) * fast * Math.sin(by_);
       }
+      if (fan) {
+        const level = Math.hypot(mean[0], mean[2]) || 1, aside = [mean[2] / level, 0, -mean[0] / level], fast = Math.hypot(...v), by_ = SPLASH.fan.opens * (2 * random() - 1);
+        for (let k = 0; k < 3; k += 1) v[k] = v[k] * Math.cos(by_) + aside[k] * fast * Math.sin(by_);
+      }
       const x = of('x') + of('alongX') * place + (thick * square[0]) / (long || 1) + (v[0] - bx) * early, z = of('z') + of('alongZ') * place + (thick * square[2]) / (long || 1) + (v[2] - bz) * early;
       const y = of('y') + (v[1] - by) * early;
       // The fastest open into drops first: fract(47 own) says when (`BoardPieces`), the rest of the number is chance.
-      const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random()) * (1 - side)) / 47, tau = splashDrag(own);
+      const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random()) * (1 - side)) / 47, marked = own + (fan ? SPLASH_FAN : 0), tau = splashDrag(marked);
       const lies = u > SPLASH.lands.pace[0] && u < SPLASH.lands.pace[1] && random() < lands && patchy(n, (time - early) * over, u * wide) < 0.1 + 0.9 * patched;
       const full = lies ? Math.round(SPLASH_DENSE * most_ * smooth(0, Math.max(1e-3, SPLASH.lands.fringe), Math.min(u - nearest, farthest - u) / (farthest - nearest))) : 0;
       const surface = surfaceAt(x, z);
       const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
-      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + (rail > 0.5 ? SPLASH_FILM : 0) + own);
+      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() * between([SPLASH.lands.stays, 1], full / SPLASH_DENSE) : 0, early, dense + SPLASH_LIES * full + (rail > 0.5 ? SPLASH_FILM : 0) + marked);
     }
   }
   return count;
 }
 
 /** How fast the air stops a piece, s, by its own number; the program that flies it does the same. */
-export const splashDrag = (own: number): number => between(SPLASH.drag, (own * 53) % 1);
+export const splashDrag = (own: number): number => between(SPLASH.drag, (own * 53) % 1) * (own >= SPLASH_FAN ? SPLASH.fan.heavy : 1);

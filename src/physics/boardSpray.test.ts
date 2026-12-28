@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import {
   BOARD_SHEET_STRIDE, CURTAIN_CLOCK, createBoardSpraySheet, createHullSprayBuffers, hullSprayLayout, hullSpraySheets, packBoardSheets,
-  BOARD_SHEETS, SPLASH_SHEETS, growing, pileUp, pressedSheet, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
+  BOARD_SHEETS, SPLASH_SHEETS, THROWN, pileUp, sheetDrops, splashSheets, sprayCurtain, squireGrowth, unpackBoardSheets, type HullSprayBuffers,
 } from './boardSpray';
 
 const DEGREE = Math.PI / 180;
@@ -206,17 +206,17 @@ describe('the spray off a planing board (board-spray)', () => {
   });
 });
 
-describe('what a bottom pressed into the water throws (`?snapSplash=on`)', () => {
+describe('what a turning board throws (`?snapSplash=on`)', () => {
   const RHO = 1025;
   type V = [number, number, number];
   const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  /** The hull over water that stands still: nose up by `trim`, its +x rail up by `roll`, going at `go`, its middle `sink` m under; then hull, water and all turned by `turn` (the water lies on a wall). */
-  function pressed(o: { trim?: number; roll?: number; go: V; sink?: number; turn?: (v: V) => V }): HullSprayBuffers {
-    const { trim = 0, roll = 0, go, sink = 0, turn = (v: V) => v } = o, hull = hullAt({ speed: 0, bank: roll * DEGREE, trim: trim * DEGREE }), n = layout.stations * layout.lanes, up = turn([0, 1, 0]);
+  /** The hull over water that stands still: nose up by `trim`, its +x rail up by `roll`, going at `go` and swept round its own up by `sweep` degrees a second, its middle `sink` m under; then hull, water and all turned by `turn` (the water lies on a wall). */
+  function pressed(o: { trim?: number; roll?: number; go: V; sweep?: number; sink?: number; turn?: (v: V) => V }): HullSprayBuffers {
+    const { trim = 0, roll = 0, go, sweep = 200, sink = 0, turn = (v: V) => v } = o, hull = hullAt({ speed: 0, bank: roll * DEGREE, trim: trim * DEGREE }), n = layout.stations * layout.lanes, up = turn([0, 1, 0]);
     const X: V = [...hull.axisX] as V, Y: V = [...hull.axisY] as V, Z: V = [...hull.axisZ] as V;
     for (let k = 0; k < n; k += 1) {
       const x = layout.local[k * 3], z = layout.local[k * 3 + 2], at: V = [X[0] * x + Z[0] * z, X[1] * x + Z[1] * z - sink, X[2] * x + Z[2] * z];
-      hull.point.set(turn(at), k * 3); hull.hull.set(turn(go), k * 3); hull.normal.set(up, k * 3); hull.deep[k] = -at[1]; hull.depth[k] = -at[1] * up[1];
+      hull.point.set(turn(at), k * 3); hull.hull.set(turn([0, 1, 2].map((m) => go[m] + sweep * DEGREE * (z * X[m] - x * Z[m])) as V), k * 3); hull.normal.set(up, k * 3); hull.deep[k] = -at[1]; hull.depth[k] = -at[1] * up[1];
     }
     hull.axisX.set(turn(X)); hull.axisY.set(turn(Y)); hull.axisZ.set(turn(Z));
     return hull;
@@ -226,52 +226,37 @@ describe('what a bottom pressed into the water throws (`?snapSplash=on`)', () =>
   const own = (hull: HullSprayBuffers, newtons = 700) => thrown(hull, newtons).filter((s) => s.fan === 1);
   const speed = (s: { vx: number; vy: number; vz: number }) => Math.hypot(s.vx, s.vy, s.vz), kilos = (sheets: { flux: number }[]) => sheets.reduce((a, s) => a + s.flux, 0);
 
-  it('is the planing plate\'s own for a path along the surface: N tan(tau / 2) / U at 2 U cos(tau / 2), its work the push\'s and its momentum the push\'s along the plate', () => {
-    for (const tau of [6, 15, 30, 45].map((d) => d * DEGREE)) {
-      const N = 700, U = 5, into = U * Math.sin(tau), { k, front } = growing(1, tau), s = pressedSheet(N, into, tau, k);
-      expect(k).toBe(1); expect(front).toBe(1);
-      expect(s.flux).toBeCloseTo((N * Math.tan(tau / 2)) / U, 9); expect(s.speed).toBeCloseTo(2 * U * Math.cos(tau / 2), 9);
-      expect(0.5 * s.flux * s.speed ** 2).toBeCloseTo(N * into, 6);
-      // It leaves half the angle over the surface, forward: level it carries what the plate drags, N sin(tau).
-      expect(s.flux * s.speed * Math.cos(tau / 2)).toBeCloseTo(N * Math.sin(tau), 6);
+  it('leaves up and toward where the bottom pushes the water, between the clips\' angles over the horizon', () => {
+    // Its -x rail up, sliding toward -x: the bottom faces -x and pushes the water there.
+    const [s, ...rest] = own(pressed({ roll: -40, go: [-4, -2, 0] })), over = Math.atan2(s.vy, Math.hypot(s.vx, s.vz)) / DEGREE;
+    expect(rest.length).toBeLessThan(2); expect(s.vx).toBeLessThan(-1); expect(Math.abs(s.vz)).toBeLessThan(0.2 * Math.abs(s.vx));
+    expect(over).toBeGreaterThan(THROWN.between[0] - 1); expect(over).toBeLessThan(THROWN.between[1] + 1);
+    // 1.1 times as fast as the bottom goes through the water.
+    expect(speed(s)).toBeGreaterThan(4.4); expect(speed(s)).toBeLessThan(6.5);
+  });
+  it('goes up over the crest off a wall, never into the water it comes from', () => {
+    const [c, s] = [Math.cos(60 * DEGREE), Math.sin(60 * DEGREE)], turn = ([x, y, z]: V): V => [x, c * y - s * z, c * z + s * y], up = turn([0, 1, 0]);
+    let seen = 0;
+    for (const o of [{ trim: 30, go: [0, -2, 0] as V }, { trim: 30, go: [0, -1, 3] as V }, { trim: 20, roll: 30, go: [2, -2, 1] as V }, { roll: -35, go: [-3, -2, 0] as V }, { trim: -25, go: [0, -2, -2] as V }]) for (const q of own(pressed({ ...o, turn }))) {
+      seen += 1; expect(Math.asin((q.vx * up[0] + q.vy * up[1] + q.vz * up[2]) / speed(q)) / DEGREE).toBeGreaterThan(THROWN.off - 1); expect(q.vy).toBeGreaterThan(0);
     }
+    expect(seen).toBeGreaterThan(4);
   });
-  it('gives the known jet of what is pressed straight in: Zhao & Faltinsen\'s wedge of 20 deg, and the free plate\'s limits', () => {
-    // Their wedge: water piled up to 1.51 V t (the table), the highest pressure 17.774 of rho V^2 / 2, which is the root's speed squared; the force 42.485 rho V^3 t on both sides.
-    const beta = 20 * DEGREE, V = 1, into = V * Math.cos(beta), N = 42.485 / 2 / Math.cos(beta) * RHO, s = pressedSheet(N / 2, into, beta, pileUp(beta));
-    expect(s.speed / 2 / Math.cos(beta / 2)).toBeCloseTo(Math.sqrt(17.774), 0); expect(Math.abs(s.speed / (2 * Math.sqrt(17.774)) - 1)).toBeLessThan(0.05);
-    // Half of the push's work goes to its jet (Cointe and others): 0.32 rho V^2 t a side, and the file's own jet has 0.40.
-    expect(s.flux / RHO).toBeGreaterThan(0.28); expect(s.flux / RHO).toBeLessThan(pileUp(beta) / (4 * Math.cos(beta)));
-    // A plate whose back edge is free: 4/3 and one half by hand, and from there evenly to the steady one.
-    expect(growing(0, 0).k).toBeCloseTo(4 / 3, 2); expect(growing(0, 0).front).toBeCloseTo(0.5, 2); expect(growing(-1, 0)).toEqual(growing(0, 0)); expect(growing(2, 0)).toEqual(growing(1, 0));
-    let last = growing(0, 0.4); for (let r = 0.05; r <= 1; r += 0.05) { const g = growing(r, 0.4); expect(g.k).toBeLessThanOrEqual(last.k); expect(g.front).toBeGreaterThanOrEqual(last.front); last = g; }
-  });
-  it('throws the water up off the surface, half the bottom\'s angle over it, the way the bottom rises', () => {
-    const [s, ...rest] = own(pressed({ trim: 40, go: [0, -2, 0] }));
-    expect(rest).toEqual([]); expect(s.vz).toBeGreaterThan(0); expect(Math.abs(s.vx)).toBeLessThan(1e-9); expect(Math.atan2(s.vy, s.vz) / DEGREE).toBeCloseTo(20, 6);
-    // Its root crosses the board from rail to rail.
-    expect(Math.abs(s.alongX)).toBeCloseTo(1, 6); expect(s.length).toBeGreaterThan(0.2); expect(s.length).toBeLessThan(0.6);
-    // Rolled as well, it goes to the raised rail's side; with the rail alone raised, straight over it, and more of it: the root is long and the way to it short.
-    expect(own(pressed({ trim: 40, roll: 30, go: [0, -2, 0] }))[0].vx).toBeGreaterThan(1);
-    const rail = own(pressed({ roll: 40, go: [0, -2, 0] })); expect(rail[0].vx).toBeGreaterThan(Math.abs(rail[0].vz)); expect(rail[0].length).toBeGreaterThan(1); expect(kilos(rail)).toBeGreaterThan(1.5 * s.flux);
-  });
-  it('never takes more than the push\'s work or its momentum with it', () => {
+  it('never takes more than the push\'s momentum or its work with it, nor more water than the bottom pushes aside', () => {
     let most = 0;
-    for (const trim of [0, 10, 25, 45, 60]) for (const roll of [0, 20, 50]) for (const sink of [-0.1, 0.05, 0.2]) for (const go of [[0, -2, 0], [0, -1, 5], [3, -0.5, 3], [0, 0.6, 5], [-4, -1, 1]] as V[]) for (const N of [50, 700, 2500]) {
-      const hull = pressed({ trim, roll, sink, go }), sheets = own(hull, N), into = -dot(go, hull.axisY); if (!sheets.length) continue;
+    for (const trim of [0, 10, 25, 45, 60]) for (const roll of [0, 20, 50]) for (const sink of [-0.1, 0.05, 0.2]) for (const go of [[0, -2, 0], [0, -1, 5], [3, -0.5, 3], [0, 0.6, 5], [-4, -1, 1], [0, -0.01, 0]] as V[]) for (const N of [50, 700, 2500]) {
+      const hull = pressed({ trim, roll, sink, go }), sheets = own(hull, N); if (!sheets.length) continue;
+      let into = 0, aside = 0; for (let k = 0; k < layout.stations * layout.lanes; k += 1) { const v = -dot(hull.hull.subarray(k * 3, k * 3 + 3), hull.axisY); if (hull.depth[k] > 0 && v > 0) { into = Math.max(into, v); aside += RHO * hull.width[k] * hull.stationLength * v; } }
       const work = sheets.reduce((a, s) => a + 0.5 * s.flux * speed(s) ** 2, 0), carried = Math.hypot(...(['vx', 'vy', 'vz'] as const).map((k) => sheets.reduce((a, s) => a + s.flux * s[k], 0)));
-      expect(into).toBeGreaterThan(0); most = Math.max(most, work / (N * into)); expect(work).toBeLessThanOrEqual(N * into * (1 + 1e-9)); expect(carried).toBeLessThanOrEqual(N * (1 + 1e-9));
+      most = Math.max(most, carried / N); expect(work).toBeLessThanOrEqual(N * into * (1 + 1e-9)); expect(carried).toBeLessThanOrEqual(N * (1 + 1e-9)); expect(kilos(sheets)).toBeLessThanOrEqual(aside * (1 + 1e-9));
     }
-    expect(most).toBeGreaterThan(0.2);
+    expect(most).toBeGreaterThan(0.5);
   });
-  it('knows no up and down: on a wall it is the same water, turned with the wall', () => {
-    const [c, s] = [Math.cos(55 * DEGREE), Math.sin(55 * DEGREE)], turn = ([x, y, z]: V): V => [x, c * y + s * z, c * z - s * y];
-    // Poses without today's jet, which reads its depth straight up.
-    for (const o of [{ trim: 35, roll: 20, go: [0, -1.6, 0] as V, sink: 0.05 }, { trim: 35, go: [0, -1.6, 1.4] as V, sink: 0.05 }]) {
-      const flat = own(pressed(o)), wall = own(pressed({ ...o, turn }));
-      expect(flat.length).toBeGreaterThan(0); expect(wall).toHaveLength(flat.length);
-      flat.forEach((a, n) => { const v = turn([a.vx, a.vy, a.vz]), b = wall[n]; expect(b.flux).toBeCloseTo(a.flux, 9); expect(b.vx).toBeCloseTo(v[0], 9); expect(b.vy).toBeCloseTo(v[1], 9); expect(b.vz).toBeCloseTo(v[2], 9); });
-    }
+  it('grows with how fast the board is swept round and how squarely it meets the water, and knows neither below', () => {
+    const at = (sweep: number) => kilos(own(pressed({ roll: 35, go: [2, -1.5, 0], sweep })));
+    expect(at(THROWN.sweeps[0])).toBe(0); expect(at(50)).toBeGreaterThan(0); expect(at(70)).toBeGreaterThan(at(50)); expect(at(THROWN.sweeps[1])).toBeGreaterThan(at(70));
+    // A fast rail turn meets the water at a few degrees: today's jet alone.
+    expect(own(pressed({ roll: 35, go: [0.5, -0.8, 10], sweep: 120 }))).toEqual([]);
   });
   describe('is the same water however the ride lies, on stored steps of two rides (`boardSpray.steps.json`)', () => {
     type Step = Omit<HullSprayBuffers, 'broad'> & { push: V };
@@ -312,17 +297,15 @@ describe('what a bottom pressed into the water throws (`?snapSplash=on`)', () =>
     }
     expect(BOARD_SHEETS).toBe(2);
   });
-  it('throws the more the harder it is pushed, nothing without a push, nothing out of the water, and nothing with every edge deep under it', () => {
-    const o = { trim: 35, go: [0, -2, 0] as V };
-    expect(kilos(own(pressed(o), 1400))).toBeCloseTo(2 * kilos(own(pressed(o))), 6); expect(own(pressed(o), 0)).toEqual([]);
-    expect(own(pressed({ ...o, go: [0, 2, 0] }))).toEqual([]); expect(own(pressed({ ...o, sink: -2 }))).toEqual([]); expect(own(pressed({ ...o, sink: 1.5 }))).toEqual([]);
+  it('throws nothing without a push, nothing out of the water, and hardly any off a bottom that stands still in it, however hard the hull is pushed', () => {
+    const o = { trim: 35, go: [0, -2, 0] as V }; expect(kilos(own(pressed(o)))).toBeGreaterThan(5);
+    expect(own(pressed(o), 0)).toEqual([]); expect(own(pressed({ ...o, go: [0, 4, 0] }))).toEqual([]); expect(own(pressed({ ...o, sink: -2 }))).toEqual([]);
+    expect(kilos(own(pressed({ ...o, go: [0, -0.01, 0], sweep: THROWN.sweeps[1] }), 5000))).toBeLessThan(10);
   });
-  it('throws nothing off a waterline that stands still, however hard the hull is pushed: seen from the root no pressure is higher than half rho (k W)^2', () => {
-    const at = (v: number) => kilos(own(pressed({ trim: 35, go: [0, -v, 0] }), 700));
-    // One body weight at 1 cm/s was 1.8 tonnes a second: a push divided by a speed near nothing (`eown`, 0.68 s before its highest nose).
-    expect(at(0.01)).toBeLessThan(0.5); expect(at(0.1)).toBeLessThan(5); expect(at(0.1)).toBeGreaterThan(5 * at(0.01));
-    // Pressed in fast the push is all there, as ever.
-    expect(at(3)).toBeGreaterThan(1);
+  it('gives a snap of a ride a sheet as the clips have it: 4 to 9 m/s in a picture from the beach, 40 degrees up or more in it, over 50 kg a second', () => {
+    const step = (JSON.parse(readFileSync(new URL('./boardSpray.steps.json', import.meta.url), 'utf8')) as Record<string, HullSprayBuffers & { push: V }>)['N-a3 at its highest nose'], out = Array.from({ length: SPLASH_SHEETS }, createBoardSpraySheet);
+    const mine = out.slice(0, splashSheets({ ...step, wind: 0 }, { x: step.push[0], y: step.push[1], z: step.push[2] }, out)).filter((s) => s.fan === 1), most = mine.reduce((a, s) => (s.flux > a.flux ? s : a));
+    expect(kilos(mine)).toBeGreaterThan(50); const seen = Math.hypot(most.vx, most.vy); expect(seen).toBeGreaterThan(4); expect(seen).toBeLessThan(9); expect(Math.asin(most.vy / seen) / DEGREE).toBeGreaterThan(40);
   });
   it('only reads the hull: asked again without the push it throws as ever', () => { const hull = pressed({ trim: 30, go: [0, -2, 4] }), was = JSON.stringify(sheetsOf(hull)); thrown(hull); expect(hull.broad).toBeUndefined(); expect(JSON.stringify(sheetsOf(hull))).toBe(was); });
 });
