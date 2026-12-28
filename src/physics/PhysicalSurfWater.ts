@@ -6,7 +6,7 @@ import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
 import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
-import { SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
+import { SteepPatch, carries, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
 import { foamFelt } from '../wave/testWave';
 import { createWaterSample, type SurfWater, type WaterSample } from './SurfWater';
 
@@ -167,7 +167,7 @@ export const STEEP_CELL = { riding: 0.07, fallen: 0.1 } as const;
 const STEEP_CELLS = 1024;
 
 /** One of them: which it is, in which step it was worked out, where and when, and what was found there. */
-interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }
+interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; slot: number; touch: SteepTouch }
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
@@ -787,29 +787,38 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** Before a step: how fast the body goes that will ask, m/s. */
   steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
   private readonly steepCells: SteepCell[] = [];
-  private carriedTouch(patch: SteepPatch, x: number, y: number, z: number, out: SteepTouch): boolean {
-    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step } = this;
+  /** The step in which a place of the body was last found at the top of a wall, and whose. */
+  private readonly steepTop = { step: -1, slot: 0 };
+  private carriedTouch(patch: SteepPatch, x: number, y: number, z: number): SteepTouch | undefined {
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step, steepTouch: out, steepTop: top } = this;
+    // At the wall's top, once a place of the step was found there: on its kept strip.
+    if (top.step === step && patch.touchTop(top.slot, x, y, z, time, out, true)) return out;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
     let n = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) & (STEEP_CELLS - 1), cell = steepCells[n];
     for (let tries = 0; cell && cell.step === step && (cell.i !== i || cell.j !== j || cell.k !== k); tries += 1) {
-      if (tries > 30) return patch.touch(x, y, z, time, out);
+      if (tries > 30) return patch.touch(x, y, z, time, out, true) ? out : undefined;
       n = (n + 1) & (STEEP_CELLS - 1);
       cell = steepCells[n];
     }
-    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, touch: emptyTouch() };
+    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, slot: 0, touch: emptyTouch() };
     const { touch } = cell;
-    if (cell.step !== step) {
+    const first = cell.step !== step;
+    if (first) {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
       cell.x = x; cell.y = y; cell.z = z; cell.time = time;
       cell.found = patch.touch(x, y, z, time, touch);
+      cell.slot = patch.slot;
     }
-    if (!cell.found) return false;
-    // Where a second wave moves the water too, every place itself.
-    if (touch.stacked) return patch.touch(x, y, z, time, out);
-    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water.
-    if ((touch.turns || touch.shoulder) && touch.deep > -2 * size) return patch.touch(x, y, z, time, out);
+    if (!cell.found) return undefined;
+    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, nothing can be carried on (but for places well over the water): there the kept
+    // strip says it, and where it does not reach, or two waves hold the body, every place is worked out for itself. (The cell's own is the first one's.)
+    if (!carries(touch, 2 * size)) {
+      if (touch.shoulder && !touch.stacked) { top.step = step; top.slot = cell.slot; }
+      if (!first && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
+      return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
+    }
     carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
-    return true;
+    return out;
   }
 
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
@@ -826,8 +835,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   private steepSample(x: number, y: number, z: number, out: WaterSample): WaterSample {
     // A reused sample leaves its last point's marks behind.
     out.flowAccelX = out.flowAccelY = out.flowAccelZ = out.buoyancyNormal = undefined;
-    const patch = this.steepNow(), touch = this.steepTouch;
-    if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
+    const patch = this.steepNow(), own = this.steepTouch;
+    const touch = !patch || this.outside(x, z) ? undefined : this.steepCell > 0 ? this.carriedTouch(patch, x, y, z) : patch.touch(x, y, z, this.sampleTime, own, true) ? own : undefined;
+    if (!patch || !touch) return this.seaSample(x, y, z, out);
     // As deep under the surface as here: under the wall's own, under that of a wave behind it which moves the water too, and so in the sea.
     if (this.reach < Infinity) {
       if (!touch.stacked && y - touch.surfaceY > this.reach && !this.outside(x, touch.sourceZ)) {
