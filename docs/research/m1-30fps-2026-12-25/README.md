@@ -2,6 +2,8 @@
 
 ## 28 December, 13:30 UTC: films for the menus, please; and your row "Quick moves"
 
+**The owner on the new menus, 13:45 UTC:** "looks great, exactly images of the game in a relaxed setting". The clips they saw run at half speed, without a cut. So the films stay that calm.
+
 **Three things are needed whatever the owner says next.** When your Mac has a quiet hour, please make them on High, in this order:
 
 | File | What it shows | Length |
@@ -10,7 +12,7 @@
 | `pool-midday.mp4` | Wave Pool, peeling tube of 1.8 m, midday. One ride through the tube, from the side, and out again | 10 to 14 s, loop, at most 5 MB |
 | `ride-1.webp` to `ride-6.webp` | Six pictures of the first film's ride, each another move: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six | 600 by 400, at most 40 KB each |
 
-- **For both films:** 1920 by 1080, 30 pictures a second at true speed, H.264, no sound, no labels, no meters. Beside each a still of its first picture (webp, at most 150 KB). The horizon at 58 % of the height from the top; the surfer and the breaking wave between 35 and 75 %, because the menus often show only that band.
+- **For both films:** 1920 by 1080, 30 pictures a second at **half speed**, H.264, no sound, no labels, no meters. Beside each a still of its first picture (webp, at most 150 KB). The horizon at 58 % of the height from the top; the surfer and the breaking wave between 35 and 75 %, because the menus often show only that band.
 - **Where:** a branch `claude/menu-films` from `main`, folder `public/films/`, only the finished files: git keeps every try for good.
 - **Dawn, sunset and evening wait** for the owner's answer: always white paper, or paper that takes the light of the hour. [The whole order](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/films/README.md), [the pages they are for](https://github.com/vice7770/surfing-game/blob/claude/style/docs/style/concepts/round-2/README.md).
 
