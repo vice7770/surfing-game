@@ -126,9 +126,15 @@ Quick mode, 26 rides each, the code of 43fc12849 (`main` is fe9f12668):
 
 - **On the report's own address** every ride is the same to the last digit as the committed baseline (`baseline-quick.json`).
 - **With the wall's address** (`canyonLine=reef`, `canyonFace=steep`, `steepPace=half`), against `main`: no ride that lasted falls now (none lasted in either), no fall comes 0.25 s or more sooner (the most is 0.12 s, `tw-ride:none:right`, 3.55 to 3.43) and no lowest reserve is down by more than 0.10 (the most is 0.03). One ride falls later, by 2.15 s (`tw-ride:compress:right`, 2.35 to 4.50).
-- **All 26 rides use a wall with one wave and none a wall with two** (4.8 million answers from the stand to the fall). So the quick run says nothing of two waves; only a full one can.
+- **All 26 rides use a wall with one wave and none a wall with two** (4.8 million answers from the stand to the fall). So the quick run says nothing of two waves.
 
-A full run with the wall's address, on a checkout of each; the second reads what the first wrote:
+**The full run with the wall's address** (coordinator, 28 December; `main` at fe9f12668 against 082645413): 191 rides, no regression, and one ride falls later (`tw-ride:compress:right`, 2.35 to 4.50 s, as in the quick run). It says less than it seems to: all 165 rides on the long seas are the same to the last digit. They end 5 s after the stand, and the reef's steep corner comes 9 s or more after it.
+
+**Held for 16 s instead** (`HOLD=16`, Big, seeds 1 to 3): 117 rides, all the same on both. One lasts more than 9 s and none 16. The wall answers in 294 of 36 206 rows, each time with one wave, never with two.
+
+**So the stability report can't judge the wall where two waves meet.** What speaks for it here is *How far off* above, beside every place worked out. The M4 Pro's rides at the reef's corner can judge it.
+
+How a full run is made, on a checkout of each; the second reads what the first wrote:
 
 ```
 # main
