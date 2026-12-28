@@ -2,7 +2,7 @@
 
 *28 December 2026, by the style keeper on the M1. For whoever makes them on the M4 Pro. You need to know nothing else: start here.*
 
-The menus show a film of a wave behind the words. There are two breaks and three hours, so there are six films. Three short ones from the M1 run today. The M4 Pro makes all six new, on the game's highest level. The code is finished: **you only add files.**
+The menus show a film of a wave behind the words. There are two breaks and three hours, so there are six films. **All six were made on an M4 Pro on 28 December 2026**, on the game's highest level, and are in the menus. Whoever makes them anew needs no code: **you only add files.**
 
 ## What the owner wants
 
@@ -59,7 +59,7 @@ node docs/style/tools/menu-films.mjs dist --scout canyon-dawn
 
 It looks at two minutes of the sea, says which waves are long enough, and makes 12 small pictures of each in `recordings/menu-films/scout/`: `canyon-1.jpg`, `canyon-2.jpg` and so on. If none is good, look longer: `--scout=300`.
 
-**Step 2. The same for the Wave Pool.** The wave written there was found on a simpler sea and nobody has looked at it. The tool will not film it.
+**Step 2. The same for the Wave Pool.** Its machine makes the same wave every 20 seconds, and its sea is stepped on the processor on every computer, so the wave written there is right everywhere. It is steady for 5.5 seconds of the sea; then the tube opens. So film the pool with `--seconds=10`.
 
 ```sh
 node docs/style/tools/menu-films.mjs dist --scout pool-midday
@@ -154,21 +154,24 @@ Faults in the water itself are not yours to mend. Write down the film, the secon
 
 ## How long it takes
 
-Only known from an M1 that had other work beside it. The M4 Pro will be quicker; write its numbers here.
+The M1 had other work beside it, the M4 Pro nothing.
 
 | What | Machine | Time |
 | --- | --- | --- |
 | Search, 50 seconds of the Canyon's rich sea, two waves with pictures | M1 | 4 min |
 | A trial of 1 or 2 seconds, small, rich sea | M1 | 75 to 122 s, most of it before the first picture |
 | A whole film, 12 seconds at 1920 by 1080, drawn 1.5 times larger, on the simpler sea | M1 | 110 to 180 s |
-| A whole film on Ultra, drawn twice as large | M4 Pro | not known yet |
+| Search, two minutes of the Canyon's rich sea, six waves with pictures | M4 Pro | 95 s |
+| The same in the Wave Pool | M4 Pro | 39 s |
+| A whole film on Ultra, drawn twice as large: 12 seconds at the Canyon | M4 Pro | 79 to 83 s |
+| The same, 10 seconds in the Wave Pool | M4 Pro | 34 to 42 s |
 
 ## The files
 
 | | Film | Still |
 | --- | --- | --- |
 | Where | `public/films/<name>.mp4` | `public/films/<name>.webp` |
-| What | 1920 by 1080, 12 s, 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
+| What | 1920 by 1080, 12 s (the Wave Pool 10 s), 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
 | Largest | 4.5 MB, 7 MB if it must be | 78 KB: it is the first thing the page loads |
 
 - The one list of films is `menuFilms.ts` in the root. The build names those whose files are there. An hour without a film shows its still, and without a still the film of midday.
