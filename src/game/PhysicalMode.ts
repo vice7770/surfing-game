@@ -529,7 +529,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
-    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
+    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it); `near`: nearer to the reef's corner.
     ...(settings.spot === 'canyon' ? canyonStartSwitch() : {}),
     // `?tubeShape=c`: the swept barrel drawn and felt as the authored bounded-C (2026-10-05 to 2026-10-22), for A/Bs.
     ...tubeShapeSwitch(),
@@ -2477,8 +2477,9 @@ export function testWaveSwitch(search?: string): { testWave?: TestWaveMode; test
  * zone (rule A to x +31, the reef's gate up the line from there: the branch's head at ca567450), in place of its bed (rule A
  * on its face, the gate behind its edge; the water-physics advisor's second ruling, 2026-11-04). 'zone', else nothing.
  */
-export function canyonStartSwitch(search?: string): { canyonStart?: 'old' } {
-  return devParam('canyonStart', search)?.trim().toLowerCase() === 'old' ? { canyonStart: 'old' } : {};
+export function canyonStartSwitch(search?: string): { canyonStart?: 'old' | 'near' } {
+  const start = devParam('canyonStart', search)?.trim().toLowerCase();
+  return start === 'old' || start === 'near' ? { canyonStart: start } : {};
 }
 
 /** See canyonStartSwitch above for `?canyonStart=old`; below, `?canyonJoin=zone`. */
