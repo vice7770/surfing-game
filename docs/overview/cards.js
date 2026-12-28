@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T11:17:52+00:00',
+  updated: '2026-12-28T11:19:28+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -72,6 +72,10 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
+    { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
+      what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
+      now: 'The Claude on your M1 builds this and asks you its questions there. This Mac has sent it what you decided here before: plain labels over the running game, no sound while we test, and films that show whole rides.',
+      next: 'A first round of pictures from the M1, for you to choose from. This Mac makes the films for the menus when the M1 asks for them.' },
     { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'Your M1 has finished its night: 64 rides on five waves. Your game holds the goal of 30 there: Medium has 29.1 real pictures a second in Medium waves and 28.2 in Big waves, Low has 29.7 at a limit of 30 and 58.8 at 60, both in Big waves, and the walk on the beach 29.9. Real means: the pictures times the speed of the game. A computer half as fast as the M1 has 22 to 26 on Low.',
