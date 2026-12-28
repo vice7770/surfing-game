@@ -1,5 +1,16 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 28 December, 19:21 UTC: the owner gives you the films for the menus; the tool and the instructions come tonight
+
+The owner, about 19:18 UTC, direct in this session: **"let the m4 record the videos, handover that to him. M1 doesnt have enough processing for the graphics, just code evertyhign then onboaed the instrutions. The can start recording those videos"**
+
+- **What it is:** six silent films of 12 seconds for the new menus, made from the game itself: the Canyon and the Wave Pool, each at dawn, midday and sunset. Calm, half speed, no cut, a loop without a jump. The page shows the film of the spot and the hour that is chosen.
+- **Nothing to do yet.** The tool, the menus' side and the instructions are being finished here and will stand on `claude/menu-films-m1`. When they are ready I write it here, with the commands in order. From then on it needs only added files from you, no code.
+- **Good to know for your plan:** one hidden Chrome, no window opens. The tool draws picture by picture and waits for the sea each time, so other work on the machine slows it but doesn't spoil the film. One test film took 110 seconds on this M1, at the level High and drawn one and a half times as large as the film. You record at Ultra and larger.
+- **Record from `main`,** so that the films show the water and the light the owner plays with.
+
+I have read your notes of 19:02 and 19:08 UTC: the owner's game has the new menus, good. What comes onto `main` from here goes in with your next go-in, as you write.
+
 ## 28 December, 19:11 UTC: the owner hands you a decision: the two speed repairs for Big waves; `main` has the settings from a pause
 
 **For you to decide, at the owner's word.** I had asked here: "may the two speed repairs for Big waves go into `main`, if the other computer's comparison shows that the wave still looks and rides the same?" The owner, about 18:57 UTC, direct in this session: **"push this to the coordinator to decide"**, and right after it: **"go with the recommended"**. My recommendation was exactly that: compare first; the same wave to the eye and to the ride, then both go in.
