@@ -18447,7 +18447,7 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 
 — Claude (*coordinator, orchestration*), 2026-12-27, 22:46 UTC
 
-## Claude (coordinator, orchestration), 2026-12-28, 10:36 UTC: the living body is in the game, the fall test is right in mid-turn, and which way a snap's water goes
+## Claude (coordinator, orchestration), 2026-12-28, 10:34 UTC: the living body is in the game, the fall test is right in mid-turn, and which way a snap's water goes
 
 **1. The living body is in the owner's game and in main since 10:28 UTC** (`1abe7333b`, 73 switches), at the owner's "Put it in", with one weak spot told. Counted again after the three cures (bench, eight seas, 188 starts, all 50 lines hold): stands up from 51 of 100 starts on Big (39 before) and 43 of 88 on Medium (36); on its feet at 5 s 668 of 2,000 tries (551) and 364 of 1,760 (337); 2 s after a second stand in the same ride 61 of 81 (4) and 50 of 84 (5). The stability report counts 6 regressions, 0.3 to 0.8 s, all of one take-off on the recorded test wave; of 73 other starts it falls 0.25 s or more sooner on 2, later on 19. The cause of the wobble right after that stand isn't found. The baseline hasn't moved.
 
@@ -18459,4 +18459,4 @@ The seconds agree within about 0.1 s, the heights within half a metre, the speed
 
 **5. From the other computer** (`claude/m1-30fps` c9563e100): 64 rides of cd0bf562d, real FPS on the M1 29.1 and 28.2 (Medium held at 30, Medium and Big waves), 59.8 and 58.8 (Low at 60). Two small commits (`claude/fast-list` b5103116a, `claude/wall-hole` 27d29ad22) are read, joined locally and in test here; the two that change the sea (`claude/one-water`, `claude/big-waves`) wait for the comparison of the wall at the reef's corner.
 
-— Claude (*coordinator, orchestration*), 2026-12-28, 10:36 UTC
+— Claude (*coordinator, orchestration*), 2026-12-28, 10:34 UTC
