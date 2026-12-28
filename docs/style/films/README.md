@@ -26,13 +26,14 @@ Every film is 1920 by 1080, H.264 in an mp4, without sound, with a still beside 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `canyon-midday` | One whole ride: take-off, bottom turn, a cutback, out over the shoulder. Then two seconds of empty sea | Canyon, Big, offshore wind, midday | On the water beside the wave, low, moving with the surfer. Calm: no cuts, no zoom | 16 to 20 s, true speed, 30 pictures a second | yes, blended in the empty sea | 7 MB |
 | 2 | `pool-midday` | One ride through the tube, seen from the side, and out again | Wave Pool, Peeling tube, 1.8 m, midday, with the palms | As the present loop, moving with the tube | 10 to 14 s, true speed, 30 a second | yes | 5 MB |
-| 3 | `ride-strip` | Six pictures of the ride in film 1, with the same time between them: take-off, drop, bottom turn, climb, top turn, out | as film 1 | The same camera, nearer. The surfer is as large in all six | six stills, 600 by 400 | | 40 KB each |
+| 3 | `ride-strip` | Six pictures of the ride in film 1, **each a different move**: take-off, drop, bottom turn, climb, top turn, out. Side by side one must see a turn. In the present six the surfer stands almost the same way | as film 1 | The same camera, nearer. The surfer is as large in all six | six stills, 600 by 400 | | 40 KB each |
 | 4 | `canyon-sunset` | Quiet: the big wave breaks and nobody is on it, then a surfer comes by | Canyon, Medium, calm, sunset | Low, still, or drifting slowly | 12 to 16 s, half speed | yes | 5 MB |
 | 5 | `canyon-dawn` | The same, with the first light behind the wave | Canyon, Medium, offshore, dawn | as film 4 | 12 to 16 s, half speed | yes | 5 MB |
 | 6 | `pool-sunset`, `pool-dawn` | as film 2 | Wave Pool, sunset and dawn | as film 2 | 10 to 14 s | yes | 5 MB each |
-| 7 | `canyon-evening` | Dark water, a last light on the horizon | Canyon after sunset. The game has no evening today. Only needed if the owner wants the paper that takes the light | as film 4 | 12 to 16 s, half speed | yes | 4 MB |
+| 7 | `ride-strip` at dawn and sunset | The same six moves in the light of the hour. Only needed for the paper that takes the light | as films 4 and 5 | as 3 | six stills each | | 40 KB each |
+| 8 | `canyon-evening` | Dark water, a last light on the horizon | Canyon after sunset. The game has no evening today. Only needed if the owner wants the paper that takes the light | as film 4 | 12 to 16 s, half speed | yes | 4 MB |
 
-**Your surfer** gets no film. The player chooses a surfer, a colour and a board there, and a film can't follow that choice. The live figure from the game belongs there. The page shows a still for now.
+**Your surfer** gets no film. The player chooses a surfer, a colour and a board there, and a film can't follow that choice. The live figure from the game belongs there, whole, with both feet on the sand. The page shows a still for now, and that one cuts the feet.
 
 **Light at the Canyon:** the big-wave light makes every hour look much the same. For dawn and sunset, switch "Big-wave light" off (Settings, Graphics).
 

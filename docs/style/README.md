@@ -1,6 +1,6 @@
 # Breakline's style: the guide
 
-*Kept by the [style keeper](../../.claude/agents/style-keeper.md). **Decided** = the owner said yes. **Proposed** = my idea, the owner decides. The owner's own words: [decisions.md](decisions.md). Where ideas come from: [references.md](references.md). Pictures: [round 1](concepts/round-1/README.md).*
+*Kept by the [style keeper](../../.claude/agents/style-keeper.md). **Decided** = the owner said yes. **Proposed** = my idea, the owner decides. The owner's own words: [decisions.md](decisions.md). Where ideas come from: [references.md](references.md). Pictures: [round 1](concepts/round-1/README.md), [round 2](concepts/round-2/README.md). Parts for the builders: [the kit](kit/kit.html).*
 
 ## The feeling
 
@@ -10,7 +10,9 @@
 
 A test for every screen: *would you leave it on while you make coffee?*
 
-## The rules (all proposed)
+**Decided on 28 December 2026: the base is look B, the surf magazine.** White paper, big narrow letters, one large film, clear figures, one yellow mark.
+
+## The rules (proposed, unless one says "decided")
 
 **The wave comes first**
 1. Every screen shows our own water, surfers or beach. No stock pictures and no empty panels.
@@ -21,19 +23,19 @@ A test for every screen: *would you leave it on while you make coffee?*
 
 4. One typeface leads, one more at most. Big words are really big, all others stay quiet.
 5. The smallest text is 14 px on any screen, 20 px on a big one.
-6. Sentence case. No words in capitals only, no wide-spaced letters.
-7. We ship only typefaces with an open licence. They are named in [round 1](concepts/round-1/README.md).
+6. Sentence case. No words in capitals only, no wide-spaced letters. The mark of the name may be an exception.
+7. **Decided:** Barlow Condensed for the big words, Source Serif 4 for the small ones. Both have an open licence and lie in [kit/fonts](kit/fonts/).
 
 **Colour**
 
-8. Colour comes from the sea and the light. One signal colour is added, and it means one thing: "you are here".
+8. Colour comes from the sea and the light. One signal colour is added, yellow, and it means one thing: "you are here". So there is only ever one yellow mark, and nothing is yellow that can't be pressed. *Open, for the owner: is the paper always white, or does it take the light of the hour?*
 9. Text stands on calm ground: sky, paper or flat colour. Never on moving water, and never on a dark veil over a picture. Contrast 4.5 to 1 at least, 3 to 1 for big words.
 
 **Buttons**
 
-10. Five states that nobody can mix up: getting ready, ready, focused, pressed, not available. *Focused* (where you are) and *chosen* (what is set) look different.
+10. Five states that nobody can mix up: getting ready, ready, focused, pressed, not available. *Focused* (where you are) is yellow, *chosen* (what is set) is a dark block, and one can see both at once.
 11. A button that waits is already in its place and readable. When it wakes, nothing moves. It waits only for what it needs.
-12. While the game gets ready, one line says what is true: "Getting the sea ready, 4 of 9 MB". The figures are real. If it fails, the line says so and offers "Try again".
+12. While the game gets ready, one line says what is true: "Getting the sea ready, 4 of 9 MB". The figures are real. If it fails, the line says so and offers "Try again". **The strip** under it, six pictures of one ride, fills up meanwhile. It is our mark: later it teaches a move, and after a ride it shows your own.
 13. "Paddle out" is always in sight on the way to a wave.
 14. No cream cards, glass panels, pills or glow, and no hibiscus or shaka hands.
 
@@ -42,18 +44,18 @@ A test for every screen: *would you leave it on while you make coffee?*
 15. The film is slow. The menu answers fast: the focus moves in about a third of a second, a page changes in half a second.
 16. Move with one thing at a time. If the player asks their computer for less motion, films become stills and nothing slides.
 
-**Films**
+**Films** ([the order for films](films/README.md))
 
-17. Short loops of about 8 seconds from our own game, calm and without a cut. Under 2 MB each, so they load after the menu.
-18. The horizon is at the same height in every film. Then the change from one to the next is calm.
-19. A still is always there first. The film comes when it is ready, and never holds up a button.
+17. Films show real surfing: whole rides, no labels, no test clutter (**decided**). They are loops without a visible cut and load after the menu.
+18. **The film never stops.** One film runs on while the page changes; only its frame moves. The horizon is at 58 % of the height in every film.
+19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back.
 20. The light may follow the time of day: dawn, midday, sunset. *Today the Canyon wears its big-wave light at every hour, so dawn and sunset look like midday there. This rule needs the owner's yes to change that.*
 
 **Music** (tracks in [music.md](music.md): proposed, the owner listens and chooses)
 
 21. 14 tracks may be used. *Day:* bossa nova and lo-fi with ukulele. *Evening:* lo-fi and calm jazz. So the music can follow the light.
-22. The screen always says what plays and who made it. A Credits page names every maker and licence: most of the licences ask for it.
-23. Browsers play no sound before the first press. So the first second is quiet, and the song begins with the first button.
+22. When the sound is on, the screen says what plays and who made it. A Credits page names every maker and licence: most of the licences ask for it.
+23. The game starts with the sound off while it is a test version (**decided**). So "Sound off" is the first thing the song's place says.
 24. "Soft Sunday" can't be licensed: we take its mood, not the track. Bon Chic can be asked; that is the owner's step.
 25. **Gap:** we have no slow surf guitar with a clean licence yet.
 
@@ -76,14 +78,15 @@ First second ─ the menu is there, the buttons get ready
      └── small words, always in one corner: Wave Lab (a tool), sound, Settings, fullscreen, Credits
 ```
 
-- From Home to the water: three presses. The last choices are remembered.
+- From Home to the water: three presses. The last choices are remembered. On a phone held upright the pages scroll, and "Paddle out" stays at the bottom.
 - Esc, or B on a pad, always goes one step back. Left and right turn to the next wave.
 - After three quiet seconds, or when a pad is first used, small hints show the keys. They fade on the first move.
 - The bar on our beach, Medão, could become what the café is in Gran Turismo: music, and the next thing worth doing.
 
 ## Later rounds
 
-- The ride itself: hints, pause, the page after a ride.
+- Surf School, the Logbook with the page of one ride, Multiplayer.
+- The ride itself: hints and pause. What stands over the running game stands on plain paper (**decided**: "Yes, plain").
 - Moving pictures of the surfer's outfits, in place of long names.
 - The sounds of the buttons.
 

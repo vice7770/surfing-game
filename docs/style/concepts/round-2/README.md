@@ -17,8 +17,8 @@ The game has dawn, midday and sunset today. The evening would be new. On a wave'
 
 ## What is new since round 1
 
-1. **The strip is our mark.** Six pictures of one ride. They fill up while the game gets ready ([picture](7-getting-ready.jpg)) and stay there when the connection is lost ([picture](8-no-connection.jpg)). Later they teach a move and show your own ride.
-2. **The film never stops.** It stands at the right on [Home](1-home.jpg), becomes a wide band on the page of a [wave](2-canyon.jpg) and a narrow one in the [settings](4-settings.jpg). The frame moves, and the film in it runs on.
+1. **The strip is our mark.** Six pictures of one ride. They fill up while the game gets ready ([picture](7-getting-ready.jpg)) and stay there when the connection is lost ([picture](8-no-connection.jpg)). In round 1 "Surf" filled up in yellow. Now it fills in quiet grey, and the yellow comes when you can press it: yellow always means "you are here". Later they teach a move and show your own ride.
+2. **The film never stops.** It stands at the right on [Home](1-home.jpg) ([with another word chosen](12-home-another-word.jpg)), becomes a wide band on the page of a [wave](2-canyon.jpg) and a narrow one in the [settings](4-settings.jpg). The frame moves, and the film in it runs on.
 3. **Left alone, it becomes a film.** After 20 quiet seconds the page slides away and the sea [fills the screen](5-left-alone.jpg). Any key brings the page back.
 4. **The music has a place.** It starts with "Sound off". When the sound is on, a small record turns beside the song's name and its maker.
 5. **Your surfer** has [its own page](3-your-surfer.jpg).
@@ -42,10 +42,10 @@ On 31 October the owner had the window at the end of a ride taken away. So this 
 
 ## Checked
 
-Measured at 1280 by 720, 1440 by 810, 1920 by 1080 and 2560 by 1440, with normal and with the largest type: no words are cut off or touch each other. On a phone, 390 by 844. The smallest type is 15 px and the weakest contrast is 4.5 to 1: the waiting "Surf" on its yellow. With "less motion" there are only stills. Nothing is fetched from outside.
+Measured at 1280 by 720, 1440 by 810, 1920 by 1080 and 2560 by 1440, with normal and with the largest type: no words are cut off or touch each other. On a phone, 390 by 844. The smallest type is 15 px and the weakest contrast is 4.1 to 1: the big waiting "Surf" on its grey at dawn. All small words have 4.9 or more. With "less motion" there are only stills. Nothing is fetched from outside.
 
 The page after a ride is drawn for a wide screen only.
 
 Not checked: a real game pad (only a made-up one), a phone held sideways, other browsers than Chrome.
 
-The parts for the builders are in [the kit](../../kit/kit.html).
+The parts for the builders are in [the kit](../../kit/kit.html). Codex looked twice: [first look](../../reviews/2026-12-28-round-2-codex.md), [second look](../../reviews/2026-12-28-round-2-codex-2.md), [my answers](../../reviews/2026-12-28-round-2-keeper.md).
