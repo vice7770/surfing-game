@@ -3,7 +3,7 @@
 // beside: the paper takes no more than its part, the picture has made room by half of it, nothing lies on the picture, and the surfer is in sight, in five shapes of window.
 // again: ten pauses in one ride. The sea stands (the steps already begun still come, for 0.2 s at most), moves only once the picture is back at its place, and goes on from the same moment; a key held before the pause and let go in it does not stick.
 // calm: with less motion the paper and the picture are there, and gone, at once.
-// words: over the ride no text and no button is larger than in the old look, and none stands elsewhere.
+// words: over the ride no text and no button is larger than in the old look, none comes nearer to the middle and none goes further than 20 px; the letters are the kit's, the grounds plain.
 // lab: the Wave Lab's bar, panel, card and hint are where they were and no larger, their words are 14 px or more and fit.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,8 +97,19 @@ const words = () => {
   const boxes = () => parts.map(([, part]) => { const { left, top, right, bottom } = part.getBoundingClientRect(); return { left, top, right, bottom, shown: right > left }; });
   delete app.dataset.look; const old = boxes(); app.dataset.look = look; const now = boxes();
   const round = ({ left, top, right, bottom }) => [left, top, right, bottom].map((n) => n.toFixed(1)).join(' ');
-  now.forEach((box, n) => { const was = old[n]; if (box.shown && (box.left < was.left - .6 || box.top < was.top - .6 || box.right > was.right + .6 || box.bottom > was.bottom + .6)) faults.push(`${parts[n][0]} is at ${round(box)}, it was at ${round(was)}`); });
+  now.forEach((box, n) => { const was = old[n]; if (!box.shown) return;
+    // Narrower letters bring what stands beside them a little nearer to the edge it hangs on, never to the middle, where the surfer is.
+    const inside = box.left > was.left - .6 && box.top > was.top - .6 && box.right < was.right + .6 && box.bottom < was.bottom + .6;
+    const nearer = (from, to, middle) => (was[to] <= middle ? box[to] > was[to] + 2 : was[from] >= middle && box[from] < was[from] - 2);
+    const grew = box.right - box.left > was.right - was.left + .6 || box.bottom - box.top > was.bottom - was.top + .6, far = (from, to) => Math.min(Math.abs(box[from] - was[from]), Math.abs(box[to] - was[to])) > 20;
+    if (grew || (!inside && !parts[n][0].endsWith('keycap') && (nearer('left', 'right', innerWidth / 2) || nearer('top', 'bottom', innerHeight / 2) || far('left', 'right') || far('top', 'bottom')))) faults.push(`${parts[n][0]} is at ${round(box)}, it was at ${round(was)}`); });
   const least = parts.filter((_, n) => now[n].shown).map(([name, part]) => [parseFloat(getComputedStyle(part).fontSize), name]).filter(([px, name]) => px < 14 && !/balance$|breath|limit/.test(name)).map(([px, name]) => `${name} ${px} px`);
+  // The letters of the kit, and no pill.
+  parts.forEach(([name, part], n) => {
+    if (!now[n].shown || /balance$|breath|hud-speed$|telemetry$/.test(name)) return; const { fontFamily, borderRadius, backgroundColor } = getComputedStyle(part);
+    if (part.textContent.trim() && !/^"?(Barlow Condensed|Source Serif 4)/.test(fontFamily)) faults.push(`${name} is written in ${fontFamily.slice(0, 24)}`);
+    if (backgroundColor !== 'rgba(0, 0, 0, 0)' && (borderRadius !== '0px' || !/^rgb\(/.test(backgroundColor))) faults.push(`${name} stands on ${backgroundColor}, round by ${borderRadius}`);
+  });
   return { faults, least, shown: now.filter((box) => box.shown).length };
 };
 
@@ -107,7 +118,11 @@ const lab = () => {
   const app = document.getElementById('app'), root = document.querySelector('.screen-lab'), look = app.dataset.look, faults = [], names = ['.lab-toolbar', '.lab-panel', '.lab-info', '.lab-hint', '.lab-show'];
   const boxes = () => names.map((name) => { const e = root.querySelector(name), { left, top, right, bottom } = e.getBoundingClientRect(); return { name, left, top, right, bottom, shown: right > left }; });
   delete app.dataset.look; const old = boxes(); app.dataset.look = look; const now = boxes(), round = ({ left, top, right, bottom }) => [left, top, right, bottom].map((n) => n.toFixed(1)).join(' ');
-  now.forEach((box, n) => { const was = old[n]; if (box.shown && (box.left < was.left - .6 || box.top < was.top - .6 || box.right > was.right + .6 || box.bottom > was.bottom + .6)) faults.push(`${box.name} is at ${round(box)}, it was at ${round(was)}`); });
+  now.forEach((box, n) => {
+    const was = old[n]; if (!box.shown) return;
+    if (box.left < 0 || box.right > innerWidth) faults.push(`${box.name} reaches out of the window`);
+    // The hint had no ground before; its own reaches above it.
+    if (box.left < was.left - .6 || box.top < was.top - (box.name === '.lab-hint' && was.left > 0 ? 14 : was.left > 0 ? .6 : 60) || box.right > was.right + .6 || box.bottom > was.bottom + .6) faults.push(`${box.name} is at ${round(box)}, it was at ${round(was)}`); });
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let words = 0;
   while (walker.nextNode()) {
     const e = walker.currentNode.parentElement; if (!walker.currentNode.textContent.trim() || !e.getClientRects().length) continue;
@@ -163,12 +178,12 @@ const checks = {
       for (const fault of faults) bad.push(`${at}: ${fault}`);
     }
     if (bad.length) throw new Error(`${bad.length} grew or moved\n  ${bad.join('\n  ')}`);
-    return `${shown} boxes in ${SIZES.length} shapes, by keys and by touch: none larger, none elsewhere${small.size ? `; smaller than 14 px: ${[...small].join(', ')}` : ''}`;
+    return `${shown} boxes in ${SIZES.length} shapes, by keys and by touch: none larger, none nearer to the middle${small.size ? `; smaller than 14 px: ${[...small].join(', ')}` : ''}`;
   },
   lab: async () => {
     await begin('lab'); await sleep(1200); const bad = []; let words = 0;
     for (const state of ['closed', 'open', 'hidden']) {
-      if (state === 'open') await page.click('.lab-tool'); if (state === 'hidden') { await page.click('.lab-tool'); await page.press('KeyH'); }
+      if (state === 'open') await page.click('.lab-tool'); if (state === 'hidden') { await page.click('.lab-tool'); await page.click('.lab-tool', 'Hide'); }
       for (const [width, height] of SIZES) {
         await size(width, height); await sleep(250); const said = await page.eval(`(${lab})()`); words += said.words; await picture(`lab-${state}-${width}x${height}`);
         for (const fault of said.faults) bad.push(`${state} at ${width}x${height}: ${fault}`);

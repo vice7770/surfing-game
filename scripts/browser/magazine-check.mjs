@@ -35,7 +35,13 @@ const PARTS = '.bl-view [data-nav]:not([disabled]), .bl-sheet [data-nav]:not([di
 const song = (words) => page.eval(`(() => { const line = document.querySelector('.bl-song'); if (!line) return; line.hidden = ${words === undefined}; line.querySelector('span').innerHTML = ${JSON.stringify(words ?? '')}; })()`);
 const screen = (id) => page.waitFor(`document.getElementById('app').dataset.screen === '${id}' && document.getElementById('loading').classList.contains('is-hidden')`, 60000);
 /** Out of the game, by its pause. */
-const ashore = async () => { if (await page.eval(`document.getElementById('app').dataset.base`) === 'menu') return; if (!(await page.eval(`!!document.querySelector('.bl-pause')`))) { await page.press('Escape', 20); await sleep(400); } if (await page.eval(`document.getElementById('app').dataset.base`) === 'menu') return; await small('Quit to menu'); await screen('menu'); await sleep(300); };
+const ashore = async () => {
+  const at = () => page.eval(`document.getElementById('app').dataset.base === 'menu' ? 'menu' : document.querySelector('.bl-pause') ? 'pause' : ''`);
+  // From a paper of a lesson the first Escape leads to the wave or to the list, the next one from the wave to the pause.
+  for (let n = 0; n < 3 && !(await at()); n += 1) { await page.press('Escape', 20); await sleep(500); }
+  if (await at() === 'menu') return;
+  await small('Quit to menu'); await screen('menu'); await sleep(300);
+};
 /** From any page to the main menu. */
 const home = async () => { await ashore(); for (let i = 0; i < 4 && await page.eval(`document.getElementById('app').dataset.blPage`) !== 'menu'; i += 1) { await page.press('Escape', 20); await sleep(120); } await on('menu'); };
 const wave = async (spot) => { await home(); await page.click('[data-tile]', 'Surf'); await on('surf'); if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== spot) await small('Next:'); };
@@ -64,6 +70,9 @@ const withRides = async () => {
   if (said.join('|') !== should.join('|')) throw new Error(`the rides say ${said.join(' | ')}`);
   // Its whole line, the longest text of the page, has to hold in every window too.
   await page.click('.bl-ride', 'turning left'); if (!await page.eval(`document.querySelectorAll('.bl-rides .bl-ending')[1].getClientRects().length`)) throw new Error('a press does not open the whole line');
+  // The mark is a ring round the ride: it must leave its whole line alone.
+  const over = await page.eval(`(() => { const ride = document.querySelectorAll('.bl-ride')[1], line = document.createRange(), ring = parseFloat(getComputedStyle(ride).boxShadow.split('0px 0px 0px ').pop()); line.selectNodeContents(ride.parentElement.querySelector('.bl-ending')); return ride.getBoundingClientRect().bottom + ring - line.getBoundingClientRect().top; })()`);
+  if (!(over <= 0)) throw new Error(`the ring stands ${over} px over the whole line`);
 };
 const multiplayer = async () => {
   await home();

@@ -199,7 +199,7 @@
 .bl-ride > span { grid-column: 1; }
 .bl-ride strong { margin-right: .6em; font: 700 var(--bl-size-choice)/1.1 var(--bl-big); }
 .bl-rides :is(.bl-detail, .bl-ending) { color: var(--bl-grey); font-size: var(--bl-size-small); }
-.bl-rides .bl-ending { padding: 0 .55em .85em; }
+.bl-rides .bl-ending { padding: calc(var(--bl-ringed) + .3em) .55em .85em; } /* below the ring round the ride */
 /* As a small word looks: "you can press this". */
 .bl-ride > .bl-more { grid-area: 3 / 2; padding: .2em 0; box-shadow: 0 var(--bl-line) 0 var(--bl-soft); font-size: var(--bl-size-small); line-height: 1.2; }
 
@@ -271,29 +271,36 @@
   --bl-paper: #fff; --bl-ink: #101820; --bl-grey: #616c74; --bl-soft: #c9d0d4; --bl-mark: #ffd60a;
 }
 #app[data-look='magazine']:not([data-room]) :is(.hud-prompt, .hud-coach, .rotate-hint, .beach-hint) { border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-family: var(--bl-serif); font-weight: 400; letter-spacing: 0; text-shadow: none; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) .beach-hint { font-size: .9em; }
-#app[data-look='magazine']:not([data-room]) .hud-hints { font: 700 .9em/1.2 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-coach { max-width: min(88vw, 29em); padding: .45em .6em; font-size: .875em; line-height: 1.22; }
+@media (max-width: 620px) { #app[data-look='magazine']:not([data-room]) .hud-coach { padding: .35em .6em; line-height: 1.1; } }
+#app[data-look='magazine']:not([data-room]) .beach-hint { padding: .3em 1em; font-size: .9em; line-height: 1.2; }
+#app[data-look='magazine']:not([data-room]) .hud-hints { font: 700 1em/1.15 var(--bl-big); letter-spacing: .01em; text-transform: none; }
 #app[data-look='magazine']:not([data-room]) .hud-hints .keycap { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-size: 14px; }
-#app[data-look='magazine']:not([data-room]) .hud-speed strong { font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }
-#app[data-look='magazine']:not([data-room]) .hud-speed small { font: 700 1em/1 var(--bl-big); letter-spacing: .01em; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); }
+/* As wide as in the old letters: what stands beside the speed stays where it is. */
+#app[data-look='magazine']:not([data-room]) .hud-speed { min-width: 5.05em; }
+#app[data-look='magazine']:not([data-room]) .hud-speed strong { min-width: 1.07em; text-align: right; font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }
+#app[data-look='magazine']:not([data-room]) .hud-speed small { font: 700 .9em/.97 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause { border: 0; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font-family: var(--bl-big); }
 #app[data-look='magazine']:not([data-room]) :is(.ride-hud, .beach-hud) .hud-pause:active { background: var(--bl-ink); color: var(--bl-mark); }
-#app[data-look='magazine']:not([data-room]) .hud-callout { font: 700 1.5em/1.2 var(--bl-big); letter-spacing: .01em; text-transform: lowercase; }
+#app[data-look='magazine']:not([data-room]) .hud-callout { font: 700 1.5em/1.03 var(--bl-big); letter-spacing: .01em; text-transform: lowercase; }
 #app[data-look='magazine']:not([data-room]) .hud-callout::first-letter { text-transform: uppercase; }
-#app[data-look='magazine']:not([data-room]) .hud-stance { min-width: 8.55em; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 .875em/1.1 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-stance { gap: .15em; min-width: 8.55em; padding: .3em .7em; border-radius: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 .875em/.92 var(--bl-big); letter-spacing: .01em; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-stance-row { grid-template-columns: 3.2em minmax(3.1em, 1fr); }
 #app[data-look='magazine']:not([data-room]) .hud-stance .hud-stance-level { color: inherit; }
 #app[data-look='magazine']:not([data-room]) .hud-stance-row small { font-size: 1em; opacity: 1; }
 #app[data-look='magazine']:not([data-room]) .hud-stance .hud-track { border-radius: 0; background: var(--bl-soft); }
 #app[data-look='magazine']:not([data-room]) .hud-stance .hud-track i { border-radius: 0; background: var(--bl-ink); }
-#app[data-look='magazine']:not([data-room]) .hud-balance-limit { font: 700 .8em/1.1 var(--bl-big); letter-spacing: 0; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) .touch-button { font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .hud-balance-limit { font: 700 .95em/.92 var(--bl-big); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .touch-controls .touch-button { border: 0; border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine']:not([data-room]) .touch-controls :is(.touch-paddle, .touch-popup, .touch-crouch) { font-size: 18px; }
+#app[data-look='magazine']:not([data-room]) .touch-controls .touch-button.is-held { background: var(--bl-ink); color: var(--bl-mark); }
 #app[data-look='magazine']:not([data-room]) .ride-telemetry { border-radius: 0; background: var(--bl-paper); box-shadow: none; }
-#app[data-look='magazine']:not([data-room]) .telemetry-head { color: var(--bl-ink); font: 700 1em/1.28 var(--bl-big); }
+#app[data-look='magazine']:not([data-room]) .telemetry-head { color: var(--bl-ink); font: 700 .97em/1.3 var(--bl-big); }
 #app[data-look='magazine']:not([data-room]) .telemetry-head small { color: var(--bl-grey); font: 400 .95em/1 var(--bl-serif); text-transform: none; }
 
 /* ---- Surf School ---- */
 #app.bl-app[data-bl-page='school'] { grid-template: minmax(0, 1fr) / min(100%, max(158 * var(--bl-u), 46em)) minmax(0, 1fr); }
-.bl[data-bl-page='school'] .bl-title { font-size: max(38px, 14 * var(--bl-u)); line-height: .9; }
+.bl[data-bl-page='school'] .bl-title { width: min-content; font-size: max(38px, 14 * var(--bl-u)); line-height: .9; }
 .bl[data-bl-page='school'] .bl-side > p { padding: 0 1em .8em 0; }
 .bl-school { container-type: inline-size; }
 .bl-lessons { display: grid; grid-template-columns: auto auto 1fr auto; margin: 0 calc(-1 * var(--bl-t)); }
@@ -340,11 +347,13 @@
 @media (max-aspect-ratio: 1/1) {
   #app.bl-app[data-bl-page='school'] { grid-template: auto 1fr / minmax(0, 1fr); }
   .bl-app[data-bl-page='school'] .bl-film { min-height: calc(.12 * var(--bl-high)); }
-  .bl.bl-app[data-bl-page='school'] .bl-title { font-size: max(38px, 7 * var(--bl-u)); }
+  .bl.bl-app[data-bl-page='school'] .bl-title { width: auto; font-size: max(38px, 7 * var(--bl-u)); }
   .bl-card .bl-foot { padding: calc(1.2 * var(--bl-u)) var(--bl-edge) max(1.4 * var(--bl-u), env(safe-area-inset-bottom)); }
   .bl-card .bl-title { margin-top: calc(1.2 * var(--bl-u)); font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
+  /* How to… is there to be read: more paper. */
+  #app.is-beside:has(.bl-card .bl-choices) { --bl-sheet: max(45dvh, min(58dvh, 30rem * var(--ui-scale, 1))); }
   #app.is-beside:has(.bl-band) { --bl-sheet: max(20dvh, 9rem * var(--ui-scale, 1)); }
-  .bl-band > :first-child { flex-basis: 100%; }
+  .bl-band > :first-child { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: baseline; gap: 0 .8em; }
   .bl-band .bl-title { font-size: calc(max(30px, 4.4 * var(--bl-u)) * var(--bl-half)); }
 }
 
@@ -366,16 +375,17 @@
 #app[data-look='magazine'] .screen-lab .slider input::-webkit-slider-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); -webkit-appearance: none; }
 #app[data-look='magazine'] .screen-lab .slider input::-moz-range-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--bl-ink); }
 #app[data-look='magazine'] .screen-lab .slider input:disabled { opacity: .35; }
-#app[data-look='magazine'] .screen-lab :is(.lab-note, .lab-derived, .lab-info-head small, .lab-info-rows dt) { color: var(--bl-grey); font: 400 .9em/1.4 var(--bl-serif); letter-spacing: 0; text-transform: none; }
+#app[data-look='magazine'] .screen-lab :is(.lab-note, .lab-derived, .lab-info-head small, .lab-info-rows dt) { color: var(--bl-grey); font: 400 .9em/1.25 var(--bl-serif); letter-spacing: 0; text-transform: none; }
 #app[data-look='magazine'] .screen-lab .lab-pending { color: #b3261e; font-size: .9em; }
+#app[data-look='magazine'] .screen-lab .lab-info { padding: .5em .9em; }
 #app[data-look='magazine'] .screen-lab .lab-info-head { color: inherit; }
-#app[data-look='magazine'] .screen-lab .lab-info-head strong { font: 700 1.2em/1.2 var(--bl-big); letter-spacing: 0; }
+#app[data-look='magazine'] .screen-lab .lab-info-head strong { font: 700 1.2em/1.1 var(--bl-big); letter-spacing: 0; }
 #app[data-look='magazine'] .screen-lab .lab-info-rows div { font-size: 1em; }
-#app[data-look='magazine'] .screen-lab .lab-info-rows dd { font: 700 1em/1.3 var(--bl-big); }
+#app[data-look='magazine'] .screen-lab .lab-info-rows dd { font: 700 1em/1.15 var(--bl-big); }
 #app[data-look='magazine'] .screen-lab .physics-readout dl { gap: 1px; }
 #app[data-look='magazine'] .screen-lab .physics-readout dl div { font: 700 14px/1.15 var(--bl-big); }
 #app[data-look='magazine'] .screen-lab .physics-readout dt { color: var(--bl-grey); }
 #app[data-look='magazine'] .screen-lab .physics-readout dd { color: inherit; }
-#app[data-look='magazine'] .screen-lab .lab-hint { padding: .3em .7em; background: var(--bl-paper); color: var(--bl-ink); font: 400 .875em/1.3 var(--bl-serif); letter-spacing: 0; text-shadow: none; text-transform: none; }
-#app[data-look='magazine'] .screen-lab .lab-show { min-height: 1.65em; background: var(--bl-paper); font-size: .95em; }
+#app[data-look='magazine'] .screen-lab .lab-hint { box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); padding: .2em .7em; text-align: center; white-space: normal; background: var(--bl-paper); color: var(--bl-ink); font: 400 .875em/1.3 var(--bl-serif); letter-spacing: 0; text-shadow: none; text-transform: none; }
+#app[data-look='magazine'] .screen-lab .lab-show { min-height: 1.6em; padding: 0 .75em; background: var(--bl-paper); font-size: .92em; }
 #app[data-look='magazine'] .screen-lab .lab-touch button { font: 700 1em/1 var(--bl-big); letter-spacing: 0; text-transform: none; }
