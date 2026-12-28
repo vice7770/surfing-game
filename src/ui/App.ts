@@ -417,6 +417,7 @@ export class App {
       game.stop();
       this.benchmark = undefined;
       this.backdropReady = false;
+      this.keepLabDraft();
       this.scene = undefined;
       // A lost canvas is white: the picture stands in its place.
       this.root.classList.add('is-scene-pending');
@@ -1724,11 +1725,16 @@ export class App {
   /** Leaving the lab keeps its light and look for next time (the sea only as applied), and hands the scene back. */
   private leaveWaveLab(): void {
     if (this.scene !== 'wavelab') return;
+    this.keepLabDraft();
+    this.game.lab.leave();
+  }
+
+  /** The light and the look last set in the Lab wait there for the next visit. */
+  private keepLabDraft(): void {
     const draft = this.labDraft;
     if (draft) this.labStore.save({ ...this.labStore.value, sunHeight: draft.sunHeight, sunDirection: draft.sunDirection, waterLook: draft.waterLook });
     this.labScreen = undefined;
     this.labDraft = undefined;
-    this.game.lab.leave();
   }
 
   /**

@@ -41,9 +41,9 @@ describe('Peeling tube controls', () => {
 
   it('ignores the keys held through the loading card of a restart until each is let go', () => {
     const { controls, key } = setup();
-    key('keydown', 'KeyD');
+    for (const code of ['KeyD', 'KeyS']) key('keydown', code);
     controls.enabled = false;
-    key('keydown', 'KeyS');
+    key('keydown', 'KeyD', true);
     controls.resetPoolLineup();
     controls.enabled = true;
     for (const code of ['KeyD', 'KeyS']) key('keydown', code, true);
@@ -51,6 +51,16 @@ describe('Peeling tube controls', () => {
     key('keyup', 'KeyD');
     key('keydown', 'KeyD');
     expect(controls.rideRequest(0.3, false)).toMatchObject({ steer: 1, duckDive: 0 });
+  });
+
+  it('takes a key pressed under the loading card and still held as the ride begins', () => {
+    const { controls, key } = setup();
+    controls.enabled = false;
+    key('keydown', 'Space');
+    controls.resetPoolLineup();
+    controls.enabled = true;
+    key('keydown', 'Space', true);
+    expect(controls.rideRequest(1 / 60, false)).toMatchObject({ paddle: true });
   });
 
   it('ignores a held DualSense turn, camera and trigger until each is released or reversed', () => {
