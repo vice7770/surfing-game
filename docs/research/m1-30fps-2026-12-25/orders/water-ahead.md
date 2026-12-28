@@ -1,5 +1,7 @@
 # Order: the next water starts on the card as soon as this one is in
 
+> **Outcome, 28 December, 07:20 UTC: parked, off.** The form below was wrong for the breaking: told a step late, the lip of one Big wave stood on another crest for about 30 s (the builder's check). With only the bodies' pushes a step late it gains 2.4 real FPS in Big waves (4 pairs) and 2.0 in Medium waves (2 pairs) at half the M1's speed, less than the 3 asked for in step 2. The page is `WATER-AHEAD.md` on `claude/water-ahead`.
+
 *Coordinator on the M1, 28 December 2026. Branch `claude/water-ahead`, from `claude/fast-list` b5103116a (= the owner's game cd0bf562d and one small commit). Switch `?waterAhead=one`, off by itself.*
 
 ## Why
