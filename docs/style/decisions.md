@@ -18,7 +18,7 @@ The owner, to the coordinator on the M1:
 | Buttons and the whole app get a style of their own; today's look is "a default style" | decided |
 | The main menu is seen at once; its buttons come alive when the game is ready | decided |
 | Which look exactly | open: round 1 of the concepts |
-| Which tracks | open: see *Music* below |
+| Which tracks | open. 14 tracks we may use are listed in [music.md](music.md): proposed, the owner listens and chooses |
 
 ### Music the owner gave as examples
 
@@ -28,7 +28,7 @@ The owner, to the coordinator on the M1:
 | [Offshore Thoughts](https://www.youtube.com/watch?v=v81wzQl-d3s), Bon Chic | 3 min 28 s, from "Corporate Dreams III: Offshore Thoughts" | an example |
 | [Tropical Division VI](https://www.youtube.com/watch?v=y1KjZm14biI), Bon Chic | 2 min 45 s, from "Corporate Dreams VI: Tropical Division" | an example |
 
-None of the three may be put into the game as it is: each needs its owner's licence. "Can i use directly music on my app from youtube like a player": only as a player one can see, at least 200 by 200 px, with nothing over it and its adverts left in. YouTube's [rules](https://developers.google.com/youtube/terms/developer-policies) forbid a player that plays in the background or isn't on the screen, and taking the sound apart from the picture. Spotify's [rules](https://developer.spotify.com/policy) forbid games altogether. Read on 28 December 2026.
+None of the three may be put into the game as it is: each needs its owner's licence. *Soft Sunday* can't be licensed at all: its maker built it from other people's records, so we take the mood and not the track. Bon Chic can be asked; that step is the owner's ([music.md](music.md), part 2). "Can i use directly music on my app from youtube like a player": only as a player one can see, at least 200 by 200 px, with nothing over it and its adverts left in. YouTube's [rules](https://developers.google.com/youtube/terms/developer-policies) forbid a player that plays in the background or isn't on the screen, and taking the sound apart from the picture. Spotify's [rules](https://developer.spotify.com/policy) forbid games altogether. Read on 28 December 2026.
 
 ## Earlier words that bind the style
 
