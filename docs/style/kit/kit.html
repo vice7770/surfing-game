@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline's kit</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="kit.css"><style>
+body { margin: 0; } main { padding: calc(6 * var(--bl-u)) var(--bl-edge); } section { margin-top: calc(6 * var(--bl-u)); } .bl section h2 { font: 700 var(--bl-size-choice)/1 var(--bl-big); margin-bottom: calc(2 * var(--bl-u)); }
+.show { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2.4 * var(--bl-u)) calc(3 * var(--bl-u)); align-items: end; justify-items: start; } .show p { font: italic 400 var(--bl-size-small)/1.3 var(--bl-serif); margin-bottom: calc(1.4 * var(--bl-u)); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(6 * var(--bl-u)) calc(10 * var(--bl-u)); align-items: start; } .sea { background: #35576b; padding: calc(4 * var(--bl-u)); }
+.lights { display: grid; grid-template-columns: repeat(4, 1fr); } .lights .bl { padding: calc(4 * var(--bl-u)); display: grid; gap: calc(2.4 * var(--bl-u)); justify-items: start; } .lights .bl-word--lead { font-size: calc(14 * var(--bl-t)); margin-left: -.14em; } .bl-strip { max-width: calc(110 * var(--bl-u)); }
+@media (max-aspect-ratio: 4/5) { .show { grid-template-columns: 1fr 1fr; } .two, .lights { grid-template-columns: 1fr; } }
+</style></head><body class="bl"><main>
+<h1 class="bl-title">The kit</h1>
+<section class="two"><div><h2>How to take it over</h2><p>Put <b>class="bl"</b> on the page's root and copy the parts from this page. Yellow means one thing: you are here. So there is only ever one yellow mark: when the pointer moves over a button, give that button the focus. A dark block means chosen.</p></div><div><h2>What must stay true</h2><p>A word that waits has its place already and wakes without moving. The film's frame moves from page to page, and the film in it runs on. The loading line shows real figures. Load <b>fonts.css</b> before <b>kit.css</b>.</p></div></section>
+
+<section><h2>A page</h2><p>The words take the room they need, and the film gets what is left. When there is too little room, the page scrolls and the last line, <b>bl-foot</b>, stays in sight. There is one film for all pages, and <b>data-bl-page</b> on the root (home, wave, surfer, settings) says where its frame is. <b>move-film.js</b> lets the frame glide there. The pages of round 2 are the full example.</p><pre style="margin:calc(2 * var(--bl-u)) 0 0;font-size:max(14px, 1.8 * var(--bl-t));line-height:1.5;overflow-x:auto">
+&lt;main class="bl bl-app" data-bl-page="home"&gt;
+  &lt;div class="bl-film"&gt; still, video &lt;/div&gt;
+  &lt;section class="bl-view bl-home is-on"&gt;  bl-side ( bl-name, bl-words, bl-corner ), bl-line, bl-strip  &lt;/section&gt;
+  &lt;section class="bl-view bl-wave"&gt;       bl-top, bl-body ( name and text, bl-sizes, bl-sets ), bl-foot  &lt;/section&gt;
+  &lt;section class="bl-view bl-surfer"&gt;     bl-body ( bl-title, bl-row ... ), bl-foot  &lt;/section&gt;
+  &lt;section class="bl-view bl-settings"&gt;   bl-side ( bl-title, bl-choice ... ), bl-body ( bl-row ... )  &lt;/section&gt;
+  &lt;div class="bl-rest"&gt; bl-plate with the song &lt;/div&gt;
+&lt;/main&gt;</pre></section>
+<section><h2>A main word</h2><div class="show">
+<div><p>Getting ready</p><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Surf</span></button></div>
+<div><p>Ready</p><button class="bl-word"><span>Surf</span></button></div>
+<div><p>Focused</p><button class="bl-word is-focus"><span>Surf</span></button></div>
+<div><p>Pressed</p><button class="bl-word is-pressed"><span>Surf</span></button></div>
+<div><p>Not available</p><button class="bl-word" disabled><span>Surf</span></button></div>
+</div></section>
+
+<section><h2>A small word</h2><div class="show">
+<div><p>Getting ready, or not available</p><button class="bl-small" disabled>Wave Lab</button></div>
+<div><p>Ready</p><button class="bl-small">Settings</button></div>
+<div><p>Focused</p><button class="bl-small is-focus">Settings</button></div>
+<div><p>Pressed</p><button class="bl-small is-pressed">Settings</button></div>
+</div></section>
+
+<section><h2>A choice</h2><div class="show">
+<div><p>Not chosen</p><button class="bl-choice" aria-pressed="false"><span>Sunset</span></button></div>
+<div><p>Chosen</p><button class="bl-choice" aria-pressed="true"><span>Sunset</span></button></div>
+<div><p>Focused</p><button class="bl-choice is-focus" aria-pressed="false"><span>Sunset</span></button></div>
+<div><p>Chosen and focused</p><button class="bl-choice is-focus" aria-pressed="true"><span>Sunset</span></button></div>
+<div><p>With its colour</p><button class="bl-choice" aria-pressed="false"><i style="--bl-dot:#1f6f78"></i><span>Teal</span></button></div>
+</div></section>
+
+<section class="two"><div><h2>The table of sizes</h2><div class="bl-sizes" role="group" aria-label="Swell">
+<div class="bl-sizes-head"><span>Swell</span><span>Height</span><span></span><span>Between waves</span></div>
+<button class="bl-size" aria-pressed="false"><span class="bl-choice"><span>Small</span></span><span class="bl-figure">1.2–1.3 m</span><span>chest high</span><span>9 s</span></button>
+<button class="bl-size is-focus" aria-pressed="false"><span class="bl-choice"><span>Medium</span></span><span class="bl-figure">1.9–2.0 m</span><span>head high</span><span>11 s</span></button>
+<button class="bl-size" aria-pressed="true"><span class="bl-choice"><span>Big</span></span><span class="bl-figure">2.8–3.0 m</span><span>well overhead</span><span>14 s</span></button>
+</div></div>
+<div><h2>Rows of settings: slider, switch, choice</h2>
+<div class="bl-row"><span>Sea</span><div class="bl-slide"><input class="bl-slider" type="range" min="0" max="1" step=".05" value=".6" style="--bl-at:.6" aria-label="Sea"><output>60%</output></div></div>
+<div class="bl-row"><span>Interface</span><div class="bl-slide"><input class="bl-slider is-focus" type="range" min="0" max="1" step=".05" value=".8" style="--bl-at:.8" aria-label="Interface"><output>80%</output></div></div>
+<div class="bl-row"><span>Mute when out of view</span><div><button class="bl-switch" role="switch" aria-checked="true" aria-label="Mute when out of view"></button></div></div>
+<div class="bl-row"><span>Mono audio</span><div><button class="bl-switch is-focus" role="switch" aria-checked="false" aria-label="Mono audio"></button></div></div>
+<div class="bl-row"><span>Units</span><div class="bl-choices"><button class="bl-choice" aria-pressed="true"><span>Metric</span></button><button class="bl-choice" aria-pressed="false"><span>Imperial</span></button></div></div>
+</div></section>
+
+<section class="two"><div><h2>A field for a room's code</h2><label class="bl-caption" for="code">Room code</label><br><input class="bl-field" id="code" placeholder="K7PX-3MQA" maxlength="9"><br><br><label class="bl-caption" for="code2">Room code</label><br><input class="bl-field" id="code2" value="K7PX-3MQB" aria-invalid="true"><p class="bl-error">This room has closed or doesn't exist.</p></div>
+<div><h2>The loading line, and when it fails</h2><p class="bl-loading" role="status">Getting the sea ready, 4 of 9 MB</p><br><div class="bl-loading is-failed" role="alert"><span>No connection. The game could not be fetched.</span><button class="bl-small is-focus">Try again</button></div><br><h2>The song: first silent, then with its name</h2><div class="bl-song is-off"><button class="bl-small" aria-pressed="false">Sound off</button><span class="bl-disc"></span><span>Bossa Antigua, Kevin MacLeod</span></div><br><br><div class="bl-song"><button class="bl-small" aria-pressed="true">Sound on</button><span class="bl-disc"></span><span>Bossa Antigua, Kevin MacLeod</span></div></div></section>
+
+<section><h2>The strip, half filled, with its caption</h2><ol class="bl-strip"><li><img src="../concepts/round-1/media/seq-1.webp" alt=""></li><li><img src="../concepts/round-1/media/seq-2.webp" alt=""></li><li><img src="../concepts/round-1/media/seq-3.webp" alt=""></li><li class="is-empty"><img src="../concepts/round-1/media/seq-4.webp" alt=""></li><li class="is-empty"><img src="../concepts/round-1/media/seq-5.webp" alt=""></li><li class="is-empty"><img src="../concepts/round-1/media/seq-6.webp" alt=""></li></ol><p class="bl-caption">One ride, picture by picture</p></section>
+
+<section class="two"><div><h2>A short note</h2><p class="bl-note">The Canyon uses its big-wave light. You can turn it off in the settings, under Graphics.</p></div><div><h2>A label over the running game: plain, no glass</h2><div class="sea"><span class="bl-plate">Hold Space to paddle into a wave</span></div></div></section>
+
+<section><h2>The four papers</h2></section></main>
+<div class="lights">
+<div class="bl"><p class="bl-caption">White, or midday</p><button class="bl-word bl-word--lead is-focus"><span>Surf</span></button><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Paddle out</span></button><div class="bl-choices"><button class="bl-choice" aria-pressed="true"><span>Mid</span></button><button class="bl-choice is-focus" aria-pressed="false"><span>High</span></button></div><button class="bl-small">Settings</button><p class="bl-note">Long waves over a reef</p></div>
+<div class="bl" data-bl-light="dawn"><p class="bl-caption">Dawn</p><button class="bl-word bl-word--lead is-focus"><span>Surf</span></button><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Paddle out</span></button><div class="bl-choices"><button class="bl-choice" aria-pressed="true"><span>Mid</span></button><button class="bl-choice is-focus" aria-pressed="false"><span>High</span></button></div><button class="bl-small">Settings</button><p class="bl-note">Long waves over a reef</p></div>
+<div class="bl" data-bl-light="sunset"><p class="bl-caption">Sunset</p><button class="bl-word bl-word--lead is-focus"><span>Surf</span></button><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Paddle out</span></button><div class="bl-choices"><button class="bl-choice" aria-pressed="true"><span>Mid</span></button><button class="bl-choice is-focus" aria-pressed="false"><span>High</span></button></div><button class="bl-small">Settings</button><p class="bl-note">Long waves over a reef</p></div>
+<div class="bl" data-bl-light="evening"><p class="bl-caption">Evening</p><button class="bl-word bl-word--lead is-focus"><span>Surf</span></button><button class="bl-word is-waiting" disabled style="--bl-ready:.44"><span>Paddle out</span></button><div class="bl-choices"><button class="bl-choice" aria-pressed="true"><span>Mid</span></button><button class="bl-choice is-focus" aria-pressed="false"><span>High</span></button></div><button class="bl-small">Settings</button><p class="bl-note">Long waves over a reef</p></div>
+</div></body></html>

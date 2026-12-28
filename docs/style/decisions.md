@@ -1,0 +1,109 @@
+# What the owner said about the style
+
+The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
+
+## 28 December 2026, about 16:43 and 16:47 UTC: Multiplayer, and one branch for `main`
+
+First:
+
+> skip the multiplayer screens this will come later
+
+Four minutes later, when they heard that two of its pages were built already and parked on a branch of their own:
+
+> its ok dont leave it in its own branchs put all in this branch to be merged to main. If the pages are built its is fine it can all go to main even if not used
+
+| What | State |
+|---|---|
+| Everything that is built of the new menus goes into one branch, `claude/new-menus`, and that branch goes to `main` | decided |
+| The first page of Multiplayer and "Make a room" are part of it, in the new look | decided |
+| No new work on Multiplayer now: the pause in a room, the signs and words in a room stay as they are | decided |
+
+## 28 December 2026, about 15:44 UTC: the six songs
+
+The coordinator had asked: "May I download these six songs from the makers' pages and put them in the menus? You can also name only the ones you like." The owner:
+
+> download them yes
+
+| What | State |
+|---|---|
+| Six songs are fetched and go into the menus: Bossa Antigua and Beach Resort by day, Quiet Night and Backbay Lounge in the evening, Local Forecast - Slower and Tropical Contact at any hour | decided |
+| Whether each of them fits when it is heard in the game | open: the owner has not heard them there yet. A song goes out by deleting its line in `public/music/songs.json` |
+| Their makers are named beside "Next song" while a song plays; a page with all credits comes with round 3 | the licence asks for it |
+
+## 28 December 2026, about 13:45 UTC: round 2 looks great
+
+The owner, after the page of [round 2](concepts/round-2/README.md) and its pictures:
+
+> looks great, exactly images of the game in a relaxed setting
+
+| What | State |
+|---|---|
+| Round 2 is the way the menus go: big words on paper, the film in its frame, the strip | decided |
+| The films and pictures are the game itself, in a relaxed setting. The clips they saw run at half speed, with no cut, on the wave alone | decided |
+| Always white paper, or paper that takes the light of the hour | asked, not answered. The coordinator suggests the light; both are built, and one line decides |
+| The name as a mark, the page after a ride | open |
+
+## 28 December 2026, about 12:25 UTC: B is the base
+
+The owner, after seeing the three looks of [round 1](concepts/round-1/README.md) side by side and the page to click through:
+
+> i think b is a good base for what i want
+
+| What | State |
+|---|---|
+| Look B, "Surf magazine", is the base of the game's style | decided |
+| What is added to it, and what comes over from A and C | [round 2](orders/round-2.md), see above |
+| Its two typefaces, Barlow Condensed and Source Serif 4, are fetched from Google Fonts into the project ("yes", about 12:40 UTC). Both are free to ship under the Open Font License 1.1; the files and the licence texts are in [kit/fonts/](kit/fonts/) | decided |
+| A and C as looks of their own | dropped: the owner chose B. Single ideas from them may live on in B |
+
+## 28 December 2026, about 11:30 UTC: Codex looks too
+
+The owner, to the coordinator on the M1:
+
+> use codex also to bounce style reviews
+
+| What | State |
+|---|---|
+| Codex reviews each round of the style before the owner sees it. It advises and settles nothing; how a round goes is in [reviews/](reviews/README.md) | decided |
+
+## 28 December 2026: a Gran Turismo for surfing
+
+The owner, to the coordinator on the M1:
+
+> Now I want to work on the style of the app, feeling philosophy. What i need now is a agent or reviewer that keeps a record of the style and concept art for the game. Example the game right now is a default style. I want the game to be like a grand tourism type for surfing but instead of jazz is surf chill beach music but can be jazz too. Then also the type of menu flow and videos while navigating the app too. then the styles of the button and the app.
+
+> Also I would like to struture my app as a lazy loading so the user doesnt wait for download or someting. Right now is local but for the future i dont want the user do download and waigt for the page to load. I want a static probably shell and for the user to see the main menu and then enable the buttons once the game is good to go.
+
+| What | State |
+|---|---|
+| The feeling: Gran Turismo, for surfing | decided |
+| Music: chill surf and beach music; jazz is welcome too | decided |
+| The way through the menus is part of the style, with films while one moves through them | decided |
+| Buttons and the whole app get a style of their own; today's look is "a default style" | decided |
+| The main menu is seen at once; its buttons come alive when the game is ready | decided |
+| Which look exactly | B is the base (see above); round 2 works it out |
+| Which tracks | six are decided (see above), from the 14 in [music.md](music.md) |
+
+### Music the owner gave as examples
+
+| Link | What it is | What the owner said |
+|---|---|---|
+| [Soft Sunday](https://youtu.be/n2guBXa2Bg4), slowerpace 音楽 | 28 min; its tags say lo-fi, lounge, downtempo, jazzwave, barber beats, retro, calm | "then the 2 min after is enough" |
+| [Offshore Thoughts](https://www.youtube.com/watch?v=v81wzQl-d3s), Bon Chic | 3 min 28 s, from "Corporate Dreams III: Offshore Thoughts" | an example |
+| [Tropical Division VI](https://www.youtube.com/watch?v=y1KjZm14biI), Bon Chic | 2 min 45 s, from "Corporate Dreams VI: Tropical Division" | an example |
+
+None of the three may be put into the game as it is: each needs its owner's licence. *Soft Sunday* can't be licensed at all: its maker built it from other people's records, so we take the mood and not the track. Bon Chic can be asked; that step is the owner's ([music.md](music.md), part 2). "Can i use directly music on my app from youtube like a player": only as a player one can see, at least 200 by 200 px, with nothing over it and its adverts left in. YouTube's [rules](https://developers.google.com/youtube/terms/developer-policies) forbid a player that plays in the background or isn't on the screen, and taking the sound apart from the picture. Spotify's [rules](https://developer.spotify.com/policy) forbid games altogether. Read on 28 December 2026.
+
+## Earlier words that bind the style
+
+| Date | The owner's word or decision | State |
+|---|---|---|
+| 26 December 2026 | "all i want is the fps counter in telemetry, you can toggle down and see everything but i want to toggle and see the fps and see speed. Things that matter for the final user" | decided |
+| 26 December 2026 | Only the Wave Pool and the Canyon stay in the game | decided |
+| 26 December 2026, about 21:31 UTC | "Yes, plain", to the question whether labels over the running game shall lose their blurred glass. So anything drawn over the running game stands on a plain ground (told by the M4 Pro's coordinator) | decided |
+| 25 December 2026, 22:57 UTC | On films: "can you record a actual video of surfing a wave, none of the videos you posted is good. just surfing and cutting the wave with all thing you worked on". So our films show whole rides and the wave being cut, with no labels and no test clutter (told by the M4 Pro's coordinator) | decided |
+| 14 December 2026, about 15:20 UTC | "run the app by default muted because its annoying for testing". So while the game is a test version it starts silent, and the menu's music begins only when the player turns the sound on (told by the M4 Pro's coordinator) | decided |
+| 26 September 2026 | English only for now; native CSS, no frameworks | decided |
+| 26 September 2026 | Live waves behind the menu, to be replaced by a filmed wave once the physics is finished. The words of 28 December ("videos while navigating the app") now ask for films | decided |
+| 26 September 2026 | The Wave Lab and the telemetry are tools for us and will probably be switched off for players later | decided |
+| 26 September 2026 | Later: playing together starts on the sand, with a beach bar to meet in | decided, not begun |
