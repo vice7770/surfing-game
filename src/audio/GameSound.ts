@@ -1,5 +1,5 @@
 import type { GameSettings, SettingsStore } from '../game/Settings';
-import { LIP_HIT_STRIDE, ROAR_SECTORS, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE } from '../wave/SurfZoneRunner';
+import { LIP_HIT_STRIDE, ROAR_SECTORS, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE } from './soundEvents';
 import { AudioEngine, type ListenerPose } from './AudioEngine';
 import { INITIAL_AUDIO_STATE, audible, audioState, shouldRun, type AudioEvent, type AudioState } from './audioState';
 import { OneShotShaper, soundTargets, type SoundFrame, type SoundTargets } from './soundMapping';

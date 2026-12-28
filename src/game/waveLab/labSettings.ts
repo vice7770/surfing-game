@@ -1,5 +1,5 @@
 import type { WaterLook } from '../../scene/water/waterLook';
-import { DEFAULT_PHYSICAL_SETTINGS, TANK_SWELL_LIMITS, labHeightLimit, type PhysicalSettings } from '../PhysicalMode';
+import { DEFAULT_PHYSICAL_SETTINGS, TANK_SWELL_LIMITS, labHeightLimit, type PhysicalSettings } from '../physicalSettings';
 import { TIMES, spotNamed, type TimeOfDay } from '../SurfConditions';
 
 /** The Wave Lab's settings (spec L1): the sea, the light and the water look, remembered between visits. */

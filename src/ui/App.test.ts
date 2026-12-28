@@ -102,7 +102,7 @@ describe("the menu's waves before a test (`?autoThirty=on`)", () => {
     const app = Object.create(App.prototype) as Record<string, unknown>;
     Object.assign(app, {
       autoThirty, settings, adapter: 'M1', root: { classList: { add() {}, remove() {}, contains: () => true } }, loading: { classList: { contains: () => true } }, stack: { base: 'menu' },
-      game: { setCovered() {}, showBackdrop: (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return new Promise(() => {}); } },
+      host: { setCovered() {}, showBackdrop: (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return new Promise(() => {}); } },
     });
     for (let i = 0; i < 12; i += 1) (app as unknown as { openBackdrop(): void }).openBackdrop();
     return { starts, app, settings };

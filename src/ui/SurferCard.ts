@@ -3,7 +3,7 @@ import {
   type SuitColor, type SurferSettings, type SurferSex,
 } from '../game/SurferChoice';
 import type { TimeOfDay } from '../game/SurfConditions';
-import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
+import { BOARD_DESIGNS } from '../scene/board/boardList';
 import { el } from './dom';
 import type { StringKey } from './strings';
 import { t } from './strings';
@@ -58,21 +58,23 @@ export interface SurferPreviewLike {
   dispose(): void;
 }
 
+export interface SurferCard {
+  root: HTMLElement;
+  setTime(time: TimeOfDay): void;
+  /** The surfer steps on the card, once what draws them has come. */
+  stand(make: (canvas: HTMLCanvasElement) => SurferPreviewLike | undefined): void;
+  dispose(): void;
+}
+
 /**
  * The Surfer card: a preview of the surfer on their board over four picker
  * rows. A pick applies at once (`change`), and the preview follows it.
  */
-export function createSurferCard(
-  initial: SurferSettings,
-  time: TimeOfDay,
-  handlers: { change(patch: Partial<SurferSettings>): void },
-  makePreview?: (canvas: HTMLCanvasElement) => SurferPreviewLike | undefined,
-): { root: HTMLElement; setTime(time: TimeOfDay): void; dispose(): void } {
+export function createSurferCard(initial: SurferSettings, time: TimeOfDay, handlers: { change(patch: Partial<SurferSettings>): void }): SurferCard {
   const choice: SurferSettings = { ...initial };
   let currentTime = time;
   const canvas = el('canvas', { class: 'surfer-preview', attrs: { role: 'img', 'aria-label': t('surfer.preview') } }) as HTMLCanvasElement;
-  const preview = makePreview?.(canvas);
-  if (!preview) canvas.hidden = true;
+  let preview: SurferPreviewLike | undefined;
   const rows = el('div', { class: 'choice-rows surfer-rows' });
   const build = () => {
     rows.replaceChildren(...surferModel(choice).rows.map((row) => {
@@ -101,13 +103,17 @@ export function createSurferCard(
     }));
   };
   build();
-  preview?.show({ ...choice }, currentTime);
   const root = el('section', { class: 'surfer-card', attrs: { 'aria-label': t('surfer.title') } },
     el('h3', { text: t('surfer.title') }), canvas, rows);
   return {
     root,
     setTime(next) {
       currentTime = next;
+      preview?.show({ ...choice }, currentTime);
+    },
+    stand(make) {
+      preview ??= make(canvas);
+      canvas.hidden = !preview;
       preview?.show({ ...choice }, currentTime);
     },
     dispose() {

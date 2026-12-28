@@ -124,15 +124,15 @@ export class Page {
     }
   }
 
-  /** Click the centre of the first element matching `selector` whose text includes `text`, as a real mouse click. */
+  /** Click the centre of the first element matching `selector` whose text includes `text`, as a real mouse click, once it can be pressed: the menus' buttons wait for the game. */
   async click(selector, text = '') {
     const box = await this.waitFor(`(() => {
-      const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.includes(${JSON.stringify(text)}) && node.getClientRects().length);
+      const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.includes(${JSON.stringify(text)}) && node.getClientRects().length && !node.disabled);
       if (!el) return null;
       el.scrollIntoView({ block: 'nearest' });
       const r = el.getBoundingClientRect();
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    })()`, 15000);
+    })()`, 60000);
     await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
     await sleep(60);
     await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });

@@ -1,4 +1,4 @@
-import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
+import { BOARD_DESIGNS } from '../scene/board/boardList';
 import type { OutfitId } from '../scene/character/outfits';
 import { isRebuilt } from '../scene/character/surferFiles';
 

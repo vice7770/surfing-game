@@ -1,4 +1,5 @@
-import { LIP_HIT_STRIDE, ROAR_SECTORS, STROKE_HIT_STRIDE, type RIDER_PHASES } from '../wave/SurfZoneRunner';
+import type { RIDER_PHASES } from '../wave/SurfZoneRunner';
+import { LIP_HIT_STRIDE, ROAR_SECTORS, STROKE_HIT_STRIDE } from './soundEvents';
 
 /**
  * The physics to sound (S1): one frame of what the surf zone reports, and the

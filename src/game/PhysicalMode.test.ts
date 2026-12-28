@@ -3458,8 +3458,9 @@ describe('PhysicalMode', () => {
       expect(RIG_SWITCHES.bodyMoves).toBeUndefined();
       // The page hands the row over as it starts and at every change of the settings.
       const page = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-      expect(page).toContain('\ngame.setBodyMoves(settings.value.gameplay.bodyMoves);');
-      expect(page).toContain('\n    game.setBodyMoves(value.gameplay.bodyMoves);');
+      expect(page).toContain('\n    game.setBodyMoves(gameplay.bodyMoves);');
+      expect(page).toContain('\n  applyGameplay();');
+      expect(page).toContain("\n    if (change === 'gameplay') applyGameplay();");
     } finally {
       vi.unstubAllGlobals();
       Object.assign(RIG_SWITCHES, { bodyMoves: undefined, twistHips: undefined });

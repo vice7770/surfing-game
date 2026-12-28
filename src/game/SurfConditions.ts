@@ -2,8 +2,8 @@ import { t } from '../ui/strings';
 import { describeSurf, type SurfWords } from '../ui/surfHeight';
 import type { SpotName } from '../wave/Bathymetry';
 import { PRACTICE_SURF, SWELL_SURF, forecastSurf, type SurfForecast } from '../wave/surfForecast';
-import { DEFAULT_PHYSICAL_SETTINGS, REFRACTED_SPREADING, type PhysicalSettings } from './PhysicalMode';
-import { solverStage } from '../wave/SurfZoneSimulation';
+import { DEFAULT_PHYSICAL_SETTINGS, REFRACTED_SPREADING, type PhysicalSettings } from './physicalSettings';
+import { solverStage } from '../wave/solverStage';
 import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/pool';
 
 /**

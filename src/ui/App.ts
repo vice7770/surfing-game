@@ -8,7 +8,7 @@ import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
-import { DEFAULT_CONDITIONS, DEFAULT_SPOT, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize } from '../game/SurfConditions';
+import { DEFAULT_CONDITIONS, DEFAULT_SPOT, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { surferHeight } from '../game/SurferChoice';
 import type { SurfReading } from '../wave/SurfMeter';
 import { describeSurf, type SurfWords } from './surfHeight';
@@ -25,6 +25,7 @@ import { FrameRate } from './FrameRate';
 import { TelemetryPanel, telemetryRows } from './TelemetryPanel';
 import packageJson from '../../package.json';
 import { el } from './dom';
+import { localStore } from './localStore';
 import { createLogbookScreen, logbookModel } from './LogbookScreen';
 import { createSettingsScreen } from './SettingsScreen';
 import { createMainMenu, refreshSoundToggles, steamStrip } from './MainMenu';
@@ -37,7 +38,7 @@ import { createSchoolScreen } from './SchoolScreen';
 import { createHowTo, createLessonCard, createPassCard } from './LessonCard';
 import { lessonCardModel, lessonHud, schoolListModel, type ActionLabel } from './schoolModel';
 import { createSoundCheck } from './SoundCheck';
-import { createWaveLabScreen, type WaveLabScreen } from './WaveLabScreen';
+import type { WaveLabScreen } from './WaveLabScreen';
 import { LabStore, type WaveLabSettings } from '../game/waveLab/labSettings';
 import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
 import type { LabClock } from '../game/waveLab/labClock';
@@ -54,23 +55,16 @@ import { bestTwo, scoreRide } from '../game/waveScore';
 import { HintBook, HintCoach, offersHint, type HintId } from '../game/hints';
 import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './RideHud';
 import { ScreenStack, type ScreenId } from './ScreenStack';
-import { seaNotice } from './seaNotice';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
 import { createBeachScreen } from './BeachScreen';
-import { createSurferCard } from './SurferCard';
-import { SurferPreview } from '../scene/character/SurferPreview';
+import { createSurferCard, type SurferCard } from './SurferCard';
+import type * as GameScreens from './gameScreens';
 import { oncePerFlight } from './oncePerFlight';
-import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
-import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
-import { foamEngineSwitch } from '../scene/water/foamEngine';
-import { mediumLightSwitch } from '../scene/water/mediumLight';
-import { waterMoodSwitch } from '../scene/water/waterMood';
-import { boardDropsConfig } from '../scene/boardDrops';
-import { boardGrooveConfig } from '../wave/boardGroove';
-import { boardSplashConfig } from '../wave/boardSplash';
+import { webGpuAvailable } from '../game/physicalSettings';
+import { rowSwitches } from './rowSwitches';
 import { onlineUrl } from '../net/NetClient';
-import { OnlineController, type OnlineIntent } from '../net/OnlineController';
+import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
 import { DEFAULT_ROOM_SETTINGS, MAX_BOTS, type Refusal } from '../net/protocol';
 import { roomCodeFromSearch } from '../net/roomCode';
@@ -121,6 +115,10 @@ export interface SchoolHost {
 
 /** What the menus ask of the game (implemented by `SurfGame` in main.ts). */
 export interface GameHost {
+  /** The menus' own parts that stand on the sea's code or on three.js: they come with the game. */
+  readonly screens: typeof GameScreens;
+  /** Set by the menus: once a picture, with the time since the last, ms. */
+  onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
   readonly lab: LabHost;
   readonly school: SchoolHost;
   readonly canvas: HTMLCanvasElement;
@@ -167,26 +165,8 @@ const WELCOME_TIMEOUT_MS = 10_000;
 /** After the welcome, wait at most this long for the first clock reading, ms. */
 const CLOCK_WAIT_MS = 3000;
 
-function localStore(): Storage | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
 /** Frames skipped after the menu's waves start, before the benchmark counts (shaders compile, caches fill). */
 const BENCHMARK_WARMUP_FRAMES = 30;
-
-/** Whether the address asks for the new water round the board: the groove, the drops or both share one row. */
-function boardWaterAsked(): boolean {
-  return Boolean(boardGrooveConfig('canyon').boardGroove ?? boardDropsConfig().boardDrops);
-}
-
-/** Whether the address asks for the board's splash of single pieces: its row is shown. */
-function boardSplashAsked(): boolean {
-  return boardSplashConfig('canyon').boardSplash !== undefined;
-}
 
 /**
  * The game's screens (plan P8): which one shows, the way back, and the calls into
@@ -203,9 +183,17 @@ export class App {
   private backdropSpot?: SpotName;
   /** The menu's own waves are up (not the ride or Wave Lab it replaced, still running while they spin up). */
   private backdropReady = false;
+  /** The card of the player's surfer on the screen now shown. */
+  private surfer?: SurferCard;
   /** Undo for the screen now shown (the Settings screen's store subscription). */
   private disposeScreen?: () => void;
-  private readonly adapter: string;
+  /** The game, once it has come (`attach`). The menus stand and work before. */
+  private host?: GameHost;
+  /** Settled with it, or failed when it can't come: what needs the game waits for this. */
+  private readonly arrival: Promise<GameHost>;
+  private arrived!: { here(game: GameHost): void; never(why: unknown): void };
+  /** The graphics card's name, once the game has asked it. */
+  private adapter = '';
   private benchmark?: AutoBenchmark;
   /** `?autoThirty=on`. */
   private readonly autoThirty = autoThirtySwitch();
@@ -275,7 +263,6 @@ export class App {
   private labRebuilding = false;
 
   constructor(
-    private readonly game: GameHost,
     private readonly controls: Controls,
     readonly settings: SettingsStore,
     /** Where the page opens: the menu, a Surf ride (`?physical`, `?demo`), or the bare stage (`?record`, `?waterSheet`); and the Steam Controller (C1). */
@@ -288,7 +275,8 @@ export class App {
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
     this.menuInput = new MenuInput({ root: () => this.ui, onBack: () => this.back() });
-    this.adapter = adapterName(game.gl);
+    this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
+    this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
     this.setLoadingText('loading.break');
     this.bindTouch();
@@ -299,15 +287,11 @@ export class App {
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
     // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
     if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
-    game.lab.onAction = (action) => {
-      if (action === 'menu') this.pause();
-      else this.toggleLabUi();
-    };
     // Dev tools: the sound, for checks in the page and the sound check.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineSound?: GameSound }).breaklineSound = this.sound;
     // Dev tools: the school's flow and frames, for checks in the page.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineSchool?: unknown }).breaklineSchool = {
-      flow: () => this.lessonFlow, frame: () => this.game.school.frame(), ride: () => this.game.rideStatus,
+      flow: () => this.lessonFlow, frame: () => this.host?.school.frame(), ride: () => this.host?.rideStatus,
     };
     // A quiet click for every menu button (S1).
     this.ui.addEventListener('click', (event) => {
@@ -332,6 +316,8 @@ export class App {
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
     this.show();
+    // The menu can be used from here on; a ride of its own address keeps the card until it begins, a dev tool until the game is there.
+    if (options.start === 'menu') this.showLoading(false);
     if (options.start === 'ride') {
       // Local playtest link. Keep saved preferences and the ordinary menu intact.
       const size = devParam('peeling');
@@ -340,6 +326,53 @@ export class App {
       }
       void this.paddleOut();
     }
+  }
+
+  /** The game. What asks for it runs only once it has come: a scene is on, or `arrival` was waited for. */
+  private get game(): GameHost {
+    if (!this.host) throw new Error('The game has not come yet.');
+    return this.host;
+  }
+
+  /** The game has come: it is told what the menus know, and the menu's waves begin. */
+  attach(game: GameHost): void {
+    this.host = game;
+    this.adapter = adapterName(game.gl);
+    game.lab.onAction = (action) => {
+      if (action === 'menu') this.pause();
+      else this.toggleLabUi();
+    };
+    game.onFrame = (intervalMs, status) => this.frame(intervalMs, status);
+    this.applyAccessibility();
+    if (this.scene === 'stage') this.showLoading(false);
+    this.cover();
+    this.setScene();
+    this.showSurfer();
+    this.arrived.here(game);
+  }
+
+  get hasGame(): boolean {
+    return this.host !== undefined;
+  }
+
+  /** The game can't come: whoever waits for it stops waiting. */
+  noGame(why: unknown): void {
+    this.arrived.never(why);
+  }
+
+  /** The game as soon as it is there, or none when it can't come. */
+  private gameHere(): Promise<GameHost | undefined> {
+    return this.arrival.catch(() => undefined);
+  }
+
+  /** C, or the pause menu's Camera. */
+  cycleView(): void {
+    this.host?.cycleView();
+  }
+
+  /** Whether the press of the back foot is live on the running ride. */
+  get backFootLive(): boolean {
+    return this.host?.backFootLive === true;
   }
 
   /** A Steam Controller came or went (spec C1): once one has connected, the menu's Connect button goes for good. */
@@ -352,25 +385,25 @@ export class App {
   /** What the performance log's rows cannot say: the build, the switches, the window and the graphics settings. */
   private perfNote(): string {
     const canvas = document.querySelector('canvas');
-    const { graphics, gameplay } = this.settings.value;
+    const { graphics, gameplay } = this.settings.value, rows = rowSwitches();
     return [
       `version ${packageJson.version}`, `switches ${gameSearch() || '(none)'}`,
       `window ${window.innerWidth}×${window.innerHeight} at ×${window.devicePixelRatio}`,
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
-      ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
-      ...(bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
-      ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
-      ...(boardWaterAsked() ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
-      ...(foamEngineSwitch() ? [`new foam ${graphics.newFoam ? 'on' : 'off'}`] : []),
-      ...(boardSplashAsked() ? [`splash ${splashFor(graphics, this.settings.value.detected)}`] : []),
+      ...(rows.slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
+      ...(rows.bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
+      ...(rows.bigWaveLight ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
+      ...(rows.boardWater ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
+      ...(rows.newFoam ? [`new foam ${graphics.newFoam ? 'on' : 'off'}`] : []),
+      ...(rows.splash ? [`splash ${splashFor(graphics, this.settings.value.detected)}`] : []),
     ].join(' · ');
   }
 
   /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
   private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
-    const { graphics } = this.settings.value;
-    return waterMoodSwitch() === 'bold' && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, mediumLightSwitch());
+    const { graphics } = this.settings.value, rows = rowSwitches();
+    return rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
   }
 
   private showPerfBadge(text: string): void {
@@ -407,7 +440,7 @@ export class App {
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
     const dt = intervalMs / 1000;
-    this.sound.frame(this.game.soundFrame(dt, this.stack.stack.includes('pause')), this.game.listenerPose, dt);
+    if (this.host) this.sound.frame(this.host.soundFrame(dt, this.stack.stack.includes('pause')), this.host.listenerPose, dt);
     if (this.perfLog && this.stack.current === 'ride') {
       const before = this.perfLog.seconds;
       this.perfLog.frame(intervalMs, status);
@@ -460,7 +493,7 @@ export class App {
     if (this.benchmark?.trying && this.stack.base !== 'menu') this.detect(this.benchmark.abandon()!);
     else if (this.benchmark && this.earlier && this.stack.base !== 'menu') this.take(this.earlier);
     if (this.autoThirty) this.tellSlowSea(status);
-    if (this.autoThirty) this.game.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
+    if (this.autoThirty) this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || this.stack.base !== 'menu' || !this.backdropReady || !this.game.backdropRunning) return;
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
       this.warmup += 1;
@@ -560,23 +593,29 @@ export class App {
     const playing = current === 'ride' || current === 'beach' || current === 'wavelab' || current === 'stage' || lessonRiding;
     // The ride's keys drive a rider; the Wave Lab flies its camera with its own input.
     this.controls.enabled = current === 'ride' || current === 'beach' || lessonRiding;
-    this.game.lab.input.enabled = current === 'wavelab';
     this.menuInput.active = !playing;
-    this.game.setPaused(this.stack.stack.includes('pause') || (current === 'lesson' && !lessonRiding));
     this.applyAccessibility();
-    if (base !== 'menu') this.backdropReady = false;
-    if (base === 'menu' && this.scene !== 'backdrop') this.openBackdrop();
-    // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
-    if (base !== 'menu') {
-      this.root.classList.remove('is-scene-pending');
-      this.cover();
-    }
+    this.setScene();
     this.disposeScreen?.();
     this.disposeScreen = undefined;
     this.ui.replaceChildren(...this.render(current));
     if (this.notice) this.ui.append(this.notice);
-    if (playing) this.game.canvas.focus({ preventScroll: true });
+    if (playing) this.host?.canvas.focus({ preventScroll: true });
     else this.menuInput.focusDefault();
+  }
+
+  /** Tells the game which scene is under the screen now shown, and whether it runs; nothing before it has come. */
+  private setScene(): void {
+    const { host, lessonOverlay } = this, { current, base } = this.stack;
+    if (!host) return;
+    host.lab.input.enabled = current === 'wavelab';
+    host.setPaused(this.stack.stack.includes('pause') || (current === 'lesson' && lessonOverlay !== undefined));
+    if (base !== 'menu') {
+      this.backdropReady = false;
+      // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
+      this.root.classList.remove('is-scene-pending');
+      this.cover();
+    } else if (this.scene !== 'backdrop' && !this.starting) this.openBackdrop();
   }
 
   private render(id: ScreenId): Node[] {
@@ -595,10 +634,7 @@ export class App {
       })];
     }
     if (id === 'surf') {
-      const card = createSurferCard(this.settings.value.surfer, this.surfChoice.conditions.time, {
-        change: (patch) => this.settings.setSurfer(patch),
-      }, (canvas) => SurferPreview.create(canvas, { reducedMotion: this.settings.value.accessibility.reducedMotion }));
-      this.disposeScreen = card.dispose;
+      const card = this.surferCard(this.surfChoice.conditions.time);
       return [createSurfScreen(this.surfChoice, {
         change: (choice) => {
           this.surfChoice = choice;
@@ -611,10 +647,7 @@ export class App {
     }
     if (id === 'multiplayer') {
       this.askWebGpu();
-      const card = createSurferCard(this.settings.value.surfer, this.multiplayer.settings.conditions.time, {
-        change: (patch) => this.settings.setSurfer(patch),
-      }, (canvas) => SurferPreview.create(canvas, { reducedMotion: this.settings.value.accessibility.reducedMotion }));
-      this.disposeScreen = card.dispose;
+      const card = this.surferCard(this.multiplayer.settings.conditions.time);
       return [createMultiplayerScreen(this.multiplayer, {
         name: (value) => this.settings.setOnlineName(value),
         create: (settings, name) => {
@@ -632,7 +665,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', mediumLight: mediumLightSwitch(), boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -742,6 +775,23 @@ export class App {
     return [];
   }
 
+  /** The card with the player's surfer; who stands beside the choices comes with the game. */
+  private surferCard(time: TimeOfDay): SurferCard {
+    const card = createSurferCard(this.settings.value.surfer, time, { change: (patch) => this.settings.setSurfer(patch) });
+    this.surfer = card;
+    this.disposeScreen = () => {
+      card.dispose();
+      this.surfer = undefined;
+    };
+    this.showSurfer();
+    return card;
+  }
+
+  private showSurfer(): void {
+    const { host } = this, { reducedMotion } = this.settings.value.accessibility;
+    if (host) this.surfer?.stand((canvas) => host.screens.SurferPreview.create(canvas, { reducedMotion }));
+  }
+
   private viewLabel(): string {
     const key = `view.${this.game.viewName}`;
     return key in EN ? t(key as StringKey) : this.game.viewName;
@@ -842,6 +892,8 @@ export class App {
   /** Online (N1): make or join a room behind the loading card, then ride its sea; presses while it loads are ignored. */
   private readonly goOnline = (intent: OnlineIntent, name: string) => this.joinOnce(intent, name);
   private joining = false;
+  /** A ride or the beach walk is on its way behind the loading card: the menu's waves don't begin under it. */
+  private starting = false;
 
   private async joinOnce(intent: OnlineIntent, name: string): Promise<void> {
     if (this.joining) return;
@@ -859,7 +911,12 @@ export class App {
     this.setLoadingText('online.joining');
     this.showLoading(true);
     const code = 'join' in intent ? intent.join : undefined;
-    const controller = new OnlineController({
+    const game = await this.gameHere();
+    if (!game) {
+      this.failOnline('unreachable');
+      return;
+    }
+    const controller = new game.screens.OnlineController({
       url: onlineUrl(location), name, surfer: this.settings.value.surfer, intent,
       token: code ? this.settings.value.online.tokens[code] : undefined,
     });
@@ -874,7 +931,7 @@ export class App {
     this.multiplayer = { ...this.multiplayer, code: room.code };
     this.setRoomInUrl(room.code);
     this.setLoadingText('online.handover');
-    const started = await this.game.startOnline(controller, this.settings.value.gameplay.defaultCamera);
+    const started = await game.startOnline(controller, this.settings.value.gameplay.defaultCamera);
     this.showLoading(false);
     this.multiplayer = { ...this.multiplayer, busy: false };
     if (!started) {
@@ -929,7 +986,7 @@ export class App {
     const { online } = this;
     this.online = undefined;
     online?.close();
-    this.game.leaveOnline();
+    this.host?.leaveOnline();
     this.setRoomInUrl(undefined);
   }
 
@@ -952,13 +1009,16 @@ export class App {
     this.ui.querySelector('.beach-load-error')?.remove();
     this.setLoadingText(scene === 'beach' ? 'loading.walkBeach' : 'loading.paddleOut');
     this.showLoading(true);
+    this.starting = true;
     try {
-      const view = this.game.viewName;
+      const game = await this.gameHere();
+      if (!game) return;
+      const view = game.viewName;
       const camera = retry && (view === 'front' || view === 'side' || view === 'behind' || view === 'overview')
         ? view : this.settings.value.gameplay.defaultCamera;
       const started = scene === 'beach'
-        ? await this.game.startBeach(conditions, this.seed)
-        : await this.game.startSurf(spot, conditions, this.seed, camera);
+        ? await game.startBeach(conditions, this.seed)
+        : await game.startSurf(spot, conditions, this.seed, camera);
       if (!started) {
         if (scene === 'beach' && this.stack.current === 'surf') {
           this.ui.querySelector('.panel-footer')?.before(el('p', {
@@ -976,7 +1036,10 @@ export class App {
       this.stack.reset(scene);
       this.show();
     } finally {
+      this.starting = false;
       this.showLoading(false);
+      // Nothing began on a page that opened with a ride: the menu under it gets its waves now.
+      this.setScene();
     }
   });
 
@@ -989,7 +1052,7 @@ export class App {
   /** The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. */
   private cover(): void {
     this.covered = !this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending');
-    this.game.setCovered(this.covered);
+    this.host?.setCovered(this.covered);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
@@ -1111,7 +1174,7 @@ export class App {
     this.showLoading(true);
     let started = false;
     try {
-      started = await this.game.school.enter(start, view, !lesson);
+      started = (await (await this.gameHere())?.school.enter(start, view, !lesson)) === true;
       this.schoolError = undefined;
     } catch (error) {
       console.warn('The lesson wave did not load.', error);
@@ -1249,7 +1312,7 @@ export class App {
   private applyAccessibility(): void {
     const { accessibility, controls } = this.settings.value;
     applyAccessibility(this.root, accessibility, this.touchActive(), controls.handedness);
-    this.game.setReducedMotion(accessibility.reducedMotion);
+    this.host?.setReducedMotion(accessibility.reducedMotion);
   }
 
   /** A ride on a phone held upright suggests turning it sideways, once per visit. */
@@ -1276,7 +1339,7 @@ export class App {
   private readonly enterWaveLab = oncePerFlight(async () => {
     this.setLoadingText('loading.lab');
     this.showLoading(true);
-    const started = await this.game.lab.enter(this.labStore.value);
+    const started = await (await this.gameHere())?.lab.enter(this.labStore.value);
     this.showLoading(false);
     if (!started) return;
     this.hideEndCard();
@@ -1292,7 +1355,7 @@ export class App {
     const draft = this.labDraft ?? structuredClone(this.labStore.value);
     const clock = this.game.lab.clock;
     const refresh = () => this.labScreen?.update(this.labView());
-    this.labScreen = createWaveLabScreen({
+    this.labScreen = this.game.screens.createWaveLabScreen({
       settings: draft, running: this.labStore.value, devTools: DEV_TOOLS, touch: this.touchActive(), units: this.settings.value.gameplay.units,
       scale: this.settings.value.gameplay.surfScale, bigWaveLight: this.bigWaveLight('rich'),
     }, {
@@ -1453,7 +1516,7 @@ export class App {
       this.cardAsked = true;
       void webGpuAvailable().then((available) => { this.card = available; });
     }
-    const why = seaNotice(status, this.card);
+    const why = this.game.screens.seaNotice(status, this.card);
     if (!why) return;
     this.slowSeaTold = true;
     if (why === 'restart') this.showNotice('notice.slowSea.title', 'notice.slowSea.restart');

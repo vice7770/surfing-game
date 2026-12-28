@@ -1,0 +1,44 @@
+import { addPadSource } from './game/Bindings';
+import { Controls, stanceHandoverSwitch } from './game/Controls';
+import { SettingsStore, defaultSettings } from './game/Settings';
+import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
+import { pageStart } from './pageStart';
+import { App } from './ui/App';
+import { localStore } from './ui/localStore';
+import './style.css';
+import './ui/ui.css';
+
+/*
+ * The page's first script: the menus, and nothing of the sea or of three.js (`menuBundle.test.ts`). The game (`main.ts`) is fetched once
+ * they can be used, and comes to life behind them (docs/app-shell).
+ */
+
+const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const settings = new SettingsStore(localStore(), defaultSettings(reducedMotion));
+// C1: the 2026 Steam Controller over WebHID, offered to every pad reader as one more standard pad.
+const steam = new SteamControllerDriver();
+addPadSource(() => steam.pads());
+void steam.start();
+const controls: Controls = new Controls(() => settings.value.controls.bindings, {
+  retry: () => app.retry(),
+  camera: () => app.cycleView(),
+  pause: () => app.pause(),
+  mute: () => app.toggleMute(),
+  call: (call) => app.call(call),
+}, { stick: () => settings.value.controls, backFoot: () => app.backFootLive, ...stanceHandoverSwitch() });
+const app: App = new App(controls, settings, { start: pageStart(), steam });
+
+// The game calls the menus once a picture. Until it is there they read the pads by the page's own clock.
+let last = performance.now();
+const tick = (now: number) => {
+  if (app.hasGame) return;
+  app.frame(now - last);
+  last = now;
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+
+import('./main').then(({ startGame }) => app.attach(startGame(controls, settings))).catch((error: unknown) => {
+  console.error('The game could not start:', error);
+  app.noGame(error);
+});

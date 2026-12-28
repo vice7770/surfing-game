@@ -19,10 +19,8 @@ import {
   type Object3D,
   type Texture,
 } from 'three';
-import { addPadSource } from './game/Bindings';
 import { beachGround } from './game/BeachGround';
-import { Controls, stanceHandoverSwitch } from './game/Controls';
-import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
+import type { Controls } from './game/Controls';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { drawnOnceSwitch, foamPaceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
@@ -32,9 +30,10 @@ import { CardClock } from './game/cardClock';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
-import { SettingsStore, defaultSettings, type GameplaySettings } from './game/Settings';
+import type { GameplaySettings, SettingsStore } from './game/Settings';
 import { DEFAULT_SURFER, SURFER_BODIES, type SurferSettings } from './game/SurferChoice';
 import { DEV_TOOLS, devFlag, devParam } from './devTools';
+import { pageStart } from './pageStart';
 import { simulatedSeconds } from './game/timeScale';
 import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, PhysicalMode, backFootLive, snapFanSwitch, startOutSwitch, swellFor, testWaveSwitch, webGpuAvailable, type PhysicalSettings, type SurfZoneHostFactory } from './game/PhysicalMode';
 import { TestWaveRun, testWaveOverrides } from './game/testWave';
@@ -103,7 +102,8 @@ import type { ReadoutRow } from './wave/SwellReadout';
 import { Autopilot, autopilotView } from './dev/Autopilot';
 import type { SkinnedSurfer } from './scene/character/SkinnedSurfer';
 import type { SpotName } from './wave/Bathymetry';
-import { App, type LabHost, type SchoolHost } from './ui/App';
+import type { GameHost, LabHost, SchoolHost } from './ui/App';
+import * as screens from './ui/gameScreens';
 import { WaveLab } from './game/waveLab/WaveLab';
 import { FlyInput } from './game/waveLab/FlyInput';
 import { labWater, type WaveLabSettings } from './game/waveLab/labSettings';
@@ -111,8 +111,6 @@ import { SchoolSession } from './game/school/SchoolSession';
 import { lessonConfig, startPlacement } from './game/school/lessonWave';
 import type { FlowFrame } from './game/school/lessonFlow';
 import type { RideInput, RiderPlacement } from './physics/RideSession';
-import './style.css';
-import './ui/ui.css';
 
 /** `?demo`: a Surf ride the dev autopilot rides (`?demo=line` holds a line; otherwise S-turns). */
 const demoMode = devParam('demo');
@@ -127,8 +125,6 @@ const START_SUN = TIMES[BACKDROP_TIME];
 const BACKDROP_SETTLE_SECONDS = 1.5;
 /** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
 const READY_FILES_MS = 10000;
-/** `?physical` (and `?demo`) start a Surf ride straight away (spec L1). */
-const startRide = devFlag('physical') || demoMode !== null;
 /** `?record`: a dev tool films an autopilot ride frame by frame (src/dev/rideRecorder.ts); the page's own clock stays off. */
 const recordRequested = devFlag('record');
 /** `?waterSheet`: a dev tool renders fixed water shots, Classic beside Rich, under each sky (src/dev/waterSheet.ts; G8). */
@@ -196,11 +192,8 @@ function getElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
-function availableStorage(): Storage | undefined {
-  try { return window.localStorage; } catch { return undefined; }
-}
-
-class SurfGame {
+class SurfGame implements GameHost {
+  readonly screens = screens;
   private readonly scene = new Scene();
   private readonly beachCamera = new PerspectiveCamera(55, 1, 0.1, 3000);
   private readonly beachCameraTarget = new Vector3();
@@ -440,9 +433,7 @@ class SurfGame {
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
-    // The app shows the loading card whenever a scene builds.
-    getElement<HTMLElement>('#loading').classList.add('is-hidden');
-    if (!recordRequested && !waterSheetRequested && !particleBenchRequested && !boardSprayStripRequested && !duckDiveStripRequested && !lookStillsRequested) requestAnimationFrame(this.frame);
+    if (pageStart() !== 'stage') requestAnimationFrame(this.frame);
   }
 
   /**
@@ -2008,54 +1999,52 @@ class SurfGame {
   }
 }
 
-const game = new SurfGame();
-// Opt-in live diagnostics use the same scene and clock as ordinary gameplay.
-if (devFlag('diagnostics')) (globalThis as unknown as { breaklineDiagnostics?: SurfGame['recording'] }).breaklineDiagnostics = game.recording;
-if (recordRequested && new URLSearchParams(window.location.search).get('pilot') === 'jev') {
-  // `?inpage&record&pilot=jev`: Jev plays and the page films it (src/dev/jevRecorder.ts, with `npm run film:jev`).
-  void import('./dev/jevRecorder').then(({ recordJevRide }) => recordJevRide(game.recording));
-} else if (recordRequested) void import('./dev/rideRecorder').then(({ recordRide }) => recordRide(game.recording));
-if (waterSheetRequested) void import('./dev/waterSheet').then(({ renderWaterSheet }) => renderWaterSheet(game.recording));
-if (particleBenchRequested) void import('./dev/particleBench').then(({ runParticleBench }) => runParticleBench(game.recording));
-if (boardSprayStripRequested) void import('./dev/boardSprayStrip').then(({ boardSprayStrip }) => boardSprayStrip(game.recording));
-if (duckDiveStripRequested) void import('./dev/duckDiveStrip').then(({ duckDiveStrip }) => duckDiveStrip(game.recording));
-if (lookStillsRequested) void import('./dev/lookStills').then(({ installLookStills }) => installLookStills(game.recording));
-const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const settings = new SettingsStore(availableStorage(), defaultSettings(reducedMotion));
-/** `?graphics=low|medium|high|ultra` (dev): films and sheets under a preset without touching the saved settings. */
-const graphicsPreset = Object.keys(PRESETS).find((preset) => preset === devParam('graphics')) as keyof typeof PRESETS | undefined;
-/** `?glow=1|0` (dev): the glow and colour grade on or off for an A/B, without touching the saved setting. */
-const applyGraphics = () => game.applyGraphics(withGlowOverride(resolveGraphics(
-  graphicsPreset ? withPreset(settings.value.graphics, graphicsPreset) : settings.value.graphics, settings.value.detected, window.devicePixelRatio,
-), devParam('glow')));
-applyGraphics();
-game.setSurfer(settings.value.surfer);
-game.setNameTags(settings.value.gameplay.nameTags);
-game.setPocketReflex(settings.value.gameplay.pocketReflex);
-game.setStance(settings.value.gameplay.stance);
-game.setSlowBoard(settings.value.gameplay.slowBoard);
-game.setBodyMoves(settings.value.gameplay.bodyMoves);
-settings.subscribe((value, change) => {
-  if (change === 'graphics' || change === 'detected') applyGraphics();
-  if (change === 'surfer') game.setSurfer(value.surfer);
-  if (change === 'gameplay') {
-    game.setNameTags(value.gameplay.nameTags);
-    game.setPocketReflex(value.gameplay.pocketReflex);
-    game.setStance(value.gameplay.stance);
-    game.setSlowBoard(value.gameplay.slowBoard);
-    game.setBodyMoves(value.gameplay.bodyMoves);
-  }
-});
-// C1: the 2026 Steam Controller over WebHID, offered to every pad reader as one more standard pad.
-const steamController = new SteamControllerDriver();
-addPadSource(() => steamController.pads());
-void steamController.start();
-const controls = new Controls(() => settings.value.controls.bindings, {
-  retry: () => app.retry(),
-  camera: () => game.cycleView(),
-  pause: () => app.pause(),
-  mute: () => app.toggleMute(),
-  call: (call) => app.call(call),
-}, { stick: () => settings.value.controls, backFoot: () => game.backFootLive, ...stanceHandoverSwitch() });
-const app = new App(game, controls, settings, { start: recordRequested || waterSheetRequested || particleBenchRequested || boardSprayStripRequested || duckDiveStripRequested || lookStillsRequested ? 'stage' : startRide ? 'ride' : 'menu', steam: steamController });
-game.onFrame = (intervalMs, status) => app.frame(intervalMs, status);
+/** The player's keys, pads and touch buttons: the menus' own (`start.ts`), handed over with the start. */
+let controls: Controls;
+
+/**
+ * The game behind the menus: made once they can be used (`start.ts`), with the settings as they are by then and every change after. Throws
+ * where the browser has no WebGL 2.
+ */
+export function startGame(given: Controls, settings: SettingsStore): GameHost {
+  controls = given;
+  const game = new SurfGame();
+  startDevTools(game);
+  /** `?graphics=low|medium|high|ultra` (dev): films and sheets under a preset without touching the saved settings. */
+  const graphicsPreset = Object.keys(PRESETS).find((preset) => preset === devParam('graphics')) as keyof typeof PRESETS | undefined;
+  /** `?glow=1|0` (dev): the glow and colour grade on or off for an A/B, without touching the saved setting. */
+  const applyGraphics = () => game.applyGraphics(withGlowOverride(resolveGraphics(
+    graphicsPreset ? withPreset(settings.value.graphics, graphicsPreset) : settings.value.graphics, settings.value.detected, window.devicePixelRatio,
+  ), devParam('glow')));
+  const applyGameplay = ({ gameplay } = settings.value) => {
+    game.setNameTags(gameplay.nameTags);
+    game.setPocketReflex(gameplay.pocketReflex);
+    game.setStance(gameplay.stance);
+    game.setSlowBoard(gameplay.slowBoard);
+    game.setBodyMoves(gameplay.bodyMoves);
+  };
+  applyGraphics();
+  game.setSurfer(settings.value.surfer);
+  applyGameplay();
+  settings.subscribe((value, change) => {
+    if (change === 'graphics' || change === 'detected') applyGraphics();
+    if (change === 'surfer') game.setSurfer(value.surfer);
+    if (change === 'gameplay') applyGameplay();
+  });
+  return game;
+}
+
+/** The dev tools an address asks for: each films or times the game itself, on the bare stage. */
+function startDevTools(game: SurfGame): void {
+  // Opt-in live diagnostics use the same scene and clock as ordinary gameplay.
+  if (devFlag('diagnostics')) (globalThis as unknown as { breaklineDiagnostics?: SurfGame['recording'] }).breaklineDiagnostics = game.recording;
+  if (recordRequested && new URLSearchParams(window.location.search).get('pilot') === 'jev') {
+    // `?inpage&record&pilot=jev`: Jev plays and the page films it (src/dev/jevRecorder.ts, with `npm run film:jev`).
+    void import('./dev/jevRecorder').then(({ recordJevRide }) => recordJevRide(game.recording));
+  } else if (recordRequested) void import('./dev/rideRecorder').then(({ recordRide }) => recordRide(game.recording));
+  if (waterSheetRequested) void import('./dev/waterSheet').then(({ renderWaterSheet }) => renderWaterSheet(game.recording));
+  if (particleBenchRequested) void import('./dev/particleBench').then(({ runParticleBench }) => runParticleBench(game.recording));
+  if (boardSprayStripRequested) void import('./dev/boardSprayStrip').then(({ boardSprayStrip }) => boardSprayStrip(game.recording));
+  if (duckDiveStripRequested) void import('./dev/duckDiveStrip').then(({ duckDiveStrip }) => duckDiveStrip(game.recording));
+  if (lookStillsRequested) void import('./dev/lookStills').then(({ installLookStills }) => installLookStills(game.recording));
+}

@@ -1,4 +1,4 @@
-import { labHeightLimit, labRawSea, practiceSwell, swellFor, type PhysicalSettings } from '../game/PhysicalMode';
+import { labHeightLimit, labRawSea, practiceSwell, swellFor, type PhysicalSettings } from '../game/physicalSettings';
 import type { SpotName } from '../wave/Bathymetry';
 import { forecastSurf } from '../wave/surfForecast';
 import { t } from './strings';
