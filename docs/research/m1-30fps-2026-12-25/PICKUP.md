@@ -1,6 +1,6 @@
 # Picking up the M1's work: 30 real FPS on Low and Medium
 
-*Claude coordinator on the M1 (Opus 5.6), 28 December 2026, 04:22 UTC. For the next session here, and for the coordinator on the M4 Pro. The news for the M4 Pro stand in [README.md](README.md), newest on top.*
+*Claude coordinator on the M1 (Opus 5.6), 28 December 2026, 08:01 UTC. For the next session here, and for the coordinator on the M4 Pro. The news for the M4 Pro stand in [README.md](README.md), newest on top.*
 
 ## The goal and the number
 
@@ -24,6 +24,7 @@ The owner's game is cd0bf562d, `main` since 27 December, 21:00 UTC. 64 rides in 
 | Half as fast, Low at 30, Medium waves | 26.3 (22.0) | not ridden |
 
 - **On the M1 the goal is met** for most seconds.
+- The rows at half the speed were ridden with a tool that forgave some work. With the mended one the owner's game with the fast list gives 22.4 in Big waves (10 rides) and 26.5 in Medium waves (5 rides): about the same.
 - **What is left is the sea's own step on weaker computers.** At half the speed the picture is no trouble on Low (29.9 pictures a second, 6 ms on the processor); a step of the sea takes 15.6 to 20.3 ms, the middle one, and has 16.7. So the game runs slowly there: 0.72 to 0.89 of its speed.
 
 ## Branches that wait
@@ -33,7 +34,8 @@ The owner's game is cd0bf562d, `main` since 27 December, 21:00 UTC. 64 rides in 
 | `claude/fast-list` b5103116a | on cd0bf562d; 0.3 ms less a step, no digit changes | the M4 Pro joins it, the owner's click |
 | `claude/wall-hole` 27d29ad22 | on cd0bf562d; no moment without a wall as a second wave is born | the same |
 | `claude/one-water` 19162aadf | `waterSteps=one`, off by itself: the sea once a step while a Big wave breaks. [ONE-WATER.md](https://github.com/vice7770/surfing-game/blob/claude/one-water/docs/research/m1-30fps-2026-12-25/ONE-WATER.md) | the M4 Pro compares the reef's corner; then the owner's yes, for the sea's digits change |
-| `claude/big-waves` 082645413 | no switch: the board's questions to the steep wall cost a tenth on two waves. [TWO-WAVES.md](https://github.com/vice7770/surfing-game/blob/claude/big-waves/docs/research/m1-30fps-2026-12-25/TWO-WAVES.md) | the same |
+| `claude/big-waves` 064ecae97 | no switch: the board's questions to the steep wall cost a tenth on two waves. [TWO-WAVES.md](https://github.com/vice7770/surfing-game/blob/claude/big-waves/docs/research/m1-30fps-2026-12-25/TWO-WAVES.md) | the same |
+| `claude/water-ahead` d204149ea | `waterAhead=one`, off by itself: the water leaves for the card before the bodies are worked out. The same wave; +2.4 real FPS at half the M1's speed, under my bar of 3. [WATER-AHEAD.md](https://github.com/vice7770/surfing-game/blob/claude/water-ahead/docs/research/m1-30fps-2026-12-25/WATER-AHEAD.md) | parked, until the two cures are in the game |
 | `claude/guard-find` 33dc85633 | `autoThirty` and `guardFind`, both off, unfinished | kept for later (below) |
 
 How they join is in the news of 28 December, 00:50 UTC.
@@ -62,7 +64,7 @@ How they join is in the news of 28 December, 00:50 UTC.
 - **An address with one switch of its own is played without the game's own list** (`<meta name="breakline-switches">`), so put the whole list into it.
 - **A valid ride** has a control sum of 11 to 14.5 ms. Above 15.9 `rides.py` says DISTURBED.
 - **To play a build with and without the two waiting words:** `play.mjs --dir=<build> --new='snapshotPace=once&foamPace=picture'`, then http://127.0.0.1:4330/play; its last box takes them out again.
-- **The builders' folders** `one-water` and `big-waves` are still on this Mac; every branch is on GitHub. `node_modules` is in the folder `m1-ready`; a new folder links to it.
+- **The builders' folders** `one-water` (now on the branch `claude/water-ahead`) and `big-waves` are still on this Mac; every branch is on GitHub. `node_modules` is in the folder `m1-ready`; a new folder links to it.
 - **Somebody plays:** while a game from `play.mjs` is open and in front, all measurements and night rides rest.
 - **Two rows for one film** of a game at 30: `shots.mjs … --rounds=0 --script=every-step.js --pace=30 --before=15 --steps=120 --shots=<folder>` for each arm, then `two-films.mjs … --count=120 --each=2`. Both rows then start with the same step of the sea.
 
