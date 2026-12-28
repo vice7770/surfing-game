@@ -29,7 +29,15 @@ On the bench, with the kept sea and the build of 26 December: every wave of elev
 
 The nearer start gives the wall after 5 seconds in place of 10 on about as many waves. It costs length: half as many rides last to the end. 40 m nearer is too near.
 
-**Medium:** being counted.
+**Medium, three seas**
+
+| Start | Waves stood up on, of tried | Rides | Down by 2 s | Down by 5 s | Middle ride | Rides that meet the wall | First wall after the stand | Still up at 14 s |
+|---|---|---|---|---|---|---|---|---|
+| Today | 16 of 32 | 128 | 16 | 70 | 4.8 s | 26 % | 9.0 s | 15 |
+| 20 m nearer, 22 along | 14 of 33 | 112 | 9 | 49 | 5.2 s | 46 % | 5.6 s | 6 |
+| **30 m nearer, 24 along** | **14 of 33** | **112** | **14** | **56** | **5.1 s** | **53 %** | **4.4 s** | **1** |
+
+On Medium twice as many rides meet the wall from the nearer start, and almost none lasts to the end. The wave has run out by then.
 
 ## Waiting there
 
