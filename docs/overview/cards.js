@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T14:57:03+00:00',
+  updated: '2026-12-29T15:08:41+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,10 +44,11 @@ window.LINEUP = {
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'Written down on 29 December. Nothing is measured yet, so the cause is not known. You think it is the reef; that is checked first.',
+      now: 'The bend is real and sits at the edge of the reef: 20 to 30 metres of the wave run 3 to 6 metres ahead and stand up, the rest stays further out. On Small waves it is there at once, on Medium and Big about 10 seconds after the catch. The cause is being tested.',
       next: 'Started 29 December, 14:09 UTC. First come pictures from above, half a second apart. The wave in your game changes only after your yes.',
+      need: 'Which wave size did you ride when the wave bent about 2 seconds after the catch: Small, Medium or Big? The picture is in the chat. The repair is the same work for all three, your answer says which one to check first.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
