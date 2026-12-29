@@ -1318,6 +1318,11 @@ export interface SurfZoneConfig {
    */
   moodHours?: 'on';
   /**
+   * With `waterMood`: midday's glitter ends in no straight upright line, the wind chop's crests swing (`?glintEdge=soft`,
+   * `src/scene/water/glintEdge.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  glintEdge?: 'soft';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.

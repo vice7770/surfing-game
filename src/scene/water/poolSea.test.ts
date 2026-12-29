@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { glintEdgeConfig } from './glintEdge';
 import { moodHoursConfig } from './moodHours';
 import { poolLightConfig, poolLightOf, poolSeaConfig } from './poolSea';
 
@@ -13,9 +14,10 @@ describe('the light on the pool', () => {
     for (const search of ['', '?poolSea=new&waterMood=bold&limbLight=once', '?poolSea=foam', '?waterMood=bold']) expect(poolLightConfig(true, search)).toEqual(poolSeaConfig(search));
   });
 
-  it('has the hours wherever it has the light', () => {
+  it('has the hours and the soft glitter wherever it has the light', () => {
     for (const tube of [true, false]) {
       expect(moodHoursConfig(poolLightConfig(tube, '?poolSea=new&waterMood=bold'), '?moodHours=on')).toEqual({ moodHours: 'on' });
+      expect(glintEdgeConfig(poolLightConfig(tube, '?poolSea=new&waterMood=bold'), '?glintEdge=soft')).toEqual({ glintEdge: 'soft' });
       expect(moodHoursConfig(poolLightConfig(tube, '?waterMood=bold'), '?moodHours=on')).toEqual({});
     }
   });
