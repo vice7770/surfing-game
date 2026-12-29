@@ -172,6 +172,8 @@ export async function prepareCodec(): Promise<boolean> {
 }
 
 export async function recordRide(hooks: RecordingHooks): Promise<void> {
+  // `&surfMovie=1`: the planned surf film of one scouted ride instead (`surfMovie.ts`).
+  if (params.has('surfMovie')) return (await import('./surfMovie')).filmMovie(hooks, DEFAULT_PHYSICAL_SETTINGS, RECEIVER);
   if (!(await prepareCodec())) return;
   const spot = spotNamed(params.get('spot'), 'canyon');
   const source = (params.get('source') ?? 'practice') as PhysicalSettings['source'];
