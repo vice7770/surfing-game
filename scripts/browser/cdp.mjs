@@ -60,7 +60,7 @@ export async function launch({ url, width = 1280, height = 720, port = 9333, arg
 const KEYS = {
   Space: { key: ' ', keyCode: 32 }, Enter: { key: 'Enter', keyCode: 13, text: '\r' }, Escape: { key: 'Escape', keyCode: 27 },
   ArrowLeft: { key: 'ArrowLeft', keyCode: 37 }, ArrowUp: { key: 'ArrowUp', keyCode: 38 }, ArrowRight: { key: 'ArrowRight', keyCode: 39 },
-  ArrowDown: { key: 'ArrowDown', keyCode: 40 }, KeyR: { key: 'r', keyCode: 82 }, KeyC: { key: 'c', keyCode: 67 }, KeyM: { key: 'm', keyCode: 77 },
+  ArrowDown: { key: 'ArrowDown', keyCode: 40 }, KeyR: { key: 'r', keyCode: 82 }, KeyC: { key: 'c', keyCode: 67 }, KeyM: { key: 'm', keyCode: 77 }, KeyV: { key: 'v', keyCode: 86 },
   KeyA: { key: 'a', keyCode: 65 }, KeyD: { key: 'd', keyCode: 68 }, KeyW: { key: 'w', keyCode: 87 }, KeyS: { key: 's', keyCode: 83 },
 };
 
@@ -138,26 +138,36 @@ export class Page {
 
   /** Click the centre of the first element matching `selector` whose text includes `text`, as a real mouse click, once it can be pressed: the menus' buttons wait for the game. */
   async click(selector, text = '') {
-    const place = `(() => {
-      const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.includes(${JSON.stringify(text)}) && node.getClientRects().length && !node.disabled);
-      if (!el) return null;
+    const find = `[...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.includes(${JSON.stringify(text)}) && node.getClientRects().length && !node.disabled)`;
+    // On a page that slides in, the press would land where the button was: it waits until the button stands, as a person does. A busy page can draw nothing for a while,
+    // and then two looks see the same old picture: so two pictures are drawn between them. And nothing else may lie over the button.
+    const look = `(async () => {
+      const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, el = ${find};
+      if (!el) return { why: 'it is gone' };
       el.scrollIntoView({ block: 'nearest' });
-      const r = el.getBoundingClientRect();
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    })()`;
-    let box = await this.waitFor(place, 60000);
-    // On a page that slides in, the press would land where the button was: it waits until the button stands, as a person does.
-    for (let looks = 0; looks < 30; looks += 1) {
-      await sleep(50);
-      const now = await this.eval(place);
-      if (now && now.x === box.x && now.y === box.y) break;
-      box = now ?? await this.waitFor(place, 60000);
+      const before = place(el);
+      await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 1000); });
+      const { x, y } = place(el), under = document.elementFromPoint(x, y);
+      for (let node = el; node; node = node.parentElement) if (node.getAnimations().some((one) => one.playState === 'running' && Number.isFinite(one.effect?.getComputedTiming().endTime))) return { why: 'it is still on its way' };
+      if (x !== before.x || y !== before.y) return { why: 'it moves' };
+      if (!el.contains(under) && !(getComputedStyle(el).pointerEvents === 'none' && under?.contains(el))) return { why: 'there lies ' + (under ? under.tagName.toLowerCase() + ' ' + (under.id || under.className) : 'nothing') };
+      window.pressLanded = false;
+      window.addEventListener('pointerdown', (event) => { window.pressLanded = event.composedPath().includes(${find}); }, { capture: true, once: true });
+      return { x, y };
+    })()`, missed = (why) => new Error(`the press on ${text || selector} did not land: ${why}`);
+    await this.waitFor(`!!${find}`, 60000);
+    let box;
+    for (const from = Date.now(); !box?.x; ) {
+      if (box && Date.now() - from > 10000) throw missed(box.why);
+      box = await this.eval(look);
     }
     await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
     await sleep(60);
     await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    const landed = await this.eval('window.pressLanded');
     await sleep(40);
     await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    if (landed === false) throw missed(`something else took it at ${Math.round(box.x)}, ${Math.round(box.y)}`);
   }
 
   async keyDown(code) {
