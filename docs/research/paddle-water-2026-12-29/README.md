@@ -17,3 +17,6 @@ the few lines its programs keep. A surfer who lies still and waits sees none of 
 - **How it works, and why:** [DESIGN.md](DESIGN.md); what was built differently from it is in the section "As built".
 - **Read by Codex** before it went into the game: [codex-review.md](codex-review.md), of the commit `f2fdb8a84`. Its findings 1 to 7 are cured, each with
   a test that fails on that commit; 8 is left as it is, since the viscosity never changes.
+- **Not there yet:** at the foot of a steep Canyon wave no splash of the hands is seen. The drops start on the drawn water, but the program that draws all of
+  the board's drops (`BoardFanMesh.ts`) hides what lies under the sea's own height, which stands up to a metre higher there. The board's own spray goes by
+  the same line in today's game.

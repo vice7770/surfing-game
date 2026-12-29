@@ -158,7 +158,7 @@ export class PaddleWater {
     const { law, drawn, at, from, last, middle } = this;
     const dt = Math.min(law.longest, seconds), depth = Math.max(law.shallow, moment.depth);
     if (!this.fresh) {
-      const share = dt * Math.min(1, law.current / Math.max(1e-6, Math.hypot(moment.flowX, moment.flowZ)));
+      const share = seconds * Math.min(1, law.current / Math.max(1e-6, Math.hypot(moment.flowX, moment.flowZ)));
       this.originX += moment.flowX * share;
       this.originZ += moment.flowZ * share;
       this.place(moment);

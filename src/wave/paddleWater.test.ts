@@ -281,6 +281,13 @@ describe('the water round a surfer who lies on the board', () => {
     expect(entry(0.25, -0.25, 0.1)).toBeCloseTo(5, 9);
     expect(entry(0.1, -0.15, 1 / 30)).toBe(PADDLE_HAND.fastest);
     expect(entry(0.1, -7, 1 / 30)).toBe(0);
+    // One that only drifts with the current has not struck the water, however long the picture.
+    for (const seconds of [1 / 30, 0.1, 0.2, 0.5]) {
+      const water = new PaddleWater(shape), at = (y: number, z: number) => ({ ...calm, flowZ: 1.5, board: [board[0], board[1], board[2] + z, ...board.slice(3)], hands: [1, 1, z, 0.5, y, z] });
+      water.picture(1 / 30, at(0.01, 0));
+      water.picture(seconds, at(-0.01, 1.5 * seconds));
+      expect(water.hit[1], `${seconds} s`).toBe(0);
+    }
     let fastest = 0;
     for (const name of ['cruise', 'sprint', 'turn', 'duck', 'pop'] as const) ride(name, 60, { seen: ({ hit }) => { fastest = Math.max(fastest, ...hit); } });
     expect(fastest).toBeGreaterThan(5);
