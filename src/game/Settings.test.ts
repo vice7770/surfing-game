@@ -323,6 +323,11 @@ describe('SettingsStore', () => {
     expect([defaultSettings().gameplay.recordRides, saved({ gameplay: { recordRides: 'yes' } }).gameplay.recordRides, saved({ gameplay: { recordRides: true } }).gameplay.recordRides]).toEqual([false, false, true]);
     const key = (keyboard: object) => { const { bindings } = saved({ controls: { bindings: { keyboard } } }).controls; return [bindings.keyboard.record, bindings.gamepad.record]; };
     expect([key({ camera: ['KeyC'] }), key({ snap: ['KeyV'] }), key({ record: ['KeyG'] })]).toEqual([[['KeyV'], []], [[], []], [['KeyG'], []]]);
+    // Whatever lay on V stays there, a move of one moment only or one of every moment; and so it is when the save is read again.
+    for (const action of ['snap', 'paddle', 'camera', 'mute'] as const) {
+      const first = saved({ controls: { bindings: { keyboard: { [action]: ['KeyV'] } } } }), { keyboard } = saved(first).controls.bindings;
+      expect([keyboard[action], keyboard.record]).toEqual([['KeyV'], []]);
+    }
   });
 
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {

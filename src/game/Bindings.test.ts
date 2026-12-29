@@ -26,6 +26,18 @@ describe('bindings', () => {
     expect(rebind(DEFAULT_BINDINGS, 'keyboard', 'paddle', 0, 'KeyR')).toBe(DEFAULT_BINDINGS);
   });
 
+  it('gives the ride’s video a button and takes it away again, and any move may have its key', () => {
+    // It comes without a button, and every button of a plain pad has a move already: a call to the others gives one.
+    const given = rebind(DEFAULT_BINDINGS, 'gamepad', 'record', 0, 2);
+    expect(given.gamepad).toMatchObject({ record: [2], callParty: [] });
+    expect(rebind(given, 'gamepad', 'callParty', 0, 2).gamepad).toMatchObject({ record: [], callParty: [2] });
+    expect(rebind(given, 'gamepad', 'snap', 1, 2).gamepad).toMatchObject({ record: [], snap: [5, 2] });
+    // No move of the ride pays for it.
+    for (const button of [0, 3, 4, 5, 6, 7]) expect(rebind(DEFAULT_BINDINGS, 'gamepad', 'record', 0, button)).toBe(DEFAULT_BINDINGS);
+    expect(rebind(DEFAULT_BINDINGS, 'keyboard', 'snap', 1, 'KeyV').keyboard).toMatchObject({ snap: ['KeyQ', 'KeyV'], record: [] });
+    expect(rebind(DEFAULT_BINDINGS, 'keyboard', 'snap', 0, 'KeyV').keyboard).toMatchObject({ snap: ['KeyV'], record: ['KeyQ'] });
+  });
+
   it('counts only buttons the pad in hand has when giving up a button', () => {
     expect(rebind(DEFAULT_BINDINGS, 'gamepad', 'retry', 1, 4)).toBe(DEFAULT_BINDINGS);
     expect(rebind(DEFAULT_BINDINGS, 'gamepad', 'retry', 1, 4, false, 'dualsense').gamepad.hand).toEqual([17]);

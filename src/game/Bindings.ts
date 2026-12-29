@@ -201,6 +201,9 @@ export function shownInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', 
   return table.snap.map((input) => (table.backFoot.includes(input) ? undefined : input));
 }
 
+/** The moves one can ride without: the calls to the others, and the ride's video, which has its button on the screen. Every other move keeps an input that the pad in hand has. */
+const SPARE: ReadonlySet<Action> = new Set<Action>(['callLeft', 'callRight', 'callParty', 'callNice', 'record']);
+
 /**
  * Bind `input` to `action`'s `slot`. An input another action live in the same
  * context holds is swapped: that action gets this slot's previous input in its
@@ -232,7 +235,7 @@ export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', actio
     // Even the old input may still do something in the other context. Check each swap against the ones already made.
     const free = given !== undefined && !table[holder].includes(given) && !others.some((other) => next[other].includes(given) && clash(holder, other, given));
     next[holder] = table[holder].flatMap((value) => value !== input ? [value] : free ? [given] : []);
-    if (!usable(next[holder])) return bindings;
+    if (!SPARE.has(holder) && !usable(next[holder])) return bindings;
   }
   if (action !== 'backFoot') {
     const feet = footFollows(table, next, action, input, previous, given, takesBack);

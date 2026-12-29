@@ -153,8 +153,8 @@ describe('the button of the back foot in a layout', () => {
       [{ gamepad: { camera: [11, R5] } }, ['KeyQ'], [X]],
       [{ gamepad: { snap: [R5] } }, ['KeyQ'], [X]],
       // Snap moved off Q: Q is free, or Crouch's.
-      [{ keyboard: { snap: ['KeyV'] } }, ['KeyQ'], [X, R5]],
-      [{ keyboard: { snap: ['KeyV'], crouch: ['KeyQ'] } }, [], [X, R5]],
+      [{ keyboard: { snap: ['KeyG'] } }, ['KeyQ'], [X, R5]],
+      [{ keyboard: { snap: ['KeyG'], crouch: ['KeyQ'] } }, [], [X, R5]],
     ];
     for (const [changes, keys, buttons] of cases) {
       const saved = before(changes);
