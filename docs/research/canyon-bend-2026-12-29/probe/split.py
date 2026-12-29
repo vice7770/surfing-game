@@ -13,7 +13,7 @@ from bends import bend, series
 warnings.simplefilter('ignore')
 G = 9.81
 for path in sys.argv[1:]:
-    look = json.load(open(path + '.json')); rec = json.load(open(path.replace('look/', 'rec/') + '.json')); still = np.array(rec['still']).reshape(rec['d'], rec['w']); x = np.arange(look['w']) + look['x0']; X0 = look['x0']
+    look = json.load(open(path + '.json')); rec = json.load(open(path.replace('look/', 'rec/').replace('one/', 'rec/') + '.json')); still = np.array(rec['still']).reshape(rec['d'], rec['w']); x = np.arange(look['w']) + look['x0']; X0 = look['x0']
     name = path.split('/')[-1]; small = name.startswith('small'); before = -160 if small else -168
     parts, paces = [], {}
     for w in look['waves']:

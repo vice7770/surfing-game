@@ -1,7 +1,9 @@
 // page.mjs <worktree> <built dir> <job.json> : one ride of a recorded wave in the running game, the sea stopped at the named moments and looked at from the game's own camera, from a raised one and from straight above.
 // The built page's menu seed is read from ?bendSeed= (one word changed in the built copy, not in the game).
 // job: { out, address, size: 'Medium'|'Big', seed, offset, placed, hand: 'stand'|'line', after: [seconds after the pop-up], hour, views: ['front','raised','above','beach'], graphics }
-import { readFileSync, writeFileSync } from 'node:fs';
+// With film: { from, to, view, every, eye }: from the last of `after` on, one step of 1/60 s a picture, each written as <out>-film/<nnnn>.jpg (every: only each so many steps; 0: none),
+// from the game's own camera or from `eye` [x, y, z, to x, y, z] beside the board, or `at`, the same in the world, standing still; and what the drawn lip does in each step, with the foam's births (<out>.film.json).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const [, , W, dist, file] = process.argv, job = JSON.parse(readFileSync(file, 'utf8'));
 const { launch, sleep } = await import(`${W}/scripts/browser/cdp.mjs`), { serveDist } = await import(`${W}/scripts/browser/dist-server.mjs`);
 const address = `?${readFileSync(job.address, 'utf8').trim().replace(/^\?/, '')}&graphics=${job.graphics ?? 'high'}&bendSeed=${job.seed}${job.extra ?? ''}`;
@@ -16,6 +18,10 @@ const pilot = (job) => {
   h.advance = (steps, request, reactions) => {
     const t = clock(), ride = h.snapshot.status.ride;
     if (P.stopped !== null) return go(0);
+    if (P.film) {
+      if (steps < 1 || P.got >= P.want) return go(0);
+      P.got += 1;
+    }
     if (P.pop !== null && P.next < job.after.length && t >= P.pop + job.after[P.next] - 1e-3) { P.stopped = job.after[P.next]; return go(0); }
     const n = Math.min(steps, P.pop === null ? 3 : 1);
     const idleInput = { paddle: false, popUp: false, steer: 0, retry: false };
@@ -57,7 +63,24 @@ const pilot = (job) => {
     } else if (ride.phase === 'fallen' && !P.fell) P.fell = t;
     { const b = h.snapshot.board; P.log.push([+t.toFixed(3), ride.phase, +(ride.speed ?? 0).toFixed(2), +b[0]?.toFixed(1), +b[2]?.toFixed(1)]); }
     if (P.pop === null && t > (job.until ?? 1e9)) { P.gaveUp = true; P.stopped = 'none'; }
-    return go(n, out);
+    const done = go(n, out);
+    if (P.eye) {
+      const b = h.snapshot.board, k = mode.camera.camera, ease = P.at2 ? 0.08 : 1; P.at2 = P.at2 ?? [b[0], b[2]];
+      P.at2 = [P.at2[0] + ease * (b[0] - P.at2[0]), P.at2[1] + ease * (b[2] - P.at2[1])]; const [x, z] = P.still ? [0, 0] : P.at2, e = P.eye;
+      k.position.set(x + e[0], e[1], z + e[2]); k.up.set(0, 1, 0); k.lookAt(x + e[3], e[4], z + e[5]); k.updateMatrixWorld();
+    }
+    return done;
+  };
+  // What the lip's ribbon holds: for each slice its place along the wave, how much of it is seen, how far its tip lies ahead and how high its edge stands over the water under it.
+  P.measure = (points) => {
+    const c = mode.spillingCurl, live = mode.liveFoam, mesh = c?.mesh, rib = mesh?.ribbon, out = { t: +clock().toFixed(4), lip: [], drawn: mesh?.mesh.visible ? mesh.mesh.geometry.drawRange.count : 0 };
+    if (out.drawn) for (let v = 0; v < rib.vertexCount; v += points) {
+      const at = (k, j) => rib.positions[3 * (v + k) + j]; let seen = 0, up = -9;
+      for (let k = 0; k < points; k += 1) if (rib.lod[2 * (v + k)] > 0 && rib.alpha[v + k] > 0) { seen += rib.alpha[v + k]; if (rib.alpha[v + k] > 0.1) up = Math.max(up, at(k, 1)); }
+      if (seen > 0) out.lip.push([+at(2, 0).toFixed(2), +at(2, 2).toFixed(2), +seen.toFixed(3), +Math.hypot(at(8, 0) - at(2, 0), at(8, 2) - at(2, 2)).toFixed(3), +(up - c.water.contactHeightAt(at(2, 0), at(2, 2))).toFixed(3)]);
+    }
+    if (live) { const b = live.births; let sum = 0; for (let n = 0; n < 16 * b.fronts; n += 1) if (Number.isFinite(b.front[n])) sum += b.front[n] * (1 + n % 97); out.births = [b.fronts, +sum.toFixed(3)]; }
+    return out;
   };
   return true;
 };
@@ -87,6 +110,19 @@ try {
       await page.eval(`(() => { window.breaklinePhysical.camera.setView('front'); return true; })()`); await sleep(250);
     }
     await page.eval(`(() => { window.__pilot.next += 1; window.__pilot.stopped = null; return true; })()`);
+  }
+  if (job.film) {
+    const { to, every = 1, at, eye = at, clean = true } = job.film, last = job.after.at(-1), count = Math.round((to - last) * 60), rows = []; mkdirSync(`${job.out}-film`, { recursive: true });
+    if (clean) await page.eval(`(() => { const s = document.createElement('style'); s.textContent = '#app > :not(:has(canvas)):not(canvas), #ui, .bl-hud { visibility: hidden !important }'; document.head.append(s); return true; })()`);
+    await page.eval(`(() => { const P = window.__pilot; P.want = 0; P.got = 0; P.film = true; P.eye = ${JSON.stringify(eye ?? null)}; P.still = ${!!at}; if (P.eye) window.breaklinePhysical.camera.setView('free');
+      const live = window.breaklinePhysical.liveFoam; if (live) { const up = live.update.bind(live); live.update = (r, s, v) => { P.renderer = r; return up(r, s, v); }; } return true; })()`);
+    for (let n = 1; n <= count; n += 1) {
+      const row = await page.eval(`new Promise((ok) => { const P = window.__pilot; P.want += 1; let c = 0; const look = () => { if (P.got >= P.want && (c += 1) > 1) ok(JSON.stringify(P.measure(${job.points ?? 18}))); else requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
+      rows.push(JSON.parse(row));
+      if (n % 30 === 0) { const c = await page.eval(`(() => { const P = window.__pilot, l = window.breaklinePhysical.liveFoam; return P.renderer && l ? JSON.stringify(l.count(P.renderer)) : 'null'; })()`); rows.at(-1).pieces = JSON.parse(c); }
+      if (every && n % every === 0) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: job.film.quality ?? 90 }); writeFileSync(`${job.out}-film/${String(Math.round(n / every)).padStart(4, '0')}.jpg`, Buffer.from(data, 'base64')); }
+    }
+    writeFileSync(`${job.out}.film.json`, JSON.stringify({ job, rows }));
   }
   const log = await page.eval(`JSON.stringify({ pop: window.__pilot.pop, at: window.__pilot.at, stand: window.__pilot.stand, fell: window.__pilot.fell ?? null, first: window.__pilot.log[0], n: window.__pilot.log.length, graphics: document.documentElement.dataset.graphics ?? null, canvas: [...document.querySelectorAll('canvas')].map((c) => c.width + 'x' + c.height) })`);
   writeFileSync(`${job.out}.json`, JSON.stringify({ job, chose, log: JSON.parse(log), said }));

@@ -9,12 +9,16 @@ import numpy as np
 
 def series(frame, key): return np.array([np.nan if v is None else v for v in frame[key]], float)
 
+def whole(z, reach):
+    """False where the followed line jumps to another crest (more than 2.5 m between two neighbouring metres) within reach: that is no bend."""
+    jump = np.abs(np.diff(z, append=z[-1])) > 2.5; return np.convolve(jump, np.ones(2 * reach + 1), 'same') < .5
+
 def bend(z, half=15):
-    out = np.full(len(z), np.nan); out[half:-half] = z[half:-half] - (z[2 * half:] + z[:-2 * half]) / 2; return out
+    z = np.where(whole(z, half), z, np.nan); out = np.full(len(z), np.nan); out[half:-half] = z[half:-half] - (z[2 * half:] + z[:-2 * half]) / 2; return out
 
 def turn(z, reach=8):
     """Degrees between the line's way on the left (-x) and on the right of each place; + : the place sticks out toward the beach."""
-    out = np.full(len(z), np.nan); left = np.degrees(np.arctan((z[reach:-reach] - z[:-2 * reach]) / reach)); right = np.degrees(np.arctan((z[2 * reach:] - z[reach:-reach]) / reach))
+    z = np.where(whole(z, reach), z, np.nan); out = np.full(len(z), np.nan); left = np.degrees(np.arctan((z[reach:-reach] - z[:-2 * reach]) / reach)); right = np.degrees(np.arctan((z[2 * reach:] - z[reach:-reach]) / reach))
     out[reach:-reach] = left - right; return out
 
 def facts(look, wave, lo=-40, hi=118):

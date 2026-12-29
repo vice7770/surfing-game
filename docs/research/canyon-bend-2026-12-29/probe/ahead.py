@@ -7,7 +7,7 @@ from bends import series
 warnings.simplefilter('ignore')
 want = None if sys.argv[1] == '-' else sys.argv[1].split(','); rides = []; per = {}
 for path in sys.argv[2:]:
-    look = json.load(open(path + '.json')); rec = json.load(open(path.replace('look/', 'rec/') + '.json')); X0 = look['x0']; x = np.arange(look['w']) + X0
+    look = json.load(open(path + '.json')); rec = json.load(open(path.replace('look/', 'rec/').replace('one/', 'rec/') + '.json')); X0 = look['x0']; x = np.arange(look['w']) + X0
     for w in look['waves']:
         F = w['frames']; T = np.array([f['t'] for f in F])
         for q in rec['surfers']:
@@ -34,3 +34,5 @@ for t in sorted(per):
 for g, words in ((5, '5 deg'), (10, '10 deg'), (20, '20 deg'), ('s', 'a face over 40 deg')):
     v = [r[4][g] for r in rides if g in r[4]]; e = [q for q in v if q < 6]; print(f"  first {words}: {len(v)} of {len(rides)} rides, middle {np.median(v) if v else float('nan'):.1f} s, earliest {min(v) if v else float('nan'):.1f}; before 6 s {len(e)}")
 print('  up at the end of 6 s:', sum(r[3] > 6 for r in rides), ' length middle', round(float(np.median([r[3] for r in rides])), 1))
+if len(rides) and '-v' in __import__('os').environ.get('SAY', ''):
+    for r in sorted(rides): print('   ', r[0], 'wave', r[1], r[2], f"length {r[3]:.1f} s, last x {r[5]:.0f};", ', '.join(f"{'face over 40' if g == 's' else str(g) + ' deg'} at {t:.1f}" for g, t in r[4].items()))

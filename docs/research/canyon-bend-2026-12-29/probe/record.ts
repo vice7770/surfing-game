@@ -36,6 +36,10 @@ const runs = CanyonRun.prototype as Any;
 const PARTS: Record<string, () => void> = {
   // The reef's rise: the floor is the terrace alone, the same at every x; the line the white runs along stays where it is.
   noreef: () => { terrace.reefDepth = [99, 99]; },
+  // The reef's edge climbs half as steeply, so twice as long from the terrace to its top; the top's line, its depth and its width stay.
+  longedge: () => { terrace.reefFace = 0.07; },
+  // Its two ends fade into the terrace over 30 m along the shore, not 12.
+  longends: () => { terrace.reefFade = 30; },
   // The start patch's own low onset: the wave breaks there as soon and as late as anywhere.
   nostart: () => { terrace.startOnset = terrace.onset; },
   // Nothing breaks but the shore break: the wave's line without any white.
