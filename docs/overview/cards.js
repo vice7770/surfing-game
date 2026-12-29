@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T18:03:40+00:00',
+  updated: '2026-12-29T18:05:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -24,7 +24,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. The measure comes from 30 top turns in your videos: from the highest nose to 45 degrees down in 0.38 to 0.50 seconds for a top turn, 0.21 to 0.30 for a snap. Known so far: the way up the wave is as quick as in your videos when the hand is quick. The turn over the top is not possible in the game today, the balance ends the ride first.',
-      next: 'First answer: why the Snap button did not work for you. Then top turns played with the timing of your videos, and what stops each one. Then the improvement, with films of our surfer. Falls after the turn are shown, not hidden.',
+      next: 'Running now: surfers ride up the face first and turn only when the board points up the wave, in today’s game and with your new rule, with full and three-quarter stick, on the pad and on keys. First answer: why the Snap button did not work for you. Then what stops each top turn, then the improvement, with films of our surfer. Falls after the turn are shown, not hidden.',
       crew: [
         { does: 'Plays and measures top turns, then the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
-      next: 'First result on what follows the bottom turn, on one sea of Big waves. After a bottom turn with three quarters of the stick, the turn back, the Snap and the next bottom turn are about as good as in your game today. After one with the full stick they are weaker and more surfers fall, because the sharper turn takes speed. Next: the same with the keyboard and on a second sea. Then the film, today beside the rule, and you decide.',
+      next: 'Corrected on 29 December: the rides I had called turn back at the top were not at the top. The test surfers changed side at the foot of the wave, about 13 metres in front of the crest, before going up. So it is not known yet if the rule makes the turn at the top weaker. That is measured now together with the top turns, in today’s game and with the rule. Then the film, today beside the rule, and you decide.',
       crew: [
         { does: 'Builds your rule for turns, now the turn back at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
