@@ -45,7 +45,12 @@ function layout() {
     const r = key.getBoundingClientRect();
     return key.tabIndex !== -1 || !r.width || !key.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
   })) faults.add('button hidden, covered or in tab order');
+  const disc = player.querySelector('.bl-disc');
+  if (!disc?.offsetWidth || disc.getBoundingClientRect().right > keys[0].getBoundingClientRect().left) faults.add('missing record before controls');
+  else if (disc.getAnimations().some(a => a.playState === 'running')) faults.add('record turning');
   const title = player.querySelector('strong');
+  if (!window.breaklineSound.muted && innerWidth === 1440 && (!title.offsetWidth || !player.querySelector('small').offsetWidth)) faults.add('missing credit');
+  if (!window.breaklineSound.muted && innerWidth <= 844 && title.offsetWidth) faults.add('expected compact player');
   if (window.breaklineSound.muted && (!title.offsetWidth || title.textContent !== 'Sound off')) faults.add('missing Sound off');
   for (const word of player.querySelectorAll('strong, small')) {
     if (word.offsetWidth && parseFloat(getComputedStyle(word).fontSize) < 14) faults.add('small type');
@@ -92,7 +97,22 @@ async function run() {
   await page.send('Page.navigate', { url: server.origin + '?menuLook=magazine&sound' });
   await page.waitFor(`document.getElementById('app')?.dataset.screen === 'menu' && !document.getElementById('game-line')`, 40000);
   await page.press('ArrowDown');
-  await page.waitFor(`${title} && ${music}.output.audio.currentTime > .1`, 6000);
+  // The first song waits for the first ride to be ready: on a busy machine that takes a while.
+  await page.waitFor(`${title} && ${music}.output.audio.currentTime > .1`, 45000);
+  await check('menu credit and controls closer together than the next item', async () => {
+    await sleep(500);
+    const gaps = await page.eval(`(() => {
+      const row = document.querySelector('.bl-line');
+      const credit = row.querySelector('.bl-now') ?? row.querySelector('.bl-song > span');
+      const range = document.createRange();
+      range.selectNodeContents(credit);
+      const parts = [range, row.querySelector('.bl-disc'), ...row.querySelectorAll('.song-key'), row.querySelector('.bl-aside')]
+        .map(part => part.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      return parts.slice(1).map((part, i) => part.left - parts[i].right);
+    })()`);
+    const outside = gaps.pop();
+    expect(gaps.every(gap => gap >= -1 && gap < outside), `inside ${gaps}, outside ${outside}`);
+  });
   await check('menu buttons and mark when the line goes away', async () => {
     expect(await page.eval(`document.querySelectorAll('.bl-song [data-nav]').length === 3`), 'missing buttons');
     await page.click('.bl-song [aria-label="Stop music"]');
@@ -194,6 +214,18 @@ async function run() {
     await page.press('Enter');
     await page.waitFor(`${playing} && ${title} !== ${JSON.stringify(before)}`, 2500);
   });
+  for (const [width, height] of [[390, 844], [844, 390]]) await check(`pause record and targets at ${width}x${height}`, async () => {
+    await size(width, height);
+    await sleep(350);
+    expect(await page.eval(`(() => {
+      const player = document.querySelector('.bl-pause .music-player');
+      const buttons = [...player.querySelectorAll('button')];
+      return player.querySelector('.bl-disc')?.offsetWidth && buttons.length === 3 &&
+        buttons.every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44);
+    })()`), 'missing record or button below 44px');
+  });
+  await size(1440, 810);
+  await sleep(350);
   await check('switching off in Settings fades the music and removes both players', async () => {
     await page.click('.bl-pause [data-focus-key="settings"]');
     await screen('settings');

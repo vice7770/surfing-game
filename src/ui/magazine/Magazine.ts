@@ -241,7 +241,14 @@ export class Magazine {
     else if (caption?.getClientRects().length) {
       const root = el('span', { class: 'bl-now', attrs: { 'aria-hidden': 'true' } }, ...nameOf(song)), at = caption.getBoundingClientRect(), record = this.song.getBoundingClientRect();
       // As far as the record, where that stands in the same row; a longer name takes a second line.
-      if (record.width && record.top < at.bottom && record.bottom > at.top) root.style.maxWidth = `${Math.floor(this.song.firstElementChild!.getBoundingClientRect().left - at.left - 8)}px`;
+      if (record.width && record.top < at.bottom && record.bottom > at.top) {
+        // Anchor the credit to the record. Allow for the corners of its rotating box.
+        const disc = this.song.firstElementChild!, box = disc.getBoundingClientRect();
+        const edge = box.left + box.width / 2 - disc.clientWidth * Math.SQRT1_2;
+        root.style.width = `${Math.floor(edge - at.left - 2)}px`;
+        root.style.maxWidth = 'none';
+        root.style.textAlign = 'right';
+      }
       this.begun = undefined;
       this.named = { root, ends: setTimeout(() => this.unname(), NAME_MS) };
       caption.after(root);
