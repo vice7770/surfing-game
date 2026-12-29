@@ -1,4 +1,5 @@
 import { Color, Vector2, Vector3, type ShaderMaterial } from 'three';
+import { CHOP_SWINGS } from './glintEdge';
 import { onWaterMoodChange, WATER_MOOD, waterMood } from './waterMood';
 
 /**
@@ -89,14 +90,6 @@ const LACE = [
   ['vec3 laceSky = ', 'vec3 laceSky = hourFoam.y * '],
   ['laceLit -= waterSunRadiance * max( 0.0, dot( steepWall, waterSunDirection ) ) + getIBLIrradiance( normal );', 'laceLit -= hourFoam.x * waterSunRadiance * max( 0.0, dot( steepWall, waterSunDirection ) ) + hourFoam.y * getIBLIrradiance( normal );'],
 ] as const;
-/**
- * The wind chop's six waves are endless and straight (`waterChop.ts`), and the crests of three run out to sea, 20 to 40 degrees to the
- * right: away from the eye, so upright in the picture. A low sun's road ended on such a crest, in a line as of a ruler. With the hours
- * each crest swings to and fro over twice the wave's length, as far as takes its mean along the line to nothing (2.4, the Bessel
- * function's first root). The slopes stay as steep as they were.
- */
-const CHOP_PHASE = 'float phase = k * dot( wave.xy, p ) - sqrt( 9.81 * k ) * t + float( i ) * 1.7;';
-export const CHOP_SWING = ' + 2.4 * sin( 0.5 * k * dot( vec2( -wave.y, wave.x ), p ) + float( i ) * 2.3 )';
 /** What only some of the programs have: the steep wall's light over the calm slope's (`steepGlsl.ts`), fresh foam's glow against the sun, the old roller's foam (`rollerGlsl.ts`) and the limbs' sky. */
 const CALM_SKY = 'getIBLIrradiance( normalize( ( viewMatrix * vec4( steepLit, 0.0 ) ).xyz ) ) - getIBLIrradiance( normal )';
 const SOME = [
@@ -106,7 +99,8 @@ const SOME = [
   ['totalEmissiveRadiance += 0.18 * waterFresh', 'totalEmissiveRadiance += hourUnder.y * 0.18 * waterFresh'],
   ['waterRollerCover * waterBandAlbedo * waterSunRadiance', 'waterRollerCover * waterBandAlbedo * hourFoam.x * waterSunRadiance'],
   [`iblIrradiance = mix( iblIrradiance, ${WATER_MOOD.riderSky.toFixed(6)} * getIBLIrradiance(`, 'iblIrradiance = mix( iblIrradiance, hourUnder.x * getIBLIrradiance('],
-  [CHOP_PHASE, CHOP_PHASE.replace(';', `${CHOP_SWING};`)],
+  // The wind chop's crests swing, so the sun's road ends on no straight one (`glintEdge.ts`).
+  CHOP_SWINGS,
 ] as const;
 /** The water's pixel program in the big-wave light, after every other rewrite: its flat foam and the limbs seen through it under the hour's sun and sky. Without the hours the program as it is. */
 export function withHourFoam(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }, on = waterMood.hours): void {
