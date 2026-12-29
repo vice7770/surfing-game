@@ -26,7 +26,8 @@ export interface SettingsScreenOptions {
 export function settingsWorks(options: SettingsScreenOptions, status: HTMLElement, render: () => void): {
   apply(id: string, value: string | number | boolean): void;
   cancelCapture(): void;
-  captureBinding(button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>): void;
+  /** `restore` puts back what stood on the button, where that is more than a name. */
+  captureBinding(button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>, restore?: () => void): void;
   press(id: string): void;
 } {
   const apply = (id: string, value: string | number | boolean) => {
@@ -41,7 +42,7 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
   };
 
   let cancelCapture: (() => void) | undefined;
-  const captureBinding = (button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>) => {
+  const captureBinding = (button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>, restore = () => { button.textContent = row.value; }) => {
     cancelCapture?.();
     options.onCapture(true);
     button.textContent = t(row.device === 'keyboard' ? 'settings.pressKey' : 'settings.pressButton');
@@ -52,7 +53,7 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
       cancelCapture = undefined;
       cancelAnimationFrame(frame);
       window.removeEventListener('keydown', onKey, { capture: true });
-      button.textContent = row.value;
+      restore();
       button.classList.remove('is-capturing');
       options.onCapture(false, consumedButton);
       if (value !== undefined) apply(row.id, value);
