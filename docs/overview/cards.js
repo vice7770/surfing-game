@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:18:13+00:00',
+  updated: '2026-12-29T15:37:12+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,10 +44,11 @@ window.LINEUP = {
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The bend at the edge of the reef is real: a piece of the wave runs 3 to 6 metres ahead and stands up. On Medium and Big it comes about 10 seconds after the catch. You saw it after 2 seconds on Medium or Big, so the first thing now is to find that very moment.',
+      now: 'Two things bend on Medium and Big. About 3 seconds after standing up the drawn lip bulges up beside the white water; you can see it but not feel it. About 8 to 12 seconds after, at the reef, the wave itself bends and gets steep. Which part of the reef or the steep wall causes that is being tested.',
       next: 'Started 29 December, 14:09 UTC. First come pictures from above, half a second apart. The wave in your game changes only after your yes.',
+      need: 'Which bend did you mean: A, the bulge beside the white water about 3 seconds after standing up, or B, the wave itself at the reef about 10 seconds after? The picture is in the chat. I would repair both; your answer decides which comes first.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
