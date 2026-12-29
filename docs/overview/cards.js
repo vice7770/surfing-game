@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T02:19:20+00:00',
+  updated: '2026-12-29T10:37:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -56,6 +56,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'school-lessons', area: 'Movement', state: 'now', agents: 0, title: 'Two Surf School lessons that could never be passed',
+      what: 'In “Bottom turn” and “Top turn” the game did not count the ride, so it never saw a turn and the lesson never ended. Your other computer found it and made the repair.',
+      now: 'You said “Yes, put it in” on 29 December. Checked by the coordinator: in the real menus both lessons are passed now, each at the first try with the right timing. The full tests are running; then it goes into your game and the main version.',
+      next: 'The surfer still falls after two to four seconds in the seven lessons that begin standing on the wave. Your other computer looks for a better start.' },
     { id: 'surf-films', area: 'Style', state: 'done', agents: 0, title: 'Videos of surfing on the main screen',
       what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
       now: 'In your game and in the main version since 29 December, 02:18 UTC. Six films, each beginning in the middle of a turn: the Canyon in big waves and the tube of the Wave Pool, at dawn, midday and sunset. All are real rides of the game, at half speed. All 6,699 tests pass.',
