@@ -29,6 +29,10 @@ They agree within 10 degrees on the head’s line in 8 of 9 turns (39 at the top
 
 **From the lowest body to the longest legs**, where it could be seen: 0.4 to 0.8 s (35, 36, 39, 52, 17), about 1.5 s in clip 56, 2 s of slow-motion film in 53.
 
+## Our surfer, measured the same way (`claude/turn-look`, the same day)
+
+On the drawn bones, 12 waves, 288 rides on the bench, low turn on the toes: feet to hips 18 to 33, feet to head 33 to 49, upper body 59 to 74. So the drawn body has the shape of the videos already. What differs is the legs (our knees 58 to 86 degrees, the videos’ about 110 to 155) and the depth of the lean in the hardest turns. The whole table: `docs/research/new-rider/human-movement/TURN-LOOK.md` on that branch.
+
 ## What this can’t say
 
 - The lean of a camera view that isn’t quite along the board reads too small, by up to about 5 degrees at 30 degrees off.

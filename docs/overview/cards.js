@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T14:41:26+00:00',
+  updated: '2026-12-29T14:57:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,14 +36,13 @@ window.LINEUP = {
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'First results, on level water: straightening the legs in the turn raises its force a lot for about half a second, as you said. Today the game then takes the lean away. At 25 km/h the body can hold about 47 degrees, today it stops at 38. In the videos the upper body lies 42 to 66 degrees over, the hips stay nearly over the feet.',
+      now: 'On level water our surfer’s body can hold a turn twice as hard as today’s and come up again: lay the body down with short legs, then push the legs out before the lean is deepest, as you described. The drawn body already has the shape of the videos; the legs should be longer in the turn and the lean deeper.',
       next: 'Started 29 December, 14:08 UTC, first of all. First comes a table: the same turn standing, in Crouch and in Compress at three speeds. Then the rule is built as a switch that is off at first. You get a film before it goes into your game.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Lays the upper body into the turn as in the videos, drawn body only', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
