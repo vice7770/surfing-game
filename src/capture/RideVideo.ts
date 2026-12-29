@@ -2,6 +2,8 @@ import type { Credit, Film } from './rideFilm';
 
 /** A film ends by itself after this long, s: the browser keeps all of it until then. */
 export const LONGEST = 600;
+/** Pictures a second in the film, as most clips have: a game that draws 60 is read half as often and keeps its pace. */
+const PICTURES = 30;
 /** Each song's name stands in the film this long, s. */
 const NAMED = 5;
 
@@ -46,6 +48,8 @@ export class RideVideo {
   private since?: number;
   private waiting = false;
   private said = 0;
+  /** The next picture is due at this second of the film. */
+  private due = 0;
   private song?: Credit;
   private namedUntil = 0;
 
@@ -74,7 +78,7 @@ export class RideVideo {
     this.began = new Date();
     this.place = this.parts.place();
     this.since = this.parts.now();
-    this.before = this.said = this.namedUntil = 0;
+    this.before = this.said = this.due = this.namedUntil = 0;
     this.song = undefined;
     if (this.waiting) this.rest();
     window.addEventListener('beforeunload', hold);
@@ -106,7 +110,11 @@ export class RideVideo {
       this.song = song;
       this.namedUntil = seconds + NAMED;
     }
-    this.film.picture(seconds < this.namedUntil ? this.song : undefined);
+    // A little early is on time: the game's own pictures never come quite evenly.
+    if (seconds >= this.due - .004) {
+      this.due = Math.max(this.due + 1 / PICTURES, seconds);
+      this.film.picture(seconds < this.namedUntil ? this.song : undefined);
+    }
     if (seconds >= this.longest) this.stop('full');
     else if (Math.floor(seconds) !== this.said) {
       this.said = Math.floor(seconds);

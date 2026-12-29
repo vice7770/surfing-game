@@ -125,6 +125,12 @@ export function startFilm(game: Game, size: Size, sound: Tap | undefined, broke:
   }
 }
 
+/**
+ * The encoder is a few pictures behind, and more while it starts beside a busy graphics card. What it has not given out when the recorder stops is lost (Chrome throws it
+ * away), and nothing tells when it has caught up. So the recorder waits before it stops: this long, and a film's first seconds at least, ms.
+ */
+const BEHIND = 400, START = 3000;
+
 function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release: () => void, broke: () => void): Film {
   const recorder = new MediaRecorder(shutter.stream, { mimeType: videoType(), videoBitsPerSecond: filmBits(size), audioBitsPerSecond: 160e3 }), parts: Blob[] = [];
   let ending: Promise<Blob> | undefined, credited: Credit | undefined, note: Note | undefined;
@@ -138,6 +144,7 @@ function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release
   });
   // A piece every second: what has been written so far is safe if the browser gives up.
   recorder.start(1000);
+  const began = performance.now();
   return {
     picture(credit) {
       if (recorder.state !== 'recording') return;
@@ -149,7 +156,9 @@ function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release
       else if (!on && recorder.state === 'paused') recorder.resume();
     },
     end() {
-      return ending ??= shutter.rest().then(() => {
+      return ending ??= shutter.rest().then(async () => {
+        if (recorder.state === 'recording') recorder.pause();
+        await new Promise((done) => setTimeout(done, Math.max(BEHIND, START - (performance.now() - began))));
         if (recorder.state !== 'inactive') recorder.stop();
         return ended;
       });

@@ -1,6 +1,6 @@
 // The recording of a ride, on a built game in a hidden browser: the switch, the button, the key, and above all the files. They land in a folder of the check's own, and are played.
 //   node scripts/browser/record-check.mjs <dist> [--only=<off|film|again|card|plain|none|beach>, several with | between] [--films=<folder that keeps the files>] [--port=9645]
-// `film` rides for 14 s; the whole check takes about three minutes on the M1.
+// The whole check takes about four minutes on the M1.
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,13 +41,13 @@ const LOOK = `window.look = async (film, moments, marks = []) => {
   // How far two pictures lie apart, 0 to 255: all of it, and the lower left corner, where a song's name stands.
   const apart = (a, b, inside = () => true) => { let sum = 0, n = 0; for (let i = 0; i < a.length; i += 1) if (i % 4 < 3 && inside((i >> 2) % 320, Math.floor(i / 1280))) { sum += Math.abs(a[i] - b[i]); n += 1; } return sum / n; };
   const seen = []; for (const { time, dots: own } of moments) {
-    let best = { apart: 999 }; for (let t = Math.max(0, time - .25); t <= time + .25; t += 1 / 60) { const now = await at(t), far = apart(now, own, (x, y) => !(x < 130 && y > 145)); if (far < best.apart) best = { apart: far, off: t - time, corner: apart(now, own, (x, y) => x > 10 && x < 16 && y > 160 && y < 170) }; }
+    let best = { apart: 999 }; for (let t = Math.max(0, time - .25); t <= time + .25; t += 1 / 60) { const now = await at(t), far = apart(now, own, (x, y) => !(x < 130 && y > 145)); if (far < best.apart) best = { apart: far, off: t - time, shift: [0, 1, 2].map((c) => mean([...now].filter((_, i) => i % 4 === c)) - mean([...own].filter((_, i) => i % 4 === c))), corner: apart(now, own, (x, y) => x > 10 && x < 16 && y > 160 && y < 170) }; }
     seen.push(best);
   }
   const first = await at(0), light = mean([...first].filter((_, i) => i % 4 < 3)); video.currentTime = 0; await happens('seeked');
   let shown = 0; const each = () => { shown += 1; video.requestVideoFrameCallback(each); }; video.requestVideoFrameCallback(each);
   const end = happens('ended'); await video.play(); await end; const last = dots(), row = (x) => mean([...Array(180).keys()].map((y) => last[(y * 320 + x) * 4] + last[(y * 320 + x) * 4 + 1] + last[(y * 320 + x) * 4 + 2]));
-  let loud = 0, sound = []; try { sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); loud = Math.sqrt(sound.reduce((sum, v) => sum + v * v, 0) / sound.length); } catch { /* None. */ }
+  let loud = 0, sound = []; try { sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); const end = sound.slice(-48000); loud = Math.sqrt(end.reduce((sum, v) => sum + v * v, 0) / end.length); } catch { /* None. */ }
   // Where the white pictures and the clicks of mark() stand in the file, s.
   const met = []; for (const time of marks) {
     let picture, click; for (let t = Math.max(0, time - .3); t < time + .3 && picture === undefined; t += 1 / 120) if (mean([...await at(t)].filter((_, i) => i % 4 < 3)) > 245) picture = t;
@@ -75,18 +75,20 @@ const screen = (id) => page.waitFor(`document.getElementById('app').dataset.scre
 const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
 const KEY = '.ride-row .ride-record', running = () => page.eval(`document.querySelector('${KEY}')?.dataset.running === 'true'`), ridden = (s) => page.waitFor(`breaklineVideo.video.seconds >= ${s}`, 90000);
 /** A game opened anew. `before`: a script that takes something away from the browser. */
-const open = async (record, { before, query = '' } = {}) => {
+const open = async (record, { before, time = 'midday' } = {}) => {
   for (const one of scripts.splice(0)) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: one });
   for (const source of [WATCH, before]) if (source) scripts.push((await page.send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
   await size(1440, 810); await page.send('Page.navigate', { url: `${origin}build.json` }); await sleep(300);
-  await page.eval(`localStorage.setItem('breakline.settings.v1', JSON.stringify({ graphics: { preset: 'medium' }, gameplay: { recordRides: ${record} } })); 0`);
-  await page.send('Page.navigate', { url: `${origin}?menuLook=magazine&sound${query}` });
+  await page.eval(`localStorage.setItem('breakline.settings.v1', JSON.stringify({ graphics: { preset: 'medium' }, gameplay: { recordRides: ${record} } })); localStorage.setItem('breakline.surf.v1', JSON.stringify({ spot: 'canyon', conditions: { time: '${time}' } })); 0`);
+  await page.send('Page.navigate', { url: `${origin}?menuLook=magazine&sound` });
   await page.waitFor(`document.getElementById('app')?.dataset.screen === 'menu' && !document.getElementById('game-line')`, 60000); await page.eval(LOOK);
 };
 const ride = async (beach = false) => {
   await page.click('[data-tile="surf"]'); await sleep(300);
   await page.click(beach ? '.bl-foot .bl-small' : '.bl-foot .bl-word', beach ? 'Walk' : ''); await screen(beach ? 'beach' : 'ride'); await sleep(500);
 };
+/** No colour of the film may lie visibly beside the game's own, in the light of any hour. */
+const colours = ({ apart, shift }) => { expect(apart < 5 && shift.every((c) => Math.abs(c) < 3), `the film lies ${apart} from the game's picture, red, green and blue by ${shift}`); return `${apart.toFixed(1)} of 255 from the game's own picture, red, green and blue by ${shift.map((c) => c.toFixed(1)).join(', ')}`; };
 /** The next film's file, once it has come. */
 const saved = async (n) => {
   await page.waitFor(`films.length >= ${n}`, 15000); const bytes = await page.eval(`films[${n - 1}].size`);
@@ -113,12 +115,12 @@ const parts = {
   async film() {
     await open(true); await page.press('ArrowDown');
     await page.waitFor(`breaklineSound.music.nowPlaying && breaklineSound.music.output.audio.currentTime > .1`, 45000);
-    await ride(); if (!await page.eval('breaklineSound.muted')) await page.press('KeyM');
+    await ride();
     // What lies over the game must not be in the film.
-    await page.eval(`{ const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;background:#f0f;opacity:.6;pointer-events:none;z-index:999'; document.body.append(cover); keep([1, 6]); mark([1.5, 7.2]); } 0`);
+    await page.eval(`{ const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;background:#f0f;opacity:.6;pointer-events:none;z-index:999'; document.body.append(cover); keep([1, 5.6]); mark([1.5, 7.2]); } 0`);
     await check('V begins: the button shows it, and the time', async () => {
       await page.press('KeyV'); expect(await running(), 'the button does not show it'); await ridden(2);
-      expect(/^0:0[2-4]$/.test(await page.eval(`document.querySelector('${KEY}').textContent`)), await page.eval(`document.querySelector('${KEY}').textContent`));
+      expect(/^0:0[1-4]$/.test(await page.eval(`document.querySelector('${KEY}').textContent`)), await page.eval(`document.querySelector('${KEY}').textContent`));
       expect(await page.eval(`!dispatchEvent(new Event('beforeunload', { cancelable: true }))`), 'the page closes without asking');
     });
     await check('it waits with the pause, and goes on', async () => {
@@ -127,18 +129,19 @@ const parts = {
     });
     let name, length, met = [];
     await check('V ends it: a file named by place and time, and a line that says so', async () => {
-      await ridden(8); length = await page.eval('breaklineVideo.video.seconds'); await page.press('KeyV'); name = await saved(1);
+      // The song's name has gone; from here on the game is muted, and the film has its sound all the same.
+      await ridden(6.2); await page.press('KeyM'); expect(await page.eval('breaklineSound.muted'), 'not muted'); await ridden(9); length = await page.eval('breaklineVideo.video.seconds'); await page.press('KeyV'); name = await saved(1);
       expect(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.(mp4|webm)$/.test(name), name); expect(!await running(), 'the button still shows it');
       expect(await page.eval(`document.querySelector('.video-note')?.offsetWidth > 0`), 'no line'); await page.waitFor(`!document.querySelector('.video-note')`, 8000);
       expect(await page.eval(`dispatchEvent(new Event('beforeunload', { cancelable: true })) && made.buffers === 0`), 'something is left'); return name;
     });
     await check('it plays: the game’s own pictures without what lies over them, the right length, with sound though the game is muted', async () => {
-      const film = await page.eval(`(async () => { const { title } = breaklineSound.music.nowPlaying ?? {}; return { title, ...await look(films[0], moments, marks) }; })()`), [early, late] = film.seen; met = film.met;
+      const film = await page.eval(`look(films[0], moments, marks)`), [early, late] = film.seen; met = film.met;
       expect(film.width === 1440 && film.height === 810 && film.light > 20, `${film.width}x${film.height}, light ${film.light}`);
-      expect(Math.abs(film.seconds - length) < .6, `${film.seconds} s of ${length} s ridden`); expect(film.shown / film.seconds > 15, `${film.shown} pictures in ${film.seconds} s`);
-      expect(early.apart < 5 && late.apart < 5, `${early.apart} and ${late.apart} from the game's picture`); expect(film.loud > 1e-4, `silent, ${film.loud}`);
-      expect(!film.title || (early.corner > 40 && late.corner < 12), `the song's name: ${early.corner} from the game's picture early, ${late.corner} late`);
-      return `${about(film)}, ${early.apart.toFixed(1)} and ${late.apart.toFixed(1)} of 255 from the game's own picture, song ${film.title ? 'named' : 'none'}, loudness ${film.loud.toFixed(3)}`;
+      expect(Math.abs(film.seconds - length) < .6, `${film.seconds} s of ${length} s ridden`); expect(film.shown / film.seconds > 15 && film.shown / film.seconds < 32, `${film.shown} pictures in ${film.seconds} s`);
+      colours(early); expect(film.loud > 1e-4, `silent, ${film.loud}`);
+      expect(early.corner > 40 && late.corner < 12, `the song's name: its corner is ${early.corner} from the game's picture early, ${late.corner} late`);
+      return `${about(film)}, ${colours(late)}, song named, loudness when muted ${film.loud.toFixed(3)}`;
     });
     await check('sound and picture run together, near the start and near the end', async () => {
       const late = met.map(({ picture, click }) => Math.round((picture - click) * 1000)); expect(late.length === 2 && late.every((ms) => Math.abs(ms) < 60), `the picture comes ${late.join(' and ')} ms after its sound: ${JSON.stringify(met)}`); return `the picture ${late.join(' and ')} ms after its sound`;
@@ -162,17 +165,17 @@ const parts = {
     });
   },
   async card() {
-    await open(true); await ride();
-    await check('a lost graphics card: what there is is saved', async () => {
-      await page.press('KeyV'); await ridden(3); await page.eval(`document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); 0`); await saved(1);
-      const film = await page.eval('look(films[0], [])'); expect(film.seconds > 1.5, about(film)); return about(film);
+    await open(true, { time: 'sunset' }); await ride();
+    await check('at sunset, and with the graphics card lost: what there is is saved, in the right colours', async () => {
+      await page.eval('keep([1.5]); 0'); await page.press('KeyV'); await ridden(3); await page.eval(`document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); 0`); await saved(1);
+      const film = await page.eval('look(films[0], moments)'); expect(film.seconds > 1.5, about(film)); return `${about(film)}, ${colours(film.seen[0])}`;
     });
   },
   async plain() {
     await open(true, { before: 'delete window.MediaStreamTrackGenerator' }); await ride();
     await check('a browser without the sparing way records the plain way', async () => {
       await page.eval('keep([1]); 0'); await page.press('KeyV'); await ridden(3); await page.press('KeyV'); await saved(1);
-      const film = await page.eval('look(films[0], moments)'); expect(await page.eval('made.buffers === 0') && film.width === 1440 && film.seconds > 2 && film.seen[0].apart < 5, `${about(film)}, ${film.seen[0].apart} from the game's picture`); return about(film);
+      const film = await page.eval('look(films[0], moments)'); expect(await page.eval('made.buffers === 0') && film.width === 1440 && film.seconds > 2, about(film)); return `${about(film)}, ${colours(film.seen[0])}`;
     });
   },
   async none() {
@@ -187,7 +190,7 @@ const parts = {
     await open(true); await ride(true);
     await check('the walk on the beach is recorded too', async () => {
       expect(await page.eval(`document.querySelector('${KEY}')?.offsetWidth >= 44`), 'no button'); await page.eval('keep([1]); 0'); await page.press('KeyV'); await ridden(3); await page.press('KeyV'); await saved(1);
-      const film = await page.eval('look(films[0], moments)'); expect(film.seconds > 2 && film.seen[0].apart < 5, `${about(film)}, ${film.seen[0].apart} from the game's picture`); return about(film);
+      const film = await page.eval('look(films[0], moments)'); expect(film.seconds > 2, about(film)); return `${about(film)}, ${colours(film.seen[0])}`;
     });
   },
 };

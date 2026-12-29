@@ -18,8 +18,8 @@ function ride({ size = 9, begins = true } = {}) {
     begin: (gaveUp) => { if (!begins) throw new Error('no recorder'); broke = gaveUp; did.push('begins'); return film; },
     song: () => now.song, place: () => 'Canyon', save: (_, name) => saved.push(name), changed: () => {}, tell: (ending) => told.push(ending), now: () => ms,
   });
-  /** So many seconds of the ride, four pictures in each. */
-  const surf = (seconds: number) => { for (let i = 0; i < seconds * 4; i += 1) { ms += 250; video.picture(); } };
+  /** So many seconds of the ride, four pictures in each unless said otherwise. */
+  const surf = (seconds: number, pictures = 4) => { for (let i = 0; i < Math.round(seconds * pictures); i += 1) { ms += 1000 / pictures; video.picture(); } };
   return { video, did, credits, saved, told, now, surf, later: (seconds: number) => { ms += seconds * 1000; }, broke: () => broke() };
 }
 const settled = () => new Promise((done) => setTimeout(done));
@@ -66,6 +66,15 @@ describe('the recording of a ride', () => {
     video.wait(true);
     surf(1);
     expect(credits).toHaveLength(4);
+  });
+
+  it('takes thirty pictures a second, however many the game draws, and all of a slower game', () => {
+    for (const [drawn, filmed] of [[60, 30], [120, 30], [40, 30], [30, 30], [29.9, 29.9], [20, 20]]) {
+      const { video, credits, surf } = ride();
+      video.toggle();
+      surf(10, drawn);
+      expect(Math.abs(credits.length / 10 - filmed), `${drawn} drawn, ${credits.length / 10} filmed`).toBeLessThanOrEqual(.2);
+    }
   });
 
   it('can be recorded a second time in the same ride, from nought', async () => {

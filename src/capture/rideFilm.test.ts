@@ -1,7 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { filmBits, filmSize, fitted, startFilm, type Game, type Tap } from './rideFilm';
 import { videoType, VIDEO_TYPES } from './videoType';
 
+/** The waits at a film's end are short here. */
+beforeEach(() => {
+  const own = setTimeout;
+  vi.stubGlobal('setTimeout', (done: () => void, ms = 0) => own(done, Math.min(ms, 10)));
+});
 afterEach(() => vi.unstubAllGlobals());
 
 /** A browser that records, and what its parts were told. `card`: it takes the pictures out of the game's own graphics context, as Chrome does. */
@@ -115,7 +120,8 @@ describe('out of the game’s own graphics context', () => {
     card.slow = false;
     await file;
     expect(frames).toMatchObject([1, 2].map(() => ({ format: 'NV12', codedWidth: 1440, codedHeight: 810, length: 1440 * 810 * 1.5 })));
-    expect(did).toEqual(['stop', 'track off', 'sound off']);
+    // It stands still while the encoder gives out what it still has, and only then stops.
+    expect(did).toEqual(['pause', 'stop', 'track off', 'sound off']);
   });
 
   it('makes nothing before it starts and gives everything back, after a changed size too', async () => {
@@ -186,7 +192,7 @@ describe('the plain way', () => {
     film.picture();
     film.wait(false);
     const file = await film.end();
-    expect([did, file.size, file.type]).toEqual([['pause', 'resume', 'stop', 'track off', 'sound off'], 3, 'video/mp4']);
+    expect([did, file.size, file.type]).toEqual([['pause', 'resume', 'pause', 'stop', 'track off', 'sound off'], 3, 'video/mp4']);
     expect(broke).not.toHaveBeenCalled();
   });
 
