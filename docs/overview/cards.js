@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:33:14+00:00',
+  updated: '2026-12-29T16:41:36+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,8 +38,8 @@ window.LINEUP = {
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule rides on test waves: three quarters of the stick turns 15 to 27 % harder than today’s full stick, with nearly the same falls. New: why fast turns throw the surfer. On level water the body drops into the lean so fast that board and surfer bounce, and the bounce throws them. A soft end of the lean takes 18 falls of 28 down to 0 at 38 km/h, and the turn pulls harder.',
-      next: 'The soft end is ridden on two Big seas now; there the bounce is one cause of several. Beside it: how a held key on the keyboard should act, and whether the balance bar may also show how much you ask for. Then the other seas, a film with falls and turning counted, and one question to you.',
+      now: 'Your rule with a soft end of the lean works on the first Big sea: on the same four waves at 37 km/h full stick turns 28 % harder than today, and 33 of 36 surfers are still up two seconds later (today 34). After five seconds it is 13 of 36 against 18: a harder turn leaves less speed. Three quarters of the stick turns like today’s full turn and is safer.',
+      next: 'All six test seas are ridden with this version now, Medium and Big. Then a film, your game today beside the rule, with falls and turning counted. Beside it: how a held key on the keyboard should act.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
