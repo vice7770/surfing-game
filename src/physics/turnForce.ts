@@ -103,6 +103,10 @@ export class TurnForce {
   private over = Infinity;
   /** Under way, or over for less than COMING_UP: then the balance is told what is known here. A ride without the stick never is. */
   get rides(): boolean { return this.on || this.over < COMING_UP; }
+  /** The side of the first turn since the stand, 0 before it: the low turn. */
+  private first = 0;
+  /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back at the top and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
+  back = false;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
   pull = 0;
@@ -134,15 +138,17 @@ export class TurnForce {
 
   /** Whether a turn is on, with the stick at `stick` and the lean asked at `asked`, rad. Without one nothing here has a say. */
   turns(stick: number, asked: number): boolean {
-    if (Math.abs(stick) > STICK_OUT) this.on = true;
+    if (Math.abs(stick) > STICK_OUT) { this.on = true; if (this.first === 0) this.first = Math.sign(stick); }
     else if (Math.abs(asked) < TURN_OVER) this.on = false;
     this.most = undefined;
     if (!this.on) { this.asks = 0; this.pull = 0; }
     return this.on;
   }
 
-  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, how far the body's middle is from the feet, m, and the lean asked so far. Undefined: today's. */
-  lean(stick: number, speed: number, length: number, asked = 0): number | undefined {
+  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, how far the body's middle is from the feet, m, the lean asked so far, and the one `today`'s game asks. Undefined: today's. */
+  lean(stick: number, speed: number, length: number, asked = 0, today = 0): number | undefined {
+    if (!this.rides) this.back = false;
+    if (Math.abs(stick) > STICK_OUT && this.first !== 0 && Math.sign(stick) !== this.first) this.back = true;
     if (!this.turns(stick, asked)) return undefined;
     const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast);
     // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
@@ -151,7 +157,8 @@ export class TurnForce {
     this.pull = this.asks * holdable(v, tilt);
     const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then);
     this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
-    return side * Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+    const lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+    return this.back ? side * Math.max(lean, side * today) : side * lean;
   }
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */

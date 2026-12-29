@@ -174,10 +174,11 @@ Two more falls showed only once the stick went back (level water, step by step):
 1. **The ask.** The stick asks for a pull: 1.2 × stick^1.2 of the pull that can be held at the speed the board has through the water (1.02 to 1.1 g from 6 to 9 m/s, 0.86 at 10.5, 0.8 at 12, `stability/turn-ceiling`), less where the water is tilted up on the inside, more where it falls away. So half a stick asks for 0.52 of what holds, three quarters for 0.85, the full stick for 1.2: more than can be held, at every speed.
 2. **The lean** is the one that pull needs in a steady turn: the body goes round inside the board's circle, and the feet press 22 to 132 mm inside, which costs the short body more. One rule for every stance.
 3. **Ahead of the ride.** It is asked for the speed and the water 0.35 s ahead, only ever slower and steeper. So the lean comes up by itself while the board slows.
-4. **No deeper than the surfer comes up from.** The deepest lean a board brings up again is that of a circle of 4.5 m, one curve for all stances (`turn-ceiling`): 48 degrees at 7 m/s, 39 at 6, 29 at 5. The lean asked stays a quarter under it over the first three quarters of the stick and goes to it at the end, at the speed the board will have in half a second.
+4. **No deeper than the surfer comes up from.** The deepest lean a board brings up again is that of a circle of 4.5 m, one curve for all stances (`turn-ceiling`): 48 degrees at 7 m/s, 39 at 6, 29 at 5. The lean asked stays a quarter under it over the first three quarters of the stick and goes to it at the end, at the speed the board will have in half a second, and never past 54 degrees. On a very fast board a deeper lean pulls no harder, because the feet stand at the edge of the sole already: over those three quarters the lean asked comes down from 50 degrees at 10.5 m/s to 35 at 12.
+   **A soft end of the way in.** From 8.5 m/s on, whole from 9.5, the lean asked goes no faster than what is left of its way in 0.3 s (`soft`, one number), and at least 8 degrees a second. A body that falls into the lean at 80 to 100 degrees a second takes load off the board; stopped, it puts load on, the board is thrown up and drops away under the feet, and 0.35 s later the feet lose it (`turn-ceiling`; section 5 has the same swing from our rides).
 5. **The plan of the balance** stops at 48 degrees of rail and near the edge of the capture point, and goes on from the ride's own place when the water brings the surfer up faster than planned (the two falls of section 2).
 6. **The legs.** A stance let go while the stick is out is one push: 0.3 m in 0.9 s, three quarters of it in the first half.
-7. **The bar** in a turn: the further of the lean by that curve (red from 0.8 of it, empty at it) and what the stick asks by what can be held (red from 1, that is from 0.86 of the stick's way, once it has asked for it for 0.1 s). Only the bar reads it.
+7. **The bar** in a turn, and for 1.5 s after it while the surfer comes up: the further of the lean by that curve (red from 0.8 of it, empty at it) and what the stick asks by what can be held (red from 1, that is from 0.86 of the stick's way, once it has asked for it for 0.1 s). Only the bar and the drawn arms (`flowReact`, drawing only) read it.
 8. **A held key** (`Controls.ts`, with the switch alone) asks for three quarters of the stick, and from 0.7 to 1.3 s of holding for the full turn. Pad and touch stay as they are.
 
 ### The two scales of the stick, on paper
@@ -230,4 +231,98 @@ How long before a fall the bar turns red for good, and how often it is red in ri
 - **On Big the feet lose the board at the edge of the sole**, 0.35 to 0.45 s after a peak of the load, as the board comes up out of the water again and the load falls from 1.5 to 0.5 body weights. Every sign of the body swings with that: it turns red, comes back, and then the surfer falls. The feet's press times the load is no better (20 of 34 falls, and 55 of 182 other rides red).
 - **The stick is the only sign that speaks in time there**, which is also what the owner's rule says: the turn asked for is more than can be held. Its raw value, once it has asked for more than can be held for 0.1 s, warns before more falls than the lean asked after its easing, at the same false reds; and a flick of the stick doesn't show.
 - `ASK_RED = 0` in `turnForce.ts` takes the stick out of the bar again.
+
+**With the version as built** (section 6 has the counts): at full stick 49 of 50 falls on Medium and 21 of 29 on Big are warned by 0.3 s or more, but there every ride is red, those that go on too: the red says "you ask for more than can be held", not "you fall now". Below that the bar is quieter than today's: at three quarters on Big 11 of 115 rides that go on show red, today 49 of 102.
+
+**A gap that stays: at three quarters on Big 9 of 11 falls come without a warning.** Six times the board drops under the surfer: its load stays under one body weight nearly all the way while its speed grows, and the feet stand at the edge of the sole at 23 to 32 degrees of lean (Big 1 wave 3, Big 3 wave 6). Today's game has four of them too. Two are a slow board whose wave has gone (Big 1 wave 5), where the surfer falls without a stick as well. One is the bounce on a very fast board (Big 1 wave 1, 11 to 12 m/s). None of them shows 0.3 s before in the lean or in the stick.
+
+**Checked: which speed the curve reads.** `turn-ceiling` found it with the speed of board and body together, the game reads the board's, which is 0.4 m/s more on Big and 0.7 on Medium in a deep lean. Both tell falls from the rest equally well (Medium 0.970 and 0.970, 1 = wholly; Big 0.568 and 0.568: there the curve decides hardly anything). So the board's stays. **And the ripple of the speed**, 0.14 m/s each way on Medium and 0.17 on Big in a held turn: it makes the lean asked go up again by more than 1.5 degrees in 5 to 16 % of the turns, the lean itself in 0 to 9 %, where today's does in 2 to 20 %. No filter.
+
+## 6. The six seas: today beside the new version
+
+Medium 1 to 3 (12 waves), Big 1 to 3 (14 waves), the first low turn, the same surfer copied at the pop-up and the same water for both. The stick goes out 0.7, 1.7 or 2.6 s after the stand, in 0.1 s, and comes back when the nose has gone 45 degrees round, or after 1.5 s; standing, Crouch (L2 from the stand) and Compress (R2 from 0.2 s). Speed over the ground as the stick goes out. *pull*: nose rate times speed over the ground, the best 0.3 s; *best s*: the best 0.96 s, as long as the turns the sensors average. The middle of a wave's rides first, then of the waves. Seas 1 were not looked at while the version was built; 2 and 3 were (section 9).
+
+| Sea | stick | | waves / rides | km/h | pull, g | best s | lean | round 1 s | up 2 s | up 5 s | least bar | falls within 2.5 s | the same without a stick | warned 0.3 s | others red |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Medium | 0.25 | today | 12 / 105 | 29 | 0.29 | 0.19 | 11 | 9 | 90 % | 23 % | 0.52 | 15 | - | 0 of 15 | 5 of 90 |
+| Medium | 0.25 | **new** | 12 / 105 | 29 | 0.36 | 0.22 | 14 | 11 | 91 % | 24 % | 0.55 | 12 | - | 9 of 12 | 5 of 93 |
+| Medium | 0.5 | today | 12 / 105 | 29 | 0.60 | 0.41 | 23 | 17 | 89 % | 18 % | 0.41 | 31 | - | 3 of 31 | 9 of 74 |
+| Medium | 0.5 | **new** | 12 / 105 | 29 | 0.74 | 0.53 | 28 | 24 | 90 % | 17 % | 0.48 | 13 | - | 11 of 13 | 14 of 92 |
+| Medium | 0.75 | today | 12 / 105 | 29 | 0.91 | 0.71 | 37 | 27 | 68 % | 11 % | 0.27 | 50 | - | 3 of 50 | 12 of 55 |
+| Medium | 0.75 | **new** | 12 / 105 | 29 | 0.91 | 0.71 | 36 | 29 | 90 % | 14 % | 0.36 | 13 | - | 11 of 13 | 18 of 92 |
+| Medium | 1 | today | 12 / 105 | 29 | 0.94 | 0.77 | 38 | 29 | 67 % | 9 % | 0.26 | 53 | - | 4 of 53 | 14 of 52 |
+| Medium | 1 | **new** | 12 / 105 | 29 | 1.34 | 1.04 | 44 | 34 | 75 % | 3 % | 0.01 | 50 | - | 49 of 50 | 55 of 55 |
+| Big | 0.25 | today | 14 / 126 | 38 | 0.26 | 0.18 | 11 | 5 | 98 % | 56 % | 0.48 | 4 | 2 | 0 of 4 | 18 of 122 |
+| Big | 0.25 | **new** | 14 / 126 | 38 | 0.27 | 0.19 | 13 | 4 | 98 % | 56 % | 0.55 | 3 | 2 | 3 of 3 | 8 of 123 |
+| Big | 0.5 | today | 14 / 126 | 38 | 0.57 | 0.38 | 24 | 12 | 96 % | 52 % | 0.36 | 12 | 4 | 0 of 12 | 32 of 114 |
+| Big | 0.5 | **new** | 14 / 126 | 38 | 0.61 | 0.45 | 28 | 11 | 97 % | 49 % | 0.53 | 5 | 3 | 2 of 5 | 10 of 121 |
+| Big | 0.75 | today | 14 / 126 | 38 | 0.89 | 0.62 | 35 | 20 | 91 % | 33 % | 0.26 | 24 | 3 | 1 of 24 | 49 of 102 |
+| Big | 0.75 | **new** | 14 / 126 | 38 | 0.85 | 0.61 | 35 | 16 | 92 % | 32 % | 0.39 | 11 | 3 | 2 of 11 | 11 of 115 |
+| Big | 1 | today | 14 / 126 | 38 | 0.98 | 0.68 | 38 | 21 | 82 % | 24 % | 0.22 | 36 | 4 | 2 of 36 | 52 of 90 |
+| Big | 1 | **new** | 14 / 126 | 38 | 1.18 | 0.85 | 44 | 20 | 81 % | 18 % | 0.16 | 29 | 4 | 21 of 29 | 97 of 97 |
+
+*The same without a stick* is known for Big 1 only: the surfer who never touches the stick falls on that wave within half a second of the same moment. *Warned*: the bar is red for the last 0.3 s or more before the fall. *Others red*: rides without such a fall that show red for 0.1 s or more; at full stick that is every one, because the stick asks for more than can be held.
+
+By stance, three quarters and full:
+
+| Sea | stick | stance | | waves / rides | km/h | pull, g | best s | lean | round 1 s | up 2 s | up 5 s | least bar | falls within 2.5 s | the same without a stick | warned 0.3 s | others red |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Medium | 0.75 | tall | today | 12 / 35 | 29 | 0.83 | 0.64 | 32 | 22 | 66 % | 9 % | 0.24 | 16 | - | 3 of 16 | 6 of 19 |
+| Medium | 0.75 | tall | **new** | 12 / 35 | 29 | 0.94 | 0.73 | 33 | 23 | 89 % | 14 % | 0.39 | 4 | - | 4 of 4 | 5 of 31 |
+| Medium | 0.75 | crouch | today | 12 / 35 | 29 | 0.89 | 0.71 | 36 | 27 | 74 % | 14 % | 0.38 | 13 | - | 0 of 13 | 0 of 22 |
+| Medium | 0.75 | crouch | **new** | 12 / 35 | 29 | 0.88 | 0.73 | 38 | 29 | 91 % | 14 % | 0.35 | 4 | - | 3 of 4 | 6 of 31 |
+| Medium | 0.75 | compress | today | 12 / 35 | 29 | 1.01 | 0.76 | 38 | 36 | 63 % | 11 % | 0.26 | 21 | - | 0 of 21 | 6 of 14 |
+| Medium | 0.75 | compress | **new** | 12 / 35 | 29 | 0.88 | 0.68 | 38 | 32 | 91 % | 14 % | 0.33 | 5 | - | 4 of 5 | 7 of 30 |
+| Medium | 1 | tall | today | 12 / 35 | 29 | 0.83 | 0.63 | 32 | 22 | 63 % | 9 % | 0.24 | 16 | - | 4 of 16 | 6 of 19 |
+| Medium | 1 | tall | **new** | 12 / 35 | 29 | 1.21 | 0.99 | 42 | 25 | 69 % | 0 % | 0.00 | 23 | - | 22 of 23 | 12 of 12 |
+| Medium | 1 | crouch | today | 12 / 35 | 29 | 0.94 | 0.77 | 36 | 29 | 74 % | 6 % | 0.37 | 16 | - | 0 of 16 | 0 of 19 |
+| Medium | 1 | crouch | **new** | 12 / 35 | 29 | 1.33 | 1.03 | 44 | 33 | 83 % | 9 % | 0.12 | 13 | - | 13 of 13 | 22 of 22 |
+| Medium | 1 | compress | today | 12 / 35 | 29 | 1.03 | 0.81 | 40 | 37 | 63 % | 11 % | 0.26 | 21 | - | 0 of 21 | 8 of 14 |
+| Medium | 1 | compress | **new** | 12 / 35 | 29 | 1.35 | 1.03 | 46 | 44 | 74 % | 0 % | 0.00 | 14 | - | 14 of 14 | 21 of 21 |
+| Big | 0.75 | tall | today | 14 / 42 | 38 | 0.93 | 0.61 | 33 | 17 | 90 % | 29 % | 0.11 | 9 | 2 | 1 of 9 | 30 of 33 |
+| Big | 0.75 | tall | **new** | 14 / 42 | 38 | 1.00 | 0.65 | 30 | 15 | 90 % | 29 % | 0.39 | 4 | 1 | 0 of 4 | 4 of 38 |
+| Big | 0.75 | crouch | today | 14 / 42 | 38 | 0.89 | 0.65 | 36 | 20 | 93 % | 31 % | 0.32 | 7 | 1 | 0 of 7 | 7 of 35 |
+| Big | 0.75 | crouch | **new** | 14 / 42 | 38 | 0.87 | 0.64 | 35 | 18 | 90 % | 26 % | 0.40 | 5 | 2 | 1 of 5 | 2 of 37 |
+| Big | 0.75 | compress | today | 14 / 42 | 38 | 0.81 | 0.61 | 38 | 20 | 90 % | 38 % | 0.30 | 8 | 0 | 0 of 8 | 12 of 34 |
+| Big | 0.75 | compress | **new** | 14 / 42 | 38 | 0.81 | 0.58 | 35 | 16 | 95 % | 40 % | 0.39 | 2 | 0 | 1 of 2 | 5 of 40 |
+| Big | 1 | tall | today | 14 / 42 | 38 | 0.97 | 0.62 | 33 | 17 | 88 % | 29 % | 0.11 | 9 | 2 | 2 of 9 | 30 of 33 |
+| Big | 1 | tall | **new** | 14 / 42 | 38 | 1.17 | 0.79 | 35 | 15 | 86 % | 26 % | 0.16 | 9 | 2 | 9 of 9 | 33 of 33 |
+| Big | 1 | crouch | today | 14 / 42 | 38 | 1.02 | 0.69 | 38 | 21 | 90 % | 21 % | 0.30 | 9 | 2 | 0 of 9 | 10 of 33 |
+| Big | 1 | crouch | **new** | 14 / 42 | 38 | 1.26 | 0.92 | 44 | 22 | 83 % | 17 % | 0.16 | 7 | 1 | 2 of 7 | 35 of 35 |
+| Big | 1 | compress | today | 14 / 42 | 38 | 1.00 | 0.75 | 43 | 26 | 67 % | 21 % | 0.21 | 18 | 0 | 0 of 18 | 12 of 24 |
+| Big | 1 | compress | **new** | 14 / 42 | 38 | 1.17 | 0.87 | 49 | 21 | 74 % | 12 % | 0.16 | 13 | 1 | 10 of 13 | 29 of 29 |
+
+The nose in pairs (same wave, stance, moment and stick), today / new:
+
+| Sea | stick | pairs | round 1 s | 1.5 s | 2 s | to 45, s (reached) | to 60, s (reached) | km/h after 2 s | falls within 2.5 s | of these, the board drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Medium | 0.25 | 105 | 9 / 11 | 14 / 16 | 21 / 23 | 2.68 / 2.86 (35, 26) | 2.94 / 3.02 (26, 22) | 19 / 19 | 15 / 12 | 0 / 0 |
+| Medium | 0.5 | 105 | 17 / 24 | 32 / 38 | 47 / 52 | 1.79 / 1.70 (76, 89) | 2.39 / 2.38 (50, 60) | 18 / 18 | 31 / 13 | 0 / 0 |
+| Medium | 0.75 | 105 | 27 / 29 | 57 / 53 | 76 / 66 | 1.33 / 1.25 (100, 98) | 1.64 / 1.72 (93, 84) | 18 / 19 | 50 / 13 | 0 / 0 |
+| Medium | 1 | 105 | 29 / 34 | 57 / 75 | 81 / 85 | 1.27 / 1.11 (101, 100) | 1.52 / 1.25 (97, 98) | 19 / 16 | 53 / 50 | 0 / 0 |
+| Big | 0.25 | 126 | 5 / 4 | 9 / 8 | 13 / 13 | 3.49 / 3.54 (22, 19) | 3.27 / 3.27 (17, 16) | 28 / 28 | 4 / 3 | 0 / 0 |
+| Big | 0.5 | 126 | 12 / 11 | 21 / 22 | 31 / 37 | 2.25 / 1.95 (42, 45) | 3.45 / 3.13 (32, 31) | 26 / 26 | 12 / 5 | 0 / 0 |
+| Big | 0.75 | 126 | 20 / 16 | 37 / 35 | 56 / 46 | 1.65 / 1.61 (93, 92) | 1.88 / 2.01 (68, 59) | 26 / 26 | 24 / 11 | 0 / 0 |
+| Big | 1 | 126 | 21 / 20 | 42 / 52 | 63 / 63 | 1.59 / 1.36 (97, 100) | 1.80 / 1.56 (80, 89) | 26 / 24 | 36 / 29 | 1 / 2 |
+
+- **A turn of under a second gains nothing on Big**: the nose is as far round after 1 s (21 and 20 degrees), because the lean asked now ends softly there. What the harder pull gives comes after it: 10 degrees more after 1.5 s, and 60 degrees reached 0.24 s sooner. On Medium 5 degrees more after 1 s and 18 after 1.5.
+- **Three quarters of the stick turn a little softer than today's full turn, and safer**: 0.91 for 0.94 g on Medium and 0.85 for 0.98 on Big, 66 for 81 and 46 for 63 degrees round after 2 s; falls within 2.5 s of the stick 13 for 53 and 11 for 36.
+- **The one group that loses is standing tall on Medium with the full stick**: 23 falls for 16, and nobody up after 5 s for 9 in 100. It pulls 1.21 g there for 0.83.
+
+## 7. The held key
+
+A key is out or not, so a scale for a thumb says nothing to it. Three ways, with the game's own ramp of the key, Medium 2 and Big 2 (4 waves each), waits 0.7, 1.7 and 2.6 s, let go at 45 and at 80 degrees round; pairs with today's held key:
+
+| | rides | pull, g | round after 1.5 / 2 s | to 45 degrees | up after 2 s | falls within 2.5 s |
+|---|---|---|---|---|---|---|
+| Medium, today | 66 | 0.93 | 60 / 74 | 1.26 s | 61 % | 39 |
+| the full turn at once | 66 | 1.32 | 83 / 92 | 1.07 | 64 % | 37 |
+| K1: three quarters, and stays there | 66 | 0.90 | 55 / 64 | 1.20 | 79 % | 19 |
+| **K2: three quarters, and from 0.7 to 1.3 s of holding the full turn (built)** | 66 | 0.93 to 0.98 | 59 / 79 | 1.21 | 79 % | 26 |
+| Big, today | 72 | 0.96 | 37 / 53 | 1.71 | 89 % | 8 |
+| the full turn at once | 72 | 1.25 | 47 / 70 | 1.47 | 92 % | 11 |
+| K1 | 72 | 0.81 | 35 / 55 | 1.72 | 100 % | 0 |
+| **K2 (built)** | 72 | 0.95 to 0.97 | 37 / 69 | 1.64 | 97 % | 5 |
+
+K2 falls less than today on both, turns as hard, and gets further round when held on: "hold it longer, turn harder". The numbers stand in one place, `KEY_TURN` in `InputAxes.ts`.
 

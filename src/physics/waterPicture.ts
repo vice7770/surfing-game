@@ -965,6 +965,8 @@ export class WaterPictureController extends PredictiveController {
   quickLean = 0;
   /** `turnForce`: the deepest lean the planned balance goes for now, rad, in place of `plannedLeanLimit`; undefined without it. */
   leanMost?: number;
+  /** And in the turn back at the top (`TurnForce.back`): no less deep than `plannedLeanLimit`. */
+  leanBack = false;
   /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
@@ -1139,7 +1141,7 @@ export class WaterPictureController extends PredictiveController {
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     if (planner && this.quickLean > 0) cap += this.quickLean * (QUICK_LEAN - cap);
-    if (this.leanMost !== undefined) cap = this.leanMost;
+    if (this.leanMost !== undefined) cap = this.leanBack ? Math.max(cap, this.leanMost) : this.leanMost;
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
     // its filter runs.

@@ -32,12 +32,12 @@ function go(ride: Ride, t: number, pop: boolean, player: Player): void {
     if (ride.eased) most = to;
   }
   let stick = on ? ride.stick.at(since, most) : 0, r2 = on ? ride.r2.at(since) : 0;
-  let l2 = on ? ride.l2.at(since) : 0;
-  if (on && ride.turns) { const q = session.board.orientation, h = ride.turns.at(since, Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * (180 / Math.PI), most); stick = h.stick; r2 *= h.compress; l2 *= h.compress; }
+  let l2 = on ? ride.l2.at(since) : 0, snap = 0;
+  if (on && ride.turns) { const q = session.board.orientation, h = ride.turns.at(since, Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * (180 / Math.PI), most); stick = h.stick; r2 *= h.compress; l2 *= h.compress; snap = h.snap; }
   let trim = 0;
   if (on && plan.trims && !ride.trimmed) { if (speedThroughWater(session.board, water, sample) >= 4.4) ride.trimmed = true; else trim = 1; }
   if (on) ride.told.before?.(session, since);
-  session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, steer: -stick, ...(l2 > 0 ? { crouch: l2 } : {}), ...(r2 > 0 ? { compress: r2 } : {}), ...(trim ? { trim } : {}) } as Any);
+  session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, steer: -stick, ...(l2 > 0 ? { crouch: l2 } : {}), ...(r2 > 0 ? { compress: r2 } : {}), ...(trim ? { trim } : {}), ...(snap ? { snap } : {}) } as Any);
   if (session.phase === 'standing') ride.stand ??= t;
   const c = session.board.centerOfMass, p = session.rider.position;
   if (!player.inside(c.x, c.z)) { ride.out = true; ride.done = true; return; }
