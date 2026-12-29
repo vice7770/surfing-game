@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:46:16+00:00',
+  updated: '2026-12-29T16:56:50+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -51,10 +51,11 @@ window.LINEUP = {
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
+    { id: 'dawn-light', area: 'Waves', state: 'you', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'The light is ready, and it holds through a whole ride in both films, from the catch to the turn back: golden points on the water at sunset, a cool shade on the white water at dawn. Now come the Low setting, the Wave Pool’s tube, the beach, changing the hour in the middle of the game, and the speed of the game.',
-      next: 'When the films and the checks are done, you see them and one question: shall this light go into your game? Until then your game is unchanged.',
+      now: 'The dawn and sunset light is finished, switched off. Two films of a whole ride are in the chat, with a picture of midday, dawn and sunset side by side. Midday stays exactly as it is, and the game runs as fast at every hour. Low graphics keep the older dawn and sunset.',
+      next: 'With your yes it goes into the next version, and the dawn and sunset films behind the menus are filmed again in it. Beside it: the glitter on the water ends at a straight line, at midday too; a low sun shows it more. Its cause is being looked for.',
+      need: 'Answer in the chat: shall the dawn and sunset light go into your game? Yes, or not yet. I recommend yes.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
