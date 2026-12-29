@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:41:36+00:00',
+  updated: '2026-12-29T16:46:16+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,8 +31,8 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: 'Your 40s and 50s are real: on Big waves the speed comes up a second time, 6 to 10 seconds after standing up, to 48 km/h at most in the test rides. First answer, from one of three seas: with and without the steep wall it is the same to 0.1 km/h. It comes up when the board drops again and turns toward the beach: then the wave’s own pace and yours add up. Along the wave they hardly do.',
-      next: 'Two more Big seas are being ridden the same way, with the rides where the steep wall is right at the board. Then you get one picture that splits the number on the screen into the wave’s pace and your own speed. Nothing changes before you have seen it.',
+      now: 'Answered on three seas: the steep wall is not the reason for your 40s and 50s. The number on the screen is the wave’s own pace, about 24 km/h, and your own speed on top of it whenever you go down the wave toward the beach: in the first drop, and again when you turn back from the top. Measured real surfers reach 36 to 45 km/h on such waves; the game shows 42 to 46, now and then 48. The picture is in the chat.',
+      next: 'The study is written up now. Nothing in the wave or the board changes. One small thing for later: the number shows the board alone; board and surfer together would read about 1 km/h less and flicker less.',
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
