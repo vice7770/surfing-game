@@ -177,6 +177,32 @@ describe('SettingsStore', () => {
     expect(keyboard.duckDive).toEqual([]);
   });
 
+  it('repairs saved doubles after the old swap left the second holder behind', () => {
+    const saved = defaultSettings(), { keyboard, gamepad } = saved.controls.bindings;
+    keyboard.retry = ['Space'];
+    keyboard.paddle = ['KeyR', 'ArrowUp'];
+    gamepad.retry = [7];
+    gamepad.paddle = [3];
+    keyboard.camera = ['KeyS'];
+    const repaired = sanitizeSettings(saved, defaultSettings()).controls.bindings;
+    expect(repaired.keyboard).toMatchObject({ retry: ['Space'], paddle: ['KeyR', 'ArrowUp'], compress: ['KeyR'], camera: ['KeyS'], duckDive: ['ArrowDown'], trimBack: ['ArrowDown'] });
+    expect(repaired.gamepad).toMatchObject({ retry: [7], paddle: [3], compress: [3] });
+    expect(repaired.keyboard.backFoot).toEqual(['KeyQ']);
+    expect(repaired.gamepad.backFoot).toEqual([2, 20]);
+    keyboard.compress = ['KeyC'];
+    keyboard.camera = ['KeyC'];
+    keyboard.retry = ['KeyR'];
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings.keyboard.compress).toEqual(['Space']);
+  });
+
+  it('can still repair a swap on a full pad by returning a spare button', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { retry: [7], paddle: [3], crouch: [6, 3], callLeft: [16], callRight: [19], mute: [8, 21] });
+    const { gamepad } = sanitizeSettings(saved, defaultSettings()).controls.bindings;
+    expect(gamepad).toMatchObject({ retry: [7], paddle: [3], compress: [3], crouch: [6] });
+    expect(sanitizeSettings({ controls: { bindings: { gamepad }, padLayout: 4 } }, defaultSettings()).controls.bindings.gamepad).toEqual(gamepad);
+  });
+
   // The stances spec, the final review: a save from before Compress keeps its own bindings, and Compress takes Space and
   // RT only where no action live standing already holds them (unbound otherwise, to set on the Controls screen).
   it('gives Compress its default inputs on an older save only where they are free', () => {

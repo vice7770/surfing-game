@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { songs } from '../../../public/music/songs.json';
+import type { PadState } from '../../game/Bindings';
 import { SettingsStore } from '../../game/Settings';
 import { credits } from '../credits';
 import { MenuInput } from '../MenuInput';
@@ -13,11 +14,27 @@ class Part extends EventTarget {
   children: (Part | string)[] = [];
   className = '';
   textContent = '';
-  content = { firstElementChild: null };
+  isConnected = true;
+  classList = {
+    add: (name: string) => { this.className += ' ' + name; },
+    remove: (name: string) => { this.className = this.className.replace(' ' + name, ''); },
+    toggle: (name: string, on: boolean) => { this.classList.remove(name); if (on) this.classList.add(name); },
+  };
+  getAttribute(name: string) { return this.attrs[name]; }
+  focus() { Object.assign(document, { activeElement: this }); }
+  querySelector(selector: string) { return this.all().find(item => selector === `[data-focus-key="${item.dataset.focusKey}"]`); }
+  querySelectorAll(selector: string) { return this.all().filter(item => selector === '[data-input]' ? 'input' in item.dataset : 'stick' in item.dataset); }
+  set innerHTML(svg: string) {
+    if (svg.includes('data-stick="left"')) this.dataset.stick = 'left';
+  }
+  content = { firstElementChild: this };
   style = { setProperty() {} };
   setAttribute(name: string, value: string) { this.attrs[name] = value; }
   append(...items: Part[]) { this.children.push(...items); }
-  replaceChildren(...items: Part[]) { this.children = items; }
+  replaceChildren(...items: Part[]) {
+    if (this.contains(document.activeElement as unknown as Part)) Object.assign(document, { activeElement: null });
+    this.children = items;
+  }
   click() { this.dispatchEvent(new Event('click')); }
   all(): Part[] { return [this, ...this.children.flatMap(child => typeof child === 'string' ? [] : child.all())]; }
   contains(item: Part) { return this.all().includes(item); }
@@ -28,10 +45,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** The drawing of the keys listens while it is open. */
 function withFrames() {
-  const window = new EventTarget(), frames = new Set<number>();
+  const window = new EventTarget(), frames = new Map<number, FrameRequestCallback>();
   let next = 0;
   vi.stubGlobal('window', window);
-  vi.stubGlobal('requestAnimationFrame', () => { frames.add(next += 1); return next; });
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frames.set(next += 1, callback); return next; });
   vi.stubGlobal('cancelAnimationFrame', (frame: number) => { frames.delete(frame); });
   return frames;
 }
@@ -131,5 +148,115 @@ it('lists the keys first, in two sides, and looks at the pad only while they sho
   expect(frames.size).toBe(0);
   open('Controls');
   page.dispose();
+  expect(frames.size).toBe(0);
+});
+
+function controls() {
+  const doc = { createElement: (tag: string) => new Part(tag), activeElement: null as Part | null };
+  vi.stubGlobal('document', doc);
+  vi.stubGlobal('CSS', { escape: (text: string) => text });
+  const frames = withFrames(), store = new SettingsStore(), pads: PadState[] = [], read = vi.fn(() => pads);
+  let time = 0;
+  const tick = () => {
+    time += 16;
+    for (const [id, callback] of [...frames]) if (frames.delete(id)) callback(time);
+  };
+  let resize = (_width: number) => {};
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(private callback: ResizeObserverCallback) {}
+    observe() { resize = width => this.callback([{ contentRect: { width, height: width ? 400 : 0 } }] as ResizeObserverEntry[], this); resize(800); }
+    disconnect() { resize = () => {}; }
+    unobserve() {}
+  });
+  const page = createSettingsPage({ store, pads: read, context: () => ({ devTools: false, detecting: false }), onBack: vi.fn(), onCapture: vi.fn(), onRedetect: vi.fn() });
+  const root = page.root as unknown as Part;
+  const key = (name: string) => root.all().find(item => item.dataset.focusKey === name)!;
+  const stick = () => root.all().find(item => item.dataset.stick === 'left')!;
+  key('tab:controls').click();
+  return { doc, key, root, stick, store, pads, read, tick, frames, resize: (width: number) => resize(width) };
+}
+
+it('takes the press on the new pad before changing the picture, with that pad’s available buttons', () => {
+  const { key, pads, tick, read, store } = controls();
+  const buttons = [false, false, false, false, true];
+  pads.push({ id: 'one', kind: 'standard', buttons, axes: [] });
+  key('bind:gamepad:retry:1').click();
+  pads[0] = { ...pads[0], buttons: [] };
+  pads.push({ id: 'two', kind: 'dualsense', buttons, axes: [] });
+  read.mockClear();
+  tick();
+  expect(store.value.controls.bindings.gamepad).toMatchObject({ retry: [3, 4], hand: [17] });
+  expect(read).toHaveBeenCalledOnce();
+  tick();
+  expect(key('bind:gamepad:retry:1').attrs['aria-label']).toContain('L1');
+});
+
+it('shows only the driving pad, then the remaining pad and finally the standard layout', () => {
+  const { root, key, pads, tick, stick } = controls();
+  const legend = () => key('bind:gamepad:popUp:0').attrs['aria-label'];
+  pads.push({ id: 'one', kind: 'steam', buttons: [], axes: [.2] }, { id: 'two', kind: 'dualsense', buttons: [true], axes: [-1] });
+  tick();
+  pads[0] = { ...pads[0], buttons: [false, false, false, true] };
+  tick();
+  expect(legend()).toContain('✕');
+  expect(stick().attrs.transform).toBe('translate(-6.0 0.0)');
+  const held = () => root.all().filter(item => item.className.includes('is-held')).map(item => item.dataset.input);
+  expect(held()).toContain('0');
+  expect(held()).not.toContain('3');
+  pads.pop();
+  pads[0] = { ...pads[0], buttons: [] };
+  tick();
+  expect(key('bind:gamepad:mute:0').attrs['aria-label']).toContain('View');
+  pads.pop();
+  tick();
+  expect(key('bind:gamepad:mute:0').attrs['aria-label']).toContain('Back');
+});
+
+it.each(['moment:lying', 'moment:standing', 'change', 'bind:keyboard:retry:0'])('keeps focus on %s when the pad changes', name => {
+  const { doc, key, pads, tick } = controls();
+  key(name).focus();
+  pads.push({ kind: 'dualsense', buttons: [true], axes: [] });
+  tick();
+  expect(doc.activeElement === key(name)).toBe(true);
+});
+
+it('names both Shifts, the pending choice and the fixed Pause controls aloud', () => {
+  const { key, root } = controls();
+  const left = key('bind:keyboard:crouch:0'), right = key('bind:keyboard:crouch:1');
+  expect(left.attrs['aria-label']).toContain('Left Shift');
+  expect(right.attrs['aria-label']).toContain('Right Shift');
+  left.click();
+  expect(left.attrs['aria-label']).toContain('Press a key');
+  window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+  expect(left.attrs['aria-label']).toContain('Left Shift');
+  const told = root.all().find(item => item.className === 'bl-drawn')!.attrs['aria-label'];
+  for (const word of ['Pause', 'Esc', 'Start']) expect(told).toContain(word);
+});
+
+it('reads once a frame and ignores drift without writing to a still stick', () => {
+  const { pads, read, tick, stick } = controls();
+  pads.push({ buttons: [], axes: [0] });
+  tick();
+  expect(read).toHaveBeenCalledOnce();
+  const write = vi.spyOn(stick(), 'setAttribute');
+  pads[0] = { buttons: [], axes: [-.03] };
+  tick();
+  expect(write).not.toHaveBeenCalled();
+  pads[0] = { buttons: [], axes: [.8] };
+  tick();
+  tick();
+  expect(write).toHaveBeenCalledExactlyOnceWith('transform', 'translate(4.8 0.0)');
+});
+
+it('stops when the drawing is hidden and starts again only on Controls', () => {
+  const { frames, resize, key, read, tick } = controls();
+  resize(0);
+  tick();
+  expect(frames.size).toBe(0);
+  expect(read).not.toHaveBeenCalled();
+  resize(800);
+  expect(frames.size).toBe(1);
+  key('tab:audio').click();
+  resize(800);
   expect(frames.size).toBe(0);
 });

@@ -37,7 +37,11 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
   const works = settingsWorks(options, status, () => draw());
 
   let padKind: PadKind | undefined;
-  const picture = controlsPicture(options.pads, (kind) => { padKind = kind; draw(); }, () => {
+  const picture = controlsPicture(works.padsAt, (kind) => {
+    if (works.capturing) return false;
+    padKind = kind;
+    draw();
+  }, () => {
     const first = rows.querySelector<HTMLElement>('.bl-key'), list = first?.closest('.bl-row')?.parentElement;
     // The list begins where the page began, so its head stands over the first key and not on it.
     if (list) body.scrollTop += list.getBoundingClientRect().top - body.getBoundingClientRect().top - parseFloat(getComputedStyle(body).paddingTop);
@@ -49,11 +53,11 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
   /** The two keys of a move, or its two buttons, each in the shape it has. */
   const keys = (two: Binding[]) => el('div', { class: 'bl-keys' }, ...two.map((binding) => {
     const now = context(), input = shownInputs(store.value.controls.bindings, binding.device, binding.action, now.backFoot ?? false)[binding.slot];
-    const mark = () => inputPart(inputMark(input, now.padKind));
+    const mark = inputMark(input, now.padKind);
     const key: HTMLButtonElement = el('button', {
-      class: 'bl-key', attrs: { type: 'button', 'aria-label': `${binding.label}, ${t(binding.device === 'keyboard' ? 'settings.keyboard' : 'settings.gamepad')}: ${binding.value}` },
-      dataset: { nav: '', focusKey: binding.id, ...(input === undefined ? {} : { input: String(input) }) }, on: { click: () => works.captureBinding(key, binding, () => key.replaceChildren(mark())) },
-    }, mark());
+      class: 'bl-key', attrs: { type: 'button', 'aria-label': `${binding.label}, ${t(binding.device === 'keyboard' ? 'settings.keyboard' : 'settings.gamepad')}: ${mark.text}` },
+      dataset: { nav: '', focusKey: binding.id, ...(input === undefined ? {} : { input: String(input) }) }, on: { click: () => works.captureBinding(key, binding, () => key.replaceChildren(inputPart(mark))) },
+    }, inputPart(mark));
     return key;
   }));
   /** Two sides, always in the same place: the keyboard's and the pad's, each with a small drawing of its kind. */
@@ -89,7 +93,7 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
 
   const draw = () => {
     works.cancelCapture();
-    if (tab !== 'controls') picture.stop();
+    if (tab !== 'controls') { picture.stop(); padKind = undefined; }
     redraw(tabs, ...MAGAZINE_TABS.map((id) => el('button', {
       class: 'bl-choice', attrs: { type: 'button', role: 'tab', 'aria-selected': String(id === tab) }, dataset: { nav: '', focusKey: `tab:${id}`, ...(id === 'gameplay' ? { navDefault: '' } : {}) },
       on: { click: () => { tab = id; status.textContent = ''; draw(); body.scrollTop = 0; } },

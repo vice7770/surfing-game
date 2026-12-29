@@ -610,7 +610,7 @@ describe('the ride request (P9)', () => {
 
     // A second slot: Compress on RT and on A (`rebind` moves the pop-up off A). Only the first was read before.
     it('reads every button bound to a stance, not only the first slot', () => {
-      const bindings = rebind(DEFAULT_BINDINGS, 'gamepad', 'compress', 1, 0);
+      const bindings = rebind(DEFAULT_BINDINGS, 'gamepad', 'compress', 1, 0, false, 'steam');
       expect(bindings.gamepad.compress).toEqual([7, 0]);
       const { controls, setPads } = bound(bindings);
       setPads([steamPad({ bits: 0x1 })]);

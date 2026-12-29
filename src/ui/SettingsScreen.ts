@@ -1,4 +1,5 @@
-import { readPads, type PadState } from '../game/Bindings';
+import { readPads, type PadKind, type PadState } from '../game/Bindings';
+import { padKey } from '../game/Sticks';
 import type { SettingsStore, SettingsTab } from '../game/Settings';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
@@ -26,12 +27,22 @@ export interface SettingsScreenOptions {
 export function settingsWorks(options: SettingsScreenOptions, status: HTMLElement, render: () => void): {
   apply(id: string, value: string | number | boolean): void;
   cancelCapture(): void;
+  readonly capturing: boolean;
+  padsAt(time: number): PadState[];
   /** `restore` puts back what stood on the button, where that is more than a name. */
   captureBinding(button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>, restore?: () => void): void;
   press(id: string): void;
 } {
-  const apply = (id: string, value: string | number | boolean) => {
-    const change = applyRow(options.store.value, id, value, options.context());
+  // The drawing and capture can both ask on the same animation frame.
+  const read = options.pads ?? readPads;
+  let sampled: number | undefined, pads: PadState[] = [];
+  const padsAt = (time: number) => {
+    if (time !== sampled) { sampled = time; pads = read(); }
+    return pads;
+  };
+  const apply = (id: string, value: string | number | boolean, padKind?: PadKind) => {
+    const context = options.context();
+    const change = applyRow(options.store.value, id, value, padKind ? { ...context, padKind } : context);
     if (!change) {
       status.textContent = t('settings.cantBind');
       render();
@@ -45,18 +56,21 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
   const captureBinding = (button: HTMLButtonElement, row: Extract<Row, { kind: 'binding' }>, restore = () => { button.textContent = row.value; }) => {
     cancelCapture?.();
     options.onCapture(true);
+    const label = button.getAttribute('aria-label');
     button.textContent = t(row.device === 'keyboard' ? 'settings.pressKey' : 'settings.pressButton');
+    if (label) button.setAttribute('aria-label', button.textContent);
     button.classList.add('is-capturing');
     let frame: number;
-    const finish = (value?: string | number, consumedButton?: number) => {
+    const finish = (value?: string | number, consumedButton?: number, kind?: PadKind) => {
       if (cancelCapture !== finish) return;
       cancelCapture = undefined;
       cancelAnimationFrame(frame);
       window.removeEventListener('keydown', onKey, { capture: true });
       restore();
+      if (label) button.setAttribute('aria-label', label);
       button.classList.remove('is-capturing');
       options.onCapture(false, consumedButton);
-      if (value !== undefined) apply(row.id, value);
+      if (value !== undefined) apply(row.id, value, kind);
     };
     cancelCapture = finish;
     // Capture phase, stopped there, so neither the ride controls nor the menu see the key.
@@ -67,26 +81,29 @@ export function settingsWorks(options: SettingsScreenOptions, status: HTMLElemen
       else if (row.device === 'keyboard') finish(event.code);
     };
     window.addEventListener('keydown', onKey, { capture: true });
-    const read = options.pads ?? readPads;
-    const held = new Set<number>();
-    for (const pad of read()) pad.buttons.forEach((down, index) => { if (down) held.add(index); });
-    const poll = () => {
+    // Ignore the press that opened the choice, only on the pad that made it.
+    const held = new Map(read().map((pad, i) => [padKey(pad, i), [...pad.buttons]]));
+    const poll = (time: number) => {
       if (!button.isConnected) return finish();
-      const pads = read();
-      if (!held.has(CANCEL_BUTTON) && pads.some(pad => pad.buttons[CANCEL_BUTTON])) return finish(undefined, CANCEL_BUTTON);
+      const pads = padsAt(time);
+      for (const [i, pad] of pads.entries()) {
+        const before = held.get(padKey(pad, i));
+        if (pad.buttons[CANCEL_BUTTON] && !before?.[CANCEL_BUTTON]) return finish(undefined, CANCEL_BUTTON);
+        before?.forEach((_, button) => { if (!pad.buttons[button]) before[button] = false; });
+      }
       if (row.device === 'gamepad') {
-        for (const pad of pads) {
-          const index = pad.buttons.findIndex((down, i) => down && !held.has(i));
-          if (index >= 0) return finish(index, index);
+        for (const [i, pad] of pads.entries()) {
+          const before = held.get(padKey(pad, i));
+          const index = pad.buttons.findIndex((down, button) => down && !before?.[button]);
+          if (index >= 0) return finish(index, index, pad.kind ?? 'standard');
         }
       }
-      for (const index of held) if (!pads.some(pad => pad.buttons[index])) held.delete(index);
       frame = requestAnimationFrame(poll);
     };
     frame = requestAnimationFrame(poll);
   };
 
-  return { apply, captureBinding, cancelCapture: () => cancelCapture?.(), press: (id) => (id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect()) };
+  return { apply, padsAt, get capturing() { return !!cancelCapture; }, captureBinding, cancelCapture: () => cancelCapture?.(), press: (id) => (id === 'steamConnect' ? options.onSteamConnect?.() : options.onRedetect()) };
 }
 
 /**
