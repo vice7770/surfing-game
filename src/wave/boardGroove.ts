@@ -95,11 +95,11 @@ export const GROOVE_BANK = {
   leaves: 0.15,
 } as const;
 
-/** `?boardGroove=on`, and with it `?grooveWall=broken`, `?grooveFold=out` and `?grooveBank=on`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
-export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on' } {
+/** `?boardGroove=on`, and with it `?grooveWall=broken`, `?grooveFold=out`, `?grooveBank=on` and `?grooveAir=top`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
+export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top' } {
   if (spot !== 'canyon' || devParam('boardGroove', search)?.trim().toLowerCase() !== 'on') return {};
   const says = (name: string, value: string) => devParam(name, search)?.trim().toLowerCase() === value;
-  return { boardGroove: 'on', ...(says('grooveWall', 'broken') ? { grooveWall: 'broken' as const } : {}), ...(says('grooveFold', 'out') ? { grooveFold: 'out' as const } : {}), ...(says('grooveBank', 'on') ? { grooveBank: 'on' as const } : {}) };
+  return { boardGroove: 'on', ...(says('grooveWall', 'broken') ? { grooveWall: 'broken' as const } : {}), ...(says('grooveFold', 'out') ? { grooveFold: 'out' as const } : {}), ...(says('grooveBank', 'on') ? { grooveBank: 'on' as const } : {}), ...(says('grooveAir', 'top') ? { grooveAir: 'top' as const } : {}) };
 }
 
 const GRAVITY = 9.81;

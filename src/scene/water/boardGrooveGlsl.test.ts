@@ -735,3 +735,42 @@ describe('?grooveBank=on: the water pushed aside, drawn beside the groove', () =
     expect(last[2]).toBeCloseTo(0.1, 5);
   });
 });
+
+describe('?grooveAir=top: the groove\'s bubbles light none of the water under them', () => {
+  afterEach(() => { applyBoardGrooveConfig(undefined); setGrooveFoam(false); steepLook.on = false; });
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveAir=top')).toEqual({ boardGroove: 'on', grooveAir: 'top' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveAir=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveAir=top')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveAir=top')).toEqual({});
+  });
+
+  it('changes what the plume reads in the fine patch\'s pixels and nothing else, on the wall and off it, with the turn\'s foam and without', () => {
+    for (const steep of [false, true]) for (const foam of [false, true]) {
+      steepLook.on = steep;
+      setGrooveFoam(foam);
+      const water = new WaterSurface(steep ? { ...source, writeSteep: (into: Float32Array) => into.fill(0) } : source);
+      water.setLook('rich');
+      water.update();
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      water.setBoardGroove(view(3, -2, 0.7));
+      const both = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+      const [sea, fine] = both();
+      expect(fine.key).toContain('-fine');
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveAir: 'top' });
+      const [topSea, top] = both();
+      expect([topSea.vertex, topSea.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(top.vertex).toBe(fine.vertex);
+      expect(top.key).not.toBe(fine.key);
+      const rest = (text: string) => text.split('\n').filter((line) => !line.includes('grooveDeepAir')).join('\n'), plume = /.*PLUME_DENSITY \* (vWaterAir|grooveDeepAir) \*.*\n|.*faceDirection, (vWaterAir|grooveDeepAir) \).*\n/g;
+      expect(rest(top.fragment.replace(plume, ''))).toBe(rest(fine.fragment.replace(plume, '')));
+      const main = top.fragment.slice(top.fragment.indexOf('void main() {'));
+      expect(main.split('grooveDeepAir = ').length).toBe(2);
+      expect(main.indexOf('grooveDeepAir = vWaterAirHere;')).toBeLessThan(main.indexOf('if ( vGrooveKept > 0.0 )'));
+      expect(main).toContain('-PLUME_DENSITY * grooveDeepAir *');
+      expect(main).not.toContain('-PLUME_DENSITY * vWaterAir *');
+      water.dispose();
+    }
+  });
+});

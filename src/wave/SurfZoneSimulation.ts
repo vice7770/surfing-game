@@ -1339,6 +1339,8 @@ export interface SurfZoneConfig {
   grooveFold?: 'out';
   /** With that groove, the wave's own water a turn pushes aside, standing beside it (`?grooveBank=on`, `GROOVE_BANK` in `src/wave/boardGroove.ts`). Drawn only. Absent: as before. */
   grooveBank?: 'on';
+  /** The bubbles of that groove's foam lie at the top of the water and light none of what is under it (`?grooveAir=top`, `src/scene/water/grooveFoam.ts`). Drawn only. Absent: as before. */
+  grooveAir?: 'top';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the

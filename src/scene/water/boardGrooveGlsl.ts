@@ -4,7 +4,7 @@ import { keepCompiledUniforms } from './keptUniforms';
 import { GROOVE, GROOVE_BANK, GROOVE_BANK_AT, GROOVE_SLICES, GROOVE_STRIDE, grooveBankLength, grooveFade } from '../../wave/boardGroove';
 import { GrooveOnWall, uploadGrooveOnWall, type GrooveWall } from './grooveOnWall';
 import { grooveWallAt, grooveWallUniforms, withBrokenGroove, withBrokenLight } from './grooveWall';
-import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withDeepAir } from './grooveFoam';
+import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withAirOnTop, withDeepAir } from './grooveFoam';
 import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchMove, groovePatchPars, groovePatchPlace, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
 
 /**
@@ -12,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false, /** `?grooveAir=top`: its foam's bubbles light none of the water under them (`grooveFoam.ts`). */ air: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -31,12 +31,14 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 }
 
 /** The switch as a sea's config says (absent: off). */
-export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on' } | undefined): void {
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top' } | undefined): void {
   asked = config?.boardGroove === 'on';
   boardGroove.foldOut = config?.grooveFold === 'out';
-  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', changed = (boardGroove.broken !== broken || boardGroove.bank !== bank) && boardGroove.on;
+  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', air = config?.grooveAir === 'top';
+  const changed = (boardGroove.broken !== broken || boardGroove.bank !== bank || boardGroove.air !== air) && boardGroove.on;
   boardGroove.broken = broken;
   boardGroove.bank = bank;
+  boardGroove.air = air;
   refresh();
   if (changed && boardGroove.on) for (const listener of listeners) listener();
 }
@@ -56,7 +58,7 @@ export function setGrooveFoam(foam: boolean): void {
 
 /** The Rich program's cache-key part: empty with the switch off. */
 export function boardGrooveProgramKey(): string {
-  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}` : '';
+  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}${boardGroove.air ? '-air' : ''}` : '';
 }
 
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
@@ -854,19 +856,18 @@ export function withBoardGroove(shader: GrooveShader): void {
   }
   const foam = '  vWaterAir = max( vWaterAir, ';
   if (grooveSeen.split(foam).length !== 2 || groovePars.split(GROOVE_FOAM_AT).length !== 2) throw new Error('The groove changed: its foam has no place');
-  const seen = boardGroove.foam ? grooveSeen.replace(/(\n {2}vWaterAir = max\( vWaterAir, .*;\n)/, (line) => `${line}${grooveFoamSeen}`) : grooveSeen;
-  if (boardGroove.foam) {
-    Object.assign(shader.uniforms, grooveFoamUniforms);
-    f = withDeepAir(f);
-  }
+  const foamed = boardGroove.foam ? grooveSeen.replace(/(\n {2}vWaterAir = max\( vWaterAir, .*;\n)/, (line) => `${line}${grooveFoamSeen}`) : grooveSeen;
+  const laid = boardGroove.foam ? `${grooveFoamPars}${groovePars.replace(GROOVE_FOAM_AT, () => `${GROOVE_FOAM_AT}${grooveFoamHere}`)}` : groovePars;
+  const [lies, seen] = boardGroove.air ? withAirOnTop(laid, foamed) : [laid, foamed];
+  if (boardGroove.foam) Object.assign(shader.uniforms, grooveFoamUniforms);
+  if (boardGroove.foam || boardGroove.air) f = withDeepAir(f);
   f = after(f, '#include <clipping_planes_fragment>', seen);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
   f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], boardGroove.bank ? grooveSlope.replace('groove.yz;', 'groove.yz;\n  waterSlope += vBankSlope;') : grooveSlope);
   if (f.split(grooveNormal).length !== 2) throw new Error(`The board's groove needs this line of the water's program once: ${grooveNormal}`);
   f = f.replace(grooveNormal, () => `${grooveCalm}\n  ${grooveNormal}`);
   f = after(f, '#include <aomap_fragment>', grooveShade);
-  const laid = boardGroove.foam ? `${grooveFoamPars}${groovePars.replace(GROOVE_FOAM_AT, () => `${GROOVE_FOAM_AT}${grooveFoamHere}`)}` : groovePars;
-  const pars = boardGroove.broken ? withBrokenGroove(laid) : laid;
+  const pars = boardGroove.broken ? withBrokenGroove(lies) : lies;
   shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\n${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
   if (boardGroove.broken) shader.fragmentShader = withBrokenLight(shader.fragmentShader);
 }
