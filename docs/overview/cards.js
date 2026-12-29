@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T12:19:20+00:00',
+  updated: '2026-12-29T12:29:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,7 +36,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Compressed turns closer to the water',
       what: 'You see 45 to 50 degrees in our compressed turns and about 70 in the videos of real surfers.',
       now: 'The game allows 35 degrees standing, 40 in Crouch and 45 in Compress, 50 with quick moves. Your three photos of 29 December show that a deep lean needs no low stance: one surfer leans about 52 degrees with straight legs. In stored test turns our surfer leans no deeper when faster: 35 degrees at 44 km/h, 38 at 31 km/h.',
-      next: 'After 14:00 UTC on 29 December the same turn is ridden standing, in Crouch and in Compress at three speeds: speed lost, lean, turn and falls. Two readers (Sonnet) measure the same in the videos. Then the deeper turn is designed, and you get a film first.' },
+      next: 'After 14:00 UTC on 29 December the same turn is ridden standing, in Crouch and in Compress at three speeds, and two readers (Sonnet) measure the videos. Then your rule is built and tried: the lean follows the outward force, and straightening the legs in the turn makes it sharper. You get a film first.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'Written down on 29 December. Nothing is measured yet, so the cause is not known. You think it is the reef; that is checked first.',
