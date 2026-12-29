@@ -648,6 +648,29 @@ describe('SurfZoneRunner with a rider', () => {
     expect(Math.abs(buffers.reaction[2])).toBeLessThan(50);
   });
 
+  it('waits for a pop-up when placed prone and reports a standing placement only once', () => {
+    // In the shallows every ride ends on the step after it starts, even if the rider stays up.
+    const runner = new SurfZoneRunner({ ...calm, spot: 'pool' }, { rider: true, spawnOut: -4 });
+    const { board, rider } = runner.session!;
+    const { x, z } = board.position;
+    const place = { x, z, heading: 0, speed: 0 };
+    runner.advance(3, { ...idle, place: { ...place, phase: 'prone' } });
+    expect(runner.status().ride!.report).toBeUndefined();
+    for (const phase of ['landing', 'standing'] as const) {
+      rider.phase = phase;
+      board.attach(rider);
+      runner.advance(1);
+    }
+    runner.advance(1);
+    expect(runner.status().ride!.report).toMatchObject({ id: 1, end: 'wave died' });
+
+    runner.advance(2, { ...idle, place: { ...place, phase: 'standing' } });
+    expect(runner.status().ride!.report).toMatchObject({ id: 2, end: 'wave died' });
+    runner.advance(4);
+    expect(runner.status().ride!.phase).toBe('standing');
+    expect(runner.status().ride!.report!.id).toBe(2);
+  });
+
   it('reads each ride from its trace, and reports the finished ride as plain data', () => {
     // Just inside the break line of a flat sea lie the shallows: the wave dies under a ride there at once.
     const runner = new SurfZoneRunner({ ...calm, spot: 'pool' }, { rider: true, spawnOut: -4 });
