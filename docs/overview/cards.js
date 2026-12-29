@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T23:16:06+00:00',
+  updated: '2026-12-29T23:29:28+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -41,12 +41,13 @@ window.LINEUP = {
       now: 'There are no official names for how low a surfer stands; the surf glossaries only name the moves. Coaches say compress for bending the legs and extend for straightening them: movements, not positions. Snap is a real name, for a quick turn at the top of the wave.',
       next: 'Recommended: Normal becomes Tall, Crouch stays, Compress becomes Deep crouch, Snap stays as the name of the move. Only the words on the screen change, no button and no movement.',
       need: 'Shall Normal be called Tall, and Compress Deep crouch? I recommend yes.' },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'All three parts are built and joined into one version: Normal and Crouch leaning as deep as your stick asks at speed, the push of the legs when a stance is let go in the turn, and the quicker roll to the other side. In 62 test turns on Big waves from 38 km/h on, full stick: Normal leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder than today and comes as far round. Compress falls in none of 21 (8 today).',
-      next: 'One last change for fast boards is being ridden: above 36 km/h a stance let go in the turn still throws the surfer more often than today. And your second video of 29 December shows the legs lengthening slowly while the board turns. On a gamepad the triggers bend the legs by degrees, so you can play it like that; whether the rise is smooth is checked now. Then the version opens for you at http://localhost:5193/. Your own game changes only after you have played it and said yes.',
+      now: 'The version with your rules is open for you at http://localhost:5193/ since 23:28 UTC on 29 December. All three stances lean as deep as your stick asks at speed; a stance let go quickly pushes the legs long; the roll to the other side is quicker. In 62 test turns on Big waves from 38 km/h on, full stick: Normal leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder and comes as far round. Compress falls in none of 21 (8 today). Without the stick every ride is the same as today’s.',
+      next: 'Try three quarters of the stick first on Big waves: the full stick is right on the edge there. Known weak spot: Crouch eased off slowly at full stick on the fastest waves falls in 10 of 24 test rides, in today’s game in 2; that is being looked at. Your own game changes only after you have played it and said yes.',
+      need: 'Play the version at http://localhost:5193/ and tell me how the turns feel.',
       crew: [
-        { does: 'builds the rules for the turns and rides them', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'rides the weak spot at speed and the reports', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
@@ -75,9 +76,17 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'snowbody', area: 'Waves', state: 'now', agents: 2, title: 'What your game can learn from Snowbody',
+      what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
+      now: 'Its code is readable. Two agents read it beside yours: one the light and the picture, one the thrown snow, the rider, the speed and the camera. The methods are learned and written anew; nothing is copied.',
+      next: 'You get a list, best first: what each method would bring, what it costs, and what does not fit a moving wave. Then one small trial as a picture of before and after.',
+      crew: [
+        { does: 'reads the light and the picture', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'reads the thrown snow, the rider, the speed and the camera', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
-      now: 'The cause is found and cured in a test picture. The foam in the groove your board cuts let the light shine through the whole depth of the water below it; that made the green patches with straight edges. One line of the drawing stood in the wrong order.',
+      now: 'The cause is found and cured: in the same second of the film the green falls from 38,000 dots to 900, and nothing gets brighter. The foam in the groove your board cuts let the light shine through the whole depth of the water below it. One line of the drawing stood in the wrong order.',
       next: 'The cure is checked at dawn and sunset, in a calm turn and in the running game. Then you get a picture of before and after, and one question. The film of the midday wave from above waits for it. The pale green patch that shows for a single picture where the white begins comes next.',
       crew: [
         { does: 'checks the cure, then looks for the single green picture', model: 'Opus 5.6', effort: 'xhigh' },
