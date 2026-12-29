@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:15:44+00:00',
+  updated: '2026-12-29T16:16:57+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,8 +47,8 @@ window.LINEUP = {
     { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'Two things bend on Medium and Big. About 3 seconds after standing up the drawn lip sticks out beside the white water like a tongue, toward the beach; you can see it but not feel it. About 8 to 12 seconds after, at the reef, the wave itself bends and gets steep. On about half of the Big waves a small second wave runs in front of you, sometimes with a white end and a tongue of its own.',
-      next: 'Trial pictures of a repaired lip come next, then what makes the wave bend at the reef. The wave in your game changes only after your yes.',
-      need: 'Which bend did you mean: A, the bulge beside the white water about 3 seconds after standing up, or B, the wave itself at the reef about 10 seconds after? The picture is in the chat. I would repair both; your answer decides which comes first.',
+      next: 'A first trial repair of the tongue is in pictures: on a gentle face the wave now runs straight into the white water, on Medium and on Big. It is not in your game. Next: does it also hold while the wave moves and gets steeper, and what makes the wave bend at the reef. The wave in your game changes only after your yes.',
+      need: 'Look at the picture in the chat (your game today beside a trial repair). Is that the bend you meant? If not, it is the wave itself at the reef, about 10 seconds after standing up. I would repair both; your answer decides which comes first.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
