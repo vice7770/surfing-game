@@ -50,8 +50,8 @@ describe('the turn follows the force', () => {
     let rest = -0.3, time = 0, most = 0, rate = t.push(h, rest, 0, true)!;
     expect(rate).toBeLessThan(0.05);
     while (rate !== undefined && time < 2) { rest += rate * h; most = Math.max(most, rate); time += h; rate = t.push(h, rest, 0, true)!; }
-    expect(time).toBeGreaterThan(0.55);
-    expect(time).toBeLessThan(0.65);
+    expect(time).toBeGreaterThan(0.85);
+    expect(time).toBeLessThan(0.95);
     expect(rest).toBeCloseTo(0, 2);
     expect(most).toBeLessThan(1);
     // Without the stick, or with next to nothing to go, the legs keep their own law.

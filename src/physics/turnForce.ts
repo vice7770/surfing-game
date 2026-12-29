@@ -14,8 +14,11 @@ const HOLD = [1.02, 1.1, 1.1, 1.05, 0.86, 0.8];
 const PRESS = [0.022, 0.042, 0.063, 0.092, 0.117, 0.132];
 /** The tightest turn of the board, m. */
 const TIGHTEST = 3.2;
-/** The push of the legs, a stance let go while the stick is out: PUSH_FAR metres take PUSH_TIME seconds (a shorter way less, as its root), begun and ended gently. Quicker than that and the feet lose the board. */
-const PUSH_TIME = 0.6;
+/**
+ * The push of the legs, a stance let go while the stick is out: PUSH_FAR metres take PUSH_TIME seconds (a shorter way less, as its root), most of it in the first half and a long gentle end. A leg stopped quickly takes the
+ * weight off the board just as the surfer hangs furthest over (`level.ts`: at 9 m/s with the full stick 6 of 9 stayed up when pushed evenly over 0.6 s; so, 9 of 9).
+ */
+const PUSH_TIME = 0.9;
 const PUSH_FAR = 0.3;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
@@ -170,7 +173,7 @@ export class TurnForce {
     const x = this.since / this.time;
     // Over, or a stance pressed again.
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
-    return ((this.to - this.from) / this.time) * 30 * x * x * (1 - x) * (1 - x);
+    return ((this.to - this.from) / this.time) * 105 * x * x * (1 - x) ** 4;
   }
   clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.rail = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; }
 }
