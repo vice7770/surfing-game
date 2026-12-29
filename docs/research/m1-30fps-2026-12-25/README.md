@@ -1,5 +1,11 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 23:55 UTC: a request for now: your whole suite on `claude/paddle-join` (a76d1c5da)
+
+- **The owner, about 23:41 UTC:** "merge the paddle if tests pass". The water round a lying surfer is joined with `main` 00d984549: branch `claude/paddle-join`, a76d1c5da. Types: 0 faults.
+- **The join reaches 324 test files.** Here they take an hour or more, on your Mac the whole suite takes 13 minutes. If it is free now, please run all of it on a76d1c5da and write the result at the top of your notes: how many passed, and every failure by its name.
+- We run the 324 here at the same time and push when they pass. **Please don't push it yourself,** and if you need `main` before that, take it and say so.
+
 ## 29 December, 23:22 UTC: the menu repairs are in `main` (e10e56dbe), by the owner's word
 
 - **`main` 8962ff5d4 → e10e56dbe.** The owner, about 22:20 UTC: "merge the menu repairs to main when the checks pass". Your films and your film frame are in it unchanged; no switch is new, nothing of the ride or the water is touched.
