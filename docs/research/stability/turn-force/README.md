@@ -490,3 +490,50 @@ With the switch off nothing on the page changes; while it is off by default it i
 - 1749: "how deep to lean" is one rule for all three stances.
 
 Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (line 484); PhysicalMode.ts 2949 -> 2956 (line 484); RideSession.ts 667 -> 670 (line 484); SurfZoneRunner.ts 732 -> 734 and 933 -> 935 (line 484); AttachedRider.ts 60 -> 61 (line 495); AttachedRider.ts 5197 -> 5210 (line 540); AttachedRider.ts 8854 -> 8880 (line 549); AttachedRider.ts 8674 -> 8700 (line 560); AttachedRider.ts 7043 -> 7067 (line 570); AttachedRider.ts 6563 -> 6587 (line 614); AttachedRider.ts 4895 -> 4907 (line 650); AttachedRider.ts 6678 -> 6702 (line 671); AttachedRider.ts 5338 -> 5351 (line 682); AttachedRider.ts 5411 -> 5430 (line 687); AttachedRider.ts 5491 -> 5512 (line 709); waterPicture.ts 1086 -> 1112 (line 747, 2668); waterPicture.ts 1033 -> 1058 (line 749); waterPicture.ts 1117 -> 1143 (line 754); AttachedRider.ts 4353 -> 4362 (line 757); AttachedRider.ts 6620 -> 6644 (line 861); AttachedRider.ts 7679 -> 7705 (line 887); AttachedRider.ts 8107 -> 8133 (line 964); AttachedRider.ts 8242 -> 8268 (line 969); AttachedRider.ts 8287 -> 8313 (line 970); AttachedRider.ts 5154 -> 5167 (line 979); PhysicalMode.ts 3152 -> 3159 (line 980); AttachedRider.ts 1430 -> 1431 (line 1741); AttachedRider.ts 7271 -> 7297 (line 2070); AttachedRider.ts 7481 -> 7507 (line 2071); AttachedRider.ts 6868 -> 6892 (line 2622); AttachedRider.ts 6877 -> 6901 (line 2665); PhysicalMode.ts 2611 -> 2618 (line 2731); AttachedRider.ts 7431 -> 7457 (line 2776); AttachedRider.ts 9172 -> 9198 (line 2869); AttachedRider.ts 9247 -> 9273 (line 2869); AttachedRider.ts 9290 -> 9316 (line 2869); AttachedRider.ts 9885 -> 9911 (line 2869).
+
+## 15. The turn at speed (second piece, 29 December, from `7e019dc48`)
+
+**What was wrong.** From 38 km/h on, standing tall never leaned past 28 to 33 degrees, whatever the stick asked; Crouch and Compress did. The surfer did not lack the feet or the water for it. They were never led further over. The balance works its aim out from a picture of the water (`waterLaw.ts`), fitted to rides whose fast ones hardly leaned, and at 12 m/s that picture says the board turns 5 degrees a second at 25 degrees of lean where the rides turn 12 to 19. So its deepest steady turn ends there: standing at 28.1 degrees at 12 m/s and 24.1 at 13, Compress at 41 at 13. `aimAt` stops there because it finds **no settled solution** in its 8 rounds (`off` over 1e-4): not at the slide's limit nor at the limit of the roll's rise. In Crouch at 12 m/s it only settles slowly (55 degrees with 30 rounds); at 13 its true end is 35. Only Compress at 6 m/s is stopped by the slide.
+
+**What was built**, only in a turn, only with the switch on, only above 10.5 m/s through the water (38 km/h; below it nothing changes, to the last digit), one rule for every stance (`WaterBalance.aimTop`):
+
+1. **The picture of 10.5 m/s for every faster board**: aim, gains, plan and the word for the next tick by one speed.
+2. **The gains of the lean the surfer has**, not of the lean asked (`gainsFor`). Standing tall the picture's law bends hard with the lean: the ankles' gain on the board's roll is 0.23 at 20 degrees, 0.37 at 30, 0.61 at 35, 1.04 at 40 and 1.59 at 48, on its slide 0.9 to 5.7; in Crouch and Compress both hardly change. With the gains of the lean asked a surfer at 30 degrees on the way to 48 was steered with four times the hand their lean needs. The ankles jumped 23 degrees in a tenth of a second (60 in the worst tenth of the rides), the board rolled 25 degrees under them in 0.2 s, and 12 of 21 fell.
+3. **Over no faster than the feet can stop** (`caught`). The feet press 0.13 m to a side at most. Under a body whose middle is 0.84, 0.65 and 0.55 m high that holds an angle of 8.8, 11.3 and 13.3 degrees, and catches a body that goes over at 30, 44 and 56 degrees a second (the angle times the root of g over the height). The plan goes no faster than that, and waits while the body is that angle ahead of the board's own line. No number in it was tuned: Standing with the full stick from 38 km/h 1.4 times that pace lost 4 of 21, 1.2 times and the pace itself 2 each.
+
+**Three Big seas** (the Medium ones, three quarters of the stick and level water follow), the same waves and moments for today's game, the rule before and the rule now; the stick out 0.7, 1.7 or 2.6 s after the stand and held 1.5 s, or until 45 degrees round (`tools/fast.py`), today / the rule before / now:
+
+| km/h at the stick | stick | stance | rides | pull, g | lean after 1 s | deepest | round after 1 s | 1.5 s | 2 s | to 60, s (reached) | lost after 2 s, km/h | fell within 2 s | up after 5 s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| from 38 | full | standing | 21 | 0.88 / 1.17 / 1.26 | 26 / 27 / 34 | 33 / 33 / 38 | 14 / 12 / 15 | 29 / 26 / 33 | 48 / 52 / 55 | 2.06 / 1.81 / 1.72 (12 / 10 / 16) | 12 / 15 / 16 | 0 / 1 / 2 | 7 / 7 / 5 |
+| from 38 | full | Crouch | 20 | 0.99 / 1.43 / 1.07 | 36 / 38 / 38 | 39 / 49 / 43 | 19 / 18 / 19 | 33 / 40 / 37 | 57 / 61 / 62 | 1.93 / 1.58 / 1.68 (14 / 13 / 16) | 13 / 15 / 13 | 0 / 2 / 0 | 6 / 4 / 6 |
+| from 38 | full | Compress | 21 | 1.01 / 1.15 / 1.01 | 44 / 45 / 42 | 44 / 51 / 46 | 23 / 20 / 18 | 46 / 47 / 42 | 68 / 71 / 72 | 1.81 / 1.68 / 1.68 (11 / 18 / 16) | 13 / 15 / 15 | 8 / 3 / 0 | 5 / 4 / 7 |
+| 34 to 38 | full | standing | 8 | 0.94 / 1.28 / 1.24 | 32 / 37 / 37 | 32 / 40 / 42 | 20 / 17 / 16 | 37 / 54 / 55 | 56 / 60 / 74 | 2.05 / 1.60 / 1.50 (5 / 5 / 6) | 11 / 14 / 16 | 0 / 1 / 0 | 2 / 1 / 2 |
+| 34 to 38 | full | Crouch | 10 | 1.03 / 1.36 / 1.25 | 38 / 45 / 45 | 38 / 48 / 46 | 23 / 24 / 23 | 47 / 65 / 65 | 75 / 70 / 76 | 1.77 / 1.43 / 1.45 (8 / 9 / 9) | 13 / 17 / 17 | 1 / 1 / 1 | 1 / 1 / 1 |
+| 34 to 38 | full | Compress | 9 | 0.98 / 1.17 / 1.15 | 40 / 47 / 46 | 41 / 50 / 47 | 25 / 25 / 23 | 50 / 60 / 60 | 74 / 72 / 72 | 1.76 / 1.51 / 1.51 (6 / 7 / 8) | 13 / 16 / 16 | 2 / 2 / 0 | 1 / 0 / 2 |
+| under 34 | full | standing | 13 | 1.11 / 1.10 / 1.10 | 33 / 34 / 34 | 33 / 35 / 35 | 25 / 22 / 22 | 44 / 63 / 63 | 71 / 66 / 66 | 1.65 / 1.47 / 1.47 (7 / 9 / 9) | 13 / 15 / 15 | 5 / 4 / 4 | 3 / 3 / 3 |
+| under 34 | full | Crouch | 12 | 0.99 / 1.09 / 1.09 | 39 / 38 / 38 | 36 / 40 / 40 | 29 / 30 / 30 | 52 / 65 / 65 | 77 / 73 / 73 | 1.52 / 1.38 / 1.38 (7 / 8 / 8) | 5 / 8 / 8 | 3 / 4 / 4 | 2 / 2 / 2 |
+| under 34 | full | Compress | 12 | 0.98 / 1.12 / 1.12 | 40 / 42 / 42 | 39 / 41 / 41 | 38 / 36 / 36 | 58 / 71 / 71 | 74 / 60 / 60 | 1.28 / 1.27 / 1.27 (8 / 9 / 9) | 8 / 11 / 11 | 4 / 6 / 6 | 3 / 1 / 1 |
+
+**The speed as the way has turned** (`tools/speedat.py`; the way = the direction of travel over the ground; middles over the rides in which all three get there):
+
+| speed at the stick | stance | stick | rides | way 45: km/h (s), reached | way 60 | nose 45 | nose 60 |
+|---|---|---|---|---|---|---|---|
+| from 38 km/h | standing | full | 21 | 29 (1.91) / 29 (1.88) / 33 (1.74), 19/18/19 | 23 (2.05) / 25 (1.77) / 27 (1.70), 10/10/15 | 28 (1.88) / 30 (1.75) / 32 (1.58), 17/16/19 | 23 (2.06) / 25 (1.81) / 27 (1.72), 12/10/16 |
+| from 38 km/h | Crouch | full | 20 | 30 (1.72) / 32 (1.67) / 32 (1.65), 19/17/20 | 28 (1.92) / 27 (1.65) / 28 (1.70), 14/12/16 | 31 (1.67) / 33 (1.43) / 32 (1.55), 17/15/19 | 27 (1.93) / 28 (1.58) / 28 (1.68), 14/13/16 |
+| from 38 km/h | Compress | full | 21 | 30 (1.54) / 30 (1.49) / 31 (1.56), 13/18/21 | 27 (1.83) / 27 (1.70) / 27 (1.75), 12/17/17 | 31 (1.48) / 32 (1.45) / 31 (1.54), 13/18/21 | 27 (1.81) / 27 (1.68) / 28 (1.68), 11/18/16 |
+
+**Tried and left out** (from 38 km/h, full stick, standing, falls within 2 s; the rule before 1 of 21; of 21 rides on Big 1 to 3, of 14 or 15 on Big 1 and 3, of 7 on Big 1):
+
+| | falls |
+|---|---|
+| The aim at 10.5 m/s and the gains at the board's own speed | the ankle jumped; not ridden further |
+| All of it at 10.5 m/s, the gains of the lean asked | 12 of 21 |
+| The picture above 10.5 m/s grown with the square of the speed | on level water 6 of 6 fall standing, Crouch 5, Compress 5 |
+| The plan taken on again from the ride once the body is 4 or 7 degrees behind it | 8 and 8 of 14; Crouch and Compress worse |
+| The plan waits while the body is 4 degrees behind | 5 of 15 |
+| The feet's reach alone (3. without 2.) | 6 of 15 |
+| No deeper than 44 or 40 degrees standing | 4 and 2 of 7; Crouch and Compress lose their lean |
+| The gains of the lean they have alone (2. without 3.) | 5 of 15; on Medium, where it was let in below 10.5 m/s too, 24 of 72 rides fell a quarter of a second sooner or more and 9 later |
+
+**The picture against the rides, tick by tick** (37,900 ticks of the stored rides, 11 to 13 m/s): as it stands at 10.5 it is 30 to 110 degrees a second squared short of the lean's rate; grown with the square of the speed it is 160 to 330 over. The rides want a growth between none (Crouch) and the power 0.8 (standing); the power 0.6 for all was worse for Crouch (6 of 14).

@@ -34,6 +34,8 @@ const FAST_FROM = 10.5;
 const FAST_FULL = 12;
 const FAST_MOST = 50 / DEG;
 const FAST_LEAST = 35 / DEG;
+/** In a turn the balance reads its picture of the water at this speed at most, m/s (`WaterBalance.aimTop`): on a faster board it has no steady turn deep enough. */
+const AIM_TOP = 10.5;
 /** The turn is asked for so far ahead, s: the body takes that long to get to a lean, and the board slows down in the turn and climbs the face. So it leans for the speed and the water it will have when it is there. */
 const ASK_AHEAD = 0.35;
 /** How the speed and the water's tilt change is read over this, s. */
@@ -169,6 +171,8 @@ export class TurnForce {
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
+  /** AIM_TOP, for the bench to set. */
+  aimTop = AIM_TOP;
   /** The pace of the lean asked on its way out, rad/s, with `left` rad to go and `pace` without this. */
   softly(pace: number, left: number): number {
     if (!(this.soft > 0) || !this.on) return pace;

@@ -43,9 +43,10 @@
  * The arithmetic is the bench's (`recorded-sea/curved.ts`, `policy.ts`), sum for sum, so the rides are the bench's in every digit.
  */
 import { flatGains } from './flatGains';
+import { WATER } from './hullForces';
 import {
   CONTROL_STEP, DEFAULT_WEIGHTS, N_SENSE, N_STATE, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, SCHEDULE_SPEEDS_FACE,
-  FEET_STATION, railLimit, scheduledDesign, tableSpeedFor, type ControlLimits, type DesignWeights,
+  FEET_STATION, railLimit, scheduledDesign, stanceAt, tableSpeedFor, type ControlLimits, type DesignWeights,
 } from './predictiveBalance';
 import { QUICK_COST, QUICK_LEAN } from './quickHands';
 import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss, waterSlope } from './waterLaw';
@@ -133,6 +134,13 @@ const PUSH_LEAST = 0.3;
  */
 const SPARE_NONE = 0.1;
 const SPARE_SLOWS = 0.25;
+/**
+ * On a board faster than `aimTop` the plan goes over no faster than the feet can stop the body again. They press FEET_REACH m to a side at most, so with the body's middle h m over them they hold it up to an angle of atan(FEET_REACH / h), and one
+ * that goes over is caught by them up to that angle times sqrt(g / h) a second: 30 degrees a second standing, 44 in Crouch, 56 in Compress. And it waits while the body is that angle ahead of the board's own line, slower over the last REACH_SLOWS
+ * of it.
+ */
+const FEET_REACH = 0.13;
+const REACH_SLOWS = 0.2;
 const RAIL_STOP = 48 / DEG;
 const RAIL_SLOWS = 10 / DEG;
 const ON_FROM = 3 / DEG;
@@ -202,6 +210,8 @@ const AIM_SLIP = 12 / DEG;
 const NEAR = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5];
 const NEAR_WEIGHT = [1 / 16, 2 / 16, 3 / 16, 4 / 16, 3 / 16, 2 / 16, 1 / 16];
 const READ_TOP = 11;
+/** On a board faster than `aimTop` the gains go over from those of the lean asked to those of the lean the surfer has within this much more speed, m/s. */
+const GAINS_OVER = 0.5;
 
 /**
  * What is read of a design on every tick, one matrix after the other, row after row: the model, its commands and the filter's gains.
@@ -258,6 +268,8 @@ const design = new Float64Array(SIZE);
 const oneDesign = new Float64Array(SIZE);
 const oneGains = new Float64Array(2 * N);
 const law = new Float64Array(LAW_WEIGHTS);
+/** The place the gains are worked out for on a board faster than `aimTop`. */
+const gainsAt = new Float64Array(N);
 /** The model the turn and the gains are worked out for: the picture's, or that with the law's slope. */
 const phi = new Float64Array(N * N);
 const gamma = new Float64Array(N * 2);
@@ -383,12 +395,20 @@ export class WaterBalance {
   private readonly key: string;
   /** Where the last tick's picture was read. */
   protected speed = 0;
-  private depth = 0;
+  protected depth = 0;
   private rail = 0;
   /** The tilt of the water across the board whose push is in the picture, rad, the balance's sign. 0, and so no push, but with `face`. */
   protected tilt = 0;
   /** Where along the board his push works, as far as the picture is told, m from the middle of his feet (+ toward the nose); 0 but in a press of the back foot. */
   station = 0;
+  /**
+   * `turnForce`, in a turn: the speed through the water, m/s, over which the picture and its law are read at this speed. Without it, and on every slower board, at the board's own, and nothing of this runs. The surfers whose rides the
+   * law was fitted to never leaned far on a faster board, and there it says the board hardly turns: standing tall at 12 m/s and 25 degrees 5 degrees a second, where the rides turn 12 to 19. So its deepest steady turn ended there at 28
+   * degrees, and the surfer was never led further over, whatever the stick asked (`stability/turn-force/README.md`, section 15).
+   */
+  aimTop = Infinity;
+  /** How much of the gains are those of the lean the surfer has and not of the one asked, 0 to 1 (GAINS_OVER). */
+  protected own = 0;
 
   constructor(readonly weights: DesignWeights) {
     if (weights.bias.length > 0) throw new Error('waterPicture: the water\'s balance learns no bias');
@@ -499,10 +519,12 @@ export class WaterBalance {
   /** The senses now, at a speed through the water, m/s, the leg's depth, m, and the schedule's rail, rad: the estimate brought up to them. */
   feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
     this.read(speed, depth, rail);
-    this.filter(sense, speed);
+    this.filter(sense, this.speed);
   }
   /** The tick's picture and its law, for everything it works out. */
   protected read(speed: number, depth: number, rail: number): void {
+    this.own = clamp01((speed - this.aimTop) / GAINS_OVER);
+    speed = Math.min(speed, this.aimTop);
     this.smoothed(speed, depth, rail, design);
     this.speed = speed;
     this.depth = depth;
@@ -549,12 +571,13 @@ export class WaterBalance {
 
   /** The command for the tick just felt, for a lean and a twist asked, rad, within `limits`. `planned` and `held` are the `PredictiveController`'s. */
   decide(speed: number, bank: number, twist: number, limits: ControlLimits, planned: readonly number[], held: readonly number[]): void {
+    speed = Math.min(speed, this.aimTop);
     for (let i = 0; i < N * 2; i += 1) gamma[i] = design[GAMMA + i];
     this.forecast(speed);
     this.aimAt(speed, bank, twist);
     if (this.tilt !== 0 && Math.abs(bank) > 1e-6) this.letIn(speed, twist);
     // The gains for the picture with the law's slope at the aim, and the push's; the picture's own if the rule has no answer there.
-    waterSlope(law, this.aim.x, speed, slope, miss);
+    waterSlope(law, this.own > 0 ? this.gainsFor() : this.aim.x, speed, slope, miss);
     if (this.tilt !== 0) slope[N] += facePushSlope(this.aim.x[0], this.tilt);
     model(true);
     if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) this.smoothed(speed, this.depth, this.rail, made, true);
@@ -570,6 +593,16 @@ export class WaterBalance {
     const most = typeof limits.ankle === 'number' ? limits.ankle : limits.ankle[1];
     this.sent[0] = Math.max(least, Math.min(most, this.raw[0]));
     this.sent[1] = Math.max(-limits.twist, Math.min(limits.twist, this.raw[1]));
+  }
+
+  /**
+   * On a board faster than `aimTop`: the aim, taken back toward the lean the surfer has. Standing tall the law bends hard with the lean: the ankles' gain on the board's roll is 0.4 at 30 degrees and 1.6 at 48, on its slide 1.5 and 5.7,
+   * where in Crouch and Compress both hardly change. A surfer on the way in at 30 degrees to a turn of 48 was steered with four times the hand their lean needs: the ankles went to their stops one way and the other, and the board threw them.
+   */
+  private gainsFor(): Float64Array {
+    const asked = this.aim.x[2], there = Math.abs(asked) > 1e-6 ? clamp01(this.predicted[2] / asked) : 1;
+    for (let i = 0; i < N; i += 1) gainsAt[i] = this.aim.x[i] * (1 - this.own * (1 - there));
+    return gainsAt;
   }
 
   /** What the command holds him to: the aim itself. Called with the tick's gains in `made` and the picture they were made for in `phi`. */
@@ -822,6 +855,7 @@ export class PlannedWaterBalance extends WaterBalance {
     this.read(speed, depth, rail);
     this.now = sense.slice();
     this.surprise(sense);
+    speed = this.speed;
     const old = this.commands.length > 0 ? this.commands[this.commands.length - 1] : undefined;
     this.filter(heard, speed);
     const e = this.estimate;
@@ -899,6 +933,13 @@ export class PlannedWaterBalance extends WaterBalance {
     for (let j = 0; j < N; j += 1) s -= k[q * N + j] * (at[j] - this.aim.x[j]);
     return s;
   }
+
+  /** The share of the plan's way over on this tick, `way` rad, that the feet can stop again, with the body `ahead` rad of the board's own line (FEET_REACH). */
+  private caught(way: number, ahead: number): number {
+    const high = stanceAt(this.depth, true).height, reach = Math.atan(FEET_REACH / high), most = reach * Math.sqrt(WATER.gravity / high) * CONTROL_STEP;
+    return Math.min(way > most ? most / way : 1, clamp01((reach - ahead) / (REACH_SLOWS * reach)));
+  }
+
   /** The least share the quick gains have of the plan's command, 0–1, wherever the plan is; the rider's word for this tick (0: on the way in alone). */
   quickLeast = 0;
   /** The plan's place and command on this tick, and the plan taken on to the next. With no plan, the aim. */
@@ -934,6 +975,7 @@ export class PlannedWaterBalance extends WaterBalance {
       const out = -side * place;
       this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
       if (this.railNow !== undefined) this.go = Math.min(this.go, clamp01((left - SPARE_NONE) / SPARE_SLOWS), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
+      if (this.railNow !== undefined && this.own > 0) this.go = Math.min(this.go, 1 - this.own * (1 - this.caught(side * (next[2] - at[2]), side * (this.predicted[2] - this.predicted[0]))));
       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
       if (this.go < 1 && side * (next[2] - at[2]) > 0) {
         for (let i = 0; i < N; i += 1) next[i] = at[i] + this.go * (next[i] - at[i]);
@@ -969,6 +1011,8 @@ export class WaterPictureController extends PredictiveController {
   leanBack = false;
   /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
+  /** The same: the speed over which the picture is read at this one, m/s (`WaterBalance.aimTop`); Infinity without one. */
+  aimTop = Infinity;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
   presses = false;
   /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
@@ -1136,7 +1180,7 @@ export class WaterPictureController extends PredictiveController {
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush, this.pressLeft);
-    if (planner) { planner.railNow = this.railNow; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
+    if (planner) { planner.railNow = this.railNow; planner.aimTop = this.aimTop; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
