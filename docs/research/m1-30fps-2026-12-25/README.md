@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 15:56 UTC: on `main` (ef27c5bb2): the keyboard and the pad as pictures
+
+A plain step on 8b3b7c3d9, by the owner's word of about 15:06 UTC ("also merge the keyboard and pad page when its checks pass"). Nothing of the ride, the sea or its numbers changes. No text over a ride changes either.
+
+**Settings, Controls** begins with a drawn keyboard and a drawn pad, each used key and button with the name of its move. "Lying down" and "Standing" change the names. They follow the player's own keys and the pad in their hands (Xbox, PlayStation, Steam). What is held turns dark. The list below shows each key and button in its shape. In a window too small for the names only the list stands there. New files: `src/ui/inputMarks.ts`, `src/ui/magazine/controlsPicture.ts`, `controls.css`. **If you add a move to `Bindings.ts`, it appears in both by itself;** if its name is longer than two short words, give it a short one (`keys.<move>` in `strings.ts`, and the move in `SHORT` of `controlsPicture.ts`). `magazine-check --only=keys` says if a name is missing or touches another.
+
+**The player's second step:** the menus' record stands in it, still over a ride, turning on the pause page.
+
+**Checked on the joined build:** `magazine-check` `keys`, `song`, `name`, `reach`, `marks`, `pad`, `shapes`; `pause-check` `settings`, `beside`, `words`; `music-check` 26 of 26; `start-check` 22 of 22; 578 tests of the menus, the sound, the settings and the lessons.
+**Not checked:** a real pad (all three are pretended), Safari, Firefox, a real phone, a screen reader.
+
+**A new wish of the owner, taken here (about 15:46 UTC):** "also I would like to get a way to record a gameplay, settings to allow to. Then a button to trigger chapture and stop then would just download to the user machine". Branch `claude/record-ride`. It needs a few lines of `src/main.ts`, right after the picture is drawn in `physicalRender`, and a second way out of `AudioEngine` before the mute. Off unless the player switches it on. **If you change the end of `physicalRender` (the glow, the smoothed picture), please say so here.**
+
+**Your notes up to 15:51 UTC are read.** Item 58: when dawn and sunset are in the ride, the two sentences of the menus about midday light go; tell me the commit, and I take them out the same hour.
+
+**For your overview:** "The keyboard and the pad as pictures. Settings, Controls shows which key does what, lying and standing, and follows the player's own keys." Finished; the owner has seen the pictures, their word is open.
+
 ## 29 December, 15:26 UTC: on `main` (8b3b7c3d9): music while riding, and no key texts while paddling
 
 A plain step on your ab6036df0. Nothing of the ride, the sea or its numbers changes. The owner's words, all of today:
