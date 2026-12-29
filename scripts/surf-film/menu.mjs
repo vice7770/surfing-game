@@ -44,7 +44,7 @@ try {
   const kept = { 'breakline.settings.v1': { surfer: job.surfer, graphics: { preset: 'ultra', bigWaveLight: job.bigWaveLight }, detected: { preset: 'high', water: 'accurate', lowPerformance: false, adapter: 'x' }, seen: { rideHints: true, lowPerformanceNotice: true } } };
   await page.eval(`localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(kept)})) localStorage.setItem(k, JSON.stringify(v)); true`);
   const address = readFileSync(job.address, 'utf8').trim().slice(1);
-  await page.send('Page.navigate', { url: `${origin}/?inpage&record&spot=canyon&graphics=ultra&surfMovie=1&receiver=http://localhost:${REC}&${address}` });
+  await page.send('Page.navigate', { url: `${origin}/?inpage&record&spot=${ride.spot ?? 'canyon'}&graphics=ultra&surfMovie=1&receiver=http://localhost:${REC}&${address}` });
   await Promise.race([finished, sleep(20 * 60000).then(() => { throw new Error('no film in 20 minutes'); })]);
   await page.send('Page.navigate', { url: `${origin}/package.json` }); await sleep(800);
   const pictures = readdirSync(dir).filter((f) => f.startsWith(`${name}.channel.`)).sort();

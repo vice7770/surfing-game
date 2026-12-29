@@ -19,7 +19,9 @@ import { SurfHand } from '../../src/dev/surfHand';
 const E = process.env, STEP = 1 / 60;
 (globalThis as any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
 const job = JSON.parse(readFileSync(E.JOB!, 'utf8')), BEFORE = job.before ?? 4;
-const settings = physicalSettingsFor('canyon', { swell: job.swell, tide: 'mid', wind: 'calm', time: 'midday' } as any, { stage: 2, compute: 'auto' } as any);
+// `spot` 'pool': the Wave Pool's Peeling tube; its `swell` is the machine's size.
+const spot = job.spot ?? 'canyon', conditions = { swell: job.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(spot === 'pool' ? { waves: 'peeling' } : {}) };
+const settings = physicalSettingsFor(spot, conditions as any, { stage: 2, compute: 'auto' } as any);
 const config: any = { ...surfZoneConfigFor(settings as any, job.seed, true), compute: 'cpu' };
 const build = () => new SurfZoneRunner(config, { rider: true, stance: 'regular' } as any);
 let runner = build();
@@ -48,12 +50,12 @@ for (const ride of [...(job.rides ?? [])].sort((a: any, b: any) => a.placed - b.
   const placeTick = Math.round(ride.placed / STEP), from = placeTick - Math.round(BEFORE / STEP);
   if (!kept || kept.at !== from) {
     if (kept) { runner = build(); runner.simulation.importState(decodeSurfZoneState(kept.bytes)); }
-    const file = `sea${job.swell}${job.seed}at${from}.sea.json`;
+    const file = `sea${spot === 'pool' ? 'pool' : ''}${job.swell}${job.seed}at${from}.sea.json`;
     // A kept moment already on the disk is taken over, so many processes can ride from it side by side.
     if (existsSync(`${E.OUT}/${file}`)) runner.simulation.importState(decodeSurfZoneState(new Uint8Array(Buffer.from(JSON.parse(readFileSync(`${E.OUT}/${file}`, 'utf8')).sea, 'base64'))));
     if (tick() > from) throw new Error(`the sea is past ${ride.placed} already`);
     while (tick() < from) runner.advance(1, IDLE as any);
-    kept = { at: from, bytes: encodeSurfZoneState(runner.simulation.exportState()), file: `sea${job.swell}${job.seed}at${from}.sea.json` };
+    kept = { at: from, bytes: encodeSurfZoneState(runner.simulation.exportState()), file };
     if (!existsSync(`${E.OUT}/${kept.file}`)) writeFileSync(`${E.OUT}/${kept.file}`, JSON.stringify({ sea: Buffer.from(kept.bytes).toString('base64') }));
     say(`kept ${kept.file}, ${(kept.bytes.length / 1e6).toFixed(1)} MB`);
   }
@@ -82,6 +84,6 @@ for (const ride of [...(job.rides ?? [])].sort((a: any, b: any) => a.placed - b.
     if (hand.fellAt !== undefined ? t > hand.fellAt + (ride.tail ?? 3) : gone > 2 || (hand.standAt === undefined ? t > 24 : t > hand.standAt + (ride.seconds ?? 25))) break;
   }
   hand.release();
-  writeFileSync(`${E.OUT}/${ride.name}.ride.json`, JSON.stringify({ name: ride.name, swell: job.swell, seed: job.seed, placed: ride.placed, start, hand: ride.hand, sea: kept.file, seaTick: kept.at, config, stand: hand.standAt, pop: hand.popAt, fell: hand.fellAt, cause: hand.cause, size: [NX, NZ], rows: hand.rows, grids, walls: stood }));
+  writeFileSync(`${E.OUT}/${ride.name}.ride.json`, JSON.stringify({ name: ride.name, spot, conditions, swell: job.swell, seed: job.seed, placed: ride.placed, start, hand: ride.hand, sea: kept.file, seaTick: kept.at, config, stand: hand.standAt, pop: hand.popAt, fell: hand.fellAt, cause: hand.cause, size: [NX, NZ], rows: hand.rows, grids, walls: stood }));
   say(`${ride.name}: stand ${hand.standAt?.toFixed(2)}, up for ${hand.standAt === undefined ? '-' : ((hand.fellAt ?? hand.rows.length * STEP) - hand.standAt).toFixed(2)} s, ${hand.fellAt === undefined ? 'up at the end' : hand.cause}`);
 }
