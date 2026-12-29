@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
+
+const DEG = 180 / Math.PI;
+
+describe('the turn follows the force', () => {
+  it('leans further the harder the turn pulls, and further for a longer push inside', () => {
+    for (const v of [6, 8, 10, 12]) for (const length of [0.55, 0.65, 0.84]) {
+      let last = 0;
+      for (let pull = 0.1; pull <= 1.4; pull += 0.1) {
+        const lean = leanFor(pull, v, length);
+        expect(lean).toBeGreaterThan(last);
+        last = lean;
+      }
+    }
+    // The feet press as far inside in every stance: that costs a short body more of its lean.
+    expect(leanFor(1, 10, 0.55)).toBeGreaterThan(leanFor(1, 10, 0.84));
+    expect(leanFor(0, 8, 0.6)).toBe(0);
+  });
+
+  it('holds less with the water up on the inside, more with it down, and a slow board holds little', () => {
+    expect(holdable(8, 0.15)).toBeLessThan(holdable(8));
+    expect(holdable(8, -0.15)).toBeGreaterThan(holdable(8));
+    expect(holdable(4)).toBeLessThan(0.6);
+  });
+
+  it('asks for the same share of what can be held at every speed, in every stance', () => {
+    const t = new TurnForce();
+    for (const v of [7, 9, 11]) {
+      const half = t.lean(0.5, v, 0.6)!;
+      expect(t.pull / holdable(v)).toBeCloseTo(1.2 * 0.5 ** 1.2, 6);
+      expect(t.lean(-0.5, v, 0.6)).toBeCloseTo(-half, 9);
+      expect(t.lean(1, v, 0.6)!).toBeGreaterThan(half);
+    }
+    // The same turn standing and in Compress: within ten degrees.
+    expect(Math.abs(t.lean(1, 9, 0.84)! - t.lean(1, 9, 0.55)!) * DEG).toBeLessThan(10);
+    // The stick back: upright, and once nothing is asked any more it has no say; nor before the first turn.
+    expect(t.lean(0, 9, 0.6, 0.3)).toBeCloseTo(0, 12);
+    expect(t.lean(0, 9, 0.6, 0)).toBeUndefined();
+    expect(t.most).toBeUndefined();
+    expect(new TurnForce().lean(0.02, 9, 0.6, 0)).toBeUndefined();
+  });
+
+  it('asks for no deeper lean than a board of that speed brings up again', () => {
+    const asked = (stick: number, speed: number): number => new TurnForce().lean(stick, speed, 0.6)!;
+    for (const v of [4, 5, 6]) { expect(asked(0.75, v)).toBeLessThan(0.76 * comesUpFrom(v)); expect(asked(1, v)).toBeLessThan(comesUpFrom(v) + 1e-9); }
+    // Nor a very fast one, whose feet stand at the edge of the sole already, unless all of the stick is out.
+    expect(asked(0.75, 12) * DEG).toBeLessThan(35.1);
+    expect(asked(1, 12)).toBeGreaterThan(asked(0.75, 12) + 0.2);
+    for (let v = 9; v < 13; v += 0.1) expect(Math.abs(asked(0.75, v + 0.1) - asked(0.75, v)) * DEG).toBeLessThan(2);
+    // A board that slows is asked for less.
+    const slowing = new TurnForce();
+    for (let k = 0; k < 30; k += 1) slowing.feel(0, 0, 0, 7 - k * 0.05, 1 / 60);
+    expect(slowing.lean(1, 5.5, 0.6)!).toBeLessThan(asked(1, 5.5));
+  });
+
+  it('ends its way into the lean softly on a fast board, and leaves a slow one its pace', () => {
+    const at = (speed: number): TurnForce => { const t = new TurnForce(); t.lean(1, speed, 0.6); t.feel(0, 0, 0, speed, 1 / 60); return t; };
+    expect(at(8).softly(2, 0.1)).toBe(2);
+    expect(at(10).softly(2, 1)).toBe(2);
+    expect(at(10).softly(2, 0.3)).toBeCloseTo(1, 9);
+    expect(at(10).softly(2, 0)).toBeGreaterThan(0.1);
+    expect(new TurnForce().softly(2, 0.1)).toBe(2);
+  });
+
+  it('keeps the bar red while the surfer still hangs over with the stick back', () => {
+    const t = new TurnForce(), go = (stick: number, asked: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 6, 0.6, asked); t.feel(0, lean, 0, 6, 1 / 60); } };
+    go(1, 0.6, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
+    go(0, 0, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
+    go(0, 0, 0.05, 0.3); expect(t.bar(0.2)).toBeGreaterThan(0.8);
+    go(0, 0, 0, 2.5); expect(t.bar(0.2)).toBeCloseTo(0.2, 2);
+  });
+
+  it('has a say in a turn and as the surfer comes up out of it, and none without the stick', () => {
+    const t = new TurnForce(), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 8, 0.6, asked); t.feel(0.1, 0.2, 0, 8, 1 / 60); } };
+    go(0, 0, 3); expect(t.rides).toBe(false); expect(t.bar(0.5)).toBe(0.5);
+    go(1, 0.5, 1); expect(t.rides).toBe(true);
+    go(0, 0, 1); expect(t.rides).toBe(true);
+    go(0, 0, 1); expect(t.rides).toBe(false);
+    t.clear(); expect(t.rides).toBe(false); expect(t.most).toBeUndefined();
+  });
+
+  it('a stance let go in a turn is one push of the legs, gentle at both ends', () => {
+    const t = new TurnForce(), h = 1 / 960;
+    let rest = -0.3, time = 0, most = 0, rate = t.push(h, rest, 0, true)!;
+    expect(rate).toBeLessThan(0.05);
+    while (rate !== undefined && time < 2) { rest += rate * h; most = Math.max(most, rate); time += h; rate = t.push(h, rest, 0, true)!; }
+    expect(time).toBeGreaterThan(0.85);
+    expect(time).toBeLessThan(0.95);
+    expect(rest).toBeCloseTo(0, 2);
+    expect(most).toBeLessThan(1);
+    // Without the stick, or with next to nothing to go, the legs keep their own law.
+    expect(t.push(h, -0.3, 0, false)).toBeUndefined();
+    expect(t.push(h, -0.02, 0, true)).toBeUndefined();
+    // Pressed again on the way: the push is over.
+    expect(t.push(h, -0.3, 0, true)).toBeDefined();
+    expect(t.push(h, -0.28, -0.3, true)).toBeUndefined();
+  });
+
+  it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
+    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 1 / 60); return t.bar(0.5); };
+    expect(at(38.4, 7)).toBeCloseTo(0.3, 1);
+    expect(at(49, 7)).toBeCloseTo(0, 2);
+    expect(at(30, 10)).toBeGreaterThan(0.5);
+    expect(at(45, 3)).toBeCloseTo(0, 2);
+    // Without a turn it is today's reserve.
+    expect(new TurnForce().bar(0.5)).toBe(0.5);
+  });
+
+  it('the bar falls with the stick, and is red once the full stick has been out for a tenth of a second', () => {
+    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 1 / 60); return t.bar(0.5); };
+    expect(at(0.5, 0.5)).toBeGreaterThan(0.55);
+    expect(at(0.75, 0.5)).toBeGreaterThan(0.35);
+    expect(at(1, 0.5)).toBeLessThan(0.3);
+    expect(at(1, 0.06)).toBeGreaterThan(0.3);
+  });
+});
