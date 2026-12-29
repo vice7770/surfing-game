@@ -434,6 +434,14 @@ still coming up; told the true height it is level with today's or further in the
 - **The test that closes it:** a stance let go while the stick stays out, at 5 to 9 m/s, in pairs with the same stance held: the lean stays until two thirds of the legs are out; half the weight in front at the end of the hold and 40 to 45 % in the push; load under 0.7 for 0.15 s or more after it; the board turned further after 2 s and no slower; no more falls within 2 s.
 - **State:** in work on `claude/turn-force` behind `?turnForce=on` (off by default), handoff item 63.
 
+### G16. Where the back foot stands (added 2026-12-29)
+
+- **The source:** a guide the owner found (no measurement in it): the back foot over the middle of the pad in the drop, over the back fin in a fast bottom turn, against the raised tail in the top turn; the front foot stays near the middle of the board. After the top turn the knees take up the drop and the chest goes over the front foot.
+- **The clips** (one reader, stills, 15 moments of clips 10, 52 and 57, error about 5 cm on a board of 1.78 m): the back foot 21 to 30 cm from the tail, the front foot about halfway, no clear step between trim, low turn and top turn. Only clip 52’s top turns read 12 to 18 cm.
+- **The game today:** the back foot 30 cm from the tail, right over the side fins, the front foot 63 cm ahead of it, for the whole ride (`stanceFeet`, `src/physics/riderPosture.ts`). Only the weight moves between them.
+- **The test that closes it:** the back foot at 22 cm for the whole ride against 30 cm, in pairs on the same waves: turned further after 2 s and at the top, no slower, no more falls within 2 s, the way of standing up unchanged.
+- **State:** being tried on the bench, `claude/back-foot-place`; handoff item 63.
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
