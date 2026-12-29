@@ -369,6 +369,8 @@ export class App {
       void import('./magazine/Instruments').then(({ Instruments }) => {
         this.rideHud.tryInstruments(new Instruments(way));
         this.root.dataset.instruments = way;
+        // For the tools that look at all of them on one picture of the game.
+        if (DEV_TOOLS) (globalThis as unknown as { breaklineInstruments?: unknown }).breaklineInstruments = { hud: this.rideHud, Instruments };
       });
     }
     this.setLoadingText('loading.break');

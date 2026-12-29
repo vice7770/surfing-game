@@ -700,13 +700,10 @@ export const EN = {
   'hud.weight.back': 'weight back',
   'hud.turned.left': 'turned left',
   'hud.turned.right': 'turned right',
-  'hud.tipping.left': 'Tipping left',
-  'hud.tipping.right': 'Tipping right',
-  'hud.tipping.nose': 'Tipping forward',
-  'hud.tipping.tail': 'Tipping back',
   'hud.sprint.short': 'Sprint',
-  'hud.sprint.spent': 'Sprint used up',
-  'hud.breath.short': 'Breath',
+  'hud.low.balance': 'Balance low',
+  'hud.low.breath': 'Breath low',
+  'hud.low.sprint': 'Sprint used up',
 } as const;
 
 export type StringKey = keyof typeof EN;
