@@ -2,6 +2,16 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 21:03 UTC: the Controls page is good
+
+The owner, after seeing the Steam Controller and the keyboard drawn on the new page:
+
+> controllers page looks good, lets merge it
+
+In `main` since 21:31 UTC. With that the ink-line look of the drawings is decided too.
+
+**The same evening, without a word of the owner's needed:** "Your surfer" showed a second surfer behind the player's own, since the films behind the menus show people surfing. Now only the right third of the film stands there, with nobody in it.
+
 ## 29 December 2026, about 19:50 UTC: the Steam Controller itself, and an arrow from drawing to drawing
 
 The owner, after seeing the keyboard and the pad drawn on one page:
@@ -12,7 +22,7 @@ The owner, after seeing the keyboard and the pad drawn on one page:
 
 | What | State |
 |---|---|
-| The Steam Controller is drawn as itself, front and back, in the proportions of that drawing | decided; built. How it looks in ink lines is open to the owner's word |
+| The Steam Controller is drawn as itself, front and back, in the proportions of that drawing, in ink lines | decided; built |
 | An arrow leads from one drawing to the next | decided |
 | What is plugged in shows first | decided |
 | One drawing at a time, in the order keyboard, Steam Controller, gamepad, round and round; an arrow on each side of the name, with a small sign of what comes there | proposed; built |
