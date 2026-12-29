@@ -6,7 +6,8 @@ import { waterMood } from './waterMood';
  * right: away from the eye, so upright in the picture. The sun's road ended on such a crest, in a line as of a ruler. In the big-wave
  * light each crest can swing to and fro over twice the wave's length, as far as takes its mean along the line to nothing (2.4, the
  * Bessel function's first root). The slopes stay as steep as they were. Dawn and sunset have it with `?moodHours=on` (`hourTints.ts`);
- * midday has it with `?glintEdge=soft`, off by default, and without that its program is left as it is.
+ * midday has it with `?glintEdge=soft`, off by default, and without that its program is left as it is. It shows only where these six
+ * waves are drawn: on Medium, and on High and Ultra where the sea does not run on the graphics card (else `FftChop` is the wind sea).
  */
 const CHOP_PHASE = 'float phase = k * dot( wave.xy, p ) - sqrt( 9.81 * k ) * t + float( i ) * 1.7;';
 export const CHOP_SWING = ' + 2.4 * sin( 0.5 * k * dot( vec2( -wave.y, wave.x ), p ) + float( i ) * 2.3 )';

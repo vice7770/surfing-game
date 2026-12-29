@@ -75,7 +75,7 @@ So the golden glints flicker no more than midday's.
 ## What still looks wrong
 
 - **An upright edge in the foam** (Big ride, steps 1223 to 1232). Midday has it too; the dark foam of dawn shows it more. Its cause was not looked for.
-- **Midday's glitter still ends in the straight line** that is cured at dawn and sunset (next part). Midday was to stay as it is.
+- **Midday's glitter still ends in the straight line** that is cured at dawn and sunset (next part), unless `?glintEdge=soft` is on (off by default).
 - **The first low sun in the Wave Lab** stops the picture for up to 0.47 s, see above.
 - **No gold through the thin top of the wave.** Real photos against the sun have it.
 - **Too bright for a dawn:** the pool's concrete bank (200 of 255, midday 229) and dunes, and the bushes on the Canyon's dune.
@@ -111,7 +111,24 @@ Checked from the finished source, High, Big wave:
 - **In motion** (the sunset film's steps 693 to 900 again): no straight line in the pictures looked at (730, 783, 830, 880). The flicker of the glitter is 34 to 40 of 255 at steps 720 to 845, before 35 to 41, and the dark water's 9 to 11 as before.
 - **The tube** (steps 100 and 300): midday the same byte for byte, dawn and sunset keep their look.
 
-Not looked at with the cure: Low, Medium and Ultra, and Medium waves.
+Not looked at with the cure: Low, and Medium waves.
+
+### Midday, behind `?glintEdge=soft`
+
+The same swing in midday's program (`glintEdge.ts`), off by default, pinned absent in online rooms. With the hours' switch dawn and sunset have it already, and this one adds nothing there. Without it midday is the same byte for byte as at 74b244577: Big ride step 100, tube steps 100 and 300.
+
+**Where it shows.** The six straight waves are drawn on Medium, and on High and Ultra only where the sea does not run on the graphics card. With WebGPU, High and Ultra draw another wind sea (`FftChop`), whose glitter showed no straight line in the pictures. There the cure changes nothing: eight of nine pairs are the same byte for byte, in the ninth 12 pixels differ by at most 2 of 255. The films and pictures of this work on High were taken with the sea on the processor, so they have the six waves. The hours' light was looked at with the other wind sea too (steps 100, 250 and 783) and holds.
+
+**What it does**, seen on Medium and High:
+
+- **Midday, paddling:** the far glitter was cut into upright beams that swept sideways like shutters. With the cure it is one road with a ragged border. The spread of its columns falls from 3.1 to 2.4, lower in 31 of 31 pictures on High and in 24 of 25 on Medium.
+- **Midday, in the turn, and the tube:** a small change, hard to see without the pair.
+- **Sunset, in the turn:** the straight line goes (Medium, High, Ultra).
+- **Dawn:** no straight line before, so no gain. The water looks a little more broken.
+
+**In motion** (3 s of midday paddling, a picture every 0.1 s): no crawling and no new shimmer. From one step to the next the far glitter flickers by 6.5 of 255 with and without, the near one by 18.9 against 19.9. From tenth to tenth the change is the same within 0.2.
+
+**The price** in one page, before and after in turns, ms a picture: midday paddling 13.76 and 13.59, midday in the turn 9.28 and 9.38, sunset in the turn 9.43 and 9.46. No difference beyond the noise.
 
 ## For the go-in
 
