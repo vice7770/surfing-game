@@ -589,16 +589,19 @@ const checks = {
     let before = await at(), pages = 0;
     for (const go of [() => wave(spot), async () => { await small('Your surfer'); await on('surfer'); }, () => tab('Audio'), home]) { await go(); await sleep(350); const now = await at(); if (now < 0 || (now <= before && before < 3)) throw new Error(`the film was at ${before}, now ${now}`); before = now; pages += 1; }
     // Behind the player's own surfer: only the third of the film where nobody is, the right one of an hour's first film, the left one of its second.
-    const third = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'), box = film.getBoundingClientRect(), frame = document.getElementById('frame').getBoundingClientRect(), wide = Math.max(box.width, box.height * 16 / 9), left = box.left + (box.width - wide) * parseFloat(getComputedStyle(film).objectPosition) / 100; return [(frame.left - left) / wide, (frame.right - left) / wide]; })()`);
+    const third = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'), box = film.getBoundingClientRect(), frame = document.getElementById('frame').getBoundingClientRect(), wide = Math.max(box.width, box.height * 16 / 9), left = box.left + (box.width - wide) * parseFloat(getComputedStyle(film).objectPosition) / 100; return [film.dataset.film, (frame.left - left) / wide, (frame.right - left) / wide]; })()`);
+    const shown = `document.querySelector('#frame video.is-on')`;
     const films = (await page.eval(`document.getElementById('frame').dataset.films`)).split(' ').filter((name) => name.startsWith('canyon-')).sort(), wrong = [];
     for (const name of films) {
       const second = name.endsWith('-2'), hour = name.split('-')[1], surfer = async () => { await small('Your surfer'); await on('surfer'); };
       if (!second) { await wave('canyon'); await choice(hour[0].toUpperCase() + hour.slice(1)); await surfer(); }
-      // A second film comes when the first has ended. The server here sends whole files only, so the first can't be moved to its end: it runs fast.
-      else await page.eval(`document.querySelector('#frame video.is-on').playbackRate = 8`);
-      await page.waitFor(`document.querySelector('#frame video.is-on')?.dataset.film === '${name}'`, 60000); await sleep(second ? 3300 : 1200);
+      // A second film comes when the first has ended. The server here sends whole files only, so the first can't be moved to its end: it runs fast. The one to be measured hardly moves, or it would end meanwhile.
+      else await page.eval(`(() => { if (${shown}.dataset.film !== '${name}') ${shown}.playbackRate = 8; })()`);
+      // At 2.5 s a second film has its surfer in the third that must not be seen.
+      await page.waitFor(`${shown}?.dataset.film === '${name}'${second ? ` && ${shown}.currentTime > 2.5` : ''}`, 60000); await page.eval(`${shown}.playbackRate = .1`); await sleep(1200);
       for (const [width, height] of SIZES) {
-        await size(width, height); await sleep(60); const [from, to] = await third();
+        await size(width, height); await sleep(60); const [on, from, to] = await third();
+        if (on !== name) throw new Error(`${on} came while ${name} was measured`);
         if (second ? to > .365 || from < -.005 : from < .635 || to > 1.005) wrong.push(`${name} at ${width}x${height}: from ${Math.round(100 * from)} to ${Math.round(100 * to)} % of its width`);
       }
       await size(1440, 810); await sleep(100); await picture(`surfer-${name}`);
