@@ -1,0 +1,102 @@
+/*
+ * The keys and buttons of the game as they look under the fingers (menuLook=magazine): the drawn keyboard and pad at the top of Settings, Controls, and
+ * the list under them. All of it is ink lines on paper; the yellow stays "you are here".
+ */
+
+/* ---- one key or button in a line ---- */
+.bl-in { position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.6em; height: 1.6em; padding: 0 .4em; border: max(1px, .08em) solid currentColor; font: 700 1em/1 var(--bl-big); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.bl-in[data-shape='key'] { border-bottom-width: max(3px, .2em); border-radius: .25em; }
+.bl-in[data-shape='round'], .bl-in[data-shape='press'], .bl-in[data-shape='stick'] { width: 1.6em; padding: 0; border-radius: 50%; }
+.bl-in[data-shape='press'] { width: 1.75em; height: 1.75em; outline: max(1px, .08em) solid currentColor; outline-offset: -.24em; font-size: 1em; }
+.bl-in[data-shape='shoulder'] { min-width: 2.1em; height: 1.45em; border-radius: .8em .8em .15em .15em; }
+.bl-in[data-shape='trigger'] { min-width: 2em; height: 1.75em; padding-top: .15em; border-radius: 1em 1em .3em .3em / 1.2em 1.2em .3em .3em; }
+.bl-in[data-shape='flat'] { height: 1.4em; border-radius: .5em; }
+.bl-in[data-shape='rear'] { min-width: 1.9em; border-radius: .15em .8em .8em .15em; }
+.bl-in[data-shape='none'] { border: 1px dashed var(--bl-grey); border-radius: .25em; color: var(--bl-grey); }
+/* The signs of a DualSense are drawn: a font has them in too many sizes. */
+.bl-in[data-face]::before { content: ''; width: .92em; height: .92em; background: currentColor; mask: var(--bl-face) center / contain no-repeat; }
+.bl-in[data-face='✕'] { --bl-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.bl-in[data-face='○'] { --bl-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.2a5.8 5.8 0 1 0 .01 0Z' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.bl-in[data-face='□'] { --bl-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.7 2.7h10.6v10.6H2.7Z' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.bl-in[data-face='△'] { --bl-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8l6.5 11.4h-13Z' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E"); }
+/* The cross, with the arm that counts filled; the stick with its letter, and beside it the ways it goes. */
+.bl-in[data-shape='cross'] { width: 1.6em; padding: 0; border: 0; }
+.bl-in[data-shape='cross']::before { content: ''; position: absolute; inset: 0; background: currentColor; mask: var(--bl-cross) center / contain no-repeat; }
+.bl-in[data-shape='cross'] { --bl-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5.7h5v4.8h4.8v5h-4.8v4.8h-5v-4.8H.7v-5h4.8z' fill='none' stroke='%23000' stroke-width='1'/%3E%3Cpath d='M5.5.7h5v4.8L8 8 5.5 5.5z'/%3E%3C/svg%3E"); }
+.bl-in[data-shape='cross'][data-arms~='left'][data-arms~='right'] { --bl-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5.7h5v4.8h4.8v5h-4.8v4.8h-5v-4.8H.7v-5h4.8z' fill='none' stroke='%23000' stroke-width='1'/%3E%3Cpath d='M.7 5.5h4.8L8 8l-2.5 2.5H.7zM15.3 5.5h-4.8L8 8l2.5 2.5h4.8z'/%3E%3C/svg%3E"); }
+.bl-in[data-shape='cross'][data-arms='right']::before { rotate: 90deg; }
+.bl-in[data-shape='cross'][data-arms='down']::before { rotate: 180deg; }
+.bl-in[data-shape='cross'][data-arms='left']::before { rotate: 270deg; }
+.bl-in[data-shape='stick'] { margin-right: 1.15em; }
+.bl-in[data-shape='stick']::after { content: ''; position: absolute; left: calc(100% + .2em); width: 1em; height: 1em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4L.8 8l3.7 4M11.5 4l3.7 4-3.7 4M1 8h14' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.bl-in[data-shape='stick'][data-arms='up down']::after { rotate: 90deg; }
+
+/* ---- the drawing: 51 em wide. The em grows with the room it has and never goes under the least size; where there is no room for that, the list with its shapes is enough. ---- */
+.bl-picture { container-type: inline-size; font-size: 14px; }
+.bl-drawn { display: grid; gap: 1.4em; box-sizing: border-box; width: 51em; font-size: max(1em, min(100cqw / 51, 2.15 * var(--bl-high) / 100 * var(--bl-more))); }
+.bl-picture-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0 0 calc(2.4 * var(--bl-u)); }
+.bl-picture-head > .bl-choices { margin: 0; }
+@container (max-width: 50.9em) { .bl-picture > * { display: none; } }
+
+.bl-board-keys { display: grid; gap: .16em; padding: .35em; border: max(1.5px, .1em) solid var(--bl-ink); border-radius: .7em; }
+.bl-board-keys > div { display: flex; }
+.bl-cap { flex: var(--wide) 1 0; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; height: 3.65em; margin: 0 .06em; padding: .2em 0 .25em .17em; border: 1px solid var(--bl-soft); border-radius: .35em; color: var(--bl-grey); font: 700 1em/.98 var(--bl-big); letter-spacing: -.012em; }
+.bl-cap b { font: 400 1em/1.05 var(--bl-serif); }
+.bl-cap span { margin-top: auto; }
+.bl-cap.is-used { border: max(1.5px, .1em) solid var(--bl-ink); border-bottom-width: max(3px, .2em); background: var(--bl-fill); color: var(--bl-ink); }
+.bl-cap.is-held { border-color: var(--bl-ink); background: var(--bl-ink); color: var(--bl-paper); }
+.bl-also { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1.4em; padding: .7em .35em 0; }
+.bl-said { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+.bl-said.is-held > .bl-in { background: var(--bl-ink); color: var(--bl-paper); }
+
+.bl-padded { position: relative; height: calc(var(--high) * 1em); line-height: 1; }
+.bl-padded > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bl-padded :is(circle, path, rect) { fill: var(--bl-paper); stroke: var(--bl-soft); stroke-width: 1; }
+.bl-padded .bl-body-line { stroke: var(--bl-ink); stroke-width: 1.4; }
+.bl-padded .bl-lead { fill: none; stroke: var(--bl-ink); stroke-width: .7; }
+.bl-padded .bl-ring { stroke: var(--bl-soft); }
+.bl-padded .bl-part .bl-face { fill: none; stroke: var(--bl-grey); stroke-width: 1.8; }
+.bl-padded .is-used .bl-face { stroke: var(--bl-ink); }
+.bl-padded .is-held .bl-face { stroke: var(--bl-paper); }
+.bl-padded text { fill: var(--bl-grey); font: 700 10px var(--bl-big); text-anchor: middle; dominant-baseline: central; }
+.bl-part.is-used :is(circle, path, rect) { fill: var(--bl-fill); stroke: var(--bl-ink); stroke-width: 1.4; }
+.bl-part.is-used text { fill: var(--bl-ink); }
+.bl-part.is-held :is(circle, path, rect) { fill: var(--bl-ink); stroke: var(--bl-ink); }
+.bl-part.is-held text { fill: var(--bl-paper); }
+.bl-names { position: absolute; top: calc(var(--top) * 1em); display: flex; flex-direction: column; }
+.bl-names .bl-said { height: 1.65em; }
+.bl-names--left { right: calc(100% - 11.7em); align-items: flex-end; }
+.bl-names--left .bl-said { flex-direction: row-reverse; }
+.bl-names--left .bl-in[data-shape='stick'] { margin: 0 0 0 1.15em; }
+.bl-names--left .bl-in[data-shape='stick']::after { right: calc(100% + .2em); left: auto; }
+.bl-names--right { left: calc(100% - 11.7em); }
+
+/* ---- the list: the keyboard's side and the pad's ---- */
+.bl-body:has(.bl-picture) { container: controls / inline-size; }
+.bl .bl-row--keys { grid-template-columns: 40% 1fr 1fr; }
+@container controls (max-width: 36em) { .bl .bl-row--keys { grid-template-columns: 1fr 1fr; } .bl-row--keys > :first-child { grid-column: 1 / -1; } }
+.bl .bl-how { margin: 0; color: var(--bl-grey); font-size: var(--bl-size-small); }
+.bl .bl-row--sides { padding-top: calc(2 * var(--bl-u)); border-top: 0; background: var(--bl-paper); }
+/* The two heads stay in sight while the list goes by under them, where there is height for it. */
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  .bl-row--sides { position: sticky; z-index: 1; top: 0; }
+  .bl-body:has(.bl-picture) { scroll-padding-top: calc(2 * var(--bl-size-choice) + 4 * var(--bl-u)); }
+}
+.bl-row--sides .bl-heading { padding: 0; }
+.bl .bl-side-of { display: flex; align-items: center; gap: .6em; margin: 0; font: 700 var(--bl-size-choice)/1 var(--bl-big); }
+.bl-side-of::before { content: ''; width: 1.7em; height: 1.2em; background: currentColor; mask: var(--of) left center / contain no-repeat; }
+.bl-side-of--keyboard { --of: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Crect x='1' y='4' width='32' height='17' rx='3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M6 9.500h3m3 0h3m3 0h3m3 0h4M6 13h3m3 0h3m3 0h3m3 0h4M11 17h12' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+.bl-side-of--gamepad { --of: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M9 4C12 3 14 5 17 5S22 3 25 4C29 5 31 11 32 16C33 21 29 23 26 20L23 17H11L8 20C5 23 1 21 2 16C3 11 5 5 9 4Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M11 8v6M8 11h6' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='23.500' cy='11' r='2.500'/%3E%3C/svg%3E"); }
+.bl .bl-row--keys .bl-key { min-width: 2.6em; min-height: 2.3em; padding: .2em .35em; border: 0; }
+.bl-row--keys .bl-keys { gap: calc(.6 * var(--bl-u)); margin-left: -.35em; }
+
+/* The paper is wider on this page where that lets the names on the keys be read. */
+@media (min-aspect-ratio: 1/1) and (min-width: 1234px) and (min-height: 694px) { #app.bl-app[data-bl-page='settings']:has(.bl-picture) { grid-template-columns: min(100%, max(172 * var(--bl-u), 46em)) minmax(0, 1fr); } }
+/* Beside the game too, where the window has room for it: the names need --bl-need. Else the paper stays as it is, and the list stands alone. */
+@media (min-aspect-ratio: 1/1) {
+  #app.is-beside:has(.bl-picture) {
+    --bl-was: min(40vw, max(72dvh, 21rem * var(--ui-scale, 1))); --bl-need: max(60vw, 14px * 51 + 8vw);
+    --bl-sheet: calc(var(--bl-was) + clamp(0px, (72vw - var(--bl-need)) * 9999, var(--bl-need) - var(--bl-was)));
+  }
+}
+.bl-set .bl-picture { padding-top: calc(1.2 * var(--bl-u)); }

@@ -346,7 +346,7 @@ describe('SettingsStore', () => {
     store.setDetected({ preset: 'high', water: 'accurate', lowPerformance: false, adapter: 'GPU' });
     expect(listener).toHaveBeenLastCalledWith(store.value, 'detected');
     stop();
-    store.markSeen('rideHints');
+    store.markSeen('steamController');
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -368,7 +368,7 @@ describe('SettingsStore', () => {
   // S1: the Audio tab and Mono audio.
   it('starts Music at 60% and the other volumes at full with muting out of view on, and Mono off', () => {
     const { audio, accessibility } = new SettingsStore(memory()).value;
-    expect(audio).toEqual({ master: 1, music: 0.6, sea: 1, board: 1, ui: 1, muteInBackground: true });
+    expect(audio).toEqual({ master: 1, music: 0.6, musicWhileSurfing: true, sea: 1, board: 1, ui: 1, muteInBackground: true });
     expect(accessibility.monoAudio).toBe(false);
   });
 
@@ -376,11 +376,19 @@ describe('SettingsStore', () => {
     const mix = { master: 0.5, sea: 0.2, board: 0, ui: 1, muteInBackground: false };
     const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ audio: mix }) });
     const store = new SettingsStore(storage);
-    expect(store.value.audio).toEqual({ ...mix, music: 0.6 });
+    expect(store.value.audio).toEqual({ ...mix, music: 0.6, musicWhileSurfing: true });
     store.update('audio', { music: 0.35 });
     expect(new SettingsStore(storage).value.audio.music).toBe(0.35);
     store.update('audio', { music: -1 });
     expect(store.value.audio.music).toBe(0.6);
+  });
+
+  it('keeps an old music level, starts with music while surfing and remembers off', () => {
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ audio: { music: 0.25 } }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.audio).toMatchObject({ music: 0.25, musicWhileSurfing: true });
+    store.update('audio', { musicWhileSurfing: false });
+    expect(new SettingsStore(storage).value.audio.musicWhileSurfing).toBe(false);
   });
 
   it('loads an older save without an Audio tab, and replaces a volume out of range', () => {

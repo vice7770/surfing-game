@@ -26,6 +26,16 @@ class Part extends EventTarget {
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** The drawing of the keys listens while it is open. */
+function withFrames() {
+  const window = new EventTarget(), frames = new Set<number>();
+  let next = 0;
+  vi.stubGlobal('window', window);
+  vi.stubGlobal('requestAnimationFrame', () => { frames.add(next += 1); return next; });
+  vi.stubGlobal('cancelAnimationFrame', (frame: number) => { frames.delete(frame); });
+  return frames;
+}
+
 it('adds Credits only to the magazine, with links for every song, then returns to working settings', () => {
   const doc = { createElement: (tag: string) => new Part(tag), activeElement: null as Part | null };
   vi.stubGlobal('document', doc);
@@ -85,6 +95,7 @@ it('adds Credits only to the magazine, with links for every song, then returns t
 
 it('has the same tabs and rows on the paper beside a pause', () => {
   vi.stubGlobal('document', { createElement: (tag: string) => new Part(tag), activeElement: null });
+  withFrames();
   const onBack = vi.fn(), options = { store: new SettingsStore(), context: () => ({ devTools: false, detecting: false }), onBack, onCapture: vi.fn(), onRedetect: vi.fn() };
   const [page, paper] = [false, true].map(beside => createSettingsPage(options, beside).root as unknown as Part);
   const pressed = (part: Part) => part.all().filter(item => item.tag === 'button');
@@ -98,4 +109,27 @@ it('has the same tabs and rows on the paper beside a pause', () => {
   });
   back(paper)[0].click();
   expect(onBack).toHaveBeenCalledOnce();
+});
+
+it('lists the keys first, in two sides, and looks at the pad only while they show', () => {
+  vi.stubGlobal('document', { createElement: (tag: string) => new Part(tag), activeElement: null });
+  const frames = withFrames(), options = { store: new SettingsStore(), context: () => ({ devTools: false, detecting: false }), onBack: vi.fn(), onCapture: vi.fn(), onRedetect: vi.fn() };
+  const page = createSettingsPage(options), root = page.root as unknown as Part;
+  const open = (name: string) => root.all().find(item => item.attrs.role === 'tab' && item.text() === name)!.click();
+  expect(frames.size).toBe(0);
+  open('Controls');
+  expect(frames.size).toBe(1);
+  expect(root.all().filter(item => /^h[34]$/.test(item.tag)).map(item => item.text())).toEqual(['Buttons', 'Keyboard', 'Pad', 'Steam Controller', 'Sticks']);
+  const keys = root.all().filter(item => item.className.split(' ').includes('bl-key'));
+  expect(keys.slice(0, 4).map(item => [item.attrs['aria-label'], (item.children[0] as Part).dataset.shape])).toEqual([
+    ['Paddle, Keyboard: Space', 'key'], ['Paddle, Keyboard: ↑', 'key'], ['Paddle, Gamepad: RT', 'trigger'], ['Paddle, Gamepad: —', 'none'],
+  ]);
+  // Drawn anew by a change, it does not begin a second time.
+  options.store.resetTab('controls');
+  expect(frames.size).toBe(1);
+  open('Audio');
+  expect(frames.size).toBe(0);
+  open('Controls');
+  page.dispose();
+  expect(frames.size).toBe(0);
 });

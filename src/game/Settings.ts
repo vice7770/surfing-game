@@ -136,6 +136,7 @@ export interface AccessibilitySettings {
 export interface AudioSettings {
   master: number;
   music: number;
+  musicWhileSurfing: boolean;
   sea: number;
   board: number;
   ui: number;
@@ -164,7 +165,7 @@ export interface GameSettings {
   surfer: SurferSettings;
   detected?: Detection;
   /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1); `slowSeaNotice`: this browser cannot run the sea at full speed (`?autoThirty=on`). */
-  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
+  seen: { lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
   online: OnlineSettings;
 }
 
@@ -184,10 +185,10 @@ export function defaultSettings(prefersReducedMotion = false): GameSettings {
       preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto',
     },
     controls: { bindings: copyBindings(DEFAULT_BINDINGS), handedness: 'right', ...DEFAULT_STICK, padLayout: 4 },
-    audio: { master: 1, music: 0.6, sea: 1, board: 1, ui: 1, muteInBackground: true },
+    audio: { master: 1, music: 0.6, musicWhileSurfing: true, sea: 1, board: 1, ui: 1, muteInBackground: true },
     accessibility: { reducedMotion: prefersReducedMotion, uiScale: 1, highContrastHud: false, monoAudio: false },
     surfer: { ...DEFAULT_SURFER },
-    seen: { rideHints: false, lowPerformanceNotice: false, steamController: false },
+    seen: { lowPerformanceNotice: false, steamController: false },
     online: { name: '', tokens: {} },
   };
 }
@@ -353,6 +354,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
     audio: {
       master: within(audio.master, 0, 1, defaults.audio.master),
       music: within(audio.music, 0, 1, defaults.audio.music),
+      musicWhileSurfing: flag(audio.musicWhileSurfing, defaults.audio.musicWhileSurfing),
       sea: within(audio.sea, 0, 1, defaults.audio.sea),
       board: within(audio.board, 0, 1, defaults.audio.board),
       ui: within(audio.ui, 0, 1, defaults.audio.ui),
@@ -367,7 +369,6 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
     surfer: sanitizeSurfer(source.surfer, defaults.surfer),
     ...(detected ? { detected } : {}),
     seen: {
-      rideHints: flag(seen.rideHints, defaults.seen.rideHints),
       lowPerformanceNotice: flag(seen.lowPerformanceNotice, defaults.seen.lowPerformanceNotice),
       steamController: flag(seen.steamController, defaults.seen.steamController),
       ...(seen.slowSeaNotice === true ? { slowSeaNotice: true } : {}),

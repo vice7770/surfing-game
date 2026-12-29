@@ -3,6 +3,7 @@ import {
   InterleavedBufferAttribute, Mesh, ShaderMaterial,
 } from 'three';
 import type { CurlRibbon } from '../SpillingCurlMesh';
+import { tintSprites } from './hourTints';
 import { movePocketSprites } from './pocketGlsl';
 import { moveSteepSprites } from './steepGlsl';
 
@@ -122,6 +123,7 @@ export class CrestSpray {
     this.mesh.name = 'Canyon crest spray';
     movePocketSprites(this.mesh.material, 'canyon-crest-spray', { line: 'if ( source.w < 0.015 ) return;', point: 'source', xz: 'source.xz' });
     moveSteepSprites(this.mesh.material, { line: 'if ( source.w < 0.015 ) return;', point: 'source', xz: 'source.xz' });
+    tintSprites(this.mesh.material, fragmentShader, 'crest');
   }
 
   update(ribbon: CurlRibbon, points: number): void {

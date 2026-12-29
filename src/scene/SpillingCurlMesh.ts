@@ -23,6 +23,9 @@ import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } 
 import { withCausticSun } from './CausticMap';
 import { CURL_SKY_GLOW, withGains } from './water/waterGlow';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
+import { onWaterMoodChange, waterMood } from './water/waterMood';
+import { hourTintKey, hourTintPars, hourTintUniforms, withHourTints } from './water/hourTints';
+import { evenShares, faceAngle, throwShare } from './lipThrow';
 
 /**
  * Where a curl slice's cross-section is sampled along its lip, s from the sharpened crest (0) to its tip as far as it has
@@ -213,6 +216,10 @@ const runOf = new Int32Array(SLICES);
 /** Whether each lofted slice closes its run's end (a slice of nothing), and how far each is tapered toward such an end. */
 const capped = new Uint8Array(SLICES);
 const taperOf = new Float64Array(SLICES);
+/** With `steep`: how much of its lip each lofted slice's own face throws, the same evened out along the wave, and its place along shore. */
+const throwOf = new Float64Array(SLICES);
+const evenOf = new Float64Array(SLICES);
+const alongOf = new Float64Array(SLICES);
 
 /**
  * The curls' ribbon from a snapshot's slices (`CURL_FIELD`; `SpillingCurl.writeCurls`), each slice at its own age in the
@@ -225,8 +232,10 @@ const taperOf = new Float64Array(SLICES);
  * - from touchdown its void fills over 0.5 s: the lip settles onto the face, whitens from its tip, bulks and fades out.
  * The face stands in for the void's lower branch: the solver's cannot overturn. Slices of one wave in neighbouring
  * columns are joined along shore, in x order.
+ *
+ * `steep` (`?lipThrow=steep`): a lip only where the face throws one, its upper edge level with the crest (`lipThrow.ts`).
  */
-export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (x: number, z: number) => number, out: CurlRibbon): CurlRibbon {
+export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (x: number, z: number) => number, out: CurlRibbon, steep = false): CurlRibbon {
   const n = Math.min(count, CURL_CAPACITY, Math.floor(slices.length / CURL_STRIDE));
   for (let s = 0; s < n; s += 1) order[s] = s;
   const field = (s: number, f: number) => slices[s * CURL_STRIDE + f];
@@ -267,6 +276,14 @@ export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (
     for (let s = first; s <= last; s += 1) {
       const x = lofted[s * CURL_STRIDE + CURL_FIELD.x];
       taperOf[s] = smooth(0, END_TAPER, Math.min(x - start, end - x));
+      if (!steep) continue;
+      const o = s * CURL_STRIDE, z = lofted[o + CURL_FIELD.z], nx = lofted[o + CURL_FIELD.normalX], nz = lofted[o + CURL_FIELD.normalZ];
+      alongOf[s] = x;
+      throwOf[s] = throwShare(faceAngle((a) => heightAt(x + nx * a, z + nz * a), lofted[o + CURL_FIELD.height]));
+    }
+    if (steep) {
+      evenShares(throwOf, alongOf, first, last, evenOf);
+      for (let s = first; s <= last; s += 1) taperOf[s] *= evenOf[s];
     }
     first = last + 1;
   }
@@ -280,6 +297,11 @@ export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (
     const nx = lofted[o + CURL_FIELD.normalX];
     const nz = lofted[o + CURL_FIELD.normalZ];
     const taper = taperOf[s];
+    // With `steep` most slices throw nothing: one whose neighbours throw nothing either is left out.
+    if (steep && taper === 0 && !(s > 0 && runOf[s - 1] === runOf[s] && taperOf[s - 1] > 0) && !(s + 1 < count2 && runOf[s + 1] === runOf[s] && taperOf[s + 1] > 0)) {
+      previous = -1;
+      continue;
+    }
     const landing = lofted[o + CURL_FIELD.length] * taper;
     const height = lofted[o + CURL_FIELD.height];
     const white = lofted[o + CURL_FIELD.white];
@@ -290,14 +312,16 @@ export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (
     const landed = landing > 0 ? face(landing) : 0;
     // Pitch, then pour: the tip out at a steady pace, level at the peak, then falling as t² over the flight's last t_f
     // from the slice's full peak to its landing.
-    const { reach: flight, pour, fall, from } = lipFlight(age, impact, RISE * height * taper - landed, flightOf);
+    const thickness = lofted[o + CURL_FIELD.thickness] * (1 + 0.8 * smooth(0.2, 0.7, white)) * taper;
+    // The peak is the middle of the lip; with `steep` its upper edge lies level with the crest.
+    const full = steep ? -0.5 * thickness : RISE * height * taper;
+    const { reach: flight, pour, fall, from } = lipFlight(age, impact, full - landed, flightOf);
     // The tip's reach, the crest's peak, the void's opening; collapsing, the lip settles, bulks white and fades.
     const reach = flight * landing;
-    const peak = RISE * height * smooth(0, SHARPEN, flight) * taper;
+    const peak = steep ? full : RISE * height * smooth(0, SHARPEN, flight) * taper;
     // The void opens as the lip pitches over and pours: from a quarter of its fall before it to touchdown.
     const open = (fall > 0 ? smooth(from - 0.25 * fall, impact, age) : flight >= 1 ? 1 : 0) * (1 - white);
     const settle = smooth(0, 1, white);
-    const thickness = lofted[o + CURL_FIELD.thickness] * (1 + 0.8 * smooth(0.2, 0.7, white)) * taper;
     const fading = 1 - smooth(COLLAPSE_FADE[0], COLLAPSE_FADE[1], white);
     const nominal = Math.max(lofted[o + CURL_FIELD.thickness], SPILLING_CURL.minLip * height);
     // How far the tip has fallen below the peak: pour² of its drop (at touchdown, onto the face at the landing).
@@ -424,7 +448,8 @@ export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (
     }
     vertices += CURL_POINTS;
     // Joined to the slice before it in its run: the same wave, a column or less away along shore.
-    if (previous >= 0 && runOf[previous] === runOf[s]) {
+    // With `steep` not where neither throws a lip.
+    if (previous >= 0 && runOf[previous] === runOf[s] && !(steep && taper === 0 && taperOf[previous] === 0)) {
       const prior = base - CURL_POINTS;
       for (let k = 0; k + 1 < CURL_POINTS; k += 1) {
         const a0 = prior + k;
@@ -672,10 +697,14 @@ export class SpillingCurlMesh {
           ? waterBodyFragment(false, true, RICH_FAR_FOAM, sheet)
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
           : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + (detailed ? '' : CURL_STREAKS))
-        .replace('#include <opaque_fragment>', (detailed ? canyonLipLight : '') + CURL_SHADE)
+        .replace('#include <opaque_fragment>', (detailed ? withHourTints(canyonLipLight, 'lip') : '') + CURL_SHADE)
         .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION : '#include <lights_fragment_maps>')
         // The sun's glitter about the curl's own normal, from the screen-space term alone (web-ocean plan, item 5).
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(true) : '#include <lights_physical_pars_fragment>');
+      if (detailed && waterMood.hours) {
+        Object.assign(shader.uniforms, hourTintUniforms);
+        shader.fragmentShader = hourTintPars + shader.fragmentShader;
+      }
       // `?waterGlow=on` (round G1): the look's gains for the sky's glow through the curl.
       Object.assign(shader.uniforms, lookTuneUniforms);
       if (rich && lookSwitchState.waterGlow) shader.fragmentShader = withGains(shader.fragmentShader);
@@ -695,7 +724,7 @@ export class SpillingCurlMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${this.canyonLip ? '-canyon-lip' : ''}${pocketProgramKey()}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${this.canyonLip ? `-canyon-lip${hourTintKey()}` : ''}${pocketProgramKey()}${steepProgramKey()}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
@@ -703,6 +732,13 @@ export class SpillingCurlMesh {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onLookSwitchChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    // `?moodHours=on`: the lip's fixed colours under the hour's sky.
+    let hours = waterMood.hours;
+    onWaterMoodChange(() => {
+      if (hours === waterMood.hours) return;
+      hours = waterMood.hours;
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onRippleKeepChange(() => {
@@ -762,9 +798,9 @@ export class SpillingCurlMesh {
     this.mesh.material.needsUpdate = true;
   }
 
-  /** Draw the curls of `count` slices over the water as drawn (`heightAt`); none hides the mesh. */
-  update(slices: Float32Array, count: number, heightAt: (x: number, z: number) => number): void {
-    const ribbon = count > 0 ? buildCurlRibbon(slices, count, heightAt, this.ribbon) : undefined;
+  /** Draw the curls of `count` slices over the water as drawn (`heightAt`); none hides the mesh. `steep`: a lip only off a steep face (`lipThrow.ts`). */
+  update(slices: Float32Array, count: number, heightAt: (x: number, z: number) => number, steep = false): void {
+    const ribbon = count > 0 ? buildCurlRibbon(slices, count, heightAt, this.ribbon, steep) : undefined;
     if (!ribbon || ribbon.indexCount === 0) {
       this.spray.mesh.visible = false;
       this.spray.mesh.geometry.instanceCount = 0;

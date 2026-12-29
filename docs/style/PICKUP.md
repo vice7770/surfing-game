@@ -1,6 +1,6 @@
 # Where the style and the quick start stand
 
-*By the coordinator on the M1, 28 December 2026, 22:15 UTC.*
+*By the coordinator on the M1, 28 December 2026, 22:15 UTC; brought up to date on 29 December, 15:45 UTC.*
 
 ## What the owner wants
 
@@ -17,15 +17,18 @@ Everything is in `main` and switched on by the word `menuLook=magazine` in the l
 |---|---|
 | The menu that is there at once, and the ride made ready behind it | [the order](../superpowers/specs/2026-12-28-app-shell.md) |
 | Every page: main menu, both breaks, Your surfer, Settings with Credits, Logbook, Multiplayer, Make a room, the way to a ride, the page that rests; Surf School with its lesson cards, the pause with its settings, the words over a ride, the Wave Lab | [the menus' page](../magazine-menus/README.md) |
+| The keyboard and the pad as pictures on Settings, Controls, and no key names in the words while the surfer lies on the board: since 29 December | [the menus' page](../magazine-menus/README.md) |
 | Six films, one for each break and hour, from the M4 Pro ([how they look](films/six-menus.jpg)) | [the films](films/README.md) |
-| Six songs and their player | [music.md](music.md) |
+| Six songs; since 29 December they go on in the ride, with a small player beside Pause and a switch in Settings, Audio | [music.md](music.md), [the menus' page](../magazine-menus/README.md) |
 | The game's server sends its files packed, and only when they changed; a first visit loads 6.8 MB in place of 12.6 (one try) | `server/staticFiles.ts` |
 | This record: the guide, the kit, two rounds of concepts to click through, and the reviews | [README.md](README.md) |
 
 The last four repairs of Codex's third review are in too: every line that comes and goes over a ride stands on paper, Free Practice stands under the introduction of Surf School, "Next lesson" names it, and four drawings on the lesson cards are new.
 
-**On its way:** Surf School for today's surfer. Seven of its ten lessons begin with a surfer who falls after 2.4 s with nothing pressed, because their wave was recorded on 1 October with the surfer of that time. Codex measures every lesson and looks for a better start, on `claude/lesson-turns`; the same branch lets "Bottom turn" and "Top turn" be passed at all. It touches the reading of a ride, so the M4 Pro's coordinator takes it in.
-**Not begun:** pictures of the move each lesson teaches ([the wish list](films/README.md)); the instruments over a ride (speed, balance, breath) in this look.
+**On its way:** Surf School for today's surfer. "Bottom turn" and "Top turn" can be passed at all since 29 December. But most lessons begin with a surfer who falls after 2.4 s with nothing pressed: of six seeded pupils a lesson, three pass "Lean", four "Duck-dive" and none the other eight. 538 other starts on the same wave were no better, so the school needs another wave ([the count](https://github.com/vice7770/surfing-game/tree/claude/school-starts/docs/school)). It is counted again when the M4 Pro's new rule for turns is in.
+**On its way too:** the water that a paddling surfer moves (`claude/paddle-water`).
+**Drafted:** the instruments over a ride (speed, balance, breath) in this look, three ways (`claude/instruments`). The balance display waits for the new rule for turns.
+**Not begun:** pictures of the move each lesson teaches ([the wish list](films/README.md)).
 
 ## Questions kept for the owner, one at a time
 

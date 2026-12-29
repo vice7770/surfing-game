@@ -3,20 +3,20 @@ import { t } from './strings';
 
 /** The key (or button) labels the prompts name. */
 export interface PromptKeys {
-  paddle: string;
   popUp: string;
   retry: string;
 }
 
 /**
- * The one line the ride HUD says (plan P8): what to do next while paddling,
- * getting up or after a fall, and nothing while riding, so the screen stays clean.
+ * The one line the ride HUD says (plan P8): when to pop up, getting up, and what
+ * to do after a fall; nothing while riding. While the surfer lies on the board no
+ * text names a key (the owner, 2026-12-29).
  */
 export function ridePrompt(ride: SurfZoneStatus['ride'] | undefined, keys: PromptKeys): string {
   if (!ride) return '';
   switch (ride.phase) {
     case 'prone':
-      return ride.cue ? t('hud.prompt.popUp', { popUp: keys.popUp }) : t('hud.prompt.paddle', { paddle: keys.paddle });
+      return ride.cue ? t('hud.prompt.popUp') : '';
     case 'push':
     case 'landing':
       return t('hud.prompt.rising');
