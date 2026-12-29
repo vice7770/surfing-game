@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { MENU_FILMS, menuFilms } from '../../../menuFilms';
+import { LATER_FILMS, MENU_FILMS, menuFilms } from '../../../menuFilms';
 import { BESIDE, DEV_TOOLS, devParam, gameSearch } from '../../devTools';
 import { CHOICE_KEY, lastChoice } from '../../game/lastChoice';
 import { SETTINGS_KEY, SettingsStore } from '../../game/Settings';
@@ -120,7 +120,10 @@ describe('the look of the menus', () => {
     expect(page).toContain('data-stills="%STILLS%" data-films="%FILMS%"');
     expect([...MENU_FILMS].sort()).toEqual(SURF_SPOTS.flatMap((spot) => ['dawn', 'midday', 'sunset'].map((hour) => `${spot}-${hour}`)).sort());
     expect(first).toEqual({ stills: ['canyon-dawn', 'canyon-midday', 'canyon-sunset', 'pool-midday'], films: ['canyon-midday', 'canyon-sunset', 'pool-midday'] });
-    expect(all).toEqual({ stills: MENU_FILMS, films: MENU_FILMS });
+    expect(all).toEqual({ stills: MENU_FILMS, films: [...MENU_FILMS, ...LATER_FILMS] });
+    // A later film goes with the first of its hour, never alone.
+    expect(menuFilms((file) => file !== 'canyon-dawn.mp4').films).toEqual([...MENU_FILMS, ...LATER_FILMS].filter((name) => !name.startsWith('canyon-dawn')));
+    for (const film of LATER_FILMS) expect(MENU_FILMS).toContain(film.replace(/-\d$/, ''));
     // A film without its still is not named: the still comes first, always.
     expect(menuFilms((file) => file.endsWith('.mp4'))).toEqual({ stills: [], films: [] });
     for (const film of now.films) expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);
