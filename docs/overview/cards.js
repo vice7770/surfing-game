@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T22:48:55+00:00',
+  updated: '2026-12-29T23:15:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your question on second 4 of the Snap film is answered (22:42 UTC): both your reasons are right, and there is a third. The Snap button keeps the legs folded all the way up. The long bottom turn has taken the speed from 43 to 28 km/h before the climb begins. And the surfer needs half a second to roll over to the other side, so the board goes on turning into the wave. The same moment ridden again: 53 percent of the wave’s height as filmed, 74 with free legs, 96 with 7 km/h more.',
-      next: 'The version you play next has the quicker roll, harder turns at speed and the legs pushed long as the bottom turn ends. In test rides the turn at the top came round when the stick goes over at the end of the bottom turn, while the board still points 10 to 30 degrees down along the wave: 11 of 44 such throws today, 20 with the quicker roll. After that the Snap button gets its turn: legs long on the way up, and a throw of the upper body at the top. Two films of today’s game beside videos 17 and 52 are with you.',
+      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: the button makes the guide’s first mistake by itself. It keeps the legs folded and 85 percent of the weight on the tail all the way up. The same moment ridden again reaches 53 percent of the wave’s height as filmed, 74 with free legs, 81 with half the weight taken off the tail as well. The guide’s rhythm in today’s game: long legs keep about 4 km/h more on the climb, and bending again at the top helps a little. Staying bent still lasts longest.',
+      next: 'The Snap button with the rhythm of your guide is ridden on eight waves: legs free on the way up, half the weight off the tail, bent again at the top. Then one proposal comes to you. A correction: counted more strictly, the turn at the top comes round in 8 of 44 throws today and in 19 with the quicker roll, not in 11 and 20. Two films of today’s game beside videos 17 and 52 are with you.',
       crew: [
         { does: 'rides test hands for the turn at the top and the Snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -36,10 +36,15 @@ window.LINEUP = {
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'In your game and in main since 22:48 UTC on 29 December, as you asked. All six films behind the menus are recorded again with the newest light and water, and two new ones came in: the whole ride at dawn and at sunset with your own camera. Films of the same hour take turns.',
       next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
+    { id: 'stance-names', area: 'Movement', state: 'you', agents: 0, title: 'Surf names for the stances',
+      what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
+      now: 'There are no official names for how low a surfer stands; the surf glossaries only name the moves. Coaches say compress for bending the legs and extend for straightening them: movements, not positions. Snap is a real name, for a quick turn at the top of the wave.',
+      next: 'Recommended: Normal becomes Tall, Crouch stays, Compress becomes Deep crouch, Snap stays as the name of the move. Only the words on the screen change, no button and no movement.',
+      need: 'Shall Normal be called Tall, and Compress Deep crouch? I recommend yes.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
-      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. At full stick above 38 km/h the standing surfer started to swing and fell in 12 of 42 test turns; the newest form cures that (2 of 15 so far, leaning up to 43 degrees instead of 39). Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it but the back foot that moves: on flat water a foot further back turns the board hardly sharper and costs speed. What turns it is where the weight presses, and your right stick already moves that. Your own game changes only after you have played it and said yes.',
+      now: 'All three parts are built and joined into one version: Normal and Crouch leaning as deep as your stick asks at speed, the push of the legs when a stance is let go in the turn, and the quicker roll to the other side. In 62 test turns on Big waves from 38 km/h on, full stick: Normal leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder than today and comes as far round. Compress falls in none of 21 (8 today).',
+      next: 'One last change for fast boards is being ridden: above 36 km/h a stance let go in the turn still throws the surfer more often than today. And your second video of 29 December shows the legs lengthening slowly while the board turns. On a gamepad the triggers bend the legs by degrees, so you can play it like that; whether the rise is smooth is checked now. Then the version opens for you at http://localhost:5193/. Your own game changes only after you have played it and said yes.',
       crew: [
         { does: 'builds the rules for the turns and rides them', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -72,10 +77,10 @@ window.LINEUP = {
       now: 'when the Mac has room.' },
     { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
-      now: 'The part that draws them is found: the groove your board cuts into the water. The same second drawn without the groove has none. Which line of it does it, and the cure, are being worked on.',
-      next: 'You get a picture of before and after, then one question. The film of the midday wave from above waits for it. The pale green patch that shows for a single picture where the white begins is looked at next; it may have the same cause.',
+      now: 'The cause is found and cured in a test picture. The foam in the groove your board cuts let the light shine through the whole depth of the water below it; that made the green patches with straight edges. One line of the drawing stood in the wrong order.',
+      next: 'The cure is checked at dawn and sunset, in a calm turn and in the running game. Then you get a picture of before and after, and one question. The film of the midday wave from above waits for it. The pale green patch that shows for a single picture where the white begins comes next.',
       crew: [
-        { does: 'finds the line that paints them and cures it', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'checks the cure, then looks for the single green picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',

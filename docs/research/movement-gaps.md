@@ -442,6 +442,13 @@ still coming up; told the true height it is level with today's or further in the
 - **The test that closes it:** the back foot at 22 cm for the whole ride against 30 cm, in pairs on the same waves: turned further after 2 s and at the top, no slower, no more falls within 2 s, the way of standing up unchanged.
 - **State:** level water is done (`claude/back-foot-place` 39a21318b): the foot at 22 cm turns the board hardly further (+1 degree after 1 s, 1 to 4 % more pull in a held turn) and costs speed. Only the place of the push along the board counts, and the right stick moves that already: today’s foot with 40 % of the weight in front turns like the foot at 22 cm with half of it. The seas are still to be ridden, once. No moving foot is proposed. Handoff item 63.
 
+### G17. Bent, long, bent again (added 2026-12-29)
+
+- **The sources:** a guide the owner found (bent in the low turn, long on the climb, bent again as the board comes round at the lip); clip 58 (a glide as deep as Compress, legs nearly straight on the climb, a squat at the lip that becomes the next glide); clip 59 (33 to 43 s: entered about as deep as our Crouch, the legs lengthen slowly while the board turns, deep again as the turn back begins). The 57 turns at the top read before: deepest 0.60 s before the nose is highest, longest 0.14 s before it, deepest again about 1 s after it.
+- **The game today:** the player can do it with the stance buttons, but isn't rewarded: over five waves the surfer who stays bent lasts longest (down 1.50 s after the throw, bent again 1.21, long 1.03), and the bend takes 2.9 s from the deepest point to the highest nose. The Snap button prevents it: legs folded as deep as Compress and 85 % of the weight on the tail while it is held (`SNAP_DEPTH`, `SNAP_PRESSURE` in `src/physics/AttachedRider.ts`).
+- **The test that closes it:** the same turn at the top in pairs, bent all the way / long / long and bent again: the third keeps the speed of the second on the climb and is up at least as often after 2 s as the first; and a stance eased off slowly on the gamepad's trigger lengthens the legs in one smooth way.
+- **State:** measured. The Snap button with the legs free, half the weight off the tail and the bend at the top is being ridden on eight waves (`claude/top-turn`); a change of the button needs the owner's word. Handoff item 65.
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
