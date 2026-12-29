@@ -1,12 +1,26 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 29 December, 22:20 UTC: steps 0 and 1 measured, one switch built and counted, off by default (`?comeUp=across`), two film rides written. Numbers are from the bench unless a line says "running sea".**
+**State of 29 December, 23:05 UTC: steps 0 and 1 measured, one switch built and counted, off by default (`?comeUp=across`), two film rides written. Numbers are from the bench unless a line says "running sea".**
 
 1. **Yes, but only from one moment of the stick:** today's game turns back at the top when the stick goes over at the foot of the wave, the nose still 10 to 30 degrees below along the wave; thrown near the top, where one expects to throw it, no ride came round.
 2. The turn itself starts as quickly as in the clips and ends slower: in the running sea the nose is along the wave 0.27 s after its highest point (clips, to level: 0.22 to 0.30 s), but 45 below only after 0.72 s (0.38 to 0.50), and the speed goes from 8.7 to 2.3 m/s.
 3. What stops the later throws is **bringing the body from the wave's side to the beach's side**: 0.5 to 0.9 s in today's game, 0.3 to 0.4 s in the clips, while the crest passes half of the face under the surfer in 0.35 s.
-4. The game's own quick come-up, carried through a thrown stick, halves that (0.35 to 0.48 s): thrown with the nose 10 to 30 below, 20 of 44 rides came round instead of 11 and 9 fell within 1.5 s instead of 22; acting everywhere it makes ordinary changes of side fall sooner, so it now acts along the face, high on the wave and with the legs in Crouch: over 364 pairs 90 are down after 2 s instead of 100, 261 instead of 269 after 5 s.
+4. The game's own quick come-up, carried through a thrown stick, halves that (0.35 to 0.48 s): thrown with the nose 10 to 30 below, 19 of 44 rides came from 10 up or more to 20 below the crest's line instead of 8, and 11 instead of 3 to 45 below (corrected, see "How a turn back is counted"); 9 fell within 1.5 s instead of 22; acting everywhere it makes ordinary changes of side fall sooner, so it now acts along the face, high on the wave and with the legs in Crouch: over 364 pairs 90 are down after 2 s instead of 100, 261 instead of 269 after 5 s.
 5. On the steep wall at the reef's corner no ride of either game has come round, and in the running sea none has reached it.
+
+## How a turn back is counted (corrected on 29 December, 23:05 UTC)
+
+Until then "came round" meant: the nose from above back by 30 degrees or more within 0.5 s of its highest. The coordinator's check found that a nose which drops from 37 up to 5 up **while the surfer goes down** meets that as well. From here on (`round.py`):
+
+- After the throw the nose rises to 10 up or more, and from its highest it comes to **20 below**, and to **45 below** the crest's line (from above), before the fall, the feet carrying 0.35 body weights or more on average from the highest nose on.
+- Beside it stands how long the surfer stays up from the moment of 20 below. There is no upper limit on the time; the clips need 0.38 to 0.50 s from the highest nose to 45 below.
+- The older count stays only under the name "**the nose begins to come back**".
+
+What the correction changes:
+
+- **The switch's gain stands:** with the nose 10 to 30 below at the throw, 8 of 44 today and 19 with the switch come to 20 below, 3 and 11 to 45 below (told before as 11 and 20).
+- **Letting the stance go at the throw does not help.** The nose goes higher and drops back sooner because the surfer goes down with it: 3 and 6 of 30 come to 20 below, for 9 and 13 with the stance kept, and 0.1 s later the surfer is down.
+- **The turns are low ones:** the middle of the highest nose is 16 up, 18 seen from the beach.
 
 ## How it is measured
 
@@ -75,19 +89,21 @@ One wave and two trunks: small numbers, no verdict on an arm. The readings are o
 
 ## The moment of the stick (the finding of the evening)
 
-The first low turn held, the stick thrown straight over to the beach's side 1.2 to 3 s after the stand, let go or thrown back 0.8 s later; three stances, full and three-quarter stick. Big 1 and 2, Medium 1 and 2, eight waves; the same 364 hands in both games, all with 20 degrees of lean or more at the throw. "1b" is the first form of the switch, which acted everywhere. Nose from above, 0 along the wave. "Came round": back by 30 degrees or more within 0.5 s of its highest point, the feet carrying 0.35 body weights or more on average (`loaded.py`).
+The first low turn held, the stick thrown straight over to the beach's side 1.2 to 3 s after the stand, let go or thrown back 0.8 s later; three stances, full and three-quarter stick. Big 1 and 2, Medium 1 and 2, eight waves; the same 364 hands in both games, all with 20 degrees of lean or more at the throw. "1b" is the first form of the switch, which acted everywhere. Nose from above, 0 along the wave. Counted by `moment.py`; "to 20 below" and "to 45 below" as above.
 
-| nose at the throw | pairs | upright, s (today / 1b) | came round (today / 1b) | 45 below, s after the highest nose | fell within 1.5 s (today / 1b) |
-|---|---|---|---|---|---|
-| more than 60 below | 152 | 0.68 / 0.35 | 0 / 0 (no way up) | | 5 / 25 |
-| 60 to 40 below | 96 | 0.66 / 0.37 | 0 / 0 | | 6 / 16 |
-| 40 to 30 below | 38 | 0.63 / 0.37 | 0 / 0 | | 4 / 14 |
-| **30 to 20 below** | 26 | 0.92 (18 of 26) / 0.48 (26) | **7 / 14** | 1.18 (1 ride) / 0.60 (7) | 8 / 2 |
-| **20 to 10 below** | 18 | 0.62 (6 of 18) / 0.42 (10) | **4 / 6** | 1.09 (2) / 0.66 (2) | 14 / 8 |
-| 10 below to along | 8 | never / never | 0 / 0 | | 8 / 8 |
-| up the wave | 26 | never / 0.63 (2 of 26) | 0 / 0 | | 26 / 25 |
+| nose at the throw | pairs | upright, s (today / 1b) | to 20 below (today / 1b) | to 45 below | s from the highest nose to 45 below | the nose begins to come back | fell within 1.5 s (today / 1b) |
+|---|---|---|---|---|---|---|---|
+| more than 60 below | 152 | 0.68 / 0.35 | 0 / 0 (no way up) | 0 / 0 | | 0 / 0 | 5 / 25 |
+| 60 to 40 below | 96 | 0.66 / 0.37 | 0 / 0 | 0 / 0 | | 0 / 0 | 6 / 16 |
+| 40 to 30 below | 38 | 0.63 / 0.37 | 4 / 0 (slowly, after 2 s) | 1 / 0 | 3.15 / | 0 / 0 | 4 / 14 |
+| **30 to 20 below** | 26 | 0.92 (18 of 26) / 0.48 (26) | **4 / 13** | **1 / 8** | 1.18 / 0.77 | 7 / 14 | 8 / 2 |
+| **20 to 10 below** | 18 | 0.62 (6 of 18) / 0.42 (10) | **4 / 6** | **2 / 3** | 1.09 / 0.67 | 4 / 6 | 14 / 8 |
+| 10 below to along | 8 | never / never | 0 / 0 | 0 / 0 | | 0 / 0 | 8 / 8 |
+| up the wave | 26 | never / 0.63 (2 of 26) | 0 / 0 | 0 / 0 | | 0 / 0 | 26 / 25 |
 
-The price: with 1b the nose goes less high (17 instead of 38 degrees at 30 to 20 below), because the low turn ends sooner. Of the rides that came round, eight of today's 11 are from one wave (Big 1, wave 5): the hands repeat, so read it as three waves, not 11 rides.
+In the two bold rows together the surfer stays up for 0.67 s after 20 below today and 0.92 s with 1b (middle). The switch as it stands gives 1b's numbers there.
+
+The price: with 1b the nose goes less high (17 instead of 38 degrees at 30 to 20 below), because the low turn ends sooner. The rides that came to 20 below lie on four of the eight waves: the hands repeat, so read it as four waves, not as 19 rides.
 
 **Where the speed goes** (the same rides, thrown with the nose 10 to 30 below and still up 0.8 s later; middle values, today's game): L2 held 8.1 to 4.0 m/s in 0.8 s (12 rides), R2 held 8.2 to 4.6 (8), no stance 7.3 to 4.9 (20); with 1b 3.2 to 3.4 m/s are lost as well. So the stance alone is not the cause. In the running-sea ride of the table below 7.8 becomes 3.8 m/s within half a second, while the nose is at its highest, the board stands 27 to 35 degrees steep and the feet carry 1.6 to 1.8 body weights.
 
@@ -99,27 +115,28 @@ A stick thrown from one side to the other within 0.3 s (from half out to half ou
 
 Four seas (Big 1 and 2, Medium 1 and 2), eight waves, the same 364 hands in every game, ridden to 8.2 s after the stand (`planso1.py`, `arms.py`). "Along the face" is the form of commit 4a76818ce, "+ high" adds the upper part of the wave, "+ Crouch" the legs' depth and is the switch now. Bench; "down" counts from the throw.
 
-| | game | the switch acted | upright, middle | down after 2 s | down after 5 s | came round | falls 0.25 s sooner / later than today |
+| | game | the switch acted | upright, middle | down after 2 s | down after 5 s | to 20 / to 45 below | falls 0.25 s sooner / later than today |
 |---|---|---|---|---|---|---|---|
-| **all 364** | today | | 0.68 s | 100 | 269 | 11 | |
-| | along the face | 94 | 0.60 | 92 | 264 | 20 | 12 / 31 |
-| | + high | 118 | 0.58 | 91 | 259 | 20 | 17 / 41 |
-| | **+ Crouch** | 202 | **0.47** | **90** | **261** | **20** | 49 / 56 |
-| nose more than 30 below, 286 | today | | 0.68 | 30 | 193 | 0 | |
-| | + Crouch | 124 | 0.47 | 30 | 190 | 0 | 44 / 26 |
-| nose 30 below or higher, 78 | today | | 0.83 (24 of 78) | 70 | 76 | 11 | |
-| | + Crouch | 78 | 0.45 (38 of 78) | 60 | 71 | 20 | 5 / 30 |
-| where it acts, 202 | today | | 0.67 | 87 | 162 | 11 | |
-| | + Crouch | 202 | 0.38 | 77 | 154 | 20 | 49 / 56 |
-| Crouch, 128 | today | | 0.68 | 31 | 91 | 3 | |
-| | along the face | 36 | 0.63 | 30 | 89 | 4 | 5 / 8 |
-| | + high | 44 | 0.60 | **34** | 89 | 4 | 9 / 10 |
-| | + Crouch | 128 | 0.37 | **33** | 91 | 4 | 41 / 25 |
-| Compress, 114 | today | | 0.48 | 34 | 83 | 4 | |
-| | + Crouch | 40 | 0.46 | 29 | 78 | 4 | 4 / 14 |
-| no stance, 122 | today | | 0.83 | 35 | 95 | 4 | |
-| | + Crouch | 34 | 0.73 | 28 | 92 | 12 | 4 / 17 |
+| **all 364** | today | | 0.68 s | 100 | 269 | 12 / 4 | |
+| | along the face | 94 | 0.60 | 92 | 264 | 23 / 12 | 12 / 31 |
+| | + high | 118 | 0.58 | 91 | 259 | 23 / 12 | 17 / 41 |
+| | **+ Crouch** | 202 | **0.47** | **90** | **261** | **19 / 11** | 49 / 56 |
+| nose more than 30 below, 286 | today | | 0.68 | 30 | 193 | 4 / 1 | |
+| | + Crouch | 124 | 0.47 | 30 | 190 | 0 / 0 | 44 / 26 |
+| nose 30 below or higher, 78 | today | | 0.83 (24 of 78) | 70 | 76 | 8 / 3 | |
+| | + Crouch | 78 | 0.45 (38 of 78) | 60 | 71 | 19 / 11 | 5 / 30 |
+| where it acts, 202 | today | | 0.67 | 87 | 162 | 12 / 4 | |
+| | + Crouch | 202 | 0.38 | 77 | 154 | 19 / 11 | 49 / 56 |
+| Crouch, 128 | today | | 0.68 | 31 | 91 | 8 / 1 | |
+| | along the face | 36 | 0.63 | 30 | 89 | 8 / 2 | 5 / 8 |
+| | + high | 44 | 0.60 | **34** | 89 | 8 / 2 | 9 / 10 |
+| | + Crouch | 128 | 0.37 | **33** | 91 | 4 / 1 | 41 / 25 |
+| Compress, 114 | today | | 0.48 | 34 | 83 | 4 / 3 | |
+| | + Crouch | 40 | 0.46 | 29 | 78 | 4 / 4 | 4 / 14 |
+| no stance, 122 | today | | 0.83 | 35 | 95 | 0 / 0 | |
+| | + Crouch | 34 | 0.73 | 28 | 92 | 11 / 6 | 4 / 17 |
 
+- **The gain in turns back is all without a stance** (0 to 11 of 122). In Crouch four slow ones, more than 2 s after the throw, are lost (8 to 4 at 20 below; 1 and 1 at 45).
 - **The lines were:** no more down after 2 and 5 s than today over all pairs, and in no stance more than 2 more after 2 s. "+ Crouch" passes, in Crouch exactly at the limit (33 for 31). "+ high" alone misses by one (34).
 - **The price is in Crouch:** as many are down after 5 s (91 and 91), but 41 falls come 0.25 s or more sooner and 25 later, and 5 s after the stand 53 are down instead of 48.
 - **Counted a second time by the coordinator** from the same raw rides (throw = the first step with the stick beyond half to the other side): all pairs 101 to 92 down after 2 s and 271 to 261 after 5 s; Crouch 31 to 34 and 93 to 91; upright 0.67 to 0.35 s in the 101 pairs that were ridden anew. The two counts agree within one ride, and that one ride decides the Crouch line: 34 misses it, 33 meets it. Accepted by the coordinator with the price named.
@@ -128,40 +145,54 @@ Four seas (Big 1 and 2, Medium 1 and 2), eight waves, the same 364 hands in ever
 
 ### The map of the throw, and what the legs do with it
 
-Bench, today beside `?comeUp=across` (the form above). "Round": the nose from above back by 30 degrees or more within 0.5 s of its highest, on loaded feet; it is not a landing. "Highest" is middle of the round ones, from above / seen from the beach.
+Bench, today beside `?comeUp=across` (the form above). Counted by `round.py`: "20" and "45" are the rides whose nose came from 10 up or more to 20 and to 45 below on loaded feet (see "How a turn back is counted"); it is not a landing. "Highest" is the middle of the rides that came to 20 below, from above / seen from the beach.
 
 **When the stick goes over** (`planst1.py`, four first turns, eight waves on the four seas, 29 or 30 throws a row):
 
-| nose at the throw | stick alone: round today / with the switch | body upright, s | Snap: round (the same with and without the switch) |
-|---|---|---|---|
-| 45 below | 0 / 0 | 0.60 / 0.42 | 0 |
-| 35 below | 2 / 2 | 0.62 / 0.43 | 0 |
-| **25 below** | **8 / 5** | 0.65 / 0.42 | 2 |
-| **15 below** | **5 / 9** | 0.85 / 0.43 | 3 |
-| 5 below | 0 / 1 | 1.15 / 0.77 | 0, never upright |
-| 5 up | 0 / 0 | 1.47 / 1.02 | 0, never upright |
+| nose at the throw | stick alone, today: 20 / 45 | with the switch: 20 / 45 | up after 20 below, s | body upright, s | Snap: 20 / 45 (the same with and without the switch) |
+|---|---|---|---|---|---|
+| 45 below | 0 / 0 | 0 / 0 | | 0.60 / 0.42 | 0 / 0 |
+| 35 below | 5 / 2 | 2 / 2 | | 0.62 / 0.43 | 0 / 0 |
+| **25 below** | **9 / 4** | **9 / 7** | 0.63 / 1.45 | 0.65 / 0.42 | 5 / 4, up for 0.28 s after it |
+| **15 below** | **5 / 4** | **9 / 4** | 0.32 / 0.43 | 0.85 / 0.43 | 3 / 1, up for 0.20 s |
+| 5 below | 0 / 0 | 1 / 1 | | 1.15 / 0.77 | 0 / 0, never upright |
+| 5 up | 0 / 0 | 0 / 0 | | 1.47 / 1.02 | 0 / 0, never upright |
 
-With the switch the best moment comes later: today 25 below, with it 15 below. In all 15 and 17 of 177.
+In all 19 and 21 of 175 throws to 20 below, 10 and 14 to 45 below. 25 below is the best moment in both games; with the switch 15 below is as good.
 
 **The switch does nothing while Snap is pressed:** all Snap throws are the same ride in both games.
 
 **What else the hand does at the throw** (`planst2.py`, throws at 25, 20 and 15 below, five waves, 30 a row):
 
-| | round, today / switch | highest, switch | 20 up to 20 below, switch | speed at the throw and 0.8 s after, switch |
-|---|---|---|---|---|
-| stance kept | 9 / 10 | 21 / 20 | 0.45 s | 8.3, 4.4 m/s |
-| **stance let go** | 7 / **14** | 35 / 31 | **0.26** | 7.9, 3.3 |
-| let go 0.35 s later | 11 / 9 | 22 / 20 | 0.55 | 8.3, 3.9 |
-| weight half forward / full forward / half back | 9, 8, 9 / 10, 8, 10 | as kept | as kept | as kept |
-| let go and full forward | 7 / 11 | 37 / 33 | 0.33 | 8.2, 3.3 |
+| | today: 20 / 45 | switch: 20 / 45 | up after 20 below, s (today / switch) | highest, switch | speed at the throw and 0.8 s after, switch | the nose begins to come back |
+|---|---|---|---|---|---|---|
+| stance kept | 9 / 5 | **13 / 10** | 0.68 / 0.83 | 19 / 20 | 8.3, 4.2 m/s | 9 / 10 |
+| **stance let go at the throw** | **3 / 0** | **6 / 1** | **0.08 / 0.09** | 35 / 30 | 8.5, 3.4 | 7 / 14 |
+| let go 0.35 s later | 11 / 7 | **13 / 11** | 0.70 / 0.95 | 19 / 20 | 8.2, 4.0 | 11 / 9 |
+| weight half forward | 8 / 5 | 13 / 10 | 0.62 / 0.90 | 19 / 20 | 8.3, 4.3 | 9 / 10 |
+| weight full forward | 8 / 5 | 12 / 6 | 0.63 / 0.72 | 20 / 21 | 8.3, 4.0 | 8 / 8 |
+| weight half back | 9 / 7 | 13 / 10 | 0.72 / 0.78 | 19 / 20 | 8.3, 4.3 | 9 / 10 |
+| let go and full forward | 2 / 0 | 5 / 0 | 0.06 / 0.07 | 34 / 32 | 8.6, 3.4 | 7 / 11 |
 
-**The legs let long before the throw**, as in the owner's coaching clip (`planst3.py`: the stance let go with the nose at 50, 40, 30 or 20 below, the stick thrown 0.15, 0.30 or 0.45 s later; five waves, 60 a row): round 16 of 120 today, 24 with the switch (Crouch 7 to 14, Compress 9 to 10). The best row is the stance let go at 30 below and the stick 0.3 s later: 1 of 10 today, 5 of 10 with the switch, the nose 40 up, 20 up to 20 below in 0.32 s (clips: 0.21 to 0.28).
+The coordinator's own count, without the condition "10 up or more" (30 throws a cell): kept 12 and 21 to 20 below, 7 and 15 to 45; let go at the throw 4 and 9, 0 and 0; let go 0.35 s later 13 and 21, 8 and 18. Both counts say the same.
 
-- Long legs carry the nose higher and make the swing as quick as in the clips, but only when the body comes over quickly as well.
+**The legs let long before the throw**, as in the owner's coaching clip (`planst3.py`: the stance let go with the nose at 50, 40, 30 or 20 below, the stick thrown 0.15, 0.30 or 0.45 s later; five waves, 40 a row):
+
+| stick after the let-go | today: 20 / 45 | switch: 20 / 45 |
+|---|---|---|
+| 0.15 s | 6 / 1 | 10 / 3 |
+| 0.30 s | 4 / 3 | 9 / 6 |
+| 0.45 s | 6 / 0 | 7 / 2 |
+| all 120 | 16 / 4 | 26 / 11 |
+
+By stance: Crouch 10 / 3 and 17 / 6, Compress 6 / 1 and 9 / 5.
+
+- **Long legs carry the nose higher, and the board does not come round with them.** That is the second mistake of the owner's guide: the legs must bend again as the board turns at the top.
+- **The switch gains with the stance kept or let go late** (9 to 13 and 11 to 13 of 30; to 45 below 5 to 10 and 7 to 11).
 - The weight forward or back changes nothing.
 - No hand keeps the speed: of 8 to 9 m/s 3.3 to 6 are left 0.8 s after the throw in every row.
 
-**Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): 0 of 576 came round by that count, one of 144 finer hands did (R2 again with the throw: 38 up, back 33 in 0.5 s).
+**Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): of 576 hands 186 were thrown (most fell before), 4 came to 20 below and 3 to 45 below, the nose 10 to 17 up and about a second after the highest; of 144 finer hands 136 were thrown, 7 came to 20 and 4 to 45 below. In both the surfer is down 0.2 s later.
 
 ## In the running sea
 
@@ -183,7 +214,8 @@ Seen from the beach the nose stays 20 to 37 degrees up while the board swings ro
 
 - `ride.ts` rides a list of plans (`hand.ts`) on a recorded sea in several games at once, `live.ts` in the running sea, `settings.ts` lifts one limit on one surfer, `rows.ts` says what is written down. Built with `rolldown <file> -o <file>.mjs --format esm --platform node`; the env variables stand at the top of each.
 - `cross.py TAG [each]`: the crossing arm by arm. `back.py`, `top.py`, `low.py`, `arrive.py`, `beside.py`, `each.py`, `tick.py`: the other tables, `TT` = the folder that holds `runs/`.
-- `loaded.py TAG`: turns back on loaded feet, against the clips' moments. `over.py TAG`: ordinary changes of side, pair by pair. `wall.py`, `lives.py`, `rowsof.py`: the wall's pairs, the running sea's rides, one ride's rows.
+- **`round.py TAG WORDS|all [each]`: the count of a turn back**; `moment.py`: the same by the nose at the throw. `joint.py TAG [WORDS] [each]`: two games side by side on the same hands.
+- `loaded.py TAG`, `throws.py TAG WORDS`: the older count (the nose begins to come back), against the clips' moments. `over.py TAG`: ordinary changes of side, pair by pair. `wall.py`, `lives.py`, `rowsof.py`: the wall's pairs, the running sea's rides, one ride's rows.
 - `sides.py TAG`: the lines of the switch, pair by pair. `arms.py`: the table above; `arms-up-low.patch`: the two arms as they were ridden, on 4a76818ce.
 - `clips.json`: the clips' moments. `plans/plans*.py <folder>` write the hands (`s0d` is `plans0d.py` and so on), `live1.json` the first turns for the running sea.
 
@@ -194,4 +226,4 @@ Seen from the beach the nose stays 20 to 37 degrees up while the board swings ro
 3. The quick stability report with the switch on. Its rides steer to one side only, so it can hardly show a change; the table above is the real test.
 4. Where the speed goes in the turn, and why the nose stays up: legs that give after the push, the hips at their own moment, each from the throw at 10 to 30 below; then `steepPace=face` beside `half`.
 
-**Not checked yet:** the stability and timing reports, and that rides on real seas are the same to the last digit with the switch and the readings off. In the brief's sense "came round" counts the nose from above; by the beach's view none of the three running-sea rides comes below 20 up while its feet are loaded.
+**Not checked yet:** the stability and timing reports, and that rides on real seas are the same to the last digit with the switch and the readings off. By the nose from above the first and third of them come to 45 below, the second to 20; by the beach's view none of the three running-sea rides comes below 20 up while its feet are loaded.

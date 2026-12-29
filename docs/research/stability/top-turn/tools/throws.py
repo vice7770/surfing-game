@@ -1,3 +1,4 @@
+# (older count: "ROUND" here = the nose begins to come back; the count of a turn back is round.py)
 # throws.py TAG WORD[,WORD]: the turn back at the top, grouped by words of the hand's name (0 the low turn, 1 the nose asked for, 2 what goes with the throw), a line a game. Bench or running sea as the TAG is.
 # came round: back 30 or more within 0.5 s of the highest nose on loaded feet; 45 below: s after the highest nose; seen down: the lowest the beach sees the nose in the 0.8 s after its highest, while the feet are loaded; speed: at the throw, at the highest nose, 0.8 s after the throw
 import sys; sys.path.insert(0,sys.path[0]); from loaded import *
