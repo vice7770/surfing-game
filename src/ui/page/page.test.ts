@@ -123,7 +123,11 @@ describe('the look of the menus', () => {
     expect(all).toEqual({ stills: MENU_FILMS, films: [...MENU_FILMS, ...LATER_FILMS] });
     // A later film goes with the first of its hour, never alone.
     expect(menuFilms((file) => file !== 'canyon-dawn.mp4').films).toEqual([...MENU_FILMS, ...LATER_FILMS].filter((name) => !name.startsWith('canyon-dawn')));
-    for (const film of LATER_FILMS) expect(MENU_FILMS).toContain(film.replace(/-\d$/, ''));
+    const css = readFileSync('src/ui/magazine/pages.css', 'utf8');
+    for (const film of LATER_FILMS) {
+      expect(MENU_FILMS).toContain(film.replace(/-\d$/, ''));
+      expect(css, `${film}: which third of it is empty, behind "Your surfer"?`).toContain(`.bl-film > [data-film$='${film.slice(-2)}']`);
+    }
     // A film without its still is not named: the still comes first, always.
     expect(menuFilms((file) => file.endsWith('.mp4'))).toEqual({ stills: [], films: [] });
     for (const film of now.films) expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);

@@ -27,6 +27,7 @@ After the wave films, on 29 December 2026:
 3. **One surfer, never cut off.** Crouched about a quarter of the height, standing about a third, and always between 34 % and 76 % of it, because a wave's page shows only that band. No fall, no empty board. No words, no labels, no meters, no sound. (The wave films had nobody in the picture.)
 4. **A loop without a jump.** The last second is blended into the first; with a surfer only 0.4 s, or one sees two people.
 5. **In the wave films the horizon stands at 58 % of the height**, counted from the top. The breaking part of the wave stays between 35 % and 75 % of the height, near the middle. The tool does this.
+6. **A third with nobody in it, from the first picture to the last:** the right third of an hour's first film, the left third of its second. That part stands behind the player's own surfer on "Your surfer", and there a second surfer looks like a fault. Spray may reach in. Look before a film goes in: `swift docs/style/tools/film-crops.swift public/films <a picture outside the repository>.jpg 690 1080 100 0` lays out both thirds of every film in under a minute. A third film of an hour needs its empty third named in `src/ui/magazine/pages.css` (`--at-2`); a test says so.
 
 ## The surfing films
 
