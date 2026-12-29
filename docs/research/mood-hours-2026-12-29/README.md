@@ -107,7 +107,11 @@ Checked from the finished source, High, Big wave:
 
 - **Midday is the same byte for byte** as at 74b244577 (steps 100 and 770), and so are the older dawn and sunset with the big-wave light off.
 - **The line is gone** at sunset at steps 783 and 845. Between the five belts the border now wanders by 25 and 52 columns, before by 9 and 27. Dawn keeps its look (step 770).
-- **The price** at step 845: midday 9.64 ms, dawn 9.74, sunset 9.62, midday with the switch off 9.57, with other pages running.
+- **The price** at step 845: midday 9.64 ms, dawn 9.74, sunset 9.62, midday with the switch off 9.57, with other pages running. At step 783 the readings of all four lie between 12.8 and 18.4 ms, too noisy to tell them apart. Sunset before and after the cure was not timed side by side.
+- **In motion** (the sunset film's steps 693 to 900 again): no straight line in the pictures looked at (730, 783, 830, 880). The flicker of the glitter is 34 to 40 of 255 at steps 720 to 845, before 35 to 41, and the dark water's 9 to 11 as before.
+- **The tube** (steps 100 and 300): midday the same byte for byte, dawn and sunset keep their look.
+
+Not looked at with the cure: Low, Medium and Ultra, and Medium waves.
 
 ## For the go-in
 
