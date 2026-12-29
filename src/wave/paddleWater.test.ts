@@ -7,7 +7,7 @@ import rides from './paddleWater.fixture.json';
 import { PADDLE, PADDLE_CLAMP, PADDLE_HAND, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
 
 const shape = buildBoardShape();
-const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
+const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, strokes: false, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
 type Ride = 'cruise' | 'sprint' | 'turn' | 'duck' | 'pop';
 
 /** A recorded ride of the game on level water (mm, 1/10,000 of a quaternion), 30 pictures a second; straight between them. */
@@ -294,17 +294,16 @@ describe('the water round a surfer who lies on the board', () => {
     expect(fastest).toBeLessThan(PADDLE_HAND.fastest);
   });
 
-  it('says how high its waves are, and how long ago a stroke went in', () => {
+  it('says how high its waves are, and how long ago an arm stroked', () => {
     const { water: { highest, field, idle } } = run(1.6, {}, 4);
     expect(highest).toBe(most(field.height));
     expect(highest).toBeGreaterThan(0.03);
     expect(idle).toBe(Infinity);
-    for (const name of ['cruise', 'sprint'] as const) {
-      let longest = 0;
-      ride(name, 30, { seen: (water, time) => { if (time > 1.5) longest = Math.max(longest, water.idle); } });
-      expect(longest, name).toBeGreaterThan(0.3);
-      expect(longest, name).toBeLessThan(1);
-    }
+    const water = new PaddleWater(shape), at = (strokes: boolean) => ({ ...calm, strokes, board: HULLS[1](0) });
+    for (let n = 0; n < 10; n += 1) water.picture(1 / 30, at(n < 7));
+    expect(water.idle).toBeCloseTo(3 / 30, 9);
+    water.picture(1 / 30, at(true));
+    expect(water.idle).toBe(0);
   });
 
   it('writes no height or slope beyond its bounds', () => {

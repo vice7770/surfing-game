@@ -44,6 +44,7 @@ function surfer(phase: RiderPhase, time: number) {
 function paddler(phase: RiderPhase, time: number) {
   const state = surfer(phase, time);
   state.points[4].y = 0.4 * Math.cos(2 * Math.PI * time);
+  state.stroke.strokes = true;
   return state;
 }
 const empty = () => new BoardGrooveView(buildBoardShape());
@@ -221,14 +222,30 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     }
     const at = (time: number) => shares[Math.round(time * 30) - 1];
     // The trail of the last stroke stays for its 5 s, and goes over 1.2.
-    expect([at(3), at(7), at(9)]).toEqual([1, 1, 0]);
-    expect(Math.max(...shares.slice(9 * 30, 15 * 30))).toBe(0);
+    expect([at(3), at(7), at(9.3)]).toEqual([1, 1, 0]);
+    expect(Math.max(...shares.slice(9.3 * 30, 15 * 30))).toBe(0);
     expect(at(15.7)).toBe(1);
     expect(jump(shares.slice(0, 15 * 30))).toBeLessThan(0.05);
     expect(jump(shares)).toBeLessThan(0.26);
     const slow = groove(0);
     paddleUniforms.paddleShare.value = 0;
     expect(paddle.line(slow)).toBe(slow);
+  });
+
+  it('is there for as long as an arm strokes, also when no hand comes out of the water', () => {
+    const paddle = new PaddleWaterView(buildBoardShape()), shares: number[] = [];
+    paddle.drawn = true;
+    for (let n = 1; n <= 20 * 30; n += 1) {
+      const state = surfer('prone', n / 30);
+      state.boardPosition.z = 0;
+      state.points[3].y = state.points[4].y = -0.02;
+      state.stroke.strokes = n > 8 * 30;
+      paddle.update(n / 30, state, undefined, sea, empty());
+      shares.push(paddle.share);
+    }
+    expect(Math.max(...shares.slice(0, 8 * 30))).toBe(0);
+    expect(paddle.water.highest).toBeLessThan(0.03);
+    expect(Math.min(...shares.slice(8 * 30 + 7))).toBe(1);
   });
 
   it('runs out in 1.5 s after a fall, and begins again on still water', () => {
@@ -424,7 +441,7 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     // Paddling on along the foot: the patch lies round the sea's own place of the board.
     const { z, y } = wave.drawn(0, 9), start = 60;
     for (let n = 0; n < 45; n += 1) {
-      const state = surfer('prone', n / 30);
+      const state = paddler('prone', n / 30);
       state.boardPosition.set(0, y - 0.1, z);
       state.points[4].set(-0.5, y + 0.4 * Math.cos((2 * Math.PI * n) / 30), z);
       paddle.update(start + n / 30, state, undefined, wave.sea, empty());

@@ -71,6 +71,8 @@ export interface PaddleMoment {
   hands?: ArrayLike<number>;
   /** 0 for a cruising stroke, 1 for a sprint. */
   sprint: number;
+  /** Whether an arm strokes. */
+  strokes: boolean;
   /** Whether the board and the hands push. */
   pushes: boolean;
   /** Depth of the water under the board, m, and how it flows there, m/s. */
@@ -96,7 +98,7 @@ export class PaddleWater {
   work = 0;
   /** How fast each hand hit the water in the last picture, m/s, left and right: 0 for one that did not go in. */
   readonly hit = [0, 0];
-  /** The highest of the waves after the last picture, m, up or down; and how long ago a stroke went in, s. */
+  /** The highest of the waves after the last picture, m, up or down; and how long ago an arm last stroked, s. */
   highest = 0;
   idle = Infinity;
   private readonly now: Float64Array;
@@ -178,7 +180,7 @@ export class PaddleWater {
     this.pace = dt / seconds;
     this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / seconds - this.speed) * (1 - Math.exp(-dt / 0.1));
     this.work = 0;
-    this.idle += dt;
+    this.idle = moment.strokes ? 0 : this.idle + dt;
     this.hit.fill(0);
     from.set(last);
     const steps = Math.ceil(dt / law.step - 1e-9);
@@ -291,7 +293,6 @@ export class PaddleWater {
     const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((goes - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
     if (!(last[o + 2] > 0) && fast > 0) {
       this.hit[side] = Math.min(PADDLE_HAND.fastest, goes);
-      if (fast === 1) this.idle = 0;
       this.stir(x, z, PADDLE_STIR.entry * hard * fast, PADDLE_STIR.entryWide);
     }
     this.stir(x, z, PADDLE_STIR.hand * hard * fast * dt, PADDLE_STIR.handWide);
