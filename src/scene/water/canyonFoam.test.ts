@@ -75,12 +75,12 @@ describe('Canyon breaking foam', () => {
     expect(map.value).toBe(churnTexture());
     water.setSource(source);
     expect(map.value).toBe(canyonChurnTexture());
-    for (const [spot, optics] of Object.entries(SPOT_OPTICS)) {
-      if (spot === 'canyon') continue;
-      water.setOptics(optics);
-      expect(map.value).toBe(churnTexture());
-      expect(program(material)).not.toContain('canyonFroth');
-    }
+    // The pool's practice waves have it too; a water that does not ask for it has none.
+    water.setOptics(SPOT_OPTICS.pool);
+    expect(map.value).toBe(canyonChurnTexture());
+    water.setOptics({ ...SPOT_OPTICS.pool, canyonFoam: false });
+    expect(map.value).toBe(churnTexture());
+    expect(program(material)).not.toContain('canyonFroth');
     water.dispose();
   });
 
@@ -137,7 +137,7 @@ describe('Canyon breaking foam', () => {
     water.setFoamDetail(true);
     prepare();
     expect(material.fragmentShader).toContain('vDropPatch');
-    water.setOptics(SPOT_OPTICS.pool);
+    water.setOptics({ ...SPOT_OPTICS.pool, canyonFoam: false });
     prepare();
     expect(material.fragmentShader).toBe(original);
     mesh.geometry.dispose();
@@ -167,7 +167,7 @@ describe('Canyon breaking foam', () => {
     } finally {
       rollerToeMode.old = previous;
     }
-    water.setOptics(SPOT_OPTICS.pool);
+    water.setOptics({ ...SPOT_OPTICS.pool, canyonFoam: false });
     prepare();
     expect(front.mesh.material.customProgramCacheKey()).toBe(original);
     expect(program(front.mesh.material)).not.toContain('canyonFroth');

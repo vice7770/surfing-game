@@ -168,7 +168,7 @@ describe('the roller front\'s mesh', () => {
     expect(spray.visible).toBe(false);
     water.setFoamDetail(true);
     expect(prepare()).toBe(mesh.geometry.instanceCount);
-    water.setOptics(SPOT_OPTICS.pool);
+    water.setOptics({ ...SPOT_OPTICS.pool, canyonFoam: false });
     expect(prepare()).toBe(0);
     front.dispose();
     water.dispose();

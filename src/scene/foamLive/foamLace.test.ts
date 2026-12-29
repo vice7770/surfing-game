@@ -192,7 +192,7 @@ describe('the live foam\'s lace on the water', () => {
   });
 
   it('is for the Canyon alone', () => {
-    const water = sea(false, SPOT_OPTICS.pool);
+    const water = sea(false, { ...SPOT_OPTICS.pool, canyonFoam: false });
     const before = program(water);
     water.setFoamLace(true);
     expect(program(water)).toEqual(before);

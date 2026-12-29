@@ -53,7 +53,8 @@ export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
   canyon: { canyonFoam: true, turbidity: 1, bedAlbedo: [0.24, 0.2, 0.13], rockAlbedo: [0.14, 0.12, 0.09] },
   // The Wave Pool (the movement-flow spec): filtered water, clearer than any reef's, over a pale painted concrete
   // floor (fresh concrete reflects about 0.4–0.55; a light pool paint more), so the water's own absorption turns it
-  // turquoise and the floor shows through.
+  // turquoise and the floor shows through. Its practice waves paint their white with the Canyon's fine pockets; the older
+  // pattern is a net with smooth holes of one to two metres. The Peeling tube has optics and foam of its own (`PhysicalMode`).
   pool: { canyonFoam: true, turbidity: 0.05, bedAlbedo: [0.6, 0.66, 0.68] },
 };
 

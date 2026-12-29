@@ -272,7 +272,7 @@ describe('the spilling lip\'s mesh', () => {
     water.setFoamDetail(true);
     expect(prepare().fragment).toBe(fragment);
     expect(spray.visible).toBe(true);
-    water.setOptics(SPOT_OPTICS.pool);
+    water.setOptics({ ...SPOT_OPTICS.pool, canyonFoam: false });
     expect(prepare().fragment).not.toContain('lipThickness');
     expect(spray.visible).toBe(false);
     curl.dispose();
