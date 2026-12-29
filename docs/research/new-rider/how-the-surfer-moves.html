@@ -481,7 +481,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
         <div class="sh"><span class="st">The controller</span></div>
         <div class="sb">
           <div class="chips"><span class="chip">Controls.rideRequest()</span><span class="chip">PhysicalMode.screenSteer()</span><span class="chip">SurfZoneRunner.advance()</span><span class="chip">RideSession.step()</span></div>
-          <div class="loc">src/game/Controls.ts:202; src/game/PhysicalMode.ts:2957; src/wave/SurfZoneRunner.ts:732, :933; src/physics/RideSession.ts:667</div>
+          <div class="loc">src/game/Controls.ts:202; src/game/PhysicalMode.ts:2960; src/wave/SurfZoneRunner.ts:732, :933; src/physics/RideSession.ts:667</div>
           <p class="what">Your pad's stick is read relative to the camera and turned into a steer toward one side of the board. The game's runner advances the water and steps the ride session, which copies your input onto the rider: <code>steer</code> (left stick), <code>compress</code> (R2), <code>crouch</code> (L2), <code>snap</code> (R1), <code>trim</code> and <code>hand</code> (L1). Your pad sends no <code>rotate</code>. Then the session steps the board.</p>
         </div>
       </div>
@@ -977,7 +977,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
   </div>
 
   <p class="small prose">After the last substep: <code>endStep()</code> (<code>AttachedRider.ts:5154</code>), and the next tick.</p>
-  <p class="small prose"><b>Then the picture is drawn, and the ride never sees it.</b> The page takes the ride's points, where a paddler's arms are in their stroke, your stick and your triggers (<code>PhysicalMode.ts:3160</code>), and <code>HumanoidRig.solve()</code> (<code>HumanoidRig.ts:1244</code>) draws the body from them. The trunk, head, arms and hands move there like the surfers in your clips, and on the way up from the board the legs do too (card H).</p>
+  <p class="small prose"><b>Then the picture is drawn, and the ride never sees it.</b> The page takes the ride's points, where a paddler's arms are in their stroke, your stick and your triggers (<code>PhysicalMode.ts:3163</code>), and <code>HumanoidRig.solve()</code> (<code>HumanoidRig.ts:1244</code>) draws the body from them. The trunk, head, arms and hands move there like the surfers in your clips, and on the way up from the board the legs do too (card H).</p>
 </section>
 
 <section aria-labelledby="h-loop">
@@ -2728,7 +2728,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
             <li>It's on at first and your choice is saved. A change shows at once, in the middle of a ride too.</li>
             <li>The row is there because your address has <code>&amp;bodyMoves=clips</code> in it. Without that the surfer is drawn as before, and there is no row.</li>
             <li>It's in your build and not in main. Other players in an online room are drawn as before, because their buttons aren't sent.</li>
-            <li>In the code: <code>PhysicalMode.setBodyMoves</code> (<code>PhysicalMode.ts:2617</code>).</li>
+            <li>In the code: <code>PhysicalMode.setBodyMoves</code> (<code>PhysicalMode.ts:2620</code>).</li>
           </ul></dd>
         <dt>What comes from the ride, and what from your clips</dt>
         <dd>Only the drawing changed. The board, the water and the balance never see it. For the paddling, the lying and the getting up, the ride tells the drawing three things more: where the arms are in their stroke, when the push up, the landing and the stand began, and how soon white water reaches a surfer who lies on the board.

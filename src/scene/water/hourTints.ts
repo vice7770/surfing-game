@@ -1,4 +1,5 @@
 import { Color, Vector2, Vector3, type ShaderMaterial } from 'three';
+import { CHOP_SWINGS } from './glintEdge';
 import { onWaterMoodChange, WATER_MOOD, waterMood } from './waterMood';
 
 /**
@@ -98,6 +99,8 @@ const SOME = [
   ['totalEmissiveRadiance += 0.18 * waterFresh', 'totalEmissiveRadiance += hourUnder.y * 0.18 * waterFresh'],
   ['waterRollerCover * waterBandAlbedo * waterSunRadiance', 'waterRollerCover * waterBandAlbedo * hourFoam.x * waterSunRadiance'],
   [`iblIrradiance = mix( iblIrradiance, ${WATER_MOOD.riderSky.toFixed(6)} * getIBLIrradiance(`, 'iblIrradiance = mix( iblIrradiance, hourUnder.x * getIBLIrradiance('],
+  // The wind chop's crests swing, so the sun's road ends on no straight one (`glintEdge.ts`).
+  CHOP_SWINGS,
 ] as const;
 /** The water's pixel program in the big-wave light, after every other rewrite: its flat foam and the limbs seen through it under the hour's sun and sky. Without the hours the program as it is. */
 export function withHourFoam(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }, on = waterMood.hours): void {
