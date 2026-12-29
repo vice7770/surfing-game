@@ -18657,3 +18657,16 @@ The owner, about 00:36 UTC: “I would like t record videos of surfing. Not just
 - **Not in:** `claude/lesson-turns` d1cea80ca (two lessons of Surf School that could never be passed). It needs a review here and the owner’s word.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 02:19 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 10:52 UTC: two lessons of Surf School can be passed; why dawn and sunset look wrong; the owner’s game and main are ab6036df0
+
+**The lessons.** The owner, about 10:30 UTC, to the question whether the repair goes in: “Yes, put it in”. The other computer’s `claude/lesson-turns` d1cea80ca, joined as it was: a surfer who is put in standing begins a ride at once (`RideAnalyzer`, `SurfZoneRunner`).
+
+- **Read:** the new rule counts for the first sample only; after a fall or lying down a pop-up is needed again. A ride that has begun can also be ended by the analysis, which a lesson counts as a miss; that is what the design of the school asks for. Lessons never reach the Logbook.
+- **Counted** on the lesson’s own recorded sea, 96 rides with timed hands, each judged with and without the repair: “Bottom turn” 2 of 48 hands against 0, “Top turn” 1 of 24 against 0, “Lean” 5 of 6 both ways, no ride missed sooner. In the real menus with keys both passed at the first try; the version before, with the same keys for 75 s each, passed neither and named no turn.
+- **Left:** all 96 rides fell after 1.8 to 4.1 s; “Trim”, “Crouch”, “Hand” and “Pocket” were passed by none of the few hands tried (4, 3, 3, 8). The other computer looks for a better start.
+- Types, build and the whole suite: 6,702 passed, 0 failed, 23 expected fails, 36 skipped. The rides are the same, only their reading changes, so the stability report and the time map were not run again.
+
+**Dawn and sunset.** The owner, about 10:42 UTC: “the morning and afternoon light on the water doesnt look that good or realistic? is it because of the graphics setting or something else”. Not the setting: at sunset the water has 0.24, 0.22, 0.19 and 0.24 of the sky’s light on Low, Medium, High and Ultra. Those hours still use the older water light. In the films the water’s face has 0.63 (dawn) and 0.72 (sunset) of the sky’s light, 0.17 at midday with the big-wave light; a fit of the colours gives about two thirds of it to mirrored sky. The numbers and the lead are in the work order, which starts after 14:00 UTC.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 10:52 UTC
