@@ -3392,12 +3392,15 @@ export class PhysicalMode {
       const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch() && !foamPaceSwitch());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
-      const under = new FoamUnder(), wall = new SteepWall();
+      const under = new FoamUnder(), lies = new FoamUnder('lies'), wall = new SteepWall();
+      let of = this.host;
       water.setFoamLace(this.foamEngineOn);
       this.canyonTone = (surface, air, grid) => {
         const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
-        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined);
+        if (of !== this.host) lies.forget();
+        of = this.host;
+        if (lag >= 0 && lag < 0.5) (this.config?.foamWake === 'lies' ? lies : under).write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined, sea?.status.seaTime);
       };
       water.foamTone = this.toneFoam;
       this.foamLive = live;

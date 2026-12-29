@@ -1,5 +1,6 @@
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
 import { FOAM_LENS } from './foamFill';
+import { FoamLies, type FoamThere } from './foamLies';
 import type { SurfaceGrid } from '../WaterSurface';
 import { STEEP_LIP, type SteepWall } from './foamSteep';
 
@@ -53,6 +54,15 @@ export const FOAM_UNDER = {
 
 const smooth = (from: number, to: number, v: number) => { const t = Math.min(1, Math.max(0, (v - from) / (to - from))); return t * t * (3 - 2 * t); };
 
+/** The laws of `write` for a node by itself: what its crest left there `since` s ago (`FoamLies`). */
+function leaves(since: number, inside: number, carried: number, loose: number, closed: number, into: FoamThere): void {
+  const U = FOAM_UNDER;
+  into.inside = inside;
+  into.loose = since < U.wake[1] ? loose * Math.exp(-since / U.wake[0]) * (1 - smooth(0.6 * U.wake[1], U.wake[1], since)) : 0;
+  const had = since > 0 && carried < U.begins ? 1 - smooth(Math.max(0, carried + since - U.begins), carried + since, since) : 1;
+  into.white = inside * had * Math.max(smooth(U.depth[0], U.depth[1], into.loose), closed * (1 - smooth(U.opens[0], U.opens[1], since)));
+}
+
 export class FoamUnder {
   private deep = new Float32Array(0);
   /** How closed what it left lying still is, 0 to 1, times how much front is beside a node. */
@@ -71,23 +81,38 @@ export class FoamUnder {
   /** On the wall: how far each line of nodes across the shore is past its lip's landing, 0 to 1, and how many metres of front told so. */
   private landed = new Float32Array(0);
   private told = new Float32Array(0);
+  /** `?foamWake=lies`: how long ago the crest passed a node, times how much front is there; and what the crests have left on the water. */
+  private late = new Float32Array(0);
+  private readonly lies?: FoamLies;
+
+  /** `wake` 'lies' (`?foamWake=lies`): what is behind a crest stays where the crest left it. Without it, it is laid straight back from the crest anew each time. */
+  constructor(wake?: 'lies') {
+    if (wake === 'lies') this.lies = new FoamLies(leaves, Math.max(FOAM_UNDER.wake[1], FOAM_UNDER.opens[1]), FOAM_UNDER.begins);
+  }
+
+  /** Another sea: nothing lies on it yet. */
+  forget(): void { this.lies?.forget(); }
 
   /**
    * Whiten `surface` (height, foam) and `air` (air, plume depth), two numbers a node of `grid`, under `count` rows of `front`.
    * `carried`: for how long each has carried foam, s (`FoamBirths.carried`). The rows stand where their crests were `lag` s ago: they are carried on at their own pace. It never takes white away.
    * `wall`: the Canyon's steep face. The rows stand on it as it is drawn, the nodes are the sea's own: they whiten the water that stands under the row.
+   * `now`: the moment of the water, sea time, s, for the foam that lies.
    */
-  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0, wall?: SteepWall): void {
+  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0, wall?: SteepWall, now = 0): void {
     const { nx, nz, spacing, xMin, zMin } = grid;
     if (this.deep.length !== nx * nz) {
       for (const name of ['deep', 'left', 'had', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
       this.up = new Uint8Array(nx * nz);
       this.landed = new Float32Array(nx);
       this.told = new Float32Array(nx);
+      if (this.lies) this.late = new Float32Array(nx * nz);
     }
-    const { deep, left, had, near, ahead: on, touched, up, landed, told } = this;
+    const { deep, left, had, near, ahead: on, touched, up, landed, told, lies, late } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
+    // Of foam that lies only what the crests have passed since the last picture is laid, and where a short front's edge still comes in: the rest lies there.
+    const gap = lies ? lies.open(grid, now) : 0;
     const fades = 0.6 * U.wake[1];
     for (let row = 0; row < count; row += 1) {
       const o = row * FOAM_FRONT_STRIDE;
@@ -112,9 +137,11 @@ export class FoamUnder {
         long += lane.g * (Math.max(0, wall!.down(own, long, 0.2 * high + 4.905 * broke * broke) - edge / 2) - long);
       }
       // Neighbours share the metre between them. Narrower than a node's own metre a front would slip between two nodes.
-      const wide = Math.max(front[o + R.width], spacing);
+      // Where foam lies, a crest that runs aslant is longer than its metre of beach, and has no gaps from one row to the next.
+      const wide = Math.max(front[o + R.width], spacing) / (lies ? Math.max(0.7, Math.abs(nZ)) : 1);
       const began = Math.max(0, carried[row]);
-      const back = Math.min(Math.max(U.wake[1], U.opens[1]), began) * pace;
+      const whole = Math.min(Math.max(U.wake[1], U.opens[1]), began) * pace;
+      const back = lies ? Math.min(whole, gap * pace + edge / 2) : whole;
       const closed = thin * smooth(U.depth[0], U.depth[1], thick / U.lens);
       // Its strip, from behind the crest to its toe, and the nodes round that.
       const reach = long + edge / 2;
@@ -149,6 +176,16 @@ export class FoamUnder {
           if (beside <= 0 || ahead >= reach || ahead <= -back) continue;
           const since = Math.max(0, -ahead / pace);
           const n = j * nx + i;
+          if (lies) {
+            const there = beside * Math.min(1, 0.5 + (long - ahead) / edge);
+            if (near[n] === 0) touched.push(n);
+            near[n] += there;
+            had[n] += there * Math.max(0, began - since);
+            deep[n] += (there * thin * thick) / U.lens;
+            left[n] += there * closed;
+            late[n] += there * since;
+            continue;
+          }
           if (near[n] === 0) touched.push(n);
           near[n] += beside;
           on[n] += beside * (long - ahead);
@@ -159,14 +196,26 @@ export class FoamUnder {
         }
       }
     }
-    if (this.own.length < 2 * touched.length) this.own = new Float32Array(4 * touched.length);
+    if (lies) {
+      lies.take(touched, { near, deep, left, late, had }, gap);
+      for (const n of touched) deep[n] = left[n] = had[n] = near[n] = late[n] = 0;
+    }
+    const many = lies ? lies.count : touched.length;
+    if (this.own.length < 2 * many) this.own = new Float32Array(4 * many);
     const { own } = this;
     let raised = 0;
-    for (const n of touched) {
-      const inside = Math.min(1, Math.max(0, 0.5 + on[n] / near[n] / edge)) * Math.min(1, near[n]);
-      const loose = deep[n] / near[n];
-      const white = inside * (had[n] / near[n]) * Math.max(smooth(U.depth[0], U.depth[1], loose), left[n] / near[n]);
-      deep[n] = left[n] = had[n] = near[n] = on[n] = 0;
+    for (let k = 0; k < many; k += 1) {
+      let n: number, inside: number, loose: number, white: number;
+      if (lies) {
+        n = lies.node(k);
+        ({ inside, loose, white } = lies.look(k));
+      } else {
+        n = touched[k];
+        inside = Math.min(1, Math.max(0, 0.5 + on[n] / near[n] / edge)) * Math.min(1, near[n]);
+        loose = deep[n] / near[n];
+        white = inside * (had[n] / near[n]) * Math.max(smooth(U.depth[0], U.depth[1], loose), left[n] / near[n]);
+        deep[n] = left[n] = had[n] = near[n] = on[n] = 0;
+      }
       if (white > surface[2 * n + 1]) surface[2 * n + 1] = white;
       // The air lies under closed foam only: beyond it, it would be a haze round the lace.
       if (!(inside > 0.5)) continue;
