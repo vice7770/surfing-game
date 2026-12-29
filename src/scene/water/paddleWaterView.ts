@@ -75,9 +75,10 @@ export class PaddleWaterView {
 
   /**
    * One picture at `time` s of the sea, once the surfer has been posed. `surfer`: none to be seen with its board; `body` the model whose
-   * hands they are; `groove` the board's own; `drops` where the board's drops go, for the hands'.
+   * hands they are; `groove` the board's own; `drops` where the board's drops go, for the hands'; `surfaceAt` the drawn water's height,
+   * where it is not the sea's own (the Wave Pool).
    */
-  update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView, drops?: HandDrops): void {
+  update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView, drops?: HandDrops, surfaceAt?: (x: number, z: number) => number): void {
     const lies = surfer !== undefined && LIES.includes(surfer.phase);
     if (!this.awake) {
       if (!lies || !this.drawn) return;
@@ -97,7 +98,7 @@ export class PaddleWaterView {
       this.sleep();
       return;
     }
-    this.read(surfer, body, sea, lies);
+    this.read(surfer, body, sea, lies, surfaceAt);
     this.water.picture(dt, this.moment);
     if (drops) this.water.hit.forEach((speed, side) => { if (speed > 0) throwHandDrops(drops, time, speed, this.hands, side, this.water, this.moment); });
     this.calm = toward(this.calm, 1 - MathUtils.smoothstep(this.water.speed, GOES.from, GOES.to), dt / GOES.fast);
@@ -112,7 +113,7 @@ export class PaddleWaterView {
     paddleUniforms.paddleShare.value = 0;
   }
 
-  private read(surfer: Readonly<RiderVisualState>, body: Object3D | undefined, sea: PaddleSea, lies: boolean): void {
+  private read(surfer: Readonly<RiderVisualState>, body: Object3D | undefined, sea: PaddleSea, lies: boolean, surfaceAt?: (x: number, z: number) => number): void {
     const { init: { grid }, snapshot: { surface, flow } } = sea;
     const { moment, hands, board, point } = this, { x, y, z } = surfer.boardPosition;
     board.set([x, y, z, ...surfer.boardQuaternion]);
@@ -127,7 +128,7 @@ export class PaddleWaterView {
     const { cycle } = surfer.stroke;
     moment.sprint = Number.isFinite(cycle) ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
     moment.pushes = lies;
-    moment.heightAt = (px, pz) => sampleCubicHeight(surface, grid, px, pz);
+    moment.heightAt = surfaceAt ?? ((px, pz) => sampleCubicHeight(surface, grid, px, pz));
     moment.depth = moment.heightAt(x, z) - sea.bedAt(x, z);
     moment.flowX = sampleSurfaceHeight(flow, grid, x, z);
     moment.flowZ = sampleSurfaceFoam(flow, grid, x, z);

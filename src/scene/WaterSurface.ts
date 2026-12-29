@@ -92,7 +92,7 @@ import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
-import { paddleMaterial } from './water/paddleWaterGlsl';
+import { paddleMaterial, withPoolPaddle } from './water/paddleWaterGlsl';
 import type { PaddleWaterView } from './water/paddleWaterView';
 import { WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -807,10 +807,18 @@ export class WaterSurface {
 
   /** `?boardGroove=on`: the fine water round the board, made when a sea first asks for it. */
   private groovePatch?: GroovePatch;
+  /** The water's material, once a pool has put the water round a paddler in it. */
+  private poolPaddle?: MeshPhysicalMaterial;
 
   /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. `paddle`: the water round a lying surfer, on the same patch. */
   setBoardGroove(view: BoardGrooveView, paddle?: PaddleWaterView): void {
-    if (paddle) paddle.drawn = boardGroove.on && this.effectiveLook === 'rich' && !this.pocketEnabled;
+    if (paddle) {
+      paddle.drawn = (boardGroove.on || !!this.poolPatch) && this.effectiveLook === 'rich' && !this.pocketEnabled;
+      if (this.poolPatch && !this.poolPaddle) {
+        this.poolPaddle = paddleMaterial(this.mesh.material, withPoolPaddle, () => !!this.poolPatch);
+        this.poolPaddle.needsUpdate = true;
+      }
+    }
     if (!boardGroove.on || this.effectiveLook !== 'rich' || this.pocketEnabled) {
       this.groovePatch?.clear(false);
       return;

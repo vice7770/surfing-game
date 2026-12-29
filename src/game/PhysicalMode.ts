@@ -3191,7 +3191,7 @@ export class PhysicalMode {
       this.riderMotion.reset();
       this.holds.reset();
     }
-    this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove, this.fan);
+    this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove, this.fan, this.poolWave && this.surfaceAt);
   }
 
   /**

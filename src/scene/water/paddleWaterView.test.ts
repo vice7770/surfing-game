@@ -1,4 +1,4 @@
-import { Bone, Group, ShaderLib, type BufferGeometry, type Material, type Mesh, type MeshPhysicalMaterial } from 'three';
+import { Bone, Group, PerspectiveCamera, ShaderLib, type BufferGeometry, type Material, type Mesh, type MeshPhysicalMaterial } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildBoardShape } from '../../physics/boardShape';
 import { BONES, MIDDLE_FINGER } from '../rig/humanoidBones';
@@ -7,6 +7,7 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, grooveMaterial } from './boardGrooveGlsl';
 import { GROOVE_PATCH } from './groovePatch';
 import { FanRing } from '../../wave/boardFan';
+import { PoolWave } from '../../wave/pool/PoolWave';
 import { HAND_DROPS } from './paddleDrops';
 import { paddleMaterial, paddleUniforms } from './paddleWaterGlsl';
 import { PaddleWaterView, type PaddleSea } from './paddleWaterView';
@@ -88,6 +89,29 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     expect(fineOf(other).material.customProgramCacheKey()).not.toContain('paddle');
     water.dispose();
     other.dispose();
+  });
+
+  it('stands in the Wave Pool\'s own program too, at the points of its patch, and leaves with the pool', () => {
+    const paddle = new PaddleWaterView(buildBoardShape()), water = new WaterSurface(source), camera = new PerspectiveCamera();
+    water.setLook('rich');
+    const sea = compiled(water.mesh.material);
+    water.setPoolWave(new PoolWave({ x: 0, z: -30 }, 1.5), 26, camera);
+    const today = compiled(water.mesh.material);
+    water.setBoardGroove(empty());
+    expect(compiled(water.mesh.material)).toEqual(today);
+    water.setBoardGroove(empty(), paddle);
+    expect(paddle.drawn).toBe(true);
+    const own = compiled(water.mesh.material);
+    expect(own.key).toBe(`${today.key}-paddle`);
+    expect(own.vertex).toContain('paddleShare > 0.0 && onPatch > 1.5');
+    expect(own.vertex.indexOf('waterCubicSample += water.xyz;')).toBeLessThan(own.vertex.indexOf('float waterHeight = waterCubicSample.x;'));
+    expect(samplers(own.vertex).length).toBe(samplers(today.vertex).length + 1);
+    expect(samplers(own.fragment)).toEqual(samplers(today.fragment));
+    water.setPoolWave(undefined);
+    water.setBoardGroove(empty(), paddle);
+    expect(paddle.drawn).toBe(false);
+    expect(compiled(water.mesh.material)).toEqual(sea);
+    water.dispose();
   });
 
   /** Phases of a ride, one after the other; the share after each picture, and whether it stepped. */

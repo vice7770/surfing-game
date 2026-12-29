@@ -66,31 +66,34 @@ vec4 paddleAt( vec2 at ) {
 }
 `;
 
-/** The points: at the place each is drawn, which on the steep face is not the sea's own. */
-const height = /* glsl */ `
+/** The points: `on` which, at the `place` each is drawn, how `steep` the sea is there, and what becomes of `water`. */
+const points = (on: string, place: string, steep: string, put: string) => /* glsl */ `
 vPaddle = vec3( 0.0 );
-if ( paddleShare > 0.0 ) {
-  vec2 at = wallAt - paddleOrigin;
-  vec2 from = wallAt - paddleBoard.xy;
+if ( ${on} ) {
+  vec2 at = ${place} - paddleOrigin;
+  vec2 from = ${place} - paddleBoard.xy;
   float along = dot( from, paddleBoard.zw );
   float aside = abs( dot( from, vec2( paddleBoard.w, - paddleBoard.z ) ) );
   vec2 inside = abs( at - paddleMiddle );
   float share = paddleShare * smoothstep( 0.0, ${n(PADDLE_LOOK.ends)}, min( ${n(PADDLE_LOOK.ahead)} - along, ${n(PADDLE_LOOK.aside)} - aside ) )
     * smoothstep( 0.0, ${n(PADDLE_LOOK.trails)}, along + ${n(PADDLE_LOOK.behind)} )
     * smoothstep( 0.0, ${n(PADDLE_LOOK.ends)}, ${n((size * cell) / 2 - 0.1)} - max( inside.x, inside.y ) )
-    * ( 1.0 - smoothstep( ${n(PADDLE_LOOK.steep.from)}, ${n(PADDLE_LOOK.steep.to)}, max( length( waterCubicSample.yz ), length( vSteepNormal.xz ) / max( 0.05, vSteepNormal.y ) ) ) )
+    * ( 1.0 - smoothstep( ${n(PADDLE_LOOK.steep.from)}, ${n(PADDLE_LOOK.steep.to)}, ${steep} ) )
     * ( 1.0 - smoothstep( ${n(PADDLE_LOOK.foam.from)}, ${n(PADDLE_LOOK.foam.to)}, waterFoamAt( waterXZ ) ) );
   if ( share > 0.0 ) {
     vec4 water = share * paddleAt( at );
-    waterHeight += water.x;
-    vPaddle = water.yzw;
+    ${put}
   }
 }
 `;
+/** On the steep face the fine patch's points are not at the sea's own place. */
+const onFine = points('paddleShare > 0.0', 'wallAt', 'max( length( waterCubicSample.yz ), length( vSteepNormal.xz ) / max( 0.05, vSteepNormal.y ) )', 'waterHeight += water.x;\n    vPaddle = water.yzw;');
+/** The pool's patch has the wave's own height and slope at its points, and its light goes by them: so by these too. */
+const onPool = points('paddleShare > 0.0 && onPatch > 1.5', 'waterXZ', 'length( waterCubicSample.yz )', 'waterCubicSample += water.xyz;\n    vPaddle.z = water.w;');
 
-/** The pixels, before the water's light: the smooth patches. */
-const smooth = /* glsl */ `
-waterSlope = mix( waterSlope, grooveCut, ${n(PADDLE_LOOK.smooth.wiped)} * clamp( ( vPaddle.z - ${n(PADDLE_LOOK.smooth.from)} ) / ${n(PADDLE_LOOK.smooth.over)}, 0.0, 1.0 ) );
+/** The pixels, before the water's light: the smooth patches, where the water has its `own` slope and no ripples. */
+const smooth = (own: string) => /* glsl */ `
+waterSlope = mix( waterSlope, ${own}, ${n(PADDLE_LOOK.smooth.wiped)} * clamp( ( vPaddle.z - ${n(PADDLE_LOOK.smooth.from)} ) / ${n(PADDLE_LOOK.smooth.over)}, 0.0, 1.0 ) );
 `;
 
 /**
@@ -118,27 +121,38 @@ function beside(program: string, line: string, added: string, before = false): s
   return program.replace(line, () => (before ? `${added}\n${line}` : `${line}\n${added}`));
 }
 
+/** The smooth patches, the white and what both read, in the pixels of either water. */
+function pixels(fragment: string, own: string): string {
+  let f = beside(fragment, 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;', smooth(own), true);
+  // Without the foam's lace (`?foamLook=…`) the patches stay smooth and have no white.
+  const cover = 'float laceFresh = foamLaceFresh, laceYoung = laceFresh;';
+  if (f.includes(cover) && f.includes('vec2 canyonFoamPhase(')) f = beside(f, cover, white);
+  return beside(f, 'void main() {', 'varying vec3 vPaddle;\nuniform vec2 paddleOrigin;', true);
+}
+
 /** On the fine patch's finished program (`withBoardGroove`). */
 export function withPaddleWater(shader: GrooveShader): void {
   if (!boardGroove.on) return;
   Object.assign(shader.uniforms, paddleUniforms);
   // Before the groove, which then cuts into it; and after the height the colour's depth and the steep face's map go by.
-  shader.vertexShader = beside(beside(shader.vertexShader, 'float grooveBeside = waterHeight;', height), 'void main() {', pars, true);
-  let f = beside(shader.fragmentShader, 'vec2 grooveCut = waterSlope;', 'waterSlope += vPaddle.xy;', true);
-  f = beside(f, 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;', smooth, true);
-  // Without the foam's lace (`?foamLook=…`) the patches stay smooth and have no white.
-  const cover = 'float laceFresh = foamLaceFresh, laceYoung = laceFresh;';
-  if (f.includes(cover) && f.includes('vec2 canyonFoamPhase(')) f = beside(f, cover, white);
-  shader.fragmentShader = beside(f, 'void main() {', 'varying vec3 vPaddle;\nuniform vec2 paddleOrigin;', true);
+  shader.vertexShader = beside(beside(shader.vertexShader, 'float grooveBeside = waterHeight;', onFine), 'void main() {', pars, true);
+  shader.fragmentShader = pixels(beside(shader.fragmentShader, 'vec2 grooveCut = waterSlope;', 'waterSlope += vPaddle.xy;', true), 'grooveCut');
 }
 
-/** The fine patch's material (`grooveMaterial`), with the water round a paddler in it. */
-export function paddleMaterial(fine: MeshPhysicalMaterial): MeshPhysicalMaterial {
-  const { onBeforeCompile, customProgramCacheKey } = fine;
-  fine.onBeforeCompile = (shader, renderer) => {
-    onBeforeCompile.call(fine, shader, renderer);
-    withPaddleWater(shader);
+/** On the Wave Pool's finished program, whose own patch has a point every 12.5 cm round the surfer (`poolPatch.ts`). */
+export function withPoolPaddle(shader: GrooveShader): void {
+  Object.assign(shader.uniforms, paddleUniforms);
+  shader.vertexShader = beside(beside(shader.vertexShader, 'float waterHeight = waterCubicSample.x;', onPool, true), 'void main() {', pars, true);
+  shader.fragmentShader = pixels(shader.fragmentShader, 'waterSurfaceSlope');
+}
+
+/** A water's material with the water round a paddler in it: `put` in after all else, while it is `wanted`. */
+export function paddleMaterial(water: MeshPhysicalMaterial, put = withPaddleWater, wanted = () => true): MeshPhysicalMaterial {
+  const { onBeforeCompile, customProgramCacheKey } = water;
+  water.onBeforeCompile = (shader, renderer) => {
+    onBeforeCompile.call(water, shader, renderer);
+    if (wanted()) put(shader);
   };
-  fine.customProgramCacheKey = () => `${customProgramCacheKey.call(fine)}-paddle`;
-  return fine;
+  water.customProgramCacheKey = () => `${customProgramCacheKey.call(water)}${wanted() ? '-paddle' : ''}`;
+  return water;
 }
