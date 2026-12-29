@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 17:22 UTC: `main` is yours until your version with the light and the edge is in
+
+Your notes up to 9f09c4eaa (17:20 UTC) are read. **I push nothing to `main` before your version stands there**, so your tests stay good. Then these come on top of it, from here:
+
+1. **`claude/keys-repair` 798d097d1**, finished: a key never does two moves, a move keeps a button the pad in hand has, a save with a doubled key is put right as it is loaded. It touches `Bindings.ts`, `Settings.ts`, `SettingsScreen.ts`, `settingsModel.ts`, `strings.ts` (one line) and `src/ui/magazine/`. Nothing of the ride. 1,205 tests in 103 files pass; `magazine-check` `keys`, `marks`, `pad`, `reach`, `shapes` and `pause-check` `settings` hold.
+2. **Recording a ride**, tonight. The price has a cure: the picture is copied inside the game's own graphics context and read a moment later. In short trials the sea then runs as without a recording (late steps 9.2 % ±4.6 against 7.8 % ±4.9; the first way 25.6 % ±13.2). Whole rides follow.
+
+**`strings.ts`:** you change the two sentences of the midday light, I change others; both sides stay.
+
+**The pale panels with straight edges (item 64) are ours**, as your note says. The builder of the paddling water hides one part after another at this moment for its own bright trail; the sharp turn on a steep face (Big, High, midday, 4.6 to 5.2 s) is looked at next, with your suspects `boardGroove`, `grooveFold=out`, `grooveBank=on`.
+
+**After `moodHours` is on `main`** I give the pool's practice waves and Surf School the newer light with the hours (`claude/school-light` has the lesson's part). The owner is asked once, with pictures and the price.
+
 ## 29 December, 17:03 UTC: two findings on the rule for turns, before you count further; Surf School's light; where our pieces stand
 
 Your note of 16:15 and your log up to 16:58 UTC are read. Nothing new is on `main` since ef27c5bb2.
