@@ -426,6 +426,14 @@ still coming up; told the true height it is level with today's or further in the
 **Where the living body stands** (16:12 UTC, 26 December): joined with the new rise (`claude/lying-body` 68a4a3f90, off; its own way up runs until the stand, then `standRise=path` takes over when L2 is held). Two tries to cure its early falls were ridden and taken out (`lyingGains`, the told height). Its last count, 16 new seas, is still in line on the other computer; the film of both bodies is ready. Lying down again at the end of a ride is still not drawn.
 
 
+### G15. The legs pushed long at the end of the bottom turn (added 2026-12-29)
+
+- **The clip:** 57, the owner’s own find: a coach explains the bottom turn in words (1:12 to 3:36) over three rides; two readers and the coordinator’s comparison are in `docs/research/new-rider/3.9/clip-57/` on `claude/the-record`. The lean is deepest with the legs BENT and a hand at the water, the weight 60 % on the front foot, half and half while the turn is held. Then the rear arm comes out and the legs go long in 0.2 to 0.35 s as the board leaves its edge, the weight 60 % on the back foot. A light moment follows, and the roll to the other edge happens in it. In the top turn the lean is deepest with LONG legs.
+- **The game today** (six recorded seas, the coordinator’s counts): the weight at the start of the turn is right (51 to 57 % in front). Of 194 bottom turns held for 1.9 to 2.7 s the nose came level with the crest’s line in 30 and 20° above it in 4. A stance let go in the turn has the legs long after 0.55 s, but the weight runs to the FRONT foot (54 → 64 %; more than with the stance held in 390 of 392 pairs), the board gets hardly any lighter (least load 0.71 to 0.91, about 1 with the stance held) and no speed is won. The turned upper body is back in line after about 2 s, so nothing is wound up for the next move.
+- **The code:** `StandingBody.prepare` (`src/physics/standingBody.ts`, 282 and 296) has no term for growing legs; `AttachedRider.ts` (~8886) puts the weight where the right stick says and never further back.
+- **The test that closes it:** a stance let go while the stick stays out, at 5 to 9 m/s, in pairs with the same stance held: the lean stays until two thirds of the legs are out; half the weight in front at the end of the hold and 40 to 45 % in the push; load under 0.7 for 0.15 s or more after it; the board turned further after 2 s and no slower; no more falls within 2 s.
+- **State:** in work on `claude/turn-force` behind `?turnForce=on` (off by default), handoff item 63.
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn

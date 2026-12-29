@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T21:14:43+00:00',
+  updated: '2026-12-29T21:32:35+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -24,7 +24,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
-      next: 'When you have finished playing: the rides for the first film, our turn beside video 17, falls included. Then the same count with your turning rule and the quicker change of side together. After the top turn comes the Snap.',
+      next: 'Now: the rides for the first film, our turn beside video 17, falls included. Then the quicker roll over to the other side is counted once more, because it belongs into the version you play next. After the top turn comes the Snap.',
       crew: [
         { does: 'Play tests of the top turns and the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -32,13 +32,12 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule is built for the turn at the bottom, off by default, and counted twice on six test seas. Full stick turns 40 % harder on Medium and 20 % harder on Big, with a deeper lean (47 and 45 degrees). You have the Medium film since 29 December, 20:20 UTC: 1.5 seconds after full stick the board has turned 66 degrees with your rule, 50 today. The price: the board is 3 to 4 km/h slower afterwards, and fewer test surfers last five seconds with the full stick held: 3 of 100 for 8 on Medium, 18 for 24 on Big. Three quarters of the stick is a little softer than your full stick today, and far fewer fall in it.',
-      next: 'The next piece has begun on 29 December, 21:15 UTC. (1) At higher speed the less deep stances must turn harder and further than Compress. From 38 km/h on, with your rule, Crouch pulls hardest (1.43 g, Compress 1.15), but both have turned 70 degrees after two seconds and Normal only 53: a standing surfer is held at 27 degrees of lean. (2) The push of the legs from your video: hold, then legs long while the lean stays, with the weight on the back foot. In the game the weight runs to the front foot (64 of 100). Your video says: in the bottom turn the lean is deepest while low, in the top turn with long legs. The rule goes into your game only when these and the turn back hold.',
-      need: 'The version with your turning rule is open at http://localhost:5193/ since 29 December, 20:40 UTC. Play it, then tell me how the turns feel and whether the balance bar helps you. Your own game has not changed.',
+      now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
+      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your own game changes only after you have played it and said yes.',
       crew: [
-        { does: 'finds what holds Normal back at speed, and builds the push of the legs', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'builds the deeper lean at speed and the push of the legs, and rides them', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
@@ -47,7 +46,7 @@ window.LINEUP = {
     { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
-      next: 'You said yes on 29 December, 20:38 UTC. Your other computer put the ride recording into main in the same minute, so the two are joined and every test runs once more when you have finished playing; then the repair goes into your game. The version open for you to try has it already. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for next.',
+      next: 'You said yes on 29 December, 20:38 UTC. Every test runs on the joined version now, with the ride recording and the new Controls page inside; then the repair goes into your game. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for after your new version is ready.',
       crew: [
         { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
