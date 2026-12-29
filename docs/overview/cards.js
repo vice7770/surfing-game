@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:53:24+00:00',
+  updated: '2026-12-29T18:03:40+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
-      next: 'One thing is repaired first: after a hard low turn, the turn back at the top came out weaker than in your game today. You asked if that would weaken the snap and every move out of a bottom turn too: yes, it would. So all three are ridden against today’s game: the turn back, the Snap button at the top, and the next bottom turn. You get the rule only when none of them is weaker. Then the film, today beside the rule, with one honest fall. On the keyboard, a key held longer will turn harder.',
+      next: 'First result on what follows the bottom turn, on one sea of Big waves. After a bottom turn with three quarters of the stick, the turn back, the Snap and the next bottom turn are about as good as in your game today. After one with the full stick they are weaker and more surfers fall, because the sharper turn takes speed. Next: the same with the keyboard and on a second sea. Then the film, today beside the rule, and you decide.',
       crew: [
         { does: 'Builds your rule for turns, now the turn back at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
