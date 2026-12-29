@@ -1349,6 +1349,8 @@ export interface SurfZoneConfig {
   snapSplash?: 'on' | 'foam';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
+  /** The water round a surfer who lies on the board (`?paddleWater=on`, `src/wave/paddleWater.ts`). Drawn only. Absent: off. Online rooms pin it absent. */
+  paddleWater?: 'on';
   /**
    * The drawn board, rider and camera target at the drawn water's own moment (`?boardStep=water`, `SnapshotTrack`), not a step behind it.
    * Drawn only: the ride and the felt water are untouched. Absent: a step behind, as before; the Wave Pool's is always in step. Online rooms pin it absent.
