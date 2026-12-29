@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T23:43:12+00:00',
+  updated: '2026-12-29T23:46:01+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,15 +36,14 @@ window.LINEUP = {
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'In your game and in main since 22:48 UTC on 29 December, as you asked. All six films behind the menus are recorded again with the newest light and water, and two new ones came in: the whole ride at dawn and at sunset with your own camera. Films of the same hour take turns.',
       next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
-    { id: 'stance-names', area: 'Movement', state: 'you', agents: 0, title: 'Surf names for the stances',
+    { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
-      now: 'Your table fits the game better than my first proposal: three words of one family, and they follow the rhythm of your guide. Measured on our surfer’s knees: your Mid stance is today’s Normal (bent 40 to 60 degrees), your Low stance is today’s Compress (90 to 120). Crouch (85 to 105) stands just above Low. Your High stance hardly exists: after Compress is let go the legs go a little past Normal in a third of the test rides, and late.',
-      next: 'Recommended: Normal becomes Mid, Compress becomes Low, Crouch and Snap stay. Only words on the screen change, no button and no movement. A real High stance, the release on the climb, is movement work: first a trial, then your word.',
-      need: 'Rename Normal to Mid and Compress to Low? I recommend yes.' },
+      now: 'You said yes on 29 December: Normal becomes Mid, Compress becomes Low. Crouch and Snap stay. Only words on the screen change, no button and no movement. Your other computer changes them, because the menus and the display over the ride are built there; it has the list of all places.',
+      next: 'When its checks pass, the new names go into your game. The version that is open for you to try still shows the old ones. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
     { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The version with your rules is open for you at http://localhost:5193/ since 23:28 UTC on 29 December. All three stances lean as deep as your stick asks at speed; a stance let go quickly pushes the legs long; the roll to the other side is quicker. In 62 test turns on Big waves from 38 km/h on, full stick: Normal leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder and comes as far round. Compress falls in none of 21 (8 today). Without the stick every ride is the same as today’s.',
-      next: 'Tip for Big waves: hold the full stick for about a second and a half at most. Held to the end it throws the surfer in 11 of 16 test rides (4 today); three quarters of the stick can be held and falls in 2 of 16 (4 today). The balance bar goes red before most of those falls. Your own game changes only after you have played it and said yes.',
+      next: 'Tip for Big waves: hold the full stick for about a second and a half at most. Held to the end it throws the surfer in 11 of 16 test rides (4 today); three quarters of the stick can be held and falls in 2 of 16 (4 today). With the full stick the balance bar is red the whole time: it says you are at the limit, not that you fall now. Your own game changes only after you have played it and said yes.',
       need: 'Play the version at http://localhost:5193/ and tell me how the turns feel.',
       crew: [
         { does: 'rides the held stick and the reports', model: 'Opus 5.6', effort: 'xhigh' },
