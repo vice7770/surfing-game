@@ -23,6 +23,8 @@ function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' 
     start() { if (!starts) throw new Error('no encoder'); this.state = 'recording'; }
     pause() { this.state = 'paused'; did.push('pause'); }
     resume() { this.state = 'recording'; did.push('resume'); }
+    /** Its encoder fails: it is over by itself. */
+    fail(...why: string[]) { this.state = 'inactive'; for (const one of [...why, 'dataavailable', 'stop']) this.dispatchEvent(Object.assign(new Event(one), one === 'dataavailable' ? { data: new Blob(['ab']) } : {})); }
     stop() { did.push('stop'); this.state = 'inactive'; this.dispatchEvent(Object.assign(new Event('dataavailable'), { data: new Blob(['abc']) })); this.dispatchEvent(new Event('stop')); }
   }
   const requestFrame = () => { did.push('picture'); };
@@ -36,12 +38,12 @@ function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' 
     vi.stubGlobal('MediaStream', class { tracks: unknown[]; constructor(tracks: unknown[]) { this.tracks = tracks; } addTrack(one: unknown) { this.tracks.push(one); } });
     vi.stubGlobal('MediaStreamTrackGenerator', class {
       constructor() { if (!generates) throw new Error('no generator'); }
-      stop = track.stop;
+      stop = () => track.stop();
       writable = { getWriter: () => ({ write: (frame: typeof frames[number]) => { frames.push(frame); return film.write(); } }) };
     });
     vi.stubGlobal('VideoFrame', class { constructor(bytes: Uint8Array, init: object) { film.frame(); Object.assign(this, init, { length: bytes.length, number: bytes[0] }); } close() { film.closed += 1; } });
   }
-  return { did, drawn, words, stream, frames, film, Recorder };
+  return { did, drawn, words, stream, frames, film, track, Recorder };
 }
 
 /**
@@ -49,15 +51,17 @@ function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' 
  * has nothing ready before this is set to false; `mute`: so many times it gives no sign for what it was asked.
  */
 function game({ width = 1440, height = 810, error = 0 } = {}) {
-  const living = new Map<string, number>(), card = { slow: false, lost: false, error, reads: 0, mute: 0, asked: 0, drawn: 0, strip: () => {} };
+  const living = new Map<string, number>(), card = { slow: false, lost: false, error, reads: 0, mute: 0, asked: 0, drawn: 0, strip: () => {}, read: () => {} };
   const bound: Record<string, { number?: number } | string | null> = { PIXEL_PACK_BUFFER_BINDING: null, ACTIVE_TEXTURE: 'TEXTURE0' }, packed = () => bound.PIXEL_PACK_BUFFER_BINDING as { number: number };
+  const stored: Record<string, boolean> = { UNPACK_FLIP_Y_WEBGL: true, UNPACK_PREMULTIPLY_ALPHA_WEBGL: true };
   const count = (kind: string, by: number) => living.set(kind, (living.get(kind) ?? 0) + by);
   const named = {
     getError: () => { const { error } = card; card.error = 0; return error; }, isContextLost: () => card.lost, getContextAttributes: () => ({ alpha: true }), getProgramParameter: () => true, isEnabled: () => false,
-    getParameter: (name: string) => (card.lost ? null : name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : bound[name] ?? null), getUniformLocation: () => 1,
+    getParameter: (name: string) => (card.lost ? null : name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : name in stored ? stored[name] : bound[name] ?? null), getUniformLocation: () => 1,
     getSyncParameter: () => { card.asked += 1; return card.slow ? 'waiting' : 'SIGNALED'; }, fenceSync: () => { if (card.mute > 0) { card.mute -= 1; return null; } count('Sync', 1); return {}; },
     bindBuffer: (to: string, buffer: object | null) => { bound[`${to}_BINDING`] = buffer; }, activeTexture: (unit: string) => { bound.ACTIVE_TEXTURE = unit; }, texImage2D: () => card.strip(),
-    drawArrays: () => { card.drawn += 1; }, readPixels: () => { card.reads += 1; packed().number = card.drawn; }, getBufferSubData: (_: string, __: number, bytes: Uint8Array) => { bytes[0] = packed().number; },
+    bindFramebuffer: (to: string, frame: object | null) => { bound[`${to}_BINDING`] = frame; }, pixelStorei: (what: string, on: boolean) => { stored[what] = on; },
+    drawArrays: () => { card.drawn += 1; }, readPixels: () => { card.read(); card.reads += 1; packed().number = card.drawn; }, getBufferSubData: (_: string, __: number, bytes: Uint8Array) => { bytes[0] = packed().number; },
   };
   const gl = new Proxy(named, {
     has: () => true,
@@ -69,7 +73,7 @@ function game({ width = 1440, height = 810, error = 0 } = {}) {
     },
   });
   const canvas = Object.assign(new EventTarget(), { width, height });
-  return { canvas, card, living, bound, game: { canvas, gl } as unknown as Game };
+  return { canvas, card, living, bound, stored, game: { canvas, gl } as unknown as Game };
 }
 const quiet = (did: string[] = []): Tap => ({ stream: { getAudioTracks: () => [] } as unknown as MediaStream, end: () => did.push('sound off') });
 const wait = setTimeout, settled = (ms = 20) => new Promise((done) => wait(done, ms));
@@ -243,8 +247,8 @@ describe('out of the game’s own graphics context', () => {
   });
 
   it('puts the game’s context back, whatever happens in the middle', async () => {
-    const { frames } = browser({ card: true }), { game: surf, card, bound } = game(), own = {};
-    Object.assign(bound, { PIXEL_PACK_BUFFER_BINDING: own, ACTIVE_TEXTURE: 'TEXTURE5' });
+    const { frames } = browser({ card: true }), { game: surf, card, bound, stored, living } = game(), own = {}, frame = {};
+    Object.assign(bound, { PIXEL_PACK_BUFFER_BINDING: own, READ_FRAMEBUFFER_BINDING: frame, ACTIVE_TEXTURE: 'TEXTURE5' });
     const film = startFilm(surf, [1440, 810], undefined, () => {});
     film.picture();
     await settled();
@@ -253,7 +257,62 @@ describe('out of the game’s own graphics context', () => {
     expect([frames.length, bound.PIXEL_PACK_BUFFER_BINDING === own, bound.ACTIVE_TEXTURE]).toEqual([1, true, 'TEXTURE5']);
     card.strip = () => { throw new Error('no room'); };
     expect(() => film.picture({ title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' })).toThrow('no room');
-    expect([bound.PIXEL_PACK_BUFFER_BINDING === own, bound.ACTIVE_TEXTURE]).toEqual([true, 'TEXTURE5']);
+    expect([bound.PIXEL_PACK_BUFFER_BINDING === own, bound.ACTIVE_TEXTURE, ...Object.values(stored)]).toEqual([true, 'TEXTURE5', true, true]);
+    // The picture before is asked for first, and that fails.
+    film.picture();
+    card.read = () => { throw new Error('no read'); };
+    expect(() => film.picture()).toThrow('no read');
+    expect([bound.PIXEL_PACK_BUFFER_BINDING === own, bound.READ_FRAMEBUFFER_BINDING === frame]).toEqual([true, true]);
+    await film.end();
+    expect(living.get('Buffer')).toBe(0);
+  });
+
+  it('ends, and stops nothing else, when a read fails while nobody waits for it', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    browser({ card: true });
+    const { game: surf, card } = game(), broke = vi.fn(), film = startFilm(surf, [1440, 810], undefined, broke);
+    card.read = () => { throw new Error('no read'); };
+    film.picture();
+    await settled();
+    expect(broke).toHaveBeenCalledOnce();
+  });
+
+  it('gives the card back though the track won’t stop', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { did, track } = browser({ card: true }), { game: surf, living } = game(), film = startFilm(surf, [1440, 810], quiet(did), () => {});
+    track.stop = () => { throw new Error('no track'); };
+    film.picture();
+    await film.end();
+    expect([did.at(-1), living.get('Buffer'), living.get('Program')]).toEqual(['sound off', 0, 0]);
+  });
+
+  it('is broken when it fails while it is being ended: by its encoder, by a stop nobody asked for, or by pictures that are never taken', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const why of ['error', 'stop', 'pictures'] as const) {
+      const { film: way, Recorder } = browser({ card: true }), broke = vi.fn(), film = startFilm(game().game, [1440, 810], undefined, broke);
+      if (why === 'pictures') way.write = () => new Promise(() => {});
+      film.picture();
+      await settled();
+      film.picture();
+      // While it stands still to give out what it still has.
+      const pause = Recorder.last.pause.bind(Recorder.last);
+      if (why !== 'pictures') Recorder.last.pause = () => { pause(); queueMicrotask(() => Recorder.last.fail(...(why === 'error' ? ['error'] : []))); };
+      expect([(await film.end()).size, broke.mock.calls.length], why).toEqual([why === 'pictures' ? 3 : 2, 1]);
+    }
+  });
+
+  it('is broken, too, when its encoder fails over the last of it, and not by a picture that comes after its end', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const fails of [true, false]) {
+      const { film: way, Recorder } = browser({ card: true }), broke = vi.fn(), film = startFilm(game().game, [1440, 810], undefined, broke);
+      film.picture();
+      await settled();
+      const own = Recorder.last.stop.bind(Recorder.last);
+      Recorder.last.stop = () => { if (fails) Recorder.last.dispatchEvent(new Event('error')); way.write = () => Promise.reject(new Error('late')); own(); };
+      await film.end();
+      await settled();
+      expect(broke.mock.calls.length).toBe(fails ? 1 : 0);
+    }
   });
 
   it('waits at its end for the pictures the film is still taking', async () => {

@@ -70,8 +70,14 @@ export class PictureReader {
   private readonly bytes: Uint8Array<ArrayBuffer>;
   private over = false;
 
-  /** `size`: the film's, its width a multiple of four and its height of two. `taken` gets each picture's bytes (only for the length of the call) and when it was drawn. */
-  constructor(private readonly gl: WebGL2RenderingContext, private readonly size: Size, private readonly taken: (bytes: Uint8Array<ArrayBuffer>, at: number) => void) {
+  /**
+   * `size`: the film's, its width a multiple of four and its height of two. `taken` gets each picture's bytes (only for the length of the call) and when it was drawn;
+   * `failed` what goes wrong while nobody waits for it.
+   */
+  constructor(
+    private readonly gl: WebGL2RenderingContext, private readonly size: Size, private readonly taken: (bytes: Uint8Array<ArrayBuffer>, at: number) => void,
+    private readonly failed: (why: unknown) => void,
+  ) {
     const [width, height] = size, { drawingBufferWidth, drawingBufferHeight } = gl;
     while (gl.getError() && !gl.isContextLost()) { /* Not ours. */ }
     const back = this.keep();
@@ -125,7 +131,9 @@ export class PictureReader {
       back();
     }
     this.due = at;
-    this.timer = setTimeout(() => this.read(), SETTLED);
+    this.timer = setTimeout(() => {
+      try { this.read(); } catch (why) { this.failed(why); }
+    }, SETTLED);
   }
 
   /** The last pictures are still on their way when the player stops: they belong into the film. */
@@ -176,13 +184,17 @@ export class PictureReader {
     const { gl } = this, load = this.free.shift();
     if (!load) return;
     const was = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.small.frame);
-    this.packing(load.buffer, () => gl.readPixels(0, 0, this.size[0] / 4, this.size[1] * 1.5, gl.RGBA, gl.UNSIGNED_BYTE, 0));
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, was);
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    // Without its sign nobody would know when it has come.
-    if (sync) this.sent.push(Object.assign(load, { at, sync, asked: performance.now() }));
-    else this.free.push(load);
+    let sync: WebGLSync | null = null;
+    try {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.small.frame);
+      this.packing(load.buffer, () => gl.readPixels(0, 0, this.size[0] / 4, this.size[1] * 1.5, gl.RGBA, gl.UNSIGNED_BYTE, 0));
+      sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    } finally {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, was);
+      // Without its sign nobody would know when it has come.
+      if (sync) this.sent.push(Object.assign(load, { at, sync, asked: performance.now() }));
+      else this.free.push(load);
+    }
     gl.flush();
   }
 
@@ -205,9 +217,12 @@ export class PictureReader {
   /** With this buffer bound to read into, and afterwards the one that was. How the bytes are packed (PACK_ALIGNMENT and its like) nothing in the game sets, so it is left as it comes. */
   private packing(buffer: WebGLBuffer, run: () => void): void {
     const { gl } = this, was = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING) as WebGLBuffer | null;
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
-    run();
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, was);
+    try {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+      run();
+    } finally {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, was);
+    }
   }
 
   private make(): WebGLProgram {
@@ -251,9 +266,12 @@ export class PictureReader {
   /** A note's picture into the texture bound now, whatever three.js wants of the pictures it loads itself. */
   private load(picture: HTMLCanvasElement): void {
     const { gl } = this, wants = [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL], were = wants.map((want) => gl.getParameter(want) as boolean);
-    for (const want of wants) gl.pixelStorei(want, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-    wants.forEach((want, i) => gl.pixelStorei(want, were[i]));
+    try {
+      for (const want of wants) gl.pixelStorei(want, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    } finally {
+      wants.forEach((want, i) => gl.pixelStorei(want, were[i]));
+    }
   }
 
   /** What three.js has set of all that is changed here; the function given puts it back. */
