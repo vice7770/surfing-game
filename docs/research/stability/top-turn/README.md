@@ -130,16 +130,18 @@ Four seas (Big 1 and 2, Medium 1 and 2), eight waves, the same 364 hands in ever
 
 Bench, today beside `?comeUp=across` (the form above). "Round": the nose from above back by 30 degrees or more within 0.5 s of its highest, on loaded feet; it is not a landing. "Highest" is middle of the round ones, from above / seen from the beach.
 
-**When the stick goes over** (`planst1.py`, four first turns, seven waves on the four seas, 26 or 27 throws a row; Big 1's second wave still missing):
+**When the stick goes over** (`planst1.py`, four first turns, eight waves on the four seas, 29 or 30 throws a row):
 
 | nose at the throw | stick alone: round today / with the switch | body upright, s | Snap: round (the same with and without the switch) |
 |---|---|---|---|
-| 45 below | 0 / 0 | 0.59 / 0.42 | 0 |
-| 35 below | 2 / 2 | 0.63 / 0.43 | 0 |
-| **25 below** | **6 / 5** | 0.67 / 0.42 | 1 |
-| **15 below** | **4 / 6** | 0.77 / 0.43 | 2 |
+| 45 below | 0 / 0 | 0.60 / 0.42 | 0 |
+| 35 below | 2 / 2 | 0.62 / 0.43 | 0 |
+| **25 below** | **8 / 5** | 0.65 / 0.42 | 2 |
+| **15 below** | **5 / 9** | 0.85 / 0.43 | 3 |
 | 5 below | 0 / 1 | 1.15 / 0.77 | 0, never upright |
 | 5 up | 0 / 0 | 1.47 / 1.02 | 0, never upright |
+
+With the switch the best moment comes later: today 25 below, with it 15 below. In all 15 and 17 of 177.
 
 **The switch does nothing while Snap is pressed:** all Snap throws are the same ride in both games.
 
