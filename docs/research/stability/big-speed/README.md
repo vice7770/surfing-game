@@ -100,8 +100,8 @@ The larger lever is the player's: the number is high because the board points at
 - That top is no spike in time: 0.3 km/h above the best 0.2 s (middle, 1.3 at most). After a fall the loose board shows nothing higher than the ride before it (0 of 42).
 - **But the board isn't the surfer.** It is light and swings under the feet. Where the board gains 0.9 to 1.5 g within 0.2 s, both together gain 0.2 to 0.4.
 - **The late hard steps are the same thing.** Of the 18 steps after 5 s that gain over 1 g within 0.2 s I rode four again exactly (Big 1 wave 2, Big 3 wave 3, Big 2 wave 6 twice, from nearer starts):
-  the board gains 1.32, 1.20, 0.99 and 1.15 g, board and surfer together 0.18, 0.11, 0.27 and -0.08. The water carries only 0.1 to 0.6 of the weight then, so the board is free to shoot ahead. The wall
-  is at the board in all four, but isn't needed: the same waves without it show steps of 1.0 to 1.4 g too (together 0.28 to 0.40). The hardest of the 18 (33 to 46 km/h, 1.83 g, Big 3 wave 13) was not ridden again.
+  the board gains 1.32, 1.20, 0.99 and 1.15 g, board and surfer together 0.18, 0.11, 0.27 and -0.08. The wall is at the board in all four, but isn't
+  needed: the same waves without it show steps of 1.0 to 1.4 g too (together 0.28 to 0.40). Nor is a light load: the water carries 0.1 to 0.6 of the weight in the four, 0.6 to 1.0 in those without the wall. What makes the board swing I did not test. The hardest of the 18 (33 to 46 km/h, 1.83 g, Big 3 wave 13) was not ridden again.
 - **The two 50.4 look like this as well:** one jumps 45.7, 50.4, 42.5, 47.5 from one fifth of a second to the next, the other comes at the moment of the fall. Neither was ridden again.
 
 | 100 rides, no part switched off | Big, 78 rides: board | both together | Medium, 22: board | both together |
@@ -268,6 +268,7 @@ behind. With the right flow (`flowW=kinematic`) the pressure drag is the plate's
 - The right flow's price for the way up, the turn at the top and the second drop; the owner's habits (long forward lean, turn begun at 0.4 s, the pump) beside each other. Left out at the coordinator's word, the machine was needed.
 - A real session: nearly every ride here starts from the bench's paddling surfer at the usual place. The two rides of 50.4 come from other places and were not ridden again.
 - The 3.4 N upward that no force explains; Dally's paper itself (read through a study that uses it); any tow test of a surfboard at 10 m/s; a measured crest pace over a reef like the Canyon's.
+- `docs/research/new-rider/how-the-surfer-moves.html`: no line of it becomes untrue by this work, as nothing in the game changed. I looked for its lines on speed and the drop, I did not read it through.
 - How the owner plays: no recording of their own rides was used. The "50s" may be one of the 50.4 kind, or a 48 remembered as one.
 
 ## 11. How to repeat it
