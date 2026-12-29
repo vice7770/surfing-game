@@ -10,7 +10,9 @@ The owner, after seeing the Steam Controller and the keyboard drawn on the new p
 
 In `main` since 21:31 UTC. With that the ink-line look of the drawings is decided too.
 
-**The same evening, without a word of the owner's needed:** "Your surfer" showed a second surfer behind the player's own, since the films behind the menus show people surfing. Now only the third of the film stands there in which nobody surfs.
+**The same evening, the menu repairs.** "Your surfer" showed a second surfer behind the player's own, since the films behind the menus show people surfing. Now only the third of the film stands there in which nobody surfs. The owner, after the pictures of before and after, about 22:20 UTC:
+
+> merge the menu repairs to main when the checks pass
 
 ## 29 December 2026, about 19:50 UTC: the Steam Controller itself, and an arrow from drawing to drawing
 
