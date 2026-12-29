@@ -68,7 +68,7 @@ for (const n of wanted) {
         const list = [...plans, ...(E.CHECK ? (JSON.parse(E.CHECK) as Plan[]) : [])];
         rides = list.map((plan) => {
           const session = forkOf(swimmer.session, [...shared, swimmer.session.board.shape]) as Any;
-          return { plan, session, gauge: forkOf(swimmer.gauge, shared), stick: new Axis(plan.stick), turns: plan.turns && new Turns(plan.turns), l2: new Axis(plan.l2), r2: new Axis(plan.r2), trimmed: false, rows: new Float32Array(W * Math.ceil((plan.ends + 0.1) * 60)), count: 0, done: false, out: false, sum: 7, steps: 0, eased: 0, bars: [], told: settle(session, plan.set) };
+          return { plan, session, gauge: forkOf(swimmer.gauge, shared), stick: new Axis(plan.stick), turns: plan.turns && new Turns(plan.turns, 0.1, plan.key), l2: new Axis(plan.l2), r2: new Axis(plan.r2), trimmed: false, rows: new Float32Array(W * Math.ceil((plan.ends + 0.1) * 60)), count: 0, done: false, out: false, sum: 7, steps: 0, eased: 0, bars: [], told: settle(session, plan.set) };
         });
         for (const r of rides) go(r, t, true, player);
         if (n === wanted[0]) appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'weights', weights: swimmer.session.rider.waterBalance?.water.weights })}\n`);

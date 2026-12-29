@@ -35,7 +35,7 @@ import { DEFAULT_SURFER, SURFER_BODIES, type SurferSettings } from './game/Surfe
 import { DEV_TOOLS, devFlag, devParam } from './devTools';
 import { pageStart } from './pageStart';
 import { simulatedSeconds } from './game/timeScale';
-import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, PhysicalMode, backFootLive, snapFanSwitch, startOutSwitch, swellFor, testWaveSwitch, webGpuAvailable, type PhysicalSettings, type SurfZoneHostFactory } from './game/PhysicalMode';
+import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, PhysicalMode, backFootLive, snapFanSwitch, startOutSwitch, swellFor, testWaveSwitch, turnForceSwitch, webGpuAvailable, type PhysicalSettings, type SurfZoneHostFactory } from './game/PhysicalMode';
 import { TestWaveRun, testWaveOverrides } from './game/testWave';
 import { TEST_WAVE, foamFelt } from './wave/testWave';
 import { surfZoneSea } from './wave/SurfZoneSimulation';
@@ -155,6 +155,8 @@ const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
 const snapshotPaceRequested = snapshotPaceSwitch();
 const drawnOnceRequested = drawnOnceSwitch();
+// `?turnForce=on`: a steering key held asks for less than the full stick (`KEY_TURN`). Not in a room, where the switch is off.
+const turnForceRequested = turnForceSwitch().turnForce === 'on';
 /** `?foamPace=picture` (docs/research/m1-30fps-2026-12-25/orders/foam-near.md): at the 30 pictures limit the live foam takes one step for a picture (`foamLong.ts`). */
 const foamPaceRequested = foamPaceSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
@@ -1287,7 +1289,7 @@ export class SurfGame implements GameHost {
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;
-    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing');
+    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', turnForceRequested);
     const pocketReflex = this.schoolActive ? schoolPocketReflex(this.pocketReflex, this.schoolFreePractice)
       : showsPocketReflex(this.pocketReflex, this.surfSwell);
     this.physicalMode.advance(steps, { ...request, ...this.boardAxes(request), pocketReflex });

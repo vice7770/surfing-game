@@ -23,8 +23,22 @@ def back(x,s):
 def share(r): return np.abs(r.bank)/np.degrees(np.arctan(np.maximum(1,c(r,'through'))**2/(G*4.5)))
 def alone(at): return lambda r:np.where(share(r)<at,1-.7*share(r)/at,np.clip(.3*(1-share(r))/max(1e-6,1-at),0,.299))
 def both(at): return lambda r:np.minimum(alone(at)(r),ask(r))
-B_={'today':now,'lean alone, red at 0.8':alone(.8),'lean alone, 0.9':alone(.9),'lean alone, 1.0':alone(.9999),'smallest of today, lean, rail':lambda r:np.minimum(np.minimum(now(r),lean(r)),rail(r)),
- 'lean 0.8 + the stick':both(.8),'lean 0.9 + the stick':both(.9),'the stick alone':ask,'lean 0.8 + feet + press':lambda r:np.minimum.reduce([alone(.8)(r),feet(r),press(r)])}
+def held(x,n):   # true only once it has been so for n steps
+    y=np.zeros(len(x),bool); k=0
+    for a,v in enumerate(x): k=k+1 if v else 0; y[a]=k>n
+    return y
+# the lean that the hardest pull that can be held needs (turnForce.ts: HOLD, PRESS, leanFor), degrees
+AT=[6,7,8,9,10.5,12]; HOLD=[1.02,1.1,1.1,1.05,.86,.8]; PRESS=[.022,.042,.063,.092,.117,.132]
+def most(r,share=1.0):
+    v=np.maximum(1,c(r,'through')); L=c(r,'length'); tilt=np.radians(c(r,'tilt'))*np.sign(c(r,'ask')); p=np.interp(v,AT,HOLD); h=np.minimum(v*v/(G*3.2),p*np.tan(np.clip(np.radians(48)+tilt,.2,1.1))/np.tan(np.radians(48)))*share
+    lean=np.arctan(h); press=np.interp(v,AT,PRESS)*np.minimum(1,h/p)
+    for _ in range(12): lean=lean+.5*(np.arctan(h*np.maximum(.3,1-L*np.sin(lean)*G*h/(v*v)))+press/L-lean)
+    return np.degrees(np.minimum(lean,np.radians(68)))
+eased=lambda r:np.abs(c(r,'ask'))/most(r)
+def withit(at,sign): return lambda r:np.where(sign(r),0,alone(at)(r))
+B_={'today':now,'lean alone, red at 0.8':alone(.8),'+ the stick, raw':both(.8),'+ the stick, after 0.1 s':withit(.8,lambda r:held(c(r,'asks')>=1,6)),
+ '+ the ask eased, by what holds':withit(.8,lambda r:eased(r)>=1),'+ the ask eased, 0.95':withit(.8,lambda r:eased(r)>=.95),'+ the ask eased, 1.05':withit(.8,lambda r:eased(r)>=1.05),
+ '+ the ask eased, by the curve .8':withit(.8,lambda r:share(r)*np.abs(c(r,'ask'))/np.maximum(1e-3,np.abs(r.bank))>=.8)}
 def run(m):
     b=best=0
     for v in m: b=b+1 if v else 0; best=max(best,b)

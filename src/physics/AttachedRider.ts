@@ -5390,7 +5390,12 @@ export class AttachedRider {
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
       // out: as a reference it rang with the board's yaw and grew (docs/research/new-rider/3.2 Part 5).
       let own = Math.max(-most, Math.min(most, wantOwn));
-      if (this.turnForce && this.snapping <= 0 && most > 0) { this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, this.legLength, h); own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked) ?? own; }
+      // `turnForce`: the stick asks for a turn, and the lean is the one that turn's force needs. Off, or without the stick, the ask above.
+      if (this.turnForce) {
+        this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, this.legLength, h);
+        if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked) ?? own;
+        else { this.turnForce.turns(this.steer, this.leanAsked); this.turnForce.most = undefined; }
+      }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
       // Step 3.2q's lean hold was applied here and is gone (see `leanHeld`'s note): the lean the player asks for is

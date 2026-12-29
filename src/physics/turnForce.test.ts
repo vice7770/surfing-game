@@ -63,13 +63,20 @@ describe('the turn follows the force', () => {
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
-    const t = new TurnForce(), at = (lean: number, speed: number): number => { t.lean(1, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 0.6, 1 / 60); return t.bar(0.5); };
-    expect(at(0, 7)).toBeCloseTo(1, 2);
+    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 0.6, 1 / 60); return t.bar(0.5); };
     expect(at(38.4, 7)).toBeCloseTo(0.3, 1);
     expect(at(49, 7)).toBeCloseTo(0, 2);
     expect(at(30, 10)).toBeGreaterThan(0.5);
     expect(at(45, 3)).toBeCloseTo(0, 2);
     // Without a turn it is today's reserve.
     expect(new TurnForce().bar(0.5)).toBe(0.5);
+  });
+
+  it('the bar falls with the stick, and is red once the full stick has been out for a tenth of a second', () => {
+    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 0.6, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 0.6, 1 / 60); return t.bar(0.5); };
+    expect(at(0.5, 0.5)).toBeGreaterThan(0.55);
+    expect(at(0.75, 0.5)).toBeGreaterThan(0.35);
+    expect(at(1, 0.5)).toBeLessThan(0.3);
+    expect(at(1, 0.06)).toBeGreaterThan(0.3);
   });
 });

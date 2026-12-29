@@ -1,4 +1,4 @@
-# counts.py TAG arms by [seas] [only words...]: the counts as tables for reading, one for Medium and one for Big: turning and falls side by side. by = stick, or stick,stance, or stick,speed. arms as today,new
+# counts.py TAG[+TAG2] arms by [seas] [only words...]: the counts as tables for reading, one for Medium and one for Big: turning and falls side by side. by = stick, or stick,stance, or stick,speed. arms as today,new
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 tag,arms,by=sys.argv[1],sys.argv[2].split(','),sys.argv[3].split(','); seas=None if len(sys.argv)<5 or sys.argv[4]=='all' else sys.argv[4].split(','); words=sys.argv[5:]
@@ -12,7 +12,11 @@ def longest(m):
     for v in m: b=b+1 if v else 0; best=max(best,b)
     return best/60
 rows=[]
-for r in runs(tag,seas):
+only=None
+R=[r for t in tag.split('+') for r in runs(t,seas)]
+if '+' in tag:   # the waves that every tag has ridden
+    W=[{(r.sea,r.wave) for r in runs(t,seas)} for t in tag.split('+')]; only=set.intersection(*W); R=[r for r in R if (r.sea,r.wave) in only]
+for r in R:
     n=r.name.split()
     if len(n)<6 or n[4] not in arms or not all(w in n for w in words) or not derive(r): continue
     T=float(n[3]); q=turn(r,T,1 if n[0]=='back' else -1)

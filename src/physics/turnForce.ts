@@ -35,6 +35,9 @@ const TURN_OVER = 0.5 / DEG;
 /** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
 const RED_AT = 0.8;
 const BAR_TIME = 0.15;
+/** The stick's share of what can be held at which the bar turns red, 0: the bar shows the lean alone; and how long it has to ask for it, s. At speed the feet lose the board within a tenth of a second, and only the stick says it in time (the README, "The warning"). */
+const ASK_RED = 1;
+const ASK_TIME = 0.1;
 /** No lean past this, rad. */
 const DEEPEST = 68 / DEG;
 /**
@@ -115,6 +118,7 @@ export class TurnForce {
     this.leans = lean;
     this.fast = speed;
     this.turning += ((this.on ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
+    this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; this.wasLean = lean; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / AHEAD_TIME);
     this.tilt += (tilt - this.tilt) * by;
@@ -144,11 +148,16 @@ export class TurnForce {
 
   /** A turn is on: from the stick's first way out until it is back and the lean asked is gone. Without one nothing here has a say. */
   private on = false;
-  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, how far the body's middle is from the feet, m, and the lean asked so far. Undefined: today's. */
-  lean(stick: number, speed: number, length: number, asked = 0): number | undefined {
+  /** Whether a turn is on, with the stick at `stick` and the lean asked at `asked`, rad; also for a board too slow to be asked for one. */
+  turns(stick: number, asked: number): boolean {
     if (Math.abs(stick) > STICK_OUT) this.on = true;
     else if (Math.abs(asked) < TURN_OVER) this.on = false;
-    if (!this.on) { this.most = undefined; this.asks = 0; this.pull = 0; return undefined; }
+    if (!this.on) { this.most = undefined; this.asks = 0; this.pull = 0; }
+    return this.on;
+  }
+  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, how far the body's middle is from the feet, m, and the lean asked so far. Undefined: today's. */
+  lean(stick: number, speed: number, length: number, asked = 0): number | undefined {
+    if (!this.turns(stick, asked)) return undefined;
     if (this.lift > 0) { this.most = Math.min(this.lift / DEG, this.liftHeld ? Math.atan((speed * speed) / (G * 4.5)) : 9); return Math.max(-this.most, Math.min(this.most, (stick * 50) / DEG)); }
     if (this.idle) { this.most = undefined; return undefined; }
     const out = Math.abs(stick), side = Math.sign(stick), soon = this.ahead / AHEAD_TIME;
@@ -163,13 +172,16 @@ export class TurnForce {
   }
 
   /**
-   * The bar in a turn, 1 to 0: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`, `stability/turn-ceiling`): red (0.3) from RED_AT of it on, empty at it. It comes in as the turn begins and goes
-   * with it; without a turn the bar is `today`'s reserve.
+   * The bar in a turn, 1 to 0, the further of two shares: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`, `stability/turn-ceiling`), red (0.3) from RED_AT of it on and empty at it; and what the
+   * stick asks by what can be held, red from ASK_RED on. It comes in as the turn begins and goes with it; without a turn the bar is `today`'s reserve.
    */
   bar(today: number): number {
-    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), left = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
+    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
+    const left = ASK_RED > 0 ? Math.min(lean, Math.max(0, 1 - (0.7 * this.asked) / ASK_RED)) : lean;
     return today + (left - today) * this.turning;
   }
+  /** What the stick has asked for, by what can be held, for ASK_TIME: a flick doesn't show. */
+  private asked = 0;
   private turning = 0;
 
   /** The push: from where to where the legs go, m, for how long, s, and since when (NaN: no push). */
@@ -195,5 +207,5 @@ export class TurnForce {
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return ((this.to - this.from) / this.time) * 105 * x * x * (1 - x) ** 4;
   }
-  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; this.leans = 0; this.fast = 9; this.turning = 0; }
+  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; this.leans = 0; this.fast = 9; this.turning = 0; this.asked = 0; }
 }

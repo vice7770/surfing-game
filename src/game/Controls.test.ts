@@ -3,6 +3,7 @@ import { DEFAULT_BINDINGS, rebind, type Bindings, type PadState } from './Bindin
 import { CROUCH_SHARE } from '../physics/AttachedRider';
 import { Controls, stanceHandoverSwitch } from './Controls';
 import type { StickSettings } from './Sticks';
+import { AxisRamp } from './InputAxes';
 import { decodeState, tritonPad } from './steam/tritonProtocol';
 
 const pad = (buttons: number[] = [], x = 0): PadState => ({
@@ -709,5 +710,51 @@ describe('the ride request (P9)', () => {
     expect(controls.lastRequest).toMatchObject({ paddle: true, sprint: true });
     // Standing, the paddle's keys do not paddle, and nothing sprints.
     expect(controls.rideRequest(STEP, true)).toMatchObject({ paddle: false, sprint: false });
+  });
+});
+
+describe('A steering key with `turnForce`', () => {
+  const dt = 1 / 60;
+  /** Lying down for half a second, then standing: the key goes down, up and down the other way. */
+  const steered = (...turnForce: [] | [boolean]): number[] => {
+    const { controls, key } = setup(), out: number[] = [];
+    const go = (seconds: number, standing: boolean): void => { for (let k = 0; k < Math.round(seconds / dt); k += 1) out.push(controls.rideRequest(dt, standing, ...turnForce).steer); };
+    key('keydown', 'KeyD'); go(0.5, false); key('keyup', 'KeyD'); go(0.4, true);
+    key('keydown', 'KeyD'); go(1.6, true); key('keyup', 'KeyD'); key('keydown', 'KeyA'); go(0.1, true); key('keyup', 'KeyA'); go(0.4, true);
+    return out;
+  };
+
+  it('is the plain ramp without the switch, value for value', () => {
+    const ramp = new AxisRamp(), want: number[] = [];
+    const go = (seconds: number, target: number): void => { for (let k = 0; k < Math.round(seconds / dt); k += 1) want.push(ramp.update(target, dt)); };
+    go(0.5, 1); go(0.4, 0); go(1.6, 1); go(0.1, -1); go(0.4, 0);
+    expect(steered()).toEqual(want);
+    expect(steered(false)).toEqual(want);
+  });
+
+  it('asks for three quarters, and for the full turn only when held on', () => {
+    const { controls, key } = setup();
+    const held = (seconds: number): number => { let steer = 0; for (let k = 0; k < Math.round(seconds / dt); k += 1) steer = controls.rideRequest(dt, true, true).steer; return steer; };
+    key('keydown', 'KeyD');
+    expect(held(0.1)).toBeCloseTo(0.5, 6);
+    expect(held(0.1)).toBeCloseTo(0.75, 6);
+    expect(held(0.45)).toBeCloseTo(0.75, 6);
+    expect(held(0.35)).toBeGreaterThan(0.8);
+    expect(held(0.4)).toBeCloseTo(1, 6);
+    // Let go and pressed again, it begins anew: a key tapped twice is no full turn.
+    key('keyup', 'KeyD'); held(0.05); key('keydown', 'KeyD');
+    expect(held(0.3)).toBeCloseTo(0.75, 6);
+  });
+
+  it('leaves the lying surfer, the pad and the touch buttons as they are', () => {
+    const { controls, key, setPads } = setup();
+    key('keydown', 'KeyD');
+    expect(controls.rideRequest(1, false, true).steer).toBe(1);
+    // Held through the getting up, the time counts from the stand.
+    expect(controls.rideRequest(0.3, true, true).steer).toBeCloseTo(0.75, 6);
+    key('keyup', 'KeyD');
+    setPads([pad([], 1)]);
+    controls.poll();
+    expect(controls.rideRequest(dt, true, true).steer).toBe(1);
   });
 });

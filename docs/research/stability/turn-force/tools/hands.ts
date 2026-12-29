@@ -1,4 +1,5 @@
 /** A player's hands as a list of places: the stick (+ toward the wave), Crouch (`l2`) and Compress (`r2`), each `[from s after the stand, to, in s]`, gently from one place to the next (least jerk). */
+import { AxisRamp, KEY_TURN, keyTurn } from '../../../../../src/game/InputAxes';
 import { STEP, type Any } from './sea';
 
 export type Move = [from: number, to: number, time: number];
@@ -6,6 +7,8 @@ export interface Plan {
   name: string; stick?: Move[]; l2?: Move[]; r2?: Move[];
   /** Instead of `stick`: one turn after the other by how far the board has come round, as a player who watches it does. */
   turns?: Turn[];
+  /** The turns by a held key with the game's own ramp: today's, one that stays at three quarters, or one that grows to the full when held on (`keyTurn`). */
+  key?: 'today' | 'stays' | 'grows';
   /** Leans forward until the board runs 4.4 m/s through the water, as the owner does. */
   trims?: boolean;
   /** How long the ride is followed, s after the stand. */
@@ -39,7 +42,9 @@ const gentle = (x: number): number => x ** 3 * (10 - 15 * x + 6 * x * x);
 export class Turns {
   private next = 0; private free = 0; private loose = -1; private begun = Number.NaN; private from = 0; private turned = 0; private last = Number.NaN;
   private axis = { from: 0, to: 0, at: 0, now: 0 }; private legs = { from: 1, to: 1, at: 0, now: 1 };
-  constructor(private readonly list: readonly Turn[], private readonly quick = 0.1) {}
+  constructor(private readonly list: readonly Turn[], private readonly quick = 0.1, private readonly key?: Plan['key']) {}
+  private readonly ramp = new AxisRamp(); private heldFor = 0;
+  private keyed(way: number): number { const s = this.key === 'today' ? 1 : this.key === 'stays' ? KEY_TURN.share : keyTurn(this.heldFor); this.heldFor = way !== 0 ? this.heldFor + STEP : 0; return this.ramp.update(way * s, STEP); }
   private static ease(a: { from: number; to: number; at: number; now: number }, to: number, t: number, over: number): number {
     if (to !== a.to) { a.from = a.now; a.to = to; a.at = t; }
     a.now = a.from + (a.to - a.from) * gentle(Math.max(0, Math.min(1, (t - a.at + STEP) / over)));
@@ -56,7 +61,7 @@ export class Turns {
     if (on && ((turn!.legs !== undefined && t - this.begun >= turn!.legs - 1e-9) || (turn!.legsAt !== undefined && Math.abs(this.turned - this.from) >= turn!.legsAt))) this.loose = t + (turn!.free ?? 0);
     else if (!on && this.next > 0 && this.list[this.next - 1].legsAt === this.list[this.next - 1].deg && t === this.free) this.loose = t + (this.list[this.next - 1].free ?? 0);
     return {
-      stick: Turns.ease(this.axis, on ? turn!.stick * most : 0, t, this.quick),
+      stick: this.key ? this.keyed(on ? Math.sign(turn!.stick) : 0) : Turns.ease(this.axis, on ? turn!.stick * most : 0, t, this.quick),
       compress: Turns.ease(this.legs, t <= this.loose + 1e-9 ? 0 : 1, t, this.quick),
     };
   }
