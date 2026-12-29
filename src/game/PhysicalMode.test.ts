@@ -2066,9 +2066,10 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick`, as written; online rooms pin it off.
+  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick` or `across`, as written; online rooms pin it off.
   it('reads the surfer who stands up out of a turn with `?comeUp=quick` (an opt-in dev switch), and not otherwise', () => {
     expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=quick')).toEqual({ comeUp: 'quick' });
+    expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=across')).toEqual({ comeUp: 'across' });
     for (const search of ['', '?comeUp', '?comeUp=', '?comeUp=Quick', '?comeUp=on', '?comeUp=4', '?legPace=quick', '?waterPicture=quick']) expect(comeUpSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);

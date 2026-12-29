@@ -1244,6 +1244,16 @@ const COME_PACE = 4;
 const COME_LET_GO = 0.05;
 const COME_SAME = 0.01;
 /**
+ * `comeUp: 'across'`: the stick from past ACROSS_STICK on one side to past it on the other within ACROSS_TIME, s, takes the surfer over from the old lean (more than COME_FROM) the same quick
+ * way, until the body leans COME_UPRIGHT to the new side. Only where the water rises to a wave (ACROSS_TILT, metres of height a metre or steeper) and with the board running along it or up it, not away from it
+ * (the nose drops less than ACROSS_DOWN of the steepest way): there the old way over comes too late, and in front of the wave the quick one throws him off the other side
+ * (`docs/research/stability/top-turn/README.md`).
+ */
+const ACROSS_STICK = 0.5;
+const ACROSS_TIME = 0.3 + 1e-9;
+const ACROSS_TILT = 0.03;
+const ACROSS_DOWN = 0.5;
+/**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
  */
@@ -2430,8 +2440,11 @@ export interface AttachedRiderOptions {
    * owner's weight on the back foot): legs that come up first make the body longer while it still leans, and the lean stays. So the stance is kept until the body is nearly
    * upright, the lean asked comes back four times as fast, and the plan's quick gains stay on all the way (`comeUpStep`). Letting go of the stick alone changes nothing. Only
    * with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   *
+   * `'across'` (`docs/research/stability/top-turn/README.md`): the same, and the quick way up also carries through a stick thrown straight over to the other side while the board runs along
+   * the wave's face or up it, whatever the stance, until the body leans a little to the new side. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
    */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /**
    * **On bent legs the lean follows the stick quicker on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), twice as fast in Compress and one and a half times
    * in Crouch, or over to the other side, so a turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
@@ -3638,6 +3651,11 @@ export class AttachedRider {
   /** `comeUp`: the stance that keeps the legs there, and how far it is held for them on this step, 0–1 (0: the player's own). */
   private comeBy: 'compress' | 'crouch' = 'compress';
   private comeHeld = 0;
+  /** `comeUp: 'across'`: the switch; the side the stick was last out on and for how long it has not been, s; and the side the body is being taken over to (0: none), this file's steer sign. */
+  private readonly goesAcross: boolean = false;
+  private stickSide = 0;
+  private stickAway = Infinity;
+  private acrossTo = 0;
   /**
    * Standing, the body's bank on its ankles (the turn redesign): its angle from
    * the vertical toward the board's +x side, rad, and its rate, rad/s; 0 in any
@@ -3866,7 +3884,8 @@ export class AttachedRider {
     if (this.newRider && options.lying === 'body') this.own = new LyingBody(RIDER_PARTS.length);
     this.climbsInWater = options.climbWater === 'board';
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
-    this.comesUp = planned && options.comeUp === 'quick';
+    this.comesUp = planned && (options.comeUp === 'quick' || options.comeUp === 'across');
+    this.goesAcross = planned && options.comeUp === 'across';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
@@ -4996,6 +5015,39 @@ export class AttachedRider {
     if (this.comeFold > 0) this.comeHeld = Math.min(1, this.comeFold / (this.comeBy === 'compress' ? CROUCH_DEPTH : CROUCH_DEPTH * CROUCH_SHARE));
   }
 
+  /**
+   * `comeUp: 'across'`, after `comeUpStep` (which a steered stick has just ended): from the stick thrown over to the other side until the body leans COME_UPRIGHT that way, the lean asked goes
+   * COME_PACE times as fast and the plan's quick gains stay on. It ends as well when the stick leaves that side or Snap is pressed.
+   */
+  private acrossStep(dt: number, board: BoardBody, water: SurfWater): void {
+    const side = Math.abs(this.steer) >= ACROSS_STICK ? Math.sign(this.steer) : 0;
+    if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) { this.stickSide = 0; this.stickAway = Infinity; this.endAcross(); return; }
+    if (side !== 0) {
+      // The lean goes with the steer: `bank.angle` + is over the side a + steer leans to.
+      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && this.alongFace(board, water)) this.acrossTo = side;
+      this.stickSide = side;
+      this.stickAway = 0;
+    } else this.stickAway += dt;
+    if (this.acrossTo === 0) return;
+    if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
+    this.askedPace = COME_PACE;
+    this.quickLeast = 1;
+  }
+
+  /** Whether the board is on the wave's face and runs along it or up it (ACROSS_TILT, ACROSS_DOWN). */
+  private alongFace(board: BoardBody, water: SurfWater): boolean {
+    const { centerOfMass: at } = board;
+    const { slopeX, slopeZ, outsideDomain } = water.sampleAt(at.x, at.y, at.z, this.sample);
+    const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
+    const tilt = Math.hypot(slopeX, slopeZ);
+    return !outsideDomain && tilt >= ACROSS_TILT && -(slopeX * along.x + slopeZ * along.z) <= ACROSS_DOWN * tilt * Math.hypot(along.x, along.z);
+  }
+
+  private endAcross(): void {
+    if (this.acrossTo !== 0 && !this.comingUp) { this.askedPace = 1; this.quickLeast = 0; }
+    this.acrossTo = 0;
+  }
+
   private endComeUp(): void {
     this.comingUp = false;
     this.askedPace = 1;
@@ -5064,6 +5116,7 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
+    if (this.goesAcross) this.acrossStep(dt, board, water);
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
       if (!this.freeBody) this.beyond = 0;

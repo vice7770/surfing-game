@@ -1,12 +1,12 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 29 December, 19:20 UTC: steps 0 and 1 under way, nothing in the game, no film yet. All numbers here are from the bench unless a line says otherwise.**
+**State of 29 December, 21:30 UTC: steps 0 and 1 measured, one switch built and off (`?comeUp=across`), no film yet. Numbers are from the bench unless a line says "running sea".**
 
-1. The way **up** is there: with a second low turn a player's hand brings the nose 28 to 51 degrees up as seen from the beach, at nine tenths of the face, as in the clips (30 to 58).
-2. The way **back** is missing, with the stick alone, with the Snap button and with the new turning rule: no ride so far comes from 30 degrees up to below level on the water; the clips need 0.21 to 0.28 s for 60 degrees, ours turn 1 to 5 degrees in 0.3 s.
-3. The first thing that stops it is **bringing the body from the wave's side to the beach's side**: 0.90 s in today's game, 0.3 to 0.4 s in the clips; the ankles stand at their stop (14 degrees) meanwhile, and nothing but the lean turns the board.
-4. There is no time for that: the crest comes to the surfer, not the surfer to the crest, half of the face goes by in 0.35 s, and the feet are empty 0.3 s later. **The crossing must be done by about half of the face.**
-5. The game's own quick come-up, carried through a thrown stick, halves the crossing (0.42 to 0.47 s) on one trunk of one wave. It is the likely start of a switch, not proven: the board still turns back only 15 degrees in 0.3 s.
+1. **Yes, but only from one moment of the stick:** today's game turns back at the top when the stick goes over at the foot of the wave, the nose still 10 to 30 degrees below along the wave; thrown near the top, where one expects to throw it, no ride came round.
+2. The turn itself starts as quickly as in the clips and ends slower: in the running sea the nose is along the wave 0.27 s after its highest point (clips, to level: 0.22 to 0.30 s), but 45 below only after 0.72 s (0.38 to 0.50), and the speed goes from 8.7 to 2.3 m/s.
+3. What stops the later throws is **bringing the body from the wave's side to the beach's side**: 0.5 to 0.9 s in today's game, 0.3 to 0.4 s in the clips, while the crest passes half of the face under the surfer in 0.35 s.
+4. The game's own quick come-up, carried through a thrown stick, halves that (0.35 to 0.48 s): thrown with the nose 10 to 30 below, 20 of 44 rides came round instead of 11 and 10 fell within 1.5 s instead of 22; thrown with the nose further down it makes ordinary turns fall sooner, so it is now tied to the nose and that form has not been ridden yet.
+5. On the steep wall at the reef's corner no ride of either game has come round, and in the running sea none has reached it.
 
 ## How it is measured
 
@@ -73,23 +73,56 @@ The one that turns back on the water is `up` at 8.15 s: above 25, 21, 15, 10, 8,
 
 One wave and two trunks: small numbers, no verdict on an arm. The readings are options of the surfer, off by default and without an address (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead`, from `claude/wall-turn` 7832df50f).
 
+## The moment of the stick (the finding of the evening)
+
+The first low turn held, the stick thrown straight over to the beach's side 1.2 to 3 s after the stand, let go or thrown back 0.8 s later; three stances, full and three-quarter stick. Big 1 and 2, Medium 1 and 2, eight waves; the same 364 hands in both games, all with 20 degrees of lean or more at the throw. "1b" is the first form of the switch, which acted everywhere. Nose from above, 0 along the wave. "Came round": back by 30 degrees or more within 0.5 s of its highest point, the feet carrying 0.35 body weights or more on average (`loaded.py`).
+
+| nose at the throw | pairs | upright, s (today / 1b) | came round (today / 1b) | 45 below, s after the highest nose | fell within 1.5 s (today / 1b) |
+|---|---|---|---|---|---|
+| more than 60 below | 152 | 0.68 / 0.35 | 0 / 0 (no way up) | | 5 / 25 |
+| 60 to 40 below | 96 | 0.66 / 0.37 | 0 / 0 | | 6 / 16 |
+| 40 to 30 below | 38 | 0.63 / 0.37 | 0 / 0 | | 4 / 14 |
+| **30 to 20 below** | 26 | 0.92 (18 of 26) / 0.48 (26) | **7 / 14** | 1.18 (1 ride) / 0.60 (7) | 8 / 2 |
+| **20 to 10 below** | 18 | 0.62 (6 of 18) / 0.42 (10) | **4 / 6** | 1.09 (2) / 0.66 (2) | 14 / 8 |
+| 10 below to along | 8 | never / never | 0 / 0 | | 8 / 8 |
+| up the wave | 26 | never / 0.63 (2 of 26) | 0 / 0 | | 26 / 25 |
+
+The price: with 1b the nose goes less high (17 instead of 38 degrees at 30 to 20 below), because the low turn ends sooner. Of the rides that came round, eight of today's 11 are from one wave (Big 1, wave 5): the hands repeat, so read it as three waves, not 11 rides.
+
+**Where the speed goes** (the same rides, thrown with the nose 10 to 30 below and still up 0.8 s later; middle values, today's game): L2 held 8.1 to 4.0 m/s in 0.8 s (12 rides), R2 held 8.2 to 4.6 (8), no stance 7.3 to 4.9 (20); with 1b 3.2 to 3.4 m/s are lost as well. So the stance alone is not the cause. In the running-sea ride of the table below 7.8 becomes 3.8 m/s within half a second, while the nose is at its highest, the board stands 27 to 35 degrees steep and the feet carry 1.6 to 1.8 body weights.
+
+**All ordinary changes of side** (316 pairs that stood at the throw): 1b falls 0.25 s or more sooner in 121, later in 61; up at 5 s 160 instead of 183. By the nose: more than 30 below 126 sooner, 47 later; 30 below to along 5 sooner, 27 later (all 364). A gentler form, the new lean asked at the old pace once upright, is worse: Big 2, 80 pairs, up at 5 s 35, today 45, first form 44; out. **`?comeUp=across` as it stands now** acts only where the water rises to a wave and the board points no more than 30 degrees away from it. Not ridden yet.
+
+**Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): 0 of 576 came round by that count, one of 144 finer hands did (R2 again with the throw: 38 up, back 33 in 0.5 s).
+
 ## In the running sea
 
 The same hand rides differently there, because the surfer pushes the water: the stand comes a step later (12.37 for 12.35 s after the paddle begins) and 5 cm higher, and four hands of trunk G fall in the first turn at 1.57 s, where the recorded sea lets them ride to the wall. **A hand for a film must be found in the running sea.**
 
-`live.ts` does that without paddling anew each time: at the step where the hands part, the sea is written out whole (`exportState`) and read into a new surf zone, and the surfer is copied object by object (`forkOf`, the sea shared). Checked with one ride of 1.4 s: cut at 0.5 s and uncut, both end at the same place to six digits. A new surf zone costs 50 s and the sea and the surfer together 10 ms, so `REUSE=1` keeps one for every depth of branches: written, **not ridden yet**; check it against a new one first.
+**What 150 branches on Big 2, wave 6, showed** (today's game): 16 of 36 first turns fall at 1.3 to 1.8 s, all with R2 (full stick, or three quarters put out at the wrong moment); L2 stood in all 12. All 48 second low turns begun 5.3 to 6.8 s after the stand fall by 7.8 s: the board has only 2 to 6 m/s left. The wall stands 9 to 10 s after the stand, so none reached it. Of 30 throws with the nose along the wave or higher 29 fall within 0.75 s, still leaning 33 to 70 degrees to the wave. Three came round, on the lower half of a 3.3 m wave:
+
+| | nose at the throw | upright | highest nose: after, above, seen, on the face | then along the wave | 20 up to 20 below | 45 below | speed, throw to end | fell after the throw |
+|---|---|---|---|---|---|---|---|---|
+| R2, 3/4 stick, stick alone | -11 | 0.50 s | 0.52 s, 25, 31, 0.20 | 0.27 s | 0.28 s | 0.72 s | 8.7 to 2.3 m/s | 1.5 s |
+| L2, full stick, Snap | -12 | 0.53 | 0.52, 29, 27, 0.10 | 0.33 | 0.38 | not reached | 8.2 to 1.5 | 1.2 |
+| second low turn with R2 at 3.8 s, let go 0.25 s before | 3 | 0.42 | 0.40, 32, 43, 0.25 | 0.35 | 0.37 | 0.67 | 6.8 to 1.2 | 1.5 |
+
+Seen from the beach the nose stays 20 to 37 degrees up while the board swings round: the board stands steep in the water and stalls. The clips' boards come down with the nose. The same two first hands with stick and Snap swapped did not come round.
+
+`live.ts` does that without paddling anew each time: at the step where the hands part, the sea is written out whole (`exportState`) and read into a new surf zone, and the surfer is copied object by object (`forkOf`, the sea shared). Checked with one ride of 1.4 s: cut at 0.5 s and uncut, both end at the same place to six digits. A new surf zone costs 50 s and the sea and the surfer together 10 ms, so `REUSE=1` keeps one for every depth of branches; a new and a reused one end at the same place to six digits (one ride of 1.4 s).
 
 ## Tools (`tools/`), hands (`plans/`)
 
 - `ride.ts` rides a list of plans (`hand.ts`) on a recorded sea in several games at once, `live.ts` in the running sea, `settings.ts` lifts one limit on one surfer, `rows.ts` says what is written down. Built with `rolldown <file> -o <file>.mjs --format esm --platform node`; the env variables stand at the top of each.
 - `cross.py TAG [each]`: the crossing arm by arm. `back.py`, `top.py`, `low.py`, `arrive.py`, `beside.py`, `each.py`, `tick.py`: the other tables, `TT` = the folder that holds `runs/`.
+- `loaded.py TAG`: turns back on loaded feet, against the clips' moments. `over.py TAG`: ordinary changes of side, pair by pair. `wall.py`, `lives.py`, `rowsof.py`: the wall's pairs, the running sea's rides, one ride's rows.
 - `clips.json`: the clips' moments. `plans/plans*.py <folder>` write the hands (`s0d` is `plans0d.py` and so on), `live1.json` the first turns for the running sea.
 
 ## Where to go on
 
-1. **Two film hands in the running sea** (stick alone; Snap at the throw): first `live1.json`, which first turns stand there (only R2 with full stick from the stand has ridden: falls at 1.62 s, let go late or early), then a second low turn and the throw from the best.
-2. **The carried come-up on more trunks and on the seven Big waves that have the wall**, judged by one line: is the body across by half of the face?
-3. Then legs that give after the push, then the hips with their own moment, then `steepPace=face` beside `half` on the best one or two. Trunk G with R2 held on through the throw (`s3C`, does `reverseDip` act?) was stopped before it wrote anything.
-4. Count the low turn with every arm (`roll ankle` cost a held Snap 14 of 37 degrees on 23 December).
+1. **The two film rides** (stick alone, Snap; the first two rows of the running-sea table): the hands are found, the ride files are not written.
+2. **The map of the throw** (`planst1.py`: four first turns, six moments, stick and Snap, six seas) and the ordinary changes of side (`planso1.py`), today beside `?comeUp=across` in its new form.
+3. The quick stability report with the switch on. Its rides steer to one side only, so it can hardly show a change; the ordinary changes of side above are the real test.
+4. Where the speed goes in the turn, and why the nose stays up: legs that give after the push, the hips at their own moment, each from the throw at 10 to 30 below; then `steepPace=face` beside `half`.
 
-**Not checked yet:** `noseUp.test.ts` and the other tests of the surfer after the readings were brought over (types are clean), the stability report, and that today's rides are the same to the last digit with the readings off.
+**Not checked yet:** the stability and timing reports, and that rides on real seas are the same to the last digit with the switch and the readings off. In the brief's sense "came round" counts the nose from above; by the beach's view none of the three running-sea rides comes below 20 up while its feet are loaded.

@@ -342,7 +342,7 @@ export interface RideSessionOptions {
   /** The legs fold and rise only as fast as the feet can bear (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
   legPace?: 'feet';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
   leanIn?: 'quick';
   /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=off|on|late` dev switch. Only with a planned balance. */
