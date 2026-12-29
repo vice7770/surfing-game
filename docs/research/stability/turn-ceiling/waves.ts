@@ -1,17 +1,18 @@
 /**
  * The steady table held against real waves, and the rail rule ridden on them. One live sea of the game; a surfer paddles in and pops up by the game's own cue, and at the pop-up every arm
- * goes on from a copy of that surfer (as `real-turns/tools/quickRides.ts`), so all arms ride the same catch. The stick goes out toward the wave at 0.85 s after the stand for `FOR` s, then
- * back, a hand of 0.15 s; the ride is followed 1.5 s more. The game's own balance holds the turn.
- *   turn <stance> <bite> <cap>: `bite` for RAIL_BITE (deg), `cap` for the most lean the balance is asked (0 = the game's own).
- *   back <stance> <bite> <cap>: the same, but the stick goes straight over to the other side for 1 s: the turn back.
+ * goes on from a copy of that surfer (as `real-turns/tools/quickRides.ts`), so all arms ride the same catch. The stick goes out toward the wave at 0.85 s after the stand for 0.7 or 1 s (`FORS`), then
+ * back, a hand of 0.15 s; the ride is followed 2.2 s more. The game's own balance holds the turn.
+ *   turn <hands> <bite> <cap> <stick>: `bite` for RAIL_BITE (deg), `cap` for the most lean the balance is asked (0 = the game's own). Hands: stand, crouch, compress held all through, or
+ *                                      r2>crouch: L2 and R2 held, R2 let go 0.6 s after the stick went out.
+ *   back <hands> <bite> <cap> <stick>: the same, but the stick goes straight over to the other side for 1 s: the turn back.
  * Where the lean stands still for 0.2 s the turn can be read against the steady table (`wavetab.py`). A lean held from outside, as on level water, does not work here: with the board's roll
  * free it goes over to 90 deg within half a second (the first sea, thrown away).
  * Needs the bundle made changeable by `bundle.sh`.
- *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=10 FOR=1 [RULES=48:0,60:0,…] [ONLY=<regular expression>] OUT=<jsonl> node waves.mjs
+ *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=10 [FORS=0.7,1] [HANDS=stand,crouch,r2>crouch] [RULES=48:0,48:45,…] [BACK=48:0,…] [ONLY=<regular expression>] OUT=<jsonl> node waves.mjs
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { DEG, G, STEP, read, riderOptions, stanceInput, type Any, type Stance } from './lab';
+import { DEG, G, STEP, read, riderOptions, type Any } from './lab';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
@@ -23,14 +24,15 @@ import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset } from '../../../
 import { forkOf } from '../../../../scripts/rider-copy';
 
 const E = process.env, ADDRESS = E.ADDRESS ?? 'docs/research/stability/turn-ceiling/address.txt', OUT = E.OUT!, ONLY = new RegExp(E.ONLY ?? '.');
-const swell = (E.SWELL ?? 'medium') as 'medium' | 'big', seed = Number(E.SEED ?? 1), periods = Number(E.PERIODS ?? 10), FOR = Number(E.FOR ?? 1);
-export const COLUMNS = ['t', 'asked', 'lean', 'roll', 'tilt', 'press', 'rest', 'load', 'knees', 'pull', 'path', 'ground', 'through', 'slip', 'reserve', 'round', 'height', 'legs', 'wet', 'flow'];
-interface Arm { name: string; back: boolean; stance: Stance; bite: number; cap: number }
-interface Ride { arm: Arm; session: RideSession; stick: number; stand?: number; fell?: number; cause?: string; rows: number[][]; was: Vector3; done: boolean }
+const swell = (E.SWELL ?? 'medium') as 'medium' | 'big', seed = Number(E.SEED ?? 1), periods = Number(E.PERIODS ?? 10), FORS = (E.FORS ?? '0.7,1').split(',').map(Number);
+export const COLUMNS = ['t', 'asked', 'lean', 'roll', 'tilt', 'press', 'rest', 'load', 'knees', 'pull', 'path', 'ground', 'through', 'slip', 'reserve', 'round', 'height', 'legs', 'wet', 'flow', 'steep', 'down'];
+interface Arm { name: string; back: boolean; hands: string; out: number; bite: number; cap: number }
+interface Ride { arm: Arm; session: RideSession; stick: number; l2: number; r2: number; stand?: number; fell?: number; cause?: string; rows: number[][]; was: Vector3; done: boolean }
 const arms: Arm[] = [];
-for (const stance of ['stand', 'crouch', 'compress'] as Stance[]) {
-  for (const [bite, cap] of (E.RULES ?? '48:0,60:0,48:30,48:40,48:50,60:50').split(',').map((x) => x.split(':').map(Number))) arms.push({ name: `turn ${stance} ${bite} ${cap}`, back: false, stance, bite, cap });
-  for (const [bite, cap] of (E.BACK ?? '48:0,48:50,60:50').split(',').map((x) => x.split(':').map(Number))) arms.push({ name: `back ${stance} ${bite} ${cap}`, back: true, stance, bite, cap });
+const list = (x: string): number[][] => x.split(',').filter(Boolean).map((y) => y.split(':').map(Number));
+for (const hands of (E.HANDS ?? 'stand,crouch,r2>crouch').split(',')) for (const out of FORS) {
+  for (const [bite, cap] of list(E.RULES ?? '48:0,48:45,48:50,60:50')) arms.push({ name: `turn ${hands} ${bite} ${cap} ${out}`, back: false, hands, out, bite, cap });
+  if (out === FORS[0]) for (const [bite, cap] of list(E.BACK ?? '48:0,48:45,48:50')) arms.push({ name: `back ${hands} ${bite} ${cap} ${out}`, back: true, hands, out, bite, cap });
 }
 const chosen = arms.filter((a) => ONLY.test(a.name));
 const emit = (line: unknown): void => appendFileSync(OUT, `${JSON.stringify(line)}\n`);
@@ -46,13 +48,16 @@ const rules = globalThis as Any;
 if (!rules.__turnRules) throw new Error('the bundle is not made changeable: bundle.sh');
 emit({ kind: 'sea', swell, seed, columns: COLUMNS, arms: chosen.map((a) => a.name) });
 function go(ride: Ride, t: number, pop: boolean): void {
-  const { session, arm } = ride, rider = session.rider as Any, since = ride.stand === undefined ? -1 : t - ride.stand;
+  const { session, arm } = ride, rider = session.rider as Any, FOR = arm.out, since = ride.stand === undefined ? -1 : t - ride.stand;
   rules.__turnRules(arm.bite, arm.cap);
   const out = since >= 0.85 && since < 0.85 + FOR ? 1 : arm.back && since >= 0.85 + FOR && since < 1.85 + FOR ? -1 : 0;
   // A hand of 0.15 s.
   ride.stick += Math.max(-STEP / 0.15, Math.min(STEP / 0.15, out - ride.stick));
   ride.was.copy(session.board.velocity);
-  const stance = since >= 0.2 ? stanceInput(arm.stance) : {};
+  // The stance goes in 0.2 s after the stand, with the same hand.
+  const held = (on: boolean, now: number): number => now + Math.max(-STEP / 0.15, Math.min(STEP / 0.15, (on ? 1 : 0) - now)), r2 = arm.hands === 'compress' || (arm.hands === 'r2>crouch' && since < 0.85 + 0.6);
+  ride.l2 = held(since >= 0.2 && arm.hands.endsWith('crouch'), ride.l2); ride.r2 = held(since >= 0.2 && r2, ride.r2);
+  const stance = { ...(ride.l2 > 0 ? { crouch: ride.l2 } : {}), ...(ride.r2 > 0 ? { compress: ride.r2 } : {}) };
   session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, steer: way * ride.stick, ...stance } as Any);
   if (session.phase === 'standing') ride.stand ??= t;
   if (ride.stand !== undefined && rider.attached) {
@@ -60,11 +65,13 @@ function go(ride: Ride, t: number, pop: boolean): void {
     side.set(1, 0, 0).applyQuaternion(rider.heading);
     const tilt = Math.atan2(rider.waterUp.dot(side), rider.waterUp.y) * DEG, was = ride.was, q = board.orientation;
     const bend = (was.z * v.x - was.x * v.z) / Math.max(1e-6, Math.hypot(was.x, was.z)) / STEP / G;
+    // How steep the water under the feet is, and how far it falls away along the way the board goes, deg.
+    const n = rider.waterUp, steep = Math.acos(Math.min(1, n.y)) * DEG, down = Math.atan2(n.x * v.x + n.z * v.z, n.y * Math.max(0.1, Math.hypot(v.x, v.z))) * DEG;
     const round = Math.atan2(-(1 - 2 * (q.x * q.x + q.y * q.y)), way * 2 * (q.x * q.z + q.w * q.y)) * DEG;
-    ride.rows.push([t - ride.stand, (rider.leanAsked ?? 0) * DEG * way, r.lean * way, r.rail * way, tilt * way, r.press * 1000 * way, r.rest * way, r.load, r.knees, r.pull * way, bend * way, r.ground, Math.hypot(v.x - u.flowX, v.y - u.flowY, v.z - u.flowZ), r.slip * way, rider.balanceReserve ?? 1, round, board.position.y, r.legs, r.wet, Math.hypot(u.flowX, u.flowZ)].map((x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : 0)));
+    ride.rows.push([t - ride.stand, (rider.leanAsked ?? 0) * DEG * way, r.lean * way, r.rail * way, tilt * way, r.press * 1000 * way, r.rest * way, r.load, r.knees, r.pull * way, bend * way, r.ground, Math.hypot(v.x - u.flowX, v.y - u.flowY, v.z - u.flowZ), r.slip * way, rider.balanceReserve ?? 1, round, board.position.y, r.legs, r.wet, Math.hypot(u.flowX, u.flowZ), steep, down].map((x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : 0)));
   }
   if (!rider.attached && ride.fell === undefined) { ride.fell = t; ride.cause = `${rider.fallTest ?? '?'}/${(session as Any).separation ?? '?'}`; ride.done = true; }
-  if ((ride.stand !== undefined && t - ride.stand >= 0.85 + FOR + (arm.back ? 2.5 : 1.5)) || (ride.stand === undefined && t > 25)) ride.done = true;
+  if ((ride.stand !== undefined && t - ride.stand >= 0.85 + FOR + (arm.back ? 3.2 : 2.2)) || (ride.stand === undefined && t > 25)) ride.done = true;
 }
 const probe = startZ - 36, span = Math.round((0.5 * config.peakPeriod) / STEP), rise = 0.3 * config.significantHeight, history: number[] = [], active: Any[] = [], end = sim.solver.time + periods * config.peakPeriod;
 let trigger = -Infinity, waves = 0;
@@ -100,7 +107,7 @@ while (sim.solver.time < end || active.length > 0) {
     if (w.behind && toCrest <= 2) w.sprinting = true;
     if (w.behind && cue) {
       const shared = [water, physical, sim, sim.solver, config, board.shape] as object[];
-      w.rides = chosen.map((arm): Ride => { const ride: Ride = { arm, session: forkOf(session, shared), stick: 0, rows: [], was: new Vector3(), done: false }; go(ride, t, true); return ride; });
+      w.rides = chosen.map((arm): Ride => { const ride: Ride = { arm, session: forkOf(session, shared), stick: 0, l2: 0, r2: 0, rows: [], was: new Vector3(), done: false }; go(ride, t, true); return ride; });
       continue;
     }
     session.step(STEP, water, { paddle: true, sprint: w.sprinting, popUp: false, steer: 0 });

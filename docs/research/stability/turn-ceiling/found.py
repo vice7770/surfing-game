@@ -6,5 +6,5 @@ print('| Turn | Stance | Speed at 0.8 s | Best 0.5 s, nose (path) | Best 0.3 s |
 own = [r for r in rows if not r.get('rides')]
 for r in rows:
     if not r.get('rides'): last = r; continue
-    q = r['rows']; pull = [x[1] for x in q]; g = [x[11] for x in q]; b = last
-    print(f"| {r['kind']}, rule {r['rule'].split(':')[0]} | {r['stance']} | {r['speed']:.1f} m/s | {r['b5']:.2f} g ({r['path']:.2f}) | {r['b3']:.2f} | {r['most1']:.0f}° | {r['rail']:.0f}° | {r['lean']:.0f}° | {r['press']:.0f} mm | {r['load']:.1f} | {100 * r['knees']:.0f} % | {r['least']:.2f} | {min(g[:150]):.1f} m/s | {'falls at ' + format(b['up'], '.1f') + ' s' if b['fell'] else format(b['b5'], '.2f') + ' g, ' + format(b['most1'], '.0f') + '°'} |")
+    b = last; least = min(x[11] for x in r['rows'][:150]) if r.get('rows') else r['kept']
+    print(f"| {r['kind']}, rule {r['rule'].split(':')[0]} | {r['stance']} | {r['speed']:.1f} m/s | {r['b5']:.2f} g ({r['path']:.2f}) | {r['b3']:.2f} | {r['most1']:.0f}° | {r['rail']:.0f}° | {r['lean']:.0f}° | {r['press']:.0f} mm | {r['load']:.1f} | {100 * r['knees']:.0f} % | {r['least']:.2f} | {least:.1f} m/s | {'falls at ' + format(b['up'], '.1f') + ' s' if b['fell'] else format(b['b5'], '.2f') + ' g, ' + format(b['most1'], '.0f') + '°'} |")

@@ -1,6 +1,6 @@
 """The wave rides of waves.ts: python3 wavetab.py rules|steady <files>
 rules:  per wave size, stance and rule: rides, falls (within the 1.5 s after the stick went back or before), the best 0.5 s pull (nose turning x speed over the ground), degrees round toward
-        the wave, speed through the water kept, the largest roll. Middle over a wave's rides is one ride here (one surfer a wave and arm); the table gives the middle over waves.
+        the wave, speed over the ground at 0.8 and 2.5 s after the stand, the largest roll. Middle over a wave's rides is one ride here (one surfer a wave and arm); the table gives the middle over waves.
 steady: where the lean and the roll stand still for 0.2 s (under 4 deg of change) with the feet loaded: the pull of the path against the level-water rule for that roll, and the lean against
         the one function.py tells for that pull, speed and length of the legs."""
 import json, math, re, statistics as st, sys
@@ -18,11 +18,11 @@ if mode == 'rules':
     out = {}
     for r in rides:
         c = r['c']; rows = r['rows']; g = lambda k, a=0.85, b=9: [q[c[k]] for q in rows if a <= q[0] < b]
-        t = g('through', .8, .9); e = g('through', 2.3, 2.4); rd = g('round')
+        t = g('ground', .8, .9); e = g('ground', 2.5, 2.6); rd = g('round')
         out.setdefault((r['sea'][:-1], r['name']), []).append((r['sea'], r['wave'], r['fell'], best(g('pull', .85, 2.6), 30), max(rd) - rd[0] if rd else float('nan'), t[0] if t else float('nan'), e[0] if e else float('nan'), max(g('roll'), default=0), max(g('lean'), default=0), min(g('reserve'), default=0)))
-    print('size    arm                      waves  down   pull0.5  round  v at 0.8  v at 2.3  roll most  lean most  reserve least')
+    print('size    arm                        waves  down   pull0.5  round  v at 0.8  v at 2.5  roll most  lean most  reserve least')
     for k in sorted(out):
-        x = out[k]; print(f"{k[0]:7} {k[1]:24} {len(x):4}  {sum(q[2] is not None for q in x):4}   {med([q[3] for q in x]):6.2f} {med([q[4] for q in x]):6.0f} {med([q[5] for q in x]):8.1f} {med([q[6] for q in x if q[6] == q[6]]):9.1f} {med([q[7] for q in x]):9.0f} {med([q[8] for q in x]):9.0f} {med([q[9] for q in x]):9.2f}")
+        x = out[k]; print(f"{k[0]:7} {k[1]:26} {len(x):4}  {sum(q[2] is not None for q in x):4}   {med([q[3] for q in x]):6.2f} {med([q[4] for q in x]):6.0f} {med([q[5] for q in x]):8.1f} {med([q[6] for q in x if q[6] == q[6]]):9.1f} {med([q[7] for q in x]):9.0f} {med([q[8] for q in x]):9.0f} {med([q[9] for q in x]):9.2f}")
 else:
     import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from function import lean as told, push, L
     cells = {}
