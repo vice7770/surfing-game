@@ -3,6 +3,7 @@
  * goes on from a copy of that surfer (as `real-turns/tools/quickRides.ts`), so all arms ride the same catch. The stick goes out toward the wave at 0.85 s after the stand for `FOR` s, then
  * back, a hand of 0.15 s; the ride is followed 1.5 s more. The game's own balance holds the turn.
  *   turn <stance> <bite> <cap>: `bite` for RAIL_BITE (deg), `cap` for the most lean the balance is asked (0 = the game's own).
+ *   back <stance> <bite> <cap>: the same, but the stick goes straight over to the other side for 1 s: the turn back.
  * Where the lean stands still for 0.2 s the turn can be read against the steady table (`wavetab.py`). A lean held from outside, as on level water, does not work here: with the board's roll
  * free it goes over to 90 deg within half a second (the first sea, thrown away).
  * Needs the bundle made changeable by `bundle.sh`.
@@ -24,11 +25,12 @@ import { forkOf } from '../../../../scripts/rider-copy';
 const E = process.env, ADDRESS = E.ADDRESS ?? 'docs/research/stability/turn-ceiling/address.txt', OUT = E.OUT!, ONLY = new RegExp(E.ONLY ?? '.');
 const swell = (E.SWELL ?? 'medium') as 'medium' | 'big', seed = Number(E.SEED ?? 1), periods = Number(E.PERIODS ?? 10), FOR = Number(E.FOR ?? 1);
 export const COLUMNS = ['t', 'asked', 'lean', 'roll', 'tilt', 'press', 'rest', 'load', 'knees', 'pull', 'path', 'ground', 'through', 'slip', 'reserve', 'round', 'height', 'legs', 'wet', 'flow'];
-interface Arm { name: string; stance: Stance; bite: number; cap: number }
+interface Arm { name: string; back: boolean; stance: Stance; bite: number; cap: number }
 interface Ride { arm: Arm; session: RideSession; stick: number; stand?: number; fell?: number; cause?: string; rows: number[][]; was: Vector3; done: boolean }
 const arms: Arm[] = [];
 for (const stance of ['stand', 'crouch', 'compress'] as Stance[]) {
-  for (const [bite, cap] of (E.RULES ?? '48:0,60:0,48:30,48:40,48:50,60:50').split(',').map((x) => x.split(':').map(Number))) arms.push({ name: `turn ${stance} ${bite} ${cap}`, stance, bite, cap });
+  for (const [bite, cap] of (E.RULES ?? '48:0,60:0,48:30,48:40,48:50,60:50').split(',').map((x) => x.split(':').map(Number))) arms.push({ name: `turn ${stance} ${bite} ${cap}`, back: false, stance, bite, cap });
+  for (const [bite, cap] of (E.BACK ?? '48:0,48:50,60:50').split(',').map((x) => x.split(':').map(Number))) arms.push({ name: `back ${stance} ${bite} ${cap}`, back: true, stance, bite, cap });
 }
 const chosen = arms.filter((a) => ONLY.test(a.name));
 const emit = (line: unknown): void => appendFileSync(OUT, `${JSON.stringify(line)}\n`);
@@ -46,7 +48,7 @@ emit({ kind: 'sea', swell, seed, columns: COLUMNS, arms: chosen.map((a) => a.nam
 function go(ride: Ride, t: number, pop: boolean): void {
   const { session, arm } = ride, rider = session.rider as Any, since = ride.stand === undefined ? -1 : t - ride.stand;
   rules.__turnRules(arm.bite, arm.cap);
-  const out = since >= 0.85 && since < 0.85 + FOR ? 1 : 0;
+  const out = since >= 0.85 && since < 0.85 + FOR ? 1 : arm.back && since >= 0.85 + FOR && since < 1.85 + FOR ? -1 : 0;
   // A hand of 0.15 s.
   ride.stick += Math.max(-STEP / 0.15, Math.min(STEP / 0.15, out - ride.stick));
   ride.was.copy(session.board.velocity);
@@ -62,7 +64,7 @@ function go(ride: Ride, t: number, pop: boolean): void {
     ride.rows.push([t - ride.stand, (rider.leanAsked ?? 0) * DEG * way, r.lean * way, r.rail * way, tilt * way, r.press * 1000 * way, r.rest * way, r.load, r.knees, r.pull * way, bend * way, r.ground, Math.hypot(v.x - u.flowX, v.y - u.flowY, v.z - u.flowZ), r.slip * way, rider.balanceReserve ?? 1, round, board.position.y, r.legs, r.wet, Math.hypot(u.flowX, u.flowZ)].map((x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : 0)));
   }
   if (!rider.attached && ride.fell === undefined) { ride.fell = t; ride.cause = `${rider.fallTest ?? '?'}/${(session as Any).separation ?? '?'}`; ride.done = true; }
-  if ((ride.stand !== undefined && t - ride.stand >= 0.85 + FOR + 1.5) || (ride.stand === undefined && t > 25)) ride.done = true;
+  if ((ride.stand !== undefined && t - ride.stand >= 0.85 + FOR + (arm.back ? 2.5 : 1.5)) || (ride.stand === undefined && t > 25)) ride.done = true;
 }
 const probe = startZ - 36, span = Math.round((0.5 * config.peakPeriod) / STEP), rise = 0.3 * config.significantHeight, history: number[] = [], active: Any[] = [], end = sim.solver.time + periods * config.peakPeriod;
 let trigger = -Infinity, waves = 0;
