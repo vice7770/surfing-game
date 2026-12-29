@@ -36,7 +36,15 @@ const pilot = (job) => {
     } else if (ride.phase === 'standing') {
       if (P.stand === null) P.stand = t;
       const since = t - P.stand;
-      if (job.hand !== 'stand') {
+      if (['l2', 'r2', 'l2r2'].includes(job.hand)) {
+        // As the owner rides (record.ts, `along`).
+        const o = h.snapshot.rider[24], round = -o * 180 / Math.PI - 90;
+        if (P.on && round >= -45) P.on = false; else if (!P.on && round < -65) P.on = true;
+        out.steer = P.on ? -1 : 0;
+        if (job.hand !== 'r2') out.crouch = 1; else if (since >= 0.2) out.compress = 1;
+        if (job.hand === 'l2r2' && since >= 0.6 && (since - 0.6) % 1 < 0.5) out.compress = 1;
+        if (!P.trimmed) { if ((ride.waterSpeed ?? ride.speed) >= 4.4) P.trimmed = true; else out.trim = 1; }
+      } else if (job.hand !== 'stand') {
         if (since >= 0.2) out.compress = 1;
         if (!P.trimmed) { if ((ride.waterSpeed ?? ride.speed) >= 4.4) P.trimmed = true; else out.trim = 1; }
         if (job.hand === 'line' && since >= 0.6) {

@@ -6,6 +6,8 @@
  *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=8 HANDS=stand,own,line OUT=<path without extension> [PART=noreef,whole,...] node record.mjs
  *
  * PLAYERS=waits,paddles,late: whole sessions beside the paddlers, put down once when the ride begins, as the game does (`playerStep`).
+ * MEET=1: as a wave comes over the reef's corner, surfers are put on its open face standing and moving with it, beside each other from the white to the straight
+ * crest (`meet`), to count how many are still up a while later where the crest bends and where it doesn't.
  * PART, one part of the wave's making switched off (in this process only, `PARTS`): what the bend hangs on.
  * OUT.json: the grid, the still depths, the surfers. OUT.bin: a step's heights (Int16, 0.1 mm), the breaking strength at the same nodes (Uint8, 1/250) and the wall's lanes (Float32).
  */
@@ -27,7 +29,7 @@ import { noseNext, noseRound, wrap } from '../../../../scripts/timing-moments';
 
 type Any = any;
 const E = process.env, OUT = E.OUT!, STEP = 1 / 60, SPRINT = 2, WAY = -1, TRIAL = 20;
-const SWELL = (E.SWELL ?? 'medium') as 'medium' | 'big', SEED = Number(E.SEED ?? 1), PERIODS = Number(E.PERIODS ?? 8), HOLD = Number(E.HOLD ?? 14), EVERY = Number(E.EVERY ?? 6);
+const SWELL = (E.SWELL ?? 'medium') as 'small' | 'medium' | 'big', SEED = Number(E.SEED ?? 1), PERIODS = Number(E.PERIODS ?? 8), HOLD = Number(E.HOLD ?? 14), EVERY = Number(E.EVERY ?? 6);
 const terrace = CANYON_TERRACE as Any;
 const runs = CanyonRun.prototype as Any;
 /** Each part of the wave's making that a run can go without. */
@@ -63,7 +65,18 @@ const line = (): Hand => {
     return { stick: on ? 1 : 0, compress: 1 as const };
   } };
 };
-const hands: Record<string, () => Hand> = { ...HANDS, line };
+/** As the owner rides: along the wave at once, the stick held until the board points 45 degrees off the wave's line and again whenever it falls off to 65, with L2 or R2 held or L2 held and R2 pulsed. */
+const along = (words: string, keys: (since: number) => Partial<{ crouch: 1; compress: 1 }>) => (): Hand => {
+  let on = true;
+  return { words, trims: true, held: (e: Eyes) => {
+    if (on && e.round >= -45) on = false; else if (!on && e.round < -65) on = true;
+    return { stick: on ? 1 : 0, ...keys(e.since) };
+  } };
+};
+const hands: Record<string, () => Hand> = { ...HANDS, line,
+  l2: along('L2 held, along the wave at once', () => ({ crouch: 1 })),
+  r2: along('R2 held, along the wave at once', (t) => (t >= 0.2 ? { compress: 1 } : {})),
+  l2r2: along('L2 held, R2 half a second on and half off, along the wave at once', (t) => ({ crouch: 1, ...(t >= 0.6 && (t - 0.6) % 1 < 0.5 ? { compress: 1 as const } : {}) })) };
 const names = (E.HANDS ?? 'stand,own,line').split(',').filter(Boolean);
 
 const address = readFileSync(E.ADDRESS!, 'utf8').trim() + (E.EXTRA ?? '');
@@ -103,7 +116,7 @@ const rowOf = (q: Rider, held: Any) => {
 let tick = 0;
 function finish(q: Rider): void {
   q.done = true;
-  surfers.push({ wave: q.wave, hand: q.name, placed: r(q.placed, 3), lift: q.lift === undefined ? null : r(q.lift, 3), pop: q.pop === undefined ? null : r(q.pop, 3), stand: q.stand === undefined ? null : r(q.stand, 3), fell: q.fell === undefined ? null : r(q.fell, 3), cause: q.cause ?? null, rows: q.rows });
+  surfers.push({ wave: q.wave, hand: q.name, placed: r(q.placed, 3), lift: q.lift === undefined ? null : r(q.lift, 3), pop: q.pop === undefined ? null : r(q.pop, 3), stand: q.stand === undefined ? null : r(q.stand, 3), fell: q.fell === undefined ? null : r(q.fell, 3), cause: q.cause ?? null, ...((q as Any).from ? { from: (q as Any).from } : {}), rows: q.rows });
 }
 function stepRider(q: Rider): void {
   const { session } = q, t = s.time, { board } = session;
@@ -146,7 +159,7 @@ function rideStep(q: Rider, f: Any, pop: boolean): void {
   if (session.phase === 'standing' && q.stand === undefined) q.stand = t;
   if (tick % EVERY === 0) q.rows.push(rowOf(q, held));
   if (!session.rider.attached && q.fell === undefined) { q.fell = t; q.cause = session.separation ?? '?'; q.rows.push(rowOf(q, held)); finish(q); return; }
-  if (q.stand !== undefined && t - q.stand >= HOLD) finish(q);
+  if (q.stand !== undefined && t - q.stand >= ((q as Any).until ?? HOLD)) finish(q);
   else if (q.stand === undefined && t > q.pop! + 5) finish(q);
 }
 /**
@@ -154,12 +167,12 @@ function rideStep(q: Rider, f: Any, pop: boolean): void {
  * waits: lies still until a wave of half the day's height is within 5 s behind, then paddles, and stands up at the cue.
  * paddles: holds the paddle key from the first moment on, as the prompt says. late: as paddles, but stands up 1.5 s after the cue.
  */
-interface Player { name: string; session: Any; gauge: WaveFrameGauge; seen: boolean; sprint: boolean; cue?: number; pop?: number; stand?: number; fell?: number; placed: number; trimmed: boolean; rows: Any[]; catches: Any[]; now?: Any }
-const players: Player[] = (E.PLAYERS ?? '').split(',').filter(Boolean).map((name) => ({ name, session: null, gauge: newGauge(), seen: false, sprint: false, placed: 0, trimmed: false, rows: [], catches: [] }));
+interface Player { name: string; session: Any; gauge: WaveFrameGauge; seen: boolean; sprint: boolean; cue?: number; pop?: number; stand?: number; fell?: number; placed: number; trimmed: boolean; rows: Any[]; catches: Any[]; now?: Any; looks: Eyes[]; seenRound: number | null; hand: Hand }
+const players: Player[] = (E.PLAYERS ?? '').split(',').filter(Boolean).map((name) => ({ name, session: null, gauge: newGauge(), seen: false, sprint: false, placed: 0, trimmed: false, rows: [], catches: [], looks: [], seenRound: null, hand: hands.l2() }));
 function putDown(p: Player): void {
   p.session = new RideSession(options as Any);
   p.session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
-  Object.assign(p, { gauge: newGauge(), seen: false, sprint: false, cue: undefined, pop: undefined, stand: undefined, fell: undefined, placed: s.time, trimmed: false, now: undefined });
+  Object.assign(p, { gauge: newGauge(), seen: false, sprint: false, cue: undefined, pop: undefined, stand: undefined, fell: undefined, placed: s.time, trimmed: false, now: undefined, looks: [], seenRound: null, hand: hands.l2() });
 }
 function playerStep(p: Player): void {
   const t = s.time;
@@ -178,14 +191,44 @@ function playerStep(p: Player): void {
     paddle = !popUp && p.pop === undefined && (p.name !== 'waits' || p.seen);
   } else if (session.phase === 'standing') {
     if (p.stand === undefined) { p.stand = t; p.now.stand = r(t, 3); }
-    if (t - p.stand >= 0.2) held = { stick: 0, compress: 1 };
+    const o = board.orientation, since = t - p.stand, lie = [{ lie: [o.x, o.y, o.z, o.w] }] as Any, last = p.looks[p.looks.length - 1], above = noseRound(lie, WAY)[0];
+    p.seenRound = noseNext(p.seenRound, lie[0].lie, WAY);
+    p.looks.push({ since, seen: p.seenRound ?? last?.seen ?? 0, round: last ? last.round + wrap(above - last.round) : above, face: null });
+    held = p.hand.held({ ...p.looks[Math.max(0, p.looks.length - 1 - Math.round(REACTION / STEP))], since });
     if (!p.trimmed) { if (speedThroughWater(board, water, sample) >= 4.4) p.trimmed = true; else trim = 1; }
   }
-  session.step(STEP, water, { paddle, sprint: p.sprint && paddle, popUp, steer: 0, ...(held.compress ? { compress: 1 } : {}), ...(trim ? { trim } : {}) });
+  session.step(STEP, water, { paddle, sprint: p.sprint && paddle, popUp, steer: WAY * held.stick, ...(held.crouch ? { crouch: 1 } : {}), ...(held.compress ? { compress: 1 } : {}), ...(trim ? { trim } : {}) });
   if (tick % EVERY === 0) p.rows.push(rowOf(p as Any, held));
   if (p.pop !== undefined && !session.rider.attached && p.fell === undefined) { p.fell = t; p.now.fell = r(t, 3); }
   // Pressed too late, or the pop-up was not taken: still lying there.
   if (p.pop !== undefined && p.stand === undefined && session.phase === 'prone' && t - p.pop > 3) { p.pop = p.cue = undefined; p.seen = p.sprint = false; }
+}
+/**
+ * Surfers put on the open face, 0.55 of its height up, standing, 50 degrees off the way to the beach (40 off the wave's line), with 1.25 times the wave's pace through the water:
+ * that keeps them level with the crest and about level with the white. Put down each time the crest at x 20, where the floor is even, passes one of `MEET.at`.
+ */
+const MEET = { at: [-158, -152, -146, -140], places: [80, 74, 68, 62, 56, 50, 44, 38, 10, 0], hands: ['own', 'line'], pace: ({ small: 4.8, medium: 6, big: 6.7 } as Any)[SWELL as string], hold: 4.5, gauge: 20 };
+const seenAt: number[][] = MEET.at.map(() => []), lastAt = MEET.at.map(() => -Infinity), met: Any[] = [];
+let wavesMet = 0;
+function meet(): void {
+  const t = s.time;
+  MEET.at.forEach((z, k) => {
+    const h = seenAt[k], n = h.push(water.surfaceAt(MEET.gauge, z)); if (n > 240) h.shift();
+    const m = h.length; if (m < 60 || !(h[m - 2] > h[m - 3] && h[m - 2] >= h[m - 1]) || h[m - 2] - Math.min(...h) < 0.5 * config.significantHeight || t - lastAt[k] < 3) return;
+    lastAt[k] = t; if (k === 0) wavesMet += 1;
+    for (const x of MEET.places) {
+      let top = -9, at = z; for (let q = z - 6; q <= z + 7; q += 0.25) { const y = water.surfaceAt(x, q); if (y > top) { top = y; at = q; } }
+      let low = 9; for (let q = at; q <= at + 16; q += 0.25) low = Math.min(low, water.surfaceAt(x, q));
+      let place = at; while (place < at + 16 && water.surfaceAt(x, place) > low + 0.55 * (top - low)) place += 0.1;
+      const white = s.sampleCentered(s.breakingStrength, x, at);
+      for (const name of MEET.hands) {
+        const session: Any = new RideSession(options as Any);
+        session.place({ x, z: place, heading: WAY * 50 * Math.PI / 180, speed: 1.25 * MEET.pace, phase: 'standing', followSurface: true }, water);
+        const q: Any = { wave: wavesMet, name, hand: hands[name](), session, gauge: newGauge(), sprinting: false, seenBehind: true, placed: t, pop: t, stand: t, looks: [], seen: null, trimmed: false, rows: [], done: false, from: { gate: z, x, z: r(place), top: r(top), low: r(low), white: r(white) }, until: MEET.hold };
+        met.push(q); active.push(q);
+      }
+    }
+  });
 }
 const probeZ = startZ - 36, span = Math.round((0.5 * config.peakPeriod) / STEP), rise = 0.3 * config.significantHeight, history: number[] = [], end = s.time + PERIODS * config.peakPeriod, first = s.time;
 let last = -Infinity, waves = 0;
@@ -209,6 +252,7 @@ while (s.time < end || active.length > 0 || quiet < TAIL) {
     }
   }
   if (now < end) for (const p of players) playerStep(p);
+  if (E.MEET && now < end) meet();
   for (const q of active.slice()) if (!q.done) stepRider(q);
   for (let k = active.length - 1; k >= 0; k -= 1) if (active[k].done) active.splice(k, 1);
   if (tick % EVERY !== 0) continue;
@@ -225,4 +269,4 @@ while (s.time < end || active.length > 0 || quiet < TAIL) {
 closeSync(fd);
 writeFileSync(`${OUT}.json`, JSON.stringify({ swell: SWELL, seed: SEED, parts, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, first, start: [startX, startZ], x0: X0, z0: Z0, w: W, d: D, bytes: buf.length, lanesAt: size + pad, still, times, players: players.map((p) => ({ name: p.name, catches: p.catches, rows: p.rows })), surfers }));
 for (const p of players) console.log(`${OUT} ${p.name}: ` + p.catches.map((c) => `${c.pop} at ${c.x} ${c.z} (${c.height} m)${c.stand ? ` up ${c.stand}` : ''}${c.fell ? ` down ${c.fell}` : ''}`).join('; '));
-console.log(`${OUT}: ${waves} waves, ${times.length} frames from ${times[0]} to ${times.at(-1)} s, start ${startX} ${startZ}, ${((Date.now() - began) / 60000).toFixed(1)} min; ` + surfers.filter((q) => q.hand !== 'swim').map((q) => `${q.wave}${q.hand}:${q.stand === null ? 'no stand' : `${(q.stand - q.pop).toFixed(1)}+${q.fell === null ? 'up' : (q.fell - q.stand).toFixed(1)}`}`).join(' '));
+console.log(`${OUT}: ${waves} waves, ${times.length} frames from ${times[0]} to ${times.at(-1)} s, start ${startX} ${startZ}, ${((Date.now() - began) / 60000).toFixed(1)} min; ` + surfers.filter((q) => q.hand !== 'swim' && !q.from).map((q) => `${q.wave}${q.hand}:${q.stand === null ? 'no stand' : `${(q.stand - q.pop).toFixed(1)}+${q.fell === null ? 'up' : (q.fell - q.stand).toFixed(1)}`}`).join(' '));
