@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T20:40:14+00:00',
+  updated: '2026-12-29T20:47:36+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. First answer, on Big waves: out of a second turn at the bottom the way up works as in your videos (nose 28 to 51 degrees up, videos 30 to 58). The turn back is missing. The reason: our surfer needs about 0.7 seconds to bring the body over to the other side, the surfers in your videos 0.3 to 0.4. A quicker change of side is built, off by default. In 316 pairs of ordinary turns on six test seas it takes 0.35 seconds, and the board has come back 24 degrees after 0.8 seconds; today it has not begun to by then. Its price: 160 surfers still stand after five seconds, today 183.',
-      next: 'A gentler version that keeps the quickness and loses fewer surfers. Then the same at the top of the steep wave, with legs that give and hips that turn the board. Before that you get a first film of today’s game beside your video 17, falls included.',
+      now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
+      next: 'When you have finished playing: the rides for the first film, our turn beside video 17, falls included. Then the same count with your turning rule and the quicker change of side together. After the top turn comes the Snap.',
       crew: [
         { does: 'Play tests of the top turns and the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
