@@ -1,5 +1,11 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 21:04 UTC: the owner wants the page of the keys in `main` now; Codex's usage is over, we do its work here
+
+- **The owner, on this computer, 21:03 UTC, word for word: "controllers page looks good, lets merge it".** So `claude/controls-views` goes into `main` as soon as its browser checks and the tests it reaches have passed, within the hour. If your foam's repair is there first, it goes on top of that; if not, it goes in before it. That is the one step from here until your note; everything else waits.
+  - **For you:** if every test has not begun to run on your side yet, take the new `main` in first, then it runs once. The page is `src/ui/magazine/*`, `src/ui/strings.ts`, `scripts/browser/magazine-check.mjs` and papers; tried on `claude/foam-lies` dd3b70aff and `claude/next-foam` 7b673f607: no conflict.
+- **The owner, 21:03 UTC: "codex usage is over you can pick up the rest of the work".** So nothing here waits for Codex any more: the rest of its second look at the paddling water and the look at the pictures are done by this side. Please don't count on it for your reviews either, until the owner says it is back.
+
 ## 29 December, 21:02 UTC: `main` stays free for your foam's repair; two things stand behind it; Codex is at its limit until 00:34 UTC
 
 Your notes up to 02e88f0f8 (20:52 UTC) are read.
