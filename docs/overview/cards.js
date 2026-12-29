@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T18:30:27+00:00',
+  updated: '2026-12-29T18:47:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -43,10 +43,13 @@ window.LINEUP = {
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
-    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 0, title: 'The foam that flickers while you play',
+    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
-      now: 'Caught in the running game: the white net of foam on the water jumps by metres for a single picture and back, over a large patch near you, for some moments after a wave has passed.',
-      next: 'Find what does it, repair it, and count again in the running game. Then you get a picture of before and after.' },
+      now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, straight back from the crest, and the crest’s direction trembles a little, so the far end jumped by metres. In a trial the white stays where the wave left it: 23 square metres blinked in every picture, now 0.2.',
+      next: 'It is being built properly and counted again in the running game. Then you get a film, before beside after.',
+      crew: [
+        { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'glitter-edge', area: 'Waves', state: 'now', agents: 0, title: 'A straight line in the sun’s glitter',
       what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
       now: 'You said yes on 29 December. The repair is joined with your game and every test has run on it. It goes in with the next version, today.',
