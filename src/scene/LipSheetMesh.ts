@@ -13,6 +13,7 @@ import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
 import { withPoolLip } from './water/poolLight';
 import { withLiveLip } from './water/poolFoam';
+import { hourLipSun } from './water/hourTints';
 import { onWaterMoodChange, waterMood } from './water/waterMood';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { withLipGlow } from './water/waterGlow';
@@ -397,6 +398,8 @@ export class LipSheetMesh {
   /** `direction` points toward the sun; `radiance` is the sun light's colour × intensity (the Rich lip). */
   setSun(direction: Vector3, radiance: Color): void {
     applySun(this.richUniforms, direction, radiance);
+    const sun = this.richUniforms.waterSunRadiance.value as Color;
+    sun.setRGB(sun.r * hourLipSun.x, sun.g * hourLipSun.y, sun.b * hourLipSun.z);
   }
 
   /** The spot's water optics (the Rich lip's body and the light through it). */

@@ -4,11 +4,13 @@ import { onWaterMoodChange, waterMood } from './waterMood';
 /**
  * `?moodHours=on`: the lip, the crest's spray and the thrown drops have the sky's light on them written into their programs as one
  * colour, midday's. At another hour that colour is multiplied by the hour's sky against midday's, and the sun they throw on by the
- * hour's share (`moodHours.ts`). At midday, and without the big-wave light, both are 1.
+ * hour's share (`moodHours.ts`). At midday, and without the big-wave light, the programs are left as they are.
  */
 export const hourTintUniforms = { hourSky: { value: new Vector3(1, 1, 1) }, hourSun: { value: 1 } };
 /** What foam takes of the sun and of the sky, against midday's sums. Those give a sun low over the sea the strength of one overhead, on the side away from it too: there foam is the sky's grey blue, and only its edge glows. */
 export const hourFoamUniforms = { hourFoam: { value: new Vector2(1, 1) } };
+/** The sun on the falling sheet, against the water's (red, green, blue): thin glass that a low sun stands behind takes all of it, and was a flat yellow. */
+export const hourLipSun = new Vector3(1, 1, 1);
 
 export const hourTintPars = 'uniform vec3 hourSky;\nuniform float hourSun;\n';
 /** The fixed colours, by the program's own words. */

@@ -649,6 +649,8 @@ export class SurfGame implements GameHost {
       this.shownSun = { height: options.sun.sunHeight, direction: options.sun.sunDirection };
       this.skyAsked = undefined;
     }
+    // And its programs are the ones that compile while the loading picture stands.
+    if (moodHours.on) setMoodHour(moodHourOf(this.shownSun));
     this.applyWaterLight();
     this.frozen = false;
     this.freezeIn = undefined;

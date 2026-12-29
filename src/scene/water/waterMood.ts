@@ -88,7 +88,7 @@ function limbLightSwitch(search?: string): boolean {
   return devParam('limbLight', search)?.trim().toLowerCase() === 'once';
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `hours`: `?moodHours=on` (`moodHours.ts`). `version` and `rewrite`: a dev page's, to tune the program live. `thrift`: the cheaper ways a level draws it in (`moodThrift.ts`), none on High and Ultra. */
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `hours`: `?moodHours=on` at dawn or sunset (`moodHours.ts`); at midday the programs are those without the switch, to the letter. `version` and `rewrite`: a dev page's, to tune the program live. `thrift`: the cheaper ways a level draws it in (`moodThrift.ts`), none on High and Ultra. */
 export const waterMood: { on: boolean; limbs: boolean; hours: boolean; thrift: readonly ThriftWay[]; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, hours: false, thrift: [], version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
@@ -99,7 +99,7 @@ export function onWaterMoodChange(listener: () => void): () => void {
 }
 
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
-let asked = false, limbsAsked = false, hoursAsked = false, wanted = true;
+let asked = false, limbsAsked = false, hoursAsked = false, lowSun = false, wanted = true;
 
 const askedListeners = new Set<() => void>();
 let wasAsked = false;
@@ -126,7 +126,7 @@ function refresh(): void {
     wasAsked = asks;
     for (const listener of askedListeners) listener();
   }
-  const on = asks && glitterMode.on, limbs = on && limbsAsked, hours = on && hoursAsked;
+  const on = asks && glitterMode.on, limbs = on && limbsAsked, hours = on && hoursAsked && lowSun;
   if (waterMood.on === on && waterMood.limbs === limbs && waterMood.hours === hours) return;
   waterMood.on = on;
   waterMood.limbs = limbs;
@@ -144,6 +144,12 @@ export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: '
   inTube = config?.poolSea !== undefined;
   save();
   ready();
+  refresh();
+}
+
+/** Whether the hour that stands is dawn or sunset (`setMoodHour`): then, with `?moodHours=on`, the programs have the hour's words in them. */
+export function setLowSun(low: boolean): void {
+  lowSun = low;
   refresh();
 }
 
