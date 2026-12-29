@@ -706,7 +706,10 @@ describe('behind the menus', () => {
 });
 
 describe('the menu and loading card', () => {
+  const opened: App[] = [];
   afterEach(() => {
+    // What a page still fetches must not arrive in a later test.
+    for (const app of opened.splice(0)) app['disposeScreen']?.();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -790,6 +793,7 @@ describe('the menu and loading card', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal('location', { search: '' });
     const app = new App({} as never, new SettingsStore(undefined, defaultSettings()), { start: 'menu' });
+    opened.push(app);
     const canvas = new Part(), stop = vi.fn(), close = vi.fn();
     const fail = async () => { throw new Error('worker failed'); };
     const game = {
