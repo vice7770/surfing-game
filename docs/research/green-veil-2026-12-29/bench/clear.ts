@@ -1,0 +1,28 @@
+// clear.ts: how steady the wall's clearing of the glow is (SteepWall.clearGlow), over a recording. The factor on each node's depth, step by step: up and back within one step, and why (landed, g, lanes)
+import { openSync, readSync, closeSync } from 'node:fs';
+import { BreakLine } from '@G@/src/wave/foamEngine/breakLine'; import { FoamBirths, FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE } from '@G@/src/wave/foamEngine/foamBirths';
+import { FoamUnder } from '@G@/src/scene/foamLive/foamUnder'; import { SteepWall } from '@G@/src/scene/foamLive/foamSteep'; import { SteepMap, STEEP_SLOTS, emptyLane } from '@G@/src/wave/steepMap';
+const env = process.env, fd = openSync(env.REC!, 'r'), head = Buffer.alloc(4096); readSync(fd, head, 0, 4096, 0); const H = JSON.parse(head.toString()); const g = H.grid, size = g.nx * g.nz, ST = H.stride; let at = 4096;
+const get = (bytes: number) => { const b = Buffer.alloc(bytes); const n = readSync(fd, b, 0, bytes, at); at += n; return n === bytes ? b : undefined; };
+const f32 = (b: Buffer) => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+const law = env.LAW === 'lies' ? new FoamUnder('lies') : new FoamUnder(), wall = new SteepWall(), line = new BreakLine(H.capacity, H.dx), births = new FoamBirths(H.capacity);
+let factor = new Float32Array(size).fill(1), landedNow = new Float32Array(g.nx);
+const clear = SteepWall.prototype.clearGlow;
+(wall as any).clearGlow = (air: Float32Array, grid: any, landed: Float32Array) => { const one = new Float32Array(2 * size).fill(1); clear.call(wall, one, grid, landed); factor = new Float32Array(size); for (let k = 0; k < size; k += 1) factor[k] = one[2 * k + 1]; landedNow = landed.slice(); clear.call(wall, air, grid, landed); };
+const lanesOf = (steep?: Float32Array) => { const m = steep && new SteepMap(steep), out: { slot: number; from: number; to: number; id: number }[] = []; if (m) for (let s = 0; s < STEEP_SLOTS; s += 1) if (m.count(s) > 0) out.push({ slot: s, from: m.from(s), to: m.to(s), id: steep![s * (steep!.length / STEEP_SLOTS) + 6] }); return out; };
+const gAt = (steep: Float32Array | undefined, x: number) => { const m = steep && new SteepMap(steep), lane = emptyLane(), r: string[] = []; if (m) for (let s = 0; s < STEEP_SLOTS; s += 1) if (m.count(s) > 0 && m.laneAt(s, x, lane)) r.push(`${s}:${lane.g.toFixed(2)}@${lane.zc.toFixed(1)}`); return r.join(' ') || 'none'; };
+const out = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE), eye = { x: 0, y: 3, z: 0, w: 1, pixel: 0.001 }; let time = NaN, step = 0;
+const ring: { f: Float32Array; l: Float32Array; s?: Float32Array; t: number }[] = []; const T = [0.1, 0.25, 0.5], blinkUp = [0, 0, 0], blinkDown = [0, 0, 0], steps = [0, 0, 0], jumpUp = [0, 0, 0], jumpDown = [0, 0, 0]; const worst: any[] = [];
+for (;; step += 1) { const h = get(16); if (!h) break; const [now, n] = new Float64Array(h.buffer.slice(h.byteOffset, h.byteOffset + 16)); const sec = f32(get(n * ST * 4)!); const steep = H.steep ? f32(get(H.steep * 4)!) : undefined; const foam = new Uint8Array(get(size)!);
+  const water = { height: (x: number, z: number) => { const i = Math.round((x - g.xMin) / g.spacing), j = Math.round((z - g.zMin) / g.spacing); return i >= 0 && j >= 0 && i < g.nx && j < g.nz && foam[j * g.nx + i] < 255 ? 0 : NaN; } };
+  const surface = new Float32Array(2 * size), air = new Float32Array(2 * size); for (let k = 0; k < size; k += 1) { surface[2 * k + 1] = foam[k] < 255 ? foam[k] / 254 : 0; }
+  const lag = now - time; factor = new Float32Array(size).fill(1); landedNow = new Float32Array(g.nx); if (lag >= 0 && lag < 0.5) law.write(surface, air, g, births.front, births.fronts, births.carried, lag, steep ? wall.read(steep) : undefined, now);
+  ring.push({ f: factor, l: landedNow, s: steep, t: now }); if (ring.length > 3) ring.shift();
+  if (step > 60 && ring.length > 2) { const [A, P, R] = ring; const up = [0, 0, 0], down = [0, 0, 0]; let best = 0, bk = 0;
+    for (let k = 0; k < size; k += 1) { if (foam[k] === 255) continue; const u = P.f[k] - A.f[k], v = P.f[k] - R.f[k], j = R.f[k] - P.f[k]; const m = u * v > 0 ? Math.min(Math.abs(u), Math.abs(v)) : 0;
+      for (let q = 0; q < 3; q += 1) { if (m > T[q]) (u > 0 ? up : down)[q] += 1; if (j > T[q]) jumpUp[q] += 1; if (j < -T[q]) jumpDown[q] += 1; } if (u > 0 && m > best) { best = m; bk = k; } }
+    for (let q = 0; q < 3; q += 1) { blinkUp[q] += up[q]; blinkDown[q] += down[q]; if (up[q] + down[q] > 10) steps[q] += 1; }
+    if (up[1] > 0) { const i = bk % g.nx, x = g.xMin + i * g.spacing, z = g.zMin + ((bk / g.nx) | 0) * g.spacing; worst.push({ n: up[1], t: P.t, x, z, f: [A, P, R].map((r) => r.f[bk].toFixed(2)).join(' '), l: [A, P, R].map((r) => r.l[i].toFixed(2)).join(' '), g: [A, P, R].map((r) => gAt(r.s, x)).join(' | '), lanes: [A, P, R].map((r) => lanesOf(r.s).map((q) => `${q.id}(${q.from}..${q.to})`).join(' ')).join(' | ') }); } }
+  line.read(sec, n, now); const m = Number.isNaN(time) ? 1 : Math.round((now - time) * 60); for (let s = m - 1; s >= 0; s -= 1) births.step(line, now - s / 60, 1 / 60, eye as any, water as any, out); time = now; }
+closeSync(fd); const c = step - 62; console.log(`${H.size} seed ${H.seed}: ${step} steps`); T.forEach((t, q) => console.log(`over ${t}: glow let through for one step ${(blinkUp[q] / c).toFixed(2)} nodes a step, shut for one ${(blinkDown[q] / c).toFixed(2)}; steps with more than ten ${steps[q]}; sudden openings ${(jumpUp[q] / c).toFixed(2)}, closings ${(jumpDown[q] / c).toFixed(2)}`));
+worst.sort((a, b) => b.n - a.n); console.log(`${worst.length} steps let it through (over 0.25)`); for (const w of worst.slice(0, 14)) console.log(`t ${w.t.toFixed(2)} nodes ${w.n} at x ${w.x} z ${w.z}: factor ${w.f}; landed ${w.l}; share ${w.g}; lanes ${w.lanes}`);
