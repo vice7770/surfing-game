@@ -17,7 +17,7 @@
 
 ### The second look
 
-Its words, on the pictures of 8d7ca2a87: [2026-12-29-record-a-ride-codex-2.md](2026-12-29-record-a-ride-codex-2.md). It calls the red square, the sentence, the size of the line and its place on a phone settled, and holds nothing back. For later, **noted and not built**:
+Its words, on the pictures of 8d7ca2a87: [2026-12-29-record-a-ride-codex-2.md](2026-12-29-record-a-ride-codex-2.md). It calls the red square, the sentence, the size of the line and its place on a phone settled, and holds nothing back. It leaves three small things; the first two are built since (the commit after 03fd9ee2e), the third is **noted and not built**:
 
 - The row's sentence, for the round button turns into a square: "Use the button at the top right to start recording. Press it again to stop."
 - On an upright phone the line lies over a riding hint when a prompt stands there too (seen by the keeper; it was so before).
@@ -56,4 +56,4 @@ It holds the join for one thing and calls the findings 2, 3, 4, 6, 12, 13 and V 
 | The word about the film before comes while the next one runs | **Not taken.** It is true, and short. |
 | The clock over a pause | **Not changed**, as above. |
 
-The third look, on 8d7ca2a87, says that the hold is gone. It leaves one small thing for later, **noted and not done**: should `recorder.stop()` itself throw, the film counts as asked to stop already, and nobody hears that it broke (`src/capture/rideFilm.ts`, `end`).
+The third look, on 8d7ca2a87, says that the hold is gone. It leaves one small thing: should `recorder.stop()` itself throw, the film counts as asked to stop already, and nobody hears that it broke (`src/capture/rideFilm.ts`, `end`). **Done since**: it ends like any film that broke, with a test that fails on 03fd9ee2e.
