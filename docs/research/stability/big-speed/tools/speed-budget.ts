@@ -1,7 +1,7 @@
 /**
  * Where the speed of a ride comes from (`docs/research/stability/big-speed/README.md`): one sea of the game, a surfer who paddles in and pops up by the game's own cue; at the pop-up every hand goes on from a copy of
  * that surfer (`scripts/rider-copy.ts`), so all of them ride the same catch. Beside today's water the same sea is ridden with one thing taken away from what the board feels, from the pop-up on: `nowall` (no steep
- * face), `kin` (the water rises as its own surface does, `flowW: 'kinematic'`). Read only: nothing here reaches the sea, and nothing in `src/` is changed.
+ * face), `kin` (the water rises as its own surface does, `flowW: 'kinematic'`), `rise0.2-0.8` (the same, but only on their feet: today's water up to 0.2 s after the stand, all of it from 0.8 s on). Read only: nothing here reaches the sea, and nothing in `src/` is changed.
  *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=6 RIDES="own,own@nowall,..." HOLD=4 LONG=12 OUT=<jsonl> [STEP0=<s, take-offs before are not ridden>] node speed-budget.mjs
  * Each row holds every outside force on the pair (N, the step's mean) and the wave around the board, so the sum can be made in any frame (`budget.py`).
  */
@@ -50,7 +50,7 @@ function handOf(name: string): { trims: boolean; long: boolean; held: (t: number
   const hand: Hand = HANDS[name]();
   return { trims: hand.trims, long: true, held: (_, __, eyes) => { const h = hand.held(eyes); return { stick: h.stick, crouch: h.crouch ?? 0, compress: h.compress ?? 0 }; } };
 }
-interface Ride { name: string; kind: string; water: string; less: number; hand: ReturnType<typeof handOf>; session: RideSession; gauge: WaveFrameGauge; stick: Thumb; l2: Thumb; r2: Thumb; stand?: number; fell?: number; cause?: string; trimmed: boolean; seen: number | null; looks: Eyes[]; rows: number[][]; after: number; done: boolean; at?: { x: number; z: number; y: number } }
+interface Ride { name: string; kind: string; water: string; feel: SurfWater; from: number; to: number; share: number; less: number; hand: ReturnType<typeof handOf>; session: RideSession; gauge: WaveFrameGauge; stick: Thumb; l2: Thumb; r2: Thumb; stand?: number; fell?: number; cause?: string; trimmed: boolean; seen: number | null; looks: Eyes[]; rows: number[][]; after: number; done: boolean; at?: { x: number; z: number; y: number } }
 const r = (x: number, d = 4): number | null => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : null);
 /** The columns of a row. Forces N, on the board and rider together; places m; speeds m/s, over the ground. */
 const PARTS = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth', 'suction', 'bed'] as const;
@@ -67,6 +67,8 @@ function run(): void {
   const way = -1, sim = new SurfZoneSimulation(config), today = PhysicalSurfWater.forSimulation(sim, undefined, 1), own = (today as Any).options;
   const seas: Record<string, PhysicalSurfWater> = { today, nowall: new PhysicalSurfWater(sim.solver, { ...own, steep: undefined }), kin: new PhysicalSurfWater(sim.solver, { ...own, flowW: 'kinematic' }), kinnowall: new PhysicalSurfWater(sim.solver, { ...own, steep: undefined, flowW: 'kinematic' }) };
   const waters = Object.fromEntries(Object.entries(seas).map(([k, p]) => [k, { sampleAt: (x: number, y: number, z: number, o: Any) => p.sampleAt(x, y, z, o), surfaceAt: (x: number, z: number) => p.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o: number) => p.setSampleTime(o) } as SurfWater]));
+  /** Today's water whose upward flow goes over to the surface's own rise as `ride.share` grows. */
+  const rising = (ride: Ride): SurfWater => { const other = createWaterSample(); return { sampleAt: (x: number, y: number, z: number, o: Any) => { const out = today.sampleAt(x, y, z, o); if (ride.share > 0) { const k = seas.kin.sampleAt(x, y, z, other); if (!out.outsideDomain && !k.outsideDomain) out.flowY += ride.share * (k.flowY - out.flowY); } return out; }, surfaceAt: (x: number, z: number) => today.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o: number) => { today.setSampleTime(o); seas.kin.setSampleTime(o); } } as SurfWater; };
   const water = waters.today, focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180, sample = createWaterSample(), later = config.cueLater === 'on', p0 = new Vector3();
   const floor = createWaterSample();
   emit({ kind: 'sea', swell, seed, periods, hs: config.significantHeight, tp: config.peakPeriod, line: config.canyonLine ?? null, face: config.canyonFace ?? null, start: [r(startX), r(startZ)], level: sim.solver.restLevel, rides: asked, columns: COLUMNS });
@@ -83,7 +85,7 @@ function run(): void {
     return { z: best, y: top, footZ, footY, halfZ, most };
   };
   const rowOf = (ride: Ride): number[] => {
-    const s = ride.session as Any, { board, rider } = s, w = waters[ride.water], sea = seas[ride.water] as Any, c = board.centerOfMass, q = board.orientation, v = board.velocity, b = rider.position, u = rider.velocity, M = board.mass + rider.mass;
+    const s = ride.session as Any, { board, rider } = s, w = ride.feel, sea = seas[ride.water] as Any, c = board.centerOfMass, q = board.orientation, v = board.velocity, b = rider.position, u = rider.velocity, M = board.mass + rider.mass;
     // The surface's own rise at the place where the board was a step ago, m/s.
     const rate = ride.at ? (w.surfaceAt(ride.at.x, ride.at.z) - ride.at.y) / STEP : Number.NaN; ride.at = { x: c.x, z: c.z, y: w.surfaceAt(c.x, c.z) };
     const o = w.sampleAt(board.position.x, board.position.y, board.position.z, sample), wall = o.flowAccelX !== undefined ? sea.steepTouch.share : 0;
@@ -100,7 +102,7 @@ function run(): void {
   };
   const profile = (w: SurfWater, x: number, z: number): number[] => { const out: number[] = []; for (let k = -25; k <= 30; k += 0.5) out.push(r(w.surfaceAt(x, z + k), 3)!); return out; };
   const go = (ride: Ride, t: number, pop: boolean): void => {
-    const { session, hand } = ride, w = waters[ride.water], standing = session.phase === 'standing', since = ride.stand === undefined ? -1 : t - ride.stand; let trim = 0;
+    const { session, hand } = ride, w = ride.feel, standing = session.phase === 'standing', since = ride.stand === undefined ? -1 : t - ride.stand; let trim = 0; ride.share = ride.to > 0 ? Math.max(0, Math.min(1, (since - ride.from) / Math.max(STEP, ride.to - ride.from))) : 0;
     if (standing) {
       const q = session.board.orientation, round = Math.atan2(-(1 - 2 * (q.x * q.x + q.y * q.y)), way * 2 * (q.x * q.z + q.w * q.y)) * DEG, lie = [{ lie: [q.x, q.y, q.z, q.w] }] as unknown as Row[], last = ride.looks[ride.looks.length - 1], above = noseRound(lie, way)[0], f = (ride.gauge as Any).frame;
       ride.seen = noseNext(ride.seen, (lie[0] as Any).lie, way); ride.looks.push({ since, seen: ride.seen ?? last?.seen ?? 0, round: last ? last.round + wrap(above - last.round) : above, face: f.valid ? f.faceFraction : null });
@@ -132,7 +134,7 @@ function run(): void {
       const cued = !!(session.rider as Any).popUpCue || inTakeOffWindow(f), cue = playerCue(cued, cued && later ? speedThroughWater(board, water, sample) : 0, later); if (w.behind && toCrest <= 2) w.sprinting = true;
       if (w.behind && cue) {
         const shared = [today, sim, sim.solver, config, board.shape, water] as object[];
-        w.rides = asked.map((name): Ride => { const [kind, ...rest] = name.split('@'), sea = rest.find((x) => seas[x]) ?? 'today', less = Number(rest.find((x) => x.startsWith('less'))?.slice(4) ?? 0); const ride: Ride = { name, kind, water: sea, less, hand: handOf(kind), session: forkOf(session, shared), gauge: forkOf(w.gauge, shared), stick: new Thumb(0.1), l2: new Thumb(0.1), r2: new Thumb(0.1), trimmed: false, seen: null, looks: [], rows: [], after: 0, done: false }; go(ride, t, true); return ride; });
+        w.rides = asked.map((name): Ride => { const [kind, ...rest] = name.split('@'), sea = rest.find((x) => seas[x]) ?? 'today', ramp = rest.find((x) => x.startsWith('rise'))?.slice(4).split('-').map(Number), less = Number(rest.find((x) => x.startsWith('less'))?.slice(4) ?? 0); const ride: Ride = { name, kind, water: sea, feel: waters[sea], from: ramp?.[0] ?? 0, to: ramp?.[1] ?? 0, share: 0, less, hand: handOf(kind), session: forkOf(session, shared), gauge: forkOf(w.gauge, shared), stick: new Thumb(0.1), l2: new Thumb(0.1), r2: new Thumb(0.1), trimmed: false, seen: null, looks: [], rows: [], after: 0, done: false }; if (ramp) ride.feel = rising(ride); go(ride, t, true); return ride; });
         continue;
       }
       session.step(STEP, water, { paddle: true, sprint: w.sprinting, popUp: false, steer: 0 });

@@ -2,6 +2,9 @@
 
   python budget.py check FILE...            how well the forces close each ride (momentum, energy)
   python budget.py top   FILE... [name=own] stand -> top speed: start, gravity, drag by part, the wave's own work, rest (J per kg and km/h)
+  python budget.py parts FILE... [name=own] the same in km/h over the ground, as steps from the crest's pace to the top speed (from=cue: from the start of getting up)
+  python budget.py wave  FILE... [name=own] the wave under each ride against theory: height, depth, slope, the crest's pace
+  python budget.py drag  FILE... [name=own] drag as a share of the force square to the water, by time after the stand, beside Savitsky's flat plate
   python budget.py rides FILE...            one line a ride: speeds, crest pace, face, drop, fall
 
 Energy per kg in the crest's frame, E = |V - C|^2 / 2 + g y, V and y of the board and rider together, C the crest line's speed square to itself.
@@ -67,11 +70,31 @@ class Ride:
         R = self.M * (u[a + 1:b + 1] - u[a:b]) / DT - F; R[:, 1] += self.M * G; return R
 
 
+DRAGS = ['pressure', 'friction', 'fins', 'rails', 'froth', 'suction', 'bed', 'buoyancy', 'addedMass', 'radiation']
+
+
+def steps(r, k, a=None):
+    """The top speed as steps, km/h over the ground: the crest's pace, what the surfer had beside it at the stand, the fall down the face without drag, the drags in their share, all else.
+    In the crest's frame speed is sqrt(2 E); over the ground it counts by the share that points the crest's way, taken at the top."""
+    a = r.k0 if a is None else a; q = r.budget(a, k); C, cn = r.crest(); u = np.stack([r['ux'], r['uy'], r['uz']], 1)[k]; ground = np.hypot(u[0], u[2]); c = cn[k]
+    e0, eg, e1 = q['start'], q['start'] + q['gravity'], q['end']; v = lambda e: np.sqrt(2 * max(e, 0)); own = ground - c; scale = own / v(e1); drag = {d: q[d] for d in DRAGS}; total = e1 - eg
+    out = {'crest': c, 'start': scale * v(e0), 'fall': scale * (v(eg) - v(e0))}; lost = scale * (v(e1) - v(eg))
+    for d in DRAGS: out[d] = lost * drag[d] / total
+    out['else'] = lost * (total - sum(drag.values())) / total; out['top'] = ground; return {a: 3.6 * b for a, b in out.items()}, q
+
+
+def plate(V, load, wet, beam=0.464, rho=1025, nu=1.19e-6):
+    """Savitsky (1964): a flat plate of `beam` m (the board's widest) with the same wet area `wet` m2 carrying `load` N at V m/s: trim (deg), pressure drag / load, friction / load."""
+    lam = wet / beam ** 2; cv = V / np.sqrt(G * beam); cl = load / (0.5 * rho * V * V * beam ** 2); tau = (cl / (0.012 * lam ** 0.5 + 0.0055 * lam ** 2.5 / cv ** 2)) ** (1 / 1.1)
+    cf = 0.075 / (np.log10(V * lam * beam / nu) - 2) ** 2; return tau, np.tan(np.radians(tau)), cf * lam * beam ** 2 * 0.5 * rho * V * V / load
+
+
 def load(files):
     rides, seas = [], []
     for f in files:
         cols = sea = None
         for line in open(f):
+            if not line.endswith('\n'): break
             d = json.loads(line)
             if d['kind'] == 'sea': sea, cols = d, d['columns']; seas.append(d)
             elif d['kind'] == 'ride' and d['stand'] is not None: rides.append(Ride(d, cols, (sea['swell'][0] + str(sea['seed'])), f))
@@ -84,7 +107,7 @@ def top(r, until=3.0):
 
 
 def main():
-    what, files = sys.argv[1], [a for a in sys.argv[2:] if '=' not in a]; opt = dict(a.split('=') for a in sys.argv[2:] if '=' in a); rides, _ = load(files)
+    what, files = sys.argv[1], [a for a in sys.argv[2:] if '=' not in a]; opt = dict(a.split('=') for a in sys.argv[2:] if '=' in a); rides, seas = load(files)
     if what == 'check':
         for r in rides:
             if r.end - r.k0 < 5: continue
@@ -94,6 +117,41 @@ def main():
         for r in rides:
             s = np.hypot(r['ux'], r['uz']) * 3.6; fl = r.vec('flow'); w = np.sqrt((r['vx'] - fl[:, 0]) ** 2 + (r['vz'] - fl[:, 2]) ** 2 + (r['vy'] - fl[:, 1]) ** 2) * 3.6; k = top(r); _, cn = r.crest(); H = r['crestY'] - r['footY']
             print(f"{r.sea} w{r.wave} {r.name:16s} stand {s[r.k0]:4.1f} top {s[k]:4.1f} at {r.since[k]:.2f} s (water {np.nanmax(w[r.k0:k + 1]):4.1f}); crest {cn[r.k0:k + 1].mean() * 3.6:4.1f}; face {H[r.k0]:.2f} -> {H[k]:.2f} slope {r['slopeMost'][r.k0:k + 1].max():.2f}; fell down {r['cy'][r.k0] - r['cy'][k]:.2f} m; wall {np.nanmean(r['wall'][r.k0:k + 1]):.2f}; end {r.fell} {r.cause}")
+    if what == 'parts':
+        name = opt.get('name', 'own'); table = {}; keys = None
+        for r in rides:
+            k = top(r)
+            if r.name != name or k - r.k0 < 3: continue
+            x, q = steps(r, k, 0 if opt.get('from') == 'cue' else r.k0); keys = keys or list(x)
+            if not table: print('sea wave ' + ' '.join(f'{a[:8]:>8s}' for a in keys))
+            table[(r.sea, r.wave)] = [x[a] for a in keys]; print(f'{r.sea:3s} {r.wave:4d} ' + ' '.join(f'{x[a]:8.1f}' for a in keys))
+        for s in sorted({a[0] for a, _ in table}):
+            print(f'{s} middle ' + ' '.join(f'{x:8.1f}' for x in np.median(np.array([v for (a, _), v in table.items() if a[0] == s]), 0)))
+    if what == 'wave':
+        name = opt.get('name', 'own'); level = {(d['swell'][0] + str(d['seed'])): d['level'] for d in seas}
+        print('sea wave   s  height above   depth  foot  slope  crest | solitary  bore  1.25rt(gH) | cn/solitary')
+        for r in rides:
+            if r.name != name: continue
+            C, cn = r.crest()
+            for t in (0, 1, 2, 3):
+                k = r.k0 + int(t / DT)
+                if k >= r.end - 3: continue
+                H = r['crestY'][k] - r['footY'][k]; a = r['crestY'][k] - level[r.sea]; d = level[r.sea] - r['crestBed'][k]; h1 = d - (H - a); h2 = d + a
+                sol = np.sqrt(G * (d + a)); bore = np.sqrt(G * h2 * (h1 + h2) / (2 * h1)) if h1 > 0 else np.nan
+                print(f"{r.sea:3s} {r.wave:4d} {t:3d}  {H:5.2f}  {a:5.2f}  {d:5.2f} {h1:5.2f}  {r['slopeMost'][k]:5.2f}  {cn[k]:5.2f} |  {sol:5.2f}   {bore:5.2f}   {1.25 * np.sqrt(G * H):5.2f}     | {cn[k] / sol:5.2f}")
+    if what == 'drag':
+        name = opt.get('name', 'own'); bins = {}
+        for r in rides:
+            if r.name != name: continue
+            n = np.stack([r['nx'], r['ny'], r['nz']], 1); w = np.stack([r['vx'], r['vy'], r['vz']], 1) - r.vec('flow'); w -= (w * n).sum(1)[:, None] * n; V = np.linalg.norm(w, axis=1); e = w / V[:, None]
+            N = sum((r.vec(q) * n).sum(1) for q in ('buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth')); D = {q: -(r.vec(q) * e).sum(1) for q in ('pressure', 'friction', 'fins', 'froth')}
+            for a in np.arange(0, 4, 0.5):
+                s = (r.since >= a) & (r.since < a + 0.5) & (np.arange(len(V)) < r.end)
+                if s.sum() < 10: continue
+                m = N[s].mean(); bins.setdefault((r.sea[0], a), []).append([V[s].mean(), m / (r.M * G), *(D[q][s].mean() / m for q in D), r['wetArea'][s].mean(), *plate(V[s].mean(), m, r['wetArea'][s].mean())])
+        print('sea from  waves | water m/s  load | pressure friction fins froth all | wet m2 | plate: trim  pressure friction both')
+        for (sea, a), v in sorted(bins.items()):
+            x = np.median(np.array(v), 0); print(f'{sea} {a:4.1f} {len(v):4d}   |  {x[0]:5.1f}   {x[1]:5.2f} |  {x[2]:.3f}   {x[3]:.3f}  {x[4]:.3f} {x[5]:.3f} {x[2:6].sum():.3f} | {x[6]:.2f} | {x[7]:4.1f}   {x[8]:.3f}  {x[9]:.3f}  {x[8] + x[9]:.3f}')
     if what == 'top':
         name = opt.get('name', 'own'); keys = ['start', 'gravity', 'wave', 'sink', 'legs', 'body', 'other', 'frame', 'buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth', 'suction', 'bed', 'rest', 'end', 'free', 'cn']
         print('sea wave ' + ' '.join(f'{k[:8]:>8s}' for k in keys)); table = []
@@ -101,8 +159,8 @@ def main():
             if r.name != name: continue
             k = top(r)
             if k - r.k0 < 3: continue
-            q = r.budget(r.k0, k); table.append([q[x] for x in keys]); print(f'{r.sea:3s} {r.wave:4d} ' + ' '.join(f'{q[x]:8.2f}' for x in keys))
-        print('middle   ' + ' '.join(f'{x:8.2f}' for x in np.median(np.array(table), 0)))
+            q = r.budget(0 if opt.get('from') == 'cue' else r.k0, k); table.append([q[x] for x in keys]); print(f'{r.sea:3s} {r.wave:4d} ' + ' '.join(f'{q[x]:8.2f}' for x in keys))
+        if table: print('middle   ' + ' '.join(f'{x:8.2f}' for x in np.median(np.array(table), 0)))
 
 
 if __name__ == '__main__': main()
