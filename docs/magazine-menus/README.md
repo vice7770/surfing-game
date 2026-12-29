@@ -58,7 +58,7 @@ node scripts/browser/record-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`menuBundle.test.ts` belongs to every change of the menus: it weighs the page's first script, which has to be there soon on a slow line (90,000 bytes packed, 87,963 on 29 December 2026). What the first page doesn't need comes later by `import()`, as the drawing of the keys and the credits do (`extras.ts`).
+`menuBundle.test.ts` belongs to every change of the menus: it weighs the page's first script, which has to be there soon on a slow line (90,000 bytes packed, 88,300 on 29 December 2026). What the first page doesn't need comes later by `import()`, as the drawing of the keys and the credits do (`extras.ts`).
 
 `magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; the note about the big-wave light, which comes and goes without moving anything; exactly one yellow mark at every step; every part by the arrows alone; on Settings, Controls every key and button of the list in the drawing or named beside it, for three kinds of pad, as they come and with changed keys, nothing touching and nothing under 14 px (`keys`); from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
