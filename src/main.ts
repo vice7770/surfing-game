@@ -570,6 +570,7 @@ export class SurfGame implements GameHost {
     // The groove, the drops and the white line round the board, the same way ("Water round the board").
     setBoardGrooveWanted(resolved.boardWater);
     setBoardDropsWanted(resolved.boardWater);
+    if (this.physicalMode.paddle) this.physicalMode.paddle.wanted = resolved.boardWater;
     // The Canyon's foam as single pieces ("New foam"), for the next sea; nothing without `?foamEngine=on`.
     setFoamEngineWanted(resolved.newFoam);
     // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.

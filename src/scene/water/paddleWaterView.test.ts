@@ -102,6 +102,9 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     water.setBoardGroove(empty(), paddle);
     expect(paddle.drawn).toBe(true);
     const own = compiled(water.mesh.material);
+    paddle.wanted = false;
+    water.setBoardGroove(empty(), paddle);
+    expect(paddle.drawn).toBe(false);
     expect(own.key).toBe(`${today.key}-paddle`);
     expect(own.vertex).toContain('paddleShare > 0.0 && onPatch > 1.5');
     expect(own.vertex.indexOf('waterCubicSample += water.xyz;')).toBeLessThan(own.vertex.indexOf('float waterHeight = waterCubicSample.x;'));

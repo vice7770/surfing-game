@@ -212,6 +212,26 @@ at Medium the slot of `waterChopMoments` is paid for but reads nothing (`waterCh
 No footage was measured for this: heights rest on theory cut down to a believable drag, and lives of bubbles are guesses. One clip of a paddler from
 behind on glassy water would settle the first hump's height and the patches' life. No decision of the owner is needed to build.
 
+## As built (29 December 2026)
+
+Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddleWater.ts` (the law), `src/scene/water/paddleWaterGlsl.ts`
+(what is drawn), `paddleWaterView.ts` (when, and the fades), `paddleDrops.ts` (the hands' drops). Where this differs from the pages above:
+
+| The design | Built | Why |
+|---|---|---|
+| Patches turned about the drawn board's place | about its **centre of mass** | the page's pose names that point; the patches lay 4 to 6 cm off |
+| Hands from the ride's points | from the drawn model's hand bones, after the body is posed | the two differ by a hand's length |
+| Sea height at three places | at every patch, on the surface the picture draws | 48 more readings cost 0.03 ms |
+| 340 N at most, then x 3 in a sprint | 340 N at most for the whole force | the first stroke of a sprint threw up 8 cm |
+| The groove starts at 3.5 to 4 m/s | its slices exist from 0.5 m/s and hold no depth until the board planes | so "groove on" asks for depth, not for slices |
+| Patch at every 2nd line | at every **4th, today's**; its lines stand still in the water and it moves on by whole cells | small triangles shade their edges twice: 7 to 9 % of a picture on the graphics card. Moving lines would make the white pulse |
+| Window's middle 1.2 m behind the board, drawn 4.5 m back | 1.9 m and 5.5 m | the player's camera is 11 m off: a longer trail is what it can show |
+| Stirred water lasts 2.5 s | 3.8 s | about what the froth of a whitecap does on salt water (from memory of Monahan's whitecap papers, G) |
+| White from two octaves of noise, a grain of 7 and 3 cm | the breaking wave's own froth, with a pale cloud of bubbles under it | the noise read as a net |
+| Tail smooth, no white | in a sprint (from 1.7 m/s) also white at the tail's two edges | a wave that short and steep breaks a little |
+| Hands' drops "there today" | 16 of the board's own drops for each hand that goes in | the ride's spray makes 4 to 7 points a pull |
+| The pool left out | in, on the Peeling tube | its patch has a point every 12.5 cm round the surfer and the exact height: no new triangle |
+
 ## Papers
 
 Opened: D. Pease, "Wave drag in human swimming", ISBS 2012 (ojs.ub.uni-konstanz.de/cpa/article/view/5167; it reports the measurements of Vennell, Pease

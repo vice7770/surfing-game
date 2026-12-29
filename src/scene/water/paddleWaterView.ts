@@ -44,6 +44,8 @@ const toward = (value: number, target: number, most: number) => value + Math.sig
  */
 export class PaddleWaterView {
   readonly water: PaddleWater;
+  /** The player's row "Water round the board". */
+  wanted = true;
   /** Set by the water that draws it: whether it does (Classic water does not). */
   drawn = false;
   private awake = false;
