@@ -1,6 +1,5 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector2, Vector4, type MeshPhysicalMaterial } from 'three';
 import { PADDLE } from '../../wave/paddleWater';
-import { FOAM_TILE } from '../foamPattern';
 import { boardGroove, type GrooveShader } from './boardGrooveGlsl';
 
 /**
@@ -20,8 +19,8 @@ export const PADDLE_LOOK = {
   trails: 1.3,
   /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
   smooth: { from: 0.12, over: 0.25, wiped: 0.8 },
-  /** And white where there is more of it: `gain` of it less `from` and less the noise of its bubbles (two sizes, m), over `edge`; at most this much. */
-  white: { gain: 1.05, from: 0.22, edge: 0.12, most: 0.75, grain: 0.07, fine: 0.03 },
+  /** And white where there is more of it: `gain` of it less `from` and less the froth's own noise, over `edge`; at most this much. The froth's picture is `froth` m wide; `milk`: the cloud below and its colour. */
+  white: { gain: 1.05, from: 0.22, edge: 0.25, most: 0.85, froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
 } as const;
 
 const { size, cell } = PADDLE;
@@ -94,14 +93,22 @@ const smooth = /* glsl */ `
 waterSlope = mix( waterSlope, grooveCut, ${n(PADDLE_LOOK.smooth.wiped)} * clamp( ( vPaddle.z - ${n(PADDLE_LOOK.smooth.from)} ) / ${n(PADDLE_LOOK.smooth.over)}, 0.0, 1.0 ) );
 `;
 
-/** And the white, laid over the foam's own cover. The noise goes along with the water, as the patches do. */
+/**
+ * And the bubbles: a milky cloud under the surface, and the white on it, of the same froth as the breaking wave's
+ * (`canyonFoamPhase`). Both go along with the water, as the patches do.
+ */
 const white = /* glsl */ `
-if ( vPaddle.z > ${n(PADDLE_LOOK.white.from / PADDLE_LOOK.white.gain)} ) {
-  vec2 on = vWaterWorld.xz - paddleOrigin;
-  float speck = 0.6 * texture( waterFoamTile, on / ${n(PADDLE_LOOK.white.grain * FOAM_TILE)} ).r + 0.4 * texture( waterFoamTile, on.yx / ${n(PADDLE_LOOK.white.fine * FOAM_TILE)} + 0.37 ).r;
-  float bubbles = ${n(PADDLE_LOOK.white.most)} * clamp( ( ${n(PADDLE_LOOK.white.gain)} * vPaddle.z - ${n(PADDLE_LOOK.white.from)} - speck ) / ${n(PADDLE_LOOK.white.edge)}, 0.0, 1.0 );
-  waterCover = max( waterCover, bubbles );
-  laceYoung = max( laceYoung, bubbles );
+{
+  vec2 on = ( vWaterWorld.xz - paddleOrigin ) / ${n(PADDLE_LOOK.white.froth)}, onX = dFdx( on ), onY = dFdy( on );
+  if ( vPaddle.z > ${n(PADDLE_LOOK.white.from / PADDLE_LOOK.white.gain)} ) {
+    vec2 froth = canyonFoamPhase( on, onX, onY );
+    // Twice, small and large: crumbs that lie together in clumps, not an even scatter.
+    float speck = clamp( 0.5 + 1.6 * ( 0.3 * froth.x + 0.5 * froth.y + 0.4 * canyonFoamPhase( 0.37 * on + 0.3, 0.37 * onX, 0.37 * onY ).x - 0.7 ), 0.0, 1.0 );
+    float bubbles = ${n(PADDLE_LOOK.white.most)} * smoothstep( 0.0, ${n(PADDLE_LOOK.white.edge)}, ${n(PADDLE_LOOK.white.gain)} * vPaddle.z - ${n(PADDLE_LOOK.white.from)} - speck );
+    waterUnder = mix( waterUnder, waterFoamWhite * vec3( ${PADDLE_LOOK.white.tint.map(n).join(', ')} ), ${n(PADDLE_LOOK.white.milk)} * smoothstep( ${n(PADDLE_LOOK.white.from)}, 1.0, vPaddle.z ) * ( 0.6 + 0.8 * froth.x ) );
+    waterCover = max( waterCover, bubbles );
+    laceYoung = max( laceYoung, bubbles );
+  }
 }
 `;
 
@@ -121,7 +128,7 @@ export function withPaddleWater(shader: GrooveShader): void {
   f = beside(f, 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;', smooth, true);
   // Without the foam's lace (`?foamLook=…`) the patches stay smooth and have no white.
   const cover = 'float laceFresh = foamLaceFresh, laceYoung = laceFresh;';
-  if (f.includes(cover)) f = beside(f, cover, white);
+  if (f.includes(cover) && f.includes('vec2 canyonFoamPhase(')) f = beside(f, cover, white);
   shader.fragmentShader = beside(f, 'void main() {', 'varying vec3 vPaddle;\nuniform vec2 paddleOrigin;', true);
 }
 
