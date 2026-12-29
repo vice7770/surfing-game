@@ -33,9 +33,9 @@ After the wave films, on 29 December 2026:
 | Name | The ride | Length | Big-wave light |
 | --- | --- | --- | --- |
 | `canyon-midday` | Canyon, Big, sea 2, the surfer placed at 121 s | 12 s | on |
-| `canyon-dawn` | Canyon, Big, sea 2, placed at 134 s | 10 s | off |
-| `canyon-sunset` | the ride and the camera of `canyon-midday` | 12 s | off |
-| `pool-dawn`, `pool-midday`, `pool-sunset` | the Peeling tube, one ride for all three | 9 s | on at midday only |
+| `canyon-dawn` | Canyon, Big, sea 2, placed at 134 s | 10 s | on |
+| `canyon-sunset` | the ride and the camera of `canyon-midday` | 12 s | on |
+| `pool-dawn`, `pool-midday`, `pool-sunset` | the Peeling tube, one ride for all three | 9 s | on |
 
 Six surfers' looks, women and men. Everything at half speed, on Ultra, from the game's own rides: nobody is placed or moved by hand, only the camera is planned.
 
@@ -49,7 +49,9 @@ Six surfers' looks, women and men. Everything at half speed, on Ultra, from the 
 4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws it (about three minutes on an M4 Pro) and writes the film, its still, a sheet and three full pictures.
 5. Look at the film three times. It ends while both feet are on the board. Then copy `<name>.mp4` and `<name>.webp` into `public/films` and build.
 
-On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water. When dawn and sunset get their own big-wave light in the ride, the four films of those hours have to be made again.
+On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water.
+
+**The evening of 29 December:** the big-wave light got a dawn and a sunset of its own (`moodHours=on`), and the thin lip beside the white water is drawn only where the wave is steep (`lipThrow=steep`). Five films were made again with both, with the same rides and cameras; `pool-midday` shows neither, so it stayed. When the game's look changes again, make the films again that show it: the ride files and jobs are not in git, so the table above and the job in step 3 are the recipe.
 
 ## The six wave films of 28 December
 
@@ -64,7 +66,7 @@ On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and 
 
 The sea has the number 7232 in all six. The graphics level is Ultra, with every switch of the owner's game; the tool prints them when it starts.
 
-**About the big-wave light:** it is a row in Settings, Graphics, and it is on for every player. With it, each hour at the Canyon looks like midday. So the films of dawn and sunset show what a player gets with that row off.
+**About the big-wave light:** it is a row in Settings, Graphics, and it is on for every player. On 28 December it made each hour at the Canyon look like midday, so the wave films of dawn and sunset showed what a player got with that row off. Since the evening of 29 December each hour has its own light with the row on; the tool `menu-films.mjs` still turns it off at dawn and sunset, so change that (`bigWaveLight`) before you make wave films again.
 
 ## The steps
 
@@ -217,7 +219,7 @@ What one sees of a film changes from page to page, because its frame does:
 
 ## Wishes for after the six
 
-1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light off, and like the films they then show what a player gets only with that row off. The page needs a small change for them.
+1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light on, as every player has it. The page needs a small change for them.
 2. **A better strip:** each picture another move, so that one sees a turn: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six.
 3. **The move of each lesson in pictures.** Surf School has ten lessons, each with a small drawing. Three or four pictures of a real ride that show the move, from left to right, would say more (Codex, 28 December 2026). The same rules: the game's own light, the surfer as large in all of them, 600 by 400, at most 40 KB each. The page needs a small change for them.
 4. **Films with a surfer:** done on 29 December 2026, [the surfing films](#the-surfing-films). Left from this wish: a ride through the tube, covered.
