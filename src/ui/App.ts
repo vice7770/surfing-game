@@ -612,7 +612,8 @@ export class App {
         setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
       },
       changed: () => {
-        if (!this.video?.running && this.host) this.host.onPicture = undefined;
+        if (this.video?.running) this.hushVideo();
+        else if (this.host) this.host.onPicture = undefined;
         this.recordKey?.update();
       },
       tell: (ending) => this.tellVideo(ending),
@@ -648,9 +649,15 @@ export class App {
     this.recordKey?.update();
   }
 
+  /** The line about the last video goes when the next one begins. */
+  private hushVideo(): void {
+    this.videoNote?.remove();
+    this.videoNote = undefined;
+  }
+
   /** One line over whatever is there now, and it goes by itself. */
   private tellVideo(ending: Ending): void {
-    this.videoNote?.remove();
+    this.hushVideo();
     const note = this.videoNote = el('p', { class: 'video-note', attrs: { role: 'status' }, text: t(`video.${ending}`) });
     this.ui.append(note);
     setTimeout(() => {

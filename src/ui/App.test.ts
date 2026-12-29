@@ -1306,6 +1306,18 @@ describe('the menu and loading card', () => {
     expect(app['videoNote']!.textContent).toBe(t('video.failed'));
   });
 
+  it('takes the line about the last video away when the next one begins', async () => {
+    const { app, settle } = recording();
+    app.settings.update('gameplay', { recordRides: true });
+    await settle();
+    app.toggleVideo();
+    app.toggleVideo();
+    await settle();
+    expect(app['videoNote']!.textContent).toBe(t('video.saved'));
+    app.toggleVideo();
+    expect(app['videoNote']).toBeUndefined();
+  });
+
   it.each(['the ride is left', 'the switch goes off', 'the graphics are lost'] as const)('saves the video when %s', async (why) => {
     const { app, canvas, did, saved, settle } = recording();
     app.settings.update('gameplay', { recordRides: true });

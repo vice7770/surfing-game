@@ -362,6 +362,8 @@
 @container playing (max-width: 720px) {
   .hud-top, .online-feed { top: var(--below-player); }
   .ui .ride-hud .hud-top .hud-prompt { max-width: 88vw; translate: none; }
+  /* The prompt has this place here, and a lesson's word the next. */
+  .ui .video-note { top: calc(var(--below-player) + 5em); }
 }
 
 /* The one red of the game: the ride is being recorded. */
