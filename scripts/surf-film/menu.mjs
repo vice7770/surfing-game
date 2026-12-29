@@ -1,7 +1,7 @@
 // Films one scouted ride (scout.ts) as a film for the menus. The game is rebuilt in the dev server by the page (surfMovie.ts);
 // this draws each step of the ride as a picture, writes the film with the last second blended into the first, its still and a sheet.
 //   node scripts/surf-film/menu.mjs <ride.json> <job.json> <out folder>
-// job: {name, time, bigWaveLight, lead (s before the stand), skip, seconds (10-12), scale, camera: {…CameraWish}, surfer: {body, outfit, color, board}, address (a file)}
+// job: {name, time, bigWaveLight, lead (s before the stand), start (s), seconds (10-12), scale, camera: {…CameraWish}, surfer: {body, outfit, color, board}, address (a file)}
 // Needs the camera bundle at dist/scripts/camera.mjs: rolldown scripts/surf-film/camera.ts -o dist/scripts/camera.mjs --format esm --platform node
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -49,11 +49,12 @@ try {
   await page.send('Page.navigate', { url: `${origin}/package.json` }); await sleep(800);
   const pictures = readdirSync(dir).filter((f) => f.startsWith(`${name}.channel.`)).sort();
   if (pictures.length < count) throw new Error(`${pictures.length} of ${count} pictures`);
+  const start = Math.round((job.start ?? 0) * 30); // the file begins here, s into the ride's film: its first picture is the still
   const read = (i) => readFileSync(join(dir, pictures[i])).toString('base64');
   let bits = 0.97 * 4.5e6 * 8 / seconds, loop;
-  for (;;) { loop = await writeLoop(page, read, { n: seconds * 30, fade, fps: 30, rate: bits, w: W, h: H }); if (loop.length <= 4.5e6) break; bits *= 0.97 * 4.5e6 / loop.length; }
+  for (;;) { loop = await writeLoop(page, read, { n: seconds * 30, fade, fps: 30, rate: bits, w: W, h: H, start }); if (loop.length <= 4.5e6) break; bits *= 0.97 * 4.5e6 / loop.length; }
   writeFileSync(join(out, `${name}.mp4`), loop);
-  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('data:image/jpeg;base64,${read(fade)}')).blob()), k = new OffscreenCanvas(1600, 900), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1600, 900);
+  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('data:image/jpeg;base64,${read(fade + start)}')).blob()), k = new OffscreenCanvas(1600, 900), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1600, 900);
     let b; for (let q = 0.92; q > 0.1; q -= 0.02) { b = await k.convertToBlob({ type: 'image/webp', quality: q }); if (b.size <= 78000) break; } const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode(...u.subarray(j, j + 32768)); return btoa(s); })()`);
   writeFileSync(join(out, `${name}.webp`), Buffer.from(still, 'base64'));
   // The sheet: 12 pictures of the film.
