@@ -101,7 +101,7 @@ export interface HourSky {
 }
 export const HOUR_SKIES: Record<Exclude<TimeOfDay, 'midday'>, HourSky> = {
   dawn: {
-    sun: [5.2, 3.3, 2.1], hdrGain: 3.3, light: [1.05, 1.11, 0.84],
+    sun: [5.2, 3.3, 2.1], hdrGain: 3.3, light: [1.05, 1.06, 0.84],
     haze: [0.44, 0.37, 0.35], hazeShare: 0.55, hazeHeight: 2.5, glow: [1, 0.8, 0.6], veil: [0.7, 7], disc: [1, 0.95, 0.84], core: 1.5, below: [0.012, 0.03, 0.045],
   },
   sunset: {
