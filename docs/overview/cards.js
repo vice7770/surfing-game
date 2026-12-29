@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T21:50:08+00:00',
+  updated: '2026-12-29T21:54:40+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,13 +21,12 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
-      next: 'The first ride for the film is there: our turn at the top in today’s game, the fall included. It comes round only seen from above. Seen from the beach the nose stays up until just before the fall, and the board slows from 31 to 8 km/h. The film shows it beside the movement of video 17. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next. After the top turn comes the Snap.',
+      next: 'The first film is with you: our turn at the top in today’s game beside the movement of video 17, the fall included. The nose rises to 38 degrees, in the video to 58. From there it takes 0.7 seconds back to level, in the videos 0.2 to 0.3, and the board has only half its speed left. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next. The same film with the Snap button follows.',
       crew: [
         { does: 'rides the top turns and counts the quicker roll over', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'makes the film beside video 17', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
