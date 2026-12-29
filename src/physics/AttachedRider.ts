@@ -4999,6 +4999,12 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
+    // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
+    if (this.turnForce) {
+      this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
+      this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place;
+      this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace;
+    }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
       if (!this.freeBody) this.beyond = 0;
@@ -7196,7 +7202,7 @@ export class AttachedRider {
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // `turnForce`: a stance let go while the stick is out is one push of the legs, begun and ended gently. Off, or without the stick, the law above.
-    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND) ?? this.restRate;
+    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);

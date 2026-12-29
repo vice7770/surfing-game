@@ -537,3 +537,33 @@ Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (
 | The gains of the lean they have alone (2. without 3.) | 5 of 15; on Medium, where it was let in below 10.5 m/s too, 24 of 72 rides fell a quarter of a second sooner or more and 9 later |
 
 **The picture against the rides, tick by tick** (37,900 ticks of the stored rides, 11 to 13 m/s): as it stands at 10.5 it is 30 to 110 degrees a second squared short of the lean's rate; grown with the square of the speed it is 160 to 330 over. The rides want a growth between none (Crouch) and the power 0.8 (standing); the power 0.6 for all was worse for Crouch (6 of 14).
+
+## 16. The legs pushed long (the same piece)
+
+What the coach says in the owner's clip 57: lean early; hold until the nose points up the wave, the weight half and half; then, still leaning, push the legs long hard against the rail, the weight on the back foot; a light moment comes, in which the board rolls over. Before, a stance let go with the stick still out was one gentle push of 0.9 s, the weight half and half throughout.
+
+**What was built** (`LEGS` in `turnForce.ts`), only while the stick is out, only with the switch on. The player lets the stance go; nothing pushes by itself.
+
+1. **The push**: 0.5 s for 0.3 m of legs, its pace x³(1-x)², quick at the end. Whole up to 9 m/s through the water, none of it from 10 m/s on, where the gentle one stays.
+2. **No harder than the knees can**: from 0.65 of their strength on the push waits for the load, at 0.85 it stands still. Without that the knees were used up to 1.00.
+3. **It ends** as a stance is pressed again, and as the stick goes over to the other side: what is left of the way is no push of the new turn, the legs come up by their own law.
+4. **The weight goes back**: 0.13 m along the board in the push, home again once the legs are long or the stick is back. A spring without a swing. The right stick stays the player's and adds to it.
+
+**On the seas** (`tools/legs.py`): Compress let go 0.6 or 0.9 s after the stick, Crouch 0.7 s, against the stance held, same wave and moment; three quarters and full stick; the stick out until 35 degrees round.
+
+| m/s at the letting go | push | pushes | weight on the front foot, % (first half, second) | the same, held | load, most | least | held, most | light for 0.15 s | knees, 90th and most | lean gained at two thirds of the way, deg | further round than held after 0.5, 1, 1.5, 2 s | km/h over held after 0.5, 1, 2 s | fell within 2 s (held) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 to 7 | before | 13 | 54 (51, 58) | 53 | 1.46 | 0.77 | 1.24 | 1 | 0.79, 0.80 | 3 | 3 1 9 21 | -0.2 1.7 -1.1 | 4 (2) |
+| 5 to 7 | now | 13 | 43 (44, 39) | 53 | 1.58 | 0.64 | 1.19 | 2 | 0.77, 0.80 | 4 | 5 4 7 16 | -2.8 0.4 -1.4 | 3 (2) |
+| 7 to 9 | before | 34 | 59 (55, 64) | 56 | 1.81 | 0.81 | 1.57 | 2 | 0.97, 1.00 | 0 | 4 -1 9 13 | 0.3 0.7 1.2 | 12 (5) |
+| 7 to 9 | now | 34 | 54 (47, 64) | 57 | 1.73 | 0.76 | 1.54 | 3 | 0.87, 0.94 | -9 | 8 2 16 28 | -1.3 -0.2 -0.9 | 15 (5) |
+| 9 to 10 | before | 33 | 59 (57, 62) | 56 | 1.83 | 0.97 | 1.52 | 0 | 0.91, 0.97 | 9 | 3 -2 -0 8 | 0.7 0.3 1.4 | 5 (1) |
+| 9 to 10 | now | 33 | 54 (51, 61) | 56 | 1.75 | 0.86 | 1.52 | 0 | 0.84, 0.89 | 11 | 5 -1 2 9 | 0.5 -0.1 1.1 | 4 (1) |
+
+- **The weight**: 43 % on the front foot in the push at 5 to 7 m/s, where it was 54 before; 45 % on level water (59 before).
+- **Further round than with the stance held**: 5 to 8 degrees after half a second, about 16 to 28 after two.
+- **It gives no speed.** The board loses 1 to 3 km/h more than with the stance held in the first half second, and is level with it later. The work of the legs goes into the turn.
+- **The light moment is rare**: under 0.7 body weights for 0.15 s in 5 of the 80 pushes above (in 8 of all 98 ridden below 10 m/s). It comes on boards under 7 m/s leaning less than 20 degrees, high on the face (4 of 8 pushes there). A hard turn presses with 1.4 to 1.5 body weights, and the end of the push takes 0.6 to 0.8 off that. A quicker end was no better. On level water, with less turn to carry: 0.15, 0.12, 0 and 0.10 s at 6, 7, 8 and 9 m/s.
+- **The falls** come 1.5 to 2 s after the letting go, in the ride standing tall afterwards, with the push before as with the push now; the stance held is safer (at 7 to 9 m/s 5 of 34 fell within 2 s, let go 15, with the push before 12).
+- **Least load with the stick kept out** (middle, and the lightest quarter of the pushes; before / now): 0.77, 0.71 / 0.64, 0.61 at 6 to 7 m/s; 0.63, 0.54 / 0.50, 0.47 at 7 to 8 (6 pushes); 0.82, 0.73 / 0.78, 0.70 at 8 to 9.
+- **Above 10 m/s the push is the one before, and it is no safe hand there**: of 42 stances let go 0.6 to 0.9 s after the stick on Big 1, 20 threw the surfer within 2 s (held 3), most of them 0.6 to 0.8 s later: the feet stand at the edge of the sole, the load goes as the legs stop, and the board rolls flat under a body that leans 35 degrees.

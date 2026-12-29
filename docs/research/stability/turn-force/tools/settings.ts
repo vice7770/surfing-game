@@ -12,5 +12,7 @@ export function settle(session: Any, set: Any): Told {
   if (set.soft !== undefined && rider.turnForce) rider.turnForce.soft = set.soft;
   // The speed the turn is worked out at, at most, m/s (`TurnForce.aimTop`); 99: at the board's own, as before.
   if (set.aimTop !== undefined && rider.turnForce) rider.turnForce.aimTop = set.aimTop;
+  // The push of the legs (`TurnForce.legs`): false for the gentle one alone, or some of its numbers.
+  if (set.legs !== undefined && rider.turnForce) rider.turnForce.legs = set.legs ? { ...rider.turnForce.legs, ...set.legs } : undefined;
   return told;
 }
