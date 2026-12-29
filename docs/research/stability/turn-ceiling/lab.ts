@@ -19,6 +19,8 @@ export type Any = any;
 export const DEG = 180 / Math.PI;
 export const G = 9.81;
 export const STEP = 1 / 60;
+/** How firmly the feet keep the board at its rail in the push's bench, N·m/rad and N·m·s/rad: well inside a pair of ankles' own (800 and 80). */
+const BOARD_STIFF = Number(process.env.BOARD_STIFF ?? 600), BOARD_DAMP = Number(process.env.BOARD_DAMP ?? 40);
 
 /** The surfer's switches of an address, as the benches build them: every key of the config that a session knows. */
 export function riderOptions(addressFile: string, extra = ''): Record<string, unknown> {
@@ -55,6 +57,12 @@ export interface Hold {
   /** Damping of the board's roll, pitch and of its yaw's changes, N·m·s: all nothing in a steady turn. */
   calm: number;
   yaw: number;
+  /** The leg's length asked, m, reached at the rate that keeps on it (undefined: the game's own legs). */
+  leg?: { at: number; rate: number };
+  /** The feet's press asked, m inside, in place of the lean: the ankles give this and nothing else, and the lean goes where it goes. */
+  press?: number;
+  /** With `press`: the ankles use it to keep the board at this rail, rad, by its angle and its rate, within `most` m to either side. Nothing comes from outside. */
+  board?: { rail: number; most: number };
   /** The ankles' torque the lean needed, N·m (+ pushes the body back to the right, the board further onto its left rail). */
   torque: number;
   /** Which of the game's own tests would have ended the ride, and when. */
@@ -74,9 +82,34 @@ export function holdLean(session: RideSession, hold: Hold): void {
   };
   rider.coupleStanding = function (this: Any, system: Float64Array, rhs: Float64Array, h: number): void {
     if (hold.on) { this.swingTorque = 0; this.swing.angle = 0; this.swing.rate = 0; }
+    if (hold.on && hold.press !== undefined) {
+      up3.set(0, 1, 0).applyQuaternion(session.board.orientation);
+      const normal = Math.max(0, (this.contact.force as Vector3).dot(up3));
+      let press = hold.press;
+      if (hold.board) {
+        f3.set(1, 0, 0).applyQuaternion(this.heading);
+        const off = hold.board.rail - Math.atan2(up3.dot(f3), up3.y);
+        press += (BOARD_STIFF * off - BOARD_DAMP * (this.boardSpin as Vector3).dot(this.rollAxis)) / Math.max(200, normal);
+        press = Math.max(-hold.board.most, Math.min(hold.board.most, press));
+      }
+      this.ankleTorque = press * normal;
+    }
+    const legs = [this.legStiffness, this.legDamping, this.leg.force] as [number, number, number];
+    if (hold.leg) {
+      // A much stiffer leg on the length asked (the game's is 20 kN/m), with whatever push that takes (read as `load`, `knees`, `power`).
+      this.legStiffness = 400_000;
+      this.legDamping = 2 * Math.sqrt(400_000 * this.mass);
+      this.leg.force = this.legLoad + this.legStiffness * (hold.leg.at - this.legLength) + this.legDamping * (hold.leg.rate - this.leg.rate);
+    }
     own.couple.call(this, system, rhs, h);
+    [this.legStiffness, this.legDamping, this.leg.force] = legs;
     if (!hold.on) return;
     hold.time += h;
+    if (hold.press !== undefined) {
+      // No spring and no damping of the ankle: the torque is the press's.
+      system[BANK * N + BANK] -= (h * (800 * h + 80)) / (this.legLength * this.legLength);
+      return;
+    }
     const row = BANK * N;
     // Kept for `torque`: the row as the game has it, with no ankle in it.
     const across = this.across as Vector3;
