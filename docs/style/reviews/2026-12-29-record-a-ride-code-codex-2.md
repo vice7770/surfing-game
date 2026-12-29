@@ -1,3 +1,9 @@
+# Codex's second and third look at the ride recording's code, 2026-12-29
+
+By gpt-6.3-astra, word for word: first on df81a61a8, then on 8d7ca2a87. Advice, not a decision. What was done about each point stands in `2026-12-29-record-a-ride-keeper.md`.
+
+## On df81a61a8
+
 **No — hold `df81a61a8` until a recording that fails during finalization can no longer be reported as successfully saved.**
 
 ## 1. First review revisited
@@ -31,3 +37,17 @@
 ## 3. Recording switched off
 
 Yes. `Controls.ts:389,458–461` adds a setting lookup and action deletion per poll. Record still participates in binding scans. The hidden UI, capability probe and optional picture callback remain. No encoder, graphics capture resources or recording audio tap are created. No browser measurements were run.
+
+## On 8d7ca2a87
+
+Yes, `8d7ca2a87` may go to `main`.
+
+**The hold is gone.** Both injections against the real `startFilm()` passed. An encoder error during the wait before `recorder.stop()` and writes that never resolve each report failure exactly once. The surviving footage is retained, and `RideVideo` announces “ended early.”
+
+**No regression found.** A normal film finishes cleanly. Concurrent ends share one promise. The ten-minute limit still reports `full`. Leaving in the first second retains the existing startup wait and saves available footage. Without a single picture, it reports failure.
+
+**The smaller fixes are good.** Buffers and graphics bindings are restored after throws, timer errors reach the failure handler, and a throwing track stop no longer prevents reader or sound cleanup.
+
+**One non-blocking follow-up.** If `recorder.stop()` itself throws synchronously, `asked` is already true, so the catch suppresses the failure notification (`rideFilm.ts`, lines 222–230). A partial file could still be called saved. This is a separate, unlikely exception path.
+
+All 45 capture tests passed through the prescribed wrapper. No browser used. No files changed.

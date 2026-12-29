@@ -47,3 +47,5 @@ It holds the join for one thing and calls the findings 2, 3, 4, 6, 12, 13 and V 
 | Two films within one second ask for the same name | **Not taken.** The browser adds a number itself. |
 | The word about the film before comes while the next one runs | **Not taken.** It is true, and short. |
 | The clock over a pause | **Not changed**, as above. |
+
+The third look, on 8d7ca2a87, says that the hold is gone. It leaves one small thing for later, **noted and not done**: should `recorder.stop()` itself throw, the film counts as asked to stop already, and nobody hears that it broke (`src/capture/rideFilm.ts`, `end`).
