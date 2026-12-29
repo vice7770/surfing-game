@@ -49,7 +49,7 @@ A test for every screen: *would you leave it on while you make coffee?*
 
 17. Films show real surfing: whole rides, no labels, no test clutter (**decided**). They are loops without a visible cut and load after the menu. **Films and pictures of the game are shown in the game's own light, colour and shape.** They are only cut to size; nothing else without the owner's word ([what was changed before](decisions.md)).
 18. **The film never stops.** One film runs on while the page changes; only its frame moves. The horizon is at 58 % of the height in every film.
-19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back.
+19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back. Behind "Your surfer" only a third of the film is seen, so that nobody else stands there: the right one of an hour's first film, the left one of its second. No film may have its surfer in that third ([a look at every film](tools/film-crops.swift) before it goes in).
 20. The light may follow the time of day: dawn, midday, sunset. *Today the Canyon wears its big-wave light at every hour, so dawn and sunset look like midday there. This rule needs the owner's yes to change that.*
 
 **Music** (six songs are in the menus since 28 December 2026, **decided**: "download them yes"; all about them in [music.md](music.md))

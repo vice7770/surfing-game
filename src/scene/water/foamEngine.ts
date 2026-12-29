@@ -34,6 +34,14 @@ export function foamStartSwitch(search?: string): FoamStart | undefined {
   return FOAM_STARTS.find((start) => start === said);
 }
 
+/**
+ * `?foamWake=lies`: the white behind a front stays on the water where its crest left it, and opens there by its own clock (`foamLies.ts`).
+ * Without it, it is laid straight back from the crest anew for each picture. Off by default.
+ */
+export function foamWakeSwitch(search?: string): 'lies' | undefined {
+  return devParam('foamWake', search)?.trim().toLowerCase() === 'lies' ? 'lies' : undefined;
+}
+
 /** What the player's row "New foam" says, on Rich water. */
 let wanted = true;
 
@@ -53,9 +61,9 @@ export function foamEngineTurnedOff(search?: string): boolean {
   return !wanted && foamEngineSwitch(search);
 }
 
-/** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`): absent when off, or when the row says off. */
-export function foamEngineConfig(search?: string): { foamEngine?: 'on'; foamStart?: FoamStart } {
+/** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`, `foamWake`): absent when off, or when the row says off. */
+export function foamEngineConfig(search?: string): { foamEngine?: 'on'; foamStart?: FoamStart; foamWake?: 'lies' } {
   if (!wanted || !foamEngineSwitch(search)) return {};
-  const foamStart = foamStartSwitch(search);
-  return { foamEngine: 'on', ...(foamStart ? { foamStart } : {}) };
+  const foamStart = foamStartSwitch(search), foamWake = foamWakeSwitch(search);
+  return { foamEngine: 'on', ...(foamStart ? { foamStart } : {}), ...(foamWake ? { foamWake } : {}) };
 }

@@ -1,4 +1,4 @@
-import { shownInputs, type PadKind } from '../../game/Bindings';
+import { shownInputs } from '../../game/Bindings';
 import type { SettingsTab } from '../../game/Settings';
 import { el } from '../dom';
 import { inputMark, inputPart } from '../inputMarks';
@@ -41,32 +41,39 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
   const status = el('p', { class: 'bl-error', attrs: { role: 'status' } }), rows = el('div'), body = el('div', { class: 'bl-body' }, rows);
   const works = settingsWorks(options, status, () => draw());
 
-  let padKind: PadKind | undefined;
   let picture: ControlsPicture | undefined, missing = false, over = false;
-  const drawPicture = () => extras()?.controlsPicture(works.padsAt, (kind) => {
-    if (works.capturing) return false;
-    padKind = kind;
-    draw();
+  /** What the player has marked or points at in the list stays where it is, however high the drawing above it becomes. A row drawn anew is found by its name. */
+  const steady = (change: () => void) => {
+    const held = rows.contains(document.activeElement) ? document.activeElement as HTMLElement : rows.querySelector<HTMLElement>(':hover');
+    if (!held || picture?.root.contains(held)) return change();
+    const { top } = held.getBoundingClientRect(), key = held.dataset.focusKey;
+    change();
+    const now = held.isConnected ? held : key && rows.querySelector(`[data-focus-key="${CSS.escape(key)}"]`);
+    if (now) body.scrollTop += now.getBoundingClientRect().top - top;
+  };
+  const drawPicture = () => extras()?.controlsPicture(works.padsAt, (asked) => {
+    if (works.capturing && !asked) return false;
+    steady(draw);
   }, () => {
     const first = rows.querySelector<HTMLElement>('.bl-key'), list = first?.closest('.bl-row')?.parentElement;
     // The list begins where the page began, so its head stands over the first key and not on it.
     if (list) body.scrollTop += list.getBoundingClientRect().top - body.getBoundingClientRect().top - parseFloat(getComputedStyle(body).paddingTop);
     first?.focus();
-  });
+  }, () => works.press('steamConnect'));
   /** The drawing has come after the page: it goes above the list, and what the player has marked or points at stays where it is. */
   const arrive = () => {
     if (over) return;
     missing = !extras();
     picture = drawPicture();
     if (tab === 'credits') draw();
-    if (tab !== 'controls' || !picture) return;
-    const held = rows.contains(document.activeElement) ? document.activeElement : rows.querySelector(':hover'), top = held?.getBoundingClientRect().top ?? 0;
-    picture.draw(store.value, context());
-    rows.prepend(picture.root);
-    if (held) body.scrollTop += held.getBoundingClientRect().top - top;
+    const drawn = picture;
+    if (tab === 'controls' && drawn) steady(() => {
+      drawn.draw(store.value, options.context());
+      rows.prepend(drawn.root);
+    });
   };
-  /** The page's own look at the pads is a little ahead of the game's. */
-  const context = () => { const said = options.context(); return { ...said, padKind: padKind ?? said.padKind }; };
+  /** The list has the names of the pad that is drawn. With the keyboard drawn, of the one plugged in: the page's own look at the pads is a little ahead of the game's. */
+  const context = () => { const said = options.context(); return { ...said, padKind: picture?.padKind ?? said.padKind }; };
 
   /** The two keys of a move, or its two buttons, each in the shape it has. */
   const keys = (two: Binding[]) => el('div', { class: 'bl-keys' }, ...two.map((binding) => {
@@ -111,7 +118,8 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
 
   const draw = () => {
     works.cancelCapture();
-    if (tab !== 'controls') { picture?.stop(); padKind = undefined; }
+    if (tab === 'controls') picture?.draw(store.value, options.context());
+    else picture?.stop();
     redraw(tabs, ...MAGAZINE_TABS.map((id) => el('button', {
       class: 'bl-choice', attrs: { type: 'button', role: 'tab', 'aria-selected': String(id === tab) }, dataset: { nav: '', focusKey: `tab:${id}`, ...(id === 'gameplay' ? { navDefault: '' } : {}) },
       on: { click: () => { tab = id; status.textContent = ''; draw(); body.scrollTop = 0; } },
@@ -122,7 +130,6 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
     // The keys come first, right under their picture; the sticks and the Steam Controller below them.
     const first = listed.findIndex((row) => row.id === 'buttons'), last = first < 0 ? 0 : first + 1 + listed.slice(first + 1).findIndex((_, n, after) => after[n + 1]?.kind !== 'binding') + 1;
     const keyRows = listed.slice(first, last), rest = [...listed.slice(0, Math.max(first, 0)), ...listed.slice(last)];
-    if (last) picture?.draw(store.value, context());
     const drawn = (model: Row[]) => model.map((row, n) => {
       if (row.id === 'buttons') return sides(row.label);
       if (row.kind === 'heading') return el('h3', { class: 'bl-heading', text: row.label });

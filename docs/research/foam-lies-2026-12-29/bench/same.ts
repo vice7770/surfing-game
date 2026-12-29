@@ -1,0 +1,13 @@
+// same.ts: is the white without the switch the same number for number as before this work? env REC
+import { openSync, readSync } from 'node:fs';
+import { BreakLine } from '@G@/src/wave/foamEngine/breakLine'; import { FoamBirths, FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE } from '@G@/src/wave/foamEngine/foamBirths';
+import { FoamUnder } from '@G@/src/scene/foamLive/foamUnder'; import { SteepWall } from '@G@/src/scene/foamLive/foamSteep'; import { FoamUnder as Before } from './before.ts';
+const env = process.env, fd = openSync(env.REC!, 'r'), head = Buffer.alloc(4096); readSync(fd, head, 0, 4096, 0); const H = JSON.parse(head.toString()); const g = H.grid, size = g.nx * g.nz, ST = H.stride; let at = 4096;
+const get = (bytes: number) => { const b = Buffer.alloc(bytes); const n = readSync(fd, b, 0, bytes, at); at += n; return n === bytes ? b : undefined; }; const f32 = (b: Buffer) => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+const line = new BreakLine(H.capacity, H.dx), births = new FoamBirths(H.capacity), wall = new SteepWall(), both = [new Before(), new FoamUnder()]; const out = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE), eye = { x: 0, y: 3, z: 0, w: 1, pixel: 0.001 }; let time = NaN, numbers = 0, other = 0, changed = 0;
+for (;;) { const h = get(16); if (!h) break; const [now, n] = new Float64Array(h.buffer.slice(h.byteOffset, h.byteOffset + 16)); const sec = f32(get(n * ST * 4)!); const steep = H.steep ? f32(get(H.steep * 4)!) : undefined; const foam = new Uint8Array(get(size)!);
+  const water = { height: (x: number, z: number) => { const i = Math.round((x - g.xMin) / g.spacing), j = Math.round((z - g.zMin) / g.spacing); return i >= 0 && j >= 0 && i < g.nx && j < g.nz && foam[j * g.nx + i] < 255 ? 0 : NaN; } }; const lag = now - time;
+  if (lag >= 0 && lag < 0.5) { const made = both.map((u) => { const surface = new Float32Array(2 * size), air = new Float32Array(2 * size); for (let k = 0; k < size; k += 1) { surface[2 * k + 1] = foam[k] < 255 ? foam[k] / 254 : 0; air[2 * k] = 0.2 * surface[2 * k + 1]; air[2 * k + 1] = 1.5; } const own = surface.slice(); (u as any).write(surface, air, g, births.front, births.fronts, births.carried, lag, steep ? wall.read(steep) : undefined, now); return { surface, air, own }; });
+    for (const f of ['surface', 'air'] as const) for (let k = 0; k < 2 * size; k += 1) { numbers += 1; if (made[0][f][k] !== made[1][f][k]) other += 1; if (f === 'surface' && made[0].surface[k] !== made[0].own[k]) changed += 1; } }
+  line.read(sec, n, now); births.step(line, now, 1 / 60, eye as any, water as any, out); time = now; }
+console.log(`${H.size} seed ${H.seed}: ${numbers} numbers compared, ${other} differ; the white had changed ${changed} of them`);
