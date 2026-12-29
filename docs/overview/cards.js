@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T22:08:24+00:00',
+  updated: '2026-12-29T22:43:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
-      next: 'Two films are with you, both from today’s game, the fall included. With the stick alone the nose rises to 38 degrees, in video 17 to 58, and it takes 0.7 seconds back to level, in the videos 0.2 to 0.3. With the Snap button the nose never comes down at all before the fall; in video 52 the whole swing takes 0.13 seconds. Both times the board is down to a third or half of its speed. So the way up is there, the turn back is not. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next.',
+      now: 'Your question on second 4 of the Snap film is answered (22:42 UTC): both your reasons are right, and there is a third. The Snap button keeps the legs folded all the way up. The long bottom turn has taken the speed from 43 to 28 km/h before the climb begins. And the surfer needs half a second to roll over to the other side, so the board goes on turning into the wave. The same moment ridden again: 53 percent of the wave’s height as filmed, 74 with free legs, 96 with 7 km/h more.',
+      next: 'The version you play next has the quicker roll, harder turns at speed and the legs pushed long as the bottom turn ends. In test rides the turn at the top came round when the stick goes over at the end of the bottom turn, while the board still points 10 to 30 degrees down along the wave: 11 of 44 such throws today, 20 with the quicker roll. After that the Snap button gets its turn: legs long on the way up, and a throw of the upper body at the top. Two films of today’s game beside videos 17 and 52 are with you.',
       crew: [
         { does: 'rides the top turns and counts the quicker roll over', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -39,13 +39,12 @@ window.LINEUP = {
       crew: [
         { does: 'Records the nine films', model: 'Sonnet 5.6', effort: 'default' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
-      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. At full stick above 38 km/h the standing surfer still starts to swing and falls too often; that is being cured. Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it but the back foot that moves: on flat water a foot further back turns the board hardly sharper and costs speed. What turns it is where the weight presses, and your right stick already moves that. Your own game changes only after you have played it and said yes.',
+      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. At full stick above 38 km/h the standing surfer started to swing and fell in 12 of 42 test turns; the newest form cures that (2 of 15 so far, leaning up to 43 degrees instead of 39). Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it but the back foot that moves: on flat water a foot further back turns the board hardly sharper and costs speed. What turns it is where the weight presses, and your right stick already moves that. Your own game changes only after you have played it and said yes.',
       crew: [
-        { does: 'builds the deeper lean at speed and the push of the legs, and rides them', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'tries the back foot a little further back', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'builds the rules for the turns and rides them', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
