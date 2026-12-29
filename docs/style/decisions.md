@@ -2,6 +2,20 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 14:28 UTC: music while riding
+
+The owner, to the coordinator on the M1:
+
+> Also the music should be running on the top right while playing. can be used as a player to stop and move to next previous song like a player. This setting can be set off in the settings.
+
+| What | State |
+|---|---|
+| The song of the menu goes on into the ride, the beach walk, a lesson and the Wave Lab, without a break | decided |
+| A small player at the top right, beside Pause: previous, stop or play, next, the title and its maker | decided; how it looks is built and open to the owner's word |
+| Settings, Audio, "Music while you surf" switches both off | decided |
+| Over a ride the music is 4 dB quieter than in the menus, so that the sea stays in front | proposed: nobody here can hear it, the owner judges |
+| The same three buttons in the menus' song line and on the pause page | proposed, built |
+
 ## 28 December 2026, about 19:18 UTC: the M4 records the films
 
 The owner, to the coordinator on the M1:

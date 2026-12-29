@@ -18,6 +18,7 @@ import type { SpotName } from '../wave/Bathymetry';
 import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import type { ReadoutRow } from '../wave/SwellReadout';
 import { applyAccessibility } from './accessibility';
+import { mediaKeys } from '../audio/MenuMusic';
 import { GameSound } from '../audio/GameSound';
 import type { ListenerPose } from '../audio/AudioEngine';
 import type { SoundFrame } from '../audio/soundMapping';
@@ -74,7 +75,7 @@ import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } f
 import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
 import { createLogbookPage } from './magazine/LogbookPage';
 import { createOnlinePage } from './magazine/OnlinePage';
-import { songLine } from './songLine';
+import { gamePlayer, songLine } from './songLine';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -302,6 +303,7 @@ export class App {
   private rotateHint?: HTMLElement;
   private rotateDismissed = false;
   private readonly sound: GameSound;
+  private readonly player?: ReturnType<typeof gamePlayer>;
   /** The 2026 Steam Controller over WebHID (spec C1), when the game has one. */
   private readonly steam?: SteamControllerDriver;
   /** Online (N1): the room session while in one, and the Multiplayer screen's state. */
@@ -346,6 +348,7 @@ export class App {
     this.setLoadingText('loading.break');
     this.bindTouch();
     this.settings.subscribe((_, change) => {
+      if (change === 'audio') this.updateMusic();
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
       if (change === 'accessibility' && this.behind === 'still') this.cover();
       // On the paper beside the game the figures come and go with their switch.
@@ -356,7 +359,14 @@ export class App {
       // The stance and the graphics are part of the ride's sea.
       if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
-    this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture));
+    this.sound = new GameSound(settings, () => {
+      refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture);
+      this.player?.update();
+    });
+    if (this.magazine) {
+      mediaKeys(this.sound.music);
+      this.player = gamePlayer(this.sound, () => settings.value.audio, () => this.toggleMute(), () => this.game.canvas.focus({ preventScroll: true }));
+    }
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
     // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
     if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
@@ -769,6 +779,7 @@ export class App {
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
     const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !playing && this.paper(current);
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    if (this.player && playing && (current === 'ride' || current === 'beach' || current === 'lesson')) nodes.unshift(this.player.ride);
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
       if (!stands) this.ui.replaceChildren(...nodes);
@@ -795,6 +806,10 @@ export class App {
       this.cover();
       this.sound.fetchRecordings();
     } else if (this.scene !== 'backdrop' && !this.starting) void this.openBackdrop();
+  }
+
+  private pauseSound() {
+    return { muted: this.sound.muted, toggle: () => this.toggleMute(), player: this.player?.pause };
   }
 
   private render(id: ScreenId): Node[] {
@@ -837,7 +852,7 @@ export class App {
     if (id === 'settings') {
       const options: SettingsScreenOptions = {
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
+        context: () => ({ magazine: !!this.magazine, devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -881,7 +896,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         leave: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), this.playersPanel.root)];
     }
     if (id === 'school') {
@@ -920,7 +935,7 @@ export class App {
         } : {}),
         lessons: () => this.toSchool(),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel())];
     }
     if (id === 'pause' && (this.stack.base === 'wavelab' || this.stack.base === 'beach')) {
@@ -928,7 +943,7 @@ export class App {
         resume: () => this.back(),
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }), ...this.figures()];
     }
     if (id === 'wavelab') return [this.createLabScreen()];
@@ -945,7 +960,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), surf), ...this.figures()];
     }
     return [];
@@ -1235,7 +1250,7 @@ export class App {
     if (JSON.stringify(choice) === JSON.stringify(this.surfChoice)) return;
     this.surfChoice = choice;
     keepChoice(choice, localStore());
-    this.sound.music.menu(this.menuStands, choice.conditions.time);
+    this.updateMusic();
     this.magazine?.sea(choice);
     if (!this.autoThirty && this.benchmark) {
       this.benchmark = undefined;
@@ -1305,12 +1320,17 @@ export class App {
     this.cover();
   }
 
+  private updateMusic(): void {
+    const surf = !!this.magazine && this.stack.base !== 'stage' && this.settings.value.audio.musicWhileSurfing;
+    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time, surf);
+  }
+
   /** Inert blocks clicks and tabbing. The window's keys and pad readers need the same rule. */
   private setInput(): boolean {
     const { current } = this.stack;
     const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
     const playing = ride || current === 'wavelab' || current === 'stage';
-    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time);
+    this.updateMusic();
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
     if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';

@@ -26,10 +26,10 @@
 | Lesson passed | A low band of paper; the wave stands above it. Under "Next lesson" stands which one that is. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
 | Settings from a pause | On the pause's own paper: a change can be seen on the wave at once, and nothing moves on the way in or out. The rows are those of the main menu's page. Back, Esc or B leads to the pause, with the mark on "Settings". |
-| Over a ride and at the beach | The same words at the same places, in the kit's letters. Every line that comes and goes stands dark on white paper; the speed and the meters stay on the water. Nothing is larger than it was, nothing comes nearer to the middle of the window, and nothing covers the surfer. |
+| Over a ride and at the beach | The music player sits to the left of Pause. In narrow windows it drops the name first. On a phone the prompt starts below the buttons. The speed and meters stay on the water. |
 | Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
-Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).
+Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others the music player joins the old display and pause panel. The order for these pages was [round 3](../style/orders/round-3.md).
 
 ## Where things are
 
@@ -46,6 +46,7 @@ npx vite build --outDir <folder>
 node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/menu-habits-check.mjs <folder>
 node scripts/browser/pause-check.mjs <folder>
+node scripts/browser/music-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
@@ -63,13 +64,19 @@ Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `script
 
 ## The songs
 
-Six songs play behind the menus: two by day, two in the evening, two at any hour. The list is `public/music/songs.json`; it is built in, so build again after a change. Makers and licences: `public/music/CREDITS.txt`. The game starts muted. "Next song" takes the next one of the hour. Where the main menu has no room for the name of a song, it stands in place of the film's caption for six seconds when the song begins, title and maker; then the caption comes back. A screen reader finds the name in the song's line at any width.
+The test game starts muted. On a ride, press Play beside “Sound off” to turn on the game and start the music. The same song continues through loading, the ride, a walk, a lesson, the Wave Lab, pauses and their settings. It plays 4 dB lower in the game. The Wave Lab has the player on its pause paper only. Use the arrows or pad on the paper. Over the wave, a click gives the keys back to the surfer.
+
+Under Settings → Audio, “Music while you surf” starts on, including for old saves. Switch it off for music in the menus alone. Setting Master or Music to zero hides the player too. The old look (`?menuLook=today`) keeps its menu music and has no player.
+
+Stop keeps the place until Play, Next or Previous. Previous goes back a song in the first three seconds and otherwise starts this one again. Next follows the songs already heard, then picks by the hour. The 1.5 second gap comes only after a natural ending. Where supported, the browser’s media keys do the same.
+
+Two songs suit the day, two the evening and two either hour. The build reads `public/music/songs.json`. The makers and licences are in `public/music/CREDITS.txt`. On the main menu a name too long for the line takes the place of the film’s caption for six seconds when the song begins.
 
 ## What is open
 
 - **Films.** All six are there since 28 December 2026, made on an M4 Pro ([how](../style/films/README.md)). The pictures of the strip were taken at midday and look so at every hour.
 - **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
-- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and "Next song" stand (the name comes for six seconds when a song begins, see above). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
+- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and the three music buttons stand (the name comes for six seconds when a song begins, see above). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
 

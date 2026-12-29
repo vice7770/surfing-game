@@ -2,6 +2,12 @@ import { el } from './dom';
 import { soundToggle } from './MainMenu';
 import { t } from './strings';
 
+export interface PauseSound {
+  muted: boolean;
+  toggle(): void;
+  player?: HTMLElement;
+}
+
 export interface PauseHandlers {
   resume(): void;
   replay(): void;
@@ -11,7 +17,7 @@ export interface PauseHandlers {
   settings(): void;
   quit(): void;
   /** The speaker toggle (S1). */
-  sound: { muted: boolean; toggle(): void };
+  sound: PauseSound;
 }
 
 export interface OnlinePauseHandlers {
@@ -19,7 +25,7 @@ export interface OnlinePauseHandlers {
   camera(): string;
   settings(): void;
   leave(): void;
-  sound: { muted: boolean; toggle(): void };
+  sound: PauseSound;
 }
 
 /**
@@ -47,7 +53,7 @@ export function createOnlinePauseMenu(handlers: OnlinePauseHandlers, viewName: s
         item(t('pause.settings'), handlers.settings),
         soundToggle('pause-item', handlers.sound.muted, handlers.sound.toggle),
         item(t('online.leave'), handlers.leave)),
-      players));
+      handlers.sound.player, players));
 }
 
 /** The pause menu (plan P8): the waves hold still until Resume, Esc or B. */
@@ -80,7 +86,7 @@ export interface ScenePauseHandlers {
   resume(): void;
   settings(): void;
   quit(): void;
-  sound: { muted: boolean; toggle(): void };
+  sound: PauseSound;
 }
 
 /** Pause menu for the Wave Lab and the Canyon beach. */
@@ -115,7 +121,7 @@ export interface LessonPauseHandlers {
   howTo?(): void;
   lessons(): void;
   quit(): void;
-  sound: { muted: boolean; toggle(): void };
+  sound: PauseSound;
 }
 
 /** The pause menu in a Surf School lesson or Free Practice (spec L2): restart on the same wave, the explanation, slow motion, and the way back to the lessons. */

@@ -18,6 +18,7 @@ export type Row =
 
 export interface SettingsContext {
   devTools: boolean;
+  magazine?: boolean;
   detecting: boolean;
   /** The Steam Controller (spec C1); unsupported when omitted. */
   steam?: SteamStatus;
@@ -162,6 +163,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
     return [
       { kind: 'slider', id: 'master', label: t('settings.master'), value: a.master, min: 0, max: 1, step: 0.05 },
       { kind: 'slider', id: 'music', label: t('settings.music'), value: a.music, min: 0, max: 1, step: 0.05 },
+      ...(context.magazine ? [{ kind: 'toggle' as const, id: 'musicWhileSurfing', label: t('settings.musicWhileSurfing'), help: t('settings.musicWhileSurfing.help'), value: a.musicWhileSurfing }] : []),
       { kind: 'slider', id: 'sea', label: t('settings.sea'), value: a.sea, min: 0, max: 1, step: 0.05 },
       { kind: 'slider', id: 'board', label: t('settings.boardRider'), value: a.board, min: 0, max: 1, step: 0.05 },
       { kind: 'slider', id: 'ui', label: t('settings.interface'), value: a.ui, min: 0, max: 1, step: 0.05 },
@@ -179,7 +181,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
 
 const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'quickHands', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
 const ACCESSIBILITY = new Set(['reducedMotion', 'uiScale', 'highContrastHud', 'monoAudio']);
-const AUDIO = new Set(['master', 'music', 'sea', 'board', 'ui', 'muteInBackground']);
+const AUDIO = new Set(['master', 'music', 'musicWhileSurfing', 'sea', 'board', 'ui', 'muteInBackground']);
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);
 
 /** The store update a row's new value makes, or undefined when refused (a reserved key) or not a setting (Re-detect). */
