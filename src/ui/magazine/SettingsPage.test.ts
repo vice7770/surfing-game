@@ -4,6 +4,7 @@ import type { PadState } from '../../game/Bindings';
 import { SettingsStore } from '../../game/Settings';
 import { credits } from '../credits';
 import { MenuInput } from '../MenuInput';
+import type { SettingsContext } from '../settingsModel';
 import { createSettingsScreen } from '../SettingsScreen';
 import { fetchExtras } from './extras';
 import { createSettingsPage } from './SettingsPage';
@@ -22,6 +23,7 @@ class Part extends EventTarget {
     toggle: (name: string, on: boolean) => { this.classList.remove(name); if (on) this.classList.add(name); },
   };
   getAttribute(name: string) { return this.attrs[name]; }
+  getBoundingClientRect() { return { top: 0 }; }
   focus() { Object.assign(document, { activeElement: this }); }
   querySelector(selector: string) { return this.all().find(item => selector === `[data-focus-key="${item.dataset.focusKey}"]`); }
   querySelectorAll(selector: string) { return this.all().filter(item => selector === '[data-input]' ? 'input' in item.dataset : 'stick' in item.dataset); }
@@ -153,11 +155,11 @@ it('lists the keys first, in two sides, and looks at the pad only while they sho
   expect(frames.size).toBe(0);
 });
 
-function controls() {
+function controls(pads: PadState[] = [], padKind?: PadState['kind'], steam?: SettingsContext['steam']) {
   const doc = { createElement: (tag: string) => new Part(tag), activeElement: null as Part | null };
   vi.stubGlobal('document', doc);
   vi.stubGlobal('CSS', { escape: (text: string) => text });
-  const frames = withFrames(), store = new SettingsStore(), pads: PadState[] = [], read = vi.fn(() => pads);
+  const frames = withFrames(), store = new SettingsStore(), read = vi.fn(() => pads), onSteamConnect = vi.fn();
   let time = 0;
   const tick = () => {
     time += 16;
@@ -170,12 +172,13 @@ function controls() {
     disconnect() { resize = () => {}; }
     unobserve() {}
   });
-  const page = createSettingsPage({ store, pads: read, context: () => ({ devTools: false, detecting: false }), onBack: vi.fn(), onCapture: vi.fn(), onRedetect: vi.fn() });
-  const root = page.root as unknown as Part;
+  const page = createSettingsPage({ store, pads: read, onSteamConnect, context: () => ({ devTools: false, detecting: false, padKind, steam }), onBack: vi.fn(), onCapture: vi.fn(), onRedetect: vi.fn() });
+  const root = page.root as unknown as Part, body = Object.assign(root.all().find(item => item.className === 'bl-body')!, { scrollTop: 0 });
   const key = (name: string) => root.all().find(item => item.dataset.focusKey === name)!;
   const stick = () => root.all().find(item => item.dataset.stick === 'left')!;
   key('tab:controls').click();
-  return { doc, key, root, stick, store, pads, read, tick, frames, resize: (width: number) => resize(width) };
+  read.mockClear();
+  return { doc, body, onSteamConnect, key, root, stick, store, pads, read, tick, frames, resize: (width: number) => resize(width) };
 }
 
 it('takes the press on the new pad before changing the picture, with that pad’s available buttons', () => {
@@ -193,7 +196,7 @@ it('takes the press on the new pad before changing the picture, with that pad’
   expect(key('bind:gamepad:retry:1').attrs['aria-label']).toContain('L1');
 });
 
-it('shows only the driving pad, then the remaining pad and finally the standard layout', () => {
+it('shows only the driving pad, then the remaining pad and finally the keyboard, with the standard names in the list', () => {
   const { root, key, pads, tick, stick } = controls();
   const legend = () => key('bind:gamepad:popUp:0').attrs['aria-label'];
   pads.push({ id: 'one', kind: 'steam', buttons: [], axes: [.2] }, { id: 'two', kind: 'dualsense', buttons: [true], axes: [-1] });
@@ -231,8 +234,129 @@ it('names both Shifts, the pending choice and the fixed Pause controls aloud', (
   expect(left.attrs['aria-label']).toContain('Press a key');
   window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
   expect(left.attrs['aria-label']).toContain('Left Shift');
-  const told = root.all().find(item => item.className === 'bl-drawn')!.attrs['aria-label'];
-  for (const word of ['Pause', 'Esc', 'Start']) expect(told).toContain(word);
+  const told = () => root.all().find(item => item.className === 'bl-drawn')!.attrs['aria-label'];
+  for (const [what, pause] of [['a keyboard', 'Esc'], ['a Steam Controller, front and back', 'Menu'], ['a gamepad', 'Start']]) {
+    expect(told()).toContain(`${what},`);
+    expect(told()).toContain(`Pause with ${pause}.`);
+    key('view:after').click();
+  }
+});
+
+/** What is drawn now, and the names its list has for the button in the middle on the left and for the one that calls the party. */
+const shows = (root: Part, key: (name: string) => Part) => [
+  root.all().find(item => item.tag === 'b')!.text(),
+  ...['bind:gamepad:mute:0', 'bind:gamepad:hand:1'].map(name => key(name).attrs['aria-label'].split(': ')[1]),
+];
+const STEAM: PadState = { id: 'steam:0', kind: 'steam', buttons: [], axes: [] }, SONY: PadState = { id: 'gamepad:0', kind: 'dualsense', buttons: [], axes: [] }, OTHER: PadState = { id: 'gamepad:1', kind: 'standard', buttons: [], axes: [] };
+
+it.each<[string, PadState[], PadState['kind'], string[]]>([
+  ['nothing', [], undefined, ['Keyboard', 'Back', 'L4']],
+  ['nothing, after a DualSense', [], 'dualsense', ['Keyboard', 'Create', 'Touchpad']],
+  ['a Steam Controller', [STEAM], 'steam', ['Steam Controller', 'View', 'L4']],
+  ['a DualSense', [SONY], 'dualsense', ['Gamepad', 'Create', 'Touchpad']],
+  ['another pad', [OTHER], 'standard', ['Gamepad', 'Back', 'L4']],
+  ['two, the last one used a Steam Controller', [OTHER, STEAM], 'steam', ['Steam Controller', 'View', 'L4']],
+])('opens with what is plugged in: %s', (_, plugged, used, expected) => {
+  const { root, key } = controls(plugged, used);
+  expect(shows(root, key)).toEqual(expected);
+});
+
+it('goes to a pad that comes, and to what is left when it goes', () => {
+  const { root, key, pads, tick } = controls();
+  const after = (...now: PadState[]) => { pads.splice(0, pads.length, ...now); tick(); return shows(root, key)[0]; };
+  expect(after()).toBe('Keyboard');
+  expect(after(OTHER)).toBe('Gamepad');
+  expect(after(OTHER, STEAM)).toBe('Steam Controller');
+  expect(after(OTHER)).toBe('Gamepad');
+  expect(after()).toBe('Keyboard');
+  // Pressing the other one of two is using it.
+  after(OTHER, STEAM);
+  expect(after({ ...OTHER, buttons: [true] }, STEAM)).toBe('Gamepad');
+});
+
+it('keeps the drawing the player went to until the page is opened again', () => {
+  const { root, key, pads, tick } = controls([STEAM], 'steam');
+  const press = (name: string) => { key(name).click(); return shows(root, key); };
+  expect(key('view:after').attrs['aria-label']).toBe('Show Gamepad');
+  expect(press('view:after')).toEqual(['Gamepad', 'Back', 'L4']);
+  expect(press('view:after')).toEqual(['Keyboard', 'View', 'L4']);
+  expect(press('view:after')[0]).toBe('Steam Controller');
+  expect([press('view:before')[0], press('view:before')[0]]).toEqual(['Keyboard', 'Gamepad']);
+  // The gamepad is the one that is there beside the Steam Controller.
+  pads.push(SONY);
+  tick();
+  expect(shows(root, key)).toEqual(['Gamepad', 'Create', 'Touchpad']);
+  press('view:after');
+  pads.length = 0;
+  tick();
+  pads.push(STEAM);
+  tick();
+  key('moment:standing').click();
+  expect(shows(root, key)[0]).toBe('Keyboard');
+  key('tab:audio').click();
+  key('tab:controls').click();
+  expect(shows(root, key)[0]).toBe('Steam Controller');
+});
+
+it('says beside each arrow what it leads to, and under the name that one is plugged in', () => {
+  const { root, key, pads, tick } = controls();
+  const arrows = () => ['view:before', 'view:after'].map(name => [key(name).attrs['aria-label'], key(name).all().find(item => item.tag === 'i')!.className.split('--')[1]]);
+  const connected = () => root.all().some(item => item.tag === 'small' && item.text() === 'Connected');
+  expect([arrows(), connected()]).toEqual([[['Show Gamepad', 'gamepad'], ['Show Steam Controller', 'steam']], false]);
+  key('view:after').click();
+  expect([arrows(), connected()]).toEqual([[['Show Keyboard', 'keyboard'], ['Show Gamepad', 'gamepad']], false]);
+  // It comes while its drawing is there already, by the arrow; and goes again.
+  pads.push(STEAM);
+  tick();
+  expect(connected()).toBe(true);
+  key('view:before').click();
+  expect(connected()).toBe(false);
+  key('view:before').click();
+  expect(connected()).toBe(false);
+  pads.push(OTHER);
+  tick();
+  expect(connected()).toBe(true);
+  pads.length = 0;
+  tick();
+  expect([shows(root, key)[0], connected()]).toEqual(['Gamepad', false]);
+});
+
+it('offers to connect a Steam Controller at its drawing, while the browser can and none is there', () => {
+  const connect = (steam: SettingsContext['steam']) => {
+    const { key, onSteamConnect } = controls([], undefined, steam);
+    expect(key('connect')).toBeUndefined();
+    key('view:after').click();
+    return { word: key('connect'), onSteamConnect };
+  };
+  expect(connect('unsupported').word).toBeUndefined();
+  const { word, onSteamConnect } = connect('disconnected');
+  word.click();
+  expect(onSteamConnect).toHaveBeenCalledOnce();
+  const { root, key } = controls([STEAM], 'steam', 'connected');
+  expect([shows(root, key)[0], key('connect')]).toEqual(['Steam Controller', undefined]);
+});
+
+it('leaves the mark on the arrow, and an arrow ends the choice of a key', () => {
+  const { doc, root, key } = controls();
+  key('bind:keyboard:retry:0').click();
+  expect(key('bind:keyboard:retry:0').className).toContain('is-capturing');
+  key('view:after').focus();
+  key('view:after').click();
+  expect(shows(root, key)[0]).toBe('Steam Controller');
+  expect(doc.activeElement === key('view:after')).toBe(true);
+  expect(key('bind:keyboard:retry:0').className).not.toContain('is-capturing');
+});
+
+it('keeps the marked row where it is when a pad changes the drawing above it', () => {
+  const { key, pads, tick, body } = controls();
+  key('bind:keyboard:retry:0').focus();
+  // The new drawing is 200 higher, so the row drawn anew stands that much further down.
+  const before = Object.assign(key('bind:keyboard:retry:0'), { isConnected: false });
+  vi.spyOn(Part.prototype, 'getBoundingClientRect').mockImplementation(function (this: Part) { return { top: this === before ? 500 : 700 }; });
+  pads.push(STEAM);
+  tick();
+  expect(body.scrollTop).toBe(200);
+  vi.restoreAllMocks();
 });
 
 it('reads once a frame and ignores drift without writing to a still stick', () => {
