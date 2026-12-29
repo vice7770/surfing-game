@@ -1,19 +1,19 @@
-import { ACTION_CONTEXT, ACTIONS, keyLabel, readPads, shownInputs, type Action, type Bindings, type PadKind, type PadState } from '../../game/Bindings';
+import { keyLabel, readPads, type Action, type Bindings, type PadKind, type PadState } from '../../game/Bindings';
+import { drivingPad, padKey } from '../../game/Sticks';
 import type { GameSettings } from '../../game/Settings';
 import { el, icon } from '../dom';
-import { FACES, inputMark, inputPart, stickMark, type InputMark } from '../inputMarks';
+import { inputMark } from '../inputMarks';
 import { t, type StringKey } from '../strings';
-import { choices, small } from './parts';
+import { COLUMN, inputsAt, namesHigh, padded, padNames, partsOf, ROW, said, says, settle, type Moment, type PadGroup, type PictureContext, type Side, type Wish } from './padParts';
+import { choices, redraw, small } from './parts';
+import { steamGroups, steamPicture } from './steamPicture';
 
 /*
- * A keyboard and a pad, drawn, with the name of every move at its key: the top of Settings, Controls. They come from the player's own keys and
- * buttons, so a changed one moves in the picture at once, and what is held down turns dark. All sizes are in em (controls.css gives the em), so
- * nothing here has to be measured, and one picture fits every window that is wide enough for it.
+ * A keyboard, a Steam Controller or a gamepad, drawn, with the name of every move at its key: the top of Settings, Controls. One stands there at a time, the one
+ * that is plugged in at first, and two arrows lead to the others. They come from the player's own keys and buttons, so a changed one moves in the picture at
+ * once, and what is held down turns dark. All sizes are in em (controls.css gives the em), so nothing here has to be measured, and one picture fits every
+ * window that is wide enough for it.
  */
-
-/** Many keys do one thing lying down and another standing. */
-export type Moment = 'lying' | 'standing';
-export interface PictureContext { padKind?: PadKind; frontPump?: boolean; backFoot?: boolean }
 
 /** The keys of the drawing, row by row: the code, its width in keys, and what is printed on it where its name in the list is longer. */
 export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: string])[][] = [
@@ -25,29 +25,8 @@ export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: s
 ];
 const DRAWN = new Set(KEYBOARD.flat().map(([code]) => code));
 
-/** What each key or button does at this moment, in the order of the moves. Nothing is left out: a key that isn't in the drawing is in here too. */
-export function inputsAt(bindings: Bindings, device: 'keyboard' | 'gamepad', moment: Moment, { frontPump, backFoot }: PictureContext): Map<string | number, Action[]> {
-  const does = new Map<string | number, Action[]>();
-  for (const action of ACTIONS) {
-    if ((action === 'frontPump' && !frontPump) || (action === 'backFoot' && !backFoot)) continue;
-    const when = ACTION_CONTEXT[action];
-    if (when !== 'always' && when !== (moment === 'lying' ? 'prone' : 'standing')) continue;
-    for (const input of shownInputs(bindings, device, action, backFoot ?? false)) if (input !== undefined) does.set(input, [...(does.get(input) ?? []), action]);
-  }
-  // Standing, a button of the back foot's is the back foot's alone (`Controls.takeFootInputs`).
-  for (const [input, actions] of does) if (actions.includes('backFoot')) does.set(input, ['backFoot']);
-  return does;
-}
-
 /** The keys that do something and are not in the drawing: they are named under it. */
 export const beside = (keys: ReadonlyMap<string | number, Action[]>) => [...keys].filter(([code]) => !DRAWN.has(code as string));
-
-/** Both drawings name a move alike, and shorter than the list where its name is too long for a key. */
-const says = (action: Action, moment: Moment) => {
-  if (action === 'popUp') return t(moment === 'lying' ? 'keys.popUp' : 'keys.lieDown');
-  return t((SHORT.has(action) ? `keys.${action}` : `action.${action}`) as StringKey);
-};
-const SHORT = new Set<Action>(['hand', 'retry', 'callLeft', 'callRight', 'callParty', 'callNice', 'pause', 'compress', 'duckDive']);
 
 function keyboard(does: ReadonlyMap<string | number, Action[]>, moment: Moment): HTMLElement {
   const cap = ([code, wide, print]: (typeof KEYBOARD)[number][number]) => {
@@ -61,117 +40,105 @@ function keyboard(does: ReadonlyMap<string | number, Action[]>, moment: Moment):
     more.length ? el('p', { class: 'bl-also' }, el('span', { text: t('keys.also') }), ...more.map(([code, actions]) => said({ input: code, mark: inputMark(code), words: actions.map((action) => says(action, moment)).join(', '), actions }))) : null);
 }
 
-/** A shape and what it does, in one line. */
-const said = ({ input, second, mark, words, actions }: Line) =>
-  el('span', { class: 'bl-said', dataset: { input: String(input), does: actions.join(' '), ...(second === undefined ? {} : { second: String(second) }) } }, inputPart(mark), el('span', { text: words }));
-
 /*
- * The pad, in tenths of an em, drawn round its middle: x is 0 there, and one side is the mirror of the other. It is a shape of our own and stands for every
- * pad. Where one maker has the left stick above the cross, the others have it below.
+ * The gamepad: one side is the mirror of the other. It is a shape of our own and stands for every pad but the Steam Controller, which has its own drawing. Where
+ * one maker has the left stick above the cross, the others have it below.
  */
-const WIDE = 510, COLUMN = 133, ROW = 16.5, GAP = 5, HIGH = 206;
+const HIGH = 206;
 const OUTER = { x: 64, y: 92 }, INNER = { x: 30, y: 131 };
 const BODY = 'M-64 51C-44 47-26 54 0 54S44 47 64 51C94 54 105 82 112 116C121 156 122 193 101 199C79 205 69 180 57 166C47 156 22 157 0 157S-47 156-57 166C-69 180-79 205-101 199C-122 193-121 156-112 116C-105 82-94 54-64 51Z';
-type Side = 'left' | 'right';
-/** `second`: another button that does the same with it, as the cross steers with two of its arms. */
-interface Line { input: string | number; second?: number; mark: InputMark; words: string; actions: string[] }
-export interface PadGroup { side: Side; /** The part its line goes to. */ to: { x: number; y: number }; lines: Line[]; top: number }
-
-/** The names of one side one under the other; and how far the pad moves down when they need more height than it has. */
-const namesHigh = (groups: readonly { lines: readonly Line[] }[]) => groups.filter(({ lines }) => lines.length).reduce((sum, { lines }) => sum + lines.length * ROW + GAP, -GAP);
+type GamepadKind = Exclude<PadKind, 'steam'>;
+/** How far the pad moves down when the names need more height than it has. */
 const padDown = (high: number) => Math.round(Math.max(0, high - HIGH) / 3);
-const places = (kind: PadKind) => (kind === 'standard' ? { cross: INNER, stick: OUTER } : { cross: OUTER, stick: INNER });
+const places = (kind: GamepadKind) => (kind === 'standard' ? { cross: INNER, stick: OUTER } : { cross: OUTER, stick: INNER });
 
-/** The names beside the pad: which group stands on which side, how far down, and the part its line leads to. */
-export function padGroups(bindings: Bindings, trimStick: Side, moment: Moment, context: PictureContext): PadGroup[] {
-  const kind = context.padKind ?? 'standard', does = inputsAt(bindings, 'gamepad', moment, context), { cross, stick } = places(kind);
-  const line = (button: number): Line[] => {
-    const mark = inputMark(button, kind);
-    // A pad without buttons at its back names them only for a move that has no other button.
-    const actions = (does.get(button) ?? []).filter((action) => kind !== 'standard' || button < 17 || bindings.gamepad[action].every((other) => other >= 17));
-    // The stick's letter stands for tilting it: a move on its button says that it is pressed.
-    const words = actions.map((action) => says(action, moment)).join(', ');
-    return actions.length && mark.shape !== 'none' ? [{ input: button, mark, words: mark.shape === 'press' ? t('keys.press', { move: words }) : words, actions }] : [];
-  };
-  const lines = (...buttons: number[]) => buttons.flatMap(line);
-  const way = (side: Side, across: boolean, words: StringKey, action: string): Line => ({
-    input: `${side}:${across ? 'x' : 'y'}`, mark: stickMark(side, across ? 'left right' : 'up down', t(side === 'left' ? 'hud.stick' : 'hud.rightStick')), words: t(words), actions: [action],
-  });
-  const [left, right] = [line(14), line(15)];
-  const steers = left[0]?.actions.join() === 'steerLeft' && right[0]?.actions.join() === 'steerRight';
-  const turns: Line[] = steers ? [{ input: 14, second: 15, mark: { shape: 'cross', arms: 'left right', text: t('keys.cross') }, words: t('keys.steer'), actions: ['steerLeft', 'steerRight'] }] : [...left, ...right];
-  const trims = (side: Side) => (moment === 'standing' && trimStick === side ? [way(side, false, 'keys.trim', 'trim')] : []);
-  const crossed = { to: { x: -cross.x - 21, y: cross.y }, lines: [...lines(12), ...turns, ...lines(13)] };
-  const thumbed = { to: { x: -stick.x - 17, y: stick.y }, lines: [way('left', true, 'keys.steer', 'steer'), ...trims('left'), ...lines(10)] };
-  const touchpad = kind === 'dualsense';
-  const sides = {
+/** The names beside the gamepad: which group stands on which side, how far down, and the part its line leads to. */
+export function padGroups(bindings: Bindings, trimStick: Side, moment: Moment, context: PictureContext, kind: GamepadKind = 'standard'): PadGroup[] {
+  const { buttons, cross: crossed, sticks } = padNames(bindings, trimStick, moment, { ...context, padKind: kind }), { cross, stick } = places(kind), touchpad = kind === 'dualsense';
+  const steers = { to: { x: -stick.x - 17, y: stick.y }, lines: sticks.left }, turns = { to: { x: -cross.x - 21, y: cross.y }, lines: crossed };
+  const sides: Record<Side, Wish[]> = {
     left: [
-      { to: { x: -89, y: 20 }, lines: lines(6) }, { to: { x: -93, y: 42 }, lines: lines(4) }, { to: { x: -23, y: 67 }, by: 57, lines: lines(8, 16) },
-      ...(stick === OUTER ? [thumbed, crossed] : [crossed, thumbed]), { to: { x: -127, y: 172 }, lines: touchpad ? [] : lines(17, 19) },
+      { to: { x: -89, y: 20 }, lines: buttons(6) }, { to: { x: -93, y: 42 }, lines: buttons(4) }, { to: { x: -23, y: 67 }, by: 57, lines: buttons(8, 16) },
+      ...(stick === OUTER ? [steers, turns] : [turns, steers]), { to: { x: -127, y: 172 }, lines: touchpad ? [] : buttons(17, 19) },
     ],
     right: [
-      { to: { x: 89, y: 20 }, lines: lines(7) }, { to: { x: 93, y: 42 }, lines: lines(5) }, { to: { x: 23, y: 67 }, by: 57, lines: lines(9, 21, ...(touchpad ? [17] : [])) },
-      { to: { x: 96, y: 92 }, lines: lines(3, 1, 2, 0) },
-      { to: { x: INNER.x + 17, y: INNER.y }, lines: [way('right', true, 'keys.look', 'look'), ...(trimStick === 'left' ? [way('right', false, 'keys.lift', 'lift')] : trims('right')), ...lines(11)] },
-      { to: { x: 127, y: 172 }, lines: lines(18, 20) },
+      { to: { x: 89, y: 20 }, lines: buttons(7) }, { to: { x: 93, y: 42 }, lines: buttons(5) }, { to: { x: 23, y: 67 }, by: 57, lines: buttons(9, 21, ...(touchpad ? [17] : [])) },
+      { to: { x: 96, y: 92 }, lines: buttons(3, 1, 2, 0) }, { to: { x: INNER.x + 17, y: INNER.y }, lines: sticks.right }, { to: { x: 127, y: 172 }, lines: buttons(18, 20) },
     ],
   };
-  const high = Math.max(namesHigh(sides.left), namesHigh(sides.right)), down = padDown(high);
-  /** Each group stands beside its part where it can (`by`: its line comes from a little higher). Where the names are many, the pad moves down a little and they close up. */
-  return (Object.entries(sides) as [Side, { to: PadGroup['to']; by?: number; lines: Line[] }[]][]).flatMap(([side, all]) => {
-    const groups = all.filter((group) => group.lines.length).map((group) => ({ ...group, top: 0, high: group.lines.length * ROW }));
-    let least = 0, last = Math.max(HIGH, high) + GAP;
-    for (const group of groups) {
-      group.top = Math.max(least, (group.by ?? group.to.y) + down - group.high / 2);
-      least = group.top + group.high + GAP;
-    }
-    for (const group of [...groups].reverse()) {
-      group.top = Math.min(group.top, last - GAP - group.high);
-      last = group.top;
-    }
-    return groups.map(({ to, lines: said, top }) => ({ side, to, lines: said, top: Math.round(top * 10) / 10 }));
-  });
+  // `by`: its line comes from a little higher. Where the names are many, the pad moves down a little and they close up.
+  const high = Math.max(HIGH, namesHigh(sides.left), namesHigh(sides.right)), down = padDown(high);
+  return (Object.entries(sides) as [Side, Wish[]][]).flatMap(([side, all]) => settle(side, all.map(({ by, ...wish }) => ({ ...wish, by: (by ?? wish.to.y) + down })), 0, high));
 }
 
 export const padHigh = (groups: readonly PadGroup[]) => Math.max(HIGH, ...(['left', 'right'] as const).map((side) => namesHigh(groups.filter((group) => group.side === side))));
 
-function pad(groups: readonly PadGroup[], kind: PadKind): HTMLElement {
-  const used = new Set(groups.flatMap(({ lines }) => lines.flatMap(({ input, second }) => [`${input}`, `${second}`])));
-  const high = padHigh(groups), down = padDown(high), { cross, stick } = places(kind);
-  const part = (input: number | string, shape: string, x?: number, y?: number, text = x === undefined ? '' : inputMark(input as number, kind).text) =>
-    `<g data-input="${input}" class="bl-part${used.has(`${input}`) ? ' is-used' : ''}">${shape}${x === undefined ? '' : `<text x="${x}" y="${y}">${text}</text>`}</g>`;
-  const round = (input: number, x: number, y: number) => {
-    const { face } = inputMark(input, kind), circle = `<circle cx="${x}" cy="${y}" r="9.6"/>`;
-    return face ? part(input, `${circle}<path class="bl-face" transform="translate(${x - 6} ${y - 6}) scale(.75)" d="${FACES[face]}"/>`) : part(input, circle, x, y);
-  };
-  const box = (input: number, x: number, y: number, w: number, h: number, r: number) => part(input, `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${r}"/>`);
+export function gamepad(groups: readonly PadGroup[], kind: GamepadKind): HTMLElement {
+  const high = padHigh(groups), down = padDown(high), { cross, stick } = places(kind), { part, box, round: button, stick: thumb } = partsOf(kind, groups);
+  const round = (input: number, x: number, y: number) => button(input, x, y, 9.6);
   const arm = (input: number, turn: number) => part(input, `<path transform="translate(${-cross.x} ${cross.y}) rotate(${turn})" d="M-5.5-5.5V-17.5H5.5V-5.5L0 0Z"/>`);
-  const thumb = (side: Side, x: number, y: number, press: number) => `${part(`${side}:x`, `<circle cx="${x}" cy="${y}" r="17"/>`)}<g data-stick="${side}">${part(press, `<circle cx="${x}" cy="${y}" r="11"/>`, x, y, side === 'left' ? 'L' : 'R')}</g>`;
   const leads = groups.map(({ side, to, lines, top }) => {
     const out = side === 'left' ? -1 : 1, x = out * COLUMN, y = top + lines.length * ROW / 2, toY = to.y + down, bend = Math.min(Math.abs(toY - y), Math.abs(to.x - x) - 4);
     return `${lines.length > 1 ? `M${x} ${top + 3}V${top + lines.length * ROW - 3}` : ''}M${x} ${y}H${to.x + out * bend}L${to.x} ${toY}`;
   });
-  const drawing = icon(`<svg viewBox="${-WIDE / 2} 0 ${WIDE} ${high}" focusable="false"><g transform="translate(0 ${down})">
+  return padded(groups, high, `<g transform="translate(0 ${down})">
     ${part(6, '<path d="M-88 31V21Q-87 4-68 4H-57Q-46 4-46 15V31Z"/>', -66, 19)}${part(7, '<path d="M88 31V21Q87 4 68 4H57Q46 4 46 15V31Z"/>', 66, 19)}
     ${part(4, '<path d="M-95 62Q-94 34-74 34H-50Q-42 34-42 42V62Z"/>')}${part(5, '<path d="M95 62Q94 34 74 34H50Q42 34 42 42V62Z"/>')}
-    ${kind === 'steam' ? `${box(17, -121, 159, 14, 21, 4)}${box(19, -118, 183, 14, 21, 4)}${box(18, 121, 159, 14, 21, 4)}${box(20, 118, 183, 14, 21, 4)}` : ''}<path class="bl-body-line" d="${BODY}"/></g>
+    <path class="bl-body-line" d="${BODY}"/></g>
     <path class="bl-lead" d="${leads.join('')}"/><g transform="translate(0 ${down})">
-    ${box(8, -20, 70, 12, 7, 3.5)}${box(9, 20, 70, 12, 7, 3.5)}${kind === 'dualsense' ? `${part(17, '<rect x="-21" y="79" width="42" height="18" rx="3"/>', 0, 88)}${part(16, '<circle cx="0" cy="110" r="5"/>')}` : part(16, '<circle cx="0" cy="87" r="7"/>')}${kind === 'steam' ? box(21, 0, 107, 12, 7, 3.5) : ''}
+    ${box(8, -20, 70, 12, 7, 3.5)}${box(9, 20, 70, 12, 7, 3.5)}${kind === 'dualsense' ? `${part(17, '<rect x="-21" y="79" width="42" height="18" rx="3"/>', 0, 88)}${part(16, '<circle cx="0" cy="110" r="5"/>')}` : part(16, '<circle cx="0" cy="87" r="7"/>')}
     <circle class="bl-ring" cx="64" cy="92" r="31.5"/>${round(3, 64, 72.5)}${round(1, 83.5, 92)}${round(0, 64, 111.5)}${round(2, 44.5, 92)}
     <circle class="bl-ring" cx="${-cross.x}" cy="${cross.y}" r="21"/>${arm(12, 0)}${arm(15, 90)}${arm(13, 180)}${arm(14, 270)}
-    ${thumb('left', -stick.x, stick.y, 10)}${thumb('right', INNER.x, INNER.y, 11)}</g></svg>`);
-  return el('div', { class: 'bl-padded', attrs: { style: `--high: ${high / 10}` } }, drawing,
-    ...groups.map(({ side, lines, top }) => el('div', { class: `bl-names bl-names--${side}`, attrs: { style: `--top: ${top / 10}` } }, ...lines.map(said))));
+    ${thumb('left', -stick.x, stick.y, 17, 11)}${thumb('right', INNER.x, INNER.y, 17, 11)}</g>`);
 }
 
-export interface ControlsPicture { root: HTMLElement; draw(settings: GameSettings, context: PictureContext): void; stop(): void }
+/** The drawings in the order of the arrows, round and round. */
+export const VIEWS = ['keyboard', 'steam', 'gamepad'] as const;
+export type View = (typeof VIEWS)[number];
+/** What is plugged in shows: a Steam Controller as itself, any other pad as the gamepad, and with none of them the keyboard. */
+export const viewOf = (pad: Pick<PadState, 'kind'> | undefined): View => (!pad ? 'keyboard' : pad.kind === 'steam' ? 'steam' : 'gamepad');
+const NAMES: Record<View, StringKey> = { keyboard: 'settings.keyboard', steam: 'settings.steam', gamepad: 'settings.gamepad' };
+const ARROW = (turn: number) => `<svg viewBox="0 0 34 18" focusable="false"><path transform="rotate(${turn} 17 9)" d="M1 9H32M24.5 1.5L32 9L24.5 16.5"/></svg>`;
 
-/** `turned` is told when another kind of pad is used, so that the page names its buttons as they are printed on it; `change` leads to the list, where keys are changed. */
-export function controlsPicture(pads: () => readonly PadState[] = readPads, turned: (kind: PadKind) => void = () => {}, change: () => void = () => {}): ControlsPicture {
+export interface ControlsPicture {
+  root: HTMLElement;
+  draw(settings: GameSettings, context: PictureContext): void;
+  stop(): void;
+  /** The pad whose names belong in the list below: the one that is drawn, and with the keyboard drawn the one plugged in. Without either, the page knows which was used last. */
+  readonly padKind: PadKind | undefined;
+}
+
+/**
+ * `turned`: another drawing is due, so the page draws itself anew, the list with it; false when it can't now. `asked`: the player pressed an arrow, else a pad came, went or was
+ * used. `change` leads to the list, where keys are changed; `connect` asks the browser for a Steam Controller.
+ */
+export function controlsPicture(pads: (time: number) => readonly PadState[] = () => readPads(), turned: (asked: boolean) => void | false = () => {}, change: () => void = () => {}, connect: () => void = () => {}): ControlsPicture {
   let moment: Moment = 'lying', now: [GameSettings, PictureContext] | undefined, frame = 0;
   const root = el('div', { class: 'bl-picture' });
   const down = new Set<string>();
+  /** The pads there are, the one the drawing goes by (`driving`), and those already seen: a new one takes the drawing along. */
+  let there: readonly PadState[] = [], driving: string | undefined, known: ReadonlySet<string | undefined> | undefined;
+  /** What the player went to with an arrow. It stays until the page is opened again. */
+  let chosen: View | undefined;
+  let shown: { view: View; kind?: PadKind; /** One of these is plugged in now. */ plugged?: boolean } = { view: 'keyboard' };
   let parts: Element[] = [], sticks: SVGElement[] = [], seen = '';
+
+  const see = (all: readonly PadState[]) => {
+    there = all.map((pad, i) => ({ ...pad, id: padKey(pad, i) }));
+    // Opened, it goes by the pad the game knows, if two are there.
+    const first = there.filter(known ? ({ id }) => !known!.has(id) : ({ kind = 'standard' }) => kind === now?.[1].padKind);
+    driving = first.length ? drivingPad(first, undefined) : drivingPad(there, driving);
+    known = new Set(there.map(({ id }) => id));
+  };
+  const inHand = () => there.find(({ id }) => id === driving);
+  const due = (): typeof shown => {
+    const pad = inHand(), view = chosen ?? viewOf(pad), used = now?.[1].padKind;
+    if (view === 'keyboard') return { view, kind: pad && (pad.kind ?? 'standard') };
+    // Beside the pad in the hand, the other one that is there; for the gamepad's letters also the one that was there last.
+    const drawn = viewOf(pad) === view ? pad : there.find((one) => viewOf(one) === view);
+    return { view, kind: view === 'steam' ? view : (drawn ? drawn.kind : used === 'dualsense' && used) || 'standard', plugged: !!drawn };
+  };
+  const next = (step: number) => VIEWS[(VIEWS.indexOf(shown.view) + step + VIEWS.length) % VIEWS.length];
 
   const show = (held: ReadonlySet<string>) => {
     const signature = [...held].sort().join();
@@ -183,27 +150,26 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     }
   };
   /** Once a picture, and only while this part of the page is open. It looks; what the keys and buttons do in the menus stays as it is. */
-  const look = () => {
+  const look = (time: number) => {
     frame = requestAnimationFrame(look);
+    see(pads(time));
+    const { view, kind, plugged } = due(), pad = inHand();
+    // While choosing, leave the old drawing alone until the page can redraw its letters.
+    if ((view !== shown.view || kind !== shown.kind || plugged !== shown.plugged) && turned(false) === false) return;
     const held = new Set(down);
-    let used: PadState | undefined;
-    for (const pad of pads()) {
-      pad.buttons.forEach((on, index) => { if (on) held.add(String(index)); });
-      if (pad.buttons.some(Boolean) || pad.axes.some((axis) => Math.abs(axis) > .5)) used = pad;
-      for (const [side, x, y] of [['left', 0, 1], ['right', 2, 3]] as const) {
-        if (Math.abs(pad.axes[x] ?? 0) > .3) held.add(`${side}:x`);
-        if (Math.abs(pad.axes[y] ?? 0) > .3) held.add(`${side}:y`);
-      }
-    }
-    show(held);
-    const kind = used?.kind ?? 'standard';
-    if (used && now && kind !== (now[1].padKind ?? 'standard')) return turned(kind);
-    const [first] = pads();
+    pad?.buttons.forEach((on, index) => { if (on) held.add(String(index)); });
+    const axis = (at: number) => {
+      const value = pad?.axes[at] ?? 0;
+      return Math.abs(value) <= .05 ? 0 : value;
+    };
     for (const knob of sticks) {
-      const at = knob.dataset.stick === 'left' ? 0 : 2, [x, y] = [0, 1].map((n) => ((first?.axes[at + n] ?? 0) * 6).toFixed(1));
-      const moved = `translate(${x} ${y})`;
+      const side = knob.dataset.stick, at = side === 'left' ? 0 : 2, x = axis(at), y = axis(at + 1);
+      if (Math.abs(x) > .3) held.add(`${side}:x`);
+      if (Math.abs(y) > .3) held.add(`${side}:y`);
+      const moved = `translate(${(x * 6).toFixed(1)} ${(y * 6).toFixed(1)})`;
       if (knob.getAttribute('transform') !== moved) knob.setAttribute('transform', moved);
     }
+    show(held);
   };
   const press = (event: KeyboardEvent) => { down.add(event.code); };
   const release = (event: KeyboardEvent) => { if (event.key === 'Meta') down.clear(); else down.delete(event.code); };
@@ -215,7 +181,7 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     window.addEventListener('blur', leave);
     frame = requestAnimationFrame(look);
   };
-  const stop = () => {
+  const unlisten = () => {
     if (!frame) return;
     cancelAnimationFrame(frame);
     frame = 0;
@@ -224,20 +190,44 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     window.removeEventListener('blur', leave);
     down.clear();
   };
+  // The container rule in controls.css hides both children, leaving the picture with no content height.
+  const size = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(([entry]) => {
+    if (entry.contentRect.height > 0) listen();
+    else unlisten();
+  });
+  const stop = () => {
+    size?.disconnect();
+    unlisten();
+    driving = known = chosen = undefined;
+    shown = { view: 'keyboard' };
+  };
+  /** An arrow, and beside it the sign of what it leads to. */
+  const arrow = (step: 1 | -1) => el('button', {
+    class: 'bl-arrow', attrs: { type: 'button', 'aria-label': t('keys.turn', { drawing: t(NAMES[next(step)]) }) }, dataset: { nav: '', focusKey: step < 0 ? 'view:before' : 'view:after' },
+    on: { click: () => { chosen = next(step); turned(true); } },
+  }, icon(ARROW(step < 0 ? 180 : 0)), el('i', { class: `bl-sign bl-side-of--${next(step)}` }));
   const draw = (settings: GameSettings, context: PictureContext) => {
     now = [settings, context];
-    const { bindings, trimStick } = settings.controls;
-    root.replaceChildren(
+    if (!known) see(pads(performance.now()));
+    shown = due();
+    const { bindings, trimStick } = settings.controls, { view, kind, plugged } = shown;
+    const drawing = view === 'keyboard' ? keyboard(inputsAt(bindings, 'keyboard', moment, context), moment)
+      : view === 'steam' ? steamPicture(steamGroups(bindings, trimStick, moment, context))
+        : gamepad(padGroups(bindings, trimStick, moment, context, kind as GamepadKind), kind as GamepadKind);
+    redraw(root,
       el('div', { class: 'bl-picture-head' }, choices('moment', t('keys.when'), (['lying', 'standing'] as const).map((value) => ({ value, label: t(`keys.${value}`), selected: value === moment })), (value) => {
         moment = value as Moment;
         draw(...now!);
         root.querySelector<HTMLElement>(`[data-focus-key="moment:${value}"]`)?.focus({ preventScroll: true });
-      }), small(t('keys.change'), change, { key: 'change' })),
-      el('div', { class: 'bl-drawn', attrs: { role: 'img', 'aria-label': t('keys.told') } }, keyboard(inputsAt(bindings, 'keyboard', moment, context), moment), pad(padGroups(bindings, trimStick, moment, context), context.padKind ?? 'standard')));
+      }), el('div', { class: 'bl-views', attrs: { role: 'group', 'aria-label': t('keys.drawings') } }, arrow(-1), el('div', {}, el('b', { text: t(NAMES[view]) }), plugged && el('small', { text: t('settings.steam.connected') })), arrow(1)), el('div', {}, small(t('keys.change'), change, { key: 'change' }))),
+      el('div', { class: 'bl-drawn', attrs: { role: 'img', 'aria-label': t('keys.told', { what: t(`keys.told.${view}`), pause: inputMark(view === 'keyboard' ? 'Escape' : 9, kind).text }) } }, drawing),
+      // Whoever goes to this drawing and has none connected may be looking for just that.
+      view === 'steam' && !plugged && context.steam === 'disconnected' && el('div', { class: 'bl-connect' }, small(t('keys.connect'), connect, { key: 'connect' })));
     seen = '';
     parts = [...root.querySelectorAll?.('[data-input]') ?? []];
     sticks = [...root.querySelectorAll?.<SVGElement>('[data-stick]') ?? []];
-    listen();
+    if (size) size.observe(root);
+    else listen();
   };
-  return { root, draw, stop };
+  return { root, draw, stop, get padKind() { return shown.kind; } };
 }
