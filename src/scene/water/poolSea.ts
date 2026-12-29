@@ -32,8 +32,8 @@ export const poolLightOf = (config: { poolSea?: PoolSeaMode; spot?: string; wate
   config?.poolSea === 'light' || config?.poolSea === 'new' || (config?.spot === 'pool' && config.waterMood === 'bold');
 
 /**
- * That light on a wave of the pool without a tube, where both `?poolSea` and `?waterMood` ask for it: as the Canyon has it
- * (the wave read from the map, a level's cheaper ways, what is under water lit once), with the pool's own numbers. Surf School has it,
- * always at midday. The practice waves wait: the light has one sun for now, so their dawn and sunset would be gone.
+ * What a sea of the pool is drawn with: the Peeling tube as `?poolSea` says. The practice waves and Surf School have the light alone, where both `?poolSea` and
+ * `?waterMood` ask for it, as the Canyon has it (the wave read from the map, a level's cheaper ways, what is under water lit once), with the pool's own numbers.
  */
-export const poolWaveLight = (search?: string): ReturnType<typeof waterMoodConfig> => (poolLightOf(poolSeaConfig(search)) ? waterMoodConfig('canyon', search) : {});
+export const poolLightConfig = (tube: boolean, search?: string): ReturnType<typeof poolSeaConfig> & ReturnType<typeof waterMoodConfig> =>
+  tube ? poolSeaConfig(search) : poolLightOf(poolSeaConfig(search)) ? waterMoodConfig('canyon', search) : {};

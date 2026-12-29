@@ -27,7 +27,7 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
-import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { poolFoamOf, poolLightConfig, poolLightOf } from '../scene/water/poolSea';
 import { applyMoodHoursConfig, moodHoursConfig } from '../scene/water/moodHours';
 import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
@@ -435,10 +435,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
-    // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
-    ...(peeling ? poolSeaConfig() : {}),
+    // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; the light on the pool's practice waves too. Drawn only.
+    ...(settings.spot === 'pool' ? poolLightConfig(peeling) : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
-    ...moodHoursConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    ...moodHoursConfig(settings.spot === 'pool' ? poolLightConfig(peeling) : waterMoodConfig(settings.spot)),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.

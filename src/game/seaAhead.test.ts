@@ -36,7 +36,7 @@ describe('the sea of the next ride, made in the menus', () => {
     expect(asked).toEqual(['pool', DEFAULT_CONDITIONS.time]);
   });
 
-  it("asks for the big-wave light's sky for the two waves that are drawn under it, the Canyon's and the Peeling tube's", async () => {
+  it("asks for the big-wave light's sky for every wave that is drawn under it, the Canyon's and the pool's", async () => {
     const { SurfGame } = await import('../main');
     vi.stubGlobal('location', { search: '?waterMood=bold&poolSea=new' });
     const skyOf = async (spot: string, waves: string, graphics: object) => {
@@ -46,7 +46,10 @@ describe('the sea of the next ride, made in the menus', () => {
     };
     try {
       const rich = { waterLook: 'rich' };
-      expect([await skyOf('canyon', 'training', rich), await skyOf('canyon', 'peeling', rich), await skyOf('pool', 'peeling', rich), await skyOf('pool', 'training', rich)]).toEqual(['bold', 'bold', 'bold', 'day']);
+      expect([await skyOf('canyon', 'training', rich), await skyOf('canyon', 'peeling', rich), await skyOf('pool', 'peeling', rich), await skyOf('pool', 'training', rich)]).toEqual(['bold', 'bold', 'bold', 'bold']);
+      vi.stubGlobal('location', { search: '?waterMood=bold' });
+      expect([await skyOf('canyon', 'training', rich), await skyOf('pool', 'peeling', rich), await skyOf('pool', 'training', rich)]).toEqual(['bold', 'day', 'day']);
+      vi.stubGlobal('location', { search: '?waterMood=bold&poolSea=new' });
       for (const graphics of [{ waterLook: 'classic' }, { waterLook: 'rich', bigWaveLight: false }]) for (const spot of ['canyon', 'pool']) expect(await skyOf(spot, 'peeling', graphics)).toBe('day');
     } finally { vi.unstubAllGlobals(); }
   });
