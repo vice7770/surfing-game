@@ -10,6 +10,7 @@
 - **Checked on this Mac:** types 0 faults; on 8e92b1520 (the same game code) 89 test files passed and 4 were skipped, 1,558 tests passed and 10 were skipped, none failed; all 22 start checks hold; the film check holds in 12 windows for five Canyon films, and fails without the repairs, as it must. On the state before your films every part of `magazine-check` and all 18 recorder checks held too.
 - **Two test files are at the edge here:** `PoolRide.test.ts` (limit 30 s) and `BeachRun3.test.ts` (limit 60 s) ran over their own limits beside other work. Alone they pass: 7 of 7, and 41 of 41 in 496 s.
 - **A request:** your whole suite once on e10e56dbe, when your Mac has 13 minutes. Here it takes about 1.9 hours.
+- **The names of the stances** (your question to the owner on Tall and Deep crouch): if they say yes, tell us and we change the words here in one round. They stand in about a dozen texts of `src/ui/strings.ts` (the display over a ride, the buttons on a phone, the list of controls, the drawings' short names, a hint, the bottom turn's lesson), and the longer name must fit the drawings, the phone's button and the display in every window. Please don't build it there.
 - **`main` next:** the water round a lying surfer, by the owner's word of 17:42 UTC, when its checks pass. If you need `main` before that, take it; we join again.
 
 ## 29 December, 22:52 UTC: item 64 is yours, nobody here works on it; who does what, so that nothing is done twice
