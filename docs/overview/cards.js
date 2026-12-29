@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T19:45:18+00:00',
+  updated: '2026-12-29T20:19:27+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. First answer, on Big waves: out of a second turn at the bottom the way up works as in your videos, the board points up to 28 to 51 degrees near the top, in the videos 30 to 58. The turn back is missing. Newest: our surfer needs about 0.9 seconds to change from one side to the other, the surfers in your videos 0.3 to 0.4. With a repair on the test bench it takes 0.45 seconds, on one wave so far. The board then comes back 15 degrees in 0.3 seconds, in the videos about 60.',
-      next: 'The repair is tried on more waves. Then legs that give at the top, hips that turn the board, how the balance reads the body on a steep wall, and the wall’s water at its real pace. The best goes into a version behind a switch. Before that you get a first film of today’s game beside your video 17, falls included.',
+      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. First answer, on Big waves: out of a second turn at the bottom the way up works as in your videos (nose 28 to 51 degrees up, videos 30 to 58). The turn back is missing. The reason: our surfer needs about 0.7 seconds to bring the body over to the other side, the surfers in your videos 0.3 to 0.4. A quicker change of side is built, off by default. In 316 pairs of ordinary turns on six test seas it takes 0.35 seconds, and the board has come back 24 degrees after 0.8 seconds; today it has not begun to by then. Its price: 160 surfers still stand after five seconds, today 183.',
+      next: 'A gentler version that keeps the quickness and loses fewer surfers. Then the same at the top of the steep wave, with legs that give and hips that turn the board. Before that you get a first film of today’s game beside your video 17, falls included.',
       crew: [
         { does: 'Play tests of the top turns and the snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -45,8 +45,8 @@ window.LINEUP = {
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
     { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
-      now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, straight back from the crest, and the crest’s direction trembles a little, so the far end jumped by metres. The repair is built, off by default: the white stays where the wave left it. On two recorded seas nothing blinks from step to step any more; on Big waves it was 23 square metres before, on Medium 13.',
-      next: 'It is checked in the running game now. Then you get a film, before beside after.',
+      now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
+      next: 'A film, before beside after. One pale green patch that showed for a single picture on Medium graphics is still being looked at. Then I’ll ask whether it goes into your game.',
       crew: [
         { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
