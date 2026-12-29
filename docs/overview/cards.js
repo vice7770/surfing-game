@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:56:50+00:00',
+  updated: '2026-12-29T16:58:07+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,13 +36,12 @@ window.LINEUP = {
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule with a soft end of the lean works on the first Big sea: on the same four waves at 37 km/h full stick turns 28 % harder than today, and 33 of 36 surfers are still up two seconds later (today 34). After five seconds it is 13 of 36 against 18: a harder turn leaves less speed. Three quarters of the stick turns like today’s full turn and is safer.',
+      now: 'Your rule with a soft end of the lean works on the first Big sea. On the same waves at 37 km/h, with full stick: 60 degrees round after 1.6 seconds instead of 1.9, a pull 28 % harder, and 33 of 36 surfers still up two seconds later (today 34). After five seconds it is 13 against 18: a harder turn leaves less speed. The first second of the turn is as today, and a short push of the stick gains nothing.',
       next: 'All six test seas are ridden with this version now, Medium and Big. Then a film, your game today beside the rule, with falls and turning counted. Beside it: how a held key on the keyboard should act.',
       crew: [
-        { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'builds the rule and rides it on all six test seas', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
@@ -53,7 +52,7 @@ window.LINEUP = {
       ] },
     { id: 'dawn-light', area: 'Waves', state: 'you', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'The dawn and sunset light is finished, switched off. Two films of a whole ride are in the chat, with a picture of midday, dawn and sunset side by side. Midday stays exactly as it is, and the game runs as fast at every hour. Low graphics keep the older dawn and sunset.',
+      now: 'The dawn and sunset light is finished, switched off. Two films of a whole ride are in the chat, with a picture of midday, dawn and sunset side by side. Midday stays exactly as it is, and drawing a picture takes the same time at every hour. Low graphics keep the older dawn and sunset.',
       next: 'With your yes it goes into the next version, and the dawn and sunset films behind the menus are filmed again in it. Beside it: the glitter on the water ends at a straight line, at midday too; a low sun shows it more. Its cause is being looked for.',
       need: 'Answer in the chat: shall the dawn and sunset light go into your game? Yes, or not yet. I recommend yes.',
       crew: [
