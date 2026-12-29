@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:43:06+00:00',
+  updated: '2026-12-29T17:44:52+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,8 +39,8 @@ window.LINEUP = {
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December: the crest runs straight into the white water. The second bend, at the reef, is on the test bench now: does it throw the surfer?',
-      next: 'Two gentler shapes at the reef are tried on the bench. You see pictures before anything in the wave changes. Your other computer looks for the cause of the pale patches behind the board.',
+      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December: the crest runs straight into the white water. The second bend, at the reef, is on the test bench. First answer, one Big sea with ten waves: of the test surfers put on the face at the corner of the reef, about half are down three seconds later. On the same sea without the reef, almost none.',
+      next: 'Is it the bend or only the steep face that throws them? The same sea without the steep wall shows that next. Then two gentler shapes are tried, on the bench only: you see pictures before anything in the wave changes. Your other computer looks for the cause of the pale patches behind the board.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
