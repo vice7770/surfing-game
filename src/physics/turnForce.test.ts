@@ -44,10 +44,23 @@ describe('the turn follows the force', () => {
   it('asks for no deeper lean than a board of that speed brings up again', () => {
     const asked = (stick: number, speed: number): number => new TurnForce().lean(stick, speed, 0.6)!;
     for (const v of [4, 5, 6]) { expect(asked(0.75, v)).toBeLessThan(0.76 * comesUpFrom(v)); expect(asked(1, v)).toBeLessThan(comesUpFrom(v) + 1e-9); }
+    // Nor a very fast one, whose feet stand at the edge of the sole already, unless all of the stick is out.
+    expect(asked(0.75, 12) * DEG).toBeLessThan(35.1);
+    expect(asked(1, 12)).toBeGreaterThan(asked(0.75, 12) + 0.2);
+    for (let v = 9; v < 13; v += 0.1) expect(Math.abs(asked(0.75, v + 0.1) - asked(0.75, v)) * DEG).toBeLessThan(2);
     // A board that slows is asked for less.
     const slowing = new TurnForce();
     for (let k = 0; k < 30; k += 1) slowing.feel(0, 0, 0, 7 - k * 0.05, 1 / 60);
     expect(slowing.lean(1, 5.5, 0.6)!).toBeLessThan(asked(1, 5.5));
+  });
+
+  it('ends its way into the lean softly on a fast board, and leaves a slow one its pace', () => {
+    const at = (speed: number): TurnForce => { const t = new TurnForce(); t.lean(1, speed, 0.6); t.feel(0, 0, 0, speed, 1 / 60); return t; };
+    expect(at(8).softly(2, 0.1)).toBe(2);
+    expect(at(10).softly(2, 1)).toBe(2);
+    expect(at(10).softly(2, 0.3)).toBeCloseTo(1, 9);
+    expect(at(10).softly(2, 0)).toBeGreaterThan(0.1);
+    expect(new TurnForce().softly(2, 0.1)).toBe(2);
   });
 
   it('has a say in a turn and as the surfer comes up out of it, and none without the stick', () => {

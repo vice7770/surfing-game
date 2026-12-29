@@ -23,11 +23,17 @@ const ASK_POWER = 1.2;
 /**
  * The deepest lean from which the surfer still comes up again is that of a circle of COMES_UP m at the speed the board has (`stability/turn-ceiling`, 2,900 rides on level water, one curve for all three stances). The stick
  * asks for no more than COMES_UP_SHARE of it over three quarters of its way and for all of it at the end, at the speed the board will have in COMES_UP_AHEAD s, and never for more than DEEPEST.
+ * A very fast board gives the other end of it: there the feet stand at the edge of the sole already, and a deeper lean pulls no harder and falls (at 12 m/s 0.68 g with 35 degrees and with 50, and 0 against 20 falls of
+ * 45). So over those three quarters the lean asked is no deeper than FAST_MOST at FAST_FROM m/s through the water, coming down smoothly to FAST_LEAST at FAST_FULL.
  */
 const COMES_UP = 4.5;
 const COMES_UP_SHARE = 0.75;
 const COMES_UP_AHEAD = 0.5;
 const DEEPEST = 54 / DEG;
+const FAST_FROM = 10.5;
+const FAST_FULL = 12;
+const FAST_MOST = 50 / DEG;
+const FAST_LEAST = 35 / DEG;
 /** The turn is asked for so far ahead, s: the body takes that long to get to a lean, and the board slows down in the turn and climbs the face. So it leans for the speed and the water it will have when it is there. */
 const ASK_AHEAD = 0.35;
 /** How the speed and the water's tilt change is read over this, s. */
@@ -49,10 +55,10 @@ const BAR_TIME = 0.15;
 const ASK_RED = 1;
 const ASK_TIME = 0.1;
 /**
- * At speed the way into the lean ends softly: over the last SOFT_LAST of it the lean asked goes no faster than `soft`, rad/s; not at all below SOFT_FROM m/s through the water, all of it from SOFT_FULL on. A body that falls
- * into the lean at 80 to 100 degrees a second takes load off the board, and stopped it puts load on: the board is thrown up and drops away under the feet (`stability/turn-ceiling`).
+ * At speed the way into the lean ends softly: the lean asked goes no faster than what is left of its way in `soft` seconds, and never slower than SOFT_LEAST, rad/s; not at all below SOFT_FROM m/s through the water, all of
+ * it from SOFT_FULL on. A body that falls into the lean at 80 to 100 degrees a second takes load off the board, and stopped it puts load on: the board is thrown up and drops away under the feet (`stability/turn-ceiling`).
  */
-const SOFT_LAST = 15 / DEG;
+const SOFT_LEAST = 8 / DEG;
 const SOFT_FROM = 8.5;
 const SOFT_FULL = 9.5;
 /** The stick is out past this; a turn is over with less than this asked, rad; and the surfer still comes up out of it for this long, s. */
@@ -61,6 +67,11 @@ const TURN_OVER = 0.5 / DEG;
 const COMING_UP = 1.5;
 
 export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
+/** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
+export const askedMost = (now: number, soon: number): number => {
+  const x = Math.max(0, Math.min(1, (now - FAST_FROM) / (FAST_FULL - FAST_FROM)));
+  return Math.min(COMES_UP_SHARE * comesUpFrom(soon), FAST_MOST + (FAST_LEAST - FAST_MOST) * x * x * (3 - 2 * x));
+};
 
 const between = (v: number, y: readonly number[]): number => {
   if (v <= HOLD_AT[0]) return y[0];
@@ -138,16 +149,18 @@ export class TurnForce {
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
     this.pull = this.asks * holdable(v, tilt);
-    this.most = Math.min(DEEPEST, comesUpFrom(Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME))) * (COMES_UP_SHARE + (1 - COMES_UP_SHARE) * Math.max(0, out * 4 - 3)));
+    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then);
+    this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
     return side * Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
   }
 
-  /** How fast the lean asked goes over the end of its way, rad/s; 0: as fast as before. */
-  soft = 0;
+  /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
+  soft = 0.3;
   /** The pace of the lean asked on its way out, rad/s, with `left` rad to go and `pace` without this. */
   softly(pace: number, left: number): number {
-    if (!(this.soft > 0) || !this.on || left > SOFT_LAST || pace <= this.soft) return pace;
-    return pace + (this.soft - pace) * Math.max(0, Math.min(1, (this.fast - SOFT_FROM) / (SOFT_FULL - SOFT_FROM)));
+    if (!(this.soft > 0) || !this.on) return pace;
+    const slow = Math.min(pace, Math.max(SOFT_LEAST, left / this.soft));
+    return pace + (slow - pace) * Math.max(0, Math.min(1, (this.fast - SOFT_FROM) / (SOFT_FULL - SOFT_FROM)));
   }
 
   /**

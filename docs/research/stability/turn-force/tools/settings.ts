@@ -8,7 +8,7 @@ export function settle(session: Any, set: Any): Told {
   if (set.quick) rider.setQuickHands(set.quick);
   // On a sea ridden with `turnForce=on`: this surfer without it, as today.
   if (set.today) rider.turnForce = undefined;
-  // How softly the way into the lean ends, degrees a second (`TurnForce.softly`).
-  if (set.soft !== undefined && rider.turnForce) rider.turnForce.soft = (set.soft * Math.PI) / 180;
+  // How softly the way into the lean ends, s (`TurnForce.softly`).
+  if (set.soft !== undefined && rider.turnForce) rider.turnForce.soft = set.soft;
   return told;
 }
