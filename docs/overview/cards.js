@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:37:12+00:00',
+  updated: '2026-12-29T15:40:46+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -54,8 +54,8 @@ window.LINEUP = {
       ] },
     { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'You said yes to the direction. Being finished now: the thin lip is too turquoise, the glitter at sunset too flat, and the surfer needs shade on the side away from the sun. Then Big waves, the other graphics settings, the Peeling tube and what it costs in speed.',
-      next: 'You see the finished light once more. It goes into your game only after your yes to that.',
+      now: 'The light itself is ready: golden points on the water under the sun, the surfer, the spray and the white water in the shade with a warm edge, on High and Medium graphics. New pictures are in the chat. Now come two films, the Low setting, the Wave Pool’s tube, the beach and the speed of the game.',
+      next: 'When the films and the checks are done, you see them and one question: shall this light go into your game? Until then your game is unchanged.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
