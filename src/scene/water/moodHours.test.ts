@@ -13,7 +13,7 @@ import { GROOVE_LOOK, grooveUniforms } from './boardGrooveGlsl';
 import { canyonLipLight } from './canyonLip';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
-import { hourDropSun, hourFoamSky, hourFoamSun, hourFoamUniforms, hourLipSun, hourTintUniforms, hourUnderUniforms, hourWhite, withHourTints } from './hourTints';
+import { CHOP_SWING, hourDropSun, hourFoamSky, hourFoamSun, hourFoamUniforms, hourLipSun, hourTintUniforms, hourUnderUniforms, hourWhite, withHourTints } from './hourTints';
 import { MOOD_HOURS, applyMoodHoursConfig, hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, setMoodHour } from './moodHours';
 import { POOL_MOOD, applyPoolLight } from './poolLight';
 import { WATER_MOOD, applyWaterMoodConfig, setWaterMoodWanted, waterMood, waterMoodProgramKey, waterMoodUniforms } from './waterMood';
@@ -148,8 +148,12 @@ describe('?moodHours=on: the big-wave light at dawn and at sunset', () => {
     const own = program();
     expect([waterMood.hours, waterMoodProgramKey()]).toEqual([true, `${key}-hours`]);
     expect(own.split('hourUnder.y * 0.18 * waterFresh')).toHaveLength(2);
-    // The same program but for the foam's two shares and its glow against the sun.
-    expect(own.replace('uniform vec2 hourFoam;\nuniform vec2 hourUnder;\n', '').replace('hourUnder.y * ', '').replace('hourFoam.x * ', '').replace('vec3( hourFoam.y )', 'vec3( 1.0 )')).toBe(plain);
+    // No endless straight crest of the wind chop: the sun's road ended on it in an upright line.
+    expect(plain.split('* 1.7;').length).toBeGreaterThan(1);
+    expect(own).not.toContain('* 1.7;');
+    expect(plain).not.toContain(CHOP_SWING);
+    // The same program but for the chop's swing, the foam's two shares and its glow against the sun.
+    expect(own.replaceAll(CHOP_SWING, '').replace('uniform vec2 hourFoam;\nuniform vec2 hourUnder;\n', '').replace('hourUnder.y * ', '').replace('hourFoam.x * ', '').replace('vec3( hourFoam.y )', 'vec3( 1.0 )')).toBe(plain);
     expect(withHourTints(canyonLipLight, 'lip').replaceAll('hourSun * ', '').replaceAll(' * hourSky', '').replaceAll('hourSky * ', '')).toBe(canyonLipLight);
     water.dispose();
   });

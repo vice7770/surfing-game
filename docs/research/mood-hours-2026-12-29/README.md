@@ -74,11 +74,40 @@ So the golden glints flicker no more than midday's.
 
 ## What still looks wrong
 
-- **Straight lines in the glitter and an upright edge in the foam** (Big ride, steps 684, 845, 1223 to 1232). Midday has both; the side sun of sunset and the dark foam of dawn show them more. Most likely the water's 1 m cells.
+- **An upright edge in the foam** (Big ride, steps 1223 to 1232). Midday has it too; the dark foam of dawn shows it more. Its cause was not looked for.
+- **Midday's glitter still ends in the straight line** that is cured at dawn and sunset (next part). Midday was to stay as it is.
 - **The first low sun in the Wave Lab** stops the picture for up to 0.47 s, see above.
 - **No gold through the thin top of the wave.** Real photos against the sun have it.
 - **Too bright for a dawn:** the pool's concrete bank (200 of 255, midday 229) and dunes, and the bushes on the Canyon's dune.
 - **Not from this work, midday has them too:** light and dark blocks in the thin lip at step 470, the seam under the horizon.
+
+## The straight upright line where the glitter ended
+
+Seen in the sunset film from 1.8 s on. Cured in a commit of its own after 74b244577, behind the same switch.
+
+**The cause.** The border of the glitter is the sun's road: it stands at a fixed angle beside the sun and moves with the camera. The straight line in it comes from the wind waves (`waterChop.ts`), six endless straight waves. The crests of three of them run out to sea, 20, 25 and 40 degrees to the right, so away from the eye and upright in the picture, and the road of a sun at 50 degrees ends on them.
+
+How it was found, one held picture (step 783) and one thing changed at a time:
+
+- **The camera 3 m to each side:** the border stays with the camera, not on the water.
+- **No rim is near it:** neither the patch of the board's track nor the steep wall ends there, and the large surface's slope is smooth.
+- **The slope's mean along upright columns** spreads by 0.032 with the wind waves alone, where chance gives 0.010. Each of the three ripple layers stays at or under chance.
+- **Without the wind waves** the border stays and the line goes. Taking one of the six away is not enough.
+
+**The cure** is one line in the low sun's own program (`CHOP_SWING`, `hourTints.ts`): each crest swings to and fro over twice its wave's length, just as far as makes its mean along a straight line nothing. The waves keep their steepness.
+
+| Step 783, sunset | Before | Without wind waves | Cure | Half the wind waves |
+| --- | --- | --- | --- | --- |
+| How far the border wanders between five belts of the picture, columns of 1600 | 9 | 13 | 29 | 12 |
+| Spread of the slope's mean along upright columns | 0.033 | 0.012 | 0.019 | 0.019 |
+
+Half the wind waves was tried and left: the line stays to be seen, and the water loses relief.
+
+Checked from the finished source, High, Big wave:
+
+- **Midday is the same byte for byte** as at 74b244577 (steps 100 and 770), and so are the older dawn and sunset with the big-wave light off.
+- **The line is gone** at sunset at steps 783 and 845. Between the five belts the border now wanders by 25 and 52 columns, before by 9 and 27. Dawn keeps its look (step 770).
+- **The price** at step 845: midday 9.64 ms, dawn 9.74, sunset 9.62, midday with the switch off 9.57, with other pages running.
 
 ## For the go-in
 
