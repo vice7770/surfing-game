@@ -295,6 +295,11 @@ export function buildCurlRibbon(slices: Float32Array, count: number, heightAt: (
     const nx = lofted[o + CURL_FIELD.normalX];
     const nz = lofted[o + CURL_FIELD.normalZ];
     const taper = taperOf[s];
+    // With `steep` most slices throw nothing: one whose neighbours throw nothing either is left out.
+    if (steep && taper === 0 && !(s > 0 && runOf[s - 1] === runOf[s] && taperOf[s - 1] > 0) && !(s + 1 < count2 && runOf[s + 1] === runOf[s] && taperOf[s + 1] > 0)) {
+      previous = -1;
+      continue;
+    }
     const landing = lofted[o + CURL_FIELD.length] * taper;
     const height = lofted[o + CURL_FIELD.height];
     const white = lofted[o + CURL_FIELD.white];

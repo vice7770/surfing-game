@@ -8,7 +8,7 @@ const [, , W, dist, file] = process.argv, job = JSON.parse(readFileSync(file, 'u
 const { launch, sleep } = await import(`${W}/scripts/browser/cdp.mjs`), { serveDist } = await import(`${W}/scripts/browser/dist-server.mjs`);
 const address = `?${readFileSync(job.address, 'utf8').trim().replace(/^\?/, '')}&graphics=${job.graphics ?? 'high'}&bendSeed=${job.seed}${job.extra ?? ''}`;
 const { origin, close } = await serveDist(dist, { gone: () => false, down: () => false, hold: () => undefined });
-const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: job.port ?? 9477, args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+const page = await launch({ url: `${origin}build.json`, width: job.width ?? 1440, height: job.height ?? 810, port: job.port ?? 9477, args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
 for (const name of ['SIGALRM', 'SIGTERM', 'SIGINT']) process.on(name, async () => { console.log(`${job.out}: stopped by ${name}`); await page.close(); close(); process.exit(1); });
 const pilot = (job) => {
   const mode = window.breaklinePhysical, h = mode.host, go = h.advance.bind(h);
@@ -23,7 +23,7 @@ const pilot = (job) => {
       P.got += 1;
     }
     if (P.pop !== null && P.next < job.after.length && t >= P.pop + job.after[P.next] - 1e-3) { P.stopped = job.after[P.next]; return go(0); }
-    const n = Math.min(steps, P.pop === null ? 3 : 1);
+    const n = Math.min(steps, P.pop === null && !(job.film && retried) ? 3 : 1);
     const idleInput = { paddle: false, popUp: false, steer: 0, retry: false };
     if (!retried) {
       if (t < job.placed - 1 / 120) return go(Math.min(n, Math.max(1, Math.round((job.placed - t) * 60))), idleInput);
@@ -109,12 +109,33 @@ try {
       await sleep(700); await shot(`${after}s-${view}`);
       await page.eval(`(() => { window.breaklinePhysical.camera.setView('front'); return true; })()`); await sleep(250);
     }
-    await page.eval(`(() => { window.__pilot.next += 1; window.__pilot.stopped = null; return true; })()`);
+    if (!job.film || after !== job.after.at(-1)) await page.eval(`(() => { window.__pilot.next += 1; window.__pilot.stopped = null; return true; })()`);
+  }
+  // price: the picture of the last moment drawn again and again, by turns without and with `?lipThrow=steep` (the switch is read at each draw), each round finished on the card before the clock is read.
+  if (job.price) {
+    const priced = await page.eval(`(async () => {
+      const P = window.__pilot, mode = window.breaklinePhysical, live = mode.liveFoam, up = live.update.bind(live); live.update = (r, s, v) => { P.renderer = r; return up(r, s, v); };
+      const frame = () => new Promise((ok) => requestAnimationFrame(ok)); while (!P.renderer) await frame();
+      const { renderer } = P, gl = renderer.getContext(), pixel = new Uint8Array(4), curl = mode.spillingCurl, camera = mode.camera.camera, out = { draw: { today: [], steep: [] }, build: { today: [], steep: [] }, drawn: {} };
+      const set = (v) => { mode.config.lipThrow = v === 'steep' ? 'steep' : undefined; curl.drawn = undefined; mode.drawCurl(); out.drawn[v] = curl.mesh.mesh.visible ? curl.mesh.mesh.geometry.drawRange.count / 3 : 0; };
+      const mid = (list) => { const l = [...list].sort((a, b) => a - b); return [l[l.length >> 2], l[l.length >> 1], l[(3 * l.length) >> 2]].map((v) => +v.toFixed(4)); };
+      for (let n = 0; n < ${job.price.rounds ?? 60}; n += 1) {
+        for (const v of n % 2 ? ['steep', 'today'] : ['today', 'steep']) {
+          set(v); renderer.render(mode.scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          const t = performance.now(); for (let k = 0; k < 8; k += 1) renderer.render(mode.scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); out.draw[v].push((performance.now() - t) / 8);
+          const b = performance.now(); for (let k = 0; k < 40; k += 1) { curl.drawn = undefined; mode.drawCurl(); } out.build[v].push((performance.now() - b) / 40);
+        }
+        if (n % 5 === 4) await frame();
+      }
+      const apart = (list) => mid(list.steep.map((v, n) => v - list.today[n]));
+      return JSON.stringify({ size: [gl.drawingBufferWidth, gl.drawingBufferHeight], triangles: out.drawn, picture: { today: mid(out.draw.today), steep: mid(out.draw.steep), apart: apart(out.draw) }, build: { today: mid(out.build.today), steep: mid(out.build.steep), apart: apart(out.build) } });
+    })()`);
+    console.log(`${job.out}: price, ms (a quarter, the middle, three quarters): ${priced}`); writeFileSync(`${job.out}.price.json`, priced);
   }
   if (job.film) {
     const { to, every = 1, at, eye = at, clean = true } = job.film, last = job.after.at(-1), count = Math.round((to - last) * 60), rows = []; mkdirSync(`${job.out}-film`, { recursive: true });
     if (clean) await page.eval(`(() => { const s = document.createElement('style'); s.textContent = '#app > :not(:has(canvas)):not(canvas), #ui, .bl-hud { visibility: hidden !important }'; document.head.append(s); return true; })()`);
-    await page.eval(`(() => { const P = window.__pilot; P.want = 0; P.got = 0; P.film = true; P.eye = ${JSON.stringify(eye ?? null)}; P.still = ${!!at}; if (P.eye) window.breaklinePhysical.camera.setView('free');
+    await page.eval(`(() => { const P = window.__pilot; P.want = 0; P.got = 0; P.film = true; P.next += 1; P.stopped = null; P.eye = ${JSON.stringify(eye ?? null)}; P.still = ${!!at}; if (P.eye) window.breaklinePhysical.camera.setView('free');
       const live = window.breaklinePhysical.liveFoam; if (live) { const up = live.update.bind(live); live.update = (r, s, v) => { P.renderer = r; return up(r, s, v); }; } return true; })()`);
     for (let n = 1; n <= count; n += 1) {
       const row = await page.eval(`new Promise((ok) => { const P = window.__pilot; P.want += 1; let c = 0; const look = () => { if (P.got >= P.want && (c += 1) > 1) ok(JSON.stringify(P.measure(${job.points ?? 18}))); else requestAnimationFrame(look); }; requestAnimationFrame(look); })`);

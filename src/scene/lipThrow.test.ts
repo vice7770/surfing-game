@@ -77,6 +77,7 @@ describe('`?lipThrow=steep`: a lip only where the face throws one', () => {
     expect(today.up).toBeGreaterThan(0.2);
     expect(today.ahead).toBeGreaterThan(0.8);
     expect(steep.indexCount).toBe(0);
+    expect(steep.vertexCount).toBe(0);
     expect(lip(steep).seen).toBe(0);
   });
 
@@ -89,6 +90,23 @@ describe('`?lipThrow=steep`: a lip only where the face throws one', () => {
     expect(ribbon.vertexCount).toBe(drawn(plane(50), false).vertexCount);
     expect(ribbon.vertexCount % CURL_POINTS).toBe(0);
     for (const values of [ribbon.positions, ribbon.normals, ribbon.alpha]) expect(values.subarray(0, ribbon.vertexCount).every(Number.isFinite)).toBe(true);
+  });
+
+  it('leaves out what throws nothing beside a stretch that does, and joins the rest as it stood', () => {
+    // Steep from x = 6 on, gentle before it: the lip fades out over the evened stretch, and nothing is drawn further off.
+    const both = (x: number, z: number) => plane(x < 6 ? 20 : 50)(x, z), ribbon = drawn(both, true), whole = drawn(plane(50), true);
+    expect(ribbon.vertexCount).toBeGreaterThan(0);
+    expect(ribbon.vertexCount).toBeLessThan(whole.vertexCount);
+    const seen = new Map<number, number>();
+    for (let v = 0; v < ribbon.vertexCount; v += 1) { const x = Math.round(ribbon.positions[3 * v]); seen.set(x, (seen.get(x) ?? 0) + ribbon.alpha[v] * ribbon.lod[2 * v]); }
+    expect(Math.min(...seen.keys())).toBe(3);
+    expect([seen.get(3), (seen.get(4) ?? 0) > 0, (seen.get(5) ?? 0) > (seen.get(4) ?? 0)]).toEqual([0, true, true]);
+    // Only neighbours a metre apart are joined.
+    for (let i = 0; i < ribbon.indexCount; i += 3) {
+      const xs = [0, 1, 2].map((k) => ribbon.positions[3 * ribbon.indices[i + k]]);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(1.001);
+      expect(Math.max(ribbon.indices[i], ribbon.indices[i + 1], ribbon.indices[i + 2])).toBeLessThan(ribbon.vertexCount);
+    }
   });
 
   it('grows with the face without a jump: a face that steepens by a degree changes the lip by a tenth of it at most', () => {
