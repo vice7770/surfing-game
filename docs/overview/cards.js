@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T10:54:53+00:00',
+  updated: '2026-12-29T11:41:13+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,6 +29,14 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
+    { id: 'big-speed', area: 'Movement', state: 'next', agents: 0, title: 'Very high speeds on Big waves',
+      what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
+      now: 'Counted on 29 December in stored test rides: on Big waves the surfer reaches 44 km/h in the middle and 49 at most, on Medium 35 and 38. Surfers in a competition study reached 33 on average and 45 at most. The cause is not known yet.',
+      next: 'After 14:00 UTC on 29 December one agent (Opus 5.6, xhigh) works out where the speed comes from: the wave, the drop, the steep wall, too little braking. You get numbers and a film before anything changes.' },
+    { id: 'deep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Compressed turns closer to the water',
+      what: 'You see 45 to 50 degrees in our compressed turns and about 70 in the videos of real surfers.',
+      now: 'The game allows 45 degrees, 50 with quick moves. In stored test turns the body leans about 40 at its deepest. In the videos only the upper body has been measured so far, up to 70 degrees and more.',
+      next: 'After 14:00 UTC on 29 December two readers (Sonnet) measure the lean of the whole body and of the upper body in the videos. Then the deeper turn is designed, and you get a film first.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'Written down on 29 December. Nothing is measured yet, so the cause is not known. You think it is the reef; that is checked first.',
