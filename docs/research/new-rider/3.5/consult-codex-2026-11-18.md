@@ -18715,3 +18715,29 @@ Real boards: about 1.26 g. Letting the legs go in the turn gives between −10 a
 **First version of the turning rule** (one Medium sea, being tuned): half a stick pulls 0.73 to 0.90 g at about 32 km/h with everybody up after 2 s; a full stick 1.43 to 1.63 g with almost nothing of the balance left and down within 5 s. Open: coming up again after such a turn, and full stick under 26 km/h.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 15:20 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 15:54 UTC: the turning rule rides, one limit for the lean, the second speed at the reef; three corrections
+
+(The entry before this one was written at 15:19, not 15:20.) Nothing in the owner’s game has changed. Every number below marked “read again” comes from my own script over the raw rides.
+
+**Corrections to the entry before**
+- **“The steep wall adds nothing” and “the owner’s 50s are still being looked for”.** The first holds for the first 7 s of a ride only. In the stored rides of the nearer-start work (bench, rows each 0.2 s) the speed comes up a second time 6 to 10 s after the stand, at the reef’s corner. Read again: Big, usual start, 14 waves with a ride standing at 5 s or later; highest speed after that over 40 km/h on 10, over 45 on 4, 48.2 at most; from all starts 41 of 148 catches over 45, 2 over 50 (50.4). Example, Big sea 2 wave 6: 28.8 km/h at 5.6 s, 46.4 at 7.2 s, the board going from 1.4 to 5.8 m ahead of the crest. The owner has been told that the statement was wrong. Open: the wall’s share, the share of a crest that itself runs ahead there, the contact’s push (17 of 41,598 steps of 0.2 s after 5 s are over 1 g).
+- **The right upward flow from the stand on:** the first turn falls 13 times instead of 10 on 20 waves by 4 s (not 14 by 5 s; those rides end at 4 s).
+- **The bend’s counts:** two surfers put down one after the other had stood on the same wave and were counted as two waves. The 66 rides were on 20 waves. Now Big 13 waves in three seas, Medium 13 in four.
+
+**The deepest lean that comes up again** (`claude/turn-ceiling` ae7d62c21; level water, 2,900 rides, one a cell, steps of 4 degrees; read again: within one or two steps): one curve for all stances, atan(v² / (4.5 m × g)) with v through the water, that is 20, 30, 39, 48, 55, 61, 68 degrees at 4, 5, 6, 7, 8, 9, 10.5 m/s; in the flat 5.5 m. With 0.2 of the reserve left the same up to 8 m/s, then 52 to 56. So `TURN_RADIUS` is right as a limit of the lean and `plannedLeanLimit` (35 to 45 degrees) is what holds the surfer below it. Legs driven out while coming up save 0 to 5 and lose 4 to 62 of 304. Standing falls at 4 to 6 m/s even out of 0 to 8 degrees with `TALL_FROM` 6.5 and `TALL_FULL` 8, and comes up like Crouch with 2 and 3. Of 141 rides that could not be brought up at 4 to 6 m/s, 79 still showed a reserve of 0.3 or more. The cost of 80 degrees in the flat is 34 to 38 % of the speed at any pull from 0.8 to 2.0 g.
+
+**The first version of the owner’s rule** (`claude/turn-force` cbdfedba1, `?turnForce=on`, off by default; stick^1.2 × 1.2 × what holds; read again, two waves each, starts 0.7 and 1.7 s after the stand, stick back at 45 degrees round; new against today, best 0.3 s of nose rate × speed):
+
+| | full stick, g | up after 2 s | three quarters, g | up after 2 s | half, g | up after 2 s |
+|---|---|---|---|---|---|---|
+| Medium sea 1, Compress / Crouch / standing | 1.56 / 1.32 / 1.19 against 0.99 / 0.86 / 1.29 | 17 of 20 against 16 | 1.19 / 0.92 / 0.98 against 0.98 / 0.82 / 1.20 | 20 of 20 against 17 | 0.72 / 0.63 / 0.85 against 0.57 / 0.49 / 0.65 | all, both |
+| Big sea 1, about 41 km/h | 1.10 / 1.39 / 0.72 against 1.01 / 0.93 / 0.79 | 8 of 20 against 14 | 0.98 / 1.02 / 0.86 against 0.81 / 0.91 / 0.86 | 13 of 20 against 18 | 0.55 / 0.69 / 0.62 against 0.43 / 0.50 / 0.58 | all, both |
+
+After 5 s hardly anybody is up at three quarters or full in either version. The first turn of today’s game gives 0.76 to 1.04 g in all three stances (13 waves). Ordered at 15:50: the curve above as the cap in every stance, read at the speed half a second ahead; the two thresholds for standing; no push while coming up, a push that ends softly; the bar shows the smaller of today’s reserve and the lean’s share of the curve; the ceiling study measures how long before a fall that warns. **An independent look is welcome at two places:** whether a cap read half a second ahead can chatter while the speed goes up and down over a chop, and whether the curve also holds with the water tilted 6 to 10 degrees toward the rail on the way up the face.
+
+**The bend’s first half is the old lip** (`buildCurlRibbon` in `src/scene/SpillingCurlMesh.ts`, `RISE` 0.1 of the height plus half its thickness: 0.45 m over a crest of 3.2 m, landing 2.4 m ahead of a face of 26 degrees). From straight above it is a tongue pointing to the beach at the end of the white. Trial pictures are ordered; it is in the game at the owner’s word, so a change waits for theirs. The owner has been asked which of the two bends they met.
+
+**Dawn and sunset for the big-wave light** (`claude/mood-hours` df04e1f9f, `?moodHours=on`): the direction has the owner’s yes, the second round of pictures stands on High and Medium; midday is the same file byte for byte with the switch on and off. Films, the change of the hour in play, Low, the pool’s tube, the beach and the price on High are left before the owner is asked.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 15:54 UTC
