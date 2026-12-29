@@ -2,6 +2,9 @@
  * What a plan changes on one surfer alone, to see which limit is reached first (never in the game's code).
  * `today`: the turning rule off; `quick`: quick hands; `noFall`: the capture point's fall test never ends the ride (the body still falls over, the posture's test still counts);
  * `pace`: the asked lean goes over so many times as fast; `reads`: the bench's readings of a body on a steep board (`AttachedRiderOptions`): any of 'swing', 'body', 'roll', 'ankle'.
+ * `snapDepth`: how deep Snap folds the legs, of 0.3 m (1 as it ships, 0 leaves them to the player); `press`: the weight Snap puts on the tail, of half the stance (0.7 as it ships); `roll`: the quick way over
+ * (`comeUp: 'across'`) also while Snap is held. The last two only in a bench built with `snapbench.py`.
+ * `rhythm`: Snap's legs long and half its weight on the tail until the nose is highest (it has come back 2 degrees), from then on folded so deep, of 0.3 m, and the weight as it ships.
  * From the throw (the stick from one side to the other within 0.3 s) on:
  * `cross`: the asked lean goes over as fast as the stick, for 0.5 s;
  * `up`: deg: the game's own quick way out of a lean (`comeUpStep`: the asked lean 4 times as fast, the plan's quick gains) goes on through the thrown stick until the body leans so far to the new side;
@@ -16,10 +19,14 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   const { rider } = session, spans: [number, number, number][] = [...(set.twist ?? [])], pace = rider.leanPace * (set.pace ?? 1);
   if (set.today) rider.turnForce = undefined;
   if (set.quick) rider.setQuickHands(set.quick);
+  if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
+  if (set.press !== undefined) rider.snapPress = set.press;
+  if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
+  if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   if (set.noFall) rider.fallCounts = () => false;
   rider.leanPace = pace;
   for (const r of (set.reads ?? '').split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true;
-  let now = -1, wave = -1, over: number | undefined;
+  let now = -1, wave = -1, over: number | undefined, last: number | undefined, turned = 0, most = 0, folded = false;
   const on = (span?: number[]) => over !== undefined && !!span && now >= over + span[0] - 1e-9 && now < over + span[0] + span[1] - 1e-9;
   if (spans.length || set.hips) {
     const { predictor } = rider, tick = predictor.tick.bind(predictor);
@@ -57,6 +64,13 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     now = since;
     if (held.stick > 0.3) wave = since;
     if (over === undefined && held.stick < -0.3 && wave >= 0 && since - wave <= 0.3) over = since;
+    if (set.rhythm && over !== undefined && !folded) {
+      // The nose from above, + up the wave: the surfer rides toward -x and the wave comes from -z.
+      const q = session.board.orientation, nose = Math.atan2(-(1 - 2 * (q.x * q.x + q.y * q.y)), -2 * (q.x * q.z + q.w * q.y)) * 57.29578;
+      if (last !== undefined) turned += ((nose - last + 540) % 360) - 180;
+      last = nose; most = Math.max(most, turned);
+      if (since > over + 0.1 && turned <= most - 2) { folded = true; rider.snapDepth = set.rhythm; rider.snapPress = undefined; }
+    }
     if (set.cross) rider.leanPace = over !== undefined && since < over + 0.5 ? FAST : pace;
   };
 }

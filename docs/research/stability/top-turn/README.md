@@ -126,6 +126,39 @@ Four seas (Big 1 and 2, Medium 1 and 2), eight waves, the same 364 hands in ever
 - **Without a thrown stick** (15 hands, 8 waves, `plansn1.py`): 110 of 120 pairs are the same to the last digit. The other ten are all the stick pushed slowly from one side fully to the other within a second (Crouch 8 of 8 waves, Compress 1, tall 1): in Crouch two falls come 0.02 and 0.13 s later, one at the same time, five 0.10 to 0.50 s sooner.
 - **Thin places:** all 24 pairs that "+ high" adds are from one wave (Big 2, wave 8). The hands repeat, so 364 pairs are eight waves, not 364 independent rides.
 
+### The map of the throw, and what the legs do with it
+
+Bench, today beside `?comeUp=across` (the form above). "Round": the nose from above back by 30 degrees or more within 0.5 s of its highest, on loaded feet; it is not a landing. "Highest" is middle of the round ones, from above / seen from the beach.
+
+**When the stick goes over** (`planst1.py`, four first turns, seven waves on the four seas, 26 or 27 throws a row; Big 1's second wave still missing):
+
+| nose at the throw | stick alone: round today / with the switch | body upright, s | Snap: round (the same with and without the switch) |
+|---|---|---|---|
+| 45 below | 0 / 0 | 0.59 / 0.42 | 0 |
+| 35 below | 2 / 2 | 0.63 / 0.43 | 0 |
+| **25 below** | **6 / 5** | 0.67 / 0.42 | 1 |
+| **15 below** | **4 / 6** | 0.77 / 0.43 | 2 |
+| 5 below | 0 / 1 | 1.15 / 0.77 | 0, never upright |
+| 5 up | 0 / 0 | 1.47 / 1.02 | 0, never upright |
+
+**The switch does nothing while Snap is pressed:** all Snap throws are the same ride in both games.
+
+**What else the hand does at the throw** (`planst2.py`, throws at 25, 20 and 15 below, five waves, 30 a row):
+
+| | round, today / switch | highest, switch | 20 up to 20 below, switch | speed at the throw and 0.8 s after, switch |
+|---|---|---|---|---|
+| stance kept | 9 / 10 | 21 / 20 | 0.45 s | 8.3, 4.4 m/s |
+| **stance let go** | 7 / **14** | 35 / 31 | **0.26** | 7.9, 3.3 |
+| let go 0.35 s later | 11 / 9 | 22 / 20 | 0.55 | 8.3, 3.9 |
+| weight half forward / full forward / half back | 9, 8, 9 / 10, 8, 10 | as kept | as kept | as kept |
+| let go and full forward | 7 / 11 | 37 / 33 | 0.33 | 8.2, 3.3 |
+
+**The legs let long before the throw**, as in the owner's coaching clip (`planst3.py`: the stance let go with the nose at 50, 40, 30 or 20 below, the stick thrown 0.15, 0.30 or 0.45 s later; five waves, 60 a row): round 16 of 120 today, 24 with the switch (Crouch 7 to 14, Compress 9 to 10). The best row is the stance let go at 30 below and the stick 0.3 s later: 1 of 10 today, 5 of 10 with the switch, the nose 40 up, 20 up to 20 below in 0.32 s (clips: 0.21 to 0.28).
+
+- Long legs carry the nose higher and make the swing as quick as in the clips, but only when the body comes over quickly as well.
+- The weight forward or back changes nothing.
+- No hand keeps the speed: of 8 to 9 m/s 3.3 to 6 are left 0.8 s after the throw in every row.
+
 **Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): 0 of 576 came round by that count, one of 144 finer hands did (R2 again with the throw: 38 up, back 33 in 0.5 s).
 
 ## In the running sea
