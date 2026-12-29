@@ -122,6 +122,8 @@ Four seas (Big 1 and 2, Medium 1 and 2), eight waves, the same 364 hands in ever
 
 - **The lines were:** no more down after 2 and 5 s than today over all pairs, and in no stance more than 2 more after 2 s. "+ Crouch" passes, in Crouch exactly at the limit (33 for 31). "+ high" alone misses by one (34).
 - **The price is in Crouch:** as many are down after 5 s (91 and 91), but 41 falls come 0.25 s or more sooner and 25 later, and 5 s after the stand 53 are down instead of 48.
+- **Counted a second time by the coordinator** from the same raw rides (throw = the first step with the stick beyond half to the other side): all pairs 101 to 92 down after 2 s and 271 to 261 after 5 s; Crouch 31 to 34 and 93 to 91; upright 0.67 to 0.35 s in the 101 pairs that were ridden anew. The two counts agree within one ride, and that one ride decides the Crouch line: 34 misses it, 33 meets it. Accepted by the coordinator with the price named.
+- **Without a thrown stick** (15 hands, 8 waves, `plansn1.py`): 110 of 120 pairs are the same to the last digit. The other ten are all the stick pushed slowly from one side fully to the other within a second (Crouch 8 of 8 waves, Compress 1, tall 1): in Crouch two falls come 0.02 and 0.13 s later, one at the same time, five 0.10 to 0.50 s sooner.
 - **Thin places:** all 24 pairs that "+ high" adds are from one wave (Big 2, wave 8). The hands repeat, so 364 pairs are eight waves, not 364 independent rides.
 
 **Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): 0 of 576 came round by that count, one of 144 finer hands did (R2 again with the throw: 38 up, back 33 in 0.5 s).
