@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T20:32:27+00:00',
+  updated: '2026-12-29T20:40:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,8 +35,8 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is built for the turn at the bottom, off by default, and counted twice on six test seas. Full stick turns 40 % harder on Medium and 20 % harder on Big, with a deeper lean (47 and 45 degrees). You have the Medium film since 29 December, 20:20 UTC: 1.5 seconds after full stick the board has turned 66 degrees with your rule, 50 today. The price: the board is 3 to 4 km/h slower afterwards, and fewer test surfers last five seconds with the full stick held: 3 of 100 for 8 on Medium, 18 for 24 on Big. Three quarters of the stick is a little softer than your full stick today, and far fewer fall in it.',
-      next: 'The film on Big waves. The rule goes into your game only together with the quicker change of side (the other card), because the turn after a hard one is slower with the rule alone.',
-      need: 'Say whether you want to play the version with your turning rule now. It has the foam repair in it too. I recommend: yes, try it; it does not change your game.',
+      next: 'You are trying it. The film on Big waves is half drawn and goes on when you have finished playing. The rule goes into your game only together with the quicker change of side (the other card), because the turn after a hard one is slower with the rule alone.',
+      need: 'The version with your turning rule is open at http://localhost:5193/ since 29 December, 20:40 UTC. Play it, then tell me how the turns feel and whether the balance bar helps you. Your own game has not changed.',
       crew: [
         { does: 'Film: your rule beside today’s game', model: 'Sonnet 5.6', effort: 'default' },
       ] },
@@ -44,11 +44,10 @@ window.LINEUP = {
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
-    { id: 'foam-flicker', area: 'Waves', state: 'you', agents: 1, title: 'The foam that flickers while you play',
+    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
-      next: 'You have the film and a picture since 29 December, 20:25 UTC. After your yes the repair goes into your game the same evening. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for next, as a small flicker of its own.',
-      need: 'Say whether the repaired foam goes into your game. I recommend: yes.',
+      next: 'You said yes on 29 December, 20:38 UTC. Your other computer put the ride recording into main in the same minute, so the two are joined and every test runs once more when you have finished playing; then the repair goes into your game. The version open for you to try has it already. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for next.',
       crew: [
         { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
