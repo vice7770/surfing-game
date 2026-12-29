@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T23:15:02+00:00',
+  updated: '2026-12-29T23:16:06+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: the button makes the guide’s first mistake by itself. It keeps the legs folded and 85 percent of the weight on the tail all the way up. The same moment ridden again reaches 53 percent of the wave’s height as filmed, 74 with free legs, 81 with half the weight taken off the tail as well. The guide’s rhythm in today’s game: long legs keep about 4 km/h more on the climb, and bending again at the top helps a little. Staying bent still lasts longest.',
-      next: 'The Snap button with the rhythm of your guide is ridden on eight waves: legs free on the way up, half the weight off the tail, bent again at the top. Then one proposal comes to you. A correction: counted more strictly, the turn at the top comes round in 8 of 44 throws today and in 19 with the quicker roll, not in 11 and 20. Two films of today’s game beside videos 17 and 52 are with you.',
+      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: the button makes the guide’s first mistake by itself. It keeps the legs folded and 85 percent of the weight on the tail all the way up. The same moment ridden again reaches 53 percent of the wave’s height as filmed, 74 with free legs, 81 with less weight on the tail as well (67 percent instead of 85). The guide’s rhythm in today’s game: long legs keep about 4 km/h more on the climb, and bending again at the top helps a little. Staying bent still lasts longest.',
+      next: 'The Snap button with the rhythm of your guide is ridden on eight waves: legs free on the way up, less weight on the tail, bent again at the top. Then one proposal comes to you. A correction: counted more strictly, the turn at the top comes round in 8 of 44 throws today and in 19 with the quicker roll, not in 11 and 20. Two films of today’s game beside videos 17 and 52 are with you.',
       crew: [
         { does: 'rides test hands for the turn at the top and the Snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
