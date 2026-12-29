@@ -19,10 +19,11 @@ export interface FoamThere { inside: number; loose: number; white: number }
 export type FoamLeft = (since: number, inside: number, carried: number, loose: number, closed: number, into: FoamThere) => void;
 
 /**
- * A record: its node, when its crest passed, sea time, s (as long as it lies under the front, the last picture's), and the front's numbers there and then;
- * `INSIDE` how far the foam has come over it, `EDGE` how far the front's edge has.
+ * A record: its node, when its crest passed, sea time, s (as long as it lies under the front, the last picture's), and the front's numbers there and then.
+ * `INSIDE`: how far its foam had come over the node; `EDGE`: how far it is inside the front's edge; `RUNS`: 1 where the front ran over it edge first, which goes on
+ * until all of it is covered, 0 where it began or swung to, which is covered only as long as the front is there.
  */
-const NODE = 0, AT = 1, INSIDE = 2, EDGE = 3, CARRIED = 4, LOOSE = 5, CLOSED = 6, RECORD = 7;
+const NODE = 0, AT = 1, INSIDE = 2, EDGE = 3, RUNS = 4, CARRIED = 5, LOOSE = 6, CLOSED = 7, RECORD = 8;
 
 /**
  * What the crests leave lying on the water (`?foamWake=lies`), node by node of the sea's grid.
@@ -45,7 +46,7 @@ export class FoamLies {
   private readonly here: FoamThere = { inside: 0, loose: 0, white: 0 };
   private readonly comes: FoamThere = { inside: 0, loose: 0, white: 0 };
 
-  /** `lasts`: after so many s nothing is left. `covers`: from the first foam on a node until it lies under it whole, s at least. */
+  /** `lasts`: after so many s nothing is left. `covers`: foam that reaches a node covers it in so many s, however far the front has swung. */
   constructor(private readonly law: FoamLeft, private readonly lasts: number, private readonly covers: number) {}
 
   /** Another sea: nothing lies on it. */
@@ -91,24 +92,23 @@ export class FoamLies {
 
   /** The front of this picture, over the nodes it `touched`; `gap` as `open` said. Then what has opened wholly is forgotten. */
   take(touched: readonly number[], sums: FrontSums, gap: number): void {
-    const { record, now, before, here, comes } = this;
+    const { record, now, before, comes } = this;
     const room = (this.count + touched.length) * RECORD;
     if (this.kept.length < room) {
       const more = new Float64Array(2 * room);
       more.set(this.kept);
       this.kept = more;
     }
-    const { kept } = this;
-    // Foam comes over a node as fast as fronts run, however far this one has swung.
-    const most = gap / this.covers;
+    const { kept } = this, most = gap / this.covers;
     for (const n of touched) {
       const near = sums.near[n], edge = Math.min(1, near), since = sums.late[n] / near, carried = sums.had[n] / near, loose = sums.deep[n] / near, closed = sums.left[n] / near;
       const k = record[n] - 1, o = (k < 0 ? this.count : k) * RECORD;
-      let inside: number, at = now - since;
+      let inside: number, at = now - since, runs = k < 0 ? 0 : kept[o + RUNS];
       if (k < 0) {
         // A crest behind which nothing lies has not passed here, unless it was in this picture.
         if (since > gap) continue;
         inside = Math.min(edge, most);
+        runs = this.ran(edge, gap);
         this.count += 1;
         record[n] = this.count;
         kept[o + NODE] = n;
@@ -117,21 +117,23 @@ export class FoamLies {
         inside = Math.max(kept[o + INSIDE] - Math.min(1, gap / this.lasts), Math.min(edge, kept[o + INSIDE] + most));
         at = Math.max(at, kept[o + AT]);
       } else if (since > 0 && gap < Number.POSITIVE_INFINITY) {
-        // Its crest has passed: that holds. Only a short front's edge still comes in; what a front that began here had no time to cover stays so, a soft end and no line across the water.
+        // Its crest has passed: that holds. Only a short front's edge still comes in. What one that began here had no time to cover stays so: a soft end, and no line across the water.
         const on = Math.min(most, Math.max(0, edge - kept[o + EDGE]));
-        kept[o + INSIDE] += on;
         kept[o + EDGE] += on;
+        if (runs === 0) kept[o + INSIDE] += on;
         continue;
       } else {
         // Another wave's front, over what the last one left: where it brings more.
-        this.look(k);
-        inside = Math.min(edge, here.white + most);
+        const { white } = this.look(k);
+        inside = Math.min(edge, white + most);
+        runs = this.ran(edge - white, gap);
         this.law(since, inside, carried, loose, closed, comes);
-        if (comes.white < here.white) continue;
+        if (comes.white < white) continue;
       }
       kept[o + AT] = at;
       kept[o + INSIDE] = inside;
       kept[o + EDGE] = edge;
+      kept[o + RUNS] = runs;
       kept[o + CARRIED] = carried;
       kept[o + LOOSE] = loose;
       kept[o + CLOSED] = closed;
@@ -146,13 +148,16 @@ export class FoamLies {
     }
   }
 
+  /** Whether a front that is `on` inside a node at first runs over it: no front's edge comes at more than three times that pace, some 30 m/s. */
+  private ran(on: number, gap: number): number { return on <= (3 * gap) / this.covers ? 1 : 0; }
+
   /** The node of record `k`. */
   node(k: number): number { return this.kept[k * RECORD + NODE]; }
 
   /** What record `k` shows in this picture. */
   look(k: number): FoamThere {
-    const { kept, here } = this, o = k * RECORD;
-    this.law(this.now - kept[o + AT], kept[o + INSIDE], kept[o + CARRIED], kept[o + LOOSE], kept[o + CLOSED], here);
+    const { kept, here } = this, o = k * RECORD, since = this.now - kept[o + AT], inside = kept[o + INSIDE];
+    this.law(since, kept[o + RUNS] === 1 ? Math.max(inside, Math.min(kept[o + EDGE], inside + since / this.covers)) : inside, kept[o + CARRIED], kept[o + LOOSE], kept[o + CLOSED], here);
     return here;
   }
 }
