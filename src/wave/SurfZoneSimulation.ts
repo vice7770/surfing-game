@@ -2549,8 +2549,9 @@ export class SurfZoneSimulation {
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = this.field();
-        if (config.foamEngine === 'on' && config.spot === 'canyon') this.spilling.holdsNext = true;
-        if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, (x, z) => this.steep?.stripAt(x, z) ?? onSteepStrip(x, z)), ms: 0 };
+        // The Canyon's waves and the pool's practice waves spill; the Peeling tube has its own wave and its own foam.
+        if (config.foamEngine === 'on') this.spilling.holdsNext = true;
+        if (config.foamEngine === 'on') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, (x, z) => this.steep?.stripAt(x, z) ?? onSteepStrip(x, z)), ms: 0 };
       }
     }
     // C2 step 3's library zone (`?wave=library`): in the 2 m pool's straight Barrel, with the library's cases.

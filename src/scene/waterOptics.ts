@@ -54,7 +54,7 @@ export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
   // The Wave Pool (the movement-flow spec): filtered water, clearer than any reef's, over a pale painted concrete
   // floor (fresh concrete reflects about 0.4–0.55; a light pool paint more), so the water's own absorption turns it
   // turquoise and the floor shows through.
-  pool: { turbidity: 0.05, bedAlbedo: [0.6, 0.66, 0.68] },
+  pool: { canyonFoam: true, turbidity: 0.05, bedAlbedo: [0.6, 0.66, 0.68] },
 };
 
 const perChannel = (value: (channel: number) => number): Rgb => [value(0), value(1), value(2)];
