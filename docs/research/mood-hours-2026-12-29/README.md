@@ -1,0 +1,96 @@
+# Dawn and sunset in the big-wave light
+
+*Claude builder (Opus 5.6), 29 December 2026. Base: ab6036df0. Branch: `claude/mood-hours`. Nothing here is in the owner's game.*
+
+The owner: "the morning and afternoon light on the water doesnt look that good or realistic?", and to building it: "Yes, build it".
+
+## The answers
+
+- **The switch is `?moodHours=on`,** off by default, `undefined` in an online room. With it the big-wave light (`?waterMood=bold`) has a dawn and a sunset, at the Canyon and in the Peeling tube. Without it every hour is midday, as today.
+- **Midday is the same to the last pixel** with the switch on and off, in the Canyon and in the tube. Its programs are the same to the letter.
+- **It costs nothing measurable:** the three hours lie within 0.1 ms of each other.
+- **Rides keep their numbers.** Only drawing changes.
+- **The suns stand higher than in their photos:** dawn at 9 degrees, not 2.1, and sunset at 12, not 6.1. Lower, the face of the wave is nearly black at dawn.
+- **On Low graphics nothing changes.** Low has no big-wave light, so its dawn and sunset stay the older ones.
+
+## What it does
+
+`src/scene/water/moodHours.ts` holds one table with every number of the three hours. Midday's row is today's light.
+
+| | Dawn | Midday | Sunset |
+| --- | --- | --- | --- |
+| Photo of the sky | the game's own sunrise | the cloudy midday | the game's own sunset |
+| Sun over the horizon | 9 degrees (photo 2.1) | as today | 12 degrees (photo 6.1) |
+| Sun to the side | 30 degrees left | as today | 50 degrees right |
+| Sight in the haze | 6 km | as today | 8 km |
+
+- **The water** mirrors the hour's photo and has the hour's own depth colour, sun path and glints. The face stays dark and clear. The gold lies only under the sun.
+- **Foam, foam pieces, spray, lip, surfer and track** take the hour's light: shade from the sky, a warm edge towards the sun (`src/scene/water/hourTints.ts`).
+- **The Canyon's sand** is painted and no light reaches it. The switch multiplies its colour at dawn and sunset, so it no longer stands as bright as at noon.
+- **Loading:** only the photo of the chosen hour is read.
+
+## What was checked
+
+All on High at the owner's address unless a line says otherwise. The switches were read from the sea's own settings.
+
+**Midday, byte for byte.** Two ways, each picture compared as a file:
+
+- **Two pages, one opened with the switch and one without.** The same on a Big wave (steps 100, 770, 1150, 1200), a Medium wave (650) and in the tube (100, 300, 430). Without the switch dawn and sunset are midday too. With the big-wave light turned off, the older dawn and sunset are the same in both pages.
+- **One page: switch on, on after a sunset, off, on again.** The same at the Big wave's step 1200, the Medium wave's 650 and the tube's three. Medium and Low graphics at step 650 too, on earlier code of the branch.
+
+One small thing on the way, not from the hours. On the Medium wave at step 650 the first midday of a page and every later one differ after any change of the light: the outline of the surfer's shadow, and 7 % of the picture's points in the far water, nearly all by one brightness step of 255 (13 at most). A page without the switch does the same, to the same two files. The cause was not found; none of the 183 numbers read from the light and the water differs.
+
+**Price of one picture,** 1600 x 900, one page of ours alone, rides of others on the processor:
+
+| | Dawn | Midday | Sunset | Midday, switch off |
+| --- | --- | --- | --- | --- |
+| Canyon, High, step 650 | 10.04 ms | 10.04 | 10.02 | 10.23 |
+| Canyon, Medium graphics, step 650 | 6.38 | 6.36 | 6.36 | 6.90 |
+| Tube, High, step 430 | 12.83 | 12.73 | 12.84 | 12.72 |
+
+**In motion.** One whole ride on a Big wave, 676 pictures at 60 a second, 1920 x 1080, at dawn, at sunset, and at midday on the base. Every picture of dawn and sunset was looked at, the last four of sunset only by the search for jumps. Nothing jumps that midday does not have too.
+
+Flicker, counted beside today's midday. A flash is a point that is brighter by more than 40 of 255 in one picture than in the one before and after it, with the water's own movement taken out:
+
+| Part of the glitter | Bright points in 10,000 | Flashes in 10,000 | Flashes per bright point |
+| --- | --- | --- | --- |
+| Bright middle, midday (base) | 728 | 385 | 0.53 |
+| Bright middle, sunset | 836 | 359 | 0.43 |
+| Thin, midday (base) | 210 | 301 | 1.43 |
+| Thin, dawn | 225 | 304 | 1.35 |
+
+So the golden glints flicker no more than midday's.
+
+**Changing the hour,** built game, dawn to sunset to midday and round again:
+
+- On the wave's page, with a ride at each hour: no error, no gap over 0.12 s once the picture stands. Each hour reads only its own files. The pause menu has no row for the hour.
+- In the Wave Lab, live: no error. The first low sun after opening the page stops the picture for 0.37 to 0.47 s (four starts), every later change for 0.15 s at most. The older light, once the browser knows it, has no gap over 0.12 s. The cause is the making of the low sun's programs; the cure would be a new path through the preparation in `main.ts`, not built.
+
+**Rides.** One Big ride played on the base at midday and on the branch at dawn and at sunset has the same result line. The quick stability report, the switch on against the base: 26 rides from 27 processes, all 5,803 rows the same to the last digit. Only the address, the name of the switch and the clock times differ.
+
+**The walk on the beach** at the three hours in the built game: no error, the bar's evening lamps burn at dawn and sunset.
+
+**Tests:** 69 files with 810 tests pass: everything that draws the water, the foam, the spray and the sky, and the game mode, online play and the sea's host. Types and build are clean. The whole suite has not been run.
+
+## What still looks wrong
+
+- **Straight lines in the glitter and an upright edge in the foam** (Big ride, steps 684, 845, 1223 to 1232). Midday has both; the side sun of sunset and the dark foam of dawn show them more. Most likely the water's 1 m cells.
+- **The first low sun in the Wave Lab** stops the picture for up to 0.47 s, see above.
+- **No gold through the thin top of the wave.** Real photos against the sun have it.
+- **Too bright for a dawn:** the pool's concrete bank (200 of 255, midday 229) and dunes, and the bushes on the Canyon's dune.
+- **Not from this work, midday has them too:** light and dark blocks in the thin lip at step 470, the seam under the horizon.
+
+## For the go-in
+
+- The wave's page tells the player at dawn and sunset that the Canyon and the Peeling tube use the big-wave light and that it can be turned off (`cond.time.bigWaveLight` and `cond.time.bigWaveLight.tube`, `src/ui/SurfScreen.ts`). It stands there because the hour changed nothing. With this switch the hour does change the light, so the note must go. That page belongs to the menus and was not touched.
+
+## What failed on the way
+
+- **The suns where the photos have them:** at 2.1 degrees the wave has almost no light on its face.
+- **Pink patches at dawn and orange ones at sunset in the foam against the sun.** Fresh foam has a glow of its own against the sun, which reads the sun's colour directly. The hour's table now holds it down (`glow`, 0.4 at dawn and 0.15 at sunset).
+
+## Not checked
+
+- Ultra, online rooms by hand, the M1 and other browsers.
+- The game's frame rate on a whole ride at dawn and sunset; only held pictures were priced.
+- The tube in motion at dawn and sunset.

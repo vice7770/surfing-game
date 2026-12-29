@@ -824,7 +824,7 @@ export class SurfGame implements GameHost {
     const host = this.physicalMode.host;
     if (!started || !host) return false;
     const terrain = beachGround(host, settings.tide);
-    // The bar's evening lamps go by the sun shown: the mood has one sun, whatever the time of day chosen.
+    // The bar's evening lamps go by the sun shown: the mood has one sun, whatever the time of day chosen; with `?moodHours=on` that of the hour.
     const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', this.moodDrawn ? this.moodSun.sunHeight : TIMES[conditions.time].sunHeight);
     bar.setSun(this.currentSunDirection());
     this.beachBar = bar;
