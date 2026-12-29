@@ -15,6 +15,19 @@ In answer to a picture of the ride. The owner:
 | So these went: the row at the bottom (Paddle, Pop up, Steer, Pause), "Hold Space to paddle into a wave", and the one-time hint for the duck-dive | built |
 | "Pop up now" stays, because a player can't guess when; the key's name behind it went | built |
 | What stays as it was: every line after a fall, "Getting up…", the hints while standing, and the lines of Surf School, where the keys are the lesson | our reading of the words |
+| The page with the keyboard and the pad goes to `main` as soon as its checks pass | decided |
+
+## 29 December 2026, before that: the keyboard and the pad as pictures
+
+The owner:
+
+> I need the image of the keyboard with the keys and the console pad like it was before into the new page
+
+| What | State |
+|---|---|
+| A keyboard and a pad stand drawn at the top of Settings, Controls, with the name of each move at its key | decided; built |
+| How they are drawn: ink lines on paper, one choice between "Lying down" and "Standing" because many keys do one thing lying and another standing, the names from the player's own keys, the letters of the pad used last, and dark what is held down | proposed by the style keeper; the owner's word on how it looks is open |
+| In the list under them every key and button has its own shape, the keyboard on one side and the pad on the other | proposed; built |
 
 ## 29 December 2026, about 14:28 UTC: music while riding
 
