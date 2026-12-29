@@ -3,7 +3,7 @@
  * and wetness: rides recorded by `scripts/assets/people/moves/record.ts`, and the walk and the run on the beach.
  * `window.peopleRides.strip(spec)` draws moments (columns) from several sides (rows) as one PNG, `sheet(title, specs)` several of them; `tell(spec)` gives the drawn bones as text.
  */
-import { DirectionalLight, Euler, Mesh, MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Vector3, Matrix4, Color, type Bone, type Group, type SkinnedMesh, type WebGLRenderer } from 'three';
+import { DirectionalLight, Euler, Mesh, MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, Matrix4, Color, type Bone, type Group, type SkinnedMesh, type WebGLRenderer } from 'three';
 import { fallBodySwitch, fallUpSwitch } from '../game/PhysicalMode';
 import { DEFAULT_SURFER, SUIT_COLORS, sexOf, type SurferBody } from '../game/SurferChoice';
 import { standRiseGentle, standRiseTime } from '../physics/AttachedRider';
@@ -31,6 +31,9 @@ const SIDES: Record<string, { round: number; height: number; distance: number; t
   behind: { round: 155, height: 0.7, distance: 3.6, tall: 2.1 },
   back: { round: 250, height: 0.7, distance: 3.6, tall: 2.1 },
   front: { round: 25, height: 0.4, distance: 3.6, tall: 2.1 },
+  // Along the board, from behind it and from ahead, as low as the readers of real turns had it (turn-look).
+  tail: { round: 180, height: 0.25, distance: 5, tall: 2.1 },
+  nose: { round: 0, height: 0.25, distance: 5, tall: 2.1 },
   two: { round: 110, height: 0.4, distance: 2, tall: 1.2 },
   twoback: { round: 230, height: 0.5, distance: 2, tall: 1.2 },
   // From the height of the knees: whether a leg's opening is closed.
@@ -65,6 +68,8 @@ interface Spec {
   /** The page's `?fallStart` for this strip alone (`old`: without). */
   fallStart?: 'slow' | 'old';
   title?: string;
+  /** Over each picture the lines the readers of real turns measured: feet to hips and to the top of the head, hips to neck. */
+  measured?: boolean;
 }
 
 /** One surfer who can be played on to a time. */
@@ -285,6 +290,19 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
         if (Number.isFinite(line)) {
           pen.fillStyle = '#ff5a36';
           pen.fillRect(column * width, (row + (1 - middle.clone().setY(line).project(shot).y) / 2) * height, width, 2);
+        }
+        if (spec.measured) {
+          const place = (at: Vector3): [number, number] => { const p = at.clone().project(shot); return [(column + (p.x + 1) / 2) * width, (row + (1 - p.y) / 2) * height]; };
+          const feet = [BONES.foot.left, BONES.foot.right, BONES.toe.left, BONES.toe.right].reduce((sum, name) => sum.add(joint(name)), new Vector3()).multiplyScalar(0.25);
+          const hips = joint(BONES.upLeg.left).lerp(joint(BONES.upLeg.right), 0.5), top = new Vector3(0, 0.21, 0).applyQuaternion(actor.surfer.group.getObjectByName(BONES.head)!.getWorldQuaternion(new Quaternion())).add(joint(BONES.head));
+          for (const [from, to, colour] of [[feet, hips, '#ffd23f'], [feet, top, '#ff5a36'], [hips, joint(BONES.neck), '#7df9ff']] as const) {
+            pen.strokeStyle = colour;
+            pen.lineWidth = 2.5;
+            pen.beginPath();
+            pen.moveTo(...place(from));
+            pen.lineTo(...place(to));
+            pen.stroke();
+          }
         }
         own?.clearViewOffset();
         pen.fillStyle = 'rgba(13,17,23,0.6)';
