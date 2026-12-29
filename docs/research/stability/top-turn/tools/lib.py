@@ -7,7 +7,7 @@ class Ride:
 def runs(tag,seas=None):
     out=[]
     for f in sorted(glob.glob(B+'runs/'+tag+'-*.jsonl')):
-        sea=f[:-6].split('-')[-1]
+        sea=f[:-6].split('-')[-1].split('_')[0]
         if seas and sea not in seas: continue
         L=[json.loads(l) for l in open(f)]; I={c:i for i,c in enumerate(L[0]['columns'])}; W=len(I)
         M=np.memmap(f[:-6]+'.f32',dtype=np.float32,mode='r') if os.path.getsize(f[:-6]+'.f32') else None
