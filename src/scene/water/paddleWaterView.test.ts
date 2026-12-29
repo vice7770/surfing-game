@@ -1,0 +1,168 @@
+import { Bone, Group, ShaderLib, type BufferGeometry, type Material, type Mesh, type MeshPhysicalMaterial } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildBoardShape } from '../../physics/boardShape';
+import { BONES, MIDDLE_FINGER } from '../rig/humanoidBones';
+import { createRiderVisualState, type RiderPhase } from '../rig/riderVisualState';
+import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { applyBoardGrooveConfig, BoardGrooveView, grooveMaterial } from './boardGrooveGlsl';
+import type { GrooveRange } from './groovePatch';
+import { paddleMaterial, paddleUniforms } from './paddleWaterGlsl';
+import { PaddleWaterView, type PaddleSea } from './paddleWaterView';
+
+const grid = { xMin: -80, zMin: -80, spacing: 1, nx: 161, nz: 161 };
+const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {} };
+const sea: PaddleSea = { init: { grid }, snapshot: { surface: new Float32Array(2 * 161 * 161), flow: new Float32Array(2 * 161 * 161) }, bedAt: () => -2 };
+const compiled = (material: Material) => {
+  const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  material.onBeforeCompile(shader as never, undefined as never);
+  return { vertex: shader.vertexShader, fragment: shader.fragmentShader, key: material.customProgramCacheKey() };
+};
+const samplers = (program: string) => [...program.matchAll(/uniform\s+(?:highp\s+)?sampler\w+\s+(\w+)/g)].map(([, name]) => name);
+
+/** A surfer in the water at 1.5 m/s along +z, `time` s on. */
+function surfer(phase: RiderPhase, time: number) {
+  const state = createRiderVisualState();
+  state.phase = phase;
+  state.boardPosition.set(3, -0.1, 1.5 * time);
+  state.boardQuaternion.set(-0.08, 0, 0, Math.sqrt(1 - 0.08 ** 2));
+  for (const point of state.points) point.copy(state.boardPosition).setY(1);
+  return state;
+}
+const empty = () => new BoardGrooveView(buildBoardShape());
+/** A groove that has cut 10 cm, or has slices and no depth. */
+function groove(depth: number): BoardGrooveView {
+  const view = empty();
+  view.slices.set([3, 0, 0, 1, depth, depth, 0.45, 1, 0, 0, 0, -1, 3, -1, 0, 1, depth, depth, 0.45, 1, 0, 0, 0, 0]);
+  view.count = 2;
+  Object.assign(view.reach, { ahead: 1, behind: 3, left: 1, right: 1 });
+  return view;
+}
+
+describe('?paddleWater=on: the water round a lying surfer on the fine patch', () => {
+  afterEach(() => {
+    applyBoardGrooveConfig(undefined);
+    paddleUniforms.paddleShare.value = 0;
+    vi.restoreAllMocks();
+  });
+
+  it('stands in the fine patch\'s own program and in no other', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    const fine = compiled(grooveMaterial(water.mesh.material)), all = compiled(water.mesh.material);
+    const own = compiled(paddleMaterial(grooveMaterial(water.mesh.material)));
+    expect(own.key).toBe(`${fine.key}-paddle`);
+    expect(own.vertex.indexOf('waterHeight += water.x;')).toBeGreaterThan(own.vertex.indexOf('float grooveBeside = waterHeight;'));
+    expect(own.fragment.indexOf('waterSlope += vPaddle.xy;')).toBeLessThan(own.fragment.indexOf('vec2 grooveCut = waterSlope;'));
+    // One texture more at the points, where there is room; none in the pixels, where there is not.
+    expect(samplers(own.vertex).filter((name) => !samplers(fine.vertex).includes(name))).toEqual(['paddleCells']);
+    expect(samplers(own.fragment)).toEqual(samplers(fine.fragment));
+    expect(compiled(water.mesh.material)).toEqual(all);
+    // The groove switched off by the player's row: nothing to stand on.
+    applyBoardGrooveConfig(undefined);
+    expect(compiled(paddleMaterial(grooveMaterial(water.mesh.material))).vertex).not.toContain('paddle');
+    water.dispose();
+  });
+
+  it('is laid by the water without a groove, with every second line of the patch, and leaves the patch as it was without the switch', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    const paddle = new PaddleWaterView(buildBoardShape()), water = new WaterSurface(source);
+    const fineOf = (surface: WaterSurface) => surface.mesh.children[surface.mesh.children.length - 1] as Mesh<BufferGeometry, MeshPhysicalMaterial>;
+    water.setLook('rich');
+    paddle.update(0, surfer('prone', 0), undefined, sea, empty());
+    expect(paddle.share).toBe(0);
+    water.setBoardGroove(empty(), paddle);
+    expect(paddle.drawn).toBe(true);
+    for (let n = 0; n < 5; n += 1) paddle.update(n / 30, surfer('prone', n / 30), undefined, sea, empty());
+    expect(paddle.share).toBe(1);
+    water.setBoardGroove(empty(), paddle);
+    const fine = fineOf(water), ranges = fine.geometry.userData.ranges as GrooveRange[];
+    expect(fine.visible).toBe(true);
+    fine.geometry.setDrawRange(ranges[0].start, ranges[0].count);
+    paddle.finer(fine.geometry);
+    expect(fine.geometry.drawRange.start).toBe(ranges[1].start);
+    fine.geometry.setDrawRange(ranges[2].start, ranges[2].count);
+    paddle.finer(fine.geometry);
+    expect(fine.geometry.drawRange.start).toBe(ranges[2].start);
+    water.setLook('classic');
+    water.setBoardGroove(empty(), paddle);
+    expect(paddle.drawn).toBe(false);
+    const other = new WaterSurface(source);
+    other.setLook('rich');
+    other.setBoardGroove(empty());
+    expect(fineOf(other).material.customProgramCacheKey()).not.toContain('paddle');
+    water.dispose();
+    other.dispose();
+  });
+
+  /** Phases of a ride, one after the other; the share after each picture, and whether it stepped. */
+  function ride(parts: readonly (readonly [RiderPhase, number, BoardGrooveView?])[], rate = 30) {
+    const paddle = new PaddleWaterView(buildBoardShape()), shares: number[] = [], worked: boolean[] = [];
+    paddle.drawn = true;
+    const step = vi.spyOn(paddle.water, 'picture'), write = vi.spyOn(paddle.water, 'write');
+    let n = 0;
+    for (const [phase, seconds, cut = empty()] of parts) for (let i = 0; i < Math.round(seconds * rate); i += 1) {
+      const before = step.mock.calls.length + write.mock.calls.length;
+      n += 1;
+      paddle.update(n / rate, surfer(phase, n / rate), undefined, sea, cut);
+      shares.push(paddle.share);
+      worked.push(step.mock.calls.length + write.mock.calls.length > before);
+    }
+    return { paddle, shares, worked };
+  }
+  const jump = (shares: number[]) => shares.slice(1).reduce((most, share, i) => Math.max(most, Math.abs(share - shares[i])), 0);
+
+  it('fades within 0.6 s of standing up and then does no work at all', () => {
+    const { shares, worked } = ride([['prone', 2], ['push', 0.3], ['landing', 0.2], ['standing', 3]]), stood = 75;
+    expect(shares[stood - 1]).toBe(1);
+    expect(shares[stood + 9]).toBeGreaterThan(0.2);
+    expect(shares.slice(stood + 18)).toEqual(shares.slice(stood + 18).fill(0));
+    expect(worked.slice(stood + 18)).not.toContain(true);
+    expect(jump(shares)).toBeLessThan(0.09);
+  });
+
+  it('runs out in 1.5 s after a fall, and begins again on still water', () => {
+    const { shares, worked, paddle } = ride([['prone', 2], ['fallen', 3], ['prone', 0.1]]);
+    expect(shares[60 + 30]).toBeGreaterThan(0.2);
+    expect(worked.slice(60 + 45, 60 + 90)).not.toContain(true);
+    expect(shares[shares.length - 1]).toBe(1);
+    expect(Math.max(...paddle.water.field.height)).toBeLessThan(0.02);
+  });
+
+  it('gives way to a groove that has cut something, not to one of a slow board that holds no depth', () => {
+    expect(ride([['prone', 1], ['prone', 1, groove(0)]]).shares[59]).toBe(1);
+    const { shares, paddle } = ride([['prone', 1], ['prone', 1, groove(0.1)]]);
+    expect(shares[35]).toBeGreaterThan(0.4);
+    expect(shares[43]).toBe(0);
+    expect(jump(shares)).toBeLessThan(0.09);
+    // While both are seen the patch is the groove's, and wide enough for both; then the groove's alone.
+    const cut = groove(0.1);
+    expect(paddle.line(cut)).toBe(cut);
+    paddleUniforms.paddleShare.value = 0.5;
+    expect(paddle.line(cut)).toMatchObject({ count: 2, slices: cut.slices, reach: { ahead: 2, behind: 4.5, left: 3, right: 3 } });
+    expect(paddle.line(groove(0)).slices).not.toBe(cut.slices);
+  });
+
+  it('stands still in a pause, goes with slow motion, and begins anew after the tab has slept', () => {
+    const { paddle } = ride([['prone', 2]]), { height } = paddle.water.field, was = height.slice();
+    for (let n = 0; n < 5; n += 1) paddle.update(2, surfer('prone', 2), undefined, sea, empty());
+    expect(height).toEqual(was);
+    for (let n = 1; n <= 20; n += 1) paddle.update(2 + n / 300, surfer('prone', 2 + n / 300), undefined, sea, empty());
+    expect(Math.max(...height.map((h, i) => Math.abs(h - was[i])))).toBeLessThan(0.03);
+    paddle.update(9, surfer('prone', 2.2), undefined, sea, empty());
+    expect(Math.max(...height)).toBe(0);
+    expect(paddle.share).toBe(1);
+  });
+
+  it('takes the hands where the model has them, and the ride\'s own points until it is there', () => {
+    const body = new Group(), hand = new Bone();
+    hand.name = BONES.fingers.left[MIDDLE_FINGER][0];
+    hand.position.set(1, 2, 3);
+    body.position.set(10, 0, 0);
+    body.add(hand);
+    const paddle = new PaddleWaterView(buildBoardShape()), state = surfer('prone', 0);
+    paddle.drawn = true;
+    paddle.update(0, state, body, sea, empty());
+    expect([...paddle['hands']]).toEqual([11, 2, 3, ...state.points[4]]);
+  });
+});
