@@ -67,7 +67,7 @@ const TURN_OVER = 0.5 / DEG;
 const COMING_UP = 1.5;
 /** The first turn since the stand counts once the surfer has leaned past this, rad, to one side for this long, s: a tap to the wrong side before the low turn is none. */
 const TURNED_LEAN = 10 / DEG;
-const TURNED_FOR = 0.3;
+const TURNED_FOR = 0.4;
 
 export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */

@@ -1,12 +1,32 @@
 # The turn follows the force (`?turnForce=on`)
 
-29 December 2026, branch `claude/turn-force`, from `ab6036df0` (= `main` = the owner's game that day). Off by default. In work: what is still open stands at the end.
+29 December 2026, branch `claude/turn-force`, from `ab6036df0` (= `main` = the owner's game that day). Off by default. What is open and not checked stands in section 10.
 
 **The owner's rule.** The stick sets how tight the turn is. The surfer's lean follows the force of that turn, in every stance. Straightening the legs in the turn makes it sharper. The balance only judges whether the surfer stays up.
 
 ## Answers
 
-(filled at the end, from the counts)
+**The low turn follows the rule, in every stance.** Recorded seas, the same waves and the same surfer at the stand for both; pull = how fast the nose goes round times the speed over the ground, the best 0.3 s; falls within 2.5 s of the stick:
+
+| | the stick | pull, today / new | degrees round after 2 s | up after 2 s | falls |
+|---|---|---|---|---|---|
+| Medium, 29 km/h, 12 waves, 105 rides each | half | 0.60 / 0.74 g | 47 / 52 | 89 / 90 % | 31 / 13 |
+| | three quarters | 0.91 / 0.91 | 76 / 66 | 68 / 90 | 50 / 13 |
+| | full | 0.94 / **1.34** | 81 / 85 | 67 / 75 | 53 / 50 |
+| Big, 38 km/h, 14 waves, 126 rides each | half | 0.57 / 0.61 | 31 / 37 | 96 / 97 | 12 / 5 |
+| | three quarters | 0.89 / 0.85 | 56 / 46 | 91 / 92 | 24 / 11 |
+| | full | 0.98 / **1.18** | 63 / 63 | 82 / 81 | 36 / 29 |
+
+- **Full stick at 25 to 30 km/h: 1.21 g standing, 1.33 in Crouch, 1.35 in Compress** (today 0.83, 0.94, 1.03; the sensors on real boards 1.26). Met. At 38 km/h on Big 1.17 to 1.26: just short, because the feet stand at the edge of the sole.
+- **All of the stick asks for more than can be held, at every speed.** It turns hardest, falls about as often as today's full stick, and is the only one the bar calls red in every ride. Fewer are up after 5 s (3 for 9 % on Medium, 18 for 24 on Big). **Three quarters is a little softer than today's full turn, and safer.**
+- **The lean grows with the speed up to 9 or 10 m/s** (level water, the full stick for 1 s: 29, 35, 41, 43, 45 degrees standing tall at 5, 6, 7, 8, 9 m/s) and comes back past 10.5, where a deeper lean pulls no harder. Standing leans 42 degrees where Compress leans 46 (Medium, full stick; today 32 and 40).
+- **Half a stick does not turn as today's full stick does** (0.74 for 0.94 g, 0.61 for 0.98). Missed: it would be more than half of what can be held.
+- **Legs straightened late in the turn (0.7 s) add a tenth to a quarter to the pull; early on a slow board they take some away.** On level water; not met as "never down" (section 4).
+- **A held key** turns as hard as today's and falls less (Medium 26 for 39 of 66, Big 5 for 8 of 72), and gets further round when held on (section 7).
+- **Once the stick has gone over to the other side the lean asked is never less than today's** (section 8). How the turn at the top comes out with it is measured on `claude/top-turn`, not here.
+- **What the hard turn costs is speed**: 3 km/h more on Medium and 2 on Big after 2 s with the full stick, and what follows starts slower.
+- **Who loses**: standing tall on Medium with the full stick falls 23 times for 16.
+- **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9a).
 
 ## 1. Today's turns, before anything was changed
 
@@ -179,7 +199,7 @@ Two more falls showed only once the stick went back (level water, step by step):
 5. **The plan of the balance** stops at 48 degrees of rail and near the edge of the capture point, and goes on from the ride's own place when the water brings the surfer up faster than planned (the two falls of section 2).
 6. **The legs.** A stance let go while the stick is out is one push: 0.3 m in 0.9 s, three quarters of it in the first half.
 7. **The bar** in a turn, and for 1.5 s after it while the surfer comes up: the further of the lean by that curve (red from 0.8 of it, empty at it) and what the stick asks by what can be held (red from 1, that is from 0.86 of the stick's way, once it has asked for it for 0.1 s). Only the bar and the drawn arms (`flowReact`, drawing only) read it.
-8. **Once the stick has gone over to the other side** (`TurnForce.back`), and until the surfer has ridden straight for 1.5 s, the lean asked is never less than the one today's game asks at the same stick and moment, and the balance goes no less deep for it than today's. The curve of point 4 was found in turns one way; over on the other side it asks for too little (section 8). Which side is the other one: the opposite of the first turn since the stand, and a turn is one in which the surfer has leaned past 10 degrees for 0.3 s; a tap to the wrong side is none (Medium 3, 4 waves, 144 rides: a quarter of the stick for 0.3 s, half for 0.2, all of it for 0.15 and 0.25 s before the low turn, 6 to 14 degrees of lean: never taken for the low turn; all of the stick for 0.6 s is a turn, 33 degrees, and counts).
+8. **Once the stick has gone over to the other side** (`TurnForce.back`), and until the surfer has ridden straight for 1.5 s, the lean asked is never less than the one today's game asks at the same stick and moment, and the balance goes no less deep for it than today's. The curve of point 4 was found in turns one way; over on the other side it asks for too little (section 8). Which side is the other one: the opposite of the first turn since the stand, and a turn is one in which the surfer has leaned past 10 degrees for 0.4 s. A tap to the wrong side is none: in 192 rides on 4 waves (Medium 3; a quarter of the stick for 0.3 s, half for 0.2, all of it for 0.15 and for 0.25 s, just before the low turn or a second before; up to 14 degrees of lean) it was never taken for the low turn. All of the stick for 0.6 s leans the surfer 33 degrees and counts.
 9. **A held key** (`Controls.ts`, with the switch alone) asks in the low turn for three quarters of the stick, and from 0.7 to 1.3 s of holding for the full turn. From the moment the stick has gone over until the surfer rides straight again it is today's key. Pad and touch stay as they are.
 
 ### The two scales of the stick, on paper
@@ -381,6 +401,13 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **Why point 8 of section 3 was needed.** The version before it (`48053f0b5`) asked for half of today's lean there. The foresight of the speed was right (6.0 m/s at 0.4 s after the change, 4.3 foreseen for half a second on, 4.6 came); the curve itself asks for too little on that side. Tried on the same 75 changes of Big 2, falls within 2 s and degrees round: today 32 and 74; `48053f0b5` 46 and 21; the speed of now in the curve 45 and 66; never less than today's ask while the stick is over 43 and 69; today's own code from the change on 41 and 57. Even that last one falls more than today, so it is the state the low turn leaves and not the ask.
 - The low turn itself is the same to the last digit in all of them until the stick is over (144 rides held against `48053f0b5`).
 
+## 9a. The same to the last digit, and the reports
+
+- **Switch off**: the stability report from the starting commit and from this branch, 27 rides, 5,627 rows, all the same (only the clock differs).
+- **Switch on, no stick**: 156 rides on 26 waves of all six seas (standing, Crouch, Crouch late, Compress, the pump, Compress let go), 59,425 rows, the same as today's in everything the surfer and the board do (`tools/equal.py nos`).
+
+REPORTS
+
 ## 9. Tried and left out
 
 - **The circle** (pull = v² × stick / 4 m): at 40 km/h the whole of what can be held lies in the first quarter of the stick.
@@ -400,7 +427,7 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **The legs' push on the sea** with this version; on level water in section 4.
 - **"Quick moves" (`quickHands`) on together with the switch**: not ridden. In the low turn the rule's limit takes the place of its 50 degrees; its faster way in stays.
 - **A stick that swings a little past the middle when it is let go** counts as gone over (more than 0.05 after the pad's dead zone): from there until the surfer rides straight the lean asked is at least today's. It asks for nothing by itself.
-- **After a long correction to the wrong side** (leaned past 10 degrees for 0.3 s) that side counts as the low turn's for the rest of the ride, and the real low turn is ridden with at least today's ask.
+- **After a long correction to the wrong side** (leaned past 10 degrees for 0.4 s) that side counts as the low turn's for the rest of the ride, and the real low turn is ridden with at least today's ask.
 - **The named limits in the readout** (`balanceLimits`) are today's three; they don't know the turn's bar.
 - **Online rooms**: the switch is `undefined` there. The wave pool was not ridden.
 
