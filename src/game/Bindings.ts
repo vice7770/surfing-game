@@ -4,7 +4,7 @@
  * standard mapping. Escape and Start always pause and cannot be rebound.
  */
 export const ACTIONS = [
-  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'backFoot', 'retry', 'camera', 'mute',
+  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'backFoot', 'retry', 'camera', 'mute', 'record',
   'callLeft', 'callRight', 'callParty', 'callNice', 'pause',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -20,7 +20,7 @@ export type ActionContext = 'prone' | 'standing' | 'always';
 export const ACTION_CONTEXT: Record<Action, ActionContext> = {
   paddle: 'prone', popUp: 'always', steerLeft: 'always', steerRight: 'always',
   trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone', frontPump: 'standing', backFoot: 'standing',
-  retry: 'always', camera: 'always', mute: 'always', pause: 'always',
+  retry: 'always', camera: 'always', mute: 'always', record: 'always', pause: 'always',
   callLeft: 'always', callRight: 'always', callParty: 'always', callNice: 'always',
 };
 
@@ -81,6 +81,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     retry: ['KeyR'],
     camera: ['KeyC'],
     mute: ['KeyM'],
+    // A video of the ride (the owner, 2026-12-29): V was free. Nothing while the setting is off.
+    record: ['KeyV'],
     // Online (N1): the surf calls.
     callLeft: ['Digit1'],
     callRight: ['Digit2'],
@@ -111,6 +113,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     retry: [3],
     camera: [11],
     mute: [8],
+    // Every button has its move already; the player can give one away on the Controls screen.
+    record: [],
     // Online, the left and right calls are on 1 and 2 only (duck-dive-l3: L3 is the duck-dive's); rebindable to any button.
     callLeft: [],
     callRight: [],
@@ -185,9 +189,9 @@ export function padValue(pads: readonly PadState[], button: number | undefined):
 }
 
 /** `action`'s inputs on `device` less those another action live in the same context holds (an action new to a saved table). */
-export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action): (string | number)[] {
+export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, candidates?: (string | number)[]): (string | number)[] {
   const table = bindings[device] as Record<Action, (string | number)[]>;
-  return table[action].filter((input) => !ACTIONS.some((other) => other !== action && clash(action, other, input) && table[other].includes(input)));
+  return (candidates ?? table[action]).filter((input) => !ACTIONS.some((other) => other !== action && clash(action, other, input) && table[other].includes(input)));
 }
 
 /** `action`'s inputs as the player sees them. With the press of the back foot on (`backFoot`), a key that Snap shares with it shows as the press's alone; its slot stays empty. */
@@ -197,6 +201,9 @@ export function shownInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', 
   return table.snap.map((input) => (table.backFoot.includes(input) ? undefined : input));
 }
 
+/** The moves one can ride without: the calls to the others, and the ride's video, which has its button on the screen. Every other move keeps an input that the pad in hand has. */
+const SPARE: ReadonlySet<Action> = new Set<Action>(['callLeft', 'callRight', 'callParty', 'callNice', 'record']);
+
 /**
  * Bind `input` to `action`'s `slot`. An input another action live in the same
  * context holds is swapped: that action gets this slot's previous input in its
@@ -205,7 +212,7 @@ export function shownInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', 
  * nothing bound. `backFoot`: the press of the back foot is on, so the player sees its inputs; without it, what the back foot
  * holds gives way to any other action and stops none.
  */
-export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number, backFoot = false): Bindings {
+export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number, backFoot = false, padKind: PadKind = 'standard'): Bindings {
   if (action === 'pause' || input === (device === 'keyboard' ? RESERVED_KEY : RESERVED_BUTTON)) return bindings;
   const table = bindings[device] as Record<Action, (string | number)[]>;
   // With the press on, an input of Snap's that the back foot has too shows as the back foot's alone: Snap can take it from there, and has none to give in its place.
@@ -219,22 +226,23 @@ export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', actio
   if (ownIndex >= 0) own[ownIndex] = previous as string | number;
   own[slot] = input;
   next[action] = own.filter((value) => value !== undefined);
+  const lastButton = padKind === 'steam' ? MAX_BUTTON : padKind === 'dualsense' ? 17 : 16;
+  const usable = (values: (string | number)[]) => values.some((value) => typeof value === 'string' || (value >= 0 && value <= lastButton));
+  if (!usable(next[action])) return bindings;
   const others = ACTIONS.filter((other) => other !== action && other !== 'backFoot');
-  const holder = others.find((other) => clash(action, other, input) && table[other].includes(input));
-  if (holder) {
-    const theirs = [...table[holder]];
-    const index = theirs.indexOf(input);
-    // What the back foot gives away may still be the call's or Snap's, and then it isn't free for another.
-    const kept = action === 'backFoot' && others.some((other) => other !== holder && next[other].includes(given as string | number) && clash(holder, other, given as string | number));
-    if (given !== undefined && !kept) theirs[index] = given;
-    else theirs.splice(index, 1);
-    if (theirs.length === 0) return bindings;
-    next[holder] = theirs;
+  for (const holder of others) {
+    if (!table[holder].includes(input) || !clash(action, holder, input)) continue;
+    // Even the old input may still do something in the other context. Check each swap against the ones already made.
+    const free = given !== undefined && !table[holder].includes(given) && !others.some((other) => next[other].includes(given) && clash(holder, other, given));
+    next[holder] = table[holder].flatMap((value) => value !== input ? [value] : free ? [given] : []);
+    if (!SPARE.has(holder) && !usable(next[holder])) return bindings;
   }
   if (action !== 'backFoot') {
     const feet = footFollows(table, next, action, input, previous, given, takesBack);
-    if (backFoot && feet.length === 0 && table.backFoot.length > 0) return bindings;
-    if (feet !== table.backFoot) next.backFoot = feet;
+    if (feet !== table.backFoot) {
+      if (backFoot && !usable(feet)) return bindings;
+      next.backFoot = feet;
+    }
   }
   return { ...bindings, [device]: next };
 }

@@ -156,6 +156,23 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'scoreRides', true)).toEqual({ tab: 'gameplay', patch: { scoreRides: true } });
   });
 
+  it('offers recording rides where the browser can, off by default, and lists its key only while it is on', () => {
+    const rows = (tab: 'gameplay' | 'controls', record?: boolean) => settingsModel(tab, defaultSettings(), { ...context, record }), listed = (record?: boolean) => rows('controls', record).some((r) => r.kind === 'binding' && r.action === 'record');
+    expect(rows('gameplay').find((r) => r.id === 'recordRides')).toBeUndefined();
+    expect(rows('gameplay', false).at(-1)).toMatchObject({ id: 'recordRides', kind: 'toggle', value: false, help: expect.stringContaining('nothing is sent anywhere') });
+    expect(applyRow(defaultSettings(), 'recordRides', true)).toEqual({ tab: 'gameplay', patch: { recordRides: true } });
+    expect([listed(), listed(false), listed(true)]).toEqual([false, false, true]);
+  });
+
+  it('swaps no key with the recording while that isn’t listed: it only gives its own up', () => {
+    const snap = (record?: boolean) => (applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'KeyV', { record })?.patch as { bindings: { keyboard: object } }).bindings.keyboard;
+    for (const record of [undefined, false]) expect(snap(record)).toMatchObject({ snap: ['KeyV'], record: [] });
+    expect(snap(true)).toMatchObject({ snap: ['KeyV'], record: ['KeyQ'] });
+    // Another key leaves it its own, and what can't be bound still can't.
+    expect(applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'KeyJ', { record: false })?.patch).toMatchObject({ bindings: { keyboard: { snap: ['KeyJ'], record: ['KeyV'] } } });
+    expect(applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'Escape', { record: false })).toBeUndefined();
+  });
+
   // N1: names over the other surfers online, on by default.
   it('offers name tags, on by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'nameTags');
@@ -243,7 +260,7 @@ describe('applyRow', () => {
     expect(applyRow(defaultSettings(), 'bind:keyboard:paddle:0', 'Escape')).toBeUndefined();
     // An action with no pad button by default takes one in either slot (duck-dive-l3: the left and right calls; R3 is the
     // camera's since the snap stance, so L5).
-    const first = applyRow(defaultSettings(), 'bind:gamepad:callLeft:0', 19);
+    const first = applyRow(defaultSettings(), 'bind:gamepad:callLeft:0', 19, { padKind: 'steam' });
     expect(first?.patch).toMatchObject({ bindings: { gamepad: { callLeft: [19] } } });
     const second = applyRow(defaultSettings(), 'bind:gamepad:callRight:1', 16);
     expect(second?.patch).toMatchObject({ bindings: { gamepad: { callRight: [16] } } });

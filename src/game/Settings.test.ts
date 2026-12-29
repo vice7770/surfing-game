@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { freeInputs } from './Bindings';
 import { PRESETS, withPreset } from './Graphics';
 import { SETTINGS_KEY, SettingsStore, defaultSettings, sanitizeSettings } from './Settings';
 
@@ -177,6 +178,69 @@ describe('SettingsStore', () => {
     expect(keyboard.duckDive).toEqual([]);
   });
 
+  it('repairs saved doubles after the old swap left the second holder behind', () => {
+    const saved = defaultSettings(), { keyboard, gamepad } = saved.controls.bindings;
+    keyboard.retry = ['Space'];
+    keyboard.paddle = ['KeyR', 'ArrowUp'];
+    gamepad.retry = [7];
+    gamepad.paddle = [3];
+    keyboard.camera = ['KeyS'];
+    const repaired = sanitizeSettings(saved, defaultSettings()).controls.bindings;
+    expect(repaired.keyboard).toMatchObject({ retry: ['Space'], paddle: ['KeyR', 'ArrowUp'], compress: ['KeyR'], camera: ['KeyS'], duckDive: ['ArrowDown'], trimBack: ['ArrowDown'] });
+    expect(repaired.gamepad).toMatchObject({ retry: [7], paddle: [3], compress: [3] });
+    expect(repaired.keyboard.backFoot).toEqual(['KeyQ']);
+    expect(repaired.gamepad.backFoot).toEqual([2, 20]);
+    keyboard.compress = ['KeyC'];
+    keyboard.camera = ['KeyC'];
+    keyboard.retry = ['KeyR'];
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings.keyboard.compress).toEqual(['Space']);
+  });
+
+  it.each([true, false])('keeps Compress on a standard button after the old swap (Home taken: %s)', (home) => {
+    const saved = defaultSettings();
+    // Paddle took L3 from Duck-dive, then Retry took RT from Paddle alone.
+    Object.assign(saved.controls.bindings.gamepad, { paddle: [10], duckDive: [13], retry: [3, 7], callLeft: home ? [16] : [] });
+    const repaired = sanitizeSettings(saved, defaultSettings());
+    const { bindings } = repaired.controls;
+    expect(bindings.gamepad.compress).toEqual([7]);
+    expect(freeInputs(bindings, 'gamepad', 'compress')).toEqual([7]);
+    expect(bindings.gamepad).toMatchObject({ retry: [3], paddle: [10], callLeft: home ? [16] : [] });
+    expect(sanitizeSettings(repaired, defaultSettings()).controls.bindings).toEqual(bindings);
+  });
+
+  it('prefers a free standard button to the hand’s default grip', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { hand: [11], compress: [4], callNice: [19] });
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings.gamepad.hand).toEqual([1]);
+  });
+
+  it('falls back to Home when every standard button is a first button', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { retry: [7], paddle: [12], callLeft: [3] });
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings.gamepad.compress).toEqual([16]);
+  });
+
+  it('keeps the player’s Steam buttons even when standard buttons are free', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { compress: [19], callLeft: [16], crouch: [21] });
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings).toEqual(saved.controls.bindings);
+  });
+
+  it('takes a second standard button on a full pad before a free Home or grip', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { retry: [7], paddle: [3], crouch: [6, 3] });
+    expect(sanitizeSettings(saved, defaultSettings()).controls.bindings.gamepad)
+      .toMatchObject({ retry: [7], paddle: [3], compress: [3], crouch: [6] });
+  });
+
+  it('can still repair a swap on a full pad by returning a spare button', () => {
+    const saved = defaultSettings();
+    Object.assign(saved.controls.bindings.gamepad, { retry: [7], paddle: [3], crouch: [6, 3], callLeft: [16], callRight: [19], mute: [8, 21] });
+    const { gamepad } = sanitizeSettings(saved, defaultSettings()).controls.bindings;
+    expect(gamepad).toMatchObject({ retry: [7], paddle: [3], compress: [3], crouch: [6] });
+    expect(sanitizeSettings({ controls: { bindings: { gamepad }, padLayout: 4 } }, defaultSettings()).controls.bindings.gamepad).toEqual(gamepad);
+  });
+
   // The stances spec, the final review: a save from before Compress keeps its own bindings, and Compress takes Space and
   // RT only where no action live standing already holds them (unbound otherwise, to set on the Controls screen).
   it('gives Compress its default inputs on an older save only where they are free', () => {
@@ -290,6 +354,18 @@ describe('SettingsStore', () => {
     expect(store.value.gameplay.showTelemetry).toBe(false);
     store.update('gameplay', { showTelemetry: true });
     expect(new SettingsStore(storage).value.gameplay.showTelemetry).toBe(true);
+  });
+
+  it('records no ride unless the player says so, and gives the key V only where nothing of theirs lies on it', () => {
+    const saved = (value: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify(value) })).value;
+    expect([defaultSettings().gameplay.recordRides, saved({ gameplay: { recordRides: 'yes' } }).gameplay.recordRides, saved({ gameplay: { recordRides: true } }).gameplay.recordRides]).toEqual([false, false, true]);
+    const key = (keyboard: object) => { const { bindings } = saved({ controls: { bindings: { keyboard } } }).controls; return [bindings.keyboard.record, bindings.gamepad.record]; };
+    expect([key({ camera: ['KeyC'] }), key({ snap: ['KeyV'] }), key({ record: ['KeyG'] })]).toEqual([[['KeyV'], []], [[], []], [['KeyG'], []]]);
+    // Whatever lay on V stays there, a move of one moment only or one of every moment; and so it is when the save is read again.
+    for (const action of ['snap', 'paddle', 'camera', 'mute'] as const) {
+      const first = saved({ controls: { bindings: { keyboard: { [action]: ['KeyV'] } } } }), { keyboard } = saved(first).controls.bindings;
+      expect([keyboard[action], keyboard.record]).toEqual([['KeyV'], []]);
+    }
   });
 
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {
