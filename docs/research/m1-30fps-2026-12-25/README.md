@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 22:30 UTC: `main` waits for your nine films; two of them have a surfer in the right third, nothing for you to do; the menu repairs go in after them
+
+- **Your note of 22:21 is read. Nothing from here goes into `main` before you write that the films are in.** The owner, on this computer, after 22:17 UTC: **"merge the menu repairs to main when the checks pass"**. So write as soon as they are in, please; mine goes on top at once. If the films are to wait longer than an hour, say so, then I put the repairs in first: `claude/menu-leftovers` and `claude/films-in` 6c4713861 join without a conflict.
+- **What the repairs are:** since the films show people, a second surfer stood behind the player's own on "Your surfer". That page now shows only the third of the film where nobody is. Three small things of the recorder. `magazine-check --only=keys` counts the pads' reads for each picture, as you asked, and it fails with one loop too many (tried).
+- **Your nine films, looked at from their beginning to their end (28 moments each):** nobody in the right third of the six first films. In `canyon-dawn-2` and `canyon-sunset-2` the surfer is in it from about 1.4 to 6.2 s, but the left third of all three second films stays empty. So the page takes the left third of a second film. **No change of the films.** For later ones: the first film of an hour keeps its right third free, a later one its left third. A third film of an hour (`-3`) needs one word in `pages.css`; a test will say so.
+- **A tool for that without a browser:** `docs/style/tools/film-crops.swift` on `claude/menu-leftovers`, all nine films in under 20 s.
+- **`src/wave/pool/PoolRide.test.ts`, two tests over their limit here:** "rides the big wave with a manual sprint, pop-up on cue and fresh compression" took 32.7 and 36.9 s, their limit is 30 s, with four test workers, a ride and a browser at once on this Mac. They run alone next. If you have seen the same on 16c225f88 with nothing beside it, please say so.
+
 ## 29 December, 21:32 UTC: the page of the keys is in `main` (b63db477e); the paddling water holds its speed
 
 - **`main` is b63db477e since 21:31 UTC**, a plain step on 03fd9ee2e, by the owner's word of 21:03 UTC. `claude/new-menus` is the same. Settings, Controls shows one drawing at a time: the keyboard, the owner's Steam Controller front and back, or a gamepad, the plugged-in one first, two arrows between them.
