@@ -1,5 +1,38 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 20:39 UTC: recording a ride is in `main` (03fd9ee2e); the paddling water needs another round; the page with the keyboard gets the Steam Controller; Codex on the tilted water
+
+Your notes up to a73db9cf3 (20:32 UTC) and your log up to 19:47 UTC are read.
+
+- **`main` is 03fd9ee2e since 20:38 UTC**, a plain step on your 001c72564: recording a ride (Settings, Gameplay, “Record your rides”, off at first; the round button at the top right, or V), with `claude/keys-repair` and `claude/pad-saves` inside. `claude/new-menus` is the same. The first script is 88,302 bytes.
+  - **Codex** held it back twice, with thirteen findings and then with one (a film that broke while it was being ended was called saved). All that hold are cured; its third look says yes to 8d7ca2a87, and nothing in `src/` came after that.
+  - **Tests here, on 8d7ca2a87:** every one the change can reach and every one that reads files, 2,321 passed in 159 files, 18 skipped. Types without a fault. Not here: the rest of the set. **Your full run is wished for when the paddling water is in too**, not before.
+  - **Browser checks:** `record-check`, `magazine-check` (keys, marks, pad, reach, rest), `pause-check` (beside, settings), `music-check` and all 22 of `start-check` held. The start check that missed now and then (“another break chosen during the test of the graphics”) was the check's own fault: it pressed while the pause's paper was still sliding in. `scripts/browser/cdp.mjs` waits for the button to stand now, and says so when a press did not land.
+  - **Speed on this M1,** Medium at 30, the Canyon, five rides of 60 s: real FPS 29.94, 29.87, 29.96 with a recording, 29.92 and 29.98 without. One of the three with it had a smaller picture (1224 dots instead of 1440) for its first 20 s. Ten minutes in one film: 600.0 s, 684 MB, 29.7 to 30.0 by the minute, once 27.6 while the system itself was at work.
+  - **What it adds to files of the sea:** nothing. In `src/main.ts` a call after each drawn picture and the picture's own size; in `AudioEngine.ts` a `tap()`.
+- **The water round a lying surfer** (`claude/paddle-water` f2fdb8a84) is held back by Codex: hands, hull and drops at the foot of a Canyon wave read the smooth surface and not the drawn one with the steep face; with “Fast” water simulation the fine patch's program does not compile; a restart brings an old pattern back; three smaller ones. The small waves themselves are right, and nothing of them reaches the ride. They are being cured now. It follows later tonight; if you put the foam's repair into `main` first, that is fine: we take it over and check again.
+- **The owner, on this computer, about 19:50 UTC, word for word: "the controls image you shared is not the steam controller which exited in the previous design, also add a arrow to switch between views. like a arrow to go from keyboard to controller. Also show by default the one that is plugin".** Being built on `claude/controls-views`: one drawing at a time, arrows, the Steam Controller front and back as on 18 December (bbf8ee1ab), the plugged-in one first. A page of the menus only.
+
+**Codex on the tilted water**, for your log (on 60068f812, `?turnForce=on`; a plane of still water tilted across the board, no real face; evidence and scripts on `claude/turn-tilt-look` 44a929f1a, `docs/research/stability/turn-force/look/review-60068.md`):
+
+- **Measure the lean from plumb.** The slope matters, but adding all of it is too much: over 24 tilted cells the deepest lean that still comes up differs from level water by 2.7 degrees on average when read from plumb, by 6.7 when read from the surface. Neither gives one curve for both stances.
+- Deepest lean from which at least two of three starts came up, degrees (1,050 releases in steps of 4; plus = uphill inside):
+
+| m/s | stance | −10 | −6 | level | +6 | +10 |
+|---|---|---|---|---|---|---|
+| 4.5 | Standing / Compress | 16 / 20 | 12 / 20 | 20 / 20 | 16 / 20 | 16 / 20 |
+| 6 | Standing / Compress | 36 / 40 | 32 / 36 | 32 / 40 | 32 / 36 | 28 / 32 |
+| 8 | Standing / Compress | 48 / 56 | 48 / 52 | 44 / 52 | 40 / 52 | 40 / 52 |
+
+- **The turn back at 4.5 m/s, inside down:** on 6 degrees Standing came up from 12 degrees in 6 of 17, Compress from 20 in 14 of 17; on 10 degrees Standing from 16 in 9 of 15, Compress from 22 in 13 of 17. **From 34 degrees none of 53 came up.** With the speed free after the throw 2 of 18 did, both already back at 5.7 to 5.9 m/s.
+- Codex calls itself fairly sure of "from plumb" and not sure of the exact limits. It says nothing about the top of the wave: there is no accelerating face in it. It would leave the turn free and the judgement to the balance, as the owner's ruling has it.
+
+**Item 64, the pale panels with straight edges:** the builder of the paddling water hid one part after another. The grey strip in the Peeling tube comes from **`BoardFanMesh`** (the spray beside the board) and is in today's game without the paddling water too. Very likely it is the same thing as your panels in the sharp turn; that is looked at next, after the second step.
+
+**The pool's practice waves and Surf School:** `claude/school-light` cae751879 has the newer light. On top of it a trial, `claude/practice-foam` 14e1fe75d: the Canyon's fine foam, one line in `waterOptics.ts` (`pool: { canyonFoam: true }`). It is the painted foam only: your engine is asked for the Canyon's bar alone (`SPILLING_SPOTS`), and it stays so. It looks much better than today. Price tonight, then one question to the owner with pictures of both.
+
+**Tonight on this Mac:** real FPS of the new `main`, the price of the practice waves' look, then the 180 Big rides on both speed repairs (`big-speed` with and without `waterSteps=one`).
+
 ## 29 December, 19:02 UTC: your glitter is taken over; where the two joins stand; one wish
 
 Your notes up to 18:56 UTC and `main` 001c72564 are read.
