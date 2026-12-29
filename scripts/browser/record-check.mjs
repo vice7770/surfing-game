@@ -188,13 +188,13 @@ const parts = {
     });
   },
   async late() {
-    // The recorder's own file is held back on its way.
-    const held = []; page.on('Fetch.requestPaused', ({ requestId }) => held.push(requestId)); await page.send('Fetch.enable', { patterns: [{ urlPattern: '*rideFilm*' }] });
+    // The recorder's own file is held back on its way, which the browser may have kept from the parts before.
+    const held = []; page.on('Fetch.requestPaused', ({ requestId }) => held.push(requestId)); await page.send('Network.enable'); await page.send('Network.setCacheDisabled', { cacheDisabled: true }); await page.send('Fetch.enable', { patterns: [{ urlPattern: '*rideFilm*' }] });
     await open(true); await ride();
     await check('switched off while the recorder is still on its way, it does not begin; switched on again it does', async () => {
       const turned = async (on) => { await page.press('Escape'); await screen('pause'); await page.click('.bl-pause [data-focus-key="settings"]'); await screen('settings'); await page.click('[data-focus-key="tab:gameplay"]'); await page.click('[data-focus-key="recordRides"]'); expect(await page.eval(`document.querySelector('[data-focus-key="recordRides"]').ariaChecked === '${on}'`), `the switch is not ${on}`); await page.press('Escape'); await screen('pause'); await page.press('Escape'); await screen('ride'); await sleep(300); };
       expect(held.length > 0, 'the recorder was there already'); await page.press('KeyV'); await sleep(300); expect(!await running(), 'it runs without a recorder'); await turned(false);
-      for (const requestId of held.splice(0)) await page.send('Fetch.continueRequest', { requestId }); await page.send('Fetch.disable'); await sleep(1500);
+      for (const requestId of held.splice(0)) await page.send('Fetch.continueRequest', { requestId }); await page.send('Fetch.disable'); await page.send('Network.setCacheDisabled', { cacheDisabled: false }); await sleep(1500);
       expect(await page.eval('!breaklineVideo.video.running && !made.recorders'), 'it records though it is switched off'); await turned(true); await page.press('KeyV'); await ridden(1); await page.press('KeyV'); await saved(1);
     });
   },

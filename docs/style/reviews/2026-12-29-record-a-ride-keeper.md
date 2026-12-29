@@ -1,6 +1,6 @@
 # The keeper's answers to Codex: recording a ride
 
-*29 December 2026. Codex's words: the look, [2026-12-29-record-a-ride-codex.md](2026-12-29-record-a-ride-codex.md), and the code, [2026-12-29-record-a-ride-code-codex.md](2026-12-29-record-a-ride-code-codex.md), both on 4ea2823ee.*
+*29 December 2026. Codex's words: the look, [2026-12-29-record-a-ride-codex.md](2026-12-29-record-a-ride-codex.md), and the code, [2026-12-29-record-a-ride-code-codex.md](2026-12-29-record-a-ride-code-codex.md), both on 4ea2823ee. The code once more, on df81a61a8: [2026-12-29-record-a-ride-code-codex-2.md](2026-12-29-record-a-ride-code-codex-2.md).*
 
 ## The look
 
@@ -35,3 +35,15 @@ Every cure has a test that fails on 4ea2823ee.
 | 12. The plain way leaves a track open when it can't start | **Taken**, and a generator that can't be made now leads to the plain way. |
 | 13. The song's name stays on the black edge | **Taken.** |
 | What runs while it is switched off | **Taken** for what a player could notice: V belongs to nobody then, and another move takes it without a swap. The hidden button and the switch's own few lines stay. |
+
+## The code, the second look
+
+It holds the join for one thing and calls the findings 2, 3, 4, 6, 12, 13 and V cured. The cures are in 8d7ca2a87, each with a test that fails on df81a61a8.
+
+| Point | Answer |
+|---|---|
+| The hold: a film that breaks while it is being ended is called saved | **Taken.** The recorder's error is heard, a stop is ours only if we asked for it, and pictures still open after 400 ms count as lost. The line says that the video ended early. |
+| The graphics state after a failure in the middle | **Taken.** What is bound and set comes back, a buffer whose read failed too; a failed read that nobody waits for ends the film; the track and the card are let go of each for itself. |
+| Two films within one second ask for the same name | **Not taken.** The browser adds a number itself. |
+| The word about the film before comes while the next one runs | **Not taken.** It is true, and short. |
+| The clock over a pause | **Not changed**, as above. |
