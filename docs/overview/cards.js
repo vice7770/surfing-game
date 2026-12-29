@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T20:20:07+00:00',
+  updated: '2026-12-29T20:24:29+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,10 +44,11 @@ window.LINEUP = {
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
-    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
+    { id: 'foam-flicker', area: 'Waves', state: 'you', agents: 1, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
-      next: 'A film, before beside after. One pale green patch that showed for a single picture on Medium graphics is still being looked at. Then I’ll ask whether it goes into your game.',
+      next: 'You have the film and a picture since 29 December, 20:25 UTC. One pale green patch that showed for a single picture on Medium graphics is still being looked at; if it comes from the repair, that is put right first. After your yes it goes into your game the same evening.',
+      need: 'Say whether the repaired foam goes into your game. I recommend: yes.',
       crew: [
         { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
