@@ -9,7 +9,7 @@ const G = 9.81;
  * feet near the edge of the sole. Slower than the first the board goes round no tighter than TIGHTEST.
  */
 const HOLD_AT = [6, 7, 8, 9, 10.5, 12];
-const HOLD = [1.02, 1.1, 1.12, 1.19, 1.24, 1.27];
+const HOLD = [1.02, 1.1, 1.1, 1.05, 0.8, 0.72];
 /** Where the feet press in that turn, m from the board's middle line, at the same speeds: they press inside the turn, so the body leans over further than the force by that much. */
 const PRESS = [0.022, 0.042, 0.063, 0.092, 0.117, 0.132];
 /** The tightest turn of the board, m. */
@@ -24,6 +24,9 @@ const RAIL_GONE = 52 / DEG;
 const RAIL_WARN = 20 / DEG;
 /** The water's tilt under the board is followed over this, s: chop is no hill. */
 const TILT_TIME = 0.12;
+/** The stick is out past this, and a turn is over with less than this asked, rad. */
+const STICK_OUT = 0.05;
+const TURN_OVER = 0.5 / DEG;
 /** No lean past this, rad. */
 const DEEPEST = 68 / DEG;
 
@@ -56,6 +59,7 @@ export function leanFor(pull: number, speed: number, length: number): number {
 export class TurnForce {
   /** Benches alone: the stick asks for this lean, degrees at the full stick, whatever the speed and the stance. */
   lift = 0;
+  liftHeld = false;
   /** Benches alone: where the rail stops biting, rad, in place of `RAIL_BITE`'s 48 degrees. */
   bite?: number;
   /** Benches alone: this surfer leans and is held as without the switch. */
@@ -65,26 +69,42 @@ export class TurnForce {
   /** What the full stick asks for: `pull`, OVER times what can be held at the speed; `tight`, a turn of this radius, m, at every speed. */
   scale: 'pull' | 'tight' = 'pull';
   over = 1.05;
+  /** How much more than its share the middle of the stick asks for: 0 = in proportion; `bend` b makes it stick x (over + b (1 - stick)), so that the last part of the way, where the turn can be lost, is the finest. */
+  bend = 0;
   radius = 4;
   /** How fast the lean asked goes on the way out, times the rider's own pace, and how much the balance's plan hurries, 0 to 1. */
-  pace = 2;
+  pace = 1;
   hurry = 0;
+  /** Over how much of the capture point's margin the plan slows down before it is used up (`PlannedWaterBalance.spare`); 0: not at all. */
+  spare = 0.25;
+  /** Benches so far: the plan goes no deeper from this rail to the water on, degrees, and slows down over the ten before it; 0: it doesn't look at it. And today's balance rides the slow turns of a tall surfer, as without the switch. */
+  railStop = 0;
+  slowOld = false;
   /** The water's tilt across the board, rad, + with its left side down, followed over TILT_TIME; benches alone: `level`, taken as none. */
   private tilt = 0;
   level = false;
-  tilted(tilt: number, h: number): void { this.tilt += (tilt - this.tilt) * (1 - Math.exp(-h / TILT_TIME)); }
+  /** The body's lean less the board's rail to the water, rad, followed the same way; and the rail the lean asked goes to at the most, degrees (0: it doesn't look at the rail the ride has). */
+  private body = 0;
+  railHold = 0;
+  tilted(tilt: number, body: number, h: number): void { const by = 1 - Math.exp(-h / TILT_TIME); this.tilt += (tilt - this.tilt) * by; this.body += (body - this.body) * by; }
   /** The pull the stick asks for now, g, and the deepest lean the balance is asked on this tick, rad; undefined: its own limits. */
   pull = 0;
   most?: number;
 
-  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, and how far the body's middle is from the feet, m. Undefined: today's. */
-  lean(stick: number, speed: number, length: number): number | undefined {
-    if (this.lift > 0) { this.most = this.lift / DEG; return stick * this.most; }
+  /** A turn is on: from the stick's first way out until it is back and the lean asked is gone. Without one nothing here has a say. */
+  private on = false;
+  /** The lean the stick asks, rad, with its sign: `stick` −1 to 1, the speed through the water, m/s, how far the body's middle is from the feet, m, and the lean asked so far. Undefined: today's. */
+  lean(stick: number, speed: number, length: number, asked = 0): number | undefined {
+    if (Math.abs(stick) > STICK_OUT) this.on = true;
+    else if (Math.abs(asked) < TURN_OVER) this.on = false;
+    if (!this.on) { this.most = undefined; return undefined; }
+    if (this.lift > 0) { this.most = Math.min(this.lift / DEG, this.liftHeld ? Math.atan((speed * speed) / (G * 4.5)) : 9); return Math.max(-this.most, Math.min(this.most, (stick * 50) / DEG)); }
     if (this.idle) { this.most = undefined; return undefined; }
     const v = Math.max(0, speed), out = Math.abs(stick);
-    this.pull = this.scale === 'pull' ? out * this.over * holdable(v, this.level ? 0 : Math.sign(stick) * -this.tilt) : (v * v * out) / (G * this.radius);
+    this.pull = this.scale === 'pull' ? out * (this.over + this.bend * (1 - out)) * holdable(v, this.level ? 0 : Math.sign(stick) * -this.tilt) : (v * v * out) / (G * this.radius);
     this.most = DEEPEST;
-    return Math.sign(stick) * leanFor(this.pull, v, length);
+    const side = Math.sign(stick), lean = leanFor(this.pull, v, length);
+    return side * (this.railHold > 0 ? Math.min(lean, Math.max(0.2, this.railHold / DEG + side * this.body)) : lean);
   }
 
   /** The board's rail to the water now, rad; the rider sets it. */
@@ -117,5 +137,5 @@ export class TurnForce {
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return ((this.to - this.from) / this.time) * 30 * x * x * (1 - x) * (1 - x);
   }
-  clear(): void { this.since = Number.NaN; this.tilt = 0; this.rail = 0; this.pull = 0; }
+  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.rail = 0; this.pull = 0; }
 }

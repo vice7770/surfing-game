@@ -12,7 +12,7 @@ export function settle(session: Any, set: Any): Told {
   if (set.lift) rider.turnForce.lift = set.lift;
   // The rail bites up to this angle to the water, degrees, and not to 48.
   if (set.idle) rider.turnForce.idle = true;
-  for (const k of ['scale', 'over', 'radius', 'tells', 'pushTime', 'pace', 'hurry', 'level']) if (set[k] !== undefined) rider.turnForce[k] = set[k];
+  for (const k of ['scale', 'over', 'radius', 'tells', 'pushTime', 'pace', 'hurry', 'level', 'spare', 'bend', 'railStop', 'slowOld', 'liftHeld', 'railHold']) if (set[k] !== undefined) rider.turnForce[k] = set[k];
   if (set.bite) rider.turnForce.bite = (set.bite * Math.PI) / 180;
   return told;
 }

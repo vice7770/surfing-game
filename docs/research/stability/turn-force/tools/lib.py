@@ -52,7 +52,7 @@ def turn(r,T,sg,span=2.0,lead=1.5):
     i=at(r,T)
     if i is None: return None
     e=max(i+1,held_until(r,T)); j=min(e,i+int(span*60)); L=min(e,i+int(lead*60)); q={'sea':r.sea,'wave':r.wave,'name':r.name,'v0':r.vg[i],'th0':c(r,'through')[i]}
-    q['fell']=r.fell; q['up1']=float(r.fell is None or r.fell-T>1); q['up2']=float(r.fell is None or r.fell-T>2); q['up5']=float(r.fell is None or r.fell-T>5)
+    q['fell']=r.fell; q['up1']=float(r.fell is None or r.fell-T>1); q['up2']=float(r.fell is None or r.fell-T>2); q['up5']=float(r.fell is None or r.fell-T>5); z=r.res[i:min(len(r.t),i+120)]; q['hair']=float(q['up2'] and len(z)>0 and z.min()<.1)   # up after 2 s, but with less than 0.1 of the bar left on the way
     for s in (1,2):
         k=at(r,T+s); q[f'lost{s}']=None if k is None or k>e else r.vg[i]-r.vg[k]
     k=at(r,T+1); q['deg1']=None if k is None or k>e else sg*(r.nose[k]-r.nose[i])
@@ -61,6 +61,10 @@ def turn(r,T,sg,span=2.0,lead=1.5):
     if ok.any():
         k=i+int(np.nanargmax(np.where(ok,p,-9))); w=slice(max(0,k-9),k+10); q.update(pull=p[k-i],pullat=r.t[k]-T,vp=r.vg[w].mean(),load=r.load[w].mean(),cop=sg*r.cop[w].mean(),bankp=sg*r.bank[w].mean(),forcep=sg*r.force[w].mean(),rollp=sg*r.roll[w].mean(),railp=sg*r.rail[w].mean(),dep=c(r,'depth')[w].mean())
     else: q.update(pull=None,vp=None,load=None,cop=None,bankp=None,forcep=None,rollp=None,railp=None)
+    # the best 0.96 s of the turn as well, as the sensors' turns last: the nose's way over it x the middle speed
+    w=58; q['pull1']=None
+    if j-i>w: q['pull1']=max(math.radians(sg*(r.nose[k+w]-r.nose[k]))/(w/60)*r.vg[k:k+w].mean()/G for k in range(i,j-w))
+    k=i+int(np.argmax(sg*r.bank[i:L])); q['leg']=math.dist([c(r,x)[k] for x in('bx','by','bz')],[c(r,x)[k] for x in('px','py','pz')])*100   # from where the feet press to the body's middle at the deepest lean, cm
     q['bank']=(sg*r.bank[i:L]).max(); q['force']=np.percentile(sg*r.force[i:L],97); q['roll']=(sg*r.roll[i:L]).max(); q['rail']=(sg*r.rail[i:L]).max(); q['copmax']=np.percentile(sg*r.cop[i:L],95); q['res']=r.res[i:min(len(r.t),i+int(span*60))].min(); q['loadmax']=np.percentile(r.load[i:L],97)
     red=np.nonzero(r.res[i:]<.3)[0]; q['warn']=None if r.fell is None or not len(red) else r.fell-r.t[i+last_run(r.res[i:]<.3)]
     return q

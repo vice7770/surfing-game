@@ -34,7 +34,11 @@ describe('the turn follows the force', () => {
     }
     // The same turn standing and in Compress: within ten degrees.
     expect(Math.abs(t.lean(1, 9, 0.84)! - t.lean(1, 9, 0.55)!) * DEG).toBeLessThan(10);
-    expect(t.lean(0, 9, 0.6)).toBeCloseTo(0, 12);
+    // The stick back: upright, and once nothing is asked any more it has no say; nor before the first turn.
+    expect(t.lean(0, 9, 0.6, 0.3)).toBeCloseTo(0, 12);
+    expect(t.lean(0, 9, 0.6, 0)).toBeUndefined();
+    expect(t.most).toBeUndefined();
+    expect(new TurnForce().lean(0.02, 9, 0.6, 0)).toBeUndefined();
   });
 
   it('a stance let go in a turn is one push of the legs, gentle at both ends', () => {

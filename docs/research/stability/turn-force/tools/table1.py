@@ -17,8 +17,8 @@ for r in R:
     q.update(st=n[1],m=n[2],T=T,k='Big' if r.sea[0]=='b' else 'Medium',sp=speedbin(q['v0'])); del q['m']; q['m']=n[2]
     rows.append(q)
 print(len(R),'rides,',len(rows),'turns; out of the window:',sum(r.out for r in R))
-cols=[('v0','km/h',3.6),('lost1','-1s',3.6),('lost2','-2s',3.6),('bank','body',1),('force','force',1),('roll','deck',1),('rail','rail',1),('deg1','deg1',1),('pull','pull',1),('vp','v@',3.6),('cop','press',1),('load','load',1),('warn','warn',1),('up2','up2',100),('up5','up5',100),('res','bar',1)]
-fm={'pull':'%.2f','load':'%.2f','res':'%.2f','warn':'%.2f'}
+cols=[('v0','km/h',3.6),('lost1','-1s',3.6),('lost2','-2s',3.6),('bank','body',1),('force','force',1),('roll','deck',1),('rail','rail',1),('deg1','deg1',1),('pull','pull',1),('pull1','p0.96',1),('vp','v@',3.6),('leg','leg',1),('cop','press',1),('load','load',1),('warn','warn',1),('up2','up2',100),('hair','hair',100),('up5','up5',100),('res','bar',1)]
+fm={'pull':'%.2f','pull1':'%.2f','load':'%.2f','res':'%.2f','warn':'%.2f'}
 print('%-7s %-9s %-10s %-4s %7s'%('sea','speed','stance','stk','wav/rid')+''.join('%7s'%c[1] for c in cols))
 order=['tall','crouch','compress','legs0.3','legs0.5','legs0.8','tallQ','compressQ','legs0.3Q']
 for k in ('Medium','Big'):
@@ -30,6 +30,6 @@ for k in ('Medium','Big'):
                 W=len({(q['sea'],q['wave']) for q in g})
                 o='%-7s %-9s %-10s %-4s %7s'%(k,sp,st,'half' if m=='0.5' else 'full','%d/%d'%(W,len(g)))
                 for c_,_,f in cols:
-                    x=100*sum(q[c_] for q in g)/len(g) if c_ in('up2','up5') else f*bywave(g,c_)[0]
+                    x=100*sum(q[c_] for q in g)/len(g) if c_ in('up2','up5','hair') else f*bywave(g,c_)[0]
                     o+='%7s'%(fm.get(c_,'%.0f')%x)
                 print(o)
