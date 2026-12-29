@@ -63,6 +63,14 @@ describe('the turn follows the force', () => {
     expect(new TurnForce().softly(2, 0.1)).toBe(2);
   });
 
+  it('keeps the bar red while the surfer still hangs over with the stick back', () => {
+    const t = new TurnForce(), go = (stick: number, asked: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 6, 0.6, asked); t.feel(0, lean, 0, 6, 1 / 60); } };
+    go(1, 0.6, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
+    go(0, 0, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
+    go(0, 0, 0.05, 0.3); expect(t.bar(0.2)).toBeGreaterThan(0.8);
+    go(0, 0, 0, 2.5); expect(t.bar(0.2)).toBeCloseTo(0.2, 2);
+  });
+
   it('has a say in a turn and as the surfer comes up out of it, and none without the stick', () => {
     const t = new TurnForce(), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 8, 0.6, asked); t.feel(0.1, 0.2, 0, 8, 1 / 60); } };
     go(0, 0, 3); expect(t.rides).toBe(false); expect(t.bar(0.5)).toBe(0.5);

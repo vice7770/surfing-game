@@ -122,7 +122,7 @@ export class TurnForce {
     this.leans = lean;
     this.fast = speed;
     this.over = this.on ? 0 : this.over + h;
-    this.turning += ((this.on ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
+    this.turning += ((this.rides ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / CHANGE_TIME);
@@ -165,7 +165,8 @@ export class TurnForce {
 
   /**
    * The bar in a turn, 1 to 0, the further of two shares: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`), red (0.3) from RED_AT of it on and empty at it; and what the stick asks by what
-   * can be held, red from ASK_RED on. It comes in as the turn begins and goes with it; without a turn the bar is `today`'s reserve.
+   * can be held, red from ASK_RED on. It comes in as the turn begins and goes once the
+   * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve.
    */
   bar(today: number): number {
     const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
