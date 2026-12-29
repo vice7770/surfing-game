@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:20:05+00:00',
+  updated: '2026-12-29T17:43:06+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,24 +32,24 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
-      next: 'One thing is repaired first: after a hard low turn, the turn back at the top came out weaker than in your game today. Then the film, today beside the rule, with one honest fall, and the balance report. On the keyboard, a key held longer will turn harder.',
+      next: 'One thing is repaired first: after a hard low turn, the turn back at the top came out weaker than in your game today. You asked if that would weaken the snap and every move out of a bottom turn too: yes, it would. So all three are ridden against today’s game: the turn back, the Snap button at the top, and the next bottom turn. You get the rule only when none of them is weaker. Then the film, today beside the rule, with one honest fall. On the keyboard, a key held longer will turn harder.',
       crew: [
         { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You said yes to the repaired edge beside the white water. It goes in together with the dawn and sunset light: both are in one version, and every test runs on it now.',
-      next: 'Then the second bend, at the reef, on the bench only: does it throw the surfer, and which of two gentler shapes helps. Your other computer looks for the cause of the pale patches behind the board.',
+      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December: the crest runs straight into the white water. The second bend, at the reef, is on the test bench now: does it throw the surfer?',
+      next: 'Two gentler shapes at the reef are tried on the bench. You see pictures before anything in the wave changes. Your other computer looks for the cause of the pale patches behind the board.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
-      what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'Goes into your game with the next version, together with the repaired edge beside the white water. Both are joined and every test runs. The menus’ surfing films of dawn and sunset are filmed again beside it, so that they show what the ride shows.',
-      next: 'The dawn and sunset films behind the menus are filmed again, so they show the same light as the ride. The straight line at the edge of the glitter is being looked into beside it.',
+    { id: 'glitter-edge', area: 'Waves', state: 'now', agents: 1, title: 'A straight line in the sun’s glitter',
+      what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
+      now: 'Repaired for dawn and sunset, not in your game yet: each small wave swings a little to and fro, and the glitter ends softly. The same is being tried for midday.',
+      next: 'One picture, before and after, and one question to you.',
       crew: [
-        { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Repairs the edge of the glitter', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
@@ -74,6 +74,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'dawn-light', area: 'Waves', state: 'done', agents: 0, title: 'Dawn and sunset in the ride too',
+      what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
+      now: 'In your game and main since 17:42 UTC on 29 December. On the Canyon and in the pool’s tube, dawn and sunset have their own sun, sky and water. Midday is as before. The films behind the menus show the same light. Low graphics keep the older light.',
+      next: 'The straight line at the edge of the glitter has its own card.' },
     { id: 'big-speed', area: 'Movement', state: 'done', agents: 0, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
       now: 'Answered. The number on the screen is the wave’s own pace, about 24 km/h, and your own speed on top of it whenever you go down the wave toward the beach: in the first drop, and again when you turn back from the top. The steep wall is not the reason. Real surfers’ highest speeds are 33 km/h on average and 45 at most; the game shows 42 to 46, now and then 48, and from places nearer to the reef 2 of 128 rides touched 50. Nothing in the wave or the board changes.',
