@@ -88,8 +88,8 @@ function limbLightSwitch(search?: string): boolean {
   return devParam('limbLight', search)?.trim().toLowerCase() === 'once';
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `version` and `rewrite`: a dev page's, to tune the program live. `thrift`: the cheaper ways a level draws it in (`moodThrift.ts`), none on High and Ultra. */
-export const waterMood: { on: boolean; limbs: boolean; thrift: readonly ThriftWay[]; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, thrift: [], version: '', rewrite: moodRewrite };
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `limbs`: `?limbLight=once` beside it. `hours`: `?moodHours=on` at dawn or sunset (`moodHours.ts`); at midday the programs are those without the switch, to the letter. `softGlint`: `?glintEdge=soft` at midday (`glintEdge.ts`; dawn and sunset have it in `hours`). `version` and `rewrite`: a dev page's, to tune the program live. `thrift`: the cheaper ways a level draws it in (`moodThrift.ts`), none on High and Ultra. */
+export const waterMood: { on: boolean; limbs: boolean; hours: boolean; softGlint: boolean; thrift: readonly ThriftWay[]; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, limbs: false, hours: false, softGlint: false, thrift: [], version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
 /** Called whenever the switch changes: the water's Rich programs compile again. */
@@ -99,7 +99,7 @@ export function onWaterMoodChange(listener: () => void): () => void {
 }
 
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
-let asked = false, limbsAsked = false, wanted = true;
+let asked = false, limbsAsked = false, hoursAsked = false, softAsked = false, lowSun = false, wanted = true;
 
 const askedListeners = new Set<() => void>();
 let wasAsked = false;
@@ -126,22 +126,32 @@ function refresh(): void {
     wasAsked = asks;
     for (const listener of askedListeners) listener();
   }
-  const on = asks && glitterMode.on, limbs = on && limbsAsked;
-  if (waterMood.on === on && waterMood.limbs === limbs) return;
+  const on = asks && glitterMode.on, limbs = on && limbsAsked, hours = on && hoursAsked && lowSun, softGlint = on && softAsked && !hours;
+  if (waterMood.on === on && waterMood.limbs === limbs && waterMood.hours === hours && waterMood.softGlint === softGlint) return;
   waterMood.on = on;
   waterMood.limbs = limbs;
+  waterMood.hours = hours;
+  waterMood.softGlint = softGlint;
   for (const listener of listeners) listener();
 }
 onGlitterChange(refresh);
 onFaceLightChange(refresh);
 
 /** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once'; poolSea?: string } | undefined): void {
+export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once'; moodHours?: 'on'; glintEdge?: 'soft'; poolSea?: string } | undefined): void {
   asked = config?.waterMood === 'bold';
   limbsAsked = config?.limbLight === 'once';
+  hoursAsked = config?.moodHours === 'on';
+  softAsked = config?.glintEdge === 'soft';
   inTube = config?.poolSea !== undefined;
   save();
   ready();
+  refresh();
+}
+
+/** Whether the hour that stands is dawn or sunset (`setMoodHour`): then, with `?moodHours=on`, the programs have the hour's words in them. */
+export function setLowSun(low: boolean): void {
+  lowSun = low;
   refresh();
 }
 
@@ -175,7 +185,7 @@ function save(): void {
 
 /** A Rich program's cache-key part: empty with the switch off. */
 export function waterMoodProgramKey(): string {
-  return waterMood.on ? `-mood${waterMood.version}${thriftKey(waterMood.thrift)}${waterMood.limbs ? '-limbs' : ''}` : '';
+  return waterMood.on ? `-mood${waterMood.version}${thriftKey(waterMood.thrift)}${waterMood.limbs ? '-limbs' : ''}${waterMood.hours ? '-hours' : ''}${waterMood.softGlint ? '-softGlint' : ''}` : '';
 }
 
 /** The switch on a Rich program, after every other rewrite; off, the program is left as it is. */

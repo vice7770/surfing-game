@@ -21,6 +21,8 @@ export interface ControlHandlers {
   pause(): void;
   /** Sound on and off (S1). */
   mute?(): void;
+  /** Starts or stops a video of the ride. */
+  record?(): void;
   /** A surf call online (N1). */
   call?(call: CallId): void;
 }
@@ -39,6 +41,8 @@ export interface ControlEnvironment {
   stanceHandover?: 'old';
   /** Whether the press of the back foot is live on this ride (`?backFoot=press`, `backFootLive`); never without. */
   backFoot?: () => boolean;
+  /** Whether rides are recorded: without it the recording's key and button are nobody's, and do nothing. */
+  records?: () => boolean;
 }
 
 /**
@@ -107,6 +111,7 @@ export class Controls {
   private footTapped = false;
   private footStale = false;
   private readonly footLive: () => boolean;
+  private readonly records: () => boolean;
   private active = true;
   /** The device the player last pressed something on, so hints can name its keys or buttons. */
   lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
@@ -127,6 +132,7 @@ export class Controls {
     this.stick = environment.stick ?? (() => DEFAULT_STICK);
     this.handover = environment.stanceHandover !== 'old';
     this.footLive = environment.backFoot ?? (() => false);
+    this.records = environment.records ?? (() => false);
     target.addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
     target.addEventListener('keyup', (event) => {
       const { code } = event as KeyboardEvent;
@@ -380,7 +386,7 @@ export class Controls {
     const pads = this.freshPads(this.pads());
     for (const input of this.footInputs) if (typeof input === 'number' && !pads.some((pad) => pad.buttons[input])) this.footInputs.delete(input);
     this.takeFootInputs(undefined, pads);
-    const now = heldActions(new Set(), pads, this.bindings(), this.footInputs);
+    const now = this.asked(new Set(), pads);
     this.driving = drivingPad(pads, this.driving);
     const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
     this.connectedPadKind = pad?.kind;
@@ -431,7 +437,7 @@ export class Controls {
     if (!this.active) return;
     this.down.add(event.code);
     this.takeFootInputs(new Set([event.code]));
-    const actions = heldActions(new Set([event.code]), [], this.bindings(), this.footInputs);
+    const actions = this.asked(new Set([event.code]), []);
     if (actions.size > 0 || event.code === 'Space') event.preventDefault();
     // A held key can keep auto-repeating after its original press was cleared by a restart.
     if (event.repeat && this.lineupKeys.has(event.code)) return;
@@ -448,6 +454,13 @@ export class Controls {
     for (const button of gamepad.backFoot) if (pads.some((pad) => pad.buttons[button])) this.footInputs.add(button);
   }
 
+  /** The moves these inputs ask for. */
+  private asked(keys: ReadonlySet<string>, pads: readonly PadState[]): Set<Action> {
+    const actions = heldActions(keys, pads, this.bindings(), this.footInputs);
+    if (!this.records()) actions.delete('record');
+    return actions;
+  }
+
   private press(action: Action): void {
     if (action === 'popUp') this.getUpRequested = true;
     else if (action === 'frontPump') this.frontPumpRequested = true;
@@ -459,6 +472,7 @@ export class Controls {
     else if (action === 'camera') this.handlers.camera();
     else if (action === 'pause') this.handlers.pause();
     else if (action === 'mute') this.handlers.mute?.();
+    else if (action === 'record') this.handlers.record?.();
     else if (CALL_OF[action]) this.handlers.call?.(CALL_OF[action]);
   }
 

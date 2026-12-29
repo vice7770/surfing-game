@@ -52,7 +52,7 @@ export class PoolLanes {
 }
 
 /** What the mood reads of the water, by the names of its uniforms, on the pool; the rest is the Canyon's. */
-const POOL_MOOD = {
+export const POOL_MOOD = {
   /** The light that came in behind the crest is counted whole here, not only what the back's lean adds: a smaller gain. */
   waterMoodLight: new Vector4(3.5, 0.6, 5, 3),
   /** The pool's floor is pale and near: more of its light is lost on the way, or the trough is a grey brown. */

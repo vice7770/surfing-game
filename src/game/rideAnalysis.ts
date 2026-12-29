@@ -294,7 +294,7 @@ interface Previous {
 
 /**
  * Reads one ride from its samples (spec P9): it starts when the rider stands
- * from a pop-up, finds turns (runs of fast yaw) and names them by where on the
+ * from a pop-up or is placed standing, finds turns (runs of fast yaw) and names them by where on the
  * face they peak and which way they turn against the wave, and ends the ride on
  * a fall, a kick-out, the inside or a lost face. Everything runs on the samples'
  * simulated time, so slow motion and dropped steps read the same ride.
@@ -355,7 +355,7 @@ export class RideAnalyzer {
   private readonly lost = new Hold();
   private finished?: RideReport;
 
-  constructor(private readonly timeScale = 1) {}
+  constructor(private readonly timeScale = 1, private readonly placedStanding = false) {}
 
   get riding(): boolean {
     return this.started && !this.finished;
@@ -378,7 +378,8 @@ export class RideAnalyzer {
     const previous = this.previous;
     if (!this.started) {
       this.remember(sample);
-      if (sample.phase === 'standing' && previous && previous.phase !== 'standing' && previous.phase !== 'fallen') {
+      const canStart = previous ? previous.phase !== 'standing' && previous.phase !== 'fallen' : this.placedStanding;
+      if (sample.phase === 'standing' && canStart) {
         this.started = true;
         this.startTime = sample.t;
         this.topSpeed = sample.speed;

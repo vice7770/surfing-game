@@ -4,7 +4,7 @@ import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver'
 import { stickOf } from '../game/Sticks';
 import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, splashFor, withPreset } from '../game/Graphics';
 import { Logbook } from '../game/Logbook';
-import { PerfLog } from '../game/PerfLog';
+import type { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
@@ -18,6 +18,7 @@ import type { SpotName } from '../wave/Bathymetry';
 import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import type { ReadoutRow } from '../wave/SwellReadout';
 import { applyAccessibility } from './accessibility';
+import { mediaKeys } from '../audio/MenuMusic';
 import { GameSound } from '../audio/GameSound';
 import type { ListenerPose } from '../audio/AudioEngine';
 import type { SoundFrame } from '../audio/soundMapping';
@@ -37,7 +38,6 @@ import { SchoolProgress } from '../game/school/schoolProgress';
 import { createSchoolScreen } from './SchoolScreen';
 import { createHowTo, createLessonCard, createPassCard } from './LessonCard';
 import { lessonCardModel, lessonHud, schoolListModel, type ActionLabel } from './schoolModel';
-import { createSoundCheck } from './SoundCheck';
 import type { WaveLabScreen } from './WaveLabScreen';
 import { LabStore, type WaveLabSettings } from '../game/waveLab/labSettings';
 import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
@@ -53,7 +53,8 @@ import type { CallId } from '../net/protocol';
 import { createRideEndCard, endCardModel, showsEndCard } from './RideEndCard';
 import { bestTwo, scoreRide } from '../game/waveScore';
 import { HintBook, HintCoach, offersHint, type HintId } from '../game/hints';
-import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './RideHud';
+import type { PromptKeys } from './ridePrompt';
+import { RideHud, showsBalanceMeter, showsBreathMeter } from './RideHud';
 import { ScreenStack, type ScreenId } from './ScreenStack';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
@@ -69,12 +70,16 @@ import { rowSwitches } from './rowSwitches';
 import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
+import { fetchExtras } from './magazine/extras';
 import { createSettingsPage } from './magazine/SettingsPage';
 import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } from './magazine/SchoolPage';
 import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
 import { createLogbookPage } from './magazine/LogbookPage';
 import { createOnlinePage } from './magazine/OnlinePage';
-import { songLine } from './songLine';
+import { gamePlayer, songLine } from './songLine';
+import { recordButton } from './recordButton';
+import { RideVideo, type Ending } from '../capture/RideVideo';
+import { videoType } from '../capture/videoType';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -131,6 +136,8 @@ export interface GameHost {
   readonly firstFiles: FirstFiles | undefined;
   /** Set by the menus: once a picture, with the time since the last, ms. */
   onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
+  /** Set by the menus while a ride is recorded: right after a picture is drawn, while it still stands in the canvas. */
+  onPicture?: () => void;
   readonly lab: LabHost;
   readonly school: SchoolHost;
   readonly canvas: HTMLCanvasElement;
@@ -170,6 +177,8 @@ export interface GameHost {
   readonly readout: ReadoutRow[];
   /** Pictures drawn so far; a frame of the page may leave its picture out (`PictureHold`). */
   readonly picturesDrawn: number;
+  /** A picture's size as the player set it, whatever the sea guard makes of it for a while. */
+  readonly pictureSize: [width: number, height: number];
   /** Sound (S1): the surf zone's report for this frame, and the camera as the listener. */
   soundFrame(dt: number, paused: boolean): SoundFrame | undefined;
   readonly listenerPose: ListenerPose;
@@ -297,11 +306,22 @@ export class App {
   /** The loading card, or the menu's gradient, covers the game. */
   private covered = false;
   /** `?perfLog=on` (dev tool): a ride's performance second by second; F9 saves it as a text file and copies it. */
-  private readonly perfLog = devParam('perfLog') === 'on' ? new PerfLog(() => this.perfNote()) : undefined;
+  private perfLog?: PerfLog;
   private perfBadge?: HTMLElement;
   private rotateHint?: HTMLElement;
   private rotateDismissed = false;
   private readonly sound: GameSound;
+  private readonly player?: ReturnType<typeof gamePlayer>;
+  /** A ride as a video file (`capture/`): its button stands beside the player, both in one row. None in the old look, nor where the browser can't record. */
+  private readonly video?: RideVideo;
+  /** The recorder itself: fetched once the player has the recording on, so that the first press finds it there. */
+  private recorder?: typeof import('../capture/rideFilm');
+  private recorderComes?: Promise<void>;
+  /** The press for a video that waits for the recorder. A second press, the switch and the end of the ride take it back. */
+  private videoAsked?: object;
+  private readonly recordKey?: ReturnType<typeof recordButton>;
+  private rideRow?: HTMLElement;
+  private videoNote?: HTMLElement;
   /** The 2026 Steam Controller over WebHID (spec C1), when the game has one. */
   private readonly steam?: SteamControllerDriver;
   /** Online (N1): the room session while in one, and the Multiplayer screen's state. */
@@ -354,7 +374,9 @@ export class App {
     this.setLoadingText('loading.break');
     this.bindTouch();
     this.settings.subscribe((_, change) => {
+      if (change === 'audio') this.updateMusic();
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
+      if (change === 'gameplay') this.syncVideo();
       if (change === 'accessibility' && this.behind === 'still') this.cover();
       // On the paper beside the game the figures come and go with their switch.
       if (change === 'gameplay' && this.stack.current === 'settings' && this.paper('settings')) {
@@ -364,12 +386,27 @@ export class App {
       // The stance and the graphics are part of the ride's sea.
       if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
-    this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture));
+    this.sound = new GameSound(settings, () => {
+      refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture);
+      this.player?.update();
+    });
+    if (this.magazine) {
+      mediaKeys(this.sound.music);
+      const giveKeysBack = () => this.game.canvas.focus({ preventScroll: true });
+      this.player = gamePlayer(this.sound, () => settings.value.audio, () => this.toggleMute(), giveKeysBack);
+      if (videoType()) {
+        this.video = this.rideVideo();
+        this.recordKey = recordButton(this.video, () => settings.value.gameplay.recordRides, () => { giveKeysBack(); this.toggleVideo(); });
+      }
+      this.rideRow = el('div', { class: 'ride-row' }, this.recordKey?.root, this.player.ride);
+    }
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
     // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
     if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
     // Dev tools: the sound, for checks in the page and the sound check.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineSound?: GameSound }).breaklineSound = this.sound;
+    // Dev tools: the video of a ride and the pictures drawn, for the check of the recording (scripts/browser/record-check.mjs).
+    if (DEV_TOOLS) (globalThis as unknown as { breaklineVideo?: unknown }).breaklineVideo = { video: this.video, pictures: () => this.game.picturesDrawn };
     // Dev tools: the school's flow and frames, for checks in the page.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineSchool?: unknown }).breaklineSchool = {
       flow: () => this.lessonFlow, frame: () => this.host?.school.frame(), ride: () => this.host?.rideStatus,
@@ -386,8 +423,13 @@ export class App {
       if (this.settings.value.controls.bindings.keyboard.mute.includes(event.code)) this.toggleMute();
     });
     // A tab that comes back: the time nobody saw is not counted.
-    document.addEventListener('visibilitychange', () => this.frameRate.reset());
-    if (this.perfLog) {
+    document.addEventListener('visibilitychange', () => {
+      this.frameRate.reset();
+      this.syncVideo();
+    });
+    // The tools for us come by themselves, so that no player loads them (`menuBundle.test.ts`).
+    if (devParam('perfLog') === 'on') {
+      void import('../game/PerfLog').then(({ PerfLog }) => { this.perfLog = new PerfLog(() => this.perfNote()); });
       window.addEventListener('keydown', (event) => {
         if (this.ui.inert || event.code !== 'F9' || event.repeat) return;
         event.preventDefault();
@@ -424,6 +466,7 @@ export class App {
   /** The game has come: it is told what the menus know, and the menu's waves begin. */
   attach(game: GameHost): void {
     this.host = game;
+    if (this.magazine) void fetchExtras();
     game.canvas.addEventListener('webglcontextlost', () => {
       game.stop();
       this.benchmark = undefined;
@@ -527,10 +570,13 @@ export class App {
     ].join(' · ');
   }
 
-  /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
+  /**
+   * Whether the big-wave light on show has one sun, whatever the time of day chosen, which the menus then say: with the switch, the row on, and on graphics that
+   * can (or on the Wave Lab's own water look). With `?moodHours=on` it has a dawn and a sunset of its own, and there is nothing to say.
+   */
   private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
     const { graphics } = this.settings.value, rows = rowSwitches();
-    return rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
+    return !rows.moodHours && rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
   }
 
   private showPerfBadge(text: string): void {
@@ -550,7 +596,7 @@ export class App {
     link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
     link.download = `breakline-perf-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`;
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     void navigator.clipboard?.writeText(text).catch(() => undefined);
     this.showPerfBadge(`PERF LOG saved (${this.perfLog.seconds} s) · also copied`);
   }
@@ -558,6 +604,90 @@ export class App {
   /** Sound on or off: M, the gamepad's Back, or a speaker toggle. */
   toggleMute(): void {
     this.sound.toggleMute();
+  }
+
+  private rideVideo(): RideVideo {
+    return new RideVideo({
+      begin: (broke) => {
+        if (!this.recorder) throw new Error('The recorder could not be fetched.');
+        const { game, recorder: { filmSize, startFilm } } = this, film = startFilm(game, filmSize(game.pictureSize), this.sound.audioEngine?.tap(), broke);
+        game.onPicture = () => this.video!.picture();
+        return film;
+      },
+      song: () => this.sound.music.stopped ? undefined : this.sound.music.nowPlaying,
+      place: () => t(`spot.${this.lessonFlow ? 'pool' : (this.online?.room ?? this.surfChoice).spot}` as StringKey),
+      save: (file, name) => {
+        const link = el('a', { attrs: { href: URL.createObjectURL(file), download: name } });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      },
+      changed: () => {
+        if (this.video?.running) this.hushVideo();
+        else if (this.host) this.host.onPicture = undefined;
+        this.recordKey?.update();
+      },
+      tell: (ending) => this.tellVideo(ending),
+      now: () => performance.now(),
+    });
+  }
+
+  /** V, or the button beside the player: the ride is recorded from here on, or the video is saved. Nothing while the setting is off. */
+  toggleVideo(): void {
+    const { video } = this;
+    if (!video || !this.recordsRides) return;
+    if (video.running || (this.recorder && this.filmed)) video.toggle();
+    // It is still on its way, or did not come before.
+    else if (this.filmed) {
+      const asked = this.videoAsked = this.videoAsked ? undefined : {};
+      if (asked) void this.fetchRecorder().then(() => {
+        if (this.videoAsked !== asked) return;
+        this.videoAsked = undefined;
+        video.toggle();
+      });
+    }
+  }
+
+  /** The player has the recording on, where the browser can: without it, its key is nobody's (`Controls`). */
+  get recordsRides(): boolean {
+    return this.video !== undefined && this.settings.value.gameplay.recordRides;
+  }
+
+  private fetchRecorder(): Promise<void> {
+    return this.recorderComes ??= import('../capture/rideFilm').then((recorder) => { this.recorder = recorder; }, () => { this.recorderComes = undefined; });
+  }
+
+  /** A ride, a lesson or the walk on the beach is on: what a video can be made of. */
+  private get filmed(): boolean {
+    return ['ride', 'beach', 'lesson'].includes(this.stack.base);
+  }
+
+  /** The video goes on with the ride: it waits while the ride stands still or can't be seen, and is saved when the ride is left or the setting goes off. */
+  private syncVideo(): void {
+    if (!this.video) return;
+    if (this.recordsRides) void this.fetchRecorder();
+    if (!this.filmed || !this.recordsRides) {
+      this.videoAsked = undefined;
+      this.video.stop();
+    }
+    this.video.wait(this.covered || document.hidden || (!this.online && (this.stack.stack.includes('pause') || (this.stack.current === 'lesson' && this.lessonOverlay !== undefined))));
+    this.recordKey?.update();
+  }
+
+  /** The line about the last video goes when the next one begins. */
+  private hushVideo(): void {
+    this.videoNote?.remove();
+    this.videoNote = undefined;
+  }
+
+  /** One line over whatever is there now, and it goes by itself. */
+  private tellVideo(ending: Ending): void {
+    this.hushVideo();
+    const note = this.videoNote = el('p', { class: 'video-note', attrs: { role: 'status' }, text: t(`video.${ending}`) });
+    this.ui.append(note);
+    setTimeout(() => {
+      note.remove();
+      if (this.videoNote === note) this.videoNote = undefined;
+    }, 6000);
   }
 
   /** Called by the game once per rendered frame: the gamepad, and the Auto benchmark while the menu's waves run. */
@@ -588,25 +718,21 @@ export class App {
     }
     if (this.stack.current === 'lesson' && this.lessonFlow) this.lessonFrame(dt);
     if (this.stack.current === 'ride') {
-      const { gameplay, seen } = this.settings.value;
+      const { gameplay } = this.settings.value;
       const ride = this.game.rideStatus;
       // The touch buttons show for the rider's phase: paddle lying down, Crouch, Compress and Snap standing.
       this.root.dataset.phase = ride?.phase ?? '';
-      // Broken water coming at the rider: a breaking crest seaward of it (the wipeout spec's duck-dive hint).
-      const coming = ride?.wave.valid && ride.wave.crestBreaking > 0.3 && ride.wave.aheadOfCrest > 0 ? ride.wave.aheadOfCrest : Infinity;
       const hint = this.coach.update(intervalMs / 1000, {
         standing: ride?.phase === 'standing',
         crestBreaking: ride?.wave.valid ? ride.wave.crestBreaking : 0,
         input: this.controls.lastRequest,
         phase: ride?.phase,
-        whitewaterAhead: coming,
         leashIntact: ride ? !ride.leash.snapped : false,
         boardInReach: ride?.boardInReach ?? false,
       }, (id) => this.hintText(id) !== '' && offersHint(id, this.practiceSwell));
       const newRider = this.game.newRider === true;
       const standingNow = ride?.phase === 'standing' || ride?.phase === 'recover';
-      const keys = this.hintKeys();
-      this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
+      this.rideHud.update(ride, gameplay.units, this.promptKeys(),
         showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', undefined,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell), newRider);
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
@@ -773,10 +899,12 @@ export class App {
     const playing = this.setInput();
     this.applyAccessibility();
     this.setScene();
+    this.syncVideo();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
     const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !playing && this.paper(current);
-    const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : []), ...(this.videoNote ? [this.videoNote] : [])], shown = [...this.ui.children];
+    if (this.rideRow && playing && (current === 'ride' || current === 'beach' || current === 'lesson')) nodes.unshift(this.rideRow);
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
       if (!stands) this.ui.replaceChildren(...nodes);
@@ -803,6 +931,10 @@ export class App {
       this.cover();
       this.sound.fetchRecordings();
     } else if (this.scene !== 'backdrop' && !this.starting) void this.openBackdrop();
+  }
+
+  private pauseSound() {
+    return { muted: this.sound.muted, toggle: () => this.toggleMute(), player: this.player?.pause };
   }
 
   private render(id: ScreenId): Node[] {
@@ -845,7 +977,7 @@ export class App {
     if (id === 'settings') {
       const options: SettingsScreenOptions = {
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
+        context: () => ({ magazine: !!this.magazine, devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches(), ...(this.video ? { record: this.settings.value.gameplay.recordRides } : {}) }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -889,7 +1021,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         leave: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), this.playersPanel.root)];
     }
     if (id === 'school') {
@@ -928,7 +1060,7 @@ export class App {
         } : {}),
         lessons: () => this.toSchool(),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel())];
     }
     if (id === 'pause' && (this.stack.base === 'wavelab' || this.stack.base === 'beach')) {
@@ -936,7 +1068,7 @@ export class App {
         resume: () => this.back(),
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }), ...this.figures()];
     }
     if (id === 'wavelab') return [this.createLabScreen()];
@@ -953,7 +1085,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), surf), ...this.figures()];
     }
     return [];
@@ -1076,7 +1208,6 @@ export class App {
     if (score !== undefined) this.sessionScores.push(score);
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot, conditions, seed: this.seed, at: Date.now(), ...(score !== undefined ? { score } : {}) });
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     if (records.length > 0) this.sound.playUi('chime');
     this.hideEndCard();
     if (!showsEndCard(result)) return;
@@ -1086,7 +1217,7 @@ export class App {
       newWave: () => this.nextWave(),
       changeSpot: () => this.changeSpot(),
       menu: () => this.quitToMenu(),
-    }, this.hintKeys().retry);
+    }, this.promptKeys().retry);
     if (this.stack.current === 'ride') this.ui.append(this.endCard);
   }
 
@@ -1101,7 +1232,6 @@ export class App {
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot: room.spot, conditions: room.conditions, seed: room.seed, at: Date.now(), online: true });
     if (records.length > 0) this.sound.playUi('chime');
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     online.rideFinished(result.distance, result.seconds);
   }
 
@@ -1243,7 +1373,7 @@ export class App {
     if (JSON.stringify(choice) === JSON.stringify(this.surfChoice)) return;
     this.surfChoice = choice;
     keepChoice(choice, localStore());
-    this.sound.music.menu(this.menuStands, choice.conditions.time);
+    this.updateMusic();
     this.magazine?.sea(choice);
     if (!this.autoThirty && this.benchmark) {
       this.benchmark = undefined;
@@ -1313,12 +1443,17 @@ export class App {
     this.cover();
   }
 
+  private updateMusic(): void {
+    const surf = !!this.magazine && this.stack.base !== 'stage' && this.settings.value.audio.musicWhileSurfing;
+    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time, surf);
+  }
+
   /** Inert blocks clicks and tabbing. The window's keys and pad readers need the same rule. */
   private setInput(): boolean {
     const { current } = this.stack;
     const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
     const playing = ride || current === 'wavelab' || current === 'stage';
-    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time);
+    this.updateMusic();
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
     if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';
@@ -1333,6 +1468,7 @@ export class App {
     const pending = this.root.classList.contains('is-scene-pending'), tested = this.behind === 'still' && this.backdropReady && this.benchmark !== undefined;
     this.covered = !this.loading.classList.contains('is-hidden') || (pending && !tested);
     this.host?.setCovered(this.covered);
+    this.syncVideo();
     // The magazine's film goes on while a ride is on its way: the page gives it the whole window then.
     const repeat = this.benchmark?.film === 'paused' && this.menuStands;
     const menu = this.magazine ? this.stack.base === 'menu' : this.menuStands;
@@ -1351,7 +1487,7 @@ export class App {
       if (id === 'crouch') return t('hint.crouch', { keys: t('touch.crouch') });
       if (id === 'compress') return t('hint.compress', { keys: t('touch.compress') });
       if (id === 'snap') return t('hint.snap', { keys: t('touch.snap') });
-      // Touch has no duck-dive (the milestone spec's touch subset); its pop-up button reels the leash.
+      // Touch: the pop-up button reels the leash.
       if (id === 'reel') return t('hint.reel', { keys: t('touch.popUp') });
       return '';
     }
@@ -1461,11 +1597,11 @@ export class App {
       }
     }
     const ride = this.game.rideStatus;
-    const keys = this.hintKeys();
+    const keys = this.promptKeys();
     const hud = lessonHud(flow, this.actionLabel, keys.retry);
     // The ride's own "Pop up now" wins while it shows: it is the moment the pop-up and catch lessons teach.
     const prompt = ride?.cue && flow.state === 'attempt' ? undefined : hud.prompt;
-    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, false, true, hud.coach, prompt);
+    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, true, hud.coach, prompt);
     this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', this.settings.value.gameplay.stanceReadout);
   }
 
@@ -1571,22 +1707,14 @@ export class App {
     this.game.school.leave();
   }
 
-  /** The keys (or pad buttons) the prompts and hints name, from the player's bindings and last-used device. */
-  private hintKeys(): HintKeys {
+  /** The keys (or pad buttons) the prompts name, from the player's bindings and last-used device. */
+  private promptKeys(): PromptKeys {
     // On touch the prompts name the on-screen buttons; paddling out again is the end card's Replay.
-    if (this.touchActive()) {
-      return { paddle: t('touch.paddle'), popUp: t('touch.popUp'), retry: t('touch.retry'), steer: '', pause: '' };
-    }
+    if (this.touchActive()) return { popUp: t('touch.popUp'), retry: t('touch.retry') };
     const { bindings } = this.settings.value.controls;
     const pad = this.controls.lastDevice === 'gamepad';
     const label = (action: Action) => (pad ? buttonLabel(bindings.gamepad[action][0], this.controls.lastPadKind) : keyLabel(bindings.keyboard[action][0]));
-    return {
-      paddle: label('paddle'),
-      popUp: label('popUp'),
-      retry: label('retry'),
-      steer: pad ? t('hud.stick') : `${label('steerLeft')} ${label('steerRight')}`,
-      pause: label('pause'),
-    };
+    return { popUp: label('popUp'), retry: label('retry') };
   }
 
   /** The touch buttons: labelled from the strings, Pop up wired, shown per the Touch controls setting. */
@@ -1699,7 +1827,11 @@ export class App {
       menu: () => this.pause(),
       stick: (x, y) => this.game.lab.input.setStick(x, y),
       rise: (value) => this.game.lab.input.setRise(value),
-      ...(DEV_TOOLS ? { soundCheck: () => createSoundCheck(() => this.sound.audioEngine) } : {}),
+      ...(DEV_TOOLS ? { soundCheck: () => {
+        const place = el('div', { attrs: { style: 'display: contents' } });
+        void import('./SoundCheck').then(({ createSoundCheck }) => place.append(createSoundCheck(() => this.sound.audioEngine)));
+        return place;
+      } } : {}),
     });
     this.labScreen.update(this.labView());
     return this.labScreen.root;

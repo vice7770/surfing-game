@@ -17,6 +17,7 @@ import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { foamEngineConfig, foamEngineTurnedOff, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { lipThrowSwitch } from '../scene/lipThrow';
 import { foamPaceSwitch } from './snapshotPace';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import type { PoolTubeFoam } from '../scene/foamLive/PoolTubeFoam';
@@ -27,6 +28,8 @@ import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { glintEdgeConfig } from '../scene/water/glintEdge';
+import { applyMoodHoursConfig, moodHoursConfig } from '../scene/water/moodHours';
 import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
@@ -359,6 +362,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
+    // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
+    ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -433,6 +438,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...waterMoodConfig(settings.spot),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
+    // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
+    ...moodHoursConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    // `?glintEdge=soft`: midday's glitter in that light without its straight upright edge; drawn only.
+    ...glintEdgeConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
@@ -2797,6 +2806,8 @@ export class PhysicalMode {
     applyWaterMoodConfig(config);
     // `?poolSea=light`: its numbers for the Peeling tube, the Canyon's anywhere else.
     applyPoolLight(poolLightOf(config));
+    // `?moodHours`, the same way (a room's: absent, so off).
+    applyMoodHoursConfig(config);
     // `?boardGroove`, the same way (a room's: absent, so off).
     applyBoardGrooveConfig(config);
     // `?boardDrops`, the same way (a room's: absent, so off).
@@ -3243,7 +3254,8 @@ export class PhysicalMode {
     const sea = (x: number, z: number) => sampleSurfaceHeight(surfaceData, grid, x, z);
     // On the steep face the lip lands on the wall as it is drawn.
     const lip = steep ? this.steepLip ??= new SteepLip() : undefined;
-    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, this.foamLive !== undefined && look === 'rich') : slices, curlCount, lip ? lip.heightAt : sea);
+    const pieces = this.foamLive !== undefined && look === 'rich';
+    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, pieces) : slices, curlCount, lip ? lip.heightAt : sea, pieces && this.config?.lipThrow === 'steep');
     curl.drawn = { status, surface: water.surfaceRevision, look };
   }
 

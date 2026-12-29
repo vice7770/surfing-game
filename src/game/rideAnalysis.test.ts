@@ -77,6 +77,39 @@ describe('RideAnalyzer', () => {
     return trace(2, (t) => ({ heading: heading(t), speed: 7.3, wave: { faceFraction: climbing(t) } }), gaps);
   };
 
+  it('reads the same bottom turn from a standing placement as from a pop-up', () => {
+    const samples = bottomTurn();
+    samples[0].speed = 9; // The first sample alone sets the top speed when placed standing.
+    const popped = analyze(samples);
+    const placed = new RideAnalyzer(1, true);
+    placed.push({ ...samples[0], phase: 'standing' });
+    expect(placed.riding).toBe(true);
+    for (const sample of samples.slice(1)) placed.push(sample);
+    const last = samples[samples.length - 1];
+    placed.push({ ...last, t: last.t + 1 / 60, phase: 'fallen' });
+    const report = placed.report()!;
+    expect(report.topSpeed).toBe(9);
+    expect(report.duration).toBeCloseTo(popped.duration + 1 / 60, 6);
+    expect(report.distance).toBeCloseTo(popped.distance + 7.3 / 60, 6);
+    const [{ kind, yaw, radius }] = popped.maneuvers;
+    expect(kind).toBe('bottom turn');
+    expect(report.maneuvers).toMatchObject([{ kind, yaw, radius }]);
+  });
+
+  it('honours a standing placement only on the first sample, otherwise waiting for a pop-up', () => {
+    const [landing, stand] = bottomTurn();
+    const upright = new RideAnalyzer(1, true);
+    const fallen = new RideAnalyzer(1, true);
+    upright.push({ ...landing, phase: 'standing' });
+    fallen.push({ ...landing, phase: 'fallen' });
+    expect(fallen.riding).toBe(false);
+    fallen.push(stand);
+    expect([upright.riding, fallen.riding]).toEqual([true, false]);
+    fallen.push({ ...landing, t: 1 });
+    fallen.push({ ...stand, t: 2 });
+    expect(fallen.riding).toBe(true);
+  });
+
   it('finds a bottom turn toward the crest low on the face, with its radius and load', () => {
     const report = analyze(bottomTurn());
     expect(report.maneuvers).toHaveLength(1);

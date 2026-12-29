@@ -919,7 +919,7 @@ export class SurfZoneRunner {
         session.place(request.place, this.water);
         this.gauge?.reset();
         // A restart drops the ride in progress unreported.
-        this.analyzer = new RideAnalyzer();
+        this.analyzer = new RideAnalyzer(1, request.place.phase === 'standing');
       }
       const start = performance.now();
       const ridden = request.pocketReflex ? withPocketReflex(request, this.wave, session.phase) : request;

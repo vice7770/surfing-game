@@ -2,7 +2,7 @@
 
 *28 December 2026, by the style keeper on the M1. For whoever makes them on the M4 Pro. You need to know nothing else: start here.*
 
-The menus show a film of a wave behind the words. There are two breaks and three hours, so there are six films. **All six were made on an M4 Pro on 28 December 2026**, on the game's highest level, and are in the menus. Whoever makes them anew needs no code: **you only add files.**
+The menus show a film behind the words. There are two breaks and three hours, so there are six films. **Since 29 December 2026 all six show surfing**: one surfer who stands up, turns and rides up the wave. How they are made: [The surfing films](#the-surfing-films). Before them, for one day, stood six films of waves alone, made with [the steps](#the-steps) further down; they are in the history (2aca7aa08). For either you need no code in the menus: **you only add files.**
 
 ## What the owner wants
 
@@ -16,15 +16,44 @@ And why the M4 makes them, the same day:
 
 > let the m4 record the videos [...] M1 doesnt have enough processing for the graphics
 
+After the wave films, on 29 December 2026:
+
+> I would like t record videos of surfing. Not just waves and the camera going thro waves. And then add to the main screen.
+
 ## The rules
 
 1. **Calm.** Half speed, one long look, no cut, no zoom.
 2. **The game's own light, colour and shape.** Nothing is made brighter, warmer or sharper afterwards. A picture is only cut to size. If a film comes out flat or murky, say so and show it. Don't mend it with colour.
-3. **Nobody in the picture.** So no surfer can be cut off by a frame. No words, no labels, no meters, no sound.
-4. **A loop without a jump.** The last second is blended into the first.
-5. **The horizon stands at 58 % of the height**, counted from the top, in every film. The breaking part of the wave stays between 35 % and 75 % of the height, near the middle. The tool does this.
+3. **One surfer, never cut off.** Crouched about a quarter of the height, standing about a third, and always between 34 % and 76 % of it, because a wave's page shows only that band. No fall, no empty board. No words, no labels, no meters, no sound. (The wave films had nobody in the picture.)
+4. **A loop without a jump.** The last second is blended into the first; with a surfer only 0.4 s, or one sees two people.
+5. **In the wave films the horizon stands at 58 % of the height**, counted from the top. The breaking part of the wave stays between 35 % and 75 % of the height, near the middle. The tool does this.
 
-## The six films
+## The surfing films
+
+| Name | The ride | Length | Big-wave light |
+| --- | --- | --- | --- |
+| `canyon-midday` | Canyon, Big, sea 2, the surfer placed at 121 s | 12 s | on |
+| `canyon-dawn` | Canyon, Big, sea 2, placed at 134 s | 10 s | on |
+| `canyon-sunset` | the ride and the camera of `canyon-midday` | 12 s | on |
+| `pool-dawn`, `pool-midday`, `pool-sunset` | the Peeling tube, one ride for all three | 9 s | on |
+
+Six surfers' looks, women and men. Everything at half speed, on Ultra, from the game's own rides: nobody is placed or moved by hand, only the camera is planned.
+
+**A film begins in the low turn, not at the start of the ride** (`start` in the job). The still is the film's first picture, so a page opens with surfing. The blend from the ride's end to its beginning lies inside the film.
+
+**How to make one:**
+
+1. Build the two tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, and the same for `camera.ts` into `camera.mjs`. Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
+2. Ride many surfers without drawing them: `ADDRESS=address.txt JOB=job.json OUT=rides node dist/scripts/scout.mjs`. The job: `{spot: "canyon" or "pool", swell: "big", seed, before: 4, rides: [{name, placed, hand: {drive: "surf0.3-70-4", hold: "crouch", from: 0, until: 4}, seconds: 14, tail: 0.5}]}`. The Canyon's sea takes about four minutes to start, the pool's seconds. Try 30 hands and more on each wave, and choose by the turn, not by the length.
+3. Write the film's job: `{name, time, bigWaveLight, lead, seconds, start, camera: {distance, angle, height, fov, wide}, surfer: {body, outfit, color}, address: "address.txt"}`. `lead`: seconds before the surfer stands. `start`: the second of the ride at which the file begins.
+4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws it (about three minutes on an M4 Pro) and writes the film, its still, a sheet and three full pictures.
+5. Look at the film three times. It ends while both feet are on the board. Then copy `<name>.mp4` and `<name>.webp` into `public/films` and build.
+
+On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water.
+
+**The evening of 29 December:** the big-wave light got a dawn and a sunset of its own (`moodHours=on`), and the thin lip beside the white water is drawn only where the wave is steep (`lipThrow=steep`). Five films were made again with both, with the same rides and cameras; `pool-midday` shows neither, so it stayed. When the game's look changes again, make the films again that show it: the ride files and jobs are not in git, so the table above and the job in step 3 are the recipe.
+
+## The six wave films of 28 December
 
 | Name | The sea, as the page Surf says it | Light | Camera | What must be seen |
 | --- | --- | --- | --- | --- |
@@ -37,7 +66,7 @@ And why the M4 makes them, the same day:
 
 The sea has the number 7232 in all six. The graphics level is Ultra, with every switch of the owner's game; the tool prints them when it starts.
 
-**About the big-wave light:** it is a row in Settings, Graphics, and it is on for every player. With it, each hour at the Canyon looks like midday. So the films of dawn and sunset show what a player gets with that row off.
+**About the big-wave light:** it is a row in Settings, Graphics, and it is on for every player. On 28 December it made each hour at the Canyon look like midday, so the wave films of dawn and sunset showed what a player got with that row off. Since the evening of 29 December each hour has its own light with the row on; the tool `menu-films.mjs` still turns it off at dawn and sunset, so change that (`bigWaveLight`) before you make wave films again.
 
 ## The steps
 
@@ -172,7 +201,7 @@ The M1 had other work beside it, the M4 Pro nothing.
 | | Film | Still |
 | --- | --- | --- |
 | Where | `public/films/<name>.mp4` | `public/films/<name>.webp` |
-| What | 1920 by 1080, 12 s (the Wave Pool 10 s), 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
+| What | 1920 by 1080, 9 to 12 s, 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
 | Largest | 4.5 MB, 7 MB if it must be | 78 KB: it is the first thing the page loads |
 
 - The one list of films is `menuFilms.ts` in the root. The build names those whose files are there. An hour without a film shows its still, and without a still the film of midday.
@@ -190,7 +219,7 @@ What one sees of a film changes from page to page, because its frame does:
 
 ## Wishes for after the six
 
-1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light off, and like the films they then show what a player gets only with that row off. The page needs a small change for them.
+1. **The strip at dawn and sunset.** The strip on the main menu shows six pictures of one ride, `ride-strip-1.webp` to `-6`, 600 by 400, at most 40 KB each. They were taken at midday, and they stand on the page of every hour. I looked at them on 28 December: at dawn they fit the page, at sunset one sees that they are of another hour. So, sunset first: the same six moves in that light, with the big-wave light on, as every player has it. The page needs a small change for them.
 2. **A better strip:** each picture another move, so that one sees a turn: take-off, drop, bottom turn, climb, top turn, out. The surfer is as large in all six.
 3. **The move of each lesson in pictures.** Surf School has ten lessons, each with a small drawing. Three or four pictures of a real ride that show the move, from left to right, would say more (Codex, 28 December 2026). The same rules: the game's own light, the surfer as large in all of them, 600 by 400, at most 40 KB each. The page needs a small change for them.
-4. **Films with a surfer.** The owner asked for "a actual video of surfing a wave ... just surfing and cutting the wave". One whole ride at the Canyon and one through the tube, as calm as these. Nobody's head may leave the band from 35 % to 75 % of the height. This needs a ride that is worth it, so it comes later.
+4. **Films with a surfer:** done on 29 December 2026, [the surfing films](#the-surfing-films). Left from this wish: a ride through the tube, covered.

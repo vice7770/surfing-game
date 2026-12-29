@@ -5,8 +5,9 @@ import {
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { hears } from './filesHere';
-import type { LoadedSky, PhotoSkyLoads, SkyEntry } from './PhotoSky';
+import type { LoadedSky, PhotoSkyLoads, SkyEntry, TimeOfDay } from './PhotoSky';
 import { HAZE_RING_SIZE } from './water/horizonHaze';
+import { MOOD_HOURS } from './water/moodHours';
 import { WATER_MOOD } from './water/waterMood';
 
 /**
@@ -81,24 +82,89 @@ void main() {
 
 export type MoodSkySettings = typeof MOOD_SKY;
 
-/** The skies of the mood: the midday photo turned into the lower sun's; any other photo is not offered. */
-export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/'): PhotoSkyLoads {
-  let high: SkyEntry | undefined;
+/**
+ * The skies of `?moodHours=on` (`moodHours.ts`): the game's own photos of dawn and sunset, as they were taken. Their suns stand
+ * 2 and 6 degrees up in the picture; the light comes from higher (`MOOD_HOURS`), or it would pass over the waves' faces.
+ */
+export interface HourSky {
+  /** The sun's irradiance across its rays, in the HDR's units: the photo's own sun is dim and deep orange, and turned all foam salmon. */
+  sun: [number, number, number];
+  /** The HDR's light over the photo's for one sky, as the two files have it. */
+  hdrGain: number;
+  /** The sky's light over the photo's colour (a product): the blue overhead, less purple. The sky shown keeps the photo's own. */
+  light: [number, number, number];
+  /** Haze on the horizon: its colour in the photo's units, its share there and its height in degrees. */
+  haze: [number, number, number]; hazeShare: number; hazeHeight: number;
+  /** About the photo's sun, which the camera could not hold (a yellow blot with a dark speck in it): its glow's colour, share and reach in degrees, and the disc's colour and reach. */
+  glow: [number, number, number]; veil: [number, number]; disc: [number, number, number]; core: number;
+  below: [number, number, number];
+}
+export const HOUR_SKIES: Record<Exclude<TimeOfDay, 'midday'>, HourSky> = {
+  dawn: {
+    sun: [5.2, 3.3, 2.1], hdrGain: 3.3, light: [1.05, 1.06, 0.84],
+    haze: [0.44, 0.37, 0.35], hazeShare: 0.55, hazeHeight: 2.5, glow: [1, 0.8, 0.6], veil: [0.7, 7], disc: [1, 0.95, 0.84], core: 1.5, below: [0.012, 0.03, 0.045],
+  },
+  sunset: {
+    sun: [7.1, 4.15, 1.3], hdrGain: 2.45, light: [1.14, 1.09, 0.76],
+    haze: [0.62, 0.45, 0.3], hazeShare: 0.45, hazeHeight: 2, glow: [1, 0.74, 0.42], veil: [0.8, 8], disc: [1, 0.93, 0.74], core: 1.6, below: [0.012, 0.03, 0.04],
+  },
+};
+
+/** An hour's sky: the photo with a little haze and a wider glow about its sun, and the sea's light below the horizon. */
+const hourFragment = /* glsl */ `
+uniform sampler2D photo;
+uniform float hdr, hazeShare, hazeHeight, core;
+uniform vec3 light, haze, glow, disc, below, sun;
+uniform vec2 veil;
+varying vec2 vUv;
+const float PI2 = 1.5707963;
+void main() {
+  float azimuth = ( vUv.x - 0.5 ) * 4.0 * PI2;
+  float elevation = ( vUv.y - 0.5 ) * 2.0 * PI2;
+  float up = max( elevation, 0.0 );
+  vec3 c = texture2D( photo, vec2( vUv.x, 0.5 + up / ( 2.0 * PI2 ) ) ).rgb;
+  float scale = mix( 1.0, hdr, step( 0.001, hdr ) );
+  float away = degrees( acos( clamp( dot( vec3( cos( up ) * cos( azimuth ), sin( up ), cos( up ) * sin( azimuth ) ), sun ), -1.0, 1.0 ) ) );
+  if ( hdr > 0.001 ) c *= light;
+  c = mix( c, scale * haze, hazeShare * exp( -degrees( up ) / hazeHeight ) );
+  float near = veil.x * exp( -away / veil.y );
+  c = mix( c, scale * glow * mix( 0.75, 1.0, exp( -away / ( 0.6 * veil.y ) ) ), near );
+  c = mix( c, scale * disc, exp( -pow( away / core, 2.0 ) ) );
+  if ( elevation < 0.0 ) {
+    vec3 sea = scale * below + 0.12 * scale * haze * exp( elevation * 9.0 );
+    c = mix( c, sea, smoothstep( 0.0, 0.02, -elevation ) );
+  }
+  gl_FragColor = vec4( hdr < 0.001 ? min( c, 1.0 ) : c, 1.0 );
+}`;
+
+/** The skies of the mood: the midday photo turned into the lower sun's; with `hours`, the photos of dawn and sunset too, each with its sun's light from where that hour has it. Only the sky asked for is loaded. */
+export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false): PhotoSkyLoads {
+  let photos: readonly SkyEntry[] = [];
+  const lowered = (entry: SkyEntry, elevation: number, irradiance: [number, number, number]): SkyEntry => {
+    const [x, , z] = entry.sun.direction, flat = Math.hypot(x, z), e = elevation * RAD;
+    return { ...entry, id: `${entry.id}-low`, sun: { ...entry.sun, direction: [(x / flat) * Math.cos(e), Math.sin(e), (z / flat) * Math.cos(e)], irradiance: [...irradiance] } };
+  };
   return {
     async manifest() {
-      high = (await base.manifest()).find((sky) => sky.timeOfDay === 'midday');
+      photos = await base.manifest();
+      const high = photos.find((sky) => sky.timeOfDay === 'midday');
       if (!high) throw new Error('waterMood: no midday sky');
-      const [x, , z] = high.sun.direction, flat = Math.hypot(x, z), e = settings.elevation * RAD;
-      return [{ ...high, id: `${high.id}-low`, sun: { ...high.sun, direction: [(x / flat) * Math.cos(e), Math.sin(e), (z / flat) * Math.cos(e)], irradiance: [...settings.sun] } }];
+      const midday = lowered(high, settings.elevation, settings.sun);
+      if (!hours) return [midday];
+      return [midday, ...photos.filter((sky) => sky.timeOfDay !== 'midday').map((sky) => lowered(sky, MOOD_HOURS[sky.timeOfDay].sunElevation, HOUR_SKIES[sky.timeOfDay as 'dawn' | 'sunset'].sun))];
     },
     async sky(entry): Promise<LoadedSky> {
       const [hdr, photo] = await Promise.all([
         new HDRLoader().loadAsync(`${baseUrl}${entry.hdr}`, hears(`${baseUrl}${entry.hdr}`)), new TextureLoader().loadAsync(`${baseUrl}${entry.background}`),
       ]);
       photo.colorSpace = SRGBColorSpace; photo.wrapS = hdr.wrapS = RepeatWrapping; photo.needsUpdate = hdr.needsUpdate = true;
-      const photoSun = Math.asin(high!.sun.direction[1]) / RAD;
+      const [px, py, pz] = photos.find((sky) => sky.timeOfDay === entry.timeOfDay)!.sun.direction, photoSun = Math.asin(py) / RAD;
       const v3 = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
-      const material = new ShaderMaterial({ vertexShader, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
+      const hour = entry.timeOfDay === 'midday' ? undefined : HOUR_SKIES[entry.timeOfDay], hdrGain = hour?.hdrGain ?? settings.hdrGain;
+      const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
+        photo: { value: null as Texture | null }, hdr: { value: 0 }, sun: { value: new Vector3(px, py, pz).normalize() }, light: { value: v3(hour.light) }, disc: { value: v3(hour.disc) }, core: { value: hour.core },
+        haze: { value: v3(hour.haze) }, hazeShare: { value: hour.hazeShare }, hazeHeight: { value: hour.hazeHeight }, glow: { value: v3(hour.glow) }, veil: { value: hour.veil }, below: { value: v3(hour.below) },
+      } }) : new ShaderMaterial({ vertexShader, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
         photo: { value: null as Texture | null }, power: { value: moodSkyPower(photoSun, settings.elevation) }, hdr: { value: 0 },
         sunAzimuth: { value: Math.atan2(entry.sun.direction[2], entry.sun.direction[0]) }, sunElevation: { value: settings.elevation * RAD },
         tint: { value: v3(settings.tint) }, air: { value: v3(settings.air) }, haze: { value: v3(settings.haze) }, warm: { value: v3(settings.warm) }, below: { value: v3(settings.below) },
@@ -112,7 +178,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       const shown = new WebGLRenderTarget(image.width, image.height, { type: UnsignedByteType, format: RGBAFormat, colorSpace: SRGBColorSpace, depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping });
       draw(photo, 0, shown);
       const lit = new WebGLRenderTarget(1024, 512, { type: HalfFloatType, format: RGBAFormat, depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping });
-      draw(hdr, settings.hdrGain, lit);
+      draw(hdr, hdrGain, lit);
       lit.texture.mapping = EquirectangularReflectionMapping;
       // Both again, small, to read: the horizon's colours for the water's haze and the sky's light on the level.
       const W = 256, H = 128, small = new WebGLRenderTarget(W, H, { type: FloatType, format: RGBAFormat, depthBuffer: false });
@@ -122,7 +188,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
         for (let x = 0; x < W; x += 1) for (let c = 0; c < 3; c += 1) out[3 * Math.floor(x / per) + c] += data[4 * ((H / 2) * W + x) + c] / per;
         return out;
       };
-      const horizon = ring(read(photo, 0)), light = read(hdr, settings.hdrGain), environmentHorizon = ring(light);
+      const horizon = ring(read(photo, 0)), light = read(hdr, hdrGain), environmentHorizon = ring(light);
       let level = 0;
       for (let y = H / 2; y < H; y += 1) {
         const e = ((y + 0.5) / H - 0.5) * Math.PI, weight = Math.sin(e) * Math.cos(e) * (Math.PI / H) * ((2 * Math.PI) / W);

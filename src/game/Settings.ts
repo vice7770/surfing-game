@@ -4,7 +4,7 @@ import type { Units } from '../ui/units';
 import type { WaterLook } from '../scene/water/waterLook';
 import type { StanceName } from '../physics/riderPosture';
 import { PARTICLE_LEVELS, type ParticleLevel } from '../wave/particleBudget';
-import { ACTIONS, DEFAULT_BINDINGS, MAX_BUTTON, freeInputs, overlap, type Action, type Bindings } from './Bindings';
+import { ACTION_CONTEXT, ACTIONS, DEFAULT_BINDINGS, MAX_BUTTON, freeInputs, overlap, type Action, type Bindings } from './Bindings';
 import { DEFAULT_STICK, MAX_DEADZONE, type StickSettings } from './Sticks';
 import { DEFAULT_SURFER, sanitizeSurfer, type SurferSettings } from './SurferChoice';
 import { PRESETS } from './Graphics';
@@ -40,6 +40,8 @@ export interface GameplaySettings {
   scoreRides: boolean;
   /** The frame rate and the speed over a ride; the dev tools' whole readout opens under them. */
   showTelemetry: boolean;
+  /** A button over the ride, and a key, record it as a video file (the owner's wish of 2026-12-29); off, there is neither. */
+  recordRides: boolean;
   /** Names over the other surfers online (spec N1). */
   nameTags: boolean;
   /** The stance readout while standing (the movement-flow spec): the height, weight and rotation asked for. */
@@ -136,6 +138,7 @@ export interface AccessibilitySettings {
 export interface AudioSettings {
   master: number;
   music: number;
+  musicWhileSurfing: boolean;
   sea: number;
   board: number;
   ui: number;
@@ -164,7 +167,7 @@ export interface GameSettings {
   surfer: SurferSettings;
   detected?: Detection;
   /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1); `slowSeaNotice`: this browser cannot run the sea at full speed (`?autoThirty=on`). */
-  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
+  seen: { lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
   online: OnlineSettings;
 }
 
@@ -178,16 +181,16 @@ function copyBindings(bindings: Bindings): Bindings {
 
 export function defaultSettings(prefersReducedMotion = false): GameSettings {
   return {
-    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
+    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, recordRides: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
       preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto',
     },
     controls: { bindings: copyBindings(DEFAULT_BINDINGS), handedness: 'right', ...DEFAULT_STICK, padLayout: 4 },
-    audio: { master: 1, music: 0.6, sea: 1, board: 1, ui: 1, muteInBackground: true },
+    audio: { master: 1, music: 0.6, musicWhileSurfing: true, sea: 1, board: 1, ui: 1, muteInBackground: true },
     accessibility: { reducedMotion: prefersReducedMotion, uiScale: 1, highContrastHud: false, monoAudio: false },
     surfer: { ...DEFAULT_SURFER },
-    seen: { rideHints: false, lowPerformanceNotice: false, steamController: false },
+    seen: { lowPerformanceNotice: false, steamController: false },
     online: { name: '', tokens: {} },
   };
 }
@@ -263,6 +266,43 @@ function sanitizeBindings(raw: unknown, defaults: Bindings, layout: number): Bin
     if (device === 'keyboard') result.keyboard[action] = free as string[];
     else result.gamepad[action] = free as number[];
   }
+  // The old swap could leave the second holder on an always action's input.
+  const always = ACTIONS.filter((action) => ACTION_CONTEXT[action] === 'always');
+  for (const device of ['keyboard', 'gamepad'] as const) {
+    const table: Record<Action, (string | number)[]> = result[device], usual: Record<Action, (string | number)[]> = defaults[device];
+    for (const action of ACTIONS) {
+      if (ACTION_CONTEXT[action] === 'always') continue;
+      const owners = always.filter((other) => overlap(action, other) && table[other].some((input) => table[action].includes(input)));
+      if (!owners.length) continue;
+      table[action] = table[action].filter((input) => !owners.some((owner) => table[owner].includes(input)));
+      if (table[action].length) continue;
+      // Try its own default, then the one the swap gave away (R for Retry on Space), then any spare input.
+      const spare = device === 'keyboard'
+        ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => 'Key' + letter).concat(Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)))
+        : Array.from({ length: MAX_BUTTON + 1 }, (_, i) => i);
+      const choices = [...usual[action], ...owners.flatMap((owner) => usual[owner]), ...spare];
+      // Exhaust the standard buttons, even second slots, before relying on Home or a grip.
+      const standard = (input: string | number) => typeof input === 'string' || input < 16;
+      const groups = device === 'keyboard' ? [choices] : [choices.filter(standard), choices.filter((input) => !standard(input))];
+      const donors = ACTIONS.filter((other) => other !== 'backFoot' && !owners.includes(other) && table[other].length === 2);
+      donors.sort((a, b) => choices.indexOf(table[a][1]) - choices.indexOf(table[b][1]));
+      // On a full pad the winner's second button may be the only one the move can use.
+      if (device === 'gamepad') donors.push(...owners.filter((owner) => table[owner].length === 2 && standard(table[owner][1])));
+      for (const group of groups) {
+        table[action] = freeInputs(result, device, action, group).slice(0, 1);
+        if (table[action].length) break;
+        for (const other of donors) {
+          const [first, second] = table[other];
+          if (device === 'gamepad' && !group.includes(second)) continue;
+          table[other] = [first];
+          table[action] = freeInputs(result, device, action, [second]);
+          if (table[action].length) break;
+          table[other] = [first, second];
+        }
+        if (table[action].length) break;
+      }
+    }
+  }
   return result;
 }
 
@@ -316,6 +356,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       bodyMoves: flag(gameplay.bodyMoves, defaults.gameplay.bodyMoves),
       scoreRides: flag(gameplay.scoreRides, defaults.gameplay.scoreRides),
       showTelemetry: flag(gameplay.showTelemetry, defaults.gameplay.showTelemetry),
+      recordRides: flag(gameplay.recordRides, defaults.gameplay.recordRides),
       nameTags: flag(gameplay.nameTags, defaults.gameplay.nameTags),
       stanceReadout: flag(gameplay.stanceReadout, defaults.gameplay.stanceReadout),
     },
@@ -353,6 +394,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
     audio: {
       master: within(audio.master, 0, 1, defaults.audio.master),
       music: within(audio.music, 0, 1, defaults.audio.music),
+      musicWhileSurfing: flag(audio.musicWhileSurfing, defaults.audio.musicWhileSurfing),
       sea: within(audio.sea, 0, 1, defaults.audio.sea),
       board: within(audio.board, 0, 1, defaults.audio.board),
       ui: within(audio.ui, 0, 1, defaults.audio.ui),
@@ -367,7 +409,6 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
     surfer: sanitizeSurfer(source.surfer, defaults.surfer),
     ...(detected ? { detected } : {}),
     seen: {
-      rideHints: flag(seen.rideHints, defaults.seen.rideHints),
       lowPerformanceNotice: flag(seen.lowPerformanceNotice, defaults.seen.lowPerformanceNotice),
       steamController: flag(seen.steamController, defaults.seen.steamController),
       ...(seen.slowSeaNotice === true ? { slowSeaNotice: true } : {}),

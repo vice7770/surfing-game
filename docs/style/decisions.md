@@ -2,6 +2,65 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 15:46 and 16:18 UTC: record a ride
+
+The owner, to the coordinator on the M1:
+
+> also I would like to get a way to record a gameplay, settings to allow to. Then a button to trigger chapture and stop then would just download to the user machine
+
+And half an hour later:
+
+> merge the ride recording to main when the checks pass
+
+| What | State |
+|---|---|
+| A setting that allows it, a button that starts and stops, and the video lands in the player's downloads | decided |
+| It goes to `main` as soon as its checks pass | decided |
+| The setting is off at first; the key is V; the button stands beside Pause and the player; the video shows the game without its words and buttons; it waits while the ride is paused and is saved when the ride is left | proposed; built |
+| The songs are lent to us on the condition that they are named, so the video names each one itself for five seconds | needed |
+| A red square and the time while it records, the only red in the game. It was a red dot at first; Codex's reason against it: the only square on the screen belonged to the music, so somebody who wants to end the video could stop the song | proposed by the style keeper and Codex; the owner's word on how it looks is open |
+
+## 29 December 2026, about 15:06 UTC: no keys in the words while paddling
+
+In answer to a picture of the ride. The owner:
+
+> also merge the keyboard and pad page when its checks pass
+> also remove the text while in paddle mode for the keys. They dont need to be there
+
+| What | State |
+|---|---|
+| While the surfer lies on the board, no text over the ride names a key: in both looks, with keyboard, pad and touch | decided |
+| So these went: the row at the bottom (Paddle, Pop up, Steer, Pause), "Hold Space to paddle into a wave", and the one-time hint for the duck-dive | built |
+| "Pop up now" stays, because a player can't guess when; the key's name behind it went | built |
+| What stays as it was: every line after a fall, "Getting up…", the hints while standing, and the lines of Surf School, where the keys are the lesson | our reading of the words |
+| The page with the keyboard and the pad goes to `main` as soon as its checks pass | decided |
+
+## 29 December 2026, before that: the keyboard and the pad as pictures
+
+The owner:
+
+> I need the image of the keyboard with the keys and the console pad like it was before into the new page
+
+| What | State |
+|---|---|
+| A keyboard and a pad stand drawn at the top of Settings, Controls, with the name of each move at its key | decided; built |
+| How they are drawn: ink lines on paper, one choice between "Lying down" and "Standing" because many keys do one thing lying and another standing, the names from the player's own keys, the letters of the pad used last, and dark what is held down | proposed by the style keeper; the owner's word on how it looks is open |
+| In the list under them every key and button has its own shape, the keyboard on one side and the pad on the other | proposed; built |
+
+## 29 December 2026, about 14:28 UTC: music while riding
+
+The owner, to the coordinator on the M1:
+
+> Also the music should be running on the top right while playing. can be used as a player to stop and move to next previous song like a player. This setting can be set off in the settings.
+
+| What | State |
+|---|---|
+| The song of the menu goes on into the ride, the beach walk, a lesson and the Wave Lab, without a break | decided |
+| A small player at the top right, beside Pause: previous, stop or play, next, the title and its maker | decided; how it looks is built and open to the owner's word |
+| Settings, Audio, "Music while you surf" switches both off | decided |
+| Over a ride the music is 4 dB quieter than in the menus, so that the sea stays in front | proposed: nobody here can hear it, the owner judges |
+| The same three buttons in the menus' song line and on the pause page | proposed, built |
+
 ## 28 December 2026, about 19:18 UTC: the M4 records the films
 
 The owner, to the coordinator on the M1:

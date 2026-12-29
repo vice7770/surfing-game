@@ -90,6 +90,8 @@ import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange,
 import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeShade';
 import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
+import { withHourFoam } from './water/hourTints';
+import { withSoftGlint } from './water/glintEdge';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
 import { WaterTiles } from './water/waterTiles';
@@ -697,6 +699,10 @@ export class WaterSurface {
         if (this.strip) withSteepMood(shader);
         if (this.strip && this.laced && this.canyonFoam) shader.fragmentShader = withSteepLace(shader.fragmentShader);
         if (this.strip) withSteepPart(shader, this.wall.own);
+        // `?moodHours=on`: the flat foam under the hour's sun and sky.
+        withHourFoam(shader);
+        // `?glintEdge=soft`: at midday the sun's road ends on no straight crest of the wind chop.
+        withSoftGlint(shader);
         // `?lightThrift=map`: that light from a map and not from the corners; the fine water round the board keeps its own.
         withMoodMap(shader, shader.vertexShader.includes('vGrooveKept'));
         return;

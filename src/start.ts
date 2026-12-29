@@ -8,6 +8,7 @@ import { localStore } from './ui/localStore';
 import './style.css';
 import './ui/ui.css';
 import './ui/magazine/pages.css';
+import './ui/magazine/controls.css';
 
 /*
  * The page's first script: the menus, and nothing of the sea or of three.js (`menuBundle.test.ts`). The game (`main.ts`) is fetched once
@@ -25,8 +26,9 @@ const controls: Controls = new Controls(() => settings.value.controls.bindings, 
   camera: () => app.cycleView(),
   pause: () => app.pause(),
   mute: () => app.toggleMute(),
+  record: () => app.toggleVideo(),
   call: (call) => app.call(call),
-}, { stick: () => settings.value.controls, backFoot: () => app.backFootLive, ...stanceHandoverSwitch() });
+}, { stick: () => settings.value.controls, backFoot: () => app.backFootLive, records: () => app.recordsRides, ...stanceHandoverSwitch() });
 const app: App = new App(controls, settings, { start: pageStart(), steam });
 
 // The game calls the menus once a picture. Until it is there they read the pads by the page's own clock.
