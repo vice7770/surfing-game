@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:40:46+00:00',
+  updated: '2026-12-29T15:51:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,23 +31,23 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: '26 test waves ridden. On Big waves of about 2.9 m the screen shows 44 km/h at the top, for about a second: 24 is the wave’s own pace, about 19 your drop down its face. A real surfer can hold about 37 on such a wave. None of these rides passed 47; a longer run now looks for the 50s.',
-      next: 'One small fault is found: in the first second after standing up the water holds the board back too little. Its repair takes 2 km/h off, but more first turns fall today, so it waits for your turning rule. Nothing changes before you have seen numbers and a film.',
+      now: 'You were right about the 40s and 50s. On Big waves the speed comes up a second time at the reef, 6 to 10 seconds after standing up: from about 29 to 46 km/h in a second and a half. After 5 seconds it was over 40 on 10 of 14 test waves, over 45 on 4, 48 at most. I had told you the steep part is not the reason; that was measured before the reef only, so it is open again.',
+      next: 'The same waves are being ridden with and without the steep wall. It is the same place where the wave bends, so both may have one cause. The small fault in the first second after standing up waits for your turning rule. Nothing changes before you have seen numbers and a film.',
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'On level water our surfer’s body can hold a turn twice as hard as today’s and come up again: lay the body down with short legs, then push the legs out before the lean is deepest, as you described. The drawn body already has the shape of the videos; the legs should be longer in the turn and the lean deeper.',
-      next: 'Started 29 December, 14:08 UTC, first of all. First comes a table: the same turn standing, in Crouch and in Compress at three speeds. Then the rule is built as a switch that is off at first. You get a film before it goes into your game.',
+      now: 'Your rule rides for the first time, on test waves. On Medium waves a full stick turns about one and a half times as hard as today in Crouch and Compress, 1.3 to 1.6 g; real boards make about 1.26. Half a stick is as safe as today. And the limit is found: how deep you can lean and still come up depends only on the speed, the same in every stance.',
+      next: 'Next: that limit goes into the rule, the balance bar should warn before you pass it, and the falls are counted on more waves. On Big waves at 41 km/h a full stick still throws more often than today. You get a film before anything goes into your game.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'Two things bend on Medium and Big. About 3 seconds after standing up the drawn lip bulges up beside the white water; you can see it but not feel it. About 8 to 12 seconds after, at the reef, the wave itself bends and gets steep. Which part of the reef or the steep wall causes that is being tested.',
-      next: 'Started 29 December, 14:09 UTC. First come pictures from above, half a second apart. The wave in your game changes only after your yes.',
+      now: 'Two things bend on Medium and Big. About 3 seconds after standing up the drawn lip sticks out beside the white water like a tongue, toward the beach; you can see it but not feel it. About 8 to 12 seconds after, at the reef, the wave itself bends and gets steep. On about half of the Big waves a small second wave runs in front of you, sometimes with a white end and a tongue of its own.',
+      next: 'Trial pictures of a repaired lip come next, then what makes the wave bend at the reef. The wave in your game changes only after your yes.',
       need: 'Which bend did you mean: A, the bulge beside the white water about 3 seconds after standing up, or B, the wave itself at the reef about 10 seconds after? The picture is in the chat. I would repair both; your answer decides which comes first.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
