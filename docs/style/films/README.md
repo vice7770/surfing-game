@@ -58,13 +58,13 @@ On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and 
 
 ### The second films
 
-Since the night of 29 December 2026 three more films lie in `public/films`, after the ones the owner liked in the reports. All three show one ride (Canyon, Big, sea 2, placed at 121 s), Big-wave light on. **They take turns with the first film of their hour** (`LATER_FILMS` in `menuFilms.ts`, `filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The pool has one film for each hour; a film alone in its hour runs as a loop.
+Since the night of 29 December 2026 two more films lie in `public/films`, `canyon-dawn-2` and `canyon-sunset-2`, after the ones the owner liked in the reports. A third, `canyon-midday-2`, is drawn and waits on `claude/more-films` (865f003db; written without the blend on `claude/films-in` 6c4713861): for a second and a half pale green patches with straight edges stand on the water behind the board, a fault of the game itself. Its name is in `LATER_FILMS` already, and a film is listed only when its file is there: copied into `public/films` it takes its turns. All three show one ride (Canyon, Big, sea 2, placed at 121 s), Big-wave light on. **They take turns with the first film of their hour** (`LATER_FILMS` in `menuFilms.ts`, `filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The Canyon’s midday and the pool have one film for each hour; a film alone in its hour runs as a loop.
 
 | Name | Light | Camera | From the ride | Length |
 | --- | --- | --- | --- | --- |
 | `canyon-dawn-2` | Dawn | the player's own (`"view": "play"`) | 1.35 s after the stand (`lead: -1.35`), `warm: 8` | 13 s |
 | `canyon-sunset-2` | Sunset | the player's own | the same | 13 s |
-| `canyon-midday-2` | Midday | planned, high and to the side: `{distance: 22, angle: 55, height: 9, fov: 26, wide: 30}`, `"close": false` | 0.8 s after the stand (`lead: -0.8`) | 12 s |
+| `canyon-midday-2` (waits) | Midday | planned, high and to the side: `{distance: 22, angle: 55, height: 9, fov: 26, wide: 30}`, `"close": false` | 0.8 s after the stand (`lead: -0.8`) | 12 s |
 
 They have no still of their own: the hour's still is the one of its first film, and nothing asks for another.
 
@@ -74,7 +74,7 @@ In these three the surfer is small, about a tenth of the height: that is the wid
 
 **Seen in the water, the game's own and not mended:** pale straight-edged patches behind the board after the top turn (`canyon-dawn-2`, `canyon-sunset-2`, about 4 to 5 s of the film; `canyon-midday-2`, about 5 to 6.5 s), a dark trough with a hard white edge at the tail (`canyon-midday`, about 2 to 3 s), and a dark upright smear on the wave behind the surfer (`canyon-dawn-2` and `canyon-sunset-2` about 9.4 s, `canyon-midday-2` at the start).
 
-The job of every film also names the surfer's look. The address for all nine is the page's whole list of switches (82 on 29 December, with `glintEdge=soft` and `foamWake=lies`).
+The job of every film also names the surfer's look. The address for all of them is the page's whole list of switches (82 on 29 December, with `glintEdge=soft` and `foamWake=lies`).
 
 ## The six wave films of 28 December
 
