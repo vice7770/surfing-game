@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:24:18+00:00',
+  updated: '2026-12-29T16:33:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,22 +38,22 @@ window.LINEUP = {
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule rides on test waves. On two new seas, Medium and Big, three quarters of the stick now turns 15 to 27 % harder than today’s full stick, with nearly the same falls. The last quarter turns harder still and throws more often: that part is your risk to take. On Medium the balance bar now turns red at least 0.3 seconds before 61 of 62 falls; today it did so before 2.',
-      next: 'Two things are being counted now: how a held key on the keyboard should act (it goes to the full stick today, which would be the risky last quarter), and whether the bar may also show how much you ask for, since on Big waves only that warns in time. Then the other seas, a film with falls and turning counted, and one question to you.',
+      now: 'Your rule rides on test waves: three quarters of the stick turns 15 to 27 % harder than today’s full stick, with nearly the same falls. New: why fast turns throw the surfer. On level water the body drops into the lean so fast that board and surfer bounce, and the bounce throws them. A soft end of the lean takes 18 falls of 28 down to 0 at 38 km/h, and the turn pulls harder.',
+      next: 'The soft end is ridden on two Big seas now; there the bounce is one cause of several. Beside it: how a held key on the keyboard should act, and whether the balance bar may also show how much you ask for. Then the other seas, a film with falls and turning counted, and one question to you.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You said which bend you meant: the tongue beside the white water, about 3 seconds after standing up, on Medium and Big. The game draws a thin lip there, also where the wave is too gentle to throw one. The repair draws it only where the wave is steep enough; in still pictures the wave then runs straight into the white water.',
-      next: 'The repair is built, switched off, and is now looked at in motion. Then you get a short film, your game today beside the repair, and one question: shall it go into your game? After that comes the bend at the reef: the reef makes it, and two ways to a smaller bend are tried on the bench.',
+      now: 'You said which bend you meant: the thin lip beside the white water, about 3 seconds after standing up, on Medium and Big. Its repair is built, switched off. Looked at in motion on a Big wave, picture by picture, it holds: the lip is gone where the wave is too gentle to throw one, the crest runs straight into the white water, and nothing pops.',
+      next: 'Medium in motion, then a short film from the game’s own camera, your game today beside the repair, and one question: shall it go into your game? After that the bend at the reef: the reef makes it, and two ways to a smaller bend are tried on the bench.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'The light itself is ready: golden points on the water under the sun, the surfer, the spray and the white water in the shade with a warm edge, on High and Medium graphics. New pictures are in the chat. Now come two films, the Low setting, the Wave Pool’s tube, the beach and the speed of the game.',
+      now: 'The light is ready, and it holds through a whole ride in both films, from the catch to the turn back: golden points on the water at sunset, a cool shade on the white water at dawn. Now come the Low setting, the Wave Pool’s tube, the beach, changing the hour in the middle of the game, and the speed of the game.',
       next: 'When the films and the checks are done, you see them and one question: shall this light go into your game? Until then your game is unchanged.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
