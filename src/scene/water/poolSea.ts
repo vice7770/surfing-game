@@ -1,4 +1,5 @@
 import { devParam } from '../../devTools';
+import { waterMoodConfig } from './waterMood';
 
 /**
  * `?poolSea=light|foam|new` (a trial, off by default; the Wave Pool's solo Peeling tube on Rich water only): the pool's
@@ -26,5 +27,13 @@ export function poolSeaConfig(search?: string): { poolSea?: PoolSeaMode; waterMo
 
 /** Whether a sea's foam on the pool is the live single pieces (`PoolTubeFoam`). */
 export const poolFoamOf = (config: { poolSea?: PoolSeaMode } | undefined): boolean => config?.poolSea === 'foam' || config?.poolSea === 'new';
-/** Whether a sea is drawn with the pool's new light. */
-export const poolLightOf = (config: { poolSea?: PoolSeaMode } | undefined): boolean => config?.poolSea === 'light' || config?.poolSea === 'new';
+/** Whether a sea is drawn with the pool's new light: the tube's, or the mood on any other wave of the pool. */
+export const poolLightOf = (config: { poolSea?: PoolSeaMode; spot?: string; waterMood?: 'bold' } | undefined): boolean =>
+  config?.poolSea === 'light' || config?.poolSea === 'new' || (config?.spot === 'pool' && config.waterMood === 'bold');
+
+/**
+ * That light on a wave of the pool without a tube, where both `?poolSea` and `?waterMood` ask for it: as the Canyon has it
+ * (the wave read from the map, a level's cheaper ways, what is under water lit once), with the pool's own numbers. Surf School has it,
+ * always at midday. The practice waves wait: the light has one sun for now, so their dawn and sunset would be gone.
+ */
+export const poolWaveLight = (search?: string): ReturnType<typeof waterMoodConfig> => (poolLightOf(poolSeaConfig(search)) ? waterMoodConfig('canyon', search) : {});

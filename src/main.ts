@@ -52,7 +52,7 @@ import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
 import { DEFAULT_CONDITIONS, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
-import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
+import { poolFoamOf, poolSeaConfig, poolWaveLight } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
@@ -1414,7 +1414,7 @@ export class SurfGame implements GameHost {
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const started = await this.startPhysical(wave.config.seed, settings, {
-      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard, this.quickHands), overrides: lessonConfig(wave), school: true,
+      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard, this.quickHands), overrides: { ...lessonConfig(wave), ...poolWaveLight() }, school: true,
     });
     if (!started) return false;
     this.placeRider(startPlacement(wave, start), camera);
