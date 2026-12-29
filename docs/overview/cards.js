@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T00:38:31+00:00',
+  updated: '2026-12-29T02:10:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,7 +31,7 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'dawn-light', area: 'Waves', state: 'next', agents: 0, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'You said “Yes, build it” on 28 December, about 23:54 UTC. The work order is written. Nothing is changed in the game yet: the Canyon’s page says in small print that the light stays the same, the Wave Pool’s page doesn’t.',
+      now: 'You said “Yes, build it” on 28 December, about 23:54 UTC. The work order is written. Nothing is changed in the ride yet: the pages of the Canyon and of the Peeling tube say in small print that the light stays the same.',
       next: 'One agent (Opus 5.6, xhigh) starts after 14:00 UTC on 29 December, beside the riding work. First you get pictures of the Canyon at dawn and at sunset. It goes into your game only after your yes to those.' },
     { id: 'surf-films', area: 'Style', state: 'now', agents: 1, title: 'Videos of surfing on the main screen',
       what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
