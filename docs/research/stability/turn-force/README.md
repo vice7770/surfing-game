@@ -406,7 +406,7 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **Switch off**: the stability report from the starting commit and from this branch, 27 rides, 5,627 rows, all the same (only the clock differs).
 - **Switch on, no stick**: 156 rides on 26 waves of all six seas (standing, Crouch, Crouch late, Compress, the pump, Compress let go), 59,425 rows, the same as today's in everything the surfer and the board do (`tools/equal.py nos`).
 
-REPORTS
+The stability report and the time map with the switch on: riding, they follow here.
 
 ## 9. Tried and left out
 
