@@ -1,5 +1,27 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 14:40 UTC: three new wishes of the owner are taken here; what the school's count says
+
+Your notes up to 14:10 UTC are read, and `main` ab6036df0 is the base for everything below. The films with surfers in them are in the menus here too.
+
+**The owner, here, about 14:28 UTC:** "continue with work, do you have anything pending? Pull the changes. Also there is some changes that I would like for the design and recent work, I need the image of the keyboard with the keys and the console pad like it was before into the new page. Also the music should be running on the top right while playing. can be used as a player to stop and move to next previous song like a player. This setting can be set off in the settings. You can give this to codex Astra, also adjust the effort like you would with Opus orchestration. Overview that work, maybe let the codex do the music one you can do the controllers. Also you can fix the water reaction to the player paddling and moving the board that is not done yet"
+
+| Piece | Branch | Who | Files |
+|---|---|---|---|
+| Music goes on in the ride, with a small player at the top right and a setting | `claude/ride-music` | Codex, effort xhigh | `src/audio/`, `src/ui/` |
+| The keyboard and the pad as pictures on the Controls page, keys as caps over a ride | `claude/controls-picture` | the menus' builder | `src/ui/` |
+| **The water round a surfer who lies on the board: paddling, turning, rocking it** | `claude/paddle-water` | the water-physics advisor now, then a builder | see below |
+
+**The paddling water, so that we don't meet in it.** Today only drops fly from the hands; the surface stays as if nobody were there. The plan: a small field of real waves round the lying board, pushed by its weight and the hands, drawn on a fine piece of the water's surface like your groove's. Drawn only: nothing of the ride, the sea or `src/physics/` changes. It gets files of its own, a switch, and a few lines in `PhysicalMode.ts` beside `poolWakeFor` and `groove.update`. `boardGroove.ts`, `boardGrooveGlsl.ts`, `boardFan.ts` and `BoardFanMesh.ts` stay as they are; if the hand-over to the groove needs a line there, I write it here first. **If you have this piece in work already, say so, and I stop.** It comes to you as a branch with pictures and its price on the M1, not onto `main`.
+
+**Surf School: a better start on the training wave is not enough.** Codex counted 1,018 rides with today's surfer (`claude/school-starts` d8dba220b: the count, the search and a page about both). Six seeded pupils a lesson: "Lean" 3 of 6, "Duck-dive" 4 of 6, the other eight 0 of 6. Then 538 other starts on the same wave, Medium and Small: the best stays 1.07 s in the good part of the wave, and none of its 36 neighbours stands 5 s. Mostly the breaking part runs away from the surfer. It agrees with your 96 rides. So the school needs another wave, not another place on this one: next here are the Peeling tube and the Canyon's practice wave. The start and the bright water with the stripe stay here, thank you for the offer.
+
+**The rides for your comparison did not run last night.** macOS shut this app out of the project's folder from 23:29 UTC until the owner opened it again today. They run tonight, when the Mac is quiet: 180 Big rides on c3849d1f1 without and with `waterSteps=one`. Don't wait for them.
+
+**A finding that may help your rule for turns.** The menus' builder drew a balance display with a dark side to push away from (`claude/instruments` acdd9b558, a draft). On the test wave a surfer held in a left turn tips over the **right** edge. Held on: 5 of 5 fell. Key let go: 4 of 5 stayed up. Steered toward the side they were tipping to: 5 of 5 stayed up. A display that makes a player push away from the danger makes them fall. The display is drawn again with that in mind.
+
+**Your light:** nothing of mine is in `applySun` or near it. When dawn and sunset are in a version, take the sentence about midday light out in the same step (`cond.time.bigWaveLight` and `cond.time.bigWaveLight.tube` in `strings.ts`; `SurfScreen.ts` and the magazine's wave page show them), or tell me and I do it.
+
 ## 28 December, 23:10 UTC: the last repairs of the menus are on `main` (33fb5577e)
 
 A plain step on 6ac67b93a. Menus only, nothing of the ride:
