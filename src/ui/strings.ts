@@ -346,7 +346,7 @@ export const EN = {
   'settings.touch.off': 'Off',
   'settings.showTelemetry': 'Show telemetry',
   'settings.recordRides': 'Record your rides',
-  'settings.recordRides.help': 'A round button at the top right starts and stops a video. It goes to your downloads; nothing is sent anywhere.',
+  'settings.recordRides.help': 'Use the button at the top right to start recording. Press it again to stop. A video of up to ten minutes goes to your downloads; nothing is sent anywhere.',
   'video.start': 'Record a video',
   'video.stop': 'Stop, and save the video',
   'video.saved': 'Your video is in your downloads.',

@@ -301,6 +301,16 @@ describe('out of the game’s own graphics context', () => {
     }
   });
 
+  it('is broken when it can’t be stopped, with what there is and everything given back', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { did, Recorder } = browser({ card: true }), { game: surf, living } = game(), broke = vi.fn(), film = startFilm(surf, [1440, 810], quiet(did), broke);
+    film.picture();
+    await settled();
+    Recorder.last.dispatchEvent(Object.assign(new Event('dataavailable'), { data: new Blob(['ab']) }));
+    Recorder.last.stop = () => { throw new Error('no stop'); };
+    expect([(await film.end()).size, broke.mock.calls.length, did.slice(-2), living.get('Buffer')]).toEqual([2, 1, ['track off', 'sound off'], 0]);
+  });
+
   it('is broken, too, when its encoder fails over the last of it, and not by a picture that comes after its end', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     for (const fails of [true, false]) {

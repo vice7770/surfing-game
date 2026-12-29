@@ -226,7 +226,7 @@ function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release
           }
           await ended;
         } catch (error) {
-          shutter.broke(error);
+          breaks(error);
         } finally {
           release();
         }

@@ -365,6 +365,12 @@
   /* A prompt has this place here, and a riding hint the next. */
   .ride-hud:has(:is(.hud-prompt, .hud-coach):not([hidden])) ~ .video-note { top: calc(var(--below-player) + 5em); }
 }
+/* Where the screen is too narrow for both beside each other, the line about a video stands under the prompt and the hint, however many lines they take. */
+@container playing (width < 87em) {
+  .hud-notes { anchor-name: --hints; }
+  .ride-hud:has(.hud-prompt:not([hidden])) ~ .video-note { top: max(var(--below-player), anchor(--hints top)); }
+  .ride-hud:has(.hud-coach:not([hidden])) ~ .video-note { top: max(var(--below-player), anchor(--hints bottom) + 6px); }
+}
 
 /* The one red of the game: the ride is being recorded. */
 .ride-record { display: flex; align-items: center; justify-content: center; gap: .45em; min-width: var(--pause-size); height: 100%; padding: 0; border: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 1em/1 var(--bl-big); font-variant-numeric: tabular-nums; cursor: pointer; }
