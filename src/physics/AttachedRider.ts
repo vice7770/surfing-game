@@ -7201,8 +7201,8 @@ export class AttachedRider {
       : Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
-    // `turnForce`: a stance let go while the stick is out is one push of the legs, begun and ended gently. Off, or without the stick, the law above.
-    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed) ?? this.restRate;
+    // `turnForce`: a stance let go while the stick is out is one push of the legs, on a board no faster than it can drive. Off, on a faster board or without the stick, the law above.
+    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed, this.restRate) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);
