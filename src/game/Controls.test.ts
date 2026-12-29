@@ -736,7 +736,7 @@ describe('A steering key with `turnForce`', () => {
   it('asks for all of it from the moment the stick has gone over until the surfer rides straight again', () => {
     const { controls, key } = setup(), turn = new TurnForce();
     // As the game does it: the keys ask, the surfer turns, and the next frame reads whether the stick has been over (`status.ride.turnBack`).
-    const held = (seconds: number): number => { let steer = 0; for (let k = 0; k < Math.round(seconds / dt); k += 1) { steer = controls.rideRequest(dt, true, !turn.back).steer; turn.lean(steer, 7, 0.6, 0.5 * steer, 0.5 * steer); turn.feel(0, 0, 0, 7, dt); } return steer; };
+    const held = (seconds: number): number => { let steer = 0; for (let k = 0; k < Math.round(seconds / dt); k += 1) { steer = controls.rideRequest(dt, true, !turn.back).steer; turn.lean(steer, 7, 0.6, 0.5 * steer, 0.5 * steer); turn.feel(0, 0.5 * steer, 0, 7, dt); } return steer; };
     key('keydown', 'KeyD'); expect(held(0.6)).toBeCloseTo(0.75, 6);
     key('keyup', 'KeyD'); held(0.3);
     key('keydown', 'KeyA'); expect(held(0.3)).toBe(-1);

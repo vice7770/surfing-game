@@ -65,6 +65,9 @@ const SOFT_FULL = 9.5;
 const STICK_OUT = 0.05;
 const TURN_OVER = 0.5 / DEG;
 const COMING_UP = 1.5;
+/** The first turn since the stand counts once the surfer has leaned past this, rad, to one side for this long, s: a tap to the wrong side before the low turn is none. */
+const TURNED_LEAN = 10 / DEG;
+const TURNED_FOR = 0.3;
 
 export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
@@ -103,8 +106,9 @@ export class TurnForce {
   private over = Infinity;
   /** Under way, or over for less than COMING_UP: then the balance is told what is known here. A ride without the stick never is. */
   get rides(): boolean { return this.on || this.over < COMING_UP; }
-  /** The side of the first turn since the stand, 0 before it: the low turn. */
+  /** The side of the first turn since the stand, 0 before it: the low turn; and for how long the surfer has leaned past TURNED_LEAN, s, with the side's sign. */
   private first = 0;
+  private leant = 0;
   /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
@@ -126,6 +130,8 @@ export class TurnForce {
     this.leans = lean;
     this.fast = speed;
     this.over = this.on ? 0 : this.over + h;
+    this.leant = Math.abs(lean) < TURNED_LEAN ? 0 : this.leant + Math.sign(lean) * h;
+    if (this.first === 0 && this.on && Math.abs(this.leant) > TURNED_FOR) this.first = Math.sign(this.leant);
     this.turning += ((this.rides ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
@@ -138,7 +144,7 @@ export class TurnForce {
 
   /** Whether a turn is on, with the stick at `stick` and the lean asked at `asked`, rad. Without one nothing here has a say. */
   turns(stick: number, asked: number): boolean {
-    if (Math.abs(stick) > STICK_OUT) { this.on = true; if (this.first === 0) this.first = Math.sign(stick); }
+    if (Math.abs(stick) > STICK_OUT) this.on = true;
     else if (Math.abs(asked) < TURN_OVER) this.on = false;
     this.most = undefined;
     if (!this.on) { this.asks = 0; this.pull = 0; }

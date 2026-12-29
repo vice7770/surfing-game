@@ -9,7 +9,7 @@ import type { Any, Sea } from './sea';
 export const COLUMNS = ['t', 'phase', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'vx', 'vy', 'vz', 'wx', 'wy', 'wz', 'bx', 'by', 'bz', 'bvx', 'bvy', 'bvz', 'fx', 'fy', 'fz', 'copx', 'copz', 'px', 'py', 'pz',
   'rest', 'ext', 'bank', 'roll', 'rail', 'ankleRest', 'stick', 'l2', 'r2', 'ask', 'want', 'cap', 'share', 'aimLean', 'aimRoll', 'aimTurn', 'aimSlip', 'aimAnkle', 'aimTwist', 'planLean', 'planRoll', 'rawAnkle', 'sentAnkle', 'rawTwist', 'sentTwist',
   'reserve', 'margin', 'across', 'past', 'grip', 'knee', 'through', 'forward', 'ahead', 'face', 'faceHeight', 'crest', 'twist', 'swing', 'tilt', 'turn', 'quick', 'load', 'nose', 'wetted',
-  's0', 's1', 's2', 's3', 's4', 's5', 's6', 'active', 'side', 'e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'depth', 'rawMargin', 'legRate', 'flowx', 'flowz', 'askPull', 'asks', 'needs', 'length'] as const;
+  's0', 's1', 's2', 's3', 's4', 's5', 's6', 'active', 'side', 'e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'depth', 'rawMargin', 'legRate', 'flowx', 'flowz', 'askPull', 'asks', 'needs', 'length', 'back'] as const;
 const DEG = 180 / Math.PI, across = new Vector3(), ahead = new Vector3(), up = new Vector3(), nose = new Vector3(), sample = createWaterSample();
 export function rowOf(sea: Sea, session: RideSession, t: number, f: WaveFrame | undefined, held: { stick: number; l2: number; r2: number }, out: Float32Array, at: number): void {
   const { board } = session, rd = session.rider as Any, c = board.centerOfMass, q = board.orientation, v = board.velocity, w = board.angularVelocity, on = rd.attached && session.phase === 'standing';
@@ -25,7 +25,7 @@ export function rowOf(sea: Sea, session: RideSession, t: number, f: WaveFrame | 
     n(wb ? -wb.raw[0] * DEG : NaN), n(wb ? -wb.sent[0] * DEG : NaN), n(wb ? -wb.raw[1] : NaN), n(wb ? -wb.sent[1] : NaN),
     on ? rd.balanceReserve : 0, rd.human.state.margin, rd.human.state.across, rd.human.state.past, rd.frictionUsed, rd.kneeUsed, Math.hypot(rx, v.y - wet * u.flowY, rz), rd.leanProbe.speedThrough,
     f?.valid ? f.aheadOfCrest : NaN, f?.valid ? f.faceFraction : NaN, f?.valid ? f.faceHeight : NaN, f?.valid ? f.crestSpeed : NaN, rd.twistBody.angle * DEG, rd.swing.angle * DEG, tilt * DEG, (rd.up as Vector3).dot(w) * DEG, n(rd.quickLean), rd.legLoad / (rd.mass * 9.81), Math.atan2(nose.x, nose.z) * DEG, board.wettedArea,
-    ...(s ? s.slice(0, 7) : new Array(7).fill(NaN)), rd.twistBody.active, rx * across.x + rz * across.z, ...(e ? Array.from(e) : new Array(10).fill(NaN)), Math.max(0, -rd.leg.rest), rd.rawMargin, rd.leg.rate, fx, fz, n(tf?.pull), n(tf?.asks), n(tf?.needs), n(rd.legLength)];
+    ...(s ? s.slice(0, 7) : new Array(7).fill(NaN)), rd.twistBody.active, rx * across.x + rz * across.z, ...(e ? Array.from(e) : new Array(10).fill(NaN)), Math.max(0, -rd.leg.rest), rd.rawMargin, rd.leg.rate, fx, fz, n(tf?.pull), n(tf?.asks), n(tf?.needs), n(rd.legLength), tf ? Number(tf.back) : NaN];
   if (row.length !== COLUMNS.length) throw new Error(`a row of ${row.length}, ${COLUMNS.length} names`);
   out.set(row, at);
 }

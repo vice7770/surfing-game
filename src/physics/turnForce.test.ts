@@ -64,7 +64,7 @@ describe('the turn follows the force', () => {
   });
 
   it('never asks for less than today once the stick has gone over to the other side, until the surfer rides straight again', () => {
-    const t = new TurnForce(), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.7); t.feel(0, 0, 0, 5, 1 / 60); } };
+    const t = new TurnForce(), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.7); t.feel(0, asked, 0, 5, 1 / 60); } };
     const low = new TurnForce().lean(1, 5, 0.6, 0, 0.7)!;
     // The low turn: its own ask, whatever today's is.
     expect(low).toBeLessThan(0.65);
@@ -75,6 +75,15 @@ describe('the turn follows the force', () => {
     go(1, 0.4, 0.5); expect(t.back).toBe(true); expect(t.lean(1, 5, 0.6, 0.4, 0.7)!).toBeCloseTo(0.7, 9);
     // Straight, and a new low turn is the rule's again.
     go(0, 0, 2); go(1, 0.4, 0.5); expect(t.back).toBe(false);
+  });
+
+  it('takes no tap to the wrong side for the low turn', () => {
+    const t = new TurnForce(), go = (stick: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, lean, stick * 0.7); t.feel(0, lean, 0, 5, 1 / 60); } };
+    // The surfer leans 17 degrees to the wrong side for a moment, and 6 for longer.
+    go(-1, -0.3, 0.2); go(-0.2, -0.1, 0.6); go(0, 0, 0.1);
+    go(1, 0.4, 1); expect(t.back).toBe(false); expect(t.lean(1, 5, 0.6, 0.4, 0.7)!).toBeLessThan(0.65);
+    // The low turn has been: now the other side is the turn back.
+    go(-0.1, -0.1, 0.1); expect(t.back).toBe(true);
   });
 
   it('keeps the bar red while the surfer still hangs over with the stick back', () => {
