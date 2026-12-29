@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:19:02+00:00',
+  updated: '2026-12-29T16:24:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,11 +44,10 @@ window.LINEUP = {
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'Two things bend on Medium and Big. About 3 seconds after standing up the drawn lip sticks out beside the white water like a tongue, toward the beach; you can see it but not feel it. About 8 to 12 seconds after, at the reef, the wave itself bends and gets steep. On about half of the Big waves a small second wave runs in front of you, sometimes with a white end and a tongue of its own.',
-      next: 'The cause of the bend at the reef is found: take the reef away, and the same Big waves stay straight (0.5 m out of line instead of 4.6 m). The steep wall adds about a third of it. The repair of the tongue beside the white water is being built now, switched off at first. Then two ways to a smaller bend at the reef are tried on the bench. The wave in your game changes only after your yes.',
-      need: 'Look at the picture in the chat (your game today beside a trial repair). Is that the bend you meant? If not, it is the wave itself at the reef, about 10 seconds after standing up. I would repair both; your answer decides which comes first.',
+      now: 'You said which bend you meant: the tongue beside the white water, about 3 seconds after standing up, on Medium and Big. The game draws a thin lip there, also where the wave is too gentle to throw one. The repair draws it only where the wave is steep enough; in still pictures the wave then runs straight into the white water.',
+      next: 'The repair is built, switched off, and is now looked at in motion. Then you get a short film, your game today beside the repair, and one question: shall it go into your game? After that comes the bend at the reef: the reef makes it, and two ways to a smaller bend are tried on the bench.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
