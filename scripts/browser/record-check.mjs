@@ -1,0 +1,184 @@
+// The recording of a ride, on a built game in a hidden browser: the switch, the button, the key, and above all the files. They land in a folder of the check's own, and are played.
+//   node scripts/browser/record-check.mjs <dist> [--only=<off|film|again|card|plain|none|beach>, several with | between] [--films=<folder that keeps the files>] [--port=9645]
+// `film` rides for 14 s; the whole check takes about three minutes on the M1.
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { launch, sleep } from './cdp.mjs';
+import { serveDist } from './dist-server.mjs';
+
+const args = process.argv.slice(2), flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const only = flag('only')?.split('|'), kept = flag('films'), folder = kept ?? mkdtempSync(join(tmpdir(), 'breakline-films-'));
+if (kept) mkdirSync(kept, { recursive: true });
+let page, failed = 0;
+const check = async (name, run) => {
+  try { const said = await run(); console.log(`held   ${name}${said ? ` (${said})` : ''}`); } catch (error) { failed += 1; console.log(`FAILED ${name}: ${error.message.split('\n')[0]}`); }
+};
+const expect = (ok, why) => { if (!ok) throw new Error(why); };
+
+/** In the page before anything else: what a recording makes, counted; and the files, kept to be played. */
+const WATCH = `(() => {
+  const made = window.made = { recorders: 0, sounds: 0, tracks: 0, buffers: 0 }, films = window.films = [];
+  const count = (name, key) => { const Own = window[name]; if (Own) window[name] = new Proxy(Own, { construct: (Of, given) => { made[key] += 1; return new Of(...given); } }); };
+  count('MediaRecorder', 'recorders'); count('MediaStreamTrackGenerator', 'tracks');
+  const { captureStream } = HTMLCanvasElement.prototype; HTMLCanvasElement.prototype.captureStream = function (...given) { made.tracks += 1; return captureStream.apply(this, given); };
+  const { createMediaStreamDestination } = AudioContext.prototype; AudioContext.prototype.createMediaStreamDestination = function () { made.sounds += 1; return createMediaStreamDestination.call(this); };
+  const gl = WebGL2RenderingContext.prototype, own = new Set(), { bufferData, deleteBuffer, bindBuffer } = gl; let bound;
+  gl.bindBuffer = function (to, buffer) { if (to === this.PIXEL_PACK_BUFFER) bound = buffer; return bindBuffer.call(this, to, buffer); };
+  gl.bufferData = function (to, ...rest) { if (to === this.PIXEL_PACK_BUFFER) { own.add(bound); made.buffers = own.size; } return bufferData.call(this, to, ...rest); };
+  gl.deleteBuffer = function (buffer) { own.delete(buffer); made.buffers = own.size; return deleteBuffer.call(this, buffer); };
+  const { createObjectURL } = URL; URL.createObjectURL = (what) => { if (/^video/.test(what.type)) films.push(what); return createObjectURL(what); };
+})();`;
+
+/** In the page: a film, played to its end; its dots at some moments; what is to be heard in it. */
+const LOOK = `window.look = async (film, moments) => {
+  const video = document.createElement('video'), happens = (name) => new Promise((done, not) => { video.addEventListener(name, done, { once: true }); video.addEventListener('error', () => not(new Error('it does not play: ' + video.error?.message)), { once: true }); setTimeout(() => not(new Error('no ' + name)), 30000); });
+  video.muted = true; video.src = URL.createObjectURL(film); await happens('loadeddata');
+  const { videoWidth: width, videoHeight: height } = video, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }); c.width = 320; c.height = 180;
+  const dots = () => { pen.drawImage(video, 0, 0, 320, 180); return pen.getImageData(0, 0, 320, 180).data; };
+  const at = async (time) => { video.currentTime = time; await happens('seeked'); return dots(); };
+  const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
+  // How far two pictures lie apart, 0 to 255: all of it, and the lower left corner, where a song's name stands.
+  const apart = (a, b, inside = () => true) => { let sum = 0, n = 0; for (let i = 0; i < a.length; i += 1) if (i % 4 < 3 && inside((i >> 2) % 320, Math.floor(i / 1280))) { sum += Math.abs(a[i] - b[i]); n += 1; } return sum / n; };
+  const seen = []; for (const { time, dots: own } of moments) {
+    let best = { apart: 999 }; for (let t = Math.max(0, time - .25); t <= time + .25; t += 1 / 60) { const now = await at(t), far = apart(now, own, (x, y) => !(x < 130 && y > 145)); if (far < best.apart) best = { apart: far, off: t - time, corner: apart(now, own, (x, y) => x > 10 && x < 16 && y > 160 && y < 170) }; }
+    seen.push(best);
+  }
+  const first = await at(0), light = mean([...first].filter((_, i) => i % 4 < 3)); video.currentTime = 0; await happens('seeked');
+  let shown = 0; const each = () => { shown += 1; video.requestVideoFrameCallback(each); }; video.requestVideoFrameCallback(each);
+  const end = happens('ended'); await video.play(); await end; const last = dots(), row = (x) => mean([...Array(180).keys()].map((y) => last[(y * 320 + x) * 4] + last[(y * 320 + x) * 4 + 1] + last[(y * 320 + x) * 4 + 2]));
+  let loud = 0; try { const sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); loud = Math.sqrt(sound.reduce((sum, v) => sum + v * v, 0) / sound.length); } catch { /* None. */ }
+  return { width, height, seconds: video.currentTime, shown, light, seen, loud, edges: [row(1), row(160)], type: film.type, size: film.size };
+};
+/** The game's own pictures as they were drawn, to lay beside the film. */
+window.keep = (times) => { const { video } = breaklineVideo, own = video.picture, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }), kept = window.moments = []; c.width = 320; c.height = 180;
+  video.picture = function () { if (kept.length < times.length && this.seconds >= times[kept.length]) { pen.drawImage(document.querySelector('#scene canvas'), 0, 0, 320, 180); kept.push({ time: this.seconds, dots: pen.getImageData(0, 0, 320, 180).data }); } own.call(this); };
+}; 0`;
+
+const { origin, close } = await serveDist(args.find((a) => !a.startsWith('--')), {});
+page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flag('port') ?? 9645), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+const limit = setTimeout(() => { console.log('FAILED (time limit)'); page.close(); setTimeout(() => process.exit(1), 1000); }, 420000);
+await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+const errors = [], scripts = []; page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push(e.exception?.description ?? e.text));
+const files = () => readdirSync(folder).filter((name) => !/crdownload|^\./.test(name));
+const screen = (id) => page.waitFor(`document.getElementById('app').dataset.screen === '${id}' && document.getElementById('loading').classList.contains('is-hidden')`, 90000);
+const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+const KEY = '.ride-row .ride-record', running = () => page.eval(`document.querySelector('${KEY}')?.dataset.running === 'true'`), ridden = (s) => page.waitFor(`breaklineVideo.video.seconds >= ${s}`, 90000);
+/** A game opened anew. `before`: a script that takes something away from the browser. */
+const open = async (record, { before, query = '' } = {}) => {
+  for (const one of scripts.splice(0)) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: one });
+  for (const source of [WATCH, before]) if (source) scripts.push((await page.send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
+  await size(1440, 810); await page.send('Page.navigate', { url: `${origin}build.json` }); await sleep(300);
+  await page.eval(`localStorage.setItem('breakline.settings.v1', JSON.stringify({ graphics: { preset: 'medium' }, gameplay: { recordRides: ${record} } })); 0`);
+  await page.send('Page.navigate', { url: `${origin}?menuLook=magazine&sound${query}` });
+  await page.waitFor(`document.getElementById('app')?.dataset.screen === 'menu' && !document.getElementById('game-line')`, 60000); await page.eval(LOOK);
+};
+const ride = async (beach = false) => {
+  await page.click('[data-tile="surf"]'); await sleep(300);
+  await page.click(beach ? '.bl-foot .bl-small' : '.bl-foot .bl-word', beach ? 'Walk' : ''); await screen(beach ? 'beach' : 'ride'); await sleep(500);
+};
+/** The next film's file, once it has come. */
+const saved = async (n) => {
+  await page.waitFor(`films.length >= ${n}`, 15000); const bytes = await page.eval(`films[${n - 1}].size`);
+  for (let i = 0; i < 100; i += 1) { const name = files().find((one) => statSync(join(folder, one)).size === bytes); if (name) return name; await sleep(100); }
+  throw new Error(`no file of ${bytes} bytes came: ${files()}`);
+};
+const about = ({ seconds, shown, size: bytes, width, height }) => `${width}x${height}, ${seconds.toFixed(1)} s, ${(shown / seconds).toFixed(0)} pictures a second, ${(bytes / 1e6).toFixed(1)} MB`;
+
+const parts = {
+  async off() {
+    await open(false); await ride();
+    await check('switched off: no button, no key, and nothing is made', async () => {
+      await page.press('KeyV'); await sleep(600);
+      const now = await page.eval(`({ ...made, button: !!document.querySelector('${KEY}')?.offsetWidth, films: films.length })`);
+      expect(!Object.values(now).some(Boolean), JSON.stringify(now));
+    });
+    await check('the switch in the settings brings the button and the key', async () => {
+      await page.press('Escape'); await screen('pause'); await page.click('.bl-pause [data-focus-key="settings"]'); await screen('settings'); await page.click('[data-focus-key="tab:gameplay"]'); await page.click('[data-focus-key="recordRides"]');
+      expect(await page.eval(`document.querySelector('[data-focus-key="recordRides"]').ariaChecked === 'true'`), 'the switch stays off');
+      await page.press('Escape'); await screen('pause'); await page.press('Escape'); await screen('ride'); await sleep(300);
+      expect(await page.eval(`document.querySelector('${KEY}')?.offsetWidth >= 44 && !made.recorders && !made.buffers`), 'no button, or something made before it is pressed');
+    });
+  },
+  async film() {
+    await open(true); await page.press('ArrowDown');
+    await page.waitFor(`breaklineSound.music.nowPlaying && breaklineSound.music.output.audio.currentTime > .1`, 45000);
+    await ride(); if (!await page.eval('breaklineSound.muted')) await page.press('KeyM');
+    // What lies over the game must not be in the film.
+    await page.eval(`{ const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;background:#f0f;opacity:.6;pointer-events:none;z-index:999'; document.body.append(cover); keep([1, 6]); } 0`);
+    await check('V begins: the button shows it, and the time', async () => {
+      await page.press('KeyV'); expect(await running(), 'the button does not show it'); await ridden(2);
+      expect(/^0:0[2-4]$/.test(await page.eval(`document.querySelector('${KEY}').textContent`)), await page.eval(`document.querySelector('${KEY}').textContent`));
+      expect(await page.eval(`!dispatchEvent(new Event('beforeunload', { cancelable: true }))`), 'the page closes without asking');
+    });
+    await check('it waits with the pause, and goes on', async () => {
+      await page.press('Escape'); await screen('pause'); const then = await page.eval('breaklineVideo.video.seconds'); await sleep(3000);
+      expect(await page.eval('breaklineVideo.video.seconds') === then, 'the time runs on'); await page.press('Escape'); await screen('ride'); await ridden(then + 1);
+    });
+    let name, length;
+    await check('V ends it: a file named by place and time, and a line that says so', async () => {
+      await ridden(8); length = await page.eval('breaklineVideo.video.seconds'); await page.press('KeyV'); name = await saved(1);
+      expect(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.(mp4|webm)$/.test(name), name); expect(!await running(), 'the button still shows it');
+      expect(await page.eval(`document.querySelector('.video-note')?.offsetWidth > 0`), 'no line'); await page.waitFor(`!document.querySelector('.video-note')`, 8000);
+      expect(await page.eval(`dispatchEvent(new Event('beforeunload', { cancelable: true })) && made.buffers === 0`), 'something is left'); return name;
+    });
+    await check('it plays: the game’s own pictures without what lies over them, the right length, with sound though the game is muted', async () => {
+      const film = await page.eval(`(async () => { const { title } = breaklineSound.music.nowPlaying ?? {}; return { title, ...await look(films[0], moments) }; })()`), [early, late] = film.seen;
+      expect(film.width === 1440 && film.height === 810 && film.light > 20, `${film.width}x${film.height}, light ${film.light}`);
+      expect(Math.abs(film.seconds - length) < .6, `${film.seconds} s of ${length} s ridden`); expect(film.shown / film.seconds > 15, `${film.shown} pictures in ${film.seconds} s`);
+      expect(early.apart < 5 && late.apart < 5, `${early.apart} and ${late.apart} from the game's picture`); expect(film.loud > 1e-4, `silent, ${film.loud}`);
+      expect(!film.title || (early.corner > 40 && late.corner < 12), `the song's name: ${early.corner} from the game's picture early, ${late.corner} late`);
+      return `${about(film)}, ${early.apart.toFixed(1)} and ${late.apart.toFixed(1)} of 255 from the game's own picture, song ${film.title ? 'named' : 'none'}, loudness ${film.loud.toFixed(3)}`;
+    });
+  },
+  async again() {
+    if (!await page.eval(`document.getElementById('app')?.dataset.screen === 'ride' && !!document.querySelector('${KEY}')?.offsetWidth`)) { await open(true); await ride(); }
+    let n = await page.eval('films.length');
+    await check('the button records too, a second time, and through two changed sizes', async () => {
+      await page.click(KEY); await page.waitFor(`document.querySelector('${KEY}').dataset.running === 'true'`, 3000); await ridden(2); await size(1224, 688); await ridden(4); await size(700, 810); await ridden(6); await page.click(KEY); await saved(n += 1); await size(1440, 810);
+      const film = await page.eval(`look(films[${n - 1}], [])`);
+      expect(film.width === 1440 && film.height === 810 && film.seconds > 5, about(film)); expect(film.edges[0] < 12 && film.edges[1] > 60, `the narrow window at the end: edge ${film.edges[0]}, middle ${film.edges[1]}`); return about(film);
+    });
+    await check('it ends by itself when it is full, and says so', async () => {
+      await page.eval('breaklineVideo.video.longest = 2; 0'); await page.click(KEY); await saved(n += 1); await page.eval('breaklineVideo.video.longest = 600; 0');
+      expect(await page.eval(`/ten minutes/.test(document.querySelector('.video-note')?.textContent)`), await page.eval(`document.querySelector('.video-note')?.textContent`));
+    });
+    await check('leaving the ride saves it', async () => {
+      await page.press('KeyV'); await ridden(1.5); await page.press('Escape'); await screen('pause'); await page.click('.bl-pause button', 'Quit to menu');
+      const film = (await saved(n += 1), await page.eval(`look(films[${n - 1}], [])`)); expect(film.seconds > 1, about(film)); await screen('menu'); return about(film);
+    });
+  },
+  async card() {
+    await open(true); await ride();
+    await check('a lost graphics card: what there is is saved', async () => {
+      await page.press('KeyV'); await ridden(3); await page.eval(`document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); 0`); await saved(1);
+      const film = await page.eval('look(films[0], [])'); expect(film.seconds > 1.5, about(film)); return about(film);
+    });
+  },
+  async plain() {
+    await open(true, { before: 'delete window.MediaStreamTrackGenerator' }); await ride();
+    await check('a browser without the sparing way records the plain way', async () => {
+      await page.eval('keep([1]); 0'); await page.press('KeyV'); await ridden(3); await page.press('KeyV'); await saved(1);
+      const film = await page.eval('look(films[0], moments)'); expect(await page.eval('made.buffers === 0') && film.width === 1440 && film.seconds > 2 && film.seen[0].apart < 5, `${about(film)}, ${film.seen[0].apart} from the game's picture`); return about(film);
+    });
+  },
+  async none() {
+    await open(true, { before: 'delete window.MediaRecorder' });
+    await check('a browser that can’t record is offered nothing', async () => {
+      await page.click('[data-tile="settings"], .bl-foot button, .bl-line button', 'Settings'); await screen('settings'); await page.click('[data-focus-key="tab:gameplay"]'); await sleep(300);
+      expect(await page.eval(`!!document.querySelector('[data-focus-key="showTelemetry"]') && !document.querySelector('[data-focus-key="recordRides"]')`), 'the switch is there');
+      await page.press('Escape'); await screen('menu'); await ride(); await page.press('KeyV'); await sleep(300); expect(await page.eval(`!document.querySelector('${KEY}') && !films.length`), 'there is a button');
+    });
+  },
+  async beach() {
+    await open(true); await ride(true);
+    await check('the walk on the beach is recorded too', async () => {
+      expect(await page.eval(`document.querySelector('${KEY}')?.offsetWidth >= 44`), 'no button'); await page.eval('keep([1]); 0'); await page.press('KeyV'); await ridden(3); await page.press('KeyV'); await saved(1);
+      const film = await page.eval('look(films[0], moments)'); expect(film.seconds > 2 && film.seen[0].apart < 5, `${about(film)}, ${film.seen[0].apart} from the game's picture`); return about(film);
+    });
+  },
+};
+for (const [name, run] of Object.entries(parts)) if (!only || only.includes(name)) await run().catch((error) => { failed += 1; console.log(`FAILED ${name}: ${error.message.split('\n')[0]}`); });
+await check('no error in the page', () => expect(!errors.length, errors[0]));
+clearTimeout(limit); await page.close(); close(); if (!kept) rmSync(folder, { recursive: true, force: true });
+console.log(failed ? `${failed} FAILED` : 'all held'); process.exit(failed ? 1 : 0);

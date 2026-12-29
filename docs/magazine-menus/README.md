@@ -28,6 +28,7 @@
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
 | Settings from a pause | On the pause's own paper: a change can be seen on the wave at once, and nothing moves on the way in or out. The rows are those of the main menu's page. Back, Esc or B leads to the pause, with the mark on "Settings". |
 | Over a ride and at the beach | The music player sits to the left of Pause. Its record stays still over the water and turns on the pause page while music plays. In narrow windows it drops the name first. On a phone the prompt starts below the buttons. The speed and meters stay on the water. |
+| Recording a ride | Under Settings, Gameplay, “Record your rides” puts a round button between the player and Pause. A press, or V, starts a video of the ride and the next one saves it. See [below](#recording-a-ride). |
 | Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
 Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others the music player joins the old display and pause panel. The order for these pages was [round 3](../style/orders/round-3.md).
@@ -49,6 +50,7 @@ node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/menu-habits-check.mjs <folder>
 node scripts/browser/pause-check.mjs <folder>
 node scripts/browser/music-check.mjs <folder>
+node scripts/browser/record-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
@@ -57,6 +59,8 @@ node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=tod
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
 `pause-check.mjs` plays: where the paper, the picture and the surfer are, for each kind of pause and for a lesson's papers, in five shapes of window; the settings of a pause, where nothing may move and a change must be seen on the wave; ten pauses in one ride, picture by picture; the camera at the start of every lesson; less motion; the words over a ride and the Wave Lab beside the old look, box by box.
+
+`record-check.mjs` records rides and a walk and plays the files: the pictures beside the game's own, the length, the sound, the song's name, a changed window, a lost graphics card, the browsers that record the plain way or not at all. `--films=<folder>` keeps the files.
 
 The tools that measure the game press the menus from before (`menuLook=today`): `scripts/browser/cdp.mjs` asks for them unless the address names a look.
 
@@ -73,6 +77,20 @@ Under Settings → Audio, “Music while you surf” starts on, including for ol
 Stop keeps the place until Play, Next or Previous. Previous goes back a song in the first three seconds and otherwise starts this one again. Next follows the songs already heard, then picks by the hour. The 1.5 second gap comes only after a natural ending. Where supported, the browser’s media keys do the same.
 
 Two songs suit the day, two the evening and two either hour. The build reads `public/music/songs.json`. The makers and licences are in `public/music/CREDITS.txt`. On the main menu a name too long for the line takes the place of the film’s caption for six seconds when the song begins.
+
+## Recording a ride
+
+The switch is off at first, and then nothing of it is there: no button, no key, nothing made or listened to. It is not offered in the old look, nor where the browser can't record.
+
+- **What is in the video.** The game's picture without words and buttons, in the shape the window had at the start and at most 1920 by 1080. A window that changes in the middle is fitted in, with black beside it. The sound is taken before the mute, so a muted game still gives a video with sound. Each song's title, maker and licence stand in the lower left corner for its first five seconds: the songs are CC BY 4.0 and ask for it.
+- **When it ends.** With the second press, on leaving the ride, when the switch goes off, when the graphics card is lost, and after ten minutes (`LONGEST`). In a pause it waits; in a room with others the ride goes on, and so does the video. Closing the page while it records asks first.
+- **Where it goes.** Into the browser's downloads, as `Breakline Canyon 2026-12-29 15.48.mp4`. Nothing is sent anywhere. Chrome may ask once whether the page may download several files, when a second video is saved without a press (by leaving the ride, say).
+
+`src/capture/`: `RideVideo.ts` is the course of it (time, pause, songs, end), `rideFilm.ts` the file, `pictureReader.ts` the way out of the graphics card, `src/ui/recordButton.ts` the button. `App.syncVideo` tells it what the ride does.
+
+**Why the picture is read in such a roundabout way.** The sea is worked out on the same graphics card. The plain way, drawing the game's canvas onto another one, made a third of its steps late on an M1, and the sea guard then took the game's picture down from 1440 to 884 dots within a minute. A smaller video did not help. So `PictureReader` copies the picture inside the game's own WebGL context, turns it into film colours there, and reads the bytes 8 ms later. Browsers without `MediaStreamTrackGenerator` (Safari, Firefox) get the plain way, and with it perhaps a smaller picture of the game while they record.
+
+Whole rides of 60 s on the M1 (Medium at 30, Canyon, 1440 by 810, the sea guard on), in turns: without the recording 29.96 and 29.31 real pictures a second, with it 29.97 and 29.97. The game's picture kept its 1440 dots in three of them; in the second ride without it the guard went down to 1040 by itself.
 
 ## What is open
 
