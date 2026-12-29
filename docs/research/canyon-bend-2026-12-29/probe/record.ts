@@ -5,6 +5,7 @@
  *
  *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=8 HANDS=stand,own,line OUT=<path without extension> [PART=noreef,whole,...] node record.mjs
  *
+ * PLAYERS=waits,paddles,late: whole sessions beside the paddlers, put down once when the ride begins, as the game does (`playerStep`).
  * PART, one part of the wave's making switched off (in this process only, `PARTS`): what the bend hangs on.
  * OUT.json: the grid, the still depths, the surfers. OUT.bin: a step's heights (Int16, 0.1 mm), the breaking strength at the same nodes (Uint8, 1/250) and the wall's lanes (Float32).
  */
@@ -148,6 +149,44 @@ function rideStep(q: Rider, f: Any, pop: boolean): void {
   if (q.stand !== undefined && t - q.stand >= HOLD) finish(q);
   else if (q.stand === undefined && t > q.pop! + 5) finish(q);
 }
+/**
+ * A player's whole session: put down where the game puts them as the ride begins, and again (R) 2 s after a fall or 12 s after standing up.
+ * waits: lies still until a wave of half the day's height is within 5 s behind, then paddles, and stands up at the cue.
+ * paddles: holds the paddle key from the first moment on, as the prompt says. late: as paddles, but stands up 1.5 s after the cue.
+ */
+interface Player { name: string; session: Any; gauge: WaveFrameGauge; seen: boolean; sprint: boolean; cue?: number; pop?: number; stand?: number; fell?: number; placed: number; trimmed: boolean; rows: Any[]; catches: Any[]; now?: Any }
+const players: Player[] = (E.PLAYERS ?? '').split(',').filter(Boolean).map((name) => ({ name, session: null, gauge: newGauge(), seen: false, sprint: false, placed: 0, trimmed: false, rows: [], catches: [] }));
+function putDown(p: Player): void {
+  p.session = new RideSession(options as Any);
+  p.session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
+  Object.assign(p, { gauge: newGauge(), seen: false, sprint: false, cue: undefined, pop: undefined, stand: undefined, fell: undefined, placed: s.time, trimmed: false, now: undefined });
+}
+function playerStep(p: Player): void {
+  const t = s.time;
+  if (!p.session || (p.fell !== undefined && t - p.fell >= 2) || (p.stand !== undefined && t - p.stand >= 12)) putDown(p);
+  const { session } = p, { board } = session, f = p.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
+  let held: Any = { stick: 0 }, trim = 0, paddle = false, popUp = false;
+  if (session.phase === 'prone') {
+    const behind = f.valid && f.aheadOfCrest > 0, closing = f.crestSpeed - f.speedShoreward, toCrest = behind && closing > 0.5 ? f.aheadOfCrest / closing : Infinity;
+    if (f.valid && f.aheadOfCrest < -2) { p.seen = p.sprint = false; p.cue = undefined; }
+    if (behind && f.aheadOfCrest > 3 && f.crestSpeed > 2 && f.faceHeight > 0.5 * config.significantHeight) p.seen = true;
+    if (p.seen && toCrest <= SPRINT) p.sprint = true;
+    const today = !!session.rider.popUpCue || inTakeOffWindow(f), later = config.cueLater === 'on';
+    if (p.seen && p.cue === undefined && playerCue(today, today && later ? speedThroughWater(board, water, sample) : 0, later)) p.cue = t;
+    popUp = p.cue !== undefined && p.pop === undefined && t >= p.cue + (p.name === 'late' ? 1.5 : 0);
+    if (popUp) { p.pop = t; p.now = { placed: r(p.placed, 3), pop: r(t, 3), x: r(board.position.x), z: r(board.position.z), height: r(f.faceHeight), crest: r(f.crestSpeed) }; p.catches.push(p.now); }
+    paddle = !popUp && p.pop === undefined && (p.name !== 'waits' || p.seen);
+  } else if (session.phase === 'standing') {
+    if (p.stand === undefined) { p.stand = t; p.now.stand = r(t, 3); }
+    if (t - p.stand >= 0.2) held = { stick: 0, compress: 1 };
+    if (!p.trimmed) { if (speedThroughWater(board, water, sample) >= 4.4) p.trimmed = true; else trim = 1; }
+  }
+  session.step(STEP, water, { paddle, sprint: p.sprint && paddle, popUp, steer: 0, ...(held.compress ? { compress: 1 } : {}), ...(trim ? { trim } : {}) });
+  if (tick % EVERY === 0) p.rows.push(rowOf(p as Any, held));
+  if (p.pop !== undefined && !session.rider.attached && p.fell === undefined) { p.fell = t; p.now.fell = r(t, 3); }
+  // Pressed too late, or the pop-up was not taken: still lying there.
+  if (p.pop !== undefined && p.stand === undefined && session.phase === 'prone' && t - p.pop > 3) { p.pop = p.cue = undefined; p.seen = p.sprint = false; }
+}
 const probeZ = startZ - 36, span = Math.round((0.5 * config.peakPeriod) / STEP), rise = 0.3 * config.significantHeight, history: number[] = [], end = s.time + PERIODS * config.peakPeriod, first = s.time;
 let last = -Infinity, waves = 0;
 const TAIL = Number(E.TAIL ?? 6);
@@ -169,6 +208,7 @@ while (s.time < end || active.length > 0 || quiet < TAIL) {
       active.push({ wave: waves, name: 'swim', session, gauge: newGauge(), sprinting: false, seenBehind: false, placed: now, looks: [], seen: null, trimmed: false, rows: [], done: false });
     }
   }
+  if (now < end) for (const p of players) playerStep(p);
   for (const q of active.slice()) if (!q.done) stepRider(q);
   for (let k = active.length - 1; k >= 0; k -= 1) if (active[k].done) active.splice(k, 1);
   if (tick % EVERY !== 0) continue;
@@ -183,5 +223,6 @@ while (s.time < end || active.length > 0 || quiet < TAIL) {
   times.push(Math.round(now * 1000) / 1000);
 }
 closeSync(fd);
-writeFileSync(`${OUT}.json`, JSON.stringify({ swell: SWELL, seed: SEED, parts, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, first, start: [startX, startZ], x0: X0, z0: Z0, w: W, d: D, bytes: buf.length, lanesAt: size + pad, still, times, surfers }));
+writeFileSync(`${OUT}.json`, JSON.stringify({ swell: SWELL, seed: SEED, parts, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, first, start: [startX, startZ], x0: X0, z0: Z0, w: W, d: D, bytes: buf.length, lanesAt: size + pad, still, times, players: players.map((p) => ({ name: p.name, catches: p.catches, rows: p.rows })), surfers }));
+for (const p of players) console.log(`${OUT} ${p.name}: ` + p.catches.map((c) => `${c.pop} at ${c.x} ${c.z} (${c.height} m)${c.stand ? ` up ${c.stand}` : ''}${c.fell ? ` down ${c.fell}` : ''}`).join('; '));
 console.log(`${OUT}: ${waves} waves, ${times.length} frames from ${times[0]} to ${times.at(-1)} s, start ${startX} ${startZ}, ${((Date.now() - began) / 60000).toFixed(1)} min; ` + surfers.filter((q) => q.hand !== 'swim').map((q) => `${q.wave}${q.hand}:${q.stand === null ? 'no stand' : `${(q.stand - q.pop).toFixed(1)}+${q.fell === null ? 'up' : (q.fell - q.stand).toFixed(1)}`}`).join(' '));

@@ -7,11 +7,12 @@ const { launch, sleep } = await import(`${W}/scripts/browser/cdp.mjs`), { serveD
 const address = `?${readFileSync(job.address, 'utf8').trim().replace(/^\?/, '')}&graphics=${job.graphics ?? 'high'}&bendSeed=${job.seed}${job.extra ?? ''}`;
 const { origin, close } = await serveDist(dist, { gone: () => false, down: () => false, hold: () => undefined });
 const page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: job.port ?? 9477, args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
+for (const name of ['SIGALRM', 'SIGTERM', 'SIGINT']) process.on(name, async () => { console.log(`${job.out}: stopped by ${name}`); await page.close(); close(); process.exit(1); });
 const pilot = (job) => {
   const mode = window.breaklinePhysical, h = mode.host, go = h.advance.bind(h);
   const P = window.__pilot = { log: [], stopped: null, next: 0, pop: null, stand: null, seen: false, sprint: false, on: true, trimmed: false, done: false, free: null };
   const clock = () => h.snapshot.status.seaTime - job.offset;
-  let retried = false, asked = false, idle = 0;
+  let retried = !!job.session, asked = false, idle = 0;
   h.advance = (steps, request, reactions) => {
     const t = clock(), ride = h.snapshot.status.ride;
     if (P.stopped !== null) return go(0);
@@ -29,8 +30,8 @@ const pilot = (job) => {
       if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) P.seen = true;
       const closing = f.crestSpeed - f.speedShoreward;
       if (P.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 && f.aheadOfCrest / closing <= 2) P.sprint = true;
-      if (P.seen && ride.cue && !asked) { asked = true; P.pop = t; out.popUp = true; }
-      else out.paddle = !asked;
+      if (P.seen && ride.cue && !asked) { asked = true; P.pop = t; const b = h.snapshot.board; P.at = [+b[0].toFixed(1), +b[2].toFixed(1), +f.faceHeight.toFixed(2)]; out.popUp = true; }
+      else out.paddle = !asked && (job.session !== 'waits' || (P.seen && f.valid && f.faceHeight > job.least && f.aheadOfCrest > 0));
       out.sprint = P.sprint && !asked;
     } else if (ride.phase === 'standing') {
       if (P.stand === null) P.stand = t;
@@ -46,7 +47,8 @@ const pilot = (job) => {
         }
       }
     } else if (ride.phase === 'fallen' && !P.fell) P.fell = t;
-    P.log.push([+t.toFixed(3), ride.phase, +(ride.speed ?? 0).toFixed(2)]);
+    { const b = h.snapshot.board; P.log.push([+t.toFixed(3), ride.phase, +(ride.speed ?? 0).toFixed(2), +b[0]?.toFixed(1), +b[2]?.toFixed(1)]); }
+    if (P.pop === null && t > (job.until ?? 1e9)) { P.gaveUp = true; P.stopped = 'none'; }
     return go(n, out);
   };
   return true;
@@ -78,7 +80,7 @@ try {
     }
     await page.eval(`(() => { window.__pilot.next += 1; window.__pilot.stopped = null; return true; })()`);
   }
-  const log = await page.eval(`JSON.stringify({ pop: window.__pilot.pop, stand: window.__pilot.stand, fell: window.__pilot.fell ?? null, first: window.__pilot.log[0], n: window.__pilot.log.length, graphics: document.documentElement.dataset.graphics ?? null, canvas: [...document.querySelectorAll('canvas')].map((c) => c.width + 'x' + c.height) })`);
+  const log = await page.eval(`JSON.stringify({ pop: window.__pilot.pop, at: window.__pilot.at, stand: window.__pilot.stand, fell: window.__pilot.fell ?? null, first: window.__pilot.log[0], n: window.__pilot.log.length, graphics: document.documentElement.dataset.graphics ?? null, canvas: [...document.querySelectorAll('canvas')].map((c) => c.width + 'x' + c.height) })`);
   writeFileSync(`${job.out}.json`, JSON.stringify({ job, chose, log: JSON.parse(log), said }));
   console.log(`${job.out}: ${log} compute ${said[0]?.compute}`);
 } catch (error) {
