@@ -362,8 +362,8 @@
 @container playing (max-width: 720px) {
   .hud-top, .online-feed { top: var(--below-player); }
   .ui .ride-hud .hud-top .hud-prompt { max-width: 88vw; translate: none; }
-  /* The prompt has this place here, and a lesson's word the next. */
-  .ui .video-note { top: calc(var(--below-player) + 5em); }
+  /* A prompt has this place here, and a riding hint the next. */
+  .ride-hud:has(:is(.hud-prompt, .hud-coach):not([hidden])) ~ .video-note { top: calc(var(--below-player) + 5em); }
 }
 
 /* The one red of the game: the ride is being recorded. */
@@ -372,9 +372,10 @@
 .ride-record span { font-size: 1.35em; }
 .ride-record span:empty { display: none; }
 .ride-record[data-running='true'] { padding: 0 .8em 0 .7em; }
-.ride-record[data-running='true'] i { border-color: #d8201a; background: #d8201a; }
+/* As large as the player's stop sign, in the ring's place: whoever wants to end the video must not take that one for it. */
+.ride-record[data-running='true'] i { border: .26em solid transparent; border-radius: 0; background: #d8201a padding-box; }
 .ride-record:active { background: var(--bl-ink); color: var(--bl-mark); }
-.video-note { position: fixed; z-index: 4; top: var(--below-player, max(12px, 2vh)); right: max(12px, 2vw); max-width: min(30em, 100vw - 24px); margin: 0; padding: .55em .8em .6em; background: var(--bl-ink); color: var(--bl-paper); font: 400 max(14px, 1em)/1.3 var(--bl-serif); pointer-events: none; }
+.video-note { position: fixed; z-index: 4; top: var(--below-player, max(12px, 2vh)); right: max(12px, 2vw); max-width: min(30em, 100vw - 24px); margin: 0; padding: .55em .8em .6em; background: var(--bl-ink); color: var(--bl-paper); font: 400 calc(16px * var(--ui-scale, 1))/1.3 var(--bl-serif); pointer-events: none; }
 
 /* ---- Surf School ---- */
 #app.bl-app[data-bl-page='school'] { grid-template: minmax(0, 1fr) / min(100%, max(158 * var(--bl-u), 46em)) minmax(0, 1fr); }
