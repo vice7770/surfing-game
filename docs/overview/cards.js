@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:58:15+00:00',
+  updated: '2026-12-29T16:06:33+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,8 +31,8 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: 'You were right about the 40s and 50s. On Big waves the speed comes up a second time at the reef, 6 to 10 seconds after standing up: from about 29 to 46 km/h in a second and a half. After 5 seconds it was over 40 on 10 of 14 test waves, over 45 on 4, 48 at most. I had told you the steep part is not the reason; that was measured before the reef only, so it is open again.',
-      next: 'The same waves are being ridden with and without the steep wall. It is the same place where the wave bends, so both may have one cause. The small fault in the first second after standing up waits for your turning rule. Nothing changes before you have seen numbers and a film.',
+      now: 'Your 40s and 50s are real: on Big waves the speed comes up a second time, 6 to 10 seconds after standing up, to 48 km/h at most in the test rides. First answer, from one of three seas: with and without the steep wall it is the same to 0.1 km/h. It comes up when the board drops again and turns toward the beach: then the wave’s own pace and yours add up. Along the wave they hardly do.',
+      next: 'Two more Big seas are being ridden the same way, with the rides where the steep wall is right at the board. Then you get one picture that splits the number on the screen into the wave’s pace and your own speed. Nothing changes before you have seen it.',
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
