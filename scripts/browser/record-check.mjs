@@ -31,7 +31,7 @@ const WATCH = `(() => {
 })();`;
 
 /** In the page: a film, played to its end; its dots at some moments; what is to be heard in it. */
-const LOOK = `window.look = async (film, moments) => {
+const LOOK = `window.look = async (film, moments, marks = []) => {
   const video = document.createElement('video'), happens = (name) => new Promise((done, not) => { video.addEventListener(name, done, { once: true }); video.addEventListener('error', () => not(new Error('it does not play: ' + video.error?.message)), { once: true }); setTimeout(() => not(new Error('no ' + name)), 30000); });
   video.muted = true; video.src = URL.createObjectURL(film); await happens('loadeddata');
   const { videoWidth: width, videoHeight: height } = video, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }); c.width = 320; c.height = 180;
@@ -47,9 +47,19 @@ const LOOK = `window.look = async (film, moments) => {
   const first = await at(0), light = mean([...first].filter((_, i) => i % 4 < 3)); video.currentTime = 0; await happens('seeked');
   let shown = 0; const each = () => { shown += 1; video.requestVideoFrameCallback(each); }; video.requestVideoFrameCallback(each);
   const end = happens('ended'); await video.play(); await end; const last = dots(), row = (x) => mean([...Array(180).keys()].map((y) => last[(y * 320 + x) * 4] + last[(y * 320 + x) * 4 + 1] + last[(y * 320 + x) * 4 + 2]));
-  let loud = 0; try { const sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); loud = Math.sqrt(sound.reduce((sum, v) => sum + v * v, 0) / sound.length); } catch { /* None. */ }
-  return { width, height, seconds: video.currentTime, shown, light, seen, loud, edges: [row(1), row(160)], type: film.type, size: film.size };
+  let loud = 0, sound = []; try { sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); loud = Math.sqrt(sound.reduce((sum, v) => sum + v * v, 0) / sound.length); } catch { /* None. */ }
+  // Where the white pictures and the clicks of mark() stand in the file, s.
+  const met = []; for (const time of marks) {
+    let picture, click; for (let t = Math.max(0, time - .3); t < time + .3 && picture === undefined; t += 1 / 120) if (mean([...await at(t)].filter((_, i) => i % 4 < 3)) > 245) picture = t;
+    const [from, to] = [time - .3, time + .3].map((t) => Math.round(Math.max(0, t) * 48000)), top = Math.max(...sound.slice(from, to).map(Math.abs));
+    for (let i = from; i < to && click === undefined; i += 1) if (Math.abs(sound[i]) > top / 3) click = i / 48000; met.push({ picture, click });
+  }
+  return { width, height, seconds: video.currentTime, shown, light, seen, met, loud, edges: [row(1), row(160)], type: film.type, size: film.size };
 };
+/** At these moments of the film one picture of the game is white, and there is a click. */
+window.mark = (times) => { const { video } = breaklineVideo, own = video.picture, gl = document.querySelector('#scene canvas').getContext('webgl2'), { context, master } = breaklineSound.audioEngine, click = context.createBuffer(1, 480, 48000), done = window.marks = []; click.getChannelData(0).fill(.9);
+  video.picture = function () { if (done.length < times.length && this.seconds >= times[done.length]) { const was = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...was); const source = new AudioBufferSourceNode(context, { buffer: click }); source.connect(master); source.start(); done.push(this.seconds); } own.call(this); };
+}; 0;
 /** The game's own pictures as they were drawn, to lay beside the film. */
 window.keep = (times) => { const { video } = breaklineVideo, own = video.picture, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }), kept = window.moments = []; c.width = 320; c.height = 180;
   video.picture = function () { if (kept.length < times.length && this.seconds >= times[kept.length]) { pen.drawImage(document.querySelector('#scene canvas'), 0, 0, 320, 180); kept.push({ time: this.seconds, dots: pen.getImageData(0, 0, 320, 180).data }); } own.call(this); };
@@ -105,7 +115,7 @@ const parts = {
     await page.waitFor(`breaklineSound.music.nowPlaying && breaklineSound.music.output.audio.currentTime > .1`, 45000);
     await ride(); if (!await page.eval('breaklineSound.muted')) await page.press('KeyM');
     // What lies over the game must not be in the film.
-    await page.eval(`{ const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;background:#f0f;opacity:.6;pointer-events:none;z-index:999'; document.body.append(cover); keep([1, 6]); } 0`);
+    await page.eval(`{ const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;background:#f0f;opacity:.6;pointer-events:none;z-index:999'; document.body.append(cover); keep([1, 6]); mark([1.5, 7.2]); } 0`);
     await check('V begins: the button shows it, and the time', async () => {
       await page.press('KeyV'); expect(await running(), 'the button does not show it'); await ridden(2);
       expect(/^0:0[2-4]$/.test(await page.eval(`document.querySelector('${KEY}').textContent`)), await page.eval(`document.querySelector('${KEY}').textContent`));
@@ -115,7 +125,7 @@ const parts = {
       await page.press('Escape'); await screen('pause'); const then = await page.eval('breaklineVideo.video.seconds'); await sleep(3000);
       expect(await page.eval('breaklineVideo.video.seconds') === then, 'the time runs on'); await page.press('Escape'); await screen('ride'); await ridden(then + 1);
     });
-    let name, length;
+    let name, length, met = [];
     await check('V ends it: a file named by place and time, and a line that says so', async () => {
       await ridden(8); length = await page.eval('breaklineVideo.video.seconds'); await page.press('KeyV'); name = await saved(1);
       expect(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.(mp4|webm)$/.test(name), name); expect(!await running(), 'the button still shows it');
@@ -123,12 +133,15 @@ const parts = {
       expect(await page.eval(`dispatchEvent(new Event('beforeunload', { cancelable: true })) && made.buffers === 0`), 'something is left'); return name;
     });
     await check('it plays: the game’s own pictures without what lies over them, the right length, with sound though the game is muted', async () => {
-      const film = await page.eval(`(async () => { const { title } = breaklineSound.music.nowPlaying ?? {}; return { title, ...await look(films[0], moments) }; })()`), [early, late] = film.seen;
+      const film = await page.eval(`(async () => { const { title } = breaklineSound.music.nowPlaying ?? {}; return { title, ...await look(films[0], moments, marks) }; })()`), [early, late] = film.seen; met = film.met;
       expect(film.width === 1440 && film.height === 810 && film.light > 20, `${film.width}x${film.height}, light ${film.light}`);
       expect(Math.abs(film.seconds - length) < .6, `${film.seconds} s of ${length} s ridden`); expect(film.shown / film.seconds > 15, `${film.shown} pictures in ${film.seconds} s`);
       expect(early.apart < 5 && late.apart < 5, `${early.apart} and ${late.apart} from the game's picture`); expect(film.loud > 1e-4, `silent, ${film.loud}`);
       expect(!film.title || (early.corner > 40 && late.corner < 12), `the song's name: ${early.corner} from the game's picture early, ${late.corner} late`);
       return `${about(film)}, ${early.apart.toFixed(1)} and ${late.apart.toFixed(1)} of 255 from the game's own picture, song ${film.title ? 'named' : 'none'}, loudness ${film.loud.toFixed(3)}`;
+    });
+    await check('sound and picture run together, near the start and near the end', async () => {
+      const late = met.map(({ picture, click }) => Math.round((picture - click) * 1000)); expect(late.length === 2 && late.every((ms) => Math.abs(ms) < 60), `the picture comes ${late.join(' and ')} ms after its sound: ${JSON.stringify(met)}`); return `the picture ${late.join(' and ')} ms after its sound`;
     });
   },
   async again() {

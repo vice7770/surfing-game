@@ -1,10 +1,11 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { songs } from '../../../public/music/songs.json';
 import type { PadState } from '../../game/Bindings';
 import { SettingsStore } from '../../game/Settings';
 import { credits } from '../credits';
 import { MenuInput } from '../MenuInput';
 import { createSettingsScreen } from '../SettingsScreen';
+import { fetchExtras } from './extras';
 import { createSettingsPage } from './SettingsPage';
 
 class Part extends EventTarget {
@@ -41,6 +42,7 @@ class Part extends EventTarget {
   text(): string { return this.textContent + this.children.map(child => typeof child === 'string' ? child : child.text()).join(''); }
 }
 
+beforeEach(fetchExtras);
 afterEach(() => vi.unstubAllGlobals());
 
 /** The drawing of the keys listens while it is open. */
@@ -259,4 +261,43 @@ it('stops when the drawing is hidden and starts again only on Controls', () => {
   key('tab:audio').click();
   resize(800);
   expect(frames.size).toBe(0);
+});
+
+/** A page that is opened before its drawing and the credits have come, or that never gets them. */
+async function early(comes: boolean) {
+  vi.resetModules();
+  if (!comes) vi.doMock('./settingsExtras', () => { throw new Error('gone'); });
+  const own = { extras: await import('./extras'), page: await import('./SettingsPage') };
+  let tops = 100;
+  Object.assign(Part.prototype, {
+    getBoundingClientRect() { return { top: tops }; },
+    prepend(this: Part, item: Part) { this.children.unshift(item); tops += 400; },
+  });
+  const doc = { createElement: (tag: string) => new Part(tag), activeElement: null as Part | null };
+  vi.stubGlobal('document', doc);
+  withFrames();
+  const page = own.page.createSettingsPage({ store: new SettingsStore(), pads: () => [], context: () => ({ devTools: false, detecting: false }), onBack: vi.fn(), onCapture: vi.fn(), onRedetect: vi.fn() }), root = page.root as unknown as Part;
+  const body = Object.assign(root.all().find(item => item.className === 'bl-body')!, { scrollTop: 0 }), key = (name: string) => root.all().find(item => item.dataset.focusKey === name)!;
+  return { page, root, body, key, doc, come: async () => { await own.extras.fetchExtras(); await Promise.resolve(); }, drawn: () => root.all().some(item => item.className === 'bl-picture') };
+}
+
+it('shows the list of keys at once, and the drawing comes above it without moving the marked row', async () => {
+  const { body, key, doc, come, drawn, root, page } = await early(true);
+  key('tab:controls').click();
+  const marked = key('bind:keyboard:retry:0');
+  marked.focus();
+  expect(drawn()).toBe(false);
+  await come();
+  expect([drawn(), doc.activeElement === marked, root.contains(marked), body.scrollTop]).toEqual([true, true, true, 400]);
+  page.dispose();
+});
+
+it('leaves the list alone where the drawing can’t be fetched, and leads to the music’s own file for the credits', async () => {
+  const { key, come, drawn, root } = await early(false);
+  key('tab:controls').click();
+  await come();
+  expect([drawn(), !!key('bind:keyboard:retry:0')]).toEqual([false, true]);
+  key('tab:credits').click();
+  expect(root.all().find(item => item.tag === 'a')).toMatchObject({ textContent: 'music/CREDITS.txt', attrs: { href: 'music/CREDITS.txt' } });
+  vi.doUnmock('./settingsExtras');
 });

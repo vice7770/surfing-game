@@ -306,6 +306,7 @@ export const EN = {
   'credits.decoder': 'SDL Steam Controller decoder',
   'credits.source': 'Source',
   'credits.link': '{label} for {title} by {maker} (opens in a new window)',
+  'credits.missing': 'The credits could not be loaded. Those of the music stand here:',
   'credits.rest': 'Everything else was made for Breakline.',
   'settings.audio': 'Audio',
   'settings.master': 'Master',

@@ -1,18 +1,10 @@
 import { PictureReader, type Note, type Place } from './pictureReader';
+import { videoType } from './videoType';
 
 /*
  * A ride as a video file. The browser writes it itself while the ride goes on: every picture of the game goes into it, always at the film's own size, and the sound
- * comes from the game's sound engine. Nothing leaves the player's machine.
+ * comes from the game's sound engine. Nothing leaves the player's machine. Fetched only once the player has the recording on (`App.fetchRecorder`).
  */
-
-/** What a browser may write, the one that plays nearly everywhere first. */
-export const VIDEO_TYPES = ['video/mp4;codecs=avc1.64002A,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
-
-/** The kind of file this browser writes; undefined where it can't record the game at all. */
-export function videoType(): string | undefined {
-  if (typeof MediaRecorder === 'undefined' || typeof HTMLCanvasElement.prototype.captureStream !== 'function') return undefined;
-  return VIDEO_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
-}
 
 export type Size = readonly [width: number, height: number];
 

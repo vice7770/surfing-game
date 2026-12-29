@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { filmBits, filmSize, fitted, startFilm, videoType, VIDEO_TYPES, type Game, type Tap } from './rideFilm';
+import { filmBits, filmSize, fitted, startFilm, type Game, type Tap } from './rideFilm';
+import { videoType, VIDEO_TYPES } from './videoType';
 
 afterEach(() => vi.unstubAllGlobals());
 

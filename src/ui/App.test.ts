@@ -1227,6 +1227,8 @@ describe('the menu and loading card', () => {
       begin: () => ({ picture() {}, wait: (on: boolean) => did.push(on ? 'waits' : 'goes on'), end: async () => { did.push('ends'); return { size: 1, type: 'video/mp4' }; } }),
       save: (_: Blob, name: string) => saved.push(name),
     });
+    // Fetched since the switch went on.
+    Object.assign(app, { recorder: {} });
     app['stack'].reset('ride');
     app['showLoading'](false);
     app['show']();
@@ -1264,6 +1266,30 @@ describe('the menu and loading card', () => {
     expect(did.at(-1)).toBe('ends');
     expect(saved).toEqual([expect.stringMatching(/^Breakline (Canyon|Wave Pool) .*\.mp4$/)]);
     expect(ui.find(p => p.className === 'video-note')?.textContent).toBe(t('video.saved'));
+  });
+
+  it('fetches the recorder only once the switch is on, waits for it at a press, and says so when it can’t be had', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { app, did, settle } = recording(), fetched = vi.fn(async () => {});
+    Object.assign(app, { recorder: undefined, fetchRecorder: fetched });
+    app['show']();
+    expect(fetched).not.toHaveBeenCalled();
+    app.settings.update('gameplay', { recordRides: true });
+    expect(fetched).toHaveBeenCalledOnce();
+    fetched.mockImplementation(async () => { Object.assign(app, { recorder: {} }); });
+    app.toggleVideo();
+    expect(app['video']!.running).toBe(false);
+    await settle();
+    expect(app['video']!.running).toBe(true);
+    app.toggleVideo();
+    await settle();
+    expect(did).toEqual(['ends']);
+    Object.assign(app, { recorder: undefined });
+    fetched.mockImplementation(async () => {});
+    Object.assign(app['video']!['parts'], { begin: () => { throw new Error('not fetched'); } });
+    app.toggleVideo();
+    await settle();
+    expect(app['videoNote']!.textContent).toBe(t('video.failed'));
   });
 
   it.each(['the ride is left', 'the switch goes off', 'the graphics are lost'] as const)('saves the video when %s', async (why) => {

@@ -4,7 +4,7 @@ import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver'
 import { stickOf } from '../game/Sticks';
 import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, splashFor, withPreset } from '../game/Graphics';
 import { Logbook } from '../game/Logbook';
-import { PerfLog } from '../game/PerfLog';
+import type { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
@@ -38,7 +38,6 @@ import { SchoolProgress } from '../game/school/schoolProgress';
 import { createSchoolScreen } from './SchoolScreen';
 import { createHowTo, createLessonCard, createPassCard } from './LessonCard';
 import { lessonCardModel, lessonHud, schoolListModel, type ActionLabel } from './schoolModel';
-import { createSoundCheck } from './SoundCheck';
 import type { WaveLabScreen } from './WaveLabScreen';
 import { LabStore, type WaveLabSettings } from '../game/waveLab/labSettings';
 import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
@@ -71,6 +70,7 @@ import { rowSwitches } from './rowSwitches';
 import { Magazine } from './magazine/Magazine';
 import { createWavePage } from './magazine/WavePage';
 import { createSurferPage, SURFER_ANGLE, SURFER_FILL } from './magazine/SurferPage';
+import { fetchExtras } from './magazine/extras';
 import { createSettingsPage } from './magazine/SettingsPage';
 import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } from './magazine/SchoolPage';
 import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
@@ -79,7 +79,7 @@ import { createOnlinePage } from './magazine/OnlinePage';
 import { gamePlayer, songLine } from './songLine';
 import { recordButton } from './recordButton';
 import { RideVideo, type Ending } from '../capture/RideVideo';
-import { filmSize, startFilm, videoType } from '../capture/rideFilm';
+import { videoType } from '../capture/videoType';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -306,7 +306,7 @@ export class App {
   /** The loading card, or the menu's gradient, covers the game. */
   private covered = false;
   /** `?perfLog=on` (dev tool): a ride's performance second by second; F9 saves it as a text file and copies it. */
-  private readonly perfLog = devParam('perfLog') === 'on' ? new PerfLog(() => this.perfNote()) : undefined;
+  private perfLog?: PerfLog;
   private perfBadge?: HTMLElement;
   private rotateHint?: HTMLElement;
   private rotateDismissed = false;
@@ -314,6 +314,9 @@ export class App {
   private readonly player?: ReturnType<typeof gamePlayer>;
   /** A ride as a video file (`capture/`): its button stands beside the player, both in one row. None in the old look, nor where the browser can't record. */
   private readonly video?: RideVideo;
+  /** The recorder itself: fetched once the player has the recording on, so that the first press finds it there. */
+  private recorder?: typeof import('../capture/rideFilm');
+  private recorderComes?: Promise<void>;
   private readonly recordKey?: ReturnType<typeof recordButton>;
   private rideRow?: HTMLElement;
   private videoNote?: HTMLElement;
@@ -414,7 +417,9 @@ export class App {
       this.frameRate.reset();
       this.syncVideo();
     });
-    if (this.perfLog) {
+    // The tools for us come by themselves, so that no player loads them (`menuBundle.test.ts`).
+    if (devParam('perfLog') === 'on') {
+      void import('../game/PerfLog').then(({ PerfLog }) => { this.perfLog = new PerfLog(() => this.perfNote()); });
       window.addEventListener('keydown', (event) => {
         if (this.ui.inert || event.code !== 'F9' || event.repeat) return;
         event.preventDefault();
@@ -451,6 +456,7 @@ export class App {
   /** The game has come: it is told what the menus know, and the menu's waves begin. */
   attach(game: GameHost): void {
     this.host = game;
+    if (this.magazine) void fetchExtras();
     game.canvas.addEventListener('webglcontextlost', () => {
       game.stop();
       this.benchmark = undefined;
@@ -590,7 +596,8 @@ export class App {
   private rideVideo(): RideVideo {
     return new RideVideo({
       begin: (broke) => {
-        const { game } = this, film = startFilm(game, filmSize(game.pictureSize), this.sound.audioEngine?.tap(), broke);
+        if (!this.recorder) throw new Error('The recorder could not be fetched.');
+        const { game, recorder: { filmSize, startFilm } } = this, film = startFilm(game, filmSize(game.pictureSize), this.sound.audioEngine?.tap(), broke);
         game.onPicture = () => this.video!.picture();
         return film;
       },
@@ -612,7 +619,15 @@ export class App {
 
   /** V, or the button beside the player: the ride is recorded from here on, or the video is saved. Nothing while the setting is off. */
   toggleVideo(): void {
-    if (this.settings.value.gameplay.recordRides && (this.video?.running || this.filmed)) this.video?.toggle();
+    const { video } = this;
+    if (!video || !this.settings.value.gameplay.recordRides) return;
+    if (video.running || (this.recorder && this.filmed)) video.toggle();
+    // It is still on its way, or did not come before.
+    else if (this.filmed) void this.fetchRecorder().then(() => { if (this.filmed) video.toggle(); });
+  }
+
+  private fetchRecorder(): Promise<void> {
+    return this.recorderComes ??= import('../capture/rideFilm').then((recorder) => { this.recorder = recorder; }, () => { this.recorderComes = undefined; });
   }
 
   /** A ride, a lesson or the walk on the beach is on: what a video can be made of. */
@@ -623,7 +638,9 @@ export class App {
   /** The video goes on with the ride: it waits while the ride stands still or can't be seen, and is saved when the ride is left or the setting goes off. */
   private syncVideo(): void {
     if (!this.video) return;
-    if (!this.filmed || !this.settings.value.gameplay.recordRides) this.video.stop();
+    const { recordRides } = this.settings.value.gameplay;
+    if (recordRides) void this.fetchRecorder();
+    if (!this.filmed || !recordRides) this.video.stop();
     this.video.wait(this.covered || document.hidden || (!this.online && (this.stack.stack.includes('pause') || (this.stack.current === 'lesson' && this.lessonOverlay !== undefined))));
     this.recordKey?.update();
   }
@@ -1776,7 +1793,11 @@ export class App {
       menu: () => this.pause(),
       stick: (x, y) => this.game.lab.input.setStick(x, y),
       rise: (value) => this.game.lab.input.setRise(value),
-      ...(DEV_TOOLS ? { soundCheck: () => createSoundCheck(() => this.sound.audioEngine) } : {}),
+      ...(DEV_TOOLS ? { soundCheck: () => {
+        const place = el('div', { attrs: { style: 'display: contents' } });
+        void import('./SoundCheck').then(({ createSoundCheck }) => place.append(createSoundCheck(() => this.sound.audioEngine)));
+        return place;
+      } } : {}),
     });
     this.labScreen.update(this.labView());
     return this.labScreen.root;

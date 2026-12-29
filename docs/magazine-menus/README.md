@@ -48,6 +48,7 @@ Still in the old look, whole: the sound check of the Wave Lab (a tool for us). T
 ## The checks
 
 ```sh
+npx vitest run src/ui src/capture src/menuBundle.test.ts src/game/Bindings.test.ts src/game/Settings.test.ts
 npx vite build --outDir <folder>
 node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/menu-habits-check.mjs <folder>
@@ -56,6 +57,8 @@ node scripts/browser/music-check.mjs <folder>
 node scripts/browser/record-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
+
+`menuBundle.test.ts` belongs to every change of the menus: it weighs the page's first script, which has to be there soon on a slow line (90,000 bytes packed, 87,902 on 29 December 2026). What the first page doesn't need comes later by `import()`, as the drawing of the keys and the credits do (`extras.ts`).
 
 `magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; the note about the big-wave light, which comes and goes without moving anything; exactly one yellow mark at every step; every part by the arrows alone; on Settings, Controls every key and button of the list in the drawing or named beside it, for three kinds of pad, as they come and with changed keys, nothing touching and nothing under 14 px (`keys`); from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
@@ -89,7 +92,7 @@ The switch is off at first, and then nothing of it is there: no button, no key, 
 - **When it ends.** With the second press, on leaving the ride, when the switch goes off, when the graphics card is lost, and after ten minutes (`LONGEST`). In a pause it waits; in a room with others the ride goes on, and so does the video. Closing the page while it records asks first.
 - **Where it goes.** Into the browser's downloads, as `Breakline Canyon 2026-12-29 15.48.mp4`. Nothing is sent anywhere. Chrome may ask once whether the page may download several files, when a second video is saved without a press (by leaving the ride, say).
 
-`src/capture/`: `RideVideo.ts` is the course of it (time, pause, songs, end), `rideFilm.ts` the file, `pictureReader.ts` the way out of the graphics card, `src/ui/recordButton.ts` the button. `App.syncVideo` tells it what the ride does.
+`src/capture/`: `RideVideo.ts` is the course of it (time, pause, songs, end), `rideFilm.ts` the file and `pictureReader.ts` the way out of the graphics card: these two are fetched only once the switch is on. `src/ui/recordButton.ts` is the button. `App.syncVideo` tells it what the ride does.
 
 **Why the picture is read in such a roundabout way.** The sea is worked out on the same graphics card. The plain way, drawing the game's canvas onto another one, made a third of its steps late on an M1, and the sea guard then took the game's picture down from 1440 to 884 dots within a minute. A smaller video did not help. So `PictureReader` copies the picture inside the game's own WebGL context, turns it into film colours there, and reads the bytes 8 ms later. Browsers without `MediaStreamTrackGenerator` (Safari, Firefox) get the plain way, and with it perhaps a smaller picture of the game while they record.
 
