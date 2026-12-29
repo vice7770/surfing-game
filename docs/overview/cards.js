@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T02:10:44+00:00',
+  updated: '2026-12-29T10:37:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,13 +33,6 @@ window.LINEUP = {
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
       now: 'You said “Yes, build it” on 28 December, about 23:54 UTC. The work order is written. Nothing is changed in the ride yet: the pages of the Canyon and of the Peeling tube say in small print that the light stays the same.',
       next: 'One agent (Opus 5.6, xhigh) starts after 14:00 UTC on 29 December, beside the riding work. First you get pictures of the Canyon at dawn and at sunset. It goes into your game only after your yes to those.' },
-    { id: 'surf-films', area: 'Style', state: 'now', agents: 1, title: 'Videos of surfing on the main screen',
-      what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
-      now: 'Ordered on 29 December, about 00:36 UTC. One cheaper agent rides many surfers on a real sea, keeps the best rides and films them, first the Canyon at midday.',
-      next: 'I look at the first film before the other five are made: the Canyon and the Wave Pool, each at dawn, midday and sunset. They take the place of the wave films on the main screen, in your game and in the main version.',
-      crew: [
-        { does: 'Finds good rides and films them for the main screen', model: 'Sonnet 5.6', effort: 'medium' },
-      ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 22:07 UTC on 28 December the six films behind them too: the Canyon and the Wave Pool, each at dawn, midday and sunset, recorded on this Mac in the game’s own light, at half speed. Leave a page alone for 20 seconds and the film has the whole window.',
@@ -63,6 +56,14 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'school-lessons', area: 'Movement', state: 'now', agents: 0, title: 'Two Surf School lessons that could never be passed',
+      what: 'In “Bottom turn” and “Top turn” the game did not count the ride, so it never saw a turn and the lesson never ended. Your other computer found it and made the repair.',
+      now: 'You said “Yes, put it in” on 29 December. Checked by the coordinator: in the real menus both lessons are passed now, each at the first try with the right timing. The full tests are running; then it goes into your game and the main version.',
+      next: 'The surfer still falls after two to four seconds in the seven lessons that begin standing on the wave. Your other computer looks for a better start.' },
+    { id: 'surf-films', area: 'Style', state: 'done', agents: 0, title: 'Videos of surfing on the main screen',
+      what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
+      now: 'In your game and in the main version since 29 December, 02:18 UTC. Six films, each beginning in the middle of a turn: the Canyon in big waves and the tube of the Wave Pool, at dawn, midday and sunset. All are real rides of the game, at half speed. All 6,699 tests pass.',
+      next: 'Nothing is left to do now. When dawn and sunset get their own light in the ride, the four films of those hours are made again.' },
     { id: 'main-game', area: 'Waves', state: 'done', agents: 0, title: 'The main version has the new water',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
       now: 'The main version is the same as your game again (22:07 UTC on 28 December). New in both: the six films behind the menus, and a camera that stands at your surfer at once when you press R after a fall. The project’s notes and working rules are in the main version now too, at your word “merge all to main”. Left out, because it is not finished or waits for your choice: the M1’s two larger savings for Big waves (I compare them on 29 December), the start nearer to the reef, the cheaper foam, the wet look, the turn at the top. The main version gets every new version of your game by itself (“Yes, always”).',

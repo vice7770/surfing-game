@@ -8,6 +8,15 @@ Asked on 28 December with a picture: "Shall dawn and sunset get their own light 
 
 Why: the menus show films of dawn and sunset since that evening. The ride after them is always in midday light.
 
+**The owner on 29 December, about 10:42 UTC (which picture or ride they had in view is not said):** “the morning and afternoon light on the water doesnt look that good or realistic? is it because of the graphics setting or something else”. So the water at dawn and at sunset has to look real; that is what this work is judged by.
+
+## What makes it look wrong (measured 29 December)
+
+- **Not the graphics setting.** The films were drawn on Ultra. In the game, Canyon, Big, sunset, big-wave light off: the water is 0.24, 0.22, 0.19 and 0.24 of the sky’s light on Low, Medium, High and Ultra; midday with the big-wave light 0.09.
+- **The older light.** In the films (pictures of the wave’s face from low down) the water has 0.63 of the sky’s light at dawn and 0.72 at sunset, at midday with the big-wave light 0.17. A fit of the water’s colour by the sky’s and the water’s own gives about two thirds of that light to mirrored sky at dawn and sunset (58 to 76 %), and none at midday at the Canyon. The older water mirrors the sky all over a face, also where the wave itself stands in the way; `moodHidden` in `waterMood.ts` is the cure for that. A fit, not a proof: check it by drawing one frame of a film both ways.
+- **The body’s gain** (`waterLight=half`: 2, exposure 1.3; the big-wave light 1) is the smaller part: at sunset 4 gives 0.38, 2 gives 0.19, 1 gives 0.16.
+- **At dawn the photo’s sun gives almost no light** (`skies.json`: sun 2.1 degrees up, irradiance 0.31, 0.03, 0 against 3.40 of the sky). Everything comes evenly from the sky, so a face has no lit and no shaded side. The sunset’s sun (6.1 degrees) is strong and orange: 6.9, 2.4, 0.15 against 2.34.
+
 ## Start
 
 - From `main` f5246fd1e (the owner's game) or its successor. Own worktree, branch `claude/mood-hours`, pushed every hour.
@@ -35,7 +44,7 @@ The game has its own photos of dawn and sunset (`src/scene/PhotoSky.ts`); it use
 2. The foam, the thrown pieces and the spray, the surfer, the land and the haze in the same light, near and far.
 3. Midday the same to the last pixel, with the switch on too.
 
-**The measure for the colours** is what the owner has just seen: `public/films/{canyon,pool}-{dawn,sunset}`. Those were drawn without the big-wave light, so take the hour's colours from them, and the water's depth and contrast from today's midday.
+**The measure.** For the sky’s colours: the game’s own photos of dawn and sunset. For the water’s depth and contrast: today’s midday. For how a wave looks with a low sun: at least three real photos or clips, looked at in the browser before the first picture is judged; nothing is downloaded and none goes into the repository. The films of dawn and sunset in `public/films/` are no measure for the water: they were drawn with the older light. They are filmed again afterwards.
 
 A sun 2 to 6 degrees up may be too low for this water: the face goes black or the glints become one sheet. If so, raise it and say by how much. Show that choice, don't hide it.
 
