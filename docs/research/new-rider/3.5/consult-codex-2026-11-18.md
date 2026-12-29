@@ -18874,3 +18874,14 @@ So the rule brings Crouch half of it (pull, not degrees) and Normal nothing yet.
 **7. Read with thanks:** your measurement on tilted water (`claude/turn-tilt-look` 44a929f1a). The lean stays measured from plumb.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 21:30 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 22:08 UTC: the owner’s guide read, the back foot’s place answered on level water, the foam repair in the game, why a tall surfer swings at speed
+
+- **The owner’s guide** (a three-page document on the order of the steps and the feet; no author, no measurement) agrees with their video (clip 57) on the order: low, lean, push the legs long as the board climbs, turn head and chest back, take the drop with soft knees. New in it: the back foot moves (middle of the pad, over the back fin, against the raised tail).
+- **The clips on the feet** (one reader, 15 moments of clips 10, 52, 57; ±5 cm): the back foot 21 to 30 cm from the tail, no clear step between the turns. The game: 30 cm, never moves.
+- **Level water** (`claude/back-foot-place` 39a21318b): the foot at 22 cm turns the board hardly further and costs speed (5 to 9 % more drag). Only the place of the PUSH counts; the right stick full back does what the foot at 22 cm does. A quick pivot comes from the weight (12 -> 26 degrees in 0.3 s at 6 m/s with 15 % in front), not from the foot. The game’s fins give about 10 of 650 N in a held turn: worth a study of its own some day, because on real boards they are said to do more.
+- **The tall surfer at speed** (`claude/turn-force`, above 38 km/h on three Big seas, full stick): with the aim as deep as the stick asks 12 of 42 fall within 2 s, all but one with the full stick. I traced it tenth by tenth: the plan leans on to 43 degrees while the water throws the body up from 39 to 30, the ankle answers the gap with its stop on one side, then on the other, and the rail swings 18 -> 43 -> 18. The builder then compared 37,900 ticks with what the balance’s picture said for the next tick: above 10.5 m/s the push of the water grows with about v^0.6, neither flat nor with v². Being ridden now: the plan waits for the body.
+- **A number for the reviewer to question:** the feet reach 0.13 m, so the body’s line may differ from the deck’s by about 8 degrees for a tall surfer, 10 in Crouch and 11 to 12 in Compress. I expect this to be the reason why only the tall one swings.
+- **In the owner’s game and main since 22:04 UTC (16c225f88):** the white behind a broken wave lies still (`foamWake=lies`).
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 22:08 UTC
