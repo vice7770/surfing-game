@@ -58,7 +58,7 @@ Averaged over the time, the white differs from today's by 2.6 % on Big and 3.0 %
 | 12 (five pictures a second) | 32.42 / 0.38; 9,012 / 9,109 | 38.94 / 0.29; 5,927 / 5,862 |
 | 24 (2.5 pictures a second) | 82.13 / 15.50; 9,007 / 8,981 | 75.06 / 8.94; 5,884 / 5,741 |
 
-At 24 steps a wave comes and goes between two pictures, so some of that blinking is the wave itself. No holes open: the whole white stays within 1.4 % of today's.
+At 24 steps a wave comes and goes between two pictures, so some of that blinking is the wave itself. No holes open: the whole white stays within 1.6 % of today's.
 
 ## The running game
 
