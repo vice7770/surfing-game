@@ -105,7 +105,7 @@ export const HOUR_SKIES: Record<Exclude<TimeOfDay, 'midday'>, HourSky> = {
     haze: [0.44, 0.37, 0.35], hazeShare: 0.55, hazeHeight: 2.5, glow: [1, 0.8, 0.6], veil: [0.7, 7], disc: [1, 0.95, 0.84], core: 1.5, below: [0.012, 0.03, 0.045],
   },
   sunset: {
-    sun: [7.4, 4, 1.8], hdrGain: 2.45, light: [1.14, 1.09, 0.76],
+    sun: [7.1, 4.15, 1.3], hdrGain: 2.45, light: [1.14, 1.09, 0.76],
     haze: [0.62, 0.45, 0.3], hazeShare: 0.45, hazeHeight: 2, glow: [1, 0.74, 0.42], veil: [0.8, 8], disc: [1, 0.93, 0.74], core: 1.6, below: [0.012, 0.03, 0.04],
   },
 };

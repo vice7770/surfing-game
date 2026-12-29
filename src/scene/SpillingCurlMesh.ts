@@ -23,6 +23,8 @@ import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } 
 import { withCausticSun } from './CausticMap';
 import { CURL_SKY_GLOW, withGains } from './water/waterGlow';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
+import { onWaterMoodChange, waterMood } from './water/waterMood';
+import { hourTintKey, hourTintPars, hourTintUniforms, withHourTints } from './water/hourTints';
 
 /**
  * Where a curl slice's cross-section is sampled along its lip, s from the sharpened crest (0) to its tip as far as it has
@@ -672,10 +674,14 @@ export class SpillingCurlMesh {
           ? waterBodyFragment(false, true, RICH_FAR_FOAM, sheet)
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
           : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + (detailed ? '' : CURL_STREAKS))
-        .replace('#include <opaque_fragment>', (detailed ? canyonLipLight : '') + CURL_SHADE)
+        .replace('#include <opaque_fragment>', (detailed ? withHourTints(canyonLipLight, 'lip') : '') + CURL_SHADE)
         .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION : '#include <lights_fragment_maps>')
         // The sun's glitter about the curl's own normal, from the screen-space term alone (web-ocean plan, item 5).
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(true) : '#include <lights_physical_pars_fragment>');
+      if (detailed && waterMood.hours) {
+        Object.assign(shader.uniforms, hourTintUniforms);
+        shader.fragmentShader = hourTintPars + shader.fragmentShader;
+      }
       // `?waterGlow=on` (round G1): the look's gains for the sky's glow through the curl.
       Object.assign(shader.uniforms, lookTuneUniforms);
       if (rich && lookSwitchState.waterGlow) shader.fragmentShader = withGains(shader.fragmentShader);
@@ -695,7 +701,7 @@ export class SpillingCurlMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${this.canyonLip ? '-canyon-lip' : ''}${pocketProgramKey()}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${this.canyonLip ? `-canyon-lip${hourTintKey()}` : ''}${pocketProgramKey()}${steepProgramKey()}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
@@ -703,6 +709,13 @@ export class SpillingCurlMesh {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onLookSwitchChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    // `?moodHours=on`: the lip's fixed colours under the hour's sky.
+    let hours = waterMood.hours;
+    onWaterMoodChange(() => {
+      if (hours === waterMood.hours) return;
+      hours = waterMood.hours;
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onRippleKeepChange(() => {

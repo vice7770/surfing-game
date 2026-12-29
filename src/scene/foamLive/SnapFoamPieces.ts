@@ -6,6 +6,7 @@ import { waterHeightPars } from '../WaterSurface';
 import { BONES } from '../rig/humanoidBones';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
+import { hourFoamSky, hourFoamSun } from '../water/hourTints';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { steepLook, steepProgramKey } from '../water/steepGlsl';
 import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
@@ -425,7 +426,7 @@ export class SnapFoamPieces {
     });
     material.onBeforeCompile = (shader, renderer) => {
       const early = earlyDepth(renderer?.getContext());
-      Object.assign(shader.uniforms, water, board.uniforms, this.inputs, { foamBody: { value: board.body }, snapRoom: { value: this.room.texture }, fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      Object.assign(shader.uniforms, water, hourFoamSun(water), board.uniforms, this.inputs, { foamBody: { value: board.body }, snapRoom: { value: this.room.texture }, fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', () => `#include <common>\n${pars(info)}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
@@ -487,7 +488,7 @@ export class SnapFoamPieces {
     const { sky, mesh: { material } } = this;
     if (!sky) return;
     material.envMap = sky.envMap;
-    material.envMapIntensity = sky.envMapIntensity;
+    material.envMapIntensity = hourFoamSky(sky.envMapIntensity);
     material.envMapRotation.copy(sky.envMapRotation);
   }
 

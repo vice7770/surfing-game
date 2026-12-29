@@ -4,6 +4,7 @@ import { hasCanyonChurn } from './water/canyonFoam';
 import { churnTexture } from './water/churnTexture';
 import { hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
+import { hourDropSun, hourWhite } from './water/hourTints';
 import { richSprayShaders } from './water/richSpray';
 import type { WaterLook } from './water/waterLook';
 
@@ -163,7 +164,8 @@ export class SprayPoints {
   setSun(direction: Vector3, radiance: Color): void {
     const { uniforms } = this.mesh.material;
     (uniforms.spraySunDirection.value as Vector3).copy(direction).normalize();
-    (uniforms.spraySunRadiance.value as Color).copy(radiance);
+    hourDropSun((uniforms.spraySunRadiance.value as Color).copy(radiance));
+    uniforms.sprayColor.value = hourWhite([0.94, 0.97, 1]);
   }
 
   get look(): WaterLook {
