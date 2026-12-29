@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-28T23:55:39+00:00',
+  updated: '2026-12-29T00:38:31+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,6 +33,13 @@ window.LINEUP = {
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
       now: 'You said “Yes, build it” on 28 December, about 23:54 UTC. The work order is written. Nothing is changed in the game yet: the Canyon’s page says in small print that the light stays the same, the Wave Pool’s page doesn’t.',
       next: 'One agent (Opus 5.6, xhigh) starts after 14:00 UTC on 29 December, beside the riding work. First you get pictures of the Canyon at dawn and at sunset. It goes into your game only after your yes to those.' },
+    { id: 'surf-films', area: 'Style', state: 'now', agents: 1, title: 'Videos of surfing on the main screen',
+      what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
+      now: 'Ordered on 29 December, about 00:36 UTC. One cheaper agent rides many surfers on a real sea, keeps the best rides and films them, first the Canyon at midday.',
+      next: 'I look at the first film before the other five are made: the Canyon and the Wave Pool, each at dawn, midday and sunset. They take the place of the wave films on the main screen, in your game and in the main version.',
+      crew: [
+        { does: 'Finds good rides and films them for the main screen', model: 'Sonnet 5.6', effort: 'medium' },
+      ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 22:07 UTC on 28 December the six films behind them too: the Canyon and the Wave Pool, each at dawn, midday and sunset, recorded on this Mac in the game’s own light, at half speed. Leave a page alone for 20 seconds and the film has the whole window.',
