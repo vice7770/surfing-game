@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:44:52+00:00',
+  updated: '2026-12-29T17:53:24+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,21 +21,23 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The search for a snap that lands has stopped at your word of 28 December: you land it yourself. What it found stays as the measure for the game: the nose 59 degrees up, and 0.35 seconds later 45 degrees down (0.40 in your clips).',
-      next: 'First the speed and the turning of your clips go into the game (the card “Speed and turning like in your clips”). Then you try the snap. The wall it needs, about 55 degrees, stands only at the corner of the reef, 10 seconds after standing up. Counted on 28 December on three big seas: from a start 30 metres nearer to the reef it comes after 5 seconds, surfers get up on as many waves (12 of 41, today 13 of 40) and fall less often in the first two seconds. But only half as many rides last 14 seconds, because the wave ends sooner. The nearer start is built as a choice since 13:09 UTC. A surfer who only waits there is not thrown in two minutes, on Big and on Medium waves. On Medium waves the wall comes after 4 seconds instead of 9, and almost no ride lasts 14 seconds. Both starts are in the version to try since 28 December.' },
+      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. The measure comes from 30 top turns in your videos: from the highest nose to 45 degrees down in 0.38 to 0.50 seconds for a top turn, 0.21 to 0.30 for a snap. Known so far: the way up the wave is as quick as in your videos when the hand is quick. The turn over the top is not possible in the game today, the balance ends the ride first.',
+      next: 'First answer: why the Snap button did not work for you. Then top turns played with the timing of your videos, and what stops each one. Then the improvement, with films of our surfer. Falls after the turn are shown, not hidden.',
+      crew: [
+        { does: 'Plays and measures top turns, then the snap', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
       next: 'One thing is repaired first: after a hard low turn, the turn back at the top came out weaker than in your game today. You asked if that would weaken the snap and every move out of a bottom turn too: yes, it would. So all three are ridden against today’s game: the turn back, the Snap button at the top, and the next bottom turn. You get the rule only when none of them is weaker. Then the film, today beside the rule, with one honest fall. On the keyboard, a key held longer will turn harder.',
       crew: [
-        { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
+        { does: 'Builds your rule for turns, now the turn back at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
