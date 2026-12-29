@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T14:09:53+00:00',
+  updated: '2026-12-29T14:25:17+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,20 +31,19 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: 'Counted on 29 December in stored test rides: on Big waves the surfer reaches 44 km/h in the middle and 49 at most, on Medium 35 and 38. Surfers in a competition study reached 33 on average and 45 at most. The cause is not known yet.',
+      now: 'First sum for Big waves: of 42 km/h at the top, 24 are the wave’s own pace and 15 the drop down its face. The steep wall adds nothing there. Real surfers can hold about 38 on a wave of 3 m, so ours is a little high.',
       next: 'Started 29 December, 14:09 UTC. First comes a small table of where the speed comes from. Nothing changes before you have seen the numbers and a film.',
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 4, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The game allows 35 degrees standing, 40 in Crouch and 45 in Compress, 50 with quick moves. Your three photos of 29 December show that a deep lean needs no low stance: one surfer leans about 52 degrees with straight legs. In stored test turns our surfer leans no deeper when faster: 35 degrees at 44 km/h, 38 at 31 km/h.',
+      now: 'First results, on level water: straightening the legs in the turn raises its force a lot for about half a second, as you said. Today the game then takes the lean away. At 25 km/h the body can hold about 47 degrees, today it stops at 38. In the videos the upper body lies 42 to 66 degrees over, the hips stay nearly over the feet.',
       next: 'Started 29 December, 14:08 UTC, first of all. First comes a table: the same turn standing, in Crouch and in Compress at three speeds. Then the rule is built as a switch that is off at first. You get a film before it goes into your game.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Measures the lean in the videos, reader one', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Measures the lean in the videos, reader two', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Lays the upper body into the turn as in the videos, drawn body only', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
