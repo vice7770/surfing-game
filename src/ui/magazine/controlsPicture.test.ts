@@ -19,7 +19,7 @@ it('draws a keyboard with every key once and all rows as wide', () => {
 it('has every move at every key that does it, lying down or standing, in the drawing or beside it', () => {
   const odd = changed(['keyboard', 'snap', 0, 'F7'], ['keyboard', 'paddle', 0, 'Numpad0'], ['keyboard', 'hand', 0, 'KeyP'], ['keyboard', 'camera', 0, 'MediaPlayPause']);
   for (const bindings of [DEFAULT_BINDINGS, odd]) for (const device of ['keyboard', 'gamepad'] as const) {
-    const at = MOMENTS.map((moment) => inputsAt(bindings, device, moment, { frontPump: true }));
+    const at = MOMENTS.map((moment) => inputsAt(bindings, device, moment, { frontPump: true, record: true }));
     for (const action of ACTIONS) if (action !== 'backFoot') for (const input of bindings[device][action]) expect(at.some((does) => does.get(input)?.includes(action)), `${action} on ${input}`).toBe(true);
   }
   expect(beside(inputsAt(odd, 'keyboard', 'standing', {})).map(([code]) => code).sort()).toEqual(['F7', 'MediaPlayPause']);
@@ -32,6 +32,11 @@ it('says what a key does at this moment, not at the other', () => {
   expect([lying.get('ArrowDown'), standing.get('ArrowDown')]).toEqual([['duckDive'], ['trimBack']]);
   expect([lying.get('KeyQ'), standing.get('KeyQ')]).toEqual([undefined, ['snap']]);
   expect(standing.get('KeyF')).toBeUndefined();
+});
+
+it('has the recording at its key only while the player has it on', () => {
+  expect(MOMENTS.map((moment) => inputsAt(DEFAULT_BINDINGS, 'keyboard', moment, ON).get('KeyV'))).toEqual([undefined, undefined]);
+  expect(MOMENTS.map((moment) => inputsAt(DEFAULT_BINDINGS, 'keyboard', moment, { ...ON, record: true }).get('KeyV'))).toEqual([['record'], ['record']]);
 });
 
 it('gives the back foot its keys and buttons while standing, as the game does', () => {

@@ -4,7 +4,7 @@
  * standard mapping. Escape and Start always pause and cannot be rebound.
  */
 export const ACTIONS = [
-  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'backFoot', 'retry', 'camera', 'mute',
+  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'backFoot', 'retry', 'camera', 'mute', 'record',
   'callLeft', 'callRight', 'callParty', 'callNice', 'pause',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -20,7 +20,7 @@ export type ActionContext = 'prone' | 'standing' | 'always';
 export const ACTION_CONTEXT: Record<Action, ActionContext> = {
   paddle: 'prone', popUp: 'always', steerLeft: 'always', steerRight: 'always',
   trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone', frontPump: 'standing', backFoot: 'standing',
-  retry: 'always', camera: 'always', mute: 'always', pause: 'always',
+  retry: 'always', camera: 'always', mute: 'always', record: 'always', pause: 'always',
   callLeft: 'always', callRight: 'always', callParty: 'always', callNice: 'always',
 };
 
@@ -81,6 +81,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     retry: ['KeyR'],
     camera: ['KeyC'],
     mute: ['KeyM'],
+    // A video of the ride (the owner, 2026-12-29): V was free. Nothing while the setting is off.
+    record: ['KeyV'],
     // Online (N1): the surf calls.
     callLeft: ['Digit1'],
     callRight: ['Digit2'],
@@ -111,6 +113,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     retry: [3],
     camera: [11],
     mute: [8],
+    // Every button has its move already; the player can give one away on the Controls screen.
+    record: [],
     // Online, the left and right calls are on 1 and 2 only (duck-dive-l3: L3 is the duck-dive's); rebindable to any button.
     callLeft: [],
     callRight: [],

@@ -156,6 +156,14 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'scoreRides', true)).toEqual({ tab: 'gameplay', patch: { scoreRides: true } });
   });
 
+  it('offers recording rides where the browser can, off by default, and lists its key only while it is on', () => {
+    const rows = (tab: 'gameplay' | 'controls', record?: boolean) => settingsModel(tab, defaultSettings(), { ...context, record }), listed = (record?: boolean) => rows('controls', record).some((r) => r.kind === 'binding' && r.action === 'record');
+    expect(rows('gameplay').find((r) => r.id === 'recordRides')).toBeUndefined();
+    expect(rows('gameplay', false).at(-1)).toMatchObject({ id: 'recordRides', kind: 'toggle', value: false, help: expect.stringContaining('nothing is sent anywhere') });
+    expect(applyRow(defaultSettings(), 'recordRides', true)).toEqual({ tab: 'gameplay', patch: { recordRides: true } });
+    expect([listed(), listed(false), listed(true)]).toEqual([false, false, true]);
+  });
+
   // N1: names over the other surfers online, on by default.
   it('offers name tags, on by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'nameTags');

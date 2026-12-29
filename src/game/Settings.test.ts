@@ -292,6 +292,13 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(storage).value.gameplay.showTelemetry).toBe(true);
   });
 
+  it('records no ride unless the player says so, and gives the key V only where nothing of theirs lies on it', () => {
+    const saved = (value: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify(value) })).value;
+    expect([defaultSettings().gameplay.recordRides, saved({ gameplay: { recordRides: 'yes' } }).gameplay.recordRides, saved({ gameplay: { recordRides: true } }).gameplay.recordRides]).toEqual([false, false, true]);
+    const key = (keyboard: object) => { const { bindings } = saved({ controls: { bindings: { keyboard } } }).controls; return [bindings.keyboard.record, bindings.gamepad.record]; };
+    expect([key({ camera: ['KeyC'] }), key({ snap: ['KeyV'] }), key({ record: ['KeyG'] })]).toEqual([[['KeyV'], []], [[], []], [['KeyG'], []]]);
+  });
+
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {
     expect(new SettingsStore(memory()).value).toEqual(defaultSettings());
     expect(new SettingsStore(memory({ [SETTINGS_KEY]: '{oops' })).value).toEqual(defaultSettings());

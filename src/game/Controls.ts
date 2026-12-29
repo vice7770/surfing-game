@@ -21,6 +21,8 @@ export interface ControlHandlers {
   pause(): void;
   /** Sound on and off (S1). */
   mute?(): void;
+  /** Starts or stops a video of the ride. */
+  record?(): void;
   /** A surf call online (N1). */
   call?(call: CallId): void;
 }
@@ -459,6 +461,7 @@ export class Controls {
     else if (action === 'camera') this.handlers.camera();
     else if (action === 'pause') this.handlers.pause();
     else if (action === 'mute') this.handlers.mute?.();
+    else if (action === 'record') this.handlers.record?.();
     else if (CALL_OF[action]) this.handlers.call?.(CALL_OF[action]);
   }
 

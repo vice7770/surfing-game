@@ -26,6 +26,7 @@ const controls: Controls = new Controls(() => settings.value.controls.bindings, 
   camera: () => app.cycleView(),
   pause: () => app.pause(),
   mute: () => app.toggleMute(),
+  record: () => app.toggleVideo(),
   call: (call) => app.call(call),
 }, { stick: () => settings.value.controls, backFoot: () => app.backFootLive, ...stanceHandoverSwitch() });
 const app: App = new App(controls, settings, { start: pageStart(), steam });

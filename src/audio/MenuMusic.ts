@@ -47,7 +47,7 @@ export class MenuMusic {
   private blocked = false;
   private attempt?: Promise<void>;
   private readonly listeners = new Set<() => void>();
-  private heard?: Pick<Song, 'title' | 'maker'>;
+  private heard?: Pick<Song, 'title' | 'maker' | 'licence'>;
 
   constructor(
     private readonly read: () => unknown,
@@ -66,7 +66,7 @@ export class MenuMusic {
 
   private tell(song?: Song): void {
     if (!song && !this.heard) return;
-    this.heard = song && { title: song.title, maker: song.maker };
+    this.heard = song && { title: song.title, maker: song.maker, licence: song.licence };
     for (const listener of this.listeners) listener();
   }
 

@@ -1218,6 +1218,68 @@ describe('the menu and loading card', () => {
     }
   });
 
+  /** The magazine in a browser that records, with a film that only says what it is told. */
+  function recording(can = true) {
+    if (can) vi.stubGlobal('MediaRecorder', { isTypeSupported: () => true });
+    vi.stubGlobal('HTMLCanvasElement', class { captureStream() {} });
+    const { app, ui, canvas } = page(true), did: string[] = [], saved: string[] = [];
+    if (can) Object.assign(app['video']!['parts'], {
+      begin: () => ({ picture() {}, wait: (on: boolean) => did.push(on ? 'waits' : 'goes on'), end: async () => { did.push('ends'); return { size: 1, type: 'video/mp4' }; } }),
+      save: (_: Blob, name: string) => saved.push(name),
+    });
+    app['stack'].reset('ride');
+    app['showLoading'](false);
+    app['show']();
+    return { app, ui, canvas, did, saved, key: () => ui.find(p => p.className === 'ride-record'), settle: () => new Promise(done => setTimeout(done)) };
+  }
+
+  it('has nothing of the recording while it is switched off, in the old look, or where the browser can’t', () => {
+    const { app, key } = recording();
+    expect(key()!.hidden).toBe(true);
+    app.toggleVideo();
+    expect(app['video']!.running).toBe(false);
+    vi.unstubAllGlobals();
+    const none = recording(false);
+    none.app.settings.update('gameplay', { recordRides: true });
+    none.app.toggleVideo();
+    expect([none.app['video'], none.key()]).toEqual([undefined, undefined]);
+    vi.stubGlobal('MediaRecorder', { isTypeSupported: () => true });
+    expect(page().app['video']).toBeUndefined();
+  });
+
+  it('records with one press and saves with the next, waits with the pause, and leaves the keys to the ride', async () => {
+    const { app, ui, canvas, did, saved, key, settle } = recording();
+    app.settings.update('gameplay', { recordRides: true });
+    expect([key()!.hidden, key()!.getAttribute('tabindex'), key()!.dataset.running]).toEqual([false, '-1', 'false']);
+    key()!.click();
+    expect([app['video']!.running, key()!.dataset.running, key()!.getAttribute('aria-label')]).toEqual([true, 'true', t('video.stop')]);
+    expect(canvas.focus).toHaveBeenCalled();
+    app.go('pause');
+    expect(did).toEqual(['waits']);
+    app.back();
+    // The paper slides away first.
+    await vi.waitFor(() => expect(did).toEqual(['waits', 'goes on']));
+    app.toggleVideo();
+    await settle();
+    expect(did.at(-1)).toBe('ends');
+    expect(saved).toEqual([expect.stringMatching(/^Breakline (Canyon|Wave Pool) .*\.mp4$/)]);
+    expect(ui.find(p => p.className === 'video-note')?.textContent).toBe(t('video.saved'));
+  });
+
+  it.each(['the ride is left', 'the switch goes off', 'the graphics are lost'] as const)('saves the video when %s', async (why) => {
+    const { app, canvas, did, saved, settle } = recording();
+    app.settings.update('gameplay', { recordRides: true });
+    app.toggleVideo();
+    if (why === 'the ride is left') app['quitToMenu']();
+    else if (why === 'the switch goes off') app.settings.update('gameplay', { recordRides: false });
+    else canvas.dispatchEvent(new Event('webglcontextlost'));
+    await settle();
+    expect([did.at(-1), saved.length, app['video']!.running]).toEqual(['ends', 1, false]);
+    // In the menu there is nothing to record.
+    if (why === 'the ride is left') app.toggleVideo();
+    expect(app['video']!.running).toBe(false);
+  });
+
   it.each(['ride', 'lesson', 'beach', 'wavelab'] as const)('keeps music in %s, its pause and settings until switched off', base => {
     const { app, ui } = page(true);
     const menu = vi.spyOn(app['sound'].music, 'menu');

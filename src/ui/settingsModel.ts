@@ -44,6 +44,8 @@ export interface SettingsContext {
   newFoam?: boolean;
   /** `?boardSplash=engine`: the row that says how much the board splashes is shown; without the switch it is not listed. */
   splash?: boolean;
+  /** Rides are recorded (the row "Record your rides" is on), so the move that starts and stops it is listed. Not said where the browser can't record: then the row isn't offered either. */
+  record?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -116,6 +118,7 @@ function controlRows(settings: GameSettings, context: SettingsContext): Row[] {
   for (const action of REBINDABLE) {
     if (action === 'frontPump' && !context.frontPump) continue;
     if (action === 'backFoot' && !context.backFoot) continue;
+    if (action === 'record' && !context.record) continue;
     const keys = shownInputs(bindings, 'keyboard', action, context.backFoot ?? false) as (string | undefined)[];
     const buttons = shownInputs(bindings, 'gamepad', action, context.backFoot ?? false) as (number | undefined)[];
     const label = t(`action.${action}` as StringKey);
@@ -154,6 +157,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
       { kind: 'toggle', id: 'nameTags', label: t('settings.nameTags'), value: g.nameTags },
       { kind: 'toggle', id: 'stanceReadout', label: t('settings.stanceReadout'), value: g.stanceReadout },
       { kind: 'toggle', id: 'showTelemetry', label: t('settings.showTelemetry'), value: g.showTelemetry },
+      ...(context.record === undefined ? [] : [{ kind: 'toggle' as const, id: 'recordRides', label: t('settings.recordRides'), help: t('settings.recordRides.help'), value: g.recordRides }]),
     ];
   }
   if (tab === 'graphics') return graphicsRows(settings, context);
@@ -179,7 +183,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
   ];
 }
 
-const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'quickHands', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
+const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'quickHands', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry', 'recordRides']);
 const ACCESSIBILITY = new Set(['reducedMotion', 'uiScale', 'highContrastHud', 'monoAudio']);
 const AUDIO = new Set(['master', 'music', 'musicWhileSurfing', 'sea', 'board', 'ui', 'muteInBackground']);
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);

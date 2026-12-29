@@ -670,13 +670,15 @@ describe('the ride request (P9)', () => {
     }
   });
 
-  it('mutes on M, once per press (S1)', () => {
+  it('mutes on M and records on V, once per press (S1)', () => {
     const target = new EventTarget();
-    const mute = vi.fn();
-    new Controls(() => DEFAULT_BINDINGS, { retry: vi.fn(), camera: vi.fn(), pause: vi.fn(), mute }, { target, pads: () => [] });
+    const mute = vi.fn(), record = vi.fn();
+    new Controls(() => DEFAULT_BINDINGS, { retry: vi.fn(), camera: vi.fn(), pause: vi.fn(), mute, record }, { target, pads: () => [] });
     target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyM', repeat: false }));
     target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyM', repeat: true }));
-    expect(mute).toHaveBeenCalledTimes(1);
+    expect([mute.mock.calls.length, record.mock.calls.length]).toEqual([1, 0]);
+    for (const repeat of [false, true]) target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyV', repeat }));
+    expect(record).toHaveBeenCalledTimes(1);
   });
 
   // The sprint paddle (the owner's choices of 2026-10-22): the paddle double-pressed and held, on any device.

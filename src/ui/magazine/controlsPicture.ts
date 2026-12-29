@@ -13,7 +13,7 @@ import { choices, small } from './parts';
 
 /** Many keys do one thing lying down and another standing. */
 export type Moment = 'lying' | 'standing';
-export interface PictureContext { padKind?: PadKind; frontPump?: boolean; backFoot?: boolean }
+export interface PictureContext { padKind?: PadKind; frontPump?: boolean; backFoot?: boolean; record?: boolean }
 
 /** The keys of the drawing, row by row: the code, its width in keys, and what is printed on it where its name in the list is longer. */
 export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: string])[][] = [
@@ -26,10 +26,10 @@ export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: s
 const DRAWN = new Set(KEYBOARD.flat().map(([code]) => code));
 
 /** What each key or button does at this moment, in the order of the moves. Nothing is left out: a key that isn't in the drawing is in here too. */
-export function inputsAt(bindings: Bindings, device: 'keyboard' | 'gamepad', moment: Moment, { frontPump, backFoot }: PictureContext): Map<string | number, Action[]> {
+export function inputsAt(bindings: Bindings, device: 'keyboard' | 'gamepad', moment: Moment, { frontPump, backFoot, record }: PictureContext): Map<string | number, Action[]> {
   const does = new Map<string | number, Action[]>();
   for (const action of ACTIONS) {
-    if ((action === 'frontPump' && !frontPump) || (action === 'backFoot' && !backFoot)) continue;
+    if ((action === 'frontPump' && !frontPump) || (action === 'backFoot' && !backFoot) || (action === 'record' && !record)) continue;
     const when = ACTION_CONTEXT[action];
     if (when !== 'always' && when !== (moment === 'lying' ? 'prone' : 'standing')) continue;
     for (const input of shownInputs(bindings, device, action, backFoot ?? false)) if (input !== undefined) does.set(input, [...(does.get(input) ?? []), action]);
@@ -47,7 +47,7 @@ const says = (action: Action, moment: Moment) => {
   if (action === 'popUp') return t(moment === 'lying' ? 'keys.popUp' : 'keys.lieDown');
   return t((SHORT.has(action) ? `keys.${action}` : `action.${action}`) as StringKey);
 };
-const SHORT = new Set<Action>(['hand', 'retry', 'callLeft', 'callRight', 'callParty', 'callNice', 'pause', 'compress', 'duckDive']);
+const SHORT = new Set<Action>(['hand', 'retry', 'callLeft', 'callRight', 'callParty', 'callNice', 'pause', 'compress', 'duckDive', 'record']);
 
 function keyboard(does: ReadonlyMap<string | number, Action[]>, moment: Moment): HTMLElement {
   const cap = ([code, wide, print]: (typeof KEYBOARD)[number][number]) => {

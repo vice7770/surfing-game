@@ -40,6 +40,8 @@ export interface GameplaySettings {
   scoreRides: boolean;
   /** The frame rate and the speed over a ride; the dev tools' whole readout opens under them. */
   showTelemetry: boolean;
+  /** A button over the ride, and a key, record it as a video file (the owner's wish of 2026-12-29); off, there is neither. */
+  recordRides: boolean;
   /** Names over the other surfers online (spec N1). */
   nameTags: boolean;
   /** The stance readout while standing (the movement-flow spec): the height, weight and rotation asked for. */
@@ -179,7 +181,7 @@ function copyBindings(bindings: Bindings): Bindings {
 
 export function defaultSettings(prefersReducedMotion = false): GameSettings {
   return {
-    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
+    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, recordRides: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
       preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto',
@@ -317,6 +319,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       bodyMoves: flag(gameplay.bodyMoves, defaults.gameplay.bodyMoves),
       scoreRides: flag(gameplay.scoreRides, defaults.gameplay.scoreRides),
       showTelemetry: flag(gameplay.showTelemetry, defaults.gameplay.showTelemetry),
+      recordRides: flag(gameplay.recordRides, defaults.gameplay.recordRides),
       nameTags: flag(gameplay.nameTags, defaults.gameplay.nameTags),
       stanceReadout: flag(gameplay.stanceReadout, defaults.gameplay.stanceReadout),
     },

@@ -18,16 +18,16 @@ it('keeps the song and all three menu buttons when stopped and unsubscribes on d
   const dispose = vi.fn();
   let update!: () => void;
   const player = {
-    nowPlaying: undefined as { title: string; maker: string } | undefined, next: vi.fn(), previous: vi.fn(), stopped: false, stop: vi.fn(), play: vi.fn(),
+    nowPlaying: undefined as { title: string; maker: string; licence: string } | undefined, next: vi.fn(), previous: vi.fn(), stopped: false, stop: vi.fn(), play: vi.fn(),
     subscribe(listener: () => void) { update = listener; return dispose; },
   };
   const begins = vi.fn(), line = songLine(player, begins);
   expect(line.root.hidden).toBe(true);
-  player.nowPlaying = { title: '<title>', maker: 'M' };
+  player.nowPlaying = { title: '<title>', maker: 'M', licence: 'CC BY 4.0' };
   update();
   // Told once of every new song, however often the player says so.
   update();
-  expect(begins.mock.calls).toEqual([[{ title: '<title>', maker: 'M' }]]);
+  expect(begins.mock.calls).toEqual([[{ title: '<title>', maker: 'M', licence: 'CC BY 4.0' }]]);
   expect(line.root).toMatchObject({ hidden: false, className: 'bl-song', children: [
     { tag: 'i', className: 'bl-disc' },
     { tag: 'span', children: ['<title>, ', { tag: 'em', textContent: 'M' }] },
