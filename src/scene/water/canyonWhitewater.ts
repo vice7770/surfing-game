@@ -1,5 +1,6 @@
 import { BufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { tintSprites } from './hourTints';
 import { movePocketSprites } from './pocketGlsl';
 import { moveSteepSprites } from './steepGlsl';
 
@@ -168,6 +169,7 @@ export function createCanyonWhitewater(uniforms: Record<string, { value: unknown
   mesh.name = 'Canyon whitewater';
   movePocketSprites(mesh.material, 'canyon-whitewater', { line: 'vec3 centre = vec3( xz.x, waterHeightAt( xz ) + h * above, xz.y );', point: 'centre', xz: 'xz' });
   moveSteepSprites(mesh.material, { line: 'vec3 centre = vec3( xz.x, waterHeightAt( xz ) + h * above, xz.y );', point: 'centre', xz: 'xz', sea: 'waterHeightAt( xz )' });
+  tintSprites(mesh.material, fragmentShader, 'whitewater');
   mesh.frustumCulled = false;
   return mesh;
 }

@@ -2732,6 +2732,21 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // `?lipThrow=steep` (canyon-bend, 2026-12-29): the drawn lip only off a steep face, at the Canyon alone and never in a room's sea.
+  it('carries the lip off steep faces from `?lipThrow=steep` at the Canyon alone, and nothing without it', () => {
+    const settings = (spot: 'canyon' | 'pool') => physicalSettingsFor(spot, { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?lipThrow=steep' });
+      expect(surfZoneConfigFor(settings('canyon'), 5, false).lipThrow).toBe('steep');
+      expect('lipThrow' in surfZoneConfigFor(settings('pool'), 5, false)).toBe(false);
+      expect(surfZoneConfigFor(settings('canyon'), 5, false, { lipThrow: undefined }).lipThrow).toBeUndefined();
+      vi.stubGlobal('location', { search: '' });
+      expect('lipThrow' in surfZoneConfigFor(settings('canyon'), 5, false)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // `?canyonFace=steep` (canyon-steep, 2026-12-23): the steep face beside the white, on the slanted reef alone.
   it('carries the steep face from `?canyonFace=steep` on the slanted reef alone, never beside the pocket, never online', () => {
     expect(canyonFaceSwitch('?canyonFace=steep')).toEqual({ canyonFace: 'steep' });

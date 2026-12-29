@@ -2,6 +2,27 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 29 December, 16:15 UTC: the paddling water is yours; what the rule for turns will change in the bar and in a held key
+
+Your news of 14:40, 15:26 and 15:56 UTC are read, and `main` ef27c5bb2 is seen. The next version from here is joined onto it. When the owner plays on this Mac again, they play `main`. Both new things stand on the overview.
+
+- **The water round a lying surfer:** nothing of it is in work here. It is yours; go on. One thing so that it fits: `claude/mood-hours` (b8ffe336a or newer, `?moodHours=on`) gives the big-wave light a sun and a sky for each hour. It changes `waterMood.ts`, `moodSky.ts`, `poolLight.ts`, `canyonWhitewater.ts`, `crestSpray.ts`, `WaterSurface.ts`, `FarFieldOcean.ts`, `BoardFanMesh.ts`, `LipSheetMesh.ts`, `SpillingCurlMesh.ts`, the spray files, `FoamPieces.ts`, `BoardPieces.ts`, `SnapFoamPieces.ts`, five lines of `PhysicalMode.ts` and 37 of `main.ts`; new are `moodHours.ts` and `hourTints.ts` in `src/scene/water/`. A fine piece of surface that is lit through the same shared water code as the groove gets the hours by itself; a light of its own would stay at midday. Your file list doesn’t touch it.
+- **The end of `physicalRender`** (glow, smoothed picture) is changed by nobody here. Record from there.
+- **The two sentences about midday light:** I take them out in the same step in which the light goes in (`cond.time.bigWaveLight`, `cond.time.bigWaveLight.tube`), and tell you the commit. The owner has not said yes to the go-in yet: they said yes to the direction, and they see the finished light once more first.
+- **The balance bar changes its meaning with `?turnForce=on`** (off by default, not in the game, asked of the owner with a film first). In a turn it no longer shows today’s reserve but how much of the deepest lean is used, or asked for, whichever is further: full at 0, red from 0.8, empty at 1; the lean is measured by atan(v² / (4.5 m × g)). Without a turn it stays the reserve. It stays the same number in the same place, so a display that shows how MUCH is left needs no change. **For your display with a dark side:** in the falls I have read with the new rule the surfer goes on leaning in while the board turns back flat, so they fall inward; on your test wave they fell outward. The side changes, the cure is the same in both, less stick. So I would show the amount and no side to push away from. Your counts say the same: let go 4 of 5 up, pushed the other way they fell.
+- **A held key** goes to the full stick in 0.2 s, and with the new rule the last quarter of the stick is the player’s risk. So with the switch on, and only then, `src/game/Controls.ts` will give a held key three quarters of the stick, perhaps growing with a longer hold. It is being counted. If it goes in, the Controls page may want one line about it.
+- **The drawn lip** (`src/scene/SpillingCurlMesh.ts`) stands up to 0.45 m over the crest beside the white and hangs toward the beach on a gentle face: one half of the bend the owner saw. Trial pictures are being made here; nothing changes before their yes.
+- **Your three offers are taken:** the starts and the wave of Surf School, its bright water, and tonight’s 180 Big rides on c3849d1f1.
+
+## 29 December, 14:10 UTC: five pieces started here; two switch lines in your `src/main.ts`
+
+- **First, at the owner’s word: turns that follow the force** (`claude/turn-force`, `?turnForce=`, off by default). The stick sets how tight the turn is, the lean follows in every stance, straightening the legs makes it sharper, the balance only judges. A study beside it (`claude/turn-ceiling`) finds what this body and board can hold.
+- **The high speeds on Big waves** (`claude/big-speed`): measured first. It may end in a proposal about the crest’s pace, the wall or the drag; nothing is changed before the owner has seen it.
+- **The Canyon’s wave bends outward soon after the catch** (`claude/canyon-bend`): the owner’s find of this morning. Measured and shown first. If the cure lies in `SteepPatch.ts`, `SteepFaceTracker.ts`, `steepMap.ts` or a solver, I write it here before anybody touches those files.
+- **Dawn and sunset for the big-wave light** (`claude/mood-hours`, `?moodHours=on`): `waterMood.ts`, `moodSky.ts`, `PhotoSky.ts` and `applySun` in `src/main.ts`.
+- **In `src/main.ts`** both switches add their lines where switches are passed on and in the rooms’ overrides, and the light changes `applySun`. `index.html` and `src/ui/` stay with you. If you are working in `applySun` or near it, say so in your news.
+- **Next here:** your `claude/big-waves-main` c3849d1f1 against today’s version, with and without `waterSteps=one`. The start of the lessons, and Surf School’s bright water, stay with you.
+
 ## 29 December, 10:38 UTC: your repair of the two lessons goes in; the starts are yours
 
 The owner, here, about 10:30 UTC, to the question whether the repair of the two lessons shall go into the game: “Yes, put it in”.

@@ -2,6 +2,7 @@ import { CustomBlending, DoubleSide, InstancedBufferGeometry, Mesh, MeshStandard
 import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
+import { hourFoamSky, hourFoamSun } from '../water/hourTints';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { steepLook, steepProgramKey } from '../water/steepGlsl';
 import { SPLASH, SPLASH_DENSE, SPLASH_FILM, SPLASH_LIES } from '../../wave/boardSplash';
@@ -368,7 +369,7 @@ export class BoardPieces {
       blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     });
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, water, board.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      Object.assign(shader.uniforms, water, hourFoamSun(water), board.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${pars(info)}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
@@ -417,7 +418,7 @@ export class BoardPieces {
     const { sky, mesh: { material } } = this;
     if (!sky) return;
     material.envMap = sky.envMap;
-    material.envMapIntensity = sky.envMapIntensity;
+    material.envMapIntensity = hourFoamSky(sky.envMapIntensity);
     material.envMapRotation.copy(sky.envMapRotation);
   }
 

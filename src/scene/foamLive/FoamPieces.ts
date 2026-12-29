@@ -4,6 +4,7 @@ import { steepLook, steepProgramKey } from '../water/steepGlsl';
 import { withSteepHeights } from './steepHeights';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
+import { hourFoamSky, hourFoamSun } from '../water/hourTints';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
@@ -437,7 +438,7 @@ export class FoamPieces {
     });
     material.onBeforeCompile = (shader, renderer) => {
       const early = earlyDepth(renderer?.getContext());
-      Object.assign(shader.uniforms, uniforms, pile.uniforms, pile.shade?.uniforms, pile.stand?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      Object.assign(shader.uniforms, uniforms, hourFoamSun(uniforms), pile.uniforms, pile.shade?.uniforms, pile.stand?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${foamLanesOf(uniforms)(vertexPars(info, pile, look))}`)
         .replace('#include <beginnormal_vertex>', vertex(pile.stand !== undefined))
@@ -485,7 +486,7 @@ export class FoamPieces {
     const { sky, mesh: { material } } = this;
     if (!sky) return;
     material.envMap = sky.envMap;
-    material.envMapIntensity = sky.envMapIntensity;
+    material.envMapIntensity = hourFoamSky(sky.envMapIntensity);
     material.envMapRotation.copy(sky.envMapRotation);
   }
 
