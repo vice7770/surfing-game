@@ -128,6 +128,8 @@
 .bl-surfer .bl-row { grid-template-columns: max(14%, 4.2em) 1fr; padding: calc(1.7 * var(--bl-u)) 0; }
 .bl-stand { position: relative; grid-area: 1 / 1; min-width: 0; animation: bl-in .6s .5s backwards; }
 .bl-stand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The film has a surfer of its own, in its middle. Behind the player's surfer only the right third of it is seen: the wave alone. */
+.bl-app[data-bl-page='surfer']:not(.is-resting, .is-out) .bl-film > * { width: 278%; }
 
 /* Settings: the tabs, and beside them the rows, which scroll by themselves. */
 .bl-app .bl-settings { display: grid; grid-area: 1 / 1; --bl-in: calc(var(--bl-t) + var(--bl-ringed)); grid-template: minmax(0, 1fr) / calc(max(43.6 * var(--bl-u), 9.5em - 1.2 * var(--bl-u)) + var(--bl-in)) minmax(0, 1fr); padding-left: calc(var(--bl-edge) - var(--bl-in)); }

@@ -151,7 +151,11 @@ const faultsOf = () => {
   for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
   // Beside the game the picture reaches out at the side, and is cut off there.
-  const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
+  const wide = beside ? view : app;
+  if (wide.scrollWidth > wide.clientWidth + 1) {
+    const edge = wide.getBoundingClientRect().left + wide.clientWidth, out = [...wide.querySelectorAll('*')].map((e) => [Math.round(e.getBoundingClientRect().right - edge), e]).filter(([by, e]) => by > 1 && !e.closest('.bl-film')).sort(([a], [b]) => b - a);
+    faults.push(`the page is ${wide.scrollWidth - wide.clientWidth} px wider than its place${out.slice(0, 2).map(([by, e]) => `, ${name(e)} (${e.tagName.toLowerCase()}.${e.classList[0] ?? ''}) by ${by}`).join('')}`);
+  }
   // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
   const probe = view.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:var(--bl-ringed)'; const ring = probe.getBoundingClientRect().width; probe.remove();
   for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride')) {
@@ -367,7 +371,8 @@ const checks = {
     const bad = [], seen = [], without = new Set(); let named = 0;
     for (const kind of ['standard', 'dualsense', 'steam']) {
       await open(); await page.eval(kind === 'steam' ? 'sessionStorage.steam = 1' : 'delete sessionStorage.steam'); await page.send('Page.reload'); await sleep(300); await page.waitFor(`document.querySelector('.bl-home') && document.getElementById('app').dataset.screen === 'menu'`, 20000); await ready();
-      const calls = async () => { await page.eval(`window.asked = 0, window.pads ??= navigator.getGamepads, navigator.getGamepads = () => { window.asked += 1; return window.pads(); }, 0`); await sleep(600); return page.eval('window.asked / 600 * 1000'); };
+      // For each picture, not for each second: beside other work there are fewer pictures.
+      const calls = async () => { await page.eval(`window.asked = window.drawn = 0, window.pads ??= navigator.getGamepads, navigator.getGamepads = () => { window.asked += 1; return window.pads(); }, window.counting ??= (function count() { window.drawn += 1; return requestAnimationFrame(count); })(), 0`); await sleep(600); return page.eval('window.asked / window.drawn'); };
       await size(1440, 810); await tab('Audio'); const quiet = await calls(); await page.click('.bl-tabs .bl-choice', 'Controls'); await sleep(200);
       const hold = (button, on) => page.eval(kind === 'steam' ? `window.steam = ${on ? [1, 2, 4, 8, 0x80000, 0x200][button] : 0}, 0` : `window.pad ??= { connected: true, mapping: 'standard', id: ${JSON.stringify(IDS[kind])}, index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }, window.pad.buttons[${button}] = { pressed: ${on}, value: ${on ? 1 : 0} }, 0`);
       // What is held is dark, in the drawing of the pad and at its name.
@@ -403,7 +408,7 @@ const checks = {
         await page.click('.bl-picture .bl-small', 'Change keys and buttons'); await sleep(200); const led = await page.eval(`(() => { const now = document.activeElement, r = now.getBoundingClientRect(), head = document.querySelector('.bl-row--sides').getBoundingClientRect(); return now.dataset.focusKey + ' ' + (head.top >= -1 && r.top > head.bottom - 1 && r.bottom < innerHeight); })()`);
         if (led !== 'bind:keyboard:paddle:0 true') bad.push(`"Change keys and buttons" leads to ${led}`);
       }
-      await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet * 1.2 + 4) bad.push(`closed, the pads are read ${after.toFixed(0)} times a second, before ${quiet.toFixed(0)}`);
+      await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet + .3) bad.push(`closed, the pads are read ${after.toFixed(1)} times for each picture, before ${quiet.toFixed(1)}`);
       await page.eval('window.pad = undefined, 0');
     }
     await page.eval('delete sessionStorage.steam'); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
