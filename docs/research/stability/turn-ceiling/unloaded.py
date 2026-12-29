@@ -1,7 +1,8 @@
 """The falls of unload.ts by way into the lean, each ride beside the same ride with the quick way in.
 
   python3 unloaded.py make <out.jsonl> <rides.jsonl ...>   one short line a ride (a file name ends in -<LET>.jsonl: when R2 was let go)
-  python3 unloaded.py show results/unloaded.jsonl          the table
+  python3 unloaded.py show results/unloaded.jsonl          the table, a cap at a time
+  python3 unloaded.py short results/unloaded.jsonl         the falls and the price, caps together
 """
 import json, statistics as st, sys
 
@@ -55,4 +56,22 @@ def show(name):
                   + f" | {middle([r['round1'] for r in up]):.0f}° | {middle([r['reserve'] for r in up]):.2f} |")
 
 
-make(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'make' else show(sys.argv[2])
+def short(name):
+    rides = [json.loads(line) for line in open(name)]
+    at = {(r['speed'], r['cap'], r['hands'], r['out'], r['arm']): r for r in rides}
+    names = dict(base='today', last25='free, last 15° at 25°/s', last15='free, last 15° at 15°/s', in50='50°/s from 20°', in25='25°/s from 20°')
+    print('| Speed, caps | Way in | Falls | Kept, thrown anew | Load under 0.7 on the way in | 30° of lean at | Pull beside the same ride with the quick way |')
+    print('|---|---|---|---|---|---|---|')
+    for speed, caps in ((9, (50,)), (10.5, (45, 50)), (12, (35,)), (12, (40, 45, 50))):
+        for arm in ARMS:
+            pairs = [(at.get((speed, r['cap'], r['hands'], r['out'], 'base')), r) for r in rides if r['speed'] == speed and r['cap'] in caps and r['arm'] == arm]
+            pairs = [(b, r) for b, r in pairs if b]
+            if not pairs or arm == 'last40': continue
+            both = [r['pull'] - b['pull'] for b, r in pairs if not r['fell'] and not b['fell']]
+            lost, saved, new = sum(bool(b['fell']) for b, _ in pairs), sum(bool(b['fell']) and not r['fell'] for b, r in pairs), sum(bool(r['fell']) and not b['fell'] for b, r in pairs)
+            way = names.get(arm) or f'smooth, T {int(arm[4:]) / 1000:g} s'
+            print(f"| {speed:g} m/s, {' + '.join(f'{c}°' for c in caps)} | {way} | {sum(bool(r['fell']) for _, r in pairs)} of {len(pairs)} | " + (f"{saved} of {lost}, {new}" if arm != 'base' else '')
+                  + f" | {sum(r['loadIn'] < 0.7 for _, r in pairs)} | {middle([r['lean30'] for _, r in pairs if r['lean30'] and not r['fell']]):.2f} s | " + (f"{middle(both):+.2f} g" if arm != 'base' else f"({middle([r['pull'] for _, r in pairs if not r['fell']]):.2f} g)") + ' |')
+
+
+make(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'make' else short(sys.argv[2]) if sys.argv[1] == 'short' else show(sys.argv[2])
