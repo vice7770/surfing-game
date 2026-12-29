@@ -9,7 +9,7 @@
 1. **0.22 m from the tail in place of 0.30, weight half and half: hardly a sharper turn.** Held at 45 to 48 degrees of board the pull goes up 1 to 4 %. A turn from the straight is as far round after 1 and 2 s (+1 and -1 degree, the middle of 27 pairs).
 2. **It costs speed, and slow boards most.** 5 to 9 % more drag in the held turn, 0.9 km/h less after 2 s. At 6 m/s the board stands up on its tail after the turn (nose over 35 degrees) in 6 of 9 rides; 1 of 9 today. Falls: 2 of 27 with both feet's places.
 3. **One number tells the held turn: how far from the tail the push stands.** The foot at 0.22 with half the weight on it does what today's foot does with 40 % in front, and that is the right stick pulled full back, which the game already has.
-4. **The pivot comes from the weight and the thrown trunk, not from the foot's place.** At 6 m/s the nose comes round 12 degrees in 0.3 s with the weight half and half and 26 with 15 % in front, today's foot in both; 29 with the foot at 0.22, 26 at 0.09. Every one of these surfers falls 0.6 to 1.4 s after the weight begins to go.
+4. **The pivot comes from the weight and the thrown trunk, not from the foot's place.** At 6 m/s the nose comes round 12 degrees in 0.3 s with the weight half and half and 26 with 15 % in front, today's foot in both; 29 with the foot at 0.22, 26 at 0.09. Every one of these surfers falls 0.6 to 1.4 s after the weight begins to go. **The throw is the bench's: no control tried here does it.** With the stick over and no throw it is 3 degrees, with the right stick back or without.
 5. **The weight on the tail as a turn begins sends the nose the wrong way** (14 degrees at 0.5 s today's foot, 19 at 0.22, 29 at 0.09; 6 with half and half) and 24 to 27 of 27 fall.
 6. **Why the place over the fins does nothing here:** in the game's held turn the fins give about 10 of 650 N toward the inside; the hull's pressure gives the rest.
 
@@ -116,7 +116,29 @@ Level water. The weight goes to the share in 0.25 s, then the hips throw the tru
 - **All of them fall,** the thrown trunk with half and half too. At 3 and 4 m/s nobody stands on level water, throw or not, so those rows say nothing about a top turn; at 5 m/s without a throw today's foot loses 1 of 3 and 0.22 loses 3 of 3.
 - A real snap in the clips is 45 degrees in 0.30 s.
 
-## 6. What I expected, and what came
+## 6. Why the nose goes the wrong way first (read from stored rides, no new ones)
+
+226 low turns with the full stick on six recorded seas, the turning rule, today's foot (`turn-force`'s `fin-*` rides; `tools/wrong*.py <turn-force/tools>`, `TF` = their folder). The middle of the turns; + is into the turn.
+
+| Time after the stick, s | 0 | 0.05 | 0.1 | 0.15 | 0.2 | 0.3 | 0.4 | 0.6 |
+|---|---|---|---|---|---|---|---|---|
+| Nose's pace, deg/s | 0 | -3 | -11 | -22 | -26 | -9 | 11 | 45 |
+| Nose, deg | 0 | 0 | 0 | -1 | -3 | -4 | -4 | 3 |
+| The hips' couple on the board, N m | 0 | -6 | -13 | -19 | -18 | -19 | -21 | -17 |
+| The board's roll, deg | 0 | 0 | 0 | 0 | 1 | 6 | 12 | 24 |
+
+- **It happens on a wave's face too:** 4 to 5 degrees on Big, 4 to 7 on Medium.
+- **The balance's own hips do it.** They turn the shoulders into the turn, and the board gets the other half of that couple. The push of the feet gives it next to nothing in that time (0 to 2 N m in the first 0.3 s, +92 after 1 s), and the board has not rolled the other way (0.3 degrees). Older notes put it on the feet that push the board out from under the body; in these rides that push is about 10 N. This is read from the sizes and the order in time. The test that could prove it wrong, a start with the hips' couple held at nothing, is not done.
+- **Why the weight on the tail makes it three times as big is NOT shown.** Those were bench rides without the hips' couple in the rows.
+- **A board that already turns into the turn:** only 13 of the 226 turned at more than 5 degrees a second, 3 to 6 degrees the wrong way. Too few to say.
+
+**The push of the legs in the turning rule** (its builder's working copy, read at 22:08 UTC, not committed then): it takes the weight 0.13 m back, about 29 % in front, while a stance is let go with the stick out, on boards under 9 to 10 m/s, for about 0.5 s; then the weight comes home. The wrong way belongs to a lean that begins, not to one that is held, so from reading the push itself is not at risk. Two moments are, and neither is ridden here:
+- **the stick thrown over during the push or right after it:** a new lean begins with the weight still back, 6 cm after 0.2 s and 3 cm after 0.3 s;
+- **a slow board:** at 6 m/s 40 % in front already falls 2 of 9 and 15 % 8 of 9 on level water; 29 % lies between.
+
+**For the guide (the foot against the kick for the top turn):** right stick back and stick over does not give the pivot today: 3 degrees in 0.3 s at 6 m/s on level water, as with the weight in the middle, and 3 of 3 surfers fall where 1 of 3 did; the 26 degrees need the trunk thrown as well. Snap (R1) puts 15 % in front and winds the shoulders in the code; it was not measured here.
+
+## 7. What I expected, and what came
 
 | Expected (written down before the tables) | Came |
 |---|---|
@@ -126,7 +148,7 @@ Level water. The weight goes to the share in 0.25 s, then the hips throw the tru
 | Falls as today at 0.22, more at 0.15 and 0.09 with 15 % in front | Yes, but 15 % fails with today's foot already |
 | Pivot: 0.09 gives a little more than 0.30 | Only half and half (+2 degrees). With the weight back it gives less |
 
-## 7. Tried before
+## 8. Tried before
 
 - **Both feet forward** (`../stance-forward/README.md`; 5, 10 and 15 cm): 1.6, 5.6 and 9.3 degrees further round, Compress falls 9 -> 12, 15 and 20 of 36. All of the extra turn came after the stick was let go: the board kept its rail and the surfer was not leaning for it. The turn back was 6 to 36 degrees slower. On Medium waves a straight ride kept 0.2 to 0.6 m/s more, on Big waves up to 0.1 less. So forward and back are not mirror images there: forward gave turn after the release, back gives slip and drag. Whether a foot further back makes the board leave its rail sooner and the turn back quicker is for the seas to show.
 - **The weight on the back foot where it stands** (X; `../recorded-sea/measured/README.md` 32 and 33): turns 0.15 s sooner, no pivot; more than half a second throws a quarter to a half of the surfers.
@@ -134,13 +156,13 @@ Level water. The weight goes to the share in 0.25 s, then the hips throw the tru
 
 Where real surfers stand (read from the owner's clips by another agent, reading error about 5 cm): 21 to 30 cm from the tail in 10 of 15 moments, 12 to 18 cm in clip 52's top turns, no clear step between trim, low turn and top turn. So 0.22 m is the main arm on the seas, 0.15 the outer one, and no sliding foot is built.
 
-## 8. Not checked
+## 9. Not checked
 
 - The recorded seas (Big 1, Big 2, Medium 1, Medium 2) and the stability report with the option off: they wait for room on the machine.
 - The balance told where the feet stand (`RearFoot.told`): built, not ridden.
 - The leg's length and strength with the feet further apart (left out of the model).
 
-## 9. How to repeat it
+## 10. How to repeat it
 
 From the worktree's root, with the address in a file: `node_modules/.bin/rolldown docs/research/stability/back-foot-place/tools/<steady|level|pivot|ride>.ts -o <out>.mjs --format esm --platform node`, then `ADDRESS=<file> OUT=<rows.jsonl> node <out>.mjs`; the settings stand at the top of each file. The tables: `python3 tools/<steady2|edge|level2|pivot2|ledger>.py <rows.jsonl>`. The pivot was run with `CAP=feet,game`, the force books with `LEDGER=1 STANCES=crouch SHARES=0.5,0.4 RAILS=0,45`.
 
