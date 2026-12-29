@@ -115,10 +115,13 @@
 .bl-row--keys .bl-keys { gap: calc(.6 * var(--bl-u)); margin-left: -.35em; }
 
 /* The paper is wider on this page where that lets the names on the keys be read. */
-@media (min-aspect-ratio: 1/1) and (min-width: 1234px) and (min-height: 694px) { #app.bl-app[data-bl-page='settings']:has(.bl-picture) { grid-template-columns: min(100%, max(172 * var(--bl-u), 46em)) minmax(0, 1fr); } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
+  /* A strip of film under 120 px looks like a fault: then the page takes the whole width. */
+  #app.bl-app[data-bl-page='settings']:has(.bl-picture) { --bl-wide: max(172 * var(--bl-u), 46em); grid-template-columns: min(100%, var(--bl-wide) + clamp(0px, (var(--bl-wide) + 120px - 100vw) * 9999, 100vw)) minmax(0, 1fr); }
+}
 /* In a smaller window (1024 by 768 is enough) the page takes what a drawing needs at the least type, with a narrower edge and a little more for a scroll bar, and the film what is left. */
 @media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1233.9px), (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-height: 693.9px) {
-  #app.bl-app[data-bl-page='settings']:has(.bl-picture) { grid-template-columns: min(100%, 14px * 51 + 16px + 52.2 * var(--bl-u)) minmax(0, 1fr); }
+  #app.bl-app[data-bl-page='settings']:has(.bl-picture) { --bl-wide: calc(14px * 51 + 16px + 52.2 * var(--bl-u)); }
   .bl-app .bl-settings:has(.bl-picture) { grid-template-columns: calc(38 * var(--bl-u) + var(--bl-in)) minmax(0, 1fr); }
   .bl-settings:has(.bl-picture) .bl-body { margin-right: calc(4 * var(--bl-u)); }
 }

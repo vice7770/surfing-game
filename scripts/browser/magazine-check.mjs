@@ -6,7 +6,7 @@
 // note: no other hour moves anything. Since dawn and sunset have a big-wave light of their own (moodHours=on, in the page's list) no page says that the hour changes nothing, nor keeps a place for it;
 // without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone, and Training keeps its place free.
 // keys: on Settings, Controls every key and button of the list is in the drawing or named beside it, with every kind of pad, with changed keys too; nothing touches; what is held turns dark; closed, it reads no pad.
-// views: one drawing at a time there. What is plugged in opens first; a pad that comes or goes takes the drawing along; the arrows by mouse, key and pad, and their choice stays; nothing cut or touching in five windows and beside a paused ride.
+// views: one drawing at a time there, and beside it a film of 120 px at least, or none. What is plugged in opens first; a pad that comes or goes takes the drawing along; the arrows by mouse, key and pad, and their choice stays; nothing cut or touching in five windows and beside a paused ride.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
 // film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
@@ -224,6 +224,8 @@ const crowded = () => {
   const drawn = document.querySelector('.bl-drawn'), head = document.querySelector('.bl-picture-head'); if (!drawn.getClientRects().length) return head.getClientRects().length ? ['arrows that lead nowhere'] : null;
   const faults = [], room = document.querySelector('.bl-picture').getBoundingClientRect(), svg = drawn.querySelector('svg'), out = (e, r, box, what) => { if (r.left < box.left - .6 || r.right > box.right + .6 || r.top < box.top - .6 || r.bottom > box.bottom + .6) faults.push(what + ': ' + (e.textContent || e.ariaLabel || e.dataset.input)); };
   const words = (e) => { const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect(); };
+  // The film beside the page: gone, or wide enough to look meant.
+  const film = document.querySelector('.bl-app .bl-film')?.getBoundingClientRect().width ?? 0; if (film > 0 && film < 119.9) faults.push(`a strip of film, ${film.toFixed(0)} px`);
   const boxes = [...drawn.querySelectorAll('.bl-cap')]; for (const cap of boxes) for (const part of cap.children) out(cap, words(part), cap.getBoundingClientRect(), 'over its key');
   for (const cap of boxes) { const [b, ...names] = [...cap.children].map(words); for (const name of names) if (name.top < b.bottom - b.height * .25) faults.push('on the letter: ' + cap.textContent); }
   const said = [...drawn.querySelectorAll('.bl-said')], pad = [...drawn.querySelectorAll('.bl-padded .bl-part :is(rect, circle, path), .bl-body-line')].map((e) => e.getBoundingClientRect());
