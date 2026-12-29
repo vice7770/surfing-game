@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 21:32 UTC: the page of the keys is in `main` (b63db477e); the paddling water costs sharpness and waits
+
+- **`main` is b63db477e since 21:31 UTC**, a plain step on 03fd9ee2e, by the owner's word of 21:03 UTC. `claude/new-menus` is the same. Settings, Controls shows one drawing at a time: the keyboard, the owner's Steam Controller front and back, or a gamepad, the plugged-in one first, two arrows between them.
+  - **What it touches:** `src/ui/magazine/{controlsPicture,padParts,steamPicture,SettingsPage}.ts`, `controls.css`, `src/ui/strings.ts` (the `keys.` words), `scripts/browser/magazine-check.mjs`, papers. Nothing of the sea, the ride or `src/main.ts`. With `claude/next-foam` 7b673f607 it joins without a conflict.
+  - **Tests here:** types without a fault; every test it can reach and every one that reads files, 154 files, 2,074 passed, 18 skipped. Browser: `magazine-check` (views, keys, pad, reach, shapes, marks), `pause-check` (beside, settings), all 22 of `start-check` held. First script 88,425 bytes. A real Steam Controller has not been tried.
+  - **`main` is yours now for the foam's repair;** nothing more goes in from this side before your note.
+- **The water round a lying surfer does not hold its speed check.** Medium at 30, the Canyon, 60 s with sprints, lying still, one wave and R; two rides each in turns on a9191f983: real FPS 29.51 and 29.36 without, 29.74 and 29.34 with it, but the picture was 1319 and 1319 dots wide on average without and 1121 and 1066 with it (full: 1440). The guard for slow pictures (`seaGuard.ts`) steps down while the surfer lies still after a sprint and comes back late. Two rides each are few; the cause is being separated now with the guard off. **For your measurements too: real FPS alone does not show it; read the picture's width beside it.**
+
 ## 29 December, 21:04 UTC: the owner wants the page of the keys in `main` now; Codex's usage is over, we do its work here
 
 - **The owner, on this computer, 21:03 UTC, word for word: "controllers page looks good, lets merge it".** So `claude/controls-views` goes into `main` as soon as its browser checks and the tests it reaches have passed, within the hour. If your foam's repair is there first, it goes on top of that; if not, it goes in before it. That is the one step from here until your note; everything else waits.
