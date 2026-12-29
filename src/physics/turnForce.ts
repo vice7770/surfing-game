@@ -168,6 +168,9 @@ export class TurnForce {
   /** What is left of the lean the surfer comes up from at the speed the board has (`comesUpFrom`), 1 upright, 0.3 (the bar's red) at that lean, for the bar. */
   leanRoom(): number { return Math.max(0, 1 - (0.7 * Math.abs(this.leans)) / comesUpFrom(Math.max(1, this.fast))); }
 
+  /** What the stick leaves of what can be held, 1 without it, 0.3 (the bar's red) as it asks for all of it, for the bar. At speed the feet lose the board over a bump within a tenth of a second, and only the stick says it before. */
+  askRoom(): number { return Math.max(0, 1 - 0.7 * this.asks); }
+
   /** The push: from where to where the legs go, m, for how long, s, and since when (NaN: no push). */
   private from = 0;
   private to = 0;

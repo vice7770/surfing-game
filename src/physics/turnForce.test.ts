@@ -77,4 +77,12 @@ describe('the turn follows the force', () => {
     expect(at(30, 10)).toBeGreaterThan(0.6);
     expect(at(45, 3)).toBe(0);
   });
+
+  it('the bar falls with the stick and is red before the stick is all the way out', () => {
+    const t = new TurnForce(), at = (stick: number): number => { t.lean(stick, 8, 0.6); return t.askRoom(); };
+    expect(at(0)).toBe(1);
+    expect(at(0.5)).toBeGreaterThan(0.55);
+    expect(at(0.75)).toBeGreaterThan(0.35);
+    expect(at(1)).toBeLessThan(0.3);
+  });
 });

@@ -4477,8 +4477,8 @@ export class AttachedRider {
     // The new surfer standing (step 3.2, design §6): the least of the capture point's margin, the grip left and the knees' strength left.
     if (this.freeBody) {
       let today = Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
-      // `turnForce`: the rail runs out of bite too, and with it the hold that stands the surfer up again; and a slow board can't bring a deep lean up.
-      if (this.turnForce && this.phase === 'standing') today = Math.min(today, this.turnForce.railRoom(), this.turnForce.leanRoom());
+      // `turnForce`: the rail runs out of bite too, and with it the hold that stands the surfer up again; a slow board can't bring a deep lean up; and the stick may ask for more than can be held.
+      if (this.turnForce && this.phase === 'standing') today = Math.min(today, this.turnForce.railRoom(), this.turnForce.leanRoom(), this.turnForce.askRoom());
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
       // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
