@@ -128,8 +128,12 @@
 .bl-surfer .bl-row { grid-template-columns: max(14%, 4.2em) 1fr; padding: calc(1.7 * var(--bl-u)) 0; }
 .bl-stand { position: relative; grid-area: 1 / 1; min-width: 0; animation: bl-in .6s .5s backwards; }
 .bl-stand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The film has a surfer of its own, in its middle. Behind the player's surfer only the right third of it is seen: the wave alone. */
+/* The film has a surfer of its own. Behind the player's surfer only the third of it is seen where nobody is (docs/style/films/README.md): the right one of an hour's first film, the left one of its second. */
+.bl-app[data-bl-page='surfer']:not(.is-resting, .is-out) .bl-film { --at: 100%; --at-2: 0%; }
 .bl-app[data-bl-page='surfer']:not(.is-resting, .is-out) .bl-film > * { width: 278%; }
+/* The strip beside these pages is a fifth of the film: there its surfer is in it, and whole for most of the time. */
+.bl-app:is([data-bl-page='settings'], [data-bl-page='logbook'], [data-bl-page='multiplayer'], [data-bl-page='school']) .bl-film { --at: 44%; --at-2: 62%; }
+.bl-film > [data-film$='-2'] { --at: var(--at-2); inset: 0 auto 0 0; }
 
 /* Settings: the tabs, and beside them the rows, which scroll by themselves. */
 .bl-app .bl-settings { display: grid; grid-area: 1 / 1; --bl-in: calc(var(--bl-t) + var(--bl-ringed)); grid-template: minmax(0, 1fr) / calc(max(43.6 * var(--bl-u), 9.5em - 1.2 * var(--bl-u)) + var(--bl-in)) minmax(0, 1fr); padding-left: calc(var(--bl-edge) - var(--bl-in)); }
