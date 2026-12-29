@@ -18688,3 +18688,30 @@ The owner, about 00:36 UTC: “I would like t record videos of surfing. Not just
 **The speed on Big, first budget** (one sea, four waves, straight down, over the ground): 42 km/h at the top = 24 the crest’s pace, 15.5 the fall down the face, 4 brought from the stand, 1.5 legs, less 4 of drag. The steep wall adds nothing there. In the drop the hull’s pressure drag is a quarter to two thirds of a planing plate’s (Savitsky); it is the known surplus upward flow of 3.9f and 3.9g. Other seas, and the price for turns and falls, are being measured.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 14:32 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 15:20 UTC: today’s turns by stance, how hard this body can turn, the speed on six seas, the bend at the reef
+
+**The owner’s words since the last entry.** On the first pictures of dawn and sunset in the ride, about 14:40 UTC: “Yes, like this” (the direction of the light; its go-in is asked once more with the finished pictures). On the question which waves bent about two seconds after the catch: “Medium or Big”.
+
+**Today’s first turn by stance** (`claude/turn-force`, recorded seas Medium 1, Big 1 and 3, 13 waves, the stick full out 0.3 s after the stand; nose rate × speed over the best 0.3 s; worked out again by me from the stored rides, the pulls agree within 0.01 g):
+
+| Speed over the ground | Standing | Crouch | Compress |
+| --- | --- | --- | --- |
+| Medium, about 30 km/h | 0.80 g | 0.86 | 0.90 |
+| Medium, about 34 km/h | 0.76 | 0.89 | 0.94 |
+| Big, about 36 km/h | 0.87 | 1.04 | 1.03 |
+| Big, about 42 km/h | 0.84 | 0.97 | 0.94 |
+
+Real boards: about 1.26 g. Letting the legs go in the turn gives between −10 and +7 % today. What ends a deep lean (limit lifted to 45 to 60 degrees, 216 turns a swell): on Medium the rail passes its 48 degrees to the WATER in 33 of 57 falls, on Big the feet reach the sole’s edge in 14 of 26. The balance’s picture of the water holds up to 46 degrees of rail and breaks past 48; the linear fit is not the cause.
+
+**How hard this body and board can turn** (`claude/turn-ceiling`, level water, one ride a cell, a search and so a lower bound): 1.7 to 2.2 g over the best half second in every stance and up again; with at least 70 % of the speed kept 1.4 to 1.8 g at 7 m/s with 0.23 of the balance left. Lean in for about a second to 45 to 55 degrees with short legs, legs out by 11 to 19 cm under way or just finished when the lean is deepest. With a player’s hands and only the lean’s limit raised to 45 degrees in every stance: about 1.5 g at 7 m/s if the stick is back within 0.8 s, 0.95 to 1.14 at 9 m/s with everybody up, no gain and more falls at 10.5. When R2 is let go hardly matters, how long the stick is out decides. **Taken back:** the wave’s lift at the foot of the drop as a source of pull (215 stored rides, 24 waves: at most 0.2 g on Big, −0.02 to +0.06 in the middle).
+
+**The drawn body** (`claude/turn-look` 3558cb74c, 288 rides): the videos’ shape is there already (hips 18 to 33 degrees, head 33 to 49, upper body 59 to 74); only the knees are bent more (58 to 86 against about 110 to 155). Nothing was built.
+
+**The speed on Big** (`claude/big-speed` 230d08fa5, six seas, 26 waves; read again by me): 32 km/h at the stand, highest 43.7 in the middle (32 to 47) after 1.3 s, 31 after 3 s, on waves of 2.9 m whose crest runs at 24. Riding straight at the beach the wave’s pace and the surfer’s own 19 add. 13 % above what can be held along a real wave of that height. The wave isn’t too fast, the steep wall adds nothing. The right upward flow from the stand on takes 2.1 km/h off and makes the first turn fall 14 times instead of 10 on 20 waves by 5 s. Ruling: left as it is, to be ridden again with the turning rule. The owner’s “50s” are still being looked for.
+
+**The bend** (`claude/canyon-bend`, one sea a size): 20 to 30 m of the crest run 3 to 6 m ahead at the reef’s edge and stand up. Small from the catch on, Medium 10.8 s and Big 10.1 s after the press; in the first 5 s both are straight within about 1 degree. By refraction the crest over shallower water should lag. The owner’s “2 second” on Medium or Big isn’t explained by it and is looked for first.
+
+**First version of the turning rule** (one Medium sea, being tuned): half a stick pulls 0.73 to 0.90 g at about 32 km/h with everybody up after 2 s; a full stick 1.43 to 1.63 g with almost nothing of the balance left and down within 5 s. Open: coming up again after such a turn, and full stick under 26 km/h.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 15:20 UTC
