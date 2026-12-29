@@ -12,13 +12,13 @@ export const PADDLE_LOOK = {
   steep: { from: 0.5, to: 0.9 },
   foam: { from: 0.4, to: 0.9 },
   /** What is drawn of them, m from the board's middle: ahead of it, behind it, to a side; and how they end there. */
-  ahead: 2,
-  behind: 4.5,
+  ahead: 1.6,
+  behind: 5.5,
   aside: 3,
   ends: 0.4,
   trails: 1.3,
   /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
-  smooth: { from: 0.12, over: 0.25, wiped: 0.8 },
+  smooth: { from: 0.1, over: 0.15, wiped: 0.85 },
   /** And white where there is more of it: `gain` of it less `from` and less the froth's own noise, over `edge`; at most this much. The froth's picture is `froth` m wide; `milk`: the cloud below and its colour. */
   white: { gain: 1.05, from: 0.22, edge: 0.25, most: 0.85, froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
 } as const;

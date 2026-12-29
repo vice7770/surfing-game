@@ -1,4 +1,4 @@
-import { MathUtils, Vector3, type BufferGeometry, type Object3D } from 'three';
+import { MathUtils, Vector3, type Object3D } from 'three';
 import type { BoardShape } from '../../physics/boardShape';
 import { GROOVE_STRIDE } from '../../wave/boardGroove';
 import { PaddleWater, type PaddleMoment } from '../../wave/paddleWater';
@@ -7,13 +7,19 @@ import { POINT, type RiderPhase, type RiderVisualState } from '../rig/riderVisua
 import { sampleSurfaceFoam, sampleSurfaceHeight, type SurfaceGrid } from '../WaterSurface';
 import type { BoardGrooveView } from './boardGrooveGlsl';
 import { sampleCubicHeight } from './cubicSurface';
-import type { GrooveLine, GrooveRange } from './groovePatch';
+import { GROOVE_PATCH, type GrooveLine } from './groovePatch';
+import { throwHandDrops, type HandDrops } from './paddleDrops';
 import { PADDLE_LOOK, paddleCells, paddleUniforms, uploadPaddleCells } from './paddleWaterGlsl';
 
 /** The surfer lies on the board, or is only just getting off it or down to it. */
 const LIES: readonly RiderPhase[] = ['prone', 'push', 'landing', 'recover'];
 /** How long its going takes, s: for a surfer who has stood up, one who has fallen, a groove that takes over, and a board that begins to plane, between these speeds through the water, m/s. */
 const GOES = { stood: 0.6, fallen: 1.5, groove: 0.4, fast: 0.4, from: 2.5, to: 3.5 } as const;
+/** Between two of the fine patch's lines along the board, m, when it lies round this water alone and a cell longer. */
+const LINES = (() => {
+  const count = GROOVE_PATCH.along / GROOVE_PATCH.steps[0];
+  return (PADDLE_LOOK.ahead + PADDLE_LOOK.behind) / (count - 1);
+})();
 /** A stroke's cycle, s: a cruising one, and a sprint's. */
 const CYCLE = { cruise: 1.2, sprint: 60 / 70 } as const;
 
@@ -51,7 +57,11 @@ export class PaddleWaterView {
   private body?: Object3D;
   private readonly bones: (Object3D | undefined)[] = [];
   private readonly slices = new Float32Array(2 * GROOVE_STRIDE);
-  private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside } };
+  /** How far the board has gone since the patch last moved on by a cell, m, and where it was, from the origin. */
+  private passed = 0;
+  private wasX = 0;
+  private wasZ = 0;
+  private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead + LINES, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside } };
   private readonly moment: PaddleMoment = { board: this.board, hands: this.hands, sprint: 0, pushes: false, depth: 0, flowX: 0, flowZ: 0, heightAt: () => 0 };
 
   constructor(shape: BoardShape) {
@@ -65,9 +75,9 @@ export class PaddleWaterView {
 
   /**
    * One picture at `time` s of the sea, once the surfer has been posed. `surfer`: none to be seen with its board; `body` the model whose
-   * hands they are; `groove` the board's own.
+   * hands they are; `groove` the board's own; `drops` where the board's drops go, for the hands'.
    */
-  update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView): void {
+  update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView, drops?: HandDrops): void {
     const lies = surfer !== undefined && LIES.includes(surfer.phase);
     if (!this.awake) {
       if (!lies || !this.drawn) return;
@@ -89,6 +99,7 @@ export class PaddleWaterView {
     }
     this.read(surfer, body, sea, lies);
     this.water.picture(dt, this.moment);
+    if (drops) this.water.hit.forEach((speed, side) => { if (speed > 0) throwHandDrops(drops, time, speed, this.hands, side, this.water, this.moment); });
     this.calm = toward(this.calm, 1 - MathUtils.smoothstep(this.water.speed, GOES.from, GOES.to), dt / GOES.fast);
     this.alone = toward(this.alone, cuts(groove) ? 0 : 1, dt / GOES.groove);
     const share = MathUtils.smoothstep(this.here, 0, 1) * this.calm * this.alone;
@@ -129,7 +140,12 @@ export class PaddleWaterView {
     paddleUniforms.paddleOrigin.value.set(water.originX, water.originZ);
     paddleUniforms.paddleMiddle.value.set(water.windowX, water.windowZ);
     paddleUniforms.paddleBoard.value.set(x, z, dirX, dirZ);
-    Object.assign(own, { x, z, level: y, dirX, dirZ, time: this.time });
+    // Its lines stand still in the water and it moves on by whole cells: small patches of white would pulse as the lines ran over them.
+    const fromX = x - water.originX, fromZ = z - water.originZ;
+    this.passed = MathUtils.euclideanModulo(this.passed + (fromX - this.wasX) * dirX + (fromZ - this.wasZ) * dirZ, LINES);
+    this.wasX = fromX;
+    this.wasZ = fromZ;
+    Object.assign(own, { x: x - this.passed * dirX, z: z - this.passed * dirZ, level: y, dirX, dirZ, time: this.time });
     // Two slices as wide as makes the patch's lines run evenly (`groovePatchBend`).
     for (let i = 0; i < 2; i += 1) {
       const away = i ? -PADDLE_LOOK.behind : PADDLE_LOOK.ahead;
@@ -146,12 +162,5 @@ export class PaddleWaterView {
     return { x, z, level, dirX, dirZ, time, slices, count, wall, reach: {
       ahead: Math.max(reach.ahead, PADDLE_LOOK.ahead), behind: Math.max(reach.behind, PADDLE_LOOK.behind), left: Math.max(reach.left, PADDLE_LOOK.aside), right: Math.max(reach.right, PADDLE_LOOK.aside),
     } };
-  }
-
-  /** The patch is about to be drawn: with every second line at least, or its waves are facets. */
-  finer(geometry: BufferGeometry): void {
-    if (this.share <= 0) return;
-    const range = (geometry.userData.ranges as GrooveRange[]).find(({ step }) => step === 2)!;
-    if (geometry.drawRange.count < range.count) geometry.setDrawRange(range.start, range.count);
   }
 }

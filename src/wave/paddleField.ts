@@ -88,6 +88,9 @@ export class PaddleField {
   /** A cell's wave number in the tables below, which hold each pair |kx| ≤ |kz| once. */
   private readonly kind: Uint16Array;
   private readonly half: number;
+  /** The step and the depth the tables were last made for. */
+  private readonly made = { seconds: NaN, depth: NaN };
+  private readonly number: Float64Array;
   private readonly keep: Float64Array;
   private readonly rise: Float64Array;
   private readonly fall: Float64Array;
@@ -104,6 +107,7 @@ export class PaddleField {
       const x = Math.min(i % size, size - (i % size)), z = Math.min(Math.floor(i / size), size - Math.floor(i / size));
       return Math.min(x, z) * this.half + Math.max(x, z);
     });
+    this.number = Float64Array.from({ length: this.half * this.half }, (_, o) => ((2 * Math.PI) / (size * cell)) * Math.hypot(Math.floor(o / this.half), o % this.half));
     this.keep = new Float64Array(this.half * this.half);
     this.rise = new Float64Array(this.half * this.half);
     this.fall = new Float64Array(this.half * this.half);
@@ -114,18 +118,11 @@ export class PaddleField {
     this.potential.fill(0);
   }
 
-  /** `seconds` on, over water `depth` m deep; `viscosity`, m²/s, wears the short waves out. */
+  /** `seconds` on, over water `depth` m deep; `viscosity`, m²/s, one and the same for a field, wears the short waves out. */
   step(seconds: number, depth: number, viscosity: number): void {
-    const { size, half, kind, keep, rise, fall, height, potential } = this;
-    const count = size * size, unit = (2 * Math.PI) / (size * this.cell);
-    for (let a = 0; a < half; a += 1) for (let b = a; b < half; b += 1) {
-      const k = unit * Math.hypot(a, b), o = a * half + b;
-      const turn = Math.sqrt(GRAVITY * k * Math.tanh(k * depth));
-      const share = Math.exp(-2 * viscosity * k * k * seconds) / count;
-      keep[o] = Math.cos(turn * seconds) * share;
-      rise[o] = (turn / GRAVITY) * Math.sin(turn * seconds) * share;
-      fall[o] = turn > 0 ? -(GRAVITY / turn) * Math.sin(turn * seconds) * share : 0;
-    }
+    const { size, kind, keep, rise, fall, height, potential, made } = this;
+    // A new table costs a third of a step. It serves the next picture's step too, and two hundredths more or less of depth.
+    if (!(Math.abs(seconds - made.seconds) < 1e-6 && Math.abs(depth - made.depth) < 0.02 * depth)) this.table(seconds, depth, viscosity);
     this.from.re.set(height);
     this.from.im.set(potential);
     [this.from, this.to] = this.fourier.square(this.from, this.to, -1);
@@ -150,5 +147,17 @@ export class PaddleField {
     [this.from, this.to] = this.fourier.square(this.from, this.to, 1);
     height.set(this.from.re);
     potential.set(this.from.im);
+  }
+
+  private table(seconds: number, depth: number, viscosity: number): void {
+    const { size, half, number, keep, rise, fall } = this;
+    Object.assign(this.made, { seconds, depth });
+    for (let a = 0; a < half; a += 1) for (let b = a; b < half; b += 1) {
+      const o = a * half + b, k = number[o], turn = Math.sqrt(GRAVITY * k * Math.tanh(k * depth));
+      const share = Math.exp(-2 * viscosity * k * k * seconds) / (size * size), swing = Math.sin(turn * seconds) * share;
+      keep[o] = Math.cos(turn * seconds) * share;
+      rise[o] = (turn / GRAVITY) * swing;
+      fall[o] = turn > 0 ? -(GRAVITY / turn) * swing : 0;
+    }
   }
 }

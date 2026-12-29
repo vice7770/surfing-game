@@ -5,7 +5,9 @@ import { BONES, MIDDLE_FINGER } from '../rig/humanoidBones';
 import { createRiderVisualState, type RiderPhase } from '../rig/riderVisualState';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, grooveMaterial } from './boardGrooveGlsl';
-import type { GrooveRange } from './groovePatch';
+import { GROOVE_PATCH } from './groovePatch';
+import { FanRing } from '../../wave/boardFan';
+import { HAND_DROPS } from './paddleDrops';
 import { paddleMaterial, paddleUniforms } from './paddleWaterGlsl';
 import { PaddleWaterView, type PaddleSea } from './paddleWaterView';
 
@@ -64,7 +66,7 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     water.dispose();
   });
 
-  it('is laid by the water without a groove, with every second line of the patch, and leaves the patch as it was without the switch', () => {
+  it('is laid by the water without a groove, and leaves the patch as it was without the switch', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     const paddle = new PaddleWaterView(buildBoardShape()), water = new WaterSurface(source);
     const fineOf = (surface: WaterSurface) => surface.mesh.children[surface.mesh.children.length - 1] as Mesh<BufferGeometry, MeshPhysicalMaterial>;
@@ -76,14 +78,7 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     for (let n = 0; n < 5; n += 1) paddle.update(n / 30, surfer('prone', n / 30), undefined, sea, empty());
     expect(paddle.share).toBe(1);
     water.setBoardGroove(empty(), paddle);
-    const fine = fineOf(water), ranges = fine.geometry.userData.ranges as GrooveRange[];
-    expect(fine.visible).toBe(true);
-    fine.geometry.setDrawRange(ranges[0].start, ranges[0].count);
-    paddle.finer(fine.geometry);
-    expect(fine.geometry.drawRange.start).toBe(ranges[1].start);
-    fine.geometry.setDrawRange(ranges[2].start, ranges[2].count);
-    paddle.finer(fine.geometry);
-    expect(fine.geometry.drawRange.start).toBe(ranges[2].start);
+    expect(fineOf(water).visible).toBe(true);
     water.setLook('classic');
     water.setBoardGroove(empty(), paddle);
     expect(paddle.drawn).toBe(false);
@@ -139,7 +134,7 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     const cut = groove(0.1);
     expect(paddle.line(cut)).toBe(cut);
     paddleUniforms.paddleShare.value = 0.5;
-    expect(paddle.line(cut)).toMatchObject({ count: 2, slices: cut.slices, reach: { ahead: 2, behind: 4.5, left: 3, right: 3 } });
+    expect(paddle.line(cut)).toMatchObject({ count: 2, slices: cut.slices, reach: { ahead: 1.6, behind: 5.5, left: 3, right: 3 } });
     expect(paddle.line(groove(0)).slices).not.toBe(cut.slices);
   });
 
@@ -152,6 +147,50 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     paddle.update(9, surfer('prone', 2.2), undefined, sea, empty());
     expect(Math.max(...height)).toBe(0);
     expect(paddle.share).toBe(1);
+  });
+
+  it('lets the patch\'s lines stand still in the water', () => {
+    const paddle = new PaddleWaterView(buildBoardShape()), places: number[] = [];
+    paddle.drawn = true;
+    let spacing = 0;
+    for (let n = 0; n < 60; n += 1) {
+      paddle.update(n / 30, surfer('prone', n / 30), undefined, sea, empty());
+      if (n === 0) continue;
+      const { z, reach, dirZ } = paddle.line(empty());
+      spacing = ((reach.ahead + reach.behind) * GROOVE_PATCH.steps[0]) / GROOVE_PATCH.along;
+      expect(dirZ).toBeCloseTo(1, 6);
+      // Never so far back that what is drawn ahead of the board runs over the rim.
+      expect(z - 1.5 * (n / 30)).toBeGreaterThan(-spacing - 0.05);
+      expect(z - 1.5 * (n / 30)).toBeLessThan(0.05);
+      places.push(z / spacing);
+    }
+    for (const place of places) expect(Math.abs(place - places[0] - Math.round(place - places[0]))).toBeLessThan(1e-3);
+    expect(new Set(places.map((place) => Math.round(place - places[0]))).size).toBeGreaterThan(10);
+  });
+
+  it('throws the board\'s own drops up where a hand goes in, once, and more for a faster hand', () => {
+    const thrown = (speed: number) => {
+      const paddle = new PaddleWaterView(buildBoardShape()), streaks = new FanRing(256);
+      paddle.drawn = true;
+      for (let n = 0; n < 30; n += 1) {
+        const state = surfer('prone', n / 30);
+        state.points[4].y = 0.5 - (speed * n) / 30;
+        paddle.update(n / 30, state, undefined, sea, empty(), { streaks });
+      }
+      return streaks;
+    };
+    const slow = thrown(1.5), fast = thrown(3), born = (ring: FanRing) => Array.from({ length: ring.head }, (_, k) => [...ring.data.subarray(k * 12, k * 12 + 12)]);
+    expect([slow.head, fast.head]).toEqual([HAND_DROPS.records, HAND_DROPS.records]);
+    const mean = (ring: FanRing, at: number) => born(ring).reduce((sum, record) => sum + record[at], 0) / ring.head;
+    expect(mean(fast, 9)).toBeGreaterThan(2 * mean(slow, 9));
+    expect(mean(fast, 5)).toBeGreaterThan(1.3 * mean(slow, 5));
+    // Off the water, up, and back in it within a second.
+    for (const [, y, , , , up, , , , , life] of born(fast)) {
+      expect(Math.abs(y)).toBeLessThan(1e-6);
+      expect(up).toBeGreaterThan(0.5);
+      expect(life).toBeGreaterThan(0.05);
+      expect(life).toBeLessThan(1);
+    }
   });
 
   it('takes the hands where the model has them, and the ride\'s own points until it is there', () => {

@@ -821,7 +821,6 @@ export class WaterSurface {
       fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
         this.placePatch(camera, renderer);
         fine.drawn(camera);
-        paddle?.finer(fine.mesh.geometry);
       };
       this.mesh.add(this.groovePatch.mesh);
     }

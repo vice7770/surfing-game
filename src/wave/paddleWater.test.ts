@@ -200,7 +200,7 @@ describe('the water round a surfer who lies on the board', () => {
     expect(run(2.1).drag).toBeLessThan(47);
   });
 
-  it('makes small rings of the hands alone, and no white of a board without them', () => {
+  it('makes small rings of the hands alone, and no white of a cruising board without them', () => {
     for (const name of ['cruise', 'sprint'] as const) {
       // The first strokes, out of standstill, press harder than the ones that follow.
       let first = 0, high = 0;
@@ -213,7 +213,9 @@ describe('the water round a surfer who lies on the board', () => {
       expect(high, name).toBeLessThan(0.031);
       let stirred = 0;
       ride(name, 60, { hands: undefined, seen: (water) => { stirred = Math.max(stirred, most(water.stirred)); } });
-      expect(stirred, name).toBeLessThan(0.41);
+      // The tail alone: smooth water at a cruise, and in a sprint white at its two edges.
+      if (name === 'cruise') expect(stirred).toBeLessThan(0.45);
+      else expect(stirred).toBeGreaterThan(0.55);
       ride(name, 60, { seen: (water) => { stirred = Math.max(stirred, most(water.stirred)); } });
       expect(stirred, name).toBeGreaterThan(0.6);
       expect(stirred, name).toBeLessThanOrEqual(1);

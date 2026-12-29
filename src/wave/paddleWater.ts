@@ -31,7 +31,7 @@ export const PADDLE = {
   /** The rim, m, over which the waves are worn out at up to `rate`, 1/s, so that none comes back in at the other side. The window's middle lies `behind` the board's. */
   rim: 1.3,
   rate: 8,
-  behind: 1.2,
+  behind: 1.9,
   /** A step is at most this long, s, a picture at most `longest`; a board that moves further than `jump`, m, in one starts anew. */
   step: 1 / 25,
   longest: 0.1,
@@ -52,8 +52,12 @@ export const PADDLE = {
  */
 export const PADDLE_HAND = { volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
 
-/** Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s; what a hand's entry adds, a wet hand and the tail each second. */
-export const PADDLE_STIR = { lasts: 2.5, lazy: 0.6, entry: 0.9, entryWide: 0.12, hand: 6, handWide: 0.13, from: 0.7, full: 2, tail: 0.8, tailWide: 0.14, tailMost: 2 } as const;
+/**
+ * Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s, as the froth of a whitecap does on salt
+ * water; what a hand's entry adds, a wet hand and the tail each second. `wash`: a board that fast draws a wave off its tail that breaks a
+ * little at both edges, a broken white line each. It is worn out over its own, narrower rim: no wave carries it.
+ */
+export const PADDLE_STIR = { lasts: 3.8, lazy: 0.6, entry: 0.9, entryWide: 0.16, hand: 6, handWide: 0.16, from: 0.7, full: 2, tail: 0.8, tailWide: 0.16, tailMost: 2, wash: 2.4, washWide: 0.1, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
 
 /** What is drawn is no higher than this, m, and no steeper. */
 export const PADDLE_CLAMP = { height: 0.25, slope: 0.6 } as const;
@@ -89,9 +93,12 @@ export class PaddleWater {
   speed = 0;
   /** The work the hull did on the water in the last picture, J. */
   work = 0;
+  /** How fast each hand hit the water in the last picture, m/s, left and right: 0 for one that did not go in. */
+  readonly hit = [0, 0];
   private readonly now: Float64Array;
   private readonly held: Float64Array;
   private readonly worn: Float64Array;
+  private readonly faded: Float64Array;
   private readonly bellX = new Float64Array(64);
   private readonly bellZ = new Float64Array(64);
   /** x and z from the origin and the depth under the surface of each hull patch, of both hands and of the board's middle: as drawn, and as the last step had them. */
@@ -113,6 +120,7 @@ export class PaddleWater {
     this.now = new Float64Array(count);
     this.held = new Float64Array(count);
     this.worn = new Float64Array(2 * law.size);
+    this.faded = new Float64Array(2 * law.size);
     this.hands = shape.patches.length * 3;
     this.middle = this.hands + 6;
     this.drawn = new Float64Array(this.middle + 3);
@@ -127,6 +135,7 @@ export class PaddleWater {
     this.stirred.fill(0);
     this.held.fill(0);
     this.originX = this.originZ = this.speed = this.work = 0;
+    this.hit.fill(0);
     for (const hand of this.carried) hand.volume = 0;
     this.fresh = true;
   }
@@ -157,6 +166,7 @@ export class PaddleWater {
     this.depth += (depth - this.depth) * (1 - Math.exp(-dt / law.eases));
     this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / dt - this.speed) * (1 - Math.exp(-dt / 0.1));
     this.work = 0;
+    this.hit.fill(0);
     from.set(last);
     const steps = Math.ceil(dt / law.step - 1e-9);
     for (let n = 1; n <= steps; n += 1) {
@@ -167,14 +177,17 @@ export class PaddleWater {
   }
 
   private step(dt: number, { pushes, sprint }: PaddleMoment): void {
-    const { law, field, at, hands, stirred } = this;
+    const { law, field, at, hands } = this;
     this.hold(at, pushes);
     this.close(dt);
-    const lasts = Math.exp(-dt / PADDLE_STIR.lasts);
-    for (let i = 0; i < stirred.length; i += 1) stirred[i] *= lasts;
     for (let side = 0; side < 2; side += 1) this.hand(side, hands + side * 3, dt, pushes, sprint);
-    // The two middle patches of the tail's row.
-    if (pushes) for (const o of [3, 6]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], PADDLE_STIR.tail * Math.min(PADDLE_STIR.tailMost, this.speed) * dt, PADDLE_STIR.tailWide);
+    if (pushes) {
+      const { tail, tailWide, tailMost, wash, washWide, washFrom, washFull } = PADDLE_STIR, fast = Math.min(tailMost, this.speed) * dt;
+      const breaks = wash * clamp((this.speed - washFrom) / (washFull - washFrom)) * fast;
+      // The tail's row of patches: two in the middle, one at each edge.
+      for (const o of [3, 6]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], tail * fast, tailWide);
+      for (const o of [0, 9]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], breaks, washWide);
+    }
     field.step(dt, this.depth, law.viscosity);
     this.wear(dt);
   }
@@ -258,7 +271,10 @@ export class PaddleWater {
     }
     if (!(deep > 0)) return;
     const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((Math.hypot(vx, vy, vz) - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
-    if (!(last[o + 2] > 0)) this.stir(x, z, PADDLE_STIR.entry * hard, PADDLE_STIR.entryWide);
+    if (!(last[o + 2] > 0)) {
+      this.hit[side] = Math.hypot(vx, vy, vz);
+      this.stir(x, z, PADDLE_STIR.entry * hard, PADDLE_STIR.entryWide);
+    }
     this.stir(x, z, PADDLE_STIR.hand * hard * fast * dt, PADDLE_STIR.handWide);
   }
 
@@ -306,22 +322,24 @@ export class PaddleWater {
   get windowX(): number { return this.last[this.middle] - this.dirX * this.law.behind; }
   get windowZ(): number { return this.last[this.middle + 1] - this.dirZ * this.law.behind; }
 
+  /** The rim of the window, for the waves and for the stirred water, which also ages. */
   private wear(dt: number): void {
-    const { worn, stirred, at, middle, dirX, dirZ, law: { size, cell, rim, rate, behind }, field: { height, potential } } = this;
-    const wide = size * cell;
+    const { worn, faded, stirred, at, middle, dirX, dirZ, law: { size, cell, rim, rate, behind }, field: { height, potential } } = this;
+    const wide = size * cell, lasts = Math.exp(-dt / (2 * PADDLE_STIR.lasts));
     for (let axis = 0; axis < 2; axis += 1) {
       const centre = at[middle + axis] - (axis ? dirZ : dirX) * behind;
       for (let i = 0; i < size; i += 1) {
-        const away = i * cell - centre, inside = Math.abs(away - wide * Math.round(away / wide)), e = Math.max(0, (inside - wide / 2 + rim) / rim);
+        const away = i * cell - centre, left = wide / 2 - Math.abs(away - wide * Math.round(away / wide));
+        const e = Math.max(0, 1 - left / rim), f = Math.max(0, 1 - left / PADDLE_STIR.rim);
         worn[axis * size + i] = Math.exp(-rate * e * e * dt);
+        faded[axis * size + i] = lasts * Math.exp(-PADDLE_STIR.rate * f * f * dt);
       }
     }
     for (let z = 0; z < size; z += 1) for (let x = 0; x < size; x += 1) {
       const share = worn[x] * worn[size + z], o = z * size + x;
-      if (share === 1) continue;
       height[o] *= share;
       potential[o] *= share;
-      stirred[o] *= share;
+      stirred[o] *= faded[x] * faded[size + z];
     }
   }
 
@@ -347,7 +365,7 @@ export class PaddleWater {
 /** 1 for a small `x`, 1/x for a large one. */
 function eased(x: number): number {
   const square = x * x;
-  return 1 / Math.sqrt(Math.sqrt(1 + square * square));
+  return square < 0.01 ? 1 : 1 / Math.sqrt(Math.sqrt(1 + square * square));
 }
 
 /** `?paddleWater=on`. It is drawn on the fine patch the board's groove has, so where that is (`?boardGroove=on`, the Canyon) and nowhere else. */
