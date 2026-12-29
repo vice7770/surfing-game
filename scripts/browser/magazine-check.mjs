@@ -3,7 +3,8 @@
 // shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
-// note: the note about the big-wave light shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone; no other hour moves anything, and Training keeps its place free.
+// note: no other hour moves anything. Since dawn and sunset have a big-wave light of their own (moodHours=on, in the page's list) no page says that the hour changes nothing, nor keeps a place for it;
+// without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone, and Training keeps its place free.
 // keys: on Settings, Controls every key and button of the list is in the drawing or named beside it, with every kind of pad, with changed keys too; nothing touches; what is held turns dark; closed, it reads no pad.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
@@ -295,16 +296,18 @@ const checks = {
   },
   note: async () => {
     await open(); await ready(); const bad = []; let hours = 0;
+    // An address that names the light itself is played without the page's list.
+    const lit = await page.eval(`(() => { const asked = new URLSearchParams(location.search); return asked.has('moodHours') ? asked.get('moodHours') === 'on' : !asked.has('waterMood') && document.querySelector('meta[name="breakline-switches"]').content.split(/\\s+/).includes('moodHours=on'); })()`);
     for (const [spot, kind] of [['canyon'], ['pool', 'Training'], ['pool', 'Peeling']]) for (const [width, height] of [[1440, 810], [1024, 768], [844, 390], [390, 844]]) {
       await size(1440, 810); await wave(spot); if (kind) await choice(kind); await choice('Midday'); await size(width, height); await sleep(150);
       const where = `${kind ?? 'Canyon'} at ${width}x${height}`, said = () => page.eval(`(() => { const note = document.querySelector('.bl-wave .bl-note'); return note ? { shown: note.checkVisibility({ visibilityProperty: true }), text: note.textContent } : undefined; })()`);
       // Once the page and its film stand.
       const places = async () => { await page.eval(`document.getElementById('app').scrollTop = 0`); let was = await page.eval(PLACES); for (let before; before !== String(was);) { before = String(was); await sleep(250); was = await page.eval(PLACES); } return was; }, midday = await places();
-      if (!(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? 'the note shows' : 'no place is kept for the note'}`);
+      if (lit ? await said() : !(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? (lit ? 'the note is still there' : 'the note shows') : 'no place is kept for the note'}`);
       for (const hour of ['Dawn', 'Sunset']) {
         await choice(hour); const now = await places(), moved = now.filter((one, n) => one !== midday[n]), note = await said(); hours += 1;
         if (moved.length || now.length !== midday.length) bad.push(`${where}, ${hour}: moves ${moved[0]}`);
-        if (Boolean(note?.shown) !== (kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
+        if (Boolean(note?.shown) !== (!lit && kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
         if (note?.shown && !note.text.startsWith(kind ? 'The Peeling tube' : 'The Canyon')) bad.push(`${where}, ${hour}: it says "${note.text}"`);
       }
       // From Peeling to Training the table loses or gets a size; what stands over it and beside it stays.

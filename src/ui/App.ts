@@ -560,10 +560,13 @@ export class App {
     ].join(' · ');
   }
 
-  /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
+  /**
+   * Whether the big-wave light on show has one sun, whatever the time of day chosen, which the menus then say: with the switch, the row on, and on graphics that
+   * can (or on the Wave Lab's own water look). With `?moodHours=on` it has a dawn and a sunset of its own, and there is nothing to say.
+   */
   private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
     const { graphics } = this.settings.value, rows = rowSwitches();
-    return rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
+    return !rows.moodHours && rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
   }
 
   private showPerfBadge(text: string): void {

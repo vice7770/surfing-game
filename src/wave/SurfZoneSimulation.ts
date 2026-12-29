@@ -1010,6 +1010,11 @@ export interface SurfZoneConfig {
    */
   steepPace?: 'half' | 'face';
   /**
+   * The spilling lip drawn only off a face steep enough to throw one, its edge level with the crest (`?lipThrow=steep`, `src/scene/lipThrow.ts`). Drawn only, and
+   * only while the foam engine's pieces are. Absent: as before. Online rooms pin it absent.
+   */
+  lipThrow?: 'steep';
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
@@ -1307,6 +1312,11 @@ export interface SurfZoneConfig {
    * Online rooms pin it absent.
    */
   poolSea?: 'light' | 'foam' | 'new';
+  /**
+   * With `waterMood`: dawn and sunset drawn in that light, each with its own sky and sun, instead of midday whatever hour is
+   * chosen (`?moodHours=on`, `src/scene/water/moodHours.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  moodHours?: 'on';
   /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.

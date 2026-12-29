@@ -4,6 +4,7 @@ import { boardDropsConfig } from '../scene/boardDrops';
 import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { foamEngineSwitch } from '../scene/water/foamEngine';
 import { mediumLightSwitch } from '../scene/water/mediumLight';
+import { moodHoursSwitch } from '../scene/water/moodHours';
 import { poolSeaConfig } from '../scene/water/poolSea';
 import { waterMoodSwitch } from '../scene/water/waterMood';
 import { boardGrooveConfig } from '../wave/boardGroove';
@@ -18,6 +19,7 @@ const byTheGame = (search: string): Omit<ReturnType<typeof rowSwitches>, 'frontP
   bodyMoves: bodyMovesSwitch(search).bodyMoves !== undefined,
   bigWaveLight: waterMoodSwitch(search) === 'bold',
   mediumLight: mediumLightSwitch(search),
+  moodHours: moodHoursSwitch(search),
   tubeLight: poolSeaConfig(search).waterMood !== undefined,
   boardWater: Boolean(boardGrooveConfig('canyon', search).boardGroove ?? boardDropsConfig(search).boardDrops),
   newFoam: foamEngineSwitch(search),
@@ -25,7 +27,7 @@ const byTheGame = (search: string): Omit<ReturnType<typeof rowSwitches>, 'frontP
 });
 
 describe('rowSwitches', () => {
-  const values = { backFoot: 'press', slowBoard: 'square', quickHands: 'late', bodyMoves: 'clips', waterMood: 'bold', mediumLight: 'on', poolSea: 'new', boardGroove: 'on', boardDrops: 'on', foamEngine: 'on', boardSplash: 'engine' };
+  const values = { backFoot: 'press', slowBoard: 'square', quickHands: 'late', bodyMoves: 'clips', waterMood: 'bold', mediumLight: 'on', moodHours: 'on', poolSea: 'new', boardGroove: 'on', boardDrops: 'on', foamEngine: 'on', boardSplash: 'engine' };
 
   it('shows the rows the game itself has a switch for, however the switch is written', () => {
     for (const [name, value] of Object.entries(values)) {

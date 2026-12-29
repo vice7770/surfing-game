@@ -9,6 +9,7 @@ import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
 import { boardDrops, DROPS, dropsFragment, dropsVertex, onBoardDropsChange, recordQuads } from './boardDrops';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
+import { hourDropSun, hourWhite } from './water/hourTints';
 import { moodFanLight } from './water/moodSpray';
 import { onWaterMoodChange } from './water/waterMood';
 import { grooveLine, onBoardGrooveChange } from './water/boardGrooveGlsl';
@@ -447,7 +448,8 @@ export class BoardFanMesh {
 
   setSun(direction: Vector3, radiance: Color): void {
     (this.uniforms.spraySunDirection.value as Vector3).copy(direction).normalize();
-    (this.uniforms.spraySunRadiance.value as Color).copy(radiance);
+    hourDropSun((this.uniforms.spraySunRadiance.value as Color).copy(radiance));
+    this.whiten();
   }
 
   /** A short exposure keeps the concentrated spray on the steep face legible. */
@@ -456,9 +458,12 @@ export class BoardFanMesh {
     this.peeling = enabled;
     this.refreshPrograms();
     this.uniforms.fanShutter.value = enabled ? 1 / 175 : SHUTTER;
-    const colour = this.uniforms.sprayColor.value as Color;
-    if (enabled) colour.setRGB(1.04, 1.12, 1.14);
-    else colour.setRGB(0.94, 0.97, 1);
+    this.whiten();
+  }
+
+  /** The drops' own white, under the hour's sky (`hourTints.ts`). */
+  private whiten(): void {
+    (this.uniforms.sprayColor.value as Color).setRGB(...hourWhite(this.peeling ? [1.04, 1.12, 1.14] : [0.94, 0.97, 1]));
   }
 
   private refreshPrograms(): void {
