@@ -17,6 +17,7 @@ import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { foamEngineConfig, foamEngineTurnedOff, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { lipThrowSwitch } from '../scene/lipThrow';
 import { foamPaceSwitch } from './snapshotPace';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import type { PoolTubeFoam } from '../scene/foamLive/PoolTubeFoam';
@@ -359,6 +360,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
+    // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
+    ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -3243,7 +3246,8 @@ export class PhysicalMode {
     const sea = (x: number, z: number) => sampleSurfaceHeight(surfaceData, grid, x, z);
     // On the steep face the lip lands on the wall as it is drawn.
     const lip = steep ? this.steepLip ??= new SteepLip() : undefined;
-    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, this.foamLive !== undefined && look === 'rich') : slices, curlCount, lip ? lip.heightAt : sea);
+    const pieces = this.foamLive !== undefined && look === 'rich';
+    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, pieces) : slices, curlCount, lip ? lip.heightAt : sea, pieces && this.config?.lipThrow === 'steep');
     curl.drawn = { status, surface: water.surfaceRevision, look };
   }
 

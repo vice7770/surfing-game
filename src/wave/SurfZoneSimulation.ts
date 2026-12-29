@@ -1010,6 +1010,11 @@ export interface SurfZoneConfig {
    */
   steepPace?: 'half' | 'face';
   /**
+   * The spilling lip drawn only off a face steep enough to throw one, its edge level with the crest (`?lipThrow=steep`, `src/scene/lipThrow.ts`). Drawn only, and
+   * only while the foam engine's pieces are. Absent: as before. Online rooms pin it absent.
+   */
+  lipThrow?: 'steep';
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
