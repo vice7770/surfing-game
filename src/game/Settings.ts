@@ -266,7 +266,7 @@ function sanitizeBindings(raw: unknown, defaults: Bindings, layout: number): Bin
     if (device === 'keyboard') result.keyboard[action] = free as string[];
     else result.gamepad[action] = free as number[];
   }
-  // The old swap could leave the second holder on an always action's input. Keep the player's always action.
+  // The old swap could leave the second holder on an always action's input.
   const always = ACTIONS.filter((action) => ACTION_CONTEXT[action] === 'always');
   for (const device of ['keyboard', 'gamepad'] as const) {
     const table: Record<Action, (string | number)[]> = result[device], usual: Record<Action, (string | number)[]> = defaults[device];
@@ -281,17 +281,25 @@ function sanitizeBindings(raw: unknown, defaults: Bindings, layout: number): Bin
         ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => 'Key' + letter).concat(Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)))
         : Array.from({ length: MAX_BUTTON + 1 }, (_, i) => i);
       const choices = [...usual[action], ...owners.flatMap((owner) => usual[owner]), ...spare];
-      table[action] = freeInputs(result, device, action, choices).slice(0, 1);
-      if (table[action].length) continue;
-      // Even a full pad has second buttons. Keep every move's first and the winning bindings.
+      // Exhaust the standard buttons, even second slots, before relying on Home or a grip.
+      const standard = (input: string | number) => typeof input === 'string' || input < 16;
+      const groups = device === 'keyboard' ? [choices] : [choices.filter(standard), choices.filter((input) => !standard(input))];
       const donors = ACTIONS.filter((other) => other !== 'backFoot' && !owners.includes(other) && table[other].length === 2);
       donors.sort((a, b) => choices.indexOf(table[a][1]) - choices.indexOf(table[b][1]));
-      for (const other of donors) {
-        const [first, second] = table[other];
-        table[other] = [first];
-        table[action] = freeInputs(result, device, action, [second]);
+      // On a full pad the winner's second button may be the only one the move can use.
+      if (device === 'gamepad') donors.push(...owners.filter((owner) => table[owner].length === 2 && standard(table[owner][1])));
+      for (const group of groups) {
+        table[action] = freeInputs(result, device, action, group).slice(0, 1);
         if (table[action].length) break;
-        table[other] = [first, second];
+        for (const other of donors) {
+          const [first, second] = table[other];
+          if (device === 'gamepad' && !group.includes(second)) continue;
+          table[other] = [first];
+          table[action] = freeInputs(result, device, action, [second]);
+          if (table[action].length) break;
+          table[other] = [first, second];
+        }
+        if (table[action].length) break;
       }
     }
   }
