@@ -1,0 +1,97 @@
+/**
+ * The same hands as `ride.ts`, but in the game's own running sea (`SurfZoneRunner`), where the surfer pushes the water: one paddle and one trunk, and every branch goes on from a copy of the sea and of the surfer.
+ * A branch gives the same ride as one ridden through without a cut.
+ * Env: ADDRESS, SEAFILE (a kept moment of `scripts/surf-film/turnscout.ts`, before the surfer is placed), PLACED (s), SWELL, SEED, PLANS (`hand.ts`; the first plan without `from` is the trunk, no `place`), OUT (`.jsonl`, `.f32`), WAVE (a number for the tables), PART (`1/3`: the first of three shares of the branches).
+ */
+import '../../../../../scripts/stability-location';
+import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
+import { forkOf } from '../../../../../scripts/rider-copy';
+import { noseNext, noseRound, wrap, type Row } from '../../../../../scripts/timing-moments';
+import { SurfHand } from '../../../../../src/dev/surfHand';
+import { surfZoneConfigFor } from '../../../../../src/game/PhysicalMode';
+import { physicalSettingsFor } from '../../../../../src/game/SurfConditions';
+import { rideLineupAlong, rideLineupOffset } from '../../../../../src/wave/SurfZoneSimulation';
+import { SurfZoneRunner } from '../../../../../src/wave/SurfZoneRunner';
+import { decodeSurfZoneState, encodeSurfZoneState } from '../../../../../src/wave/surfZoneState';
+import { Player, type Eyes, type Plan } from './hand';
+import { COLUMNS, rowOf } from './rows';
+import type { Any } from './sea';
+import { settle } from './settings';
+
+const E = process.env, STEP = 1 / 60, WAY = -1, PLACED = Number(E.PLACED), swell = E.SWELL ?? 'big', seed = Number(E.SEED ?? 2);
+(globalThis as Any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
+const conditions = { swell, tide: 'mid', wind: 'calm', time: 'midday' }, settings = physicalSettingsFor('canyon', conditions as Any, { stage: 2, compute: 'auto' } as Any), config: Any = { ...surfZoneConfigFor(settings as Any, seed, true), compute: 'cpu' };
+const IDLE = { paddle: false, popUp: false, steer: 0, retry: false }, build = (): Any => new SurfZoneRunner(config, { rider: true, stance: 'regular' } as Any);
+const plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], began = Date.now(), say = (s: string): void => console.log(`${((Date.now() - began) / 1000).toFixed(0)} s: ${s}`);
+/** One surfer in one sea: `SurfHand` paddles and stands up, then the plan's hand. */
+interface Ride { runner: Any; hand: Any; plan: Plan; player: Player; seen: number | null; round: number; rows: number[][]; keys: number[][]; held: Any; before?: (session: Any, since: number, held: Any) => void; fell?: number; test?: string }
+const NOTHING = { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 };
+function take(r: Ride): void {
+  const { hand, runner } = r, own = hand.decide.bind(hand), { session } = runner;
+  hand.decide = (s: Any, water: Any) => {
+    const input = own(s, water); r.held = NOTHING;
+    if (s.phase !== 'standing' || !s.rider.attached) return input;
+    const f = hand.frame, q = s.board.orientation, lie = [q.x, q.y, q.z, q.w] as const, above = noseRound([{ lie }] as unknown as Row[], WAY)[0], since = hand.standAt === undefined ? 0 : hand.time - hand.standAt;
+    r.seen = noseNext(r.seen, lie, WAY); r.round = Number.isFinite(r.round) ? r.round + wrap(above - r.round) : above;
+    const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null }, held = r.player.hold(Math.max(0, since), eyes);
+    r.held = held; r.before?.(s, since, held);
+    return { ...input, steer: WAY * held.stick, ...(held.l2 > 0 ? { crouch: held.l2 } : {}), ...(held.r2 > 0 ? { compress: held.r2 } : {}), ...(held.snap > 0 ? { snap: held.snap } : {}) };
+  };
+  const note = hand.note.bind(hand);
+  hand.note = (s: Any, input: Any) => {
+    note(s, input);
+    if (hand.standAt === undefined) return;
+    r.rows.push(rowOf(s, runner.water, hand.time - hand.standAt, hand.frame, { ...r.held, trim: Number(input.trim ?? 0) }));
+    if (hand.fellAt !== undefined && r.fell === undefined) { r.fell = hand.fellAt - hand.standAt; r.test = session.rider.fallTest ?? '?'; }
+  };
+}
+const file = openSync(`${E.OUT}.f32`, 'w'); let written = 0;
+writeFileSync(`${E.OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell, seed, address: readFileSync(E.ADDRESS!, 'utf8').trim(), arms: { live: '' }, columns: COLUMNS, way: WAY })}\n`);
+function write(r: Ride): void {
+  const flat = new Float32Array(r.rows.flat()); writeSync(file, new Uint8Array(flat.buffer));
+  // The hand as the film tool takes it: [s after the stand, stick, L2, R2, snap, trim], each held to the next.
+  const keys: number[][] = []; for (const x of r.rows) { const at = COLUMNS.indexOf('stick'), k = [x[at], x[at + 1], x[at + 2], x[COLUMNS.indexOf('snap')]].map((v) => Math.round(v * 1e4) / 1e4); if (!keys.length || k.some((v, i) => v !== keys[keys.length - 1][i + 1])) keys.push([Math.round(Math.max(0, x[0] - 0.002) * 1e4) / 1e4, ...k]); }
+  appendFileSync(`${E.OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: Number(E.WAVE ?? 0), arm: 'live', name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: PLACED, stand: r.hand.standAt ?? null, begins: r.player.begins, fell: r.fell ?? null, test: r.test ?? null, tops: [], keys, at: written, count: r.rows.length })}\n`);
+  written += r.rows.length;
+}
+const done = (r: Ride): boolean => (r.fell !== undefined && r.hand.time - r.hand.standAt > r.fell + 0.05) || (r.hand.standAt !== undefined && r.hand.time - r.hand.standAt >= r.plan.ends) || (r.hand.standAt === undefined && r.hand.time > 24);
+/** With REUSE=1 one surf zone for each depth of branches, for a new one costs 50 s; not yet checked against a new one for every branch. */
+const spare: Any[] = [];
+/** A copy of a ride in the middle of it: the sea from its state, the surfer whole. */
+function branch(r: Ride, bytes: Uint8Array, plan: Plan, deep: number): Ride {
+  const t0 = Date.now(), runner = (E.REUSE && spare[deep]) || (spare[deep] = build()), t1 = Date.now(); runner.simulation.importState(decodeSurfZoneState(bytes)); const t2 = Date.now();
+  const old = r.runner, shared = [old.water, old.simulation, old.simulation.solver, old.config, old.session.board.shape] as object[];
+  runner.session = forkOf(old.session, shared); runner.wave = old.wave; runner.lastSteer = old.lastSteer;
+  for (const k of ['steepCell'] as const) runner.water[k] = old.water[k];
+  const hand = new SurfHand(runner, r.hand.plan) as Any;
+  for (const k of ['seen', 'sprinting', 'trimmed', 'pressed', 'standAt', 'popAt', 'frame'] as const) hand[k] = r.hand[k];
+  hand.gauge = forkOf(r.hand.gauge, shared);
+  const now: Ride = { ...r, runner, hand, plan, player: new Player(plan, r.held, r.plan.steps[r.player.step], r.hand.time - r.hand.standAt), rows: r.rows.slice(), keys: [], before: settle(runner.session, plan.set) };
+  take(now); if (E.TIMES) say(`built ${t1 - t0} ms, the sea in ${t2 - t1}, the surfer ${Date.now() - t2}`); return now;
+}
+const step = (r: Ride, first = false): void => { r.runner.advance(1, { ...IDLE, ...(first ? { place: r.hand.placement } : {}) }); };
+/** The same surfer for the copy: `session.step` is the hand's own function while a hand is on it. */
+const free = (r: Ride): void => { r.hand.release(); delete r.runner.session.step; };
+
+const trunk0 = plans.find((p) => !p.from && !p.place)!, runner = build(), tick = (x: Any): number => Math.round(x.simulation.solver.time / STEP);
+runner.simulation.importState(decodeSurfZoneState(new Uint8Array(Buffer.from(JSON.parse(readFileSync(E.SEAFILE!, 'utf8')).sea, 'base64'))));
+const start = { x: runner.focus.x + rideLineupAlong(config), z: runner.focus.z - rideLineupOffset(config) };
+while (tick(runner) < Math.round(PLACED / STEP) - 1) runner.advance(1, IDLE);
+const hand = new SurfHand(runner, { placed: PLACED, start, hand: { keys: [] } }) as Any, trunk: Ride = { runner, hand, plan: trunk0, player: new Player(trunk0), seen: null, round: Number.NaN, rows: [], keys: [], held: NOTHING, before: settle(runner.session, trunk0.set) };
+take(trunk); step(trunk, true);
+const [part, parts] = (E.PART ?? '1/1').split('/').map(Number), kids = (name: string): Plan[] => plans.filter((p) => p.from?.of === name);
+/** Rides a trunk; where its branches begin, each goes on from a copy (a branch may be a trunk again). */
+function ride(r: Ride, deep = 0): void {
+  const own = kids(r.plan.name), leaf = (p: Plan): boolean => !kids(p.name).length;
+  while (!done(r)) {
+    step(r);
+    if (own.length && r.player.step >= own[0].from!.step) {
+      const bytes = encodeSurfZoneState(r.runner.simulation.exportState()); free(r); say(`${r.plan.name}: branches at ${(r.hand.time - r.hand.standAt).toFixed(2)} s, ${own.length} of them`);
+      own.forEach((p, i) => { if (leaf(p) && i % parts !== part - 1) return; ride(branch(r, bytes, p, deep), deep + 1); });
+      return;
+    }
+  }
+  r.hand.release(); write(r); const s = r.rows[r.rows.length - 1]; say(`${r.plan.name}: stand ${r.hand.standAt?.toFixed(3)}, ${r.fell === undefined ? 'up' : `fell ${r.fell.toFixed(2)}`} ${r.test ?? ''}, at ${s?.slice(2, 5).map((x) => x.toFixed(6))}`);
+}
+ride(trunk);
+closeSync(file); appendFileSync(`${E.OUT}.jsonl`, `${JSON.stringify({ kind: 'done', seconds: (Date.now() - began) / 1000 })}\n`);

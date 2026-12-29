@@ -4,28 +4,25 @@
  * Env: SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
-import { Vector3 } from 'three';
 import { forkOf } from '../../../../../scripts/rider-copy';
 import { withExtra } from '../../../../../scripts/stability-address';
 import { DEG, bottomTops, noseNext, noseRound, wrap, trackOf, wayMeasures, type Row } from '../../../../../scripts/timing-moments';
-import { COLUMNS as BASE, MORE, rowsOf } from '../../../../../scripts/timing-stored';
+import { rowsOf } from '../../../../../scripts/timing-stored';
 import { createWaterSample } from '../../../../../src/physics/SurfWater';
 import { speedThroughWater } from '../../../../../src/physics/takeOffCue';
-import { RIDER_PHASES } from '../../../../../src/wave/SurfZoneRunner';
 import { recordedWaves } from '../../recorded-sea/seaRecord';
 import { Player, type Eyes, type Plan } from './hand';
 import { STEP, Player as Tape, optionsOf, seaOf, type Any } from './sea';
+import { COLUMNS, rowOf } from './rows';
 import { settle } from './settings';
 import { Swimmer } from './swim';
 import { RideSession } from '../../../../../src/physics/RideSession';
 import { WaveFrameGauge } from '../../../../../src/physics/waveFrame';
 
 const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${DIR}/sea.json`, 'utf8')) as Any, address = E.ADDRESS ? readFileSync(E.ADDRESS, 'utf8').trim() : info.address as string;
-const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now(), p0 = new Vector3(), p2 = new Vector3(), up = new Vector3(), across = new Vector3(), ahead = new Vector3();
+const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
 const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
-/** Behind the time map's columns: the hand's other fingers, the lines of body and board across the board (+ its left, deg), where the feet press (m), what is used of each limit, the turn about the deck's upright (deg/s), and what the balance was asked. */
-export const EXTRA = ['snap', 'trim', 'back', 'bank', 'roll', 'rail', 'copx', 'copz', 'fx', 'fy', 'fz', 'margin', 'grip', 'knee', 'ext', 'rest', 'legRate', 'spin', 'twist', 'swing', 'slip', 'wetted', 'ask', 'want', 'cap', 'bx', 'by', 'bz', 'wx', 'wy', 'wz', 'flowx', 'flowy', 'flowz', 'tilt', 'past', 'rawTwist', 'sentTwist', 'rawAnkle', 'sentAnkle'] as const;
-const COLUMNS = [...BASE, ...MORE, ...EXTRA], W = COLUMNS.length;
+const W = COLUMNS.length;
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, columns: COLUMNS, way: WAY })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
 interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void }
@@ -46,24 +43,11 @@ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
   const c = board.centerOfMass;
   if (!tape.inside(c.x, c.z)) { r.out = true; r.done = true; return; }
   r.held = held;
-  if (r.stand !== undefined) r.rows.push(rowOf(session, f, held));
+  if (r.stand !== undefined) r.rows.push(rowOf(session, water, sim.solver.time, f, held));
   if (!session.rider.attached && r.fell === undefined) { r.fell = t; r.cause = session.separation ?? '?'; r.test = session.rider.fallTest ?? '?'; }
   if (r.fell !== undefined && (r.after += 1) > 3) r.done = true;
   if (r.plan.only && r.hand.gaveUp) r.done = true;
   if ((r.stand !== undefined && t - r.stand >= r.plan.ends - 1e-9) || (r.stand === undefined && t > 26)) r.done = true;
-}
-function rowOf(session: Any, f: Any, held: Any): number[] {
-  const { board, rider: rd } = session, c = board.centerOfMass, q = board.orientation, v = board.velocity, w = board.angularVelocity, hips = session.renderPoint(0, p0), head = session.renderPoint(2, p2), a = rd.attached, n = (x: Any): number => (typeof x === 'number' ? x : Number.NaN);
-  const u = water.sampleAt(board.position.x, board.position.y, board.position.z, sample), wet = u.outsideDomain ? 0 : 1, force = rd.contact.force, cop = rd.contact.centreOfPressure;
-  across.set(1, 0, 0).applyQuaternion(rd.heading); ahead.set(0, 0, 1).applyQuaternion(rd.heading); up.set(0, 1, 0).applyQuaternion(q);
-  const roll = Math.atan2(up.dot(across), up.y), under = rd.waterUp as Vector3 | undefined, tilt = under ? Math.atan2(under.dot(across), under.y) : 0, rx = v.x - wet * u.flowX, rz = v.z - wet * u.flowZ, wb = rd.waterBalance as Any;
-  const row = [sim.solver.time, RIDER_PHASES.indexOf(session.phase as Any), c.x, c.y, c.z, q.x, q.y, q.z, q.w, v.x, v.y, v.z, hips.x, hips.y, hips.z, head.x, head.y, head.z, held.stick, held.l2, held.r2,
-    f.valid ? f.aheadOfCrest : NaN, f.valid ? f.faceFraction : NaN, a ? rd.balanceReserve ?? 1 : 0, a ? rd.drawnTwist * DEG : NaN, a ? Math.hypot(force.x, force.y, force.z) / (rd.mass * 9.81) : NaN, Math.hypot(rx, v.y - wet * u.flowY, rz), f.valid ? f.faceHeight : NaN, f.valid ? f.crestSpeed : NaN,
-    held.snap, held.trim, held.back, rd.bank.angle * DEG, roll * DEG, (roll - tilt) * DEG, cop.x, cop.z, force.x, force.y, force.z, n(rd.human.state.margin), n(rd.frictionUsed), n(rd.kneeUsed), n(rd.leg.extension), n(rd.leg.rest), n(rd.leg.rate), up.dot(w) * DEG, rd.twistBody.angle * DEG, rd.swing.angle * DEG,
-    Math.atan2(rx * across.x + rz * across.z, rx * ahead.x + rz * ahead.z) * DEG, board.wettedArea, rd.leanProbe.ask * DEG, rd.leanProbe.want * DEG, rd.leanProbe.cap * DEG, rd.position.x, rd.position.y, rd.position.z, w.x, w.y, w.z, wet * u.flowX, wet * u.flowY, wet * u.flowZ, tilt * DEG, n(rd.human.state.past),
-    n(wb ? wb.raw[1] : NaN), n(wb ? wb.sent[1] : NaN), n(wb ? wb.raw[0] * DEG : NaN), n(wb ? wb.sent[0] * DEG : NaN)];
-  if (row.length !== W) throw new Error(`a row of ${row.length}, ${W} names`);
-  return row;
 }
 /** Where the crest is at a place along the wave: its z, within 5 m of `near`. */
 function crestAt(x: number, near: number): number { let z = near, best = -Infinity; for (let k = -50; k <= 50; k += 1) { const y = water.surfaceAt(x, near + k * 0.1); if (y > best) { best = y; z = near + k * 0.1; } } return z; }
