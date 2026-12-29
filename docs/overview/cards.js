@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:06:50+00:00',
+  updated: '2026-12-29T17:11:24+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,10 +44,11 @@ window.LINEUP = {
         { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
       ] },
-    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You said which bend you meant: the thin lip beside the white water, about 3 seconds after standing up, on Medium and Big. Its repair is built, switched off. Looked at in motion on a Big wave, picture by picture, it holds: the lip is gone where the wave is too gentle to throw one, the crest runs straight into the white water, and nothing pops.',
-      next: 'Medium in motion, then a short film from the game’s own camera, your game today beside the repair, and one question: shall it go into your game? After that the bend at the reef: the reef makes it, and two ways to a smaller bend are tried on the bench.',
+      now: 'The wave beside the white water is repaired, switched off. Three films are in the chat: your game today above, the repair below. Today a thin lip stands over the crest and hangs outward beside the white water. Repaired, the crest runs straight into it. The thin lip is then almost never drawn on the Canyon.',
+      next: 'The cause of the pale patches behind the board in sharp turns. Beside it, the second bend, at the reef: two gentler shapes are tried on the bench only.',
+      need: 'Answer in the chat: shall the repaired edge beside the white water go into your game? Yes, or not yet. I recommend yes.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
