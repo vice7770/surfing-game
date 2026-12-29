@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T21:54:40+00:00',
+  updated: '2026-12-29T22:04:20+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -51,13 +51,6 @@ window.LINEUP = {
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
-    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
-      what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
-      now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
-      next: 'You said yes on 29 December, 20:38 UTC. Every test runs on the joined version now, with the ride recording and the new Controls page inside; then the repair goes into your game. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for after your new version is ready.',
-      crew: [
-        { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 29 December the six surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In work on your M1: a button that records your ride and saves the film on your computer, and water that answers when you paddle, turn and rock the board while lying.',
@@ -81,6 +74,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
+      what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
+      now: 'In your game and in main since 22:04 UTC on 29 December, after your yes. The game laid the white behind a broken wave anew for each picture, and its far end jumped by metres. Now the white lies where the wave left it. In the running game no spot of the foam blinks any more; before it was 16 to 30 spots at any moment.',
+      next: 'Nothing left to do for the flicker. One thing beside it is still looked for: a pale green patch that shows for a single picture where the white begins, about once in a minute or two. The game had it before the repair too.' },
     { id: 'glitter-edge', area: 'Waves', state: 'done', agents: 0, title: 'A straight line in the sun’s glitter',
       what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
       now: 'In your game and main since 18:51 UTC on 29 December. The sun’s glitter on the water now ends softly, at midday, dawn and sunset. You see it on Medium; High already looked right.',
