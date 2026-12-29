@@ -251,7 +251,7 @@ describe('applyRow', () => {
     expect(applyRow(defaultSettings(), 'bind:keyboard:paddle:0', 'Escape')).toBeUndefined();
     // An action with no pad button by default takes one in either slot (duck-dive-l3: the left and right calls; R3 is the
     // camera's since the snap stance, so L5).
-    const first = applyRow(defaultSettings(), 'bind:gamepad:callLeft:0', 19);
+    const first = applyRow(defaultSettings(), 'bind:gamepad:callLeft:0', 19, { padKind: 'steam' });
     expect(first?.patch).toMatchObject({ bindings: { gamepad: { callLeft: [19] } } });
     const second = applyRow(defaultSettings(), 'bind:gamepad:callRight:1', 16);
     expect(second?.patch).toMatchObject({ bindings: { gamepad: { callRight: [16] } } });

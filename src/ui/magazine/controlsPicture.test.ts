@@ -7,7 +7,7 @@ const ON = { frontPump: true, backFoot: true };
 const MOMENTS: Moment[] = ['lying', 'standing'], KINDS: PadKind[] = ['standard', 'dualsense', 'steam'];
 const drawn = KEYBOARD.flat().map(([code]) => code);
 const changed = (...changes: [device: 'keyboard' | 'gamepad', action: (typeof REBINDABLE)[number], slot: 0 | 1, input: string | number][]) =>
-  changes.reduce<Bindings>((bindings, [device, action, slot, input]) => rebind(bindings, device, action, slot, input), structuredClone(DEFAULT_BINDINGS));
+  changes.reduce<Bindings>((bindings, [device, action, slot, input]) => rebind(bindings, device, action, slot, input, false, 'steam'), structuredClone(DEFAULT_BINDINGS));
 
 it('draws a keyboard with every key once and all rows as wide', () => {
   expect(new Set(drawn).size).toBe(drawn.length);

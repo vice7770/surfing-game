@@ -467,7 +467,7 @@ export const EN = {
   'keys.when': 'What the keys do',
   'keys.lying': 'Lying down',
   'keys.standing': 'Standing',
-  'keys.told': 'A drawing of a keyboard and a pad, with the name of each move at its key. The list below says the same in words.',
+  'keys.told': 'A drawing of a keyboard and a pad, with the name of each move at its key. Pause with Esc or Start. The list below gives the other moves in words.',
   'keys.pad': 'Pad',
   'keys.also': 'Also',
   'keys.change': 'Change keys and buttons',

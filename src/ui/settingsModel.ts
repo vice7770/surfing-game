@@ -189,7 +189,7 @@ const AUDIO = new Set(['master', 'music', 'musicWhileSurfing', 'sea', 'board', '
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);
 
 /** The store update a row's new value makes, or undefined when refused (a reserved key) or not a setting (Re-detect). */
-export function applyRow(settings: GameSettings, id: string, value: string | number | boolean, context: Pick<SettingsContext, 'backFoot'> = {}): { tab: SettingsTab; patch: object } | undefined {
+export function applyRow(settings: GameSettings, id: string, value: string | number | boolean, context: Pick<SettingsContext, 'backFoot' | 'padKind'> = {}): { tab: SettingsTab; patch: object } | undefined {
   if (GAMEPLAY.has(id)) return { tab: 'gameplay', patch: { [id]: value } };
   if (ACCESSIBILITY.has(id)) return { tab: 'accessibility', patch: { [id]: value } };
   if (AUDIO.has(id)) return { tab: 'audio', patch: { [id]: value } };
@@ -207,7 +207,7 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (binding) {
     const [, device, action, slot] = binding;
     const current = settings.controls.bindings;
-    const next = rebind(current, device as 'keyboard' | 'gamepad', action as Action, Number(slot) as 0 | 1, value as string | number, context.backFoot);
+    const next = rebind(current, device as 'keyboard' | 'gamepad', action as Action, Number(slot) as 0 | 1, value as string | number, context.backFoot, context.padKind);
     return next === current ? undefined : { tab: 'controls', patch: { bindings: next } };
   }
   return undefined;

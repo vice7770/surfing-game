@@ -189,9 +189,9 @@ export function padValue(pads: readonly PadState[], button: number | undefined):
 }
 
 /** `action`'s inputs on `device` less those another action live in the same context holds (an action new to a saved table). */
-export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action): (string | number)[] {
+export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, candidates?: (string | number)[]): (string | number)[] {
   const table = bindings[device] as Record<Action, (string | number)[]>;
-  return table[action].filter((input) => !ACTIONS.some((other) => other !== action && clash(action, other, input) && table[other].includes(input)));
+  return (candidates ?? table[action]).filter((input) => !ACTIONS.some((other) => other !== action && clash(action, other, input) && table[other].includes(input)));
 }
 
 /** `action`'s inputs as the player sees them. With the press of the back foot on (`backFoot`), a key that Snap shares with it shows as the press's alone; its slot stays empty. */
@@ -209,7 +209,7 @@ export function shownInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', 
  * nothing bound. `backFoot`: the press of the back foot is on, so the player sees its inputs; without it, what the back foot
  * holds gives way to any other action and stops none.
  */
-export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number, backFoot = false): Bindings {
+export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number, backFoot = false, padKind: PadKind = 'standard'): Bindings {
   if (action === 'pause' || input === (device === 'keyboard' ? RESERVED_KEY : RESERVED_BUTTON)) return bindings;
   const table = bindings[device] as Record<Action, (string | number)[]>;
   // With the press on, an input of Snap's that the back foot has too shows as the back foot's alone: Snap can take it from there, and has none to give in its place.
@@ -223,22 +223,23 @@ export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', actio
   if (ownIndex >= 0) own[ownIndex] = previous as string | number;
   own[slot] = input;
   next[action] = own.filter((value) => value !== undefined);
+  const lastButton = padKind === 'steam' ? MAX_BUTTON : padKind === 'dualsense' ? 17 : 16;
+  const usable = (values: (string | number)[]) => values.some((value) => typeof value === 'string' || (value >= 0 && value <= lastButton));
+  if (!usable(next[action])) return bindings;
   const others = ACTIONS.filter((other) => other !== action && other !== 'backFoot');
-  const holder = others.find((other) => clash(action, other, input) && table[other].includes(input));
-  if (holder) {
-    const theirs = [...table[holder]];
-    const index = theirs.indexOf(input);
-    // What the back foot gives away may still be the call's or Snap's, and then it isn't free for another.
-    const kept = action === 'backFoot' && others.some((other) => other !== holder && next[other].includes(given as string | number) && clash(holder, other, given as string | number));
-    if (given !== undefined && !kept) theirs[index] = given;
-    else theirs.splice(index, 1);
-    if (theirs.length === 0) return bindings;
-    next[holder] = theirs;
+  for (const holder of others) {
+    if (!table[holder].includes(input) || !clash(action, holder, input)) continue;
+    // Even the old input may still do something in the other context. Check each swap against the ones already made.
+    const free = given !== undefined && !table[holder].includes(given) && !others.some((other) => next[other].includes(given) && clash(holder, other, given));
+    next[holder] = table[holder].flatMap((value) => value !== input ? [value] : free ? [given] : []);
+    if (!usable(next[holder])) return bindings;
   }
   if (action !== 'backFoot') {
     const feet = footFollows(table, next, action, input, previous, given, takesBack);
-    if (backFoot && feet.length === 0 && table.backFoot.length > 0) return bindings;
-    if (feet !== table.backFoot) next.backFoot = feet;
+    if (feet !== table.backFoot) {
+      if (backFoot && !usable(feet)) return bindings;
+      next.backFoot = feet;
+    }
   }
   return { ...bindings, [device]: next };
 }
