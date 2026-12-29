@@ -221,7 +221,7 @@ Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddle
 |---|---|---|
 | Patches turned about the drawn board's place | about its **centre of mass** | the page's pose names that point; the patches lay 4 to 6 cm off |
 | Hands from the ride's points | from the drawn model's hand bones, after the body is posed | the two differ by a hand's length |
-| Sea height at three places | at every patch, on the surface the picture draws | 48 more readings cost 0.03 ms |
+| Sea height at three places | at every patch, on the surface the picture draws: under a steep face the sea's own water from where the face's map took it, as the fine patch's points have it; the patch is laid by that place too | 48 more readings cost 0.03 ms. The sea's own height stood up to 1.27 m off at the foot of a wave, where every take-off is (Codex); the way through the map costs 0.11 ms a picture there and nothing away from a steep wave |
 | 340 N at most, then x 3 in a sprint | 340 N at most for the whole force | the first stroke of a sprint threw up 8 cm |
 | The groove starts at 3.5 to 4 m/s | its slices exist from 0.5 m/s and hold no depth until the board planes | so "groove on" asks for depth, not for slices |
 | Patch at every 2nd line | at every **4th, today's**; its lines stand still in the water and it moves on by whole cells | small triangles shade their edges twice: 7 to 9 % of a picture on the graphics card. Moving lines would make the white pulse |
@@ -234,6 +234,8 @@ Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddle
 | The pool left out | in, on the Peeling tube | its patch has a point every 12.5 cm round the surfer and the exact height: no new triangle |
 | Drawn while the surfer lies | from a stroke on until 5 s after the last one, and for waves over 4 cm until they are under 3; it comes in 0.2 s and goes in 1.2 | today's game lays its fine patch only for a board that moves, and it costs 3 to 7 ms of a picture on the graphics card of an M1. Lying still at Big it is drawn 9 % of the time more than today, by the trace of 40 s |
 | Every hand and every way of the tail stirs | a hand that goes in slower than 0.7 m/s does not (strokes: 2.3 or more), nor a board that drifts under 0.3 m/s | a surfer who only lay there in a swell stirred the water for ever |
+| Begins anew after a jump of the board or half a second unseen | and with another sea, R, a clock that goes back, another model; the fades and the patch's place with it; a picture with a number missing is not taken | the fades stayed as they were, and 6 cm of pattern flashed up on a board at 8 m/s (Codex) |
+| Drops by the hand's energy | by its speed over the time that really went by, 6 m/s at most; none from a hand faster than 12, which a wave has run over | the saved movements reach 5.8 m/s; a hand put 7 m down threw a drop 22 m high (Codex) |
 | A switch of the address | carried by the sea's configuration, like its neighbours; a room's configuration has none | a room's surfers would otherwise pay for it unmeasured |
 
 ## Papers

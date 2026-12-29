@@ -2,11 +2,13 @@ import { MathUtils, Vector3, type Object3D } from 'three';
 import type { BoardShape } from '../../physics/boardShape';
 import { GROOVE_STRIDE } from '../../wave/boardGroove';
 import { PaddleWater, type PaddleMoment } from '../../wave/paddleWater';
+import { SteepMap, SteepStack } from '../../wave/steepMap';
 import { BONES, MIDDLE_FINGER } from '../rig/humanoidBones';
 import { POINT, type RiderPhase, type RiderVisualState } from '../rig/riderVisualState';
 import { sampleSurfaceFoam, sampleSurfaceHeight, type SurfaceGrid } from '../WaterSurface';
 import type { BoardGrooveView } from './boardGrooveGlsl';
 import { sampleCubicHeight } from './cubicSurface';
+import { GrooveOnWall } from './grooveOnWall';
 import { GROOVE_PATCH, type GrooveLine } from './groovePatch';
 import { throwHandDrops, type HandDrops } from './paddleDrops';
 import { PADDLE_LOOK, paddleCells, paddleUniforms, uploadPaddleCells } from './paddleWaterGlsl';
@@ -38,7 +40,8 @@ function cuts({ slices, count }: BoardGrooveView): boolean {
 /** The sea as the page has it. */
 export interface PaddleSea {
   readonly init: { readonly grid: SurfaceGrid };
-  readonly snapshot: { readonly surface: Float32Array; readonly flow: Float32Array };
+  /** `steep`: the lanes of its steep faces, in a sea that has them (`steepMap.ts`). */
+  readonly snapshot: { readonly surface: Float32Array; readonly flow: Float32Array; readonly steep?: Float32Array };
   bedAt(x: number, z: number): number;
 }
 
@@ -57,10 +60,11 @@ export class PaddleWaterView {
   /** Set by the water that draws it: whether it does (Classic water does not). */
   drawn = false;
   private awake = false;
+  private sea?: PaddleSea;
   private time = Number.NaN;
   private here = 0;
-  private calm = 1;
-  private alone = 1;
+  private calm = 0;
+  private alone = 0;
   private seen = 0;
   private stirs = false;
   private readonly hands = new Float64Array(6);
@@ -68,12 +72,16 @@ export class PaddleWaterView {
   private readonly point = new Vector3();
   private body?: Object3D;
   private readonly bones: (Object3D | undefined)[] = [];
+  private map?: SteepMap;
+  private readonly stack = new SteepStack();
+  private readonly spot = { z: 0, y: 0 };
+  private readonly wall = new GrooveOnWall();
   private readonly slices = new Float32Array(2 * GROOVE_STRIDE);
   /** How far the board has gone since the patch last moved on by a cell, m, and where it was, from the origin. */
   private passed = 0;
   private wasX = 0;
   private wasZ = 0;
-  private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead + LINES, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside } };
+  private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead + LINES, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside }, wall: undefined as GrooveOnWall | undefined };
   private readonly moment: PaddleMoment = { board: this.board, hands: this.hands, sprint: 0, pushes: false, depth: 0, flowX: 0, flowZ: 0, heightAt: () => 0 };
 
   constructor(shape: BoardShape) {
@@ -92,21 +100,23 @@ export class PaddleWaterView {
    */
   update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView, drops?: HandDrops, surfaceAt?: (x: number, z: number) => number): void {
     const lies = surfer !== undefined && LIES.includes(surfer.phase);
-    if (!this.awake) {
-      if (!lies || !this.drawn) return;
-      this.awake = true;
-      this.water.clear();
-      this.here = 1;
-      // Up from nothing: a surfer may lie down on a board that planes.
-      this.calm = this.alone = this.seen = 0;
-      this.stirs = false;
-      this.time = time;
-    }
-    const dt = time - this.time;
-    if (!this.drawn || !surfer) {
+    if (this.awake && (sea !== this.sea || body !== this.body)) this.sleep();
+    if (!this.awake && !(lies && this.drawn)) return;
+    // Once no number, for ever none: such a picture is not taken.
+    if (!this.drawn || !surfer || ![time, ...surfer.boardPosition, ...surfer.boardQuaternion].every(Number.isFinite)) {
       this.sleep();
       return;
     }
+    // A pause: the last picture stands.
+    if (this.awake && time === this.time) return;
+    if (!this.awake) {
+      this.awake = true;
+      this.sea = sea;
+      this.water.clear();
+      this.here = 1;
+      this.time = time;
+    }
+    let dt = time - this.time;
     this.time = time;
     this.here = toward(this.here, lies ? 1 : 0, dt / (surfer.phase === 'fallen' ? GOES.fallen : GOES.stood));
     if (this.here <= 0) {
@@ -114,7 +124,11 @@ export class PaddleWaterView {
       return;
     }
     this.read(surfer, body, sea, lies, surfaceAt);
-    this.water.picture(dt, this.moment);
+    if (!this.water.picture(dt, this.moment)) {
+      // Anew, after a jump of the board or of the clock too, and up from nothing: a surfer may lie down on a board that planes.
+      this.calm = this.alone = this.seen = this.passed = this.wasX = this.wasZ = dt = 0;
+      this.stirs = false;
+    }
     if (drops) this.water.hit.forEach((speed, side) => { if (speed > 0) throwHandDrops(drops, time, speed, this.hands, side, this.water, this.moment); });
     this.calm = toward(this.calm, 1 - MathUtils.smoothstep(this.water.speed, GOES.from, GOES.to), dt / GOES.fast);
     this.alone = toward(this.alone, cuts(groove) ? 0 : 1, dt / GOES.groove);
@@ -126,13 +140,14 @@ export class PaddleWaterView {
     if (share > 0) this.write(surfer);
   }
 
-  private sleep(): void {
+  /** Nothing of it is left, and the next picture begins anew: also for a surfer who has been put somewhere else. */
+  sleep(): void {
     this.awake = false;
     paddleUniforms.paddleShare.value = 0;
   }
 
   private read(surfer: Readonly<RiderVisualState>, body: Object3D | undefined, sea: PaddleSea, lies: boolean, surfaceAt?: (x: number, z: number) => number): void {
-    const { init: { grid }, snapshot: { surface, flow } } = sea;
+    const { init: { grid }, snapshot: { flow, steep } } = sea;
     const { moment, hands, board, point } = this, { x, y, z } = surfer.boardPosition;
     board.set([x, y, z, ...surfer.boardQuaternion]);
     if (body !== this.body) {
@@ -146,14 +161,29 @@ export class PaddleWaterView {
     const { cycle } = surfer.stroke;
     moment.sprint = Number.isFinite(cycle) ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
     moment.pushes = lies;
-    moment.heightAt = surfaceAt ?? ((px, pz) => sampleCubicHeight(surface, grid, px, pz));
+    if (this.map?.data !== steep) this.map = steep && new SteepMap(steep);
+    moment.heightAt = surfaceAt ?? this.drawnAt;
     moment.depth = moment.heightAt(x, z) - sea.bedAt(x, z);
-    moment.flowX = sampleSurfaceHeight(flow, grid, x, z);
-    moment.flowZ = sampleSurfaceFoam(flow, grid, x, z);
+    const own = this.ownZ(x, z);
+    moment.flowX = sampleSurfaceHeight(flow, grid, x, own);
+    moment.flowZ = sampleSurfaceFoam(flow, grid, x, own);
   }
 
+  private readonly seaAt = (x: number, z: number): number => sampleCubicHeight(this.sea!.snapshot.surface, this.sea!.init.grid, x, z);
+  /** Where the sea has the water that is drawn at (x, z): across shore from there under a steep face. */
+  private ownZ(x: number, z: number): number {
+    if (this.map) this.stack.at(this.map, x);
+    else this.stack.count = 0;
+    return this.stack.own(z);
+  }
+  /** The drawn water's height, as the fine patch's points have it (`wallPoint`). */
+  private readonly drawnAt = (x: number, z: number): number => {
+    const own = this.ownZ(x, z);
+    return this.stack.put(own, this.seaAt(x, own), this.spot).y;
+  };
+
   private write({ boardPosition: { x, y, z } }: Readonly<RiderVisualState>): void {
-    const { water, own, slices } = this, { dirX, dirZ } = water;
+    const { water, own, slices, wall } = this, { dirX, dirZ } = water, { steep } = this.sea!.snapshot;
     water.write(paddleCells);
     uploadPaddleCells();
     paddleUniforms.paddleOrigin.value.set(water.originX, water.originZ);
@@ -164,13 +194,19 @@ export class PaddleWaterView {
     this.passed = MathUtils.euclideanModulo(this.passed + (fromX - this.wasX) * dirX + (fromZ - this.wasZ) * dirZ, LINES);
     this.wasX = fromX;
     this.wasZ = fromZ;
-    Object.assign(own, { x: x - this.passed * dirX, z: z - this.passed * dirZ, level: y, dirX, dirZ, time: this.time });
+    Object.assign(own, { x: x - this.passed * dirX, z: z - this.passed * dirZ, level: y, dirX, dirZ, time: this.time, wall: steep && wall });
     // Two slices as wide as makes the patch's lines run evenly (`groovePatchBend`).
     for (let i = 0; i < 2; i += 1) {
       const away = i ? -PADDLE_LOOK.behind : PADDLE_LOOK.ahead;
       slices.set([x + away * dirX, z + away * dirZ, dirX, dirZ], i * GROOVE_STRIDE);
       slices[i * GROOVE_STRIDE + 6] = 0.8 * PADDLE_LOOK.aside;
     }
+    if (!steep) return;
+    // The patch lies on the sea's own places.
+    wall.begin({ lanes: steep, seaAt: this.seaAt });
+    wall.at(own.x, own.z);
+    wall.put(0, slices);
+    wall.put(1, slices);
   }
 
   /** What the fine patch is laid round: the groove, as wide as this water needs while it is seen, or without one this water alone. */

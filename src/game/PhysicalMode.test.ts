@@ -3519,6 +3519,23 @@ describe('PhysicalMode', () => {
     water.dispose();
   });
 
+  it('begins the water round a paddler anew after R', async () => {
+    vi.stubGlobal('location', { search: '?paddleWater=on' });
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    vi.unstubAllGlobals();
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
+    const picture = () => { mode.advance(1); mode.update(1 / 60); };
+    picture();
+    const sleep = vi.spyOn(mode.paddle!, 'sleep');
+    picture();
+    expect(sleep).not.toHaveBeenCalled();
+    mode.retry();
+    for (let n = 0; n < 5; n += 1) picture();
+    expect(sleep).toHaveBeenCalledTimes(1);
+    mode.stop();
+    water.dispose();
+  });
+
   it('rides as the chosen surfer: the body loaded once, dressed, and the board in its design', () => {
     const mode = new PhysicalMode(new Scene());
     const load = vi.spyOn(mode.surfer, 'load').mockResolvedValue();

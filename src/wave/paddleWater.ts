@@ -48,9 +48,9 @@ export const PADDLE = {
  * The hands. A wet one carries some water with it, and pushes it only while it is `under` m deep and goes back through the water
  * faster than `from` m/s: it goes forward under water too, and there the drag of a flat hand would push the wrong way.
  * Checked against the ride's own strokes: 30 N s a pull where the ride has 34, 38 against 39 in a sprint; 157 against 148 in a sprint's
- * first second, which it is `most` N for.
+ * first second, which it is `most` N for. They go in at 5.8 m/s at most: more counts as `fastest`, and twice that is no stroke but a wave over the hand.
  */
-export const PADDLE_HAND = { volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
+export const PADDLE_HAND = { fastest: 6, volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
 
 /**
  * Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s, as the froth of a whitecap does on salt
@@ -115,6 +115,8 @@ export class PaddleWater {
   private readonly carried = [{ x: 0, z: 0, volume: 0, wide: 0 }, { x: 0, z: 0, volume: 0, wide: 0 }];
   private depth = 0;
   private fresh = true;
+  /** How much of a slow picture's time is stepped: its speeds are those of all of it. */
+  private pace = 1;
 
   /** `law`: other values, for a test. */
   constructor(private readonly shape: BoardShape, private readonly law: { readonly [K in keyof typeof PADDLE]: number } = PADDLE) {
@@ -145,12 +147,12 @@ export class PaddleWater {
     this.fresh = true;
   }
 
-  /** One picture, `seconds` of the sea's time after the last. */
-  picture(seconds: number, moment: PaddleMoment): void {
+  /** One picture, `seconds` of the sea's time after the last; false when it has begun anew, on still water. */
+  picture(seconds: number, moment: PaddleMoment): boolean {
     if (!this.fresh && seconds === 0) {
       // A pause draws the same picture on and on: its hand went in once.
       this.hit.fill(0);
-      return;
+      return true;
     }
     if (!(seconds >= 0 && seconds <= this.law.gap)) this.clear();
     const { law, drawn, at, from, last, middle } = this;
@@ -170,10 +172,11 @@ export class PaddleWater {
       last.set(drawn);
       this.depth = depth;
       this.fresh = !Number.isFinite(drawn[middle] + drawn[middle + 1]);
-      return;
+      return false;
     }
     this.depth += (depth - this.depth) * (1 - Math.exp(-dt / law.eases));
-    this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / dt - this.speed) * (1 - Math.exp(-dt / 0.1));
+    this.pace = dt / seconds;
+    this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / seconds - this.speed) * (1 - Math.exp(-dt / 0.1));
     this.work = 0;
     this.idle += dt;
     this.hit.fill(0);
@@ -186,6 +189,7 @@ export class PaddleWater {
     }
     // Once no number, for ever none: in the waves, the depth or a place.
     if (!Number.isFinite(last.reduce((sum, value) => sum + value, this.highest + this.depth))) this.clear();
+    return !this.fresh;
   }
 
   private step(dt: number, { pushes, sprint }: PaddleMoment): void {
@@ -267,9 +271,9 @@ export class PaddleWater {
   }
 
   private hand(side: number, o: number, dt: number, pushes: boolean, sprint: number): void {
-    const { at, last, carried, field: { height }, dirX, dirZ } = this;
+    const { at, last, carried, field: { height }, dirX, dirZ } = this, real = dt / this.pace;
     const x = at[o], z = at[o + 1], deep = at[o + 2], had = carried[side];
-    const vx = (x - last[o]) / dt, vz = (z - last[o + 1]) / dt, vy = (last[o + 2] - deep) / dt;
+    const vx = (x - last[o]) / real, vz = (z - last[o + 1]) / real, vy = (last[o + 2] - deep) / real, goes = Math.hypot(vx, vy, vz);
     if (had.volume > 0) this.spread(height, had.x, had.z, -had.volume, had.wide);
     had.volume = pushes ? PADDLE_HAND.volume * clamp((deep + 0.05) / 0.15) : 0;
     if (!(had.volume > 0)) return;
@@ -277,15 +281,16 @@ export class PaddleWater {
     had.z = z;
     had.wide = PADDLE_HAND.wide + PADDLE_HAND.deep * Math.min(0.8, Math.max(0, deep));
     this.spread(height, x, z, had.volume, had.wide);
+    if (goes > 2 * PADDLE_HAND.fastest) return;
     const back = -(vx * dirX + vz * dirZ);
     if (deep > PADDLE_HAND.under && back > PADDLE_HAND.from) {
       const force = Math.min(PADDLE_HAND.most, 0.5 * SEAWATER_DENSITY * PADDLE_HAND.blade * back * back * (1 + (PADDLE_HAND.sprint - 1) * sprint));
       this.push(x, z, Math.max(PADDLE_HAND.least, deep), -dirX * PADDLE_HAND.back * force * dt, -PADDLE_HAND.down * force * dt, -dirZ * PADDLE_HAND.back * force * dt);
     }
     if (!(deep > 0)) return;
-    const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((Math.hypot(vx, vy, vz) - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
+    const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((goes - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
     if (!(last[o + 2] > 0) && fast > 0) {
-      this.hit[side] = Math.hypot(vx, vy, vz);
+      this.hit[side] = Math.min(PADDLE_HAND.fastest, goes);
       if (fast === 1) this.idle = 0;
       this.stir(x, z, PADDLE_STIR.entry * hard * fast, PADDLE_STIR.entryWide);
     }

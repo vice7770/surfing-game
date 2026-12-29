@@ -1,6 +1,7 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector2, Vector4, type MeshPhysicalMaterial } from 'three';
 import { PADDLE } from '../../wave/paddleWater';
 import { boardGroove, type GrooveShader } from './boardGrooveGlsl';
+import { keepCompiledUniforms } from './keptUniforms';
 
 /**
  * `?paddleWater=on` in the Canyon's Rich water: the small waves round a lying surfer (`src/wave/paddleWater.ts`), added to the
@@ -89,8 +90,10 @@ if ( ${on} ) {
   }
 }
 `;
-/** On the steep face the fine patch's points are not at the sea's own place. */
-const onFine = points('paddleShare > 0.0', 'wallAt', 'max( length( waterCubicSample.yz ), length( vSteepNormal.xz ) / max( 0.05, vSteepNormal.y ) )', 'waterHeight += water.x;\n    vPaddle = water.yzw;');
+const onFine = (place: string, steep: string) => points('paddleShare > 0.0', place, steep, 'waterHeight += water.x;\n    vPaddle = water.yzw;');
+const onSea = onFine('waterXZ', 'length( waterCubicSample.yz )');
+/** Under a steep face (`grooveOnWall.ts`), which only the Accurate sea has, a point is not drawn at the sea's own place. */
+const onWall = onFine('wallAt', 'max( length( waterCubicSample.yz ), length( vSteepNormal.xz ) / max( 0.05, vSteepNormal.y ) )');
 /** The pool's patch has the wave's own height and slope at its points, and its light goes by them: so by these too. */
 const onPool = points('paddleShare > 0.0 && onPatch > 1.5', 'waterXZ', 'length( waterCubicSample.yz )', 'waterCubicSample += water.xyz;\n    vPaddle.z = water.w;');
 
@@ -140,7 +143,8 @@ export function withPaddleWater(shader: GrooveShader): void {
   if (!boardGroove.on) return;
   Object.assign(shader.uniforms, paddleUniforms);
   // Before the groove, which then cuts into it; and after the height the colour's depth and the steep face's map go by.
-  shader.vertexShader = beside(beside(shader.vertexShader, 'float grooveBeside = waterHeight;', onFine), 'void main() {', pars, true);
+  const at = shader.vertexShader.includes('vec2 wallAt = waterXZ;') ? onWall : onSea;
+  shader.vertexShader = beside(beside(shader.vertexShader, 'float grooveBeside = waterHeight;', at), 'void main() {', pars, true);
   shader.fragmentShader = pixels(beside(shader.fragmentShader, 'vec2 grooveCut = waterSlope;', 'waterSlope += vPaddle.xy;', true), 'grooveCut');
 }
 
@@ -159,5 +163,6 @@ export function paddleMaterial(water: MeshPhysicalMaterial, put = withPaddleWate
     if (wanted()) put(shader);
   };
   water.customProgramCacheKey = () => `${customProgramCacheKey.call(water)}${wanted() ? '-paddle' : ''}`;
-  return water;
+  // Outside all else: the program that comes back when it is wanted again finds its own.
+  return keepCompiledUniforms(water);
 }

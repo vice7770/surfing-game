@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from '../physics/boardShape';
 import { PaddleField } from './paddleField';
 import rides from './paddleWater.fixture.json';
-import { PADDLE, PADDLE_CLAMP, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
+import { PADDLE, PADDLE_CLAMP, PADDLE_HAND, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
 
 const shape = buildBoardShape();
 const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
@@ -267,6 +267,24 @@ describe('the water round a surfer who lies on the board', () => {
     expect(most(water.field.height)).toBeLessThan(1e-4);
     expect(water.speed).toBeLessThan(1e-6);
     expect(water.originX).toBeCloseTo((0.9 * 199) / 60, 6);
+  });
+
+  it('goes by the time that went by, and by no hand faster than a hand', () => {
+    const { board } = pictureOf('cruise', 5), entry = (from: number, to: number, seconds: number) => {
+      const water = new PaddleWater(shape), at = (y: number) => ({ ...calm, board, hands: [1, 1, 0, 0.5, y, 0] });
+      water.picture(1 / 30, at(from));
+      water.picture(seconds, at(to));
+      return water.hit[1];
+    };
+    // Half a metre down in a picture of half a second, and in one of a tenth.
+    expect(entry(0.25, -0.25, 0.5)).toBeCloseTo(1, 9);
+    expect(entry(0.25, -0.25, 0.1)).toBeCloseTo(5, 9);
+    expect(entry(0.1, -0.15, 1 / 30)).toBe(PADDLE_HAND.fastest);
+    expect(entry(0.1, -7, 1 / 30)).toBe(0);
+    let fastest = 0;
+    for (const name of ['cruise', 'sprint', 'turn', 'duck', 'pop'] as const) ride(name, 60, { seen: ({ hit }) => { fastest = Math.max(fastest, ...hit); } });
+    expect(fastest).toBeGreaterThan(5);
+    expect(fastest).toBeLessThan(PADDLE_HAND.fastest);
   });
 
   it('says how high its waves are, and how long ago a stroke went in', () => {

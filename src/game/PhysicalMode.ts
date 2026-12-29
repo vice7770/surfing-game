@@ -3017,6 +3017,7 @@ export class PhysicalMode {
     this.followedAt.moves = moves;
     this.followedAt.seaTime = Number.NaN;
     this.steadyFollow?.reset();
+    this.paddle?.sleep();
     if (view === undefined) this.camera.cut();
     else if (view === 'kept') this.camera.setView(this.camera.view);
     else this.setRideView(view);
