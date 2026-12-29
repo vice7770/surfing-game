@@ -26,6 +26,7 @@ import { horizonHazeUniforms } from './water/horizonHaze';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { horizonLookOn, withRichHorizon } from './water/richHorizon';
 import { withHourFoam } from './water/hourTints';
+import { withSoftGlint } from './water/glintEdge';
 import { onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { waterHeightPars } from './WaterSurface';
 import { buildGridGeometry, gradedAxis, type HoleRect } from './gridGeometry';
@@ -301,6 +302,7 @@ export class FarFieldOcean {
       if (rich) {
         withWaterMood(shader, 'far');
         withHourFoam(shader);
+        withSoftGlint(shader);
       }
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
