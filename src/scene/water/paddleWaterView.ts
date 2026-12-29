@@ -15,6 +15,12 @@ import { PADDLE_LOOK, paddleCells, paddleUniforms, uploadPaddleCells } from './p
 const LIES: readonly RiderPhase[] = ['prone', 'push', 'landing', 'recover'];
 /** How long its going takes, s: for a surfer who has stood up, one who has fallen, a groove that takes over, and a board that begins to plane, between these speeds through the water, m/s. */
 const GOES = { stood: 0.6, fallen: 1.5, groove: 0.4, fast: 0.4, from: 2.5, to: 3.5 } as const;
+/**
+ * A surfer who waits for a wave lies there for long, and the fine patch costs 3 to 7 ms of a picture on the graphics card. So it is there from a
+ * stroke on until `stroke` s after the last one, when no white is left, and for waves higher than `comes`, m, until they are lower than `goes`: a
+ * board that only goes up and down in a big sea makes 7 mm, one that a wave drags along 60. It comes and goes `within` these times, s.
+ */
+const STILL = { stroke: 5, comes: 0.04, goes: 0.03, within: { comes: 0.2, goes: 1.2 } } as const;
 /** Between two of the fine patch's lines along the board, m, when it lies round this water alone and a cell longer. */
 const LINES = (() => {
   const count = GROOVE_PATCH.along / GROOVE_PATCH.steps[0];
@@ -55,6 +61,8 @@ export class PaddleWaterView {
   private here = 0;
   private calm = 1;
   private alone = 1;
+  private seen = 0;
+  private stirs = false;
   private readonly hands = new Float64Array(6);
   private readonly board = new Float64Array(7);
   private readonly point = new Vector3();
@@ -88,7 +96,10 @@ export class PaddleWaterView {
       if (!lies || !this.drawn) return;
       this.awake = true;
       this.water.clear();
-      this.here = this.calm = this.alone = 1;
+      this.here = 1;
+      // Up from nothing: a surfer may lie down on a board that planes.
+      this.calm = this.alone = this.seen = 0;
+      this.stirs = false;
       this.time = time;
     }
     const dt = time - this.time;
@@ -107,7 +118,10 @@ export class PaddleWaterView {
     if (drops) this.water.hit.forEach((speed, side) => { if (speed > 0) throwHandDrops(drops, time, speed, this.hands, side, this.water, this.moment); });
     this.calm = toward(this.calm, 1 - MathUtils.smoothstep(this.water.speed, GOES.from, GOES.to), dt / GOES.fast);
     this.alone = toward(this.alone, cuts(groove) ? 0 : 1, dt / GOES.groove);
-    const share = MathUtils.smoothstep(this.here, 0, 1) * this.calm * this.alone;
+    const { highest, idle } = this.water;
+    this.stirs = idle < STILL.stroke || highest > (this.stirs ? STILL.goes : STILL.comes);
+    this.seen = toward(this.seen, this.stirs ? 1 : 0, dt / (this.stirs ? STILL.within.comes : STILL.within.goes));
+    const share = MathUtils.smoothstep(this.here, 0, 1) * this.calm * this.alone * MathUtils.smoothstep(this.seen, 0, 1);
     paddleUniforms.paddleShare.value = share;
     if (share > 0) this.write(surfer);
   }

@@ -232,6 +232,8 @@ Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddle
 | Tail smooth, no white | in a sprint (from 1.7 m/s) also white at the tail's two edges | a wave that short and steep breaks a little |
 | Hands' drops "there today" | 16 of the board's own drops for each hand that goes in | the ride's spray makes 4 to 7 points a pull |
 | The pool left out | in, on the Peeling tube | its patch has a point every 12.5 cm round the surfer and the exact height: no new triangle |
+| Drawn while the surfer lies | from a stroke on until 5 s after the last one, and for waves over 4 cm until they are under 3; it comes in 0.2 s and goes in 1.2 | today's game lays its fine patch only for a board that moves, and it costs 3 to 7 ms of a picture on the graphics card of an M1. Lying still at Big it is drawn 9 % of the time more than today, by the trace of 40 s |
+| Every hand and every way of the tail stirs | a hand that goes in slower than 0.7 m/s does not (strokes: 2.3 or more), nor a board that drifts under 0.3 m/s | a surfer who only lay there in a swell stirred the water for ever |
 | A switch of the address | carried by the sea's configuration, like its neighbours; a room's configuration has none | a room's surfers would otherwise pay for it unmeasured |
 
 ## Papers

@@ -31,6 +31,12 @@ function surfer(phase: RiderPhase, time: number) {
   for (const point of state.points) point.copy(state.boardPosition).setY(1);
   return state;
 }
+/** The same one paddling: the right hand goes in a quarter into each second. */
+function paddler(phase: RiderPhase, time: number) {
+  const state = surfer(phase, time);
+  state.points[4].y = 0.4 * Math.cos(2 * Math.PI * time);
+  return state;
+}
 const empty = () => new BoardGrooveView(buildBoardShape());
 /** A groove that has cut 10 cm, or has slices and no depth. */
 function groove(depth: number): BoardGrooveView {
@@ -76,19 +82,25 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     expect(paddle.share).toBe(0);
     water.setBoardGroove(empty(), paddle);
     expect(paddle.drawn).toBe(true);
-    for (let n = 0; n < 5; n += 1) paddle.update(n / 30, surfer('prone', n / 30), undefined, sea, empty());
+    // Nothing to see yet: the patch is not laid.
+    water.setBoardGroove(empty(), paddle);
+    expect(fineOf(water).scale.x).toBe(0);
+    for (let n = 0; n < 18; n += 1) paddle.update(n / 30, paddler('prone', n / 30), undefined, sea, empty());
     expect(paddle.share).toBe(1);
     water.setBoardGroove(empty(), paddle);
     expect(fineOf(water).visible).toBe(true);
     water.setLook('classic');
     water.setBoardGroove(empty(), paddle);
     expect(paddle.drawn).toBe(false);
-    const other = new WaterSurface(source);
-    other.setLook('rich');
-    other.setBoardGroove(empty());
-    expect(fineOf(other).material.customProgramCacheKey()).not.toContain('paddle');
+    // Without the switch, and in a room.
+    for (const none of [undefined, Object.assign(new PaddleWaterView(buildBoardShape()), { asked: false })]) {
+      const other = new WaterSurface(source);
+      other.setLook('rich');
+      other.setBoardGroove(empty(), none);
+      expect(fineOf(other).material.customProgramCacheKey()).not.toContain('paddle');
+      other.dispose();
+    }
     water.dispose();
-    other.dispose();
   });
 
   it('stands in the Wave Pool\'s own program too, at the points of its patch, and leaves with the pool', () => {
@@ -106,7 +118,13 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
       paddle[off] = false;
       water.setBoardGroove(empty(), paddle);
       expect(paddle.drawn).toBe(false);
+      expect(compiled(water.mesh.material)).toEqual(today);
+      const { version } = water.mesh.material;
       paddle[off] = true;
+      water.setBoardGroove(empty(), paddle);
+      expect(water.mesh.material.version).toBe(version + 1);
+      water.setBoardGroove(empty(), paddle);
+      expect(water.mesh.material.version).toBe(version + 1);
     }
     expect(own.key).toBe(`${today.key}-paddle`);
     expect(own.vertex).toContain('paddleShare > 0.0 && onPatch > 1.5');
@@ -129,13 +147,14 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     for (const [phase, seconds, cut = empty()] of parts) for (let i = 0; i < Math.round(seconds * rate); i += 1) {
       const before = step.mock.calls.length + write.mock.calls.length;
       n += 1;
-      paddle.update(n / rate, surfer(phase, n / rate), undefined, sea, cut);
+      paddle.update(n / rate, paddler(phase, n / rate), undefined, sea, cut);
       shares.push(paddle.share);
       worked.push(step.mock.calls.length + write.mock.calls.length > before);
     }
     return { paddle, shares, worked };
   }
-  const jump = (shares: number[]) => shares.slice(1).reduce((most, share, i) => Math.max(most, Math.abs(share - shares[i])), 0);
+  /** The largest step from one picture to the next, once the water has come up round the surfer. */
+  const jump = (shares: number[]) => shares.slice(16).reduce((most, share, i) => Math.max(most, Math.abs(share - shares[i + 15])), 0);
 
   it('fades within 0.6 s of standing up and then does no work at all', () => {
     const { shares, worked } = ride([['prone', 2], ['push', 0.3], ['landing', 0.2], ['standing', 3]]), stood = 75;
@@ -146,12 +165,35 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     expect(jump(shares)).toBeLessThan(0.09);
   });
 
+  it('is gone from round a surfer who lies still, patch and all, and there from the first stroke on', () => {
+    const paddle = new PaddleWaterView(buildBoardShape()), shares: number[] = [];
+    paddle.drawn = true;
+    // Paddles for 3 s, lies still for 12, with the board going up and down by a centimetre as in a swell, and paddles on: a hand in each second.
+    for (let n = 1; n <= 17 * 30; n += 1) {
+      const time = n / 30, works = time <= 3 || time > 15, state = (works ? paddler : surfer)('prone', time);
+      state.boardPosition.z = 1.5 * (Math.min(time, 3) + Math.max(0, time - 15));
+      if (!works) state.boardPosition.y += 0.01 * Math.sin(time * 2);
+      paddle.update(time, state, undefined, sea, empty());
+      shares.push(paddle.share);
+    }
+    const at = (time: number) => shares[Math.round(time * 30) - 1];
+    // The trail of the last stroke stays for its 5 s, and goes over 1.2.
+    expect([at(3), at(7), at(9)]).toEqual([1, 1, 0]);
+    expect(Math.max(...shares.slice(9 * 30, 15 * 30))).toBe(0);
+    expect(at(15.7)).toBe(1);
+    expect(jump(shares.slice(0, 15 * 30))).toBeLessThan(0.05);
+    expect(jump(shares)).toBeLessThan(0.26);
+    const slow = groove(0);
+    paddleUniforms.paddleShare.value = 0;
+    expect(paddle.line(slow)).toBe(slow);
+  });
+
   it('runs out in 1.5 s after a fall, and begins again on still water', () => {
-    const { shares, worked, paddle } = ride([['prone', 2], ['fallen', 3], ['prone', 0.1]]);
+    const { shares, worked } = ride([['prone', 2], ['fallen', 3], ['prone', 0.6]]);
     expect(shares[60 + 30]).toBeGreaterThan(0.2);
     expect(worked.slice(60 + 45, 60 + 90)).not.toContain(true);
     expect(shares[shares.length - 1]).toBe(1);
-    expect(Math.max(...paddle.water.field.height)).toBeLessThan(0.02);
+    expect(Math.max(...ride([['prone', 2], ['fallen', 3], ['prone', 0.1]]).paddle.water.field.height)).toBeLessThan(0.02);
   });
 
   it('gives way to a groove that has cut something, not to one of a slow board that holds no depth', () => {
@@ -174,18 +216,18 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     expect(height).toEqual(was);
     for (let n = 1; n <= 20; n += 1) paddle.update(2 + n / 300, surfer('prone', 2 + n / 300), undefined, sea, empty());
     expect(Math.max(...height.map((h, i) => Math.abs(h - was[i])))).toBeLessThan(0.03);
+    expect(paddle.share).toBe(1);
     paddle.update(9, surfer('prone', 2.2), undefined, sea, empty());
     expect(Math.max(...height)).toBe(0);
-    expect(paddle.share).toBe(1);
   });
 
   it('lets the patch\'s lines stand still in the water', () => {
     const paddle = new PaddleWaterView(buildBoardShape()), places: number[] = [];
     paddle.drawn = true;
     let spacing = 0;
-    for (let n = 0; n < 60; n += 1) {
+    for (let n = 0; n < 75; n += 1) {
       paddle.update(n / 30, surfer('prone', n / 30), undefined, sea, empty());
-      if (n === 0) continue;
+      if (paddle.share < 1) continue;
       const { z, reach, dirZ } = paddle.line(empty());
       spacing = ((reach.ahead + reach.behind) * GROOVE_PATCH.steps[0]) / GROOVE_PATCH.along;
       expect(dirZ).toBeCloseTo(1, 6);
@@ -221,6 +263,28 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
       expect(life).toBeGreaterThan(0.05);
       expect(life).toBeLessThan(1);
     }
+  });
+
+  it('throws them once also when the ride is paused in that very picture', () => {
+    const paddle = new PaddleWaterView(buildBoardShape()), streaks = new FanRing(256);
+    paddle.drawn = true;
+    for (let n = 0; n < 40 && streaks.head === 0; n += 1) {
+      const state = surfer('prone', n / 30);
+      state.points[4].y = 0.5 - n / 10;
+      for (let still = 0; still < 4; still += 1) paddle.update(n / 30, state, undefined, sea, empty(), { streaks });
+    }
+    expect(streaks.head).toBe(HAND_DROPS.records);
+  });
+
+  it('shows no pattern round a surfer who goes down on a board at 8 m/s', () => {
+    const paddle = new PaddleWaterView(buildBoardShape());
+    paddle.drawn = true;
+    let most = 0;
+    for (let n = 1; n <= 60; n += 1) {
+      paddle.update(n / 30, surfer('prone', (n / 30) * (8 / 1.5)), undefined, sea, empty());
+      most = Math.max(most, paddle.share * paddle.water.highest);
+    }
+    expect(most).toBeLessThan(0.005);
   });
 
   it('takes the hands where the model has them, and the ride\'s own points until it is there', () => {

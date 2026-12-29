@@ -54,10 +54,11 @@ export const PADDLE_HAND = { volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, f
 
 /**
  * Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s, as the froth of a whitecap does on salt
- * water; what a hand's entry adds, a wet hand and the tail each second. `wash`: a board that fast draws a wave off its tail that breaks a
+ * water; what a hand's entry adds, a wet hand and the tail each second. A stroke goes in at 2.3 m/s or more; a hand slower than `from` that only
+ * dips as the swell lifts the surfer stirs nothing, nor does a board that drifts slower than `drift`, whole from `goes` on. `wash`: a board that fast draws a wave off its tail that breaks a
  * little at both edges, a broken white line each. It is worn out over its own, narrower rim: no wave carries it.
  */
-export const PADDLE_STIR = { lasts: 3.8, lazy: 0.6, entry: 0.9, entryWide: 0.16, hand: 6, handWide: 0.16, from: 0.7, full: 2, tail: 0.8, tailWide: 0.16, tailMost: 2, wash: 2.4, washWide: 0.1, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
+export const PADDLE_STIR = { lasts: 3.8, lazy: 0.6, entry: 0.9, entryWide: 0.16, hand: 6, handWide: 0.16, from: 0.7, full: 2, tail: 0.8, tailWide: 0.16, tailMost: 2, drift: 0.3, goes: 0.7, wash: 2.4, washWide: 0.1, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
 
 /** What is drawn is no higher than this, m, and no steeper. */
 export const PADDLE_CLAMP = { height: 0.25, slope: 0.6 } as const;
@@ -95,6 +96,9 @@ export class PaddleWater {
   work = 0;
   /** How fast each hand hit the water in the last picture, m/s, left and right: 0 for one that did not go in. */
   readonly hit = [0, 0];
+  /** The highest of the waves after the last picture, m, up or down; and how long ago a stroke went in, s. */
+  highest = 0;
+  idle = Infinity;
   private readonly now: Float64Array;
   private readonly held: Float64Array;
   private readonly worn: Float64Array;
@@ -134,7 +138,8 @@ export class PaddleWater {
     this.field.clear();
     this.stirred.fill(0);
     this.held.fill(0);
-    this.originX = this.originZ = this.speed = this.work = 0;
+    this.originX = this.originZ = this.speed = this.work = this.highest = 0;
+    this.idle = Infinity;
     this.hit.fill(0);
     for (const hand of this.carried) hand.volume = 0;
     this.fresh = true;
@@ -142,7 +147,11 @@ export class PaddleWater {
 
   /** One picture, `seconds` of the sea's time after the last. */
   picture(seconds: number, moment: PaddleMoment): void {
-    if (!this.fresh && seconds === 0) return;
+    if (!this.fresh && seconds === 0) {
+      // A pause draws the same picture on and on: its hand went in once.
+      this.hit.fill(0);
+      return;
+    }
     if (!(seconds >= 0 && seconds <= this.law.gap)) this.clear();
     const { law, drawn, at, from, last, middle } = this;
     const dt = Math.min(law.longest, seconds), depth = Math.max(law.shallow, moment.depth);
@@ -166,6 +175,7 @@ export class PaddleWater {
     this.depth += (depth - this.depth) * (1 - Math.exp(-dt / law.eases));
     this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / dt - this.speed) * (1 - Math.exp(-dt / 0.1));
     this.work = 0;
+    this.idle += dt;
     this.hit.fill(0);
     from.set(last);
     const steps = Math.ceil(dt / law.step - 1e-9);
@@ -174,6 +184,8 @@ export class PaddleWater {
       this.step(dt / steps, moment);
       last.set(at);
     }
+    // Once no number, for ever none: in the waves, the depth or a place.
+    if (!Number.isFinite(last.reduce((sum, value) => sum + value, this.highest + this.depth))) this.clear();
   }
 
   private step(dt: number, { pushes, sprint }: PaddleMoment): void {
@@ -182,7 +194,8 @@ export class PaddleWater {
     this.close(dt);
     for (let side = 0; side < 2; side += 1) this.hand(side, hands + side * 3, dt, pushes, sprint);
     if (pushes) {
-      const { tail, tailWide, tailMost, wash, washWide, washFrom, washFull } = PADDLE_STIR, fast = Math.min(tailMost, this.speed) * dt;
+      const { tail, tailWide, tailMost, drift, goes, wash, washWide, washFrom, washFull } = PADDLE_STIR;
+      const fast = Math.min(tailMost, this.speed) * clamp((this.speed - drift) / (goes - drift)) * dt;
       const breaks = wash * clamp((this.speed - washFrom) / (washFull - washFrom)) * fast;
       // The tail's row of patches: two in the middle, one at each edge.
       for (const o of [3, 6]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], tail * fast, tailWide);
@@ -262,7 +275,7 @@ export class PaddleWater {
     if (!(had.volume > 0)) return;
     had.x = x;
     had.z = z;
-    had.wide = PADDLE_HAND.wide + PADDLE_HAND.deep * Math.max(0, deep);
+    had.wide = PADDLE_HAND.wide + PADDLE_HAND.deep * Math.min(0.8, Math.max(0, deep));
     this.spread(height, x, z, had.volume, had.wide);
     const back = -(vx * dirX + vz * dirZ);
     if (deep > PADDLE_HAND.under && back > PADDLE_HAND.from) {
@@ -271,9 +284,10 @@ export class PaddleWater {
     }
     if (!(deep > 0)) return;
     const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((Math.hypot(vx, vy, vz) - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
-    if (!(last[o + 2] > 0)) {
+    if (!(last[o + 2] > 0) && fast > 0) {
       this.hit[side] = Math.hypot(vx, vy, vz);
-      this.stir(x, z, PADDLE_STIR.entry * hard, PADDLE_STIR.entryWide);
+      if (fast === 1) this.idle = 0;
+      this.stir(x, z, PADDLE_STIR.entry * hard * fast, PADDLE_STIR.entryWide);
     }
     this.stir(x, z, PADDLE_STIR.hand * hard * fast * dt, PADDLE_STIR.handWide);
   }
@@ -335,12 +349,14 @@ export class PaddleWater {
         faded[axis * size + i] = lasts * Math.exp(-PADDLE_STIR.rate * f * f * dt);
       }
     }
+    let highest = 0;
     for (let z = 0; z < size; z += 1) for (let x = 0; x < size; x += 1) {
       const share = worn[x] * worn[size + z], o = z * size + x;
-      height[o] *= share;
+      highest = Math.max(highest, Math.abs(height[o] *= share));
       potential[o] *= share;
       stirred[o] *= faded[x] * faded[size + z];
     }
+    this.highest = highest;
   }
 
   /** What is drawn, four numbers a cell: the height, m, its slope along x and z, and how stirred the water is. */

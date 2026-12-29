@@ -223,6 +223,18 @@ describe('the water round a surfer who lies on the board', () => {
     }
   });
 
+  it('is not stirred by a surfer who only lies there in a swell', () => {
+    const water = new PaddleWater(shape), board = HULLS[1](0);
+    for (let n = 0; n < 300; n += 1) {
+      // The sea lifts her and lets her down; her hands hang at the surface, and she drifts along at 0.2 m/s.
+      const up = 0.03 * Math.sin(n / 15), z = 0.2 * (n / 30);
+      water.picture(1 / 30, { ...calm, board: [0, board[1] + up, z, ...board.slice(3)], hands: [0.5, up, z + 0.3, -0.5, up, z + 0.3] });
+      expect(water.hit).toEqual([0, 0]);
+    }
+    expect(most(water.stirred)).toBe(0);
+    expect(water.idle).toBe(Infinity);
+  });
+
   it('starts anew after a jump of the board or a place that is no number, and stands still in no time', () => {
     const water = ride('cruise'), { board, hands } = pictureOf('cruise', 8), was = water.field.height.slice();
     water.picture(0, { ...calm, board, hands });
@@ -236,12 +248,38 @@ describe('the water round a surfer who lies on the board', () => {
     expect(Number.isFinite(most(water.field.height))).toBe(true);
   });
 
+  it('comes through a hand deep under a wave, and through a sea with no number in it', () => {
+    const water = new PaddleWater(shape), board = HULLS[1](0);
+    const go = (n: number, moment: Partial<PaddleMoment>) => water.picture(1 / 30, { ...calm, board: [0, board[1], n / 30, ...board.slice(3)], hands: [0.4, -0.2, n / 30, -0.4, 0.3, n / 30], ...moment });
+    for (let n = 0; n < 10; n += 1) go(n, {});
+    for (let n = 10; n < 14; n += 1) go(n, { hands: [0.4, -7, n / 30, -0.4, -7, n / 30] });
+    expect(water.field.height.every(Number.isFinite)).toBe(true);
+    go(14, { depth: NaN });
+    go(15, { heightAt: () => NaN });
+    for (let n = 16; n < 30; n += 1) go(n, {});
+    expect([...water.field.height, ...water.field.potential, ...water.stirred, water.highest].every(Number.isFinite)).toBe(true);
+    expect(water.highest).toBeGreaterThan(0);
+  });
+
   it('goes along with a current, and drags no wake when only the water moves the board', () => {
     const water = new PaddleWater(shape), { board } = pictureOf('cruise', 5);
     for (let n = 0; n < 200; n += 1) water.picture(1 / 60, { ...calm, flowX: 0.9, board: [board[0] + (0.9 * n) / 60, ...board.slice(1)] });
     expect(most(water.field.height)).toBeLessThan(1e-4);
     expect(water.speed).toBeLessThan(1e-6);
     expect(water.originX).toBeCloseTo((0.9 * 199) / 60, 6);
+  });
+
+  it('says how high its waves are, and how long ago a stroke went in', () => {
+    const { water: { highest, field, idle } } = run(1.6, {}, 4);
+    expect(highest).toBe(most(field.height));
+    expect(highest).toBeGreaterThan(0.03);
+    expect(idle).toBe(Infinity);
+    for (const name of ['cruise', 'sprint'] as const) {
+      let longest = 0;
+      ride(name, 30, { seen: (water, time) => { if (time > 1.5) longest = Math.max(longest, water.idle); } });
+      expect(longest, name).toBeGreaterThan(0.3);
+      expect(longest, name).toBeLessThan(1);
+    }
   });
 
   it('writes no height or slope beyond its bounds', () => {

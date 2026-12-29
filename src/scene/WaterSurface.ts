@@ -94,7 +94,7 @@ import { withHourFoam } from './water/hourTints';
 import { withSoftGlint } from './water/glintEdge';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
-import { paddleMaterial, withPoolPaddle } from './water/paddleWaterGlsl';
+import { paddleMaterial, withPaddleWater, withPoolPaddle } from './water/paddleWaterGlsl';
 import type { PaddleWaterView } from './water/paddleWaterView';
 import { WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -819,11 +819,11 @@ export class WaterSurface {
   /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. `paddle`: the water round a lying surfer, on the same patch. */
   setBoardGroove(view: BoardGrooveView, paddle?: PaddleWaterView): void {
     if (paddle) {
+      const was = paddle.drawn;
       paddle.drawn = paddle.wanted && paddle.asked && (boardGroove.on || !!this.poolPatch) && this.effectiveLook === 'rich' && !this.pocketEnabled;
-      if (this.poolPatch && !this.poolPaddle) {
-        this.poolPaddle = paddleMaterial(this.mesh.material, withPoolPaddle, () => !!this.poolPatch);
-        this.poolPaddle.needsUpdate = true;
-      }
+      if (this.poolPatch && paddle.drawn) this.poolPaddle ??= paddleMaterial(this.mesh.material, withPoolPaddle, () => !!this.poolPatch && paddle.drawn);
+      // It stands in the programs only while it is drawn.
+      if (paddle.drawn !== was) for (const material of [this.poolPaddle, this.groovePatch?.mesh.material]) if (material) material.needsUpdate = true;
     }
     if (!boardGroove.on || this.effectiveLook !== 'rich' || this.pocketEnabled) {
       this.groovePatch?.clear(false);
@@ -831,7 +831,7 @@ export class WaterSurface {
     }
     if (!this.groovePatch) {
       const own = grooveMaterial(this.mesh.material);
-      const fine = this.groovePatch = new GroovePatch(this.patch, paddle ? paddleMaterial(own) : own);
+      const fine = this.groovePatch = new GroovePatch(this.patch, paddle ? paddleMaterial(own, withPaddleWater, () => paddle.drawn) : own);
       fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
         this.placePatch(camera, renderer);
         fine.drawn(camera);
