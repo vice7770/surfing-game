@@ -2,7 +2,7 @@
  * Where the speed of a ride comes from (`docs/research/stability/big-speed/README.md`): one sea of the game, a surfer who paddles in and pops up by the game's own cue; at the pop-up every hand goes on from a copy of
  * that surfer (`scripts/rider-copy.ts`), so all of them ride the same catch. Beside today's water the same sea is ridden with one thing taken away from what the board feels, from the pop-up on: `nowall` (no steep
  * face), `kin` (the water rises as its own surface does, `flowW: 'kinematic'`), `rise0.2-0.8` (the same, but only on their feet: today's water up to 0.2 s after the stand, all of it from 0.8 s on). Read only: nothing here reaches the sea, and nothing in `src/` is changed.
- *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=6 RIDES="own,own@nowall,..." HOLD=4 LONG=12 OUT=<jsonl> [STEP0=<s, take-offs before are not ridden>] node speed-budget.mjs
+ *   env ADDRESS=<file> SWELL=medium|big SEED=1 PERIODS=6 RIDES="own,own@nowall,..." HOLD=4 LONG=12 OUT=<jsonl> [AFTER=3, steps ridden on after a fall] [STEP0=<s, take-offs before are not ridden>] node speed-budget.mjs
  * Each row holds every outside force on the pair (N, the step's mean) and the wave around the board, so the sum can be made in any frame (`budget.py`).
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ import { noseNext, noseRound, wrap, type Row } from '../../../../../scripts/timi
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const E = process.env, STEP = 1 / 60, DEG = 180 / Math.PI, HOLD = Number(E.HOLD ?? 4), LONG = Number(E.LONG ?? 12), G = 9.81;
+const E = process.env, STEP = 1 / 60, DEG = 180 / Math.PI, HOLD = Number(E.HOLD ?? 4), LONG = Number(E.LONG ?? 12), AFTER = Number(E.AFTER ?? 3), G = 9.81;
 /** An axis under a thumb: least jerk over `time` s (`turnBack.ts`). */
 class Thumb {
   private from = 0; private to = 0; private begun = 0; now = 0;
@@ -32,12 +32,28 @@ class Thumb {
   }
 }
 interface Held { stick: number; crouch: number; compress: number }
+/** What a line along the wave is steered by: the board's course from the beach (rad), its ground speed, how far ahead of the crest it is, the crest's pace (m, m/s; NaN while no crest is read). */
+interface Way { course: number; speed: number; ahead: number; crest: number }
 /** The hands: `turn` is the stored rides' (`turn off 0.1 0.85 0.5 0 free`); `corner` two low turns to the reef's corner, where the wall of 55 degrees and more stands. */
-function handOf(name: string): { trims: boolean; long: boolean; held: (t: number, round: number, eyes: Eyes) => Held } {
+function handOf(name: string): { trims: boolean; keeps?: number; long: boolean; held: (t: number, round: number, eyes: Eyes, on: Way) => Held } {
   const none = { stick: 0, crouch: 0, compress: 0 };
   if (name === 'stand') return { trims: false, long: false, held: () => none };
   if (name === 'own') return { trims: true, long: false, held: (t) => ({ ...none, compress: t >= 0.2 ? 1 : 0 }) };
   if (name === 'turn') return { trims: true, long: false, held: (t) => ({ stick: t < 0.85 - 1e-9 ? 0 : t >= 1.35 - 1e-9 ? -1 : 1, crouch: 0, compress: t >= 0.2 && t < 1.35 - 1e-9 ? 1 : 0 }) };
+  // The owner's other habits: `trim3` leans forward for 3 s; `turn0.4` the same turn begun at 0.4 s, `turn0.4L` in Crouch (L2) instead of Compress.
+  if (/^trim[\d.]+$/.test(name)) return { trims: true, keeps: Number(name.slice(4)), long: false, held: (t) => ({ ...none, compress: t >= 0.2 ? 1 : 0 }) };
+  if (/^turn[\d.]+L?$/.test(name)) { const low = name.endsWith('L'), at = Number(name.slice(4).replace('L', '')); return { trims: true, long: false, held: (t) => { const on = t < at + 0.5 - 1e-9, in_ = t >= 0.2 && on ? 1 : 0; return { stick: t < at - 1e-9 ? 0 : on ? 1 : -1, crouch: low ? in_ : 0, compress: low ? 0 : in_ }; } }; }
+  // Holding a line along the wave until it stands up again at the reef's corner: `line60` steers for the course that keeps 4 m ahead of the crest, 60 degrees from the beach at most (the line drive
+  // of the nearer-start rides); `once50` leans in once until the nose is 50 degrees round and then leaves the stick alone. R2 from 0.2 s, with `L` Crouch instead.
+  if (/^(line|once)\d+L?$/.test(name)) {
+    const low = name.endsWith('L'), deg = Number(name.slice(4).replace('L', '')), RAD = Math.PI / 180, clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x)); let slow = 0, crest = 7, over = false;
+    return { trims: true, long: true, held: (t, round, _, on) => {
+      const squat = t >= 0.2 ? 1 : 0; let stick = 0;
+      if (name.startsWith('once')) { if (round + 90 >= deg) over = true; stick = over ? 0 : 1; }
+      else { if (on.crest > 2) crest = on.crest; const pace = Math.acos(clamp(crest / Math.max(0.1, on.speed), -1, 1)), far = Number.isFinite(on.ahead) ? 4 * RAD * (on.ahead - 4) : 0, aim = clamp(pace + clamp(far, -40 * RAD, 40 * RAD), 0, deg * RAD); slow = clamp(slow + 0.4 * (aim - on.course) * STEP, -0.5, 0.5); stick = clamp(0.8 * (aim - on.course) + slow, -1, 1); }
+      return { stick, crouch: low ? squat : 0, compress: low ? 0 : squat };
+    } };
+  }
   if (name.startsWith('corner')) {
     const second = Number(name.slice(6) || 6.6); let part = 0;
     return { trims: true, long: true, held: (t, round) => {
@@ -106,8 +122,8 @@ function run(): void {
     if (standing) {
       const q = session.board.orientation, round = Math.atan2(-(1 - 2 * (q.x * q.x + q.y * q.y)), way * 2 * (q.x * q.z + q.w * q.y)) * DEG, lie = [{ lie: [q.x, q.y, q.z, q.w] }] as unknown as Row[], last = ride.looks[ride.looks.length - 1], above = noseRound(lie, way)[0], f = (ride.gauge as Any).frame;
       ride.seen = noseNext(ride.seen, (lie[0] as Any).lie, way); ride.looks.push({ since, seen: ride.seen ?? last?.seen ?? 0, round: last ? last.round + wrap(above - last.round) : above, face: f.valid ? f.faceFraction : null });
-      const old = ride.looks[Math.max(0, ride.looks.length - 1 - Math.round(REACTION / STEP))], want = hand.held(since, round, { ...old, since }); ride.stick.go(since, want.stick); ride.l2.go(since, want.crouch); ride.r2.go(since, want.compress);
-      if (hand.trims && !ride.trimmed) { if (speedThroughWater(session.board, w, sample) >= 4.4) ride.trimmed = true; else trim = 1; }
+      const old = ride.looks[Math.max(0, ride.looks.length - 1 - Math.round(REACTION / STEP))], v = session.board.velocity, want = hand.held(since, round, { ...old, since }, { course: Math.atan2(way * v.x, v.z), speed: Math.hypot(v.x, v.z), ahead: f.valid ? f.aheadOfCrest : Number.NaN, crest: f.valid ? f.crestSpeed : Number.NaN }); ride.stick.go(since, want.stick); ride.l2.go(since, want.crouch); ride.r2.go(since, want.compress);
+      if (hand.keeps !== undefined) trim = since < hand.keeps ? 1 : 0; else if (hand.trims && !ride.trimmed) { if (speedThroughWater(session.board, w, sample) >= 4.4) ride.trimmed = true; else trim = 1; }
     }
     session.step(STEP, w, { paddle: false, sprint: false, popUp: pop, steer: way * ride.stick.now, ...(ride.l2.now > 0 ? { crouch: ride.l2.now } : {}), ...(ride.r2.now > 0 ? { compress: ride.r2.now } : {}), ...(trim ? { trim } : {}) } as Any);
     if (session.phase === 'standing' && ride.stand === undefined) {
@@ -117,7 +133,7 @@ function run(): void {
     }
     ride.rows.push(rowOf(ride));
     if (!session.rider.attached && ride.fell === undefined) { ride.fell = t; ride.cause = (session as Any).separation ?? '?'; }
-    if ((ride.fell !== undefined && (ride.after += 1) > 3) || (ride.stand !== undefined && t - ride.stand >= (hand.long ? LONG : HOLD)) || (ride.stand === undefined && t > 25)) ride.done = true;
+    if ((ride.fell !== undefined && (ride.after += 1) > AFTER) || (ride.stand !== undefined && t - ride.stand >= (hand.long ? LONG : HOLD)) || (ride.stand === undefined && t > 25)) ride.done = true;
   };
   const probe = startZ - 36, span = Math.round((0.5 * config.peakPeriod) / STEP), rise = 0.3 * config.significantHeight, history: number[] = [], active: Any[] = [], end = sim.solver.time + periods * config.peakPeriod; let trigger = -Infinity, waves = 0, ticks = 0;
   while (sim.solver.time < end || active.length > 0) {

@@ -1,0 +1,16 @@
+{"title": "Where the speed of a typical Big ride comes from",
+ "under": "Speed over the ground at its fastest moment, 1.3 s after standing up, straight at the beach. The wave is 2.9 m high.",
+ "most": 50, "row": 78, "height": 1010,
+ "steps": [
+  {"kind": "base", "name": "The wave itself moves", "note": "and carries the surfer along", "value": 26},
+  {"kind": "up", "name": "Their speed at getting up", "note": "on top of the wave's", "value": 3},
+  {"kind": "up", "name": "Falling down the face", "note": "1.3 m lower, like rolling down a hill", "value": 15},
+  {"kind": "up", "name": "The legs, standing up", "note": "they push the body higher first", "value": 2},
+  {"kind": "down", "name": "The water holds back", "note": "drag on the board and fins", "value": -3},
+  {"kind": "total", "name": "Fastest moment", "note": "the screen showed 44", "value": 43}],
+ "real": {"title": "Measured on real surfers, same scale", "rows": [
+  {"name": "Held along a 2.9 m wave", "note": "from 29 filmed rides, 2001", "value": 37},
+  {"name": "A World Tour surfer", "note": "average top, 548 waves, sizes not told", "value": 35},
+  {"name": "Fastest of 12 competitors", "note": "by GPS, 2012, wave size not told", "value": 45}]},
+ "words": ["The steep wall adds nothing here. With and without it, the speed is the same on 6 waves.",
+  "Straight at the beach, the wave's speed and their own add up. Riding along the wave, the same push would come to about 31 km/h."]}
