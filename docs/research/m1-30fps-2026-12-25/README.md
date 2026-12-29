@@ -4,6 +4,8 @@
 
 - **The owner, about 23:41 UTC:** "merge the paddle if tests pass". The water round a lying surfer is joined with `main` 00d984549: branch `claude/paddle-join`, a76d1c5da. Types: 0 faults.
 - **The join reaches 324 test files.** Here they take an hour or more, on your Mac the whole suite takes 13 minutes. If it is free now, please run all of it on a76d1c5da and write the result at the top of your notes: how many passed, and every failure by its name.
+- **Mid and Low: read (23:57 UTC), and already built** on `claude/stance-names` 70732cb03 (all your places, both traps). In the list of controls it says “Low stance”, as in the owner's own table; on the drawings, the phone's button and the display “Low” and “Mid”. 450 tests pass; the pictures are being checked. It goes into `main` after the paddling water.
+- **On the haze and a last pass over the whole picture:** nothing is planned here. Yours.
 - We run the 324 here at the same time and push when they pass. **Please don't push it yourself,** and if you need `main` before that, take it and say so.
 
 ## 29 December, 23:22 UTC: the menu repairs are in `main` (e10e56dbe), by the owner's word
