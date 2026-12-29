@@ -4,6 +4,9 @@
  * back, a hand of 0.15 s; the ride is followed 2.2 s more. The game's own balance holds the turn.
  *   turn <hands> <bite> <cap> <stick>: `bite` for RAIL_BITE (deg), `cap` for the most lean the balance is asked (0 = the game's own). Hands: stand, crouch, compress held all through, or
  *                                      r2>crouch: L2 and R2 held, R2 let go 0.6 s after the stick went out.
+ *                                      A cap written 50:25 is reached slowly: free up to 15 deg under it, 25 deg/s from there (`unload.ts`, `last25`).
+ *                                      50:-300 is the smooth way in: the pace of the lean asked is the smaller of the game's own and (cap - asked) / 300 ms, 8 deg/s at least (`soft300`).
+ *   none <hands>:                      the same surfer without the stick, followed as long (NONE=1).
  *   back <hands> <bite> <cap> <stick>: the same, but the stick goes straight over to the other side for 1 s: the turn back.
  * Where the lean stands still for 0.2 s the turn can be read against the steady table (`wavetab.py`). A lean held from outside, as on level water, does not work here: with the board's roll
  * free it goes over to 90 deg within half a second (the first sea, thrown away).
@@ -26,14 +29,15 @@ import { forkOf } from '../../../../scripts/rider-copy';
 const E = process.env, ADDRESS = E.ADDRESS ?? 'docs/research/stability/turn-ceiling/address.txt', OUT = E.OUT!, ONLY = new RegExp(E.ONLY ?? '.');
 const swell = (E.SWELL ?? 'medium') as 'medium' | 'big', seed = Number(E.SEED ?? 1), periods = Number(E.PERIODS ?? 10), FORS = (E.FORS ?? '0.7,1').split(',').map(Number);
 export const COLUMNS = ['t', 'asked', 'lean', 'roll', 'tilt', 'press', 'rest', 'load', 'knees', 'pull', 'path', 'ground', 'through', 'slip', 'reserve', 'round', 'height', 'legs', 'wet', 'flow', 'steep', 'down'];
-interface Arm { name: string; back: boolean; hands: string; out: number; bite: number; cap: number }
-interface Ride { arm: Arm; session: RideSession; stick: number; l2: number; r2: number; stand?: number; fell?: number; cause?: string; rows: number[][]; was: Vector3; done: boolean }
+interface Arm { name: string; back: boolean; hands: string; out: number; bite: number; cap: number; last: number }
+interface Ride { arm: Arm; session: RideSession; stick: number; l2: number; r2: number; most: number; stand?: number; fell?: number; cause?: string; rows: number[][]; was: Vector3; done: boolean }
 const arms: Arm[] = [];
 const list = (x: string): number[][] => x.split(',').filter(Boolean).map((y) => y.split(':').map(Number));
 for (const hands of (E.HANDS ?? 'stand,crouch,r2>crouch').split(',')) for (const out of FORS) {
-  for (const [bite, cap] of list(E.RULES ?? '48:0,48:45,48:50,60:50')) arms.push({ name: `turn ${hands} ${bite} ${cap} ${out}`, back: false, hands, out, bite, cap });
-  if (out === FORS[0]) for (const [bite, cap] of list(E.BACK ?? '48:0,48:45,48:50')) arms.push({ name: `back ${hands} ${bite} ${cap} ${out}`, back: true, hands, out, bite, cap });
+  for (const [bite, cap, last = 0] of list(E.RULES ?? '48:0,48:45,48:50')) arms.push({ name: `turn ${hands} ${bite} ${cap}${last ? `:${last}` : ''} ${out}`, back: false, hands, out, bite, cap, last });
+  if (out === FORS[0]) for (const [bite, cap, last = 0] of list(E.BACK ?? '48:0,48:45,48:50')) arms.push({ name: `back ${hands} ${bite} ${cap}${last ? `:${last}` : ''} ${out}`, back: true, hands, out, bite, cap, last });
 }
+if (E.NONE) for (const hands of (E.HANDS ?? 'stand,crouch,r2>crouch').split(',')) arms.push({ name: `none ${hands}`, back: false, hands, out: FORS[FORS.length - 1], bite: 48, cap: 0, last: 0 });
 const chosen = arms.filter((a) => ONLY.test(a.name));
 const emit = (line: unknown): void => appendFileSync(OUT, `${JSON.stringify(line)}\n`);
 const began = Date.now(), options = riderOptions(ADDRESS), way = -1;
@@ -49,8 +53,15 @@ if (!rules.__turnRules) throw new Error('the bundle is not made changeable: bund
 emit({ kind: 'sea', swell, seed, columns: COLUMNS, arms: chosen.map((a) => a.name) });
 function go(ride: Ride, t: number, pop: boolean): void {
   const { session, arm } = ride, rider = session.rider as Any, FOR = arm.out, since = ride.stand === undefined ? -1 : t - ride.stand;
-  rules.__turnRules(arm.bite, arm.cap);
-  const out = since >= 0.85 && since < 0.85 + FOR ? 1 : arm.back && since >= 0.85 + FOR && since < 1.85 + FOR ? -1 : 0;
+  // The last 15 deg under the cap at `last` deg/s, begun anew with every push of the stick.
+  if (arm.last > 0 && Math.abs(ride.stick) < 0.5) ride.most = arm.cap - 15;
+  else if (arm.last > 0 && Math.abs(rider.bank?.angle ?? 0) * DEG > arm.cap - 25) ride.most = Math.min(arm.cap, ride.most + arm.last * STEP);
+  if (arm.last < 0) {
+    const own = Math.min(ride.most, Math.abs(rider.leanAsked ?? 0) * DEG);
+    ride.most = ride.stick === 0 ? 0 : Math.min(arm.cap, own + Math.max(8, ((arm.cap - own) * 1000) / -arm.last) * STEP);
+  }
+  rules.__turnRules(arm.bite, arm.last && (arm.last > 0 || ride.stick !== 0) ? Math.max(0.5, ride.most) : arm.cap);
+  const out = arm.name.startsWith('none') ? 0 : since >= 0.85 && since < 0.85 + FOR ? 1 : arm.back && since >= 0.85 + FOR && since < 1.85 + FOR ? -1 : 0;
   // A hand of 0.15 s.
   ride.stick += Math.max(-STEP / 0.15, Math.min(STEP / 0.15, out - ride.stick));
   ride.was.copy(session.board.velocity);
@@ -107,7 +118,7 @@ while (sim.solver.time < end || active.length > 0) {
     if (w.behind && toCrest <= 2) w.sprinting = true;
     if (w.behind && cue) {
       const shared = [water, physical, sim, sim.solver, config, board.shape] as object[];
-      w.rides = chosen.map((arm): Ride => { const ride: Ride = { arm, session: forkOf(session, shared), stick: 0, l2: 0, r2: 0, rows: [], was: new Vector3(), done: false }; go(ride, t, true); return ride; });
+      w.rides = chosen.map((arm): Ride => { const ride: Ride = { arm, session: forkOf(session, shared), stick: 0, l2: 0, r2: 0, most: 0, rows: [], was: new Vector3(), done: false }; go(ride, t, true); return ride; });
       continue;
     }
     session.step(STEP, water, { paddle: true, sprint: w.sprinting, popUp: false, steer: 0 });
