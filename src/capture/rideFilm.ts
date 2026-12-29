@@ -54,9 +54,14 @@ interface Shutter {
   rest(): Promise<void>;
   /** Lets go of everything. */
   end(): void;
-  /** Called when the first picture is about to go in. */
-  first(): void;
+  /** Called when a picture is about to go in. */
+  came(): void;
+  /** Called when the browser takes no more pictures. */
+  broke(why: unknown): void;
 }
+/** Whoever makes the film says what these two do (`record`). */
+const unheard = { came() {}, broke() {} };
+const later = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Chrome's own way to give a recorder one picture after the other. */
 interface Generator extends MediaStreamTrack { readonly writable: WritableStream<VideoFrame> }
@@ -65,33 +70,41 @@ declare const MediaStreamTrackGenerator: undefined | (new (init: { kind: 'video'
 /** The sparing way: the picture is made ready inside the game's own graphics context (`pictureReader.ts`). None where the browser or the card can't. */
 function fromCard({ canvas, gl }: Game, size: Size): Shutter | undefined {
   if (typeof MediaStreamTrackGenerator === 'undefined' || typeof VideoFrame === 'undefined' || !('fenceSync' in gl)) return undefined;
-  const track = new MediaStreamTrackGenerator({ kind: 'video' }), way = track.writable.getWriter();
-  let waiting = 0, begun = false, reader: PictureReader;
+  let waiting = 0, track: Generator | undefined, reader: PictureReader | undefined;
   try {
-    reader = new PictureReader(gl, size, (bytes, at) => {
+    const own = track = new MediaStreamTrackGenerator({ kind: 'video' }), way = own.writable.getWriter();
+    const read = reader = new PictureReader(gl, size, (bytes, at) => {
       // The encoder is behind: this picture is left out, or they would pile up in memory.
       if (waiting >= 8) return;
-      const frame = new VideoFrame(bytes, {
-        format: 'NV12', codedWidth: size[0], codedHeight: size[1], timestamp: Math.round(at * 1000), colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false },
-      });
-      if (!begun) shutter.first();
-      begun = true;
-      waiting += 1;
-      way.write(frame).catch(() => frame.close()).finally(() => { waiting -= 1; });
+      try {
+        const frame = new VideoFrame(bytes, {
+          format: 'NV12', codedWidth: size[0], codedHeight: size[1], timestamp: Math.round(at * 1000), colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false },
+        });
+        shutter.came();
+        waiting += 1;
+        way.write(frame).catch((why) => { frame.close(); shutter.broke(why); }).finally(() => { waiting -= 1; });
+      } catch (why) {
+        shutter.broke(why);
+      }
     });
+    const shutter: Shutter = {
+      ...unheard,
+      stream: new MediaStream([own]),
+      shoot: (place, note) => read.picture(performance.now(), [canvas.width, canvas.height], place, note),
+      async rest() {
+        await read.rest();
+        // Read, but not yet in the film.
+        for (const until = performance.now() + BEHIND; waiting && performance.now() < until;) await later(4);
+      },
+      end: () => { own.stop(); read.end(); },
+    };
+    return shutter;
   } catch (error) {
     console.warn('The video takes the plain way', error);
-    track.stop();
+    track?.stop();
+    reader?.end();
     return undefined;
   }
-  const shutter: Shutter = {
-    rest: () => reader.rest(),
-    stream: new MediaStream([track]),
-    shoot: (place, note) => reader.picture(performance.now(), [canvas.width, canvas.height], place, note),
-    end: () => { reader.end(); track.stop(); },
-    first() {},
-  };
-  return shutter;
 }
 
 /** The plain way, for the other browsers: the picture is drawn onto a canvas of the film's own. On a weak graphics card the sea has to wait for it. */
@@ -101,29 +114,40 @@ function fromCanvas({ canvas: game }: Game, [width, height]: Size): Shutter {
   const pen = canvas.getContext('2d', { alpha: false })!, stream = canvas.captureStream(0), [track] = stream.getVideoTracks();
   // One picture for each of the game's. The call stands on the track; in older browsers on the stream.
   const shutter = [track, stream].find((one): one is CanvasCaptureMediaStreamTrack => 'requestFrame' in one);
-  if (!shutter) throw new Error('This browser can’t film a canvas picture by picture.');
-  let last = '';
+  if (!shutter) {
+    track.stop();
+    throw new Error('This browser can’t film a canvas picture by picture.');
+  }
+  let last = '', noted: Note | undefined;
   const own: Shutter = {
+    ...unheard,
     stream,
     rest: () => Promise.resolve(),
     shoot(place, note) {
-      if (!last) own.first();
-      if (place.join() !== last) pen.fillRect(0, 0, width, height);
+      own.came();
+      // Beside the game's picture stands what was drawn there before: another shape of it, or a song's name.
+      if (place.join() !== last || note !== noted) pen.fillRect(0, 0, width, height);
       last = place.join();
+      noted = note;
       pen.drawImage(game, ...place);
       if (note) pen.drawImage(note.picture, note.x, note.y);
       shutter.requestFrame();
     },
     end: () => track.stop(),
-    first() {},
   };
   return own;
 }
 
-/** Begins a film of what the `game` shows, `size` large, with this sound. `broke` is told when the browser gives up in the middle. */
+/** Begins a film of what the `game` shows, `size` large, with this sound. `broke` is told when it ends early: the browser gives up, or no picture gets into it any more. */
 export function startFilm(game: Game, size: Size, sound: Tap | undefined, broke: () => void): Film {
   let shutter: Shutter | undefined;
-  const release = () => { shutter?.end(); sound?.end(); };
+  let ends = [() => shutter?.end(), () => sound?.end()];
+  /** Lets go of the card, the picture's track and the sound, each for itself: what fails with one keeps none of the others. */
+  const release = () => {
+    const now = ends;
+    ends = [];
+    for (const end of now) try { end(); } catch (error) { console.warn('The video leaves something behind', error); }
+  };
   try {
     shutter = fromCard(game, size) ?? fromCanvas(game, size);
     for (const heard of sound?.stream.getAudioTracks() ?? []) shutter.stream.addTrack(heard);
@@ -139,15 +163,18 @@ export function startFilm(game: Game, size: Size, sound: Tap | undefined, broke:
  * away), and nothing tells when it has caught up. So the recorder waits before it stops: this long, and a film's first seconds at least, ms.
  */
 const BEHIND = 400, START = 3000;
+/** So many pictures one after the other that never got into the film, a second of the ride: it would only go on with a standing picture. */
+const LOST = 30;
 
 function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release: () => void, broke: () => void): Film {
   const recorder = new MediaRecorder(shutter.stream, { mimeType: videoType(), videoBitsPerSecond: filmBits(size), audioBitsPerSecond: 160e3 }), parts: Blob[] = [];
-  let ending: Promise<Blob> | undefined, begun = false, waits = false, credited: Credit | undefined, note: Note | undefined;
+  let ending: Promise<Blob> | undefined, begun = false, ran = false, waits = false, lost = 0, credited: Credit | undefined, note: Note | undefined;
+  const file = () => new Blob(ran ? parts : [], { type: recorder.mimeType.split(';')[0] }), run = () => { recorder.resume(); ran = true; };
   recorder.addEventListener('dataavailable', ({ data }) => { parts.push(data); });
-  const ended = new Promise<Blob>((done) => {
+  const over = () => recorder.state === 'inactive', ended = new Promise<void>((done) => {
     recorder.addEventListener('stop', () => {
       release();
-      done(new Blob(begun ? parts : [], { type: recorder.mimeType.split(';')[0] }));
+      done();
       if (!ending) broke();
     }, { once: true });
   });
@@ -155,29 +182,48 @@ function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release
   recorder.start(1000);
   // The file lays the beginning of the sound on that of the picture. The first picture comes a moment after the press, so the sound waits for it.
   recorder.pause();
-  shutter.first = () => {
+  shutter.came = () => {
+    lost = 0;
+    if (begun) return;
     begun = true;
-    if (!waits && recorder.state === 'paused') recorder.resume();
+    if (!waits && recorder.state === 'paused') run();
+  };
+  shutter.broke = (why) => {
+    // Once it has stopped, what comes too late is nobody's loss.
+    if (over()) return;
+    console.warn('The video ends early', why);
+    broke();
   };
   const began = performance.now();
   return {
     picture(credit) {
       if (waits || ending) return;
+      if ((lost += 1) > LOST) return shutter.broke('no picture has come for a second');
       if (credit && credit !== credited) note = creditNote(credited = credit, size);
       shutter.shoot(fitted([canvas.width, canvas.height], size), credit && note);
     },
     wait(on) {
       waits = on;
       if (on && recorder.state === 'recording') recorder.pause();
-      else if (!on && begun && recorder.state === 'paused') recorder.resume();
+      else if (!on && begun && recorder.state === 'paused') run();
     },
     end() {
-      return ending ??= shutter.rest().then(async () => {
-        if (recorder.state === 'recording') recorder.pause();
-        await new Promise((done) => setTimeout(done, Math.max(BEHIND, START - (performance.now() - began))));
-        if (recorder.state !== 'inactive') recorder.stop();
-        return ended;
-      });
+      return ending ??= (async () => {
+        try {
+          if (!over()) {
+            await shutter.rest().catch(shutter.broke);
+            if (recorder.state === 'recording') recorder.pause();
+            await later(Math.max(BEHIND, START - (performance.now() - began)));
+            if (!over()) recorder.stop();
+          }
+          await ended;
+        } catch (error) {
+          shutter.broke(error);
+        } finally {
+          release();
+        }
+        return file();
+      })();
     },
   };
 }

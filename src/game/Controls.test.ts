@@ -673,12 +673,22 @@ describe('the ride request (P9)', () => {
   it('mutes on M and records on V, once per press (S1)', () => {
     const target = new EventTarget();
     const mute = vi.fn(), record = vi.fn();
-    new Controls(() => DEFAULT_BINDINGS, { retry: vi.fn(), camera: vi.fn(), pause: vi.fn(), mute, record }, { target, pads: () => [] });
+    new Controls(() => DEFAULT_BINDINGS, { retry: vi.fn(), camera: vi.fn(), pause: vi.fn(), mute, record }, { target, pads: () => [], records: () => true });
     target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyM', repeat: false }));
     target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyM', repeat: true }));
     expect([mute.mock.calls.length, record.mock.calls.length]).toEqual([1, 0]);
     for (const repeat of [false, true]) target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyV', repeat }));
     expect(record).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves V to the browser while no ride is recorded, and a pad’s button too', () => {
+    for (const on of [false, true]) {
+      const target = new EventTarget(), record = vi.fn(), pads = [{ buttons: Array.from({ length: 17 }, (_, button) => button === 16), axes: [] }], event = Object.assign(new Event('keydown', { cancelable: true }), { code: 'KeyV' });
+      const bindings = { ...DEFAULT_BINDINGS, gamepad: { ...DEFAULT_BINDINGS.gamepad, record: [16] } }, controls = new Controls(() => bindings, { retry: vi.fn(), camera: vi.fn(), pause: vi.fn(), record }, { target, pads: () => pads, records: () => on });
+      target.dispatchEvent(event);
+      controls.poll();
+      expect([event.defaultPrevented, record.mock.calls.length]).toEqual([on, on ? 2 : 0]);
+    }
   });
 
   // The sprint paddle (the owner's choices of 2026-10-22): the paddle double-pressed and held, on any device.

@@ -7,8 +7,10 @@ const PICTURES = 30;
 /** Each song's name stands in the film this long, s. */
 const NAMED = 5;
 
-/** What became of a film: it is in the downloads because the player ended it, or because it had grown too long; or there is none. */
-export type Ending = 'saved' | 'full' | 'failed';
+/** What became of a film: it is in the downloads because the player ended it, because it had grown too long, or as far as it came before something failed; or there is none. */
+export type Ending = 'saved' | 'full' | 'short' | 'failed';
+/** The film that is being made. `short`: something in it has failed. */
+interface Take { film: Film; began: Date; place: string; short: boolean }
 
 export interface RideVideoParts {
   begin(broke: () => void): Film;
@@ -24,11 +26,11 @@ export interface RideVideoParts {
   now(): number;
 }
 
-/** "Breakline Canyon 2026-12-29 15.48.mp4": the day and the time the film began, as the player's clock has them. */
+/** "Breakline Canyon 2026-12-29 15.48.03.mp4": the day and the time the film began, as the player's clock has them. */
 export function filmName(place: string, began: Date, type: string): string {
   const two = (n: number) => String(n).padStart(2, '0');
-  const day = [began.getFullYear(), two(began.getMonth() + 1), two(began.getDate())].join('-');
-  return `Breakline ${place} ${day} ${two(began.getHours())}.${two(began.getMinutes())}.${type.includes('mp4') ? 'mp4' : 'webm'}`;
+  const day = [began.getFullYear(), two(began.getMonth() + 1), two(began.getDate())].join('-'), time = [began.getHours(), began.getMinutes(), began.getSeconds()].map(two).join('.');
+  return `Breakline ${place} ${day} ${time}.${type.includes('mp4') ? 'mp4' : 'webm'}`;
 }
 
 /** "0:12" */
@@ -40,9 +42,9 @@ const hold = (event: Event) => event.preventDefault();
 /** The recording of a ride, from the press that starts it to the file: its time, the pauses, the songs' names, and its end. */
 export class RideVideo {
   longest = LONGEST;
-  private film?: Film;
-  private began = new Date();
-  private place = '';
+  private take?: Take;
+  /** Films that have ended and are not in the downloads yet. */
+  private saving = 0;
   /** Film seconds before the last wait, and since when it has run on, ms; undefined while it waits. */
   private before = 0;
   private since?: number;
@@ -55,7 +57,7 @@ export class RideVideo {
 
   constructor(private readonly parts: RideVideoParts) {}
 
-  get running(): boolean { return this.film !== undefined; }
+  get running(): boolean { return this.take !== undefined; }
 
   /** How long the film is, s: the time ridden, without what it waited. */
   get seconds(): number {
@@ -63,20 +65,20 @@ export class RideVideo {
   }
 
   toggle(): void {
-    if (this.film) this.stop();
+    if (this.take) this.stop();
     else this.start();
   }
 
   private start(): void {
+    const take: Partial<Take> & Omit<Take, 'film'> = { began: new Date(), place: this.parts.place(), short: false };
     try {
-      this.film = this.parts.begin(() => this.stop('failed'));
+      take.film = this.parts.begin(() => this.breaks(take));
+      this.take = take as Take;
     } catch (error) {
       console.warn('No video of the ride', error);
       this.parts.tell('failed');
       return;
     }
-    this.began = new Date();
-    this.place = this.parts.place();
     this.since = this.parts.now();
     this.before = this.said = this.due = this.namedUntil = 0;
     this.song = undefined;
@@ -88,23 +90,33 @@ export class RideVideo {
   /** The ride stands still, or can't be seen. The film goes on with it. */
   wait(on: boolean): void {
     this.waiting = on;
-    if (!this.film || on === (this.since === undefined)) return;
+    if (!this.take || on === (this.since === undefined)) return;
     if (on) this.rest();
     else {
       this.since = this.parts.now();
-      this.film.wait(false);
+      this.take.film.wait(false);
     }
   }
 
   private rest(): void {
     this.before = this.seconds;
     this.since = undefined;
-    this.film?.wait(true);
+    this.take?.film.wait(true);
   }
 
-  /** The game has just drawn a picture. */
+  /** The game has just drawn a picture, and waits for this to be over before it asks for its next one. So nothing that fails here may reach it: the film ends, the ride goes on. */
   picture(): void {
-    if (!this.film || this.since === undefined) return;
+    const { take } = this;
+    if (!take || this.since === undefined) return;
+    try {
+      this.shoot(take.film);
+    } catch (error) {
+      console.warn('The video of the ride ends early', error);
+      this.breaks(take);
+    }
+  }
+
+  private shoot(film: Film): void {
     const { seconds } = this, song = this.parts.song();
     if (song?.title !== this.song?.title || song?.maker !== this.song?.maker) {
       this.song = song;
@@ -113,7 +125,7 @@ export class RideVideo {
     // A little early is on time: the game's own pictures never come quite evenly.
     if (seconds >= this.due - .004) {
       this.due = Math.max(this.due + 1 / PICTURES, seconds);
-      this.film.picture(seconds < this.namedUntil ? this.song : undefined);
+      film.picture(seconds < this.namedUntil ? this.song : undefined);
     }
     if (seconds >= this.longest) this.stop('full');
     else if (Math.floor(seconds) !== this.said) {
@@ -122,17 +134,36 @@ export class RideVideo {
     }
   }
 
-  /** Ends the film and saves it: at the player's press, at the end of the ride, when it is full, or with what there is when the browser gave up. */
+  /** Something in this film has failed. What there is of it is saved. */
+  private breaks(take: Partial<Take>): void {
+    take.short = true;
+    if (this.take === take) this.stop();
+  }
+
+  /** Ends the film and saves it: at the player's press, at the end of the ride, when it is full, or as far as it came. */
   stop(ending: Ending = 'saved'): void {
-    const { film, began, place } = this;
-    if (!film) return;
-    this.film = undefined;
-    this.since = undefined;
+    const { take } = this;
+    if (!take) return;
+    this.take = this.since = undefined;
+    this.saving += 1;
+    void this.save(take, ending);
     this.parts.changed();
-    void film.end().then((file) => {
-      if (!this.film) window.removeEventListener('beforeunload', hold);
-      if (file.size) this.parts.save(file, filmName(place, began, file.type));
-      this.parts.tell(file.size ? ending === 'full' ? 'full' : 'saved' : 'failed');
-    });
+  }
+
+  private async save(take: Take, ending: Ending): Promise<void> {
+    let told: Ending = 'failed';
+    try {
+      const file = await take.film.end();
+      if (file.size) {
+        this.parts.save(file, filmName(take.place, take.began, file.type));
+        told = take.short ? 'short' : ending;
+      }
+    } catch (error) {
+      console.warn('The video could not be saved', error);
+    }
+    this.saving -= 1;
+    // Closing the page is asked about until the last of them is there.
+    if (!this.take && !this.saving) window.removeEventListener('beforeunload', hold);
+    this.parts.tell(told);
   }
 }

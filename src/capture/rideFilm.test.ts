@@ -10,8 +10,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 /** A browser that records, and what its parts were told. `card`: it takes the pictures out of the game's own graphics context, as Chrome does. */
-function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' | 'none', card = false, starts = true } = {}) {
-  const did: string[] = [], drawn: number[][] = [], words: string[] = [], frames: { format: string; codedWidth: number; codedHeight: number }[] = [];
+function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' | 'none', card = false, starts = true, generates = true } = {}) {
+  /** `number`: which of the game's pictures it is (`game`). `write`: what becomes of a picture given to the film; `frame`: what a new one does. */
+  const did: string[] = [], drawn: number[][] = [], words: string[] = [], frames: { format: string; codedWidth: number; codedHeight: number; timestamp: number; number: number }[] = [];
+  const film = { write: (): Promise<void> => Promise.resolve(), frame: () => {}, closed: 0 };
   class Recorder extends EventTarget {
     static isTypeSupported = (type: string) => types.includes(type);
     static last: Recorder;
@@ -32,20 +34,30 @@ function browser({ types = VIDEO_TYPES, shutter = 'track' as 'track' | 'stream' 
   vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => pen, captureStream: () => stream }) });
   if (card) {
     vi.stubGlobal('MediaStream', class { tracks: unknown[]; constructor(tracks: unknown[]) { this.tracks = tracks; } addTrack(one: unknown) { this.tracks.push(one); } });
-    vi.stubGlobal('MediaStreamTrackGenerator', class { stop = track.stop; writable = { getWriter: () => ({ write: (frame: typeof frames[number]) => { frames.push(frame); return Promise.resolve(); } }) }; });
-    vi.stubGlobal('VideoFrame', class { constructor(bytes: Uint8Array, init: object) { Object.assign(this, init, { length: bytes.length }); } close() {} });
+    vi.stubGlobal('MediaStreamTrackGenerator', class {
+      constructor() { if (!generates) throw new Error('no generator'); }
+      stop = track.stop;
+      writable = { getWriter: () => ({ write: (frame: typeof frames[number]) => { frames.push(frame); return film.write(); } }) };
+    });
+    vi.stubGlobal('VideoFrame', class { constructor(bytes: Uint8Array, init: object) { film.frame(); Object.assign(this, init, { length: bytes.length, number: bytes[0] }); } close() { film.closed += 1; } });
   }
-  return { did, drawn, words, stream, frames, Recorder };
+  return { did, drawn, words, stream, frames, film, Recorder };
 }
 
-/** The game's canvas and its graphics context, which keeps count of what is made and given back. `slow`: the card has nothing ready before this is set to false. */
+/**
+ * The game's canvas and its graphics context, which keeps count of what is made and given back, and numbers the pictures turned into the film's colours. `slow`: the card
+ * has nothing ready before this is set to false; `mute`: so many times it gives no sign for what it was asked.
+ */
 function game({ width = 1440, height = 810, error = 0 } = {}) {
-  const living = new Map<string, number>(), card = { slow: false, lost: false, error, reads: 0 };
+  const living = new Map<string, number>(), card = { slow: false, lost: false, error, reads: 0, mute: 0, asked: 0, drawn: 0, strip: () => {} };
+  const bound: Record<string, { number?: number } | string | null> = { PIXEL_PACK_BUFFER_BINDING: null, ACTIVE_TEXTURE: 'TEXTURE0' }, packed = () => bound.PIXEL_PACK_BUFFER_BINDING as { number: number };
   const count = (kind: string, by: number) => living.set(kind, (living.get(kind) ?? 0) + by);
   const named = {
     getError: () => { const { error } = card; card.error = 0; return error; }, isContextLost: () => card.lost, getContextAttributes: () => ({ alpha: true }), getProgramParameter: () => true, isEnabled: () => false,
-    getParameter: (name: string) => (card.lost ? null : name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : null), getUniformLocation: () => 1,
-    getSyncParameter: () => (card.slow ? 'waiting' : 'SIGNALED'), readPixels: () => { card.reads += 1; }, fenceSync: () => { count('Sync', 1); return {}; },
+    getParameter: (name: string) => (card.lost ? null : name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : bound[name] ?? null), getUniformLocation: () => 1,
+    getSyncParameter: () => { card.asked += 1; return card.slow ? 'waiting' : 'SIGNALED'; }, fenceSync: () => { if (card.mute > 0) { card.mute -= 1; return null; } count('Sync', 1); return {}; },
+    bindBuffer: (to: string, buffer: object | null) => { bound[`${to}_BINDING`] = buffer; }, activeTexture: (unit: string) => { bound.ACTIVE_TEXTURE = unit; }, texImage2D: () => card.strip(),
+    drawArrays: () => { card.drawn += 1; }, readPixels: () => { card.reads += 1; packed().number = card.drawn; }, getBufferSubData: (_: string, __: number, bytes: Uint8Array) => { bytes[0] = packed().number; },
   };
   const gl = new Proxy(named, {
     has: () => true,
@@ -57,7 +69,7 @@ function game({ width = 1440, height = 810, error = 0 } = {}) {
     },
   });
   const canvas = Object.assign(new EventTarget(), { width, height });
-  return { canvas, card, living, game: { canvas, gl } as unknown as Game };
+  return { canvas, card, living, bound, game: { canvas, gl } as unknown as Game };
 }
 const quiet = (did: string[] = []): Tap => ({ stream: { getAudioTracks: () => [] } as unknown as MediaStream, end: () => did.push('sound off') });
 const wait = setTimeout, settled = (ms = 20) => new Promise((done) => wait(done, ms));
@@ -166,6 +178,116 @@ describe('out of the game’s own graphics context', () => {
     expect([file.size, frames.length, performance.now() - from < 100]).toEqual([3, 1, true]);
   });
 
+  it('gives every picture its own place in time, though the one before is asked for late', async () => {
+    const { frames } = browser({ card: true }), { game: surf } = game();
+    const film = startFilm(surf, [1440, 810], undefined, () => {});
+    film.picture();
+    // The browser is busy: the second is drawn before the first has been asked for.
+    film.picture();
+    film.picture();
+    await film.end();
+    expect(frames.map(({ number }) => number)).toEqual([1, 2, 3]);
+    expect(frames[0].timestamp <= frames[1].timestamp && frames[1].timestamp <= frames[2].timestamp).toBe(true);
+  });
+
+  it('leaves out a picture that the card gives no sign for, and one that never comes, and goes on with the next', async () => {
+    const { frames } = browser({ card: true }), { game: surf, card, living } = game(), broke = vi.fn();
+    const film = startFilm(surf, [1440, 810], undefined, broke);
+    card.mute = 5;
+    for (let i = 0; i < 7; i += 1) { film.picture(); await settled(); }
+    expect(frames.map(({ number }) => number)).toEqual([6]);
+    // The seventh, and three more: the card is asked for them and says nothing, until their time is over.
+    card.slow = true;
+    for (let i = 0; i < 3; i += 1) { film.picture(); await settled(); }
+    await settled(420);
+    film.picture();
+    await settled();
+    card.slow = false;
+    film.picture();
+    await film.end();
+    expect(frames.map(({ number }) => number)).toEqual([6, 11, 12]);
+    expect([broke.mock.calls.length, living.get('Buffer'), living.get('Sync')]).toEqual([0, 0, 0]);
+  });
+
+  it('ends when no picture has come for a second of the ride, and not before', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    browser({ card: true });
+    const { game: surf, card } = game(), broke = vi.fn(), film = startFilm(surf, [1440, 810], undefined, broke);
+    film.picture();
+    await settled();
+    card.mute = 99;
+    film.picture();
+    await settled();
+    // The first has come meanwhile; none of the thirty after it does.
+    for (let i = 0; i < 30; i += 1) film.picture();
+    expect(broke).not.toHaveBeenCalled();
+    film.picture();
+    expect(broke).toHaveBeenCalledOnce();
+  });
+
+  it('ends when the browser takes a picture no more or can’t make one, with everything given back and a file of what there was', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const fault of ['write', 'frame'] as const) {
+      const { did, film: way } = browser({ card: true }), { game: surf, living } = game(), broke = vi.fn(), film = startFilm(surf, [1440, 810], quiet(did), broke);
+      film.picture();
+      await settled();
+      film.picture();
+      await settled();
+      // The first is in the film. The second fails while the last pictures are fetched.
+      way[fault] = fault === 'write' ? () => Promise.reject(new Error('closed')) : () => { throw new Error('no NV12'); };
+      const file = await film.end();
+      expect([broke.mock.calls.length, way.closed, file.size], fault).toEqual([1, fault === 'write' ? 1 : 0, 3]);
+      expect(did.slice(-3)).toEqual(['stop', 'track off', 'sound off']);
+      expect(Object.values(Object.fromEntries(living)).every((left) => left === 0)).toBe(true);
+    }
+  });
+
+  it('puts the game’s context back, whatever happens in the middle', async () => {
+    const { frames } = browser({ card: true }), { game: surf, card, bound } = game(), own = {};
+    Object.assign(bound, { PIXEL_PACK_BUFFER_BINDING: own, ACTIVE_TEXTURE: 'TEXTURE5' });
+    const film = startFilm(surf, [1440, 810], undefined, () => {});
+    film.picture();
+    await settled();
+    film.picture();
+    await settled();
+    expect([frames.length, bound.PIXEL_PACK_BUFFER_BINDING === own, bound.ACTIVE_TEXTURE]).toEqual([1, true, 'TEXTURE5']);
+    card.strip = () => { throw new Error('no room'); };
+    expect(() => film.picture({ title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' })).toThrow('no room');
+    expect([bound.PIXEL_PACK_BUFFER_BINDING === own, bound.ACTIVE_TEXTURE]).toEqual([true, 'TEXTURE5']);
+  });
+
+  it('waits at its end for the pictures the film is still taking', async () => {
+    const { did, film: way } = browser({ card: true }), { game: surf } = game();
+    let taken = () => {};
+    way.write = () => new Promise((done) => { taken = done; });
+    const film = startFilm(surf, [1440, 810], undefined, () => {});
+    film.picture();
+    const file = film.end();
+    await settled(60);
+    expect(did).toEqual(['pause', 'resume']);
+    taken();
+    await file;
+    expect(did).toEqual(['pause', 'resume', 'pause', 'stop', 'track off']);
+  });
+
+  it('asks the card nothing more once the browser has ended the film', async () => {
+    const { Recorder } = browser({ card: true }), { game: surf, card } = game(), film = startFilm(surf, [1440, 810], undefined, () => {});
+    film.picture();
+    await settled();
+    card.slow = true;
+    Recorder.last.stop();
+    card.asked = 0;
+    await film.end();
+    expect(card.asked).toBe(0);
+  });
+
+  it('takes the plain way where the browser’s own way can’t be made', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { did } = browser({ card: true, generates: false });
+    startFilm(game().game, [1440, 810], undefined, () => {}).picture();
+    expect(did).toEqual(['pause', 'resume', 'fill', 'picture']);
+  });
+
   it('takes the plain way when the card won’t have it, and leaves nothing behind there', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { did, stream } = browser({ card: true }), { game: surf, living, card } = game();
@@ -179,17 +301,21 @@ describe('out of the game’s own graphics context', () => {
 });
 
 describe('the plain way', () => {
-  it('takes one picture for each of the game’s, clears the edges only when its shape changes, and writes the song when told', () => {
+  it('takes one picture for each of the game’s, clears the edges only when its shape or the song’s name changes, and writes the song when told', () => {
     const { did, drawn, words, stream } = browser(), { game: surf, canvas } = game();
     const film = startFilm(surf, [1440, 810], { stream: { getAudioTracks: () => ['sound'] } as unknown as MediaStream, end: () => {} }, () => {});
     expect(stream.tracks).toEqual(['sound']);
     film.picture();
     film.picture({ title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' });
-    // The strip's paper is filled once; the film's own edges were cleared once.
-    expect([did, drawn.length, words]).toEqual([['pause', 'resume', 'fill', 'picture', 'fill', 'picture'], 3, ['Beach Resort', 'Purrple Cat, CC BY 4.0']]);
+    // The strip's paper is filled once, and the film cleared for it: it may stand on the black edge.
+    expect([did, drawn.length, words]).toEqual([['pause', 'resume', 'fill', 'picture', 'fill', 'fill', 'picture'], 3, ['Beach Resort', 'Purrple Cat, CC BY 4.0']]);
     canvas.width = 405;
+    film.picture({ title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' });
+    did.length = 0;
+    // The name goes, and with it what stood of it beside the narrow picture; after that there is nothing to clear.
     film.picture();
-    expect([did.slice(6), drawn.at(-1)![2] < 600]).toEqual([['fill', 'picture'], true]);
+    film.picture();
+    expect([did, drawn.at(-1)![2] < 600]).toEqual([['fill', 'picture', 'picture'], true]);
   });
 
   it('takes nothing while it waits, and ends with a file and without a sound left open', async () => {
@@ -227,7 +353,7 @@ describe('the plain way', () => {
     for (const can of [{ shutter: 'none' as const }, { starts: false }]) {
       const { did } = browser(can);
       expect(() => startFilm(game().game, [1440, 810], quiet(did), () => {})).toThrow();
-      expect(did).toContain('sound off');
+      expect(did).toEqual(expect.arrayContaining(['sound off', 'track off']));
     }
   });
 });

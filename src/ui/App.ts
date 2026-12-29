@@ -317,6 +317,8 @@ export class App {
   /** The recorder itself: fetched once the player has the recording on, so that the first press finds it there. */
   private recorder?: typeof import('../capture/rideFilm');
   private recorderComes?: Promise<void>;
+  /** The press for a video that waits for the recorder. A second press, the switch and the end of the ride take it back. */
+  private videoAsked?: object;
   private readonly recordKey?: ReturnType<typeof recordButton>;
   private rideRow?: HTMLElement;
   private videoNote?: HTMLElement;
@@ -624,10 +626,22 @@ export class App {
   /** V, or the button beside the player: the ride is recorded from here on, or the video is saved. Nothing while the setting is off. */
   toggleVideo(): void {
     const { video } = this;
-    if (!video || !this.settings.value.gameplay.recordRides) return;
+    if (!video || !this.recordsRides) return;
     if (video.running || (this.recorder && this.filmed)) video.toggle();
     // It is still on its way, or did not come before.
-    else if (this.filmed) void this.fetchRecorder().then(() => { if (this.filmed) video.toggle(); });
+    else if (this.filmed) {
+      const asked = this.videoAsked = this.videoAsked ? undefined : {};
+      if (asked) void this.fetchRecorder().then(() => {
+        if (this.videoAsked !== asked) return;
+        this.videoAsked = undefined;
+        video.toggle();
+      });
+    }
+  }
+
+  /** The player has the recording on, where the browser can: without it, its key is nobody's (`Controls`). */
+  get recordsRides(): boolean {
+    return this.video !== undefined && this.settings.value.gameplay.recordRides;
   }
 
   private fetchRecorder(): Promise<void> {
@@ -642,9 +656,11 @@ export class App {
   /** The video goes on with the ride: it waits while the ride stands still or can't be seen, and is saved when the ride is left or the setting goes off. */
   private syncVideo(): void {
     if (!this.video) return;
-    const { recordRides } = this.settings.value.gameplay;
-    if (recordRides) void this.fetchRecorder();
-    if (!this.filmed || !recordRides) this.video.stop();
+    if (this.recordsRides) void this.fetchRecorder();
+    if (!this.filmed || !this.recordsRides) {
+      this.videoAsked = undefined;
+      this.video.stop();
+    }
     this.video.wait(this.covered || document.hidden || (!this.online && (this.stack.stack.includes('pause') || (this.stack.current === 'lesson' && this.lessonOverlay !== undefined))));
     this.recordKey?.update();
   }

@@ -13,7 +13,7 @@ import type { Size } from './rideFilm';
 const SETTLED = 8;
 /** Pictures under way at once. When the card is so late that all are, a picture is left out of the film. */
 const UNDER_WAY = 4;
-/** The last pictures are waited for this long at the end, ms. */
+/** What the card has not given out after this long it is not asked for again, ms: that picture is left out. The last ones are waited for as long. */
 const PATIENCE = 400;
 
 const CORNERS = `#version 300 es
@@ -52,7 +52,8 @@ void main() {
 export interface Note { picture: HTMLCanvasElement; x: number; y: number }
 export type Place = readonly [x: number, y: number, width: number, height: number];
 interface Target { texture: WebGLTexture; frame: WebGLFramebuffer }
-interface Load { buffer: WebGLBuffer; at: number; sync?: WebGLSync }
+/** `at`: when its picture was drawn; `asked`: when the card was asked for it. */
+interface Load { buffer: WebGLBuffer; at: number; asked: number; sync?: WebGLSync }
 
 export class PictureReader {
   private readonly program: WebGLProgram;
@@ -61,10 +62,11 @@ export class PictureReader {
   private readonly small: Target;
   private whole?: Target & { width: number; height: number };
   private noted?: HTMLCanvasElement;
-  private readonly free: Load[];
+  private readonly free: Load[] = [];
   private readonly sent: Load[] = [];
-  /** Pictures drawn that nobody has asked the card for yet. */
-  private due = 0;
+  /** When the picture was drawn that stands in `small` and has not been asked for yet, and what will ask for it. */
+  private due?: number;
+  private timer?: ReturnType<typeof setTimeout>;
   private readonly bytes: Uint8Array<ArrayBuffer>;
   private over = false;
 
@@ -74,56 +76,62 @@ export class PictureReader {
     while (gl.getError() && !gl.isContextLost()) { /* Not ours. */ }
     const back = this.keep();
     this.bytes = new Uint8Array(width * height * 1.5);
-    this.program = this.make();
-    this.corners = gl.createVertexArray();
-    this.strip = this.texture();
-    this.small = this.target(gl.RGBA8, width / 4, height * 1.5);
-    this.free = Array.from({ length: UNDER_WAY }, () => {
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
-      gl.bufferData(gl.PIXEL_PACK_BUFFER, this.bytes.length, gl.STREAM_READ);
-      return { buffer, at: 0 };
-    });
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    // Once for trial: a card that won't have it says so now, not in the middle of the film.
-    this.copy([drawingBufferWidth, drawingBufferHeight]);
-    const linked = gl.getProgramParameter(this.program, gl.LINK_STATUS) as boolean, error = gl.getError();
-    back();
-    if (linked && !error) return;
-    const why = linked ? `error ${error}` : gl.getProgramInfoLog(this.program);
-    this.end();
-    throw new Error(`The game’s picture can’t be read: ${why}`);
+    try {
+      this.program = this.make();
+      this.corners = gl.createVertexArray();
+      this.strip = this.texture();
+      this.small = this.target(gl.RGBA8, width / 4, height * 1.5);
+      for (let i = 0; i < UNDER_WAY; i += 1) {
+        const buffer = gl.createBuffer();
+        this.free.push({ buffer, at: 0, asked: 0 });
+        this.packing(buffer, () => gl.bufferData(gl.PIXEL_PACK_BUFFER, this.bytes.length, gl.STREAM_READ));
+      }
+      // Once for trial: a card that won't have it says so now, not in the middle of the film.
+      this.copy([drawingBufferWidth, drawingBufferHeight]);
+      const linked = gl.getProgramParameter(this.program, gl.LINK_STATUS) as boolean, error = gl.getError();
+      if (!linked || error) throw new Error(`The game’s picture can’t be read: ${linked ? `error ${error}` : gl.getProgramInfoLog(this.program)}`);
+    } catch (error) {
+      this.end();
+      throw error;
+    } finally {
+      back();
+    }
   }
 
   /** The game has just drawn a picture `drawn` large, and it still stands in the context's own buffer; in the film it stands at `place`. */
   picture(at: number, drawn: Size, place: Place, note?: Note): void {
     // The game still draws once or twice before it hears that its card is gone, and a lost context answers nothing.
-    if (this.gl.isContextLost()) return;
+    if (this.over || this.gl.isContextLost()) return;
+    // There is one target for all of them: the picture before is asked for first, or this one would stand in the film under its time as well.
+    this.read();
     const { gl } = this, back = this.keep(), four = (name: string, values: Place) => gl.uniform4f(gl.getUniformLocation(this.program, name), ...values);
-    this.copy(drawn);
-    for (const flag of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(flag);
-    gl.colorMask(true, true, true, true);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.small.frame);
-    gl.viewport(0, 0, this.size[0] / 4, this.size[1] * 1.5);
-    gl.useProgram(this.program);
-    gl.bindVertexArray(this.corners);
-    four('place', place);
-    four('note', note ? [note.x, note.y, note.picture.width, note.picture.height] : [0, 0, 0, 0]);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.strip);
-    if (note && note.picture !== this.noted) this.load(this.noted = note.picture);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.whole!.texture);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    back();
-    this.due += 1;
-    setTimeout(() => this.read(at), SETTLED);
+    try {
+      this.copy(drawn);
+      for (const flag of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(flag);
+      gl.colorMask(true, true, true, true);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.small.frame);
+      gl.viewport(0, 0, this.size[0] / 4, this.size[1] * 1.5);
+      gl.useProgram(this.program);
+      gl.bindVertexArray(this.corners);
+      four('place', place);
+      four('note', note ? [note.x, note.y, note.picture.width, note.picture.height] : [0, 0, 0, 0]);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.strip);
+      if (note && note.picture !== this.noted) this.load(this.noted = note.picture);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.whole!.texture);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } finally {
+      back();
+    }
+    this.due = at;
+    this.timer = setTimeout(() => this.read(), SETTLED);
   }
 
   /** The last pictures are still on their way when the player stops: they belong into the film. */
   async rest(): Promise<void> {
     const until = performance.now() + PATIENCE;
-    while ((this.due || this.sent.length) && !this.gl.isContextLost() && performance.now() < until) {
+    while (!this.over && (this.due !== undefined || this.sent.length) && !this.gl.isContextLost() && performance.now() < until) {
       this.collect();
       await new Promise((done) => setTimeout(done, 4));
     }
@@ -132,6 +140,7 @@ export class PictureReader {
   end(): void {
     if (this.over) return;
     this.over = true;
+    clearTimeout(this.timer);
     const { gl } = this;
     gl.deleteProgram(this.program);
     gl.deleteVertexArray(this.corners);
@@ -158,34 +167,47 @@ export class PictureReader {
   }
 
   /** Asks for the bytes, and takes up those that have come meanwhile: nothing here waits for the card. */
-  private read(at: number): void {
-    this.due -= 1;
-    if (this.over || this.gl.isContextLost()) return;
+  private read(): void {
+    const at = this.due;
+    if (at === undefined || this.over || this.gl.isContextLost()) return;
+    this.due = undefined;
+    clearTimeout(this.timer);
     this.collect();
     const { gl } = this, load = this.free.shift();
     if (!load) return;
     const was = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.small.frame);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, load.buffer);
-    gl.readPixels(0, 0, this.size[0] / 4, this.size[1] * 1.5, gl.RGBA, gl.UNSIGNED_BYTE, 0);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    this.packing(load.buffer, () => gl.readPixels(0, 0, this.size[0] / 4, this.size[1] * 1.5, gl.RGBA, gl.UNSIGNED_BYTE, 0));
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, was);
-    this.sent.push(Object.assign(load, { at, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) ?? undefined }));
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    // Without its sign nobody would know when it has come.
+    if (sync) this.sent.push(Object.assign(load, { at, sync, asked: performance.now() }));
+    else this.free.push(load);
     gl.flush();
   }
 
+  /** Takes up what has come, in its order, and gives up what the card never gives out: the pictures after it shall not wait for it. */
   private collect(): void {
     const { gl, sent } = this;
-    while (sent[0]?.sync && gl.getSyncParameter(sent[0].sync, gl.SYNC_STATUS) === gl.SIGNALED) {
-      const load = sent.shift()!;
+    while (sent.length) {
+      const [load] = sent, came = gl.getSyncParameter(load.sync!, gl.SYNC_STATUS) === gl.SIGNALED;
+      if (!came && performance.now() - load.asked < PATIENCE) return;
+      sent.shift();
       gl.deleteSync(load.sync!);
       load.sync = undefined;
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, load.buffer);
-      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, this.bytes);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
       this.free.push(load);
+      if (!came) continue;
+      this.packing(load.buffer, () => gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, this.bytes));
       this.taken(this.bytes, load.at);
     }
+  }
+
+  /** With this buffer bound to read into, and afterwards the one that was. How the bytes are packed (PACK_ALIGNMENT and its like) nothing in the game sets, so it is left as it comes. */
+  private packing(buffer: WebGLBuffer, run: () => void): void {
+    const { gl } = this, was = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING) as WebGLBuffer | null;
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    run();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, was);
   }
 
   private make(): WebGLProgram {
