@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:11:08+00:00',
+  updated: '2026-12-29T15:18:13+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,8 +31,8 @@ window.LINEUP = {
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
     { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
       what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: 'First sum for Big waves: of 42 km/h at the top, 24 are the wave’s own pace and 15 the drop down its face. The steep wall adds nothing there. Real surfers can hold about 38 on a wave of 3 m, so ours is a little high.',
-      next: 'Started 29 December, 14:09 UTC. First comes a small table of where the speed comes from. Nothing changes before you have seen the numbers and a film.',
+      now: '26 test waves ridden. On Big waves of about 2.9 m the screen shows 44 km/h at the top, for about a second: 24 is the wave’s own pace, about 19 your drop down its face. A real surfer can hold about 37 on such a wave. None of these rides passed 47; a longer run now looks for the 50s.',
+      next: 'One small fault is found: in the first second after standing up the water holds the board back too little. Its repair takes 2 km/h off, but more first turns fall today, so it waits for your turning rule. Nothing changes before you have seen numbers and a film.',
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
