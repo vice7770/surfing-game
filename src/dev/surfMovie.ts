@@ -3,7 +3,8 @@
  * holds `ride.json` (a ride of `scripts/surf-film/scout.ts`: the sea, the hand, what it did), `sea.json` (the kept moment of the sea
  * it starts from) and `movie.json`: `{name, views: {channel: Shot[], …}, from, to, every, size, scale, encode, bitrate, stills}`.
  * The page rides the hand again in its own physics, compares every step with the scout's, and draws each step from `from` to
- * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera.
+ * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera. At each step of `holds` the
+ * ride stands still with the game in `globalThis.movieHold`, for pictures of one moment in another light; its `go()` rides on.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera } from 'three';
@@ -17,7 +18,7 @@ import { SurfHand } from './surfHand';
 
 type Any = any;
 const STEP = 1 / 60;
-interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; time?: 'dawn' | 'midday' | 'sunset'; bigWaveLight?: boolean }
+interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; time?: 'dawn' | 'midday' | 'sunset'; bigWaveLight?: boolean; holds?: number[] }
 
 export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSettings, receiver: string): Promise<void> {
   const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
@@ -70,6 +71,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
       if (n < warmFrom) { if (n % 6 === 0) await breathe(); continue; }
       const film0 = n >= movie.from && (n - movie.from) % every === 0;
       hooks.render(STEP, aim(views[0], n));
+      if (movie.holds?.includes(n)) await new Promise<void>((go) => { (globalThis as Any).movieHold = { step: n, hooks, camera: aim(views[0], n) ?? mode.camera.camera, go }; }).then(() => { delete (globalThis as Any).movieHold; });
       if (!film0) { if (n % 4 === 0) await breathe(); continue; }
       for (let v = 0; v < views.length; v += 1) {
         if (v > 0) (hooks as Any).renderView(aim(views[v], n) ?? mode.camera.camera);

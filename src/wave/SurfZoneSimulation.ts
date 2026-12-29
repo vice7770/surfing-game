@@ -1308,6 +1308,11 @@ export interface SurfZoneConfig {
    */
   poolSea?: 'light' | 'foam' | 'new';
   /**
+   * With `waterMood`: dawn and sunset drawn in that light, each with its own sky and sun, instead of midday whatever hour is
+   * chosen (`?moodHours=on`, `src/scene/water/moodHours.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  moodHours?: 'on';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.
