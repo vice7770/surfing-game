@@ -377,8 +377,8 @@ const checks = {
         const nowhere = lost[0].filter((one) => lost[1].includes(one)); if (nowhere.length) bad.push(`${kind}, ${round}: not in the drawing and not beside it: ${nowhere.join(', ')}`);
       }
       if (kind === 'standard') {
-        // A key too, and none of it changes what the keys do in the menu.
-        await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
+        // A key too, and none of it changes what the keys do in the menu. The window has just grown back from a size without the drawing, and the drawing listens again one picture later.
+        await sleep(100); await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
         await page.eval(`document.querySelector('[data-focus-key="moment:lying"]').focus()`); await page.press('ArrowRight', 20); if (await page.eval('document.activeElement.dataset.focusKey') !== 'moment:standing') bad.push('the arrows no longer walk the page');
         // "Change keys and buttons" leads from the drawing to the first key of the list, with the head of the list in sight.
         await page.click('.bl-picture .bl-small', 'Change keys and buttons'); await sleep(200); const led = await page.eval(`(() => { const now = document.activeElement, r = now.getBoundingClientRect(), head = document.querySelector('.bl-row--sides').getBoundingClientRect(); return now.dataset.focusKey + ' ' + (head.top >= -1 && r.top > head.bottom - 1 && r.bottom < innerHeight); })()`);

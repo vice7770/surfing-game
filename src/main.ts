@@ -513,6 +513,8 @@ export class SurfGame implements GameHost {
 
   /** Called once per rendered frame with the time since the last one, ms (the menus poll the gamepad here). */
   onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
+  /** Called right after a picture is drawn, while it still stands in the canvas (a ride's video takes it there). */
+  onPicture?: () => void;
   /** Pictures drawn so far, for the telemetry's frame rate. */
   picturesDrawn = 0;
 
@@ -1665,6 +1667,7 @@ export class SurfGame implements GameHost {
       else this.beachSpray.update(this.water, this.beachTerrain.heightAt, this.graphics?.particles ?? 'medium');
     }
     this.paint(view);
+    this.onPicture?.();
   }
 
   /** The water's surface as the sea now stands. */
@@ -2113,9 +2116,18 @@ export class SurfGame implements GameHost {
     this.renderer.domElement.focus({ preventScroll: true });
   }
 
+  private get ownPixelRatio(): number {
+    return this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75);
+  }
+
   private pixelRatio(): number {
     // Round G7: the sea guard's render scale on the player's own.
-    return guardedPixelRatio(this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75), this.seaGuard);
+    return guardedPixelRatio(this.ownPixelRatio, this.seaGuard);
+  }
+
+  /** A picture's size as the player set it, whatever the sea guard makes of it for a while (a ride's video keeps this one). */
+  get pictureSize(): [width: number, height: number] {
+    return [window.innerWidth * this.ownPixelRatio, window.innerHeight * this.ownPixelRatio];
   }
 
   private resize(): void {

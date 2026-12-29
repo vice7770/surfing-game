@@ -1,9 +1,10 @@
 import { ACTION_CONTEXT, ACTIONS, keyLabel, readPads, shownInputs, type Action, type Bindings, type PadKind, type PadState } from '../../game/Bindings';
+import { drivingPad, padKey } from '../../game/Sticks';
 import type { GameSettings } from '../../game/Settings';
 import { el, icon } from '../dom';
 import { FACES, inputMark, inputPart, stickMark, type InputMark } from '../inputMarks';
 import { t, type StringKey } from '../strings';
-import { choices, small } from './parts';
+import { choices, redraw, small } from './parts';
 
 /*
  * A keyboard and a pad, drawn, with the name of every move at its key: the top of Settings, Controls. They come from the player's own keys and
@@ -13,7 +14,7 @@ import { choices, small } from './parts';
 
 /** Many keys do one thing lying down and another standing. */
 export type Moment = 'lying' | 'standing';
-export interface PictureContext { padKind?: PadKind; frontPump?: boolean; backFoot?: boolean }
+export interface PictureContext { padKind?: PadKind; frontPump?: boolean; backFoot?: boolean; record?: boolean }
 
 /** The keys of the drawing, row by row: the code, its width in keys, and what is printed on it where its name in the list is longer. */
 export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: string])[][] = [
@@ -26,10 +27,10 @@ export const KEYBOARD: readonly (readonly [code: string, wide: number, print?: s
 const DRAWN = new Set(KEYBOARD.flat().map(([code]) => code));
 
 /** What each key or button does at this moment, in the order of the moves. Nothing is left out: a key that isn't in the drawing is in here too. */
-export function inputsAt(bindings: Bindings, device: 'keyboard' | 'gamepad', moment: Moment, { frontPump, backFoot }: PictureContext): Map<string | number, Action[]> {
+export function inputsAt(bindings: Bindings, device: 'keyboard' | 'gamepad', moment: Moment, { frontPump, backFoot, record }: PictureContext): Map<string | number, Action[]> {
   const does = new Map<string | number, Action[]>();
   for (const action of ACTIONS) {
-    if ((action === 'frontPump' && !frontPump) || (action === 'backFoot' && !backFoot)) continue;
+    if ((action === 'frontPump' && !frontPump) || (action === 'backFoot' && !backFoot) || (action === 'record' && !record)) continue;
     const when = ACTION_CONTEXT[action];
     if (when !== 'always' && when !== (moment === 'lying' ? 'prone' : 'standing')) continue;
     for (const input of shownInputs(bindings, device, action, backFoot ?? false)) if (input !== undefined) does.set(input, [...(does.get(input) ?? []), action]);
@@ -47,7 +48,7 @@ const says = (action: Action, moment: Moment) => {
   if (action === 'popUp') return t(moment === 'lying' ? 'keys.popUp' : 'keys.lieDown');
   return t((SHORT.has(action) ? `keys.${action}` : `action.${action}`) as StringKey);
 };
-const SHORT = new Set<Action>(['hand', 'retry', 'callLeft', 'callRight', 'callParty', 'callNice', 'pause', 'compress', 'duckDive']);
+const SHORT = new Set<Action>(['hand', 'retry', 'callLeft', 'callRight', 'callParty', 'callNice', 'pause', 'compress', 'duckDive', 'record']);
 
 function keyboard(does: ReadonlyMap<string | number, Action[]>, moment: Moment): HTMLElement {
   const cap = ([code, wide, print]: (typeof KEYBOARD)[number][number]) => {
@@ -167,10 +168,11 @@ function pad(groups: readonly PadGroup[], kind: PadKind): HTMLElement {
 export interface ControlsPicture { root: HTMLElement; draw(settings: GameSettings, context: PictureContext): void; stop(): void }
 
 /** `turned` is told when another kind of pad is used, so that the page names its buttons as they are printed on it; `change` leads to the list, where keys are changed. */
-export function controlsPicture(pads: () => readonly PadState[] = readPads, turned: (kind: PadKind) => void = () => {}, change: () => void = () => {}): ControlsPicture {
+export function controlsPicture(pads: (time: number) => readonly PadState[] = () => readPads(), turned: (kind: PadKind) => void | false = () => {}, change: () => void = () => {}): ControlsPicture {
   let moment: Moment = 'lying', now: [GameSettings, PictureContext] | undefined, frame = 0;
   const root = el('div', { class: 'bl-picture' });
   const down = new Set<string>();
+  let driving: string | undefined;
   let parts: Element[] = [], sticks: SVGElement[] = [], seen = '';
 
   const show = (held: ReadonlySet<string>) => {
@@ -183,27 +185,31 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     }
   };
   /** Once a picture, and only while this part of the page is open. It looks; what the keys and buttons do in the menus stays as it is. */
-  const look = () => {
+  const look = (time: number) => {
     frame = requestAnimationFrame(look);
-    const held = new Set(down);
-    let used: PadState | undefined;
-    for (const pad of pads()) {
-      pad.buttons.forEach((on, index) => { if (on) held.add(String(index)); });
-      if (pad.buttons.some(Boolean) || pad.axes.some((axis) => Math.abs(axis) > .5)) used = pad;
-      for (const [side, x, y] of [['left', 0, 1], ['right', 2, 3]] as const) {
-        if (Math.abs(pad.axes[x] ?? 0) > .3) held.add(`${side}:x`);
-        if (Math.abs(pad.axes[y] ?? 0) > .3) held.add(`${side}:y`);
-      }
+    const all = pads(time), shown = now?.[1].padKind;
+    if (driving === undefined && shown) {
+      const current = all.findIndex((one) => one.kind === shown);
+      if (current >= 0) driving = padKey(all[current], current);
     }
-    show(held);
-    const kind = used?.kind ?? 'standard';
-    if (used && now && kind !== (now[1].padKind ?? 'standard')) return turned(kind);
-    const [first] = pads();
+    driving = drivingPad(all, driving);
+    const pad = all.find((one, i) => padKey(one, i) === driving), kind = pad?.kind ?? 'standard';
+    // While choosing, leave the old pad alone until the page can redraw its letters.
+    if (kind !== (shown ?? 'standard') && turned(kind) === false) return;
+    const held = new Set(down);
+    pad?.buttons.forEach((on, index) => { if (on) held.add(String(index)); });
+    const axis = (at: number) => {
+      const value = pad?.axes[at] ?? 0;
+      return Math.abs(value) <= .05 ? 0 : value;
+    };
     for (const knob of sticks) {
-      const at = knob.dataset.stick === 'left' ? 0 : 2, [x, y] = [0, 1].map((n) => ((first?.axes[at + n] ?? 0) * 6).toFixed(1));
-      const moved = `translate(${x} ${y})`;
+      const side = knob.dataset.stick, at = side === 'left' ? 0 : 2, x = axis(at), y = axis(at + 1);
+      if (Math.abs(x) > .3) held.add(`${side}:x`);
+      if (Math.abs(y) > .3) held.add(`${side}:y`);
+      const moved = `translate(${(x * 6).toFixed(1)} ${(y * 6).toFixed(1)})`;
       if (knob.getAttribute('transform') !== moved) knob.setAttribute('transform', moved);
     }
+    show(held);
   };
   const press = (event: KeyboardEvent) => { down.add(event.code); };
   const release = (event: KeyboardEvent) => { if (event.key === 'Meta') down.clear(); else down.delete(event.code); };
@@ -215,7 +221,7 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     window.addEventListener('blur', leave);
     frame = requestAnimationFrame(look);
   };
-  const stop = () => {
+  const unlisten = () => {
     if (!frame) return;
     cancelAnimationFrame(frame);
     frame = 0;
@@ -224,10 +230,16 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     window.removeEventListener('blur', leave);
     down.clear();
   };
+  // The container rule in controls.css hides both children, leaving the picture with no content height.
+  const size = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(([entry]) => {
+    if (entry.contentRect.height > 0) listen();
+    else unlisten();
+  });
+  const stop = () => { size?.disconnect(); unlisten(); driving = undefined; };
   const draw = (settings: GameSettings, context: PictureContext) => {
     now = [settings, context];
     const { bindings, trimStick } = settings.controls;
-    root.replaceChildren(
+    redraw(root,
       el('div', { class: 'bl-picture-head' }, choices('moment', t('keys.when'), (['lying', 'standing'] as const).map((value) => ({ value, label: t(`keys.${value}`), selected: value === moment })), (value) => {
         moment = value as Moment;
         draw(...now!);
@@ -237,7 +249,8 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     seen = '';
     parts = [...root.querySelectorAll?.('[data-input]') ?? []];
     sticks = [...root.querySelectorAll?.<SVGElement>('[data-stick]') ?? []];
-    listen();
+    if (size) size.observe(root);
+    else listen();
   };
   return { root, draw, stop };
 }

@@ -70,13 +70,7 @@ export class AudioEngine {
 
   private constructor(readonly context: AudioContext) {
     const c = context;
-    // A limiter before the output, so a burst of lip impacts cannot clip.
-    const limiter = c.createDynamicsCompressor();
-    limiter.threshold.value = -6;
-    limiter.knee.value = 6;
-    limiter.ratio.value = 12;
-    limiter.attack.value = 0.003;
-    limiter.release.value = 0.25;
+    const limiter = limiterOf(c);
     limiter.connect(c.destination);
     this.mute = c.createGain();
     this.mute.connect(limiter);
@@ -156,6 +150,13 @@ export class AudioEngine {
     destination.channelCountMode = 'explicit';
     destination.channelInterpretation = 'speakers';
     destination.channelCount = mono ? 1 : Math.min(2, destination.maxChannelCount || 2);
+  }
+
+  /** What the game plays, for a ride's video: before the mute, so a muted game still gives a video with sound. `end` lets go of it. */
+  tap(): { stream: MediaStream; end(): void } {
+    const limiter = limiterOf(this.context), out = this.context.createMediaStreamDestination();
+    this.master.connect(limiter).connect(out);
+    return { stream: out.stream, end: () => { this.master.disconnect(limiter); limiter.disconnect(); for (const track of out.stream.getTracks()) track.stop(); } };
   }
 
   /** The current level of a bus, for checks in the page. */
@@ -331,6 +332,17 @@ function openContext(Context: typeof AudioContext): AudioContext {
   } catch {
     return new Context();
   }
+}
+
+/** A limiter before the output, so a burst of lip impacts cannot clip. */
+function limiterOf(c: AudioContext): DynamicsCompressorNode {
+  const limiter = c.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.25;
+  return limiter;
 }
 
 /** A muffle's cutoff, Hz: clear at 0, fully muffled at 1, log-spaced between. */

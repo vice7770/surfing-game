@@ -2,6 +2,24 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 15:46 and 16:18 UTC: record a ride
+
+The owner, to the coordinator on the M1:
+
+> also I would like to get a way to record a gameplay, settings to allow to. Then a button to trigger chapture and stop then would just download to the user machine
+
+And half an hour later:
+
+> merge the ride recording to main when the checks pass
+
+| What | State |
+|---|---|
+| A setting that allows it, a button that starts and stops, and the video lands in the player's downloads | decided |
+| It goes to `main` as soon as its checks pass | decided |
+| The setting is off at first; the key is V; the button stands beside Pause and the player; the video shows the game without its words and buttons; it waits while the ride is paused and is saved when the ride is left | proposed; built |
+| The songs are lent to us on the condition that they are named, so the video names each one itself for five seconds | needed |
+| A red square and the time while it records, the only red in the game. It was a red dot at first; Codex's reason against it: the only square on the screen belonged to the music, so somebody who wants to end the video could stop the song | proposed by the style keeper and Codex; the owner's word on how it looks is open |
+
 ## 29 December 2026, about 15:06 UTC: no keys in the words while paddling
 
 In answer to a picture of the ride. The owner:
