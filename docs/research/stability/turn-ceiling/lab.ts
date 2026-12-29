@@ -24,7 +24,10 @@ const BOARD_STIFF = Number(process.env.BOARD_STIFF ?? 600), BOARD_DAMP = Number(
 
 /** The surfer's switches of an address, as the benches build them: every key of the config that a session knows. */
 export function riderOptions(addressFile: string, extra = ''): Record<string, unknown> {
-  const search = `${readFileSync(addressFile, 'utf8').trim()}${extra}`;
+  // `extra` replaces what the address says of the same switch (a second one behind it would not be read).
+  const words = new URLSearchParams(readFileSync(addressFile, 'utf8').trim().replace(/^\?/, ''));
+  for (const [key, value] of new URLSearchParams(extra)) words.set(key, value);
+  const search = `?${words.toString()}`;
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
   const config = surfZoneConfigFor(settings, 1, true) as unknown as Record<string, unknown>;
