@@ -4,6 +4,8 @@ import { STEP, type Any } from './sea';
 export type Move = [from: number, to: number, time: number];
 export interface Plan {
   name: string; stick?: Move[]; l2?: Move[]; r2?: Move[];
+  /** Instead of `stick`: one turn after the other by how far the board has come round, as a player who watches it does. */
+  turns?: Turn[];
   /** Leans forward until the board runs 4.4 m/s through the water, as the owner does. */
   trims?: boolean;
   /** How long the ride is followed, s after the stand. */
@@ -15,6 +17,8 @@ export interface Plan {
   /** Rows are kept (default) or only the count. */
   rows?: boolean;
 }
+/** A turn by the board: `after` s from the stand (or from the end of the turn before) the stick goes to `stick` until the nose has come `deg` degrees round, `most` s at the longest; Compress is let go `legs` s into it and pressed again as it ends. */
+export interface Turn { after: number; stick: number; deg: number; most: number; legs?: number }
 export class Axis {
   private from = 0; private to = 0; private begun = 0; private over = 0; now = 0;
   constructor(private readonly moves: Move[] = []) {}
@@ -26,5 +30,30 @@ export class Axis {
     const x = Math.max(0, Math.min(1, (t - this.begun + STEP) / this.over));
     this.now = this.from + (this.to - this.from) * x ** 3 * (10 - 15 * x + 6 * x * x);
     return this.now;
+  }
+}
+const gentle = (x: number): number => x ** 3 * (10 - 15 * x + 6 * x * x);
+/** The hands of a list of `Turn`s: the stick, and how much of Compress is held, 0 to 1. */
+export class Turns {
+  private next = 0; private free = 0; private begun = Number.NaN; private from = 0; private turned = 0; private last = Number.NaN;
+  private axis = { from: 0, to: 0, at: 0, now: 0 }; private legs = { from: 1, to: 1, at: 0, now: 1 };
+  constructor(private readonly list: readonly Turn[], private readonly quick = 0.1) {}
+  private static ease(a: { from: number; to: number; at: number; now: number }, to: number, t: number, over: number): number {
+    if (to !== a.to) { a.from = a.now; a.to = to; a.at = t; }
+    a.now = a.from + (a.to - a.from) * gentle(Math.max(0, Math.min(1, (t - a.at + STEP) / over)));
+    return a.now;
+  }
+  /** `t` s after the stand, with the nose at `nose` degrees. */
+  at(t: number, nose: number, most = 1): { stick: number; compress: number } {
+    if (!Number.isNaN(this.last)) this.turned += ((nose - this.last + 540) % 360) - 180;
+    this.last = nose;
+    let turn: Turn | undefined = this.list[this.next];
+    if (turn && Number.isNaN(this.begun) && t - this.free >= turn.after - 1e-9) { this.begun = t; this.from = this.turned; }
+    if (turn && !Number.isNaN(this.begun) && (Math.abs(this.turned - this.from) >= turn.deg || t - this.begun >= turn.most)) { this.begun = Number.NaN; this.free = t; this.next += 1; turn = undefined; }
+    const on = turn !== undefined && !Number.isNaN(this.begun);
+    return {
+      stick: Turns.ease(this.axis, on ? turn!.stick * most : 0, t, this.quick),
+      compress: Turns.ease(this.legs, on && turn!.legs !== undefined && t - this.begun >= turn!.legs - 1e-9 ? 0 : 1, t, this.quick),
+    };
   }
 }

@@ -4425,6 +4425,7 @@ export class AttachedRider {
     this.leg.rest = 0;
     this.restRate = 0;
     this.quickHands?.clear();
+    this.turnForce?.clear();
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -4475,7 +4476,9 @@ export class AttachedRider {
   get balanceReserve(): number {
     // The new surfer standing (step 3.2, design §6): the least of the capture point's margin, the grip left and the knees' strength left.
     if (this.freeBody) {
-      const today = Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
+      let today = Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
+      // `turnForce`: the rail runs out of bite too, and with it the hold that stands the surfer up again.
+      if (this.turnForce && this.phase === 'standing') today = Math.min(today, this.turnForce.railRoom());
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
       // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
@@ -5386,7 +5389,7 @@ export class AttachedRider {
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
       // out: as a reference it rang with the board's yaw and grew (docs/research/new-rider/3.2 Part 5).
       let own = Math.max(-most, Math.min(most, wantOwn));
-      if (this.turnForce && this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer) ?? own;
+      if (this.turnForce && this.snapping <= 0 && most > 0) { this.turnForce.tilted(roll - rail, h); own = this.turnForce.lean(this.steer, speed, this.legLength) ?? own; }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
       // Step 3.2q's lean hold was applied here and is gone (see `leanHeld`'s note): the lean the player asks for is
@@ -5422,6 +5425,8 @@ export class AttachedRider {
         this.quickSpeed = speed;
         if (this.quickLean > 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace *= 1 + this.quickLean;
       }
+      // `turnForce`: on the way out the lean asked goes as fast in every stance.
+      if (this.turnForce && this.snapping <= 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace = Math.max(pace, this.turnForce.pace * paced);
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
@@ -5701,6 +5706,10 @@ export class AttachedRider {
     const faceTilt = this.waterHeel ? -(roll - rail) : 0;
     // Step 3.5r (`faceTrim`): the same tilt, handed to the controller as the face's own sensed input. 0 with it off.
     const faceSense = this.faceTrim ? -(roll - rail) : 0;
+    // `turnForce`: the balance knows how much of its ankles the rail's bite has left it, in its own signs. Off, their whole range as ever.
+    if (this.turnForce) this.turnForce.rail = rail;
+    const bitten = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - (this.turnForce?.bite ?? RAIL_BITE)) / RAIL_EASE);
+    const ankles: number | [number, number] = this.turnForce?.tells ? (rail > 0 ? [-range, bitten] : [-bitten, range]) : range;
     if (this.controlDue <= 1e-9) {
       this.controlDue += CONTROL_STEP;
       const turn = this.up.dot(this.boardSpin);
@@ -5763,14 +5772,14 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) this.waterBalance.leanMost = this.turnForce.most; }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanHurry = this.turnForce.most === undefined ? 0 : this.turnForce.hurry; } }
       const u =this.turnFirstMode !== undefined
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
-        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
+        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
       // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
       // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
       // latched on this tick would. With an empty library nothing is chosen and nothing is set.
@@ -7181,6 +7190,8 @@ export class AttachedRider {
       : Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
+    // `turnForce`: a stance let go while the stick is out is one push of the legs, begun and ended gently. Off, or without the stick, the law above.
+    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);

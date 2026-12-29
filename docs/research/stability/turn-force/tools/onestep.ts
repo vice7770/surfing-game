@@ -1,15 +1,21 @@
 /**
- * The balance's picture against the ride, tick by tick: for each stored tick (`ride.ts`'s rows) the state it had, what the picture with the law says the next one is, and what it was.
+ * The balance's picture against the ride, tick by tick (with the ankle's rest and the twist's push as the body had them, not as the balance believed them): for each stored tick (`ride.ts`'s rows) the state it had, what the picture with the law says the next one is, and what it was.
  * Env: RUNS (files without their ending, by comma), OUT (.f32). A row: ride, tick, t, the ten states now, the two commands, speed, depth, rail read, tilt, load, press; the picture's word without the law and with it; the ten states of the next tick.
  */
 import { closeSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { railPull } from '../../../../../src/physics/predictiveBalance';
 import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss } from '../../../../../src/physics/waterLaw';
 import { PlannedWaterBalance, facePush } from '../../../../../src/physics/waterPicture';
+import '../../../../../scripts/stability-location';
+import { configOf } from '../../../../../scripts/timing-ride';
+import { RideSession } from '../../../../../src/physics/RideSession';
 import type { Any } from './sea';
 
 const RAD = Math.PI / 180, runs = process.env.RUNS!.split(','), file = openSync(process.env.OUT!, 'w');
-const weights = JSON.parse(readFileSync(`${runs[0]}.jsonl`, 'utf8').split('\n').find((l) => l.startsWith('{"kind":"weights"'))!).weights;
+// The weights of the balance that rode: from a surfer made with the sea's own address.
+const options: Any = {}, config = configOf(JSON.parse(readFileSync(`${runs[0]}.jsonl`, 'utf8').split('\n')[0]).address, 'big', 1) as Any;
+for (const [, k] of readFileSync('scripts/stability-ride.ts', 'utf8').split('const RIDER_KEYS = [')[1].split('] as const')[0].replace(/\/\/.*$/gm, '').matchAll(/'(\w+)'/g)) if (config[k] !== undefined) options[k] = config[k];
+const weights = (new RideSession(options).rider as Any).waterBalance.water.weights;
 const wb = new PlannedWaterBalance(weights) as Any, none = new Float64Array(10), full = new Float64Array(10), law = new Float64Array(LAW_WEIGHTS), miss = new Float64Array(4);
 let id = 0, bad = 0, n = 0;
 for (const run of runs) {
@@ -21,7 +27,7 @@ for (const run of runs) {
     const at = (k: number, c: string): number => all[(l.at + k) * W + I[c]];
     const state = (k: number): number[] => {
       const s = [0, 1, 2, 3, 4, 5, 6].map((i) => at(k, `s${i}`)), v = Math.max(1, at(k, 'forward'));
-      return [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], -Math.atan2(at(k, 'side'), v), s[3], s[2], at(k, 'e8'), at(k, 'e9')];
+      return [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], -Math.atan2(at(k, 'side'), v), s[3], s[2], -at(k, 'ankleRest') * RAD, -at(k, 'active')];
     };
     const out: number[] = [];
     for (let k = 1; k + 1 < l.count; k += 1) {

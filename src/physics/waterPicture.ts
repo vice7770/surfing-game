@@ -948,6 +948,8 @@ export class WaterPictureController extends PredictiveController {
   quickLean = 0;
   /** `turnForce`: the deepest lean the planned balance goes for now, rad, in place of `plannedLeanLimit`; undefined without it. */
   leanMost?: number;
+  /** The same: how much the plan hurries into the lean, 0 to 1, as after a quick hand. */
+  leanHurry = 0;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
   presses = false;
   /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
@@ -1043,7 +1045,8 @@ export class WaterPictureController extends PredictiveController {
     const go = this.round > 0 ? now : part(Math.abs(bankAsked) * DEG, TURN_FROM, TURN_FULL);
     this.quiet = go > 0 ? 0 : this.quiet + CONTROL_STEP;
     this.round = this.quiet < STRAIGHT_AFTER ? Math.max(this.round, go) : Math.max(this.round - CONTROL_STEP / STRAIGHT_OVER, go);
-    this.inside = this.round === 0 ? 0 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
+    // `turnForce`: a turn the stick asks for is ridden by this balance at every speed.
+    this.inside = this.round === 0 ? 0 : this.leanMost !== undefined ? 1 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
     return this.round * (1 - this.carve) * this.inside;
   }
 
@@ -1112,7 +1115,7 @@ export class WaterPictureController extends PredictiveController {
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
-    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
+    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(Math.max(this.quickLean, this.leanHurry)); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');

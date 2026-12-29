@@ -9,7 +9,7 @@ import { withExtra } from '../../../../../scripts/stability-address';
 import { createWaterSample } from '../../../../../src/physics/SurfWater';
 import { speedThroughWater } from '../../../../../src/physics/takeOffCue';
 import { recordedWaves } from '../../recorded-sea/seaRecord';
-import { Axis, type Plan } from './hands';
+import { Axis, Turns, type Plan } from './hands';
 import { COLUMNS, rowOf } from './rows';
 import { STEP, Player, seaOf, type Any } from './sea';
 import { Swimmer } from './swim';
@@ -20,7 +20,7 @@ const sea = seaOf(address, info.swell, info.seed), { sim, water } = sea, plans =
 const wanted = E.WAVES ? E.WAVES.split(',').map(Number) : recordedWaves(DIR), recorded = readFileSync(`${DIR}/log.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any);
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, columns: COLUMNS })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'), W = COLUMNS.length; let written = 0;
-interface Ride { plan: Plan; session: Any; gauge: Any; stick: Axis; l2: Axis; r2: Axis; stand?: number; fell?: number; cause?: string; test?: string; trimmed: boolean; rows: Float32Array; count: number; done: boolean; out: boolean; sum: number; steps: number; eased: number; bars: number[]; red?: number; told: Told }
+interface Ride { plan: Plan; session: Any; gauge: Any; stick: Axis; turns?: Turns; l2: Axis; r2: Axis; stand?: number; fell?: number; cause?: string; test?: string; trimmed: boolean; rows: Float32Array; count: number; done: boolean; out: boolean; sum: number; steps: number; eased: number; bars: number[]; red?: number; told: Told }
 const shared = [water, sea.physical, sim, sim.solver, sea.config] as object[];
 
 function go(ride: Ride, t: number, pop: boolean, player: Player): void {
@@ -31,7 +31,9 @@ function go(ride: Ride, t: number, pop: boolean, player: Player): void {
     if (seen < below) ride.eased = 1; else if (seen > over) ride.eased = 0;
     if (ride.eased) most = to;
   }
-  const stick = on ? ride.stick.at(since, most) : 0, l2 = on ? ride.l2.at(since) : 0, r2 = on ? ride.r2.at(since) : 0;
+  let stick = on ? ride.stick.at(since, most) : 0, r2 = on ? ride.r2.at(since) : 0;
+  const l2 = on ? ride.l2.at(since) : 0;
+  if (on && ride.turns) { const q = session.board.orientation, h = ride.turns.at(since, Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * (180 / Math.PI), most); stick = h.stick; r2 *= h.compress; }
   let trim = 0;
   if (on && plan.trims && !ride.trimmed) { if (speedThroughWater(session.board, water, sample) >= 4.4) ride.trimmed = true; else trim = 1; }
   if (on) ride.told.before?.(session, since);
@@ -66,7 +68,7 @@ for (const n of wanted) {
         const list = [...plans, ...(E.CHECK ? (JSON.parse(E.CHECK) as Plan[]) : [])];
         rides = list.map((plan) => {
           const session = forkOf(swimmer.session, [...shared, swimmer.session.board.shape]) as Any;
-          return { plan, session, gauge: forkOf(swimmer.gauge, shared), stick: new Axis(plan.stick), l2: new Axis(plan.l2), r2: new Axis(plan.r2), trimmed: false, rows: new Float32Array(W * Math.ceil((plan.ends + 0.1) * 60)), count: 0, done: false, out: false, sum: 7, steps: 0, eased: 0, bars: [], told: settle(session, plan.set) };
+          return { plan, session, gauge: forkOf(swimmer.gauge, shared), stick: new Axis(plan.stick), turns: plan.turns && new Turns(plan.turns), l2: new Axis(plan.l2), r2: new Axis(plan.r2), trimmed: false, rows: new Float32Array(W * Math.ceil((plan.ends + 0.1) * 60)), count: 0, done: false, out: false, sum: 7, steps: 0, eased: 0, bars: [], told: settle(session, plan.set) };
         });
         for (const r of rides) go(r, t, true, player);
         if (n === wanted[0]) appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'weights', weights: swimmer.session.rider.waterBalance?.water.weights })}\n`);
