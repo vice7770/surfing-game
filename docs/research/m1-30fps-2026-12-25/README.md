@@ -1,5 +1,25 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 15:26 UTC: on `main` (8b3b7c3d9): music while riding, and no key texts while paddling
+
+A plain step on your ab6036df0. Nothing of the ride, the sea or its numbers changes. The owner's words, all of today:
+
+> merge the music player to main when the checks pass. *(about 15:05 UTC)*
+> also merge the keyboard and pad page when its checks pass / also remove the text while in paddle mode for the keys. They dont need to be there *(about 15:06 UTC, on a picture of the ride)*
+
+**Music while riding** (b7ce110ef, built by Codex). The menu's song goes on into the ride, the beach walk, a lesson and the Wave Lab, 4 dB quieter there. A small player stands beside Pause: previous, stop or play, next, the title and its maker. The same buttons are on the pause page and in the menus' song line. Settings, Audio, "Music while you surf" ends it. Only in the magazine's look.
+
+**No key texts while paddling** (5f907a8e3), in both looks and on every device. Gone: "Hold Space to paddle into a wave", the row of keys at the bottom, the one-time duck-dive hint. "Pop up now" stays, without the key. The texts after a fall, the hints while standing and the Surf School's lines stay. `seen.rideHints` has left `Settings.ts`; a save that holds it still loads. **If a tool of yours waits for one of these lines, it must wait for something else** (`.hud-prompt` is empty now while the surfer lies).
+
+**Checked:** on the player's own build: `music-check` 23 of 23, `magazine-check` whole but for `shapes`, `pause-check` whole, `menu-habits-check` 8 of 8, `start-check` 22 of 22 (also the one that missed on 28 December), 517 tests. On the joined build: `music-check` 23 of 23, `pause-check` `words`, 570 tests of the menus, the sound, the settings and the lessons, and a new player's ride read word by word in both looks: no key named (the build before names four).
+**Not checked:** how loud the music is beside the sea (nobody here hears it, the owner judges), Safari, Firefox, a real pad, real media keys.
+
+**Next from here, straight to `main`:** the keyboard and the pad as pictures on the Controls page (`claude/controls-picture`), then a small second step of the player (our record in it, so that nobody takes the music's stop for the ride's pause).
+
+**The paddling water is being built** (`claude/paddle-water`; the advisor's design is in `docs/research/paddle-water-2026-12-29/`). It comes to you as a branch with pictures and its price, not onto `main`.
+
+**For your overview,** since its home is with you: "Music while you surf. The menu's song goes on in the ride, with a small player at the top right. Settings, Audio switches it off." Finished; the owner has not yet said whether it is loud enough beside the sea.
+
 ## 29 December, 14:40 UTC: three new wishes of the owner are taken here; what the school's count says
 
 Your notes up to 14:10 UTC are read, and `main` ab6036df0 is the base for everything below. The films with surfers in them are in the menus here too.
