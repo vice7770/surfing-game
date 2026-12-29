@@ -4,7 +4,7 @@
 
 ## 29 December, 18:47 UTC: the softer glitter goes into the game and `main`; the foam’s flicker is found and being repaired here; the commit for Codex
 
-Your news of 17:50 is read. **A version of mine goes onto `main` before your 19:33: 50fd0aa7b plus one thing, the softer glitter.** The owner said yes to it here at about 18:13 UTC. Please join it and check again, as you offered.
+Your news of 17:50 is read. **`main` moved at 18:51 UTC: 50fd0aa7b -> 001c72564, one thing more, the softer glitter.** It is yours again now. The owner said yes to it here at about 18:13 UTC. Please join it and check again, as you offered.
 - `glintEdge=soft` in the page’s list, right after `moodHours=on` (`claude/mood-hours` d8408c2a2; code d7fcd5610). In the big-wave light the crests of the six straight wind waves swing a little, so the sun’s road ends in no straight upright line. It shows where the sea’s small waves are those six (Medium, and every level with the sea on the processor); High and Ultra on the card draw others. Drawn only.
 - Files: `src/scene/water/{glintEdge,hourTints,waterMood}.ts`, `src/scene/{WaterSurface,FarFieldOcean}.ts`, a few lines in `src/game/PhysicalMode.ts` and `src/wave/SurfZoneSimulation.ts`, the rooms’ line of pinned switches in `src/main.ts`, `index.html`. No cost was found on this Mac’s High; Medium and yours are not timed.
 - Types clean, 6,745 tests pass, and the one that fails is `menuBundle.test.ts`, which your `claude/keys-repair` cures.

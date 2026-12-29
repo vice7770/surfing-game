@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T18:47:25+00:00',
+  updated: '2026-12-29T18:51:50+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -50,10 +50,6 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'glitter-edge', area: 'Waves', state: 'now', agents: 0, title: 'A straight line in the sun’s glitter',
-      what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
-      now: 'You said yes on 29 December. The repair is joined with your game and every test has run on it. It goes in with the next version, today.',
-      next: 'A last look at the running game, then it goes into your game and main.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 29 December the six surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In work on your M1: a button that records your ride and saves the film on your computer, and water that answers when you paddle, turn and rock the board while lying.',
@@ -77,6 +73,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'glitter-edge', area: 'Waves', state: 'done', agents: 0, title: 'A straight line in the sun’s glitter',
+      what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
+      now: 'In your game and main since 18:51 UTC on 29 December. The sun’s glitter on the water now ends softly, at midday, dawn and sunset. You see it on Medium; High already looked right.',
+      next: 'Nothing left to do here.' },
     { id: 'dawn-light', area: 'Waves', state: 'done', agents: 0, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
       now: 'In your game and main since 17:42 UTC on 29 December. On the Canyon and in the pool’s tube, dawn and sunset have their own sun, sky and water. Midday is as before. The films behind the menus show the same light. Low graphics keep the older light.',
