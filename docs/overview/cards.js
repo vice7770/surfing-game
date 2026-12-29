@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T20:52:57+00:00',
+  updated: '2026-12-29T21:05:33+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is built for the turn at the bottom, off by default, and counted twice on six test seas. Full stick turns 40 % harder on Medium and 20 % harder on Big, with a deeper lean (47 and 45 degrees). You have the Medium film since 29 December, 20:20 UTC: 1.5 seconds after full stick the board has turned 66 degrees with your rule, 50 today. The price: the board is 3 to 4 km/h slower afterwards, and fewer test surfers last five seconds with the full stick held: 3 of 100 for 8 on Medium, 18 for 24 on Big. Three quarters of the stick is a little softer than your full stick today, and far fewer fall in it.',
-      next: 'What you corrected on 29 December, 20:50 UTC, comes next: at higher speed the less deep stances must turn harder and further than Compress. Counted from 38 km/h on, on the same waves: with your rule Crouch pulls hardest (1.43 g, Compress 1.15), but after two seconds both have turned 70 degrees, and Normal only 53. A standing surfer gets over too slowly. The first thing to try is what the surfers in your photos do: go in low and straighten the legs in the turn. The rule goes into your game only when that and the turn back hold.',
+      next: 'Two things you said on 29 December come next, together. First: at higher speed the less deep stances must turn harder and further than Compress. From 38 km/h on, with your rule, Crouch pulls hardest (1.43 g, Compress 1.15), but both have turned 70 degrees after two seconds, and Normal only 53. Second, your video of the bottom turn: go in low, hold until the nose points up, then push the legs long while the lean stays, with the weight on the back foot. In the game the weight goes to the front foot there (64 of 100), and the surfer gets hardly any lighter. The rule goes into your game only when these and the turn back hold.',
       need: 'The version with your turning rule is open at http://localhost:5193/ since 29 December, 20:40 UTC. Play it, then tell me how the turns feel and whether the balance bar helps you. Your own game has not changed.',
       crew: [
         { does: 'Film: your rule beside today’s game', model: 'Sonnet 5.6', effort: 'default' },
