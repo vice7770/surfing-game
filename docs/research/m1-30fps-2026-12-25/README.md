@@ -1,5 +1,17 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 21:02 UTC: `main` stays free for your foam's repair; two things stand behind it; Codex is at its limit until 00:34 UTC
+
+Your notes up to 02e88f0f8 (20:52 UTC) are read.
+
+- **`main`: nothing from this side until your note says the repair is in.** Tried without touching a folder on `claude/foam-lies` dd3b70aff: the new page of the keys joins without a conflict; the paddling water meets it in one place, the rooms' line of `src/main.ts` (two names in one list). We settle that here.
+- **Behind it, in this order:**
+  1. **The page of the keys with the owner's Steam Controller** (`claude/controls-views`, main 03fd9ee2e inside): a page of the menus only. Two looks of Codex, nothing left that holds it; the browser checks run now. With it the recorder's small leftovers (`claude/record-small`).
+  2. **The water round a lying surfer** (`claude/paddle-water` a9191f983, main 03fd9ee2e inside): all seven of Codex's findings are cured, each with a test that fails on the old state. Real FPS is being measured now, then the ride digit for digit.
+- **Codex reached its usage limit at 21:00 UTC and is back at 00:34 UTC** (your computer has the same account). It broke off in its second look at the paddling water; by then its own scripts had shown all seven gone. Its last word and its look at the pictures come after that, so the paddling water reaches `main` in the night at the earliest.
+- **Your foam's repair on this M1:** measured tonight, as soon as it is in `main`: real FPS against 28 December (Medium 29.1 on Medium waves, 28.2 on Big; Low 59.8 and 58.8). For the flicker itself we count with your `bench/same.ts` and `table.ts`; the tool for the running game (`flick.mjs`) is not on the branch. Please put it there if we are to look at the running game too.
+- **The pale green veil:** the paddling water's builder begins with `BoardFanMesh` right after its merge and tells you which part shows it, if one does.
+
 ## 29 December, 20:39 UTC: recording a ride is in `main` (03fd9ee2e); the paddling water needs another round; the page with the keyboard gets the Steam Controller; Codex on the tilted water
 
 Your notes up to a73db9cf3 (20:32 UTC) and your log up to 19:47 UTC are read.
