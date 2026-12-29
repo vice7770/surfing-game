@@ -1,6 +1,6 @@
 import type { RideInput } from '../physics/RideSession';
 import { heldActions, padValue, readPads, type Action, type Bindings, type PadKind, type PadState } from './Bindings';
-import { AxisRamp, SprintPress } from './InputAxes';
+import { AxisRamp, keyTurn, SprintPress } from './InputAxes';
 import { DEFAULT_STICK, drivingPad, padKey, padSticks, shapeAxis, touched, type StickSettings } from './Sticks';
 import type { CallId } from '../net/protocol';
 import { devParam } from '../devTools';
@@ -94,6 +94,9 @@ export class Controls {
   private readonly sprintPress = new SprintPress();
   /** Keys held → the ride's axes, ramped (spec P9). */
   private readonly ramps = { steer: new AxisRamp(), trim: new AxisRamp(), crouch: new AxisRamp(), compress: new AxisRamp(), snap: new AxisRamp(), duckDive: new AxisRamp() };
+  /** `turnForce`: which way the steering keys ask, and for how long they have, s. */
+  private steerHeldWay = 0;
+  private steerHeldFor = 0;
   /** The latest ride request, for the hints to see what the player holds. */
   lastRequest: RideInput = { ...IDLE_RIDE };
   private getUpRequested = false;
@@ -197,9 +200,9 @@ export class Controls {
    * is what the stance asks for, never a ramp run up behind it). Disabled, every axis ramps back to rest. No device asks for
    * the upper body's rotation: the pad's right stick across swings the camera
    * (`cameraSwing`, the owner, 2026-10-22), so `rotate` stays undefined and the
-   * body turns with the ride by itself.
+   * body turns with the ride by itself. `turnForce` (`?turnForce=on`, never in a room, and not from the moment the stick has gone over to the other side until the surfer rides straight): a steering key held standing asks for `keyTurn` and not for the full stick; pad and touch as ever.
    */
-  rideRequest(dt: number, standing: boolean): RideInput {
+  rideRequest(dt: number, standing: boolean, turnForce = false): RideInput {
     const footLive = this.footLive();
     this.footStands = standing && footLive;
     this.takeFootInputs(this.held);
@@ -227,7 +230,11 @@ export class Controls {
     const snapKeys = standing && (onKeys('snap') || touch(this.touchSnap)) ? 1 : 0;
     // The keyboard's duck-dive ramps; a pad's buttons (L3 and the D-pad, at full; an analog trigger if rebound to one) pass straight through.
     const duckKeys = !standing && this.active && keys.has('duckDive') ? 1 : 0;
-    const steer = this.ramps.steer.update(steerKeys, dt);
+    const steerTouch = Number(touch(this.touchRight)) - Number(touch(this.touchLeft));
+    // Held standing, the same way as in the frame before: for how long.
+    this.steerHeldFor = standing && steerKeys !== 0 && steerKeys === this.steerHeldWay ? this.steerHeldFor + Math.max(0, dt) : 0;
+    this.steerHeldWay = steerKeys;
+    const steer = this.ramps.steer.update(turnForce && standing && steerTouch === 0 ? steerKeys * keyTurn(this.steerHeldFor) : steerKeys, dt);
     const trim = this.ramps.trim.update(trimKeys, dt);
     // Switching from crouch starts Compress at the current input ramp, avoiding a delayed turn request.
     if (compressKeys) this.ramps.compress.raise(this.ramps.crouch.value);
