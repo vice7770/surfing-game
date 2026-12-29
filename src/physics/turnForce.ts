@@ -48,6 +48,13 @@ const BAR_TIME = 0.15;
 /** The stick's share of what can be held at which the bar turns red, 0: the bar shows the lean alone; and how long it has to ask for it, s. At speed the feet lose the board within a tenth of a second, and only the stick says it in time (the README, "The warning"). */
 const ASK_RED = 1;
 const ASK_TIME = 0.1;
+/**
+ * At speed the way into the lean ends softly: over the last SOFT_LAST of it the lean asked goes no faster than `soft`, rad/s; not at all below SOFT_FROM m/s through the water, all of it from SOFT_FULL on. A body that falls
+ * into the lean at 80 to 100 degrees a second takes load off the board, and stopped it puts load on: the board is thrown up and drops away under the feet (`stability/turn-ceiling`).
+ */
+const SOFT_LAST = 15 / DEG;
+const SOFT_FROM = 8.5;
+const SOFT_FULL = 9.5;
 /** The stick is out past this; a turn is over with less than this asked, rad; and the surfer still comes up out of it for this long, s. */
 const STICK_OUT = 0.05;
 const TURN_OVER = 0.5 / DEG;
@@ -133,6 +140,14 @@ export class TurnForce {
     this.pull = this.asks * holdable(v, tilt);
     this.most = Math.min(DEEPEST, comesUpFrom(Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME))) * (COMES_UP_SHARE + (1 - COMES_UP_SHARE) * Math.max(0, out * 4 - 3)));
     return side * Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+  }
+
+  /** How fast the lean asked goes over the end of its way, rad/s; 0: as fast as before. */
+  soft = 0;
+  /** The pace of the lean asked on its way out, rad/s, with `left` rad to go and `pace` without this. */
+  softly(pace: number, left: number): number {
+    if (!(this.soft > 0) || !this.on || left > SOFT_LAST || pace <= this.soft) return pace;
+    return pace + (this.soft - pace) * Math.max(0, Math.min(1, (this.fast - SOFT_FROM) / (SOFT_FULL - SOFT_FROM)));
   }
 
   /**

@@ -167,3 +167,67 @@ Two more falls showed only once the stick went back (level water, step by step):
 - **The way down did not stop.** Past 50 degrees of rail the ankles have no bite, so the body goes on down although the stick is back. Cure: the lean asked, and the plan's way into it, stop at 48 degrees of rail to the water.
 - **The body was thrown over the other side.** The water brings the body up faster than the balance's plan: the plan still says 40 degrees when the body is at 6, and carries it over. Cure: the plan goes on from the ride's own place when that is nearer to what is asked.
 
+## 3. What was built
+
+`src/physics/turnForce.ts`, with thin hooks in `AttachedRider.ts` (the lean asked, the ankles' range told to the balance, the legs' push, the bar) and `waterPicture.ts` (the plan). Without the stick nothing of it runs; `undefined` in online rooms.
+
+1. **The ask.** The stick asks for a pull: 1.2 × stick^1.2 of the pull that can be held at the speed the board has through the water (1.02 to 1.1 g from 6 to 9 m/s, 0.86 at 10.5, 0.8 at 12, `stability/turn-ceiling`), less where the water is tilted up on the inside, more where it falls away. So half a stick asks for 0.52 of what holds, three quarters for 0.85, the full stick for 1.2: more than can be held, at every speed.
+2. **The lean** is the one that pull needs in a steady turn: the body goes round inside the board's circle, and the feet press 22 to 132 mm inside, which costs the short body more. One rule for every stance.
+3. **Ahead of the ride.** It is asked for the speed and the water 0.35 s ahead, only ever slower and steeper. So the lean comes up by itself while the board slows.
+4. **No deeper than the surfer comes up from.** The deepest lean a board brings up again is that of a circle of 4.5 m, one curve for all stances (`turn-ceiling`): 48 degrees at 7 m/s, 39 at 6, 29 at 5. The lean asked stays a quarter under it over the first three quarters of the stick and goes to it at the end, at the speed the board will have in half a second.
+5. **The plan of the balance** stops at 48 degrees of rail and near the edge of the capture point, and goes on from the ride's own place when the water brings the surfer up faster than planned (the two falls of section 2).
+6. **The legs.** A stance let go while the stick is out is one push: 0.3 m in 0.9 s, three quarters of it in the first half.
+7. **The bar** in a turn: the further of the lean by that curve (red from 0.8 of it, empty at it) and what the stick asks by what can be held (red from 1, that is from 0.86 of the stick's way, once it has asked for it for 0.1 s). Only the bar reads it.
+8. **A held key** (`Controls.ts`, with the switch alone) asks for three quarters of the stick, and from 0.7 to 1.3 s of holding for the full turn. Pad and touch stay as they are.
+
+### The two scales of the stick, on paper
+
+The circle: pull = v² × stick / 4 m. The share: as built. Where the thumb meets the most that can be held on level water (speed through the water):
+
+| km/h | full stick, the circle | what can be held | the circle: held up to | the share: held up to |
+|---|---|---|---|---|
+| 25 | 1.23 g | 1.09 g | 0.89 of the stick | 0.86 |
+| 30 | 1.77 | 1.09 | 0.62 | 0.86 |
+| 40 | 3.15 | 0.82 | 0.26 | 0.86 |
+| 50 | 4.9 | 0.80 | 0.16 | 0.86 |
+
+With the circle the whole of the thumb's way lies past the limit at 40 km/h and more. The share was built (the coordinator's word of 15:36 UTC as well).
+
+## 4. Level water
+
+Player's hands (the stick out in 0.1 s, held for 0.6, 0.8, 1.0 or 1.4 s, back in 0.1 s); 6 rides a cell: standing, Crouch, Compress, Compress let go after 0.4, 0.6 and 0.8 s. Up of 6, and the middle of the best half second of pull, g (`tools/level.ts`). The version before the cap of point 4:
+
+| m/s, stick | today | new |
+|---|---|---|
+| 6, half | | 6 6 6 6, 0.73 0.80 0.73 0.69 |
+| 6, three quarters | | 6 6 5 5, 1.23 1.38 1.23 1.20 |
+| 6, full | 5 5 5 4, 1.08 1.18 1.15 1.21 | 5 5 5 5, 1.44 1.57 1.43 1.39 |
+| 7, half | | 6 6 6 6, 0.81 0.81 0.75 0.70 |
+| 7, three quarters | | 6 6 6 6, 1.40 1.53 1.40 1.39 |
+| 7, full | 6 6 6 6, 1.08 0.98 0.90 0.94 | 6 6 6 6, 1.60 1.67 1.57 1.56 |
+| 9, half | | 6 6 5 5, 0.73 0.71 0.63 0.59 |
+| 9, three quarters | | 6 6 6 6, 1.07 1.15 1.28 1.06 |
+| 9, full | 6 6 6 6, 0.94 0.99 0.83 0.83 | 6 6 5 4, 1.14 1.23 1.42 1.29 |
+| 10.5, half | | 6 6 5 3 |
+| 10.5, three quarters | | 6 5 6 3, 1.03 1.15 1.07 0.98 |
+| 10.5, full | 6 6 6 5, 0.96 1.02 1.03 0.87 | 6 1 1 0 |
+
+## 5. The warning
+
+How long before a fall the bar turns red for good, and how often it is red in rides that go on. Falls within 2.5 s of the stick, all sticks, stances and waits (`tools/warnbar.py`); *0.3 s* = falls with 0.3 s of red or more; *others* = rides without such a fall that show red for 0.1 s or more. The version without the cap.
+
+| The bar shows | Medium 2 and 3: 0.3 s / others | Big 1 to 3: 0.3 s / others | Big 1, first version (another count) |
+|---|---|---|---|
+| falls / others | 130 / 146 | 106 / 398 | 19 / 33 |
+| today’s reserve | 2 / 44 | 9 / 189 | 1 / 23 |
+| the lean by the curve alone, red at 0.8 of it | 127 / 31 | 51 / 56 | 0 / 1 |
+| and the stick as it stands | 127 / 39 | 83 / 97 | 10 / 8 |
+| **and the stick once it has asked for 0.1 s (built)** | 127 / 39 | 83 / 97 | 10 / 8 |
+| and the lean asked after its easing, by what holds | 127 / 39 | 74 / 97 | 5 / 8 |
+| the same, red from 1.05 | 127 / 38 | 68 / 96 | 5 / 8 |
+
+- **On Medium the lean says it all**: the surfer who falls there hangs further over than the slowing board can bring up. Red 0.85 s before (the middle).
+- **On Big the feet lose the board at the edge of the sole**, 0.35 to 0.45 s after a peak of the load, as the board comes up out of the water again and the load falls from 1.5 to 0.5 body weights. Every sign of the body swings with that: it turns red, comes back, and then the surfer falls. The feet's press times the load is no better (20 of 34 falls, and 55 of 182 other rides red).
+- **The stick is the only sign that speaks in time there**, which is also what the owner's rule says: the turn asked for is more than can be held. Its raw value, once it has asked for more than can be held for 0.1 s, warns before more falls than the lean asked after its easing, at the same false reds; and a flick of the stick doesn't show.
+- `ASK_RED = 0` in `turnForce.ts` takes the stick out of the bar again.
+
