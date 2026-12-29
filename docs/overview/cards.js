@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:12:18+00:00',
+  updated: '2026-12-29T17:20:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,17 +37,16 @@ window.LINEUP = {
         { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
       ] },
-    { id: 'canyon-bend', area: 'Waves', state: 'you', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The wave beside the white water is repaired, switched off. Three films are in the chat: your game today above, the repair below. Today a thin lip stands over the crest and hangs outward beside the white water. Repaired, the crest runs straight into it. The thin lip is then almost never drawn on the Canyon.',
-      next: 'The cause of the pale patches behind the board in sharp turns. Beside it, the second bend, at the reef: two gentler shapes are tried on the bench only.',
-      need: 'Answer in the chat: shall the repaired edge beside the white water go into your game? Yes, or not yet. I recommend yes.',
+      now: 'You said yes to the repaired edge beside the white water. It goes in together with the dawn and sunset light: both are in one version, and every test runs on it now.',
+      next: 'Then the second bend, at the reef, on the bench only: does it throw the surfer, and which of two gentler shapes helps. Your other computer looks for the cause of the pale patches behind the board.',
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'You said yes. The light is joined with the newest version, and every test of the game runs now. After that I look at the running game at all three hours, and it goes into your game and main.',
+      now: 'Goes into your game with the next version, together with the repaired edge beside the white water. Both are joined and every test runs. The menus’ surfing films of dawn and sunset are filmed again beside it, so that they show what the ride shows.',
       next: 'The dawn and sunset films behind the menus are filmed again, so they show the same light as the ride. The straight line at the edge of the glitter is being looked into beside it.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
