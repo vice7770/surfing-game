@@ -12,10 +12,10 @@ import { writeLoop } from '../../docs/style/tools/film-loop.mjs';
 
 const [, , rideFile, jobFile, outDir] = process.argv, job = JSON.parse(readFileSync(jobFile, 'utf8')), out = resolve(outDir);
 const ride = JSON.parse(readFileSync(rideFile, 'utf8')), name = job.name, seconds = job.seconds ?? 12, dir = join(out, `${name}-pictures`);
-const PORT = +(process.env.PORT ?? 5187), REC = PORT + 1, W = 1920, H = 1080, fade = 30;
+const PORT = +(process.env.PORT ?? 5187), REC = PORT + 1, W = 1920, H = 1080, fade = job.fade ?? 12; // 0.4 s: a longer blend shows two surfers
 rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 const lead = job.lead ?? 0.5, from = Math.max(0, Math.round((ride.stand - lead) * 60)), count = seconds * 30 + fade, to = from + count - 1;
-writeFileSync(join(dir, 'wish.json'), JSON.stringify({ name, lead, until: (to / 60) - ride.stand, views: { channel: job.camera ?? {} }, size: [W, H], scale: job.scale ?? 1.5, every: 1, stills: 1, quality: 0.95, time: job.time, bigWaveLight: job.bigWaveLight }));
+writeFileSync(join(dir, 'wish.json'), JSON.stringify({ name, lead, until: (to / 60) - ride.stand, views: { channel: { ...job.camera, close: true } }, size: [W, H], scale: job.scale ?? 1.5, every: 1, stills: 1, quality: 0.95, time: job.time, bigWaveLight: job.bigWaveLight }));
 console.log(execFileSync('node', ['dist/scripts/camera.mjs', rideFile, join(dir, 'movie.json'), readFileSync(join(dir, 'wish.json'), 'utf8')]).toString().trim());
 const movie = JSON.parse(readFileSync(join(dir, 'movie.json'), 'utf8')); movie.to = movie.from + count - 1;
 if (movie.views.channel.length < count) throw new Error(`the ride is too short: ${movie.views.channel.length} of ${count} pictures`);
@@ -64,3 +64,4 @@ try {
   for (const [n, share] of [[1, 0.2], [2, 0.5], [3, 0.8]]) copyFileSync(join(dir, pictures[Math.round(fade + share * (seconds * 30 - fade))]), join(out, `${name}-full${n}.jpg`));
   console.log(`made ${join(out, `${name}.mp4`)} ${loop.length} bytes`);
 } finally { await page?.close(); server.kill(); receiver.close(); }
+process.exit(0); // the headless browser leaves handles open that would keep node waiting
