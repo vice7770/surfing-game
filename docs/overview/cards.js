@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T17:11:24+00:00',
+  updated: '2026-12-29T17:12:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,17 +29,10 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'big-speed', area: 'Movement', state: 'now', agents: 1, title: 'Very high speeds on Big waves',
-      what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
-      now: 'Answered on three seas: the steep wall is not the reason for your 40s and 50s. The number on the screen is the wave’s own pace, about 24 km/h, and your own speed on top of it whenever you go down the wave toward the beach: in the first drop, and again when you turn back from the top. Measured real surfers reach 36 to 45 km/h on such waves; the game shows 42 to 46, now and then 48. The picture is in the chat.',
-      next: 'The study is written up now. Nothing in the wave or the board changes. One small thing for later: the number shows the board alone; board and surfer together would read about 1 km/h less and flicker less.',
-      crew: [
-        { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
-      next: 'A film: your game today beside the rule, on the same waves, with one honest fall. Beside it: how a held key on the keyboard should act, and the balance report.',
+      next: 'One thing is repaired first: after a hard low turn, the turn back at the top came out weaker than in your game today. Then the film, today beside the rule, with one honest fall, and the balance report. On the keyboard, a key held longer will turn harder.',
       crew: [
         { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
@@ -82,6 +75,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'big-speed', area: 'Movement', state: 'done', agents: 0, title: 'Very high speeds on Big waves',
+      what: 'You played and went 40 to 50 km/h on some waves. You find that strange for a wave of 3 m, and sharp turns end in a fall at that speed.',
+      now: 'Answered. The number on the screen is the wave’s own pace, about 24 km/h, and your own speed on top of it whenever you go down the wave toward the beach: in the first drop, and again when you turn back from the top. The steep wall is not the reason. Real surfers’ highest speeds are 33 km/h on average and 45 at most; the game shows 42 to 46, now and then 48, and from places nearer to the reef 2 of 128 rides touched 50. Nothing in the wave or the board changes.',
+      next: 'One small question for later: shall the number show board and surfer together? It would read about 1 km/h less and stop flickering.' },
     { id: 'school-lessons', area: 'Movement', state: 'done', agents: 0, title: 'Two Surf School lessons that could never be passed',
       what: 'In “Bottom turn” and “Top turn” the game did not count the ride, so it never saw a turn and the lesson never ended. Your other computer found it and made the repair.',
       now: 'In your game and in the main version since 29 December, 10:51 UTC, at your “Yes, put it in”. In the real menus both lessons are passed at the first try with the right timing; before, the same keys never passed. No other lesson got harder in 96 tries. All 6,702 tests pass.',
