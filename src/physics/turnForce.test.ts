@@ -62,27 +62,14 @@ describe('the turn follows the force', () => {
     expect(t.push(h, -0.28, -0.3, true)).toBeUndefined();
   });
 
-  it('the rail runs out before it has no bite left', () => {
-    const t = new TurnForce();
-    t.rail = 20 / DEG; expect(t.railRoom()).toBe(1);
-    t.rail = -47 / DEG; expect(t.railRoom()).toBeLessThan(0.3);
-    t.rail = 53 / DEG; expect(t.railRoom()).toBe(0);
-  });
-
-  it('the bar is red at the lean a board of that speed can still bring up', () => {
-    const t = new TurnForce(), at = (lean: number, speed: number): number => { t.feel(0, lean / DEG, 0, speed, 0.6, 1 / 60); return t.leanRoom(); };
-    expect(at(0, 7)).toBe(1);
-    expect(at(48, 7)).toBeCloseTo(0.3, 2);
-    expect(at(30, 5)).toBeCloseTo(0.3, 1);
-    expect(at(30, 10)).toBeGreaterThan(0.6);
-    expect(at(45, 3)).toBe(0);
-  });
-
-  it('the bar falls with the stick and is red before the stick is all the way out', () => {
-    const t = new TurnForce(), at = (stick: number): number => { t.lean(stick, 8, 0.6); return t.askRoom(); };
-    expect(at(0)).toBe(1);
-    expect(at(0.5)).toBeGreaterThan(0.55);
-    expect(at(0.75)).toBeGreaterThan(0.35);
-    expect(at(1)).toBeLessThan(0.3);
+  it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
+    const t = new TurnForce(), at = (lean: number, speed: number): number => { t.lean(1, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 0.6, 1 / 60); return t.bar(0.5); };
+    expect(at(0, 7)).toBeCloseTo(1, 2);
+    expect(at(38.4, 7)).toBeCloseTo(0.3, 1);
+    expect(at(49, 7)).toBeCloseTo(0, 2);
+    expect(at(30, 10)).toBeGreaterThan(0.5);
+    expect(at(45, 3)).toBeCloseTo(0, 2);
+    // Without a turn it is today's reserve.
+    expect(new TurnForce().bar(0.5)).toBe(0.5);
   });
 });

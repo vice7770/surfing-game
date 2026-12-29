@@ -20,9 +20,11 @@ def back(x,s):
     y=x.copy()
     for k in range(1,len(y)): y[k]=min(x[k],y[k-1]+1/60/s) if s else x[k]
     return y
-B_={'today':now,'today+lean+rail':lambda r:np.minimum(np.minimum(now(r),lean(r)),rail(r)),'no knee +lean+rail':lambda r:np.minimum(np.minimum(nok(r),lean(r)),rail(r)),
- '+the ask':lambda r:np.minimum.reduce([now(r),lean(r),rail(r),ask(r)]),'the ask alone':ask,'+feet 1.0':lambda r:np.minimum.reduce([now(r),lean(r),rail(r),feet(r)]),'+feet 0.9':lambda r:np.minimum.reduce([now(r),lean(r),rail(r),feet(r,.9)]),'no knee +feet 1.0':lambda r:np.minimum.reduce([nok(r),lean(r),rail(r),feet(r)]),
- '+feet 1.0+press':lambda r:np.minimum.reduce([now(r),lean(r),rail(r),feet(r),press(r)]),'no knee +feet+press':lambda r:np.minimum.reduce([nok(r),lean(r),rail(r),feet(r),press(r)])}
+def share(r): return np.abs(r.bank)/np.degrees(np.arctan(np.maximum(1,c(r,'through'))**2/(G*4.5)))
+def alone(at): return lambda r:np.where(share(r)<at,1-.7*share(r)/at,np.clip(.3*(1-share(r))/max(1e-6,1-at),0,.299))
+def both(at): return lambda r:np.minimum(alone(at)(r),ask(r))
+B_={'today':now,'lean alone, red at 0.8':alone(.8),'lean alone, 0.9':alone(.9),'lean alone, 1.0':alone(.9999),'smallest of today, lean, rail':lambda r:np.minimum(np.minimum(now(r),lean(r)),rail(r)),
+ 'lean 0.8 + the stick':both(.8),'lean 0.9 + the stick':both(.9),'the stick alone':ask,'lean 0.8 + feet + press':lambda r:np.minimum.reduce([alone(.8)(r),feet(r),press(r)])}
 def run(m):
     b=best=0
     for v in m: b=b+1 if v else 0; best=max(best,b)
@@ -32,9 +34,9 @@ for big in ('m','b'):
     if not X: continue
     print(f'\n{"Medium" if big=="m" else "Big"}: {len(F)} falls within 2.5 s, {len(U)} other rides')
     for s,f in B_.items():
-        for hold in (0,1.0,2.0):
+        for hold in (0,):
             L=[]
             for r in F:
                 m=back(f(r),hold)[r.i:r.j]<.3; L.append((len(m)-last_run(m))/60 if len(m) and m[-1] else 0)
             O=[run(back(f(r),hold)[r.i:r.j]<.3) for r in U]
-            print('%-22s back in %.1f s   red %.2f s before (least %.2f), 0.3 s+ %3d of %d   others red 0.1 s+ %3d, 0.3 s+ %3d of %d'%(s,hold,S.median(L) if L else 0,min(L) if L else 0,sum(x>=.3 for x in L),len(F),sum(x>=.1 for x in O),sum(x>=.3 for x in O),len(U)))
+            print('%-30s red %.2f s before (least %.2f), 0.3 s+ %3d of %d   others red 0.1 s+ %3d, 0.3 s+ %3d of %d'%(s,S.median(L) if L else 0,min(L) if L else 0,sum(x>=.3 for x in L),len(F),sum(x>=.1 for x in O),sum(x>=.3 for x in O),len(U)))

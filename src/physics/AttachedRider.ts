@@ -4477,8 +4477,8 @@ export class AttachedRider {
     // The new surfer standing (step 3.2, design §6): the least of the capture point's margin, the grip left and the knees' strength left.
     if (this.freeBody) {
       let today = Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
-      // `turnForce`: the rail runs out of bite too, and with it the hold that stands the surfer up again; a slow board can't bring a deep lean up; and the stick may ask for more than can be held.
-      if (this.turnForce && this.phase === 'standing') today = Math.min(today, this.turnForce.railRoom(), this.turnForce.leanRoom(), this.turnForce.askRoom());
+      // `turnForce`: in a turn the bar says how near the lean is to the deepest one a board of that speed brings up again.
+      if (this.turnForce && this.phase === 'standing') today = this.turnForce.bar(today);
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
       // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
@@ -5708,7 +5708,7 @@ export class AttachedRider {
     // Step 3.5r (`faceTrim`): the same tilt, handed to the controller as the face's own sensed input. 0 with it off.
     const faceSense = this.faceTrim ? -(roll - rail) : 0;
     // `turnForce`: the balance knows how much of its ankles the rail's bite has left it, in its own signs. Off, their whole range as ever.
-    if (this.turnForce) this.turnForce.rail = rail;
+    const railNow = rail;
     const bitten = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - (this.turnForce?.bite ?? RAIL_BITE)) / RAIL_EASE);
     const ankles: number | [number, number] = this.turnForce?.tells ? (rail > 0 ? [-range, bitten] : [-bitten, range]) : range;
     if (this.controlDue <= 1e-9) {
@@ -5773,7 +5773,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.slowOld = this.turnForce.slowOld; this.waterBalance.railNow = this.turnForce.rail; this.waterBalance.railStop = this.turnForce.railStop / 57.29577951308232; this.waterBalance.onFrom = this.turnForce.most === undefined ? 0 : this.turnForce.onFrom / 57.29577951308232; this.waterBalance.leanHurry = this.turnForce.most === undefined ? 0 : this.turnForce.hurry; this.waterBalance.leanSpare = this.turnForce.most === undefined ? 0 : this.turnForce.spare; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.slowOld = this.turnForce.slowOld; this.waterBalance.railNow = railNow; this.waterBalance.railStop = this.turnForce.railStop / 57.29577951308232; this.waterBalance.onFrom = this.turnForce.most === undefined ? 0 : this.turnForce.onFrom / 57.29577951308232; this.waterBalance.leanHurry = this.turnForce.most === undefined ? 0 : this.turnForce.hurry; this.waterBalance.leanSpare = this.turnForce.most === undefined ? 0 : this.turnForce.spare; } }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

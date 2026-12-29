@@ -26,7 +26,7 @@ def derive(r):
     r.t=c(r,'t'); r.nose=np.degrees(np.unwrap(np.radians(c(r,'nose')))); r.vg=np.hypot(c(r,'vx'),c(r,'vz'))
     psi=np.radians(r.nose); dx,dy,dz=c(r,'bx')-c(r,'px'),c(r,'by')-c(r,'py'),c(r,'bz')-c(r,'pz')
     r.force=np.degrees(np.arctan2(dx*np.cos(psi)-dz*np.sin(psi),dy)); r.bank=c(r,'bank'); r.roll=c(r,'roll'); r.rail=c(r,'rail'); r.cop=c(r,'copx')*1000
-    r.load=np.sqrt(c(r,'fx')**2+c(r,'fy')**2+c(r,'fz')**2)/(MASS*G); r.res=c(r,'reserve')
+    r.load=np.sqrt(c(r,'fx')**2+c(r,'fy')**2+c(r,'fz')**2)/(MASS*G); r.res=np.clip(np.minimum(np.minimum(c(r,'margin'),1-c(r,'grip')),1-c(r,'knee')),0,1); r.bar=c(r,'reserve')   # today's reserve for every arm alike; and what the bar showed
     n=len(r.t); k=9; r.rate=np.full(n,np.nan); r.rate[k:n-k]=(r.nose[2*k:]-r.nose[:n-2*k])/(2*k/60)
     r.pull=np.radians(r.rate)*r.vg/G   # nose rate over 0.3 s x speed over the ground, g, + to the board's left
     return True

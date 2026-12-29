@@ -22,9 +22,6 @@ const PUSH_TIME = 0.9;
 const PUSH_FAR = 0.3;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
-/** The rail bites no more past RAIL_GONE to the water, rad; the bar falls over the RAIL_WARN before it. */
-const RAIL_GONE = 52 / DEG;
-const RAIL_WARN = 20 / DEG;
 /** The water's tilt under the board is followed over this, s: chop is no hill. */
 const TILT_TIME = 0.12;
 /** How the speed and the tilt change is read over this, s. */
@@ -35,6 +32,9 @@ const WARN_AHEAD = 0.25;
 /** The stick is out past this, and a turn is over with less than this asked, rad. */
 const STICK_OUT = 0.05;
 const TURN_OVER = 0.5 / DEG;
+/** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
+const RED_AT = 0.8;
+const BAR_TIME = 0.15;
 /** No lean past this, rad. */
 const DEEPEST = 68 / DEG;
 /**
@@ -114,6 +114,7 @@ export class TurnForce {
     const body = lean - rail;
     this.leans = lean;
     this.fast = speed;
+    this.turning += ((this.on ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; this.wasLean = lean; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / AHEAD_TIME);
     this.tilt += (tilt - this.tilt) * by;
@@ -134,6 +135,9 @@ export class TurnForce {
   capCircle = 0;
   capAhead = 0.5;
   capMost = 54;
+  /** How much of that lean the stick may ask for, up to three quarters of its way and all the way out. */
+  capLow = 1;
+  capHigh = 1;
   /** The pull the stick asks for now, g, and the deepest lean the balance is asked on this tick, rad; undefined: its own limits. */
   pull = 0;
   most?: number;
@@ -153,23 +157,20 @@ export class TurnForce {
     const tilt = this.level ? 0 : -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = this.over * out ** this.power;
     this.pull = this.asks * holdable(v, tilt);
-    this.most = this.capCircle > 0 ? Math.min(this.capMost / DEG, comesUpFrom(Math.max(1, speed + (Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (this.capAhead / AHEAD_TIME))), this.capCircle)) : DEEPEST;
+    this.most = this.capCircle > 0 ? Math.min(this.capMost / DEG, comesUpFrom(Math.max(1, speed + (Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (this.capAhead / AHEAD_TIME))), this.capCircle) * (this.capLow + (this.capHigh - this.capLow) * Math.max(0, out * 4 - 3))) : DEEPEST;
     const lean = Math.min(this.most, leanFor(this.pull, v, length));
     return side * (this.railHold > 0 ? Math.min(lean, Math.max(0.2, this.railHold / DEG + side * this.body)) : lean);
   }
 
-  /** The board's rail to the water now, rad; the rider sets it. */
-  rail = 0;
-  /** What is left of the rail's bite, 1 to 0 (`RAIL_GONE`), for the bar. */
-  railRoom(): number {
-    return Math.max(0, Math.min(1, ((this.bite ? this.bite + RAIL_GONE - 48 / DEG : RAIL_GONE) - Math.abs(this.rail)) / RAIL_WARN));
+  /**
+   * The bar in a turn, 1 to 0: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`, `stability/turn-ceiling`): red (0.3) from RED_AT of it on, empty at it. It comes in as the turn begins and goes
+   * with it; without a turn the bar is `today`'s reserve.
+   */
+  bar(today: number): number {
+    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), left = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
+    return today + (left - today) * this.turning;
   }
-
-  /** What is left of the lean the surfer comes up from at the speed the board has (`comesUpFrom`), 1 upright, 0.3 (the bar's red) at that lean, for the bar. */
-  leanRoom(): number { return Math.max(0, 1 - (0.7 * Math.abs(this.leans)) / comesUpFrom(Math.max(1, this.fast))); }
-
-  /** What the stick leaves of what can be held, 1 without it, 0.3 (the bar's red) as it asks for all of it, for the bar. At speed the feet lose the board over a bump within a tenth of a second, and only the stick says it before. */
-  askRoom(): number { return Math.max(0, 1 - 0.7 * this.asks); }
+  private turning = 0;
 
   /** The push: from where to where the legs go, m, for how long, s, and since when (NaN: no push). */
   private from = 0;
@@ -194,5 +195,5 @@ export class TurnForce {
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return ((this.to - this.from) / this.time) * 105 * x * x * (1 - x) ** 4;
   }
-  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.rail = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; this.leans = 0; this.fast = 9; }
+  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; this.leans = 0; this.fast = 9; this.turning = 0; }
 }
