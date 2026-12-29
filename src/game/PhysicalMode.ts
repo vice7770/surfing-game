@@ -31,8 +31,10 @@ import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
+import { paddleWaterOn } from '../wave/paddleWater';
 import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
+import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
@@ -2394,6 +2396,8 @@ export class PhysicalMode {
   readonly board = createBoardMesh(this.boardShape);
   /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
   readonly groove = new BoardGrooveView(this.boardShape);
+  /** `?paddleWater=on`: the water round a surfer who lies on the board, for the same patch. */
+  readonly paddle = paddleWaterOn() ? new PaddleWaterView(this.boardShape) : undefined;
   private boardDesign = BOARD_DESIGNS[0].id;
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */
@@ -3187,6 +3191,7 @@ export class PhysicalMode {
       this.riderMotion.reset();
       this.holds.reset();
     }
+    this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove);
   }
 
   /**

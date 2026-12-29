@@ -1,0 +1,157 @@
+import { MathUtils, Vector3, type BufferGeometry, type Object3D } from 'three';
+import type { BoardShape } from '../../physics/boardShape';
+import { GROOVE_STRIDE } from '../../wave/boardGroove';
+import { PaddleWater, type PaddleMoment } from '../../wave/paddleWater';
+import { BONES, MIDDLE_FINGER } from '../rig/humanoidBones';
+import { POINT, type RiderPhase, type RiderVisualState } from '../rig/riderVisualState';
+import { sampleSurfaceFoam, sampleSurfaceHeight, type SurfaceGrid } from '../WaterSurface';
+import type { BoardGrooveView } from './boardGrooveGlsl';
+import { sampleCubicHeight } from './cubicSurface';
+import type { GrooveLine, GrooveRange } from './groovePatch';
+import { PADDLE_LOOK, paddleCells, paddleUniforms, uploadPaddleCells } from './paddleWaterGlsl';
+
+/** The surfer lies on the board, or is only just getting off it or down to it. */
+const LIES: readonly RiderPhase[] = ['prone', 'push', 'landing', 'recover'];
+/** How long its going takes, s: for a surfer who has stood up, one who has fallen, a groove that takes over, and a board that begins to plane, between these speeds through the water, m/s. */
+const GOES = { stood: 0.6, fallen: 1.5, groove: 0.4, fast: 0.4, from: 2.5, to: 3.5 } as const;
+/** A stroke's cycle, s: a cruising one, and a sprint's. */
+const CYCLE = { cruise: 1.2, sprint: 60 / 70 } as const;
+
+/** Whether the board has cut anything: under a slow one the groove's slices are there and hold no depth. */
+function cuts({ slices, count }: BoardGrooveView): boolean {
+  for (let o = 0; o < count * GROOVE_STRIDE; o += GROOVE_STRIDE) if (Math.max(slices[o + 4], slices[o + 5]) > 0.005) return true;
+  return false;
+}
+
+/** The sea as the page has it. */
+export interface PaddleSea {
+  readonly init: { readonly grid: SurfaceGrid };
+  readonly snapshot: { readonly surface: Float32Array; readonly flow: Float32Array };
+  bedAt(x: number, z: number): number;
+}
+
+const toward = (value: number, target: number, most: number) => value + Math.sign(target - value) * Math.min(Math.max(0, most), Math.abs(target - value));
+
+/**
+ * The water round a lying surfer for the picture (`?paddleWater=on`): steps it by the drawn board and the drawn hands, says how
+ * much of it is seen, and lays the fine patch under it. It works only while somebody lies on a board, and until its last wave is gone.
+ */
+export class PaddleWaterView {
+  readonly water: PaddleWater;
+  /** Set by the water that draws it: whether it does (Classic water does not). */
+  drawn = false;
+  private awake = false;
+  private time = Number.NaN;
+  private here = 0;
+  private calm = 1;
+  private alone = 1;
+  private readonly hands = new Float64Array(6);
+  private readonly board = new Float64Array(7);
+  private readonly point = new Vector3();
+  private body?: Object3D;
+  private readonly bones: (Object3D | undefined)[] = [];
+  private readonly slices = new Float32Array(2 * GROOVE_STRIDE);
+  private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside } };
+  private readonly moment: PaddleMoment = { board: this.board, hands: this.hands, sprint: 0, pushes: false, depth: 0, flowX: 0, flowZ: 0, heightAt: () => 0 };
+
+  constructor(shape: BoardShape) {
+    this.water = new PaddleWater(shape);
+  }
+
+  /** How much of it is seen, 0 to 1. */
+  get share(): number {
+    return paddleUniforms.paddleShare.value;
+  }
+
+  /**
+   * One picture at `time` s of the sea, once the surfer has been posed. `surfer`: none to be seen with its board; `body` the model whose
+   * hands they are; `groove` the board's own.
+   */
+  update(time: number, surfer: Readonly<RiderVisualState> | undefined, body: Object3D | undefined, sea: PaddleSea, groove: BoardGrooveView): void {
+    const lies = surfer !== undefined && LIES.includes(surfer.phase);
+    if (!this.awake) {
+      if (!lies || !this.drawn) return;
+      this.awake = true;
+      this.water.clear();
+      this.here = this.calm = this.alone = 1;
+      this.time = time;
+    }
+    const dt = time - this.time;
+    if (!this.drawn || !surfer) {
+      this.sleep();
+      return;
+    }
+    this.time = time;
+    this.here = toward(this.here, lies ? 1 : 0, dt / (surfer.phase === 'fallen' ? GOES.fallen : GOES.stood));
+    if (this.here <= 0) {
+      this.sleep();
+      return;
+    }
+    this.read(surfer, body, sea, lies);
+    this.water.picture(dt, this.moment);
+    this.calm = toward(this.calm, 1 - MathUtils.smoothstep(this.water.speed, GOES.from, GOES.to), dt / GOES.fast);
+    this.alone = toward(this.alone, cuts(groove) ? 0 : 1, dt / GOES.groove);
+    const share = MathUtils.smoothstep(this.here, 0, 1) * this.calm * this.alone;
+    paddleUniforms.paddleShare.value = share;
+    if (share > 0) this.write(surfer);
+  }
+
+  private sleep(): void {
+    this.awake = false;
+    paddleUniforms.paddleShare.value = 0;
+  }
+
+  private read(surfer: Readonly<RiderVisualState>, body: Object3D | undefined, sea: PaddleSea, lies: boolean): void {
+    const { init: { grid }, snapshot: { surface, flow } } = sea;
+    const { moment, hands, board, point } = this, { x, y, z } = surfer.boardPosition;
+    board.set([x, y, z, ...surfer.boardQuaternion]);
+    if (body !== this.body) {
+      this.body = body;
+      (['left', 'right'] as const).forEach((side, i) => { this.bones[i] = body?.getObjectByName(BONES.fingers[side][MIDDLE_FINGER][0]); });
+    }
+    for (let i = 0; i < 2; i += 1) {
+      const bone = this.bones[i];
+      (bone ? bone.getWorldPosition(point) : point.copy(surfer.points[i ? POINT.rightHand : POINT.leftHand])).toArray(hands, i * 3);
+    }
+    const { cycle } = surfer.stroke;
+    moment.sprint = Number.isFinite(cycle) ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
+    moment.pushes = lies;
+    moment.heightAt = (px, pz) => sampleCubicHeight(surface, grid, px, pz);
+    moment.depth = moment.heightAt(x, z) - sea.bedAt(x, z);
+    moment.flowX = sampleSurfaceHeight(flow, grid, x, z);
+    moment.flowZ = sampleSurfaceFoam(flow, grid, x, z);
+  }
+
+  private write({ boardPosition: { x, y, z } }: Readonly<RiderVisualState>): void {
+    const { water, own, slices } = this, { dirX, dirZ } = water;
+    water.write(paddleCells);
+    uploadPaddleCells();
+    paddleUniforms.paddleOrigin.value.set(water.originX, water.originZ);
+    paddleUniforms.paddleMiddle.value.set(water.windowX, water.windowZ);
+    paddleUniforms.paddleBoard.value.set(x, z, dirX, dirZ);
+    Object.assign(own, { x, z, level: y, dirX, dirZ, time: this.time });
+    // Two slices as wide as makes the patch's lines run evenly (`groovePatchBend`).
+    for (let i = 0; i < 2; i += 1) {
+      const away = i ? -PADDLE_LOOK.behind : PADDLE_LOOK.ahead;
+      slices.set([x + away * dirX, z + away * dirZ, dirX, dirZ], i * GROOVE_STRIDE);
+      slices[i * GROOVE_STRIDE + 6] = 0.8 * PADDLE_LOOK.aside;
+    }
+  }
+
+  /** What the fine patch is laid round: the groove, as wide as this water needs while it is seen, or without one this water alone. */
+  line(groove: BoardGrooveView): GrooveLine {
+    if (this.share <= 0) return groove;
+    if (!cuts(groove)) return this.own;
+    const { reach } = groove, { x, z, level, dirX, dirZ, time, slices, count, wall } = groove;
+    return { x, z, level, dirX, dirZ, time, slices, count, wall, reach: {
+      ahead: Math.max(reach.ahead, PADDLE_LOOK.ahead), behind: Math.max(reach.behind, PADDLE_LOOK.behind), left: Math.max(reach.left, PADDLE_LOOK.aside), right: Math.max(reach.right, PADDLE_LOOK.aside),
+    } };
+  }
+
+  /** The patch is about to be drawn: with every second line at least, or its waves are facets. */
+  finer(geometry: BufferGeometry): void {
+    if (this.share <= 0) return;
+    const range = (geometry.userData.ranges as GrooveRange[]).find(({ step }) => step === 2)!;
+    if (geometry.drawRange.count < range.count) geometry.setDrawRange(range.start, range.count);
+  }
+}

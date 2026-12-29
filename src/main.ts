@@ -1662,7 +1662,7 @@ export class SurfGame implements GameHost {
   private layWater(view: PerspectiveCamera): void {
     const host = this.physicalMode.host;
     this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view, !!host?.config.poolSea);
-    this.water.setBoardGroove(this.physicalMode.groove);
+    this.water.setBoardGroove(this.physicalMode.groove, this.physicalMode.paddle);
     this.water.update();
     if (host && host.config.spot === 'canyon') {
       const detail = this.graphics?.beachDetail;

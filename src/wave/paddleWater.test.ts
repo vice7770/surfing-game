@@ -253,10 +253,9 @@ describe('the water round a surfer who lies on the board', () => {
 });
 
 describe('?paddleWater', () => {
-  it('is on only in the Canyon and only when it is said', () => {
-    expect(paddleWaterOn('canyon', '?paddleWater=on')).toBe(true);
-    expect(paddleWaterOn('canyon', '?paddleWater=off')).toBe(false);
-    expect(paddleWaterOn('canyon', '')).toBe(false);
-    expect(paddleWaterOn('pool', '?paddleWater=on')).toBe(false);
+  it('is on only when it is said', () => {
+    expect(paddleWaterOn('?paddleWater=on')).toBe(true);
+    expect(paddleWaterOn('?paddleWater=off')).toBe(false);
+    expect(paddleWaterOn('')).toBe(false);
   });
 });

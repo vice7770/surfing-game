@@ -1,0 +1,137 @@
+import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector2, Vector4, type MeshPhysicalMaterial } from 'three';
+import { PADDLE } from '../../wave/paddleWater';
+import { FOAM_TILE } from '../foamPattern';
+import { boardGroove, type GrooveShader } from './boardGrooveGlsl';
+
+/**
+ * `?paddleWater=on` in the Canyon's Rich water: the small waves round a lying surfer (`src/wave/paddleWater.ts`), added to the
+ * fine patch's own points (`groovePatch.ts`) and to its light. The other water's programs stay as they are, and so does this
+ * patch's without the switch.
+ */
+export const PADDLE_LOOK = {
+  /** They are waves of level water in an open sea: gone where the sea is this steep (tangent) and where it is white. */
+  steep: { from: 0.5, to: 0.9 },
+  foam: { from: 0.4, to: 0.9 },
+  /** What is drawn of them, m from the board's middle: ahead of it, behind it, to a side; and how they end there. */
+  ahead: 2,
+  behind: 4.5,
+  aside: 3,
+  ends: 0.4,
+  trails: 1.3,
+  /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
+  smooth: { from: 0.12, over: 0.25, wiped: 0.8 },
+  /** And white where there is more of it: `gain` of it less `from` and less the noise of its bubbles (two sizes, m), over `edge`; at most this much. */
+  white: { gain: 1.05, from: 0.22, edge: 0.12, most: 0.75, grain: 0.07, fine: 0.03 },
+} as const;
+
+const { size, cell } = PADDLE;
+/** Four numbers a cell: height, slope along x and z, stirred (`PaddleWater.write`). */
+export const paddleCells = new Float32Array(4 * size * size);
+const texture = new DataTexture(paddleCells, size, size, RGBAFormat, FloatType);
+texture.minFilter = texture.magFilter = NearestFilter;
+texture.needsUpdate = true;
+
+export const paddleUniforms = {
+  paddleCells: { value: texture },
+  /** Where cell (0, 0) lies, and the window's middle from there. */
+  paddleOrigin: { value: new Vector2() },
+  paddleMiddle: { value: new Vector2() },
+  /** The board's middle and its level heading. */
+  paddleBoard: { value: new Vector4(0, 0, 0, 1) },
+  /** How much of it is drawn, 0 to 1. */
+  paddleShare: { value: 0 },
+};
+
+/** The cells, `paddleCells` written anew. */
+export function uploadPaddleCells(): void {
+  texture.needsUpdate = true;
+}
+
+const n = (value: number) => value.toFixed(4);
+
+const pars = /* glsl */ `
+uniform highp sampler2D paddleCells;
+uniform vec2 paddleOrigin;
+uniform vec2 paddleMiddle;
+uniform vec4 paddleBoard;
+uniform float paddleShare;
+varying vec3 vPaddle;
+/** Height, slope and how stirred it is, at a place counted from cell (0, 0). */
+vec4 paddleAt( vec2 at ) {
+  vec2 g = at / ${n(cell)};
+  vec2 low = floor( g );
+  vec2 t = g - low;
+  ivec2 i = ivec2( low );
+  return mix( mix( texelFetch( paddleCells, i & ${size - 1}, 0 ), texelFetch( paddleCells, ( i + ivec2( 1, 0 ) ) & ${size - 1}, 0 ), t.x ),
+    mix( texelFetch( paddleCells, ( i + ivec2( 0, 1 ) ) & ${size - 1}, 0 ), texelFetch( paddleCells, ( i + 1 ) & ${size - 1}, 0 ), t.x ), t.y );
+}
+`;
+
+/** The points: at the place each is drawn, which on the steep face is not the sea's own. */
+const height = /* glsl */ `
+vPaddle = vec3( 0.0 );
+if ( paddleShare > 0.0 ) {
+  vec2 at = wallAt - paddleOrigin;
+  vec2 from = wallAt - paddleBoard.xy;
+  float along = dot( from, paddleBoard.zw );
+  float aside = abs( dot( from, vec2( paddleBoard.w, - paddleBoard.z ) ) );
+  vec2 inside = abs( at - paddleMiddle );
+  float share = paddleShare * smoothstep( 0.0, ${n(PADDLE_LOOK.ends)}, min( ${n(PADDLE_LOOK.ahead)} - along, ${n(PADDLE_LOOK.aside)} - aside ) )
+    * smoothstep( 0.0, ${n(PADDLE_LOOK.trails)}, along + ${n(PADDLE_LOOK.behind)} )
+    * smoothstep( 0.0, ${n(PADDLE_LOOK.ends)}, ${n((size * cell) / 2 - 0.1)} - max( inside.x, inside.y ) )
+    * ( 1.0 - smoothstep( ${n(PADDLE_LOOK.steep.from)}, ${n(PADDLE_LOOK.steep.to)}, max( length( waterCubicSample.yz ), length( vSteepNormal.xz ) / max( 0.05, vSteepNormal.y ) ) ) )
+    * ( 1.0 - smoothstep( ${n(PADDLE_LOOK.foam.from)}, ${n(PADDLE_LOOK.foam.to)}, waterFoamAt( waterXZ ) ) );
+  if ( share > 0.0 ) {
+    vec4 water = share * paddleAt( at );
+    waterHeight += water.x;
+    vPaddle = water.yzw;
+  }
+}
+`;
+
+/** The pixels, before the water's light: the smooth patches. */
+const smooth = /* glsl */ `
+waterSlope = mix( waterSlope, grooveCut, ${n(PADDLE_LOOK.smooth.wiped)} * clamp( ( vPaddle.z - ${n(PADDLE_LOOK.smooth.from)} ) / ${n(PADDLE_LOOK.smooth.over)}, 0.0, 1.0 ) );
+`;
+
+/** And the white, laid over the foam's own cover. The noise goes along with the water, as the patches do. */
+const white = /* glsl */ `
+if ( vPaddle.z > ${n(PADDLE_LOOK.white.from / PADDLE_LOOK.white.gain)} ) {
+  vec2 on = vWaterWorld.xz - paddleOrigin;
+  float speck = 0.6 * texture( waterFoamTile, on / ${n(PADDLE_LOOK.white.grain * FOAM_TILE)} ).r + 0.4 * texture( waterFoamTile, on.yx / ${n(PADDLE_LOOK.white.fine * FOAM_TILE)} + 0.37 ).r;
+  float bubbles = ${n(PADDLE_LOOK.white.most)} * clamp( ( ${n(PADDLE_LOOK.white.gain)} * vPaddle.z - ${n(PADDLE_LOOK.white.from)} - speck ) / ${n(PADDLE_LOOK.white.edge)}, 0.0, 1.0 );
+  waterCover = max( waterCover, bubbles );
+  laceYoung = max( laceYoung, bubbles );
+}
+`;
+
+/** `added` put in after `line`, or before it, which the program must hold once. */
+function beside(program: string, line: string, added: string, before = false): string {
+  if (program.split(line).length !== 2) throw new Error(`The water round a paddler needs this line of the fine patch's program once: ${line}`);
+  return program.replace(line, () => (before ? `${added}\n${line}` : `${line}\n${added}`));
+}
+
+/** On the fine patch's finished program (`withBoardGroove`). */
+export function withPaddleWater(shader: GrooveShader): void {
+  if (!boardGroove.on) return;
+  Object.assign(shader.uniforms, paddleUniforms);
+  // Before the groove, which then cuts into it; and after the height the colour's depth and the steep face's map go by.
+  shader.vertexShader = beside(beside(shader.vertexShader, 'float grooveBeside = waterHeight;', height), 'void main() {', pars, true);
+  let f = beside(shader.fragmentShader, 'vec2 grooveCut = waterSlope;', 'waterSlope += vPaddle.xy;', true);
+  f = beside(f, 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;', smooth, true);
+  // Without the foam's lace (`?foamLook=…`) the patches stay smooth and have no white.
+  const cover = 'float laceFresh = foamLaceFresh, laceYoung = laceFresh;';
+  if (f.includes(cover)) f = beside(f, cover, white);
+  shader.fragmentShader = beside(f, 'void main() {', 'varying vec3 vPaddle;\nuniform vec2 paddleOrigin;', true);
+}
+
+/** The fine patch's material (`grooveMaterial`), with the water round a paddler in it. */
+export function paddleMaterial(fine: MeshPhysicalMaterial): MeshPhysicalMaterial {
+  const { onBeforeCompile, customProgramCacheKey } = fine;
+  fine.onBeforeCompile = (shader, renderer) => {
+    onBeforeCompile.call(fine, shader, renderer);
+    withPaddleWater(shader);
+  };
+  fine.customProgramCacheKey = () => `${customProgramCacheKey.call(fine)}-paddle`;
+  return fine;
+}

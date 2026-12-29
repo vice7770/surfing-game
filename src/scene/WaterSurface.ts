@@ -92,6 +92,8 @@ import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
+import { paddleMaterial } from './water/paddleWaterGlsl';
+import type { PaddleWaterView } from './water/paddleWaterView';
 import { WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
@@ -806,25 +808,29 @@ export class WaterSurface {
   /** `?boardGroove=on`: the fine water round the board, made when a sea first asks for it. */
   private groovePatch?: GroovePatch;
 
-  /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. */
-  setBoardGroove(view: BoardGrooveView): void {
+  /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. `paddle`: the water round a lying surfer, on the same patch. */
+  setBoardGroove(view: BoardGrooveView, paddle?: PaddleWaterView): void {
+    if (paddle) paddle.drawn = boardGroove.on && this.effectiveLook === 'rich' && !this.pocketEnabled;
     if (!boardGroove.on || this.effectiveLook !== 'rich' || this.pocketEnabled) {
       this.groovePatch?.clear(false);
       return;
     }
     if (!this.groovePatch) {
-      const fine = this.groovePatch = new GroovePatch(this.patch, grooveMaterial(this.mesh.material));
+      const own = grooveMaterial(this.mesh.material);
+      const fine = this.groovePatch = new GroovePatch(this.patch, paddle ? paddleMaterial(own) : own);
       fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
         this.placePatch(camera, renderer);
         fine.drawn(camera);
+        paddle?.finer(fine.mesh.geometry);
       };
       this.mesh.add(this.groovePatch.mesh);
     }
-    if (view.count < 2) {
+    const line = paddle?.line(view) ?? view;
+    if (line.count < 2) {
       this.groovePatch.clear(true);
       return;
     }
-    this.groovePatch.lay(view);
+    this.groovePatch.lay(line);
     uploadGroove(view);
   }
 

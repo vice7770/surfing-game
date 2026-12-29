@@ -36,6 +36,8 @@ export const PADDLE = {
   step: 1 / 25,
   longest: 0.1,
   jump: 0.5,
+  /** So does one that nobody has seen for this long, s (a tab that slept). */
+  gap: 0.5,
   /** The least depth of water, m, and how long a new one takes to count, s. The fastest current it drifts with, m/s. */
   shallow: 0.25,
   eases: 0.5,
@@ -131,7 +133,8 @@ export class PaddleWater {
 
   /** One picture, `seconds` of the sea's time after the last. */
   picture(seconds: number, moment: PaddleMoment): void {
-    if (!this.fresh && !(seconds > 0)) return;
+    if (!this.fresh && seconds === 0) return;
+    if (!(seconds >= 0 && seconds <= this.law.gap)) this.clear();
     const { law, drawn, at, from, last, middle } = this;
     const dt = Math.min(law.longest, seconds), depth = Math.max(law.shallow, moment.depth);
     if (!this.fresh) {
@@ -347,7 +350,7 @@ function eased(x: number): number {
   return 1 / Math.sqrt(Math.sqrt(1 + square * square));
 }
 
-/** `?paddleWater=on`, in the Canyon. */
-export function paddleWaterOn(spot: string, search?: string): boolean {
-  return spot === 'canyon' && devParam('paddleWater', search)?.trim().toLowerCase() === 'on';
+/** `?paddleWater=on`. It is drawn on the fine patch the board's groove has, so where that is (`?boardGroove=on`, the Canyon) and nowhere else. */
+export function paddleWaterOn(search?: string): boolean {
+  return devParam('paddleWater', search)?.trim().toLowerCase() === 'on';
 }
