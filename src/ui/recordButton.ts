@@ -2,7 +2,7 @@ import { clock, type RideVideo } from '../capture/RideVideo';
 import { el } from './dom';
 import { t } from './strings';
 
-/** The button that records the ride: a ring at rest, a red dot and the time while the film runs. It never takes the mark, as the player beside it. */
+/** The button that records the ride: a ring at rest, a red stop sign and the time while the film runs. It never takes the mark, as the player beside it. */
 export function recordButton(video: Pick<RideVideo, 'running' | 'seconds'>, allowed: () => boolean, press: () => void) {
   const time = el('span');
   const root = el('button', {

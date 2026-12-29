@@ -5,14 +5,14 @@ import type { Credit, Film } from './rideFilm';
 const SONG: Credit = { title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' }, OTHER: Credit = { ...SONG, title: 'Bossa Antigua', maker: 'Kevin MacLeod' };
 
 /** A ride with the recording: the time goes on by hand, and what the film was told stands in `did`. */
-function ride({ size = 9, begins = true } = {}) {
+function ride({ size = 9, begins = true, end = (): Promise<void> => Promise.resolve(), picture = () => {} } = {}) {
   let ms = 1000, broke = () => {};
   const did: string[] = [], credits: (string | undefined)[] = [], saved: string[] = [], told: string[] = [];
   const now: { song?: Credit } = {};
   const film: Film = {
-    picture: (credit) => { credits.push(credit?.title); },
+    picture: (credit) => { credits.push(credit?.title); picture(); },
     wait: (on) => { did.push(on ? 'waits' : 'goes on'); },
-    end: () => { did.push('ends'); return Promise.resolve({ size, type: 'video/mp4' } as Blob); },
+    end: () => { did.push('ends'); return end().then(() => ({ size, type: 'video/mp4' }) as Blob); },
   };
   const video = new RideVideo({
     begin: (gaveUp) => { if (!begins) throw new Error('no recorder'); broke = gaveUp; did.push('begins'); return film; },
@@ -41,7 +41,7 @@ describe('the recording of a ride', () => {
     expect(video.running).toBe(false);
     await settled();
     expect(did).toEqual(['begins', 'ends']);
-    expect(saved).toEqual([expect.stringMatching(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.mp4$/)]);
+    expect(saved).toEqual([expect.stringMatching(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.mp4$/)]);
     expect(told).toEqual(['saved']);
   });
 
@@ -152,8 +152,8 @@ describe('the recording of a ride', () => {
     expect([video.running, told, listeners.size]).toEqual([false, ['failed'], 0]);
   });
 
-  it('saves what there is when the browser gives up in the middle, and says so when that is nothing', async () => {
-    for (const [size, words] of [[9, 'saved'], [0, 'failed']] as const) {
+  it('saves what there is when the browser gives up in the middle, says that it ended early, and says so when there is nothing', async () => {
+    for (const [size, words] of [[9, 'short'], [0, 'failed']] as const) {
       const { video, saved, told, surf, broke } = ride({ size });
       video.toggle();
       surf(2);
@@ -162,11 +162,55 @@ describe('the recording of a ride', () => {
       expect([video.running, saved.length, told]).toEqual([false, size ? 1 : 0, [words]]);
     }
   });
+
+  it('says that it ended early, too, when its last pictures fail after the player’s own press', async () => {
+    let come = () => {};
+    const { video, told, broke } = ride({ end: () => new Promise((done) => { come = done; }) });
+    video.toggle();
+    video.toggle();
+    broke();
+    come();
+    await settled();
+    expect(told).toEqual(['short']);
+  });
+
+  it('never lets a failure into the game’s own picture: the film ends with what there is, and the ride goes on', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let fails = false;
+    const { video, saved, told, surf } = ride({ picture: () => { if (fails) throw new Error('no memory on the card'); } });
+    video.toggle();
+    surf(2);
+    fails = true;
+    expect(() => surf(1)).not.toThrow();
+    expect(video.running).toBe(false);
+    await settled();
+    expect([saved.length, told, listeners.size]).toEqual([1, ['short'], 0]);
+  });
+
+  it('is over even when its end fails: the page asks no more, and says that there is no video', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { video, saved, told } = ride({ end: () => Promise.reject(new Error('the end')) });
+    video.toggle();
+    video.toggle();
+    await settled();
+    expect([saved.length, told, listeners.size]).toEqual([0, ['failed'], 0]);
+  });
+
+  it('asks before the page is closed until the last of two films is in the downloads', async () => {
+    const come: (() => void)[] = [], { video, saved } = ride({ end: () => new Promise((done) => { come.push(done); }) });
+    for (let press = 0; press < 4; press += 1) video.toggle();
+    come[0]();
+    await settled();
+    expect([saved.length, video.running, listeners.has('beforeunload')]).toEqual([1, false, true]);
+    come[1]();
+    await settled();
+    expect([saved.length, listeners.has('beforeunload')]).toEqual([2, false]);
+  });
 });
 
 it('names the file by the place and the player’s own clock', () => {
-  expect(filmName('Canyon', new Date(2026, 11, 29, 15, 48), 'video/mp4')).toBe('Breakline Canyon 2026-12-29 15.48.mp4');
-  expect(filmName('Wave Pool', new Date(2026, 0, 2, 3, 4), 'video/webm')).toBe('Breakline Wave Pool 2026-01-02 03.04.webm');
+  expect(filmName('Canyon', new Date(2026, 11, 29, 15, 48, 7), 'video/mp4')).toBe('Breakline Canyon 2026-12-29 15.48.07.mp4');
+  expect(filmName('Wave Pool', new Date(2026, 0, 2, 3, 4, 50), 'video/webm')).toBe('Breakline Wave Pool 2026-01-02 03.04.50.webm');
 });
 
 it('tells the time as a player reads it', () => {

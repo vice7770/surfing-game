@@ -189,7 +189,7 @@ const AUDIO = new Set(['master', 'music', 'musicWhileSurfing', 'sea', 'board', '
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);
 
 /** The store update a row's new value makes, or undefined when refused (a reserved key) or not a setting (Re-detect). */
-export function applyRow(settings: GameSettings, id: string, value: string | number | boolean, context: Pick<SettingsContext, 'backFoot' | 'padKind'> = {}): { tab: SettingsTab; patch: object } | undefined {
+export function applyRow(settings: GameSettings, id: string, value: string | number | boolean, context: Pick<SettingsContext, 'backFoot' | 'padKind' | 'record'> = {}): { tab: SettingsTab; patch: object } | undefined {
   if (GAMEPLAY.has(id)) return { tab: 'gameplay', patch: { [id]: value } };
   if (ACCESSIBILITY.has(id)) return { tab: 'accessibility', patch: { [id]: value } };
   if (AUDIO.has(id)) return { tab: 'audio', patch: { [id]: value } };
@@ -206,7 +206,9 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   const binding = /^bind:(keyboard|gamepad):(\w+):([01])$/.exec(id);
   if (binding) {
     const [, device, action, slot] = binding;
-    const current = settings.controls.bindings;
+    const { bindings } = settings.controls, table = bindings[device as 'keyboard' | 'gamepad'], held: readonly (string | number)[] = table.record;
+    // With the recording off its move isn't in the list: it gives up its key to any other, and gets none for it.
+    const current = context.record ? bindings : { ...bindings, [device]: { ...table, record: held.filter((input) => input !== value) } };
     const next = rebind(current, device as 'keyboard' | 'gamepad', action as Action, Number(slot) as 0 | 1, value as string | number, context.backFoot, context.padKind);
     return next === current ? undefined : { tab: 'controls', patch: { bindings: next } };
   }

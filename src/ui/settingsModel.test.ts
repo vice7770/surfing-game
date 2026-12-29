@@ -164,6 +164,15 @@ describe('settingsModel', () => {
     expect([listed(), listed(false), listed(true)]).toEqual([false, false, true]);
   });
 
+  it('swaps no key with the recording while that isn’t listed: it only gives its own up', () => {
+    const snap = (record?: boolean) => (applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'KeyV', { record })?.patch as { bindings: { keyboard: object } }).bindings.keyboard;
+    for (const record of [undefined, false]) expect(snap(record)).toMatchObject({ snap: ['KeyV'], record: [] });
+    expect(snap(true)).toMatchObject({ snap: ['KeyV'], record: ['KeyQ'] });
+    // Another key leaves it its own, and what can't be bound still can't.
+    expect(applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'KeyJ', { record: false })?.patch).toMatchObject({ bindings: { keyboard: { snap: ['KeyJ'], record: ['KeyV'] } } });
+    expect(applyRow(defaultSettings(), 'bind:keyboard:snap:0', 'Escape', { record: false })).toBeUndefined();
+  });
+
   // N1: names over the other surfers online, on by default.
   it('offers name tags, on by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'nameTags');

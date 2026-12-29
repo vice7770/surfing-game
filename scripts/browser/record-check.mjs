@@ -1,6 +1,6 @@
 // The recording of a ride, on a built game in a hidden browser: the switch, the button, the key, and above all the files. They land in a folder of the check's own, and are played.
-//   node scripts/browser/record-check.mjs <dist> [--only=<off|film|again|card|plain|none|beach>, several with | between] [--films=<folder that keeps the files>] [--port=9645]
-// The whole check takes about four minutes on the M1.
+//   node scripts/browser/record-check.mjs <dist> [--only=<off|film|again|card|early|late|plain|none|beach>, several with | between] [--films=<folder that keeps the files>] [--port=9645]
+// The whole check takes about five minutes on the M1.
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -69,7 +69,7 @@ window.keep = (times) => { const { video } = breaklineVideo, own = video.picture
 
 const { origin, close } = await serveDist(args.find((a) => !a.startsWith('--')), {});
 page = await launch({ url: `${origin}build.json`, width: 1440, height: 810, port: Number(flag('port') ?? 9645), args: ['--mute-audio', '--headless=new', '--hide-scrollbars'] });
-const limit = setTimeout(() => { console.log('FAILED (time limit)'); page.close(); setTimeout(() => process.exit(1), 1000); }, 420000);
+const limit = setTimeout(() => { console.log('FAILED (time limit)'); page.close(); setTimeout(() => process.exit(1), 1000); }, 540000);
 await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
 const errors = [], scripts = []; page.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => errors.push(e.exception?.description ?? e.text));
 const files = () => readdirSync(folder).filter((name) => !/crdownload|^\./.test(name));
@@ -106,6 +106,7 @@ const parts = {
       await page.press('KeyV'); await sleep(600);
       const now = await page.eval(`({ ...made, button: !!document.querySelector('${KEY}')?.offsetWidth, films: films.length })`);
       expect(!Object.values(now).some(Boolean), JSON.stringify(now));
+      expect(await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV', cancelable: true })) && !dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ', cancelable: true }))`), 'V is kept from the browser');
     });
     await check('the switch in the settings brings the button and the key', async () => {
       await page.press('Escape'); await screen('pause'); await page.click('.bl-pause [data-focus-key="settings"]'); await screen('settings'); await page.click('[data-focus-key="tab:gameplay"]'); await page.click('[data-focus-key="recordRides"]');
@@ -133,7 +134,7 @@ const parts = {
     await check('V ends it: a file named by place and time, and a line that says so', async () => {
       // The song's name has gone; from here on the game is muted, and the film has its sound all the same.
       await ridden(6.2); await page.press('KeyM'); expect(await page.eval('breaklineSound.muted'), 'not muted'); await ridden(9); length = await page.eval('breaklineVideo.video.seconds'); await page.press('KeyV'); name = await saved(1);
-      expect(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.(mp4|webm)$/.test(name), name); expect(!await running(), 'the button still shows it');
+      expect(/^Breakline Canyon \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.(mp4|webm)$/.test(name), name); expect(!await running(), 'the button still shows it');
       expect(await page.eval(`document.querySelector('.video-note')?.offsetWidth > 0`), 'no line'); await page.waitFor(`!document.querySelector('.video-note')`, 8000);
       expect(await page.eval(`dispatchEvent(new Event('beforeunload', { cancelable: true })) && made.buffers === 0`), 'something is left'); return name;
     });
@@ -171,6 +172,30 @@ const parts = {
     await check('at sunset, and with the graphics card lost: what there is is saved, in the right colours', async () => {
       await page.eval('keep([1.5]); 0'); await page.press('KeyV'); await ridden(3); await page.eval(`document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); 0`); await saved(1);
       const film = await page.eval('look(films[0], moments)'); expect(film.seconds > 1.5, about(film)); return `${about(film)}, ${colours(film.seen[0])}`;
+    });
+  },
+  async early() {
+    await open(true); await ride();
+    // Only what is asked for after a read of the film's own: the game counts its pictures by such signs too.
+    const mute = `const gl = WebGL2RenderingContext.prototype, { readPixels, fenceSync, getSyncParameter } = gl, silent = new Set(); let read = false;
+      gl.readPixels = function (...given) { read = given.at(-1) === 0; return readPixels.apply(this, given); }; gl.fenceSync = function (...given) { const sync = fenceSync.apply(this, given); if (read) silent.add(sync); read = false; return sync; };
+      gl.getSyncParameter = function (sync, what) { return silent.has(sync) ? this.UNSIGNALED : getSyncParameter.call(this, sync, what); }; window.heal = () => Object.assign(gl, { readPixels, fenceSync, getSyncParameter })`;
+    for (const [n, name, fault] of [[1, 'the graphics card gives no more signs', mute], [2, 'the browser makes no more pictures of it', `const own = window.VideoFrame; window.VideoFrame = class { constructor() { throw new TypeError('not this kind'); } }; window.heal = () => { window.VideoFrame = own; }`]]) await check(`it ends early when ${name}: what there is is saved, the line says so, and the ride goes on`, async () => {
+      await page.press('KeyV'); await ridden(2.5); const from = await page.eval(`{ ${fault}; } breaklineVideo.video.seconds`);
+      await page.waitFor(`!breaklineVideo.video.running`, 10000); await saved(n); const film = await page.eval(`look(films[${n - 1}], [])`); expect(film.seconds > from - .5 && film.seconds < from + 3, `${about(film)}, broken at ${from}`);
+      await page.waitFor(`/ended early/.test(document.querySelector('.video-note')?.textContent)`, 3000); const drawn = await page.eval('breaklineVideo.pictures()'); await sleep(1000); const more = await page.eval('breaklineVideo.pictures()') - drawn; expect(more > 10, `${more} pictures in the next second`);
+      expect(await page.eval(`dispatchEvent(new Event('beforeunload', { cancelable: true })) && made.buffers === 0`), 'something is left'); await page.eval('heal(); 0'); return `${about(film)}, broken at ${from.toFixed(1)} s, ${more} pictures of the ride in a second after it`;
+    });
+  },
+  async late() {
+    // The recorder's own file is held back on its way, which the browser may have kept from the parts before.
+    const held = []; page.on('Fetch.requestPaused', ({ requestId }) => held.push(requestId)); await page.send('Network.enable'); await page.send('Network.setCacheDisabled', { cacheDisabled: true }); await page.send('Fetch.enable', { patterns: [{ urlPattern: '*rideFilm*' }] });
+    await open(true); await ride();
+    await check('switched off while the recorder is still on its way, it does not begin; switched on again it does', async () => {
+      const turned = async (on) => { await page.press('Escape'); await screen('pause'); await page.click('.bl-pause [data-focus-key="settings"]'); await screen('settings'); await page.click('[data-focus-key="tab:gameplay"]'); await page.click('[data-focus-key="recordRides"]'); expect(await page.eval(`document.querySelector('[data-focus-key="recordRides"]').ariaChecked === '${on}'`), `the switch is not ${on}`); await page.press('Escape'); await screen('pause'); await page.press('Escape'); await screen('ride'); await sleep(300); };
+      expect(held.length > 0, 'the recorder was there already'); await page.press('KeyV'); await sleep(300); expect(!await running(), 'it runs without a recorder'); await turned(false);
+      for (const requestId of held.splice(0)) await page.send('Fetch.continueRequest', { requestId }); await page.send('Fetch.disable'); await page.send('Network.setCacheDisabled', { cacheDisabled: false }); await sleep(1500);
+      expect(await page.eval('!breaklineVideo.video.running && !made.recorders'), 'it records though it is switched off'); await turned(true); await page.press('KeyV'); await ridden(1); await page.press('KeyV'); await saved(1);
     });
   },
   async plain() {

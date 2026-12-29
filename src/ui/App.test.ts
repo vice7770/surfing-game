@@ -1306,6 +1306,27 @@ describe('the menu and loading card', () => {
     expect(app['videoNote']!.textContent).toBe(t('video.failed'));
   });
 
+  it.each(['the switch goes off', 'the ride is left for another', 'a second press comes'] as const)('forgets a press that still waits for the recorder when %s', async (why) => {
+    const { app, did, settle } = recording();
+    let come = () => {};
+    const comes = new Promise<void>((done) => { come = () => { Object.assign(app, { recorder: {} }); done(); }; });
+    Object.assign(app, { recorder: undefined, fetchRecorder: () => comes });
+    app.settings.update('gameplay', { recordRides: true });
+    app.toggleVideo();
+    if (why === 'the switch goes off') app.settings.update('gameplay', { recordRides: false });
+    else if (why === 'a second press comes') app.toggleVideo();
+    else {
+      app['quitToMenu']();
+      await settle();
+      expect(app['stack'].base).toBe('menu');
+      app['stack'].reset('ride');
+      app['show']();
+    }
+    come();
+    await settle();
+    expect([app['video']!.running, did]).toEqual([false, []]);
+  });
+
   it('takes the line about the last video away when the next one begins', async () => {
     const { app, settle } = recording();
     app.settings.update('gameplay', { recordRides: true });

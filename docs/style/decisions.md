@@ -39,7 +39,7 @@ And half an hour later:
 | It goes to `main` as soon as its checks pass | decided |
 | The setting is off at first; the key is V; the button stands beside Pause and the player; the video shows the game without its words and buttons; it waits while the ride is paused and is saved when the ride is left | proposed; built |
 | The songs are lent to us on the condition that they are named, so the video names each one itself for five seconds | needed |
-| A red dot while it records is the only red in the game | proposed by the style keeper; the owner's word on how it looks is open |
+| A red square and the time while it records, the only red in the game. It was a red dot at first; Codex's reason against it: the only square on the screen belonged to the music, so somebody who wants to end the video could stop the song | proposed by the style keeper and Codex; the owner's word on how it looks is open |
 
 ## 29 December 2026, about 15:06 UTC: no keys in the words while paddling
 
