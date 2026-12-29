@@ -277,10 +277,8 @@
 #app[data-look='magazine']:not([data-room]) .hud-coach { max-width: min(88vw, 29em); padding: .45em .6em; font-size: .875em; line-height: 1.22; }
 @media (max-width: 620px) { #app[data-look='magazine']:not([data-room]) .hud-coach { padding: .35em .6em; line-height: 1.1; } }
 #app[data-look='magazine']:not([data-room]) .beach-hint { padding: .3em 1em; font-size: .9em; line-height: 1.2; }
-/* What comes and goes over a ride stands on paper: the notes above, the callout and the row of keys. The speed and the meters are instruments, and stay as they are. */
-#app[data-look='magazine']:not([data-room]) :is(.hud-callout, .hud-hints) { background: var(--bl-paper); color: var(--bl-ink); text-shadow: none; }
-#app[data-look='magazine']:not([data-room]) .hud-hints { gap: .9em; padding: .06em .6em; font: 400 max(14px, .9em)/1.15 var(--bl-serif); letter-spacing: 0; text-transform: none; }
-#app[data-look='magazine']:not([data-room]) .hud-hints .keycap { display: inline; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 700 1.1em/0 var(--bl-big); letter-spacing: .01em; }
+/* What comes and goes over a ride stands on paper: the notes above and the callout. The speed and the meters are instruments, and stay as they are. */
+#app[data-look='magazine']:not([data-room]) .hud-callout { background: var(--bl-paper); color: var(--bl-ink); text-shadow: none; }
 /* As wide as in the old letters: what stands beside the speed stays where it is. */
 #app[data-look='magazine']:not([data-room]) .hud-speed { min-width: 5.05em; }
 #app[data-look='magazine']:not([data-room]) .hud-speed strong { min-width: 1.07em; text-align: right; font-family: var(--bl-big); font-weight: 700; letter-spacing: 0; }

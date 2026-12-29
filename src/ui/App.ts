@@ -53,7 +53,8 @@ import type { CallId } from '../net/protocol';
 import { createRideEndCard, endCardModel, showsEndCard } from './RideEndCard';
 import { bestTwo, scoreRide } from '../game/waveScore';
 import { HintBook, HintCoach, offersHint, type HintId } from '../game/hints';
-import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './RideHud';
+import type { PromptKeys } from './ridePrompt';
+import { RideHud, showsBalanceMeter, showsBreathMeter } from './RideHud';
 import { ScreenStack, type ScreenId } from './ScreenStack';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
@@ -580,25 +581,21 @@ export class App {
     }
     if (this.stack.current === 'lesson' && this.lessonFlow) this.lessonFrame(dt);
     if (this.stack.current === 'ride') {
-      const { gameplay, seen } = this.settings.value;
+      const { gameplay } = this.settings.value;
       const ride = this.game.rideStatus;
       // The touch buttons show for the rider's phase: paddle lying down, Crouch, Compress and Snap standing.
       this.root.dataset.phase = ride?.phase ?? '';
-      // Broken water coming at the rider: a breaking crest seaward of it (the wipeout spec's duck-dive hint).
-      const coming = ride?.wave.valid && ride.wave.crestBreaking > 0.3 && ride.wave.aheadOfCrest > 0 ? ride.wave.aheadOfCrest : Infinity;
       const hint = this.coach.update(intervalMs / 1000, {
         standing: ride?.phase === 'standing',
         crestBreaking: ride?.wave.valid ? ride.wave.crestBreaking : 0,
         input: this.controls.lastRequest,
         phase: ride?.phase,
-        whitewaterAhead: coming,
         leashIntact: ride ? !ride.leash.snapped : false,
         boardInReach: ride?.boardInReach ?? false,
       }, (id) => this.hintText(id) !== '' && offersHint(id, this.practiceSwell));
       const newRider = this.game.newRider === true;
       const standingNow = ride?.phase === 'standing' || ride?.phase === 'recover';
-      const keys = this.hintKeys();
-      this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
+      this.rideHud.update(ride, gameplay.units, this.promptKeys(),
         showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', undefined,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell), newRider);
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
@@ -1068,7 +1065,6 @@ export class App {
     if (score !== undefined) this.sessionScores.push(score);
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot, conditions, seed: this.seed, at: Date.now(), ...(score !== undefined ? { score } : {}) });
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     if (records.length > 0) this.sound.playUi('chime');
     this.hideEndCard();
     if (!showsEndCard(result)) return;
@@ -1078,7 +1074,7 @@ export class App {
       newWave: () => this.nextWave(),
       changeSpot: () => this.changeSpot(),
       menu: () => this.quitToMenu(),
-    }, this.hintKeys().retry);
+    }, this.promptKeys().retry);
     if (this.stack.current === 'ride') this.ui.append(this.endCard);
   }
 
@@ -1093,7 +1089,6 @@ export class App {
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot: room.spot, conditions: room.conditions, seed: room.seed, at: Date.now(), online: true });
     if (records.length > 0) this.sound.playUi('chime');
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     online.rideFinished(result.distance, result.seconds);
   }
 
@@ -1343,7 +1338,7 @@ export class App {
       if (id === 'crouch') return t('hint.crouch', { keys: t('touch.crouch') });
       if (id === 'compress') return t('hint.compress', { keys: t('touch.compress') });
       if (id === 'snap') return t('hint.snap', { keys: t('touch.snap') });
-      // Touch has no duck-dive (the milestone spec's touch subset); its pop-up button reels the leash.
+      // Touch: the pop-up button reels the leash.
       if (id === 'reel') return t('hint.reel', { keys: t('touch.popUp') });
       return '';
     }
@@ -1453,11 +1448,11 @@ export class App {
       }
     }
     const ride = this.game.rideStatus;
-    const keys = this.hintKeys();
+    const keys = this.promptKeys();
     const hud = lessonHud(flow, this.actionLabel, keys.retry);
     // The ride's own "Pop up now" wins while it shows: it is the moment the pop-up and catch lessons teach.
     const prompt = ride?.cue && flow.state === 'attempt' ? undefined : hud.prompt;
-    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, false, true, hud.coach, prompt);
+    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, true, hud.coach, prompt);
     this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', this.settings.value.gameplay.stanceReadout);
   }
 
@@ -1563,22 +1558,14 @@ export class App {
     this.game.school.leave();
   }
 
-  /** The keys (or pad buttons) the prompts and hints name, from the player's bindings and last-used device. */
-  private hintKeys(): HintKeys {
+  /** The keys (or pad buttons) the prompts name, from the player's bindings and last-used device. */
+  private promptKeys(): PromptKeys {
     // On touch the prompts name the on-screen buttons; paddling out again is the end card's Replay.
-    if (this.touchActive()) {
-      return { paddle: t('touch.paddle'), popUp: t('touch.popUp'), retry: t('touch.retry'), steer: '', pause: '' };
-    }
+    if (this.touchActive()) return { popUp: t('touch.popUp'), retry: t('touch.retry') };
     const { bindings } = this.settings.value.controls;
     const pad = this.controls.lastDevice === 'gamepad';
     const label = (action: Action) => (pad ? buttonLabel(bindings.gamepad[action][0], this.controls.lastPadKind) : keyLabel(bindings.keyboard[action][0]));
-    return {
-      paddle: label('paddle'),
-      popUp: label('popUp'),
-      retry: label('retry'),
-      steer: pad ? t('hud.stick') : `${label('steerLeft')} ${label('steerRight')}`,
-      pause: label('pause'),
-    };
+    return { popUp: label('popUp'), retry: label('retry') };
   }
 
   /** The touch buttons: labelled from the strings, Pop up wired, shown per the Touch controls setting. */

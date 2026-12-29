@@ -178,7 +178,7 @@ describe('lesson goals', () => {
     expect(LESSONS.filter((lesson) => lesson.start === 'pocket')).toHaveLength(7);
     expect(lessonById('popUp').start).toBe('caught');
     expect(lessonById('catch').start).toBe('waiting');
-    expect(LESSONS.filter((lesson) => lesson.hint).map((lesson) => lesson.hint)).toEqual(['lean', 'trim', 'crouch', 'hand', 'duckDive']);
+    expect(LESSONS.filter((lesson) => lesson.hint).map((lesson) => lesson.hint)).toEqual(['lean', 'trim', 'crouch', 'hand']);
     expect(lessonById('duckDive')).toMatchObject({ start: 'inside', actions: ['paddle', 'duckDive'] });
   });
 

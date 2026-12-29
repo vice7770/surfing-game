@@ -111,10 +111,9 @@ const words = () => {
   say('.hud-prompt', 'Wiped out — hold Enter to pull the leash and climb back on, or R to paddle out'); say('.hud-coach', 'Hold Shift and lean to compress into a sharp turn: weight forward at the bottom, back for a cutback');
   say('.hud-speed strong', '38'); say('.hud-speed small', 'km/h'); say('.hud-callout', 'EDGE OF THE BREAK, HEAD BACK IN').style.cssText = 'animation: none; opacity: 1'; say('.hud-balance-limit', 'Knees off the side — 31 km/h'); say('.hud-stance-level', 'Compress');
   for (const part of hud.querySelectorAll('[hidden]')) part.hidden = false;
-  if (!hud.querySelector('.hud-hints .keycap')) hud.querySelector('.hud-hints').innerHTML = [['Space', 'Paddle'], ['Enter', 'Pop up'], ['A D', 'Steer'], ['Esc', 'Pause']].map(([key, does]) => `<span><span class="keycap">${key}</span> ${does}</span>`).join('');
   const beach = document.createElement('section'); beach.className = 'beach-hud'; beach.innerHTML = '<p class="beach-hint">Arrow keys to walk, Shift to run · left stick: tilt further to run · Esc / Start to pause</p><button class="hud-pause">II</button>';
   ui.append(hud, beach);
-  const parts = ['.hud-prompt', '.hud-coach', '.hud-speed', '.hud-speed strong', '.hud-speed small', '.hud-callout', '.hud-stance', '.hud-balance-limit', '.hud-balance', '.hud-breath', '.hud-hints', '.hud-hints .keycap', '.hud-pause'].map((name) => [name, hud.querySelector(name)]);
+  const parts = ['.hud-prompt', '.hud-coach', '.hud-speed', '.hud-speed strong', '.hud-speed small', '.hud-callout', '.hud-stance', '.hud-balance-limit', '.hud-balance', '.hud-breath', '.hud-pause'].map((name) => [name, hud.querySelector(name)]);
   parts.push(['.beach-hint', beach.querySelector('.beach-hint')], ['the beach’s pause', beach.querySelector('.hud-pause')], ['.ride-telemetry', document.querySelector('.ride-telemetry')], ...[...document.querySelectorAll('.touch-button')].map((button) => [`#${button.id}`, button]));
   const boxes = () => parts.map(([, part]) => { const { left, top, right, bottom } = part.getBoundingClientRect(); return { left, top, right, bottom, shown: right > left }; });
   delete app.dataset.look; const old = boxes(); app.dataset.look = look; const now = boxes();
@@ -124,7 +123,7 @@ const words = () => {
     const inside = box.left > was.left - .6 && box.top > was.top - .6 && box.right < was.right + .6 && box.bottom < was.bottom + .6;
     const nearer = (from, to, middle) => (was[to] <= middle ? box[to] > was[to] + 2 : was[from] >= middle && box[from] < was[from] - 2);
     const grew = box.right - box.left > was.right - was.left + .6 || box.bottom - box.top > was.bottom - was.top + .6, far = (from, to) => Math.min(Math.abs(box[from] - was[from]), Math.abs(box[to] - was[to])) > 20;
-    if (grew || (!inside && !parts[n][0].endsWith('keycap') && (nearer('left', 'right', innerWidth / 2) || nearer('top', 'bottom', innerHeight / 2) || far('left', 'right') || far('top', 'bottom')))) faults.push(`${parts[n][0]} is at ${round(box)}, it was at ${round(was)}`); });
+    if (grew || (!inside && (nearer('left', 'right', innerWidth / 2) || nearer('top', 'bottom', innerHeight / 2) || far('left', 'right') || far('top', 'bottom')))) faults.push(`${parts[n][0]} is at ${round(box)}, it was at ${round(was)}`); });
   const least = parts.filter((_, n) => now[n].shown).map(([name, part]) => [parseFloat(getComputedStyle(part).fontSize), name]).filter(([px, name]) => px < 14 && !/balance$|breath|limit/.test(name)).map(([px, name]) => `${name} ${px} px`);
   // The letters of the kit, and no pill.
   parts.forEach(([name, part], n) => {
@@ -133,7 +132,7 @@ const words = () => {
     if (backgroundColor !== 'rgba(0, 0, 0, 0)' && (borderRadius !== '0px' || !/^rgb\(/.test(backgroundColor))) faults.push(`${name} stands on ${backgroundColor}, round by ${borderRadius}`);
   });
   // The lines that come and go: dark letters on white paper, and clear of the surfer, 1.9 m tall on the board.
-  const lines = ['.hud-prompt', '.hud-coach', '.hud-callout', '.hud-hints', '.beach-hint'].map((name) => [name, parts.findIndex(([part]) => part === name)]).filter(([, n]) => now[n].shown);
+  const lines = ['.hud-prompt', '.hud-coach', '.hud-callout', '.beach-hint'].map((name) => [name, parts.findIndex(([part]) => part === name)]).filter(([, n]) => now[n].shown);
   for (const [name, n] of lines) for (const letters of [parts[n][1], ...parts[n][1].querySelectorAll('*')]) {
     const { color, backgroundColor } = getComputedStyle(letters), dark = color.match(/\d+/g).slice(0, 3).every((part) => part < 60), ground = letters === parts[n][1] ? 'rgb(255, 255, 255)' : 'rgba(0, 0, 0, 0)';
     if (!dark || backgroundColor !== ground) { faults.push(`${name} is written in ${color} on ${backgroundColor}`); break; }

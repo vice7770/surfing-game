@@ -3,7 +3,7 @@ import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import { ridePrompt } from './ridePrompt';
 
 type Ride = NonNullable<SurfZoneStatus['ride']>;
-const keys = { paddle: 'Space', popUp: 'Enter', retry: 'R' };
+const keys = { popUp: 'Enter', retry: 'R' };
 const ride = (phase: Ride['phase'], cue = false, extra: Partial<Ride> = {}): Ride => ({
   phase, cue, speed: 2, boardSpeed: 2, resets: 0, balance: 1, duck: 0, boardInReach: false, knock: 0, breath: 1, rescues: 0,
   leash: { snapped: false, tension: 0, distance: 1, reeling: false }, ...extra,
@@ -15,9 +15,9 @@ const ride = (phase: Ride['phase'], cue = false, extra: Partial<Ride> = {}): Rid
 });
 
 describe('ridePrompt', () => {
-  it('tells the paddler to paddle, then to pop up when the wave allows', () => {
-    expect(ridePrompt(ride('prone'), keys)).toBe('Hold Space to paddle into a wave');
-    expect(ridePrompt(ride('prone', true), keys)).toBe('Pop up now — Enter');
+  it('says nothing to the paddler but when to pop up, and names no key', () => {
+    expect(ridePrompt(ride('prone'), keys)).toBe('');
+    expect(ridePrompt(ride('prone', true), keys)).toBe('Pop up now');
   });
 
   it('stays out of the way while getting up and riding', () => {

@@ -141,14 +141,9 @@ export function stanceReadout(input: Pick<RideInput, 'crouch' | 'compress' | 'sn
 /** The balance meter turns to the accent colour below this reserve. */
 const LOW_BALANCE = 0.3;
 
-export interface HintKeys extends PromptKeys {
-  steer: string;
-  pause: string;
-}
-
 /**
  * The clean ride HUD (plan P8): one prompt line, the speed, a balance meter while
- * standing, a pause button (touch has no Esc), and key hints until the first ride.
+ * standing, and a pause button (touch has no Esc).
  * Built once and updated in place every frame.
  */
 export class RideHud {
@@ -169,8 +164,6 @@ export class RideHud {
   /** The tick (`balanceTick`): a top-down board, nose up, the edge nearest to tipping lit. `rider=new` only. */
   private readonly tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   private tickEdge = '';
-  private readonly hints = el('div', { class: 'hud-hints' });
-  private hintKeys = '';
   /** A brief callout of each manoeuvre (P9), and the one shown last. */
   private readonly callout = el('p', { class: 'hud-callout', attrs: { 'aria-live': 'polite' } });
   private calloutKey = '';
@@ -227,8 +220,7 @@ export class RideHud {
         el('div', { class: 'hud-speed' }, this.speedValue, this.speedUnit),
         this.stance),
       this.sprint,
-      el('button', { class: 'hud-pause', attrs: { type: 'button', 'aria-label': t('hud.pause') }, on: { click: onPause } }, icon(ICONS.pause)),
-      this.hints);
+      el('button', { class: 'hud-pause', attrs: { type: 'button', 'aria-label': t('hud.pause') }, on: { click: onPause } }, icon(ICONS.pause)));
   }
 
   /** What else stands in the top column on this screen; left out, it is gone. */
@@ -268,7 +260,7 @@ export class RideHud {
   }
 
   /** `promptOverride`: the Surf School's own line in place of the ride's prompt (spec L2). */
-  update(ride: SurfZoneStatus['ride'] | undefined, units: Units, keys: HintKeys, showHints: boolean, showBalance = true, coachHint = '', promptOverride?: string, showBreath = false, newRider = false): void {
+  update(ride: SurfZoneStatus['ride'] | undefined, units: Units, keys: PromptKeys, showBalance = true, coachHint = '', promptOverride?: string, showBreath = false, newRider = false): void {
     if (this.coach.textContent !== coachHint) this.coach.textContent = coachHint;
     this.coach.hidden = coachHint === '';
     const prompt = promptOverride ?? ridePrompt(ride, keys);
@@ -338,12 +330,5 @@ export class RideHud {
     this.updateSprint(ride?.sprint);
     const dark = breathVignette(breath).toFixed(2);
     if (this.vignette.style.opacity !== dark) this.vignette.style.opacity = dark;
-    this.hints.hidden = !showHints;
-    const signature = `${keys.paddle}|${keys.popUp}|${keys.steer}|${keys.pause}`;
-    if (showHints && signature !== this.hintKeys) {
-      this.hintKeys = signature;
-      const hint = (key: string, label: Parameters<typeof t>[0]) => el('span', {}, el('span', { class: 'keycap', text: key }), ` ${t(label)}`);
-      this.hints.replaceChildren(hint(keys.paddle, 'hud.hint.paddle'), hint(keys.popUp, 'hud.hint.popUp'), hint(keys.steer, 'hud.hint.steer'), hint(keys.pause, 'hud.hint.pause'));
-    }
   }
 }
