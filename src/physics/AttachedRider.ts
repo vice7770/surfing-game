@@ -17,6 +17,7 @@ import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_P
 import { MinimumJerkTrack } from './MinimumJerkTrack';
 import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
+import { LOWER_PER_METRE, type RearFoot } from './rearFoot';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
 import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, WEIGHTLESS, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
@@ -2798,7 +2799,7 @@ export class AttachedRider {
   upright = false;
 
   private readonly shape: BoardShape;
-  private readonly feet: { rear: number; front: number };
+  private feet: { rear: number; front: number };
   private readonly localCenter = new Vector3();
   private readonly base = new Vector3();
   private readonly localInertia = new Array<number>(9).fill(0);
@@ -3228,6 +3229,10 @@ export class AttachedRider {
   readonly frontPumpLegsProbe = { g: 0, gw: 0, kp: 0, nf: 0, ld: 0, ex: 0, de: 0, T: 0, dr: 0, hh: 0, lr: 0 };
   /** Step 3.9b (`stanceFwd`): how far the stance sits forward of today's, m (0 off). */
   readonly stanceForward: number = 0;
+  /** A bench's option only, never set in the game: the rear foot further back (`RearFoot`). */
+  rearFoot?: RearFoot;
+  /** How far it stands behind today's place now, m. */
+  private footBack = 0;
   /** Step 3.9d (`carveRelease`): the arm (undefined off); the board's rail on the water, rad (from `prepareBank`); the state. */
   private readonly carveRelease?: CarveRelease;
   private crRail = 0;
@@ -4204,7 +4209,7 @@ export class AttachedRider {
     }
     this.fromParts.set(this.parts);
     // The new support's centre is where the centre of pressure is expected until the contact says otherwise.
-    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
+    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward, this.footBack);
     this.desiredCop.x = this.smoothedCop.x = (support.xMin + support.xMax) / 2;
     this.desiredCop.z = this.smoothedCop.z = (support.zMin + support.zMax) / 2;
     // Changing between lying rigid and standing upright, restate where the parts
@@ -5064,7 +5069,7 @@ export class AttachedRider {
    * load times that arm, whatever the muscle behind it.
    */
   private soleBound(): number {
-    return Math.max(0, this.legLoad) * ((this.support.xMax - this.support.xMin) / 2);
+    return Math.max(0, this.legLoad) * this.soleReach(this.contact.centreOfPressure.z);
   }
 
   /**
@@ -5206,6 +5211,29 @@ export class AttachedRider {
     return !sample.outsideDomain && -(sample.slopeX * forward.x + sample.slopeZ * forward.z) >= CUE_SLOPE;
   }
 
+  /** The bench's rear foot (`RearFoot`): its place this substep, and the weight's. The ankles' damping counts from the pace at which the middle of the feet goes back, as for a move on purpose (`StandingBody.goPace`). */
+  private rearFootStep(foot: RearFoot, board: BoardBody): void {
+    if (this.phase !== 'standing') return;
+    foot.step(this.substep);
+    if (foot.back !== this.footBack) {
+      this.footBack = foot.back;
+      this.feet = stanceFeet(this.shape, this.stanceForward, this.footBack);
+    }
+    this.standingBody.goPlace = foot.place;
+    this.standingBody.goPace = foot.pace - foot.rate / 2;
+    if (foot.told > 0 && this.waterBalance) {
+      const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
+      const { centerOfMass: at } = board;
+      this.waterBalance.station = Math.min(0, foot.told * ((this.position.x - at.x) * along.x + (this.position.y - at.y) * along.y + (this.position.z - at.z) * along.z - FEET_STATION));
+    }
+  }
+
+  /** How far across the deck the feet can press with the push at `z` along it, m: the support's half-width, and less over a rear foot that stands where the deck is narrow. */
+  private soleReach(z: number): number {
+    const half = (this.support.xMax - this.support.xMin) / 2;
+    return this.rearFoot && this.upright ? Math.min(half, this.rearFoot.reach(this.shape, this.feet, z)) : half;
+  }
+
   /** Before the board's solve: the posture's target, its drive velocity and the forces on the rider. */
   prepare(h: number, board: BoardBody, water: SurfWater): void {
     this.substep = h;
@@ -5218,6 +5246,7 @@ export class AttachedRider {
     this.planingStep(board, water);
     this.holdLine(h, board);
     this.waveSide(board, water);
+    if (this.rearFoot) this.rearFootStep(this.rearFoot, board);
     this.balanceStep(h, board);
     this.swayStep(h);
     if (this.risesByPath && this.freeBody) this.stepRisePath(h, board);
@@ -5734,7 +5763,7 @@ export class AttachedRider {
       sense[8] = this.pitchRateSense;
       const forward = this.localScratch.set(0, 0, 1).applyQuaternion(this.heading);
       const speed = this.boardVelocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
-      const grip = FOOT_FRICTION * Math.max(0, this.legLoad) * TWIST_GRIP_SPAN;
+      const grip = FOOT_FRICTION * Math.max(0, this.legLoad) * (this.rearFoot ? TWIST_GRIP_SPAN + this.footBack / 2 : TWIST_GRIP_SPAN);
       // The ankle's command is let past the feet's reach (the hip takes the rest); the predictor is fed what the ankle sent.
       // Step 3.2f: the schedule's rail is the rail that holds the lean asked for. The turn's pull at a rail is
       // `railPull` of what that rail's own lean would balance (0.76-0.88 measured), so the rail is a little more than
@@ -6595,7 +6624,7 @@ export class AttachedRider {
       // The player's own Crouch: `crouchAsked` is nothing with Snap held on top, and `crouchKept` may be there without it. Any of it counts, a trigger at rest gives none (`Controls`, TRIGGER_REST).
       if (path.passed || !(this.crouch > 0) || !(depth > 0)) return;
     }
-    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward, this.footBack);
     const rise = postureCenter(pose.parts, this.partMasses).y - postureCenter(this.fromParts, this.partMasses).y;
     if (!path.begun) {
       if (rise - path.height < RISE_PATH.near) return;
@@ -7717,7 +7746,7 @@ export class AttachedRider {
     if (!this.yawCoupled) this.yawSpin = turn;
     // Step 3.6c's diagnostic knob (`wobbleKnobs.ts`, `splitDepth`; off by default, read by no address).
     const stance = stanceAt(WOBBLE.splitDepth < 0 ? this.yawDepth : WOBBLE.splitDepth, this.stanceDeepRow);
-    const lower = this.yawScale * stance.lower;
+    const lower = this.yawScale * (this.rearFoot ? stance.lower + (LOWER_PER_METRE * this.footBack) / 2 : stance.lower);
     const upper = this.yawScale * (stance.upper + TWIST_BODY_ARMS * Math.max(0, Math.min(1, this.human.arms)));
     if (!tb.coupled) tb.upper = turn + tb.rate;
     const h = this.substep;
@@ -8391,7 +8420,7 @@ export class AttachedRider {
     // Step 3.9l (`hipLead`): the hip's credit across, read-only, for the probe.
     if (this.hipLead) this.hipLeadProbe.ac = across;
     const along = rotorImpulse(HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, room.hipRange - Math.abs(this.standingBody.hip.angle)) / (this.mass * height * omega);
-    this.human.capture(offset, velocity, felt, (support.xMax - support.xMin) / 2, support.zMax - midZ, midZ - support.zMin, across, along, load, h);
+    this.human.capture(offset, velocity, felt, this.soleReach(this.contact.centreOfPressure.z), support.zMax - midZ, midZ - support.zMin, across, along, load, h);
   }
 
   /** The limit that bound the contact most in the recent past. */
@@ -8596,8 +8625,9 @@ export class AttachedRider {
       this.desiredCop.x = freeX;
       this.desiredCop.z = freeZ;
     }
-    const copX = Math.min(support.xMax, Math.max(support.xMin, freeX));
     const copZ = Math.min(support.zMax, Math.max(support.zMin, freeZ));
+    const half = this.soleReach(copZ), middle = (support.xMin + support.xMax) / 2;
+    const copX = this.rearFoot ? Math.min(middle + half, Math.max(middle - half, freeX)) : Math.min(support.xMax, Math.max(support.xMin, freeX));
     if (limit === 'none' && (copX !== freeX || copZ !== freeZ)) limit = 'tip';
     // Step 3.5i: the same term inverted, so the tangential that realises a clamped centre of pressure carries the
     // rotor's moment too. Unclamped (`copX === freeX`) this returns `j.x` exactly, as it does off the switch.
@@ -8616,7 +8646,7 @@ export class AttachedRider {
     // How near a fall: the free centre of pressure against the support's edges across; along, only past a
     // foot toward the support's end (weight on one foot is a stance, not a fall); and the push across the
     // deck against the grip.
-    const across = 1 - Math.abs(freeX - (support.xMin + support.xMax) / 2) / ((support.xMax - support.xMin) / 2);
+    const across = 1 - Math.abs(freeX - (support.xMin + support.xMax) / 2) / half;
     const feet = (this.feet.front - this.feet.rear) / 2;
     const beyond = Math.max(0, Math.abs(freeZ - (support.zMin + support.zMax) / 2) - feet);
     const along = 1 - beyond / Math.max(1e-6, (support.zMax - support.zMin) / 2 - feet);
@@ -8702,7 +8732,7 @@ export class AttachedRider {
       this.ownPosture(this.own);
       return;
     }
-    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward, this.footBack);
     this.postureRate.set(0, 0, 0);
     if (this.phaseDuration > 0 && this.climbing) {
       // Climbing on: across and along the board on a minimum-jerk path over the first CLIMB_ACROSS of the time, up (the
@@ -9198,7 +9228,7 @@ export class AttachedRider {
   private beginOwn(own: LyingBody, phase: RiderPhase, duration: number, board?: BoardBody): void {
     const { fromParts, parts } = this;
     const { fromRates, rates } = own;
-    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
+    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward, this.footBack);
     this.desiredCop.x = this.smoothedCop.x = (support.xMin + support.xMax) / 2;
     this.desiredCop.z = this.smoothedCop.z = (support.zMin + support.zMax) / 2;
     // Nothing is left of the path of the last stand (`standRise: 'path'`): this one gets its own.
@@ -9740,7 +9770,7 @@ export class AttachedRider {
   private readonly riseRates = new Float64Array(RIDER_PARTS.length * 3);
   /** The posture asked for now, each part's place and rate on the board, and the middle of the two. */
   private ownPosture(own: LyingBody): void {
-    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward, this.footBack);
     const { parts, fromParts } = this;
     const { rates } = own;
     this.upright = pose.upright;

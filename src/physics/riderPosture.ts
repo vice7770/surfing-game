@@ -58,10 +58,11 @@ export function deckHeight(shape: BoardShape, z: number): number {
  *
  * Step 3.9b (`?stanceFwd=5|10|15`, `AttachedRiderOptions.stanceFwd`; `docs/research/stability/stance-forward/`):
  * `forward` (m, default 0) moves both feet that far toward the nose, the spacing kept. 0 is today's stance exactly.
+ * `back` (m, default 0; a bench's option, `RearFoot`) moves the rear foot alone that far toward the tail.
  */
-export function stanceFeet(shape: BoardShape, forward = 0): { rear: number; front: number } {
+export function stanceFeet(shape: BoardShape, forward = 0, back = 0): { rear: number; front: number } {
   const rear = -shape.length / 2 + 0.3 + forward;
-  return { rear, front: rear + 0.63 };
+  return { rear: rear - back, front: rear + 0.63 };
 }
 
 export function postureCenter(parts: ArrayLike<number>, masses: readonly number[], out: Vec = { x: 0, y: 0, z: 0 }): Vec {
@@ -93,8 +94,8 @@ type PartPlace = [x: number, heightAboveDeck: number, z: number];
  * A person facing the nose has their right at −x, so prone the left hand is at
  * +x; standing regular (left foot forward) faces the −x rail.
  */
-function regularPlaces(shape: BoardShape, phase: PosePhase, forward = 0): { places: PartPlace[]; support: SupportRegion } {
-  const { rear, front } = stanceFeet(shape, forward);
+function regularPlaces(shape: BoardShape, phase: PosePhase, forward = 0, back = 0): { places: PartPlace[]; support: SupportRegion } {
+  const { rear, front } = stanceFeet(shape, forward, back);
   const middle = (rear + front) / 2;
   const feet: SupportRegion = { xMin: -0.13, xMax: 0.13, zMin: rear - 0.06, zMax: front + 0.06 };
   switch (phase) {
@@ -188,10 +189,10 @@ const MIRROR = [0, 1, 2, 4, 3, 6, 5];
  * so the base is one place whatever the phase. The lying and push postures' parts
  * do not move: the base is read only upright and at the remap between them.
  */
-export function riderPose(shape: BoardShape, phase: PosePhase, stance: StanceName, forward = 0): Posture {
-  const { places, support } = regularPlaces(shape, phase, forward);
+export function riderPose(shape: BoardShape, phase: PosePhase, stance: StanceName, forward = 0, back = 0): Posture {
+  const { places, support } = regularPlaces(shape, phase, forward, back);
   const upright = phase === 'standing' || phase === 'landing';
-  const { rear, front } = stanceFeet(shape, forward);
+  const { rear, front } = stanceFeet(shape, forward, back);
   const middle = (rear + front) / 2;
   const base = { x: 0, y: deckHeight(shape, middle), z: middle };
   const parts = new Float64Array(RIDER_PARTS.length * 3);
