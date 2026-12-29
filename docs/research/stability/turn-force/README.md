@@ -460,6 +460,7 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **The stability report has four regressions with the switch on**, all with the full stick held for a second and then let go (section 9). **The time map on Big: 13 for 19 of 42 up after 5 s.** The time map was ridden on one sea of each size.
 - **A stick that swings a little past the middle when it is let go** counts as gone over (more than 0.05 after the pad's dead zone): from there until the surfer rides straight the lean asked is at least today's. It asks for nothing by itself.
 - **After a long correction to the wrong side** (leaned past 10 degrees for 0.4 s) that side counts as the low turn's for the rest of the ride, and the real low turn is ridden with at least today's ask.
+- **From the coordinator's check of the joined version**: at three quarters of the stick the rule outlasts today's in 11 of 12 low turns held to the end (six waves, Crouch and Compress). With the full stick on the two fastest Big waves (43 km/h at the start) Crouch falls 2.3 to 2.4 s into the held turn, where today's holds on; the reserve stands at 0.16 all the way there, so the bar says it.
 - **The named limits in the readout** (`balanceLimits`) are today's three; they don't know the turn's bar.
 - **Online rooms**: the switch is `undefined` there. The wave pool was not ridden.
 
@@ -550,8 +551,9 @@ What the coach says in the owner's clip 57: lean early; hold until the nose poin
 
 1. **The push**: 0.5 s for 0.3 m of legs, its pace x³(1-x)², quick at the end. Whole up to 9 m/s through the water, none of it from 10 m/s on: there the legs come up by their own law, today's, which waits for the feet. Between the two a share of each. The gentle push of 0.9 s that stood there before is gone.
 2. **No harder than the knees can**: from 0.65 of their strength on the push waits for the load, at 0.85 it stands still. Without that the knees were used up to 1.00.
-3. **It ends** as a stance is pressed again, and as the stick goes over to the other side: what is left of the way is no push of the new turn, the legs come up by their own law.
-4. **The weight goes back**: 0.13 m along the board in the push, home again once the legs are long or the stick is back. A spring without a swing. The right stick stays the player's and adds to it.
+3. **Only for a stance let go quickly** (1 m/s and more of what is asked of the legs: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off slowly is the player's own pace, and the legs follow it by their own law, the weight where it is. With a push it came up in a chain of them.
+4. **It ends** as a stance is pressed again, and as the stick goes over to the other side: what is left of the way is no push of the new turn, the legs come up by their own law.
+5. **The weight goes back**: 0.13 m along the board in the push, home again once the legs are long or the stick is back. A spring without a swing. The right stick stays the player's and adds to it.
 
 **On the seas** (`tools/legs.py`): Compress let go 0.6 or 0.9 s after the stick, Crouch 0.7 s, against the stance held, same wave and moment; three quarters and full stick; the stick out until 35 degrees round.
 
@@ -578,3 +580,16 @@ What the coach says in the owner's clip 57: lean early; hold until the nose poin
 | Compress let go at 0.7 s, pressed again 0.5 s later, the stick thrown over | 18 | 7 | 8 | 0 | 0 |
 
   The feet stand near the edge of the sole there. The gentle push was 4 cm short of long after half a second, the legs' own law is 6 to 9 (today 8 to 12): it comes up no faster than the feet can spare. The pull in the second after it is the same (0.96 g for 0.88), the way round in that second 34 degrees for 42.
+
+**A trigger eased off slowly** (`EASE` in `tools/level.ts`). The surfer of the owner's clip 59 goes into the low turn bent, and the legs lengthen slowly while the board still turns. L2 and R2 are read by degrees, so a player can do that. Level water, full stick, Crouch and Compress, 6, 8 and 9 m/s, the trigger evenly from 1 to 0 over 0.6, 1.0 and 1.5 s from 0.4 s after the stick on, the stick kept out, 18 rides an arm:
+
+| | the legs' pace goes up and down, all rides (most in one) | highest pace, m/s | biggest change of load within a sixth of a second, middle (most) | least load, middle (lowest) | round after 1 and 2 s of easing | fell within 2 s |
+|---|---|---|---|---|---|---|
+| today | 3 (1) | 0.25 | 0.42 (0.65) | 0.83 (0.77) | 41, 78 | 3 |
+| the rule, each 5 cm a push of its own | 35 (7) | 0.38 | 0.51 (1.15) | 0.80 (0.47) | 57, 113 | 0 |
+| **as built, no push for a slow trigger** | 6 (3) | 0.26 | 0.49 (0.99) | 0.80 (0.57) | 54, 118 | 0 |
+
+- **One smooth rise at the player's pace**: over 1.0 and 1.5 s one change of pace in 12 rides. Compress at 9 m/s, 1.0 s: 0.30 m/s from 0.35 s on to the end, the lean 44 to 50 degrees all the way, the load 1.35 to 1.5. Over 0.6 s at 9 m/s the legs are at their own limit (0.53 m/s) and the load goes from 1.7 down to 0.6 as they stop.
+- **The weight stays where it is**, 54 to 59 % on the front foot.
+- **On the waves** (Medium 1 and Big 1, the turn begun 0.7 and 1.7 s after the stand): under 10 m/s 45 rides with an eased trigger, fell within 2 s of the easing 13 today, 11 now, round after 2 s 69 to 88 degrees today, 86 to 93 now. From 10 m/s through the water (Big 1) 51 rides, 14 today, 24 now: Crouch 2 and 10 of 24, Compress 12 and 14 of 27; with the stance held 6 and 2 of 17. There no push acts in either version. The difference is the lean while the legs lengthen: today's Crouch comes up out of it (38 degrees, then 31 to 35), with the rule it stays or deepens (40, then 40 to 50) on legs whose feet reach less far the longer they are.
+- **Held at half** from full in 0.1 s is a push to half: the legs stop there.

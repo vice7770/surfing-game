@@ -53,6 +53,11 @@ const LEGS_FULL = 9;
 const LEGS_NONE = 10;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
+/**
+ * And it is one only for a stance let go quickly: what is asked of the legs has to be PUSH_LEAST from what it was LET_GO s ago (1 m/s: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off is the player's own pace, and
+ * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
+ */
+const LET_GO = 0.05;
 /** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
 const RED_AT = 0.8;
 const BAR_TIME = 0.15;
@@ -219,6 +224,10 @@ export class TurnForce {
   /** Where the surfer takes their weight along the board on purpose, m (- toward the tail), and how fast, m/s: 0 but in a push and as it comes home. */
   place = 0;
   pace = 0;
+  /** What the legs were asked for a moment ago, m (LET_GO); NaN: never. */
+  private was = Number.NaN;
+  /** What is asked of the legs on every step of `h` s, m, with a push or without. */
+  hear(h: number, asked: number): void { this.was = Number.isNaN(this.was) ? asked : this.was + (asked - this.was) * (1 - Math.exp(-h / LET_GO)); }
   /** The side the stick was on as the push began, and whether it has gone over to the other since: then what is left of the way is no push any more, until the legs are there or a stance is pressed. */
   private outTo = 0;
   private spent = false;
@@ -231,7 +240,7 @@ export class TurnForce {
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
       const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
-      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST) return undefined;
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || asked - this.was < PUSH_LEAST) return undefined;
       this.outTo = out;
       this.from = rest;
       this.to = rest;

@@ -108,6 +108,7 @@ describe('the turn follows the force', () => {
     const gone = (speed: number, own = 0): { time: number; rest: number; most: number; late: number } => {
       const t = new TurnForce();
       t.feel(0, 0, 0, speed, h);
+      t.hear(h, -0.3);
       let rest = -0.3, time = 0, most = 0, at = 0, rate = t.push(h, rest, 0, 1, 0, own);
       while (rate !== undefined && time < 2) { rest += rate * h; if (rate > most) { most = rate; at = time; } time += h; rate = t.push(h, rest, 0, 1, 0, own); }
       return { time, rest, most, late: at / time };
@@ -124,11 +125,13 @@ describe('the turn follows the force', () => {
     // Near the knees' limit the push waits.
     const waits = new TurnForce();
     waits.feel(0, 0, 0, 7, h);
+    waits.hear(h, -0.3);
     let far = -0.3;
     for (let k = 0; k < 960; k += 1) far += (waits.push(h, far, 0, 1, 0.9, 0) ?? 0) * h;
     expect(far).toBeLessThan(-0.28);
     const t = new TurnForce();
     t.feel(0, 0, 0, 7, h);
+    t.hear(h, -0.3);
     // Without the stick, or with next to nothing to go, the legs keep their own law.
     expect(t.push(h, -0.3, 0, 0, 0, 0)).toBeUndefined();
     expect(t.push(h, -0.02, 0, 1, 0, 0)).toBeUndefined();
@@ -145,11 +148,35 @@ describe('the turn follows the force', () => {
     expect(t.push(h, -0.3, 0, -1, 0, 0)).toBeDefined();
   });
 
+  it('a trigger eased off slowly is no push: the legs follow it by their own law', () => {
+    const h = 1 / 960;
+    // The trigger evenly off over so many seconds, the legs 0.03 m behind what is asked and more: how many steps are pushed.
+    const pushed = (over: number, depth = 0.3): number => {
+      const t = new TurnForce();
+      t.feel(0, 0, 0, 7, h);
+      t.hear(h, -depth);
+      let rest = -depth, steps = 0;
+      for (let k = 0; k * h < over + 1; k += 1) {
+        const asked = -depth * Math.max(0, 1 - (k * h) / over);
+        t.hear(h, asked);
+        const pace = t.push(h, rest, asked, 1, 0, 0);
+        if (pace !== undefined) steps += 1;
+        rest += (pace ?? (asked - rest) / 0.2) * h;
+      }
+      return steps;
+    };
+    expect(pushed(0.05)).toBeGreaterThan(400);
+    expect(pushed(0.1)).toBeGreaterThan(400);
+    expect(pushed(0.1, 0.195)).toBeGreaterThan(300);
+    for (const over of [0.4, 0.6, 1, 1.5]) for (const depth of [0.3, 0.195]) expect(pushed(over, depth)).toBe(0);
+  });
+
   it('takes the weight back in the push, and home after it', () => {
     const h = 1 / 60, t = new TurnForce();
     t.weigh(h, true);
     expect([t.place, t.pace]).toEqual([0, 0]);
     t.feel(0, 0, 0, 7, h);
+    t.hear(h, -0.3);
     let rest = -0.3, back = 0;
     for (let k = 0; k < 36; k += 1) { rest += (t.push(h, rest, 0, 1, 0, 0) ?? 0) * h; t.weigh(h, true); back = Math.min(back, t.place); }
     expect(back).toBeLessThan(-0.05);
@@ -158,6 +185,7 @@ describe('the turn follows the force', () => {
     // With the stick back it comes home too; on a fast board it never goes.
     const still = new TurnForce();
     still.feel(0, 0, 0, 11, h);
+    still.hear(h, -0.3);
     for (let k = 0; k < 30; k += 1) { still.push(h, -0.3, 0, 1, 0, 0); still.weigh(h, true); }
     expect(Math.abs(still.place)).toBe(0);
   });
