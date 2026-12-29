@@ -46,6 +46,8 @@ export class PaddleWaterView {
   readonly water: PaddleWater;
   /** The player's row "Water round the board". */
   wanted = true;
+  /** Whether this sea has it (`SurfZoneConfig.paddleWater`): not in a room. */
+  asked = true;
   /** Set by the water that draws it: whether it does (Classic water does not). */
   drawn = false;
   private awake = false;

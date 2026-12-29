@@ -368,7 +368,10 @@ function eased(x: number): number {
   return square < 0.01 ? 1 : 1 / Math.sqrt(Math.sqrt(1 + square * square));
 }
 
-/** `?paddleWater=on`. It is drawn on the fine patch the board's groove has, so where that is (`?boardGroove=on`, the Canyon) and nowhere else. */
-export function paddleWaterOn(search?: string): boolean {
-  return devParam('paddleWater', search)?.trim().toLowerCase() === 'on';
+/**
+ * `?paddleWater=on` as a sea's config spreads it (`SurfZoneConfig.paddleWater`): absent when off, and in a room. It is drawn on the fine patch that the
+ * board's groove has (`?boardGroove=on`, the Canyon) and on the Peeling tube's own, and nowhere else.
+ */
+export function paddleWaterConfig(search?: string): { paddleWater?: 'on' } {
+  return devParam('paddleWater', search)?.trim().toLowerCase() === 'on' ? { paddleWater: 'on' } : {};
 }

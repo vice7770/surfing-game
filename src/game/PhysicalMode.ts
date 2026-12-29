@@ -33,7 +33,7 @@ import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
-import { paddleWaterOn } from '../wave/paddleWater';
+import { paddleWaterConfig } from '../wave/paddleWater';
 import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
@@ -448,6 +448,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...snapSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
+    // `?paddleWater=on`: the water round a surfer who lies on the board; drawn only.
+    ...paddleWaterConfig(),
     // `?boardStep=water`: the board, the rider and the camera's target drawn at the water's own moment, not a step behind it; drawn only.
     ...boardStepConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
@@ -2403,7 +2405,7 @@ export class PhysicalMode {
   /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
   readonly groove = new BoardGrooveView(this.boardShape);
   /** `?paddleWater=on`: the water round a surfer who lies on the board, for the same patch. */
-  readonly paddle = paddleWaterOn() ? new PaddleWaterView(this.boardShape) : undefined;
+  readonly paddle = paddleWaterConfig().paddleWater ? new PaddleWaterView(this.boardShape) : undefined;
   private boardDesign = BOARD_DESIGNS[0].id;
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */
@@ -2813,6 +2815,8 @@ export class PhysicalMode {
     applyBoardGrooveConfig(config);
     // `?boardDrops`, the same way (a room's: absent, so off).
     applyBoardDropsConfig(config);
+    // `?paddleWater`, the same way (a room's: absent, so off).
+    if (this.paddle) this.paddle.asked = config.paddleWater === 'on';
     this.curtains.setOptics(optics);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.

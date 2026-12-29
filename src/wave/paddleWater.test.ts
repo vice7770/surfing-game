@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from '../physics/boardShape';
 import { PaddleField } from './paddleField';
 import rides from './paddleWater.fixture.json';
-import { PADDLE, PADDLE_CLAMP, PaddleWater, paddleWaterOn, type PaddleMoment } from './paddleWater';
+import { PADDLE, PADDLE_CLAMP, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
 
 const shape = buildBoardShape();
 const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
@@ -255,9 +256,11 @@ describe('the water round a surfer who lies on the board', () => {
 });
 
 describe('?paddleWater', () => {
-  it('is on only when it is said', () => {
-    expect(paddleWaterOn('?paddleWater=on')).toBe(true);
-    expect(paddleWaterOn('?paddleWater=off')).toBe(false);
-    expect(paddleWaterOn('')).toBe(false);
+  it('is on only when asked for, and a room has none', () => {
+    expect(paddleWaterConfig('?paddleWater=on')).toEqual({ paddleWater: 'on' });
+    expect(paddleWaterConfig('?paddleWater=off')).toEqual({});
+    expect(paddleWaterConfig('')).toEqual({});
+    const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+    expect(main.slice(main.indexOf('const overrides: Partial<SurfZoneConfig> = {')).split('};')[0]).toContain('paddleWater: undefined');
   });
 });

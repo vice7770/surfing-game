@@ -816,7 +816,7 @@ export class WaterSurface {
   /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. `paddle`: the water round a lying surfer, on the same patch. */
   setBoardGroove(view: BoardGrooveView, paddle?: PaddleWaterView): void {
     if (paddle) {
-      paddle.drawn = paddle.wanted && (boardGroove.on || !!this.poolPatch) && this.effectiveLook === 'rich' && !this.pocketEnabled;
+      paddle.drawn = paddle.wanted && paddle.asked && (boardGroove.on || !!this.poolPatch) && this.effectiveLook === 'rich' && !this.pocketEnabled;
       if (this.poolPatch && !this.poolPaddle) {
         this.poolPaddle = paddleMaterial(this.mesh.material, withPoolPaddle, () => !!this.poolPatch);
         this.poolPaddle.needsUpdate = true;
