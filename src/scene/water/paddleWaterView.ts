@@ -68,6 +68,7 @@ export class PaddleWaterView {
   private seen = 0;
   private stirs = false;
   private readonly hands = new Float64Array(6);
+  private readonly arms = [Number.NaN, Number.NaN];
   private readonly board = new Float64Array(7);
   private readonly point = new Vector3();
   private body?: Object3D;
@@ -82,7 +83,7 @@ export class PaddleWaterView {
   private wasX = 0;
   private wasZ = 0;
   private readonly own = { x: 0, z: 0, level: 0, dirX: 0, dirZ: 1, time: 0, slices: this.slices, count: 2, reach: { ahead: PADDLE_LOOK.ahead + LINES, behind: PADDLE_LOOK.behind, left: PADDLE_LOOK.aside, right: PADDLE_LOOK.aside }, wall: undefined as GrooveOnWall | undefined };
-  private readonly moment: PaddleMoment = { board: this.board, hands: this.hands, sprint: 0, strokes: false, pushes: false, depth: 0, flowX: 0, flowZ: 0, heightAt: () => 0 };
+  private readonly moment: PaddleMoment = { board: this.board, hands: this.hands, arms: this.arms, sprint: 0, pushes: false, depth: 0, flowX: 0, flowZ: 0, heightAt: () => 0 };
 
   constructor(shape: BoardShape) {
     this.water = new PaddleWater(shape);
@@ -158,10 +159,10 @@ export class PaddleWaterView {
       const bone = this.bones[i];
       (bone ? bone.getWorldPosition(point) : point.copy(surfer.points[i ? POINT.rightHand : POINT.leftHand])).toArray(hands, i * 3);
     }
-    const { cycle, strokes } = surfer.stroke;
+    const { cycle, strokes, left, right, leftEffort, rightEffort } = surfer.stroke;
     moment.sprint = Number.isFinite(cycle) ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
-    // Not told by the hands: in a sea they often come forward just under the water, and go in nowhere.
-    moment.strokes = strokes;
+    this.arms[0] = strokes && leftEffort > 0 ? left : Number.NaN;
+    this.arms[1] = strokes && rightEffort > 0 ? right : Number.NaN;
     moment.pushes = lies;
     if (this.map?.data !== steep) this.map = steep && new SteepMap(steep);
     moment.heightAt = surfaceAt ?? this.drawnAt;

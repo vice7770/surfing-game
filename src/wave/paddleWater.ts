@@ -48,9 +48,10 @@ export const PADDLE = {
  * The hands. A wet one carries some water with it, and pushes it only while it is `under` m deep and goes back through the water
  * faster than `from` m/s: it goes forward under water too, and there the drag of a flat hand would push the wrong way.
  * Checked against the ride's own strokes: 30 N s a pull where the ride has 34, 38 against 39 in a sprint; 157 against 148 in a sprint's
- * first second, which it is `most` N for. They go in at 5.8 m/s at most: more counts as `fastest`, and twice that is no stroke but a wave over the hand.
+ * first second, which it is `most` N for. An arm's hand goes in when its cycle reaches `goesIn`, or as soon after as it is wet: in a sea it comes
+ * forward 1 to 12 cm under the water, and no depth tells one stroke from the next. They go in at 5.8 m/s at most: more counts as `fastest`, and twice that is no stroke but a wave over the hand.
  */
-export const PADDLE_HAND = { fastest: 6, volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
+export const PADDLE_HAND = { goesIn: 0.95, fastest: 6, volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
 
 /**
  * Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s, as the froth of a whitecap does on salt
@@ -71,8 +72,8 @@ export interface PaddleMoment {
   hands?: ArrayLike<number>;
   /** 0 for a cruising stroke, 1 for a sprint. */
   sprint: number;
-  /** Whether an arm strokes. */
-  strokes: boolean;
+  /** Where each arm is in its stroke, 0 to 1, and its hand takes hold of the water at 0; no number for one that rests. */
+  arms?: ArrayLike<number>;
   /** Whether the board and the hands push. */
   pushes: boolean;
   /** Depth of the water under the board, m, and how it flows there, m/s. */
@@ -115,6 +116,9 @@ export class PaddleWater {
   private readonly hands: number;
   private readonly middle: number;
   private readonly carried = [{ x: 0, z: 0, volume: 0, wide: 0 }, { x: 0, z: 0, volume: 0, wide: 0 }];
+  /** Where the arms were in the last picture, and whose hand is about to go in. */
+  private readonly arms = [Number.NaN, Number.NaN];
+  private readonly due = [false, false];
   private depth = 0;
   private fresh = true;
   /** How much of a slow picture's time is stepped: its speeds are those of all of it. */
@@ -144,6 +148,7 @@ export class PaddleWater {
     this.held.fill(0);
     this.originX = this.originZ = this.speed = this.work = this.highest = 0;
     this.idle = Infinity;
+    this.arms.fill(Number.NaN);
     this.hit.fill(0);
     for (const hand of this.carried) hand.volume = 0;
     this.fresh = true;
@@ -166,6 +171,11 @@ export class PaddleWater {
       this.place(moment);
       if (!(Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) <= law.jump)) this.clear();
     }
+    for (let side = 0; side < 2; side += 1) {
+      const arm = moment.arms?.[side] ?? Number.NaN, was = this.arms[side], { goesIn } = PADDLE_HAND;
+      this.due[side] = arm >= 0 && (this.due[side] || (was < goesIn && (arm >= goesIn || arm < was)));
+      this.arms[side] = arm;
+    }
     if (this.fresh) {
       this.place(moment);
       // The water a board lies in is nobody's wave: it only counts what changes from here on.
@@ -180,7 +190,7 @@ export class PaddleWater {
     this.pace = dt / seconds;
     this.speed += (Math.hypot(drawn[middle] - last[middle], drawn[middle + 1] - last[middle + 1]) / seconds - this.speed) * (1 - Math.exp(-dt / 0.1));
     this.work = 0;
-    this.idle = moment.strokes ? 0 : this.idle + dt;
+    this.idle = this.arms.some((arm) => arm >= 0) ? 0 : this.idle + dt;
     this.hit.fill(0);
     from.set(last);
     const steps = Math.ceil(dt / law.step - 1e-9);
@@ -291,7 +301,8 @@ export class PaddleWater {
     }
     if (!(deep > 0)) return;
     const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((goes - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
-    if (!(last[o + 2] > 0) && fast > 0) {
+    if (fast > 0 && (this.arms[side] >= 0 ? this.due[side] : !(last[o + 2] > 0))) {
+      this.due[side] = false;
       this.hit[side] = Math.min(PADDLE_HAND.fastest, goes);
       this.stir(x, z, PADDLE_STIR.entry * hard * fast, PADDLE_STIR.entryWide);
     }

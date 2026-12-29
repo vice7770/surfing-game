@@ -44,7 +44,7 @@ function surfer(phase: RiderPhase, time: number) {
 function paddler(phase: RiderPhase, time: number) {
   const state = surfer(phase, time);
   state.points[4].y = 0.4 * Math.cos(2 * Math.PI * time);
-  state.stroke.strokes = true;
+  Object.assign(state.stroke, { strokes: true, right: (time + 0.7) % 1, rightEffort: 1 });
   return state;
 }
 const empty = () => new BoardGrooveView(buildBoardShape());
@@ -239,7 +239,7 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
       const state = surfer('prone', n / 30);
       state.boardPosition.z = 0;
       state.points[3].y = state.points[4].y = -0.02;
-      state.stroke.strokes = n > 8 * 30;
+      Object.assign(state.stroke, { strokes: n > 8 * 30, left: (n / 36) % 1, leftEffort: 1 });
       paddle.update(n / 30, state, undefined, sea, empty());
       shares.push(paddle.share);
     }

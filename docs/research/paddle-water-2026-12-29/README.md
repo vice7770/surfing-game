@@ -20,3 +20,20 @@ the few lines its programs keep. A surfer who lies still and waits sees none of 
 - **Not there yet:** at the foot of a steep Canyon wave no splash of the hands is seen. The drops start on the drawn water, but the program that draws all of
   the board's drops (`BoardFanMesh.ts`) hides what lies under the sea's own height, which stands up to a metre higher there. The board's own spray goes by
   the same line in today's game.
+
+## What it costs (an M1 without a fan, Medium at 30 FPS, Canyon, 29 December 2026)
+
+- **Real FPS is not enough to judge by.** When the graphics card falls behind, the game draws a smaller picture and keeps its FPS (`seaGuard.ts`).
+  So the mean width of the picture belongs to every such number; 1440 is the full one.
+- **The same 60 s ride, with and without, in turns** (a sprint, a wave that carries the lying surfer off, one wave stood up on, R, a sprint):
+
+  | | real FPS | mean width |
+  |---|---|---|
+  | without, four rides | 29.56, 29.17, 28.62, 29.72 | 1271, 1131, 1106, 1319 |
+  | with, four rides | 29.51, 28.91, 29.18, 29.67 | 1319, 1134, 1216, 1319 |
+
+- **Two rides each say nothing.** The first two pairs, an hour before, had 1319 and 1319 without, 1121 and 1066 with, and looked like a quarter of the
+  picture's points lost. It was chance: the first step down fell where a wave carried the surfer and none of this water was drawn, and the four pairs above
+  don't repeat it. Two rides of the same kind differ by up to 250 in width.
+- **On the graphics card,** one held picture 2 s after the last stroke, ms more than without any fine patch: today's game 3.5 from in front and 7.9 from behind;
+  with this water 3.4 and 8.1; its program with nothing to show 3.5 and 8.0.

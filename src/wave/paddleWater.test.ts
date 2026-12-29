@@ -7,7 +7,7 @@ import rides from './paddleWater.fixture.json';
 import { PADDLE, PADDLE_CLAMP, PADDLE_HAND, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
 
 const shape = buildBoardShape();
-const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, strokes: false, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
+const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
 type Ride = 'cruise' | 'sprint' | 'turn' | 'duck' | 'pop';
 
 /** A recorded ride of the game on level water (mm, 1/10,000 of a quaternion), 30 pictures a second; straight between them. */
@@ -294,12 +294,36 @@ describe('the water round a surfer who lies on the board', () => {
     expect(fastest).toBeLessThan(PADDLE_HAND.fastest);
   });
 
+  it('has a hand go in once a stroke, by the arm and not by how high the hand comes', () => {
+    /** 12 s of the right arm at `rate` pictures a second, a stroke in 1.2 s, the hand between two heights over level water, deepest in the middle of the pull; the hits. */
+    const strokes = (high: number, low: number, rate: number, works = true) => {
+      const water = new PaddleWater(shape), hits: number[] = [];
+      for (let n = 0; n <= 12 * rate; n += 1) {
+        const time = n / rate, arm = (time / 1.2 + 0.2) % 1, wave = Math.cos(2 * Math.PI * (arm - 0.25));
+        // While the arm rests the hand only goes up and down, as in a swell.
+        const y = (high + low) / 2 - ((high - low) / 2) * wave, z = works ? -0.35 * Math.sin(2 * Math.PI * (arm - 0.25)) : 0;
+        water.picture(1 / rate, { ...calm, board: HULLS[1](0), arms: works ? [Number.NaN, arm] : undefined, hands: [1, 1, 0, -0.5, y, z] });
+        hits.push(water.hit[1]);
+      }
+      expect(water.hit[0]).toBe(0);
+      return hits.filter((speed) => speed > 0);
+    };
+    for (const rate of [12, 30, 60]) {
+      // Never out of the water; from the air; and so high that it is still in the air when the arm is there.
+      expect(strokes(-0.05, -0.4, rate), `under water, ${rate}`).toHaveLength(10);
+      expect(strokes(0.12, -0.4, rate), `from the air, ${rate}`).toHaveLength(10);
+      expect(strokes(0.6, -0.4, rate), `high, ${rate}`).toHaveLength(10);
+      expect(strokes(-0.05, -0.11, rate, false), `at rest, ${rate}`).toHaveLength(0);
+    }
+    expect(Math.max(...strokes(-0.05, -0.4, 30))).toBeLessThan(3);
+  });
+
   it('says how high its waves are, and how long ago an arm stroked', () => {
     const { water: { highest, field, idle } } = run(1.6, {}, 4);
     expect(highest).toBe(most(field.height));
     expect(highest).toBeGreaterThan(0.03);
     expect(idle).toBe(Infinity);
-    const water = new PaddleWater(shape), at = (strokes: boolean) => ({ ...calm, strokes, board: HULLS[1](0) });
+    const water = new PaddleWater(shape), at = (strokes: boolean) => ({ ...calm, arms: strokes ? [0.2, Number.NaN] : undefined, board: HULLS[1](0) });
     for (let n = 0; n < 10; n += 1) water.picture(1 / 30, at(n < 7));
     expect(water.idle).toBeCloseTo(3 / 30, 9);
     water.picture(1 / 30, at(true));
