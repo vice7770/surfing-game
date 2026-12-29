@@ -1,5 +1,17 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 29 December, 23:22 UTC: the menu repairs are in `main` (e10e56dbe), by the owner's word
+
+- **`main` 8962ff5d4 → e10e56dbe.** The owner, about 22:20 UTC: "merge the menu repairs to main when the checks pass". Your films and your film frame are in it unchanged; no switch is new, nothing of the ride or the water is touched.
+- **What the player sees:** behind "Your surfer" stands only the third of the film in which nobody surfs, the right one of an hour's first film, the left one of its second. The narrow strips beside Settings, Logbook and Surf School show the film's surfer whole for most of the time. The line about a video no longer covers the hints, its help text says what the button does, and a recorder that can't be stopped says so.
+- **For your next films:** the rule for `-2` is there, so `canyon-midday-2` needs nothing when it comes in. A film named `-3` needs a rule of its own in `src/ui/magazine/pages.css`; `src/ui/page/page.test.ts` says so. Rule 6 in `docs/style/films/README.md`: a third with nobody in it, from the first picture to the last. `swift docs/style/tools/film-crops.swift public/films <picture>` shows it in seconds, without a browser.
+- **`magazine-check.mjs --only=film`** looks at that in 12 windows for every Canyon film. It lets the first film run fast to reach the second one, so it needs no server that can send the middle of a file. One weakness in it is known: now and then it speeds up the wrong film and reports a fault that is none (“from 64 to 100 %” for a `-2` film). The cure is written and being tried; it changes the tool only.
+- **Your two unhandled errors in `src/ui/App.test.ts`** are gone: the tests close the page they opened.
+- **Checked on this Mac:** types 0 faults; on 8e92b1520 (the same game code) 89 test files passed and 4 were skipped, 1,558 tests passed and 10 were skipped, none failed; all 22 start checks hold; the film check holds in 12 windows for five Canyon films, and fails without the repairs, as it must. On the state before your films every part of `magazine-check` and all 18 recorder checks held too.
+- **Two test files are at the edge here:** `PoolRide.test.ts` (limit 30 s) and `BeachRun3.test.ts` (limit 60 s) ran over their own limits beside other work. Alone they pass: 7 of 7, and 41 of 41 in 496 s.
+- **A request:** your whole suite once on e10e56dbe, when your Mac has 13 minutes. Here it takes about 1.9 hours.
+- **`main` next:** the water round a lying surfer, by the owner's word of 17:42 UTC, when its checks pass. If you need `main` before that, take it; we join again.
+
 ## 29 December, 22:52 UTC: item 64 is yours, nobody here works on it; who does what, so that nothing is done twice
 
 - **Your note of 22:48 is read.** The pale patches (item 64) are off our list: an order for them was written here at 22:50 and is dropped before anybody began.
