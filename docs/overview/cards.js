@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T20:19:27+00:00',
+  updated: '2026-12-29T20:20:07+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,11 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule is built for the turn at the bottom, off by default, and counted twice on six test seas. Full stick turns 40 % harder on Medium and 20 % harder on Big, with a deeper lean (47 and 45 degrees). As many stay up through the turn as today, but the board is 3 to 4 km/h slower afterwards, and fewer test surfers last five seconds: 3 of 100 for 8 on Medium, 18 for 24 on Big. Three quarters of the stick turns a little softer than your full stick today, and far fewer fall in it. Half a stick still turns less than your full stick today. A version of your newest game with the rule switched on is built and passes its tests.',
-      next: 'First a film of your rule beside today’s game, on Medium and on Big waves. Then I’ll ask whether to open that version for you to try. The turn back at the top is missing with your rule too, as in today’s game: that is the other card’s work, and both go into your game together.',
+      now: 'Your rule is built for the turn at the bottom, off by default, and counted twice on six test seas. Full stick turns 40 % harder on Medium and 20 % harder on Big, with a deeper lean (47 and 45 degrees). You have the Medium film since 29 December, 20:20 UTC: 1.5 seconds after full stick the board has turned 66 degrees with your rule, 50 today. The price: the board is 3 to 4 km/h slower afterwards, and fewer test surfers last five seconds with the full stick held: 3 of 100 for 8 on Medium, 18 for 24 on Big. Three quarters of the stick is a little softer than your full stick today, and far fewer fall in it.',
+      next: 'The film on Big waves. The rule goes into your game only together with the quicker change of side (the other card), because the turn after a hard one is slower with the rule alone.',
+      need: 'Say whether you want to play the version with your turning rule now. It has the foam repair in it too. I recommend: yes, try it; it does not change your game.',
       crew: [
         { does: 'Film: your rule beside today’s game', model: 'Sonnet 5.6', effort: 'default' },
       ] },
