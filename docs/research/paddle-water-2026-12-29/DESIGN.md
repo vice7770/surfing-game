@@ -228,9 +228,11 @@ Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddle
 | Window's middle 1.2 m behind the board, drawn 4.5 m back | 1.9 m and 5.5 m | the player's camera is 11 m off: a longer trail is what it can show |
 | Stirred water lasts 2.5 s | 3.8 s | about what the froth of a whitecap does on salt water (from memory of Monahan's whitecap papers, G) |
 | White from two octaves of noise, a grain of 7 and 3 cm | the breaking wave's own froth, with a pale cloud of bubbles under it | the noise read as a net |
+| The froth's light parts lift the white | the white **sits on** the froth's crumbs and stays out of its hollows, however stirred the water is; the crumbs are set from the froth picture's measured spread (2nd to 98th in 100 parts: 0.36 to 0.82); lit as the wave's own froth is | with the first rule a sprint closed into flat grey plates |
 | Tail smooth, no white | in a sprint (from 1.7 m/s) also white at the tail's two edges | a wave that short and steep breaks a little |
 | Hands' drops "there today" | 16 of the board's own drops for each hand that goes in | the ride's spray makes 4 to 7 points a pull |
 | The pool left out | in, on the Peeling tube | its patch has a point every 12.5 cm round the surfer and the exact height: no new triangle |
+| A switch of the address | carried by the sea's configuration, like its neighbours; a room's configuration has none | a room's surfers would otherwise pay for it unmeasured |
 
 ## Papers
 
