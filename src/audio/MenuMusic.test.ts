@@ -129,7 +129,7 @@ it('takes the new hour only on the next song and starts no song over a ride', as
   const off = music.subscribe(change);
   await tick();
   music.menu(true, 'sunset');
-  expect(music.nowPlaying).toEqual({ title: 'a', maker: 'M' });
+  expect(music.nowPlaying).toEqual({ title: 'a', maker: 'M', licence: 'test' });
   audio.finish();
   await tick(1500);
   expect(audio.src).toBe('music/b');

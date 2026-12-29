@@ -1269,6 +1269,11 @@ export interface SurfZoneConfig {
    */
   foamStart?: FoamStart;
   /**
+   * The white behind a front stays on the water where its crest left it (`?foamWake=lies`, `src/scene/foamLive/foamLies.ts`). Drawn only.
+   * Absent: it is laid straight back from the crest anew for each picture. Read only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamWake?: 'lies';
+  /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
    * felt water is untouched. Absent: as before. Online rooms pin it absent.
