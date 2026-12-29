@@ -15,6 +15,14 @@
 | A view of Record with keyboard or pad focus | **There is none.** The keys and the pad belong to the ride, so the button takes no focus. |
 | A frame during a real turn, with the credit against white water | **Not made.** |
 
+### The second look
+
+Its words, on the pictures of 8d7ca2a87: [2026-12-29-record-a-ride-codex-2.md](2026-12-29-record-a-ride-codex-2.md). It calls the red square, the sentence, the size of the line and its place on a phone settled, and holds nothing back. For later, **noted and not built**:
+
+- The row's sentence, for the round button turns into a square: "Use the button at the top right to start recording. Press it again to stop."
+- On an upright phone the line lies over a riding hint when a prompt stands there too (seen by the keeper; it was so before).
+- A picture of the button with the mark on it. As it is, the button takes no mark: V, or a pad's button the player has chosen, does the same.
+
 ## The code
 
 Every cure has a test that fails on 4ea2823ee.
