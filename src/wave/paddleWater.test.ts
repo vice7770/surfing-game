@@ -1,0 +1,262 @@
+import { Quaternion } from 'three';
+import { describe, expect, it } from 'vitest';
+import { buildBoardShape } from '../physics/boardShape';
+import { PaddleField } from './paddleField';
+import rides from './paddleWater.fixture.json';
+import { PADDLE, PADDLE_CLAMP, PaddleWater, paddleWaterOn, type PaddleMoment } from './paddleWater';
+
+const shape = buildBoardShape();
+const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
+type Ride = 'cruise' | 'sprint' | 'turn' | 'duck' | 'pop';
+
+/** A recorded ride of the game on level water (mm, 1/10,000 of a quaternion), 30 pictures a second; straight between them. */
+function pictureOf(name: Ride, time: number): { board: number[]; hands: number[] } {
+  const rows = rides[name], at = Math.min(rows.length - 1.000001, time / rides.every), i = Math.floor(at), u = at - i;
+  const row = rows[i].map((n, k) => n + (rows[i + 1][k] - n) * u);
+  return { board: row.slice(0, 7).map((n, k) => n / (k < 3 ? 1000 : 10_000)), hands: row.slice(7).map((n) => n / 1000) };
+}
+const lengthOf = (name: Ride) => (rides[name].length - 1) * rides.every;
+
+function ride(name: Ride, rate = 60, { law = PADDLE, seen = () => {}, ...moment }: Partial<PaddleMoment> & { law?: Record<keyof typeof PADDLE, number>; seen?: (water: PaddleWater, time: number) => void } = {}): PaddleWater {
+  const water = new PaddleWater(shape, law);
+  for (let n = 0; n <= lengthOf(name) * rate; n += 1) {
+    water.picture(1 / rate, { ...calm, sprint: name === 'sprint' ? 1 : 0, ...pictureOf(name, n / rate), ...moment });
+    seen(water, n / rate);
+  }
+  return water;
+}
+
+/** The board's mean attitude over some seconds of a ride. */
+function steady(name: Ride, from: number, to: number): (z: number) => number[] {
+  const mean = new Array(7).fill(0), count = Math.round((to - from) * 30);
+  for (let n = 0; n < count; n += 1) pictureOf(name, from + n / 30).board.forEach((v, i) => { mean[i] += v / count; });
+  const turn = new Quaternion(...mean.slice(3)).normalize();
+  return (z) => [0, mean[1], z, ...turn.toArray()];
+}
+const HULLS = { 1: steady('cruise', 2.2, 2.4), 1.6: steady('cruise', 5, 6.2), 2.1: steady('sprint', 4.3, 5.5) };
+
+/** That board at one speed, from rest within 1.5 s; the drag of its waves over the last part of the way, N. */
+function run(speed: keyof typeof HULLS, law: Partial<Record<keyof typeof PADDLE, number>> = {}, seconds = 12): { water: PaddleWater; z: number; drag: number } {
+  const water = new PaddleWater(shape, { ...PADDLE, ...law });
+  let z = 0, work = 0, way = 0;
+  for (let n = 0; n <= seconds * 30; n += 1) {
+    const goes = (speed * Math.min(1, n / 45)) / 30;
+    z += goes;
+    water.picture(1 / 30, { ...calm, board: HULLS[speed](z) });
+    if (n > seconds * 18) {
+      work += water.work;
+      way += goes;
+    }
+  }
+  return { water, z, drag: work / way };
+}
+
+function heights(water: PaddleWater): (x: number, z: number) => number {
+  const { size, cell, height } = water.field, at = (i: number, j: number) => height[(j & (size - 1)) * size + (i & (size - 1))];
+  return (x, z) => {
+    const a = x / cell, b = z / cell, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j;
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+}
+const most = (values: ArrayLike<number>) => { let top = 0; for (let i = 0; i < values.length; i += 1) top = Math.max(top, Math.abs(values[i])); return top; };
+
+/** ½ρ∫(gη² + φ·φ_z): the rise of the surface over a moment too short for anything else is φ_z. */
+function energy(field: PaddleField, depth: number): number {
+  const probe = new PaddleField(field.size, field.cell), moment = 1e-5;
+  probe.potential.set(field.potential);
+  probe.step(moment, depth, 0);
+  let sum = 0;
+  for (let i = 0; i < field.height.length; i += 1) sum += 9.81 * field.height[i] ** 2 + (field.potential[i] * probe.height[i]) / moment;
+  return 0.5 * 1025 * sum * field.cell ** 2;
+}
+
+describe('the small waves', () => {
+  it('turn a single wave by its own frequency, whatever the time step', () => {
+    for (const [cells, seconds] of [[8, 0.2], [32, 0.7]]) {
+      const field = new PaddleField(64, 0.125), k = (2 * Math.PI) / (cells * 0.125), w = Math.sqrt(9.81 * k * Math.tanh(k * 1.2));
+      const wave = (phase: number) => (_: number, i: number) => 0.03 * Math.cos(k * 0.125 * (i % 64) - phase);
+      field.height.set(Array.from({ length: 4096 }, wave(0)));
+      field.potential.set(Array.from({ length: 4096 }, (_, i) => (9.81 / w) * 0.03 * Math.sin(k * 0.125 * (i % 64))));
+      for (let n = 0; n < 5; n += 1) field.step(seconds / 5, 1.2, 0);
+      const right = Array.from({ length: 4096 }, wave(w * seconds));
+      expect(most(field.height.map((h, i) => h - right[i]))).toBeLessThan(1e-12);
+    }
+  });
+});
+
+describe('the water round a surfer who lies on the board', () => {
+  it('stays still round a still board', () => {
+    const water = new PaddleWater(shape), { board, hands } = pictureOf('cruise', 5);
+    for (let n = 0; n < 300; n += 1) water.picture(1 / 60, { ...calm, board, hands });
+    // The hands' own water comes in with the first picture after the start.
+    expect(most(water.field.height)).toBeLessThan(5e-3);
+    expect(most(water.stirred)).toBe(0);
+    const bare = new PaddleWater(shape);
+    for (let n = 0; n < 300; n += 1) bare.picture(1 / 60, { ...calm, board });
+    expect(most(bare.field.height)).toBeLessThan(1e-4);
+  });
+
+  it('leaves waves as long as they are on real water behind a steady board', () => {
+    for (const [speed, long] of [[1, 0.64], [1.6, 1.64], [2.1, 2.82]] as const) {
+      const { water, z } = run(speed, { viscosity: 0 }), at = heights(water), crossings: number[] = [];
+      for (let d = 0.02; d < 3.2; d += 0.02) {
+        const here = at(0, z - 0.833 - d), next = at(0, z - 0.853 - d);
+        if (here * next < 0) crossings.push(d + (0.02 * here) / (here - next));
+      }
+      const tail = crossings.slice(speed === 1 ? 1 : 0), wave = (2 * (tail[tail.length - 1] - tail[0])) / (tail.length - 1);
+      expect(Math.abs(wave / long - 1), `${speed} m/s: ${wave.toFixed(2)} m`).toBeLessThan(0.06);
+    }
+  });
+
+  it('opens its wake as a ship does, 18.6 degrees to a side', () => {
+    for (const speed of [1.6, 2.1] as const) {
+      const { water, z } = run(speed, { size: 256, cell: 0.08, viscosity: 0 }, 12), at = heights(water), points: [number, number][] = [];
+      for (let d = 3; d < 7; d += 0.1) {
+        let top = 0, place = 0;
+        for (let x = 0.4; x < 4; x += 0.04) if (Math.abs(at(x, z - d)) > top) {
+          top = Math.abs(at(x, z - d));
+          place = x;
+        }
+        points.push([d, place]);
+      }
+      const mean = (f: (p: [number, number]) => number) => points.reduce((sum, p) => sum + f(p), 0) / points.length;
+      const d = mean(([a]) => a), x = mean(([, b]) => b), slope = mean(([a, b]) => (a - d) * (b - x)) / mean(([a]) => (a - d) ** 2);
+      const degrees = (Math.atan(slope) * 180) / Math.PI;
+      expect(degrees, `${speed} m/s`).toBeGreaterThan(15);
+      expect(degrees, `${speed} m/s`).toBeLessThan(21);
+    }
+  }, 60_000);
+
+  it('does not care where in a cell the board stands', () => {
+    const at = (x: number, z: number) => {
+      const water = new PaddleWater(shape);
+      for (let n = 0; n <= 300; n += 1) {
+        const { board } = pictureOf('cruise', n / 60);
+        water.picture(1 / 60, { ...calm, board: [board[0] + x, board[1], board[2] + z, ...board.slice(3)] });
+      }
+      const h = heights(water), { board } = pictureOf('cruise', 5);
+      return Array.from({ length: 900 }, (_, i) => h(board[0] + x - 1.5 + (i % 30) * 0.1, board[2] + z - 2.8 + Math.floor(i / 30) * 0.12));
+    };
+    const whole = at(0, 0);
+    for (const [x, z] of [[0.5, 0], [0.5, 0.5], [0.25, 0.7]]) {
+      const moved = at(x * PADDLE.cell, z * PADDLE.cell);
+      expect(most(moved.map((h, i) => h - whole[i]))).toBeLessThan(0.003);
+    }
+  });
+
+  it('looks the same at 30 pictures a second as at 60', () => {
+    const fast = ride('cruise', 60).field.height, slow = ride('cruise', 30).field.height;
+    expect(most(fast.map((h, i) => h - slow[i]))).toBeLessThan(0.007);
+  });
+
+  it('neither makes nor loses energy or water of its own', () => {
+    const water = run(1.6, { viscosity: 0, rate: 0 }, 3).water, { field } = water, before = energy(field, 3);
+    for (let n = 0; n < 60; n += 1) field.step(1 / 30, 3, 0);
+    expect(energy(field, 3) / before).toBeCloseTo(1, 3);
+    const net = (from: PaddleWater) => from.field.height.reduce((sum, h, i) => sum + h - from['held'][i], 0) * PADDLE.cell ** 2;
+    const other = new PaddleWater(shape, { ...PADDLE, rate: 0 });
+    other.picture(1 / 60, { ...calm, ...pictureOf('duck', 0), hands: undefined });
+    const start = net(other);
+    for (let n = 1; n < 200; n += 1) {
+      other.picture(1 / 60, { ...calm, ...pictureOf('duck', n / 60), hands: undefined });
+      if (n % 40 === 0) expect(net(other)).toBeCloseTo(start, 9);
+    }
+  });
+
+  it('is the same to the left and to the right of a board that lies even', () => {
+    const water = new PaddleWater(shape);
+    for (let n = 0; n <= 240; n += 1) water.picture(1 / 60, { ...calm, board: [0, -0.12, n * 0.035, -0.08, 0, 0, Math.sqrt(1 - 0.08 ** 2)] });
+    const { size, height } = water.field;
+    let apart = 0;
+    for (let z = 0; z < size; z += 1) for (let x = 1; x < size; x += 1) apart = Math.max(apart, Math.abs(height[z * size + x] - height[z * size + size - x]));
+    expect(most(height)).toBeGreaterThan(0.02);
+    expect(apart).toBeLessThan(1e-12);
+  });
+
+  it('makes no spike in any recorded ride', () => {
+    const out = new Float32Array(4 * 4096);
+    for (const name of ['cruise', 'sprint', 'turn', 'duck', 'pop'] as const) {
+      let high = 0, low = 0, steep = 0;
+      ride(name, 60, { seen: (water, time) => {
+        for (const h of water.field.height) {
+          high = Math.max(high, h);
+          low = Math.min(low, h);
+        }
+        if (Math.round(time * 60) % 6) return;
+        water.write(out);
+        for (let i = 0; i < out.length; i += 4) steep = Math.max(steep, Math.hypot(out[i + 1], out[i + 2]));
+      } });
+      expect(high, name).toBeGreaterThan(0.02);
+      expect(high, name).toBeLessThan(0.11);
+      expect(low, name).toBeGreaterThan(-0.15);
+      expect((Math.atan(steep) * 180) / Math.PI, name).toBeLessThan(26);
+    }
+  });
+
+  it('asks of the paddler what a paddler can give', () => {
+    expect(run(1.6).drag).toBeGreaterThan(10);
+    expect(run(1.6).drag).toBeLessThan(25);
+    expect(run(2.1).drag).toBeGreaterThan(30);
+    expect(run(2.1).drag).toBeLessThan(47);
+  });
+
+  it('makes small rings of the hands alone, and no white of a board without them', () => {
+    for (const name of ['cruise', 'sprint'] as const) {
+      // The first strokes, out of standstill, press harder than the ones that follow.
+      let first = 0, high = 0;
+      ride(name, 60, { law: { ...PADDLE, share: 0 }, seen: (water, time) => {
+        if (time < 3.3) first = Math.max(first, most(water.field.height));
+        else high = Math.max(high, most(water.field.height));
+      } });
+      expect(first, name).toBeLessThan(0.045);
+      expect(high, name).toBeGreaterThan(0.01);
+      expect(high, name).toBeLessThan(0.031);
+      let stirred = 0;
+      ride(name, 60, { hands: undefined, seen: (water) => { stirred = Math.max(stirred, most(water.stirred)); } });
+      expect(stirred, name).toBeLessThan(0.41);
+      ride(name, 60, { seen: (water) => { stirred = Math.max(stirred, most(water.stirred)); } });
+      expect(stirred, name).toBeGreaterThan(0.6);
+      expect(stirred, name).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('starts anew after a jump of the board or a place that is no number, and stands still in no time', () => {
+    const water = ride('cruise'), { board, hands } = pictureOf('cruise', 8), was = water.field.height.slice();
+    water.picture(0, { ...calm, board, hands });
+    expect(water.field.height).toEqual(was);
+    water.picture(1 / 60, { ...calm, board: [board[0] + 5, ...board.slice(1)], hands });
+    expect(most(water.field.height)).toBe(0);
+    water.picture(1 / 60, { ...calm, board: board.map(() => Number.NaN), hands });
+    water.picture(1 / 60, { ...calm, board, hands });
+    water.picture(1 / 60, { ...calm, board, hands });
+    expect(most(water.field.height)).toBeLessThan(0.02);
+    expect(Number.isFinite(most(water.field.height))).toBe(true);
+  });
+
+  it('goes along with a current, and drags no wake when only the water moves the board', () => {
+    const water = new PaddleWater(shape), { board } = pictureOf('cruise', 5);
+    for (let n = 0; n < 200; n += 1) water.picture(1 / 60, { ...calm, flowX: 0.9, board: [board[0] + (0.9 * n) / 60, ...board.slice(1)] });
+    expect(most(water.field.height)).toBeLessThan(1e-4);
+    expect(water.speed).toBeLessThan(1e-6);
+    expect(water.originX).toBeCloseTo((0.9 * 199) / 60, 6);
+  });
+
+  it('writes no height or slope beyond its bounds', () => {
+    const water = new PaddleWater(shape), out = new Float32Array(4 * 4096);
+    water.field.height.set(Array.from({ length: 4096 }, (_, i) => 3 * Math.sin(i * i)));
+    water.write(out);
+    for (let i = 0; i < out.length; i += 4) {
+      expect(Math.abs(out[i])).toBeLessThanOrEqual(PADDLE_CLAMP.height + 1e-6);
+      expect(Math.hypot(out[i + 1], out[i + 2])).toBeLessThanOrEqual(PADDLE_CLAMP.slope + 1e-6);
+    }
+  });
+});
+
+describe('?paddleWater', () => {
+  it('is on only in the Canyon and only when it is said', () => {
+    expect(paddleWaterOn('canyon', '?paddleWater=on')).toBe(true);
+    expect(paddleWaterOn('canyon', '?paddleWater=off')).toBe(false);
+    expect(paddleWaterOn('canyon', '')).toBe(false);
+    expect(paddleWaterOn('pool', '?paddleWater=on')).toBe(false);
+  });
+});
