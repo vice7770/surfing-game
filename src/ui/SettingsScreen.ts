@@ -6,7 +6,7 @@ import { applyRow, settingsModel, type Row, type SettingsContext } from './setti
 import { t, type StringKey } from './strings';
 
 export const TABS: readonly SettingsTab[] = ['gameplay', 'graphics', 'controls', 'audio', 'accessibility'];
-const CANCEL_BUTTON = 1;
+export const CANCEL_BUTTON = 1;
 
 export interface SettingsScreenOptions {
   store: SettingsStore;

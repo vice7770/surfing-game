@@ -4,7 +4,7 @@ import { credits } from '../credits';
 import { el } from '../dom';
 import { inputMark, inputPart } from '../inputMarks';
 import { settingsModel, type Row } from '../settingsModel';
-import { settingsWorks, TABS, type SettingsScreenOptions } from '../SettingsScreen';
+import { CANCEL_BUTTON, settingsWorks, TABS, type SettingsScreenOptions } from '../SettingsScreen';
 import { t, type StringKey } from '../strings';
 import { controlsPicture } from './controlsPicture';
 import { choices, redraw, sidePage, small } from './parts';
@@ -37,7 +37,12 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
   const works = settingsWorks(options, status, () => draw());
 
   let padKind: PadKind | undefined;
-  const picture = controlsPicture(options.pads, (kind) => { padKind = kind; draw(); });
+  const picture = controlsPicture(options.pads, (kind) => { padKind = kind; draw(); }, () => {
+    const first = rows.querySelector<HTMLElement>('.bl-key'), list = first?.closest('.bl-row')?.parentElement;
+    // The list begins where the page began, so its head stands over the first key and not on it.
+    if (list) body.scrollTop += list.getBoundingClientRect().top - body.getBoundingClientRect().top - parseFloat(getComputedStyle(body).paddingTop);
+    first?.focus();
+  });
   /** The page's own look at the pads is a little ahead of the game's. */
   const context = () => { const said = options.context(); return { ...said, padKind: padKind ?? said.padKind }; };
 
@@ -108,7 +113,7 @@ export function createSettingsPage(options: SettingsScreenOptions, beside = fals
       const four = model.filter((one): one is Binding => one.kind === 'binding' && one.action === row.action);
       return el('div', { class: 'bl-row bl-row--keys' }, name, ...(['keyboard', 'gamepad'] as const).map((device) => keys(four.filter((one) => one.device === device))));
     });
-    redraw(rows, last > 0 && picture.root, last > 0 && el('div', {}, ...drawn(keyRows)), ...drawn(rest), status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(current), { key: 'reset' })));
+    redraw(rows, last > 0 && picture.root, last > 0 && el('div', {}, el('p', { class: 'bl-how', text: t('keys.how', { cancel: inputMark(CANCEL_BUTTON, context().padKind).text }) }), ...drawn(keyRows)), ...drawn(rest), status, el('div', { class: 'bl-row bl-row--last' }, small(t('settings.reset'), () => store.resetTab(current), { key: 'reset' })));
   };
 
   const title = t('settings.title'), back = small(t('surf.back'), options.onBack);

@@ -3,7 +3,7 @@ import type { GameSettings } from '../../game/Settings';
 import { el, icon } from '../dom';
 import { FACES, inputMark, inputPart, stickMark, type InputMark } from '../inputMarks';
 import { t, type StringKey } from '../strings';
-import { choices } from './parts';
+import { choices, small } from './parts';
 
 /*
  * A keyboard and a pad, drawn, with the name of every move at its key: the top of Settings, Controls. They come from the player's own keys and
@@ -89,7 +89,9 @@ export function padGroups(bindings: Bindings, trimStick: Side, moment: Moment, c
     const mark = inputMark(button, kind);
     // A pad without buttons at its back names them only for a move that has no other button.
     const actions = (does.get(button) ?? []).filter((action) => kind !== 'standard' || button < 17 || bindings.gamepad[action].every((other) => other >= 17));
-    return actions.length && mark.shape !== 'none' ? [{ input: button, mark, words: actions.map((action) => says(action, moment)).join(', '), actions }] : [];
+    // The stick's letter stands for tilting it: a move on its button says that it is pressed.
+    const words = actions.map((action) => says(action, moment)).join(', ');
+    return actions.length && mark.shape !== 'none' ? [{ input: button, mark, words: mark.shape === 'press' ? t('keys.press', { move: words }) : words, actions }] : [];
   };
   const lines = (...buttons: number[]) => buttons.flatMap(line);
   const way = (side: Side, across: boolean, words: StringKey, action: string): Line => ({
@@ -136,15 +138,15 @@ export const padHigh = (groups: readonly PadGroup[]) => Math.max(HIGH, ...(['lef
 function pad(groups: readonly PadGroup[], kind: PadKind): HTMLElement {
   const used = new Set(groups.flatMap(({ lines }) => lines.flatMap(({ input, second }) => [`${input}`, `${second}`])));
   const high = padHigh(groups), down = padDown(high), { cross, stick } = places(kind);
-  const part = (input: number | string, shape: string, x?: number, y?: number) =>
-    `<g data-input="${input}" class="bl-part${used.has(`${input}`) ? ' is-used' : ''}">${shape}${x === undefined ? '' : `<text x="${x}" y="${y}">${inputMark(input as number, kind).text}</text>`}</g>`;
+  const part = (input: number | string, shape: string, x?: number, y?: number, text = x === undefined ? '' : inputMark(input as number, kind).text) =>
+    `<g data-input="${input}" class="bl-part${used.has(`${input}`) ? ' is-used' : ''}">${shape}${x === undefined ? '' : `<text x="${x}" y="${y}">${text}</text>`}</g>`;
   const round = (input: number, x: number, y: number) => {
     const { face } = inputMark(input, kind), circle = `<circle cx="${x}" cy="${y}" r="9.6"/>`;
     return face ? part(input, `${circle}<path class="bl-face" transform="translate(${x - 6} ${y - 6}) scale(.75)" d="${FACES[face]}"/>`) : part(input, circle, x, y);
   };
   const box = (input: number, x: number, y: number, w: number, h: number, r: number) => part(input, `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${r}"/>`);
   const arm = (input: number, turn: number) => part(input, `<path transform="translate(${-cross.x} ${cross.y}) rotate(${turn})" d="M-5.5-5.5V-17.5H5.5V-5.5L0 0Z"/>`);
-  const thumb = (side: Side, x: number, y: number, press: number) => `${part(`${side}:x`, `<circle cx="${x}" cy="${y}" r="17"/>`)}<g data-stick="${side}">${part(press, `<circle cx="${x}" cy="${y}" r="11"/>`, x, y)}</g>`;
+  const thumb = (side: Side, x: number, y: number, press: number) => `${part(`${side}:x`, `<circle cx="${x}" cy="${y}" r="17"/>`)}<g data-stick="${side}">${part(press, `<circle cx="${x}" cy="${y}" r="11"/>`, x, y, side === 'left' ? 'L' : 'R')}</g>`;
   const leads = groups.map(({ side, to, lines, top }) => {
     const out = side === 'left' ? -1 : 1, x = out * COLUMN, y = top + lines.length * ROW / 2, toY = to.y + down, bend = Math.min(Math.abs(toY - y), Math.abs(to.x - x) - 4);
     return `${lines.length > 1 ? `M${x} ${top + 3}V${top + lines.length * ROW - 3}` : ''}M${x} ${y}H${to.x + out * bend}L${to.x} ${toY}`;
@@ -154,7 +156,7 @@ function pad(groups: readonly PadGroup[], kind: PadKind): HTMLElement {
     ${part(4, '<path d="M-95 62Q-94 34-74 34H-50Q-42 34-42 42V62Z"/>')}${part(5, '<path d="M95 62Q94 34 74 34H50Q42 34 42 42V62Z"/>')}
     ${kind === 'steam' ? `${box(17, -121, 159, 14, 21, 4)}${box(19, -118, 183, 14, 21, 4)}${box(18, 121, 159, 14, 21, 4)}${box(20, 118, 183, 14, 21, 4)}` : ''}<path class="bl-body-line" d="${BODY}"/></g>
     <path class="bl-lead" d="${leads.join('')}"/><g transform="translate(0 ${down})">
-    ${box(8, -20, 70, 12, 7, 3.5)}${box(9, 20, 70, 12, 7, 3.5)}${kind === 'dualsense' ? `${box(17, 0, 88, 32, 18, 3)}${part(16, '<circle cx="0" cy="110" r="5"/>')}` : part(16, '<circle cx="0" cy="87" r="7"/>')}${kind === 'steam' ? box(21, 0, 107, 12, 7, 3.5) : ''}
+    ${box(8, -20, 70, 12, 7, 3.5)}${box(9, 20, 70, 12, 7, 3.5)}${kind === 'dualsense' ? `${part(17, '<rect x="-21" y="79" width="42" height="18" rx="3"/>', 0, 88)}${part(16, '<circle cx="0" cy="110" r="5"/>')}` : part(16, '<circle cx="0" cy="87" r="7"/>')}${kind === 'steam' ? box(21, 0, 107, 12, 7, 3.5) : ''}
     <circle class="bl-ring" cx="64" cy="92" r="31.5"/>${round(3, 64, 72.5)}${round(1, 83.5, 92)}${round(0, 64, 111.5)}${round(2, 44.5, 92)}
     <circle class="bl-ring" cx="${-cross.x}" cy="${cross.y}" r="21"/>${arm(12, 0)}${arm(15, 90)}${arm(13, 180)}${arm(14, 270)}
     ${thumb('left', -stick.x, stick.y, 10)}${thumb('right', INNER.x, INNER.y, 11)}</g></svg>`);
@@ -164,8 +166,8 @@ function pad(groups: readonly PadGroup[], kind: PadKind): HTMLElement {
 
 export interface ControlsPicture { root: HTMLElement; draw(settings: GameSettings, context: PictureContext): void; stop(): void }
 
-/** `turned` is told when another kind of pad is used, so that the page names its buttons as they are printed on it. */
-export function controlsPicture(pads: () => readonly PadState[] = readPads, turned: (kind: PadKind) => void = () => {}): ControlsPicture {
+/** `turned` is told when another kind of pad is used, so that the page names its buttons as they are printed on it; `change` leads to the list, where keys are changed. */
+export function controlsPicture(pads: () => readonly PadState[] = readPads, turned: (kind: PadKind) => void = () => {}, change: () => void = () => {}): ControlsPicture {
   let moment: Moment = 'lying', now: [GameSettings, PictureContext] | undefined, frame = 0;
   const root = el('div', { class: 'bl-picture' });
   const down = new Set<string>();
@@ -226,11 +228,11 @@ export function controlsPicture(pads: () => readonly PadState[] = readPads, turn
     now = [settings, context];
     const { bindings, trimStick } = settings.controls;
     root.replaceChildren(
-      choices('moment', t('keys.when'), (['lying', 'standing'] as const).map((value) => ({ value, label: t(`keys.${value}`), selected: value === moment })), (value) => {
+      el('div', { class: 'bl-picture-head' }, choices('moment', t('keys.when'), (['lying', 'standing'] as const).map((value) => ({ value, label: t(`keys.${value}`), selected: value === moment })), (value) => {
         moment = value as Moment;
         draw(...now!);
         root.querySelector<HTMLElement>(`[data-focus-key="moment:${value}"]`)?.focus({ preventScroll: true });
-      }),
+      }), small(t('keys.change'), change, { key: 'change' })),
       el('div', { class: 'bl-drawn', attrs: { role: 'img', 'aria-label': t('keys.told') } }, keyboard(inputsAt(bindings, 'keyboard', moment, context), moment), pad(padGroups(bindings, trimStick, moment, context), context.padKind ?? 'standard')));
     seen = '';
     parts = [...root.querySelectorAll?.('[data-input]') ?? []];

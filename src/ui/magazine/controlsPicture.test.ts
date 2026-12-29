@@ -51,6 +51,8 @@ it('names every button of the pad in the hand, and the ways of its sticks', () =
   expect(words(DEFAULT_BINDINGS, 'standing', 'standard')).toEqual(expect.arrayContaining(['left:x Steer', 'right:x Look around', 'right:y Trim', '14 Steer', '0 Lie down']));
   expect(words(DEFAULT_BINDINGS, 'standing', 'standard', 'left')).toEqual(expect.arrayContaining(['left:x Steer', 'left:y Trim', 'right:x Look around', 'right:y Raise the camera']));
   expect(words(DEFAULT_BINDINGS, 'lying', 'steam')).toEqual(expect.arrayContaining(['0 Pop up', '18 Pop up']));
+  // On the stick stands its letter, for tilting it; what needs a press says so.
+  expect(words(DEFAULT_BINDINGS, 'lying', 'standard')).toEqual(expect.arrayContaining(['10 Press: Duck dive', '11 Press: Camera']));
   // A move that is only on a button at the back is named, whatever the pad.
   expect(words(changed(['gamepad', 'camera', 0, 19]), 'lying', 'standard')).toContain('19 Camera');
   // Steer on two other buttons is no longer one thing.
@@ -77,5 +79,6 @@ it('knows the shape of every button, and draws what a font has in many sizes', (
   expect(inputMark(14)).toEqual({ shape: 'cross', arms: 'left', text: 'D-pad←' });
   expect(inputMark(0, 'dualsense')).toEqual({ shape: 'round', text: '✕', face: '✕' });
   expect(inputMark('Escape')).toEqual({ shape: 'key', text: 'Esc' });
+  expect(['ShiftLeft', 'ShiftRight', 'ControlLeft', 'KeyQ'].map((key) => inputMark(key).text)).toEqual(['Left Shift', 'Right Shift', 'Left Ctrl', 'Q']);
   expect(inputMark(undefined)).toEqual({ shape: 'none', text: '—' });
 });

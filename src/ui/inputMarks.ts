@@ -1,5 +1,6 @@
 import { buttonLabel, keyLabel, type PadKind } from '../game/Bindings';
 import { el } from './dom';
+import { t } from './strings';
 
 /** What a key or a button looks like, so that it can be drawn in the shape it has under the finger (its looks: magazine/controls.css). */
 export type InputShape = 'key' | 'round' | 'shoulder' | 'trigger' | 'flat' | 'rear' | 'press' | 'cross' | 'stick' | 'none';
@@ -14,7 +15,11 @@ const SHAPES: readonly InputShape[] = ['round', 'round', 'round', 'round', 'shou
 
 /** A key code, or a pad's button by its number: the shape, and the name printed on it. */
 export function inputMark(input: string | number | undefined, kind: PadKind = 'standard'): InputMark {
-  if (typeof input === 'string') return { shape: 'key', text: input === 'Escape' ? 'Esc' : keyLabel(input) };
+  if (typeof input === 'string') {
+    // Shift and its like are there twice: side by side one has to see which is which.
+    const side = /^(?:Shift|Control|Alt|Meta)(Left|Right)$/.exec(input)?.[1], key = input === 'Escape' ? 'Esc' : keyLabel(input);
+    return { shape: 'key', text: side ? t(side === 'Left' ? 'keys.left' : 'keys.right', { key }) : key };
+  }
   const text = buttonLabel(input, kind);
   if (input === undefined || text === '—') return { shape: 'none', text: '—' };
   // A DualSense has its touchpad where a Steam Controller has its first rear button.

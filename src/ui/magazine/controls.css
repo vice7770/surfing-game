@@ -34,7 +34,8 @@
 /* ---- the drawing: 51 em wide. The em grows with the room it has and never goes under the least size; where there is no room for that, the list with its shapes is enough. ---- */
 .bl-picture { container-type: inline-size; font-size: 14px; }
 .bl-drawn { display: grid; gap: 1.4em; box-sizing: border-box; width: 51em; font-size: max(1em, min(100cqw / 51, 2.15 * var(--bl-high) / 100 * var(--bl-more))); }
-.bl-picture > .bl-choices { margin: 0 0 calc(2.4 * var(--bl-u)); }
+.bl-picture-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0 0 calc(2.4 * var(--bl-u)); }
+.bl-picture-head > .bl-choices { margin: 0; }
 @container (max-width: 50.9em) { .bl-picture > * { display: none; } }
 
 .bl-board-keys { display: grid; gap: .16em; padding: .35em; border: max(1.5px, .1em) solid var(--bl-ink); border-radius: .7em; }
@@ -74,6 +75,7 @@
 .bl-body:has(.bl-picture) { container: controls / inline-size; }
 .bl .bl-row--keys { grid-template-columns: 40% 1fr 1fr; }
 @container controls (max-width: 36em) { .bl .bl-row--keys { grid-template-columns: 1fr 1fr; } .bl-row--keys > :first-child { grid-column: 1 / -1; } }
+.bl .bl-how { margin: 0; color: var(--bl-grey); font-size: var(--bl-size-small); }
 .bl .bl-row--sides { padding-top: calc(2 * var(--bl-u)); border-top: 0; background: var(--bl-paper); }
 /* The two heads stay in sight while the list goes by under them, where there is height for it. */
 @media (min-aspect-ratio: 1/1) and (min-height: 600px) {

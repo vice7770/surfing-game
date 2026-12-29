@@ -377,6 +377,9 @@ const checks = {
         // A key too, and none of it changes what the keys do in the menu.
         await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
         await page.eval(`document.querySelector('[data-focus-key="moment:lying"]').focus()`); await page.press('ArrowRight', 20); if (await page.eval('document.activeElement.dataset.focusKey') !== 'moment:standing') bad.push('the arrows no longer walk the page');
+        // "Change keys and buttons" leads from the drawing to the first key of the list, with the head of the list in sight.
+        await page.click('.bl-picture .bl-small', 'Change keys and buttons'); await sleep(200); const led = await page.eval(`(() => { const now = document.activeElement, r = now.getBoundingClientRect(), head = document.querySelector('.bl-row--sides').getBoundingClientRect(); return now.dataset.focusKey + ' ' + (head.top >= -1 && r.top > head.bottom - 1 && r.bottom < innerHeight); })()`);
+        if (led !== 'bind:keyboard:paddle:0 true') bad.push(`"Change keys and buttons" leads to ${led}`);
       }
       await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet * 1.2 + 4) bad.push(`closed, the pads are read ${after.toFixed(0)} times a second, before ${quiet.toFixed(0)}`);
       await page.eval('window.pad = undefined, 0');
