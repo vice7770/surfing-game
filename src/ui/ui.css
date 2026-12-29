@@ -81,8 +81,7 @@
 .hud-readout { position: absolute; left: max(16px, 3vw); bottom: max(16px, 4vh); display: flex; align-items: flex-end; gap: .8em; }
 .hud-speed { display: flex; align-items: baseline; gap: .35em; color: #fff8e9; }
 /* The two texts of a ride without a ground of their own: a shade that follows the letters, for white water and pale sand under them. */
-.hud-speed, .hud-hints { --shade: rgba(12, 46, 52, .85); text-shadow: 0 0 2px var(--shade), 0 0 3px var(--shade), 0 0 8px rgba(12, 46, 52, .65), 0 0 18px rgba(12, 46, 52, .4); }
-.hud-hints .keycap { text-shadow: none; }
+.hud-speed { --shade: rgba(12, 46, 52, .85); text-shadow: 0 0 2px var(--shade), 0 0 3px var(--shade), 0 0 8px rgba(12, 46, 52, .65), 0 0 18px rgba(12, 46, 52, .4); }
 .hud-speed strong { font: 400 3.2em/1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
 .hud-speed small { font: .75em var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .hud-balance { display: flex; align-items: flex-end; width: .55em; height: 3.4em; overflow: hidden; border-radius: 99px; background: rgba(248, 246, 234, .35); }
@@ -109,8 +108,6 @@
 .hud-vignette { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(4, 18, 24, 0) 45%, rgba(4, 18, 24, .95) 100%); transition: opacity .3s linear; }
 .ride-hud .hud-pause { position: absolute; top: max(12px, 2vh); right: max(12px, 2vw); display: grid; place-items: center; width: 2.8em; height: 2.8em; border: 1px solid rgba(248, 246, 234, .5); border-radius: 50%; background: rgba(23, 63, 67, .8); color: #fff8e9; cursor: pointer; pointer-events: auto; }
 .hud-pause svg { width: 1.3em; height: 1.3em; }
-.hud-hints { position: absolute; bottom: max(16px, 4vh); left: 50%; display: flex; gap: 1.2em; transform: translateX(-50%); color: #fff8e9; font: .7em var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-.has-touch .hud-hints { display: none; }
 
 /* Logbook. */
 .panel-subhead { margin: .2em 0 -.3em; color: var(--muted); font: .72em var(--mono); letter-spacing: .14em; text-transform: uppercase; }
@@ -168,7 +165,6 @@
 .end-card-stats dd { margin: .15em 0 0; font: 400 1.35em Georgia, 'Times New Roman', serif; }
 .end-card-actions { display: flex; flex-wrap: wrap; gap: .45em; }
 .end-card-actions button { flex: 1 1 auto; min-height: 2.6em; padding: 0 1em; font-size: .88em; }
-.ui:has(.end-card) .hud-hints { display: none; }
 .has-touch .end-card { bottom: 84px; }
 
 /* Dev tools: telemetry over a Surf ride. */
@@ -183,7 +179,6 @@
 .is-high-contrast .hud-balance { background: #0d2a2d; outline: 2px solid #fff; }
 .is-high-contrast .hud-balance-fill { background: #fff; }
 .is-high-contrast .hud-balance.is-low .hud-balance-fill { background: #ff8a5c; }
-.is-high-contrast .hud-hints { padding: .4em .8em; border-radius: 10px; background: #0d2a2d; }
 .is-high-contrast .ride-hud .hud-pause { background: #0d2a2d; border-color: #fff; }
 .is-reduced-motion .hud-balance-fill, .is-reduced-motion .end-card, .is-reduced-motion .hud-vignette { animation: none; transition: none; }
 .is-reduced-motion .hud-sprint, .is-reduced-motion .hud-sprint-fill { transition: none; }

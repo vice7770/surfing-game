@@ -346,7 +346,7 @@ describe('SettingsStore', () => {
     store.setDetected({ preset: 'high', water: 'accurate', lowPerformance: false, adapter: 'GPU' });
     expect(listener).toHaveBeenLastCalledWith(store.value, 'detected');
     stop();
-    store.markSeen('rideHints');
+    store.markSeen('steamController');
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

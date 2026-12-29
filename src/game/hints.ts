@@ -3,12 +3,13 @@ import type { RIDER_PHASES } from '../wave/SurfZoneRunner';
 import type { SwellSize } from './SurfConditions';
 
 /**
- * The mechanics taught once: riding (spec P9; P8's first-ride key hints already
- * cover paddling and standing), and the duck-dive and pulling the leash in (the
- * wipeout spec).
+ * The mechanics taught once: riding (spec P9), and pulling the leash in (the
+ * wipeout spec). While the surfer lies on the board nothing names a key (the
+ * owner, 2026-12-29), so the duck-dive has no hint; a visit may still have it
+ * among the learned ones.
  */
-export type HintId = 'lean' | 'trim' | 'crouch' | 'compress' | 'snap' | 'hand' | 'duckDive' | 'reel';
-const HINT_IDS: readonly HintId[] = ['lean', 'trim', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'reel'];
+export type HintId = 'lean' | 'trim' | 'crouch' | 'compress' | 'snap' | 'hand' | 'reel';
+const HINT_IDS: readonly HintId[] = ['lean', 'trim', 'crouch', 'compress', 'snap', 'hand', 'reel'];
 const RIDING = ['lean', 'trim', 'crouch', 'compress', 'snap', 'hand'] as const satisfies readonly HintId[];
 
 export const HINTS_KEY = 'breakline.hints.v1';
@@ -53,16 +54,14 @@ export class HintBook {
 
 /**
  * What the coach reads each frame: whether the rider stands, the crest beside
- * it, and what the player holds; and for the wipeout spec's hints the rider's
- * phase, how far broken water coming at it is (m; Infinity when none), and
- * whether the leash is whole and the board in reach.
+ * it, and what the player holds; and for the wipeout spec's hint the rider's
+ * phase, and whether the leash is whole and the board in reach.
  */
 export interface HintState {
   standing: boolean;
   crestBreaking: number;
-  input: Pick<RideInput, 'steer' | 'trim' | 'crouch' | 'compress' | 'snap' | 'hand' | 'duckDive' | 'reel'>;
+  input: Pick<RideInput, 'steer' | 'trim' | 'crouch' | 'compress' | 'snap' | 'hand' | 'reel'>;
   phase?: (typeof RIDER_PHASES)[number];
-  whitewaterAhead?: number;
   leashIntact?: boolean;
   boardInReach?: boolean;
 }
@@ -71,14 +70,8 @@ export interface HintState {
 const LEAN_AFTER = 2;
 const DEEPER_AFTER = 5;
 const HAND_BREAKING = 0.3;
-/** A hint is learned once its input has been held this long, s, standing (or lying down, or in the water, for its own). */
+/** A hint is learned once its input has been held this long, s, standing (or in the water, for its own). */
 const LEARNED_AFTER = 0.5;
-/**
- * The duck-dive shows while broken water is within DUCK_AHEAD, m, of a prone
- * rider: about three body lengths, time to read it before the 1–2 lengths the
- * dive wants (survey §5).
- */
-const DUCK_AHEAD = 8;
 
 /**
  * When to show each hint (spec P9), one at a time: the hand when the crest breaks
@@ -89,7 +82,7 @@ const DUCK_AHEAD = 8;
  */
 export class HintCoach {
   private standingTime = 0;
-  private readonly held: Record<HintId, number> = { lean: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: 0, duckDive: 0, reel: 0 };
+  private readonly held: Record<HintId, number> = { lean: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: 0, reel: 0 };
 
   constructor(private readonly book: HintBook) {}
 
@@ -122,20 +115,13 @@ export class HintCoach {
   }
 
   /**
-   * Lying down or in the water (the wipeout spec): the duck-dive while broken
-   * water comes at a prone rider, and pulling the leash in after a wipeout while
-   * the board is out of reach on a whole leash. Each retires once held half a
-   * second where it applies.
+   * In the water (the wipeout spec): pulling the leash in after a wipeout while the
+   * board is out of reach on a whole leash. It retires once held half a second.
    */
   private inTheWater(dt: number, state: HintState, available: (id: HintId) => boolean): HintId | undefined {
-    const prone = state.phase === 'prone';
     const fallen = state.phase === 'fallen';
-    this.held.duckDive = prone && (state.input.duckDive ?? 0) > 0.5 ? this.held.duckDive + dt : 0;
     this.held.reel = fallen && state.input.reel ? this.held.reel + dt : 0;
-    for (const id of ['duckDive', 'reel'] as const) if (this.held[id] >= LEARNED_AFTER - 1e-9) this.book.succeeded(id);
-    const due: HintId[] = [];
-    if (prone && (state.whitewaterAhead ?? Infinity) <= DUCK_AHEAD) due.push('duckDive');
-    if (fallen && state.leashIntact && !state.boardInReach) due.push('reel');
-    return due.find((id) => available(id) && this.book.offer(id));
+    if (this.held.reel >= LEARNED_AFTER - 1e-9) this.book.succeeded('reel');
+    return fallen && state.leashIntact && !state.boardInReach && available('reel') && this.book.offer('reel') ? 'reel' : undefined;
   }
 }

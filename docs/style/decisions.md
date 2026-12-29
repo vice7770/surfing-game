@@ -2,6 +2,20 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 15:06 UTC: no keys in the words while paddling
+
+In answer to a picture of the ride. The owner:
+
+> also merge the keyboard and pad page when its checks pass
+> also remove the text while in paddle mode for the keys. They dont need to be there
+
+| What | State |
+|---|---|
+| While the surfer lies on the board, no text over the ride names a key: in both looks, with keyboard, pad and touch | decided |
+| So these went: the row at the bottom (Paddle, Pop up, Steer, Pause), "Hold Space to paddle into a wave", and the one-time hint for the duck-dive | built |
+| "Pop up now" stays, because a player can't guess when; the key's name behind it went | built |
+| What stays as it was: every line after a fall, "Getting up…", the hints while standing, and the lines of Surf School, where the keys are the lesson | our reading of the words |
+
 ## 29 December 2026, about 14:28 UTC: music while riding
 
 The owner, to the coordinator on the M1:
