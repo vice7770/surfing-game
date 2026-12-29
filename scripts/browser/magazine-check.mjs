@@ -9,7 +9,7 @@
 // views: one drawing at a time there, and beside it a film of 120 px at least, or none. What is plugged in opens first; a pad that comes or goes takes the drawing along; the arrows by mouse, key and pad, and their choice stays; nothing cut or touching in five windows and beside a paused ride.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
-// film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
+// film: one frame, and its film runs on from page to page; behind "Your surfer" stands its empty third. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -588,7 +588,24 @@ const checks = {
     const at = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'); return document.getElementById('frame') === window.frameWas && film === window.filmWas && !film.paused ? film.currentTime : -1; })()`), spot = await page.eval(`document.getElementById('frame').dataset.shows.split('-')[0]`);
     let before = await at(), pages = 0;
     for (const go of [() => wave(spot), async () => { await small('Your surfer'); await on('surfer'); }, () => tab('Audio'), home]) { await go(); await sleep(350); const now = await at(); if (now < 0 || (now <= before && before < 3)) throw new Error(`the film was at ${before}, now ${now}`); before = now; pages += 1; }
-    return `${pages} changes of page, film at ${before.toFixed(1)} s`;
+    // Behind the player's own surfer: only the third of the film where nobody is, the right one of an hour's first film, the left one of its second.
+    const third = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'), box = film.getBoundingClientRect(), frame = document.getElementById('frame').getBoundingClientRect(), wide = Math.max(box.width, box.height * 16 / 9), left = box.left + (box.width - wide) * parseFloat(getComputedStyle(film).objectPosition) / 100; return [(frame.left - left) / wide, (frame.right - left) / wide]; })()`);
+    const films = (await page.eval(`document.getElementById('frame').dataset.films`)).split(' ').filter((name) => name.startsWith('canyon-')).sort(), wrong = [];
+    for (const name of films) {
+      const second = name.endsWith('-2'), surfer = async () => { await home(); await small('Your surfer'); await on('surfer'); };
+      if (!second) { const hour = name.split('-')[1]; await wave('canyon'); await choice(hour[0].toUpperCase() + hour.slice(1)); await surfer(); }
+      // A second film comes when the first has ended.
+      else await page.eval(`(() => { const film = document.querySelector('#frame video.is-on'); film.currentTime = film.duration - .3; return 0; })()`);
+      await page.waitFor(`document.querySelector('#frame video.is-on')?.dataset.film === '${name}'`, 60000); await sleep(second ? 3300 : 1200);
+      for (const [width, height] of SIZES) {
+        await size(width, height); await sleep(60); const [from, to] = await third();
+        if (second ? to > .365 || from < -.005 : from < .635 || to > 1.005) wrong.push(`${name} at ${width}x${height}: from ${Math.round(100 * from)} to ${Math.round(100 * to)} % of its width`);
+      }
+      await size(1440, 810); await sleep(100); await picture(`surfer-${name}`);
+      if (flags.pictures) { await tab('Audio'); await sleep(900); await picture(`audio-${name}`); await surfer(); }
+    }
+    if (wrong.length) throw new Error(`behind your surfer ${wrong.slice(0, 4).join('; ')}${wrong.length > 4 ? ` and ${wrong.length - 4} more` : ''}`);
+    return `${pages} changes of page, film at ${before.toFixed(1)} s; behind your surfer the empty third of ${films.length} films in ${SIZES.length} windows`;
   },
 };
 
