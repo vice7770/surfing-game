@@ -1,6 +1,6 @@
 # The turn follows the force (`?turnForce=on`)
 
-29 December 2026, branch `claude/turn-force`, from `ab6036df0` (= `main` = the owner's game that day). Off by default. What is open and not checked stands in section 10.
+29 December 2026, branch `claude/turn-force`, from `ab6036df0` (= `main` = the owner's game that day). Off by default. What is open and not checked stands in section 11.
 
 **The owner's rule.** The stick sets how tight the turn is. The surfer's lean follows the force of that turn, in every stance. Straightening the legs in the turn makes it sharper. The balance only judges whether the surfer stays up.
 
@@ -26,7 +26,7 @@
 - **Once the stick has gone over to the other side the lean asked is never less than today's** (section 8). How the turn at the top comes out with it is measured on `claude/top-turn`, not here.
 - **What the hard turn costs is speed**: 3 km/h more on Medium and 2 on Big after 2 s with the full stick, and what follows starts slower.
 - **Who loses**: standing tall on Medium with the full stick falls 23 times for 16.
-- **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9a).
+- **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9).
 
 ## 1. Today's turns, before anything was changed
 
@@ -401,14 +401,45 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **Why point 8 of section 3 was needed.** The version before it (`48053f0b5`) asked for half of today's lean there. The foresight of the speed was right (6.0 m/s at 0.4 s after the change, 4.3 foreseen for half a second on, 4.6 came); the curve itself asks for too little on that side. Tried on the same 75 changes of Big 2, falls within 2 s and degrees round: today 32 and 74; `48053f0b5` 46 and 21; the speed of now in the curve 45 and 66; never less than today's ask while the stick is over 43 and 69; today's own code from the change on 41 and 57. Even that last one falls more than today, so it is the state the low turn leaves and not the ask.
 - The low turn itself is the same to the last digit in all of them until the stick is over (144 rides held against `48053f0b5`).
 
-## 9a. The same to the last digit, and the reports
+## 9. The same to the last digit, and the reports
 
 - **Switch off**: the stability report from the starting commit and from this branch, 27 rides, 5,627 rows, all the same (only the clock differs).
 - **Switch on, no stick**: 156 rides on 26 waves of all six seas (standing, Crouch, Crouch late, Compress, the pump, Compress let go), 59,425 rows, the same as today's in everything the surfer and the board do (`tools/equal.py nos`).
 
-The stability report and the time map with the switch on: riding, they follow here.
+**The stability report, quick, the switch on beside today** (the test wave; the full stick from 1.0 to 2.0 s after the stand, then the stick centred until the end). The 10 rides that never touch the stick are the same to the last digit. The 16 with the stick: fell at, s, today / on; the reserve in a turn is the turn's own bar with the switch on, so its lowest values can't be set beside today's.
 
-## 9. Tried and left out
+| the wave caught, then ridden | left | right | | the wave ridden | left | right |
+|---|---|---|---|---|---|---|
+| standing | 2.13 / 1.97 | 2.00 / 2.08 | | standing | **over 5 / 3.75** | **4.63 / 4.28** |
+| Crouch | 2.35 / 2.52 | 2.12 / 2.48 | | Crouch | **4.85 / 4.15** | 3.12 / 3.88 |
+| Compress | 2.33 / 2.57 | 2.17 / 2.48 | | Compress | **4.68 / 3.90** | 3.12 / 3.43 |
+| Snap | 1.18 / 1.18 | 1.18 / 1.18 | | Snap | 1.90 / 1.90 | 3.17 / 3.17 |
+
+- **Four regressions by the report's rule** (bold: one ride that lasted, three falls 0.35 to 0.78 s sooner), and six rides that last 0.17 to 0.76 s longer.
+- **Why, read ride by ride.** The three to the left are the same story: the full stick for a second turns the board at up to 171 to 198 degrees a second (today 103 to 113). Half a second after the stick is back the board points 14 to 47 degrees further round and does 5.2 to 5.9 m/s, where today's still does 7.1 to 8.7. Then this hand does nothing any more: the board runs up the wave at 40 to 60 degrees until it is down to 2 to 4 m/s, and the surfer falls. Today's surfers end the same way, 0.7 s and more later, on a board of 1 to 2 m/s. It is the price of the hard turn again, met by a hand that doesn't answer it. The one to the right goes the same course in both games and falls on a board of 3 m/s.
+
+  The report was ridden with commit `4f3e3abff`; the change after it only acts once the stick goes to the other side, which no ride here does.
+
+**The time map, quick, the switch on beside today** (sea 1 of Medium, 5 waves, and of Big, 6 waves; ten hands on every wave; 110 rides a side). Its hands use the full stick only. The 22 rides without the stick, and all the seconds of standing up, are the same.
+
+| | today | on |
+|---|---|---|
+| the low turn: how fast the board comes round, degrees a second (real boards 100) | 47 | 56 |
+| the low turn: how long, s (real 0.80) | 1.89 | 1.66 |
+| from its beginning to leaving the bottom, s (clips 0.26) | 1.78 | 1.53 |
+| the nose comes 20 degrees or more up the wave, of 66 | 22 | 28 |
+| the nose at its highest, degrees; speed through the water there, m/s | 32; 4.8 (5 rides) | 61; 1.6 (7 rides) |
+| the turn after it: how fast the board goes round, degrees a second | 73 (21 turns) | 69 (18 turns) |
+| the same in the 7 pairs of one wave and one hand | 82 | 69 |
+| the whole turn at the top, of 66 | 0 | 0 |
+| **up after 5 s, the seven hands with the full stick held**: Medium, of 35 | 8 | 6 |
+| **the same, Big, of 42** | **19** | **13** |
+
+- **The low turn gets nearer to the real one, what follows it doesn't**: in 5 of the 7 pairs the next turn is slower than today's, and the nose gets higher on a board that has almost stopped.
+- **On Big fewer last**: up after 2 s 33 for 23, after 3 s 23 for 23, after 5 s 13 for 19. Fewer fall in the turn and more in what comes after it. One sea and six waves: a hint, no measure. It is the same price as in the table of the six seas (18 for 24 % up after 5 s with the full stick).
+- The time map stopped at the end of its rides because its list of drawing-only switches doesn't have the menu's `menuLook`. The table was worked out from the same rides with that one name added to a throwaway copy of the built report; the script itself is as it was. It will stop there for everybody until the name is in `DRAWN` (`scripts/timing-report.ts`, line 44).
+
+## 10. Tried and left out
 
 - **The circle** (pull = v² × stick / 4 m): at 40 km/h the whole of what can be held lies in the first quarter of the stick.
 - **Refitting the balance's picture of the water**: it does not miss up to 46 degrees of rail (section 2).
@@ -418,24 +449,25 @@ The stability report and the time map with the switch on: riding, they follow he
 - **The full turn at once for a held key**: 37 and 11 falls where K2 has 26 and 5 (section 7).
 - **The curve for the speed of now once the stick has gone over; the rule's lean or today's, whichever is more, only while the stick is on the other side; today's own code there**: section 8.
 
-## 10. Open and not checked
+## 11. Open and not checked
 
 - **The turn at the top, the Snap up there and what follows it.** Section 8 is no measurement of them.
 - **The aim "half a stick turns at least as sharply as today's full stick" is missed**: 0.74 g for 0.94 on Medium, 0.61 for 0.98 on Big. Three quarters nearly do.
 - **Standing tall with the full stick on Medium** loses 7 of 35 rides more than today (section 6).
 - **On Big 9 of 11 falls at three quarters come without a warning**, and with the full stick the bar is red in every ride (section 5).
 - **The legs' push on the sea** with this version; on level water in section 4.
-- **"Quick moves" (`quickHands`) on together with the switch**: not ridden. In the low turn the rule's limit takes the place of its 50 degrees; its faster way in stays.
+- **"Quick moves" (`quickHands`) on together with the switch**: ridden on one sea of each size only (4 waves, 24 rides a cell, three stances). Full stick, pull: Medium 1.29 g (the switch alone 1.41, today with "Quick moves" 1.01), Big 1.05 (1.07, 1.10); falls within 2.5 s, three quarters and full together: Medium 14 of 48 (15, 26), Big 5 (5, 9). Nothing breaks, and on Big the full stick turns no harder than today's with "Quick moves" there. In the low turn the rule's limit takes the place of its 50 degrees; its faster way in stays.
+- **The stability report has four regressions with the switch on**, all with the full stick held for a second and then let go (section 9). **The time map on Big: 13 for 19 of 42 up after 5 s.** The time map was ridden on one sea of each size.
 - **A stick that swings a little past the middle when it is let go** counts as gone over (more than 0.05 after the pad's dead zone): from there until the surfer rides straight the lean asked is at least today's. It asks for nothing by itself.
 - **After a long correction to the wrong side** (leaned past 10 degrees for 0.4 s) that side counts as the low turn's for the rest of the ride, and the real low turn is ridden with at least today's ask.
 - **The named limits in the readout** (`balanceLimits`) are today's three; they don't know the turn's bar.
 - **Online rooms**: the switch is `undefined` there. The wave pool was not ridden.
 
-## 11. How to repeat it
+## 12. How to repeat it
 
 The seas are written once with `tools/record.ts` and ridden with `tools/ride.ts` (`SEA`, `PLANS`, `OUT`, `EXTRA='&turnForce=on'`; the plans are lists of `hands.ts`). Bundle them with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --platform node`. Level water: `tools/level.ts`. The tables, with python and numpy and `TF` naming the folder of the runs: `table1.py` (section 1), `ends.py`, `first.py` (2), `level.py` (4), `warnbar.py` (5), `six.py`, `pairs.py` (6), `counts.py` (7), `moves.py`, `back.py` (8), `equal.py` (are two runs the same to the last digit). The reports: `npm run report:stability -- --extra '&turnForce=on'`, `npm run report:timing -- --b '&turnForce=on'`. Tests: `turnForce.test.ts`, `Controls.test.ts`, `waterPicture.test.ts`.
 
-## 12. For the reader of the code
+## 13. For the reader of the code
 
 1. `TurnForce.lean`: the cap (`askedMost`, `comesUpFrom` at the speed foreseen) and the one line with `Math.max(lean, side * today)`; `first` and `back`, which decide whether it is the low turn.
 2. `waterPicture.ts`: `leanMost` takes the place of the limits by stance and of "Quick moves"' 50 degrees; with `leanBack` the deeper of both.
@@ -444,7 +476,7 @@ The seas are written once with `tools/record.ts` and ridden with `tools/ride.ts`
 5. `balanceReserve`: the turn's bar, up to 1.5 s after the turn; who else reads it (`flowReact`, the films).
 6. `Controls.rideRequest` and `ride.turnBack`: local rides only.
 
-## 13. `how-the-surfer-moves.html`: what is untrue with the switch on
+## 14. `how-the-surfer-moves.html`: what is untrue with the switch on
 
 With the switch off nothing on the page changes; while it is off by default it is one more switch to describe. Lines of the page at `ab6036df0`:
 
@@ -457,4 +489,4 @@ With the switch off nothing on the page changes; while it is off by default it i
 - 1669: how often the bar flashes at the start of a turn was counted without the switch.
 - 1749: "how deep to lean" is one rule for all three stances.
 
-Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (line 484); PhysicalMode.ts 2949 -> 2956 (line 484); RideSession.ts 667 -> 670 (line 484); AttachedRider.ts 60 -> 61 (line 495); AttachedRider.ts 5197 -> 5210 (line 540); AttachedRider.ts 8854 -> 8880 (line 549); AttachedRider.ts 8674 -> 8700 (line 560); AttachedRider.ts 7043 -> 7067 (line 570); AttachedRider.ts 6563 -> 6587 (line 614); AttachedRider.ts 4895 -> 4907 (line 650); AttachedRider.ts 6678 -> 6702 (line 671); AttachedRider.ts 5338 -> 5351 (line 682); AttachedRider.ts 5411 -> 5430 (line 687); AttachedRider.ts 5491 -> 5512 (line 709); waterPicture.ts 1086 -> 1112 (line 747, 2668); waterPicture.ts 1033 -> 1058 (line 749); waterPicture.ts 1117 -> 1143 (line 754); AttachedRider.ts 4353 -> 4362 (line 757); AttachedRider.ts 6620 -> 6644 (line 861); AttachedRider.ts 7679 -> 7705 (line 887); AttachedRider.ts 8107 -> 8133 (line 964); AttachedRider.ts 8242 -> 8268 (line 969); AttachedRider.ts 8287 -> 8313 (line 970); AttachedRider.ts 5154 -> 5167 (line 979); PhysicalMode.ts 3152 -> 3159 (line 980); AttachedRider.ts 1430 -> 1431 (line 1741); AttachedRider.ts 7271 -> 7297 (line 2070); AttachedRider.ts 7481 -> 7507 (line 2071); AttachedRider.ts 6868 -> 6892 (line 2622); AttachedRider.ts 6877 -> 6901 (line 2665); PhysicalMode.ts 2611 -> 2618 (line 2731); AttachedRider.ts 7431 -> 7457 (line 2776); AttachedRider.ts 9172 -> 9198 (line 2869); AttachedRider.ts 9247 -> 9273 (line 2869); AttachedRider.ts 9290 -> 9316 (line 2869); AttachedRider.ts 9885 -> 9911 (line 2869).
+Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (line 484); PhysicalMode.ts 2949 -> 2956 (line 484); RideSession.ts 667 -> 670 (line 484); SurfZoneRunner.ts 732 -> 734 and 933 -> 935 (line 484); AttachedRider.ts 60 -> 61 (line 495); AttachedRider.ts 5197 -> 5210 (line 540); AttachedRider.ts 8854 -> 8880 (line 549); AttachedRider.ts 8674 -> 8700 (line 560); AttachedRider.ts 7043 -> 7067 (line 570); AttachedRider.ts 6563 -> 6587 (line 614); AttachedRider.ts 4895 -> 4907 (line 650); AttachedRider.ts 6678 -> 6702 (line 671); AttachedRider.ts 5338 -> 5351 (line 682); AttachedRider.ts 5411 -> 5430 (line 687); AttachedRider.ts 5491 -> 5512 (line 709); waterPicture.ts 1086 -> 1112 (line 747, 2668); waterPicture.ts 1033 -> 1058 (line 749); waterPicture.ts 1117 -> 1143 (line 754); AttachedRider.ts 4353 -> 4362 (line 757); AttachedRider.ts 6620 -> 6644 (line 861); AttachedRider.ts 7679 -> 7705 (line 887); AttachedRider.ts 8107 -> 8133 (line 964); AttachedRider.ts 8242 -> 8268 (line 969); AttachedRider.ts 8287 -> 8313 (line 970); AttachedRider.ts 5154 -> 5167 (line 979); PhysicalMode.ts 3152 -> 3159 (line 980); AttachedRider.ts 1430 -> 1431 (line 1741); AttachedRider.ts 7271 -> 7297 (line 2070); AttachedRider.ts 7481 -> 7507 (line 2071); AttachedRider.ts 6868 -> 6892 (line 2622); AttachedRider.ts 6877 -> 6901 (line 2665); PhysicalMode.ts 2611 -> 2618 (line 2731); AttachedRider.ts 7431 -> 7457 (line 2776); AttachedRider.ts 9172 -> 9198 (line 2869); AttachedRider.ts 9247 -> 9273 (line 2869); AttachedRider.ts 9290 -> 9316 (line 2869); AttachedRider.ts 9885 -> 9911 (line 2869).
