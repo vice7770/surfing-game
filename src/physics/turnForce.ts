@@ -37,6 +37,11 @@ const STICK_OUT = 0.05;
 const TURN_OVER = 0.5 / DEG;
 /** No lean past this, rad. */
 const DEEPEST = 68 / DEG;
+/**
+ * The deepest lean from which the surfer still comes up again, rad, at a speed through the water, m/s (`stability/turn-ceiling`, 2,900 rides on level water, one curve for all three stances): that of a circle of COMES_UP m.
+ */
+const COMES_UP = 4.5;
+export const comesUpFrom = (speed: number, circle = COMES_UP): number => Math.atan((speed * speed) / (G * circle));
 
 const between = (v: number, y: readonly number[]): number => {
   if (v <= HOLD_AT[0]) return y[0];
@@ -107,6 +112,8 @@ export class TurnForce {
   /** The water and the ride now: its tilt across the board, the body's lean and the board's rail to the water, rad, the speed through the water, m/s, and how far the body's middle is from the feet, m, over a step of `h` s. */
   feel(tilt: number, lean: number, rail: number, speed: number, length: number, h: number): void {
     const body = lean - rail;
+    this.leans = lean;
+    this.fast = speed;
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; this.wasLean = lean; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / AHEAD_TIME);
     this.tilt += (tilt - this.tilt) * by;
@@ -121,6 +128,12 @@ export class TurnForce {
   asks = 0;
   needs = 0;
   private wasLean = 0;
+  private leans = 0;
+  private fast = 0;
+  /** The lean asked is never deeper than the surfer comes up from (`comesUpFrom`) at the speed the board will have in `capAhead` s, nor than `capMost` degrees; 0 for the circle, m: it isn't looked at. */
+  capCircle = 0;
+  capAhead = 0.5;
+  capMost = 54;
   /** The pull the stick asks for now, g, and the deepest lean the balance is asked on this tick, rad; undefined: its own limits. */
   pull = 0;
   most?: number;
@@ -140,8 +153,8 @@ export class TurnForce {
     const tilt = this.level ? 0 : -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = this.over * out ** this.power;
     this.pull = this.asks * holdable(v, tilt);
-    this.most = DEEPEST;
-    const lean = leanFor(this.pull, v, length);
+    this.most = this.capCircle > 0 ? Math.min(this.capMost / DEG, comesUpFrom(Math.max(1, speed + (Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (this.capAhead / AHEAD_TIME))), this.capCircle)) : DEEPEST;
+    const lean = Math.min(this.most, leanFor(this.pull, v, length));
     return side * (this.railHold > 0 ? Math.min(lean, Math.max(0.2, this.railHold / DEG + side * this.body)) : lean);
   }
 
@@ -151,6 +164,9 @@ export class TurnForce {
   railRoom(): number {
     return Math.max(0, Math.min(1, ((this.bite ? this.bite + RAIL_GONE - 48 / DEG : RAIL_GONE) - Math.abs(this.rail)) / RAIL_WARN));
   }
+
+  /** What is left of the lean the surfer comes up from at the speed the board has (`comesUpFrom`), 1 upright, 0.3 (the bar's red) at that lean, for the bar. */
+  leanRoom(): number { return Math.max(0, 1 - (0.7 * Math.abs(this.leans)) / comesUpFrom(Math.max(1, this.fast))); }
 
   /** The push: from where to where the legs go, m, for how long, s, and since when (NaN: no push). */
   private from = 0;
@@ -175,5 +191,5 @@ export class TurnForce {
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return ((this.to - this.from) / this.time) * 105 * x * x * (1 - x) ** 4;
   }
-  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.rail = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; }
+  clear(): void { this.on = false; this.most = undefined; this.since = Number.NaN; this.tilt = 0; this.body = 0; this.wasFast = Number.NaN; this.wasTilt = 0; this.rail = 0; this.pull = 0; this.asks = 0; this.needs = 0; this.wasLean = 0; this.leans = 0; this.fast = 9; }
 }

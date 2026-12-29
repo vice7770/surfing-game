@@ -68,4 +68,13 @@ describe('the turn follows the force', () => {
     t.rail = -47 / DEG; expect(t.railRoom()).toBeLessThan(0.3);
     t.rail = 53 / DEG; expect(t.railRoom()).toBe(0);
   });
+
+  it('the bar is red at the lean a board of that speed can still bring up', () => {
+    const t = new TurnForce(), at = (lean: number, speed: number): number => { t.feel(0, lean / DEG, 0, speed, 0.6, 1 / 60); return t.leanRoom(); };
+    expect(at(0, 7)).toBe(1);
+    expect(at(48, 7)).toBeCloseTo(0.3, 2);
+    expect(at(30, 5)).toBeCloseTo(0.3, 1);
+    expect(at(30, 10)).toBeGreaterThan(0.6);
+    expect(at(45, 3)).toBe(0);
+  });
 });
