@@ -1,6 +1,6 @@
 /*
- * The keys and buttons of the game as they look under the fingers (menuLook=magazine): the drawn keyboard and pad at the top of Settings, Controls, and
- * the list under them. All of it is ink lines on paper; the yellow stays "you are here".
+ * The keys and buttons of the game as they look under the fingers (menuLook=magazine): the keyboard, the Steam Controller and the gamepad, drawn, at the top of
+ * Settings, Controls, one at a time, and the list under them. All of it is ink lines on paper; the yellow stays "you are here".
  */
 
 /* ---- one key or button in a line ---- */
@@ -31,11 +31,27 @@
 .bl-in[data-shape='stick']::after { content: ''; position: absolute; left: calc(100% + .2em); width: 1em; height: 1em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4L.8 8l3.7 4M11.5 4l3.7 4-3.7 4M1 8h14' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
 .bl-in[data-shape='stick'][data-arms='up down']::after { rotate: 90deg; }
 
-/* ---- the drawing: 51 em wide. The em grows with the room it has and never goes under the least size; where there is no room for that, the list with its shapes is enough. ---- */
-.bl-picture { container-type: inline-size; font-size: 14px; }
-.bl-drawn { display: grid; gap: 1.4em; box-sizing: border-box; width: 51em; font-size: max(1em, min(100cqw / 51, 2.15 * var(--bl-high) / 100 * var(--bl-more))); }
-.bl-picture-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0 0 calc(2.4 * var(--bl-u)); }
-.bl-picture-head > .bl-choices { margin: 0; }
+/* ---- the drawings: each 51 em wide. The em grows with the room it has and never goes under the least size; where there is no room for that, the list with its shapes is enough. ---- */
+.bl-picture { container-type: inline-size; position: relative; font-size: 14px; }
+.bl-drawn { box-sizing: border-box; width: 51em; padding-bottom: 1.3em; font-size: max(1em, min(100cqw / 51, 2.15 * var(--bl-high) / 100 * var(--bl-more))); }
+/* The name of the drawing stands in the middle, whatever is beside it, and always has the same room: the arrows stay under the mouse. The row is as wide as the drawing, so its type goes by that width; the player's large type takes a second row, with room for "Connected" above it. */
+.bl-picture-head { --row: min(var(--bl-size-choice), 3cqw * var(--bl-more)); --row-small: min(var(--bl-size-small), 2.2cqw * var(--bl-more)); display: flex; flex-wrap: wrap; align-items: center; gap: 1.8em .6em; margin: 0 0 calc(2.4 * var(--bl-u)); }
+.bl .bl-picture-head .bl-choice { font-size: var(--row); }
+.bl .bl-picture-head .bl-small { font-size: var(--row-small); }
+.bl-picture-head > :first-child, .bl-picture-head > :last-child { display: flex; flex: 1 1 0; }
+.bl-picture-head > .bl-choices { flex-wrap: nowrap; margin: 0; }
+.bl-picture-head > :last-child { justify-content: flex-end; }
+.bl-views { display: flex; align-items: center; font: 700 var(--row)/1 var(--bl-big); }
+.bl-views > div { position: relative; width: 6.6em; text-align: center; white-space: nowrap; }
+/* "Connected" hangs under the name and moves nothing: no drawing has anything there. */
+.bl-views small { position: absolute; top: 100%; left: 0; width: 100%; margin-top: .3em; color: var(--bl-grey); font: 400 var(--row-small)/1 var(--bl-serif); }
+/* The arrow, and beside it, where it points, the sign of what it leads to. */
+.bl .bl-arrow { display: flex; align-items: center; gap: .3em; padding: .3em .25em; }
+.bl .bl-arrow:first-child { flex-direction: row-reverse; }
+.bl-arrow svg { width: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.bl-sign { width: 1.6em; height: 1.13em; background: currentColor; mask: var(--of) center / contain no-repeat; }
+.bl .bl-arrow:is(:focus, .is-focus) { background: var(--bl-mark); color: var(--bl-on-mark); }
+.bl .bl-arrow:active { background: var(--bl-press); color: var(--bl-on-press); }
 @container (max-width: 50.9em) { .bl-picture > * { display: none; } }
 
 .bl-board-keys { display: grid; gap: .16em; padding: .35em; border: max(1.5px, .1em) solid var(--bl-ink); border-radius: .7em; }
@@ -48,6 +64,8 @@
 .bl-also { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1.4em; padding: .7em .35em 0; }
 .bl-said { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
 .bl-said.is-held > .bl-in { background: var(--bl-ink); color: var(--bl-paper); }
+.bl-said.is-held > .bl-in[data-shape='cross'] { border-radius: .25em; }
+.bl-said.is-held > .bl-in[data-shape='cross']::before { inset: .2em; }
 
 .bl-padded { position: relative; height: calc(var(--high) * 1em); line-height: 1; }
 .bl-padded > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -55,10 +73,15 @@
 .bl-padded .bl-body-line { stroke: var(--bl-ink); stroke-width: 1.4; }
 .bl-padded .bl-lead { fill: none; stroke: var(--bl-ink); stroke-width: .7; }
 .bl-padded .bl-ring { stroke: var(--bl-soft); }
+.bl-padded .bl-edge { fill: none; }
+.bl-padded .bl-trackpad { stroke: var(--bl-grey); }
 .bl-padded .bl-part .bl-face { fill: none; stroke: var(--bl-grey); stroke-width: 1.8; }
 .bl-padded .is-used .bl-face { stroke: var(--bl-ink); }
 .bl-padded .is-held .bl-face { stroke: var(--bl-paper); }
 .bl-padded text { fill: var(--bl-grey); font: 700 10px var(--bl-big); text-anchor: middle; dominant-baseline: central; }
+/* Which side of the Steam Controller it is; and the word that connects one, in the corner that no name needs. */
+.bl-padded text.bl-which { font: italic 400 10px var(--bl-serif); }
+.bl .bl-connect { position: absolute; bottom: 1.6em; left: 0; }
 .bl-part.is-used :is(circle, path, rect) { fill: var(--bl-fill); stroke: var(--bl-ink); stroke-width: 1.4; }
 .bl-part.is-used text { fill: var(--bl-ink); }
 .bl-part.is-held :is(circle, path, rect) { fill: var(--bl-ink); stroke: var(--bl-ink); }
@@ -87,16 +110,28 @@
 .bl-side-of::before { content: ''; width: 1.7em; height: 1.2em; background: currentColor; mask: var(--of) left center / contain no-repeat; }
 .bl-side-of--keyboard { --of: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Crect x='1' y='4' width='32' height='17' rx='3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M6 9.500h3m3 0h3m3 0h3m3 0h4M6 13h3m3 0h3m3 0h3m3 0h4M11 17h12' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
 .bl-side-of--gamepad { --of: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M9 4C12 3 14 5 17 5S22 3 25 4C29 5 31 11 32 16C33 21 29 23 26 20L23 17H11L8 20C5 23 1 21 2 16C3 11 5 5 9 4Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M11 8v6M8 11h6' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='23.500' cy='11' r='2.500'/%3E%3C/svg%3E"); }
+.bl-side-of--steam { --of: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M10 3H24C28.5 3 30 8 31 13C32 18.5 31.5 22 28 22C24.5 22 26 17 22.5 17H11.5C8 17 9.5 22 6 22C2.5 22 2 18.5 3 13C4 8 5.5 3 10 3Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M9 8h5v5H9zM20 8h5v5h-5z'/%3E%3C/svg%3E"); }
 .bl .bl-row--keys .bl-key { min-width: 2.6em; min-height: 2.3em; padding: .2em .35em; border: 0; }
 .bl-row--keys .bl-keys { gap: calc(.6 * var(--bl-u)); margin-left: -.35em; }
 
 /* The paper is wider on this page where that lets the names on the keys be read. */
 @media (min-aspect-ratio: 1/1) and (min-width: 1234px) and (min-height: 694px) { #app.bl-app[data-bl-page='settings']:has(.bl-picture) { grid-template-columns: min(100%, max(172 * var(--bl-u), 46em)) minmax(0, 1fr); } }
+/* In a smaller window (1024 by 768 is enough) the page takes what a drawing needs at the least type, with a narrower edge and a little more for a scroll bar, and the film what is left. */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1233.9px), (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-height: 693.9px) {
+  #app.bl-app[data-bl-page='settings']:has(.bl-picture) { grid-template-columns: min(100%, 14px * 51 + 16px + 52.2 * var(--bl-u)) minmax(0, 1fr); }
+  .bl-app .bl-settings:has(.bl-picture) { grid-template-columns: calc(38 * var(--bl-u) + var(--bl-in)) minmax(0, 1fr); }
+  .bl-settings:has(.bl-picture) .bl-body { margin-right: calc(4 * var(--bl-u)); }
+}
+/* A tablet held upright lacks a few points: there the drawing reaches a little into the page's edge. */
+@media (max-aspect-ratio: 1/1) and (max-width: 790px) { .bl-settings .bl-picture { margin-inline: calc(-2 * var(--bl-u)); } }
 /* Beside the game too, where the window has room for it: the names need --bl-need. Else the paper stays as it is, and the list stands alone. */
 @media (min-aspect-ratio: 1/1) {
   #app.is-beside:has(.bl-picture) {
     --bl-was: min(40vw, max(72dvh, 21rem * var(--ui-scale, 1))); --bl-need: max(60vw, 14px * 51 + 8vw);
-    --bl-sheet: calc(var(--bl-was) + clamp(0px, (72vw - var(--bl-need)) * 9999, var(--bl-need) - var(--bl-was)));
+    --bl-sheet: calc(var(--bl-was) + clamp(0px, (78vw - var(--bl-need)) * 9999, var(--bl-need) - var(--bl-was)));
   }
 }
-.bl-set .bl-picture { padding-top: calc(1.2 * var(--bl-u)); }
+/* There the tabs stand above the drawing: with less air round its first row, front and back of the Steam Controller are whole in a window of 1280 by 720. */
+.bl-set:has(.bl-picture) .bl-set-head { padding-bottom: calc(1 * var(--bl-u)); }
+.bl-set .bl-picture { padding-top: calc(.8 * var(--bl-u)); }
+.bl-set .bl-picture-head { margin-bottom: calc(1 * var(--bl-u)); }

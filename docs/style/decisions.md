@@ -2,6 +2,27 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 29 December 2026, about 19:50 UTC: the Steam Controller itself, and an arrow from drawing to drawing
+
+The owner, after seeing the keyboard and the pad drawn on one page:
+
+> the controls image you shared is not the steam controller which exited in the previous design, also add a arrow to switch between views. like a arrow to go from keyboard to controller. Also show by default the one that is plugin
+
+"The previous design" is the drawing of 18 December 2026 (`src/ui/steamDiagram.ts` in commit bbf8ee1ab, never in `main`): the front with two square trackpads, and the back.
+
+| What | State |
+|---|---|
+| The Steam Controller is drawn as itself, front and back, in the proportions of that drawing | decided; built. How it looks in ink lines is open to the owner's word |
+| An arrow leads from one drawing to the next | decided |
+| What is plugged in shows first | decided |
+| One drawing at a time, in the order keyboard, Steam Controller, gamepad, round and round; an arrow on each side of the name, with a small sign of what comes there | proposed; built |
+| The front stands above the back: side by side there is no room for the names with type of 14 px. The buttons on the shoulders and at the back are named at the back alone, where all of them can be seen | proposed; built |
+| Once an arrow is pressed, that drawing stays until the page is opened again. Before that, a pad that comes or goes changes it | proposed; built |
+| "Connected" under the name of what is plugged in; "Connect Steam Controller" in a free corner of its drawing while none is | proposed; built |
+| Taken back: one pad of our own shape for every controller, with four boxes at the grips for a Steam Controller ([point 4 there](reviews/2026-12-29-keyboard-and-pad-keeper.md)) | by the owner's words |
+
+Codex on the first picture, and what was taken: [its words](reviews/2026-12-29-one-drawing-codex.md), [the answers](reviews/2026-12-29-one-drawing-keeper.md).
+
 ## 29 December 2026, about 15:46 and 16:18 UTC: record a ride
 
 The owner, to the coordinator on the M1:
