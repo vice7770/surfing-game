@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T14:36:26+00:00',
+  updated: '2026-12-29T14:41:26+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -52,11 +52,10 @@ window.LINEUP = {
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'dawn-light', area: 'Waves', state: 'you', agents: 1, title: 'Dawn and sunset in the ride too',
+    { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'The first pictures are here: the same moment in your game now, with the light of the menu films, and with the new light. The wave is dark and clear again and the light lies where the sun is. Being repaired: the thin lip is too turquoise, the glitter at sunset is too flat, the surfer needs shade on the side away from the sun.',
-      next: 'Started 29 December, 14:09 UTC. You see pictures of dawn and sunset first; it goes into your game only after your yes.',
-      need: 'Is this the right direction for dawn and sunset? The pictures are in the chat. Answer yes or not yet. I recommend yes: the faults I named are being repaired, and you see the finished light again before it goes into your game.',
+      now: 'You said yes to the direction. Being finished now: the thin lip is too turquoise, the glitter at sunset too flat, and the surfer needs shade on the side away from the sun. Then Big waves, the other graphics settings, the Peeling tube and what it costs in speed.',
+      next: 'You see the finished light once more. It goes into your game only after your yes to that.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
