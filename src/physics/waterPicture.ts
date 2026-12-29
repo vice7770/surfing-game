@@ -730,6 +730,8 @@ export class PlannedWaterBalance extends WaterBalance {
   /** `turnForce`: the board's rail to the water now, rad, and from where on the plan goes no deeper, slower over the RAIL_SLOWS before it; 0: it doesn't look at it. */
   railNow = 0;
   railStop = 0;
+  /** `turnForce`: with the ride already nearer to the lean asked than the plan by more than this, rad, the plan goes on from where the ride is; 0: never. */
+  onFrom = 0;
   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
   private readonly hits: number[][] = [];
   private readonly word = new Float64Array(N);
@@ -904,6 +906,10 @@ export class PlannedWaterBalance extends WaterBalance {
     if (wanted && !this.at) this.at = new Float64Array(N);
     const at = this.at;
     if (!at) return aim;
+    if (this.onFrom > 0) {
+      const way = Math.sign(aim.x[2] - at[2]), first = way * (this.predicted[2] - at[2]);
+      if (first > this.onFrom && way * (aim.x[2] - this.predicted[2]) > -this.onFrom) at.set(this.predicted);
+    }
     // The quick gains on the way in alone, and past it as far as the rider asks (`quickLeast`). Where the rule has no answer for them, the balance's own.
     const side = Math.sign(bank) || Math.sign(at[2]) || 1;
     const deep = side * at[2] * DEG;
@@ -975,6 +981,7 @@ export class WaterPictureController extends PredictiveController {
   /** `turnForce`: how much of the capture point's margin was left then, 0 to 1, and `PlannedWaterBalance.spare`. */
   pressLeft = 1;
   leanSpare = 0;
+  onFrom = 0;
   /** `face`: the tilt of the water across the board now, rad, the balance's sign (+ with the board's right side down); the rider sets it right before each tick. */
   waterTilt = 0;
   /** `slowBoard: 'square'`, with `face`: on a slow board the surfer stands square to the water (`squareUp`); the rider says so as it is made. */
@@ -1132,7 +1139,7 @@ export class WaterPictureController extends PredictiveController {
     if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
-    if (planner) { planner.pressed(this.pressPlace, this.pressPush, this.pressLeft); planner.spare = this.leanSpare; planner.railStop = this.railStop; planner.railNow = this.railNow; }
+    if (planner) { planner.pressed(this.pressPlace, this.pressPush, this.pressLeft); planner.spare = this.leanSpare; planner.railStop = this.railStop; planner.railNow = this.railNow; planner.onFrom = this.onFrom; }
     if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(Math.max(this.quickLean, this.leanHurry)); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);

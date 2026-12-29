@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TurnForce, holdable, leanFor } from './turnForce';
+import { TurnForce, holdable, leanFor, pullFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
 
@@ -16,6 +16,10 @@ describe('the turn follows the force', () => {
     // The feet press as far inside in every stance: that costs a short body more of its lean.
     expect(leanFor(1, 10, 0.55)).toBeGreaterThan(leanFor(1, 10, 0.84));
     expect(leanFor(0, 8, 0.6)).toBe(0);
+    // And back: the pull a lean needs.
+    for (const v of [7, 9, 11]) for (const pull of [0.5, 0.8, 1.1]) expect(pullFor(leanFor(pull, v, 0.6), v, 0.6) / pull).toBeCloseTo(1, 0);
+    // A lean the slow board can't go round tightly enough for.
+    expect(pullFor(50 / DEG, 3, 0.84)).toBeGreaterThan(5);
   });
 
   it('holds less with the water up on the inside, more with it down, and a slow board holds little', () => {
@@ -28,7 +32,7 @@ describe('the turn follows the force', () => {
     const t = new TurnForce();
     for (const v of [7, 9, 11]) {
       const half = t.lean(0.5, v, 0.6)!;
-      expect(t.pull / holdable(v)).toBeCloseTo(t.over / 2, 6);
+      expect(t.pull / holdable(v)).toBeCloseTo(t.over * 0.5 ** t.power, 6);
       expect(t.lean(-0.5, v, 0.6)).toBeCloseTo(-half, 9);
       expect(t.lean(1, v, 0.6)!).toBeGreaterThan(half);
     }
