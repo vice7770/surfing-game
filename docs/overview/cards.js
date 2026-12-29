@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T18:51:50+00:00',
+  updated: '2026-12-29T18:56:09+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,12 +21,13 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. The measure comes from 30 top turns in your videos: from the highest nose to 45 degrees down in 0.38 to 0.50 seconds for a top turn, 0.21 to 0.30 for a snap. Known so far: the way up the wave is as quick as in your videos when the hand is quick. The turn over the top is not possible in the game today, the balance ends the ride first.',
-      next: 'Running now: surfers ride up the face first and turn only when the board points up the wave, in today’s game and with your new rule, with full and three-quarter stick, on the pad and on keys. First answer: why the Snap button did not work for you. Then what stops each top turn, then the improvement, with films of our surfer. Falls after the turn are shown, not hidden.',
+      now: 'Ordered by you on 29 December: play it, measure it, film it, improve it. Top turns first, then the snap. First answer, on Big waves: out of the first turn after standing up there is no top turn in the game. Out of a second turn at the bottom, the way up works as in your videos: the board points up to 28 to 51 degrees near the top, in the videos 30 to 58. The turn back is missing. In the videos the board comes round 60 degrees in a quarter of a second, ours 2 degrees in 0.3 seconds. Our surfer needs about a second to change from one side to the other, the surfers in your videos 0.3 to 0.4.',
+      next: 'The Snap button today only makes the same slow turn tighter, so it cannot help at the top. Four things are tried now, one by one: a quicker change of side, legs that give at the top, hips that turn the board, and how the balance reads the body on a steep wall. The best goes into a version behind a switch. Before that you get a first film of today’s game beside your video 17, falls included.',
       crew: [
-        { does: 'Plays and measures top turns, then the snap', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Rides, measures and improves the turn', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the films', model: 'Sonnet 5.6', effort: 'its default' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
