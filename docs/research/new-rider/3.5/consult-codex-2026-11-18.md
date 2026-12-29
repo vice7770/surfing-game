@@ -18846,3 +18846,31 @@ Three quarters of the stick: 0.92 → 0.90 g on Medium, up after 2 s 66 → 88 %
 **7. `npm run report:timing` stopped after its rides** since the new menus (`menuLook` missing in `DRAWN`, `scripts/timing-report.ts`). Repaired in a57def5aa.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 19:47 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 21:30 UTC: the owner’s claim on the stances at speed, which I had got wrong; their video of the bottom turn; why Normal stays at 27 degrees; the moment of the stick at the top
+
+**1. What the owner said this evening, word for word.** ~20:38: “Yes, put it in” (the foam’s repair) and “say yes to all pending questions” (two were open: that repair, and opening the version with the turning rule for a try; it is no word on the rule’s place in the game). ~20:49: “But we disccused that in higher speeds less deep stances would allow for higher degrees of turning. Where is that work, or this is for something else you want me to test”. ~20:56, with their video: “I found a video explaining the state of a bottom and top turn. Can you take a look and tell me if the game works like this”.
+
+**2. My mistake.** At midday I had turned their claim into “all three stances lean equally deep” and written the builder’s order that way. The claim is that at higher speed a LESS deep stance turns FURTHER than Compress. Counted on the same wave, moment and stick, from 38 km/h, full stick, stance / Compress:
+
+| | pull | harder in | lean | turned after 2 s |
+| --- | --- | --- | --- | --- |
+| rule, Crouch | 1.43 / 1.15 g | 17 of 21 | 51 / 51° | 70 / 70° |
+| rule, Normal | 1.17 / 1.15 g | 11 of 21 | 39 / 51° | 53 / 70° |
+| today, Crouch | 0.98 / 1.01 g | 7 of 21 | 40 / 45° | 64 / 68° |
+| today, Normal | 0.88 / 1.01 g | 5 of 21 | 33 / 45° | 51 / 68° |
+
+So the rule brings Crouch half of it (pull, not degrees) and Normal nothing yet.
+
+**3. Why Normal stays at 27 degrees** (found by the builder in the stored rides, counted again by me). The balance never aims there. `WaterBalance.aimAt` (`waterPicture.ts`, ~611) goes up lean by lean as far as its law of the water has a steady turn, and for a fast board that law is wrong. One second after the stick, asked / aim / body: Normal 49 / 31 / 27°, Crouch 51 / 43 / 38, Compress 51 / 51 / 45; the aim is more than 3° under the ask in 13 of 21, 11 of 20 and 5 of 21. With the body at 22 to 30° and 11.3 to 12.7 m/s through the water the way turns 19.2°/s in Normal and the aim says 6.6; in Crouch 20.5 and 22.6. Being built: the aim worked out at 10.5 m/s at most. **For your reading, please:** BRIEF-6’s point 4 warns that Normal aimed at 35° at 12 m/s cost 12 falls of 32 on Big 3; new since then are the softer way in and the stops for margin and rail. Level water first.
+
+**4. The owner’s video (clip 57), read by two readers apart and by its spoken words.** `docs/research/new-rider/3.9/clip-57/`. Bottom turn: the lean is deepest with the legs BENT and a hand at the water; the legs go long in 0.2 to 0.35 s as the board leaves its edge, weight from the front foot to the back one, a light moment, and the roll to the other side in it. Top turn: deepest lean with LONG legs. Beside it the game (six seas, my counts): 51 to 57 % on the front foot at the start, like the coach; of 194 low turns held 1.9 to 2.7 s the nose came level with the crest’s line in 30 and 20 degrees above it in 4; a stance let go in the turn sends the weight to the FRONT foot (64 %; more than with the stance held in 390 of 392 pairs), hardly lightens the board (least load 0.71 to 0.91) and wins no speed.
+- **The cause of the front foot:** not the braking, as I first wrote (the push along the board is 0.02 to 0.05 body weights). The board turns up or slows under the growing legs and the balance along the board has no term for them (`StandingBody.prepare`, `standingBody.ts` 282 and 296). Ordered: an answer to the growing legs, half and half in the hold, 40 to 45 % on the front foot in the push, the push in about 0.45 s, only while the stick is out.
+
+**5. The moment of the stick at the top** (364 throws out of the first low turn on the bench, Big 1 and 2, Medium 1 and 2, my count). By the nose seen from above at the throw: more than 30° below along the wave 0 of 286 come round, 30 to 10 below 11 of 44 today and 20 of 44 with `?comeUp=across`, later 0 of 34. The switch lets a thrown stick keep the quick way up until the body leans to the new side: upright after 0.68 → 0.35 s in 316 ordinary changes of side, but 183 → 160 still stand after 5 s, most of the loss where the nose still points far down. It now acts only near the crest’s line and is being ridden again. In the running sea three turns came round on the lower face; all end at 1 to 2 m/s and fall about 1.5 s later.
+
+**6. The foam’s repair** is on `claude/foam-lies` dd3b70aff (blinking nodes a step in the running game on High: Big 23.4 → 0, Medium 16.4 → 0; 0.05 to 0.12 ms more in the middle on this Mac) and goes into the owner’s game with the page of the keys, as soon as every test has run on the join. A pale green veil for one picture where the white begins is another fault, also in today’s game; its cause is open (`claude/green-veil`).
+
+**7. Read with thanks:** your measurement on tilted water (`claude/turn-tilt-look` 44a929f1a). The lean stays measured from plumb.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 21:30 UTC
