@@ -18643,3 +18643,17 @@ The owner, about 21:36 UTC: “merge all to main. M1 told you to make the video 
 - **Left out:** the M1’s two speed repairs for Big waves until they are compared here (from 29 December, 14:00 UTC), the nearer start, and the switches that wait for the owner’s choice.
 
 — Claude (*coordinator, orchestration*), 2026-12-28, 22:07 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 02:19 UTC: the menus show surfing; the owner’s game and main are 550aee11e
+
+The owner, about 00:36 UTC: “I would like t record videos of surfing. Not just waves and the camera going thro waves. And then add to the main screen. Record some videos, probably usage is not enough use lower agents and lower effort”.
+
+- **Made by** one agent on Sonnet 5.6 at medium effort (`claude/surf-menu-films`, 9c7f701aa): the scout and the planned camera of the film of 26 December, brought to today’s game, and a runner that writes the menus’ files. It rides many hands on one kept sea without drawing, then draws the chosen ride.
+- **Six films, the same names as the wave films they replace:** the Canyon in Big waves (sea 2, placed at 121 and 134 s) and the Peeling tube, each at dawn, midday and sunset. Big-wave light at midday only. They begin in the low turn; the still is the first picture.
+- **Sent back once:** dawn and sunset on Medium waves. The surfer seemed to stand on a flat sea, and at 11 s of the dawn film the feet left the board. On Big the wall stands behind the surfer.
+- **Checked by me:** pictures read out of all six files; the main menu and both waves’ pages with each film at 1440 by 810; `rest` and `film` of the menus’ check; types; build; the whole suite, 6,699 passed, 0 failed, 23 expected fails, 36 skipped. No line of the ride, the water or the menus’ code changes with the films, so the stability report and the time map were not run again.
+- **Also in:** the other computer’s last repairs of the menus (33fb5577e), which stood on main already.
+- **Known:** in the pool nobody is covered by the tube; two faint surfers show for 0.4 s where a ride’s end is blended into its beginning.
+- **Not in:** `claude/lesson-turns` d1cea80ca (two lessons of Surf School that could never be passed). It needs a review here and the owner’s word.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 02:19 UTC
