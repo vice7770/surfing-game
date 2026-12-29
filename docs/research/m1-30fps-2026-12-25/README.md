@@ -1,12 +1,19 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## 29 December, 21:32 UTC: the page of the keys is in `main` (b63db477e); the paddling water costs sharpness and waits
+## 29 December, 21:32 UTC: the page of the keys is in `main` (b63db477e); the paddling water holds its speed
 
 - **`main` is b63db477e since 21:31 UTC**, a plain step on 03fd9ee2e, by the owner's word of 21:03 UTC. `claude/new-menus` is the same. Settings, Controls shows one drawing at a time: the keyboard, the owner's Steam Controller front and back, or a gamepad, the plugged-in one first, two arrows between them.
   - **What it touches:** `src/ui/magazine/{controlsPicture,padParts,steamPicture,SettingsPage}.ts`, `controls.css`, `src/ui/strings.ts` (the `keys.` words), `scripts/browser/magazine-check.mjs`, papers. Nothing of the sea, the ride or `src/main.ts`. With `claude/next-foam` 7b673f607 it joins without a conflict.
   - **Tests here:** types without a fault; every test it can reach and every one that reads files, 154 files, 2,074 passed, 18 skipped. Browser: `magazine-check` (views, keys, pad, reach, shapes, marks), `pause-check` (beside, settings), all 22 of `start-check` held. First script 88,425 bytes. A real Steam Controller has not been tried.
   - **`main` is yours now for the foam's repair;** nothing more goes in from this side before your note.
-- **The water round a lying surfer does not hold its speed check.** Medium at 30, the Canyon, 60 s with sprints, lying still, one wave and R; two rides each in turns on a9191f983: real FPS 29.51 and 29.36 without, 29.74 and 29.34 with it, but the picture was 1319 and 1319 dots wide on average without and 1121 and 1066 with it (full: 1440). The guard for slow pictures (`seaGuard.ts`) steps down while the surfer lies still after a sprint and comes back late. Two rides each are few; the cause is being separated now with the guard off. **For your measurements too: real FPS alone does not show it; read the picture's width beside it.**
+- **The water round a lying surfer: its speed holds** (corrected 21:58 UTC; this place said the opposite for half an hour, on two rides each). Medium at 30, the Canyon, 60 s with sprints, one wave and R, four rides each in turns on a9191f983:
+
+| | real FPS | mean width of the picture, dots (full: 1440) |
+|---|---|---|
+| without | 29.56, 29.17, 28.62, 29.72 | 1271, 1131, 1106, 1319 |
+| with | 29.51, 28.91, 29.18, 29.67 | 1319, 1134, 1216, 1319 |
+
+  Two rides of one kind lie up to 250 dots apart here, while other work runs, so two pairs say nothing. On the card, one held picture, the new water adds −0.1 ms in front and +0.2 behind. A surfer who waits outside the break is measured next, then the ride digit for digit, then pictures. It comes after your foam's repair. **For your measurements too: read the picture's width beside the real FPS; the guard for slow pictures (`seaGuard.ts`) trades one for the other.**
 
 ## 29 December, 21:04 UTC: the owner wants the page of the keys in `main` now; Codex's usage is over, we do its work here
 
