@@ -965,7 +965,7 @@ export class WaterPictureController extends PredictiveController {
   quickLean = 0;
   /** `turnForce`: the deepest lean the planned balance goes for now, rad, in place of `plannedLeanLimit`; undefined without it. */
   leanMost?: number;
-  /** And in the turn back at the top (`TurnForce.back`): no less deep than `plannedLeanLimit`. */
+  /** And once the stick has gone over to the other side (`TurnForce.back`): no less deep than `plannedLeanLimit`. */
   leanBack = false;
   /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;

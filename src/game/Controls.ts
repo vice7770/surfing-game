@@ -200,7 +200,7 @@ export class Controls {
    * is what the stance asks for, never a ramp run up behind it). Disabled, every axis ramps back to rest. No device asks for
    * the upper body's rotation: the pad's right stick across swings the camera
    * (`cameraSwing`, the owner, 2026-10-22), so `rotate` stays undefined and the
-   * body turns with the ride by itself. `turnForce` (`?turnForce=on`, never in a room): a steering key held standing asks for `keyTurn` and not for the full stick; pad and touch as ever.
+   * body turns with the ride by itself. `turnForce` (`?turnForce=on`, never in a room, and not from the moment the stick has gone over to the other side until the surfer rides straight): a steering key held standing asks for `keyTurn` and not for the full stick; pad and touch as ever.
    */
   rideRequest(dt: number, standing: boolean, turnForce = false): RideInput {
     const footLive = this.footLive();

@@ -105,7 +105,7 @@ export class TurnForce {
   get rides(): boolean { return this.on || this.over < COMING_UP; }
   /** The side of the first turn since the stand, 0 before it: the low turn. */
   private first = 0;
-  /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back at the top and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
+  /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
