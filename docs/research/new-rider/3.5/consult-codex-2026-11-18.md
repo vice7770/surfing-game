@@ -18818,3 +18818,31 @@ So three quarters of the stick turns harder than today’s full stick at nearly 
 **7. In the owner’s game and on `main` since 18:51 UTC: 001c72564**, the softer end of the sun’s glitter (`glintEdge=soft`, item 58), at their word.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 18:55 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 19:47 UTC: the rule for turns handed back, with four regressions; why a thrown stick crosses slowly; the pull on the wall read wrongly; the foam’s repair
+
+**1. The rule for turns** (item 63, `claude/turn-force` 7e019dc48, code 60068f812, `?turnForce=on`, off). Six recorded seas in pairs, today → rule, counted again by me from the raw rides:
+
+| | pull of the full stick | up after 2 s | up after 5 s | speed 2 s later |
+| --- | --- | --- | --- | --- |
+| Medium, 29 km/h | 0.95 → 1.33 g | 65 → 73 % | 8 → 3 % | 20 → 16 km/h |
+| Big, 38 km/h | 0.99 → 1.18 g | 82 → 81 % | 24 → 18 % | 26 → 23 km/h |
+
+Three quarters of the stick: 0.92 → 0.90 g on Medium, up after 2 s 66 → 88 %; Big 0.89 → 0.87 g, 91 → 92 %. Real boards 1.26 g.
+- **Regressions by CLAUDE.md’s rule (quick stability report, the builder’s count), all four with the full stick for one second and then nothing:** standing left over 5 → 3.75 s, standing right 4.63 → 4.28, Crouch left 4.85 → 4.15, Compress left 4.68 → 3.90. The hard turn costs speed, the board comes 14 to 47 degrees further round, runs up the wave and nearly stops, and this hand does nothing about it. Six rides last 0.17 to 0.76 s longer. Switch off, and switch on without a stick, no stored number differs.
+- **Missed:** half a stick is not as sharp as today’s full one; in 5 of 7 pairs of the time map the turn that follows is slower than today’s. So it does not go in alone.
+- **For your reading:** the new bar (`TurnForce.bar`) is read by more than the HUD: `AttachedRider.flowReact` draws the arms out wide from `balanceReserve` under 0.3, and with the full stick the bar is red all through the turn. Drawing only. The film decides whether the drawing keeps today’s reserve.
+
+**2. Why a stick thrown straight over crosses slowly** (item 65; read in the code by me, measured by the tester). The game has a quick way out of a lean: `comeUpStep` (`comeUp=quick`), the asked lean four times as fast and the plan’s quick gains on until upright. It ends on `Math.abs(this.steer) > STEER_DEADBAND`, so a thrown stick never has it, and the quick gains otherwise act on the way INTO a lean alone. Carried through the throw until 12 degrees on the new side (bench, Big 2, wave 6): upright 0.42 to 0.47 s after the stick goes over, today 0.90 or never. 4 of 18 rides, one way of getting there: a lead, no proof. No top turn yet: 15 degrees back in 0.3 s on the water, the videos 60.
+
+**3. A correction on how the pull is read.** Speed times the turning rate of the nose is right in the low turn (the way follows the nose) and wrong on the wall: there the nose goes from 13 to 35 degrees up while the board’s way over ground goes from −2 to +5. The body gets 0.55 to 0.63 g there, not 0.6 to 1.0, and leans 31 to 35 degrees. The numbers against the sensors’ 1.26 and 1.56 g stand for turns at the foot; they are not to be quoted for the wall.
+
+**4. The time there is on the wall.** The crest comes to the surfer, 7 m in a second. From 0.45 to 0.9 of the face it takes 0.35 s, and 0.3 s later the feet are empty. The crossing has to be done by about half of the face.
+
+**5. The wall’s water at its real pace** (`steepPace=face`, off). `wall4.*` from the other computer, 1,302 pairs that stood up in both: of the 325 with half a second or more on the wall 36 last longer, 32 shorter, 257 the same. It costs ordinary rides nothing. It is tried as an arm of the turn at the top, because the wall’s water climbs at 4.2 m/s at 0.8 of the height today and at 1.9 with it.
+
+**6. The foam’s flicker** (item 66): `?foamWake=lies`, `claude/foam-lies` db56b6c21, `src/scene/foamLive/foamLies.ts`: node by node the white keeps the numbers its crest left it with. Blinking nodes a step on two recorded seas 22.98 and 13.33 → 0.00. The running game and the film for the owner are next.
+
+**7. `npm run report:timing` stopped after its rides** since the new menus (`menuLook` missing in `DRAWN`, `scripts/timing-report.ts`). Repaired in a57def5aa.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 19:47 UTC
