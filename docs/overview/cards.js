@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T22:43:02+00:00',
+  updated: '2026-12-29T22:48:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,19 +26,16 @@ window.LINEUP = {
       now: 'Your question on second 4 of the Snap film is answered (22:42 UTC): both your reasons are right, and there is a third. The Snap button keeps the legs folded all the way up. The long bottom turn has taken the speed from 43 to 28 km/h before the climb begins. And the surfer needs half a second to roll over to the other side, so the board goes on turning into the wave. The same moment ridden again: 53 percent of the wave’s height as filmed, 74 with free legs, 96 with 7 km/h more.',
       next: 'The version you play next has the quicker roll, harder turns at speed and the legs pushed long as the bottom turn ends. In test rides the turn at the top came round when the stick goes over at the end of the bottom turn, while the board still points 10 to 30 degrees down along the wave: 11 of 44 such throws today, 20 with the quicker roll. After that the Snap button gets its turn: legs long on the way up, and a throw of the upper body at the top. Two films of today’s game beside videos 17 and 52 are with you.',
       crew: [
-        { does: 'rides the top turns and counts the quicker roll over', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'rides test hands for the turn at the top and the Snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'more-films', area: 'Style', state: 'now', agents: 1, title: 'More films on the main screen',
+    { id: 'more-films', area: 'Style', state: 'next', agents: 0, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
-      now: 'Five of the six films have shown the new light in your game since 17:42 UTC. All six are being recorded once more, with the softer glitter and the foam that no longer flickers. Three new ones come from the videos you were sent: the whole ride at dawn, the whole ride at sunset, and the wave seen from above. The main screen can now show several films of the same hour in turn.',
-      next: 'Each film is looked at picture by picture, then all nine go into your game with the next version. When the new turns are in your game, films of them follow.',
-      crew: [
-        { does: 'Records the nine films', model: 'Sonnet 5.6', effort: 'default' },
-      ] },
+      now: 'In your game and in main since 22:48 UTC on 29 December, as you asked. All six films behind the menus are recorded again with the newest light and water, and two new ones came in: the whole ride at dawn and at sunset with your own camera. Films of the same hour take turns.',
+      next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
@@ -73,10 +70,17 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
+      what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
+      now: 'The part that draws them is found: the groove your board cuts into the water. The same second drawn without the groove has none. Which line of it does it, and the cure, are being worked on.',
+      next: 'You get a picture of before and after, then one question. The film of the midday wave from above waits for it. The pale green patch that shows for a single picture where the white begins is looked at next; it may have the same cause.',
+      crew: [
+        { does: 'finds the line that paints them and cures it', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'In your game and in main since 22:04 UTC on 29 December, after your yes. The game laid the white behind a broken wave anew for each picture, and its far end jumped by metres. Now the white lies where the wave left it. In the running game no spot of the foam blinks any more; before it was 16 to 30 spots at any moment.',
-      next: 'Nothing left to do for the flicker. One thing beside it is still looked for: a pale green patch that shows for a single picture where the white begins, about once in a minute or two. The game had it before the repair too.' },
+      next: 'Nothing left to do for the flicker. The pale green patch that shows for a single picture where the white begins has moved to the card about the pale green patches.' },
     { id: 'glitter-edge', area: 'Waves', state: 'done', agents: 0, title: 'A straight line in the sun’s glitter',
       what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
       now: 'In your game and main since 18:51 UTC on 29 December. The sun’s glitter on the water now ends softly, at midday, dawn and sunset. You see it on Medium; High already looked right.',

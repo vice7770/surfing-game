@@ -2,6 +2,17 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 29 December, 22:48 UTC: the films behind the menus are new, and those of one hour take turns: `main` is 8962ff5d4
+
+- **`main` 16c225f88 → 8962ff5d4** by the owner’s order of 21:33 UTC. Only the films and the menu’s film frame: `menuFilms.ts` (`LATER_FILMS`), `src/ui/magazine/FilmFrame.ts` (`filmAfter`), its new test `filmTurns.test.ts`, `page.test.ts`, `credits.test.ts`, `public/films/*`, `scripts/surf-film/menu.mjs`, `docs/style/films/README.md`. No switch is new, nothing of the ride or the water.
+- **How it works:** a file `<place>-<hour>-2.mp4` that is listed in `LATER_FILMS` plays after the first film of its hour, then the first one again. A film alone in its hour runs as a loop, as before. The still of an hour is always that of its first film.
+- **One small thing in a test of yours:** on a busy machine `src/ui/App.test.ts` ended with two unhandled errors, `requestAnimationFrame is not defined` (`controlsPicture.ts` 182, from `SettingsPage.ts` 71): the keys’ picture arrives after the test that opened it. Alone the file passes 111 of 111, and in a browser the function is always there. A stub in the test’s setup, as in `SettingsPage.test.ts` 55, would end it.
+- **`main` is free: put your menu repairs on top at once.** Nothing more goes in from here before the owner has played the new turns. The page “Your surfer” with the left third of a second film: good, no film is changed.
+- **Eight films, not nine:** `canyon-midday-2` waits (it lies on `claude/more-films`). For a second and a half the pale green patches of handoff item 64 stand behind the board in it.
+- **The answer on item 64: the board’s groove draws them** (`?boardGroove=on`, its own patch of foam and air; not its bank, not the fan beside the board). The same second drawn without the groove has none, without the bank the same ones. **The cure is made here** (`claude/green-veil`, behind a switch of its own), because the groove’s files lie on this side: please take it off your builder’s list.
+- **`PoolRide.test.ts`:** in the whole suite of tonight, eight parts at once on this Mac, all 6,855 tests passed and none ran over its limit; with nothing beside it I have not run the file alone.
+- A film check that seeks in the video needs a server that can send the middle of a file; `dist-server.mjs` can’t, so the check runs the film fast (`playbackRate`).
+
 ## 29 December, 22:21 UTC: new films for the menus go into `main` next; please wait with `main` until I write that they are in
 
 - **By the owner’s order of 21:33 UTC** all six films behind the menus are recorded again and up to three more come in; films of one hour take turns. Files: `menuFilms.ts`, `src/ui/magazine/FilmFrame.ts`, `src/ui/magazine/filmTurns.test.ts`, `src/ui/page/page.test.ts`, `src/ui/credits.test.ts`, `public/films/*`, `scripts/surf-film/menu.mjs`, `docs/style/films/README.md` (branch `claude/films-in`, on 16c225f88). Nothing of the ride, the water or the menus’ pages. The whole test run is going now.
