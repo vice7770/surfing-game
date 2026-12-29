@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { BOARD_SHEET_STRIDE, SHEET_AT, SheetHistory, createSheetRow } from '../physics/boardSpray';
 import { boardDrops, onBoardDropsChange, threadsFragment, threadsVertex } from './boardDrops';
+import { hourDropSun, hourWhite } from './water/hourTints';
 import { RICH_LIP_REFLECTION, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipVertexPars } from './water/richLip';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
@@ -330,7 +331,7 @@ export class SpraySheetMesh {
       const born = new Float32Array(CAPACITY * PER_CURTAIN);
       this.mesh.geometry.setAttribute('curtainBorn', new BufferAttribute(born, 1).setUsage(DynamicDrawUsage));
       const material = new ShaderMaterial({
-        uniforms: { spraySunDirection: { value: this.sun.direction }, spraySunRadiance: { value: this.sun.radiance }, sprayColor: { value: new Color(0.94, 0.97, 1) }, fanRich: { value: 0 } },
+        uniforms: { spraySunDirection: { value: this.sun.direction }, spraySunRadiance: { value: this.sun.radiance }, sprayColor: { value: new Color(...hourWhite([0.94, 0.97, 1])) }, fanRich: { value: 0 } },
         vertexShader: threadsVertex(), fragmentShader: threadsFragment, side: DoubleSide, transparent: true, depthWrite: false, blending: NormalBlending,
       });
       this.threads = { material, born, since: 0 };
@@ -351,7 +352,8 @@ export class SpraySheetMesh {
   setSun(direction: Vector3, radiance: Color): void {
     applySun(this.richUniforms, direction, radiance);
     this.sun.direction.copy(direction).normalize();
-    this.sun.radiance.copy(radiance);
+    hourDropSun(this.sun.radiance.copy(radiance));
+    (this.threads?.material.uniforms.sprayColor.value as Color | undefined)?.setRGB(...hourWhite([0.94, 0.97, 1]));
     (this.classicMaterial.uniforms.sunDirection.value as Vector3).copy(direction);
   }
 

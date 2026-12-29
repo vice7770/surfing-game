@@ -28,6 +28,20 @@ function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight
   return (App.prototype as unknown as { perfNote(): string }).perfNote.call({ settings: { value } });
 }
 
+describe('whether the menus say that the big-wave light has one sun', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('no longer, once dawn and sunset have a light of their own', () => {
+    const says = (search: string, on = true) => {
+      vi.stubGlobal('location', { search });
+      const value = defaultSettings();
+      value.graphics.bigWaveLight = on;
+      return (App.prototype as unknown as { bigWaveLight(): boolean }).bigWaveLight.call({ settings: { value } });
+    };
+    expect([says('?waterMood=bold&mediumLight=on'), says('?waterMood=bold&mediumLight=on', false), says('?waterMood=bold&mediumLight=on&moodHours=on')]).toEqual([true, false, false]);
+  });
+});
+
 describe("the performance log's note", () => {
   afterEach(() => vi.unstubAllGlobals());
 

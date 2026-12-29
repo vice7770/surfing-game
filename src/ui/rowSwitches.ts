@@ -19,6 +19,8 @@ export function rowSwitches(search = gameSearch()) {
     /** The Canyon's big-wave light, and Medium's own way to it. */
     bigWaveLight: says('waterMood', search, 'bold'),
     mediumLight: says('mediumLight', search, 'on'),
+    /** Dawn and sunset in that light: no row, but the notes that it has one sun are no longer true. */
+    moodHours: says('moodHours', search, 'on'),
     /** The same light in the solo Peeling tube: its row is the Canyon's. */
     tubeLight: says('poolSea', search, 'light', 'new'),
     /** The new water round the board: the groove, the drops or both share one row. */
