@@ -6,16 +6,25 @@ export function filmFor({ spot, conditions }: SurfChoice, stills: readonly strin
   return stills.includes(own) ? own : `${spot}-midday`;
 }
 
+/** The film after `film` for the sea `name`: an hour can have more than one (`canyon-dawn`, `canyon-dawn-2`), and they take turns. */
+export function filmAfter(film: string, name: string, films: readonly string[]): string {
+  const own = films.filter((one) => one === name || one.startsWith(`${name}-`)).sort();
+  return own[(own.indexOf(film) + 1) % own.length] ?? name;
+}
+
 const GLIDE = { duration: 700, easing: 'cubic-bezier(.3, .7, .1, 1)' };
 
 /**
  * The frame with the film (`#frame`, index.html). It belongs to no page: it stands in #app beside them, so the film runs on while they change, and only its
  * place on the grid is another. Which files there are is written on it. A still comes first; its film is fetched when it is first let run, one at a time.
+ * Where an hour has several films they take turns: the next is fetched and faded in when one has ended.
  */
 export class FilmFrame {
   private runs = false;
   private attempt?: Promise<void>;
   private glide?: Animation;
+  /** A later film of the hour, where one is on or to come. */
+  private later?: string;
   private readonly stills: readonly string[];
   private readonly films: readonly string[];
 
@@ -29,6 +38,7 @@ export class FilmFrame {
   sea(choice: SurfChoice): void {
     const name = filmFor(choice, this.stills);
     if (name === this.root.dataset.shows) return;
+    this.later = undefined;
     this.root.dataset.shows = name;
     const still = this.layer('img', name);
     void still.decode().catch(() => undefined).then(() => { if (this.root.dataset.shows === name) this.turnOn(still); });
@@ -41,11 +51,16 @@ export class FilmFrame {
     if (still) {
       runs = false;
       this.visibleFilm?.classList.remove('is-on');
+      // A later film of the hour has no still under it.
+      if (this.later) this.layer('img', this.root.dataset.shows!).classList.add('is-on');
     }
     if (runs === this.runs && (!runs || this.attempt || this.running)) return;
     this.runs = runs;
     this.play();
   }
+
+  /** The one of the sea's films that is on, or is to come. */
+  private get film(): string { return this.later ?? this.root.dataset.shows!; }
 
   private get visibleFilm(): HTMLVideoElement | null {
     return this.root.querySelector('video.is-on');
@@ -54,12 +69,12 @@ export class FilmFrame {
   /** The film of this break and hour is seen, and it moves. */
   get running(): boolean {
     const film = this.visibleFilm;
-    return this.runs && !this.attempt && !!film && film.dataset.film === this.root.dataset.shows && !film.paused && !film.error;
+    return this.runs && !this.attempt && !!film && film.dataset.film === this.film && !film.paused && !film.error;
   }
 
   private play(): void {
     this.attempt = undefined;
-    const name = this.root.dataset.shows!, runs = this.runs && this.films.includes(name);
+    const name = this.film, runs = this.runs && this.films.includes(name);
     for (const film of this.root.querySelectorAll('video')) if (!runs || film.dataset.film !== name) film.pause();
     if (!runs) return;
     const film = this.layer('video', name);
@@ -82,7 +97,13 @@ export class FilmFrame {
     if (there) return there;
     const made = document.createElement(tag);
     made.dataset.film = name;
-    if (made instanceof HTMLVideoElement) Object.assign(made, { muted: true, loop: true, playsInline: true });
+    if (made instanceof HTMLVideoElement) {
+      const next = filmAfter(name, this.root.dataset.shows!, this.films);
+      Object.assign(made, { muted: true, loop: next === name, playsInline: true });
+      made.onended = () => { if (this.film === name) { this.later = next; this.play(); } };
+      // The next one is fetched while this one still runs.
+      if (next !== name) made.ontimeupdate = () => { if (made.duration - made.currentTime < 5) this.layer('video', next).preload = 'auto'; };
+    }
     made.src = `films/${name}.${tag === 'img' ? 'webp' : 'mp4'}`;
     this.root.append(made);
     return made;
