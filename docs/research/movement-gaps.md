@@ -449,6 +449,13 @@ still coming up; told the true height it is level with today's or further in the
 - **The test that closes it:** the same turn at the top in pairs, bent all the way / long / long and bent again: the third keeps the speed of the second on the climb and is up at least as often after 2 s as the first; and a stance eased off slowly on the gamepad's trigger lengthens the legs in one smooth way.
 - **State:** measured. The Snap button with the legs free, 67 instead of 85 % of the weight on the tail and the bend at the top is being ridden on eight waves (`claude/top-turn`); a change of the button needs the owner's word. Handoff item 65.
 
+### G18. The High stance: the release (added 2026-12-29)
+
+- **The sources:** the owner's table of stances (High: climbing the face, knees nearly straight, 10 to 15° of bend, the body light); clip 58 (legs nearly straight on the climb); clip 57 (the legs pushed long at the end of the low turn). In 57 turns at the top the legs are longest about 0.46 s after the deepest crouch, 0.14 s before the nose is highest; in the low turns 0.50 s after it.
+- **The game today:** no stance asks for more than Normal (knees 40 to 60° of bend). After Compress is let go the legs go 4 cm past it for a moment (`EXTENSION_TALL` in `src/physics/AttachedRider.ts`, about 24° at the knee by its own note). In 139 test turns with Compress let go, 76 reach Normal's length (middle 0.57 s after) and 47 go 2 cm past it (0.73 s); let go out of Crouch 96 and 28 of 130.
+- **The test that closes it:** Compress let go on the climb: the legs pass Normal's length within 0.45 s and stand nearly straight (15° at the knee or less) in three climbs of four, before the nose is highest, with no more falls in pairs than today.
+- **State:** measured, not built. It belongs to G17 and handoff item 69; it needs the owner's word before it goes into the game.
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
