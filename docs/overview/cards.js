@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:06:33+00:00',
+  updated: '2026-12-29T16:15:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,7 +39,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Your rule rides on test waves. On two new seas, Medium and Big, three quarters of the stick now turns 15 to 27 % harder than today’s full stick, with nearly the same falls. The last quarter turns harder still and throws more often: that part is your risk to take. On Medium the balance bar now turns red at least 0.3 seconds before 61 of 62 falls; today it did so before 2.',
-      next: 'Next: the limit of the lean goes in, more waves are counted, and a warning for Big waves is looked for, where a full stick can still throw you without one. Then you get a film. Nothing goes into your game before your yes.',
+      next: 'Two things are being counted now: how a held key on the keyboard should act (it goes to the full stick today, which would be the risky last quarter), and whether the bar may also show how much you ask for, since on Big waves only that warns in time. Then the other seas, a film with falls and turning counted, and one question to you.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
@@ -61,8 +61,8 @@ window.LINEUP = {
       ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
-      now: 'The new menus are in your game and in the main version, and since 22:07 UTC on 28 December the six films behind them too: the Canyon and the Wave Pool, each at dawn, midday and sunset, recorded on this Mac in the game’s own light, at half speed. Leave a page alone for 20 seconds and the film has the whole window.',
-      next: 'The Claude on your M1 goes on with the menus and asks you its questions there.' },
+      now: 'The new menus are in your game and in the main version, and since 29 December the six surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In work on your M1: a button that records your ride and saves the film on your computer, and water that answers when you paddle, turn and rock the board while lying.',
+      next: 'The recording goes into the main version when its checks pass. The paddling water comes to this Mac first, with pictures and what it costs. Surf School needs another wave: in 1,018 test rides eight of its ten lessons were passed by none of the test pupils, and no other start on its wave helps. The Claude on your M1 asks you its questions there.' },
     { id: 'weak-computers', area: 'Waves', state: 'next', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'Your M1 has finished its night: 64 rides on five waves. Your game holds the goal of 30 there: Medium has 29.1 real pictures a second in Medium waves and 28.2 in Big waves, Low has 29.7 at a limit of 30 and 58.8 at 60, both in Big waves, and the walk on the beach 29.9. Real means: the pictures times the speed of the game. A computer half as fast as the M1 has 22 to 26 on Low.',
@@ -86,6 +86,10 @@ window.LINEUP = {
       what: 'In “Bottom turn” and “Top turn” the game did not count the ride, so it never saw a turn and the lesson never ended. Your other computer found it and made the repair.',
       now: 'In your game and in the main version since 29 December, 10:51 UTC, at your “Yes, put it in”. In the real menus both lessons are passed at the first try with the right timing; before, the same keys never passed. No other lesson got harder in 96 tries. All 6,702 tests pass.',
       next: 'The surfer still falls after two to four seconds in the seven lessons that begin standing on the wave. Your other computer looks for a better start.' },
+    { id: 'ride-music', area: 'Style', state: 'done', agents: 0, title: 'Music while you surf, and the keys as pictures',
+      what: 'You want the music to go on while you ride, with a small player at the top right, the keyboard and the pad as pictures on the Controls page, and no key texts over the ride while you paddle.',
+      now: 'In the main version since 29 December, 15:44 UTC, built and checked on your M1. The song of the menus goes on in the ride, 4 dB quieter, with previous, stop, play and next beside Pause; Settings, Audio switches it off. Settings, Controls shows which key and button does what, lying and standing, and follows your own keys. While you paddle no text names a key any more.',
+      next: 'For you to hear: is the music loud enough beside the sea? Nobody has tried a real pad yet. When you play on this Mac again, you get this version.' },
     { id: 'surf-films', area: 'Style', state: 'done', agents: 0, title: 'Videos of surfing on the main screen',
       what: 'The six films behind the menus show only waves. You want to see surfing there: a surfer who rides and turns on the wave.',
       now: 'In your game and in the main version since 29 December, 02:18 UTC. Six films, each beginning in the middle of a turn: the Canyon in big waves and the tube of the Wave Pool, at dawn, midday and sunset. All are real rides of the game, at half speed. All 6,699 tests pass.',
