@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T21:54:40+00:00',
+  updated: '2026-12-29T22:43:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
-      next: 'The first film is with you: our turn at the top in today’s game beside the movement of video 17, the fall included. The nose rises to 38 degrees, in the video to 58. From there it takes 0.7 seconds back to level, in the videos 0.2 to 0.3, and the board has only half its speed left. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next. The same film with the Snap button follows.',
+      now: 'Your question on second 4 of the Snap film is answered (22:42 UTC): both your reasons are right, and there is a third. The Snap button keeps the legs folded all the way up. The long bottom turn has taken the speed from 43 to 28 km/h before the climb begins. And the surfer needs half a second to roll over to the other side, so the board goes on turning into the wave. The same moment ridden again: 53 percent of the wave’s height as filmed, 74 with free legs, 96 with 7 km/h more.',
+      next: 'The version you play next has the quicker roll, harder turns at speed and the legs pushed long as the bottom turn ends. In test rides the turn at the top came round when the stick goes over at the end of the bottom turn, while the board still points 10 to 30 degrees down along the wave: 11 of 44 such throws today, 20 with the quicker roll. After that the Snap button gets its turn: legs long on the way up, and a throw of the upper body at the top. Two films of today’s game beside videos 17 and 52 are with you.',
       crew: [
         { does: 'rides the top turns and counts the quicker roll over', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -39,25 +39,17 @@ window.LINEUP = {
       crew: [
         { does: 'Records the nine films', model: 'Sonnet 5.6', effort: 'default' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
-      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it. It also moves the back foot on the board, which our surfer never does: in your clips the back foot stands 21 to 30 cm from the tail and takes no clear step, ours stands at 30. A foot a little further back is being tried on its own, not in this version. Your own game changes only after you have played it and said yes.',
+      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. At full stick above 38 km/h the standing surfer started to swing and fell in 12 of 42 test turns; the newest form cures that (2 of 15 so far, leaning up to 43 degrees instead of 39). Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it but the back foot that moves: on flat water a foot further back turns the board hardly sharper and costs speed. What turns it is where the weight presses, and your right stick already moves that. Your own game changes only after you have played it and said yes.',
       crew: [
-        { does: 'builds the deeper lean at speed and the push of the legs, and rides them', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'tries the back foot a little further back', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'builds the rules for the turns and rides them', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
       next: 'Paused, because top turns and the Snap come first. Then it is tested if the bend or the steepness of the reef itself throws the surfers, with two or three gentler shapes of the reef, on the bench only. You see pictures before anything in the wave changes.' },
-    { id: 'foam-flicker', area: 'Waves', state: 'now', agents: 1, title: 'The foam that flickers while you play',
-      what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
-      now: 'The cause is found: behind every broken wave the game laid the white anew for each picture, and its far end jumped by metres. The repair lets the white lie where the wave left it. In the running game no spot of the foam blinks any more, on High and Medium graphics, on Big and Medium waves; before it was 16 to 30 spots at any moment. It has passed the full test run, the 22 checks of the ways into the game, and live pages at dawn, midday, sunset and in the pool.',
-      next: 'You said yes on 29 December, 20:38 UTC. Every test runs on the joined version now, with the ride recording and the new Controls page inside; then the repair goes into your game. The pale green patch that showed for a single picture is not from the repair: today’s game has it too, rarely. Its cause is looked for after your new version is ready.',
-      crew: [
-        { does: 'Builds the repair and films it', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, and since 29 December the six surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In work on your M1: a button that records your ride and saves the film on your computer, and water that answers when you paddle, turn and rock the board while lying.',
@@ -81,6 +73,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
+      what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
+      now: 'In your game and in main since 22:04 UTC on 29 December, after your yes. The game laid the white behind a broken wave anew for each picture, and its far end jumped by metres. Now the white lies where the wave left it. In the running game no spot of the foam blinks any more; before it was 16 to 30 spots at any moment.',
+      next: 'Nothing left to do for the flicker. One thing beside it is still looked for: a pale green patch that shows for a single picture where the white begins, about once in a minute or two. The game had it before the repair too.' },
     { id: 'glitter-edge', area: 'Waves', state: 'done', agents: 0, title: 'A straight line in the sun’s glitter',
       what: 'The glitter of a low sun on the sea ends at a line as straight as a ruler. The cause is found: the small wind waves in the picture are endless and straight, and some of them run straight away from you.',
       now: 'In your game and main since 18:51 UTC on 29 December. The sun’s glitter on the water now ends softly, at midday, dawn and sunset. You see it on Medium; High already looked right.',
