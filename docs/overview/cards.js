@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T16:58:07+00:00',
+  updated: '2026-12-29T17:06:50+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,12 +36,13 @@ window.LINEUP = {
       crew: [
         { does: 'Finds where the speed comes from and compares it with real surfers', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule with a soft end of the lean works on the first Big sea. On the same waves at 37 km/h, with full stick: 60 degrees round after 1.6 seconds instead of 1.9, a pull 28 % harder, and 33 of 36 surfers still up two seconds later (today 34). After five seconds it is 13 against 18: a harder turn leaves less speed. The first second of the turn is as today, and a short push of the stick gains nothing.',
-      next: 'All six test seas are ridden with this version now, Medium and Big. Then a film, your game today beside the rule, with falls and turning counted. Beside it: how a held key on the keyboard should act.',
+      now: 'Your rule is ridden on all six test seas, about 230 pairs of rides with full stick. Medium: a pull 40 % harder, 47 degrees of lean instead of 40, 60 degrees round in 1.3 seconds instead of 1.5, and more surfers still up two seconds later (73 % instead of 65). Big: 20 % harder, 45 degrees instead of 38, 1.6 seconds instead of 1.8, equally safe through the turn. A harder turn leaves less speed, so fewer rides last five seconds. With three quarters of the stick the turn is a little softer than your full turn today, and safer.',
+      next: 'A film: your game today beside the rule, on the same waves, with one honest fall. Beside it: how a held key on the keyboard should act, and the balance report.',
       crew: [
-        { does: 'builds the rule and rides it on all six test seas', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'builds the rule and rides its reports', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'films today beside the rule', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
@@ -50,11 +51,10 @@ window.LINEUP = {
       crew: [
         { does: 'Finds the bend, measures it and shows it from above', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'dawn-light', area: 'Waves', state: 'you', agents: 1, title: 'Dawn and sunset in the ride too',
+    { id: 'dawn-light', area: 'Waves', state: 'now', agents: 1, title: 'Dawn and sunset in the ride too',
       what: 'Choose dawn or sunset in the menu, and the page now shows a film in that light. The ride after it is always in midday light, at the Canyon and in the Peeling tube, because the big-wave light knows only midday.',
-      now: 'The dawn and sunset light is finished, switched off. Two films of a whole ride are in the chat, with a picture of midday, dawn and sunset side by side. Midday stays exactly as it is, and drawing a picture takes the same time at every hour. Low graphics keep the older dawn and sunset.',
-      next: 'With your yes it goes into the next version, and the dawn and sunset films behind the menus are filmed again in it. Beside it: the glitter on the water ends at a straight line, at midday too; a low sun shows it more. Its cause is being looked for.',
-      need: 'Answer in the chat: shall the dawn and sunset light go into your game? Yes, or not yet. I recommend yes.',
+      now: 'You said yes. The light is joined with the newest version, and every test of the game runs now. After that I look at the running game at all three hours, and it goes into your game and main.',
+      next: 'The dawn and sunset films behind the menus are filmed again, so they show the same light as the ride. The straight line at the edge of the glitter is being looked into beside it.',
       crew: [
         { does: 'Builds the light of dawn and sunset for the ride', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
