@@ -20,7 +20,7 @@ export const PADDLE_LOOK = {
   /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
   smooth: { from: 0.1, over: 0.15, wiped: 0.85 },
   /** And white where there is more of it: `gain` of it less `from` and less the froth's own noise, over `edge`; at most this much. The froth's picture is `froth` m wide; `milk`: the cloud below and its colour. */
-  white: { gain: 1.05, from: 0.22, edge: 0.25, most: 0.85, froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
+  white: { gain: 1.2, from: 0.14, edge: 0.25, most: 0.85, froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
 } as const;
 
 const { size, cell } = PADDLE;
