@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T11:41:13+00:00',
+  updated: '2026-12-29T12:11:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,8 +35,8 @@ window.LINEUP = {
       next: 'After 14:00 UTC on 29 December one agent (Opus 5.6, xhigh) works out where the speed comes from: the wave, the drop, the steep wall, too little braking. You get numbers and a film before anything changes.' },
     { id: 'deep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Compressed turns closer to the water',
       what: 'You see 45 to 50 degrees in our compressed turns and about 70 in the videos of real surfers.',
-      now: 'The game allows 45 degrees, 50 with quick moves. In stored test turns the body leans about 40 at its deepest. In the videos only the upper body has been measured so far, up to 70 degrees and more.',
-      next: 'After 14:00 UTC on 29 December two readers (Sonnet) measure the lean of the whole body and of the upper body in the videos. Then the deeper turn is designed, and you get a film first.' },
+      now: 'The game allows 40 degrees in Crouch and 45 in Compress, 50 with quick moves. In stored test turns the body leans about 40 at its deepest. In the videos only the upper body has been measured so far, up to 70 degrees and more. There the surfers go low and then straighten their legs within half a second.',
+      next: 'After 14:00 UTC on 29 December two readers (Sonnet) measure the lean of the whole body and of the upper body in the videos, and what the legs do. Then the deeper turn is tried in Crouch and in Compress, and you get a film first.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'Written down on 29 December. Nothing is measured yet, so the cause is not known. You think it is the reef; that is checked first.',
