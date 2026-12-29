@@ -14,7 +14,7 @@ import { canyonLipLight } from './canyonLip';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { hourDropSun, hourFoamSky, hourFoamSun, hourFoamUniforms, hourLipSun, hourTintUniforms, hourUnderUniforms, hourWhite, withHourTints } from './hourTints';
-import { MOOD_HOURS, applyMoodHoursConfig, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, setMoodHour } from './moodHours';
+import { MOOD_HOURS, applyMoodHoursConfig, hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, setMoodHour } from './moodHours';
 import { POOL_MOOD, applyPoolLight } from './poolLight';
 import { WATER_MOOD, applyWaterMoodConfig, setWaterMoodWanted, waterMood, waterMoodProgramKey, waterMoodUniforms } from './waterMood';
 
@@ -111,6 +111,20 @@ describe('?moodHours=on: the big-wave light at dawn and at sunset', () => {
     expect(tints()).toEqual(NONE);
     setWaterMoodWanted(true);
     expect(tints()).not.toEqual(NONE);
+  });
+
+  it('darkens the painted sand at dawn and sunset, on the Canyon only, and only under the light', () => {
+    sea(true);
+    expect(hourSand(true)).toEqual([1, 1, 1]);
+    for (const hour of ['dawn', 'sunset'] as const) {
+      setMoodHour(hour);
+      expect(hourSand(true)).toEqual(MOOD_HOURS[hour].sand);
+      expect(Math.max(...hourSand(true))).toBeLessThan(0.7);
+      expect(hourSand(false)).toEqual([1, 1, 1]);
+      applyPoolLight(true);
+      expect(hourSand(true)).toEqual([1, 1, 1]);
+      applyPoolLight(false);
+    }
   });
 
   it('changes the programs only with the switch and a low sun: the water\'s flat foam and the lip', () => {

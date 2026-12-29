@@ -56,7 +56,7 @@ import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { moodHourOf, moodHours, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
+import { hourSand, moodHourOf, moodHours, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
 import { WATER_MOOD, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
 import { SeaAhead } from './game/seaAhead';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -1840,6 +1840,7 @@ export class SurfGame implements GameHost {
     const mood = this.moodDrawn;
     setWaterLight(state.on || mood, mood ? WATER_MOOD.bodyGain : state.gain);
     this.syncMoodSky();
+    this.tintSand();
     if (this.photoSky.ready) this.applyPoolBounce();
     // The splash and the face share the same fresh foam cap. Restore the
     // previous material whenever the player leaves this break or switches to Classic.
@@ -1855,6 +1856,11 @@ export class SurfGame implements GameHost {
     this.water.refreshBodyGain();
     this.physicalMode.farField.refreshBodyGain();
     this.syncGlow();
+  }
+
+  /** The Canyon's sand in the light of the hour shown (`hourSand`). */
+  private tintSand(): void {
+    this.physicalMode.seabed.mesh.material.color.setRGB(...hourSand(this.moodDrawn));
   }
 
   /** Whether the frame draws `?waterMood=bold` (the Canyon's Rich water under a low sun). */
@@ -2017,6 +2023,7 @@ export class SurfGame implements GameHost {
     this.photoSky.applyTo(this.scene, [this.water.mesh.material, this.physicalMode.farField.mesh.material, this.physicalMode.lipSheet.richMaterial, this.physicalMode.lipSheet.richSlabMaterial]);
     // The mood's low sun stands behind the surfer: more of the sky on them and the land (the water's materials have their own).
     if (this.moodDrawn) this.scene.environmentIntensity *= moodLight().riderSky;
+    this.tintSand();
     if (!this.isBelowSurface) this.scene.background = this.photoSky.background ?? this.skyColor;
     this.refreshHaze();
     this.refreshSun();

@@ -29,6 +29,8 @@ export interface HourLight {
   glow: number;
   /** The steepest the wall of the board's track is lit as (`GROOVE_LOOK.wall`): a low sun stood square on it, and its foam was a lit plank. */
   wall: number;
+  /** The light on the Canyon's sand, of midday's: it is painted, no light reaches it (`SpotSeabed`), and stood at dawn as bright as at noon. */
+  sand: readonly [number, number, number];
   /** The hour's own values for the light's uniforms, by their names; the rest are midday's. `tube`: on the Peeling tube, over these. */
   water: MoodValues; tube: MoodValues;
 }
@@ -38,13 +40,13 @@ export type MoodValues = Partial<Record<Exclude<keyof Values, 'moodRippleTile' |
 export const MOOD_HOURS: Record<TimeOfDay, HourLight> = {
   dawn: {
     sunElevation: 9, sunAzimuth: -30, exposure: 0.95, haze: 3.912 / 6000, riderSky: 1.8, shadow: 0.55,
-    shade: [0.62, 0.68, 0.8], thrown: 0.75, lip: [1, 1, 1], foam: [0.6, 0.8], glow: 0.4, wall: 0.25,
+    shade: [0.62, 0.68, 0.8], thrown: 0.75, lip: [1, 1, 1], foam: [0.6, 0.8], glow: 0.4, wall: 0.25, sand: [0.46, 0.46, 0.54],
     water: { waterMoodSea: [0.23, 0.32, 0.53], waterMoodLight: [3.5, 0.5, 5, 45], waterMoodGlint: [1.5, 50, 0.04, 8] }, tube: { waterMoodLight: [3.5, 0.5, 5, 10] },
   },
-  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], glow: 1, wall: GROOVE_LOOK.wall, water: {}, tube: {} },
+  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], glow: 1, wall: GROOVE_LOOK.wall, sand: [1, 1, 1], water: {}, tube: {} },
   sunset: {
     sunElevation: 12, sunAzimuth: 50, exposure: 0.95, haze: 3.912 / 8000, riderSky: 1.4, shadow: 0.55,
-    shade: [0.62, 0.62, 0.62], thrown: 0.55, lip: [0.22, 0.3, 0.42], foam: [0.5, 0.75], glow: 0.15, wall: 0.25,
+    shade: [0.62, 0.62, 0.62], thrown: 0.55, lip: [0.22, 0.3, 0.42], foam: [0.5, 0.75], glow: 0.15, wall: 0.25, sand: [0.6, 0.53, 0.48],
     water: { waterMoodSea: [0.2, 0.29, 0.5], waterMoodLight: [3.5, 0.4, 5, 26], waterMoodGlint: [1.3, 60, 0.04, 10] }, tube: { waterMoodLight: [3.5, 0.4, 5, 10] },
   },
 };
@@ -82,6 +84,9 @@ export function setMoodHour(hour: TimeOfDay): void {
   setLowSun(hour !== 'midday');
   write();
 }
+
+/** What the sand is multiplied with: the hour's under the light, else 1, and on the pool, whose floor is no sand. */
+export const hourSand = (drawn: boolean): readonly [number, number, number] => (drawn && !poolLight.on ? moodLight() : MOOD_HOURS.midday).sand;
 
 /** The light's numbers at midday, the Canyon's (`waterMoodUniforms` as they are written). */
 const base = Object.fromEntries(Object.entries(waterMoodUniforms).filter(([name]) => name !== 'moodRippleTile').map(([name, { value }]) => [name, typeof value === 'number' ? value : (value as unknown as Vector4).toArray()])) as Record<string, number | number[]>;
