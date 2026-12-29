@@ -440,7 +440,7 @@ still coming up; told the true height it is level with today's or further in the
 - **The clips** (one reader, stills, 15 moments of clips 10, 52 and 57, error about 5 cm on a board of 1.78 m): the back foot 21 to 30 cm from the tail, the front foot about halfway, no clear step between trim, low turn and top turn. Only clip 52’s top turns read 12 to 18 cm.
 - **The game today:** the back foot 30 cm from the tail, right over the side fins, the front foot 63 cm ahead of it, for the whole ride (`stanceFeet`, `src/physics/riderPosture.ts`). Only the weight moves between them.
 - **The test that closes it:** the back foot at 22 cm for the whole ride against 30 cm, in pairs on the same waves: turned further after 2 s and at the top, no slower, no more falls within 2 s, the way of standing up unchanged.
-- **State:** being tried on the bench, `claude/back-foot-place`; handoff item 63.
+- **State:** level water is done (`claude/back-foot-place` 39a21318b): the foot at 22 cm turns the board hardly further (+1 degree after 1 s, 1 to 4 % more pull in a held turn) and costs speed. Only the place of the push along the board counts, and the right stick moves that already: today’s foot with 40 % of the weight in front turns like the foot at 22 cm with half of it. The seas are still to be ridden, once. No moving foot is proposed. Handoff item 63.
 
 ### How far the whole game is from the real surfer
 

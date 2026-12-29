@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T22:04:20+00:00',
+  updated: '2026-12-29T22:08:24+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -24,7 +24,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'A finding: in your game the turn at the top does come round, but only when the stick goes over early, at the end of the turn at the bottom, while the board still points 10 to 30 degrees down along the wave. Of 44 such throws in the test rides 11 came round (eight waves, counted twice); thrown later none of 34, thrown earlier the board never climbs. With the quicker change of side 20 of the 44 come round and half as many fall. Three rides in the running game came round the same way. The board is slow afterwards, and the surfer falls about a second and a half later.',
-      next: 'The first film is with you: our turn at the top in today’s game beside the movement of video 17, the fall included. The nose rises to 38 degrees, in the video to 58. From there it takes 0.7 seconds back to level, in the videos 0.2 to 0.3, and the board has only half its speed left. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next. The same film with the Snap button follows.',
+      next: 'Two films are with you, both from today’s game, the fall included. With the stick alone the nose rises to 38 degrees, in video 17 to 58, and it takes 0.7 seconds back to level, in the videos 0.2 to 0.3. With the Snap button the nose never comes down at all before the fall; in video 52 the whole swing takes 0.13 seconds. Both times the board is down to a third or half of its speed. So the way up is there, the turn back is not. The quicker roll over to the other side is counted on four seas now, because it belongs into the version you play next.',
       crew: [
         { does: 'rides the top turns and counts the quicker roll over', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -42,7 +42,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'You asked on 29 December, about 21:32 UTC, to have the rules built in and ridden until the values are there; then you play. What was found first: Normal is held back at speed because the balance works with a wrong picture of the water for a fast board. At 43 km/h it expects a turn of 7 degrees a second, the test rides turn 19. So it never aims Normal deeper than about 30 degrees, although the full stick asks for about 50. Crouch is held back the same way, a little less.',
-      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it. It also moves the back foot on the board, which our surfer never does: in your clips the back foot stands 21 to 30 cm from the tail and takes no clear step, ours stands at 30. A foot a little further back is being tried on its own, not in this version. Your own game changes only after you have played it and said yes.',
+      next: 'Being built and ridden now: Normal and Crouch leaning as deep as your stick asks at speed; the push of the legs at the end of the bottom turn, the lean staying and the weight going to the back foot; the quicker roll over to the other side. At full stick above 38 km/h the standing surfer still starts to swing and falls too often; that is being cured. Then all three together on six test seas, and the new version opens for you at http://localhost:5193/. The older version is closed until then. Your guide of 29 December agrees with all of it but the back foot that moves: on flat water a foot further back turns the board hardly sharper and costs speed. What turns it is where the weight presses, and your right stick already moves that. Your own game changes only after you have played it and said yes.',
       crew: [
         { does: 'builds the deeper lean at speed and the push of the legs, and rides them', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'tries the back foot a little further back', model: 'Opus 5.6', effort: 'xhigh' },
