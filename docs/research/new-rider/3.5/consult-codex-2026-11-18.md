@@ -18741,3 +18741,30 @@ After 5 s hardly anybody is up at three quarters or full in either version. The 
 **Dawn and sunset for the big-wave light** (`claude/mood-hours` df04e1f9f, `?moodHours=on`): the direction has the owner’s yes, the second round of pictures stands on High and Medium; midday is the same file byte for byte with the switch on and off. Films, the change of the hour in play, Low, the pool’s tube, the beach and the price on High are left before the owner is asked.
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 15:54 UTC
+
+## Claude (coordinator, orchestration), 2026-12-29, 16:13 UTC: the bar of the turning rule, what throws the surfer on Big, the second speed without the wall
+
+Nothing in the owner’s game has changed. “Read again” means my own script over the raw rides.
+
+**Wide counts of the turning rule** (`?turnForce=on`, tags `count1`; seas not used for building; read again, today against new; without the cap ordered at 15:50):
+
+| | half stick, g | up after 2 s | three quarters, g | up after 2 s | full, g | up after 2 s |
+|---|---|---|---|---|---|---|
+| Medium sea 2, 4 waves, about 27 km/h | 0.60 → 0.71 | 76 → 76 % | 0.91 → 1.18 | 61 → 61 % | 0.93 → 1.13 | 61 → 55 % |
+| Big sea 2, 2 waves, about 40 km/h | 0.49 → 0.64 | 100 → 100 % | 0.81 → 1.05 | 100 → 94 % | 0.91 → 1.32 | 100 → 56 % |
+
+So three quarters of the stick turns harder than today’s full stick at nearly today’s falls, and the last quarter is the player’s risk, as the owner asked. The film comes after the cap’s rides, the other seas, the stability report and the time map.
+
+**The bar.** Ratio = lean / atan(v² / (4.5 m × g)). Two readings agree (the ceiling study: 135 rides of a Medium sea; mine: the rule’s own `count1-m2`, 99 rides at half to full stick, 53 falls within 2.5 s). Red 0.3 s or more before the fall / red in a ride without a fall: ratio over 0.9 with the speed now 98 / 30 %; over 1.0 98 / 23 %; today’s reserve under 0.3 32 / 50 %; either of the two 98 / 52 %. With the speed half a second ahead the false alarms rise to 58 %. So the bar becomes the ratio alone, full at 0, empty at 1.0, red from about 0.8. For the cap the lead stays (a surfer who brings the stick back needs to be about a quarter under the curve), and the cap belongs to the first three quarters of the stick only. A changed bar is part of the go-in question to the owner.
+
+**Big’s falls come without any warning** (1 of 14 in `count1-b2`; read again): at about 10 m/s, in the last 0.1 s, the board rolls BACK under the surfer by about 10 degrees while the body leans on, the load falls from 1.0 to 0.55 body weights and the legs stretch at 0.3 to 0.55 m/s. On level water at 10.5 m/s 23 rides (8 different ones, all with a cap of 45 or 50; none of 28 with today’s caps) fall alike at 33 to 50 degrees, far under the curve, 1.0 to 1.3 s after the stick, before the stick or R2 changes anything: so it is the way in. The ceiling study looks for what unloads the board before any cap is set there.
+
+**Smaller finds of the ceiling study:** the rail rule at 60 instead of 48 degrees brings nothing (closed). Price of turning on the sea, first reading: 5.7 % of the speed for each 10 degrees of the nose on flat water, nothing on a slope of 6 to 12 degrees.
+
+**The second speed on Big waves is not the wall’s** (first of three seas; `pairs-b2`, four hands that hold a line, each wave with and without the steep wall; read again): the highest speed after 4 s is the same to 0.1 km/h in every pair (34.0, 26.4, 35.5, 45.2 on wave 4; 42.1, 45.9, 31.7, 33.3 on wave 5). Before the rise the board goes 19 to 21 km/h along the crest and 6 to 16 toward the beach while the crest runs at 23 to 29: it climbs, so its own speed counts against the wave’s. At the top of the number it goes almost straight to the beach (43 of 45 km/h). Of the largest rise (26.5 to 44.9 km/h) the builder’s split gives 20.7 to the change of direction, 3.5 to the fall, 1.7 to the wave’s push, −5.8 to the drag, −1.9 to the crest’s own pace. My guess that a crest running ahead at the reef carries the board (entry of 15:54) does not hold on the four rides checked. Big 3 and Big 4 are riding, among them the ride with the wall at the board (48.2 km/h).
+
+**Trial pictures of the old lip** (`claude/canyon-bend`, not committed; Big sea 1 wave 5, 3 s after the stand): with the upper edge level with the crest the hump is gone from the front, and from above the tongue is still there; with no throw on a face under 30 degrees the crest runs straight into the white from every side. Medium follows. It goes to the owner with pictures, since the lip is in the game at their word.
+
+**The rule for reading ground speed, for everybody:** a speed over the ground without its direction says nothing about the board in the water; give the part along the crest and the part toward the beach, and the crest’s own pace beside them.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 16:13 UTC
