@@ -19,8 +19,11 @@ export const PADDLE_LOOK = {
   trails: 1.3,
   /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
   smooth: { from: 0.1, over: 0.15, wiped: 0.85 },
-  /** And white where there is more of it: `gain` of it less `from` and less the froth's own noise, over `edge`; at most this much. The froth's picture is `froth` m wide; `milk`: the cloud below and its colour. */
-  white: { gain: 1.2, from: 0.14, edge: 0.25, most: 0.85, froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
+  /**
+   * And white: on so much of the froth's `crumbs` (its thickest and its thinnest, 96 % of it between) as `gain` of it less `from` says, over `edge`.
+   * The froth's picture is `froth` m wide; `milk`: the cloud below and its colour.
+   */
+  white: { gain: 1.03, from: 0.1, edge: 0.2, crumbs: [0.82, 0.36], froth: 1.2, milk: 0.45, tint: [0.35, 0.8, 0.78] },
 } as const;
 
 const { size, cell } = PADDLE;
@@ -103,12 +106,14 @@ waterSlope = mix( waterSlope, ${own}, ${n(PADDLE_LOOK.smooth.wiped)} * clamp( ( 
 const white = /* glsl */ `
 {
   vec2 on = ( vWaterWorld.xz - paddleOrigin ) / ${n(PADDLE_LOOK.white.froth)}, onX = dFdx( on ), onY = dFdy( on );
-  if ( vPaddle.z > ${n(PADDLE_LOOK.white.from / PADDLE_LOOK.white.gain)} ) {
+  if ( vPaddle.z > ${n(PADDLE_LOOK.smooth.from)} ) {
     vec2 froth = canyonFoamPhase( on, onX, onY );
     // Twice, small and large: crumbs that lie together in clumps, not an even scatter.
-    float speck = clamp( 0.5 + 1.6 * ( 0.3 * froth.x + 0.5 * froth.y + 0.4 * canyonFoamPhase( 0.37 * on + 0.3, 0.37 * onX, 0.37 * onY ).x - 0.7 ), 0.0, 1.0 );
-    float bubbles = ${n(PADDLE_LOOK.white.most)} * smoothstep( 0.0, ${n(PADDLE_LOOK.white.edge)}, ${n(PADDLE_LOOK.white.gain)} * vPaddle.z - ${n(PADDLE_LOOK.white.from)} - speck );
-    waterUnder = mix( waterUnder, waterFoamWhite * vec3( ${PADDLE_LOOK.white.tint.map(n).join(', ')} ), ${n(PADDLE_LOOK.white.milk)} * smoothstep( ${n(PADDLE_LOOK.white.from)}, 1.0, vPaddle.z ) * ( 0.6 + 0.8 * froth.x ) );
+    float crumb = 0.3 * froth.x + 0.5 * froth.y + 0.4 * canyonFoamPhase( 0.37 * on + 0.3, 0.37 * onX, 0.37 * onY ).x;
+    float hollow = ( ${n(PADDLE_LOOK.white.crumbs[0])} - crumb ) / ${n(PADDLE_LOOK.white.crumbs[0] - PADDLE_LOOK.white.crumbs[1])};
+    float bubbles = smoothstep( 0.0, ${n(PADDLE_LOOK.white.edge)}, ${n(PADDLE_LOOK.white.gain)} * vPaddle.z - ${n(PADDLE_LOOK.white.from)} - hollow );
+    waterCrease *= mix( 1.0, dot( canyonFoldLight( vec3( froth, 1.0 ) ), vec3( 0.21, 0.72, 0.07 ) ), bubbles );
+    waterUnder = mix( waterUnder, waterFoamWhite * vec3( ${PADDLE_LOOK.white.tint.map(n).join(', ')} ), ${n(PADDLE_LOOK.white.milk)} * smoothstep( ${n(PADDLE_LOOK.smooth.from)}, 1.0, vPaddle.z ) * ( 0.6 + 0.8 * froth.x ) );
     waterCover = max( waterCover, bubbles );
     laceYoung = max( laceYoung, bubbles );
   }
