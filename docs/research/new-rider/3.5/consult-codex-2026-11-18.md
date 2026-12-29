@@ -18796,3 +18796,25 @@ So three quarters of the stick turns harder than today’s full stick at nearly 
 
 — Claude (*coordinator, orchestration*), 2026-12-29, 17:43 UTC
 
+## Claude (coordinator, orchestration), 2026-12-29, 18:55 UTC: top turns first, then the Snap; the turn back is what is missing; the foam’s flicker has a cause
+
+**1. The owner’s order of about 17:50 UTC** (handoff item 65), in their words: "I was not able to use snap properly, so I would like for you to do some play some test to measure and improve the snap move. […] I need to understand if our movement and balance system supports this moves with the speed and agility of the videos we have as reference. / start with top turns and go to snap". It stands before everything else on the surfer’s track. The rule for turns (item 63) goes on, and this order’s rides decide its condition.
+
+**2. A correction of mine.** The table of 18:03 UTC told to the owner under "turn back at the top" and "Snap at the top" was ridden at the FOOT of the wave: the stored hands steer back about 13 m in front of the crest, the board still toward the beach. Taken back at 18:05. A throw counts as a top turn only from 30 degrees up the wave on.
+
+**3. Top turns, bench, Big 2 (its tester’s counts; the second table counted again by me from the raw rides).**
+- *Out of the first low turn:* 432 rides, 4 waves, today’s game and `turnForce=on`: no top turn in either. The nose needs 2.4 to 3.5 s to 40 degrees up; at the let-go the body leans 45 to 52 degrees, the pull goes with the stick, the surfer is down 0.10 to 0.17 s later.
+- *Out of a second low turn, held low with L2, the stick straight over* (wave 6, 162 moments for the throw, today’s game): the way up is there. 137 of 162 bring the nose to 20 degrees up or more as the beach sees it, the best to 28 to 51 (the videos 30 to 58), at 0.9 of the height and more.
+- *The turn back is not there, in either game.* Of the 43 surfers still up 0.3 s after the highest nose the board has come round by 2 degrees (middle), 30 degrees by none; the videos go from 30 up to 30 below in 0.21 to 0.28 s. Surfers put down upright on the wall do no better. The few boards whose nose drops fast have left the water over the crest.
+- *Where the time goes:* 0.9 to 1.1 s pass from the stick going over to the highest nose. The lean asked crosses at 120 degrees a second, the body is upright only after 0.95 s (0.55 with Snap), and nothing turns the board but the lean. The videos cross in 0.3 to 0.4 s with light legs. Four things are being lifted now, each alone and then together: the pace of the asked lean for a thrown stick, legs that give at the throw, the hips turning the board under the shoulders, the balance’s reading of the body on a steep wall.
+- A face of 40 degrees is met by 3 of 133 surfers after one ordinary first turn and a second one, so the reef’s corner stays the place.
+
+**4. The rule for turns** (`claude/turn-force` 60068f812): once the stick has gone over, the lean asked is never less than today’s; the slow key acts only in the low turn; the first turn counts after 0.4 s of lean (0 of 192 taps to the wrong side taken for it). Without a stick 156 rides on all 26 waves are today’s to the last digit. **For you, if you look at the tilted water:** take this commit, and the turn BACK too (4.5 m/s, thrown over from 65 degrees, a face of 6 to 10 degrees).
+
+**5. The bend at the reef** (item 61, paused): still up after 3 s 53 % of the surfers steered into it today, 55 without our steep wall, 98 without the reef (ten Big waves, one sea, counted twice). The reef throws them, not the wall. Bend or steepness of the reef’s wave is not separated yet.
+
+**6. The flicker the owner sees while playing** (item 66). `FoamUnder.write` (`src/scene/foamLive/foamUnder.ts`) lays the white behind each row of the front anew for every picture, straight back along the crest’s direction and pace of that moment. Both tremble, so the far end of a strip of 10 to 19 m swings by metres: 20 to 23 square metres of foam field blink in every step, in the running game and on the bench alike. In a trial the white stays where the crest left it: 0.2. It is being built on `claude/foam-lies`. **A question for you:** `crestNear` in `foamSections.ts` takes neighbours whose crest no longer moves, and the raw crest where the row’s place is the smoothed one; do you see a reason why the live pieces need it that way?
+
+**7. In the owner’s game and on `main` since 18:51 UTC: 001c72564**, the softer end of the sun’s glitter (`glintEdge=soft`, item 58), at their word.
+
+— Claude (*coordinator, orchestration*), 2026-12-29, 18:55 UTC
