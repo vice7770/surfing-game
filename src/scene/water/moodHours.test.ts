@@ -13,15 +13,15 @@ import { GROOVE_LOOK, grooveUniforms } from './boardGrooveGlsl';
 import { canyonLipLight } from './canyonLip';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
-import { hourDropSun, hourFoamSky, hourFoamSun, hourFoamUniforms, hourLipSun, hourTintUniforms, hourWhite, withHourTints } from './hourTints';
+import { hourDropSun, hourFoamSky, hourFoamSun, hourFoamUniforms, hourLipSun, hourTintUniforms, hourUnderUniforms, hourWhite, withHourTints } from './hourTints';
 import { MOOD_HOURS, applyMoodHoursConfig, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, setMoodHour } from './moodHours';
 import { POOL_MOOD, applyPoolLight } from './poolLight';
 import { WATER_MOOD, applyWaterMoodConfig, setWaterMoodWanted, waterMood, waterMoodProgramKey, waterMoodUniforms } from './waterMood';
 
 const HOURS = ['dawn', 'midday', 'sunset'] as const;
 const values = () => Object.fromEntries(Object.entries(waterMoodUniforms).filter(([name]) => name !== 'moodRippleTile').map(([name, { value }]) => [name, typeof value === 'number' ? value : (value as unknown as Vector4).toArray()]));
-const tints = () => [hourTintUniforms.hourSky.value.toArray(), hourTintUniforms.hourSun.value, hourLipSun.toArray(), hourFoamUniforms.hourFoam.value.toArray(), grooveUniforms.grooveLight.value.z];
-const NONE = [[1, 1, 1], 1, [1, 1, 1], [1, 1], GROOVE_LOOK.wall];
+const tints = () => [hourTintUniforms.hourSky.value.toArray(), hourTintUniforms.hourSun.value, hourLipSun.toArray(), hourFoamUniforms.hourFoam.value.toArray(), hourUnderUniforms.hourUnder.value.toArray(), grooveUniforms.grooveLight.value.z];
+const NONE = [[1, 1, 1], 1, [1, 1, 1], [1, 1], [3, 1], GROOVE_LOOK.wall];
 const midday = values();
 /** A sea in the big-wave light, with the hours or without. */
 const sea = (hours: boolean) => {
@@ -86,7 +86,7 @@ describe('?moodHours=on: the big-wave light at dawn and at sunset', () => {
     for (const hour of ['dawn', 'sunset'] as const) {
       setMoodHour(hour);
       expect(values().waterMoodSea).toEqual(MOOD_HOURS[hour].water.waterMoodSea);
-      expect(tints()).toEqual([MOOD_HOURS[hour].shade, MOOD_HOURS[hour].thrown, MOOD_HOURS[hour].lip, MOOD_HOURS[hour].foam, MOOD_HOURS[hour].wall]);
+      expect(tints()).toEqual([MOOD_HOURS[hour].shade, MOOD_HOURS[hour].thrown, MOOD_HOURS[hour].lip, MOOD_HOURS[hour].foam, [MOOD_HOURS[hour].riderSky, MOOD_HOURS[hour].glow], MOOD_HOURS[hour].wall]);
       setMoodHour('midday');
       expect([values(), tints()], hour).toEqual([midday, NONE]);
     }
@@ -133,8 +133,9 @@ describe('?moodHours=on: the big-wave light at dawn and at sunset', () => {
     setMoodHour('dawn');
     const own = program();
     expect([waterMood.hours, waterMoodProgramKey()]).toEqual([true, `${key}-hours`]);
-    // The same program but for the foam's two shares.
-    expect(own.replace('uniform vec2 hourFoam;\n', '').replace('hourFoam.x * ', '').replace('vec3( hourFoam.y )', 'vec3( 1.0 )')).toBe(plain);
+    expect(own.split('hourUnder.y * 0.18 * waterFresh')).toHaveLength(2);
+    // The same program but for the foam's two shares and its glow against the sun.
+    expect(own.replace('uniform vec2 hourFoam;\nuniform vec2 hourUnder;\n', '').replace('hourUnder.y * ', '').replace('hourFoam.x * ', '').replace('vec3( hourFoam.y )', 'vec3( 1.0 )')).toBe(plain);
     expect(withHourTints(canyonLipLight, 'lip').replaceAll('hourSun * ', '').replaceAll(' * hourSky', '').replaceAll('hourSky * ', '')).toBe(canyonLipLight);
     water.dispose();
   });

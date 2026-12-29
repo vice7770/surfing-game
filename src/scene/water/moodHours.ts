@@ -3,7 +3,7 @@ import { devParam } from '../../devTools';
 import type { TimeOfDay } from '../PhotoSky';
 import { POOL_MOOD, poolLight } from './poolLight';
 import { GROOVE_LOOK, grooveUniforms } from './boardGrooveGlsl';
-import { hourFoamUniforms, hourLipSun, hourTintUniforms } from './hourTints';
+import { hourFoamUniforms, hourLipSun, hourTintUniforms, hourUnderUniforms } from './hourTints';
 import { WATER_MOOD, onWaterMoodChange, setLowSun, waterMood, waterMoodUniforms } from './waterMood';
 
 /**
@@ -25,6 +25,8 @@ export interface HourLight {
   lip: readonly [number, number, number];
   /** What foam takes of the sun and of the sky, against midday's sums (`hourFoamUniforms`). */
   foam: readonly [number, number];
+  /** How much fresh foam glows against the sun, of midday's (`hourUnderUniforms`). */
+  glow: number;
   /** The steepest the wall of the board's track is lit as (`GROOVE_LOOK.wall`): a low sun stood square on it, and its foam was a lit plank. */
   wall: number;
   /** The hour's own values for the light's uniforms, by their names; the rest are midday's. `tube`: on the Peeling tube, over these. */
@@ -36,13 +38,13 @@ export type MoodValues = Partial<Record<Exclude<keyof Values, 'moodRippleTile' |
 export const MOOD_HOURS: Record<TimeOfDay, HourLight> = {
   dawn: {
     sunElevation: 9, sunAzimuth: -30, exposure: 0.95, haze: 3.912 / 6000, riderSky: 1.8, shadow: 0.55,
-    shade: [0.62, 0.68, 0.8], thrown: 0.75, lip: [1, 1, 1], foam: [0.6, 0.8], wall: 0.25,
+    shade: [0.62, 0.68, 0.8], thrown: 0.75, lip: [1, 1, 1], foam: [0.6, 0.8], glow: 0.4, wall: 0.25,
     water: { waterMoodSea: [0.23, 0.32, 0.53], waterMoodLight: [3.5, 0.5, 5, 45], waterMoodGlint: [1.5, 50, 0.04, 8] }, tube: { waterMoodLight: [3.5, 0.5, 5, 10] },
   },
-  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], wall: GROOVE_LOOK.wall, water: {}, tube: {} },
+  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], glow: 1, wall: GROOVE_LOOK.wall, water: {}, tube: {} },
   sunset: {
     sunElevation: 12, sunAzimuth: 50, exposure: 0.95, haze: 3.912 / 8000, riderSky: 1.4, shadow: 0.55,
-    shade: [0.62, 0.62, 0.62], thrown: 0.55, lip: [0.22, 0.3, 0.42], foam: [0.5, 0.75], wall: 0.25,
+    shade: [0.62, 0.62, 0.62], thrown: 0.55, lip: [0.22, 0.3, 0.42], foam: [0.5, 0.75], glow: 0.15, wall: 0.25,
     water: { waterMoodSea: [0.2, 0.29, 0.5], waterMoodLight: [3.5, 0.4, 5, 26], waterMoodGlint: [1.3, 60, 0.04, 10] }, tube: { waterMoodLight: [3.5, 0.4, 5, 10] },
   },
 };
@@ -97,11 +99,12 @@ function write(): void {
   }
   written = names;
   // What the light's own programs don't draw has the hour's numbers only while that light is on.
-  const { shade, thrown, lip, foam, wall } = waterMood.hours ? moodLight() : MOOD_HOURS.midday;
+  const { shade, thrown, lip, foam, glow, riderSky, wall } = waterMood.hours ? moodLight() : MOOD_HOURS.midday;
   hourTintUniforms.hourSky.value.fromArray(shade);
   hourTintUniforms.hourSun.value = thrown;
   hourLipSun.fromArray(lip);
   hourFoamUniforms.hourFoam.value.fromArray(foam);
+  hourUnderUniforms.hourUnder.value.set(riderSky, glow);
   grooveUniforms.grooveLight.value.z = wall;
 }
 onWaterMoodChange(write);

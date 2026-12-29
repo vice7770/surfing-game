@@ -1,5 +1,5 @@
 import { Color, Vector2, Vector3, type ShaderMaterial } from 'three';
-import { onWaterMoodChange, waterMood } from './waterMood';
+import { onWaterMoodChange, WATER_MOOD, waterMood } from './waterMood';
 
 /**
  * `?moodHours=on`: the lip, the crest's spray and the thrown drops have the sky's light on them written into their programs as one
@@ -9,6 +9,8 @@ import { onWaterMoodChange, waterMood } from './waterMood';
 export const hourTintUniforms = { hourSky: { value: new Vector3(1, 1, 1) }, hourSun: { value: 1 } };
 /** What foam takes of the sun and of the sky, against midday's sums. Those give a sun low over the sea the strength of one overhead, on the side away from it too: there foam is the sky's grey blue, and only its edge glows. */
 export const hourFoamUniforms = { hourFoam: { value: new Vector2(1, 1) } };
+/** The sky on a limb seen through the water (the surfer's own, `riderSky`), and how much fresh foam glows against the sun: with the sun low in the view that glow was orange paint. */
+export const hourUnderUniforms = { hourUnder: { value: new Vector2(WATER_MOOD.riderSky, 1) } };
 /** The sun on the falling sheet, against the water's (red, green, blue): thin glass that a low sun stands behind takes all of it, and was a flat yellow. */
 export const hourLipSun = new Vector3(1, 1, 1);
 
@@ -87,7 +89,17 @@ const LACE = [
   ['vec3 laceSky = ', 'vec3 laceSky = hourFoam.y * '],
   ['laceLit -= waterSunRadiance * max( 0.0, dot( steepWall, waterSunDirection ) ) + getIBLIrradiance( normal );', 'laceLit -= hourFoam.x * waterSunRadiance * max( 0.0, dot( steepWall, waterSunDirection ) ) + hourFoam.y * getIBLIrradiance( normal );'],
 ] as const;
-/** The water's pixel program in the big-wave light, after every other rewrite: its flat foam under the hour's sun and sky. Without the hours the program as it is. */
+/** What only some of the programs have: the steep wall's light over the calm slope's (`steepGlsl.ts`), fresh foam's glow against the sun, the old roller's foam (`rollerGlsl.ts`) and the limbs' sky. */
+const CALM_SKY = 'getIBLIrradiance( normalize( ( viewMatrix * vec4( steepLit, 0.0 ) ).xyz ) ) - getIBLIrradiance( normal )';
+const SOME = [
+  ['vec3 steepMore = waterSunRadiance *', 'vec3 steepMore = hourFoam.x * waterSunRadiance *'],
+  [`steepMore += ${CALM_SKY};`, `steepMore += hourFoam.y * ( ${CALM_SKY} );`],
+  // As the day's program has it and as `foamLook.ts` writes it again (`waterFreshness`).
+  ['totalEmissiveRadiance += 0.18 * waterFresh', 'totalEmissiveRadiance += hourUnder.y * 0.18 * waterFresh'],
+  ['waterRollerCover * waterBandAlbedo * waterSunRadiance', 'waterRollerCover * waterBandAlbedo * hourFoam.x * waterSunRadiance'],
+  [`iblIrradiance = mix( iblIrradiance, ${WATER_MOOD.riderSky.toFixed(6)} * getIBLIrradiance(`, 'iblIrradiance = mix( iblIrradiance, hourUnder.x * getIBLIrradiance('],
+] as const;
+/** The water's pixel program in the big-wave light, after every other rewrite: its flat foam and the limbs seen through it under the hour's sun and sky. Without the hours the program as it is. */
 export function withHourFoam(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }, on = waterMood.hours): void {
   // Where the light has nothing to build on, the water has none of it (`moodRewrite`).
   if (!on || !shader.fragmentShader.includes(FLAT[0][0])) return;
@@ -96,6 +108,7 @@ export function withHourFoam(shader: { uniforms: Record<string, { value: unknown
     if (f.split(from).length !== 2) throw new Error(`hourTints: expected once in the water's foam: ${from}`);
     f = f.replace(from, () => to);
   }
-  Object.assign(shader.uniforms, hourFoamUniforms);
-  shader.fragmentShader = `uniform vec2 hourFoam;\n${f}`;
+  for (const [from, to] of SOME) f = f.replaceAll(from, () => to);
+  Object.assign(shader.uniforms, hourFoamUniforms, hourUnderUniforms);
+  shader.fragmentShader = `uniform vec2 hourFoam;\nuniform vec2 hourUnder;\n${f}`;
 }
