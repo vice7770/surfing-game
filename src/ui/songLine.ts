@@ -60,11 +60,13 @@ export function gamePlayer(sound: GameSound, settings: () => AudioSettings, togg
   const make = (keysBack?: () => void) => {
     const controls = buttons(sound.music, unmute, keysBack);
     const title = el('strong'), maker = el('small');
-    const root = el('div', { class: 'music-player', attrs: { role: 'group', 'aria-label': t('settings.music') } }, ...controls.keys, el('span', {}, title, maker));
+    const root = el('div', { class: 'music-player', attrs: { role: 'group', 'aria-label': t('settings.music') } },
+      el('i', { class: 'bl-disc' }), ...controls.keys, el('span', {}, title, maker));
     const update = () => {
       const { master, music, musicWhileSurfing } = settings();
       const song = sound.music.nowPlaying;
       root.hidden = !musicWhileSurfing || !master || !music;
+      root.dataset.stopped = String(sound.music.stopped || !song);
       root.dataset.muted = String(sound.muted);
       title.textContent = sound.muted ? t('menu.muted') : song?.title ?? '';
       maker.textContent = song?.maker ?? '';

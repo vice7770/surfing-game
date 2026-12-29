@@ -41,7 +41,7 @@
 .bl .bl-song { display: flex; align-items: center; justify-content: flex-end; height: 1.6em; font-size: var(--bl-size-small); line-height: 1.2; }
 .bl .bl-song[hidden] { display: none; }
 .bl-song .bl-disc { margin-right: .55em; }
-.bl-song[data-stopped='true'] .bl-disc { animation-play-state: paused; }
+:is(.bl-song, .music-player)[data-stopped='true'] .bl-disc { animation-play-state: paused; }
 .bl-song > span { margin-right: .35em; overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 /* No room for a name: the record and the buttons are enough for the eye. A screen reader finds it here all the same. */
 @container (max-width: 14em) { .bl-song > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } }
@@ -314,20 +314,26 @@
 .music-player > span { min-width: 0; padding: 0 .65em 0 .35em; }
 .music-player strong { display: block; font: 700 1.25em/1 var(--bl-big); }
 .music-player small { display: block; font: 400 max(14px, .9em)/1.1 var(--bl-serif); }
-/* The first sign, not the edge of its key, stands under the words. */
-.bl-pause .music-player { margin: calc(3 * var(--bl-u)) var(--bl-edge) 0 calc(var(--bl-edge) - .6em); font-size: var(--bl-size-small); }
+
+.bl-pause .music-player { margin: calc(3 * var(--bl-u)) var(--bl-edge) 0; font-size: var(--bl-size-small); }
+.bl-pause .song-key { min-width: 44px; min-height: 44px; }
+.bl-pause .song-key svg { width: max(26px, 1.25em); height: max(26px, 1.25em); }
+.bl-pause .music-player > span { overflow-wrap: anywhere; }
 .panel .music-player { background: var(--bl-paper); }
 .ui:has(> .music-player:not([hidden])) {
   container: playing / inline-size;
   --key-width: clamp(32px, 2.5vw, 48px);
-  --pause-size: calc(2.8 * 16px * var(--ui-scale, 1));
+  --player-em: calc(16px * var(--ui-scale, 1));
+  --pause-size: calc(2.8 * var(--player-em));
+  --record-space: calc(2.35 * var(--player-em));
+  --credit: calc(13 * var(--player-em));
   --player-right: calc(max(12px, 2vw) + var(--pause-size) + 6px);
   --below-player: calc(max(12px, 2vh) + var(--pause-size) + 6px);
 }
 .ui > .music-player { position: absolute; z-index: 1; top: max(12px, 2vh); right: var(--player-right); height: var(--pause-size); background: white; user-select: none; }
 .ui > .music-player .song-key { width: var(--key-width); height: 100%; }
-/* Half the prompt's widest line is 36 × .95 / 2 em (ui.css). */
-.ui > .music-player > span { width: 13em; max-width: calc(50vw - var(--player-right) - 3 * var(--key-width) - 17.1em - 8px); }
+.ui > .music-player .bl-disc { margin: 0 0 0 .45em; animation: none; }
+.ui > .music-player > span { width: var(--credit); }
 .ui > .music-player :is(strong, small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui > .music-player strong { font-size: clamp(1.19em, 2.5vw - .8em, 1.35em); }
 .ui > .music-player small { font-size: max(14px, .9em, min(20px, 1.05vw)); line-height: 1; }
@@ -336,11 +342,18 @@
 @media (min-width: 861px), (orientation: landscape) {
   .music-player:not([hidden]) ~ .ride-telemetry { top: max(9vh, 64px, var(--below-player)); }
 }
-@container playing (width < 80em) {
+/* Keep even the longest prompt centred until its right edge reaches the player. */
+.music-player:not([hidden]) ~ .ride-hud .hud-prompt {
+  --buttons: calc(var(--player-right) + var(--record-space) + 3 * var(--key-width) + 8px);
+  --clearance: calc(var(--buttons) + var(--credit));
+  max-width: min(36em, 98vw - var(--clearance));
+  translate: min(0px, 50vw - var(--clearance) - 50%) 0;
+}
+@container playing (width < 60em) {
   .ui > .music-player:not([data-muted='true']) > span { display: none; }
   .ui > .music-player[data-muted='true'] > span { width: auto; max-width: 6em; }
-  .hud-prompt { --room: calc(100vw - 2 * (var(--player-right) + 3 * var(--key-width) + 6px)); max-width: min(36em, var(--room)); }
-  .music-player[data-muted='true'] ~ .ride-hud .hud-prompt { max-width: min(36em, var(--room) - 6.4em); translate: -3.2em 0; }
+  .music-player:not([hidden]) ~ .ride-hud .hud-prompt { --credit: 0px; }
+  .music-player:not([hidden])[data-muted='true'] ~ .ride-hud .hud-prompt { --credit: calc(6 * var(--player-em)); }
 }
 @container playing (max-width: 720px) {
   .hud-top, .online-feed { top: var(--below-player); }
