@@ -5393,7 +5393,7 @@ export class AttachedRider {
       // `turnForce`: the stick asks for a turn, and the lean is the one that turn's force needs. Off, or without the stick, the ask above.
       if (this.turnForce) {
         this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, h);
-        if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked) ?? own;
+        if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
       }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
@@ -5777,7 +5777,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.railNow = railNow; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.railNow = railNow; } }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

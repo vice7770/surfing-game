@@ -20,11 +20,12 @@ for tag,arm in ((old,'today'),(new,'fin')):
         if len(n)<6 or n[0]!='count' or n[4]!=arm or not all(w in n for w in words) or not derive(r): continue
         T=float(n[3]); q=turn(r,T,-1)
         if q is None: continue
-        i=at(r,T); early=r.fell is not None and r.fell-T<=2.5; bar=r.bar if arm=='fin' else r.res; m=bar[i:]<.3
+        i=at(r,T); early=r.fell is not None and r.fell-T<=2.5; bar=turnbar(r) if arm=='fin' else r.res; m=bar[i:]<.3
         q.update(k='Big' if r.sea[0]=='b' else 'Medium',arm=arm,stick=n[2],stance=n[1],wait=n[3],early=early,least=bar[i:i+120].min())
         q['warned']=early and len(m)>0 and m[-1] and (len(m)-last_run(m))/60>=.3; q['red']=not early and longest(bar[i:i+150]<.3)>=.1
         f=alone.get((r.sea,r.wave,n[1]),'?'); q['known']=f!='?'; q['alone']=early and f not in('?',None) and f-r.fell<.5
         rows.append(q)
+both=set.intersection(*[{(q['sea'],q['wave']) for q in rows if q['arm']==a} for a in('today','fin')]); rows=[q for q in rows if (q['sea'],q['wave']) in both]
 if __name__=='__main__':
     print('| Sea | '+' | '.join(by)+' | | waves / rides | km/h | pull, g | best s | lean | round 1 s | up 2 s | up 5 s | least bar | falls within 2.5 s | the same without a stick | warned 0.3 s | others red |\n|'+'---|'*(16+len(by)))
     order=['tall','crouch','compress']

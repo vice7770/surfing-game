@@ -22,6 +22,8 @@ export interface Plan {
 }
 /** A turn by the board: `after` s from the stand (or from the end of the turn before) the stick goes to `stick` until the nose has come `deg` degrees round, `most` s at the longest; Compress is let go `legs` s into it and pressed again as it ends. */
 export interface Turn { after: number; stick: number; deg: number; most: number; legs?: number;
+  /** The Snap button is held for this long from the turn's begin, s. */
+  snap?: number;
   /** Or the legs are let go when the nose has come this many degrees round; and they stay so for `free` s after the turn. */
   legsAt?: number; free?: number }
 export class Axis {
@@ -51,7 +53,7 @@ export class Turns {
     return a.now;
   }
   /** `t` s after the stand, with the nose at `nose` degrees. */
-  at(t: number, nose: number, most = 1): { stick: number; compress: number } {
+  at(t: number, nose: number, most = 1): { stick: number; compress: number; snap: number } {
     if (!Number.isNaN(this.last)) this.turned += ((nose - this.last + 540) % 360) - 180;
     this.last = nose;
     let turn: Turn | undefined = this.list[this.next];
@@ -62,6 +64,7 @@ export class Turns {
     else if (!on && this.next > 0 && this.list[this.next - 1].legsAt === this.list[this.next - 1].deg && t === this.free) this.loose = t + (this.list[this.next - 1].free ?? 0);
     return {
       stick: this.key ? this.keyed(on ? Math.sign(turn!.stick) : 0) : Turns.ease(this.axis, on ? turn!.stick * most : 0, t, this.quick),
+      snap: on && turn!.snap !== undefined && t - this.begun < turn!.snap ? 1 : 0,
       compress: Turns.ease(this.legs, t <= this.loose + 1e-9 ? 0 : 1, t, this.quick),
     };
   }

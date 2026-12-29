@@ -63,6 +63,20 @@ describe('the turn follows the force', () => {
     expect(new TurnForce().softly(2, 0.1)).toBe(2);
   });
 
+  it('never asks for less than today once the stick has gone over to the other side, until the surfer rides straight again', () => {
+    const t = new TurnForce(), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.7); t.feel(0, 0, 0, 5, 1 / 60); } };
+    const low = new TurnForce().lean(1, 5, 0.6, 0, 0.7)!;
+    // The low turn: its own ask, whatever today's is.
+    expect(low).toBeLessThan(0.65);
+    go(1, 0.4, 1); expect(t.back).toBe(false); expect(t.lean(1, 5, 0.6, 0.4, 0.7)!).toBeCloseTo(low, 6);
+    // Over to the other side, and the next low turn out of it.
+    go(-1, -0.4, 0.5); expect(t.back).toBe(true); expect(t.lean(-1, 5, 0.6, -0.4, -0.7)!).toBeCloseTo(-0.7, 9);
+    expect(t.lean(-1, 5, 0.6, -0.4, -0.1)!).toBeCloseTo(-low, 6);
+    go(1, 0.4, 0.5); expect(t.back).toBe(true); expect(t.lean(1, 5, 0.6, 0.4, 0.7)!).toBeCloseTo(0.7, 9);
+    // Straight, and a new low turn is the rule's again.
+    go(0, 0, 2); go(1, 0.4, 0.5); expect(t.back).toBe(false);
+  });
+
   it('keeps the bar red while the surfer still hangs over with the stick back', () => {
     const t = new TurnForce(), go = (stick: number, asked: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 6, 0.6, asked); t.feel(0, lean, 0, 6, 1 / 60); } };
     go(1, 0.6, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);

@@ -74,3 +74,11 @@ def last_run(m):
     while k>0 and m[k-1]: k-=1
     return k
 def speedbin(v): v*=3.6; return 'under 32' if v<32 else '32-40' if v<=40 else 'over 40'
+def turnbar(r):
+    """the bar as `TurnForce.bar` shows it, worked out from a ride's rows: for rides stored before the bar stayed on while the surfer comes up out of the turn"""
+    today=np.clip(r.res,0,1); x=np.abs(r.bank)/np.degrees(np.arctan(np.maximum(1,c(r,'through'))**2/(G*4.5))); lean=np.where(x<.8,1-.7*x/.8,np.clip(.3*(1-x)/.2,0,1))
+    asks=c(r,'asks'); on=(asks>0)|(np.abs(c(r,'ask'))>=.5); out=np.empty(len(today)); over=9.0; mix=0.0; asked=0.0
+    for k in range(len(today)):
+        over=0 if on[k] else over+1/60; mix+=((1 if over<1.5 else 0)-mix)*(1-math.exp(-1/60/.15)); asked=min(asks[k],asked+1/60/.1)
+        out[k]=today[k]+(min(lean[k],max(0,1-.7*asked))-today[k])*mix
+    return out
