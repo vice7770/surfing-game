@@ -7,6 +7,7 @@
   python budget.py drag  FILE... [name=own] drag as a share of the force square to the water, by time after the stand, beside Savitsky's flat plate
   python budget.py later FILE...            the fastest moment later than 3 s after the stand, and the climb in speed before it: what gave it (J/kg)
   python budget.py corner FILE... [names=line60,line60@nowall] the second fast place, 4 s and more after the stand: from the slowest moment before it to the fastest, what gave the speed (J/kg), km/h over the ground, the steep wall's share there and its force
+  python budget.py hard  FILE... [g=1] [from=4] every 0.2 s that gains more than g times gravity: the load, the slope, the wall, the surface's own movement, the curve
   python budget.py pairs FILE... a=own b=own@kin   the same wave twice: top speed of the board over the ground (the screen's), the fall
   python budget.py rides FILE...            one line a ride: speeds, crest pace, face, drop, fall
 
@@ -84,6 +85,21 @@ def steps(r, k, a=None):
     out = {'crest': c, 'start': scale * v(e0), 'fall': scale * (v(eg) - v(e0))}; lost = scale * (v(e1) - v(eg))
     for d in DRAGS: out[d] = lost * drag[d] / total
     out['else'] = lost * (total - sum(drag.values())) / total; out['top'] = ground; return {a: 3.6 * b for a, b in out.items()}, q
+
+
+def split(r, j, k):
+    """The change of the speed over the ground from row j to row k in km/h, by what changed: the crest's own velocity, the direction in which the surfer goes on the wave, their speed on the wave (each the
+    mean over all orders of changing the three), and the last one shared out over the energies of `budget` (the frame's share, the crest running away from under them, goes to the crest)."""
+    from itertools import permutations
+    C, _ = r.crest(); own = np.stack([r['ux'], r['uy'], r['uz']], 1) - C; o = [np.linalg.norm(own[i]) for i in (j, k)]; e = [own[i] / max(np.linalg.norm(own[i]), 1e-6) for i in (j, k)]; c = [C[j], C[k]]
+    speed = lambda s: np.hypot(*(c[s[0]] + e[s[1]] * o[s[2]])[[0, 2]]); part = np.zeros(3)
+    for order in permutations(range(3)):
+        s = [0, 0, 0]
+        for x in order: a = speed(s); s[x] = 1; part[x] += (speed(s) - a) / 6
+    q = r.budget(j, k); drag = sum(q[d] for d in DRAGS); legs = q['legs'] + q['body'] + q['other']; dE = q['end'] - q['start']; per = part[2] / dE if abs(dE) > 0.3 else 2 * part[2] / (np.sign(dE) * 0.6 or 1)
+    if abs(o[1] - o[0]) > 1e-3: per = part[2] / (0.5 * (o[1] ** 2 - o[0] ** 2))
+    out = {'crest': part[0] + per * q['frame'], 'direction': part[1], 'fall': per * q['gravity'], 'wave push': per * q['wave'], 'legs': per * legs, 'sink': per * q['sink'], 'drag': per * drag, 'rest': per * q['rest']}
+    return {a: 3.6 * b for a, b in out.items()}, 3.6 * part[0], 3.6 * part[2]
 
 
 def plate(V, load, wet, beam=0.464, rho=1025, nu=1.19e-6):
@@ -173,7 +189,7 @@ def main():
             q = r.budget(j, k); drag = sum(q[d] for d in DRAGS); _, cn = r.crest()
             print(f"{r.sea} w{r.wave} {r.name:20s} {s[j]:4.1f} km/h at {r.since[j]:4.1f} s -> {s[k]:4.1f} at {r.since[k]:4.1f} s; crest {3.6 * cn[k]:4.1f}; fell {r['cy'][j] - r['cy'][k]:+.2f} m = {q['gravity']:+5.1f}, wave {q['wave']:+5.1f}, legs {q['legs']:+5.1f}, drag {drag:+5.1f} J/kg; steep wall {np.nanmean(r['wall'][j:k + 1]):.2f} (most {np.nanmax(r['wall'][j:k + 1]):.2f}); slope {r['slopeMost'][k]:.2f}")
     if what == 'corner':
-        want = opt.get('names'); got = {}
+        want = opt.get('names'); got = {}; parts = {}
         for r in rides:
             v = 3.6 * np.hypot(r['vx'], r['vz']); s = 3.6 * np.hypot(r['ux'], r['uz']); a, b = r.k0 + int(4 / DT), r.end - 2
             if (want and r.name not in want.split(',')) or b - a < 12: continue
@@ -185,8 +201,23 @@ def main():
             c0, c1 = np.nanmedian(cn[max(0, j - 9):j + 10]), np.nanmedian(cn[max(0, k - 9):k + 10]); H = r['crestY'] - r['footY']
             got.setdefault((r.sea[0], r.name), []).append([s[j], s[k], v[a:b].max(), r.since[j], r.since[k], r['cy'][j] - r['cy'][k], q['gravity'], q['wave'], q['legs'] + q['body'] + q['other'], q['sink'], q['frame'], drag, q['rest'], np.nanmean(wall), np.nanmax(wall), H[k], r['slopeMost'][k], hard, 3.6 * c0, 3.6 * c1, 3.6 * o0, 3.6 * o1, kept - s[j]])
             print(f"{r.sea} w{r.wave} {r.name:20s} {s[j]:4.1f} at {r.since[j]:4.1f} s -> {s[k]:4.1f} at {r.since[k]:4.1f} s (board {v[a:b].max():4.1f}); down {r['cy'][j] - r['cy'][k]:+.2f} m {q['gravity']:+5.1f}, wave {q['wave']:+5.1f}, legs {q['legs'] + q['body'] + q['other']:+5.1f}, sink {q['sink']:+5.1f}, frame {q['frame']:+5.1f}, drag {drag:+5.1f}, rest {q['rest']:+4.1f} J/kg; wall mean {np.nanmean(wall):.2f} most {np.nanmax(wall):.2f}; height {H[k]:.2f} slope {r['slopeMost'][k]:.2f}; hardest 0.2 s {hard:.2f} g; crest {3.6 * c0:.0f} -> {3.6 * c1:.0f}; own speed on the wave {3.6 * o0:.0f} -> {3.6 * o1:.0f}, with the same direction {kept - s[j]:+.1f} of {s[k] - s[j]:+.1f} km/h; end {r.fell} {r.cause or ''}")
+            x, dc, do = split(r, j, k); parts.setdefault((r.sea[0], r.name), []).append([s[j], *x.values(), s[k]]); print('      km/h: ' + '  '.join(f'{a} {b:+.1f}' for a, b in x.items()) + f'   (crest alone {dc:+.1f}, own speed {do:+.1f})')
+        print('split, km/h over the ground, middles: from | crest direction fall wave-push legs sink drag rest | to')
+        for key, v in sorted(parts.items()): print(key, len(v), ' '.join(f'{x:+.1f}' for x in np.median(np.array(v), 0)))
         print('middles: from to board | t0 t1 | down m | gravity wave legs sink frame drag rest | wall mean most | height slope | hardest g | crest from to | own speed on the wave from to | rise if the direction had stayed')
         for key, v in sorted(got.items()): print(key, len(v), ' '.join(f'{x:.2f}' if abs(x) < 10 else f'{x:.1f}' for x in np.median(np.array(v), 0)))
+    if what == 'hard':
+        # Every 0.2 s in which the board gains more than `g` (1) times gravity over the ground: the load and what it is made of. Staying on a surface asks for a push square to it of (the surface speeding up) - V . dn/dt; dn/dt is the
+        # wave turning in place plus the board's way over a curved face. `closing` is how fast the board ran into the surface at the start.
+        least, since = float(opt.get('g', 1)), float(opt.get('from', 0))
+        for r in rides:
+            if opt.get('names') and r.name not in opt['names'].split(','): continue
+            v = np.stack([r['vx'], r['vy'], r['vz']], 1); n = np.stack([r['nx'], r['ny'], r['nz']], 1); h = np.hypot(v[:, 0], v[:, 2]); both = np.hypot(r['ux'], r['uz']); up = r['rate'] * n[:, 1]; W = 12; done = -99
+            total = sum(r.vec(p) for p in PARTS if p not in ('body', 'other')); push = (total * n).sum(1) / (r.M * G); i0 = r.k0 + int(since / DT); gain = np.array([(h[i + W] - h[i]) / (W * DT) / G if i + W < r.end else -9 for i in range(len(h))])
+            for i in range(i0, r.end - W):
+                if gain[i] < least or gain[i] < gain[max(i0, i - W):i + W + 1].max() or i - done < W: continue
+                done = i; s = slice(i, i + W + 1); dn = np.diff(n[s], axis=0) / DT; V = v[i + 1:i + W + 1]; own = (r.vec('held')[i + 1:i + W + 1] - n[i:i + W]) / DT if 'heldX' in r.c else np.full((W, 3), np.nan)
+                print(f"{r.sea} w{r.wave} {r.name:18s} {r.since[i]:5.2f} s: {3.6 * h[i]:.0f} -> {3.6 * h[i + W]:.0f} km/h, {gain[i]:.2f} g; board and surfer together {3.6 * both[i]:.0f} -> {3.6 * both[i + W]:.0f}, {(both[i + W] - both[i]) / (W * DT) / G:.2f} g; load mean {push[s].mean():.1f} most {push[s].max():.1f}; slope {np.degrees(np.arccos(n[i, 1])):.0f} -> {np.degrees(np.arccos(n[i + W, 1])):.0f} deg; closing {-((v[i] * n[i]).sum() - up[i]):+.1f} m/s; surface moving {up[i]:.1f} -> {up[i + W]:.1f} m/s, speeding up {(up[i + W] - up[i]) / (W * DT) / G:+.1f} g, turning in place {-(V * own).sum(1).mean() / G:+.1f}, curve ridden through {-(V * (dn - own)).sum(1).mean() / G:+.1f} g; wall {np.nanmean(r['wall'][s]):.2f}; {r.since[r.end] - r.since[i]:.1f} s before the end {r.fell} {r.cause or ''}")
     if what == 'top':
         name = opt.get('name', 'own'); keys = ['start', 'gravity', 'wave', 'sink', 'legs', 'body', 'other', 'frame', 'buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth', 'suction', 'bed', 'rest', 'end', 'free', 'cn']
         print('sea wave ' + ' '.join(f'{k[:8]:>8s}' for k in keys)); table = []
