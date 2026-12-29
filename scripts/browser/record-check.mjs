@@ -27,26 +27,26 @@ const WATCH = `(() => {
   gl.bindBuffer = function (to, buffer) { if (to === this.PIXEL_PACK_BUFFER) bound = buffer; return bindBuffer.call(this, to, buffer); };
   gl.bufferData = function (to, ...rest) { if (to === this.PIXEL_PACK_BUFFER) { own.add(bound); made.buffers = own.size; } return bufferData.call(this, to, ...rest); };
   gl.deleteBuffer = function (buffer) { own.delete(buffer); made.buffers = own.size; return deleteBuffer.call(this, buffer); };
-  const { createObjectURL } = URL; URL.createObjectURL = (what) => { if (/^video/.test(what.type)) films.push(what); return createObjectURL(what); };
+  const createObjectURL = window.address = URL.createObjectURL.bind(URL); URL.createObjectURL = (what) => { if (/^video/.test(what.type)) films.push(what); return createObjectURL(what); };
 })();`;
 
 /** In the page: a film, played to its end; its dots at some moments; what is to be heard in it. */
 const LOOK = `window.look = async (film, moments, marks = []) => {
   const video = document.createElement('video'), happens = (name) => new Promise((done, not) => { video.addEventListener(name, done, { once: true }); video.addEventListener('error', () => not(new Error('it does not play: ' + video.error?.message)), { once: true }); setTimeout(() => not(new Error('no ' + name)), 30000); });
-  video.muted = true; video.src = URL.createObjectURL(film); await happens('loadeddata');
+  video.muted = true; video.src = address(film); await happens('loadeddata');
   const { videoWidth: width, videoHeight: height } = video, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }); c.width = 320; c.height = 180;
   const dots = () => { pen.drawImage(video, 0, 0, 320, 180); return pen.getImageData(0, 0, 320, 180).data; };
   const at = async (time) => { video.currentTime = time; await happens('seeked'); return dots(); };
   const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
   // How far two pictures lie apart, 0 to 255: all of it, and the lower left corner, where a song's name stands.
   const apart = (a, b, inside = () => true) => { let sum = 0, n = 0; for (let i = 0; i < a.length; i += 1) if (i % 4 < 3 && inside((i >> 2) % 320, Math.floor(i / 1280))) { sum += Math.abs(a[i] - b[i]); n += 1; } return sum / n; };
-  const seen = []; for (const { time, dots: own } of moments) {
-    let best = { apart: 999 }; for (let t = Math.max(0, time - .25); t <= time + .25; t += 1 / 60) { const now = await at(t), far = apart(now, own, (x, y) => !(x < 130 && y > 145)); if (far < best.apart) best = { apart: far, off: t - time, shift: [0, 1, 2].map((c) => mean([...now].filter((_, i) => i % 4 === c)) - mean([...own].filter((_, i) => i % 4 === c))), corner: apart(now, own, (x, y) => x > 10 && x < 16 && y > 160 && y < 170) }; }
+  const seen = []; for (const { time, pictures } of moments) {
+    let best = { apart: 999 }; for (let t = Math.max(0, time - .25); t <= time + .25; t += 1 / 60) { const now = await at(t); for (const own of pictures) { const far = apart(now, own, (x, y) => !(x < 130 && y > 145)); if (far < best.apart) best = { apart: far, off: t - time, shift: [0, 1, 2].map((c) => mean([...now].map((v, i) => v - own[i]).filter((_, i) => i % 4 === c && !((i >> 2) % 320 < 130 && i > 1280 * 145)))), corner: apart(now, own, (x, y) => x > 10 && x < 16 && y > 160 && y < 170) }; } }
     seen.push(best);
   }
   const first = await at(0), light = mean([...first].filter((_, i) => i % 4 < 3)); video.currentTime = 0; await happens('seeked');
-  let shown = 0; const each = () => { shown += 1; video.requestVideoFrameCallback(each); }; video.requestVideoFrameCallback(each);
-  const end = happens('ended'); await video.play(); await end; const last = dots(), row = (x) => mean([...Array(180).keys()].map((y) => last[(y * 320 + x) * 4] + last[(y * 320 + x) * 4 + 1] + last[(y * 320 + x) * 4 + 2]));
+  const times = new Set(), each = (_, { mediaTime }) => { times.add(mediaTime); video.requestVideoFrameCallback(each); }; video.requestVideoFrameCallback(each);
+  const end = happens('ended'); await video.play(); await end; const seconds = video.currentTime, shown = times.size, last = dots(), row = (x) => mean([...Array(180).keys()].map((y) => last[(y * 320 + x) * 4] + last[(y * 320 + x) * 4 + 1] + last[(y * 320 + x) * 4 + 2]));
   let loud = 0, sound = []; try { sound = (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await film.arrayBuffer())).getChannelData(0); const end = sound.slice(-48000); loud = Math.sqrt(end.reduce((sum, v) => sum + v * v, 0) / end.length); } catch { /* None. */ }
   // Where the white pictures and the clicks of mark() stand in the file, s.
   const met = []; for (const time of marks) {
@@ -54,15 +54,17 @@ const LOOK = `window.look = async (film, moments, marks = []) => {
     const [from, to] = [time - .3, time + .3].map((t) => Math.round(Math.max(0, t) * 48000)), top = Math.max(...sound.slice(from, to).map(Math.abs));
     for (let i = from; i < to && click === undefined; i += 1) if (Math.abs(sound[i]) > top / 3) click = i / 48000; met.push({ picture, click });
   }
-  return { width, height, seconds: video.currentTime, shown, light, seen, met, loud, edges: [row(1), row(160)], type: film.type, size: film.size };
+  return { width, height, seconds, shown, light, seen, met, loud, edges: [row(1), row(160)], type: film.type, size: film.size };
 };
 /** At these moments of the film one picture of the game is white, and there is a click. */
 window.mark = (times) => { const { video } = breaklineVideo, own = video.picture, gl = document.querySelector('#scene canvas').getContext('webgl2'), { context, master } = breaklineSound.audioEngine, click = context.createBuffer(1, 480, 48000), done = window.marks = []; click.getChannelData(0).fill(.9);
-  video.picture = function () { if (done.length < times.length && this.seconds >= times[done.length]) { const was = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...was); const source = new AudioBufferSourceNode(context, { buffer: click }); source.connect(master); source.start(); done.push(this.seconds); } own.call(this); };
+  // Two, as the film takes every second picture of a game that draws 60.
+  let more = false; const white = () => { const was = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...was); more = !more; };
+  video.picture = function () { if (more) white(); else if (done.length < times.length && this.seconds >= times[done.length]) { white(); const source = new AudioBufferSourceNode(context, { buffer: click }); source.connect(master); source.start(); done.push(this.seconds); } own.call(this); };
 }; 0;
-/** The game's own pictures as they were drawn, to lay beside the film. */
+/** The game's own pictures as they were drawn, to lay beside the film: two at each moment, for of a game that draws 60 a second only one of two is in it. */
 window.keep = (times) => { const { video } = breaklineVideo, own = video.picture, c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }), kept = window.moments = []; c.width = 320; c.height = 180;
-  video.picture = function () { if (kept.length < times.length && this.seconds >= times[kept.length]) { pen.drawImage(document.querySelector('#scene canvas'), 0, 0, 320, 180); kept.push({ time: this.seconds, dots: pen.getImageData(0, 0, 320, 180).data }); } own.call(this); };
+  video.picture = function () { const last = kept.at(-1), fresh = kept.length < times.length && this.seconds >= times[kept.length]; if (fresh || last?.pictures.length === 1) { pen.drawImage(document.querySelector('#scene canvas'), 0, 0, 320, 180); const { data } = pen.getImageData(0, 0, 320, 180); if (fresh) kept.push({ time: this.seconds, pictures: [data] }); else last.pictures.push(data); } own.call(this); };
 }; 0`;
 
 const { origin, close } = await serveDist(args.find((a) => !a.startsWith('--')), {});

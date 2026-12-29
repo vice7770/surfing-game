@@ -44,7 +44,7 @@ function game({ width = 1440, height = 810, error = 0 } = {}) {
   const count = (kind: string, by: number) => living.set(kind, (living.get(kind) ?? 0) + by);
   const named = {
     getError: () => { const { error } = card; card.error = 0; return error; }, isContextLost: () => card.lost, getContextAttributes: () => ({ alpha: true }), getProgramParameter: () => true, isEnabled: () => false,
-    getParameter: (name: string) => (name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : null), getUniformLocation: () => 1,
+    getParameter: (name: string) => (card.lost ? null : name === 'VIEWPORT' ? [0, 0, 1, 1] : name === 'COLOR_WRITEMASK' ? [true, true, true, true] : null), getUniformLocation: () => 1,
     getSyncParameter: () => (card.slow ? 'waiting' : 'SIGNALED'), readPixels: () => { card.reads += 1; }, fenceSync: () => { count('Sync', 1); return {}; },
   };
   const gl = new Proxy(named, {
@@ -60,7 +60,7 @@ function game({ width = 1440, height = 810, error = 0 } = {}) {
   return { canvas, card, living, game: { canvas, gl } as unknown as Game };
 }
 const quiet = (did: string[] = []): Tap => ({ stream: { getAudioTracks: () => [] } as unknown as MediaStream, end: () => did.push('sound off') });
-const settled = (ms = 20) => new Promise((done) => setTimeout(done, ms));
+const wait = setTimeout, settled = (ms = 20) => new Promise((done) => wait(done, ms));
 
 describe('the kind of file', () => {
   it('is the first this browser writes, mp4 before webm', () => {
@@ -110,18 +110,20 @@ describe('out of the game’s own graphics context', () => {
     const { did, frames } = browser({ card: true }), { game: surf, card } = game();
     const film = startFilm(surf, [1440, 810], quiet(did), () => {});
     film.picture();
+    // The sound begins with the first picture, not before it.
+    expect(did).toEqual(['pause']);
     await settled();
     film.picture();
     // Nothing of the second has been read yet, and then the card takes its time over it.
     card.slow = true;
     const file = film.end();
     await settled(40);
-    expect(did).toEqual([]);
+    expect(did).toEqual(['pause']);
     card.slow = false;
     await file;
     expect(frames).toMatchObject([1, 2].map(() => ({ format: 'NV12', codedWidth: 1440, codedHeight: 810, length: 1440 * 810 * 1.5 })));
     // It stands still while the encoder gives out what it still has, and only then stops.
-    expect(did).toEqual(['pause', 'stop', 'track off', 'sound off']);
+    expect(did).toEqual(['pause', 'resume', 'pause', 'stop', 'track off', 'sound off']);
   });
 
   it('makes nothing before it starts and gives everything back, after a changed size too', async () => {
@@ -155,9 +157,13 @@ describe('out of the game’s own graphics context', () => {
     const film = startFilm(surf, [1440, 810], undefined, () => {});
     film.picture();
     await settled();
+    film.picture();
+    await settled();
     card.slow = card.lost = true;
+    // A lost context answers nothing at all, and the game may draw once more before it hears of it.
+    expect(() => film.picture()).not.toThrow();
     const from = performance.now(), file = await film.end();
-    expect([file.size, frames.length, performance.now() - from < 100]).toEqual([3, 0, true]);
+    expect([file.size, frames.length, performance.now() - from < 100]).toEqual([3, 1, true]);
   });
 
   it('takes the plain way when the card won’t have it, and leaves nothing behind there', () => {
@@ -167,7 +173,7 @@ describe('out of the game’s own graphics context', () => {
     // The first question clears what was there before; the second is about the trial.
     Object.defineProperty(card, 'error', { get: () => ((asked += 1) === 2 ? 1282 : 0), set: () => {} });
     startFilm(surf, [1440, 810], { ...quiet(), stream: { getAudioTracks: () => ['sound'] } as unknown as MediaStream }, () => {}).picture();
-    expect([did, stream.tracks]).toEqual([['track off', 'fill', 'picture'], ['sound']]);
+    expect([did, stream.tracks]).toEqual([['track off', 'pause', 'resume', 'fill', 'picture'], ['sound']]);
     expect([...living.values()].every((left) => left === 0)).toBe(true);
   });
 });
@@ -180,20 +186,31 @@ describe('the plain way', () => {
     film.picture();
     film.picture({ title: 'Beach Resort', maker: 'Purrple Cat', licence: 'CC BY 4.0' });
     // The strip's paper is filled once; the film's own edges were cleared once.
-    expect([did, drawn.length, words]).toEqual([['fill', 'picture', 'fill', 'picture'], 3, ['Beach Resort', 'Purrple Cat, CC BY 4.0']]);
+    expect([did, drawn.length, words]).toEqual([['pause', 'resume', 'fill', 'picture', 'fill', 'picture'], 3, ['Beach Resort', 'Purrple Cat, CC BY 4.0']]);
     canvas.width = 405;
     film.picture();
-    expect([did.slice(4), drawn.at(-1)![2] < 600]).toEqual([['fill', 'picture'], true]);
+    expect([did.slice(6), drawn.at(-1)![2] < 600]).toEqual([['fill', 'picture'], true]);
   });
 
   it('takes nothing while it waits, and ends with a file and without a sound left open', async () => {
     const { did } = browser(), broke = vi.fn(), film = startFilm(game().game, [1440, 810], quiet(did), broke);
+    film.picture();
+    did.length = 0;
     film.wait(true);
     film.picture();
     film.wait(false);
     const file = await film.end();
+    film.picture();
     expect([did, file.size, file.type]).toEqual([['pause', 'resume', 'pause', 'stop', 'track off', 'sound off'], 3, 'video/mp4']);
     expect(broke).not.toHaveBeenCalled();
+  });
+
+  it('begins with the ride when that still waits, and has no file without a single picture', async () => {
+    const { did } = browser(), film = startFilm(game().game, [1440, 810], undefined, () => {});
+    film.wait(true);
+    film.wait(false);
+    expect(did).toEqual(['pause']);
+    expect((await film.end()).size).toBe(0);
   });
 
   it('tells when the browser ends it by itself', () => {

@@ -54,6 +54,8 @@ interface Shutter {
   rest(): Promise<void>;
   /** Lets go of everything. */
   end(): void;
+  /** Called when the first picture is about to go in. */
+  first(): void;
 }
 
 /** Chrome's own way to give a recorder one picture after the other. */
@@ -64,7 +66,7 @@ declare const MediaStreamTrackGenerator: undefined | (new (init: { kind: 'video'
 function fromCard({ canvas, gl }: Game, size: Size): Shutter | undefined {
   if (typeof MediaStreamTrackGenerator === 'undefined' || typeof VideoFrame === 'undefined' || !('fenceSync' in gl)) return undefined;
   const track = new MediaStreamTrackGenerator({ kind: 'video' }), way = track.writable.getWriter();
-  let waiting = 0, reader: PictureReader;
+  let waiting = 0, begun = false, reader: PictureReader;
   try {
     reader = new PictureReader(gl, size, (bytes, at) => {
       // The encoder is behind: this picture is left out, or they would pile up in memory.
@@ -72,6 +74,8 @@ function fromCard({ canvas, gl }: Game, size: Size): Shutter | undefined {
       const frame = new VideoFrame(bytes, {
         format: 'NV12', codedWidth: size[0], codedHeight: size[1], timestamp: Math.round(at * 1000), colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false },
       });
+      if (!begun) shutter.first();
+      begun = true;
       waiting += 1;
       way.write(frame).catch(() => frame.close()).finally(() => { waiting -= 1; });
     });
@@ -80,12 +84,14 @@ function fromCard({ canvas, gl }: Game, size: Size): Shutter | undefined {
     track.stop();
     return undefined;
   }
-  return {
+  const shutter: Shutter = {
     rest: () => reader.rest(),
     stream: new MediaStream([track]),
     shoot: (place, note) => reader.picture(performance.now(), [canvas.width, canvas.height], place, note),
     end: () => { reader.end(); track.stop(); },
+    first() {},
   };
+  return shutter;
 }
 
 /** The plain way, for the other browsers: the picture is drawn onto a canvas of the film's own. On a weak graphics card the sea has to wait for it. */
@@ -97,10 +103,11 @@ function fromCanvas({ canvas: game }: Game, [width, height]: Size): Shutter {
   const shutter = [track, stream].find((one): one is CanvasCaptureMediaStreamTrack => 'requestFrame' in one);
   if (!shutter) throw new Error('This browser can’t film a canvas picture by picture.');
   let last = '';
-  return {
+  const own: Shutter = {
     stream,
     rest: () => Promise.resolve(),
     shoot(place, note) {
+      if (!last) own.first();
       if (place.join() !== last) pen.fillRect(0, 0, width, height);
       last = place.join();
       pen.drawImage(game, ...place);
@@ -108,7 +115,9 @@ function fromCanvas({ canvas: game }: Game, [width, height]: Size): Shutter {
       shutter.requestFrame();
     },
     end: () => track.stop(),
+    first() {},
   };
+  return own;
 }
 
 /** Begins a film of what the `game` shows, `size` large, with this sound. `broke` is told when the browser gives up in the middle. */
@@ -133,27 +142,34 @@ const BEHIND = 400, START = 3000;
 
 function record(canvas: HTMLCanvasElement, size: Size, shutter: Shutter, release: () => void, broke: () => void): Film {
   const recorder = new MediaRecorder(shutter.stream, { mimeType: videoType(), videoBitsPerSecond: filmBits(size), audioBitsPerSecond: 160e3 }), parts: Blob[] = [];
-  let ending: Promise<Blob> | undefined, credited: Credit | undefined, note: Note | undefined;
+  let ending: Promise<Blob> | undefined, begun = false, waits = false, credited: Credit | undefined, note: Note | undefined;
   recorder.addEventListener('dataavailable', ({ data }) => { parts.push(data); });
   const ended = new Promise<Blob>((done) => {
     recorder.addEventListener('stop', () => {
       release();
-      done(new Blob(parts, { type: recorder.mimeType.split(';')[0] }));
+      done(new Blob(begun ? parts : [], { type: recorder.mimeType.split(';')[0] }));
       if (!ending) broke();
     }, { once: true });
   });
   // A piece every second: what has been written so far is safe if the browser gives up.
   recorder.start(1000);
+  // The file lays the beginning of the sound on that of the picture. The first picture comes a moment after the press, so the sound waits for it.
+  recorder.pause();
+  shutter.first = () => {
+    begun = true;
+    if (!waits && recorder.state === 'paused') recorder.resume();
+  };
   const began = performance.now();
   return {
     picture(credit) {
-      if (recorder.state !== 'recording') return;
+      if (waits || ending) return;
       if (credit && credit !== credited) note = creditNote(credited = credit, size);
       shutter.shoot(fitted([canvas.width, canvas.height], size), credit && note);
     },
     wait(on) {
+      waits = on;
       if (on && recorder.state === 'recording') recorder.pause();
-      else if (!on && recorder.state === 'paused') recorder.resume();
+      else if (!on && begun && recorder.state === 'paused') recorder.resume();
     },
     end() {
       return ending ??= shutter.rest().then(async () => {

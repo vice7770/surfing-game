@@ -97,6 +97,8 @@ export class PictureReader {
 
   /** The game has just drawn a picture `drawn` large, and it still stands in the context's own buffer; in the film it stands at `place`. */
   picture(at: number, drawn: Size, place: Place, note?: Note): void {
+    // The game still draws once or twice before it hears that its card is gone, and a lost context answers nothing.
+    if (this.gl.isContextLost()) return;
     const { gl } = this, back = this.keep(), four = (name: string, values: Place) => gl.uniform4f(gl.getUniformLocation(this.program, name), ...values);
     this.copy(drawn);
     for (const flag of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(flag);
@@ -158,7 +160,7 @@ export class PictureReader {
   /** Asks for the bytes, and takes up those that have come meanwhile: nothing here waits for the card. */
   private read(at: number): void {
     this.due -= 1;
-    if (this.over) return;
+    if (this.over || this.gl.isContextLost()) return;
     this.collect();
     const { gl } = this, load = this.free.shift();
     if (!load) return;
