@@ -126,9 +126,16 @@ const PLAN_LOST = 70;
 const PRESS_FREE = 0.1;
 const PRESS_FULL = 0.125;
 const PUSH_LEAST = 0.3;
-/** `turnForce`: with this much of the capture point's margin left, 0 to 1, the plan goes no deeper. */
+/**
+ * `turnForce`, a turn that leans as far as its force asks. The plan goes no deeper with SPARE_NONE of the capture point's margin left, 0 to 1, and slower over the SPARE_SLOWS above it: falling in quicker than the board
+ * comes round is a fall. It goes no deeper with the board's rail at RAIL_STOP to the water, rad, and slower over the RAIL_SLOWS before: past it the ankles have no bite left to bring the surfer up with. And with the ride
+ * nearer to the lean asked than the plan by ON_FROM, rad, it goes on from where the ride is: the water can bring the surfer up faster than the plan, which would throw them over the other side.
+ */
 const SPARE_NONE = 0.1;
+const SPARE_SLOWS = 0.25;
+const RAIL_STOP = 48 / DEG;
 const RAIL_SLOWS = 10 / DEG;
+const ON_FROM = 3 / DEG;
 
 /**
  * **On a slow board, square to the water** (`?slowBoard=square`, with `face` alone; `docs/research/stability/slow-square/BRIEF.md`). A board that has lost the wave
@@ -725,13 +732,8 @@ export class PlannedWaterBalance extends WaterBalance {
   at: Float64Array | undefined;
   /** How far the plan goes on at the last tick that reached his feet, 0–1. */
   go = 1;
-  /** `turnForce`: over how much of the capture point's margin, above SPARE_NONE, the plan's pace comes back; 0: it doesn't look at it. */
-  spare = 0;
-  /** `turnForce`: the board's rail to the water now, rad, and from where on the plan goes no deeper, slower over the RAIL_SLOWS before it; 0: it doesn't look at it. */
-  railNow = 0;
-  railStop = 0;
-  /** `turnForce`: with the ride already nearer to the lean asked than the plan by more than this, rad, the plan goes on from where the ride is; 0: never. */
-  onFrom = 0;
+  /** `turnForce`, in a turn: the board's rail to the water now, rad. Undefined without it. */
+  railNow?: number;
   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
   private readonly hits: number[][] = [];
   private readonly word = new Float64Array(N);
@@ -906,9 +908,9 @@ export class PlannedWaterBalance extends WaterBalance {
     if (wanted && !this.at) this.at = new Float64Array(N);
     const at = this.at;
     if (!at) return aim;
-    if (this.onFrom > 0) {
+    if (this.railNow !== undefined) {
       const way = Math.sign(aim.x[2] - at[2]), first = way * (this.predicted[2] - at[2]);
-      if (first > this.onFrom && way * (aim.x[2] - this.predicted[2]) > -this.onFrom) at.set(this.predicted);
+      if (first > ON_FROM && way * (aim.x[2] - this.predicted[2]) > -ON_FROM) at.set(this.predicted);
     }
     // The quick gains on the way in alone, and past it as far as the rider asks (`quickLeast`). Where the rule has no answer for them, the balance's own.
     const side = Math.sign(bank) || Math.sign(at[2]) || 1;
@@ -931,9 +933,7 @@ export class PlannedWaterBalance extends WaterBalance {
       const [place, push, left] = this.feet.length > 0 ? this.feet[0] : [0, 1, 1];
       const out = -side * place;
       this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
-      // `turnForce`: nor while the capture point is as good as past the feet already: falling in quicker than the board comes round is a fall.
-      if (this.spare > 0) this.go = Math.min(this.go, clamp01((left - SPARE_NONE) / this.spare));
-      if (this.railStop > 0) this.go = Math.min(this.go, clamp01((this.railStop - Math.abs(this.railNow)) / RAIL_SLOWS));
+      if (this.railNow !== undefined) this.go = Math.min(this.go, clamp01((left - SPARE_NONE) / SPARE_SLOWS), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
       if (this.go < 1 && side * (next[2] - at[2]) > 0) {
         for (let i = 0; i < N; i += 1) next[i] = at[i] + this.go * (next[i] - at[i]);
@@ -965,8 +965,8 @@ export class WaterPictureController extends PredictiveController {
   quickLean = 0;
   /** `turnForce`: the deepest lean the planned balance goes for now, rad, in place of `plannedLeanLimit`; undefined without it. */
   leanMost?: number;
-  /** The same: how much the plan hurries into the lean, 0 to 1, as after a quick hand. */
-  leanHurry = 0;
+  /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
+  railNow?: number;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
   presses = false;
   /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
@@ -974,14 +974,8 @@ export class WaterPictureController extends PredictiveController {
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
   pressPlace = 0;
   pressPush = 1;
-  /** The same: today's balance still rides a slow turn standing tall; and `PlannedWaterBalance.railStop`. */
-  slowOld = false;
-  railStop = 0;
-  railNow = 0;
-  /** `turnForce`: how much of the capture point's margin was left then, 0 to 1, and `PlannedWaterBalance.spare`. */
+  /** And how much of the capture point's margin was left then, 0 to 1, for `turnForce`. */
   pressLeft = 1;
-  leanSpare = 0;
-  onFrom = 0;
   /** `face`: the tilt of the water across the board now, rad, the balance's sign (+ with the board's right side down); the rider sets it right before each tick. */
   waterTilt = 0;
   /** `slowBoard: 'square'`, with `face`: on a slow board the surfer stands square to the water (`squareUp`); the rider says so as it is made. */
@@ -1071,7 +1065,7 @@ export class WaterPictureController extends PredictiveController {
     this.quiet = go > 0 ? 0 : this.quiet + CONTROL_STEP;
     this.round = this.quiet < STRAIGHT_AFTER ? Math.max(this.round, go) : Math.max(this.round - CONTROL_STEP / STRAIGHT_OVER, go);
     // `turnForce`: a turn the stick asks for is ridden by this balance at every speed.
-    this.inside = this.round === 0 ? 0 : this.leanMost !== undefined && !this.slowOld ? 1 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
+    this.inside = this.round === 0 ? 0 : this.leanMost !== undefined ? 1 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
     return this.round * (1 - this.carve) * this.inside;
   }
 
@@ -1139,8 +1133,8 @@ export class WaterPictureController extends PredictiveController {
     if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
-    if (planner) { planner.pressed(this.pressPlace, this.pressPush, this.pressLeft); planner.spare = this.leanSpare; planner.railStop = this.railStop; planner.railNow = this.railNow; planner.onFrom = this.onFrom; }
-    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(Math.max(this.quickLean, this.leanHurry)); }
+    if (planner) planner.pressed(this.pressPlace, this.pressPush, this.pressLeft);
+    if (planner) { planner.railNow = this.railNow; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
