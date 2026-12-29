@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T15:51:14+00:00',
+  updated: '2026-12-29T15:58:15+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,8 +38,8 @@ window.LINEUP = {
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'Your rule rides for the first time, on test waves. On Medium waves a full stick turns about one and a half times as hard as today in Crouch and Compress, 1.3 to 1.6 g; real boards make about 1.26. Half a stick is as safe as today. And the limit is found: how deep you can lean and still come up depends only on the speed, the same in every stance.',
-      next: 'Next: that limit goes into the rule, the balance bar should warn before you pass it, and the falls are counted on more waves. On Big waves at 41 km/h a full stick still throws more often than today. You get a film before anything goes into your game.',
+      now: 'Your rule rides on test waves. On two new seas, Medium and Big, three quarters of the stick now turns 15 to 27 % harder than today’s full stick, with nearly the same falls. The last quarter turns harder still and throws more often: that part is your risk to take. On Medium the balance bar now turns red at least 0.3 seconds before 61 of 62 falls; today it did so before 2.',
+      next: 'Next: the limit of the lean goes in, more waves are counted, and a warning for Big waves is looked for, where a full stick can still throw you without one. Then you get a film. Nothing goes into your game before your yes.',
       crew: [
         { does: 'Rides today’s turns in all three stances, then builds your rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Works out how hard a turn this body and board can hold', model: 'Opus 5.6', effort: 'xhigh' },
