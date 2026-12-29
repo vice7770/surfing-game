@@ -9,9 +9,14 @@ const HIS: RideSessionOptions = {
 };
 const ACROSS: RideSessionOptions = { ...HIS, comeUp: 'across' }, STEP = 1 / 60, DEG = 180 / Math.PI;
 type Hands = (t: number) => Partial<RideInput>;
+/** The plane as the front of a wave: its crest `up` m of height above the place the surfer starts from, and down again behind it. */
+class Front extends PlaneWater {
+  constructor(options: ConstructorParameters<typeof PlaneWater>[0], private readonly up: number) { super(options); }
+  override surfaceAt(x: number, z: number): number { const plane = super.surfaceAt(x, z); return Math.min(plane, 2 * this.up - plane); }
+}
 /** A surfer standing on a plane of water that rises on the side of the first turn, as the wave does, the nose `down` degrees down it: on every step the lean across (deg), and all that is asked beside the stick. */
-function ride(options: RideSessionOptions, hands: Hands, { frames = 150, down = 0, slope = 6, speed = 11 } = {}) {
-  const water = new PlaneWater({ slopeX: -Math.tan(slope / DEG), slopeZ: 0 }), session = new RideSession(options), rider = session.rider as unknown as { attached: boolean; bank: { angle: number }; askedPace: number; quickLeast: number };
+function ride(options: RideSessionOptions, hands: Hands, { frames = 150, down = 0, slope = 6, speed = 11, crest = Infinity } = {}) {
+  const plane = { slopeX: -Math.tan(slope / DEG), slopeZ: 0 }, water = crest < Infinity ? new Front(plane, crest) : new PlaneWater(plane), session = new RideSession(options), rider = session.rider as unknown as { attached: boolean; bank: { angle: number }; askedPace: number; quickLeast: number };
   session.place({ x: 0, z: 0, heading: down / DEG, speed, phase: 'standing' }, water);
   return Array.from({ length: frames }, (_, i) => {
     session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...hands(i * STEP) });
@@ -45,6 +50,13 @@ describe('`comeUp: across`', () => {
       expect(quick(at), JSON.stringify(at)).toBe(false);
       expect(ride(ACROSS, hand, at).map((r) => r.row), JSON.stringify(at)).toEqual(ride(HIS, hand, at).map((r) => r.row));
     }
+  });
+  it('acts with the nose far down the wave too, high on it or with the legs at the depth of Crouch, not in Compress or tall further down', () => {
+    const quick = (more: Partial<RideInput>, crest?: number): boolean => ride(ACROSS, throwOver(0.1, 1, more), { down: 70, speed: 8, crest }).some((r) => r.t > 1.2 && r.pace > 1);
+    expect(quick({}, 0.5)).toBe(true);
+    expect(quick({}, 3)).toBe(false);
+    expect(quick({ crouch: 1 })).toBe(true);
+    expect(quick({ compress: 1 })).toBe(false);
   });
   it('is over once the body leans to the new side, or the stick leaves it', () => {
     const rows = ride(ACROSS, throwOver(0.1)), from = rows.findIndex((r) => r.pace > 1), to = rows.findIndex((r, i) => i > from && r.pace === 1);

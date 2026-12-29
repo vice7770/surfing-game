@@ -27,6 +27,7 @@ import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReac
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, FEET_STATION, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
 import type { RailRows } from './railRows';
+import { WaveFrameGauge } from './waveFrame';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
 /**
@@ -1245,14 +1246,18 @@ const COME_LET_GO = 0.05;
 const COME_SAME = 0.01;
 /**
  * `comeUp: 'across'`: the stick from past ACROSS_STICK on one side to past it on the other within ACROSS_TIME, s, takes the surfer over from the old lean (more than COME_FROM) the same quick
- * way, until the body leans COME_UPRIGHT to the new side. Only where the water rises to a wave (ACROSS_TILT, metres of height a metre or steeper) and with the board running along it or up it, not away from it
- * (the nose drops less than ACROSS_DOWN of the steepest way): there the old way over comes too late, and in front of the wave the quick one throws him off the other side
- * (`docs/research/stability/top-turn/README.md`).
+ * way, until the body leans COME_UPRIGHT to the new side. Where the old way over comes too late or the quick one costs no more falls (`docs/research/stability/top-turn/README.md`), any one of:
+ * - the water rises to a wave (ACROSS_TILT, metres of height a metre or steeper) and the board runs along it or up it, not away from it (the nose drops less than ACROSS_DOWN of the steepest way);
+ * - the board stands above ACROSS_HIGH of the wave's height;
+ * - the legs stand within ACROSS_BENT, m, of the depth that Crouch holds.
+ * Everywhere else, tall or in Compress in front of the wave, the quick way makes more surfers fall to the other side.
  */
 const ACROSS_STICK = 0.5;
 const ACROSS_TIME = 0.3 + 1e-9;
 const ACROSS_TILT = 0.03;
 const ACROSS_DOWN = 0.5;
+const ACROSS_HIGH = 0.6;
+const ACROSS_BENT = 0.06;
 /**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
@@ -2441,8 +2446,8 @@ export interface AttachedRiderOptions {
    * upright, the lean asked comes back four times as fast, and the plan's quick gains stay on all the way (`comeUpStep`). Letting go of the stick alone changes nothing. Only
    * with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    *
-   * `'across'` (`docs/research/stability/top-turn/README.md`): the same, and the quick way up also carries through a stick thrown straight over to the other side while the board runs along
-   * the wave's face or up it, whatever the stance, until the body leans a little to the new side. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
+   * `'across'` (`docs/research/stability/top-turn/README.md`): the same, and the quick way up also carries through a stick thrown straight over to the other side, until the body leans a little to
+   * the new side: while the board runs along the wave's face or up it, high on the wave, or with the legs at Crouch's depth. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
    */
   comeUp?: 'quick' | 'across';
   /**
@@ -5024,7 +5029,7 @@ export class AttachedRider {
     if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) { this.stickSide = 0; this.stickAway = Infinity; this.endAcross(); return; }
     if (side !== 0) {
       // The lean goes with the steer: `bank.angle` + is over the side a + steer leans to.
-      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && this.alongFace(board, water)) this.acrossTo = side;
+      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && (this.legsBent() || this.alongFace(board, water) || this.highOnFace(board, water))) this.acrossTo = side;
       this.stickSide = side;
       this.stickAway = 0;
     } else this.stickAway += dt;
@@ -5041,6 +5046,20 @@ export class AttachedRider {
     const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
     const tilt = Math.hypot(slopeX, slopeZ);
     return !outsideDomain && tilt >= ACROSS_TILT && -(slopeX * along.x + slopeZ * along.z) <= ACROSS_DOWN * tilt * Math.hypot(along.x, along.z);
+  }
+
+  /** Whether the board stands above ACROSS_HIGH of the wave's height, from the trough in front to the crest, looked for down and up the water's slope there. */
+  private highOnFace(board: BoardBody, water: SurfWater): boolean {
+    const { centerOfMass: at, velocity } = board;
+    const { slopeX, slopeZ, outsideDomain } = water.sampleAt(at.x, at.y, at.z, this.sample);
+    if (outsideDomain || Math.hypot(slopeX, slopeZ) < ACROSS_TILT) return false;
+    const wave = new WaveFrameGauge({ directionX: -slopeX, directionZ: -slopeZ }).update(water, at, velocity, 0, 90);
+    return wave.valid && wave.faceFraction >= ACROSS_HIGH;
+  }
+
+  /** Whether the legs stand about as deep as Crouch holds them (within ACROSS_BENT, m). */
+  private legsBent(): boolean {
+    return Math.abs(-this.leg.rest - CROUCH_SHARE * CROUCH_DEPTH) <= ACROSS_BENT;
   }
 
   private endAcross(): void {

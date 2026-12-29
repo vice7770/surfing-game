@@ -2016,8 +2016,8 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
 
 /**
  * The `?comeUp=quick` dev switch (`SurfZoneConfig.comeUp`; `docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn
- * stands the surfer up in about half a second. `?comeUp=across` (`docs/research/stability/top-turn/README.md`): that, and on the wave's face a stick thrown straight over to the other side takes
- * the body over as quickly. Only the two values, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
+ * stands the surfer up in about half a second. `?comeUp=across` (`docs/research/stability/top-turn/README.md`): that, and a stick thrown straight over to the other side takes
+ * the body over as quickly, on the wave's face or with the legs at Crouch's depth. Only the two values, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
  */
 export function comeUpSwitch(search?: string): { comeUp?: 'quick' | 'across' } {
   const value = devParam('comeUp', search)?.trim();

@@ -1,0 +1,133 @@
+diff --git a/src/game/PhysicalMode.ts b/src/game/PhysicalMode.ts
+index b48dd4eed..f3a4891f5 100644
+--- a/src/game/PhysicalMode.ts
++++ b/src/game/PhysicalMode.ts
+@@ -2019,9 +2019,9 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
+  * stands the surfer up in about half a second. `?comeUp=across` (`docs/research/stability/top-turn/README.md`): that, and on the wave's face a stick thrown straight over to the other side takes
+  * the body over as quickly. Only the two values, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
+  */
+-export function comeUpSwitch(search?: string): { comeUp?: 'quick' | 'across' } {
++export function comeUpSwitch(search?: string): { comeUp?: 'quick' | 'across' | 'up' | 'low' } {
+   const value = devParam('comeUp', search)?.trim();
+-  return value === 'quick' || value === 'across' ? { comeUp: value } : {};
++  return value === 'quick' || value === 'across' || value === 'up' || value === 'low' ? { comeUp: value } : {};
+ }
+ 
+ /**
+@@ -2043,7 +2043,7 @@ export function backFootSwitch(search?: string): { backFoot?: 'press' } {
+ 
+ /** Whether the press of the back foot does anything in a sea of this config (as `AttachedRider` asks for it): then its buttons are its own while the surfer stands. Online rooms pin it off. */
+ export function backFootLive(config: Pick<SurfZoneConfig, 'backFoot' | 'comeUp' | 'waterPicture' | 'rider'> | undefined): boolean {
+-  return config?.backFoot === 'press' && (config.comeUp === 'quick' || config.comeUp === 'across') && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
++  return config?.backFoot === 'press' && config.comeUp !== undefined && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
+ }
+ 
+ /**
+diff --git a/src/physics/AttachedRider.ts b/src/physics/AttachedRider.ts
+index dbea26514..ed733be23 100644
+--- a/src/physics/AttachedRider.ts
++++ b/src/physics/AttachedRider.ts
+@@ -27,6 +27,7 @@ import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReac
+ import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
+ import { CONTROL_STEP, DEFAULT_WEIGHTS, FEET_STATION, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
+ import type { RailRows } from './railRows';
++import { WaveFrameGauge } from './waveFrame';
+ import type { StrokeSplash } from '../wave/SprayCloud';
+ 
+ /**
+@@ -1253,6 +1254,8 @@ const ACROSS_STICK = 0.5;
+ const ACROSS_TIME = 0.3 + 1e-9;
+ const ACROSS_TILT = 0.03;
+ const ACROSS_DOWN = 0.5;
++const ACROSS_HIGH = 0.6;
++const ACROSS_BENT = 0.06;
+ /**
+  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
+  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
+@@ -2444,7 +2447,7 @@ export interface AttachedRiderOptions {
+    * `'across'` (`docs/research/stability/top-turn/README.md`): the same, and the quick way up also carries through a stick thrown straight over to the other side while the board runs along
+    * the wave's face or up it, whatever the stance, until the body leans a little to the new side. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
+    */
+-  comeUp?: 'quick' | 'across';
++  comeUp?: 'quick' | 'across' | 'up' | 'low';
+   /**
+    * **On bent legs the lean follows the stick quicker on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), twice as fast in Compress and one and a half times
+    * in Crouch, or over to the other side, so a turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
+@@ -3653,6 +3656,8 @@ export class AttachedRider {
+   private comeHeld = 0;
+   /** `comeUp: 'across'`: the switch; the side the stick was last out on and for how long it has not been, s; and the side the body is being taken over to (0: none), this file's steer sign. */
+   private readonly goesAcross: boolean = false;
++  private readonly goesUp: boolean = false;
++  private readonly goesLow: boolean = false;
+   private stickSide = 0;
+   private stickAway = Infinity;
+   private acrossTo = 0;
+@@ -3884,8 +3889,10 @@ export class AttachedRider {
+     if (this.newRider && options.lying === 'body') this.own = new LyingBody(RIDER_PARTS.length);
+     this.climbsInWater = options.climbWater === 'board';
+     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
+-    this.comesUp = planned && (options.comeUp === 'quick' || options.comeUp === 'across');
+-    this.goesAcross = planned && options.comeUp === 'across';
++    this.comesUp = planned && options.comeUp !== undefined;
++    this.goesAcross = planned && options.comeUp !== undefined && options.comeUp !== 'quick';
++    this.goesLow = this.goesAcross && options.comeUp === 'low';
++    this.goesUp = this.goesLow || (this.goesAcross && options.comeUp === 'up');
+     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
+     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
+     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
+@@ -5024,7 +5031,7 @@ export class AttachedRider {
+     if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) { this.stickSide = 0; this.stickAway = Infinity; this.endAcross(); return; }
+     if (side !== 0) {
+       // The lean goes with the steer: `bank.angle` + is over the side a + steer leans to.
+-      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && this.alongFace(board, water)) this.acrossTo = side;
++      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && (this.alongFace(board, water) || (this.goesUp && this.highOnFace(board, water)) || (this.goesLow && this.legsBent()))) this.acrossTo = side;
+       this.stickSide = side;
+       this.stickAway = 0;
+     } else this.stickAway += dt;
+@@ -5043,6 +5050,20 @@ export class AttachedRider {
+     return !outsideDomain && tilt >= ACROSS_TILT && -(slopeX * along.x + slopeZ * along.z) <= ACROSS_DOWN * tilt * Math.hypot(along.x, along.z);
+   }
+ 
++  /** Whether the board stands above ACROSS_HIGH of the wave's height, from the trough in front to the crest, looked for down and up the water's slope there. */
++  private highOnFace(board: BoardBody, water: SurfWater): boolean {
++    const { centerOfMass: at, velocity } = board;
++    const { slopeX, slopeZ, outsideDomain } = water.sampleAt(at.x, at.y, at.z, this.sample);
++    if (outsideDomain || Math.hypot(slopeX, slopeZ) < ACROSS_TILT) return false;
++    const wave = new WaveFrameGauge({ directionX: -slopeX, directionZ: -slopeZ }).update(water, at, velocity, 0, 90);
++    return wave.valid && wave.faceFraction >= ACROSS_HIGH;
++  }
++
++  /** Whether the legs stand about as deep as Crouch holds them (within ACROSS_BENT, m). */
++  private legsBent(): boolean {
++    return Math.abs(-this.leg.rest - CROUCH_SHARE * CROUCH_DEPTH) <= ACROSS_BENT;
++  }
++
+   private endAcross(): void {
+     if (this.acrossTo !== 0 && !this.comingUp) { this.askedPace = 1; this.quickLeast = 0; }
+     this.acrossTo = 0;
+diff --git a/src/physics/RideSession.ts b/src/physics/RideSession.ts
+index 15f1a6ea7..5064f58d0 100644
+--- a/src/physics/RideSession.ts
++++ b/src/physics/RideSession.ts
+@@ -342,7 +342,7 @@ export interface RideSessionOptions {
+   /** The legs fold and rise only as fast as the feet can bear (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
+   legPace?: 'feet';
+   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
+-  comeUp?: 'quick' | 'across';
++  comeUp?: 'quick' | 'across' | 'up' | 'low';
+   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
+   leanIn?: 'quick';
+   /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=off|on|late` dev switch. Only with a planned balance. */
+diff --git a/src/wave/SurfZoneSimulation.ts b/src/wave/SurfZoneSimulation.ts
+index 9f0745a86..86a0609e9 100644
+--- a/src/wave/SurfZoneSimulation.ts
++++ b/src/wave/SurfZoneSimulation.ts
+@@ -704,7 +704,7 @@ export interface SurfZoneConfig {
+    * `RideSessionOptions.comeUp` (`docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn stands the surfer up in about
+    * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). `'across'`: also through a stick thrown over to the other side on the wave's face. The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
+    */
+-  comeUp?: 'quick' | 'across';
++  comeUp?: 'quick' | 'across' | 'up' | 'low';
+   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
+   leanIn?: 'quick';
+   /**
