@@ -91,6 +91,8 @@ const SHOVE = { by: BEDDING.way, from: 1.55, long: BEDDING.seconds };
 const PUSHES = { ahead: 0.035, legs: 0.035, tip: 8 * DEG, back: 0.45 };
 /** Fingers that go under a rail dig into the sand no further than this, m; the hand takes hold higher until the rail comes up. */
 const DIGS = 0.012;
+/** The near knee goes out for a moment, to make room for the arm that reaches past it to the board, rad, from when to when and how long it takes, s. */
+const ROOM = { turn: 9 * DEG, from: 0.35, to: 0.95, long: 0.4 };
 /** How far the fingers are bent: round a rail, and flat on the deck. */
 const GRIP = 1.15;
 const FLAT = 0.25;
@@ -426,7 +428,7 @@ export class SitPlan {
       this.lay.moment(t, out);
       this.flatHands(t, out.pose);
       if (t > 1.75) this.trunk(out.pose, v, t);
-      this.push(out.pose, shoves);
+      this.push(out.pose, shoves, t);
       this.settle(out, () => this.lay.carry(t, out), 0.06 + PUSHES.ahead * shoves, reach(t / 0.8), 0, this.lay.leans(t));
       return;
     }
@@ -434,11 +436,13 @@ export class SitPlan {
     this.flatHands(t, out.pose);
     this.lay.lying(SIT.free, out.board);
     this.trunk(out.pose, v, t);
-    this.push(out.pose, shoves);
+    this.push(out.pose, shoves, t);
     this.settle(out, () => this.downHands(t, out), v.aim(t) + PUSHES.ahead * shoves, 1 - v.free(t), 0, this.lay.leans(t));
   }
 
-  private push(pose: SitPose, shoves: number): void {
+  /** What the pose adds for the arms while they lay and shove the board. */
+  private push(pose: SitPose, shoves: number, t: number): void {
+    pose.knees.left += ROOM.turn * (reach((t - ROOM.from) / ROOM.long) - reach((t - ROOM.to) / ROOM.long));
     pose.tip += PUSHES.tip * shoves;
     pose.hips.y += PUSHES.legs * shoves;
   }
