@@ -6,19 +6,24 @@
 surfer with enough speed glide more through the wave and not get the board sucked in?"
 
 **The answer.** No, it should not be sucked in. The bottom carried too little at a steep angle: at three beams wet 29 to 46 % less than towed flat plates at 12 to 30 degrees. So the tail sank, the angle grew, the drag grew with it, and the deck went under.
-With what the plates measure put in, the tail on the wall lies as deep as a towed plate's.
+The old board needed about twice as much wet bottom on the wall as a towed plate to carry the same push. The new one needs 4 to 19 % more.
 
-**The one check that matters:** every step of the climbs (0.3 m or higher, at 4 to 34 degrees to the water): how deep the tail lies, beside a towed flat plate 0.44 m wide that carries the same push at the same pace and angle.
+**The one check that matters.** Every step of the climbs (0.3 m or higher, 4 to 34 degrees to the flow), beside a towed flat plate 0.44 m wide that carries the same push at the same pace and angle. How many times the plate's wet length our board has under water, and how many times its tail's depth:
 
-| wave (closing speed of surfer and crest) | today's game | joined version | on the new hull | the towed plate there |
-| --- | --- | --- | --- | --- |
-| Big, seed 1, wave 5 (8.3 m/s) | 1.81 times too deep, 13 steps only | 1.74 | **0.99** | 26 cm, ours 27 |
-| Big, seed 2, wave 6 (9.6 m/s) | 1.89 | 1.80 | **1.06** | 26 cm, ours 29 |
-| Medium, seed 1, wave 4 (5.6 m/s) | 1.74 | 1.68 | **0.98** | 17 cm, ours 18 |
-| Medium, seed 2, wave 6 (4.3 m/s) | 1.46 | 1.71 | **1.11** | 15 cm, ours 17 |
+| wave (closing speed of surfer and crest) | wet length: today | joined version | **new hull** | tail depth: today | joined | new hull | climbs, steps (new hull) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Big 1, wave 5 (8.3 m/s) | 2.30 (13 steps only) | 2.26 | **1.19** | 1.81 (13 steps only) | 1.74 | 0.99 | 29, 729 |
+| Big 2, wave 4 (7.0 m/s) | 2.17 | 1.86 | **1.09** | 1.64 | 1.25 | 0.70 | 19, 283 |
+| Big 2, wave 6 (9.6 m/s) | 2.23 | 2.15 | **1.13** | 1.89 | 1.80 | 1.06 | 29, 805 |
+| Medium 1, wave 4 (5.6 m/s) | 2.21 | 2.24 | **1.10** | 1.74 | 1.68 | 0.98 | 38, 813 |
+| Medium 2, wave 6 (4.3 m/s) | 1.84 | 2.00 | **1.04** | 1.46 | 1.71 | 1.11 | 16, 198 |
+| Medium 2, wave 8 (3.4 m/s) | - | 1.93 | - | - | 1.84 | - | nobody climbs |
 
-Middle values. *The plate:* Savitsky 1964 to 15 degrees; above that Shuford 1957 (NACA TN 3939, equation 23) with the cross-flow of his **rounded edge** (1.15, not the 4/3 of his sharp-edged table) and Savitsky's standing water. *The old hull* means steps up to 34 degrees only; past
-that nobody towed a plate, and the old hull often stood at more. The hull is tuned to nothing here: no constant was changed after this count.
+Middle values. *The plate:* Savitsky 1964 to 15 degrees; above that Shuford 1957 (NACA TN 3939, equation 23) with the cross-flow of his **rounded edge** (1.15, not the 4/3 of his sharp-edged table) and Savitsky's standing water. Steps past 34 degrees are left out: nobody towed a plate there, and the old hull
+often stood at more.
+*Judge by the wet length.* On the wall the flow meets the bottom 1 to 6 degrees steeper than the surface does; a plate in a tank has both the same. So the depths compare two angles (that is why wave 4 of Big seed 2 reads 0.70), the lengths do not. Our length is the tail's depth over the sine of the board's angle to
+the surface. Counted to the foremost patch that is wet at all (the rising wall touches the front, and patches count whole, 15 cm each) the new hull is at 1.2 to 1.9, the joined version at 2.3 to 3.0.
+*The rest is known:* between one and three beams of wet length the law lies 3 to 15 % under equation 23 (section 3). It errs toward too little lift, not too much. No constant was changed after this count.
 
 ## 1. Why it happened: the ledger of one climb
 
@@ -83,23 +88,23 @@ the reason (it was put right first and the falls stayed), nor is the board's 15 
 
 ## 4. On the wave: real surfers, today's game, the new hull
 
-Four waves of the Canyon from the owner's usual start: Big (seed 1 wave 5, seed 2 wave 6) and Medium (seed 1 wave 4, seed 2 wave 6), 48 hands each: a low turn in Crouch or Low, let go at 40, 25 or 15 degrees below the line, then the stick thrown over or held, with the Snap's
-button and without. "Today" is the game as it is; "joined" has the new low turn, turning rule and Snap (`comeUp=across&turnForce=on&snapMove=rhythm`); "new hull" is joined with `wallGlide=on`. Medians over the climbs of 0.3 m or higher that the surfer finishes standing; ranges are the four waves' medians.
+Six waves of the Canyon from the owner's usual start: Big (seed 1 wave 5, seed 2 waves 4 and 6) and Medium (seed 1 wave 4, seed 2 waves 6 and 8), 48 hands each: a low turn in Crouch or Low, let go at 40, 25 or 15 degrees below the line, then the stick thrown over or held, with the Snap's
+button and without. "Today" is the game as it is; "joined" has the new low turn, turning rule and Snap (`comeUp=across&turnForce=on&snapMove=rhythm`); "new hull" is joined with `wallGlide=on`. Medians over the climbs of 0.3 m or higher that the surfer finishes standing; ranges are the waves' medians (today has none on Medium 2 wave 8, the new hull neither).
 
 | quantity | real surfers (source) | today | joined | new hull |
 | --- | --- | --- | --- | --- |
-| tail under on the climb, deepest | not readable in any clip; a towed plate at our push, pace and angle: 15 to 26 cm | 14 to 68 cm | 26 to 77 cm | 17 to 32 cm |
-| angle of the bottom to the water | 0 to 10 degrees at the foot; higher up not readable (8 climbs) | 16 to 53 degrees | 18 to 31 | 11 to 15 |
-| share of the climb over 20 degrees | - | 0.00 to 0.80 | 0.29 to 0.80 | 0.00 to 0.16 |
-| pace in the middle of the face | 4 to 7 m/s, by eye, ±35 % (8 climbs) | 3.6 to 5.3 m/s | 4.7 to 5.3 | 5.0 to 5.8 |
-| pace at the highest nose | about half of that, never standing still before it | 3.6 to 4.7 m/s | 3.6 to 4.4 | 4.4 to 5.0 |
-| nose above level at its highest | 40 to 80 degrees | 20 to 57 | 27 to 57 | **22 to 37, too low** |
-| wet from the tail, share of the length | 0.35 to 0.65 at most | 0.59 to 0.75 | 0.75 to 0.76 | **0.75 to 0.80, too much** |
-| foot of the wall to the highest nose | 0.35 to 0.65 s | 0.19 to 0.53 s | 0.22 to 0.48 | 0.17 to 0.47 (short on Medium seed 2, a small climb) |
-| weight | hips over the rear foot, front leg long | front foot 0.42 to 0.54 | 0.50 to 0.66 | **front foot 0.47 to 0.70** |
+| tail under on the climb, deepest | not readable in any clip; a towed plate at our push, pace and angle: 13 to 26 cm | 14 to 68 cm | 21 to 77 cm | 14 to 32 cm |
+| angle of the bottom to the water | 0 to 10 degrees at the foot; higher up not readable (8 climbs) | 16 to 53 degrees | 17 to 31 | 11 to 15 |
+| share of the climb over 20 degrees | - | 0.00 to 1.00 | 0.00 to 0.80 | 0.00 to 0.16 |
+| pace in the middle of the face | 4 to 7 m/s, by eye, ±35 % (8 climbs) | 3.6 to 5.3 m/s | 4.4 to 5.3 | 5.0 to 5.8 |
+| pace at the highest nose | about half of that, never standing still before it | 3.6 to 4.7 m/s | 3.3 to 4.4 | 4.4 to 5.0 |
+| nose above level at its highest | 40 to 80 degrees | 20 to 57 | 22 to 57 | **16 to 37, too low** |
+| wet from the tail, share of the length | 0.35 to 0.65 at most | 0.58 to 0.75 | 0.67 to 0.76 | **0.67 to 0.80, too much** |
+| foot of the wall to the highest nose | 0.35 to 0.65 s | 0.19 to 0.53 s | 0.21 to 0.48 | 0.17 to 0.47 (short where the climb is small) |
+| weight | hips over the rear foot, front leg long | front foot 0.40 to 0.54 | 0.46 to 0.66 | **front foot 0.47 to 0.70** |
 
-Real surfers: eight climbs in the owner's clips, read twice, blind. The speed a real surfer keeps from the low turn to the turn back, 0.92 (Forsyth 2024: 6.7 over 7.3 m/s), is a ratio between the means of two kinds of turn and is not set beside our climbs: ours keep 0.69 to 0.81 from the
-foot of the wall to the highest nose (today 0.49 to 0.86).
+Real surfers: eight climbs in the owner's clips, read twice, blind. The speed a real surfer keeps from the low turn to the turn back, 0.92 (Forsyth 2024: 6.7 over 7.3 m/s), is a ratio between the means of two kinds of turn and is not set beside our climbs: ours keep 0.69 to 0.97 from the
+foot of the wall to the highest nose (today 0.49 to 0.86, joined 0.50 to 0.78).
 
 **Wave by wave.** "Over the climb standing": the climbs the medians rest on. Falls are seconds after the stand.
 
@@ -108,6 +113,9 @@ foot of the wall to the highest nose (today 0.49 to 0.86).
 | Big 1, wave 5 | today | 1 of 48 | 41, 42 | 67 / 57 | 53 | 0.76 | 27, 13, 13 | 57 |
 | Big 1, wave 5 | joined | 6 of 48 | 41, 42 | 43 / 41 | 31 | 0.80 | 21, 17, 16 | 41 |
 | Big 1, wave 5 | **new hull** | 29 of 48 | 27, 39 | 28 / 27 | 15 | 0.16 | 20, 19, 17 | 34 |
+| Big 2, wave 4 | today | 14 of 48 | 29, 42 | 22 / 21 | 22 | 1.00 | 20, 18, 16 | 26 |
+| Big 2, wave 4 | joined | 25 of 48 | 14, 40 | 21 / 20 | 17 | 0.00 | 19, 17, 15 | 22 |
+| Big 2, wave 4 | **new hull** | 19 of 48 | 5, 34 | 14 / 10 | 12 | 0.00 | 19, 18, 17 | 16 |
 | Big 2, wave 6 | today | 13 of 48 | 35, 41 | 68 / 49 | 43 | 0.80 | 29, 17, 15 | 56 |
 | Big 2, wave 6 | joined | 13 of 48 | 25, 42 | 77 / 44 | 25 | 0.60 | 27, 19, 13 | 57 |
 | Big 2, wave 6 | **new hull** | 29 of 48 | 5, 38 | 32 / 28 | 15 | 0.00 | 24, 21, 18 | 37 |
@@ -117,22 +125,27 @@ foot of the wall to the highest nose (today 0.49 to 0.86).
 | Medium 2, wave 6 | today | 8 of 48 | 42, 42 | 14 / 13 | 16 | 0.00 | 20, 18, 17 | 20 |
 | Medium 2, wave 6 | joined | 38 of 48 | 39, 42 | 26 / 25 | 18 | 0.29 | 22, 18, 13 | 27 |
 | Medium 2, wave 6 | **new hull** | 16 of 48 | 11, 40 | 17 / 17 | 12 | 0.00 | 21, 18, 16 | 22 |
+| Medium 2, wave 8 | today | 0 of 48 | 42, 42 | - | - | - | - | - |
+| Medium 2, wave 8 | joined | 20 of 48 | 41, 42 | 28 / 28 | 19 | 0.12 | 20, 16, 12 | 29 |
+| Medium 2, wave 8 | **new hull** | 0 of 48 | 11, 41 | - | - | - | - | - |
 
-**What the falls say.** Within 5 s of the stand 158 (today), 143 (joined), 70 (new hull) of 192; by 8 s 167, 168, 156. Hand by hand against the joined version the new hull falls more than 0.25 s sooner 8 times and later 140 times. So it gives a second or so, not a ride: most falls are put off.
+**What the falls say.** Within 5 s of the stand 231 (today), 198 (joined), 87 (new hull) of 288; by 8 s 251, 250, 231. Hand by hand against the joined version the new hull falls more than 0.25 s sooner 16 times and later 206 times. So it gives a second or so, not a ride: most falls are put off.
+On Medium seed 2 wave 8 no hand climbs a wall on the new hull, 20 of 48 do in the joined version. The water there never stands steeper than about 17 degrees, the low turn comes 0.3 to 0.5 s later, and the board runs over the low crest and sinks behind it at 5 to 6 s. Fewer early falls are no better rides there.
 
-**How fast surfer and wave meet.** Surfer and crest come together at 8.3 to 10.0 m/s on Big, 4.3 to 6.5 on Medium, the same with both hulls. In the clips it is about 2 to 4. The load of 1.3 to 1.5 kN behind the 26 to 32 cm on Big comes from there, not from the hull.
+**How fast surfer and wave meet.** Surfer and crest come together at 7.0 to 10.0 m/s on Big, 2.4 to 6.5 on Medium, about the same with both hulls. In the clips it is about 2 to 4. The load of 1.3 to 1.5 kN behind the 26 to 32 cm on Big comes from there, not from the hull.
 
 ## 5. What it costs, said plainly
 
-- **Fewer turns back.** Strict count to 20 degrees below the line, hands with the Snap, four waves: 7 (today), 27 (joined), 11 (new hull) of 168. Many of the joined version's came from a board standing on its sunk tail and turning like a post: on the two Big waves, in a looser count that also takes turns the surfer falls out of, the flow passed 40 degrees in 17 of its 20 turns back, and in 1 of the new hull's 11. That is gone, and the Snap was tuned on it.
-  The board now planes on at about 5 m/s and waits for a lean that the Snap does not give: in the half second after the highest nose the bank is still 32 degrees on the old side and the feet carry 0.16 body weights. Nothing says the hull resists the turn: it is wet to 0.58 of the length there with both hulls (clips 0.35 to 0.65).
-- **The nose rises less,** 22 to 37 degrees where the clips show 40 to 80. The steep nose of the old hull came from the sunk tail. A real one comes from a board that heads up the wall; ours meets it about 27 degrees up from along the wave. Part of it is the push that stands too far back (section 3).
-- **The low turn comes round later.** On flat water at 10 m/s, stick 0.8 in Low: 32 degrees after 1 s instead of 41, 56 and 56 after 2 s. The balance's own law of the water was fitted on the old hull.
+- **Fewer turns back.** Strict count to 20 degrees below the line, 252 hands with the Snap, six waves: 9 (today), 47 (joined), 20 (new hull); to 45 below 7, 24, 5. Some of the joined version's came from a board standing on its sunk tail and turning like a post: on Big seed 1 wave 5 and seed 2 wave 6 the flow passed 40 degrees
+  in 17 of its 20 turns back (new hull 1 of 11), over all six waves in 20 of 53 (new hull 12 of 51), in a looser count that also takes turns the surfer falls out of. The Snap was tuned on that board.
+  The new one planes on at about 5 m/s and waits for a lean that the Snap does not give: in the half second after the highest nose the bank is still 32 degrees on the old side and the feet carry 0.16 body weights (Big seed 2 wave 6). Nothing says the hull resists the turn: it is wet to 0.58 of the length there with both hulls (clips 0.35 to 0.65).
+- **The nose rises less,** 16 to 37 degrees where the clips show 40 to 80. The steep nose of the old hull came from the sunk tail. A real one comes from a board that heads up the wall; ours meets it about 27 degrees up from along the wave. Part of it is the push that stands too far back (section 3).
+- **The low turn comes round later.** On flat water at 10 m/s, stick 0.8 in Low: 32 degrees after 1 s instead of 41, 56 and 56 after 2 s. On the waves it reaches the same heading 0 to 0.3 s later on Big and 0.2 to 0.5 s later on Medium. The balance's own law of the water was fitted on the old hull.
 - **On flat water it runs flatter when slow:** 8.4 to 9.1 degrees of trim at 5.4 m/s instead of 11.5 to 12.7 (the notes' value for real boards is 9 to 12 at 6 m/s, so it is now at or a little under the low end), 6.5 to 7.0 instead of 6.8 to 7.6 at 7.3 m/s, the same at 10. It is nowhere faster.
 - **Set down flat at 13 m/s in Crouch the surfer falls** within 0.6 s, as with the old hull; in Low the new hull holds and the old one does not.
 - **Price:** 0.05 to 0.06 ms a step on the M4 Pro (0.79 to 0.84, surfer and board on flat water). About 0.1 ms on the M1 by guess, not measured.
 
-**The hand of the film.** Big seed 2 wave 6, Crouch and the stick 0.75 at the stand, the Snap's button at 3.41 s after it, the stick over at 3.65 s. The tail's depth is from the recorded sea (same hand to about a hundredth of a second), the rest from the film's own rides.
+**The hand of the film.** Big seed 2 wave 6, Crouch and the stick 0.75 at the stand, the Snap's button at 3.41 s after it, the stick over at 3.65 s. The tail's depth is from the recorded sea (the same hand; its falls come a tenth of a second sooner than the film's), the rest from the film's own rides.
 
 | | joined version, the film the owner saw | on the new hull, with the Snap that puts the hips back |
 | --- | --- | --- |
@@ -146,22 +159,24 @@ So the new hull alone does not make the turn at the top. It takes away a false o
 
 ## 6. Plain riding, first turns and the pump
 
-The owner's usual start, 17 hands a wave: straight in Mid, Crouch and Low; the stick to the side at once or 1 s after the stand (0.6 or full, three stances); the pump. Big seed 2 waves 4, 5, 6, 8; Medium seed 1 waves 1, 3, 4, 5. Order: today / joined / new hull.
+The owner's usual start, 17 hands a wave: straight in Mid, Crouch and Low; the stick to the side at once or 1 s after the stand (0.6 or full, three stances); the pump. Big seed 1 waves 1, 3, 5, 6, 7; Big seed 2 waves 4, 5, 6, 8; Medium seed 1 waves 1, 3, 4, 5; Medium seed 2 waves 6, 7, 8, 10. Order: today / joined / new hull.
 Medians; degrees round only over hands where all three stood through the 2 s, the pace after 5 s where all three still stood (how many in brackets).
 
 | | hands | top pace of the first drop, km/h | 5 s after the stand, over ground | round after 1 s | round after 2 s | lean | down by 3 s | by 5 s | by 8 s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Big, straight | 12 | 43.1 / 43.1 / 43.0 | 24.9 / 24.9 / 24.1 (12) | - | - (0) | - | 0 / 0 / 0 | 0 / 0 / 0 | 4 / 4 / 3 |
-| Big, turn at once | 24 | 42.8 / 43.6 / 43.4 | 25.9 / 25.6 / 24.9 (16) | 9 / 12 / 11 | 27 / 27 / 26 (21) | 28 / 30 / 29 | 5 / 3 / 1 | 7 / 7 / 2 | 13 / 13 / 7 |
-| Big, turn at 1 s | 24 | 43.5 / 43.5 / 43.5 | 26.0 / 26.0 / 25.2 (15) | 15 / 14 / 13 | 38 / 40 / 35 (20) | 30 / 37 / 35 | 1 / 3 / 2 | 4 / 7 / 3 | 14 / 14 / 12 |
-| Big, pump | 8 | 43.4 / 43.3 / 43.0 | 25.3 / 25.2 / 24.5 (3) | 20 / 17 / 15 | 57 / 60 / 48 (5) | 37 / 38 / 37 | 3 / 3 / 2 | 3 / 4 / 3 | 4 / 4 / 4 |
-| Medium, straight | 12 | 33.5 / 33.5 / 33.3 | 15.2 / 15.2 / 14.9 (12) | - | - (0) | - | 0 / 0 / 0 | 0 / 0 / 0 | 12 / 12 / 9 |
-| Medium, turn at once | 24 | 34.0 / 34.5 / 34.4 | 20.4 / 22.0 / 22.3 (8) | 13 / 17 / 14 | 40 / 51 / 45 (22) | 29 / 33 / 32 | 3 / 7 / 1 | 12 / 15 / 6 | 19 / 18 / 15 |
-| Medium, turn at 1 s | 24 | 33.5 / 33.8 / 33.7 | 21.9 / 21.9 / 21.1 (3) | 18 / 19 / 16 | 50 / 60 / 51 (21) | 30 / 37 / 34 | 2 / 1 / 1 | 16 / 20 / 11 | 22 / 22 / 19 |
-| Medium, pump | 8 | 34.0 / 34.9 / 34.6 | 6.7 / 8.6 / 22.9 (1) | 22 / 23 / 20 | 69 / 86 / 80 (8) | 39 / 46 / 47 | 1 / 3 / 2 | 6 / 7 / 4 | 8 / 8 / 6 |
+| Big, straight | 27 | 42.3 / 42.3 / 42.2 | 21.7 / 21.7 / 20.8 (24) | - | - (0) | - | 0 / 0 / 0 | 2 / 2 / 2 | 19 / 19 / 16 |
+| Big, turn at once | 54 | 42.0 / 42.3 / 42.2 | 22.4 / 22.8 / 21.9 (30) | 9 / 11 / 10 | 27 / 27 / 27 (39) | 29 / 31 / 30 | 13 / 14 / 9 | 17 / 21 / 10 | 40 / 41 / 30 |
+| Big, turn at 1 s | 54 | 43.0 / 42.9 / 42.7 | 22.4 / 22.3 / 21.7 (27) | 15 / 13 / 12 | 40 / 44 / 38 (42) | 33 / 40 / 39 | 6 / 6 / 3 | 17 / 23 / 13 | 43 / 42 / 36 |
+| Big, pump | 18 | 42.8 / 42.8 / 42.4 | 24.2 / 24.2 / 24.4 (6) | 18 / 17 / 17 | 48 / 50 / 46 (11) | 38 / 42 / 39 | 5 / 6 / 5 | 7 / 10 / 8 | 11 / 11 / 11 |
+| Medium, straight | 24 | 33.4 / 33.4 / 33.2 | 15.2 / 15.2 / 14.9 (19) | - | - (0) | - | 2 / 2 / 0 | 5 / 5 / 3 | 24 / 24 / 21 |
+| Medium, turn at once | 48 | 33.5 / 34.1 / 34.0 | 20.4 / 23.7 / 23.2 (14) | 13 / 17 / 14 | 43 / 53 / 46 (43) | 29 / 35 / 31 | 10 / 18 / 4 | 25 / 33 / 18 | 39 / 38 / 33 |
+| Medium, turn at 1 s | 48 | 33.5 / 33.8 / 33.7 | 21.9 / 21.9 / 21.1 (3) | 18 / 23 / 19 | 53 / 62 / 54 (39) | 31 / 40 / 35 | 8 / 7 / 2 | 37 / 44 / 27 | 46 / 46 / 43 |
+| Medium, pump | 16 | 33.6 / 34.7 / 34.6 | 6.7 / 8.6 / 22.9 (1) | 22 / 24 / 21 | 70 / 87 / 81 (15) | 40 / 46 / 45 | 4 / 8 / 3 | 13 / 15 / 10 | 16 / 16 / 14 |
 
-The new hull is never faster: no drag was lowered and nothing pushes. It falls less in the first turn, and turns a little less far than the joined version.
-**Early falls it brings,** more than 0.25 s sooner than the joined version: 6 of 136 hands (78 fall later). By name, stance, stick, seconds to the start: Big 2 wave 5, pump Crouch, 0.1: up -> 2.88; Big 2 wave 4, turn Crouch, 1.0 1.0: 4.50 -> 4.03; Medium 1 wave 4, straight Mid: 6.88 -> 6.60; Medium 1 wave 5, turn Low, 1.0 1.0: 4.55 -> 4.03; Medium 1 wave 4, turn Mid 0.1 0.6: up -> 6.95; Medium 1 wave 4, turn Mid 1.0 1.0: 2.87 -> 2.50.
+The new hull is never faster: no drag was lowered and nothing pushes. It falls less in the first turn. On Medium it gives back 7 to 8 of the 9 to 10 degrees the joined version had won in the first turn, on Big all of them.
+**Early falls it brings,** more than 0.25 s sooner than the joined version: 10 of 289 hands (183 fall later). By name, stance, stick, seconds to the start: Big 1 wave 6, pump Crouch, 0.1: 5.38 -> 2.52; Big 1 wave 7, pump Crouch, 0.1: 3.15 -> 2.67; Big 1 wave 1, turn Crouch, 1.0 1.0: 4.55 -> 3.00; Big 2 wave 5, pump Crouch, 0.1: up -> 2.88; Big 2 wave 4, turn Crouch, 1.0 1.0: 4.50 -> 4.03; Medium 1 wave 4, straight Mid: 6.88 -> 6.60; Medium 1 wave 5, turn Low, 1.0 1.0: 4.55 -> 4.03; Medium 1 wave 4, turn Mid 0.1 0.6: up -> 6.95; Medium 1 wave 4, turn Mid 1.0 1.0: 2.87 -> 2.50; Medium 2 wave 7, turn Mid 0.1 1.0: 2.98 -> 2.08.
+Four of the five on Big were looked into; three of them end the same way: full lean at 32 to 39 km/h, the feet at 110 to 130 mm toward the wave, which is as far as they reach; the board rolls back flat under them within 0.3 s and the load falls away, while the balance still counts on a reserve. Its law of the water (`balance`) was fitted on the old hull and
+does not know that this one rights itself harder. Refitting it is another branch's work (`claude/new-hull-picture`); it changes nothing here.
 
 ## 7. Earlier tries of the same
 
@@ -182,4 +197,10 @@ The new hull is never faster: no drag was lowered and nothing pushes. It falls l
 `tools/ride.ts` (recorded seas, plans of hands; `ARMS`, `WAVES`, `SEA`, `PLANS`, `OUT`), `tools/plates.ts` (towed plates; `EDGE=1` and `TABLE=<m/s>` print the tables above), `tools/flat.ts` (a surfer on flat water), `tools/held.ts` (a surfer held at rising speed: the trim swings by 0.8 to 1.7 degrees above 9 m/s with either
 hull, so the new one does not porpoise more). Tests: `src/physics/wallGlide.test.ts`, `src/game/PhysicalMode.test.ts`.
 **Off is today's:** 96 rides (Big seed 2 wave 6, today and joined) are the same to the last digit across two builds of the hull code, and the tests hold a lying surfer and an empty board equal with the switch on.
+
+## 10. Three lines for the owner's page
+
+- **What it does:** on the steep wall the bottom of the board now carries about as much as a real plate towed over water, so the tail stays up and the board keeps running.
+- **Feel it in a minute:** Big waves, the usual start. Hold Crouch and the stick into the wave right after standing up; let the stick go after about three seconds and ride up the wall. The board should run on to the lip instead of digging in. The turn back at the top is not better with it, rather harder.
+- **Before:** on that climb the tail sank 70 to 80 cm on the wave of the film and the board nearly stopped, 13 to 15 km/h at its steepest; now about 30 cm and 18 km/h.
 
