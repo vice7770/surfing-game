@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { ShaderLib, Texture, Vector2, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { type RawShaderMaterial, ShaderLib, Texture, Vector2, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -12,7 +12,8 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { BoardPieces } from './BoardPieces';
 import { FoamBoard } from './foamBoard';
 import { FoamMotion } from './foamMotion';
-import { FoamPieces } from './FoamPieces';
+import { FoamPieces, PIECES_LOOK } from './FoamPieces';
+import { FoamShade } from './foamShade';
 import { applyFoamSnowConfig, foamSnowConfig, foamSnowKey, foamSnowOn } from './foamSnow';
 import { readPieces, type PiecesInfo } from './piecesAsset';
 
@@ -110,5 +111,25 @@ describe('?foamLight=snow: the flat foam\'s lumps are lit, not painted', () => {
     expect(Math.max(...read(lit))).toBeLessThan(14);
     sea({ waterMood: 'bold' });
     expect(both()).toEqual(plain);
+  });
+
+  it('turns the pile\'s swells to the sun in the small pass alone, and leaves that to the letter without it', () => {
+    sea({ waterMood: 'bold' });
+    const motion = motionOf();
+    const shade = new FoamShade({}, motion.pile.uniforms, PIECES_LOOK), { material } = (shade as unknown as { pass: { material: RawShaderMaterial } }).pass;
+    const plain = material.fragmentShader, { version } = material;
+    expect(plain).not.toContain('swell');
+    sea({ waterMood: 'bold', foamLight: 'snow' });
+    const lit = material.fragmentShader;
+    expect(material.version).toBeGreaterThan(version);
+    // Two readings of the pile's top a cell, and no texture that wasn't there.
+    expect(lit.split('fpTop(').length - plain.split('fpTop(').length).toBe(2);
+    expect(samplers(lit)).toEqual(samplers(plain));
+    expect(new FoamShade({}, motion.pile.uniforms, PIECES_LOOK)).toMatchObject({ pass: { material: { fragmentShader: lit } } });
+    sea({ waterMood: 'bold' });
+    expect(material.fragmentShader).toBe(plain);
+    shade.dispose();
+    sea({ waterMood: 'bold', foamLight: 'snow' });
+    expect(material.fragmentShader).toBe(plain);
   });
 });
