@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { MeshStandardMaterial, Quaternion, ShaderLib, Vector3, type Bone, type Object3D, type SkinnedMesh, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshStandardMaterial, Quaternion, ShaderLib, SkinnedMesh, Vector3, type Bone, type Object3D, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BONES } from '../rig/humanoidBones';
 import { FILM, setRiderLight } from './riderLight';
@@ -38,7 +38,7 @@ describe('?suitSurface=wet', () => {
 
   it('off, a body has the program and the key it had, to the letter; on, one picture more', () => {
     const { uniforms: _a, ...was } = program(dressed()), { folds } = posed(), body = dressed();
-    suited(body, folds);
+    suited(new SkinnedMesh(undefined, body), folds);
     const { uniforms: _b, ...is } = program(body);
     expect(is).toEqual(was);
     setSuitSurface(true);

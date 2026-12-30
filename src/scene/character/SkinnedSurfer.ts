@@ -14,7 +14,7 @@ import { ClothChange, clothMaterial, clothScale, type ClothPictures } from './cl
 import { lapOf } from './lap';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
 import { jacketFile } from './surferFiles';
-import { suited, SuitFolds, suitSurface } from './suitSurface';
+import { suited, SuitFolds } from './suitSurface';
 import { DEFAULT_COLORS, dressMaterial, lashMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
 
 /** Beyond this camera distance the low-poly body (LOD1) is drawn, m, unless the graphics preset says otherwise. */
@@ -103,8 +103,6 @@ export class SkinnedSurfer {
     this.group.updateMatrixWorld(true);
   };
   private readonly bodies: SkinnedMesh[] = [];
-  /** Where the wetsuit folds (`?suitSurface=wet`): the rebuilt surfers' alone. */
-  private folds?: SuitFolds;
   private outfit: OutfitId = 'fullsuit';
   /** Beyond this camera distance the low-poly body is drawn, m (the graphics preset's level of detail). */
   lodDistance = LOD_DISTANCE;
@@ -260,6 +258,8 @@ export class SkinnedSurfer {
       : scene.getObjectByName('Humantwists') ? 'surfer1'
       : scene.getObjectByName('Humansaltpony') ? 'surfer2' : 'default';
     if (rebuilt || portrait === 'surfer1' || portrait === 'surfer2') this.colors.bottoms.set('#23282e');
+    // Where the wetsuit folds (`?suitSurface=wet`): one for both levels of detail, which share their bones.
+    let folds: SuitFolds | undefined;
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -297,7 +297,7 @@ export class SkinnedSurfer {
       } else if (BODY.test(mesh.name)) {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
         this.bodySources.set(mesh, mesh.geometry);
-        if (rebuilt) suited(mesh.material as Material, this.folds ??= new SuitFolds(mesh, eyeCentre));
+        if (rebuilt) suited(mesh, folds ??= new SuitFolds(mesh, eyeCentre));
         // `Covered` is worked into the dressed body's own geometry (setOutfit): no shape is left to blend.
         if (rebuilt) {
           this.shapes = { covered: mesh.morphTargetDictionary?.Covered ?? 0, suit: mesh.morphTargetDictionary?.Suit ?? -1 };
@@ -416,7 +416,6 @@ export class SkinnedSurfer {
   /** Poses the skeleton at the rider (the rig and the smoothing layer), and picks the body's level of detail from the camera's distance. */
   update(state: RiderVisualState, cameraPosition?: Vector3): void {
     this.body.update(state);
-    if (suitSurface.on) this.folds?.update();
     this.hair?.atTime(state.clock);
     if (!cameraPosition) return;
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
