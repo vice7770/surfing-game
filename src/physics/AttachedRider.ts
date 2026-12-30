@@ -4107,9 +4107,10 @@ export class AttachedRider {
     return this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
   }
 
-  /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap or a dip make of them. */
+  /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap, a dip or a tube's cover make of them. */
   private get playersDepth(): number {
-    return CROUCH_DEPTH * Math.max(this.crouchShare(this.crouch, this.compress), Math.max(0, Math.min(1, this.compress)));
+    const crouch = Math.max(0, Math.min(1, this.crouch));
+    return CROUCH_DEPTH * Math.max(this.deepens ? manualCrouchShare(crouch, 0) : CROUCH_SHARE * crouch, Math.max(0, Math.min(1, this.compress)));
   }
 
   /** The crouch and Compress asked for, as the stance takes them: Snap held wins over both. */
@@ -4133,12 +4134,9 @@ export class AttachedRider {
    * key deepens whatever stance is held. Off, the tuck is a tube's clearance only, as it ships.
    */
   private get crouchShareAsked(): number {
-    return this.crouchShare(this.crouchAsked, this.compressAsked);
-  }
-
-  private crouchShare(crouch: number, compress: number): number {
+    const crouch = this.crouchAsked;
     return this.deepens ? manualCrouchShare(crouch, 0)
-      : this.covered ? manualCrouchShare(crouch, compress) : CROUCH_SHARE * Math.max(0, Math.min(1, crouch));
+      : this.covered ? manualCrouchShare(crouch, this.compressAsked) : CROUCH_SHARE * Math.max(0, Math.min(1, crouch));
   }
 
   /**
