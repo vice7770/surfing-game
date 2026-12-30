@@ -985,7 +985,7 @@ Two things stop it, on Medium 1 (31 hands up after 1.5 s in all three; 1.2 s aft
 
 ### `?turnHold=free`: the turn back without the margin's slowing
 
-The coordinator's decision of 30 December: of the two changes above only the slowing goes, the circle stays 4.5 m. The slowing brings nearly all of the sharpness, the 3.5 m 3 degrees and nearly all of the falls of the hands held on. `free` (`TurnForce.free`, `PlannedWaterBalance.loose`) leaves out the slowing by the capture point's margin in the turn back with the full stick, all of it at the full stick, none at three quarters and below; the rail's and the feet's slowing stay. `back` (3.5 m there, `holdsBack`) and `both` are dev words. All off by default; `free` stands on `claude/turn-free` on top of the version for the test, for the coordinator to join.
+The coordinator's decision of 30 December: of the two changes above only the slowing goes, the circle stays 4.5 m. The slowing brings nearly all of the sharpness, the 3.5 m 3 degrees and nearly all of the falls of the hands held on. `free` (`TurnForce.free`, `PlannedWaterBalance.loose`) leaves out the slowing by the capture point's margin in the turn back with the full stick, all of it at the full stick, none at three quarters and below; the rail's and the feet's slowing stay. `back` (3.5 m there, `holdsBack`) and `both` are dev words. All off by default; `free` is in the version for the test since f01fa54a0 (30 December).
 
 The switch itself, the hands above. Nose back after 1.5 / 2 s over those up in all three; best 0.85 s over those up 2.5 s in all three; down within 2.5 / 3.5 s of the throw:
 
@@ -1019,12 +1019,73 @@ Untouched to the last digit: the stick back at a half and at three quarters (Big
 
 On Big an empty bar in the turn back comes too late: nobody is saved. On Medium 9 of 33 are, 7 of them in Low. Red comes with the full stick itself. About 1.2 s of the full stick and then letting go does better than either on both and keeps nearly all of the turn.
 
+### Ordinary rides on 30 December: the Wave Pool
+
+The owner's address of 30 December against the version for the test (`&turnForce=on&turnHold=free&snapMove=light&wallGlide=on`), code of f01fa54a0. The Wave Pool's Peeling tube, three take-offs (0, 0.2 and 0.4 s after the cue), 24 hands each: straight on, with and without the trim at the stand; a low turn and back; a soft turn of 1 s toward the wave and then straight; in the three stances. 72 pairs a size.
+
+| Big wave (1.8 m) | today | `wallGlide` alone | `turnForce`, `turnHold=free` and `snapMove=light` alone | version for the test |
+|---|---|---|---|---|
+| down within 2.5 s of the stand, of 72 | 46 | 0 | 27 | 0 |
+| the middle fall | 2.08 s | 3.90 | 2.86 | 4.02 |
+| covered, of 63 (without the trimmed straight hands, nearly copies) | 15 | 44 | 25 | 45 |
+| covered 1 s or more | 5 | 25 | 9 | 17 |
+| the longest | 1.27 s | 1.63 | 1.42 | 1.48 |
+| straight on without the stick: covered, of 9 | 8 | 3 | 8 | 3 |
+| a soft turn, then straight: covered, of 36 | 7 | 31 | 13 | 28 |
+
+**"Covered" is this section's own reading**: the falling lip's sheet stands above the surfer's chest while they stand. It is not the count of 26 December (one ride in four, 1.6 s at most), whose hands are not kept.
+
+Nearly every ride still ends in a fall within 5 s, 70 and 71 of 72. By take-off the middle fall goes from 2.16, 1.80 and 2.35 s to 4.17, 4.27 and 3.53. The mended board brings most of it; the turning rule on top costs some of the long covers. **Worse: straight on with L2 or R2 held and no stick.** The board isn't sucked back any more, runs 4.9 m/s for 4.2 at 2.5 s and lies 1 m further in front of the crest, so the lip often comes down behind the surfer; one hand of nine also falls sooner, at 3.8 s for 5.0. That is `wallGlide` alone.
+
+The turn itself is softer there: 45 degrees round and still up half a second later 11 of 54 today and 10 with the version for the test (29 with `wallGlide` alone, 27 with the turning rule alone), and the most the nose comes round before the fall goes from 63 degrees to 36.
+
+On the small wave (1.5 m) 70 of 72 are down within 2.5 s today and 46 with the version for the test, the middle fall 1.75 s and 2.43; nobody is covered in either.
+
+### Ordinary rides on 30 December: small waves on the Canyon
+
+One sea (0.9 m, 9 s, seed 1), six waves, 18 hands each: 12 first turns (three stances, 0.7 and 1.7 s after the stand, the full stick and three quarters, both sides, half of all the combinations) and 6 turns back. 108 pairs; the address and the code as above.
+
+| | today | `wallGlide` alone | the turning rule alone | version for the test |
+|---|---|---|---|---|
+| down within 2.5 s of the stand, of 108 | 54 | 0 | 47 | 0 |
+| the middle fall | 2.47 s | 3.68 | 2.61 | 3.96 |
+| nose round 1.0 s after the stick, the 73 hands still up in all four | 35 | 20 | 33 | 24 |
+| 45 degrees round and still up half a second later, of 102 | 25 | 69 | 40 | 73 |
+
+Every pair lasts longer, 108 of 108, by 1.6 s in the middle. The first second of the turn is softer, and that is the mended board: today's surfer is 0.45 s before the fall 1.0 s after the stick, the new one 2.1.
+
+### Why the board stays short of the plan, open
+
+With the full stick the board follows the plan for 0.6 s and then falls behind it, on all three sizes (`short.py`'s reading of the runs `day-n-s1`, `tbf-e-m1`, `tbf-e-b1`; middle, degrees):
+
+| 0.7 / 0.9 / 1.1 s after the stick | Small, 72 | Medium 1, 48 | Big 1, 60 |
+|---|---|---|---|
+| the board's roll short of the plan | 2 / 6 / 9 | 3 / 8 / 10 | 0 / 4 / 10 |
+| the body's lean short of the plan | 0 / 1 / 2 | 1 / 4 / 4 | -1 / 1 / 6 |
+| load, body weights | 1.05 / 1.13 / 1.17 | 1.13 / 1.25 / 1.29 | 1.17 / 1.18 / 1.24 |
+| the feet inside, mm | 38 / 31 / 17 | 78 / 81 / 88 | 100 / 105 / 107 |
+
+Both grow with time, but a ride with more load isn't further behind (correlation -0.1 to -0.2 between 0.7 and 1.1 s).
+
+**The balance sees it and hardly answers it.** Its senses give it the board's true roll; what it doesn't know is no more than the surprises of the last 0.1 s. The command to the ankles taken apart (`gains.ts`: each state moved a little on a copy of the balance; three hands a wave, 0.9 s after the stick; + presses to the outside):
+
+| degrees of ankle | Small | Medium 1 | Big 1 |
+|---|---|---|---|
+| the plan's own order | -7.1 | -3.4 | -2.1 |
+| for the lean and its rate, 2 to 5 degrees and 15 to 25 a second behind | +15.2 | +8.5 | +8.4 |
+| for the roll and its rate, 4 to 8 degrees and 16 to 29 a second behind | +1.2 | +0.8 | -0.7 |
+| for the rest (turn, trunk, the ankles' own lag) | -7.4 | -2.0 | -0.9 |
+| **asked** | +0.7 | +3.0 | +2.5 |
+
+(18, 12 and 14 hands. Middles taken line by line, so they don't add up exactly.) The gain on the board's roll is next to nothing in the middle, 0.02, 0.10 and -0.04 degrees of ankle a degree, and from hand to hand it changes its sign (quarters -0.3 to 0.5 on Small, -1.5 to 0.3 on Big). The plan would press the feet inside; the body, late with its lean, asks for the outside, and that cancels it.
+
+**And the body is right to ask for it.** From 0.5 to 0.9 s the line from the feet to the body's middle lies 6 to 9 degrees less far over than the board is drawn in by its turn, so the turn throws the body up. The size fits: as a pendulum 1 m long that is 95 to 110 degrees a second lost each second, and the lean's rate really drops by 95 to 120. A push of the feet that followed the plan's roll would make both worse: 10 mm further inside take 0.6 to 0.8 degrees off that line, and a board that rolls further turns harder. So this is no push that gets lost, and it is not proposed. What is missing is lean ahead of the board; the quicker ways to it by the ankles are closed (`lean-speed`, and the push outward above).
+
 **Open.** Two tall surfers on Big 1 are down within a second of the throw in `quick` and `free`, none today, and both go into the throw deeper than today. Wave 3, first stick 0.7 s after the stand and held 1.7 s, 10.2 m/s: 28 degrees over on a board at 18 (today 25 at 17), the feet at the sole's edge 0.15 s later, down after 0.3. Wave 6, first stick 1.7 s after the stand and held 1.4 s, 7.5 m/s: 50 over (today 36), where the board's own limit is 52, and never up again, 61 after 0.6 s, down after 0.9 to 1.0.
 
 A low turn the other way after a long cutback (100 degrees) does not exist yet on Big 1, in today's game either: 20 of 23 are down within a second of its start today, 38 of 41 with this version. The cutback ends on the flat, 10 m in front of the crest, at 5.4 m/s through the water today and 4.6 with this version (the coordinator’s count), with the body still 30 degrees over to the side the stick then asks for again, so it is no change of side; with this version the bar is empty by then.
 
 A short first turn to the white side (0.7 s) makes the low turn after it count as a turn back, in 57 of 57 hands on Big 1: a key asks for the full stick there and the slowing is off. The surfer is still better off than today, down by 5 s after the stand 21 of 60 for 37, and the low turn brings 43 degrees for 35. Reading the side from the wave's slope (as the Snap does) was built and dropped: the nose is only 0 to 14 degrees off straight down the wave as that low turn begins, where both sides go up, so 57 of these 60 rides came out the same to the last digit.
-
 ### The way into the lean
 
 Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *On firm ground*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. **It is no limit for a surfer: a board gives way under such a push, see below.** The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
@@ -1129,3 +1190,7 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `TF=<folder> STANCE=1 python throws.py "m1 b1" <folder>:<tag>:today <folder>:<tag>:quick …` (the turn back after a full first turn, arm by arm; a fourth part `:<word>` picks a bench word of `set.over`, `turnBack` in `turn-force/tools/settings.ts`).
 - `turn-force/tools/reached.ts`: `node reached.mjs <run.jsonl>…` builds the surfer from each run's own address and prints whether the turn's switches reached them (`free true`); `ride.ts` writes the same into every ride's line.
 - `TF=<folder> python backside.py bar|trace "m1 b1" <folder>:<tag>:today …` (the same hands: how long the bar warns before a fall; body, deck, rail and feet after the throw).
+- `turn-force/tools/poolday.ts` with `poolhands.json`: ordinary rides in the Wave Pool's Peeling tube, and for how long the falling lip stood above the surfer's chest.
+- `turn-force/tools/gains.ts`: `ride.ts` with the balance's command taken apart 0.6, 0.75, 0.9 and 1.05 s after the stick, a line of kind `gain` each.
+- `python short.py <run>=<name> …` and `thrown.py`, the same: plan, board and body after a full stick, by time and by load; the line from the feet to the body's middle against how hard the board is drawn in.
+- `python pair.py <run>=today <run>=new` and `turned.py`: like hands beside each other, the falls, the least of the balance's own parts, the turns that come to an end.
