@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T23:06:11+00:00',
+  updated: '2026-12-30T23:33:13+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -41,8 +41,8 @@ window.LINEUP = {
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'From nine of ten arrivals at the wall the computer found a turn that comes all the way round, seen from the beach and from above; the nose points 28 to 44 degrees up, the surfers of your videos 50 to 58. Two of these turns were ridden again in the game’s own water on 30 December, 22:48 UTC. The one on the big wave gets high too, 41 to 44 degrees up near the top, but there the wave comes 0.05 seconds sooner and the balance ends the turn before the board is all the way round. So the found turns are still fragile.',
-      next: 'Running now: the search with the whole body free to move, about two hours. It aims at 45 degrees and more, and from now on a turn counts only if it also holds when the start is a little different and when it is ridden in the game’s own water. The first good one is filmed for you.',
+      now: 'With the whole body free to move, the computer has found turns at the top close to those of your videos, on the test bench: from all five arrivals it has finished, the nose 45 to 50 degrees up (in four of your five clips 50 to 58) and 45 degrees down 0.28 to 0.35 seconds later. They are still fragile. Of 13 rides that start a little differently, 3 to 8 stay whole. And at the top the balance may end some of them too early: in a first ride in the game’s own water the same turn came all the way round once that verdict waited for 0.3 seconds.',
+      next: 'Being tested now: how many turns come round when the balance waits a little with its verdict at the top, and whether the rides that go wrong anyway then look worse. After that the search for one movement that works on many waves. The first good one is filmed for you. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The top turn of the videos on the board of today', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
