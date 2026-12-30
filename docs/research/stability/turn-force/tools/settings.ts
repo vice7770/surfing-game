@@ -59,7 +59,7 @@ function outwardFirst(rider: Any, { mm, time, exact }: { mm: number; time: numbe
 
 /**
  * A bench word (`turn-rail`; nothing in the game reads it): the turn back, once the stick has been over to the other side (`TurnForce.back`), with one part of it as in today's game.
- * `ask`: 'today', the lean asked. `plan`: 'today', the balance's plan goes on wherever the ride is and at its own pace; 'reset', it goes on where the ride is, but isn't slowed; 'go', it is slowed but never set to the ride.
+ * `ask`: 'today', the lean asked. `plan`: 'today', the balance's plan goes on wherever the ride is and at its own pace; 'reset', it goes on where the ride is, but isn't slowed; 'go', it is slowed but never set to the ride; 'spare', 'rail' and 'feet', it is set to the ride and slowed, but not by the capture point's margin, by the rail near the water, or by what the feet can stop on a fast board.
  * `until`: the quick way over (`comeUp=across`) goes on to this lean on the new side, degrees, in place of 12. `pace`: how many times as fast the lean asked goes on that way, in place of 4; `gains`: how much of the plan's quick gains it holds, 0 to 1, in place of 1.
  * `up`: the circle of the deepest lean that comes up again, m, in the turn back alone, in place of 4.5: with the full stick, and less of it down to three quarters of the stick, where nothing is changed any more.
  */
@@ -69,9 +69,19 @@ function turnBack(rider: Any, { ask, plan, until, pace, gains, up }: { ask?: str
   if (plan && planner) {
     const reference = planner.reference.bind(planner);
     let rail = planner.railNow as number | undefined, reads = 0;
-    // The plan reads the rail first to be set to the ride, then to be slowed.
-    Object.defineProperty(planner, 'railNow', { configurable: true, set: (v) => { rail = v; }, get: () => { reads += 1; return turn.back && (plan === 'today' || (plan === 'reset' ? reads > 1 : reads === 1)) ? undefined : rail; } });
-    planner.reference = (speed: number, bank: number, limits: Any): Any => { reads = 0; return reference(speed, bank, limits); };
+    // The plan reads the rail first to be set to the ride, then twice to be slowed by the margin and the rail, then for the feet.
+    Object.defineProperty(planner, 'railNow', { configurable: true, set: (v) => { rail = v; }, get: () => {
+      reads += 1;
+      if (!turn.back || plan === 'spare' || rail === undefined) return rail;
+      if (plan === 'rail') return reads === 3 ? 0 : rail;
+      return plan === 'today' || (plan === 'reset' ? reads > 1 : plan === 'feet' ? reads === 4 : reads === 1) ? undefined : rail;
+    } });
+    planner.reference = (speed: number, bank: number, limits: Any): Any => {
+      const felt = planner.feet;
+      reads = 0;
+      if (plan === 'spare' && turn.back && felt.length > 0) planner.feet = [[felt[0][0], felt[0][1], 1], ...felt.slice(1)];
+      try { return reference(speed, bank, limits); } finally { planner.feet = felt; }
+    };
   }
   if (up !== undefined) { const lean = turn.lean.bind(turn), own = turn.holds, most = up - own.up; turn.lean = (...a: number[]): number | undefined => { turn.holds = turn.back ? { ...own, up: own.up + most * Math.max(0, Math.min(1, Math.abs(a[0]) * 4 - 3)) } : own; return lean(...a) as number | undefined; }; }
   if (pace !== undefined || gains !== undefined) {

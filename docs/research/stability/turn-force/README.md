@@ -947,7 +947,22 @@ The first turn with the full stick until the nose is 30 or 45 degrees round or f
 | Big 1, Crouch, 18 | 0 / 0 / +1; 3 / 0 | 0 / +1 / +2; 5 / 0 | 3 / 8, 3 / 8, 3 / 8 |
 | Big 1, tall, 20 | 0 / +1 / +2; 2 / 1 | 0 / +1 / +2; 4 / 2 | 6 / 8, 6 / 8, 6 / 8 |
 
-So 3.5 m gives Low, the one stance that gets to the lean asked, up to 20 degrees more on Medium for one ride more lost of 16 (the board's roll 33 to 39 in the middle; real boards in the turn back 46 to 74, Shormann and in het Panhuis), and the others next to nothing: they are not at the lean asked before the stick is let go. 3 m gives more and loses twice as many in Low on Medium after 3.5 s. The plan not slowed on top of `quick`, Big 1: 59 for 54 degrees and 33 down for 28 of 58 after 3.5 s; on Medium nothing. Left out.
+So 3.5 m gives Low, the one stance that gets to the lean asked, up to 20 degrees more on Medium for one ride more lost of 16 (the board's roll 33 to 39 in the middle; real boards in the turn back 46 to 74, Shormann and in het Panhuis), and the others next to nothing: they are not at the lean asked before the stick is let go. 3 m gives more and loses twice as many in Low on Medium after 3.5 s.
+
+**Held on for 2.5 s the 3.5 m cost more on Medium** (48 hands each, down within 2.5 / 3.5 s; today, 4.5 m, 3.5 m): Medium 1 41 / 44, 10 / 21, 13 / 28; Big 1 32 / 44, 15 / 40, 18 / 39. Six of the seven more on Medium fall at 4.5 m too, 0.5 to 1.3 s later: a stick held on takes the board right round, 145 to 190 degrees back, and of the 15 hands that come back 140 degrees or more, 13 are down at 4.5 m and 14 at 3.5 m. On Big 1 everybody who comes back 90 degrees or more is down within 5 s, at either.
+
+**The plan not slowed on top of `quick`** (`plan: 'reset'`), alone and with the 3.5 m, the full stick, only hands thrown in every version; best 0.85 s of the pairs up in both (today's own for those pairs in brackets), then down within 2.5 / 3.5 s:
+
+| | today | `quick` | 3.5 m | not slowed | both |
+|---|---|---|---|---|---|
+| Big 1 and 3, let go, 94 hands | 61; 58 / 72 | 54 (61); 36 / 50 | 54 (61); 37 / 50 | 59 (61); 38 / 54 | 62 (61); 38 / 54 |
+| of them tall, 38 | 61; 21 / 26 | 53 (62); 14 / 18 | 54 (62); 14 / 18 | 58 (62); 15 / 22 | 62 (62); 15 / 22 |
+| Crouch, 36 | 59; 22 / 29 | 57 (59); 11 / 18 | 57 (59); 11 / 18 | 59 (59); 12 / 18 | 61 (59); 12 / 18 |
+| Low, 20 (5 pairs) | 64; 15 / 17 | 71 (64); 11 / 14 | 73 (64); 12 / 14 | 72 (64); 11 / 14 | 73 (64); 11 / 14 |
+| Medium 1 and 3, let go, 96 (10 pairs) | 64; 84 / 89 | 43 (63); 33 / 48 | 45 (63); 33 / 50 | 43 (63); 33 / 49 | 45 (62); 35 / 51 |
+| Big 1, held 2.5 s, 48 (14 pairs) | 61; 32 / 44 | 65 (63); 15 / 40 | 82 (63); 18 / 39 | 73 (63); 22 / 46 | 69 (56); 30 / 48 |
+
+So "both" is today's sharpness on Big with fewer falls when the stick is let go, and no safer than today when it is held. Which part of the slowing it is, one left out at a time on Big 1 (58 hands; 39 up after 2.5 s in every version): without the capture point's margin (`SPARE`) 60 degrees for 54, down by 3.5 s 32 for 28; without the rail's or the feet's part 54 and 54. That was not what I expected (the feet's).
 
 `?turnHold=back` is that one change as a dev switch, off by default (`holdsBack` in `turnForce.ts`): 3.5 m in the turn back with the full stick, going back to 4.5 m at three quarters of it; the first turn, the half stick and `HOLD` as they are. It needs `turnForce=on` and `wallGlide=on`.
 
