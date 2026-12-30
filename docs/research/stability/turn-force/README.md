@@ -26,10 +26,11 @@
 - **Once the stick has gone over to the other side the lean asked is never less than today's** (section 8). How the turn at the top comes out with it is measured on `claude/top-turn`, not here.
 - **What the hard turn costs is speed**: 3 km/h more on Medium and 2 on Big after 2 s with the full stick, and what follows starts slower.
 - **Who loses**: standing tall on Medium with the full stick falls 23 times for 16.
-- **The turn at speed (second piece, sections 15 to 17)**, from 38 km/h over the ground with the full stick for 1.5 s: standing leans 34 degrees after 1 s for today's 26, pulls 1.30 g for 0.97 and comes 59 degrees round for 49; the three stances come about equally far round and standing pulls hardest. **Held longer than 1.5 s the full stick throws on a fast Big wave** (8 of 21 standing rides down after 2.4 s, today none); three quarters can be held.
+- **The turn at speed (second piece, sections 15 to 17)**, from 38 km/h over the ground with the full stick for 1.5 s: standing leans 34 degrees after 1 s for today's 26, pulls 1.26 g for 0.88 (the coordinator's count of the same rides 1.30 for 0.97) and comes 57 degrees round for 50; the three stances come about equally far round and standing pulls hardest. **Held longer than 1.5 s the full stick throws on a fast Big wave** (8 of 21 standing rides down after 2.4 s, today none); three quarters can be held.
 - **The turn back wants an earlier stick** (section 18). As a stance is let go the lean now comes back to 35 degrees while the legs go long, and the board has come round sooner than today's. Thrown over while the nose still points 30 degrees or more below the line of the wave the turn holds; thrown later it falls, as today's does.
 - **A trigger eased off is one smooth rise** at the player's pace, and falls less than today's (from 10 m/s on 6 of 63 rides down within 2 s, today 18; below it 2 of 42, today 10; section 16).
 - **The legs**: a stance let go quickly on a board under 9 m/s is a push of half a second with the weight on the back foot (43 % in front for 54), 5 to 8 degrees further round after half a second, no speed. Faster, or with a trigger eased off, the legs come up smoothly by their own law.
+- **All of the above was ridden on the hull as it ships. On the hull repaired with `?wallGlide=on` the rule turns less and stands longer** (section 19): standing from 38 km/h, full stick, 32 degrees after 1 s and 1.11 g (old hull 34 and 1.26, today 26 and 0.88), no fall within 2 s and 33 of 62 surfers up after 5 s (18, today 18). In Crouch and Compress it pulls no harder than today there.
 - **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9).
 
 ## 1. Today's turns, before anything was changed
@@ -730,3 +731,32 @@ So the player has to throw the stick over earlier, while the nose still points c
 - **What decides is the weight on the board as the stance is let go.** As built, 53 rides from 9 m/s through the water on: under 1.2 body weights 11 of 27 were down within 1 s, above it 2 of 26. Whether the load was falling or not says less (7 of 22, 6 of 31). A held stance with the full stick rocks in and out about twice a second at that speed, in today's game too. The cure is the rocking, and that is not built.
 - **Tried and left out: a gentle start of the legs** (no more than 0.8 m/s of pace gained a second from 10 m/s on). It cured one moment on Big 2 wave 6 and stood in one commit for an hour. Over the ten moments it saves 9 rides and loses 4 within 2.6 s, saves 6 and loses 5 within 1 s, and on Big 1 wave 5 it falls in 6 of 10 within 1 s where the own law falls in 2. Pressing after the load as well gave the same counts.
 - A first sweep of twelve moments was void: all branches of one trunk in `top-turn/tools/ride.ts` start at the first branch's step, so its moments were one. Every moment needs a trunk of its own.
+
+## 19. On the hull that carries at steep angles (`?wallGlide=on`, 30 December)
+
+The sections before this one ride the hull as it ships. `?wallGlide=on` (`claude/wall-glide`) gives the bottom at steep angles the lift that towed plates have. The balance keeps its picture of the old hull there: a picture fitted for the new one was tried and is not good enough (`claude/new-hull-picture`, `plate-picture/README.md`). So this is how the rule rides on it, with nothing fitted anew. The seas, waves, moments and hands are those of sections 6 and 15.
+
+**From 38 km/h, full stick, Big 1 to 3, 14 waves, 62 pairs** (`tools/fast.py "count1:today fnb:fin nhf:fin"`), today's game on the old hull / the rule on the old hull / the rule on the new hull:
+
+| stance | rides | lean after 1 s | pull, the best 0.3 s | round after 2 s | to 60 degrees, s | fell within 2 s | up after 5 s |
+|---|---|---|---|---|---|---|---|
+| standing | 21 | 26 / 34 / 32 | 0.88 / 1.26 / 1.11 g | 50 / 57 / 55 | 2.17 / 1.72 / 1.77 | 0 / 2 / 0 | 7 / 5 / 10 |
+| Crouch | 20 | 36 / 38 / 36 | 0.99 / 1.07 / 0.94 | 55 / 57 / 53 | 1.93 / 1.68 / 1.83 | 0 / 0 / 0 | 6 / 6 / 11 |
+| Compress | 21 | 44 / 42 / 40 | 1.01 / 1.01 / 0.88 | 68 / 72 / 62 | 1.81 / 1.68 / 1.85 | 8 / 0 / 0 | 5 / 7 / 12 |
+
+- Against today's game 33 of the 62 rides fall more than a quarter of a second later or not at all, 1 sooner; 15 that fell now last, none that lasted falls. The hardest 0.3 s is harder in 24 of 62.
+- All 126 rides on Big, the slower ones with them: later 68, sooner 11; down within 2.5 s of the stick 35 / 22 / 13.
+- **So standing keeps its harder turn at speed, and Crouch and Compress give theirs up for rides that last.** The coordinator's own count of 72 rides, from 0.5 to 1.5 s after the stick and not the hardest moment, has all three stances above today's (standing 0.61 / 0.82 / 0.76 g, Crouch 0.69 / 0.99 / 0.78, Compress 0.66 / 0.85 / 0.70).
+
+**Six seas, 12 waves, 72 rides**, the rule on the old hull / on the new one:
+
+| | the stick | pull | lean after 1 s | round after 2 s |
+|---|---|---|---|---|
+| Medium | full | 1.34 / 1.10 g | 44 / 42 | 80 / 80 |
+| | three quarters | 0.95 / 0.82 | | 70 / 64 |
+| Big | full | 1.08 / 0.91 | 42 / 41 | 74 / 70 |
+| | three quarters | 0.80 / 0.66 | | 58 / 52 |
+
+Up after 2 s 65 / 65 of 72, after 5 s 8 / 19.
+
+**The full stick held to the end** (section 17's weak spot), the coordinator's count, 54 hands on Big: down within 2.5 s 14 today, 20 with the rule on the old hull, 11 on the new one; the middle ride standing lasts 4.6 / 1.9 / 5.6 s after the stick.
