@@ -1,0 +1,2 @@
+ridden on the M1 at 210ec1d86
+Quick set, today's game: docs/research/stability/address-2026-12-30.txt as it stands. The program says exit 2 only for menuLook, which only the page reads.
