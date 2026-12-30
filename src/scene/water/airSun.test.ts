@@ -141,10 +141,11 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
     for (const mesh of [water, far, band]) mesh.dispose();
   });
 
-  it('keeps the horizon\'s colour a little way under it and changes nothing else of the photo', () => {
+  it('keeps the horizon\'s colour a little way under it, goes over into the haze\'s colours just above it, and changes nothing else of the photo', () => {
     expect(airFragment).not.toBe(hourFragment);
-    expect(airFragment.replace('dip, ', '').replace(' - dip )', ' )')).toBe(hourFragment);
-    expect(airFragment.split('dip')).toHaveLength(3);
+    const rim = airFragment.slice(airFragment.indexOf('  if ( rimHeight > 0.0 ) {'), airFragment.indexOf('  if ( elevation < 0.0 ) {'));
+    expect(rim).toContain('c = mix( low, c, smoothstep( 0.0, rimHeight, elevation ) );');
+    expect(airFragment.replace(rim, '').replace('uniform vec3 rim[ 32 ];\n', '').replace('dip, rimHeight, ', '').replace(' - dip )', ' )')).toBe(hourFragment);
   });
 
   it('goes over the sand, the spray and the thrown lip alike, and recompiles them as it comes and goes', () => {
