@@ -322,5 +322,6 @@ export class TurnForce {
     this.place += this.pace * h;
   }
 
-  clear(): void { Object.assign(this, new TurnForce(), { most: undefined }); }
+  /** A new ride: nothing of the last one, but the same board and the bench's settings. */
+  clear(): void { const { holds, soft, aimTop, legs, yields } = this; Object.assign(this, new TurnForce(), { most: undefined, holds, soft, aimTop, legs, yields }); }
 }

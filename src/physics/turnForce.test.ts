@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
+import { TurnForce, WET, comesUpFrom, holdable, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
 
@@ -75,6 +75,18 @@ describe('the turn follows the force', () => {
     go(1, 0.4, 0.5); expect(t.back).toBe(true); expect(t.lean(1, 5, 0.6, 0.4, 0.7)!).toBeCloseTo(0.7, 9);
     // Straight, and a new low turn is the rule's again.
     go(0, 0, 2); go(1, 0.4, 0.5); expect(t.back).toBe(false);
+  });
+
+  it('a new ride keeps what the board holds, and nothing of the last one', () => {
+    const turn = new TurnForce();
+    turn.holds = WET;
+    turn.feel(0, 0.3, 0.3, 9, 1 / 60);
+    expect(turn.lean(1, 9, 0.9)).toBeGreaterThan(0);
+    expect(turn.rides).toBe(true);
+    turn.clear();
+    expect(turn.holds).toBe(WET);
+    expect(turn.rides).toBe(false);
+    expect(turn.pull).toBe(0);
   });
 
   it('takes no tap to the wrong side for the low turn', () => {
