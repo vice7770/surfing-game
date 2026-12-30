@@ -155,6 +155,16 @@ describe('the steep face as a map', () => {
     }
   });
 
+  it('knows where the round shoulder ends: there the bend of the section changes at once', () => {
+    const curve = new SteepCurve(), bend = (at: number): number => { curve.at(at - 5e-4); const { qu, zu } = curve; curve.at(at + 5e-4); return (qu * curve.zu - zu * curve.qu) / 1e-3; };
+    for (const g of [0.3, 0.7, 1]) for (const H of [1.2, 1.7, 2.6]) {
+      const end = curve.set(face(g, { H })).shoulderEnd, beside = Math.abs(bend(end - 3e-3) - bend(end - 1e-3)) + Math.abs(bend(end + 3e-3) - bend(end + 1e-3));
+      expect(end).toBeGreaterThan(0.1);
+      expect(Math.abs(bend(end + 1e-3) - bend(end - 1e-3)), `share ${g}, ${H} m high: ${end}`).toBeGreaterThan(5 * beside);
+    }
+    expect(curve.set(face(0)).shoulderEnd).toBe(0);
+  });
+
   it('blends its lanes smoothly and holds what they all hold', () => {
     const data = new Float64Array(STEEP_FLOATS);
     const map = new SteepMap(data);

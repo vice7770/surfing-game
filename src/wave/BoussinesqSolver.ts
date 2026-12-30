@@ -1,6 +1,6 @@
 import { GRAVITY } from './dispersion';
 import { inheritedAge } from './breakingAge';
-import { OPEN, PERIODIC, ShallowWaterSolver, WALL, WATER_LIST, type DepthFunction, type RelaxationZone, type SolverGrid, type SolverOptions } from './ShallowWaterSolver';
+import { OPEN, PERIODIC, ShallowWaterSolver, WALL, WATER_LIST, cflSubsteps, type DepthFunction, type RelaxationZone, type SolverGrid, type SolverOptions } from './ShallowWaterSolver';
 
 /** Madsen & Sørensen (1992) dispersion coefficient: the [2,2] Padé fit to Airy. */
 export const MADSEN_SORENSEN_B = 1 / 15;
@@ -99,6 +99,8 @@ export interface BoussinesqOptions extends SolverOptions {
   dispersion?: boolean;
   /** Eddy-viscosity breaking; false (the default) leaves it out. */
   breaking?: KennedyOptions | false;
+  /** `SurfZoneConfig.waterSteps` 'one' (`BoussinesqSolver.stepParts`). */
+  frictionByCell?: boolean;
 }
 
 /** What a device port of the step reads from the solver (plan P6). */
@@ -147,6 +149,14 @@ export const HELD_ONSET = 20;
 export const HELD_JOIN = 100;
 /** The eddy viscosity never exceeds this share of H √(gH): a mixing length of the depth at the long-wave speed. */
 const MAX_EDDY = 0.3;
+/** The most the eddy viscosity may do in one explicit step, whatever the water: its friction number, viscosity × step / (finest cell)². */
+const FRICTION_LIMIT = 0.2;
+/**
+ * With `frictionByCell`, a cell's Courant number along x + that along z + 2 × its friction number may be this much, if that lets it do more than `FRICTION_LIMIT`. A step multiplies the shortest ripple by
+ * 1 − 2 (Courant x + Courant z) − 4 × friction, so it grows where the sum passes 1: 0.96 to 1.01 measured with this solver on small patches without the dispersive terms, and where they are on the
+ * friction may do some ten times as much (docs/research/m1-30fps-2026-12-25/ONE-WATER.md). In fast water `FRICTION_LIMIT` lets a sum of 0.85 through too.
+ */
+const RIPPLE_SUM = 0.85;
 
 /** Solve a tridiagonal system in place (Thomas): lower a, diagonal b, upper c, right side r → solution in r. */
 function thomas(a: Float64Array, b: Float64Array, c: Float64Array, r: Float64Array, scratch: Float64Array, n: number): void {
@@ -186,6 +196,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   readonly viscosity: Float64Array;
   /** Multiplies the breaking onset; the local wind shifts it (plan Q23). */
   onsetScale = 1;
+  /** A step's parts are counted by what each cell's friction and flow leave of the ripple's own limit, not by the largest friction alone (`stepParts`). */
+  readonly frictionByCell: boolean;
   private readonly kennedy?: Required<Omit<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>> & Pick<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>;
 
   /** Whether waves break inside the step (Kennedy eddy viscosity). */
@@ -273,6 +285,7 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   constructor(grid: SolverGrid, depthAt: DepthFunction, options: BoussinesqOptions = {}) {
     super(grid, depthAt, options);
     this.dispersive = options.dispersion ?? true;
+    this.frictionByCell = options.frictionByCell ?? false;
     if (options.breaking) this.kennedy = { end: KENNEDY_END, transition: 5, delta: 1.2, diagonalJoin: 0, ...options.breaking };
     const size = this.nx * this.nz;
     const make = () => new Float64Array(size);
@@ -577,8 +590,36 @@ export class BoussinesqSolver extends ShallowWaterSolver {
 
   /** The CFL step, and for breaking water the explicit eddy viscosity's limit. */
   override maxStableStep(): number {
-    const step = super.maxStableStep();
-    return this.viscosityPeak > 0 ? Math.min(step, (0.2 * this.finest * this.finest) / this.viscosityPeak) : step;
+    return this.withFriction(super.maxStableStep(), this.viscosityPeak);
+  }
+
+  /** The CFL step `step`, or the explicit step's limit (`FRICTION_LIMIT`) for an eddy viscosity of `viscosity`, m²/s, where that is shorter. */
+  private withFriction(step: number, viscosity: number): number {
+    return viscosity > 0 ? Math.min(step, (FRICTION_LIMIT * this.finest * this.finest) / viscosity) : step;
+  }
+
+  /**
+   * With `frictionByCell` (`?waterSteps=one`, 2026-12-27) each white cell's own water says how much friction it bears (`RIPPLE_SUM`), so a step in two parts today may stay in one; none gets more parts
+   * than today, and one that needs none keeps its digits. In Big waves white water over 5.5 m deep passes the old limit, and so does the row beside the tank's seaward wall while a trough's water
+   * streams away from it: either had the whole sea worked out twice, though the water there is slow against the step.
+   */
+  override stepParts(dt: number): number {
+    const flow = super.maxStableStep(), parts = cflSubsteps(dt, this.withFriction(flow, this.viscosityPeak));
+    return parts > 1 && this.frictionByCell ? cflSubsteps(dt, Math.min(flow, this.frictionStep(dt))) : parts;
+  }
+
+  /** The longest step up to `dt` that every cell's friction bears with the cell's own flow, s: never shorter than the old limit's. */
+  private frictionStep(dt: number): number {
+    const { viscosity, h, qx, qz, nx, dx, dz, dryDepth, gravity } = this, cells = viscosity.length, borne = FRICTION_LIMIT * this.finest * this.finest;
+    let step = dt, most = borne / step;
+    for (let i = 0; i < cells; i += 1) {
+      if (!(viscosity[i] > most)) continue;
+      const depth = Math.max(h[i], dryDepth), c = Math.sqrt(gravity * depth), acrossRow = dz[(i - (i % nx)) / nx];
+      const rate = (Math.abs(qx[i]) / depth + c) / dx + (Math.abs(qz[i]) / depth + c) / acrossRow + (2 * viscosity[i]) / (this.finest * this.finest);
+      step = Math.min(step, Math.max(borne / viscosity[i], RIPPLE_SUM / rate));
+      most = borne / step;
+    }
+    return step;
   }
 
   /**

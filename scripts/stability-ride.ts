@@ -25,6 +25,8 @@
  *
  * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
+ * `SEA_TOUCH=single|two`, on the Canyon: a harmless change of the sea, as a measure of how many verdicts turn by chance. `single` rounds its water to single precision after each step, as the card holds
+ * it; `two` takes every step of it in at least two parts.
  *
  * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
  *
@@ -46,6 +48,7 @@ import { RideSession, type RiderPlacement } from '../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../src/physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../src/physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
+import { cflSubsteps } from '../src/wave/ShallowWaterSolver';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
@@ -203,6 +206,37 @@ function printedSwitches(search: string, config: Record<string, unknown>): Recor
   return out;
 }
 
+/**
+ * A `parts` row at the ride's end: `old`, the seconds (as `standSea` counts them) with steps for which the rule without `?waterSteps=one` takes more than one part (how many of each second's), and `more`, the steps taken so.
+ * A ride that ends before the first of them rides the same sea, to the digit, with that switch and without.
+ */
+function watchParts(sim: SurfZoneSimulation): () => void {
+  const { solver } = sim, own = solver.stepParts, old: Record<string, number> = {};
+  let more = 0;
+  solver.stepParts = (dt: number): number => {
+    const parts = own.call(solver, dt), second = Math.floor(solver.time);
+    if (cflSubsteps(dt, solver.maxStableStep()) > 1) old[second] = (old[second] ?? 0) + 1;
+    if (parts > 1) more += 1;
+    return parts;
+  };
+  return () => emit({ kind: 'parts', more, old });
+}
+
+/** `SEA_TOUCH`: the sea's step, with a change that means nothing. */
+function touched(sim: SurfZoneSimulation): (dt: number) => void {
+  const touch = process.env.SEA_TOUCH ?? '', { solver } = sim, own = solver.stepParts;
+  if (touch === '') return (dt) => sim.step(dt);
+  if (touch === 'two') {
+    solver.stepParts = (dt: number): number => Math.max(2, own.call(solver, dt));
+    return (dt) => sim.step(dt);
+  }
+  if (touch !== 'single') throw new Error(`SEA_TOUCH=single|two, not ${touch}`);
+  return (dt) => {
+    sim.step(dt);
+    for (const field of [solver.h, solver.qx, solver.qz]) for (let i = 0; i < field.length; i += 1) field[i] = Math.fround(field[i]);
+  };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // MODE=tw: the test wave, one ride per process (3.5z's catch mode).
 // ---------------------------------------------------------------------------------------------------------------
@@ -218,6 +252,7 @@ function testWaveMode(): void {
   const runner = new SurfZoneRunner(config, { rider: true });
   const { simulation } = runner;
   const start = simulation.exportState();
+  const parts = watchParts(simulation);
   const session = runner.session!;
   emit({ kind: 'control', mode: 'tw', tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
   emit({ kind: 'built', switches: printedSwitches(search, config) });
@@ -279,6 +314,7 @@ function testWaveMode(): void {
     kind: 'summary', mode: 'tw', tw: TW, script: script.name, cue: r(cueAt), stand: r(standAt), standSea: Number.isNaN(standAt) ? null : r(seaAt0 + standAt), fell: r(fellAt),
     fellAfterStand: !Number.isNaN(fellAt) && !Number.isNaN(standAt) ? r(fellAt - standAt) : null, cause: runner.status().ride?.separation ?? null,
   });
+  parts();
   emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
 }
 
@@ -335,6 +371,7 @@ function organicMode(): void {
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
+  const parts = watchParts(sim), stepSea = touched(sim);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
@@ -423,7 +460,7 @@ function organicMode(): void {
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
   while (sim.solver.time < end || active.length > 0) {
-    sim.step(STEP);
+    stepSea(STEP);
     const t = sim.solver.time;
     if (t < end) {
       history.push(water.surfaceAt(startX, probeZ));
@@ -455,6 +492,7 @@ function organicMode(): void {
       fellAfterStand: rider.fellAt !== undefined && rider.standAt !== undefined ? r(rider.fellAt - rider.standAt) : null, cause: rider.cause ?? null,
     });
   }
+  parts();
   emit({ kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
   // Beside the rows, not among them: which of the sea's loops ran on the kernels (`SeaFields`), and how often.
   if (OUT) console.log(`the sea's loops: ${sim.solver.fields ? `on the kernels, ${JSON.stringify(sim.solver.fields.ran)}` : 'in JavaScript'}`);

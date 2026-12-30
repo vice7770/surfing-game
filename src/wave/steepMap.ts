@@ -164,7 +164,7 @@ export function steepPlace(lane: SteepLane, u: number, out: SteepPoint): SteepPo
 /** How a mapped point changes with its own place, per metre of the sea's own water across shore: its place, its share of the height, and how far its height is the lane's. */
 export interface SteepSlope { z: number; q: number; w: number }
 
-const smoothSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
+export const smoothSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
 
 /** `steepPlace`'s slope at `u`, worked out and not differenced. */
 export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSlope {
@@ -195,6 +195,9 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
   return out;
 }
 
+/** How far down the way to the foot that is (`smooth` gives it `SHOULDER`). */
+const SHOULDER_END = (() => { let a = 0, b = 1; for (let n = 0; n < 60; n += 1) { const t = 0.5 * (a + b); if (smooth(t) < SHOULDER) a = t; else b = t; } return b; })();
+
 /**
  * One lane's face with its constants worked out once: `steepPlace` and `steepSlope` in one, and how a place changes with the lane's own numbers.
  * The same formula within a hundredth of a millimetre, for a body that asks many places of one lane. `z` is measured from the own crest.
@@ -222,7 +225,8 @@ export class SteepCurve {
   /** What puts half the height at `m` (`along`). */
   private b = 1;
   private readonly shape: TargetShape = { hollow: 0, shoulder: 0, length: 0 };
-  private turning = 0;
+  /** How the steepest angle grows with the height, rad a metre; from one height to another only, so where a wave comes to one of them its wall has a crease. */
+  turning = 0;
   private rise = 1;
   private full = 0;
   private fullSlope = 0;
@@ -317,6 +321,18 @@ export class SteepCurve {
     this.qu = -run;
     this.w = this.full;
     this.wu = 0;
+  }
+
+  /** Where the round shoulder ends down the face and the wall begins, `u` in m: there, as at the crest, the wall's bend changes at once. */
+  get shoulderEnd(): number {
+    const t = SHOULDER_END;
+    return this.still ? 0 : (t * this.b * this.L) / (1 - t + t * this.b);
+  }
+
+  /** Where the water `u` m ahead of the own crest stands, behind the crest or ahead of the foot: `at`'s own `z`, and what `at` found last is left as it is. */
+  off(u: number): number {
+    if (this.still) return u;
+    return u <= 0 ? u + this.d * smooth(1 + u / STEEP_BACK) : u + (this.d + this.foot - this.L) * (1 - smooth((u - this.L) / STEEP_AHEAD));
   }
 
   /**

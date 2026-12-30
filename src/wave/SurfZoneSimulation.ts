@@ -175,6 +175,12 @@ export interface SurfZoneConfig {
    */
   devicePlunge?: 'old';
   /**
+   * 'one': the breaking's friction counts by what each cell bears, not by the largest alone, when a step's parts are chosen (`BoussinesqSolver.stepParts`, 2026-12-27;
+   * docs/research/m1-30fps-2026-12-25/ONE-WATER.md): in Big waves a sixtieth of a second stays in one part where it took two. Absent: as before. A sea that never took two parts is the same sea to
+   * the digit. The `?waterSteps=one` dev switch, on the processor and on the card; online rooms run without it.
+   */
+  waterSteps?: 'one';
+  /**
    * 'off': a sea periodic along shore (the Wave Pool's straight Barrel) steps on the CPU, as before barrel-gpu (2026-11-06),
    * where by default the GPU steps it as every other spot (its rows' cyclic solves on the device). The `?barrelGpu=off` dev
    * switch, for A/Bs; online rooms run the default.
@@ -2287,7 +2293,7 @@ export class SurfZoneSimulation {
     };
     const fields = config.seaKernels === 'off' ? undefined : SeaFields.for(grid.nx * (grid.zEdges.length - 1));
     this.solver = solverStage(config.spot, config.stage) === 2
-      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(fields ? { fields } : {}) })
+      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(config.waterSteps === 'one' ? { frictionByCell: true } : {}), ...(fields ? { fields } : {}) })
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide, ...(fields ? { fields } : {}) });
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) {

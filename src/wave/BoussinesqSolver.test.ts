@@ -947,3 +947,85 @@ describe('the list of the cells above 0 (listPositive)', () => {
     for (const field of ['h', 'qx', 'qz', 'viscosity', 'plungeHold'] as const) expect([...fast.solver[field]]).toEqual([...plain.solver[field]]);
   });
 });
+
+// One water a step (2026-12-27, docs/research/m1-30fps-2026-12-25/ONE-WATER.md): in Big waves the friction of the deep white water, and of the row beside the tank's seaward wall, had the whole sea
+// stepped in two parts, though the slow water there leaves the shortest ripple room for far more.
+describe('the parts of a step (frictionByCell)', () => {
+  const STEP = 1 / 60;
+  /** The eddy viscosity of which one step of 1/60 s over 1 m bears `share` times the old limit. */
+  const eddy = (share: number) => (share * 0.2) / STEP;
+  /** Rows 3.9 m deep and columns 1 m wide, as at the Canyon tank's seaward end, 7.9 m deep; the zone over the first 60 m writes `target` over the water. */
+  const tank = (frictionByCell: boolean, target: (x: number, z: number, t: number, out: WaterTarget) => void = calmTarget) => {
+    const solver = new BoussinesqSolver({ nx: 24, xMin: 0, dx: 1, zEdges: uniformEdges(0, 195, 50), xBoundary: 'periodic' }, () => 7.9, { breaking: { onset: 0.35 }, frictionByCell });
+    solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(60, 0), target });
+    return solver;
+  };
+  const both = () => [tank(false), tank(true)];
+  /** The parts each takes with `share` of the old limit in cell (`row`, 12) alone. */
+  const parts = (solvers: BoussinesqSolver[], share: number, row = 25) => solvers.map((solver) => {
+    solver.viscosity.fill(0);
+    solver.viscosity[row * solver.nx + 12] = eddy(share);
+    solver.adoptDeviceStep(0);
+    return solver.stepParts(STEP);
+  });
+
+  it('lets a cell do the friction that its own water leaves of 0.85, in the open and beside the wall, and at least the old limit', () => {
+    const solvers = both(), c = Math.sqrt(GRAVITY * 7.9);
+    /** The share of the old limit at which Courant x + Courant z + 2 x the friction number is 0.85, with a current of `speed` along shore. */
+    const share = (speed: number) => (0.85 - ((speed + c) / 1 + c / 3.9) * STEP) / 2 / 0.2;
+    expect(share(0)).toBeGreaterThan(1.6);
+    expect(share(5)).toBeGreaterThan(1.4);
+    for (const row of [25, 0]) for (const speed of [0, 5]) {
+      for (const solver of solvers) solver.qx[row * solver.nx + 12] = speed * 7.9;
+      expect(parts(solvers, 0.99, row)).toEqual([1, 1]);
+      expect(parts(solvers, 0.99 * share(speed), row)).toEqual([2, 1]);
+      expect(parts(solvers, 1.01 * share(speed), row)).toEqual([2, 2]);
+      // As many as the sum asks for, never more than the old rule.
+      expect(parts(solvers, 4.5, row)).toEqual([5, 3]);
+    }
+    // Water so fast that it leaves less than the old limit: the old limit.
+    for (const solver of solvers) solver.qx[25 * solver.nx + 12] = 18 * 7.9;
+    expect(share(18)).toBeLessThan(1);
+    expect(parts(solvers, 0.99)).toEqual([1, 1]);
+    expect(parts(solvers, 1.01)).toEqual([2, 2]);
+  });
+
+  it('keeps its parts where the water\'s own speed asks for them, and never takes more than before', () => {
+    const solvers = both();
+    // 40 m/s over 1 m: a Courant number of 0.81 where 0.45 is allowed.
+    for (const solver of solvers) solver.qx[25 * solver.nx + 12] = 40 * 7.9;
+    expect(parts(solvers, 2, 40)).toEqual([2, 2]);
+    expect(parts(solvers, 0, 40)).toEqual([2, 2]);
+  });
+
+  it('steps a Big swell past the seaward wall in one part, where its troughs asked for two, and no ripple grows there', () => {
+    const swell = longWaveTarget(2, 14, 7.9);
+    const run = (frictionByCell: boolean) => {
+      const solver = tank(frictionByCell, swell);
+      solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(120, 195), target: calmTarget });
+      // A ripple of up to 1 mm in every cell, from chance.
+      let chance = 7;
+      for (let i = 0; i < solver.h.length; i += 1) solver.h[i] += 1e-3 * ((chance = (Math.imul(chance, 1664525) + 1013904223) >>> 0) / 2 ** 31 - 1);
+      let twice = 0, hardest = 0;
+      while (solver.time < 70 - 1e-9) {
+        if (solver.stepParts(STEP) > 1) twice += 1;
+        solver.step(STEP);
+        for (let ix = 0; ix < solver.nx; ix += 1) hardest = Math.max(hardest, solver.viscosity[ix] * STEP);
+      }
+      let ripple = 0;
+      for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) ripple = Math.max(ripple, Math.abs(solver.h[iz * solver.nx + ix] - solver.h[iz * solver.nx]));
+      return { solver, twice, hardest, ripple };
+    };
+    const old = run(false);
+    const one = run(true);
+    // The first row's friction really is over the old limit, trough after trough.
+    expect(old.hardest).toBeGreaterThan(0.22);
+    expect(one.hardest).toBeGreaterThan(0.22);
+    expect(old.twice).toBeGreaterThan(100);
+    expect(one.twice).toBe(0);
+    expect(one.ripple).toBeLessThan(1e-4);
+    let apart = 0;
+    for (let i = 0; i < one.solver.h.length; i += 1) apart = Math.max(apart, Math.abs(one.solver.h[i] - old.solver.h[i]));
+    expect(apart).toBeLessThan(0.1);
+  }, 120_000);
+});

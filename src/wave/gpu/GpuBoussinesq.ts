@@ -2,7 +2,7 @@ import { BoussinesqSolver, type BoussinesqDeviceLayout } from '../BoussinesqSolv
 import type { DeviceTransfer, PreparedWaterStep, SolverDeviceTraffic } from '../SurfZoneSimulation';
 import { SeaStateBoundary } from '../SeaStateBoundary';
 import { SideFeed } from '../SideFeed';
-import { PERIODIC, WALL, cflSubsteps } from '../ShallowWaterSolver';
+import { PERIODIC, WALL } from '../ShallowWaterSolver';
 import { COMPONENT_STRIDE, FIELD, FIELD_COUNT, PARAM_WORDS, ROW_STRIDE, STEP_KERNELS, boussinesqWgsl } from './boussinesqWgsl';
 
 const WORKGROUP = 64;
@@ -498,7 +498,7 @@ export class GpuBoussinesq {
       }
       let phase = performance.now();
       diagnostics.pack = phase - started;
-      const substeps = cflSubsteps(dt, solver.maxStableStep());
+      const substeps = solver.stepParts(dt);
       let end = performance.now();
       diagnostics.cfl = end - phase;
       phase = end;

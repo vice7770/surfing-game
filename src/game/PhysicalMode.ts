@@ -460,6 +460,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
     // (one span of water, all of it at a launch, the plunge zone whole); the same water on the device.
     ...deviceTrafficSwitches(),
+    // `?waterSteps=one`: the sea worked out once a step also while its deep white water asks for two.
+    ...waterStepsSwitch(),
     // `?barrelGpu=off`: the straight Barrel's periodic sea steps on the CPU, as before barrel-gpu.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? barrelGpuSwitch() : {}),
     // `?swim=old`: back on the board after a wipeout as before swim-back (the reel to the ankle, the springs' pull), for A/Bs.
@@ -1055,6 +1057,14 @@ export function deviceTrafficSwitches(search?: string): { deviceWater?: 'old'; l
     ...(old('launchWater') ? { launchWater: 'old' as const } : {}),
     ...(old('devicePlunge') ? { devicePlunge: 'old' as const } : {}),
   };
+}
+
+/**
+ * The `?waterSteps=one` dev switch (`SurfZoneConfig.waterSteps`, 2026-12-27), every spot: the sea's water is worked out once in a sixtieth of a second also where the white water of Big waves asks
+ * for two parts though it bears one. 'one', else nothing.
+ */
+export function waterStepsSwitch(search?: string): { waterSteps?: 'one' } {
+  return devParam('waterSteps', search)?.trim().toLowerCase() === 'one' ? { waterSteps: 'one' } : {};
 }
 
 /**
