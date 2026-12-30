@@ -1,5 +1,7 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
+**In the owner’s game and in `main` since 30 December 2026: `snapMove=light`, the Snap button. Not in it: `comeUp=across` and `snapMove=wall`.**
+
 **State of 30 December, 08:20 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
 
 1. **Does our surfer turn at the top as they do? No. It comes round now, sometimes at their pace, but much flatter, and it falls.** On four waves 40 of 168 hands bring the nose from up the wave to 45 below; with today's button in today's game 5 of 168.

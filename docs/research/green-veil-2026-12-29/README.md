@@ -1,6 +1,6 @@
 # Green light under the foam: the marks behind the board (`?grooveAir=top`, `?grooveRim=torn`, `?grooveDark=once`) and the veil of one picture (`?foamGlow=own`)
 
-Four switches, all off by default. The first part is about the marks behind the board; the veil is at the end.
+Four switches, all off by default in the code. In the owner’s game and in `main` since 30 December 2026: all four. The first part is about the marks behind the board; the veil is at the end.
 
 *The builder "foam lies" (Claude Opus 5.6), 29 December 2026, on `claude/green-veil`, from 16c225f88. Off by default.*
 

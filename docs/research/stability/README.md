@@ -46,6 +46,8 @@ ride script and `--extra` held the ride build's switches; that address is kept i
 - **On the straight map** (`canyonLine=reef`) the game takes five switches of the old map's sandbars out of the config itself:
   `canyonMiddle`, `barBreak`, `canyonHold`, `canyonHoldLimit` and `canyonPocket` (`canyonReefConfig`). There, and only there, the
   report expects them to be built as nothing (`OFF_ON_REEF`). `scripts/stability-address.test.ts` holds the list against the game.
+- **The game's own address since 30 December 2026** (97 switches, with the new turns): [`address-2026-12-30-evening.txt`](address-2026-12-30-evening.txt); the one
+  before it: [`address-2026-12-30.txt`](address-2026-12-30.txt). `address.txt` stays the one the baseline of 15 December rode.
 - **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
   run's address differs from it, switch by switch.
 

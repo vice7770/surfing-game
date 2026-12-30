@@ -2,6 +2,8 @@
 
 29 December 2026, branch `claude/turn-force`, from `ab6036df0` (= `main` = the owner's game that day). Off by default. What is open and not checked stands in section 11.
 
+**In the owner’s game and in `main` since 30 December 2026 (`turnForce=on turnHold=free` in the page’s list; the code’s own default stays off). "Today" below is the game before that day.**
+
 **The owner's rule.** The stick sets how tight the turn is. The surfer's lean follows the force of that turn, in every stance. Straightening the legs in the turn makes it sharper. The balance only judges whether the surfer stays up.
 
 ## Answers

@@ -1,6 +1,6 @@
 # The foam lit as snow is lit (`?foamLight=snow`)
 
-*The builder "foam snow" (Claude Opus 5.6), night of 29 to 30 December 2026, on `claude/foam-snow`, from 00d984549. Off by default. It acts on the Canyon in the big-wave light only.*
+*The builder "foam snow" (Claude Opus 5.6), night of 29 to 30 December 2026, on `claude/foam-snow`, from 00d984549. Off by default in the code. In the owner’s game and in `main` since 30 December 2026: `foamLight=snow`. It acts on the Canyon in the big-wave light only.*
 
 ## Answers
 

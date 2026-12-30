@@ -2,6 +2,8 @@
 
 *Surfer track, Claude Opus 5.6 at xhigh, 2026-12-30. Branch `claude/wall-glide`, from `claude/top-turn` 3eca570e2. A switch, off by default: without it every ride is today's, to the last digit.*
 
+**In the owner’s game and in `main` since 30 December 2026 (`wallGlide=on` in the page’s list; the code’s own default stays off). "Today’s game" below is the game before that day.**
+
 **The question.** As the board meets the rising wall its nose turns up at about 100 degrees a second, the flow meets the bottom at 20 to 50 degrees, the tail sinks 60 to 80 cm and the board stands still. The owner: "Shouldn't the
 surfer with enough speed glide more through the wave and not get the board sucked in?"
 

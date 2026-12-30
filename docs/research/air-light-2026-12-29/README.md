@@ -1,6 +1,6 @@
 # Air with the sun in it, at dawn and at sunset
 
-*Claude builder (Opus 5.6), 30 December 2026. Base: 8962ff5d4. Branch: `claude/air-light`. Nothing here is in the owner's game.*
+*Claude builder (Opus 5.6), 30 December 2026. Base: 8962ff5d4. Branch: `claude/air-light`. Not in the owner's game then. In the owner’s game and in `main` since 30 December 2026: `air=sun`.*
 
 The question: at dawn and at sunset a warm sky stood straight on a cold blue sea, with a hard line between them. Can the far sea sink into warm air, at almost no price, without the wave near us losing contrast?
 

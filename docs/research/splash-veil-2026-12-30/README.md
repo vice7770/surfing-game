@@ -1,6 +1,6 @@
 # The soft, torn veil after a sharp turn (`?splashVeil=torn`), 30 December 2026
 
-Off by default. It needs `boardSplash=engine` and `snapSplash=foam`, the "Splash" the owner has today. Drawing only: no ride changes.
+Off by default in the code. In the owner’s game and in `main` since 30 December 2026: `splashVeil=torn`. It needs `boardSplash=engine` and `snapSplash=foam`, the "Splash" the owner has today. Drawing only: no ride changes.
 
 ## Answers
 
