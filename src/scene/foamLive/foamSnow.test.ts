@@ -73,7 +73,7 @@ describe('?foamLight=snow: the flat foam\'s lumps are lit, not painted', () => {
       expect(foamSnowOn()).toBe(true);
       expect(lit.key).toBe(plain.key.replace('-lace', '-lace-snow'));
       expect(lit.vertex).toBe(plain.vertex);
-      expect(lit.fragment.match(/snowTall\(/g)).toHaveLength(3);
+      expect(lit.fragment.match(/snowLump\(/g)).toHaveLength(2);
       expect(lit.fragment).toContain('vec3( snowSun ), clamp(');
       expect(samplers(lit.fragment)).toEqual(samplers(plain.fragment));
       sea({ waterMood: 'bold', moodHours: 'on' });
