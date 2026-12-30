@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T03:04:51+00:00',
+  updated: '2026-12-30T03:05:09+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -54,8 +54,8 @@ window.LINEUP = {
       ] },
     { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
-      now: 'On Big waves your surfer runs about 13 metres out in front of the wave, turns, and then drives back out to sea into it: they meet at 8 to 10 metres a second. In your videos it is hardly more than 2 to 4. So the hit is hard, whatever the board does. Tried and closed: weight further forward, feet nearer the rail, an earlier turn, letting go sooner, coming up at once when the stick is let go.',
-      next: 'The repaired board was measured in steady turns at 32 to 43 km/h: it holds no more than the old one, because the feet come to the end of their reach. What is left is for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn. The agent writes its closing report.',
+      now: 'On Big waves your surfer runs about 13 metres out in front of the wave, turns, and then drives back out to sea into it: they meet at 8 to 10 metres a second. In your videos it is hardly more than 2 to 4. So the hit is hard, whatever the board does. Tried and closed: weight further forward, pressing 2 centimetres nearer the rail, an earlier turn, letting go sooner, coming up at once when the stick is let go.',
+      next: 'The repaired board was measured in steady turns at 32 to 43 km/h: it holds no more than the old one, because the feet come to the end of their reach. Two things would change it, and both are for you to decide after the test, with pictures: feet that move on the board, or a wave that stands steeper where you turn. The agent writes its closing report.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
