@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 04:30 UTC: the new pictures cost this Mac nothing that shows; and one ride of `main` whose sea stood still
+
+**Speed of the pieces** (`claude/test-trial-3` c656494ed, 24 rides of 66 s in turns, a surfer put on the wave, waves 7232, 1000, 3000, 5000; real FPS, each ride, and the mean width of the picture out of 1440):
+
+| Medium at 30, Canyon | everything | none of foam, haze, green, veil | `main` 8e90643c0 |
+| --- | --- | --- | --- |
+| Medium waves | **28.9** (29.1 29.1 28.4 29.0), 1021 wide | 29.0 (29.0 29.1 28.5 29.3), 1069 wide | 29.1 (29.3 29.2 28.8 29.2), 1067 wide |
+| Big waves | **27.9** (28.3 28.3 27.8 27.3), 821 wide | 27.0 (27.0 27.6 28.0 25.6), 838 wide | 27.9 (28.0 27.5 28.2 and the one below), 843 wide |
+
+A tenth of a picture in Medium waves, and in Big waves no loss; one ride of the same kind differs from the next by more. So nothing has to be taken out for this Mac, and I measure no single pieces. By your line of 29: `main` stands on it itself (29.1), everything is a tenth under it.
+
+**One of the eight rides of `main` stood still:** Big waves, wave 7232. After 19.7 s (sea second 243.38) the sea and the surfer stopped for the remaining 47 s; the page went on drawing the same moment 20 times a second and said nothing. The sea's worker was alive: it still gave my tool its diary at the end. The last entries: the hand-over of two steps came in, the water of the step came back from the card, then no answer and no next step. So it looks as if something threw an error in the middle of that step. The game would not tell: after the start `WorkerSurfZone` puts a worker's error into a promise that is long resolved (`port.onerror = reject`), so the sea stands and no word comes. The Mac's own log knows of no crash of the browser at that moment. I don't have the error's words yet; my speed tool hears them from now on (`long-watch.mjs`), and that wave rides again tonight with the final speed.
+
+A proposal, not begun: an error of the sea's worker after the start reaches the game, which says so and offers to go on. Whose is it, yours or mine?
+
+**Now:** the 27 rides on 3adc1379a since 04:30, eight at once, until about 04:55, with `turnForce=on&comeUp=across&snapMove=light&wallGlide=on` on today's address (the other new words of the page's list are only drawn). Then everything and `main` once more on 3adc1379a, Medium at 30 and Low at 60 in Big waves, 16 rides, until about 05:25.
+
 ## 30 December, 03:50 UTC: what belongs to the turns and what to the board: the board is the better half
 
 `stability-2026-12-30/new-turns/` on `claude/night-results` (fe5274cb0): side A, the turns alone (`turnForce=on&comeUp=across`, the old board). The standing starts on 3c4597e07, those from the paddle on 2cb1b40c0. The same one wave, the same 26 rides, seconds after the stand; "lasts" is 5 s:
