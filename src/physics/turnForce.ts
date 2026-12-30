@@ -4,6 +4,7 @@
  * held; the balance rides it (`PlannedWaterBalance`).
  */
 import { StanceHand } from './stanceHand';
+import { WallAhead } from './wallAhead';
 
 const DEG = 180 / Math.PI;
 const G = 9.81;
@@ -145,6 +146,8 @@ export class TurnForce {
   free = false;
   /** How much of that slowing is left out now, 0 to 1: all of it with the full stick, none at three quarters of it and below, and none in a Snap. */
   loose = 0;
+  /** `turnWall=ahead`: the steep wall the turn is about to meet; undefined without it. */
+  wall?: WallAhead;
   /** The Snap's button is held on this step; the rider says so before it asks for the lean. */
   snaps = false;
   /** This turn is a Snap: the button has been held in it, and it stays one to its end, with the stick back in the middle or over to the other side without the button. */
@@ -218,8 +221,15 @@ export class TurnForce {
     this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
     let lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
-    return this.back ? side * Math.max(lean, side * today) : side * lean;
+    if (this.back) lean = Math.max(lean, side * today);
+    // `turnWall`: with a wall coming up on the inside of the turn, the turn's own lean as on level water, less the tilt of the water to come: the body comes up with the wall, over it if the wall is steeper, and the rail stays in it.
+    const { wall } = this, rises = wall ? -side * wall.soon : 0;
+    if (wall && !Number.isNaN(wall.its.out)) { if (-side * wall.steepest > 0) lean += wall.share * wall.near * (wall.its.out - lean); } else if (wall && rises > 0) lean += wall.share * (Math.min(this.most, leanFor(this.asks * holdable(v), v, length), RAIL_HOLDS) - wall.its.gain * rises - lean);
+    return side * lean;
   }
+
+  /** How fast the turn the stick at `stick` asks for goes round on level water, rad/s, + to the side a + stick leans to: at least what can be held. */
+  round(stick: number): number { return Math.abs(stick) > STICK_OUT ? (Math.sign(stick) * G * Math.min(1, ASK_MOST * Math.abs(stick) ** ASK_POWER) * holdable(this.fast)) / Math.max(4, this.fast) : 0; }
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
@@ -341,5 +351,5 @@ export class TurnForce {
     this.place += this.pace * h;
   }
 
-  clear(): void { Object.assign(this, new TurnForce(), { most: undefined, free: this.free }); }
+  clear(): void { this.wall?.clear(); Object.assign(this, new TurnForce(), { most: undefined, free: this.free, wall: this.wall }); }
 }

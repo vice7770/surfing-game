@@ -314,6 +314,8 @@ const RIDER_KEYS = [
   'turnForce',
   // And the turn back at the plan's own pace (`?turnHold=free`).
   'turnHold',
+  // And the low turn that sees a steep wall coming (`?turnWall=ahead`).
+  'turnWall',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
   // The surfer's own body while lying and getting up (`?lying=body`).

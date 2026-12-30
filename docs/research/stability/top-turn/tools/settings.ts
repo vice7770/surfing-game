@@ -5,6 +5,8 @@ export const bodies: Record<string, Any> = {};
 export const world: { look?: (x: number, z: number, s: number) => { x: number; y: number; z: number } } = {};
 /**
  * What a plan changes on one surfer alone, to see which limit is reached first (never in the game's code).
+ * `script`: with `sees`, the lean asked from a list of [s after the full stick, deg into the turn], straight lines between them, in place of the look: what the body does when it is told in time.
+ * `sees`: `WALL_AHEAD` of `?turnWall=ahead`, one by one, its angles in deg.
  * `today`: the turning rule off; `quick`: quick hands; `noFall`: the capture point's fall test never ends the ride (the body still falls over, the posture's test still counts);
  * `pace`: the asked lean goes over so many times as fast; `reads`: the bench's readings of a body on a steep board (`AttachedRiderOptions`): any of 'swing', 'body', 'roll', 'ankle'.
  * `snapDepth`: how deep Snap folds the legs, of 0.3 m (1 as it ships, 0 leaves them to the player); `press`: the weight Snap puts on the tail, of half the stance (0.7 as it ships); `roll`: the quick way over
@@ -51,6 +53,20 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   const { rider } = session, spans: [number, number, number][] = [...(set.twist ?? [])], pace = rider.leanPace * (set.pace ?? 1);
   if (set.today) rider.turnForce = undefined;
   if (set.quick) rider.setQuickHands(set.quick);
+  if (set.sees && rider.turnForce?.wall) rider.turnForce.wall.its = { ...rider.turnForce.wall.its, ...Object.fromEntries(Object.entries(set.sees).map(([k, v]) => [k, ['from', 'full', 'pace', 'bite', 'out', 'foot'].includes(k) ? (v as number) / 57.29578 : v])) };
+  let clock = -1, full = -1;
+  if (set.script && rider.turnForce?.wall) {
+    const force = rider.turnForce, { wall } = force, own = force.lean.bind(force), points: [number, number][] = set.script; let side = 0;
+    const s = (): number => (full < 0 ? -1 : clock - full), told = (): boolean => s() >= points[0][0];
+    wall.step = () => { wall.share = told() ? 1 : 0; wall.soon = told() ? -side : 0; };
+    force.lean = (...a: Any[]) => {
+      const lean = own(...a); side = Math.sign(a[0]);
+      if (!told() || lean === undefined || Math.abs(a[0]) < 0.3) return lean;
+      const at = s(); let i = 0; while (i < points.length - 1 && points[i + 1][0] <= at) i += 1;
+      const [t0, l0] = points[i], [t1, l1] = points[Math.min(i + 1, points.length - 1)];
+      return (side * (t1 > t0 ? l0 + ((l1 - l0) * (at - t0)) / (t1 - t0) : l0)) / 57.29578;
+    };
+  }
   if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
   if (set.press !== undefined) rider.snapPress = set.press;
   if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['climb', 'lean'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
@@ -301,7 +317,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     };
   }
   return (_, since, held) => {
-    now = since; pressed = held.snap > 0.05;
+    now = since; pressed = held.snap > 0.05; clock = since; if (held.stick > 0.9) { if (full < 0) full = since; } else full = -1;
     bodyHand?.(since, held); flipHand?.(since, held); pushHand?.();
     if (held.stick > 0.3) wave = since;
     if (over === undefined && held.stick < -0.3 && wave >= 0 && since - wave <= 0.3) over = since;

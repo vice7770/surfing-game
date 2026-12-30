@@ -716,6 +716,8 @@ export interface SurfZoneConfig {
   turnForce?: 'on';
   /** `RideSessionOptions.turnHold` (`docs/research/stability/turn-force/README.md`, section 20): 'free', the plan of the balance isn't slowed in the turn back. The `?turnHold=free` dev switch, opt-in, to test; online rooms pin it off. */
   turnHold?: 'free';
+  /** `RideSessionOptions.turnWall` (`docs/research/stability/turn-force/README.md`, section 22): 'ahead', a low turn that meets a steep wall leans for it before it is there. The `?turnWall=ahead` dev switch, opt-in, to test; online rooms pin it off. */
+  turnWall?: 'ahead';
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /**

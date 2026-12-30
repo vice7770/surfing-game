@@ -351,6 +351,8 @@ export interface RideSessionOptions {
   turnForce?: 'on';
   /** 'free': in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin (`TurnForce.free`): the `?turnHold=free` dev switch. Nothing without `turnForce`. */
   turnHold?: 'free';
+  /** 'ahead': a low turn that meets a steep wall leans for it before it is there, and goes on up it (`TurnForce.wall`): the `?turnWall=ahead` dev switch. Nothing without `turnForce`. */
+  turnWall?: 'ahead';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light|wall` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
@@ -550,6 +552,7 @@ export class RideSession {
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
       ...(options.turnHold === 'free' ? { turnFree: true } : {}),
+      ...(options.turnWall ? { turnWall: options.turnWall } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),

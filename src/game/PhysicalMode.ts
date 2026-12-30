@@ -643,6 +643,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnForceSwitch(),
     // `?turnHold=free`: and with the full stick in the turn back the balance's plan isn't slowed by the capture point's margin, opt-in, to test.
     ...turnHoldSwitch(),
+    // `?turnWall=ahead`: and a low turn that meets a steep wall leans for it before it is there, opt-in, to test.
+    ...turnWallSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
@@ -2115,6 +2117,11 @@ export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
 /** The `?turnHold=free` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin. Only the one value, as written. Nothing without `?turnForce=on`. */
 export function turnHoldSwitch(search?: string): { turnHold?: 'free' } {
   return devParam('turnHold', search) === 'free' ? { turnHold: 'free' } : {};
+}
+
+/** The `?turnWall=ahead` dev switch (`SurfZoneConfig.turnWall`; `docs/research/stability/turn-force/README.md`, section 22): a low turn that meets a steep wall leans for it before it is there, and goes on up it. Only the one value, as written. Nothing without `?turnForce=on`. */
+export function turnWallSwitch(search?: string): { turnWall?: 'ahead' } {
+  return devParam('turnWall', search) === 'ahead' ? { turnWall: 'ahead' } : {};
 }
 
 /**
