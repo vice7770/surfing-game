@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:54:05+00:00',
+  updated: '2026-12-30T01:59:19+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,8 +47,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
     { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
-      now: 'The first half of the answer, from two waves: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again. At 45 km/h the feet already press at the edge of their soles, so the surfer cannot lean much deeper there. In Mid, Crouch and Low the loss on the flat is the same, about 8 km/h every second.',
-      next: 'Starting the turn right after standing up brought 4 to 8 km/h more back to the wall on Big, 1 on Medium. The falls beside it are being counted before it becomes a tip. By the morning you get what each way to keep the speed is worth. If one holds in real physics, it goes into the test branch with its own switch. If the answer is another take-off or another wave, it waits for your word.',
+      now: 'What was found: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again, because its nose stands 9 to 15 degrees up there. At high speed the game’s own safety margin stops the lean before the feet reach the edge of their soles. On the flat Mid, Crouch and Low lose the same, about 8 km/h every second.',
+      next: 'On the test bench now, four waves each: a smaller safety margin, the feet 2 cm nearer to the inside rail, and the weight further forward while the turn is fast. On paper a turn of real strength brings about 10 km/h more back to the wall on Big and 3 on Medium. Starting the turn earlier does not help: more falls. If one way holds, it goes into the test branch with its own switch; moving feet need your word.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
