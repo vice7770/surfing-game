@@ -6,7 +6,30 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 
 **A pass.** The nose, as the beach sees it, 45 degrees up or more (55 is the goal) at 0.6 of the wave's height or higher, with at least 0.35 of the body's weight on the feet; then 45 below level in both views, from the beach and from above, within half a second. Landing is no condition.
 
-## Written down before the first ride of the search (30 December, 21:20 UTC)
+## Step 0: the bench and the arrivals
+
+- Two rides of F3 and one of F4b (`../wall-glide/`, sections 23 and 24) ridden again: the same to the last digit. A turn of the new program (`tools/top.ts`) ridden by `flat.ts`: 234 steps, no number different. The same turn alone, among others, and ridden whole from the pop-up: the same ride.
+- The new count (`tools/judge.ts`) beside the coordinator's `both-views.py` on 1,140 stored rides of four runs: 18 whole turns, no ride told differently.
+- By the hand alone, no button, 9 of the 10 low turns come to the wall with the deck within 15 degrees. The tenth wave's came at 16: the same place with the stance let go after 1.4 s instead of 2.3 took its place. The usual start on Big 1, wave 1 (`climb1-d`) was found with the switches of the afternoon; with today's (`turnHold=free`) that hand comes to another part of the wave 4.9 s after the stand, where no wall stands: its place in step 2 took `climb5-b` on Big 2, wave 5.
+
+## Step 1: the rule's own numbers, one arrival at a time
+
+14,844 rides on the bench over recorded waves. No pass: no nose of 45 on loaded feet that also comes round. But **a turn that comes round in both views was found from every arrival with a wall**, where 1,052 rides of the day before had 16 in all.
+
+| | arrival | stand to crest 4.5 m behind, s; closing, m/s | rides | whole | highest nose of a whole turn, deg at height | to 45 below, beach / both views, s | least load till level | neighbours of the best that are whole |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | b1-1 a45z175 b0.4 Low 1.4 | 2.67, 4.9 | 1500 | 88 | 27 at 0.62 | 0.25 / 0.25 | 0.87 | 3 of 20 |
+| 2 | b1-1 a45z175 b0.8 Crouch 1.1 | 2.82, 4.9 | 1500 | 300 | 44 at 0.89 | 0.433 / 0.433 | 0.69 | 8 of 20 |
+| 3 | b1-3 a45z175 b0.1 Crouch 2.0 | 3.40, 5.1 | 1344 | 48 | 28 at 0.45 | 0.283 / 0.283 | 0.87 | 5 of 11 |
+| 4 | m1-3 a55z179 b1.2 Low 1.4 | 3.42, 2.5 | 1500 | 18 | 29 at 0.64 | 0.283 / 0.283 | 0.58 | 1 of 20 |
+| 5 | m1-4 a50z170 b0.1 Crouch 1.4 | 2.32, 2.7 | 1500 | 221 | 38 at 0.62 | 0.35 / 0.35 | 0.45 | 0 of 20 |
+| 6 | m1-4 a45z170 b0.1 Crouch 1.4 | 2.15, 3.9 | 1500 | 162 | 33 at 0.81 | 0.433 / 0.433 | 0.40 | 10 of 20 |
+| 7 | m2-6 a50z179 b0.1 Low 1.4 | 2.43, 4.5 | 1500 | 152 | 29 at 0.66 | 0.333 / 0.333 | 0.44 | 5 of 20 |
+| 8 | m2-10 a55z170 b0.4 Low 1.4 | 2.40, 4.3 | 1500 | 89 | 35 at 0.61 | 0.4 / 0.4 | 0.38 | 6 of 20 |
+| 9 | SE5 climb5-a | 10.30, 5.2 | 1500 | 369 | 40 at 0.70 | 0.283 / 0.283 | 0.39 | 9 of 17 |
+| 10 | GD climb1-d | 4.92, 3.1 | 1500 | 659 | 3 at 0.82 | 0.533 / 0.533 | 0.76 | 10 of 17 |
+
+## Written down before the first ride of the search (30 December, 21:14 UTC)
 
 ### What I expect
 

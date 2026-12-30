@@ -4,7 +4,7 @@ const DEG = 180 / Math.PI;
 /** `button`: s from the moment the crest is 4.5 m behind the body of that very start; `gap`: from the button to the throw, s; the rest are WALL_TURN's own (angles in rad, `first`, `over` and `drops` in deg). */
 export const NUMBERS: [string, number, number][] = [['button', -0.3, 0.35], ['gap', 0.05, 0.7], ['shouldersA', -1.6, 1.6], ['shouldersB', -1.6, 1.6], ['shouldersC', -1.6, 1.6], ['trunkA', -1.2, 1.6], ['trunkB', -1.2, 1.6], ['trunkC', -1.2, 1.6], ['feetA', -0.13, 0.13], ['feetB', -0.13, 0.13], ['feetC', -0.13, 0.13], ['alongA', -0.3, 0.3], ['alongB', -0.3, 0.3], ['alongC', -0.3, 0.3], ['legsA', 0, 1], ['legsB', 0, 1], ['legsC', 0, 1],
   ['first', -20, 20], ['over', -20, 35], ['share', 0.4, 1.6], ['lead', 0, 0.25], ['after', 0, 5], ['drops', 1, 25], ['longest', 0.1, 0.7], ['last', 0.1, 0.7], ['deep', 0, 1]];
-export interface Form { button: number; gap: number; its: Any }
+export interface Form { button: number; gap: number; its: Any; /** The free body: each part's numbers over time from the button on. */ body?: Body }
 /** `free`: the feet stay the balance's own before the throw (WALL_TURN's `undefined`). */
 export function formOf(x: readonly number[], free: boolean): Form {
   const v = Object.fromEntries(NUMBERS.map(([n, a, b], i) => [n, a + (b - a) * x[i]])) as Record<string, number>, three = (k: string): number[] => ['A', 'B', 'C'].map((s) => v[k + s]);
@@ -19,3 +19,27 @@ export const FORMS: Record<string, { free: boolean; o: Record<string, number> }>
   T: { free: true, o: T }, L1: { free: true, o: { ...T, shouldersA: 1.6, shouldersB: -0.48, shouldersC: -0.48 } }, still: { free: true, o: { ...T, shouldersA: 0, shouldersB: 0, shouldersC: 0 } },
   'G2-all': { free: false, o: { ...D, legsA: 0.15, legsB: 0.5, legsC: 1 } }, 'N-a2': { free: false, o: { ...D, legsA: 0.2, legsB: 0.9, legsC: 0.1 } }, fast1: { free: false, o: { ...D, legsA: 0.95, legsB: 0.3, legsC: 0 } },
 };
+
+/** The free body (step 2, December's way): each part one number every `every` s from the button on, straight between them; until the last one, then the turn is over. The shoulders' number holds December's torque too (150 N m for each rad). `free`: the feet are the balance's own until the throw. */
+export interface Body { every: number; free: boolean; parts: Record<string, number[]> }
+export const PARTS: [string, number, number][] = [['shoulders', -2.2, 2.2], ['trunk', -1.6, 1.6], ['feet', -0.3, 0.3], ['along', -0.3, 0.3], ['legs', 0, 1], ['hip', -140, 140]];
+export const EVERY = 0.075, KNOTS = 15;
+/** What the free body has beside its parts: the two moments, and the lean told while the feet are still the balance's own. */
+export const BASE: [string, number, number][] = [['button', -0.3, 0.7], ['gap', 0.05, 0.8], ['first', -30, 30], ['over', -30, 45], ['share', 0.2, 2], ['lead', 0, 0.3], ['after', 0, 5]];
+/** [BASE's numbers, each part's knots one after another], each in [0, 1]. */
+export function bodyOf(x: readonly number[], free: boolean): Form {
+  const o = Object.fromEntries(BASE.map(([n, a, b], i) => [n, a + (b - a) * x[i]])) as Record<string, number>, parts = Object.fromEntries(PARTS.map(([n, a, b], p) => [n, Array.from({ length: KNOTS }, (_, k) => a + (b - a) * x[BASE.length + p * KNOTS + k])]));
+  return { button: o.button, gap: o.gap, its: { first: o.first / DEG, over: o.over / DEG, share: o.share, lead: o.lead, after: o.after, drops: 9, longest: 9, last: 9, deep: 0, ...wants({ every: EVERY, free, parts }, 0, false) }, body: { every: EVERY, free, parts } };
+}
+export const bodyAt = (o: Record<string, number>, parts: Record<string, number[]>): number[] => [...BASE.map(([n, a, b]) => (o[n] - a) / (b - a)), ...PARTS.flatMap(([n, a, b]) => Array.from({ length: KNOTS }, (_, k) => ((parts[n][k] ?? parts[n][parts[n].length - 1]) - a) / (b - a)))].map((v) => Math.max(0, Math.min(1, v)));
+/** A turn in three acts as a free body: `act(s)`, the act it was in `s` seconds after the button. */
+export function bodyFrom(x: readonly number[], act: (s: number) => number): number[] {
+  const v = Object.fromEntries(NUMBERS.map(([n, a, b], i) => [n, a + (b - a) * x[i]])) as Record<string, number>, knots = (k: string): number[] => Array.from({ length: KNOTS }, (_, i) => v[k + 'ABC'[Math.max(0, Math.min(2, act(i * EVERY) - 1))]]);
+  return bodyAt(v, { ...Object.fromEntries(['shoulders', 'trunk', 'feet', 'along', 'legs'].map((k) => [k, knots(k)])), hip: Array.from({ length: KNOTS }, () => 0) });
+}
+/** What WALL_TURN is told `s` seconds after the button. */
+export function wants(b: Body, s: number, thrown: boolean): Any {
+  const x = Math.max(0, s / b.every), i = Math.min(KNOTS - 1, Math.floor(x)), j = Math.min(KNOTS - 1, i + 1), v = (n: string): number => b.parts[n][i] + (b.parts[n][j] - b.parts[n][i]) * Math.min(1, x - i), all = (n: string): number[] => [v(n), v(n), v(n)];
+  if (x > KNOTS - 1) return { longest: 0, last: 0 };
+  return { shoulders: all('shoulders'), trunk: all('trunk'), feet: b.free && !thrown ? [undefined, v('feet'), v('feet')] : all('feet'), along: all('along'), legs: all('legs'), hip: v('hip') };
+}
