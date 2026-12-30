@@ -164,7 +164,35 @@ Part of the three rows of WebGPU's way up is the test's own fault: what lay unde
 
 ## 5. What it costs
 
-*Not measured yet: it waits for a quiet machine.*
+*Measured by the coordinator on 30 December 2026, 16:33 to 16:35 UTC, on the owner's M4 Pro, on mains, nothing else running (work waiting 3.8 to 4.6): `prices.mjs` of `acbefea42`, 36 pages, two rounds, the order turned.*
+
+One picture of the water, 2646 x 1718, all its rows on a cleared target, in thousandths of a second (middle; in brackets the lowest and highest turn of ten pictures):
+
+| Moment | WebGL 2, 4 samples | WebGPU, 4 samples | dearer by | WebGL 2, 2 samples | WebGPU, no smoothing |
+|---|---|---|---|---|---|
+| (a) `moment-260` | 9.86 (9.62–10.20) | 11.11 (10.93–11.46) | 1.25, 13 % | 9.34 | 9.63 |
+| (b) `moment-400` | 10.53 (9.87–13.06) | 11.84 (11.61–12.10) | 1.31, 12 % | 9.11 | 9.48 |
+| (c) `moment-70` | 10.84 (10.56–11.32) | 13.09 (12.56–13.49) | 2.25, 21 % | 10.18 | 11.43 |
+
+| A picture, on the processor | WebGL 2 | WebGPU |
+|---|---|---|
+| the page's thread, handing over | 0.23 to 0.30 | 0.05 to 0.06 |
+| the page, all of it | 0.29 to 0.36 | 0.15 to 0.16 |
+| the browser's graphics process | 0.19 to 0.24 | 0.37 to 0.43 |
+
+| A first visit (texts no cache knows; three times each) | WebGL 2 | WebGPU |
+|---|---|---|
+| programs ready after | 0.45 to 0.47 s | 1.90 to 1.92 s (0.08 of it our translating) |
+| the first picture after that | 3.03 to 3.05 s | 0.03 to 0.04 s |
+| together | 3.5 s | 1.9 s |
+
+- **The same water costs the graphics card 12 to 21 % more through WebGPU**, on this computer, with the text translated word for word. The cause isn't looked for: the samples are thrown away after the picture, as they should be, so it isn't that. The browser's own guards round every read and the other compiler are the likely places.
+- **It costs the page's thread less** (about 0.15 ms a picture) and the browser's graphics process more by the same.
+- **A first visit waits about 1.6 s less** for the water, because WebGPU makes its programs beside each other and WebGL makes them at the first picture.
+- **The WebGL rows without smoothing don't count** (3.2, 3.1 and 2.4 with turns from 0.24 to 8.6): pictures that are painted over before anybody reads them are dropped there, so not all ten were drawn. They are left out of the table.
+- The rows are the water alone. In the game the whole picture takes 14.5 to 15.2 ms on High beside a breaking crest.
+
+So for the picture as it is, WebGPU buys no speed here. What it would buy are things WebGL can't do at all (section 10, step E).
 
 ## 6. The rest of the picture: which programs go through
 
@@ -190,6 +218,8 @@ One ride of 22 s on a Big wave, High, midday: the game made **91 programs**. The
 Together **about 90 lines and ten small tests**, for the texts alone; the drawing of the water is estimated in section 8.
 
 **Two warnings.** The wave pool, the other levels, dawn and sunset, the falls and the swimming make further programs, which this ride did not. And a text that goes through is not yet the same picture: only the water's seven were compared.
+
+**The card's compiler has read them since (16:36 UTC, `check.html`):** of the 60 that go through as they stand it takes 54. The other six (programs 2, 3, 10, 11, 55, 56) stop at one thing: their own text already has something called `corner`, the name the translator gives its entry point. One name to change; not done.
 
 ## 7. What WebGPU cannot do the same way
 
@@ -253,6 +283,7 @@ Nothing here is started. Each step ends with a comparison like section 4's and a
 
 - **Motion, levels, lights, the wave pool, the rest of the picture**: see sections 6 and 8.
 - **The few points on crest lines** in the sea's own rows (3, 10 and 7 in the three moments): the control has as many or more of them, but their cause is not proven.
+- **The differences were counted again** by the coordinator with a small reader of their own over the kept pictures: (a) 3,117,228 points of water, 99.995 % within one step, 83 further than three; (b) 3,097,903, 99.995 %, 69; (c) 2,814,144, 99.993 %, 89. The last row of (a) and of (c) paints no visible point.
 - **The M1:** `node prices.mjs` from the folder of step 7 gives its prices. It draws High at 2646 x 1718, which that computer does not play; a moment of Medium can be taken there with `capture.mjs` and priced the same way.
 - **The time before the first picture** is measured for the water's programs only, not for the 91.
 
