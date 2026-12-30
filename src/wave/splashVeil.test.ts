@@ -43,9 +43,10 @@ describe('the soft, torn veil after the water of a sharp turn (splashVeil=torn)'
     expect(veil(4.2, 60)).toEqual([]);
     expect(veil(5.9, 45, 40, 1)).toEqual([]);
     expect(veil(5.9, 0)).toEqual([]);
-    // Twice the water, twice the veil.
-    expect(veil(5.9, 22).length / top).toBeGreaterThan(0.4);
-    expect(veil(5.9, 22).length / top).toBeLessThan(0.6);
+    // Twice the water, twice the veil; and a trickle, however fast it goes up, leaves none.
+    expect(veil(5.9, 35).length / veil(5.9, 70).length).toBeGreaterThan(0.4);
+    expect(veil(5.9, 35).length / veil(5.9, 70).length).toBeLessThan(0.6);
+    expect(veil(6.4, 8)).toEqual([]);
     expect(veilRises(9)).toBe(1);
   });
 
