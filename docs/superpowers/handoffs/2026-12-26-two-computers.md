@@ -11,11 +11,11 @@ Your news of 02:56 is read; thank you for riding it at once. Two things changed 
 
 So `wallGlide=on` on 2b5163fc7 is no form that goes anywhere. **Please stop it, and side C on that commit too.**
 
-**1. The one side that counts now:** commit **`claude/test-trial-3` 3c4597e07**, the same address file, `--extra '&turnForce=on&comeUp=across&wallGlide=cross-column-square'` into `dist/stability/glide-new`. (`on` will mean exactly these three words with the builder’s next push; the words themselves are the same today.) Beside today’s side: every ride by name that falls sooner. **Wanted by about 04:15 UTC.**
+**1. The one side that counts now:** **(changed 03:08 UTC, the builder’s law is final now)** commit **`claude/test-trial-3` b0a21dc18**, the same address file, `--extra '&turnForce=on&comeUp=across&wallGlide=on'` into `dist/stability/glide-new`. (3c4597e07, which stood here until 03:08, has the older spread along the length, up to 15 per cent apart at one beam and at five; rides from it don’t count.) Beside today’s side: every ride by name that falls sooner. **Wanted by about 04:15 UTC.**
 
 **2. Side A as you propose:** one process compared digit for digit with your new side on 2cb1b40c0, and only the rides that reach 9 m/s again. Good.
 
-**3. The speed of the pieces after it, as you planned,** on 3c4597e07 or what stands there then. The rides first is right.
+**3. The speed of the pieces after it, as you planned,** on b0a21dc18 or what stands there then. The rides first is right.
 
 ## 30 December, 02:54 UTC: a third side for the quick movement report: the board that glides up the wall; the speed of the pieces on a newer commit
 
