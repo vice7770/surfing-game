@@ -48,6 +48,8 @@ export interface Picture {
   as: Record<string, number>;
   /** Per arm (left, right), on the chest: how far the upper arm is from hanging, how far behind the chest's side-to-side plane it points, how far behind the back the wrist is, m; the collar bone's rise and its way back from rest; how far the upper arm is turned about its length from the straight swing out of rest, degrees; the elbow's bend, 0 straight. */
   arm: { from: number; behind: number; wrist: number; rise: number; back: number; turn: number; bend: number }[];
+  /** Per foot (left, right), degrees: how far the drawn sole tips (toes up +) and rolls (its big toe's side up +) on the deck; the toes on it; the shin over the foot (0 square to it, forward over the toes +) and out to the little toe's side (+); how far the shin turns the foot out; and the heel's and the ball's height over their flat place, m. */
+  foot: { tip: number; roll: number; toes: number; over: number; out: number; heel: number; ball: number }[];
   /** Which of the clips' shapes the drawing takes: how much of the body is in the turn at the top (`LipTurn`), and how folded and how laid out. */
   lip: Record<string, number>;
 }
@@ -103,6 +105,12 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
     const now = chest.clone().multiply(turn(BONES.arm[s])), swung = new Quaternion().setFromUnitVectors(rest.way, way).multiply(rest.turn), spin = now.multiply(swung.invert()), about = 2 * Math.atan2(new Vector3(spin.x, spin.y, spin.z).dot(way), spin.w) * DEG;
     const wrist = to(BONES.spine[2], BONES.hand[s]), low = to(BONES.foreArm[s], BONES.hand[s]).normalize();
     return { from: Math.acos(Math.max(-1, Math.min(1, -way.y))) * DEG, behind: Math.asin(Math.max(-1, Math.min(1, -way.z))) * DEG, wrist: -wrist.z, rise: (Math.asin(collar.y) - Math.asin(rest.collar.y)) * DEG, back: (Math.atan2(-collar.z, collar.x * out) - Math.atan2(-rest.collar.z, rest.collar.x * out)) * DEG, turn: about > 180 ? about - 360 : about < -180 ? about + 360 : about, bend: angle(way, low) };
+  };
+  const footRest = SIDES.map((s) => { const ahead = at(BONES.toe[s]).sub(at(BONES.foot[s])).setY(0).normalize(); return { foot: turn(BONES.foot[s]).invert(), toe: turn(BONES.toe[s]).invert(), ahead, big: new Vector3().crossVectors(UP, ahead).multiplyScalar(s === 'left' ? -1 : 1).normalize(), ankle: at(BONES.foot[s]).y, ball: at(BONES.toe[s]).y }; });
+  const footNow = (s: Side, i: number, deck: Vector3, place: Vector3) => {
+    const rest = footRest[i], by = (name: string, inverse: Quaternion, v: Vector3) => v.clone().applyQuaternion(inverse).applyQuaternion(turn(name)), up = by(BONES.foot[s], rest.foot, UP), ahead = by(BONES.foot[s], rest.foot, rest.ahead), big = by(BONES.foot[s], rest.foot, rest.big), shin = at(BONES.leg[s]).sub(at(BONES.foot[s])).normalize();
+    const sine = (x: number) => Math.asin(Math.max(-1, Math.min(1, x))) * DEG, over = (v: Vector3) => v.sub(place).dot(deck);
+    return { tip: sine(ahead.dot(deck)), roll: sine(big.dot(deck)), toes: sine(by(BONES.toe[s], rest.toe, rest.ahead).dot(deck)), over: Math.atan2(shin.dot(ahead), shin.dot(up)) * DEG, out: -Math.atan2(shin.dot(big), shin.dot(up)) * DEG, heel: over(at(BONES.foot[s])) - rest.ankle, ball: over(at(BONES.toe[s])) - rest.ball };
   };
   // Where the rig's own solve has the feet and the hips, before any smoothing: taken as the solve ends.
   let solved: any, smoothed: any;
@@ -162,7 +170,7 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
       high: [over(raw[POINT.pelvis]), over(solved.hips), over(drawn.hips)], hips: drawn.hips.distanceTo(raw[POINT.pelvis]), hipsLag: drawn.hips.distanceTo(solved.hips),
       ride: angle(raw[POINT.pelvis].clone().sub(middle), UP), legs: angle(drawn.hips.clone().sub(middle), UP), trunk: angle(neck.clone().sub(drawn.hips), UP),
       head: angle(new Vector3(0, 1, 0).applyQuaternion(rig.neckRests[2]).applyQuaternion(turn(BONES.head)), UP), fold: 180 - angle(neck.clone().sub(drawn.hips), thighs),
-      knee: [knee('left'), knee('right')], along: raw.length && Math.abs(span) > 0.1 ? drawn.hips.clone().sub(feet[1]).dot(nose) / span : Number.NaN, fast, joints, at: places, arm: SIDES.map(armNow),
+      knee: [knee('left'), knee('right')], along: raw.length && Math.abs(span) > 0.1 ? drawn.hips.clone().sub(feet[1]).dot(nose) / span : Number.NaN, fast, joints, at: places, arm: SIDES.map(armNow), foot: SIDES.map((s, i) => footNow(s, i, deckUp, feet[i])),
       ...(frame.water ? { under: Object.fromEntries(Object.entries(places).map(([k, p]) => [k, depthOf(waterOf(frame.water), p)])), ride2: { hands: [depthOf(waterOf(frame.water), raw[POINT.leftHand].toArray()), depthOf(waterOf(frame.water), raw[POINT.rightHand].toArray())], ...(frame.reach ? { reach: depthOf(waterOf(frame.water), frame.reach.slice(1, 4)), side: frame.reach[0] } : {}) } } : {}),
     });
     boardWas.copy(state.boardQuaternion);
