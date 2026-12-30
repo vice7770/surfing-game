@@ -18,7 +18,7 @@ Everything here is ridden on recorded seas, on the bench: Big waves (sea 1 wave 
 
 ### For the owner, in one paragraph
 
-On a Big wave the surfer stands up pointing straight at the beach at 9 m/s, while the wave's crest runs at 6 to 7, and the slope brings them to 12 m/s. The low turn starts half a second later and at that speed it pulls with half their weight at most, because their feet run out of board to press on. So they run 13 to 15 m out onto the flat water before they point along the wave, and the water's pressure under the board takes 12 to 23 km/h on the way. Then the wave comes to them. Its crest alone comes at 6 to 7 m/s; holding the turn longer adds about 2, so they meet it at 8 to 10 m/s with little speed left to climb. Tried and closed: the stick earlier, standing up out of the turn at every let-go, the weight further forward, more sole and more pull allowed at speed. What would really change it is a turn twice as strong while the board is fast: on paper 11 to 12 km/h more, 3 m from the crest. Two things lead that way and are the owner's to decide. Feet that may stand 2 cm nearer the rail: on paper 6 to 8 km/h more on Big, but ridden only 1.7, with more falls. A face one and a half times as steep where they turn: on paper only 1 km/h more on Big and 2 to 3 on Medium; with both together 3 to 7. The new hull doesn't bring this speed, but it keeps the board from being pulled under when the wave arrives.
+On a Big wave the surfer stands up pointing straight at the beach at 9 m/s, while the wave's crest runs at 6 to 7, and the slope brings them to 12 m/s. The low turn starts half a second later, and at that speed it pulls with half their weight at most, because their feet run out of board to press on. So they run 13 to 15 m out onto the flat water before they point along the wave, and the water's pressure under the board takes 15 to 24 km/h on the way. Then the wave comes to them: its crest alone comes at 6 to 7 m/s, and a turn held long adds about 2 more, so they meet it at 8 to 10 m/s with little speed left to climb. Tried and closed: the stick earlier, standing up out of the turn at every let-go, the weight further forward, and more sole and more pull allowed at speed. The new hull doesn't change how fast they meet, but it keeps the board from being pulled under when the wave arrives, and falls by 5 s go from 26 to 16 of 43 on Big. Two bigger changes are left, and both are the owner's to decide. **Feet that can stand 2 cm nearer the rail** would let the surfer turn harder while still fast, so they stay about a metre closer to the wave and on paper keep 6 to 8 km/h more, 3 m from the crest on Big. Ridden on the bench it gave only 1.7 km/h, further out, and more falls. **A face one and a half times as steep where they turn** gives more slope to run down, but it also throws them 1 to 3 m further out in front. On paper that leaves only 1 km/h more on Big and 2 to 3 on Medium. Neither makes surfer and wave meet more slowly, because most of that speed is the wave's own; what they bring is speed left to go up it.
 
 ## A. The energy book
 
@@ -290,7 +290,14 @@ By stance, falls by 5 s: Big Crouch 10 to 6 of 16, Low 10 to 6 of 20, Mid 6 to 4
 
 - It answers the board that is sucked in: the tail goes half as deep on Big, and more than half of the rides come back to 3 m where one did.
 - It does not change how fast surfer and wave meet, and it turns less on Medium.
-- **What gets worse:** 5 of 91 rides fall 0.25 s or more sooner, all in Mid with the full stick (Big 1: 3.9 to 4.2 s, now 2.9; Medium 1: 6.3 to 2.4 and 4.3 to 2.3). 61 last 0.25 s or more longer.
+- **What gets worse:** 5 of 91 rides fall 0.25 s or more sooner, all in Mid with the full stick. 61 last 0.25 s or more longer.
+
+| wave | let go at | falls, old hull | falls, new hull | stick out until, new hull |
+|---|---|---|---|---|
+| Big 1 / 5 | -40, -30, -20 | 4.2, 3.95, 3.9 s after the stand | 2.9 each | 2.7 to 2.9 s |
+| Medium 1 / 4 | -65, -55 | 6.3, 4.3 | 2.4, 2.3 | 1.8, 2.0 |
+
+  The three on Big are one fall. On both waves the body goes on over where it stopped at 40 to 45 degrees on the old hull: on Big 1 from 40 degrees at 2.3 s to 63 at 2.7 s at 35 to 38 km/h, while the board stands 5 degrees flatter than before. A turn held on Medium 1 falls the same way 0.2 s sooner (2.27 to 2.05 s).
 
 ## What was closed on the way
 
@@ -308,8 +315,9 @@ By stance, falls by 5 s: Big Crouch 10 to 6 of 16, Low 10 to 6 of 20, Mid 6 to 4
 
 - No ride by hand, and no film: everything is the bench's own hands, stick out 0.5 s after the stand.
 - The turn of 1.0 g and the real surfer's turn are on paper only. Nothing in the game reaches them yet.
-- The new hull was ridden with the turning rule only, on four waves, with this one kind of hand; its falls in Mid with the full stick are not explained further than that the body leans 5 to 10 degrees deeper there (Medium 1).
+- The new hull was ridden with the turning rule only, on four waves, with this one kind of hand; its falls in Mid with the full stick are not explained further than that the body leans 4 to 12 degrees deeper there (Medium 1).
 - The two levers in the owner's paragraph are sizes on paper; neither was built.
+- The stability report for `?letGo=up` off and on was stopped at 4 of its 54 runs, because the switch stays out of the test version and the machine was needed. It has to be ridden before anyone proposes the switch again.
 - The frame price of `?letGo=up` was not measured; it is a few comparisons for each step and no search.
 
 ## Lines of "How the Surfer Moves" that a change would make untrue
