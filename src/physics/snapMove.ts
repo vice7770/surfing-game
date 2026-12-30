@@ -97,18 +97,20 @@ export class SnapMove {
 
 /**
  * **The turn at the top of a steep wall** (`snapMove: 'wall'`; `docs/research/stability/top-turn/README.md`, "The rule from a press and a throw"): what the surfer's body does between the button and the turned board where a wall of
- * WALL_TURN.steep or steeper is about to come under it. Anywhere else this does nothing, and the Snap is the one above to the last digit.
+ * WALL_TURN.stands or steeper stands in front of the crest beside the surfer. Anywhere else this does nothing, and the Snap is the one above to the last digit.
  *
  * Angles are toward the beach, + the way the water of the wall falls away (`WallTurn.beach`); lengths in m, the legs as a share of Low's depth.
  */
 export const WALL_TURN = {
   /**
-   * Where the turn is this one: the water in front of the crest beside the surfer stands at `stands` or steeper across the wave, looked at every `apart` m down to `reach` m from the crest, and the board is about to meet at least `steep` of it.
+   * Where the turn is this one: the water in front of the crest beside the surfer stands at `stands` or steeper across the wave, looked at every `apart` m down to `reach` m from the crest. The wall alone decides, and the button: a look at what the board is about to meet, 20 degrees or more, opened it by chance, for 2 degrees more or less came and went with the crest's pace as it is felt (running sea, 30 December: 11 of 12 hands never got the turn).
    * At the reef that water stands at 39 to 66 degrees 0.6 to 0.3 s before the board has 10 under it (twenty presses, four starts), on the four usual waves of the count at 16 to 30, all the way through (`sight.py`).
    */
   stands: 35 / DEG, apart: 0.4, reach: 4.8,
-  /** What the board is about to meet, rad, seen `sight` s ahead at most: the water as it stands, carried on at the crest's own pace, along the board's way. */
-  steep: 15 / DEG, sight: 0.9, every: 0.075,
+  /** A surfer who still leans more than this into the wave, rad, comes out of the low turn, wound up already: there the turn begins with the throw, else with the button. */
+  wound: 20 / DEG,
+  /** What the board is about to meet, seen `sight` s ahead at most: the water as it stands, carried on at the crest's own pace, along the board's way. */
+  sight: 0.9, every: 0.075,
   /** The lean told is the mean tilt of the water to come, the nearer the more it counts, exp(-nearer t), 1/s: a body stays over its feet when it leans now as the pushes to come will point (the fall's own pace, the root of g over the leg). Read `lead` s on, by `share`. */
   nearer: 3.5, lead: 0, share: 1.07,
   /** On top of it: `first` before the throw, `over` after it, and once thrown at least `deep` of the Snap's own lean; at most `most`; rad. */
@@ -120,7 +122,7 @@ export const WALL_TURN = {
   /** The upper body bent over the hips toward the beach (- toward the wave: +), rad. */
   trunk: [-0.28, -0.29, 0.26],
   /** Where the feet press across the board, m from its middle; undefined: as the balance wants. And how much they go after a body that slides off that place. */
-  feet: [undefined, 0.1, -0.045] as (number | undefined)[], after: 2.4,
+  feet: [undefined, 0.1, -0.045] as (number | undefined)[], after: 2.4, goal: 0, calm: 0, felt: 0,
   /** Where the weight goes along the board, rad of the ankles' rest, - toward the tail. */
   along: [0.04, -0.11, -0.11],
   /** The legs, 0 long, 1 as deep as Low. */
@@ -160,6 +162,7 @@ export class WallTurn {
   step(h: number, held: number, thrown: boolean, heading: Quaternion, board: BoardBody, water: SurfWater): void {
     const { centerOfMass: c, velocity: v, orientation: q } = board, frame = this.gauge.update(water, c, v, h, 55);
     if (held <= 0.05) { this.clear(); return; }
+    this.h = h;
     const { its } = this, x = 1 - 2 * (heading.y * heading.y + heading.z * heading.z), z = 2 * (heading.x * heading.z - heading.w * heading.y), pace = frame.valid ? frame.crestSpeed : 0;
     let sum = 0, weight = 0, most = 0;
     for (let s = 0; s <= its.sight + 1e-9; s += its.every) {
@@ -174,8 +177,9 @@ export class WallTurn {
     // How far the nose points up as the beach sees it, and which way along the crest.
     const along = 2 * (q.x * q.z + q.w * q.y) * frame.directionZ - (1 - 2 * (q.x * q.x + q.y * q.y)) * frame.directionX;
     if (this.phase === 0) {
-      if (thrown || Math.abs(most) < its.steep || this.stands(frame, c, water) < its.stands) return;
-      this.phase = 1; this.since = 0; this.beach = Math.sign(most); this.rides = Math.sign(along) || 1;
+      const beach = Math.sign(frame.directionX * x + frame.directionZ * z) || Math.sign(most);
+      if ((!thrown && -beach * this.body > its.wound) || this.stands(frame, c, water) < its.stands) return;
+      this.phase = 1; this.since = 0; this.was = undefined; this.beach = beach; this.rides = Math.sign(along) || 1;
     } else this.since += h;
     const nose = Math.atan2(2 * (q.y * q.z - q.x * q.w), this.rides * along);
     if (this.phase === 1 && thrown) { this.phase = 2; this.since = 0; this.best = nose; }
@@ -200,7 +204,7 @@ export class WallTurn {
   lean(deep: number, side: number): number | undefined {
     if (!this.on) return undefined;
     const { its, beach, soon } = this;
-    return side === 0 ? Math.max(-its.most, Math.min(its.most, soon + beach * its.first)) : side * Math.min(its.most, Math.max(its.deep * deep, side * soon + its.over));
+    return (this.told = side === 0 ? Math.max(-its.most, Math.min(its.most, soon + beach * its.first)) : side * Math.min(its.most, Math.max(its.deep * deep, side * soon + its.over)));
   }
 
   /** The weight along the board, rad of the ankles' rest. */
@@ -216,14 +220,26 @@ export class WallTurn {
   }
 
   /** The balance's two commands, while the turn has them: the feet's place across (`held[0]`; the ankle's `angle` and `rate`, how far the body is off its feet `across`, m, and what they carry, N) and the hips' twist (`held[1]`). */
-  hold(held: number[], angle: number, rate: number, across: number | undefined, load: number, twist: { angle: number; rate: number }): void {
+  hold(held: number[], angle: number, rate: number, across: number | undefined, load: number, twist: { angle: number; rate: number }, lean: number, leans: number): void {
+    this.body = lean;
     if (!this.on) { if (this.held) { held[0] = Number.NaN; held[1] = Number.NaN; this.held = false; } return; }
     this.held = true;
-    const { its } = this, away = -this.beach, foot = this.pick(its.feet), to = this.pick(its.shoulders);
-    held[0] = foot === undefined ? Number.NaN : -limit(-angle - (away * (across === undefined ? foot : limit(foot + its.after * away * across, SOLE)) * Math.max(70, load) + 80 * rate) / 800, 0.25);
+    const { its } = this, asks = this.was === undefined ? 0 : (this.told - this.was) / this.h; this.was = this.told; this.goes += (asks - this.goes) * Math.min(1, this.h / 0.03);
+    // How far the body leans over to the beach's side beyond what is told, rad, and how fast that grows, as felt `felt` s ago.
+    this.line.push(this.beach * (lean - this.told), this.beach * (leans - this.goes)); const late = 2 * Math.round(its.felt / this.h), at = Math.max(0, this.line.length - 2 - late), off = this.line[at], grows = this.line[at + 1]; if (at > 0) this.line.splice(0, at);
+    const answer = this.phase >= 2 ? its.goal * off + its.calm * grows : 0, away = -this.beach, foot = this.pick(its.feet), to = this.pick(its.shoulders);
+    held[0] = foot === undefined ? Number.NaN : -limit(-angle - (away * (across === undefined ? foot : limit(foot + answer + its.after * away * across, SOLE)) * Math.max(70, load) + 80 * rate) / 800, 0.25);
     held[1] = to === undefined ? Number.NaN : -away * limit(150 * (to + away * twist.angle) + 20 * away * twist.rate, 100);
   }
   private held = false;
+  /** The lean told now and a step ago, rad, how fast it goes, rad/s, and what the body was off it, step by step. */
+  private told = 0;
+  /** The body's lean, rad, on every step. */
+  private body = 0;
+  private was: number | undefined;
+  private goes = 0;
+  private line: number[] = [];
+  private h = 1 / 60;
 
-  clear(): void { this.phase = 0; this.since = 0; this.beach = 0; this.soon = 0; }
+  clear(): void { this.phase = 0; this.since = 0; this.beach = 0; this.soon = 0; this.was = undefined; this.goes = 0; this.line.length = 0; }
 }

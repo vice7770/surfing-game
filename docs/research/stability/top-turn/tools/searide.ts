@@ -49,7 +49,7 @@ function go(s: Sea, r: Ride, t: number): void {
 }
 const kept: Kept[][] = seas.map(() => []); let number = 0;
 seas.forEach((s, w) => {
-  const plans = s.entries.map((n) => (JSON.parse(readFileSync(`${E.ENTRIES}/${n}.json`, 'utf8')) as Plan[])[0]), swimmer = new Swimmer(s.sea, s.options, false), rides: (Ride & { number: number })[] = [], { sim, water, physical, config } = s.sea; let gone = false;
+  const plans = s.entries.map((n) => (JSON.parse(readFileSync(`${E.ENTRIES}/${n}.json`, 'utf8')) as Plan[])[0]), swimmer = new Swimmer(s.start ? { ...s.sea, startX: s.sea.startX + WAY * s.start[0], startZ: s.sea.startZ + s.start[1] } : s.sea, s.options, false), rides: (Ride & { number: number })[] = [], { sim, water, physical, config } = s.sea; let gone = false;
   const at = JSON.parse(E.STEPS!) as Record<string, number>, first = number; number += s.entries.length;
   for (let i = 0; i < s.tape.head.frames.length; i += 1) {
     s.tape.apply(i); if (i === 0) swimmer.place(); const t = sim.solver.time - s.tape.head.placed;

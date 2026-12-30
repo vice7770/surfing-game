@@ -18,4 +18,12 @@ if (process.env.SIGHT) {
     let steep = 0, where = 0; for (let k = 0; k <= 24; k += 1) { const m = f.aheadOfCrest - k * 0.25, a = c.x - f.directionX * m, b = c.z - f.directionZ * m, n = water.sampleAt(a, water.surfaceAt(a, b), b, at), t = Math.atan2(n.normalX * f.directionX + n.normalZ * f.directionZ, n.normalY) * D; if (t > steep) { steep = t; where = k * 0.25; } }
     (this.log ??= []).push([r(this.sightAt, 1000), this.phase, r(pace), r(f.faceHeight), r(f.faceFraction), r(f.aheadOfCrest), r(f.crestBreaking), r(f.curlDistance), r(steep, 10), where, r(Math.hypot(v.x, v.z)), ...tilts]);
   };
+  // The feet's side of it, on the same rows, behind the tilts: the lean told, the body's lean and its rate, deg, + toward the beach, how far the body is off its feet, cm, where the feet are asked to press before the sole ends, cm, and the load, N.
+  const hold = WallTurn.prototype.hold as Any;
+  (WallTurn.prototype as Any).hold = function (this: Any, held: number[], angle: number, rate: number, across: number | undefined, load: number, twist: Any, lean: number, leans: number): void {
+    hold.call(this, held, angle, rate, across, load, twist, lean, leans);
+    const row = this.log?.[this.log.length - 1]; if (!row || row.length > 18) return;
+    const b = this.beach || 1, foot = this.phase > 0 ? this.its.feet[this.phase - 1] : undefined, off = b * (lean - this.told);
+    row.push(r(b * this.told * D, 10), r(b * lean * D, 10), r(b * leans * D, 1), r(-b * (across ?? 0) * 100, 10), foot === undefined ? 999 : r(100 * (foot + this.its.after * -b * (across ?? 0)), 10), foot === undefined ? 999 : r(100 * (this.its.goal * off + this.its.calm * b * (leans - this.goes)), 10), Math.round(load), r(held[0], 1000));
+  };
 }

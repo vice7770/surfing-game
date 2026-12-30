@@ -198,7 +198,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     const f = set.turn ? { ...set.flip, ...set.turn } : undefined, own = rider.wallTurn.its, deg = (v: Any, d: number): number => (v === undefined ? d : v / 57.29578), or = (v: Any, d: Any): Any => (v === undefined ? d : v === null ? undefined : v), w = set.wall ?? {}, p = set.push ?? {};
     rider.wallTurn.its = f ? { ...own, first: deg(w.first, own.first), over: deg(w.over, own.over), most: deg(w.most, own.most), deep: or(w.deep, own.deep), lead: or(p.lead, own.lead), share: or(p.share, own.share), shoulders: [or(f.wind, own.shoulders[0]), or(f.over, own.shoulders[1]), or(f.back, own.shoulders[2])],
       trunk: [or(f.swingA, own.trunk[0]), or(f.swingB, own.trunk[1]), or(f.swingC, own.trunk[2])], feet: [f.footA === undefined ? own.feet[0] : or(f.footA, 0), or(f.footB, own.feet[1]), or(f.footC, own.feet[2])], after: or(f.catch, own.after),
-      along: [or(f.alongA, own.along[0]), or(f.alongB, own.along[1]), or(f.alongB, own.along[2])], legs: [or(f.legsA, own.legs[0]), or(f.legsB, own.legs[1]), or(f.legsC, own.legs[2])], drops: deg(f.drop, own.drops), longest: or(f.most, own.longest), ...(set.turn?.its ?? {}) }
+      along: [or(f.alongA, own.along[0]), or(f.alongB, own.along[1]), or(f.alongB, own.along[2])], legs: [or(f.legsA, own.legs[0]), or(f.legsB, own.legs[1]), or(f.legsC, own.legs[2])], drops: deg(f.drop, own.drops), longest: or(f.most, own.longest), ...(set.turn?.its ?? {}), ...(set.turn?.its?.feet ? { feet: set.turn.its.feet.map((v: Any) => v ?? undefined) } : {}) }
       : set.flip || set.body ? { ...own, steep: 99 } : own;
     if (set.turn) { set = { ...set, flip: undefined, wall: undefined, push: undefined }; }
   }
