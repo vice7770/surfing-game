@@ -43,6 +43,8 @@ export interface Stamp {
   thin?: boolean;
   /** How much of the usual rim comes up round it: a broad soft body packs the sand under it more than it pushes it out (a choice). 1 when left out. */
   rim?: number;
+  /** The rim comes up behind it: a body that sits down pushes the sand back. */
+  back?: boolean;
 }
 
 export const NOTHING = 1e3;
@@ -117,20 +119,19 @@ function finStamp(): Stamp {
 const blend = (a: number, b: number, soft: number) => { const t = Math.max(0, soft - Math.abs(a - b)) / soft; return Math.min(a, b) - t * t * soft / 4; };
 
 /**
- * A sitting body's underside, the knees up ahead (+z): one soft hollow some 30 cm across (a middle adult's breadth over the hips sitting is 36 cm, its lower
- * side is narrower: a choice), a little deeper at the back, no more than a trace of the two halves in it, and the thighs going up ahead at some 40 degrees.
- * Not quite even, as cloth and a body that settles leave it.
+ * A sitting body's underside, the knees up ahead (+z): one wide soft hollow, flat in the middle, some 40 cm across and 28 long with the backs of the thighs
+ * (a middle adult's breadth over the hips sitting is 36 cm, and cloth and flesh spread: a choice), a little deeper at the back, a low ridge between the
+ * thighs. Not quite even, as cloth and a body that settles leave it.
  */
 function seatStamp(): Stamp {
-  const rise = Math.tan(0.7);
-  return { ...stamp(0.21, -0.17, 0.24, (a, l) => {
-    const turn = Math.atan2(l + 0.01, a), uneven = 1 + 0.07 * Math.sin(2 * turn + 0.7) + 0.05 * Math.sin(3 * turn - 1.1);
-    const r2 = ((a / 0.178) ** 2 + ((l + 0.012) / 0.132) ** 2) * uneven;
-    const hollow = 0.055 * Math.max(0, l + 0.1) + 0.0025 * Math.exp(-((a / 0.022) ** 2)) * Math.min(1, Math.max(0, (l + 0.1) / 0.1)) + egg(r2, 0.062);
-    const t = Math.max(0, l - 0.03), middle = 0.08 + 0.1 * t, wide = 0.08 - 0.06 * t;
-    const thigh = l > 0.03 ? 0.014 + rise * t + egg(((Math.abs(a) - middle) / wide) ** 2, 0.06) : NOTHING;
-    return thigh === NOTHING ? hollow : blend(hollow, thigh, 0.015);
-  }), rim: 0.22 };
+  return { ...stamp(0.25, -0.19, 0.24, (a, l) => {
+    const turn = Math.atan2(l + 0.01, a), uneven = 1 + 0.05 * Math.sin(2 * turn + 0.7) + 0.04 * Math.sin(3 * turn - 1.1);
+    const r2 = ((a / 0.232) ** 2 + ((l + 0.015) / 0.158) ** 2) * uneven;
+    const hollow = 0.03 * Math.max(0, l + 0.12) + 0.013 * r2 + 0.032 * r2 ** 3;
+    // The backs of the thighs lie on for a hand's breadth, then go up to the knees.
+    const thigh = 0.007 + 0.09 * Math.max(0, l - 0.04) + 0.8 * Math.max(0, l - 0.15) + 0.045 * ((Math.abs(a) - 0.1) / 0.088) ** 4 + 0.012 * ((Math.abs(a) - 0.1) / 0.088) ** 2;
+    return Math.min(NOTHING, l > 0.02 ? blend(hollow, thigh, 0.012) : hollow);
+  }), rim: 0.2, back: true };
 }
 
 /** A bare heel, 6 cm wide, and the sole that goes up ahead of it. */
