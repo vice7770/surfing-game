@@ -85,7 +85,7 @@
 .hud-speed strong { font: 400 3.2em/1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
 .hud-speed small { font: .75em var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .hud-balance { display: flex; align-items: flex-end; width: .55em; height: 3.4em; overflow: hidden; border-radius: 99px; background: rgba(248, 246, 234, .35); }
-.hud-balance-fill { width: 100%; height: 100%; border-radius: 99px; background: #a7e3d3; transform-origin: bottom; transition: transform .1s linear; }
+.hud-balance-fill { width: 100%; height: 100%; border-radius: 99px; background: #a7e3d3; transform-origin: bottom; }
 .hud-balance.is-low .hud-balance-fill { background: var(--accent); }
 /* The movement-flow spec: the stance readout beside the speed (the height asked for, the weight and the pad's rotation). */
 .hud-stance { display: grid; gap: .3em; min-width: 11em; padding: .45em .7em; border-radius: .7em; background: rgba(23, 63, 67, .8); color: #fff8e9; font: .68em var(--mono); letter-spacing: .1em; text-transform: uppercase; }
@@ -98,7 +98,7 @@
 .hud-track i { position: absolute; top: 50%; left: 50%; width: .65em; height: .65em; border-radius: 50%; background: #fff8e9; transform: translate(-50%, -50%); }
 .is-high-contrast .hud-stance { background: #0d2a2d; outline: 2px solid #fff; }
 /* The wipeout spec, Part B: the breath meter beside the balance meter, and the edges darkening as the breath runs low. */
-.hud-breath .hud-balance-fill { background: #9fd0f0; }
+.hud-breath .hud-balance-fill { background: #9fd0f0; transition: transform .1s linear; }
 /* The sprint paddle's reserve (the owner's choices of 2026-10-22): a small bar at the bottom centre while paddling below full, fading out. */
 .hud-sprint { position: absolute; left: 50%; bottom: calc(max(16px, 4vh) + 2.2em); width: 7em; height: .5em; overflow: hidden; border-radius: 99px; background: rgba(248, 246, 234, .35); opacity: 0; transform: translateX(-50%); transition: opacity .4s linear; }
 .hud-sprint.is-shown { opacity: 1; transition-duration: .15s; }

@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Maneuver } from '../game/rideAnalysis';
-import { balanceLimitLabel, balanceTick, TICK_MARGIN, underBarLabel, breathVignette, edgeNotice, heldDownNotice, maneuverCallout, showsBalanceMeter, showsBreathMeter, showsSprintBar, stanceReadout } from './RideHud';
+import { BalanceBar, balanceLimitLabel, balanceTick, TICK_MARGIN, underBarLabel, breathVignette, edgeNotice, heldDownNotice, maneuverCallout, showsBalanceMeter, showsBreathMeter, showsSprintBar, stanceReadout } from './RideHud';
 
 // P9: on by default in Practice, off in natural seas (the spec).
 describe('showsBalanceMeter', () => {
@@ -201,5 +202,38 @@ describe('the balance bar with the new rider', () => {
     expect(underBarLabel(standing, 'metric', true, false)).toBe('Weight');
     expect(underBarLabel(fallen, 'metric', true, false)).toBe('Weight off the side — 29km/h');
     expect(underBarLabel(standing, 'metric', false, false)).toBe('');
+  });
+});
+
+// From gone to the fall there is a fifth of a second: a bar that eases down says a third while the balance is gone.
+describe('the balance bar is in time', () => {
+  /** The balance in thousandths, thirty pictures a second of a real ride; nobody turns. */
+  const QUIET = [667, 661, 666, 668, 669, 663, 658, 662, 652, 629, 619, 623, 645, 660, 667, 678, 680, 664, 655, 654, 653, 642, 628, 624, 635, 651, 662, 659, 656, 662, 675, 684, 683, 673, 672, 682, 692, 691, 681, 664, 654, 651, 650, 642, 629, 625, 630, 638, 645, 643, 641, 648, 659, 668, 666, 656, 653, 658, 669, 683, 703, 713, 703, 687, 670, 663, 670, 671, 652, 632, 615, 601, 587, 578, 576, 587, 598, 613, 629, 645, 666, 686, 704, 716, 721, 725, 727, 727, 711, 709, 699, 687, 674, 659, 647, 636, 626, 620, 619, 622, 628, 633, 639, 650, 663, 680, 695, 705, 710, 712, 714];
+  const bar = (row: number[], ms: number) => { const one = new BalanceBar(); return row.map((balance, i) => one.shows(balance, i * ms, i === 0)); };
+
+  it('shows the balance gone in the picture where it is gone', () => {
+    expect(bar([0.6, 0.6, 0.31, 0], 1000 / 60)).toEqual([0.6, 0.6, 0.31, 0]);
+    // Also out of the middle of a rise.
+    expect(bar([0.2, 0.6, 0.6, 0], 20)).toEqual([0.2, 0.2, expect.closeTo(0.28), 0]);
+    // The style eases nothing on top of it; the breath's bar keeps its own.
+    const css = readFileSync(new URL('./ui.css', import.meta.url), 'utf8'), rule = (of: string) => css.split('\n').find((line) => line.startsWith(`${of} {`));
+    expect(rule('.hud-balance-fill')).not.toContain('transition');
+    expect(rule('.hud-breath .hud-balance-fill')).toContain('transition: transform .1s linear');
+  });
+
+  it('rises within a tenth of a second, as before', () => {
+    expect(bar([0.2, 0.7, 0.7, 0.7, 0.7], 50)).toEqual([0.2, 0.2, expect.closeTo(0.45), expect.closeTo(0.7), 0.7]);
+  });
+
+  it('comes at its length, and never says more than is left', () => {
+    expect(new BalanceBar().shows(0.66, 5000, true)).toBe(0.66);
+    const shown = bar(QUIET, 1000 / 30);
+    expect(shown.every((x, i) => x <= QUIET[i])).toBe(true);
+  });
+
+  it('does not tremble more than before under a surfer who stands quietly', () => {
+    const shown = bar(QUIET, 1000 / 30), steps = shown.slice(1).map((x, i) => x - shown[i]).filter((step) => Math.abs(step) > 5).map(Math.sign);
+    // Eased both ways it changed its way ten times in these 3.7 s.
+    expect(steps.filter((way, i) => i > 0 && way !== steps[i - 1]).length).toBeLessThanOrEqual(10);
   });
 });
