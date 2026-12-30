@@ -4,7 +4,7 @@ import { pcg2d } from '../foamPattern';
 
 /** The churn tile's size, m: a few clumps of fresh whitewater across a metre or two each. */
 export const CHURN_TILE = 6;
-const CHURN_SIZE = 256;
+export const CHURN_SIZE = 256;
 /** Feature cells across the tile in the first octave; the second has twice as many. */
 const CELLS = 8;
 
