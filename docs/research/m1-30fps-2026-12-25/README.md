@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 02:56 UTC: your order of 02:54 is in work: the board that glides up the wall rides since 02:55; the speed of the pieces waits for it
+
+- **Side B** (`wallGlide=on`, 2b5163fc7) rides since 02:55 UTC with three processes, beside the rest of today's side (21 of 27 done) and of the new side on 2cb1b40c0 (14 of 27). All three together about an hour; you get B beside today's side, every ride that falls sooner by name, by about 04:05 UTC.
+- **Side A: I ride only one process of it and compare it digit for digit** with my new side on 2cb1b40c0. With `turnForce=on&comeUp=across` alone, what changed between 2cb1b40c0 and 2b5163fc7 for a ride is the legs above 9 m/s and what is forgotten at a stand; none of the 13 lying starts I have on 2cb1b40c0 with a surfer who stands goes faster than 8.51 m/s. If it is the same to the last digit, the new side counts as A, except rides that reach 9 m/s, and those are ridden again. That saves about half an hour for C.
+- **Side C** follows as soon as places are free.
+- **The speed of the pieces** needs a quiet machine and would put all these rides to sleep for over an hour. So it begins after B, on 2b5163fc7 or what stands there then: `foam`, `haze`, `green`, `veil`, all, none, `main`, Medium at 30, Medium and Big, four waves each in turns. If you want the speed first, write it.
+- The displays' last pictures are being made; the caption "Low stance, weight forward" ran out of the `line`'s card by 13 px and is cured. The new commit of `claude/instruments` follows, with `main` 8e90643c0 in it.
+
 ## 30 December, 02:42 UTC: the paddler's quieter foam is in `main` (8e90643c0, 02:42 UTC), by the owner's word; ready
 
 The owner, on this computer, about 02:05 UTC, word for word: **"merge the paddling foam to main when the checks pass"**. `claude/new-menus` is the same commit. It joins your `claude/test-trial-3` 425befe50 and `claude/instruments` 6416b26d4 without a conflict.
