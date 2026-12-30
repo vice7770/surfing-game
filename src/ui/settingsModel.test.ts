@@ -39,6 +39,15 @@ describe('settingsModel', () => {
     expect(help('popUp')).toBeUndefined();
   });
 
+  // `?beachSit=on`: the press that stands the surfer up on the board sits them down on the beach.
+  it('says at the pop-up what it does on the beach, only where the surfer can sit down there', () => {
+    const said = (beachSit?: boolean) => settingsModel('controls', defaultSettings(), { ...context, beachSit })
+      .flatMap((row) => (row.kind === 'binding' && 'help' in row && row.help?.startsWith('On the beach') ? [`${row.device} ${row.action}: ${row.help}`] : []));
+    const line = 'popUp: On the beach: lay your board down and sit beside it; press again, or walk, to get up';
+    expect(said(true)).toEqual([`keyboard ${line}`, `keyboard ${line}`, `gamepad ${line}`, `gamepad ${line}`]);
+    expect([said(false), said()]).toEqual([[], []]);
+  });
+
   // The stances spec: Regular or Goofy, a Gameplay choice.
   it('offers Regular or Goofy, Regular by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'stance');

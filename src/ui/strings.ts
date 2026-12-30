@@ -505,6 +505,7 @@ export const EN = {
   'keys.lift': 'Raise the camera',
   'action.paddle': 'Paddle',
   'action.popUp': 'Pop up / lie down',
+  'action.popUp.beach': 'On the beach: lay your board down and sit beside it; press again, or walk, to get up',
   'action.steerLeft': 'Steer left',
   'action.steerRight': 'Steer right',
   'action.trimForward': 'Trim forward',

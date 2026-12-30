@@ -44,6 +44,8 @@ export interface SettingsContext {
   newFoam?: boolean;
   /** `?boardSplash=engine`: the row that says how much the board splashes is shown; without the switch it is not listed. */
   splash?: boolean;
+  /** `?beachSit=on`: the pop-up's key also sits the surfer down on the beach, and its line in the list says so; without the switch it does nothing there. */
+  beachSit?: boolean;
   /** Rides are recorded (the row "Record your rides" is on), so the move that starts and stops it is listed. Not said where the browser can't record: then the row isn't offered either. */
   record?: boolean;
 }
@@ -123,7 +125,7 @@ function controlRows(settings: GameSettings, context: SettingsContext): Row[] {
     const buttons = shownInputs(bindings, 'gamepad', action, context.backFoot ?? false) as (number | undefined)[];
     const label = t(`action.${action}` as StringKey);
     // The standing actions (P9) say what they do, as the key card; the camera, its stick swing.
-    const helpKey = `action.${action}.help`;
+    const helpKey = action === 'popUp' && context.beachSit ? 'action.popUp.beach' : `action.${action}.help`;
     const help = helpKey in EN ? { help: t(helpKey as StringKey) } : {};
     for (const slot of [0, 1] as const) {
       const code = keys[slot];
