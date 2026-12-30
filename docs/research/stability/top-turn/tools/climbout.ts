@@ -1,0 +1,10 @@
+// climbout.ts: plain water, 6 degrees up to the wave: the stick held in the low turn, the Snap's button from 1 s on: how fast the lean comes out, by the share of the hips' way the balance is told. Needs `hips-told.patch` (`known`: one share there for the climb, one from the throw on).
+import { PlaneWater } from '../../../../../src/physics/PlaneWater';
+import { RideSession } from '../../../../../src/physics/RideSession';
+const HIS: any = { rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', plantFloor: '6', flows: 'three', legTwist: 'braced', deckHollow: 'dry', frontPump: 'legs', reverseDip: 'sink-pace-compress', climbUnder: 'on', fastRail: 'on', bothHeld: 'deeper', waterPicture: 'face', legPace: 'feet', standRise: 'path', balanceKnees: 'off', comeUp: 'quick', leanIn: 'quick', slowBoard: 'square' };
+const STEP = 1 / 60, DEG = 180 / Math.PI, ramp = (t: number, over: number) => Math.max(0, Math.min(1, t / over));
+const GAMES: any = { 'without the turning rule': HIS, 'the tests’ version (across)': { ...HIS, comeUp: 'across', turnForce: 'on' }, 'the test address': { ...HIS, turnForce: 'on', turnHold: 'free', wallGlide: 'on' } };
+// The stick held in the low turn all through, the button from 1 s on: how fast the lean comes out, body and ask.
+for (const [g, game] of Object.entries(GAMES)) for (const speed of [8, 10]) for (const share of [0, 0.35, 0.5, 0.65, 1]) { const water = new PlaneWater({ slopeX: -Math.tan(6 / DEG), slopeZ: 0 }), session = new RideSession({ ...(game as any), snapMove: 'light' }), rider = session.rider as any; rider.snapMove.its = { ...rider.snapMove.its, known: [share, share] };
+  session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing' }, water); const out: string[] = []; for (let i = 0; i < 180; i += 1) { const t = i * STEP; session.step(STEP, water, { paddle: false, popUp: false, crouch: t < 1 ? 1 : 0, steer: -ramp(t - 0.4, 0.1), snap: t >= 1 ? 1 : 0 }); if (i >= 60 && i % 12 === 0) out.push(rider.attached ? (rider.bank.angle * DEG).toFixed(0) : 'down'); }
+  console.log(g.padEnd(30), speed, 'told', share, '| lean from the button on, every 0.2 s:', out.join(' ')); }

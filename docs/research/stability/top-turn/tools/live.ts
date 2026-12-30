@@ -54,7 +54,7 @@ function take(r: Ride): void {
     if (s.phase !== 'standing' || !s.rider.attached) return input;
     const f = hand.frame, q = s.board.orientation, lie = [q.x, q.y, q.z, q.w] as const, above = noseRound([{ lie }] as unknown as Row[], WAY)[0], since = hand.standAt === undefined ? 0 : hand.time - hand.standAt;
     r.seen = noseNext(r.seen, lie, WAY); r.round = Number.isFinite(r.round) ? r.round + wrap(above - r.round) : above;
-    const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, pace: r.rows.length ? r.rows[r.rows.length - 1][COLUMNS.indexOf('through')] : 9 } as Eyes, held = r.player.hold(Math.max(0, since), eyes);
+    const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, pace: r.rows.length ? r.rows[r.rows.length - 1][COLUMNS.indexOf('through')] : 9, slope: r.rows.length ? r.rows[r.rows.length - 1][COLUMNS.indexOf('tilt')] : 0 } as Eyes, held = r.player.hold(Math.max(0, since), eyes);
     r.held = held; r.before?.(s, since, held);
     return { ...input, steer: WAY * held.stick, ...(held.l2 > 0 ? { crouch: held.l2 } : {}), ...(held.r2 > 0 ? { compress: held.r2 } : {}), ...(held.snap > 0 ? { snap: held.snap } : {}) };
   };

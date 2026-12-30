@@ -5237,6 +5237,8 @@ export class AttachedRider {
       for (const way of [this.press, this.snapMove]) if (way && way.place < furthest.place) furthest = way;
       this.standingBody.goPlace = furthest.place;
       this.standingBody.goPace = furthest.pace;
+      // The balance isn't told where the Snap takes the hips (`waterBalance.station` stays 0), and that is on purpose: told, it holds the body on the old side, and the board comes round less, the more of the way it knows
+      // (`stability/top-turn/README.md`, "The balance told of the hips' way").
     }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
