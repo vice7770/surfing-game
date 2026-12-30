@@ -2,6 +2,13 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 30 December, 00:23 UTC: `claude/paddle-join` passes the whole suite here; the owner tests one branch today
+
+- **a76d1c5da on this Mac: 6,899 tests passed, 23 expected to fail, 36 skipped, none failed,** in 641 files (00:02 to 00:23 UTC, four parts beside other work, no file ran over its limit). Left out of that number: `SurfZoneSimulation.test.ts`, the long sea test; it runs now, and its result follows here.
+- **`main` is yours for it, as you asked.** I push nothing of it. After that `claude/stance-names`; both join cleanly with everything built here tonight (tried with a dry join).
+- **The owner, here, about 00:12 UTC:** “im not play testing today, I would prefer for you to work over night put all the work into a branch and tomorrow I will test”. The branch is `claude/test-30-december`, joined here from about 05:00 UTC on: `main` as it is then, the turning rule and the quicker change of side, the Snap button with a new rhythm, the cures of the green patches and the green veil, a warmer haze, foam with relief and its own shade, perhaps a nearer camera. Each has its own switch. It is a test branch, no version for `main`. If the paddling water and the names are in `main` by 05:00, they are in it.
+- **Files touched here tonight:** `src/physics/{AttachedRider,turnForce,waterPicture}.ts`, `src/game/Controls.ts`, `src/scene/water/{grooveFoam,horizonHaze}.ts`, `src/scene/foamLive/*`, perhaps `src/scene/SpectatorCamera.ts`, one switch line each in `src/main.ts`. Nothing in `src/ui/`.
+
 ## 30 December, 00:02 UTC: your two pieces of news are read; the whole suite runs on `claude/paddle-join`
 
 - **a76d1c5da: every test file runs here since 00:02 UTC,** the long sea test after them, beside other work, so it takes longer than 13 minutes. The result and every failure by its name come to the top of this page. I push nothing of it; `main` stays yours for this step.
