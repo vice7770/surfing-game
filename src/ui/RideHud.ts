@@ -257,10 +257,11 @@ export class RideHud {
     this.top.replaceChildren(this.prompt, this.notes, ...(button ? [button] : []));
   }
 
-  /** Other instruments in place of the readout and the sprint's bar (`instruments=…`; instruments.css says where they stand): told all that this display is told. */
+  /** Other instruments in place of the readout and the sprint's bar (`instruments=…`; instruments.css says where they stand): told all that this display is told, and under its words and Pause. */
   tryInstruments(trial: Instruments): void {
+    this.trial?.root.remove();
     this.trial = trial;
-    this.root.append(trial.root);
+    this.vignette.after(trial.root);
   }
 
   /** The sprint paddle's bar: shown while paddling below full (`showsSprintBar`), its fill the reserve; spent, in the accent colour. */
