@@ -150,10 +150,12 @@ On Medium seed 2 wave 8 no hand climbs a wall on the new hull, 20 of 48 do in th
 | | joined version, the film the owner saw | on the new hull, with the Snap that puts the hips back |
 | --- | --- | --- |
 | tail deepest on the climb | 89 cm | 39 cm |
-| highest nose | 62 degrees | 29 |
-| slowest pace on the climb | 12 km/h | 21 |
-| 45 degrees below the line | 0.35 s after the highest nose | never, 14 below at the furthest |
-| fall, after the stand | 4.98 s | 5.23 s |
+| highest nose | 62 degrees | 31 |
+| slowest pace on the climb | 12 km/h | 16 |
+| 45 degrees below the line | 0.35 s after the highest nose | never, 2 below at the furthest |
+| fall, after the stand | 4.98 s | 5.12 s |
+
+Corrected on 30 December: until then the right column told a ride in which the Snap was never pressed (the scout program of the film read the button as another move). The left column stands.
 
 So the new hull alone does not make the turn at the top. It takes away a false one.
 
@@ -204,3 +206,196 @@ hull, so the new one does not porpoise more). Tests: `src/physics/wallGlide.test
 - **Feel it in a minute:** Big waves, the usual start. Hold Crouch and the stick into the wave right after standing up; let the stick go after about three seconds and ride up the wall. The board should run on to the lip instead of digging in. The turn back at the top is not better with it, rather harder.
 - **Before:** on that climb the tail sank 70 to 80 cm on the wave of the film and the board nearly stopped, 13 to 15 km/h at its steepest; now about 30 cm and 18 km/h.
 
+## 11. A second low turn before the turn at the top (30 December, the test version's code)
+
+**The question:** how near does a player's hand bring the turn at the top to the clips' when it comes out of a second low turn? Bench on recorded seas, the switches `comeUp=across&turnForce=on&snapMove=light&wallGlide=on`, eyes 0.15 to 0.2 s late. `tools/second.ts`.
+**A turn is counted only if it is one** (`turn` in the notes): the nose from above rises to 10 or more and comes to 45 below the crest's line, never stands steeper than 45 degrees out of the water, the board never runs slower than 2 m/s through the water from the highest nose on, and the feet carry 0.35 body weights or more as it passes 45 below. A board that stands on its tail and swings round on the spot isn't one: on Big seed 1 wave 5 that took out 35 of 64.
+
+**The recipe, chosen on four waves:** when the surfer is low on the face (0.15 to 0.35 of it) with the nose 30 to 60 degrees below the crest's line and at least 5 m/s through the water, full stick into the wave again; as the nose is 25 below, press the Snap and throw the stick back at the same moment.
+
+**On waves it was not chosen on:** 120 of 428 presses come to 45 below from above (28 %) with no stance in the second low turn and 126 of 421 (30 %) in Low, on 12 waves of Medium and Big; two more waves (Big seed 3 wave 5, Medium seed 3 wave 4) never offered the place.
+
+| | Medium, 334 turns, 4 waves | Big, 294 turns, 3 waves | the clips |
+| --- | --- | --- | --- |
+| highest nose, seen from the beach | 21 / 25 / 32 | 21 / 24 / 29 | 32 / 61 / 125 |
+| highest nose, from above | 13 / 21 / 34 | 13 / 23 / 35 | - |
+| highest nose to 45 below, s (ours from above) | 0.52 / 0.70 / 0.90 | 0.49 / 0.73 / 0.98 | 0.27 / 0.40 / 0.65 |
+| quickest turning, degrees a second | 154 / 180 / 219 | 149 / 172 / 194 | 430 to 570 |
+| low turn to leaving the bottom, s | 0.43 / 0.66 / 1.06 | 0.54 / 0.72 / 1.01 | 0.26 / 0.34 / 0.42 |
+| push in it, body weights | 1.37 / 1.53 / 1.76 | 1.49 / 1.64 / 1.85 | 1.23 / 1.45 / 1.86 |
+| quickest rise of the hips, m/s | 0.9 / 1.3 / 1.8 | 1.2 / 1.8 / 2.2 | 1.9 / 3.0 / 3.7 |
+| crest gains on the surfer, m/s | -0.3 / 1.7 / 4.2 | 1.0 / 4.4 / 5.4 | 2 to 4 |
+
+Low, middle and high value (a tenth, half and nine tenths of the turns). Down within a second of 45 below: 157 of 334 and 114 of 294.
+
+- **As the beach sees it, none comes round:** 0 turns on any wave reach 45 below there from a nose 25 up or more. The board points up the wave while it lies flat on it; what is a turn from above looks level from the beach. The water under the board stands at 10 to 15 degrees there, the clips' at 50 and more.
+- **What limits it is the wall, not the hand:** the push is the clips'. The rise is half theirs and the wall under the surfer a quarter as steep.
+- **A person's hand:** the 20 best turns of a wave, all three moments (stick, button, throw) off by chance. Off by 0.05 s in the middle: 82 of 160 still come round on Big seed 2 wave 6 and 109 of 160 on Medium seed 2 wave 6. Off by 0.10 s: 60 and 73. The start of the low turn is the most sensitive of the three.
+- **Where the crest gains less than 2 m/s on the surfer** more come round (272 of 1,339 presses against 93 of 2,135 where it gains more).
+- **The start 30 m nearer to the reef brings nothing here:** Big seed 2 waves 4, 5 and 6: 35 of 381, 125 of 1,173 and 0 of 154 presses; from the usual start 349 of 1,642 on wave 4 and 56 of 726 on wave 6.
+- **`railWet=on` is a warning, no verdict:** on Medium seed 2 wave 6 as many turns as without it (141 to 45 below before, 151 with it, of the same hands), on Big seed 2 wave 6 13 and 2, and more falls between the two turns.
+
+## 12. Back to the steep wall: where it stands, who gets there, what a throw does there (30 December)
+
+Bench: the seas of the Canyon stored to 13 s after the stand, no water moved by the surfer; from here on `comeUp=quick`. "The water passes 20 degrees" is the slope under the board.
+
+**Where an unbroken wall stands** (steepest metre of the face, no surfer):
+| | 45 degrees or more | 50 or more | along the wave | crest toward the beach |
+| --- | --- | --- | --- | --- |
+| Big seed 1, waves 1, 3, 7 | 9.5 to 12 s after the stand, 2 to 2.5 s long | 9.5 to 12 s | 50 to 73 m | 6.8 to 8.5 m/s |
+| Big seed 1, waves 5, 6 | never (36 at most) | never | - | - |
+| Big seed 2, waves 4, 5, 6, 8 | - | 9.5 to 12.5 s, 1 to 1.5 s long | 52 to 75 m | - |
+| Medium seed 1, waves 3, 4 | 8.5 or 9 s to 13 s and on | 9 to 12.5 or 13 s | 52 to 86 m, 6 to 8 m long | 6.0 to 6.5 |
+| Medium seed 1, wave 5 | 10.5 s to 13 s and on | 12.8 s on | 53 to 74 m | 5.2 to 5.5 |
+| Medium seed 1, wave 6 | 11.2 to 12.8 s | never (48) | 61 to 71 m | 4.8 |
+| Medium seed 1, wave 1 | never (40) | never | - | - |
+On Medium the wall stands right in front of the edge of the white and runs along with it at 6 to 7 m/s for 2.5 to 4 s.
+
+**Who gets there on Big.** Out of a second low turn, a surfer arrives (the crest 4.5 m behind) upright in most rides, 18 such starts are kept as plain keys. The nose hardly ever points up the wave: of 1,502 arrivals looked for with that aim 24 had it 35 up or more at 5 m/s or more, 5 of them upright within 25 degrees, and the crest runs over them (it gains 14 m/s on a surfer who heads up the wave). A start of the other kind, 8 m/s and more, nose 15 to 35 below, the crest gaining 5 m/s at most, upright, a wall of 50 to come, came 5 times in 2,437 arrivals.
+
+**A turn over the wave's back is not a turn down.** From the beach a nose can go 20 or 45 below while the board, seen from above, still points up the wave: it leaves over the back. Every grid is therefore read in both views; a turn counts if the nose from above is 10 or more below the crest's line at that moment.
+| press and throw from | hands | beach 20 below (over the back) | beach 45 below (over the back) |
+| --- | --- | --- | --- |
+| a nose 51 up | 714 | 29 (29) | 0 |
+| upright, wall 57 | 216 | 79 (0) | 37 (0) |
+| upright, 0.4 s later on the same wave | 204 | 5 (0) | 1 (0) |
+| the second, tick by tick | 80 and 104 | 25 and 50 (0) | 8 and 26 (0) |
+| a nose 44 up | 24 | 0 | 0 |
+| 8 m/s, nose 21 below (Big seed 2 wave 5) | 144 | 5 (0) | 0 |
+| 8 m/s, nose below (Big seed 1 wave 1) | 144 | 24 (0) | 17 (0) |
+| the first of these two and its neighbour, thrown 0.4 s and more after the arrival | 94 | 0 | 0 |
+All that come round start from a nose at the crest's line or below: a turn down from the line, not off the top. They last 0.2 to 0.6 s after the throw.
+
+## 13. Why the wall throws a surfer who only stands (30 December)
+
+**Nobody has to throw anything.** From 18 starts on Big with nothing pressed 17 fall 0.35 to 1.05 s after the arrival, 0.23 to 1.0 s after the water passes 20 degrees. The one that stands goes over the crest on a wall of 41 degrees. No stance, Crouch, Low, and Low let go at 30 degrees differ by 0.05 s. **On Medium the same:** put down upright in the pocket of waves 3, 4 and 5 (3 and 5 m from the white, 2 to 4 m in front of the crest, 6.5 to 8.5 m/s, 126 places) 1 stands one second, the middle falls after 0.43 to 0.53 s.
+**What happens** (Big seed 2 wave 5, no stance): the wall pushes the board toward the beach from under the body. The board is 0.24 m ahead of the hips after half a second, 0.48 m after 0.8 s; the feet go to the wave's side to catch the body, are at the sole's edge (130 mm) after 0.6 to 0.7 s, and that press rolls the deck INTO the wave: deck 43 into the wave on water 62 the other way. The load is 1.0 to 1.5 body weights.
+
+**The face's push in the balance's picture is missing on this side.** `facePush` gives none on the high rail (the deck flatter than the water). What the body got past the picture's word in the rides (15 starts, feet inside 120 mm, load over half, toward the wave's side):
+| water under the board | ticks | the rule, rad/s2 | the body, middle | the lean toward the beach that would hold it |
+| --- | --- | --- | --- | --- |
+| 10 to 15 degrees | 109 | 0.1 | 0.8 | 4 degrees |
+| 15 to 20 | 84 | 0.1 | 2.8 | 15 |
+| 20 to 25 | 70 | 0.1 | 3.9 | 21 |
+| 25 to 30 | 65 | 0.1 | 5.1 | 27 |
+| 30 to 40 | 89 | 0.0 | 5.9 | 32 |
+| 40 to 50 | 30 | 0.0 | 7.3 | 40 |
+From 15 degrees on the body would have to stand about square to the water. Nothing is refitted.
+
+**Tried on the bench (a copy of `tools/way.ts` that hands the balance the stored water some tenths of a second ahead; not kept here, its forms are closed), nothing pressed; standing 1.0 / 1.5 / 2.0 s after the water passes 20 degrees:**
+| | starts | 1.0 | 1.5 | 2.0 | body as the wall stands at 40 |
+| --- | --- | --- | --- | --- | --- |
+| today | 15 | 2 | 1 | 0 | -18 (into the wave) |
+| the water's balance has the whole command (it had it already) | 15 | 2 | 1 | 0 | -17 |
+| it is told the tilt 0.1, 0.2, 0.3, 0.4, 0.5 s ahead, without the limit of 8 degrees | 15 | 2 | 1 | 0 | -17, -18 |
+| the lean asked goes to the beach by a third, two thirds, all of the tilt 0.3 s ahead (30 at most) | 15 | 4, 5, 7 | 1, 3, 2 | 0, 0, 1 | 7, 21, 26 |
+| by two thirds and all of the tilt of now | 13 | 2, 2 | 1, 1 | 0, 0 | 4, 9 |
+| by the tilt 0.3 s ahead, kept as long as the wall stands: half, two thirds, 0.85 | 13 | 4, 5, 5 | 1, 0, 1 | 0, 0, 1 | 18, 26, 33 |
+| by the crest's gain, atan(gain / (tau g)), tau 0.3, 0.4, 0.6 s, no more than the steepest tilt up to the crest, told by what stands now | 14 | 0, 1, 2 | 0 | 0 | 30 |
+(today's 13 or 14 of the last three lines: 1 / 0 / 0.) The bar was half of them for 1.5 s: **no form passes, all are closed.**
+- **Foresight in the gains does nothing** because the lean asked stays upright with the stick centred, and the picture lets the push into the aim only where a lean is asked.
+- **A lean in time does carry a surfer up the wall:** on one start the board goes from 2.1 to 6.4 m/s toward the beach, the crest's own speed, and stands on the wall at 0.6 of its height for 0.4 s; then they come down the face at 7 to 13 m/s.
+- **What fails is the way back.** Going over takes 0.3 s with the wall's help. Coming back has nothing to help it: the feet hold about 8 degrees, the body lies at 30 to 40 as the push ends, and it falls over the beach side.
+
+**And with the lean, a throw?** From three starts on two waves (Big seed 2 wave 5, Big seed 1 wave 1): the stick thrown to the beach as the water under the board first stands at 20, 30, 40, 50 degrees and 0.1 s after 50, full and three quarters, alone and with the Snap pressed 0.35 s before; the lean by all of the tilt 0.3 s ahead, or none. 60 hands with the lean, 60 without.
+| | thrown | beach 20 below, both views, feet still pressing | beach 45 below, feet still pressing | highest nose, beach |
+| --- | --- | --- | --- | --- |
+| without the lean | 40 | 0 | 0 | 25 at most |
+| with it, stick alone | 26 | 18 | 0 (2 reach it falling) | 13 at most |
+| with it and the Snap | 30 | 24 | 0 (10 reach it falling) | 13 at most |
+"Pressing": 0.35 body weights or more at that moment, 2 m/s or more, the nose never over 45 out of the water. They come to 20 below 0.12 to 0.37 s after the throw, best at 20 to 30 degrees of water; the surfer who only leans gets there too, at most 0.15 s later. The quickest turning is 25 to 130 degrees a second in most, 206 in one; the clips' 430 to 570.
+**The order matters.** Lean first, and the board never climbs: from above the nose stays 20 below the crest's line, and what comes is a turn DOWN FROM THE LINE. Climb first with the lean during it, and it is a turn OFF THE TOP. The second is what the clips show; it belongs to the Snap's own rule (`claude/top-turn`), not to the surfer who stands.
+
+The forms were ridden on Big's stored seas only; the form by the crest's gain was never ridden on Medium's surfers beside the wall (section 14).
+
+## 14. On Medium the waiting place decides who rides beside the wall (30 December)
+
+Bench: Medium seed 1, waves 3, 4, 5, the sea stored to 13 s after today's surfer stands; the same eight hands from each place (`tools/way.ts`, STARTS), chosen from 64 for lasting longest from today's place. "Beside the wall": 1 to 6 m in front of the crest, up to 12 m past the edge of the white, 6.5 m/s or more through the water, a wall of 45 degrees or more within 2 m, at any moment from 8.5 to 12 s.
+
+| waiting place | wave 3 | wave 4 | wave 5 | down by 6.5 s |
+| --- | --- | --- | --- | --- |
+| today's | 0 of 8 | 0 | 1, 0.2 s long | 8 of 24 |
+| 5 m further along | 0 | 0 | 1, a moment | - |
+| 10 m | 0 | 0 | 2, 0.6 s at most | - |
+| **15 m** | **4**, 0.4 to 1.2 s | **5**, two of them 3.4 s, one 1.6 s | 1, a moment | 9 of 24 |
+| 20 m | outside the kept water | outside | outside | - |
+| `canyonStart=near` (24 m along, 30 m in) | wave not caught | 0 | 0 | - |
+
+- **Why:** the edge of the white runs along the wave at 7.6 m/s on wave 4 and 7.3 on wave 3 (4 to 9 s after the stand), the surfers who last make 5.3 and 5.0 in the middle, 6.4 and 5.8 at best. At 4 s they are 1 to 2 m behind it, at 9 s 12 to 13 m. No riding along the wave catches up; a place further along does. From 10 m the white reaches everybody at 8 s: the worst place.
+- **Wave 5 is slower** (6.2 m/s): from 15 m they ride 14 to 16 m ahead of the white, too far; its wall stands only from 10.5 s on.
+- **A paddler needs 17 to 18 s** for 15 m along with the turn back (still water, the game's code), and is carried 11 to 17 m toward the beach by it.
+- One sea and three waves: a find, not a rule.
+- **Metre by metre, the same eight hands:** in front of the breaking lip from 8.5 to 12 s ride 3, 3, 4, 5, 6 of 8 from 12, 13, 14, 15, 16 m on wave 4, and 2, 3, 3, 4, 3 on wave 3 (17 and 18 m end the kept water). The place is 12 to 16 m wide at least, no spot to find to the metre. Most of these still fall within a second or two; 2 hands of 8 ride there for 3 s and more on wave 4, 1 or 2 on wave 3.
+
+**On Medium's second sea and on Big** (seed 2, five waves; Big seed 1, the five waves both places catch; the same eight hands):
+
+| sea | start | rides | down by 3 s | down by 6.5 s | still up at 9 s | beside the wall (half a second and more) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Medium 1 | today | 24 | 2 | 8 | 14 | 1 (0) |
+| | 15 m along | 24 | 2 | 9 | 12 | 10 (6) |
+| Medium 2 | today | 40 | 6 | 14 | 26 | 1 (1) |
+| | 15 m along | 40 | 6 | 15 | 9 | 7 (7) |
+| Big 1 | today | 40 | 13 | 20 | 12 | 3 (3) |
+| | 15 m along | 40 | 20 | 26 | 6 | 1 (0) |
+
+- **Medium seed 2 agrees, with a price:** more surfers come beside the wall, and the wall throws more of them; the rides get shorter (middle 12.6 to 7.4 s). The wall of 45 degrees stands on all five waves, 54 to 84 m along, from 9 to 13 s; surfers come beside it on two.
+- **On Big it does harm:** more fall at the start, one more wave isn't caught, nobody rides beside the wall for half a second.
+- **As many waves are caught from every place:** on Medium seed 1 five of nine swells, the same five, from 0, 5, 10, 15 and 20 m along (`tools/catches.ts`); of five plain riders each, 20 of 25 are down by 6.5 s from 15 m, 18 from today's place.
+- The trial start is `?canyonStart=along` (`claude/start-along`, `docs/research/start-along.md`): Medium alone, off by default.
+
+## 15. The turn at the top from beside the wall, on Medium (30 December)
+
+Bench: Medium seed 1, wave 4, the sea stored to 13 s after the stand, the start 15 m further along (section 14), `turnForce=on&wallGlide=on` and `snapMove=wall` (the rule of 25dda36da) or `light`; tools `way.ts`, plans and readers described in the tools' heads. The way in is the same eight hands as in section 14; the low turn begins 8.6 to 9.85 s after the stand, when the surfer rides at the foot of the wall 2 to 4 m in front of the crest.
+
+**How it goes, in a player's words:** beside the wall let the stick home for half a second; full stick into the wave in Crouch or Low for 0.6 to 0.7 s; let go and press the Snap at once; 0.15 to 0.3 s later throw the stick to the beach, just before the water lifts the board.
+
+| | the best rides | the clips |
+| --- | --- | --- |
+| nose at the top, from the beach | 24 to 39 up | 30 to 58 (their highest nose 32 / 61 / 125) |
+| share of the wall there | 0.27 to 0.60 | 0.5 to 0.95 |
+| from the top to level / 20 / 45 below | 0.17 to 0.23 / 0.23 to 0.30 / 0.28 to 0.57 s | 45 in 0.38 to 0.50 |
+| the crest gains on the surfer at the top | 2.0 to 5.8 m/s | 2 to 4 |
+| feet from the let-go to the top | 1.1, then up to 2.2 body weights | 1.2 to 1.9 |
+| after 20 below | the feet go light (0.2 to 0.7), the board is lost 0.4 to 0.9 s after the top | 0.46 body weights 0.1 s after the top, 0.01 after 0.2 s |
+
+A whole turn: nose 24 or more up, level again with 0.35 body weights or more on the feet and 2 m/s or more, 45 below in the beach's view and at least 10 below the crest's line from above.
+
+**The door, in hundredths of a second** (`snapMove=wall`, 1,620 throws: 2 ways in, 3 moments, stick home 0.4, 0.6, 0.8 s, let-go 0.60 to 0.76 s after the low turn's start in steps of 0.04, button at once or 0.15 s later, throw 0.10 to 0.30 s after the let-go in steps of 0.04, Crouch and Low):
+- **29 come round (1.8 %), 20 of them before the fall;** 15 also keep the hips within 80 degrees of plumb and 0.35 body weights at every tick until level.
+- **The let-go's door is one step, under 0.08 s:** no hand has a turn that keeps all of that at two neighbouring let-gos.
+- **The throw's door is 0.05 to 0.2 s:** in the widest row (let-go 0.60, Crouch, stick home 0.4 s) every throw from 0.10 to 0.30 s comes round; other rows hold one or two throws, Low always 0.18 to 0.26.
+- **What the good rows share:** the let-go comes 0.32 to 0.40 s before the water under the board passes 10 degrees, with the nose 32 to 41 degrees down the wave from above and the body 40 to 51 into it. Earlier or later: none of 876 throws. Inside that window 15 of 725 are whole and 11 more come to 20 below.
+- **What ends the others:** 422 of 1,601 throws get the nose 24 up. 312 of those lose the board with the feet at the sole's edge before level, half of them within 0.02 s of the top. At the let-go the feet stand 81 to 110 mm out already, of 130.
+
+**Before that grid, on the same wave:**
+- Without the stick home first, 6 of 24 low turns get the nose 10 up. With it home for 0.4 / 0.6 / 0.8 s: 18 of 44, 25 of 44, 30 of 40. The feet begin the turn 79 mm on the wave's side without it, 11 and 30 mm on the other side with it.
+- With the stick held on, the nose never comes 25 up: the surfer falls first (0 of 128). The climb comes from letting go in time.
+- `snapMove=light` lifts the nose higher and more often (150 of 816 to 30 up or more, 0.8 to 0.99 of the wall), but none of those comes round: over the lip or off the board.
+- **Holding the line in the middle of the wall instead of at its foot:** 192 low turns meant to climb to 0.3, 0.4 and 0.5 of the face and stay there. 40 get the nose 15 up, none comes to level, nobody rides more than 0.12 s there. When they arrive the body lies 44 to 80 degrees into the wave: the stick that steers up the wall keeps the lean, and the wall stands up under it.
+- **Wave 3 brings no such turn:** of 116 low turns 15 get the nose 10 up, 2 of them 25; the surfers ride at a quarter of the wall there and their feet begin 66 to 88 mm out.
+
+**A calmer way in** (no Snap; the code of 40f5ed399 with `turnHold=free`; waves 3, 4, 5; the four hands that come beside the wall; field `follow.pull` of `way.ts`). The pilot of section 14 swings its stick over a spread of 0.25, so the feet carry 0.7 to 1.4 body weights about once a second; nobody rides like that.
+
+| way in | rides | up at 9 s | beside the wall (half a second and more) | load on the feet, 9 ticks in 10 |
+| --- | --- | --- | --- | --- |
+| the pilot as before | 12 | 9 | 8 (5) | 0.82 to 1.30 |
+| **half its pull** | 12 | 10 | **9 (9)** | 0.88 to 1.15 |
+| a quarter | 12 | 7 | 3 (1) | 0.90 to 1.11 |
+| an eighth | 12 | 8 | 1 (0) | 0.92 to 1.10 |
+| a steady stick of 0 to 0.3 in Crouch | 72 | 19 | 5 (1), all on wave 4 | 0.6 to 1.1 |
+| a steady stick of 0 to 0.3, upright | 72 | 8 | 0 | 0.5 to 1.3 |
+
+Small corrections of about a tenth of the stick do it; a stick only held steady arrives on one wave of three. The turns above were ridden with the old pilot.
+
+**Can a player get to that place by paddling?** Running sea, Medium seed 1, one try each from today's start (`tools/paddleout.ts`): sprinting along at once and taking the next wave they stand 13 m along but 20 m nearer to the beach, carried by the swell between; paddling along, letting one swell through and turning back they glide on to 23 m and stand 29 m along, 8 m nearer in. Both catch the wave. Sprinting and letting a swell through ends 40 m along, without a wave. It can be done, it costs a wave or some distance out, and it is easy to go too far.
+
+**Open:**
+- One wave of one stored sea. Not yet repeated in the running sea, where the surfer pushes the water.
+- The let-go's door is too narrow for a person. It needs a rule that leaves the feet more room before the throw, or that times the let-go by the water.
+- After 20 below the feet leave the board. No ride of these lasts a second past the top.
+
+## 16. How to ride sections 11 to 15 again
+
+- `tools/second.ts`: the search for a second low turn. `tools/way.ts`: hands from any waiting place (`STARTS`), with `follow` (the pilot that keeps a line: heading, pace, height on the face, `pull`) and branches from any moment of a ride. Both need a sea kept with `turn-force/tools/record.ts` (13 s after the stand).
+- `tools/catches.ts`: caught waves and five plain riders from several waiting places in one pass of the sea. `tools/paddle.ts`: how long a paddler needs along the beach on still water. `tools/paddleout.ts`: the same in the running sea, with the next wave taken.
+- `snapMove=wall` and `turnHold=free` are not in this branch: section 15 was ridden on the code of `claude/top-turn` (25dda36da) and, for the calmer way in, joined with the test version (40f5ed399).
