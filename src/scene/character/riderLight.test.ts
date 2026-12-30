@@ -55,6 +55,8 @@ describe('?riderLight=sea', () => {
     for (const [line] of FILM) expect(today.split(line)).toHaveLength(2);
     setRiderLight(true);
     const { fragment, uniforms } = program(skin);
+    // The coat takes from the skin what it throws back; and three still has the line this stands in.
+    expect(fragment).toContain('vec3 Fcc = EnvironmentBRDF(');
     for (const [line, film] of FILM) { expect(fragment).not.toContain(line); expect(fragment).toContain(film); }
     const samplers = (text: string) => (text.match(/uniform sampler2D (?!rl)/g) ?? []).length;
     expect(samplers(fragment)).toBe(samplers(today));

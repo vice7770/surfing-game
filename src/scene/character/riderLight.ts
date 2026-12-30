@@ -350,13 +350,18 @@ const FILTERED = `{
     material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
   #endif
 }`, BEGIN = '#include <lights_fragment_begin>';
+/**
+ * What lies under the film loses what the film throws back, no more: three takes a smooth mirror's Fresnel there, which goes to 1 at every outline, while a rough film throws
+ * back a third of that, so every limb had a dark line round it (Kulla & Conty 2017, "Revisiting Physically Based Shading at Imageworks": one less the coat's own albedo).
+ */
+const COAT = ['vec3 Fcc = F_Schlick( material.clearcoatF0, material.clearcoatF90, dotNVcc );', 'vec3 Fcc = EnvironmentBRDF( geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness );'] as const;
 /** The sun as the drawn foam has it at this hour (`hourFoam`): one sun for the surfer and the white water beside them. */
 const SUN = '#define getDirectionalLightInfo( l, d ) getDirectionalLightInfo( l, d ); d.color *= ( rlOn.x < 0.5 ? 1.0 : rlOn.z )';
 
 function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
-  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(fragmentShader.includes(HAIR) ? 2 : 0, board)).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`);
+  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(fragmentShader.includes(HAIR) ? 2 : 0, board)).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1]);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   Object.assign(shader.uniforms, riderLightUniforms);
