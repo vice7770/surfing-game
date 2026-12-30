@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:33:57+00:00',
+  updated: '2026-12-30T06:35:32+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -73,10 +73,11 @@ window.LINEUP = {
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'Your M1 has finished its night: 64 rides on five waves. Your game holds the goal of 30 there: Medium has 29.1 real pictures a second in Medium waves and 28.2 in Big waves, Low has 29.7 at a limit of 30 and 58.8 at 60, both in Big waves, and the walk on the beach 29.9. Real means: the pictures times the speed of the game. A computer half as fast as the M1 has 22 to 26 on Low.',
       next: 'The two small repairs of the M1 are in your game and in main since 11:10 on 28 December: a step of the sea is cheaper on weaker computers, and the steep wall has no hole any more while a second wave is born over it. Next are the M1’s two larger savings for Big waves. They change the sea a little, so first I compare the steep wall at the reef’s corner with and without them. That comes after 29 December.' },
-    { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
+    { id: 'm1-rides', area: 'Movement', state: 'you', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Your M1 found why the sea stood still in the middle of a ride: one line in the formula of the steep wave. After a fall the loose board can drift onto the very edge of the wave, and there the numbers broke. The cure is in the test version, and its 26 fixed rides are the same as before to the last digit. The fault has been in your game and in the main version since 24 December; if the sea stops there, start the ride again. Before that it showed that all the new graphics together cost it nothing that shows, and that your game of today falls sooner from the paddle than on 15 December because of the wave, not the surfer.',
-      next: 'It rides the turns found in December again on the mended board, then its fixed set with the board that rolls more easily. I will ask you whether the cure of the sea goes into your game too. I recommend yes.' },
+      next: 'It rides the turns found in December again on the mended board, then its fixed set with the board that rolls more easily.',
+      need: 'Shall the cure for the sea that stands still go into your game and into main? I recommend yes: it changes no ride, it only takes the fault out. Write “yes” or “not yet” in the chat.' },
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
       now: 'The simple rule for Medium is tested, on 48 waves nobody had ridden, and it is no tip. The rule was: turn at once, push the stick all the way over for one second, then leave it alone. Far fewer surfers fall in the first five seconds, 28 fewer of 100, but they turn less and ride less far. What counts is a turn that works: the nose comes 45 degrees round and the surfer is still on the green face after five seconds. That happens in 32 of 144 rides with the rule and in 31 of 144 without it. What does count on Medium is the start: begin the turn at once. The same push begun 0.3 seconds later loses 22 of 48 surfers instead of 11. The tip for Big holds: L2 from standing up through the first turn, and leave R2 alone while you steer. In your game since 19:40 on 25 December: the new way of standing up. One weak spot stays, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 before.',
