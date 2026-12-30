@@ -1023,6 +1023,8 @@ On Big an empty bar in the turn back comes too late: nobody is saved. On Medium 
 
 A low turn the other way after a long cutback (100 degrees) does not exist yet on Big 1, in today's game either: 20 of 23 are down within a second of its start today, 38 of 41 with this version. The cutback ends on the flat, 10 m in front of the crest, at 5.4 m/s through the water today and 4.6 with this version (the coordinator’s count), with the body still 30 degrees over to the side the stick then asks for again, so it is no change of side; with this version the bar is empty by then.
 
+A short first turn to the white side (0.7 s) makes the low turn after it count as a turn back, in 57 of 57 hands on Big 1: a key asks for the full stick there and the slowing is off. The surfer is still better off than today, down by 5 s after the stand 21 of 60 for 37, and the low turn brings 43 degrees for 35. Reading the side from the wave's slope (as the Snap does) was built and dropped: the nose is only 0 to 14 degrees off straight down the wave as that low turn begins, where both sides go up, so 57 of these 60 rides came out the same to the last digit.
+
 ### The way into the lean
 
 Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *On firm ground*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. **It is no limit for a surfer: a board gives way under such a push, see below.** The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
