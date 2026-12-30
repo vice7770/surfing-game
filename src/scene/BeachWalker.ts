@@ -17,6 +17,8 @@ import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
 import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
 import { SandFeet, type SandUnderfoot } from './sand/sandFeet';
 import type { SoleInSand } from './sand/SandBed';
+import { beachSitOn } from './beachSit/beachSitSwitch';
+import type { BeachSit } from './beachSit/BeachSit';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -68,6 +70,8 @@ export class BeachWalker {
   /** `?beachWalk=run`: beach run round 2's walk-to-run gait (otherwise undefined). */
   private runRig?: BeachRunRig;
   private runStepper?: BeachRunStepper;
+  /** `?beachSit=on`: laying the board down, sitting beside it and getting up again (otherwise undefined). */
+  private sit?: BeachSit;
   private readonly runPose = createRunPose();
   private readonly runHold: CarryHold = { ...CARRY_HOLD };
   /** `?beachWalk=run`: the board's outline (its own frame) and that outline in the walker's frame, for the stepper. */
@@ -118,7 +122,7 @@ export class BeachWalker {
    * `gaitMode`: walk round 4's `?walkGait=ref` (the walk rebuilt from the smooth-walk reference), read only with
    * `?beachWalk=run`; 'today' keeps round 3's walk.
    */
-  constructor(readonly mode: BeachWalkMode = beachWalkMode(), readonly gaitMode: WalkGaitMode = walkGaitMode()) {
+  constructor(readonly mode: BeachWalkMode = beachWalkMode(), readonly gaitMode: WalkGaitMode = walkGaitMode(), private readonly canSit = beachSitOn()) {
     this.group.add(this.board);
   }
 
@@ -140,13 +144,20 @@ export class BeachWalker {
     return this.gait;
   }
 
+  /** `?beachSit=on`: the surfer's sitting down, for the button and for measuring; undefined with it off. */
+  get sitting(): BeachSit | undefined {
+    return this.sit;
+  }
+
   /** A failed replacement retains the previous avatar. A first load can be retried from Surf. */
   async setSurfer(choice: SurferSettings): Promise<boolean> {
     const request = ++this.assetRequest;
     if (choice.body !== this.bodyId) {
       try {
+        const sits = this.canSit && this.mode === 'run' ? await import('./beachSit/BeachSit') : undefined;
         const surfer = await SkinnedSurfer.load(surferFile(choice.body));
         if (request !== this.assetRequest) return this.surfer !== undefined;
+        const sit = sits && new sits.BeachSit(surfer.group, sexOf(choice.body));
         const full = this.mode === 'full' ? new BeachWalkFullRig(surfer.group) : undefined;
         const run = this.mode === 'run' ? new BeachRunRig(surfer.group) : undefined;
         const rig = full || run ? undefined : new BeachWalkRig(surfer.group);
@@ -159,6 +170,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
+        this.sit = sit;
         this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode !== 'ref', human: this.gaitMode === 'human', sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
@@ -192,6 +204,7 @@ export class BeachWalker {
       this.runRig?.resetPlan();
     }
     this.runStepper?.reset(this.position, this.heading);
+    this.sit?.reset();
     this.carryRun = 0;
     this.sandFeet?.reset();
     this.standLower(0);
@@ -208,15 +221,9 @@ export class BeachWalker {
     this.landed.length = 0;
     if (!(dt > 0) || !Number.isFinite(dt)) return this.landed;
     if (this.runStepper) {
-      const step = this.runStepper.update(dt, input, this.position, this.heading, terrain, this.runPose);
-      this.heading = step.heading;
-      // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
-      // in the 0.1 s the gait takes to cross from a run to a walk when braking.
-      this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
-      if (terrain.sand) this.poseInSand(dt, terrain, terrain.sand);
-      else this.pose(terrain.heightAt);
+      const landed = this.sit ? this.sit.update(dt, input, terrain, this, (stick) => this.runOn(dt, stick, terrain)) : this.runOn(dt, input, terrain);
       this.surfer?.hair?.update(dt);
-      return step.landed;
+      return landed;
     }
     const magnitude = Math.min(1, Math.hypot(input.x, input.z));
     if (this.fullRig) walkGait(magnitude, this.fullRig.leg, this.gait);
@@ -258,6 +265,19 @@ export class BeachWalker {
     this.pose(terrain.heightAt);
     this.surfer?.hair?.update(dt);
     return this.landed;
+  }
+
+  /** `?beachWalk=run`: a frame of the walk or the run. */
+  private runOn(dt: number, input: Vector3, terrain: BeachWalkerTerrain): readonly BeachFootContact[] {
+    const stepper = this.runStepper!;
+    const step = stepper.update(dt, input, this.position, this.heading, terrain, this.runPose);
+    this.heading = step.heading;
+    // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
+    // in the 0.1 s the gait takes to cross from a run to a walk when braking.
+    this.carryRun += (stepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
+    if (terrain.sand) this.poseInSand(dt, terrain, terrain.sand);
+    else this.pose(terrain.heightAt);
+    return step.landed;
   }
 
   private blendCarryPose(weight: number, blend: number, swinging?: BeachFootContact['side']): void {
