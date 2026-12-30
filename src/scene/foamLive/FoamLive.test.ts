@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Mesh, PerspectiveCamera, Texture, Vector2, Vector4, type Material, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
+import { Mesh, PerspectiveCamera, Texture, Vector2, Vector4, type Material, type RawShaderMaterial, type Scene, type WebGLRenderer, type BufferGeometry, type MeshStandardMaterial, ShaderLib } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FOAM_BIRTH_CAPACITY } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
@@ -93,6 +93,27 @@ describe('the board\'s splash rehearsed', () => {
     expect(own().length).toBeGreaterThan(1);
     expect(own().every((material) => kept.has(material))).toBe(true);
     expect([...kept, mesh.material].map(({ version }) => version)).toEqual(versions);
+  });
+
+  it('has the veil after it only with `?splashVeil=torn`, as one mesh more, and every other program is as it was', () => {
+    const programs = (torn: boolean) => {
+      const { live, renderer } = page(), dom = Object.assign(renderer, { domElement: { height: 720 } }), { mesh } = live.takeBoard(true, undefined, true, torn), found: Record<string, string> = {};
+      live.rehearse(dom, view);
+      mesh.traverse((one) => {
+        const { material } = one as Mesh<BufferGeometry, MeshStandardMaterial>, shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+        material.onBeforeCompile(shader as never, undefined as never);
+        found[one.name] = material.customProgramCacheKey() + shader.vertexShader + shader.fragmentShader;
+      });
+      return { live, found };
+    };
+    const off = programs(false), { found: { 'splash-veil': veil, ...rest }, live } = programs(true);
+    expect(off.live.board!.veil).toBeUndefined();
+    expect(Object.keys(off.found)).toHaveLength(2);
+    expect(rest).toEqual(off.found);
+    expect(veil).toContain('veilFlies');
+    // Its program is there before the first turn, and nobody is in it.
+    expect(live.board!.veil!.mesh.geometry.instanceCount).toBe(1);
+    expect(live.board!.veil!.veil.used).toBe(0);
   });
 
   it('takes both steps of a picture, each at its own time, beside the foam\'s one long step (`?foamPace=picture`)', () => {

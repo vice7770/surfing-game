@@ -23,7 +23,7 @@ import { withSteepHeights } from './steepHeights';
  */
 export const VEIL_LOOK = {
   /** Torn off the wall it flies on with what it had, and the air stops it in so many s; it sinks at so many m/s: drops of 0.2 mm. */
-  stops: 0.12,
+  stops: 0.18,
   sinks: 0.65,
   /** A piece begins at this share of its width and opens within so many s. */
   from: 0.35,
@@ -31,16 +31,16 @@ export const VEIL_LOOK = {
   /** It is so much longer than wide along its throw, first and last. */
   long: [1.9, 1.25] as const,
   /** It covers so much in its middle: it comes between the first two ages, s, for before that the wall itself is there; and over the last share of its life it goes. */
-  cover: 0.24,
+  cover: 0.22,
   comes: [0.08, 0.5] as const,
   goes: 0.55,
   /** How much of its area is eaten away when it comes and when it goes; and how soft the edge of a hole is. */
-  eaten: [0.15, 0.6] as const,
-  soft: 0.42,
+  eaten: [0.1, 0.55] as const,
+  soft: 0.5,
   /** Its rim is eaten so much further than its middle. */
   rim: 0.15,
   /** The tile that tears it (`veilTile`) is so wide and so high, m, and its threads so many times finer. A piece reads it so far beside the next, m. */
-  tile: [1.7, 2.4] as const,
+  tile: [1.1, 1.5] as const,
   finer: 2.3,
   apart: 0.25,
   /** So much of it stands in its threads and drops, first and last: water in the air falls apart into them. */
@@ -54,7 +54,7 @@ export const VEIL_LOOK = {
   /** Its light: so much of the sun's and of the sky's; the thin parts so much darker; and what the sun behind it sends through, over the big foam's. */
   light: [0.92, 0.95] as const,
   thin: 0.12,
-  glow: 0.4,
+  glow: 0.3,
 } as const;
 
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);

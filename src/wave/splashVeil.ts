@@ -27,7 +27,7 @@ export const VEIL = {
   share: [0.4, 1.1] as const,
   aside: 0.2,
   /** It flies with the thrown water for so long, s, least and most: the air tears it off all along the way, so it stands where that stood and not in a ball at the board. */
-  torn: [0.08, 0.6] as const,
+  torn: [0.12, 0.8] as const,
   /** What the air does to the water it is torn from: speeds go down in so many s (the drops of a rail's jet; the wall's is `SNAP_SHEET.drag`). */
   drag: (SPLASH.drag[0] + SPLASH.drag[1]) / 2,
   /** The air right at a moving wave goes with it: so much of the water's own level speed it keeps. */
@@ -35,7 +35,7 @@ export const VEIL = {
   /** After so many s without a piece the next one begins a new throw. */
   pause: 0.5,
   /** Half as wide as it opens to, m; and how long it is there, s, least and most. */
-  opens: [0.35, 0.6] as const,
+  opens: [0.4, 0.7] as const,
   lasts: [1.05, 1.55] as const,
 } as const;
 
