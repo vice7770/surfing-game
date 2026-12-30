@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
 import { SteepOrder } from '../wave/steepOrder';
-import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
+import { STEEP_HALF_PACE, SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
 import { createWaterSample } from './SurfWater';
 
 const DEG = 180 / Math.PI;
@@ -194,6 +194,31 @@ describe('the steep face as a body feels it', () => {
       patch.touch(-2 - deep * nx, y - deep * ny, z - deep * nz, 0, again);
       expect(again.deep, `${deep} m`).toBeCloseTo(deep, 2);
       expect(again.surfaceY - (y - deep * ny)).toBeCloseTo(deep * ny, 2);
+    }
+  });
+
+  it('is as sane a hair ahead of its crest as anywhere, and so is what is carried from there to the points beside it', () => {
+    // On 30 December a corner of a drifting board hung 37 cm over a crest, 1.4 thousandths of a millimetre ahead of it: the wall there turned by 550,000 radians
+    // a second, the water of the next point stood 3.8 km high, and the board was gone.
+    const { sea, patch } = wall({ grows: 0.15 }), x = FRONT - 3, there = emptyTouch(), carried = emptyTouch(), own = emptyTouch();
+    const lane = emptyLane(); new SteepMap(sea.lanes()).laneAt(0, x, lane);
+    const crest = lane.zc + lane.d, y = patch.heightAt(x, crest) + 0.37;
+    // Whether the search for such a place ends on the one side of the crest or on the other hangs on every hair: 350 distances, from a hundredth of a millimetre down.
+    for (let e = -12; e <= -5; e += 0.02) {
+      const z = crest + 10 ** e, where = `${z - crest} m ahead`;
+      expect(patch.touch(x, y, z, 0, there), where).toBe(true);
+      expect(Math.abs(there.turns01), where).toBeLessThan(10);
+      expect(Math.abs(there.moveZ), where).toBeLessThan(10);
+      for (const [dx, dy, dz] of [[0.01, 0.003, -0.037], [-0.02, -0.03, 0.04]]) {
+        carryTouch(there, dx, dy, dz, 0, carried);
+        patch.touch(x + dx, y + dy, z + dz, 0, own);
+        expect(Math.abs(carried.surfaceY - own.surfaceY), where).toBeLessThan(0.02);
+        // (The round shoulder turns the water by a few degrees on the way: up to half a metre a second.)
+        for (const key of ['flowX', 'flowY', 'flowZ'] as const) expect(Math.abs(carried[key] - own[key]), `${where}: ${key}`).toBeLessThan(1);
+        // A 250th of a second on it is the same water still.
+        carryTouch(there, dx, dy, dz, 0.004, own);
+        expect(Math.abs(own.surfaceY - carried.surfaceY), where).toBeLessThan(0.02);
+      }
     }
   });
 
