@@ -331,7 +331,7 @@ export function withGrooveOnWall(shader: { uniforms: Record<string, { value: unk
   f = put(f, 'vec2 grooveWide = max( abs( dFdx( vWaterWorld.xz ) ), abs( dFdy( vWaterWorld.xz ) ) );', `grooveOn = vGrooveOn;
 grooveUp = normalize( vGrooveUp );
 vec2 grooveWide = max( abs( grooveUnrolled( dFdx( vGrooveOn ), grooveUp ) ), abs( grooveUnrolled( dFdy( vGrooveOn ), grooveUp ) ) );`);
-  if (f.includes('float grooveDeepAir')) {
+  if (f.includes('uniform vec2 grooveFed')) {
     f = put(f, FOAM_EDGE, `float wallFoam = vSteepWeight * smoothstep( ${ON_WALL.foam.steep[0].toFixed(2)}, ${ON_WALL.foam.steep[1].toFixed(2)}, length( vSteepNormal.xz ) / max( 0.001, vSteepNormal.y ) );
     ${FOAM_EDGE.replace(`+ ${GROOVE_FOAM.wanders}`, `+ mix( ${GROOVE_FOAM.wanders}, min( ${GROOVE_FOAM.wanders}, ${ON_WALL.foam.swing} / grooveLies.z ), wallFoam )`)}`);
     f = put(f, `, ${GROOVE_FOAM.across[1]}, away )`, `, mix( ${GROOVE_FOAM.across[1]}, ${ON_WALL.foam.ends}, wallFoam ), away )`);

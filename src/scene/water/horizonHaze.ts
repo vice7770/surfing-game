@@ -1,4 +1,4 @@
-import { Vector2 } from 'three';
+import { Vector2, Vector3, Vector4 } from 'three';
 
 /**
  * Aerial perspective over the Rich water (the horizon plan, item 3): the air between the eye and the water scatters the
@@ -162,6 +162,11 @@ export const horizonHazeUniforms = {
   waterHazeExtinction: { value: 0 },
   /** The grazing mirror's gain on the environment (`mirrorGain`). */
   waterSkyGain: { value: 1 },
+  /** `?air=sun` (`airSun.ts`), read by its own programs only: toward the sun with the glow's strength; the metres it begins over (to the fourth) and the lobe's numbers; the low haze's strength and how low it lies (1/m); each colour's loss. */
+  waterAirSun: { value: new Vector4(0, 1, 0, 0) },
+  waterAir: { value: new Vector4(1, 1, 1, 0) },
+  waterAirLow: { value: new Vector2(0, 1) },
+  waterAirLoss: { value: new Vector3(1, 1, 1) },
 };
 
 /** What the haze and the grazing mirror take from a photographed sky. */
@@ -185,7 +190,7 @@ export function mirrorGain(gain: number | undefined): number {
 }
 
 /** Point the haze at a sky's ring turned with it, or turn it off (no ring, or `on` false: under water). */
-export function applyHorizonHaze(uniforms: typeof horizonHazeUniforms, sky: HorizonSky, on: boolean, extinction = HAZE_EXTINCTION): void {
+export function applyHorizonHaze(uniforms: Pick<typeof horizonHazeUniforms, 'waterHazeRing' | 'waterHazeTurn' | 'waterHazeExtinction' | 'waterSkyGain'>, sky: HorizonSky, on: boolean, extinction = HAZE_EXTINCTION): void {
   const { ring, rotation, gain } = sky;
   if (ring && ring.length === uniforms.waterHazeRing.value.length) uniforms.waterHazeRing.value.set(ring);
   uniforms.waterHazeTurn.value.set(Math.cos(rotation), Math.sin(rotation));

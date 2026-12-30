@@ -348,8 +348,8 @@ export class LipSheetMesh {
     if (this.fray && this.liveFoam) shader.fragmentShader = withLiveLip(shader.fragmentShader);
     // The fog and the land haze fade only the light the slab adds: the background it lets through is faded already.
     shader.fragmentShader = swapOnce(shader.fragmentShader, '#include <fog_fragment>', SLAB_FOG);
-    if (haze === 'vertex') shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, vHazeLand.rgb, vHazeLand.a )', 'mix( gl_FragColor.rgb, vHazeLand.rgb * gl_FragColor.a, vHazeLand.a )');
-    else if (haze) shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, hazeLand.rgb, hazeLand.a )', 'mix( gl_FragColor.rgb, hazeLand.rgb * gl_FragColor.a, hazeLand.a )');
+    if (haze === 'vertex') shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, vHazeLand.rgb, ', 'mix( gl_FragColor.rgb, vHazeLand.rgb * gl_FragColor.a, ');
+    else if (haze) shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, hazeLand.rgb, ', 'mix( gl_FragColor.rgb, hazeLand.rgb * gl_FragColor.a, ');
   }
 
   private liveFoam = false;

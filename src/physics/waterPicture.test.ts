@@ -682,6 +682,89 @@ describe('the two balances side by side', () => {
       expect(moved).toBeGreaterThan(900);
       expect(most).toBeLessThan(deg(70));
     });
+
+    it('reads the picture of a slower board when it is told to (`aimTop`), and steers by the gains of the lean the surfer has', () => {
+      const tick = (speed: number, depth: number, lean: number, top?: number, has = 0.12): { x: number[]; sent: number; estimate: number[]; word: number[] } => {
+        const { own } = faced();
+        own.reset();
+        own.sloped(deg(5));
+        if (top !== undefined) own.aimTop = top;
+        own.feel([has, 0.05, has, 0, 0, 0, 0, 0, 0], speed, depth, deg(12));
+        own.decide(speed, lean, 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+        const sent = own.raw[0];
+        own.told(0.05, 0);
+        return { x: [...own.aim.x], sent, estimate: [...own.estimate], word: [...own.word] };
+      };
+      // Standing tall at 12 m/s the picture has no steady turn past 30 degrees; that of 10.5 has the one asked.
+      expect(Math.abs(tick(12, 0, deg(45)).x[2])).toBeLessThan(deg(32));
+      const deep = tick(12, 0, deg(45), 10.5);
+      expect(Math.abs(deep.x[2])).toBeCloseTo(deg(45), 6);
+      // One picture for all of it: the aim, the estimate and the word for the next tick are those of a board at that speed.
+      const slower = tick(10.5, 0, deg(45), 10.5);
+      expect(deep.x).toEqual(slower.x);
+      expect(deep.estimate).toEqual(slower.estimate);
+      expect(deep.word).toEqual(slower.word);
+      // The gains are not: a hand's width of lean more moves the ankles less while the surfer is still on the way in than the gains of the lean asked would. Once they are there it is the same.
+      const answer = (speed: number, has: number): number => Math.abs(tick(speed, 0, deg(48), 10.5, has + 0.01).sent - tick(speed, 0, deg(48), 10.5, has).sent);
+      expect(answer(12, deg(48))).toBeCloseTo(answer(10.5, deg(48)), 6);
+      expect(answer(12, deg(25))).not.toBeCloseTo(answer(10.5, deg(25)), 3);
+      // No faster than that: digit for digit without it.
+      for (const depth of [0, 0.195, 0.3]) for (const lean of [0, 40]) expect(tick(10, depth, deg(lean), 10.5)).toEqual(tick(10, depth, deg(lean)));
+    });
+
+    it('goes over no faster than the feet can stop the body again, on a board faster than `aimTop`', () => {
+      // The surfer follows the plan exactly: how fast the plan goes over on the way to 48 degrees, degrees a second, but for the few ticks on which it goes on from the ride's own place.
+      const fastest = (speed: number, depth: number): number => {
+        const { own } = faced();
+        own.reset();
+        own.aimTop = 10.5;
+        own.railNow = deg(12);
+        const steps: number[] = [];
+        let was = 0;
+        for (let k = 0; k < 40; k += 1) {
+          const at = own.at ?? new Float64Array(10);
+          own.feel([at[2], at[3], at[7], at[6], at[7] - at[4], at[2] - at[0], at[3] - at[1], 0, 0], speed, depth, deg(12));
+          own.decide(speed, deg(48), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+          own.told(own.sent[0], own.sent[1]);
+          if (!own.at) break;
+          steps.push((own.at[2] - was) * 60);
+          was = own.at[2];
+        }
+        return (steps.sort((a, b) => b - a)[8] * 180) / Math.PI;
+      };
+      // What 0.13 m under a body 0.84, 0.65 and 0.55 m high catches: 30, 44 and 56 degrees a second.
+      for (const [depth, most] of [[0, 30.1], [0.195, 43.9], [0.3, 56.2]]) expect(fastest(12, depth)).toBeLessThan(most + 0.2);
+      expect(fastest(12, 0)).toBeGreaterThan(29);
+      // Not on a slower board.
+      expect(fastest(10, 0)).toBeGreaterThan(50);
+    });
+
+    it('goes over at its own pace with no margin of the capture point left, as far as `loose` says (`turnHold=free`)', () => {
+      const pace = (margin: number, loose: number): number => {
+        const { own } = faced();
+        own.reset();
+        own.railNow = deg(12);
+        own.loose = loose;
+        for (let k = 0; k < 20; k += 1) {
+          const at = own.at ?? new Float64Array(10);
+          own.pressed(0, 1, margin);
+          own.feel([at[2], at[3], at[7], at[6], at[7] - at[4], at[2] - at[0], at[3] - at[1], 0, 0], 7, 0.195, deg(12));
+          own.decide(7, deg(30), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+          own.told(own.sent[0], own.sent[1]);
+        }
+        return own.go;
+      };
+      expect(pace(1, 0)).toBe(1);
+      expect(pace(0.1, 0)).toBe(0);
+      expect(pace(0.1, 1)).toBe(1);
+      expect(pace(0.1, 0.5)).toBe(0.5);
+      // The rail near the water still slows it.
+      const { own } = faced();
+      own.reset(); own.loose = 1; own.railNow = deg(48);
+      own.feel([0, 0, 0, 0, 0, 0, 0, 0, 0], 7, 0.195, deg(48));
+      own.decide(7, deg(30), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+      expect(own.go).toBe(0);
+    });
   });
 
   it('are refused with a part of the balance the law was not fitted with', () => {

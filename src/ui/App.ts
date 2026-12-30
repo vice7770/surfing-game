@@ -160,6 +160,8 @@ export interface GameHost {
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
   startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
+  /** The running sea has broken down: it stands still for good, until another is begun. */
+  readonly seaBroke?: boolean;
   /** Whether the running ride is the new surfer (`?rider=new`; never online): the balance bar's rule and tick. */
   readonly newRider?: boolean;
   /** Whether the press of the back foot is live on the running ride (`?backFoot=press`). */
@@ -197,6 +199,9 @@ const CLOCK_WAIT_MS = 3000;
 /** A choice on the Surf screen rests this long before its sea is made, ms: the player may still be going through them. */
 const PREPARE_AFTER_MS = 600;
 
+/** The menu's waves, once broken, are made anew by themselves this often at most, ms. */
+const MEND_EVERY_MS = 60_000;
+
 /** Frames skipped after the menu's waves start, before the benchmark counts (shaders compile, caches fill). */
 const BENCHMARK_WARMUP_FRAMES = 30;
 
@@ -215,6 +220,10 @@ export class App {
   private backdropSpot?: SpotName;
   /** The menu's own waves are up (not the ride or Wave Lab it replaced, still running while they spin up). */
   private backdropReady = false;
+  /** From when on the menu's waves may be made anew if they break down. */
+  private mendFrom = 0;
+  /** The line of a stopped sea stands (`halted`). */
+  private haltShown = false;
   /** The card of the player's surfer on the screen now shown. */
   private surfer?: SurferCard;
   /** Undo for the screen now shown (the Settings screen's store subscription). */
@@ -351,7 +360,7 @@ export class App {
     if (linked && options.start === 'menu') this.stack.push('multiplayer');
     this.scene = options.start === 'stage' ? 'stage' : undefined;
     this.menuInput = new MenuInput({
-      root: () => this.ui, onBack: () => this.back(), wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
+      root: () => this.ui, onBack: () => this.back(), onStart: () => { if (this.halted) this.pause(); }, wakes: () => this.magazine?.wake() === true, step: (items, from, direction, held) => this.magazine?.step(items, from, direction, held),
     });
     if (this.root.dataset.look === 'magazine') {
       this.magazine = new Magazine(this.root, this.ui, { calm: () => settings.value.accessibility.reducedMotion, focusDefault: () => this.menuInput.focusDefault(), song: (begins) => songLine(this.sound.music, begins).root });
@@ -363,6 +372,16 @@ export class App {
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
+    // A trial: other instruments over a ride, in the magazine's look (`instruments=line|board`). Today's stand until these are here.
+    const way = this.magazine && devParam('instruments');
+    if (way === 'line' || way === 'board') {
+      void import('./magazine/Instruments').then(({ Instruments }) => {
+        this.rideHud.tryInstruments(new Instruments(way));
+        this.root.dataset.instruments = way;
+        // For the tools that look at both on one picture of the game.
+        if (DEV_TOOLS) (globalThis as unknown as { breaklineInstruments?: unknown }).breaklineInstruments = { hud: this.rideHud, Instruments };
+      });
+    }
     this.setLoadingText('loading.break');
     this.bindTouch();
     this.settings.subscribe((_, change) => {
@@ -661,7 +680,7 @@ export class App {
       this.videoAsked = undefined;
       this.video.stop();
     }
-    this.video.wait(this.covered || document.hidden || (!this.online && (this.stack.stack.includes('pause') || (this.stack.current === 'lesson' && this.lessonOverlay !== undefined))));
+    this.video.wait(this.covered || document.hidden || this.halted || (!this.online && (this.stack.stack.includes('pause') || (this.stack.current === 'lesson' && this.lessonOverlay !== undefined))));
     this.recordKey?.update();
   }
 
@@ -691,10 +710,13 @@ export class App {
     const dualsense = this.controls.connectedPadKind === 'dualsense';
     if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
+    if (this.host?.seaBroke && this.menuStands) this.mendWaves();
+    const { halted } = this;
+    if (halted !== this.haltShown && !this.ui.inert) this.show();
     const dt = intervalMs / 1000;
     // Nor is a sea heard that stands still behind a picture.
     const quiet = this.behind === 'still' && this.stack.base === 'menu';
-    if (this.host) this.sound.frame(quiet ? undefined : this.host.soundFrame(dt, this.stack.stack.includes('pause')), this.host.listenerPose, dt);
+    if (this.host) this.sound.frame(quiet ? undefined : this.host.soundFrame(dt, halted || this.stack.stack.includes('pause')), this.host.listenerPose, dt);
     if (this.perfLog && this.stack.current === 'ride') {
       const before = this.perfLog.seconds;
       this.perfLog.frame(intervalMs, status);
@@ -708,8 +730,8 @@ export class App {
         this.labScreen.update(this.labView());
       }
     }
-    if (this.stack.current === 'lesson' && this.lessonFlow) this.lessonFrame(dt);
-    if (this.stack.current === 'ride') {
+    if (this.stack.current === 'lesson' && this.lessonFlow && !halted) this.lessonFrame(dt);
+    if (this.stack.current === 'ride' && !halted) {
       const { gameplay } = this.settings.value;
       const ride = this.game.rideStatus;
       // The touch buttons show for the rider's phase: paddle lying down, Crouch, Compress and Snap standing.
@@ -836,9 +858,41 @@ export class App {
     this.hideEndCard();
   }
 
+  /**
+   * The sea of this scene has broken down. One line over it says so, in place of all that stood there, and offers to start again; till then the game holds
+   * still as in a pause, which the player can still open. A room makes its sea anew by itself.
+   */
+  private get halted(): boolean {
+    const { current, base } = this.stack;
+    return this.host?.seaBroke === true && !this.online && current === base && ['ride', 'beach', 'lesson', 'wavelab'].includes(base) && !(base === 'lesson' && this.lessonOverlay);
+  }
+
+  /** "Start again" on that line: the same scene on a fresh sea, through its own start. */
+  private startAgain(): void {
+    const { base } = this.stack;
+    if (base === 'ride' || base === 'beach') void this.startSession(base, true);
+    else if (base === 'lesson') void this.openLesson(this.lessonFlow!.lesson, this.lessonStart, true);
+    else if (base === 'wavelab') {
+      this.keepLabDraft();
+      void this.rebuildLab(this.labStore.value, false);
+    }
+  }
+
+  private haltLine(): HTMLElement {
+    return el('aside', { class: 'notice notice-line', attrs: { role: 'status' } }, el('p', { text: t('notice.seaStopped') }), el('button', {
+      class: 'strip-button', attrs: { type: 'button' }, dataset: { nav: '', navDefault: '' }, text: t('notice.seaStopped.again'),
+      on: {
+        click: () => this.startAgain(),
+        // A key of the ride that is still held down presses nothing here.
+        keydown: (event) => { if (event.repeat) event.preventDefault(); },
+      },
+    }));
+  }
+
   back(): void {
     const { current } = this.stack;
-    if (current === 'pause' && !this.lessonOverlay) this.resume();
+    if (this.halted) this.pause();
+    else if (current === 'pause' && !this.lessonOverlay) this.resume();
     // From a paper beside the lesson one step back leads where its small word does; the old cards stay.
     else if (current === 'lesson' && this.magazine) this.closeOverlay();
     else if (this.stack.back() !== undefined) {
@@ -894,8 +948,8 @@ export class App {
     this.syncVideo();
     // The page's own menu does not fade in; one that comes back does, as every screen.
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
-    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !playing && this.paper(current);
-    const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : []), ...(this.videoNote ? [this.videoNote] : [])], shown = [...this.ui.children];
+    const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, halted = this.haltShown = this.halted, own = !playing && !halted && this.paper(current);
+    const nodes = halted ? [this.haltLine()] : [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : []), ...(this.videoNote ? [this.videoNote] : [])], shown = [...this.ui.children];
     if (this.rideRow && playing && (current === 'ride' || current === 'beach' || current === 'lesson')) nodes.unshift(this.rideRow);
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
@@ -915,7 +969,7 @@ export class App {
   private setScene(): void {
     const { host, lessonOverlay } = this, { current, base } = this.stack;
     if (!host || this.way.why === 'lost') return;
-    host.setPaused(this.stack.stack.includes('pause') || (current === 'lesson' && lessonOverlay !== undefined));
+    host.setPaused(this.halted || this.stack.stack.includes('pause') || (current === 'lesson' && lessonOverlay !== undefined));
     if (base !== 'menu') {
       this.backdropReady = false;
       // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
@@ -1029,7 +1083,7 @@ export class App {
       const { school } = this.game;
       return [(this.magazine ? createLessonPausePage : createLessonPauseMenu)({
         resume: () => this.back(),
-        restart: () => this.resume(() => void this.restartAttempt()),
+        restart: () => this.resume(() => (this.halted ? this.startAgain() : void this.restartAttempt())),
         explain: () => {
           this.lessonOverlay = 'card';
           this.back();
@@ -1398,7 +1452,8 @@ export class App {
         : game.startSurf(spot, conditions, this.seed, camera)).catch(() => false);
       if (!this.ui.inert) return;
       if (!started) {
-        this.showNotice(scene === 'beach' ? 'beach.loadError' : 'loading.error');
+        // The line of the stopped sea still stands, and offers it once more.
+        if (!this.halted) this.showNotice(scene === 'beach' ? 'beach.loadError' : 'loading.error');
         return;
       }
       // A fresh worker has no reset counter from the preceding ride.
@@ -1442,13 +1497,13 @@ export class App {
 
   /** Inert blocks clicks and tabbing. The window's keys and pad readers need the same rule. */
   private setInput(): boolean {
-    const { current } = this.stack;
-    const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
-    const playing = ride || current === 'wavelab' || current === 'stage';
+    const { current } = this.stack, { halted } = this;
+    const ride = !halted && (current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay));
+    const playing = ride || (current === 'wavelab' && !halted) || current === 'stage';
     this.updateMusic();
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
-    if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';
+    if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab' && !halted;
     return playing;
   }
 
@@ -1600,13 +1655,14 @@ export class App {
   /**
    * A lesson, or Free Practice (no lesson): its sea builds from the recording behind
    * the loading card, then the lesson's card shows over it (Free Practice rides at
-   * once). A wave that will not load says so on the School screen.
+   * once). A wave that will not load says so on the School screen. `again`: the one under
+   * way, seen as it was, and ridden at once.
    */
-  private async openLesson(lesson: Lesson | undefined, freeStart: LessonStart = 'pocket'): Promise<void> {
+  private async openLesson(lesson: Lesson | undefined, freeStart: LessonStart = 'pocket', again = false): Promise<void> {
     if (this.schoolBusy) return;
     this.schoolBusy = true;
     const start = lesson?.start ?? freeStart;
-    const view = lesson?.view ?? (start === 'pocket' ? 'behind' : 'front');
+    const view = again ? this.game.viewName as RideView : lesson?.view ?? (start === 'pocket' ? 'behind' : 'front');
     this.setLoadingText('loading.school');
     this.showLoading(true);
     let started = false;
@@ -1626,10 +1682,10 @@ export class App {
     }
     this.hideEndCard();
     this.lessonStart = start;
-    this.lessonFlow = new LessonFlow(lesson, { start });
+    if (!again) this.lessonFlow = new LessonFlow(lesson, { start });
     this.lessonFresh = true;
-    this.lessonOverlay = lesson ? 'card' : undefined;
-    if (!lesson) this.lessonFlow.start();
+    this.lessonOverlay = lesson && !again ? 'card' : undefined;
+    if (!this.lessonOverlay) this.lessonFlow!.start();
     this.scene = 'lesson';
     this.stack.reset('lesson');
     this.show();
@@ -1862,7 +1918,7 @@ export class App {
       this.labDraft = structuredClone(next);
       this.labScreen?.setRunning(next);
     } catch {
-      if (this.way.why !== 'lost') this.showNotice('loading.error');
+      if (this.way.why !== 'lost' && !this.halted) this.showNotice('loading.error');
     } finally {
       this.showLoading(false);
       this.labRebuilding = false;
@@ -1930,6 +1986,24 @@ export class App {
     this.startBenchmarkIfNeeded();
     this.cover();
     if (this.autoThirty || !prepare) this.prepareSoon();
+  }
+
+  /** The waves behind the menus have broken down: the picture stands there at once, and new ones come without a word. The menus never wait for them. */
+  private mendWaves(): void {
+    if (this.scene !== 'backdrop' || this.way.why === 'lost') return;
+    if (this.backdropReady) {
+      this.root.classList.add('is-scene-pending');
+      this.backdropReady = false;
+      this.benchmark = undefined;
+      // A round on its way, or about to begin, ends here; the next ride is made ready again with the new waves.
+      clearTimeout(this.prepareTimer);
+      this.preparing = undefined;
+      this.cover();
+    }
+    const now = performance.now();
+    if (this.preparing || now < this.mendFrom) return;
+    this.mendFrom = now + MEND_EVERY_MS;
+    void this.openBackdrop();
   }
 
   /** The menus are what the player sees, with no card over them. */

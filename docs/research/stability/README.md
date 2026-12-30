@@ -46,6 +46,8 @@ ride script and `--extra` held the ride build's switches; that address is kept i
 - **On the straight map** (`canyonLine=reef`) the game takes five switches of the old map's sandbars out of the config itself:
   `canyonMiddle`, `barBreak`, `canyonHold`, `canyonHoldLimit` and `canyonPocket` (`canyonReefConfig`). There, and only there, the
   report expects them to be built as nothing (`OFF_ON_REEF`). `scripts/stability-address.test.ts` holds the list against the game.
+- **The game's own address since 30 December 2026** (97 switches, with the new turns): [`address-2026-12-30-evening.txt`](address-2026-12-30-evening.txt); the one
+  before it: [`address-2026-12-30.txt`](address-2026-12-30.txt). `address.txt` stays the one the baseline of 15 December rode.
 - **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
   run's address differs from it, switch by switch.
 
@@ -172,6 +174,9 @@ Against the committed baseline of the same mode (rides matched by id):
   now no stand"). A baseline ride that lasted and now has no stand already fails.
 - Nothing else changes: exit codes, improvements, tables, metrics and baselines.
 
+**Amended 2026-12-30 (the coordinator's notes of 07:56 and 08:44 UTC, `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`).** "Lowest reserve" in the
+two bullets above is read as the least of the balance's own parts. Without `turnForce=on` that is the same number, so nothing changes there; section 16 says why and how.
+
 ## 6. The file layout
 
 | path | what |
@@ -180,6 +185,7 @@ Against the committed baseline of the same mode (rides matched by id):
 | `scripts/stability-address.ts` | reads the address, puts `--extra` on it, holds the page-only list |
 | `docs/research/stability/address.txt` | the address the report rides: Vicente's of today |
 | `scripts/stability-report.ts` | the queue, the metrics, the labels, the tables, the comparison and the exit code |
+| `scripts/stability-parts.ts`, `stability-parts-report.ts` | two runs side by side by the balance's own parts (section 16), `npm run report:parts` |
 | `package.json` `report:stability` | bundles both into `dist/scripts/` and runs the report |
 | `docs/research/stability/baseline-quick.json`, `baseline-full.json` | the committed baselines (one object per ride, with the run's address) |
 | `docs/research/stability/baseline-quick.md`, `baseline-full.md` | their Markdown tables |
@@ -578,3 +584,35 @@ rides that start standing were not visibly changed by it. The builder of the boa
 **Both sides have to be ridden equally long.** On 24 December a regression had to be taken back: some old rides were ridden for
 3 s and the new ones for 5 s, so a surfer still up at the end of a short ride counted as having lasted. Check it in the rows, not
 only in the settings: for each pair in which both surfers stay up, the last row has to carry the same time.
+
+## 16. Two runs side by side by the balance's own parts (30 December 2026)
+
+`npm run report:parts -- <old run's folder> <new run's folder> [--every]`
+
+**Why.** With `turnForce=on` the number this report calls "lowest reserve" is the turn's own bar (`bar` in `src/physics/turnForce.ts`). It shows how near the lean is to the deepest one a
+board of that speed brings up again, and it reads 0.16 at full stick by design. Laid beside a run without the switch it makes a fault of every full turn: on 30 December 15 of the first 63
+rides on the reef's Big waves were called worse for it, and not one was. The least of the feet's margin, the grip, the knee, the posture and the flight means the same on both sides. Without the switch
+the bar is that least part: at most 0.0001 apart in 32,152 rows of today's game.
+
+**What counts.** Worse: lasted 5 s and falls now; falls 0.25 s or more sooner; or stays up about as long and has its least part more than 0.10 lower. Better: the same the other way.
+
+**Where it differs from section 5.**
+- Every sooner fall counts, whatever its cause. The report takes only those of the balance.
+- A ride that stays up 0.25 s or more longer is never worse for a lower part: it had more time to get there.
+- A ride is followed for 5.000 s on both sides. The report also reads the one row, a sixtieth of a second later, that some rides have.
+
+**What it says beside that.** The switches in which the two runs differ; how far the bar lies from the least part on each side; a table by size and sea and one by the hands; the rides that stood on one side only
+and those cut short. It reads a run that isn't over: rides that aren't whole on both sides yet don't count, and nothing is said about a sea until both have ridden it to its end.
+
+**Checked.** On 270 rides of the reef (30 December) the second of each fall is the report's own, and the lowest bar too, but for one ride whose lowest is in that one row after 5 s.
+
+### The stability report itself (30 December 2026)
+
+**The rule "lowest reserve more than 0.10 lower" of section 5 is read by the least part from now on, in `npm run report:stability` too.** Each ride's row carries `least` beside `lowest`. A line of the
+comparison that rests on it says "least part"; where both sides have only the one number it says "lowest reserve", as before. The tables show the bar, and "(parts 0.211)" behind it where the two differ.
+
+- **Baselines stay as they are.** The committed ones hold `lowest` alone. They were ridden without `turnForce=on`, and there it is the same number; a missing `least` is read as `lowest`.
+- **Old pairs keep their verdicts.** The report before this change and the one after it, over the same stored rides without the switch: 26 rides of the short set against `baseline-quick.json`, and the 162
+  of the reef's three Big seas against `baseline-full.json`. Word for word the same.
+- **What it changes.** The same 162 rides with the test version's turns, against today's: 36 called worse before, 7 now. `report:parts` names 5. The other two, `big:s1:w5:crouch:left` and
+  `big:s2:w16:compress:left`, fall 0.25 and 0.85 s later than today and get lower on the way; section 5 counts that, `report:parts` does not.

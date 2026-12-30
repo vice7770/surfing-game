@@ -3,7 +3,7 @@ import { buildBoardShape } from '../../physics/boardShape';
 import { SHEET_AT } from '../../physics/boardSpray';
 import { SPLASH_AT, SPLASH_STEPS, SPLASH_STRIDE } from '../../wave/boardSplash';
 import { BoardGrooveView, groovePars, setGrooveFoam } from './boardGrooveGlsl';
-import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, withDeepAir } from './grooveFoam';
+import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, withAirOnTop, withDeepAir } from './grooveFoam';
 import { RICH_FOAM_FRESH } from './richWaterGlsl';
 
 const DT = 1 / 60, OWN = Object.keys(SPLASH_AT).length;
@@ -74,5 +74,13 @@ describe('the foam a turn leaves in its groove', () => {
     expect(drawn).toContain('-PLUME_DENSITY * grooveDeepAir * waterPlumeReach');
     expect(drawn).toContain('waterFoamYouth( vWaterAir, vWaterFoam )');
     expect(() => withDeepAir('void main() {}')).toThrow();
+  });
+
+  it('`?grooveAir=top`: the water\'s own air is read before the groove\'s is put in, with its foam or without', () => {
+    const own = '\nvWaterAir = vWaterAirHere;\n', groove = 'if ( kept ) {\n  vWaterAir = max( vWaterAir, 0.3 * foam );\n  grooveDeepAir = vWaterAir;\n}\n';
+    const [pars, seen] = withAirOnTop('float grooveDeepAir = 0.0;\n', own + groove), [bare] = withAirOnTop('uniform int grooveCount;\n', own);
+    expect(seen).toBe(`${own}grooveDeepAir = vWaterAirHere;\nif ( kept ) {\n  vWaterAir = max( vWaterAir, 0.3 * foam );\n}\n`);
+    for (const text of [pars, bare]) expect(text.split('float grooveDeepAir').length).toBe(2);
+    expect(() => withAirOnTop('', groove)).toThrow();
   });
 });

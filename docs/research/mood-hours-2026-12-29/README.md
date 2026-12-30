@@ -22,7 +22,7 @@ The owner: "the morning and afternoon light on the water doesnt look that good o
 | Photo of the sky | the game's own sunrise | the cloudy midday | the game's own sunset |
 | Sun over the horizon | 9 degrees (photo 2.1) | as today | 12 degrees (photo 6.1) |
 | Sun to the side | 30 degrees left | as today | 50 degrees right |
-| Sight in the haze | 6 km | as today | 8 km |
+| Sight in the haze (since 30 December only for the first 100 m; behind it `air=sun`, `../air-light-2026-12-29/README.md`) | 6 km | as today | 8 km |
 
 - **The water** mirrors the hour's photo and has the hour's own depth colour, sun path and glints. The face stays dark and clear. The gold lies only under the sun.
 - **Foam, foam pieces, spray, lip, surfer and track** take the hour's light: shade from the sky, a warm edge towards the sun (`src/scene/water/hourTints.ts`).
@@ -79,7 +79,7 @@ So the golden glints flicker no more than midday's.
 - **The first low sun in the Wave Lab** stops the picture for up to 0.47 s, see above.
 - **No gold through the thin top of the wave.** Real photos against the sun have it.
 - **Too bright for a dawn:** the pool's concrete bank (200 of 255, midday 229) and dunes, and the bushes on the Canyon's dune.
-- **Not from this work, midday has them too:** light and dark blocks in the thin lip at step 470, the seam under the horizon.
+- **Not from this work, midday has them too:** light and dark blocks in the thin lip at step 470, the seam under the horizon (cured at dawn and at sunset since 30 December by `air=sun`).
 
 ## The straight upright line where the glitter ended
 

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#b8e3e5" />
     <meta name="description" content="A small surfing simulator exploring wave and board physics." />
-    <!-- What the game plays when its address names no switch (src/devTools.ts, gameSearch): the owner's game of 2026-12-29.
+    <!-- What the game plays when its address names no switch (src/devTools.ts, gameSearch): the owner's game of 2026-12-30.
+         `?without=turns` leaves one piece of that day out (its words: PIECES in src/devTools.ts).
          `?plain` is the game without a single one. -->
     <meta
       name="breakline-switches"
@@ -22,7 +23,8 @@
         fallStart=slow duckDrawn=trail sprayMist=thin limbLight=once boardStep=water canyonFace=steep steepPace=half lipThrow=steep
         boardSplash=engine snapSplash=foam
         surfers=new mediumLight=on lightThrift=all steadyMedium=on poolSea=new snapshotPace=once foamPace=picture
-        lying=body quickHands=off menuLook=magazine
+        lying=body quickHands=off menuLook=magazine instruments=line
+        turnForce=on turnHold=free snapMove=light wallGlide=on railWet=off canyonStart=here grooveAir=top grooveRim=torn foamGlow=own grooveDark=once air=sun foamLight=snow splashVeil=torn
       "
     />
     <title>Breakline — Surf Simulator</title>
@@ -43,7 +45,7 @@
         // The look of the menus, known before anything is seen: `menuLook` in the address, else in the page's own list (src/devTools.ts says when that counts).
         (() => {
           const app = document.getElementById('app'), frame = document.getElementById('frame'), today = app.querySelector('template');
-          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook'.split(' ');
+          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook instruments without'.split(' ');
           const own = [...asked.keys()].every((name) => beside.includes(name)) && /\smenuLook=magazine\s/.test(document.querySelector('[name=breakline-switches]').content);
           if ((asked.get('menuLook') ?? (own && 'magazine')) !== 'magazine') {
             frame.remove();

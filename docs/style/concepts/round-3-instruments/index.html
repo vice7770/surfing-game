@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakline: what stands over a ride, round 3</title>
+<link rel="stylesheet" href="../../kit/fonts.css">
+<style>
+  body { margin: 0; background: #fff; color: #101820; font: 400 18px/1.45 'Source Serif 4', Charter, Georgia, serif; }
+  main { max-width: 1440px; margin: 0 auto; padding: 5vw 4vw; }
+  h1, h2 { font: 700 clamp(48px, 8vw, 112px)/.9 'Barlow Condensed', 'DIN Condensed', sans-serif; margin: 0 0 .3em; }
+  h2 { margin-top: 1.4em; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; }
+  p, li { max-width: 44em; } img, video { display: block; width: 100%; height: auto; margin: 1em 0 .4em; }
+  b { font: 700 1.1em/1.2 'Barlow Condensed', 'DIN Condensed', sans-serif; }
+  .wide { overflow-x: auto; } table { border-collapse: collapse; } th, td { padding: .5em 1.2em .5em 0; border-top: 1px solid #c9d0d4; text-align: left; vertical-align: top; } th { font: 700 1.1em/1.2 'Barlow Condensed', 'DIN Condensed', sans-serif; }
+</style>
+</head>
+<body>
+<main>
+<h1>What stands over a ride</h1>
+<p>The menus and the pause have the look of the magazine. What stands over the ride itself, the speed, the balance and the stance, still has the look from before. Here are two ways to bring it over, beside today’s. All of it is <b>proposed</b>, nothing is in the game.</p>
+<video src="film.mp4" autoplay muted loop playsinline tabindex="0" onclick="paused ? play() : pause()" onkeydown="if (event.code === 'Space') { event.preventDefault(); click(); }"></video>
+<p>One ride, three displays on the same pictures. She turns hard, has about a seventh of her balance left, gets it back, and falls 2.2 seconds later. Watch the lower left corner. A click stops the film, and another starts it again.</p>
+<h2>The two ways</h2>
+<p><b>Line.</b> A caption under the picture. The dark line on top is as long as the balance that is left; at the gap it is low.</p>
+<img src="way-line.jpg" alt="Today’s display on the left and the line on the right: calm, half used, at the limit, gone">
+<p><b>Board.</b> Your own board from above. The light strip along its middle is what is left; the dark comes in from both rails. The dot is your weight, nearer the nose or the tail, and grows as you crouch. When nothing is left, the board is all dark.</p>
+<img src="way-board.jpg" alt="Today’s display on the left and the board on the right: calm, half used, at the limit, gone">
+<p>In both the slip with the speed turns dark when little balance is left, at the same place where today’s bar turns red. Red stays the colour of recording, and yellow stays “you are here” in the menus.</p>
+<p>When the balance is nearly gone, neither way tells it well from gone, and today’s bar doesn’t either: a few dots are left. The line shows most of it. The pictures of “gone” come from a second ride.</p>
+<h2>Over foam, and at dawn</h2><img src="light.jpg" alt="The three displays over white water and at dawn, little balance left">
+<p>On the left the game’s own picture is enlarged and moved, so that its whitest water lies under the display. In our rides no camera puts it there. The little balance is set by hand, for the surfer is already in the water. Today’s bar and speed are hard to read there.</p>
+<h2>In a small and in a large window</h2><img src="windows-half.jpg" alt="The three displays at 1280 by 720 and at 1920 by 1080, half the balance gone">
+<h2>What today’s display shows, and what each way does with it</h2>
+<div class="wide"><table>
+<tr><th>Today</th><th>Line</th><th>Board</th></tr>
+<tr><td>Speed</td><td>The same number</td><td>The same number</td></tr>
+<tr><td>How much balance is left, always</td><td>Always: the line</td><td>Always: the light strip</td></tr>
+<tr><td>Little balance (below 0.3): the bar turns red</td><td colspan="2">The slip turns dark. Red is for recording alone</td></tr>
+<tr><td>Which edge is about to tip: the small board, below 0.6</td><td colspan="2"><b>Not shown</b></td></tr>
+<tr><td>The stance, always in a word</td><td>Always in a word</td><td>In a word only when it is not Mid</td></tr>
+<tr><td>The weight, always, on a track</td><td>In words past a quarter of its way: “weight back”</td><td>Always: the dot on the board</td></tr>
+<tr><td>What is left of the sprint, a bar at the bottom centre</td><td>The line, at the lower left</td><td>The light strip, at the lower left</td></tr>
+<tr><td>What is left of the breath, a bar, and the picture that darkens</td><td>The line, and the picture as today</td><td>The light strip, and the picture as today</td></tr>
+<tr><td>A screen reader hears: balance, breath or sprint in per cent, and the edge about to tip</td><td colspan="2">Balance, breath or sprint in per cent, and “little balance” with it. Not the edge</td></tr>
+</table></div>
+<h2>One question for the owner</h2>
+<p>Today a small board beside the bar shows which edge is about to tip. You asked for it on 25 November. Both ways leave it out: steering away from the edge it showed made the surfer fall on our test wave, and what helps is the same for every edge, less stick. <b>May it go?</b> If not, it comes back into the one you choose.</p>
+<h2>Try them</h2>
+<p>They are played with the keyboard or a controller, and neither shows keys or buttons. Put <code>?instruments=line</code> or <code>?instruments=board</code> behind the game’s address. Without the word it is today’s display.</p>
+</main>
+</body>
+</html>

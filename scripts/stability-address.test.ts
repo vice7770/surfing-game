@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'vitest';
 import { canyonReefConfig } from '../src/game/PhysicalMode';
 import type { SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
-import { OFF_ON_REEF, misbuilt } from './stability-address';
+import { OFF_ON_REEF, misbuilt, switchesOf } from './stability-address';
+import { configOf } from './timing-ride';
 
 type Switches = Parameters<typeof misbuilt>[0];
 const asBuilt = (asked: Record<string, string>, off: readonly string[] = []): Switches =>
@@ -35,5 +37,28 @@ describe('which switches of an address refuse a ride of the stability report', (
 
   it('leaves out what only the page reads, and knows a switch that is built as another value', () => {
     expect(names({ bodyMoves: { asked: 'clips', built: null }, canyonHold: { asked: 'on', built: '5' } })).toEqual([]);
+  });
+
+  it('takes a word that means "as if it weren\'t there" for what it is, and no other word of that switch', () => {
+    const none = (asked: Record<string, string>): string[] => names(Object.fromEntries(Object.entries(asked).map(([key, value]) => [key, { asked: value, built: null }])));
+    expect(none({ railWet: 'off', canyonStart: 'here' })).toEqual([]);
+    expect(none({ railWet: 'on', canyonStart: 'along' })).toEqual(['railWet', 'canyonStart']);
+    expect(names({ railWet: { asked: 'off', built: 'on' }, canyonStart: { asked: 'here', built: 'along' } })).toEqual(['railWet', 'canyonStart']);
+  });
+
+  describe('the list of the page itself', () => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    afterEach(() => { if (before) Object.defineProperty(globalThis, 'location', before); else delete (globalThis as { location?: unknown }).location; });
+
+    // 30 December: `railWet=off` and `canyonStart=here` came into the list, and both reports refused every ride of the game's own address.
+    it('is one that both reports ride: every switch in it is built as it says', () => {
+      const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), own = /<meta\s+name="breakline-switches"\s+content="([^"]*)"/.exec(page)![1];
+      const list = `?${own.trim().split(/\s+/).join('&')}`;
+      const asked = switchesOf(list), config = configOf(list, 'big', 1) as Record<string, unknown>;
+      expect(asked.size).toBeGreaterThan(90);
+      expect(names(Object.fromEntries([...asked].map(([key, value]) => [key, {
+        asked: value, built: key === 'canyonWaves' ? (config.canyonBed === 'b' ? 'true' : null) : config[key] === undefined || config[key] === null ? null : String(config[key]),
+      }])))).toEqual([]);
+    });
   });
 });
