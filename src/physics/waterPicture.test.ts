@@ -29,7 +29,7 @@ import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, dlqr, scheduledDesign, type DesignWeights } from './predictiveBalance';
 import { flatGains } from './flatGains';
-import { LAW_STATES, LAW_WEIGHTS, lawTerms, waterLawAt, waterMiss, waterSlope } from './waterLaw';
+import { LAW_STATES, LAW_WEIGHTS, PLATE_LAWS, lawTerms, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WATER_LAWS } from './waterLawData';
 import { riderPose } from './riderPosture';
 import { WaterPictureController, facePush, facePushSlope, plannedLeanLimit, waterLeanLimit, waterShare } from './waterPicture';
@@ -71,6 +71,23 @@ describe('the law of what the water does to a rolled board', () => {
     const own = fit.depths.map(({ at, law, slow }) => ({ at, law, slow }));
     expect(WATER_LAWS).toEqual(own);
     for (const v of VALUES) expect(ARM[v].curved.depths).toEqual(own);
+  });
+
+  it('has weights of its own for the hull that carries at steep angles what plates carry, read only where a bench asks for them', () => {
+    const w = new Float64Array(LAW_WEIGHTS), plates = new Float64Array(LAW_WEIGHTS);
+    for (const depth of [0, 0.1, 0.195, 0.25, 0.3]) for (const v of [5, 7.5, 9, 12]) {
+      waterLawAt(v, depth, w);
+      waterLawAt(v, depth, plates, PLATE_LAWS);
+      expect(plates.every(Number.isFinite)).toBe(true);
+      expect(digits(plates)).not.toEqual(digits(w));
+    }
+    // No address reads them, the repaired hull's neither: the refit was not good enough (`docs/research/stability/plate-picture/README.md`). A bench asks for them.
+    for (const wallGlide of [undefined, 'on', 'cross-column-square']) {
+      const { waterBalance } = new RideSession({ ...HIS, waterPicture: 'face', ...(wallGlide ? { wallGlide } : {}) } as Any).rider as Any;
+      expect(waterBalance.water.laws, `${wallGlide}`).toBeUndefined();
+      waterBalance.onPlates();
+      expect(waterBalance.water.laws).toBe(PLATE_LAWS);
+    }
   });
 
   it("gives the bench's weights, terms, sum and slope in every digit at any stance and speed, and turns over with the side", () => {
@@ -648,6 +665,25 @@ describe('the two balances side by side', () => {
         own.onward(x, u[0], u[1], own.speed, word);
         expect(word[3] + push, name).toBeCloseTo(0, 2);
         expect(Math.abs(push), name).toBeGreaterThan(0.02);
+      }
+    });
+
+    it('reads the weights of the board that carries like plates with the lean the body has, on a board up to 10.5 m/s, and is the same to the last digit elsewhere', () => {
+      const [today, on] = [faced().own, faced()];
+      on.c.onPlates();
+      const aim = (own: Any, lean: number, speed: number, depth: number): number[] => {
+        own.reset();
+        own.feel([deg(lean), 0, 0, 0, 0, deg(lean) * 0.1, 0, 0, 0], speed, depth, 0.1);
+        own.decide(speed, deg(lean), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+        return digits([...own.aim.x, ...own.aim.u]);
+      };
+      for (const depth of [0, 0.195, 0.3]) {
+        for (const side of [-1, 1]) {
+          for (const [lean, speed] of [[0, 7], [12, 5], [19.9, 7], [35, 10.5], [40, 12.5]]) expect(aim(on.own, side * lean, speed, depth), `${lean} ${speed}`).toEqual(aim(today, side * lean, speed, depth));
+          for (const [lean, speed] of [[25, 7], [35, 6], [35, 9], [40, 10]]) expect(aim(on.own, side * lean, speed, depth), `${lean} ${speed}`).not.toEqual(aim(today, side * lean, speed, depth));
+        }
+        // The one side is the other's mirror.
+        aim(on.own, 35, 7.5, depth).forEach((v, i) => expect(v).toBeCloseTo(-aim(on.own, -35, 7.5, depth)[i], 9));
       }
     });
 

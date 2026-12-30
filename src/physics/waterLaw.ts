@@ -13,7 +13,8 @@
  * that changes with each state (`waterSlope`). Each writes into the array given and keeps nothing.
  */
 import { CONTROL_STEP } from './predictiveBalance';
-import { WATER_LAWS } from './waterLawData';
+import { WATER_LAWS, type StanceLaw } from './waterLawData';
+import { WATER_LAWS_PLATES } from './waterLawPlates';
 
 /** The states the law adds to, in the order of both functions' rows: the board's roll rate, the body's lean rate, the board's turn, its slip. */
 export const LAW_STATES = [1, 3, 4, 5] as const;
@@ -21,7 +22,12 @@ const STATES = 10;
 const TERMS = 26;
 /** How many weights `waterLawAt` writes: a row of four for each term. */
 export const LAW_WEIGHTS = TERMS * 4;
-const LAWS = WATER_LAWS.map(({ at, law, slow }) => ({ at, law: Float64Array.from(law.flat()), slow: Float64Array.from(slow.flat()) }));
+/** A fit's weights as `waterLawAt` reads them. */
+export type WaterLaws = readonly { readonly at: number; readonly law: Float64Array; readonly slow: Float64Array }[];
+const flat = (laws: readonly StanceLaw[]): WaterLaws => laws.map(({ at, law, slow }) => ({ at, law: Float64Array.from(law.flat()), slow: Float64Array.from(slow.flat()) }));
+const LAWS = flat(WATER_LAWS);
+/** The weights for a board whose bottom carries at steep angles what towed plates carry (`?wallGlide=on`). For a bench alone: no address reads them (`docs/research/stability/plate-picture/README.md`). */
+export const PLATE_LAWS = flat(WATER_LAWS_PLATES);
 /** The speeds, m/s, between which a law's second set comes in: none of it from the first up, all of it from the second down. */
 const SLOW_FROM = 9;
 const SLOW_FULL = 6;
@@ -54,14 +60,14 @@ export function lawTerms(x: ArrayLike<number>, speed: number, out: Float64Array)
 
 /**
  * The law's weights at a speed through the water, m/s, and a depth of the body below the riding stance, m, into `out`: straight
- * between the stances on either side, held outside them, each with its slow part let in.
+ * between the stances on either side, held outside them, each with its slow part let in. `laws`: the fit read, the game's own unless told.
  */
-export function waterLawAt(speed: number, depth: number, out: Float64Array): void {
+export function waterLawAt(speed: number, depth: number, out: Float64Array, laws: WaterLaws = LAWS): void {
   const s = Math.max(0, Math.min(1, (SLOW_FROM - speed) / (SLOW_FROM - SLOW_FULL)));
   let k = 0;
-  while (k < LAWS.length - 1 && depth > LAWS[k + 1].at) k += 1;
-  const a = LAWS[k];
-  const b = LAWS[Math.min(k + 1, LAWS.length - 1)];
+  while (k < laws.length - 1 && depth > laws[k + 1].at) k += 1;
+  const a = laws[k];
+  const b = laws[Math.min(k + 1, laws.length - 1)];
   const g = b === a ? 0 : Math.max(0, Math.min(1, (depth - a.at) / (b.at - a.at)));
   for (let i = 0; i < LAW_WEIGHTS; i += 1) {
     const x = a.law[i] + s * a.slow[i];

@@ -49,7 +49,7 @@ import {
   FEET_STATION, railLimit, scheduledDesign, stanceAt, tableSpeedFor, type ControlLimits, type DesignWeights,
 } from './predictiveBalance';
 import { QUICK_COST, QUICK_LEAN } from './quickHands';
-import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss, waterSlope } from './waterLaw';
+import { LAW_STATES, LAW_WEIGHTS, PLATE_LAWS, waterLawAt, waterMiss, waterSlope, type WaterLaws } from './waterLaw';
 import { WOBBLE } from './wobbleKnobs';
 
 const DEG = 180 / Math.PI;
@@ -268,6 +268,21 @@ const design = new Float64Array(SIZE);
 const oneDesign = new Float64Array(SIZE);
 const oneGains = new Float64Array(2 * N);
 const law = new Float64Array(LAW_WEIGHTS);
+/**
+ * `onPlates`: the leans of the body, rad, between which the weights of the board that carries like towed plates come in: none up to the first, all from the
+ * second. That board is pushed back flat harder only when it lies steep to the flow: on boards slower than 9 m/s the weights of every board miss its roll by 0 to 5 rad/s²
+ * under a body leaning less than 28 degrees and by 10 to 15 over it. And the first second after the stand, with the board dropping down the slope under legs that still
+ * rise, belongs to the weights of every board: without this share the first turns fell within 1.4 s on one Big wave (`stability/plate-picture/README.md`).
+ */
+const PLATES_FROM = 20 / DEG;
+const PLATES_FULL = 30 / DEG;
+/**
+ * And the speeds through the water, m/s, between which they go again: all of them up to the first, none from the second. In Crouch and Compress the weights of every
+ * board are right from about 9.7 m/s on (0 and 2 rad/s² missed), and the others overshot there.
+ */
+const PLATES_ALL = 9;
+const PLATES_NONE = 10.5;
+const plates = new Float64Array(LAW_WEIGHTS);
 /** The place the gains are worked out for on a board faster than `aimTop`. */
 const gainsAt = new Float64Array(N);
 /** The model the turn and the gains are worked out for: the picture's, or that with the law's slope. */
@@ -407,6 +422,12 @@ export class WaterBalance {
    * degrees, and the surfer was never led further over, whatever the stick asked (`stability/turn-force/README.md`, section 15).
    */
   aimTop = Infinity;
+  /**
+   * A bench's: the law's weights for the board that carries like towed plates (`WaterPictureController.onPlates`); undefined, always so in the game: the ones fitted to the hull as it ships.
+   * They come in with the lean the body has (`over`, rad; PLATES_FROM, PLATES_FULL) and go with the board's speed (PLATES_ALL, PLATES_NONE).
+   */
+  laws?: WaterLaws;
+  protected over = 0;
   /** How much of the gains are those of the lean the surfer has and not of the one asked, 0 to 1 (GAINS_OVER). */
   protected own = 0;
 
@@ -518,6 +539,7 @@ export class WaterBalance {
 
   /** The senses now, at a speed through the water, m/s, the leg's depth, m, and the schedule's rail, rad: the estimate brought up to them. */
   feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
+    this.over = Math.abs(sense[0]);
     this.read(speed, depth, rail);
     this.filter(sense, this.speed);
   }
@@ -530,6 +552,11 @@ export class WaterBalance {
     this.depth = depth;
     this.rail = rail;
     waterLawAt(speed, depth, law);
+    const share = this.laws ? clamp01((this.over - PLATES_FROM) / (PLATES_FULL - PLATES_FROM)) * clamp01((PLATES_NONE - speed) / (PLATES_NONE - PLATES_ALL)) : 0;
+    if (share > 0) {
+      waterLawAt(speed, depth, plates, this.laws);
+      for (let i = 0; i < LAW_WEIGHTS; i += 1) law[i] += share * (plates[i] - law[i]);
+    }
   }
   /** What the picture leaves out over one tick at a state, into `miss`: the law's part, and with it the face's push on the lean's rate. */
   protected left(x: ArrayLike<number>, speed: number): void {
@@ -852,6 +879,7 @@ export class PlannedWaterBalance extends WaterBalance {
   }
 
   override feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
+    this.over = Math.abs(sense[0]);
     this.read(speed, depth, rail);
     this.now = sense.slice();
     this.surprise(sense);
@@ -1070,6 +1098,8 @@ export class WaterPictureController extends PredictiveController {
     if (value === 'plan' || value === 'face') this.planner = new PlannedWaterBalance(its);
     this.water = this.planner ?? new WaterBalance(its);
   }
+  /** For a bench alone: the picture reads the weights fitted to rides on the board whose bottom carries at steep angles what towed plates carry (`?wallGlide=on`). No address asks for them (`stability/plate-picture/README.md`). */
+  onPlates(): void { this.water.laws = PLATE_LAWS; }
 
   override reset(): void {
     super.reset();

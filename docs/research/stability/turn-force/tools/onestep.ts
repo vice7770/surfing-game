@@ -16,6 +16,8 @@ const RAD = Math.PI / 180, runs = process.env.RUNS!.split(','), file = openSync(
 const options: Any = {}, config = configOf(JSON.parse(readFileSync(`${runs[0]}.jsonl`, 'utf8').split('\n')[0]).address, 'big', 1) as Any;
 for (const [, k] of readFileSync('scripts/stability-ride.ts', 'utf8').split('const RIDER_KEYS = [')[1].split('] as const')[0].replace(/\/\/.*$/gm, '').matchAll(/'(\w+)'/g)) if (config[k] !== undefined) options[k] = config[k];
 const weights = (new RideSession(options).rider as Any).waterBalance.water.weights;
+// TOP: the speed from which the picture stays as it is (`WaterBalance.aimTop`; the turning rule sets 10.5 m/s in a turn).
+const TOP = Number(process.env.TOP ?? 'Infinity');
 const wb = new PlannedWaterBalance(weights) as Any, none = new Float64Array(10), full = new Float64Array(10), law = new Float64Array(LAW_WEIGHTS), miss = new Float64Array(4);
 let id = 0, bad = 0, n = 0;
 for (const run of runs) {
@@ -32,7 +34,7 @@ for (const run of runs) {
     const out: number[] = [];
     for (let k = 1; k + 1 < l.count; k += 1) {
       if (at(k, 'phase') !== 3 || at(k + 1, 'phase') !== 3 || at(k + 1, 'reserve') === 0) continue;
-      const x = state(k), y = state(k + 1), v = at(k, 'forward'), depth = at(k, 'depth'), ask = Math.abs(at(k, 'ask')) * RAD, tilt = -at(k, 'tilt') * RAD, u = [-at(k, 'sentAnkle') * RAD, -at(k, 'sentTwist')];
+      const x = state(k), y = state(k + 1), v = Math.min(TOP, at(k, 'forward')), depth = at(k, 'depth'), ask = Math.abs(at(k, 'ask')) * RAD, tilt = -at(k, 'tilt') * RAD, u = [-at(k, 'sentAnkle') * RAD, -at(k, 'sentTwist')];
       let rail = ask; for (let q = 0; q < 2; q += 1) rail = Math.atan(Math.tan(ask) / railPull(v, rail)); rail = Math.min(12 * RAD, rail);
       if (!x.every(Number.isFinite) || !y.every(Number.isFinite)) { bad += 1; continue; }
       wb.read(v, depth, rail); wb.tilt = tilt;

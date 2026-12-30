@@ -14,5 +14,7 @@ export function settle(session: Any, set: Any): Told {
   if (set.aimTop !== undefined && rider.turnForce) rider.turnForce.aimTop = set.aimTop;
   // The push of the legs (`TurnForce.legs`): false for none, the legs' own law, or some of its numbers.
   if (set.legs !== undefined && rider.turnForce) rider.turnForce.legs = set.legs ? { ...rider.turnForce.legs, ...set.legs } : undefined;
+  // On a sea ridden with `wallGlide=on`: the balance's picture with the weights fitted on that hull, let in by the lean and the speed (`stability/plate-picture/README.md`).
+  if (set.plates) rider.waterBalance.onPlates();
   return told;
 }
