@@ -87,8 +87,9 @@ export class FoamUnder {
 
   /** `?foamGlow=own`: the water under the foam is no brighter than the sea's own where a node's foam has only begun, either (`keepGlow`). */
   glow?: 'own';
-  /** With it: for each raised node its place in the list of them, where its own air and depth stand. */
+  /** With it: for each raised node its place in the list of them, where its own air and depth stand; and how much air its foam has brought it. */
   private place = new Int32Array(0);
+  private brought = new Float32Array(0);
 
   /** `wake` 'lies' (`?foamWake=lies`): what is behind a crest stays where the crest left it. Without it, it is laid straight back from the crest anew each time. */
   constructor(wake?: 'lies') {
@@ -113,7 +114,10 @@ export class FoamUnder {
       this.told = new Float32Array(nx);
       if (this.lies) this.late = new Float32Array(nx * nz);
     }
-    if (this.glow && this.place.length !== nx * nz) this.place = new Int32Array(nx * nz);
+    if (this.glow && this.place.length !== nx * nz) {
+      this.place = new Int32Array(nx * nz);
+      this.brought = new Float32Array(nx * nz);
+    }
     const { deep, left, had, near, ahead: on, touched, up, landed, told, lies, late } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
@@ -232,7 +236,10 @@ export class FoamUnder {
         own[2 * raised + 1] = depth;
         // The list is behind the loop here: the raised nodes stand at its front afterwards.
         touched[raised] = n;
-        if (this.glow) this.place[n] = raised;
+        if (this.glow) {
+          this.place[n] = raised;
+          this.brought[n] = full - was;
+        }
         raised += 1;
         up[n] = 1;
         air[2 * n] = full;
@@ -263,7 +270,7 @@ export class FoamUnder {
    */
   private keepGlow(air: Float32Array, nx: number, nz: number): void {
     // The working fields of `write` are empty again: here they hold the two sums of a node's best depth.
-    const { touched: raised, beside, own, up, deep: over, near: under, place, glow } = this;
+    const { touched: raised, beside, own, up, deep: over, near: under, place, brought, glow } = this;
     for (let k = 0; k < raised.length; k += 1) {
       const n = raised[k];
       const i = n % nx;
@@ -272,8 +279,8 @@ export class FoamUnder {
       const east = i === nx - 1 ? n : n + 1;
       const north = n < nx ? n : n - nx;
       const south = n >= nx * (nz - 1) ? n : n + nx;
-      if (!glow && (up[west] & up[east] & up[north] & up[south]) === 1) continue;
       const is = air[2 * n];
+      if (glow ? 2 * Math.min(brought[west], brought[east], brought[north], brought[south]) >= is : (up[west] & up[east] & up[north] & up[south]) === 1) continue;
       const depth = air[2 * n + 1];
       const was = own[2 * k];
       const deep = own[2 * k + 1];
@@ -284,12 +291,13 @@ export class FoamUnder {
         if (side > 3) {
           const across = side < 6 ? north : south;
           const along = side % 2 === 0 ? west : east;
-          if (glow) share = this.begun(air, across, is) * this.begun(air, along, is);
+          if (glow) share = Math.max(0, 1 - (2 * brought[across]) / is) * Math.max(0, 1 - (2 * brought[along]) / is);
           else if ((up[across] | up[along]) === 1) continue;
           m = across + along - n;
         }
         if (glow) {
-          share *= this.begun(air, m, is);
+          // 1 for a node with its own air only, 0 from half of this one's air that its foam has brought it.
+          share *= Math.max(0, 1 - (2 * brought[m]) / is);
           if (!(share > 0)) continue;
         } else if (up[m] === 1) continue;
         const has = air[2 * m];
@@ -308,11 +316,7 @@ export class FoamUnder {
       over[m] = under[m] = 0;
     }
     for (const n of raised) up[n] = 0;
+    if (glow) for (const n of raised) brought[n] = 0;
     beside.length = 0;
-  }
-
-  /** How much a node still is one beside a raised one of air `is`: 1 with its own air, 0 from half of `is` that its foam has brought it. */
-  private begun(air: Float32Array, m: number, is: number): number {
-    return this.up[m] === 1 ? Math.max(0, 1 - (2 * (air[2 * m] - this.own[2 * this.place[m]])) / is) : 1;
   }
 }
