@@ -11,7 +11,7 @@ type Law = 'before' | 'cross' | 'on' | 'root';
 export function plate(trim: number, lambda: number, v: number, b: number, law: Law): { lift: number; drag: number; push: number; at: number; still: number; draft: number } {
   const t = trim / D, stations = 48, L = 6 * b, ds = L / stations, out = createPatchForce(), draft = lambda * b * Math.sin(t), normal = { x: 0, y: -Math.cos(t), z: Math.sin(t) };
   const depths = Array.from({ length: stations }, (_, i) => draft - (L - (i + 0.5) * ds) * Math.sin(t)), shares = depths.map(wettedShare), scales = new Float64Array(stations), ahead = new Float64Array(stations);
-  planingScales(shares, ds, shares.map(() => b), Math.cos(t) ** 2, scales, law === 'root' ? STEEP_PLATE.fall : 0.5, ahead, law !== 'before');
+  planingScales(shares, ds, shares.map(() => b), Math.cos(t) ** 2, scales, law === 'root' ? STEEP_PLATE.fall : 0.5, ahead);
   const steep = law === 'before' ? undefined : { cross: true, column: law !== 'cross' ? columnShare(lambda * b, lambda * b * b) : 0 };
   let y = 0, z = 0, push = 0, moment = 0, still = 0;
   for (let i = 0; i < stations; i += 1) {

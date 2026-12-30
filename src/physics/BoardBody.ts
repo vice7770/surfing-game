@@ -2178,7 +2178,7 @@ export class BoardBody implements BoardContactBody {
           ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
-      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5, this.stripAhead, this.steepNow && this.steep!.cross);
+      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5, this.stripAhead);
       for (let i = 0; i < n; i += 1) {
         const k = strip[noseFirst ? n - 1 - i : i];
         this.pressureScale[k] = this.stripScales[i];
