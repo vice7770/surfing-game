@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T18:48:19+00:00',
+  updated: '2026-12-30T18:59:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -63,8 +63,8 @@ window.LINEUP = {
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. Now the second bend, at the reef: the seabed there climbs so steeply that the top of the wave shoots forward. It meets the surfer at more than 30 kilometres an hour. About half of the test surfers fell there within three seconds, without the reef almost none. The failed top turns lead back to the same place. Since 18:17 UTC on 30 December a reef that climbs half as steeply is being tried, on the test bench only.',
-      next: 'First the wave alone: is it slower there and still as steep? Then surfers on both waves, side by side: who stays up, and whose turn at the top comes round. You see pictures, and the wave in your game changes only with your yes.',
+      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. Now the second bend, at the reef: the seabed there climbs so steeply that the top of the wave shoots forward and meets the surfer at more than 30 kilometres an hour. A reef that climbs half as steeply was tried on the test bench (18:55 UTC on 30 December). The top of a big wave runs in more slowly there, 24 in place of 29 kilometres an hour at the corner, but the biggest wave loses 31 centimetres of height, and surfers standing at the corner fall just as often: 59 of 100 still up after three seconds, today 60. So this reef will not be proposed for your game. One question is still being ridden on the same recordings: does a wall that comes in more slowly let the surfer finish the turn at the top?',
+      next: 'If yes, another form of the reef that keeps the height of the wave. If no, the reef is not the answer and the turn is looked at anew. The wave in your game changes only with your yes.',
       crew: [
         { does: 'Tries a reef that climbs half as steeply, on the test bench', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
