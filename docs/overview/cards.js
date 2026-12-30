@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T00:41:51+00:00',
+  updated: '2026-12-30T00:57:28+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: the button makes the guide’s first mistake by itself. It keeps the legs folded and 85 percent of the weight on the tail all the way up. The same moment ridden again reaches 53 percent of the wave’s height as filmed, 74 with free legs, 81 with less weight on the tail as well (67 percent instead of 85). The guide’s rhythm in today’s game: long legs keep about 4 km/h more on the climb, and bending again at the top helps a little. Staying bent still lasts longest.',
-      next: 'Tonight the Snap button is ridden with the rhythm of your guide on eight waves: legs free on the way up, less weight on the tail, bent again at the top. The best form is built and goes into the test branch, switched on. Two films of today’s game beside videos 17 and 52 are with you.',
+      next: 'Tonight the Snap button gets the rhythm of your guide: legs long on the climb, bent again as the stick goes over, then a deep lean to the other side. On the first wave 7 of 14 rides come all the way round, 4 with today’s button. The way up is as fast as in your videos (0.58 s), the turn back still too slow (0.77 s, videos 0.21 to 0.30). More waves are riding; the best form goes into the test branch.',
       crew: [
         { does: 'rides test hands for the turn at the top and the Snap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -44,12 +44,13 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'You said yes on 29 December: Normal becomes Mid, Compress becomes Low. Crouch and Snap stay. Only words on the screen change, no button and no movement. Your other computer has built it already.',
       next: 'It goes into main tonight and is part of the test branch. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The version with your rules is part of tomorrow’s test branch. All three stances lean as deep as your stick asks at speed; a stance let go quickly pushes the legs long; the roll to the other side is quicker. It passed all 6,907 tests. In 384 test rides on eight waves: with three quarters of the stick and Crouch or Low held, 34 of 128 were down after 5 seconds (49 today); with the full stick held 120 of 192 (94 today).',
-      next: 'Tonight: letting a stance go and throwing the stick over at once falls more often than today, because the legs are still pushing; that gets a cure. In the morning you play it in the test branch. Your own game changes only after your yes.',
+      now: 'The night’s tests found a fault in the new turns. With the full stick, letting the stance go in the low turn and then throwing the stick over falls within 2 seconds in 39 of 75 rides; in today’s game in 1 of 60. That is the rhythm of your guide, so it is repaired before you play. The surfer still leans 45 degrees while the legs are long already. In your video the lean comes out as the legs go long.',
+      next: 'The builder now lets the lean come back with the legs, and the same rides are ridden again. With three quarters of the stick and a stance held the new turns already fall less than today. A second agent reads the new code for mistakes. If the repair isn’t good by the morning, the new turns stay off in the test branch, and your list says so.',
       crew: [
-        { does: 'rides the held stick and the reports', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds and repairs the turning rule', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads the new code for mistakes', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
