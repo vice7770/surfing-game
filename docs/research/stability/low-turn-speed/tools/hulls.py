@@ -28,7 +28,7 @@ for tag in sys.argv[1].split('+'):
 def line(name, A):
     if not A: return
     c = lambda s, f: '%d -> %d' % tuple(sum(bool(f(p[i])) for p in A) for i in (0, 1)); both = lambda k: [p for p in A if np.isfinite(p[0].get(k, NAN)) and np.isfinite(p[1].get(k, NAN))]; v = lambda k, f='%.0f': (f + ' -> ' + f) % tuple(med([p[i][k] for p in both(k)]) for i in (0, 1)) + ' [%d]' % len(both(k)); ok = lambda k: (lambda x: not np.isnan(x.get(k, NAN)))
-    print('%-22s %3d pairs | together %s m/s | tail %s cm | slowest %s, at the highest place %s km/h; nose furthest up %s deg, there %s ground %s water | share %s | 3 m %s at %s km/h, 1 m %s | down within 0.8 s of the face %s, 2 s %s (of %s that meet it); within 2 s of the stick %s; by 2 s after the stand %s, 3 s %s, 5 s %s | turn: %s g, %s deg round, %s km/h after 1.5 s, wet %s to %s' % (name, len(A), v('clo', '%.1f'), v('tail'), v('slow'), v('top'), v('up'), v('gup'), v('wup'), v('share', '%.2f'), c(0, ok('g3')), v('g3'), c(0, ok('g1')),
+    print('%-22s %3d pairs | together %s m/s | tail %s cm | slowest %s, at the highest place %s km/h; nose furthest up %s deg, there %s ground %s water | share %s | 3 m %s at %s km/h (all rides of each hull %.0f -> %.0f ground, %.0f -> %.0f water), 1 m %s | down within 0.8 s of the face %s, 2 s %s (of %s that meet it); within 2 s of the stick %s; by 2 s after the stand %s, 3 s %s, 5 s %s | turn: %s g, %s deg round, %s km/h after 1.5 s, wet %s to %s' % (name, len(A), v('clo', '%.1f'), v('tail'), v('slow'), v('top'), v('up'), v('gup'), v('wup'), v('share', '%.2f'), c(0, ok('g3')), v('g3'), *[med([p[i].get(k, NAN) for p in A]) for k in ('g3', 'w3') for i in (0, 1)], c(0, ok('g1')),
         c(0, lambda x: x.get('down8')), c(0, lambda x: x.get('down20')), c(0, lambda x: 'at' in x), c(0, lambda x: x['inturn']), c(0, lambda x: x['fell'] < 2), c(0, lambda x: x['fell'] < 3), c(0, lambda x: x['down5']), v('pull', '%.2f'), v('round'), v('v15'), v('mid', '%.2f'), v('rail', '%.2f')))
 for a, b in P:
     print('== %s -> %s' % (a, b)); L = []
@@ -43,5 +43,9 @@ for a, b in P:
     for w in waves: line(w, [(x, y) for z, h, x, y in L if z == w])
     for s, nm in (('b', 'Big'), ('m', 'Medium')):
         for st, sn in (('C', 'Crouch'), ('L', 'Low'), ('M', 'Mid')): line('%s %s' % (nm, sn), [(x, y) for w, h, x, y in L if w[0] == s and h[0] == st])
+        line(nm + ' all', [(x, y) for w, h, x, y in L if w[0] == s])
         for e in (-65, -55, -40, -30, -20): line('%s let go %d' % (nm, e), [(x, y) for w, h, x, y in L if w[0] == s and int(h.split()[4]) == e])
     line('all', [(x, y) for w, h, x, y in L])
+    d = lambda x: min(x['fell'], x['end'])
+    for nm, f in (('fall 0.25 s or more sooner', lambda x, y: y['fell'] < 90 and d(y) <= d(x) - 0.25), ('fall 0.25 s or more later, or not any more', lambda x, y: x['fell'] < 90 and d(y) >= d(x) + 0.25)):
+        A = [(w, h, x, y) for w, h, x, y in L if f(x, y)]; print('  %s: %d of %d |' % (nm, len(A), len(L)), ', '.join('%s %s %.1f to %s' % (w, h.replace('0.5 ', '').replace('alone ', ''), d(x), '%.1f' % y['fell'] if y['fell'] < 90 else 'the end') for w, h, x, y in A) if 'sooner' in nm else '')
