@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { snapMoveSwitch } from '../game/PhysicalMode';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
-import { SNAP_LIGHT, SnapMove } from './snapMove';
+import { SNAP_LIGHT, SnapMove, WALL_TURN, WallTurn } from './snapMove';
 
 /** The surfer's own switches of the owner's address, as `acrossUp.test.ts` has them. */
 const HIS: RideSessionOptions = {
@@ -13,8 +13,8 @@ const GAMES: Record<string, RideSessionOptions> = { today: HIS, 'the version to 
 const STEP = 1 / 60, DEG = 180 / Math.PI;
 type Hands = (t: number) => Partial<RideInput>;
 /** A surfer standing on a plane of water that rises on the side of the first turn, as the wave does: every step's lean across, the legs' depth and all that says a ride is the same. */
-function ride(options: RideSessionOptions, hands: Hands, frames = 150) {
-  const water = new PlaneWater({ slopeX: -Math.tan(6 / DEG), slopeZ: 0 }), session = new RideSession(options), rider = session.rider as unknown as {
+function ride(options: RideSessionOptions, hands: Hands, frames = 150, wall = 6) {
+  const water = new PlaneWater({ slopeX: -Math.tan(wall / DEG), slopeZ: 0 }), session = new RideSession(options), rider = session.rider as unknown as {
     bank: { angle: number }; leg: { rest: number }; attached: boolean; snapping: number; snapShown: number };
   session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
   return Array.from({ length: frames }, (_, i) => {
@@ -31,7 +31,7 @@ const pressed = turn((t) => ({ snap: t >= 1 && t < 2 ? 1 : 0 }));
 describe('`snapMove: rhythm`', () => {
   it('leaves every ride without the button as it is, to the last digit', () => {
     const hands: Hands[] = [turn(), turn((t) => ({ compress: t > 1.2 ? 1 : 0 })), (t) => ({ steer: -ramp(t - 0.4, 0.1), compress: t < 1.4 ? 1 : 0, trim: 0.4 }), (t) => ({ steer: 0.75 * Math.sin(3 * t) }), () => ({})];
-    for (const snapMove of ['rhythm', 'light'] as const) for (const [name, game] of Object.entries(GAMES)) hands.forEach((hand, i) => expect(ride({ ...game, snapMove }, hand).map((r) => r.row), `${snapMove}, ${name}, ${i}`).toEqual(ride(game, hand).map((r) => r.row)));
+    for (const snapMove of ['rhythm', 'light', 'wall'] as const) for (const [name, game] of Object.entries(GAMES)) hands.forEach((hand, i) => expect(ride({ ...game, snapMove }, hand).map((r) => r.row), `${snapMove}, ${name}, ${i}`).toEqual(ride(game, hand).map((r) => r.row)));
   });
   it('lets the lean out and the legs up on the climb, and bends them once the stick is thrown over', () => {
     for (const [name, game] of Object.entries(GAMES)) {
@@ -199,8 +199,37 @@ describe('`snapMove: rhythm`', () => {
     expect(ride({ ...HIS, waterPicture: undefined, snapMove: 'rhythm' }, pressed).some((r) => r.snapping === 1)).toBe(true);
   });
   it('is on for its own words alone', () => {
-    for (const word of ['rhythm', 'light']) expect(snapMoveSwitch(`?snapMove=${word}`)).toEqual({ snapMove: word });
+    for (const word of ['rhythm', 'light', 'wall']) expect(snapMoveSwitch(`?snapMove=${word}`)).toEqual({ snapMove: word });
     for (const other of ['', '?snapMove=on', '?snapMove=', '?snapMove=Rhythm ']) expect(snapMoveSwitch(other), other).toEqual({});
+  });
+});
+
+describe('`snapMove: wall`', () => {
+  const steep = Math.round(WALL_TURN.steep * DEG);
+  it('is `light` to the last digit where no steep wall is in sight', () => {
+    for (const [name, game] of Object.entries(GAMES)) for (const wall of [6, 12]) expect(ride({ ...game, snapMove: 'wall' }, pressed, 150, wall).map((r) => r.row), `${name}, ${wall}`).toEqual(ride({ ...game, snapMove: 'light' }, pressed, 150, wall).map((r) => r.row));
+  });
+  it('winds the shoulders up the wave with the button and throws them over with the stick, the same on a wave to the other side', () => {
+    const turns = [-1, 1].map((side) => {
+      const water = new PlaneWater({ slopeX: side * Math.tan((steep + 5) / DEG), slopeZ: 0 }), session = new RideSession({ ...GAMES['the version to try'], snapMove: 'wall' }), rider = session.rider as unknown as { twistBody: { angle: number }; wallTurn: WallTurn; bank: { angle: number } }, seen: number[][] = [];
+      session.place({ x: 0, z: 0, heading: 0, speed: 8, phase: 'standing' }, water);
+      for (let i = 0; i < 54; i += 1) { session.step(STEP, water, { paddle: false, popUp: false, steer: i < 24 ? 0 : -side, snap: i < 6 ? 0 : 1 }); seen.push([rider.wallTurn.phase, side * rider.twistBody.angle * DEG, side * rider.bank.angle * DEG]); }
+      return seen;
+    });
+    const [left] = turns, wound = left[23], thrown = left[40];
+    expect(left[5][0]).toBe(0);
+    expect(wound[0]).toBe(1);
+    expect(thrown[0]).toBeGreaterThan(1);
+    expect(Math.abs(wound[1])).toBeGreaterThan(25);
+    expect(Math.sign(thrown[1] - wound[1])).toBe(-Math.sign(wound[1]));
+    turns[1].forEach((row, i) => row.forEach((v, k) => expect(v, `${i}, ${k}`).toBeCloseTo(left[i][k], 6)));
+  });
+  it('asks nothing before the button and nothing after it', () => {
+    const turn_ = new WallTurn(), held = [0, 0];
+    expect(turn_.on).toBe(false);
+    turn_.hold(held, 0, 0, 0, 800, { angle: 0, rate: 0 });
+    expect(held).toEqual([0, 0]);
+    expect([turn_.lean(1, 1), turn_.legs, turn_.along, turn_.bends({ angle: 0.1, rate: 0 })]).toEqual([undefined, undefined, 0, undefined]);
   });
 });
 

@@ -20,7 +20,7 @@ const E = process.env, WAY = -1, COLUMNS = [...BASE, 'foam'], W = COLUMNS.length
 const arms = JSON.parse(E.ARMS!) as Record<string, string>, extra = Object.values(arms)[0], address = readFileSync(E.ADDRESS!, 'utf8').trim(), jobs = JSON.parse(E.JOBS!) as { sea: string; wave: number; entries: string[] }[];
 interface Kept { name: string; number: number; frame: number; t: number; stand: number; session: Any; gauge: Any; held: Any; from: Any; seen: number | null; round: number; rows: number[][]; deep: number[]; shared: object[] }
 type Told = Plan & { entry: string; press?: number; trunk?: string; look?: number };
-interface Ride { plan: Plan & { press?: number; look?: number }; laws?: Told[]; trunk?: boolean; light?: number; entry: Kept; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; rows: number[][]; deep: number[]; stand: number; fell?: number; cause?: string; test?: string; held?: Any; before?: Any; done: boolean; frame: number }
+interface Ride { plan: Plan & { press?: number; look?: number }; laws?: Told[]; trunk?: boolean; light?: number; saw?: number; entry: Kept; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; rows: number[][]; deep: number[]; stand: number; fell?: number; cause?: string; test?: string; held?: Any; before?: Any; done: boolean; frame: number }
 
 const seas = jobs.map((job) => {
   const info = JSON.parse(readFileSync(`${job.sea}/sea.json`, 'utf8')) as Any, sea = seaOf(address, info.swell, info.seed), options = optionsOf(withExtra(address, extra), info.swell, info.seed, E.KEYS), tape = new Tape(sea.sim, job.sea, job.wave);
@@ -42,6 +42,7 @@ function go(s: Sea, r: Ride, t: number): void {
   if (session.phase === 'standing' && Number.isNaN(r.stand)) r.stand = t;
   const c = board.centerOfMass, p = session.rider.position; if (!s.tape.inside(c.x, c.z)) { r.done = true; return; }
   r.held = held; const u = water.sampleAt(c.x, water.surfaceAt(c.x, c.z), c.z, eye) as Any; r.rows.push([...rowOf(session, water, since + STEP, f, held), (u.lensThickness ?? 0) > 0.05 ? -0.5 : 5]); r.deep.push(water.surfaceAt(p.x, p.z) - p.y);
+  if (held.snap > 0.05 && r.saw === undefined) r.saw = Math.round((session.rider.wallTurn?.steepest ?? 0) * 573) / 10;
   if (!session.rider.attached) { r.fell = since + STEP; r.cause = session.separation ?? '?'; r.test = session.rider.fallTest ?? '?'; r.done = true; }
   r.light = r.rows[r.rows.length - 1][LOAD] < 0.05 ? (r.light ?? 0) + 1 : 0;
   if (r.light > 24 || since >= r.plan.ends - 1e-9 || r.rows[r.rows.length - 1][AHEAD] < -4) r.done = true;
@@ -93,7 +94,7 @@ function round(specFile: string, out: string): void {
     for (const r of rides) if (!r.trunk) {
       const m = read({ rows: r.rows, deep: r.deep, ...(r.fell === undefined ? {} : { fell: r.fell }), ...(r.plan.look === undefined ? {} : { look: r.plan.look }) }), keep = E.ROWS === 'all'; let at = 0;
       if (keep) { const flat = new Float32Array(r.rows.length * W); r.rows.forEach((x, j) => flat.set(x, j * W)); const bytes = new Uint8Array(flat.buffer); for (let left = bytes.length, p = 0; left > 0;) { const n = writeSync(file, bytes, p, left); p += n; left -= n; } at = written; written += r.rows.length; }
-      count += 1; lines.push(JSON.stringify({ kind: 'ride', wave: r.entry.number, entry: r.entry.name, arm: 'test', name: r.plan.name, fell: r.fell === undefined ? null : r3(r.fell), cause: r.cause ?? null, test: r.test ?? null, at, count: keep ? r.rows.length : 0, m }));
+      count += 1; lines.push(JSON.stringify({ kind: 'ride', wave: r.entry.number, entry: r.entry.name, arm: 'test', name: r.plan.name, fell: r.fell === undefined ? null : r3(r.fell), cause: r.cause ?? null, test: r.test ?? null, saw: r.saw ?? null, at, count: keep ? r.rows.length : 0, m }));
     }
   });
   closeSync(file); lines.push(JSON.stringify({ kind: 'done', rides: count })); writeFileSync(`${out}.jsonl`, `${lines.join('\n')}\n`);

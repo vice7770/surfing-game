@@ -2,26 +2,30 @@
 import json,os,sys,time,subprocess,numpy as np
 T=os.environ['TT']; name,seed,rounds,lanes=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); arg=sys.argv[5] if len(sys.argv)>5 else ''; BIN=os.environ.get('BIN','stripflip7'); rng=np.random.default_rng(seed)
 #        name   least most begun unit     the source of the wall: the twist's stop 52 deg (0.9 rad; beyond it the shoulders push on with 100 N m at most), the sole 0.13 m, the side swing 1.2 rad (asked up to 1.5), the pitch ankle 0.3 rad, the legs from tall to Low
-PAR=[('wind',-1.6,.3,-1.4,.4),('over',-.3,1.6,1.3,.4),('back',-1.6,1.2,-.6,.5),('footB',-.13,.13,.1,.05),('footC',-.13,.13,0,.06),('catch',0,4,2,1),('swingA',-1.5,1.5,.5,.4),('swingB',-1.5,1.5,1.2,.4),('swingC',-1.5,1.5,.8,.4),('alongB',-.3,.3,-.1,.12),('legsA',0,1,.1,.3),('legsB',0,1,.8,.3),('legsC',0,1,.8,.3),('most',.1,.5,.3,.1),('from',-90,20,-15,12),('w.over',-15,30,5,6),('w.deep',0,1,.2,.25),('p.lead',0,.6,.25,.12),('p.share',.5,2,1.2,.25)]
+PAR=[('wind',-1.6,.3,-1.4,.4),('over',-.3,1.6,1.3,.4),('back',-1.6,1.2,-.6,.5),('footB',-.13,.13,.1,.05),('footC',-.13,.13,0,.06),('catch',0,4,2,1),('swingA',-1.5,1.5,.5,.4),('swingB',-1.5,1.5,1.2,.4),('swingC',-1.5,1.5,.8,.4),('alongB',-.3,.3,-.1,.12),('legsA',0,1,.1,.3),('legsB',0,1,.8,.3),('legsC',0,1,.8,.3),('most',.1,.5,.3,.1),('from',-90,20,-15,12),('w.over',-15,30,5,6),('w.most',35,80,72,8),('w.deep',0,1,.2,.25),('p.lead',0,.6,.25,.12),('p.share',.5,2,1.2,.25)]
 # ONE: a search over named arrivals with the hand's three moments among the numbers (let go, s from the arrival; the button so long after it; the throw so long after that): is there any ride at all that comes round there?
 MX=.25 if os.environ.get('ONE') or os.environ.get('FAST') else .6; ONE=[e for e in os.environ.get('ONE','').split(',') if e]; REST=os.environ.get('AT')=='rest'
 # from arrivals that stand upright already: only the button and the throw are the hand's, s from the moment the water under the board first stands at 10 deg with nothing pressed (`wall`)
-if ONE and REST: PAR+=[('footA',-.13,.13,-.03,.05),('alongA',-.3,.3,-.15,.12),('h.throw',-.4,.6,.12,.12),('h.press',.03,1,.55,.12)]
+if ONE and REST: PAR+=[('w.first',-30,15,-15,8),('alongA',-.3,.3,-.15,.12),('h.throw',-.4,.6,.12,.12),('h.press',.03,1,.55,.12)]
 elif ONE: PAR+=[('h.let',-1.6,-.2,-.95,.2),('h.soft',.05,.7,.15,.15),('h.press',-.4,.7,0,.15),('h.throw',.05,1.2,.4,.2)]
 # FAST: starts as entry G's on the strip (fast, a little below the line, upright), the hand's two moments among the numbers: the button s after the start, the throw s after the button, each try three throws 0.08 s apart
 FAST=os.environ.get('FAST')
 if FAST: PAR+=[('h.press',0,.8,.2,.15),('h.throw',.03,1,.3,.2)]
+# FIX (json): numbers held at a value and not searched
+FIX=json.loads(os.environ.get('FIX','{}')); PAR=[p for p in PAR if p[0] not in FIX]
 K=[p[0] for p in PAR]; lo,hi,x0,un=(np.array([p[i] for p in PAR],float) for i in(1,2,3,4)); d=len(K)
 def setof(v):
-    q=dict(zip(K,[round(float(a),4) for a in v])); p={k[2:]:q.pop(k) for k in list(q) if k[:2]=='p.'}; w={k[2:]:q.pop(k) for k in list(q) if k[:2]=='w.'}; [q.pop(k) for k in list(q) if k[:2]=='h.']
+    q={**FIX,**dict(zip(K,[round(float(a),4) for a in v]))}; p={k[2:]:q.pop(k) for k in list(q) if k[:2]=='p.'}; w={k[2:]:q.pop(k) for k in list(q) if k[:2]=='w.'}; [q.pop(k) for k in list(q) if k[:2]=='h.']
     if os.environ.get('FEET')=='own': q['footB']=None; q['footC']=None
-    return {'low':-1,'flip':{'drop':3,**q},'wall':{'way':1,**w},'push':p}
+    # FORM=1: the numbers ride in the game's own form (`WALL_TURN`, `snapMove=wall`) and not in the bench's
+    return {'low':-1,'flip':{'drop':3,**q},'wall':{'way':1,**w},'push':p,**({'turn':{'its':json.loads(os.environ.get('ITS','{}'))}} if os.environ.get('FORM') else {})}
 def hit(M):
+    if (M.get('hang') or 0)>80: return False
     t=M.get('sTop'); return bool(t and t.get('nose') and t['nose']>=30 and t['nose']<=90 and t['face']>=.5 and M.get('s45',9)<=.65 and (t['load'] or 0)>=.35 and t['v']>=2 and (t['foam'] or -1)>=0 and M['did']['deep']<=.05 and (M.get('hold') is None or M['hold']>=.35) and (M.get('slow') is None or M['slow']>=2))
 def score(M):
     t=M.get('sTop')
     if not t or not t.get('nose') or t['nose']<=0 or t['nose']>90 or not t.get('load') or t['foam'] is None or t['foam']<0: return 0.
-    H=t['nose']; base=min(1,H/30)**2*min(1,t['load']/.35)*min(1,t['v']/2)*min(1,max(0,t['face'])/.5)*(1-min(1,max(0,(M['did']['deep'] or 0))/.3)); p=min(1,max(0,H-M.get('sLow',H))/(H+45))
+    H=t['nose']; base=min(1,H/30)**2*min(1,t['load']/.35)*min(1,t['v']/2)*min(1,max(0,t['face'])/.5)*(1-min(1,max(0,(M['did']['deep'] or 0))/.3))*(1-min(1,max(0,(M.get('hang') or 0)-78)/14)); p=min(1,max(0,H-M.get('sLow',H))/(H+45))
     if 'over' in M and 's45' not in M: return base*.2
     s=base*(.2+.5*p)
     if M.get('s45',9)<=.65 and H>=30: s+=base*min(1,(M.get('hold') or .35)/.35)*(.3+.5*min(1,max(0,.65-M['s45'])/.35)+(.05 if M.get('stays') and M['stays'][1] is not None and -90<=M['stays'][1]<=-45 else 0))
@@ -35,7 +39,7 @@ def ride(Xs,G,f,rows='none'):
             continue
         for h in G['kids']+G['hands']: P.append({**h,'name':f"{h['name']} c{i}",'set':setof(x)})
     json.dump({'starts':G['starts'],'plans':P},open(f+'.spec','w')); Q=[]
-    for l in range(lanes): Q.append(subprocess.Popen(['nice','-n','5','node',f'{T}/bin/{BIN}.mjs'],env={**os.environ,'SPEC':f+'.spec','OUT':f'{f}-{l}','PART':f'{l}/{lanes}','ROWS':rows,'ARMS':open(f'{T}/stripspec/arms1.json').read(),'ADDRESS':f'{T}/page-main.txt','KEYS':f'{T}/keys-glide.ts'},stdout=subprocess.DEVNULL))
+    for l in range(lanes): Q.append(subprocess.Popen(['nice','-n','5','node',f'{T}/bin/{BIN}.mjs'],env={**os.environ,'SPEC':f+'.spec','OUT':f'{f}-{l}','PART':f'{l}/{lanes}','ROWS':rows,'ARMS':open(f'{T}/stripspec/{os.environ.get("ARMF","arms1")}.json').read(),'ADDRESS':f'{T}/page-main.txt','KEYS':f'{T}/keys-glide.ts'},stdout=subprocess.DEVNULL))
     if any(q.wait() for q in Q): raise SystemExit('a lane failed')
     R=[]
     for l in range(lanes):
@@ -96,7 +100,7 @@ def seaopen(rows):
         J.append([{'sea':os.environ['SEAB2'] if k.startswith('big2') else os.environ['SEAB1'],'wave':int(k[-1]),'entries':v} for k,v in by.items()])
     for j in J:
         if not j: continue
-        q=subprocess.Popen(['nice','-n','5','node',*os.environ.get('NODEARGS','').split(),f'{T}/bin/searide.mjs'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={**os.environ,'JOBS':json.dumps(j),'STEPS':json.dumps(L5['last' if os.environ.get('AT')=='rest' else 'turn']),'ARMS':open(f'{T}/stripspec/arms1.json').read(),'ADDRESS':f'{T}/page-main.txt','KEYS':f'{T}/keys-glide.ts','ROWS':rows}); SEAP.append((q,j))
+        q=subprocess.Popen(['nice','-n','5','node',*os.environ.get('NODEARGS','').split(),f'{T}/bin/{os.environ.get('SEABIN','searide')}.mjs'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={**os.environ,'JOBS':json.dumps(j),'STEPS':json.dumps(L5['last' if os.environ.get('AT')=='rest' else 'turn']),'ARMS':open(f'{T}/stripspec/{os.environ.get("ARMF","arms1")}.json').read(),'ADDRESS':f'{T}/page-main.txt','KEYS':f'{T}/keys-glide.ts','ROWS':rows}); SEAP.append((q,j))
     for q,_ in SEAP:
         if q.stdout.readline().strip()!='ready': raise SystemExit('the sea bench did not start')
 def searide(Xs,f,rows='none',sets=None):
@@ -189,17 +193,28 @@ def main():
     if arg: b=json.load(open(arg))['x']; x=np.array([b.get(k,v) for k,v in zip(K,x0)])
     L=int(os.environ.get('POP',14)); mu=L//2; w=np.log(mu+.5)-np.log(np.arange(1,mu+1)); w/=w.sum(); me=1/(w**2).sum(); cc=(4+me/d)/(d+4+2*me/d); cs=(me+2)/(d+me+5); c1=2/((d+1.3)**2+me); cm=min(1-c1,2*(me-2+1/me)/((d+2)**2+me)); da=1+2*max(0,np.sqrt((me-1)/(d+1))-1)+cs; chi=np.sqrt(d)*(1-1/(4*d)+1/(21*d*d))
     m=x/un; s=float(os.environ.get('STEP0',.6)); C=np.eye(d); pc=np.zeros(d); ps=np.zeros(d); best=-1; f=f'{T}/seek/{name}'
+    if os.environ.get('RESUME'):
+        # goes on from another search's state, number by number: one it did not have begins at its first value
+        z=np.load(f"{T}/seek/{os.environ['RESUME']}.state.npz",allow_pickle=True); was=list(z['K']); s=float(z['s']); ix=[(i,was.index(k)) for i,k in enumerate(K) if k in was]
+        for i,j in ix: m[i]=z['m'][j]; pc[i]=z['pc'][j]; ps[i]=z['ps'][j]
+        for i,j in ix:
+            for p,q in ix: C[i,p]=z['C'][j,q]
     for g in range(1,rounds+1):
         D,B=np.linalg.eigh(C); D=np.sqrt(np.maximum(D,1e-12)); Z=rng.standard_normal((L,d)); Y=(Z*D)@B.T; X=(m+s*Y)*un; Xc=np.clip(X,lo,hi); pen=(((X-Xc)/un)**2).sum(axis=1)
         if g%5==1: Xc[0]=np.clip(m*un,lo,hi); Y[0]=0; Z[0]=0; pen[0]=0
+        # SEED2: a known set of numbers ridden beside the first round, told and not learned from
+        if g==1 and os.environ.get('SEED2'):
+            q=json.load(open(os.environ['SEED2']))['x']; Xc[1]=np.array([q.get(k,v) for k,v in zip(K,x0)]); Y[1]=(Xc[1]/un-m)/s; Z[1]=(Y[1]@B)/D
         ROWS1='all' if ONE else 'none'; R=(ride(Xc,G,f) if SM!='only' else [])+([(i,1000+(ONE or ENT[SW]).index(w),q) for i,w,q in searide(Xc,f,ROWS1)] if SM else []); S={}; H=np.zeros(L,int); HS=[set() for _ in range(L)]
         for i,wv,q in R:
             S.setdefault((i,wv),[]).append(score(q['m']))
             if hit(q['m']): H[i]+=1; HS[i].add(wv)
         KS=sorted({k for _,k in S}); wt=np.array([4. if k>=1000 else 1. for k in KS]) if SM=='both' else np.ones(len(KS)); wt/=wt.sum(); F=np.array([sum(a*(MX*max(S[(i,k)])+(1-MX)*np.mean(S[(i,k)])) for a,k in zip(wt,KS) if (i,k) in S) for i in range(L)]); o=np.argsort(-(F-.02*pen))
+        if g==1 and os.environ.get('SEED2'):
+            print('the known set',round(float(F[1]),3)); [print('  ',q['name'],'up',(q['m'].get('sTop') or {}).get('nose'),'at',(q['m'].get('sTop') or {}).get('face'),'level',q['m'].get('s0'),'45',q['m'].get('s45'),'over',q['m'].get('over'),'falls',q['fell'],q['test']) for i,_,q in R if i==1]
         if F[o[0]]>best: best=F[o[0]]; json.dump({'score':float(best),'round':g,'hits':int(H[o[0]]),'starts':len(HS[o[0]]),'x':dict(zip(K,[round(float(a),4) for a in Xc[o[0]]]))},open(f+'.best.json','w')); ONE and [__import__('shutil').copyfile(f'{f}-s{l}.{x}',f'{f}.best-s{l}.{x}') for l in range(len(SEAP)) for x in('jsonl','f32')]; ONE and open(f+'.best.c','w').write(str(int(o[0])))
         ym=(w[:,None]*Y[o[:mu]]).sum(axis=0); m=m+s*ym; zm=(w[:,None]*Z[o[:mu]]).sum(axis=0); ps=(1-cs)*ps+np.sqrt(cs*(2-cs)*me)*(B@zm); hs=np.linalg.norm(ps)/np.sqrt(1-(1-cs)**(2*g))<(1.4+2/(d+1))*chi
         pc=(1-cc)*pc+hs*np.sqrt(cc*(2-cc)*me)*ym; C=(1-c1-cm)*C+c1*np.outer(pc,pc)+cm*sum(w[k]*np.outer(Y[o[k]],Y[o[k]]) for k in range(mu)); s*=np.exp(cs/da*(np.linalg.norm(ps)/chi-1)); json.dump({'x':dict(zip(K,[round(float(a),4) for a in np.clip(m*un,lo,hi)]))},open(f+'.mean.json','w'))
-        print(g,time.strftime('%H:%M:%S',time.gmtime()),f"best of the round {F[o[0]]:.3f}, mean {F.mean():.3f}, best {best:.3f}; turns {H[o[0]]} on {len(HS[o[0]])} starts, most {H.max()} on {max(len(q) for q in HS)}; step {s:.2f}"+(' | '+'; '.join(f"{q['name'].split()[1][5:]} {q['name'].split()[2]} up {(q['m'].get('sTop') or {}).get('nose')} at {(q['m'].get('sTop') or {}).get('face')} load {(q['m'].get('sTop') or {}).get('load')}, level {q['m'].get('s0','-')} 20 {q['m'].get('s20','-')} 45 {q['m'].get('s45','-')} low {q['m'].get('sLow')} over {q['m'].get('over','-')} pushed {(q['m'].get('did') or {}).get('load')}" for i,_,q in R if i==o[0]) if ONE else ''),flush=True)
+        np.savez(f+'.state.npz',m=m,s=s,C=C,pc=pc,ps=ps,best=best,K=np.array(K)); print(g,time.strftime('%H:%M:%S',time.gmtime()),f"best of the round {F[o[0]]:.3f}, mean {F.mean():.3f}, best {best:.3f}; turns {H[o[0]]} on {len(HS[o[0]])} starts, most {H.max()} on {max(len(q) for q in HS)}; step {s:.2f}"+(' | '+'; '.join(f"{q['name'].split()[1][5:]} {q['name'].split()[2]} up {(q['m'].get('sTop') or {}).get('nose')} at {(q['m'].get('sTop') or {}).get('face')} load {(q['m'].get('sTop') or {}).get('load')}, level {q['m'].get('s0','-')} 20 {q['m'].get('s20','-')} 45 {q['m'].get('s45','-')} low {q['m'].get('sLow')} over {q['m'].get('over','-')} pushed {(q['m'].get('did') or {}).get('load')}" for i,_,q in R if i==o[0]) if ONE else ''),flush=True)
     print('done',open(f+'.best.json').read())
 main()

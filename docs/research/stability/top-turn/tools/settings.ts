@@ -192,6 +192,15 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     };
   }
   if (set.noFall) rider.fallCounts = () => false;
+  if (rider.wallTurn) {
+    // `turn`: the numbers of the search in the game's own form (`WALL_TURN` of `snapMove.ts`); without it, and with the bench's own law beside it (`flip`), that form is out of the way.
+    const f = set.turn ? { ...set.flip, ...set.turn } : undefined, own = rider.wallTurn.its, deg = (v: Any, d: number): number => (v === undefined ? d : v / 57.29578), or = (v: Any, d: Any): Any => (v === undefined ? d : v === null ? undefined : v), w = set.wall ?? {}, p = set.push ?? {};
+    rider.wallTurn.its = f ? { ...own, first: deg(w.first, own.first), over: deg(w.over, own.over), most: deg(w.most, own.most), deep: or(w.deep, own.deep), lead: or(p.lead, own.lead), share: or(p.share, own.share), shoulders: [or(f.wind, own.shoulders[0]), or(f.over, own.shoulders[1]), or(f.back, own.shoulders[2])],
+      trunk: [or(f.swingA, own.trunk[0]), or(f.swingB, own.trunk[1]), or(f.swingC, own.trunk[2])], feet: [f.footA === undefined ? own.feet[0] : or(f.footA, 0), or(f.footB, own.feet[1]), or(f.footC, own.feet[2])], after: or(f.catch, own.after),
+      along: [or(f.alongA, own.along[0]), or(f.alongB, own.along[1]), or(f.alongB, own.along[2])], legs: [or(f.legsA, own.legs[0]), or(f.legsB, own.legs[1]), or(f.legsC, own.legs[2])], drops: deg(f.drop, own.drops), longest: or(f.most, own.longest), ...(set.turn?.its ?? {}) }
+      : set.flip || set.body ? { ...own, steep: 99 } : own;
+    if (set.turn) { set = { ...set, flip: undefined, wall: undefined, push: undefined }; }
+  }
   if (set.wall && rider.snapMove) { const w = { square: 1, time: 0.03, ahead: 0.1, own: 1, first: 0, over: 15, most: 80, pace: 500, ...set.wall }; rider.snapMove.wall = { ...w, first: w.first / 57.29578, over: w.over / 57.29578, most: w.most / 57.29578, pace: w.pace / 57.29578 }; }
   if (set.low && rider.snapMove) rider.snapMove.low = set.low;
   if (set.feet) { let now = rider.support; Object.defineProperty(rider, 'support', { configurable: true, enumerable: true, get: () => now, set: (v: Any) => { now = { ...v, xMin: v.xMin * set.feet, xMax: v.xMax * set.feet }; } }); rider.support = now; }

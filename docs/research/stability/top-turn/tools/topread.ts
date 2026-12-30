@@ -6,7 +6,7 @@ export const r3 = (x: number | null | undefined): number | null => (x === undefi
 /** What the ride is asked: the speed at the foot, and the turn at the top as the count on the Canyon reads it (`kicks.py`), from above and as the beach sees it. */
 export function reader(COLUMNS: readonly string[], WAY: number): (r: { rows: number[][]; deep: number[]; fell?: number; look?: number }) => Any {
   const c = (k: string): number => { const i = COLUMNS.indexOf(k); if (i < 0) throw new Error(k); return i; };
-  const C = Object.fromEntries(['t', 'qx', 'qy', 'qz', 'qw', 'stick', 'snap', 'face', 'ahead', 'load', 'through', 'slopeX', 'slopeZ', 'foam', 'reserve', 'legRate', 'by', 'twist'].map((k) => [k, c(k)]));
+  const C = Object.fromEntries(['t', 'qx', 'qy', 'qz', 'qw', 'stick', 'snap', 'face', 'ahead', 'load', 'through', 'slopeX', 'slopeZ', 'foam', 'reserve', 'legRate', 'by', 'twist', 'y', 'z', 'hy', 'hz'].map((k) => [k, c(k)]));
   return (r) => {
   const R = r.rows, n = r.fell === undefined ? R.length : R.length - 1, slope = R.map((x) => Math.atan(Math.hypot(x[C.slopeX], x[C.slopeZ])) * DEG), round: number[] = [], seen: number[] = []; let last = Number.NaN;
   for (const x of R) {
@@ -34,6 +34,10 @@ export function reader(COLUMNS: readonly string[], WAY: number): (r: { rows: num
     out.sLow = r3(low);
     // From the highest nose until it is level again: the least load and speed (after that the clips' own surfers carry nothing: load at -0.2 .. +0.4 s 1.44, 0.80, 0.76, 0.46, 0.01, 0.00, 0.60 in clips 52 to 54). `stays`: 0.45 s after the highest nose, seen and from above.
     if (out.s0 !== undefined) { const part = R.slice(k, k + Math.round(out.s0 / STEP) + 1); out.hold = r3(Math.min(...part.map((x) => x[C.load]))); out.slow = r3(Math.min(...part.map((x) => x[C.through]))); }
+    // `hang`: the hips from the board in the plane across the wave, deg from plumb, + toward the beach: the most from the throw until 45 below (or 0.4 s after the highest nose), and at the highest. The clips' stand at 48 to 78 there; past 90 a surfer hangs head down.
+    const hang = (i: number): number => Math.atan2(R[i][C.hz] - R[i][C.z], R[i][C.hy] - R[i][C.y]) * DEG, till = Math.min(n - 1, k + (out.s45 === undefined ? 24 : Math.round(out.s45 / STEP))); let most = -180;
+    for (let i = o; i <= till; i += 1) if (R[i][C.load] > 0.05 || i <= k) most = Math.max(most, hang(i));
+    out.hang = r3(most); out.sTop.hang = r3(hang(k));
     if (k + 27 < R.length) out.stays = [r3(seen[k + 27]), r3(round[k + 27] - base)];
   }
   // What the body did for it: from 0.6 s before the highest nose as seen (from the button on) until 45 below, or 0.3 s after: the legs' quickest stretch, m/s; the most load, body weights; the body's quickest rise, m/s; the most twist, deg, and its pace, deg/s; how deep the body's middle was in the water, m.
