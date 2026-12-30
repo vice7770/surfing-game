@@ -582,6 +582,21 @@ describe('SpectatorCamera ahead view (`?rideCamera=ahead`: a second ride camera 
     }
   });
 
+  it('reaches back to the white while it is behind the surfer, and comes nearer again without it', () => {
+    const seen = (white?: number) => {
+      const spectator = cameraIn('ahead'), at = ride(spectator, 6, { along: -7, standing: true, white });
+      return { at, spectator, away: spectator.camera.position.z - at.z };
+    };
+    for (const white of [2, 5, 8, 10]) {
+      const { at, spectator } = seen(white);
+      expect(inPicture(spectator, at.x + white + 1, 3, at.z - CREST), `the white ${white} m behind`).toBe(true);
+      expect(inPicture(spectator, at.x - 10, 3, at.z - CREST)).toBe(true);
+    }
+    expect(seen().away).toBeLessThan(seen(5).away);
+    expect(seen(9).away).toBeGreaterThan(seen(5).away);
+    expect(seen(20).away).toBeCloseTo(seen().away, 6);
+  });
+
   it('is the same for both ways along the crest, mirrored', () => {
     const left = cameraIn('ahead'), right = cameraIn('ahead');
     const a = ride(left, 4, { along: -8, standing: true, white: 6 }), b = ride(right, 4, { along: 8, standing: true, white: -6 });

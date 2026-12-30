@@ -168,13 +168,14 @@ function swingAbout<T extends { x: number; z: number }>(point: T, pivotX: number
 /**
  * The ahead view (`?rideCamera=ahead`): the front view until the rider stands and after they fall; standing, it is
  * worked out from what has to be in the picture along the crest. That is `next` m of the wave where the rider goes and
- * `back` m behind them, and `white` m behind them where the wave breaks there within `near` m, with `spare` of that
+ * `back` m behind them; where the wave breaks behind them, `past` m past the first of the white, at least and at most `white` m,
+ * for as long as it is nearer than the first of `near` and no longer from the second on; all that with `spare` of its
  * width to spare. The camera stands square to the middle of it, as near as its lens allows, between `nearest` and `farthest` m
  * shoreward of the rider: near under a face, whose crest is further off, and farther back up at the crest. Its lens widens
  * from `lens[0]` to `lens[1]` degrees with the rider's speed from `speed[0]` to `speed[1]` m/s. No tilt and no shake.
  */
 export const AHEAD = {
-  next: 11.5, back: 6, white: 9, near: 14, spare: 0.1,
+  next: 11.5, back: 6, white: [8, 12] as const, past: 3, near: [10, 14] as const, spare: 0.1,
   nearest: 5.5, farthest: 13,
   height: 3, lookSeaward: 5,
   lens: [58, 65] as const, speed: [4, 11] as const,
@@ -368,7 +369,8 @@ export class SpectatorCamera {
     const heads = go(way, Math.max(-1, Math.min(1, along / AHEAD.way)), AHEAD.turn);
     // The white counts where it is behind the rider as they go now; ahead of them it lies in the next metres anyway.
     const behind = white === undefined ? Infinity : -Math.sign(heads) * white;
-    const kept = go(back, behind > 0 && behind < AHEAD.near ? AHEAD.white : AHEAD.back, AHEAD.frame);
+    const near = behind > 0 ? 1 - smoothstep(AHEAD.near[0], AHEAD.near[1], behind) : 0;
+    const kept = go(back, AHEAD.back + (Math.max(AHEAD.white[0], Math.min(AHEAD.white[1], behind + AHEAD.past)) - AHEAD.back) * near, AHEAD.frame);
     const middle = 0.5 * (AHEAD.next - kept) * heads, half = (0.5 + AHEAD.spare) * (AHEAD.next + kept);
     const { x, z } = follow.position;
     // The nearer of the crest's two ends decides how far back the camera has to stand.
