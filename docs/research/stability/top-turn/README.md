@@ -1,6 +1,15 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 30 December, 08:20 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+**State of 30 December, 12:37 UTC. Switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+
+**Newest: the first whole top turns in the game's own water** (`?snapMove=wall`, off by default; in the test version since 11:53 UTC; "A rule for the wall from a press and a throw" below).
+
+- **They come round at the videos' pace, but not at their height, and only through a narrow door.** Best: nose seen 24 to 27 up (the videos 30 to 58), 45 below in 0.42 to 0.48 s (0.38 to 0.50). In the door, about 0.05 s for each of three moments, 10 of 10 hands come at least to level and 5 to 45 below; round it 6 of 45 to 45 and 6 to 20.
+- **All of them fall within a second of the highest nose.** Of the 25 that never come to level 19 go over the crest.
+- **What stops it now is room, not the balance:** as the surfer lets go the board still points 35 degrees down the wave, and the wall is there half a second later. The board meets it with the nose 22 up. Any more push has it at the crest 0.2 s later, and from there the nose would need about 0.3 s to level.
+- Tried and closed today: 17 of the rule's numbers one by one, a stick eased home, more water before the wall.
+
+The state before that, on ordinary water, for `light`:
 
 1. **Does our surfer turn at the top as they do? No. It comes round now, sometimes at their pace, but much flatter, and it falls.** On four waves 40 of 168 hands bring the nose from up the wave to 45 below; with today's button in today's game 5 of 168.
 2. **Speed of the turn:** from the highest nose to 45 below 0.67 s in the middle (0.97 without the light feet), the best 0.42; the clips' top turns 0.27 / 0.40 / 0.65 s, their snaps 0.21 to 0.30 s. 18 of the 40 take 0.65 s or less.
@@ -765,7 +774,183 @@ The found turns lie with the wall, within about 10 degrees, all the way up, and 
 - the shoulders are thrown over when the water stands at 20 to 26 degrees (+0.12 s), 300 deg/s; the nose climbs while they come round and turns back when they reach the other stop (44 to 53 degrees, +0.35 s);
 - the legs stay nearly long (0 to 0.2 m), the weight 0.3 to 0.5 m behind the board's middle.
 
-**The rule from a press and a throw** is being searched on these four starts (`tools/seek2.py`); its count follows here.
+### A rule for the wall from a press and a throw (30 December, 08:30 to 12:37 UTC)
+
+`?snapMove=wall` (off by default; in the test version since 11:53 UTC): the first form that comes round in this game from a player's button and stick. It stands beside `light` and takes over only where a wall comes: 35 degrees of water in front of the crest beside the surfer. Everywhere else it is `light`: the 192 usual hands (four waves, 48 a wave) ride the same with both, to the last digit.
+
+**What it does.** The button: the shoulders wind up the wave as far as the hips go. The throw, with the body still 20 degrees or more into the wave: the shoulders come over, the body falls over with the wall and is told to stand against the push the wall will give, not against the one the feet have now; the legs take the wall up. When the nose has come 45 below or the wall is gone, the turn is over and the balance has the surfer again.
+
+**The gate decided more than the turn.** Before 10:10 the rule looked ahead 0.2 s for its wall; of 60 throws on Medium's four rows 41 never opened it, and the let-gos that "worked" were the ones that did. Now it asks for the wall itself, at any time after the button. The same 60 throws (bench, recorded sea, mended hull; nose seen 20 or more up):
+
+| gate | whole | to 20 below | level only | thrown back into the wave before level |
+| --- | --- | --- | --- | --- |
+| looks ahead | 3 | 1 | 2 | 11 |
+| the wall itself | 3 | 1 | 4 | 9 |
+
+So the new gate lets all hands in and doesn't make more turns.
+
+**The reef's four starts (Big), by how near the wall has to be** (`within`, share of the wave; 120 rides a value, old counts whole + 20 below / thrown back): 0.9 5 + 9 / 53; 0.40 1 + 3 / 58; 0.30 0 / 46; 0.25 0 / 21; 0.20 0 / 16; 0.15 0 / 16; 0.10 0 / 25. At 0.9 by start: `climb5-a` 3 + 3, `climb5-c` 2 + 6, `climb5-b` and `climb1-d` none.
+
+**The legs' own numbers did nothing until 10:35 (in the branch since 11:26).** The game takes the deeper of the stance and the Snap's fold, and the Snap's fold is full from the throw on: 0.2 and 0.9 rode the same to the last digit. **So every value for `legs` found in the searches at the reef, and in the sections above, means nothing.** With the turn's own legs counting (Medium's four rows, 40 rides a set):
+
+| set | whole | to 20 below | level only | thrown back |
+| --- | --- | --- | --- | --- |
+| the numbers in the code | 5 | 1 | 3 | 5 |
+| second leg number 0.8 | 6 | 1 | 2 | 5 |
+| legs that answer the lean, 0.6 | 6 | 1 | 1 | 7 |
+| second leg number 0.05 / 0.3 | 2 / 2 whole or 20 below | | | 10 / 8 |
+| long from the button, then feet that carry 0.3, 0.5, 0.8, 1.2 of the weight | 0, 0, 0, 0 | 0 | 0, 0, 1, 1 | 7, 6, 7, 7 |
+| the same share without the long phase (0.3, 0.5) | 1, 1 | 2, 2 | 5, 5 | 4, 3 |
+| long only | 0 | 0 | 0 | 13 |
+
+**Why the legs are late:** while the feet press at the sole's edge the game holds the legs still (`legPace: feet`, December's rule for ordinary turns). The surfer stands 0.19 m deep for a quarter of a second at 2.3 body weights and folds only when the nose is at its highest; the clips' surfers carry 0.80 a tenth of a second before it.
+
+**Feet that answer the lean** (where on the sole the surfer presses told by the lean's error): no knob. Asked for 13 cm to either side, the pressure stayed at -8 to +9 cm and the ankle at its stop of 14.3 degrees; the ride was the same. Left out.
+
+### Is there one number for every start? (reach)
+
+Twenty starts (Medium 1 wave 4, let-gos 0.52 to 0.80 s after the low turn began, four rows), 47 values one at a time, 9 moments of the throw; bench, recorded sea, mended hull, 1,100 rides. A ride counts with 0.35 body weights and 2 m/s until level and the body at most 85 degrees from plumb.
+
+- **Counted from a nose seen 8 up, the player has room:** thrown 0.18 s after the let-go 11 of 20 come to 45 below and 4 more to 20 below; at 0.22 7 and 4; earlier than 0.18 or later than 0.30 nearly none. Per row the let-gos that come round at 0.18 are 0.04 to 0.08 s wide. 14 of the 20 starts come round at some moment.
+- **Counted from 20 up only 6 starts do.** These turns are low: 12 to 31 up.
+- **The body isn't steered over, it falls.** `over`, `first`, `pace` and `share` (the lean the balance is told) change nothing on these starts, for during the turn the rule holds the feet and the hips itself. Shoulders, trunk, weight along the board and legs act.
+- **Two numbers at a time** (trunk -29, -45, -60 x weight along -0.11, -0.28, -0.45 x a carried share of 0 or 0.3; throws 0.18 and 0.24; 680 rides): at the most 3 of 20, the rule's own numbers 11 of 20. No nose above 35 came round with any of them.
+- **The stick kept toward the wave until the throw** (120 rides): noses up to 51, but the body meets the wall 10 to 20 degrees further into the wave and is thrown back. Thrown at 0.10 s 7 of 20 come round, at 0.14 one, later none.
+
+**Why the turns are low.** At the let-go the board still points 31 to 42 degrees below the crest's line; it swings on through that until the wall comes and meets it 1 to 7 degrees up the wave. The nose the beach sees then comes from the wall alone. And while the shoulders come over they push the board the other way: it turns up the wave at 80 to 140 degrees a second until the hips reach their stop, some 0.35 s after the throw, and only then comes round, at 130 to 265 a second.
+
+### The first whole turns in the game's own water: a longer low turn (11:20 to 12:05 UTC)
+
+Medium 1, wave 4, the start 15 m further along the wave (`canyonStart=along`), mended hull, the rule's own numbers. The low turn lasts 0.8 s in place of 0.5 to 0.6, so that the board points further round at the let-go.
+
+**On the joined code, in the sea that code makes itself (`?without=along` in the test version):** 60 hands round one place, 45 that really differ (the others press at the same steps).
+
+| low turn from | hands | to 45 below | only 20 below | only level | never level |
+| --- | --- | --- | --- | --- | --- |
+| 9.48 s after the stand | 15 | 0 | 0 | 0 | 15 |
+| 9.53 s | 15 | 2 | 2 | 1 | 10 |
+| 9.58 s | 15 | 4 | 4 | 2 | 5 |
+
+**The door:** low turn from 9.53 or 9.58 s, let go and press at 10.35 to 10.37 s, the stick back 0.17 to 0.20 s later. All 10 hands in it come at least to level, 5 of them to 45 below. So each of the three moments may be off by about 0.05 s. For a person that is small.
+
+**The best one, ridden uncut** (9.53 / 10.35 / 0.20; its copy was the same to 0.000 mm until the throw and 0.19 mm at the fall): nose seen 24 up (20 up the wave from above) in the lower quarter of the wall, level 0.23 s later, 45 below after 0.42 s (the videos: 0.38 to 0.50). Load 0.39 at the highest nose and never less until level, body 65 degrees from plumb at the most (videos 48 to 78), highest place 0.65 of the wall. The surfer falls 0.08 s after the turn is done.
+
+**Where centimetres count and where not.** The board moved by 1 or 5 mm, along the wave and out, at the begin of the low turn, four hands of the door: 32 of 32 come round, 29 to 45 below and 3 to 20. But the 8 s before that make small things large: the hand found on the branch alone (25 up) was 0.04 mm apart at the stand on the joined code, 13 cm at the let-go, 42 cm at the wall, and went over the crest; there the let-go had to come one step (0.017 s) sooner.
+
+**Before that, on the branch's own sea** (05a2c28bb): 42 hands of the shorter low turn: 6 to 45 below, 23 only to 20, 11 only to level, 2 never, noses 12 to 26 up; 80 of the longer one: 2, 12, 7 and 59, noses 13 to 32 for those that came at least to level.
+
+**What throws the high ones.** From 9.48 s the nose stands 30 to 55 up and the surfer goes over the crest. Three that come round beside three high ones, on one clock from the wall's foot (20 degrees of water under the board):
+
+| s from the foot | come round: 24, 26, 27 up | high: 34, 41, 51 up |
+| --- | --- | --- |
+| nose from above at 0 | 22, 22, 22 | 24, 23, 24 |
+| body from plumb at 0 | 25, 25, 24 | 21, 17, 14 |
+| its rate at 0, degrees a second | 359, 377, 365 | 452, 510, 577 |
+| load at 0 | 1.33, 1.33, 1.56 | 2.36, 2.30, 2.21 |
+| load at +0.05 | 0.39, 0.37, 0.40 | 1.50, 2.27, 2.13 |
+| upward speed at +0.10, m/s | 3.7, 3.9, 3.9 | 4.8, 5.2, 5.5 |
+| body beyond square to the water at +0.20 | 13, 17, 13 | 12, 20, 29 |
+| place on the wall at +0.20 | 0.55, 0.59, 0.63 | 0.80, 0.94, 1.00 |
+| the board climbs in all, m | 0.83, 0.87, 0.91 | 1.16, 1.39, 1.42 |
+| level | +0.27 to 0.28 | +0.38, never, never |
+
+The body comes over 4 to 10 degrees later, so the feet still press as the wall comes, where the others have a light moment. That push throws the surfer up; at the crest, 0.20 s after the foot, the water under the board goes flat, and the nose would need 0.27 to 0.38 s to come down to level. All six meet the wall with the nose only 22 to 24 up the wave, so more height can only come from more push, and more push means the crest sooner.
+
+**The hardest push comes before the wall.** 140 rides: 2.26 body weights in the middle, on 4 degrees of water, against 1.17 in the low turn before it. It is the board that turns under the body as the body comes up out of the lean: 54 degrees in 0.45 s, more than in the whole low turn; the speed times that turning gives 2.30. In the videos the same push comes on the wall, 1.75 at 0.3 s before the highest nose.
+
+**No part of the come-up makes that push.** Two hands of the door, each without one part:
+
+| | push before the foot | body at the foot, + to the beach | nose from above there | to 45 below / 20 |
+| --- | --- | --- | --- | --- |
+| as it is | 2.27, 2.35 | +6, -5 | 22, 23 | 1 / 0 |
+| without `comeUp=quick` | 2.28, 2.65 | -20, -28 | 18, 20 | 0 / 0 |
+| Crouch held on | 2.40, 2.36 | -16, -24 | 14, 17 | 0 / 0 |
+| the button only with the throw | 2.19, 2.42 | +1, -5 | 11, 18 | 0 / 1 |
+| both | 2.39, 2.32 | -13, -21 | 15, 16 | 0 / 0 |
+
+**The stick eased home instead of let go** (48 hands: low turn from 9.03 to 9.53, eased over 0.2, 0.3 and 0.45 s, thrown 0.2 or 0.05 s before the foot): the body comes over more slowly (274 degrees a second at once, 200 to 60 eased), the push stays at 2.2 to 2.3, and the nose at the foot goes down from 22 to 2 to 13. 4 come to 45 below, 3 to 20, 3 only to level, 38 never. Left out.
+
+**There is no room for the turn.** As the low turn begins, the crest is 2.7 to 3.1 m behind the surfer. At 9 m/s 1.2 to 1.4 body weights turn a board 40 to 60 degrees a second, and it starts 47 degrees below the crest's line. A low turn begun half a second sooner brings the wall 0.3 s sooner. So the wall always comes with the nose about 35 down, and the come-up has to do the rest. A low turn that goes on to about level needs some 0.6 s more, on paper 6 to 7 m of water between surfer and crest as it begins.
+
+**Room bought by steering down costs the speed** (12 hands: down the wave until 8.90 or 9.30 s, the low turn let go with the crest 3.7 to 5.3 m behind, thrown 0.2 or 0.3 s later). As the low turn begins the crest is 4 to 5 m behind in place of 2.7 to 3.1, but the surfer goes 5.4 to 6.5 m/s in place of 9 and stands beside a lower piece of the wave, 1.5 m with a wall of 33 degrees. Six fall in the low turn, six right after the throw. Two more, steered down for a second longer, fall before it. So on this wave the room isn't there for the surfer to take.
+
+**None of the rule's numbers cures the high ones** (17 sets, one number changed at a time, on six starts: two that come round, four that go high; 102 rides, bench, the game's own water). To 45 below / to 20 below or further / to level or further, of 6:
+
+| changed | from, to | 45 / 20 / level | highest nose on the six starts | load 0.1, 0.2, 0.3 s after it |
+| --- | --- | --- | --- | --- |
+| nothing | | 1 / 2 / 4 | 34 51 24 40 25 29 | 1.91 1.19 0.57 |
+| shoulders after the turn | -0.48 to -1.57; to +0.17 | 1 / 4 / 4; 1 / 2 / 4 | the same | the same |
+| shoulders of the throw | 1.6 to 0.79 | 1 / 1 / 2 | 30 50 19 38 20 24 | 1.60 0.72 0 |
+| legs in the throw | 0.52 to 0.9; to 0.2 | 0 / 1 / 4; 0 / 0 / 0 | 30 47 23 34 24 28; 40 54 26 44 27 35 | 1.90 1.25 0.53; 1.87 0.74 0.14 |
+| legs after the turn | 0.39 to 0.9; to 0.1 | 1 / 2 / 4; 1 / 2 / 4 | the same | the same |
+| legs in the throw and after | to 0.2 and 0.9 | 0 / 0 / 0 | 40 54 26 44 27 35 | 1.79 0.67 0.14 |
+| trunk in the throw | -0.29 to +0.2; to -0.7 | 0 / 0 / 0; 0 / 0 / 0 | 24 34 20 27 22 24; 42 52 28 45 29 33 | falls |
+| trunk after the turn | 0.26 to 0.7; to -0.29 | 1 / 2 / 4; 0 / 2 / 4 | the same | the same |
+| weight along the board | -0.11 to -0.28; to +0.1 | 1 / 1 / 2; 0 / 0 / 2 | 40 55 25 46 26 31; 29 43 23 33 24 27 | 1.57 0.75 0.26; 2.07 1.02 0 |
+| the throw ends when the nose is down by | 3 to 1 degree | 0 / 1 / 4 | the same | the same |
+| the throw lasts at most | 0.44 to 0.26 s | 0 / 0 / 3 | 32 47 24 37 25 29 | 1.97 1.13 0.59 |
+
+Where the load is lower at 0.2 and 0.3 s, the surfer is falling. The one that helps a little is the shoulders wound further back after the turn (two more of six to 20 below); six starts are too few to change the rule for it.
+
+**What presses the surfer right after the highest nose.** In the film rides the feet carry 2.2 body weights from 0.07 to 0.17 s after it, where the videos' surfers carry 0.46, 0.01 and 0.00 at 0.1, 0.2 and 0.3 s. It is first the wall and then the turn: over these 0.2 s the water gives some 40 parts of 100 and the turn 60 (two uncut rides, the game's own water, g):
+
+| s after the highest nose | the board goes to the beach faster by | the water under it does by | so the turn's own part | feet: up, to the beach (body weights) |
+| --- | --- | --- | --- | --- |
+| +0.03 | 3.4, 3.6 | 1.5, 1.5 | 1.9, 2.1 | 0.8 0.5; 1.3 0.9 |
+| +0.07 | 2.2, 2.4 | 1.3, 1.4 | 0.9, 1.0 | 1.7 1.4; 1.6 1.5 |
+| +0.10 | 2.1, 2.5 | 1.2, 1.4 | 0.9, 1.2 | 1.5 1.5; 1.4 1.7 |
+| +0.13 | 2.7, 2.5 | 1.1, 1.1 | 1.5, 1.4 | 1.4 1.7; 1.2 1.8 |
+| +0.17 | 3.2, 2.8 | 0.9, 0.8 | 2.4, 2.0 | 1.2 1.8; 1.0 1.9 |
+| +0.20 | 3.2, 2.8 | 0.4, 0.3 | 2.8, 2.5 | 1.2 1.6; 1.0 1.7 |
+
+- The board leaves the highest nose at 0.5 m/s into the wave and goes 5.2 m/s to the beach 0.2 s later. The body is slower and has to be fetched: more than half of the push at the end points to the beach.
+- The highest nose stands 1.6 to 1.2 m in front of the crest, where the water goes out to the beach the hardest (1.5 g). At 2.7 m in front of it, 0.13 s sooner, it is 0.4 to 0.6 g.
+- **The legs give way already, at the end of their strength, not of their way:** the knees stand at their full strength from 0.07 to 0.13 s, and they hold 2.2 body weights at that depth. They fold at 1.2 m/s from the highest nose on.
+- Longer legs in the throw, for more way after it, were among the 17 numbers (0.2 and then 0.9): the load at 0.2 s falls from 1.19 to 0.67, but the nose goes higher, to 26 to 54, and none of six comes to level.
+- So a throw that leaves the wall earlier takes away the wall's half at the most. It would have to turn over 1 m or more lower, and there the nose isn't up yet: it meets the wall only 22 up the wave. The other way is a body that is over sooner: at the highest nose the hips of the videos' surfers are 48 to 78 degrees from plumb, ours 40 to 47.
+
+**Asked and done** (`toldreached.py`, the three uncut film rides, + toward the beach). The first part, shoulders wound up the wave, is left out in these turns: the surfer throws straight out of the low turn, and the body is still 25 degrees into the wave.
+
+| | thrown (0.35 s): asked | done | after the nose has turned: asked | done in 0.35 to 0.4 s |
+| --- | --- | --- | --- | --- |
+| shoulders against the hips, degrees | 92 | 50, the hips' stop is 52 | -27 | -12 to -14 |
+| upper body over the hips, degrees | 17 | 16 to 17 | -15 | -11 to -14 |
+| feet across the board, m from its middle | 0.10 | -0.06 to 0.13, 0.03 to 0.08 at the end | -0.045 | to -0.13, the sole's edge |
+| legs shorter by, m | 0.28 to 0.33 | 0.14 at first, 0.26 to 0.27 at the end | 0.13 to 0.18 | 0.19 to 0.20 |
+| ankle, degrees | | at its stop of 14.3 nearly all the way | | to and from its stop |
+
+**What becomes of the throws** (`afterwards.py`, bench, the game's own water, those that press at the same steps counted once, without the limits on load and body):
+
+| | throws | over the crest | down within 0.5 s of the highest nose | within 1 s |
+| --- | --- | --- | --- | --- |
+| to 45 below | 6 | 0 | 2 | 6 |
+| to 20 below | 5 | 0 | 3 | 5 |
+| only level | 9 | 2 | 8 | 9 |
+| never level | 25 | 19 | 20 | 25 |
+
+**Three numbers whose worth isn't shown.** In one line each: `feet` (0.10 m toward the beach in the throw, then -0.045): came out of the blind search at the reef; no clip shows where on the sole a surfer presses, and the ankle stands at its stop nearly all through the turn, so they can do little. `after` (2.4, how much the feet go after a body that slides off that place): the same search, and the feet end at the sole's edge with it. `sight` (0.9 s of water looked at ahead): it only feeds the lean the balance is told, and changing that lean changed nothing on twenty starts. A ride without each of them is still owed; until then they are found numbers and not explained ones.
+
+**The throw first turns the board the wrong way** (the coordinator's count over 139 pairs at the reef, the same low turn and button, one thrown and the other not yet): the nose goes 2, 6, 10 and 10 degrees further up the wave after 0.10, 0.15, 0.20 and 0.25 s, while the shoulders swing 51 degrees the other way; only then does it come down. From the wall's foot to the crest a board has 0.23 s on Big and 0.3 to 0.4 s on Medium. So a throw at the foot is spent when the crest is there.
+
+### A copied sea has to be the whole sea
+
+Hands in the running game are ridden as copies of one surfer. Until 11:14 those copies were not the same sea:
+
+- the kept state (`encodeSurfZoneState`) holds the water in half precision, the game computes in full;
+- the steep wall looks for its white in a sixth of the columns at a step, in turn. Which sixth is next stands inside `solverSteepSea`, where no copy reaches, and a new surf zone has already run 22 s before a kept sea is laid into it;
+- the first copies had no steep wall at all.
+
+The ride and its copy were together to the millimetre for 6.5 s and then parted at the wall. **Every ride branched in the running sea before 11:14 is a sea of the same kind, not the game's own.** Now `copy.ts` lays everything one surf zone holds over another in full, and `look.ts` opens the wall's look from the sea's first step.
+
+**Checked:** the uncut ride and its copy over 640 steps (10.7 s): water, wall, board and surfer don't differ in any place, only spray, bubbles and the clocks do. A hand branched three times on the bench against the film scout's uncut ride: 0.01 mm apart until the throw, 0.35 mm through the turn, about 1 mm at the fall. From the throw on they differ in the fifth or sixth figure; from what isn't known, but it is the copy: the uncut ride's own keys, ridden again by themselves, come out the same to the last digit written (below).
+
+### A stored hand has to keep its numbers whole
+
+The film's page rode the first whole turn from its stored keys and left the file at the throw: 0.0 mm until 10.55 s after the stand, 88 mm half a second later, a fall at 11.50 s in place of 11.32. The keys had been rounded to six places. Half way through a throw from +1 to -1 in 0.1 s the stick stands at -0.4999999999999645; rounded that is -0.5, and the Snap counts the stick as over from 0.5 on. So the page threw 1/60 s sooner.
+
+**Proof** (`keyride.ts`, the ride's keys ridden twice in node on the kept sea): rounded, 88.00 and 163.16 mm apart at the same two moments as on the page and the same fall at 11.50 s; as they were, 0.000 mm apart to the end and the fall at 11.32 s. So page and bench are the same game, and nothing in the wall's turn reads another water. In a room each page works out its own surfer and sends the pose.
+
+It also shows how narrow the turn is: 1/60 s in the throw moves the board 9 cm in half a second.
 
 ## Tools (`tools/`), hands (`plans/`)
 
@@ -779,15 +964,13 @@ The found turns lie with the wall, within about 10 degrees, all the way up, and 
 - **The Wave Pool:** `poolride.ts` (the pool bench: the game's own surf zone runner with the Peeling tube, the usual start, a stand at the game's cue, each hand a copy of that surfer), `pooltop.py` (the water under the board, the speeds and the place of each turn, any games beside each other), `poolreach.py` (when and where the wall comes to the surfer, and how high they get on it), `speedsplit.py` (the turns by speed and slope).
 - **The steep test wave:** `stripride.ts` (the bench; the wave in `strip/SteepStrip.ts` and `strip/SteepFace.ts`), `stripspec.py` (starts and hands), `stripfoot.py` (speed at the foot), `striptop.py` and `striprates.py` (the count), `stripcols.py` (the clips' columns), `stripwhy.py` and `stripsplit.py` (what ends the climbs), `striplift.py` (one limit lifted at a time), `striptrack.py` (one ride step by step).
 - **Plans:** `plansk1.py` to `plansk10.py` (the parts of the Snap one by one), `plansz2.py` (the 42 hands of the count), `plansq1.py` to `plansq18.py` (hips back, the gate, the push, the light feet, the spin, the fins; from `plansq15.py` on the 42 hands with Low held through beside them; `plansq17.py` and `plansq18.py` for the pool), `planscorner.py`, `plansarrive.py` to `plansarrive3.py` (set down at the wall). What the bench changes on one surfer stands at the top of `settings.ts`.
+- **The wall's turn in the running sea:** `live.ts` (many hands as copies of one surfer in the game's own water; `copy.ts` and `look.ts` make the copy whole; a step may also end when the water under the board stands `slope` degrees or more, and `set.come: false` rides without the quick way up), `keyride.ts` (a stored ride's keys ridden again, as written or whole, and how far apart they are). Reading them: `m4read.py` (each throw in one line, both views), `distinct.py` (hands that press at the same steps counted once, a table by low turn, press and throw), `afterwards.py` (over the crest, falls), `foottrace.py` and `room.py` (rides on one clock from the wall's foot), `overtop.py` (what presses the feet after the highest nose: the water or the turn), `toldreached.py` (asked and done), `easeread.py` (the eased stick), `ahead.py`, `cols.py`, `keysof.py`, `ridestep.py` (one ride step by step), `livediff.py` and `firstdiff.py` (two rides side by side, the first number that differs), `stepsas.py` (a film scout's ride in the bench's form).
 
 ## Where to go on
 
-1. **A turn at the top that doesn't wait for the whole body.** On a wave as steep as the videos' the surfer has 0.2 to 0.4 s from the throw to the crest and needs about 0.6 to get over ("The same surfer on a wave shaped like the videos'"). More speed, an upright climb, more lean, wider feet: each tried alone there, none is enough. First a question to the clips: what turns the board in the first 0.2 s, while the body is still on its way.
-2. **A higher nose and a steeper place to turn.** The turn starts from 10 to 22 degrees up as the beach sees it, the clips' from 30 to 58, and the water under the board at the highest nose is 16 to 20 degrees steep. The way there is a second low turn into the steep part; that search is with the builder of the low turn. A steeper wave by itself is not enough.
-3. **The landing.** 0.3 to 0.5 s after the highest nose the weight comes back (1.3 to 1.9 body weights) on a body 20 to 30 degrees over; that is where the quick turns end.
-4. **The same count with the balance's new picture of the hull**, once that branch is there: the new hull costs falls in the low turn, and the balance does not know it yet.
-5. **The other four waves** (Big 1 wave 1, Big 2 wave 8, Medium 1 wave 3, Medium 2 wave 8): the count stands on four of eight.
+1. **More time on the wall.** From the wall's foot to the crest the surfer has 0.2 s and needs about 0.3 to come to level. The reef's start is the next place: there the board meets the wall higher up (40 to 80 as the beach sees it), and it goes over the crest with its nose still up (505 throws read, none from a high nose comes to level).
+2. **A body that is over sooner:** at the highest nose the hips stand 40 to 47 degrees from plumb, the videos' 48 to 78. That is also what would take the weight off the feet right after it.
+3. **A wider door.** 1/60 s in the throw changes the ride by 9 cm. As it is, a player will find it now and then, not at will.
+4. **The landing**, where all of these end.
 
-**Closed tonight, with the count each time above:** the spin from the hips (0.12 s: 16 / 4 beside 22 / 15 on two waves, 25 / 41 down beside 14 / 36), the sliding tail (Big 2 / 6: 3 / 0 without fins beside 9 / 5), the reef's corner (29 to 47 degrees: 0 of 18). What the corner teaches: a board that leaves the water with its nose still up is not turned by anything; in the clips the turn is already under way when the feet go light. Closed before: a wider twist, an earlier throw, a trick that runs by itself, an upper limit on the feet's load.
-
-**Not checked:** the stability and the timing report with these switches on; a player's own hands; how it looks beside the clips in the running game (film rides `glide-now`, `snap-light-big` and `snap-light-medium` are ridden for it).
+**Not checked:** the stability and the timing report with `wall` on beyond the 192 usual hands, which ride as with `light`; a player's own hands; any other wave than Medium 1 wave 4 in the running sea.
