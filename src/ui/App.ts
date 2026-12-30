@@ -363,13 +363,13 @@ export class App {
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
-    // A trial: other instruments over a ride, in the magazine's look (`instruments=line|board|edge`). Today's stand until these are here.
+    // A trial: other instruments over a ride, in the magazine's look (`instruments=line|board`). Today's stand until these are here.
     const way = this.magazine && devParam('instruments');
-    if (way === 'line' || way === 'board' || way === 'edge') {
+    if (way === 'line' || way === 'board') {
       void import('./magazine/Instruments').then(({ Instruments }) => {
         this.rideHud.tryInstruments(new Instruments(way));
         this.root.dataset.instruments = way;
-        // For the tools that look at all of them on one picture of the game.
+        // For the tools that look at both on one picture of the game.
         if (DEV_TOOLS) (globalThis as unknown as { breaklineInstruments?: unknown }).breaklineInstruments = { hud: this.rideHud, Instruments };
       });
     }
