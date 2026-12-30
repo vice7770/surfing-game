@@ -1,11 +1,11 @@
 import {
-  Data3DTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Quaternion, RepeatWrapping, RGFormat, Vector3, Vector4,
+  Matrix4, Quaternion, Vector3, Vector4,
   type Material, type Object3D, type SkinnedMesh, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
 } from 'three';
-import { seededRandom } from '../../wave/random';
 import { devParam, DEV_TOOLS } from '../../devTools';
 import { BONES } from '../rig/humanoidBones';
 import { riderLight } from './riderLight';
+import { LUMP_CELLS, SLOPE_RANGE, waterLumps } from './waterLumps';
 
 /**
  * The surface of the wetsuit (`?suitSurface=wet`, off by default; made for `?riderLight=sea`). A suit is a sheet of rubber foam with a knit glued on:
@@ -80,7 +80,7 @@ export class SuitFolds {
     suitRound: { value: Array.from({ length: FOLDS }, () => new Vector3(1, 0, 0)) },
     /** Water runs down: the shoulders' and the hips' height, the shoulder's and the elbow's distance from the middle, mm. */
     suitDrain: { value: new Vector4(-250, -700, 180, 430) },
-    /** The knit (`knit`). */
+    /** Where water stands (`waterLumps`). */
     suitKnit: { value: null as unknown },
   };
   private readonly joints: Turned[];
@@ -114,7 +114,7 @@ export class SuitFolds {
     suitBend.value[FOLDS - 1].set(0, 0, -1, 0);
     const far = (name: string) => rest(name).place.sub(eyes).multiplyScalar(1000), arm = far(BONES.arm.left);
     suitDrain.value.set(arm.y, far(BONES.hips).y, Math.abs(arm.x), Math.abs(far(BONES.foreArm.left).x));
-    suitKnit.value = knit();
+    suitKnit.value = waterLumps();
   }
 
   /** As the body is drawn, whoever posed it: how much each joint is bent, and to which side. Nothing to do for a pose it has seen. */
@@ -152,49 +152,24 @@ const TWIST = { thick: 128, reach: 175, most: 0.12 };
 /** How much of a squeeze goes into folds. */
 export const folded = (squeeze: number, most = FOLD_MOST): number => clamp((squeeze - FOLD_FROM) * FOLD_SHARE, 0, most);
 
-const KNIT_CELLS = 32;
-let knitMap: Data3DTexture | undefined;
-/** Where water stands in the knit: soft patches five cells wide (R), and a grain two cells wide (G). It repeats, and is averaged away with the distance. */
-function knit(): Data3DTexture {
-  if (knitMap) return knitMap;
-  const n = KNIT_CELLS, random = seededRandom(73019), cells = new Uint8Array(2 * n ** 3);
-  const soft = (count: number) => {
-    const grid = Float32Array.from({ length: count ** 3 }, () => random()), step = count / n;
-    const ease = (t: number) => t * t * (3 - 2 * t), at = (x: number, y: number, z: number) => grid[(x % count) + count * ((y % count) + count * (z % count))];
-    return (x: number, y: number, z: number) => {
-      const [a, b, c] = [x, y, z].map((v) => Math.floor(v * step)), [u, v, w] = [x * step - a, y * step - b, z * step - c].map(ease);
-      const row = (j: number, k: number) => at(a, b + j, c + k) * (1 - u) + at(a + 1, b + j, c + k) * u;
-      return (row(0, 0) * (1 - v) + row(1, 0) * v) * (1 - w) + (row(0, 1) * (1 - v) + row(1, 1) * v) * w;
-    };
-  };
-  const wide = soft(6), small = soft(11), grain = soft(16);
-  for (let z = 0, i = 0; z < n; z += 1) for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) {
-    cells[i++] = 255 * clamp(0.5 + 1.5 * (0.68 * wide(x, y, z) + 0.32 * small(x, y, z) - 0.5), 0, 1);
-    cells[i++] = 255 * grain(x, y, z);
-  }
-  knitMap = new Data3DTexture(cells, n, n, n);
-  knitMap.format = RGFormat;
-  knitMap.wrapS = knitMap.wrapT = knitMap.wrapR = RepeatWrapping;
-  knitMap.generateMipmaps = true;
-  knitMap.minFilter = LinearMipmapLinearFilter;
-  knitMap.magFilter = LinearFilter;
-  knitMap.unpackAlignment = 1;
-  knitMap.needsUpdate = true;
-  return knitMap;
-}
-
 /** What the look is made of; numbers in the program's text. */
 export const SUIT = {
   /** Roughness of the film where the water stands and where the ribs break through it. */
-  film: 0.26, ribs: 0.41,
+  film: 0.15, ribs: 0.32,
   /** Of the neoprene's own mirror (0.04), what the wet ribs keep, and what is left where the water stands (there are ribs in it too); its roughness; and what a knit of fibres that look every way sends back on all sides, without a colour. */
   bare: 0.9, under: 0.4, cloth: 0.5, fibre: 0.01,
   /** Share of the knit that is under a closed film: at the shoulders, and where the water runs to; how soft the patches' edges are. */
-  high: 0.2, low: 0.72, soft: 0.5,
+  high: 0.35, low: 0.72, soft: 0.5,
   /** Size of the patches' and the grain's picture on the suit, mm. */
   patch: 80, grain: 40,
   /** How deep the folds' shade is; how much the folds are shown; how high a seam stands, mm. */
   shade: 0.55, folds: 1, seam: 0.7,
+  /** The water's own relief: its slope in the mean where it stands on the suit, on the bare ribs, and on skin; the roughness of the water itself there. */
+  lumps: 0.16, thin: 0.11, skin: 0.14, water: 0.15,
+  /** The streams' picture across them, mm, and how many times longer than wide they are. */
+  stream: 56, long: 4,
+  /** How many pixels wide a stream is at least. */
+  pixels: 3.5,
 };
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
@@ -203,9 +178,15 @@ uniform vec4 suitJoint[ ${FOLDS} ], suitLimb[ ${FOLDS} ], suitBend[ ${FOLDS} ], 
 uniform vec3 suitRound[ ${FOLDS} ];
 uniform highp sampler3D suitKnit;
 float suitShade = 1.0, suitClosed = 0.0, suitWet = 0.0;
+vec3 suitLumps = vec3( 0.0 );
 float suitHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 4375.85453 ); }
 /** How tall a ridge stands at \`x\` round the limb, of the tallest: each has its own height and its own middle, and ends softly. */
 float suitRidge( float ridge, float seed, float x ) { return mix( 0.2, 1.0, suitHash( ridge, seed ) ) * ( 1.0 - smoothstep( 0.45, 1.35, abs( x - 0.9 * ( suitHash( ridge + 31.0, seed ) - 0.5 ) ) ) ); }
+/** The slope of the water's streams at \`p\`, \`way\` 1 across them and less along them; \`one\`: how fine they are, of the finest. */
+vec3 suitStreams( vec3 p, vec3 pX, vec3 pY, vec3 way, float one ) {
+  vec3 to = way * one / ${f(SUIT.stream)};
+  return way * ( textureGrad( suitKnit, ( to * p ).zxy, 0.6 * ( to * pX ).zxy, 0.6 * ( to * pY ).zxy ).gbr - 0.498 );
+}
 /** The slope of the folds in the rest pose at \`p\` (mm from the eyes), and how deep in a valley it is. */
 vec3 suitFolds( vec3 p, out float valley ) {
   vec3 slope = vec3( 0.0 );
@@ -239,6 +220,9 @@ const relief = () => /* glsl */ `${NORMAL}
 // Taken before any branch: a derivative has none of its own inside one.
 vec3 placeX = dFdx( vFace ), placeY = dFdy( vFace ), suitX = - dFdx( vViewPosition ), suitY = - dFdy( vViewPosition );
 vec4 seamX = dFdx( vCoverage ), seamY = dFdy( vCoverage );
+vec3 acrossX = cross( suitY, normal ), acrossY = cross( normal, suitX );
+float turned = dot( suitX, acrossX );
+turned = sign( turned ) / max( abs( turned ), 1e-10 );
 if ( garmentA > 0.0 ) {
   float valley, near = 1.0 - smoothstep( 7.0, 13.0, max( length( placeX ), length( placeY ) ) );
   vec3 slope = ${f(SUIT.folds)} * near * suitFolds( vFace, valley );
@@ -265,25 +249,48 @@ if ( garmentA > 0.0 ) {
   from = abs( line ) - 0.0035;
   vec3 edge = ( 1.0 - smoothstep( 0.0, 1.0, abs( from ) / wide ) ) * ${f(+(0.001 * SUIT.seam).toFixed(5))} / wide * - sign( line ) * sewn;
   rise += vec2( dot( edge, lineX ), dot( edge, lineY ) );
-  vec3 acrossX = cross( suitY, normal ), acrossY = cross( normal, suitX );
-  float turned = dot( suitX, acrossX );
-  vec3 lean = garmentA * ( rise.x * acrossX + rise.y * acrossY ) * sign( turned ) / max( abs( turned ), 1e-10 );
+  vec3 lean = garmentA * turned * ( rise.x * acrossX + rise.y * acrossY );
   // Where the skin's triangles are pushed together no fold is steeper than a sheet can stand.
   lean *= min( 1.0, 0.9 / max( length( lean ), 1e-4 ) );
   nonPerturbedNormal = normalize( nonPerturbedNormal - lean );
   normal = normalize( normal - lean );
   diffuseColor.rgb *= mix( 1.0, suitShade, garmentA );
-  #ifdef OCEAN_CONTACT
-    suitWet = garmentA * wet;
-    // How far down the water has run: over the trunk by its height, over an arm by the way along it; the legs are the lowest.
-    float low = max( smoothstep( 0.0, 0.9, ( suitDrain.x - vFace.y ) / ( suitDrain.x - suitDrain.y ) ), smoothstep( mix( suitDrain.z, suitDrain.w, 0.25 ), suitDrain.w, abs( vFace.x ) ) );
-    // Seen from afar the knit's picture is its own mean, and so is this.
+}
+#ifdef OCEAN_CONTACT
+if ( wet > 0.0 ) {
+  suitWet = garmentA * wet;
+  // How far down the water has run: over the trunk by its height, over an arm by the way along it; the legs are the lowest.
+  float low = max( smoothstep( 0.0, 0.9, ( suitDrain.x - vFace.y ) / ( suitDrain.x - suitDrain.y ) ), smoothstep( mix( suitDrain.z, suitDrain.w, 0.25 ), suitDrain.w, abs( vFace.x ) ) );
+  // Seen from afar the picture is its own mean, and so is this.
+  float stood = textureGrad( suitKnit, vFace.zxy / ${f(SUIT.patch)}, placeX.zxy / ${f(SUIT.patch)}, placeY.zxy / ${f(SUIT.patch)} ).a;
+  if ( garmentA > 0.0 ) {
     const mat3 aside = mat3( 0.8, -0.6, 0.0, 0.6, 0.8, 0.0, 0.0, 0.0, 1.0 ) * ${f(+(1 / SUIT.grain).toFixed(5))};
-    float stands = 0.6 * textureGrad( suitKnit, vFace.zxy / ${f(SUIT.patch)}, placeX.zxy / ${f(SUIT.patch)}, placeY.zxy / ${f(SUIT.patch)} ).r + 0.4 * textureGrad( suitKnit, aside * vFace, aside * placeX, aside * placeY ).g;
+    float stands = 0.6 * stood + 0.4 * textureGrad( suitKnit, aside * vFace, aside * placeX, aside * placeY ).a;
     suitClosed = clamp( mix( ${f(SUIT.high)}, ${f(SUIT.low)}, low ) + ( stands - 0.5 ) * mix( 0.6, 1.0, low ) / ${f(SUIT.soft)}, 0.0, 1.0 ) * smoothstep( 0.35, 0.9, wet );
     diffuseColor.rgb += suitWet * suitShade * ${f(SUIT.fibre)} * mix( 0.6, 1.0, low ) * ( 1.0 - 0.3 * suitClosed );
-  #endif
-}`;
+  }
+  // The water's own surface is not flat: it runs along a limb in streams. What of their slopes is wider than a pixel leans the film, and glints one by one as the sea does; the rest is in the lobe.
+  // Drawn no finer than the pixels can show: from afar the same slopes stand in wider streams, so that some places shine whole and most not at all, instead of all a little
+  // (as grids of glints follow the pixel, Deliot & Belcour 2023, "Real-Time Rendering of Glinty Appearances"). Their places stay on the suit; between two sizes one fades into the other.
+  float leans = wet * mix( ${f(SUIT.skin)}, mix( ${f(SUIT.thin)}, ${f(SUIT.lumps)}, suitClosed ), garmentA ), onArm = smoothstep( 0.9, 1.15, abs( vFace.x ) / suitDrain.z );
+  float size = max( 0.0, log2( ${f(SUIT.pixels)} * 1000.0 * length( suitX.xy ) / ${f(+(SUIT.stream / LUMP_CELLS * 5).toFixed(2))} ) ), next = fract( size ), one = exp2( - floor( size ) );
+  vec3 slopes = vec3( 0.0 );
+  for ( int k = 0; k < 2; k ++ ) {
+    float share = k == 0 ? 1.0 - next : next;
+    if ( share <= 0.0 ) continue;
+    if ( onArm < 1.0 ) slopes += share * ( 1.0 - onArm ) * suitStreams( vFace, placeX, placeY, vec3( 1.0, ${f(1 / SUIT.long)}, 1.0 ), one );
+    if ( onArm > 0.0 ) slopes += share * onArm * suitStreams( vFace, placeX, placeY, vec3( ${f(1 / SUIT.long)}, 1.0, 1.0 ), one );
+    one *= 0.5;
+  }
+  slopes *= inversesqrt( next * next + ( 1.0 - next ) * ( 1.0 - next ) );
+  slopes *= ${f(SLOPE_RANGE)};
+  // Most of it lies nearly flat, and a stream's edge is steep: few places, far over.
+  slopes *= leans * ( 0.25 + 0.36 * dot( slopes, slopes ) );
+  suitLumps = turned * 0.001 * ( dot( slopes, placeX ) * acrossX + dot( slopes, placeY ) * acrossY );
+  suitLumps *= min( 1.0, 0.7 / max( length( suitLumps ), 1e-4 ) );
+}
+#endif
+`;
 
 /** After the film of water has its numbers, whichever they are; the rebuilt surfers' line, which the light rewrites before this one. */
 const AFTER = `if (uRashGuard) {
@@ -298,6 +305,10 @@ const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
               material.specularColor = mix( material.specularColor, suitMirror[ 0 ] * keeps, suitWet );
               material.specularColorBlended = mix( material.specularColorBlended, suitMirror[ 1 ] * keeps, suitWet );
               material.specularF90 = mix( material.specularF90, keeps, suitWet );${riderLight.on ? '\n              rlFilm = 1.0;' : ''}
+            }
+            if ( wet > 0.0 ) {
+              material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} ), wet * ( 1.0 - fabric ) );
+              clearcoatNormal = normalize( clearcoatNormal - suitLumps );
             }
           #endif
           ${AFTER}`;
