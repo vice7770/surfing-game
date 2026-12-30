@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T16:39:36+00:00',
+  updated: '2026-12-30T16:59:55+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'With the new turns in your game, Quick moves is measured again. Your M1 timed the new version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, before it 1.1, in the videos 3.0. The turn at the top is not there: 57 degrees a second, sensors on real boards 138. That is the work of the card on the top turn.' },
     { id: 'slow-top', area: 'Movement', state: 'now', agents: 1, title: 'A slow turn at the top, then down and on',
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
-      now: 'Two readers went through the clip, each alone, and agree. The surfer sits on top of the white water for about a second and a half; across the picture the board goes about 6 km/h at the slowest, and 23 km/h again a second and a half later, after a drop of 1 to 1.5 metres. They bend deep, spread their arms while the board swings round, then keep still, look along the wave and lean slowly forward. Our surfer cannot do this yet: in the Snap tests, once the board is under 14 km/h, 25 of 100 are still up a second later and 3 of 100 ever get their speed back.',
-      next: 'Since 16:19 UTC one agent places our surfer at that same spot and speed on our own waves, first with the real balance and then with a body that cannot fall. That tells whether the balance, the slow board or the white water throws them off. Then comes the smallest repair, off at first. You see a film before anything changes in your game.',
+      now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. The first test is done (counted twice). Put down slow on the green top, ours gets back to speed in about 35 of 100 tries; a body that can’t fall does it in 56 to 89. So there it is our balance. On the white water nobody gets away, not even that body: our foam hardly carries a board near its edge, though it carries the surfer in your clip.',
+      next: 'Next the exact cause on the green top, then the smallest repair, switched off at first. You see a film before anything goes into your game. Letting the foam carry the board would change the wave’s water: that I will ask you about with numbers.',
       crew: [
         { does: 'Finds out why our surfer falls on a slow board at the top of the wave, then repairs it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
