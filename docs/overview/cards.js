@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T15:27:21+00:00',
+  updated: '2026-12-30T15:41:06+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -24,9 +24,9 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, before it 5 of 128. The quick turn on a steep wall is still being built. The honest rate, on three waves nobody searched, from a start right at the reef: seen from above 59 of 1,052 test throws come all the way round, from the beach only 16, because the nose stays in the air while the tail sinks into the wave. A film of the best one is with you since 14:04 UTC.',
-      next: 'Why most throws fail: the wave carries the board over its crest within a quarter of a second. Slower water near the top, as in real waves, does not change that (1 of 176 turns, with our water 4 of 180), so the wave stays as it is. In your videos the turn happens right beside the white, where the top of the wave stands nearly upright; our test turns happen 8 to 15 metres in front of it, where the wall is 45 to 50 degrees steep. Since 15:20 UTC on 30 December an adviser looks into this and into what the falling lip does to a real board, from your videos and the rides we have. No new test rides before that. The repair of the Snap named here at 13:51 UTC did not hold, and a second try cost turns as well: the Snap stays as built.',
+      next: 'The cause is found, in the rides we have and beside your videos. Your surfer turns along the wave out on the flat and then nearly stops moving toward the beach. So the steep wall comes at them with 6 to 7 metres a second and pushes the board out from under the body. In the best turn we have on record it came with less than 3, and the surfer was already moving with the wave. Two small tests ride since 15:40 UTC on 30 December, each with a number said beforehand: the same turn about a second later, when the wall already stands, and a start further along the wave. Corrected: this card said at 15:20 that our turns happen 8 to 15 metres in front of the white; most happen within 4 metres of it. The falling lip and the steepness are not the first cause, and the wave stays as it is.',
       crew: [
-        { does: 'Compares the turn at the top in your videos with our rides: what holds the board on the wave there', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Rides two small tests: does a turn that begins a second later meet the wave more slowly and come round?', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
