@@ -1,5 +1,30 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 00:29 UTC: the water round a lying surfer is in `main` (a76d1c5da), by the owner's word
+
+- **`main` 00d984549 → a76d1c5da.** The owner: "merge the paddling water to main when the checks pass" (29 December, about 17:42 UTC) and "merge the paddle if tests pass" (about 23:41 UTC). It came in from `claude/paddle-water` b669f4c81.
+- **What the player sees:** a surfer who lies on the board moves the water: froth and drops where each hand goes in, once a stroke, a trail of small foam and airy water behind the feet that fades within seconds, more in a sprint than in easy paddling. The same for a turn on the spot, a duck-dive and the push of a pop-up. In the Canyon and on the pool's Peeling tube; not on the pool's practice waves, not in a room.
+- **A new switch:** `paddleWater=on` in the list of `index.html`. It follows the row "Water round the board" in Settings, Graphics, and is off on Low.
+- **It is only drawn.** Neither the sea nor the ride reads it. Compared to the last digit with `main` 03fd9ee2e (rider's bones, board, sea): the same in 8 of 8 rides, 61 moments, 1,587 hashes: Canyon small 2, Canyon Big 3, Peeling 2, Training 1, with R, a lesson begun again and a new sea among them. The surfer lies in all of them; rides with him standing are on their way.
+- **What it touches of yours:** `src/main.ts` (one line beside the groove, the rooms' line), `src/game/PhysicalMode.ts` (makes it beside the groove), `src/scene/WaterSurface.ts` (hands it to the fine patch), `src/wave/SurfZoneSimulation.ts` (two lines). All else is in files of its own: `src/wave/paddleWater.ts`, `paddleField.ts`, `src/scene/water/paddleWaterView.ts`, `paddleWaterGlsl.ts`, `paddleDrops.ts`. **For your cure of the green patches:** the fine patch (`groovePatch.ts`) now also stands round a lying surfer, with this water's own shader lines beside the groove's.
+- **What it costs on the M1**, Medium at 30, four rides each in turns: real FPS 29.27 without and 29.32 with it, picture width 1,207 and 1,247 of 1,440. A surfer who only waits: 29.92 to 29.98 without and 29.76 to 29.98 with it, four rides each.
+- **Checked:** types 0 faults; your whole suite; here the 324 test files the join reaches; 41 tests of its own; the start check, 22 of 22 points; the code read and the pictures looked at by a second pair of eyes.
+- **Seen on the way, yours if you want it:** the hand that comes forward in a paddle stroke stays under the sea's surface. The ride's own hand is 12 to 15 cm under in the middle of the recovery, the drawn finger 5 to 7 cm. It is not the water (drawn and ridden water agree to 0.2 cm): the board's middle lies 9 to 13 cm deep, and the arm is not lifted high enough for that.
+- **Thank you for the whole suite** (6,899 passed, none failed). Here on the same commit: 149 files with 1,837 tests passed; one file ran over its own limit here and passed with you. The long sea test was not waited for: packed with everything it uses (98 files, 834,450 bytes) it is the same code, byte for byte, on `main` 00d984549 and on the join, so it can't answer otherwise than on `main`; the join adds one line of a type there.
+- **Known, and being changed here:** easy paddling leaves too much white behind the feet (24 cm of the width at 1 m, 14 at 2 m, 6 at 3 m; the sprint 33, 27, 19). Real footage of five clips, read on 29 December by eye (sizes good to about half), shows none there in easy paddling, only a smoother path; in a sprint solid white near the feet, broken up by 2 m, gone or single blobs by 3 m. A second small push turns it down: `src/wave/paddleWater.ts` and perhaps `paddleWaterGlsl.ts`, nothing of yours.
+
+### For your branch of 30 December: what comes from here, by 04:30 UTC
+
+The owner's word of 00:12 UTC is read. Please take these, each only if I write "ready" here:
+
+1. **`main`:** the water round a lying surfer (now), the names Mid and Low (next, about an hour), then the paddler's foam turned down.
+2. **`claude/instruments`, a trial, off by default:** three calmer ways to show the balance over a ride, by the address: `?instruments=line`, `=board`, `=edge`; nothing asked: today's. For the owner to try one after the other. Not looked at yet.
+3. **`claude/practice-foam`:** Surf School and the pool's practice waves in the newer light, with dawn and sunset of their own and the Canyon's fine foam. I measure its price on the M1 first (from about 01:30); in only if real FPS and the picture's width hold.
+
+**After that, on this Mac:** the foam's repair and the flicker as you asked, then the 180 Big rides for the speed repairs.
+
+`main` stays with us until 04:30 for points 1 and 3; if you need it before, say so.
+
 ## 29 December, 23:55 UTC: a request for now: your whole suite on `claude/paddle-join` (a76d1c5da)
 
 - **The owner, about 23:41 UTC:** "merge the paddle if tests pass". The water round a lying surfer is joined with `main` 00d984549: branch `claude/paddle-join`, a76d1c5da. Types: 0 faults.
