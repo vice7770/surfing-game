@@ -27,6 +27,8 @@ const ASK_POWER = 1.2;
  * asks for no more than COMES_UP_SHARE of it over three quarters of its way and for all of it at the end, at the speed the board will have in COMES_UP_AHEAD s, and never for more than DEEPEST.
  * A very fast board gives the other end of it: there the feet stand at the edge of the sole already, and a deeper lean pulls no harder and falls (at 12 m/s 0.68 g with 35 degrees and with 50, and 0 against 20 falls of
  * 45). So over those three quarters the lean asked is no deeper than FAST_MOST at FAST_FROM m/s through the water, coming down smoothly to FAST_LEAST at FAST_FULL.
+ * COMES_UP was read on the hull as it ships. The board with `wallGlide=on` brings the surfer up from deeper (MENDED_UP), so on the bench the number is stale there; on the waves it is right: asked for more, a board under 8 m/s comes further round, is too
+ * slow after it or over the back of the wave, and the ride ends sooner (`stability/turn-force/README.md`, section 20).
  */
 const COMES_UP = 4.5;
 const COMES_UP_SHARE = 0.75;

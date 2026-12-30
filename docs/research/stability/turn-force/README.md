@@ -6,6 +6,8 @@
 
 ## Answers
 
+**On the board of 30 December and with `railWet` (section 20):** `railWet` is inside what towed plates and V-bottoms measured. Nothing wrong holds the board flat on Big: it is the planing push itself, and the feet stand 100 mm inside to match it. The full stick turns 5 degrees further with `railWet` after 1.5 s on all 26 waves; `HOLD` read again changes nothing, `COMES_UP` stays 4.5 m. What limits the turn is the way into the lean: 30 degrees after 0.73 s, where a body could be there in half the time.
+
 **The low turn follows the rule, in every stance.** Recorded seas, the same waves and the same surfer at the stand for both; pull = how fast the nose goes round times the speed over the ground, the best 0.3 s; falls within 2.5 s of the stick:
 
 | | the stick | pull, today / new | degrees round after 2 s | up after 2 s | falls |
@@ -805,3 +807,150 @@ Up after 2 s 65 / 65 of 72, after 5 s 8 / 19.
 - Teaching the balance the new hull didn't bring the rail back: with form `k` of the refit it stands under the lean as before (0.2 and 0.3 degrees of nose; 12 pairs each on Medium and Big, 1.4 and 1.3 degrees in all).
 
 **The full stick held to the end** (section 17's weak spot), the coordinator's count, 54 hands on Big: down within 2.5 s 14 today, 20 with the rule on the old hull, 11 on the new one; the middle ride standing lasts 4.6 / 1.9 / 5.6 s after the stick.
+## 20. On a board the water climbs when it is tilted (`?railWet=on`, 30 December): calibrated, what holds the board on Big, what is held again
+
+*Branch `claude/turn-rail`, from `76807b816` (the version for the test of 30 December). Tools in `../turn-rail/tools/`. Everything on this page before this section is without `railWet`.*
+
+### The rolled board against towed plates
+
+`rolled.ts` puts the game's patch law under a plain plate (beam 0.464 m, 90 x 24 patches) and asks for the moment that turns it upright again, in units of load x beam per radian of roll.
+
+| | towed | hull as it ships | `wallGlide=on` | with `railWet=on` |
+|---|---|---|---|---|
+| 36 V-bottoms, speed coefficient 3 to 4, trim 3 to 6, roll 10, deadrise 10 to 30 | 0.48 to 0.76 | 0.71 (0.60 to 0.96) | 0.72 (0.62 to 0.95) | **0.64 (0.46 to 0.87)** |
+| flat plate, NACA TN 4187, speed coefficient 10, trim 6 to 30, wetted length 1 to 5 beams, roll to 15: slope per radian | 0.13 by eye | 0.100 | 0.127 | 0.082 |
+| the same: furthest the push stands from the middle at 15 degrees, beams | within 0.10 | 0.14 | 0.15 | **0.085** |
+| the same slope at trim 6 to 12 only, which is ours | not given by trim | 0.165 | 0.204 | 0.130 |
+
+- **`railWet` is inside what was measured**, at the soft end of the V-bottoms, and the only one of the three inside the band of the flat plate in every cell. The slope read from TN 4187 stands without its trim, so it can't call `railWet` too soft.
+- The sideways push of a rolled plate is load x tan(roll) (measured 0.98 of it): so with `wallGlide`; the hull as it ships has 0.7 to 0.9 of it. Nothing is counted twice.
+- **From 30 to 45 degrees nobody has towed a plate; this is reasoning** (`split.ts`, equal load up, 7 to 10 m/s, trim 7 and 10). Against K = 0.055 x load x beam / (trim x wetted length) the moment is the product of three things:
+
+| moment over the law | 10 | 20 | 30 | 40 | 45 degrees | made of, at 40 |
+|---|---|---|---|---|---|---|
+| hull as it ships | 0.94 | 1.04 | 1.10 | 1.13 | 1.13 | push over load 1.20 x tan over angle 1.20 x place 0.78 |
+| `wallGlide` | 1.11 | 1.26 | 1.39 | 1.59 | 1.74 | 1.32 x 1.20 x 1.00 |
+| with `railWet` | 0.78 | 0.88 | 1.06 | 1.36 | 1.57 | 1.32 x 1.20 x 0.86 |
+
+  The first factor is the push square to the bottom, 1 / cos(roll), and that is measured; the second is where the waterline crosses the beam, by the tangent; the third, how far out the push stands for its wetted length, stays 0.96 to 1.12 with `wallGlide`. No rest is left for the standing water, the rounded rail or the patches (the game's own board on a grid 16 times finer gives the same within 4 mm). The hull as it ships stays near 1.1 only because its standing water pushes straight up.
+- The game's own board rights itself far less than the plate at these angles, 0.1 to 0.9 of the law at 30 to 45 degrees: its tail is narrow.
+
+### What holds the board flat on Big
+
+`parts.ts` rides the hands of section 19 unchanged (18 of 18 and 81 of 81 rides equal to the coordinator's to the last digit) and writes down at every tick which part of the water turns the board upright. 0.9 to 1.2 s after the stick, Big 1 and 2, the middle ride:
+
+| | `wallGlide` | with `railWet` |
+|---|---|---|
+| rides; speed through the water | 18; 10.1 m/s | 79; 9.8 m/s |
+| turns the board upright, N m: planing push / standing water / fins / rails, friction, froth | 82 / 10 / 1 / 0 | 77 / 8 / 0 / 0 |
+| the surfer's feet against it | 99 mm inside at 913 N | 96 mm at 883 N |
+| in the planing push, N at mm: root law | 630 at 93 | 669 at 87 |
+| cross-flow | 182 at 106 | 185 at 99 |
+| slab / column | 64 at 84 / 27 at 134 | 46 at 111 / 21 at 135 |
+
+**It is the planing push itself, and none of its parts is wrong against a source.** Why it stands so far out: the same board at the same trim and load, 10.5 m/s, 30 degrees over (`turning.ts`), has its push 63 mm inside running straight, 84 in the turn, and 124 with the turn's outward drift of 2.8 degrees as well (the steady turn's feet: 112). A drift on a rolled bottom is more angle of attack: there is less board in the water, and what is left lies at the low rail. The fins carry almost nothing, under 20 N: they lie in the flow, and that sets the drift. The weight 4 cm further back or forward changes the place by 3 mm at most (`TRIM=-1 … 0.5`).
+
+So the board lies flatter than the body by what the feet's place inside costs, 8 to 10 degrees on Big and about 2 on Medium. `railWet` takes 1 to 2 of them away. More than that is the feet's reach, 130 mm of the sole, and nothing here touches it.
+
+### What can be held
+
+**Level water, a steady turn, an outside hand holding the lean** (`turn-ceiling/steady.ts`). The pull follows the board's roll, the same on all three hulls: 0.57 g at 30 degrees, 0.85 at 40, 0.98 at 44, 1.13 at 48. What differs is how far inside the feet have to press for it, mm of the 130 they reach, the middle of the three stances:
+
+| speed through the water | 7 m/s | 8 | 9 | 10.5 | 12 |
+|---|---|---|---|---|---|
+| the hull as it ships, 48 degrees | 40 | 61 | 92 | 123 | 132 |
+| `wallGlide` | 53 | 75 | 101 | 125 | 138 |
+| with `railWet` | 46 | 67 | 96 | 121 | 133 |
+
+- **The rail ends it up to 9 m/s, the feet from 10.5 on.** At the feet `PRESS` was read at (117 mm at 10.5 m/s, 130 at 12) the hull as it ships pulls 0.85 and 0.81 g, `wallGlide` 0.67 and 0.75, with `railWet` 0.93 and 0.97. The numbers of `HOLD` came out again within 0.07 on the hull they were read on.
+- So only with `railWet` more is held than `HOLD` says: 1.14, 1.15, 1.12, 1.15, 0.93, 0.97 g at 6, 7, 8, 9, 10.5, 12 m/s (`WET` in `turnForce.ts`).
+- **It makes no difference in the ride.** The same surfers with `HOLD` read on their board (`WET`), 81 hands on Medium 1 and Big 1: the nose after 1.5 s 0.0 and 0.1 degrees further, the falls the same. The full stick asks for 50 to 54 degrees of lean either way (the cap is 54), and after one second the body is at 38. What limits the turn is the way into the lean, not the end of it. `HOLD` stays.
+
+**The deepest lean that comes up again** (`COMES_UP`; `turn-ceiling/up.ts`, 360 leans a hull, 5 to 9 m/s, three stances, stance kept, the stick let go), leans told right by the circle:
+
+| circle, m | 3 | 3.5 | 4 | **4.5** | 5 |
+|---|---|---|---|---|---|
+| hull as it ships | 271 | 301 | 317 | **323** | 323 |
+| `wallGlide` | 298 | **300** | 290 | 270 | 260 |
+| with `railWet` | 294 | **300** | 288 | 270 | 262 |
+
+The mended board, wetter or not, brings a surfer up from deeper: 3.5 m is to it what 4.5 is to the hull as it ships. **On the waves 4.5 is right all the same.** The version for the test with 3.5 m (`?turnHold=hull`, off by default, nothing of it proposed), the 231 hands, beside it with 4.5:
+
+| | Medium, 105 | Big, 126 |
+|---|---|---|
+| nose after 1.5 / 2 s | 60 / 81 -> 63 / 89 | 43 / 60 -> 45 / 69 |
+| best 0.85 s | 58 -> 65 degrees | 44 -> 48 |
+| down within 2.5 s | 13 -> **24** | 13 -> **17** |
+| up after 5 s | 22 -> 18 | 50 -> 48 |
+| the ride ends 0.25 s or more sooner / later | 33 / 3 | 15 / 3 |
+
+The number is stale on the bench and right on the waves: it keeps the board from being too slow after the turn, or over the back of the wave.
+
+### The 231 hands with `railWet`
+
+The coordinator's rides and count: full stick, let go with the nose 45 degrees round or after 1.5 s, nothing after it; 26 waves. Real boards: the bottom turns of Shormann and in het Panhuis 2020 and of Forsyth 2024, from devices on the board, over the hardest 0.8 to 0.9 s. They measured the turn, the speed, the roll and how fast it comes, **not the pull or the load**: speed times the rate of the nose is no pull (on our own waves it read 1.5 times the path's), so the only fair comparison is degrees round beside speed and roll.
+
+| | today's game | test version | with `railWet` | real boards |
+|---|---|---|---|---|
+| nose round after 1.5 s, Medium / Big | 59 / 41 | 60 / 43 | **65 / 48** | |
+| after 2 s | 84 / 66 | 81 / 60 | 85 / 66 | |
+| best 0.85 s, degrees | 57 / 38 | 58 / 44 | **62 / 49** | 69 to 92 |
+| speed in it over the ground, km/h | 22 / 31 | 25 / 31 | 25 / 31 | 22 to 32 |
+| the board's deepest roll | 40 / 34 | 40 / 37 | 42 / 41 | 34 to 46 |
+| feet inside after 1 s, mm | 54 / 97 | 62 / 103 | 48 / 93 | |
+| down within 2.5 s | 57 / 36 | 13 / 13 | 15 / 11 | |
+| up after 5 s, of 105 / 126 | 9 / 30 | 22 / 50 | 14 / 47 | |
+| from 38 km/h, 58 hands, 12 waves: nose after 1.5 / 2 s | 34 / 54 | 35 / 56 | 39 / 65 | |
+| down within 2.5 s; up after 5 s | 10; 18 | 1; 33 | 0; 28 | |
+
+- All 26 waves turn further with `railWet`, by 3.6 degrees on Medium and 5.2 on Big in the middle of the pairs.
+- **On Big the falls it adds come from how far round the board is, not from the board.** Up after 5 s, of the rides still up after 2.5 s, by the nose 1 s after the stick is let go, test version / `railWet`: under 50 degrees 22 of 28 / 15 of 19, 50 to 70 22 of 48 / 20 of 41, 70 to 85 4 of 29 / 7 of 35, 85 to 100 2 of 8 / 5 of 17. On Medium a little is left: 14 up where 19 were to be expected, and 9 for 3 end behind the crest.
+
+### The turn back after a full first turn
+
+Is being ridden: today's game, the version for the test, with `railWet`.
+
+### The way into the lean
+
+Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *Limit*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
+
+| after the stick, s | 0.25 | 0.5 | 0.75 | 1.0 | body at 30 degrees |
+|---|---|---|---|---|---|
+| **Medium**, 105 rides, 12 waves, 8.1 m/s: body / board, test version | 7 / 5 | 22 / 20 | 31 / 28 | 38 / 33 | 0.73 s |
+| with `railWet` | 7 / 5 | 22 / 21 | 31 / 29 | 38 / 35 | 0.73 |
+| today's game (92 rides) | 8 / 5 | 24 / 22 | 32 / 31 | 36 / 35 | 0.68 |
+| feet inside, mm, test version | 51 | 70 | 57 | 49 | |
+| the body with the feet in the middle | 8 | 27 | 45 | falls in | 0.53 |
+| limit | 15 | 48 | falls in | | 0.38 |
+| **Big**, 119 rides, 14 waves, 11.1 m/s: test version | 8 / 4 | 23 / 17 | 31 / 24 | 37 / 27 | 0.73 |
+| with `railWet` (120) | 8 / 5 | 24 / 19 | 32 / 26 | 38 / 30 | 0.68 |
+| today's game (110) | 9 / 5 | 27 / 21 | 33 / 28 | 35 / 31 | 0.64 |
+| feet inside, mm, test version | 58 | 83 | 86 | 89 | |
+| the body with the feet in the middle | 9 | 29 | 51 | falls in | 0.52 |
+| limit | 16 | 50 | falls in | | 0.37 |
+
+- **Ours is not near the limit: it needs twice the time to 30 degrees, and after half a second it has 45 % of the lean a body could have.**
+- **What holds it up is the feet.** From the first moment they press inside, 50 to 60 mm after a quarter of a second, 70 to 85 after half: that rolls the board in, and it holds the body upright for as long. Without it (feet in the middle) the body would be 4 to 6 degrees further after half a second and 14 to 18 after three quarters.
+- **The board:** ours reaches 95 % of its deepest roll after 1.0 s on Medium and 1.3 on Big (1.2 with `railWet`), 37 and 30 degrees a second in the mean (38 and 34). Real boards reach their 34 to 46 degrees at 46 to 61 degrees a second. So ours is a fifth to a half slower.
+- **What it is worth, on paper only:** a push to the outside for the first tenth of a second and the feet as ridden after it would have the body at 35 degrees after half a second for 22. If the board went on lying as far behind the body as it does, the nose would be 8 to 10 degrees further round after 0.75 s and 14 to 15 after 1 s. Order 20 of December (`lean-in-time`) found 4 to 7 on the older rule, whose lean ended at 38 to 41 degrees; the turn now asks for 50. An upper bound: such a push rolls the board the wrong way first, and none was ridden. No rule was made from it.
+
+### `how-the-surfer-moves.html`: what this changes
+
+Nothing while the switches are off. Lines of the page on this branch:
+
+- **514** (the note on `railWet`): measured on the hull as it ships. On the mended hull the feet press 93 mm in for 103 on Big one second after the stick and 48 for 62 on Medium, and the board lies 2 to 3 degrees further over. Against towed plates it is inside what was measured, the mended hull without it at the edge.
+- **685 and 686** (the cap of the lean asked, a circle of 4.5 m): with `turnForce=on` and `turnHold=hull` 3.5 m on the mended hull.
+- **1350 to 1356** (3.8m): "doesn't pass" was counted with the old hull and the balance of 23 December; the counts on the version of 30 December stand above.
+- **1990** (the first turn falls at the edge of the foot, 10.5 to 11.5 cm out at 10 to 12 m/s): 9.9 to 12.5 on the mended hull, 9.7 to 12.1 with `railWet`, level water, 30 to 48 degrees.
+- **2043** ("101 to 106 of the sole's 130 mm", a lean of 41 degrees turns the board like one of 29): with `railWet` 93 to 100 mm, and 38 degrees of lean have the board at 31.
+
+### How to repeat it
+
+Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --platform node` and run it from the root. `ADDRESS` is a file with the game's address; `EXTRA` is added to it.
+
+- **`parts.ts`**, which part of the water holds the board: `SEA=<a recorded sea> PLANS=<hands.json> OUT=<name> EXTRA='&wallGlide=on&railWet=on' node parts.mjs` rides like `turn-force/tools/ride.ts` and writes `<OUT>.parts.f32` beside the rides.
+- **`turning.ts`**, what the turn and its drift do to the push: `ADDRESS=… STEADY=<rows of turn-ceiling/steady.ts> ARM=on|wet node turning.mjs`.
+- **`split.ts`**, the plate's moment in three factors: `V=7,8.5,10 TRIMS=7,10 ROLLS=10,20,30,40,45 node split.mjs`.
+- `rolled.ts` (towed plates and V-bottoms), `boardroll.ts` (the game's own board, any grid): the head of each file has its line.
+- `turn-ceiling/steady.ts` and `up.ts`: `ADDRESS=… EXTRA='&wallGlide=on&railWet=on' OUT=<f> node …`, for `up.ts` with `HANDS=keep SPEEDS=5,6,7,8,9 LEANS=24:68:4`.
+- `TF=<folder> python wayin.py <folder>:<tag>:<label>` (the way into the lean), `TF=<runs> python turnback.py "b1 m1" <tag>:<label>` (the turn back).
