@@ -480,7 +480,7 @@ The seas are written once with `tools/record.ts` and ridden with `tools/ride.ts`
 5. `balanceReserve`: the turn's bar, up to 1.5 s after the turn; who else reads it (`flowReact`, the films).
 6. `Controls.rideRequest` and `ride.turnBack`: local rides only.
 7. `WaterBalance.aimTop`, `gainsFor` and `caught` (section 15): nothing of them may run without the stick or below 10.5 m/s; the first line of `read` and of `decide` is where the speed is held down. The senses' picture is taken at the held speed too.
-8. `TurnForce.push`, `hear` and `weigh` (section 16): `hear` runs in every step, with a push or without, and decides whether a stance was let go quickly; `spent` keeps the rest of an old push out of the new turn. `place` and `pace` are added to the press of the back foot's (`goPlace`, `goPace`), once a step.
+8. `TurnForce.push`, `hear` and `weigh` (section 16): `hear` runs in every step, with a push or without, is told the stance the player holds and decides whether it was let go quickly with the stick out; `spent` keeps the rest of an old push out of the new turn. `place` and `pace` are added to the press of the back foot's (`goPlace`, `goPace`), once a step.
 
 **What an independent reader should look at first**, in this order:
 
@@ -612,8 +612,9 @@ What the coach says in the owner's clip 57: lean early; hold until the nose poin
 1. **The push**: 0.5 s for 0.3 m of legs, its pace x³(1-x)², quick at the end. Whole up to 9 m/s through the water, none of it from 10 m/s on: there the legs come up by their own law, today's, which waits for the feet. Between the two a share of each. The gentle push of 0.9 s that stood there before is gone.
 2. **No harder than the knees can**: from 0.65 of their strength on the push waits for the load, at 0.85 it stands still. Without that the knees were used up to 1.00.
 3. **Only for a stance let go quickly** (1 m/s and more of what is asked of the legs: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off slowly is the player's own pace, and the legs follow it by their own law, the weight where it is. With a push it came up in a chain of them.
-4. **It ends** as a stance is pressed again, and as the stick goes over to the other side: what is left of the way is no push of the new turn, the legs come up by their own law.
-5. **The weight goes back**: 0.13 m along the board in the push, home again once the legs are long or the stick is back. A spring without a swing. The right stick stays the player's and adds to it.
+4. **Only from the player's own hand, with the stick out and the body leaning into the turn** (since the second commit of 30 December). A stance let go together with the stick is held on for the player while the surfer comes up (`comeUp=quick`), and that ends in one step as the stick goes out again. The push took it for a stance let go just then and drove the legs long into the new turn with the body 11 to 43 degrees over the old side: on level water at 6.5 to 9 m/s 48 of 96 fell within 2 s, today 16 (found by an independent reading). `hear` is now told what the player holds (`playersDepth`), not what the legs are asked, and remembers nothing while the stick is in the middle.
+5. **It ends** as a stance is pressed again, and as the stick goes over to the other side: what is left of the way is no push of the new turn, the legs come up by their own law.
+6. **The weight goes back**: 0.13 m along the board in the push, home again once the legs are long or the stick is back. A spring without a swing. The right stick stays the player's and adds to it.
 
 **On the seas** (`tools/legs.py`): Compress let go 0.6 or 0.9 s after the stick, Crouch 0.7 s, against the stance held, same wave and moment; three quarters and full stick; the stick out until 35 degrees round.
 

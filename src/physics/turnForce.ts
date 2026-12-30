@@ -58,6 +58,8 @@ const PUSH_LEAST = 0.05;
  * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
  */
 const LET_GO = 0.05;
+/** And with the body still leaning this far to the side away from the stick, rad, there is no rail to push against: the legs come up by their own law. */
+const OTHER_SIDE = 5 / DEG;
 /**
  * After a stance let go with the stick still out the lean comes back out of the turn while the legs go long, `ahead` s before them, for the body follows the lean asked that much later: from the force's own lean at the stance's depth (from
  * `crouch` m down, up from the deepest stance to the crouch is no stance let go) to `lean` rad in the riding stance, today's limit there (`plannedLeanLimit`). In the owner's clip the lean is deepest with the legs bent, and as they are
@@ -231,10 +233,18 @@ export class TurnForce {
   /** Where the surfer takes their weight along the board on purpose, m (- toward the tail), and how fast, m/s: 0 but in a push and as it comes home. */
   place = 0;
   pace = 0;
-  /** What the legs were asked for a moment ago, m (LET_GO); NaN: never. */
+  /** The stance the player held a moment ago, m (LET_GO), and holds now; NaN: never told. */
   private was = Number.NaN;
-  /** What is asked of the legs on every step of `h` s, m, with a push or without. */
-  hear(h: number, asked: number): void { this.was = Number.isNaN(this.was) ? asked : this.was + (asked - this.was) * (1 - Math.exp(-h / LET_GO)); }
+  private now = Number.NaN;
+  /**
+   * The stance the player's own hand holds, m (0 the riding stance, less the deeper), on every step of `h` s, with a push or without, the stick to the side `out`. Only a stance let go with the stick out is a push: with the stick in the
+   * middle nothing is remembered. What the game asks of the legs beside that says nothing here: a stance let go together with the stick is held on for the player while the surfer comes up (`comeUp`), and ends in one step as the stick goes
+   * out again, which was taken for a stance let go just then and pushed the legs long into the new turn with the body still over the old side.
+   */
+  hear(h: number, held: number, out = 1): void {
+    this.was = Number.isNaN(this.was) || out === 0 ? held : this.was + (held - this.was) * (1 - Math.exp(-h / LET_GO));
+    this.now = held;
+  }
   /** The side the stick was on as the push began, and whether it has gone over to the other since: then what is left of the way is no push any more, until the legs are there or a stance is pressed. */
   private outTo = 0;
   private spent = false;
@@ -248,7 +258,7 @@ export class TurnForce {
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
       const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
-      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || asked - this.was < PUSH_LEAST) return undefined;
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !(this.now - this.was >= PUSH_LEAST) || this.leans * out < -OTHER_SIDE) return undefined;
       this.outTo = out;
       this.from = rest;
       this.to = rest;
