@@ -1,0 +1,2 @@
+ridden on the M1 at 3adc1379a
+Quick run on the final movement code (turnForce=on, comeUp=across, snapMove=light, wallGlide=on): 26 rides, 5 last 5 s (today's side 4), 5 regressions and 22 improvements by the rule.
