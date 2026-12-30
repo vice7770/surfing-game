@@ -2081,9 +2081,10 @@ export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' |
   return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
 }
 
-/** The `?snapMove=rhythm` dev switch (`SurfZoneConfig.snapMove`; `docs/research/stability/top-turn/README.md`): the Snap in the rhythm of the turn, long on the climb and bent again at the throw. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
-export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' } {
-  return devParam('snapMove', search) === 'rhythm' ? { snapMove: 'rhythm' } : {};
+/** The `?snapMove=rhythm` dev switch (`SurfZoneConfig.snapMove`; `docs/research/stability/top-turn/README.md`): the Snap in the rhythm of the turn, long on the climb and bent again at the throw. `light`: the same with light feet while the body goes over the board. Only these values, as written. Nothing without `?waterPicture=plan|face`. */
+export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light' } {
+  const v = devParam('snapMove', search);
+  return v === 'rhythm' || v === 'light' ? { snapMove: v } : {};
 }
 
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */

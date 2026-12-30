@@ -12,8 +12,8 @@ held=np.array([next((k[1] for k in reversed(keys) if k[0]<=x+1e-6),0) for x in t
 M=moments(t[base:],rd[base:],seen[base:],bank[base:],held[base:],None,fell)
 print(j['name'],'stand at step',base,f"({j['stand']:.3f} s after the placing), fell",None if fell is None else round(fell,3),j.get('cause'),'| rows',len(A),'grids',len(j['grids']))
 for r in runs(sys.argv[2],None):
-    if r.name!=sys.argv[3]: continue
-    L=moments(r.t,r.round,r.seen,r.c('bank'),r.c('stick'),None,r.fell); print('the ride it comes from: fell',round(r.fell,3))
+    if r.name!=sys.argv[3] or abs(r.placed-j['placed'])>1e-3: continue
+    L=moments(r.t,r.round,r.seen,r.c('bank'),r.c('stick'),None,r.fell); print('the ride it comes from: fell',None if r.fell is None else round(r.fell,3))
     for k in M:
         i,q=M[k],L[k]
         a='-' if i is None else (f"step {base+i:4d}, {t[base+i]:.2f} s" if base+i<len(t) else f"step {base+i}")+('' if base+i>=len(t) else f", nose {rd[base+i]:.0f} above {seen[base+i]:.0f} seen, lean {bank[base+i]:.0f}")

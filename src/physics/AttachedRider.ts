@@ -10,7 +10,7 @@ import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
-import { SnapMove } from './snapMove';
+import { SNAP_LIGHT, SnapMove } from './snapMove';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2476,9 +2476,10 @@ export interface AttachedRiderOptions {
   /**
    * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held on the climb the lean comes out and the legs come up; with the stick thrown over to the
    * other side the body goes over the quick way, the legs fold and the lean is deep (`SnapMove`), and the balance the surfer rides with goes on through it. Without it, today's Snap.
+   * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light.
    * Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  snapMove?: 'rhythm';
+  snapMove?: 'rhythm' | 'light';
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -3907,7 +3908,7 @@ export class AttachedRider {
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
-    if (planned && options.snapMove === 'rhythm') this.snapMove = new SnapMove();
+    if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove === 'light');
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -5206,15 +5207,14 @@ export class AttachedRider {
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.snapMove) this.feelUpSide(dt, board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
-    // `snapMove`: the hips go back with the button. `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
+    // `snapMove`: the hips go back with the button. `turnForce`: the weight goes back in the push of the legs. `press`: with the back foot. The ways are not added, which would put the surfer over the rear foot: the furthest back counts.
     this.snapMove?.weigh(dt);
-    if (this.turnForce) {
-      this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
-      this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place + (this.snapMove?.place ?? 0);
-      this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace + (this.snapMove?.pace ?? 0);
-    } else if (this.snapMove) {
-      this.standingBody.goPlace = (this.press?.place ?? 0) + this.snapMove.place;
-      this.standingBody.goPace = (this.press?.pace ?? 0) + this.snapMove.pace;
+    this.turnForce?.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
+    if (this.turnForce || this.snapMove) {
+      let furthest: { place: number; pace: number } = (this.turnForce ?? this.snapMove)!;
+      for (const way of [this.press, this.snapMove]) if (way && way.place < furthest.place) furthest = way;
+      this.standingBody.goPlace = furthest.place;
+      this.standingBody.goPace = furthest.pace;
     }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
@@ -5499,7 +5499,9 @@ export class AttachedRider {
     // Step 3.9o (`frontPump`): the press, the pump's clock, its legs' drop and its force. Off, nothing is read or written.
     if (this.fpOn) this.frontPumpStep(h, board);
     if (this.upright) {
+      const fold = this.leg.rest;
       this.prepareLeg(h, board, water);
+      if (this.snapMove) this.lightFeet(h, fold);
       if (free) this.preparePitch(h);
       else if (this.newRider) {
         this.standingBody.idle();
@@ -7478,6 +7480,19 @@ export class AttachedRider {
     const carried = cross(this.boardSpin, this.carried, this.scratch2).add(this.boardVelocity).add(this.drive);
     this.leg.rate = this.localScratch.subVectors(this.velocity, carried).dot(this.up);
     this.leg.force = this.legLoad - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
+  }
+
+  /**
+   * `snapMove: 'light'`, after the legs' own law has moved the fold on from `fold`: while the body goes over the board the legs fold, or push, just so fast that the feet carry a share of the weight (`SnapMove.carries`), never faster than
+   * MAX_LEG_SPEED nor deeper than SNAP_LIGHT.depth. The spring under the body then gives that force and no more. Feet only push, so nothing is pulled up.
+   */
+  private lightFeet(h: number, fold: number): void {
+    const share = this.snapMove!.carries(this.bank.angle);
+    if (share <= 0) return;
+    const { leg } = this, wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
+    leg.rest = Math.max(Math.min(fold, -SNAP_LIGHT.depth), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
+    this.restRate = (leg.rest - fold) / h;
+    leg.force = this.legLoad - this.legStiffness * (leg.extension - leg.rest) - this.legDamping * leg.rate;
   }
 
   /**

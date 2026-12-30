@@ -12,10 +12,15 @@
  *
  * **From the button on the hips go back** toward the rear foot (`place`), as the surfers in the clips stand when the wall meets the board: it slows the board, and a surfer in the middle of it has to press the nose down in front of themselves,
  * which holds the board in the wave. They come home when the Snap is let go.
+ *
+ * **`light`** (`'light'`): while the body goes over the new side the legs fold just so fast that the feet carry only a share of the weight (`carries`), as the surfers in the clips do, whose feet are nearly empty while the board comes
+ * round. A loaded board that turns pushes the feet back under the body and holds it up. The turn is quicker with it, and more of the surfers are down within the second after.
  */
 const DEG = 180 / Math.PI;
 /** `climb`: the lean asked at most from the button on, the stick not over yet, rad; `lean`: the lean asked over the new side at least, rad; `back`: how far the hips go toward the tail, m (the rear foot stands 0.315 behind the feet's middle). */
 export const SNAP_MOVE = { climb: 12 / DEG, lean: 50 / DEG, back: 0.18 };
+/** `light`: the share of the weight on the feet from upright on, the lean over the new side it lasts to, rad, and how deep the legs fold for it at most, m from the riding stance. */
+export const SNAP_LIGHT = { share: 0.35, until: 30 / DEG, depth: 0.38 };
 /** The hips follow as a spring without a swing, there and home, 1/s, as with the press of the back foot. */
 const FOLLOWS = 9;
 /** The stick is over from here; and the turn is on until it is nearer the middle than STICK_HOME. */
@@ -45,6 +50,8 @@ export class SnapMove {
   /** SNAP_MOVE, for the bench to set. */
   its = SNAP_MOVE;
 
+  constructor(private readonly light = false) {}
+
   /**
    * One step: the button at `held`, 0–1, the stick, −1 to 1, and the surfer's lean, rad, + to the side a + stick leans to; `able`: they stand on the board and have come up from the pop-up; `up`: the side of the stick, −1 or 1, on which a
    * turn takes the nose up the wave, 0 as long as that isn't known, and then the first turn counts as the low one.
@@ -62,6 +69,9 @@ export class SnapMove {
     this.lean = this.fold * this.its.lean;
     this.climb = this.held > 0 && this.side === 0 ? this.its.climb : Infinity;
   }
+
+  /** `light`: the share of the body's weight the feet are to carry now, the surfer leaning by `lean`, rad; 0: nothing asked. */
+  carries(lean: number): number { return this.light && this.side !== 0 && this.side * lean >= 0 && this.side * lean <= SNAP_LIGHT.until ? SNAP_LIGHT.share : 0; }
 
   /** The hips' way toward the tail and home, over `dt` s. */
   weigh(dt: number): void {
