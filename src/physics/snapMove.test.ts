@@ -82,6 +82,16 @@ describe('`snapMove: rhythm`', () => {
     const thrown = sides(1, 1.6, (t) => ({ steer: ramp(t - 0.8, 0.1), snap: t >= 0.7 ? 1 : 0 })).filter((r) => r.t >= 1);
     expect(thrown.every((r) => r.thrown === 1 && r.side === -1)).toBe(true);
   });
+  it('takes the back of the wave in front, which sinks under the board, for no face of the surfer’s own wave', () => {
+    // In the trough the water rises toward the beach as well: up the next wave's back. The throw to that side was refused there.
+    for (const [name, game] of Object.entries(GAMES)) {
+      const water = new PlaneWater({ slopeX: Math.tan(6 / DEG), slopeZ: 0, flow: { x: 0, y: -0.7, z: 0 } }), session = new RideSession({ ...game, snapMove: 'rhythm' }), rider = session.rider as unknown as { upSide: number; snapMove: SnapMove };
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+      const rows = Array.from({ length: 80 }, (_, i) => { session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...pressed(i * STEP) }); return { side: rider.upSide, thrown: rider.snapMove.side }; });
+      expect(rows[Math.round(0.4 / STEP)].side, name).toBe(-1);
+      expect(rows[Math.round(1.29 / STEP)].thrown, name).toBe(1);
+    }
+  });
   it('is thrown however late the button comes after the stick, and again when it is pressed again', () => {
     for (const [name, game] of Object.entries(GAMES)) for (const late of [0.1, 0.2, 0.4, 0.7]) {
       const rows = ride({ ...game, snapMove: 'rhythm' }, turn((t) => ({ snap: t >= 1.2 + late && Math.abs(t - 1.35 - late) > 0.05 ? 1 : 0 })), 135).filter((r) => r.up), shown = (from: number, to: number) => rows.filter((r) => r.t >= from && r.t < to).map((r) => r.shown);
