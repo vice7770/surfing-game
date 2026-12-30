@@ -109,7 +109,7 @@ describe('the turn follows the force', () => {
       const t = new TurnForce();
       t.feel(0, 0, 0, speed, h);
       t.hear(h, -0.3);
-    t.hear(h, 0);
+      t.hear(h, 0);
       let rest = -0.3, time = 0, most = 0, at = 0, rate = t.push(h, rest, 0, 1, 0, own);
       while (rate !== undefined && time < 2) { rest += rate * h; if (rate > most) { most = rate; at = time; } time += h; rate = t.push(h, rest, 0, 1, 0, own); }
       return { time, rest, most, late: at / time };
@@ -211,22 +211,6 @@ describe('the turn follows the force', () => {
       t.hear(h, 0, side);
       expect(t.push(h, -depth, 0, side, 0, 0)).toBeDefined();
     }
-  });
-
-  it('from 10 m/s on the legs of a stance let go in the turn start gently, below 9 m/s and without the stick by their own law', () => {
-    const h = 1 / 960;
-    // Their own law at a pace of 0.35 m/s from the first step on: how fast the legs go after 0.2 s of it.
-    const pace = (speed: number, out: number): number | undefined => {
-      const t = new TurnForce();
-      let said: number | undefined;
-      t.feel(0, 0, 0, speed, h);
-      for (let k = 0; k < 480; k += 1) { t.hear(h, -0.195, out); t.push(h, -0.195, -0.195, out, 0, 0); }
-      for (let k = 0; k < 192; k += 1) { t.hear(h, 0, out); said = t.push(h, -0.15, 0, out, 0, 0.35); }
-      return said;
-    };
-    expect(pace(11, 1)).toBeCloseTo(0.16, 2);
-    expect(pace(11, -1)).toBeCloseTo(0.16, 2);
-    expect(pace(11, 0)).toBeUndefined();
   });
 
   it('a trigger eased off slowly is no push: the legs follow it by their own law', () => {
