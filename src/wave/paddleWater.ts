@@ -63,7 +63,7 @@ export const PADDLE_HAND = { goesIn: 0.95, comesOut: 0.45, fastest: 6, volume: 0
  * a board that drifts slower than `drift`, whole from `goes` on. `wash`: a board that fast draws a wave off its tail that breaks a little
  * at both edges. All of it is worn out over its own, narrower rim: no wave carries it.
  */
-export const PADDLE_STIR = { lasts: 3.8, thick: 0.2, bursts: 0.16, easy: { entry: 0.54, hand: 0.42, tail: 0.32 }, hard: { entry: 0.9, hand: 17, tail: 2 }, entryWide: 0.16, handWide: 0.2, from: 0.7, full: 2, tailWide: 0.16, tailMost: 2, drift: 0.3, goes: 0.7, wash: 3.6, washWide: 0.14, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
+export const PADDLE_STIR = { lasts: 3.8, thick: 0.2, bursts: 0.17, easy: { entry: 0.58, hand: 0.4, tail: 0.32 }, hard: { entry: 0.95, hand: 22, tail: 1 }, entryWide: 0.16, handWide: 0.18, from: 0.7, full: 2, tailWide: 0.16, tailMost: 2, drift: 0.3, goes: 0.7, wash: 6.5, washWide: 0.14, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
 const strength = (of: 'entry' | 'hand' | 'tail', sprint: number) => PADDLE_STIR.easy[of] + (PADDLE_STIR.hard[of] - PADDLE_STIR.easy[of]) * sprint;
 
 /** What is drawn is no higher than this, m, and no steeper. */

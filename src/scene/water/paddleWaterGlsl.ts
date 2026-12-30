@@ -19,7 +19,7 @@ export const PADDLE_LOOK = {
   ends: 0.4,
   trails: 1.3,
   /** Stirred water: from here on, over this much, its ripples are gone, `wiped` of them. */
-  smooth: { from: 0.1, over: 0.15, wiped: 0.85 },
+  smooth: { from: 0.05, over: 0.1, wiped: 0.85 },
   /**
    * And white: on so much of the froth's `crumbs` (its thickest and its thinnest, 96 % of it between) as `gain` of it less `from` says, over `edge`.
    * The froth's picture is `froth` m wide; `milk`: the cloud below and its colour.
