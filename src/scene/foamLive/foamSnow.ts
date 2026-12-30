@@ -43,9 +43,10 @@ export const FOAM_SNOW = {
   shaded: 0.35,
   /**
    * The side away is bluer, and no darker for it: what sun still comes round a lump has the hour's own sky's colour there, as bright as it was.
-   * `from`: by so much less sun than on the flat mat it is whole; `most`: so much of it (P). Without it lit and shaded white were one grey at midday.
+   * `from`: by so much less sun than on the flat mat it is whole; `most`: so much of it, under a low sun and from a sun as high as `stand` says (P). Without it lit and
+   * shaded white were one grey at midday. Under a low sun the sky's side is blue by itself, and with this on top the foam was cream and blue paint.
    */
-  blue: { from: 0.25, most: 0.8 },
+  blue: { from: 0.25, most: [0, 0.8] },
   /** Under the surfer's or the wave's own shadow the mat has so much of its sky: who stands before the sun hides some of that too (P). */
   under: 0.93,
   /** Of what was painted before in its place, lumps and folds, so much goes (P). */
@@ -55,6 +56,12 @@ export const FOAM_SNOW = {
    * of them they were a grey sheet over the lit foam. `sky`: how much more sky a metre of fall toward the sun sees (P; at midday 0.2 more at half a metre).
    */
   laid: { sky: 0.4 },
+  /**
+   * The swells of the foam that stands up, a metre or two across, turn to the sun too: how much steeper it falls toward the sun over 0.6 m than over twice `wide`, m,
+   * counts as standing so much higher among the foam round it, m, under a low sun and from a sun as high as `stand` says (P); at twice that the shade in the pile wavered, 27 % more there and back than today. Where the pile itself
+   * falls as steep as `front`, m a metre, it is gone: a crest's whole front was one swell, and flat blue paint.
+   */
+  swells: { wide: 1.5, lift: [0.15, 0.22], front: [0.2, 0.6] } as const,
   /** The pixel's long side, m, up to which it is drawn whole and from which it is gone: a lump is then two pixels (P). */
   far: [0.12, 0.3] as const,
   /** On water that stands up so far (its upright's height) it comes in: on a groove's wall the pattern is drawn out to stripes, and has no lumps (P). */
@@ -213,7 +220,7 @@ export function withFoamSnow(fragment: string, wanted = on): string {
       snowSky *= 1.0 + ${f(S.round)} * snowOn * ( 1.0 - dot( snowSide, snowFlat ) );
 #if NUM_DIR_LIGHTS > 0
       const vec3 weigh = vec3( 0.2126, 0.7152, 0.0722 );
-      vec3 round_ = ${f(S.blue.most)} * snowAway * snowSeen * snowSun * directionalLights[ 0 ].color;
+      vec3 round_ = mix( ${f(S.blue.most[0])}, ${f(S.blue.most[1])}, smoothstep( 0.0, ${f(S.stand[2])}, waterSunDirection.y ) ) * snowAway * snowSeen * snowSun * directionalLights[ 0 ].color;
       snowSky = snowSky * ( mix( 1.0, mix( ${f(S.under)}, 1.0, snowSeen ), snowOn ) + dot( round_, weigh ) / max( 1e-4, dot( snowSky, weigh ) ) ) - round_;
 #endif
     }
@@ -259,3 +266,18 @@ vec2 snowLaid( vec2 at, vec2 flow, float pixel ) {
   return vec2( faces + ${f(S.thrown)} * max( 0.0, 1.0 - faces ), clamp( 1.0 - ${f(S.laid.sky)} * rise, 0.6, 1.4 ) );
 }
 `;
+
+/** How the pile lies, in `FoamShade`'s small pass. */
+const LIES = 'lies.xyz = fpLies( xz, sea, fpPileAt( xz ) );';
+
+/** The small pass that says how the foam lies (`foamShade.ts`), with its swells turned to the sun: twice more the pile's top a cell, nothing more at a pixel or a corner. `reach`: `PIECES_LOOK.between.reach`. */
+export function withSnowSwells(fragment: string, reach: number, wanted = on): string {
+  if (!wanted) return fragment;
+  return once(fragment, LIES, `${LIES}
+  vec2 swellWay = normalize( waterSunDirection.xz ), swellFar = ${f(S.swells.wide)} * swellWay;
+  float swellWide = ( fpTop( xz - swellFar ) - fpTop( xz + swellFar ) ) * ${f(+(0.5 / S.swells.wide).toFixed(4))};
+  vec2 swellFalls = lies.xy * ${f(+(0.5 / reach).toFixed(4))};
+  float swell = dot( swellFalls, swellWay ) - swellWide;
+  lies.z -= mix( ${f(S.swells.lift[0])}, ${f(S.swells.lift[1])}, smoothstep( 0.0, ${f(S.stand[2])}, waterSunDirection.y ) ) * swell / sqrt( 1.0 + swell * swell )
+    * ( 1.0 - smoothstep( ${f(S.swells.front[0])}, ${f(S.swells.front[1])}, max( abs( swellWide ), 0.5 * length( swellFalls ) ) ) );`);
+}
