@@ -1259,6 +1259,9 @@ const ACROSS_TILT = 0.03;
 const ACROSS_DOWN = 0.5;
 const ACROSS_HIGH = 0.6;
 const ACROSS_BENT = 0.06;
+/** `snapMove`, which side of the stick turns the nose up the wave (`feelUpSide`): read where the water rises by this, metres a metre, or steeper, and with the nose within 60 degrees of along the wave: past straight up it would read the wrong way round. */
+const UP_TILT = 0.1;
+const UP_SIDE = 0.5;
 /**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
@@ -4199,17 +4202,25 @@ export class AttachedRider {
   }
 
   /**
-   * The Snap's button on this step, 0–1, after the other inputs. Without `snapMove` it is `snap`, which today's Snap rides. With it `snap` stays 0: once the turn is thrown the legs are asked down as Compress asks them,
+   * The Snap's button on this step, 0–1, after the other inputs. Without `snapMove` it is `snap`, which today's Snap rides. With it `snap` stays 0: once the turn is thrown the legs are asked down (`compressKept`),
    * and the stick's way up and down, which a stick thrown over picks up, moves no weight.
    */
   pressSnap(held: number): void {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY));
-    if (move.side === 0) return;
-    this.compress = Math.max(this.compress, move.fold);
-    this.trim *= 1 - move.held;
+    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide);
+    if (move.side !== 0) this.trim *= 1 - move.held;
+  }
+
+  /** `snapMove`: the side of the stick, −1 or 1, on which a turn takes the nose up the wave; 0 until the board has been on its slope. Kept while the nose points steeply up or down it, and off the slope. */
+  private upSide = 0;
+  private feelUpSide(board: BoardBody, water: SurfWater): void {
+    const { x, y, z } = board.centerOfMass, { slopeX, slopeZ, outsideDomain } = water.sampleAt(x, y, z, this.sample), tilt = Math.hypot(slopeX, slopeZ);
+    if (outsideDomain || tilt < UP_TILT) return;
+    // The board's left, which a + stick leans to, against the water's way up.
+    const left = this.scratch.set(1, 0, 0).applyQuaternion(board.orientation), across = (left.x * slopeX + left.z * slopeZ) / (tilt * Math.max(1e-6, Math.hypot(left.x, left.z)));
+    if (Math.abs(across) >= UP_SIDE) this.upSide = Math.sign(across);
   }
 
   /** The Snap as the drawing is told of it, 0–1: with `snapMove` once the turn is thrown, for on the climb the surfer comes up long. */
@@ -4217,12 +4228,16 @@ export class AttachedRider {
     return this.snapMove && this.upright && this.phase === 'standing' ? (this.snapMove.side === 0 ? 0 : this.snapMove.held) : this.snapping;
   }
 
-  /** The crouch and Compress held on this step: the player's own, or with `comeUp` what keeps the legs folded on the way up (`comeUpStep`). `crouch` and `compress` stay what the player asks. */
+  /**
+   * The crouch and Compress held on this step: the player's own, or with `comeUp` what keeps the legs folded on the way up (`comeUpStep`), or the Snap's fold (`snapMove`). `crouch` and `compress` stay what the player asks:
+   * the Snap let go is no stance let go by hand, which would push the legs long (`turnForce`, `quickHands`).
+   */
   private get crouchKept(): number {
     return this.comeHeld > 0 && this.comeBy === 'crouch' ? Math.max(this.crouch, this.comeHeld) : this.crouch;
   }
   private get compressKept(): number {
-    return this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
+    const own = this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
+    return this.snapMove ? Math.max(own, this.snapMove.fold) : own;
   }
 
   /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap, a dip or a tube's cover make of them. */
@@ -4551,6 +4566,7 @@ export class AttachedRider {
     this.quickHands?.clear();
     this.turnForce?.clear();
     this.snapMove?.clear();
+    this.upSide = 0;
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -5036,7 +5052,7 @@ export class AttachedRider {
       this.comeTop = 0;
       return;
     }
-    const asked = CROUCH_DEPTH * Math.max(Math.min(1, this.compress), CROUCH_SHARE * Math.min(1, this.crouch));
+    const asked = CROUCH_DEPTH * Math.max(Math.min(1, this.compress), this.snapMove?.fold ?? 0, CROUCH_SHARE * Math.min(1, this.crouch));
     const fold = -this.leg.rest;
     if (asked >= this.comeTop || fold <= asked + COME_SAME) this.comeTop = asked;
     if (Math.abs(this.steer) > STEER_DEADBAND) { this.endComeUp(); return; }
@@ -5173,6 +5189,7 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
+    if (this.snapMove) this.feelUpSide(board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
     // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
     if (this.turnForce) {
