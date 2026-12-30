@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T21:31:58+00:00',
+  updated: '2026-12-30T21:42:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'The new light is finished and checked against your photos. On your photos a wetsuit is nearly black, with bright streaks on 1 to 11 % of it. In your game today it has a soft grey sheen over 23 % of it at midday, which none of your photos show; with the new light it is 5 %, in narrow streaks. The surfer and the board now stand in the light of the wave, the white water and the sand, and mirror them. The price is a tenth of a millisecond a picture on High and on Medium. At midday the surfer looks a little darker than today, because the sun stands behind the wave.',
-      next: 'A short film with today beside the new light, and two sheets of pictures. Then one question: shall it go into your game? It is switched off until your yes. Not checked yet: Ultra, other browsers and your other Mac.',
+      now: 'The light is done: skin and board now stand in the light of the wave, the white water and the sand, and mirror them. A film with today beside new came in the chat at 21:42 UTC. Bare skin and the board are plainly better. The wetsuit is not finished: on your clearest photo 11 % of it is bright, in your game today 28 % at midday as a grey sheen, with the new light only 4 %. The reason is its surface. A real wet suit has folds at bent hips, knees and elbows, seams and a grainy wet knit, so it glitters in many places; ours is as smooth as rubber.',
+      next: 'Being built now: folds, seams and the wet knit for the suit. Then one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The price of the light is a tenth of a millisecond a picture on High and on Medium. Not checked yet: Ultra, other browsers and your other Mac.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -39,8 +39,8 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'Begun at 21:04 UTC on 30 December. Counted over 288 stored rides on the new board (corrected at 21:07 UTC: the first count of 864 had many rides on the old board in it): while a surfer rides normally the fault does nothing. In the last half second before a fall it asks the feet for more than half of what they can hold in 62 of 100 falls. In 46 of 100 falls it is there before the balance bar goes red. That may be the cause of some falls, or only what a falling board looks like.',
-      next: 'The same rides again with the right reading, and a count of who stays up longer and who turns further. Nothing changes in your game before your yes.',
+      now: 'Counted on 17 waves, 289 rides with each reading: with the right reading 8 more surfers are still up after five seconds, 205 instead of 197. No wave gets worse and the turns stay the same. I had set 3 more in 100 as the least before anything is built, and this is just under it. So the wrong reading is real, but it is not what throws the surfer.',
+      next: 'Two last counts: nine waves it was not seen on, and the Snap. If the small gain holds on both, it can become a small switch, and nothing changes in your game before your yes. If not, it is closed.',
       crew: [
         { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
