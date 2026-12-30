@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T20:10:59+00:00',
+  updated: '2026-12-30T20:40:07+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -34,7 +34,7 @@ window.LINEUP = {
       ] },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more; on ours 2 to 4 times. And our surfer is too bright for the place: their skin stands at 69 per cent of the brightness of the white water beside them, on your photos at 21 to 31 per cent. The cause: they mirror only a photo of the sky, without the wave and the white water. The first pictures with the light of the wave and the foam came in the chat at 19:49 UTC on 30 December: skin at 21 per cent, the shine at midday about twice as strong, the wetsuit dark with narrow bright streaks. Still in work: hands and knees under water look too pale, and at sunset a dark-skinned surfer is hard to make out from the camera of the game.',
+      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more; on ours 2 to 4 times. And our surfer is too bright for the place: their skin stands at 69 per cent of the brightness of the white water beside them, on your photos at 21 to 31 per cent. The cause: they mirror only a photo of the sky, without the wave and the white water. The first pictures with the light of the wave and the foam came in the chat at 19:49 UTC on 30 December. Since then hands and knees under water have become darker, as they should. The first price was too high: half a millisecond a picture on High. A form that costs about a quarter of that is being built. Still to check: a dark-skinned surfer at sunset, and whether the wet shine is strong enough at midday from the camera of the game.',
       next: 'Two sheets of pictures, today beside new, at midday and at sunset. It is switched off at first and goes into your game only with your yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
@@ -46,8 +46,8 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New find of 30 December: what decides is how the board lies when the wall of the wave reaches it. Counted over 1,701 test turns and then again over 878 new ones: flat on the wall about half of the turns come round (220 of 415, then 41 of 86). With the edge on the wave’s side still dug in almost none do (3 of 905, then 2 of 699), whatever the speed. The surfers who fail do the same movement only 0.1 to 0.2 seconds too late. The turns that work still come at half the height of the wave or lower.',
-      next: 'Being ridden on the test bench now: the surfer comes off the edge earlier and leans with the wall, first without a turn, to see whether they get up the wave on their feet with the nose high. Then the turn is thrown at the top. If it works, a film for you. Nothing changes in your game before your yes.',
+      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (20:39 UTC): the first turn that is high on the wave and complete. Nose 44 degrees up at two thirds of the height, 45 below level 0.3 seconds later, with weight on the feet all the way. It is one ride on one Medium wave. Of 2,133 tries that get up there, nearly all fall before the turn is finished: when the wall reaches them, the top of the wave catches up at 7 to 9 metres a second. In the ride that works it is 4.5.',
+      next: 'Being ridden now: the same movement from 37 other low turns in which the wave catches up slowly. If that holds, the next step is a bottom turn that a player can make on purpose to arrive like that, and then a film for you. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The turn at the top, flat on the wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
