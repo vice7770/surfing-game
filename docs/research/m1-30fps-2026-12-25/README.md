@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 07:01 UTC: the rail's side is stopped, the full set against today rides; the red test ended
+
+- **Your note of 06:59 is done:** the rail's side of the full set and its time map are stopped. Riding now: the test version's full seas (Big 1, Big 2, Medium 1, Medium 2; tree `ccb429348f9b`, which differs from 8c6962a28 only in the list of trial words) and today's (Big 1 and 2 go on where they slept since 02:00). In the owner's day at most two at a time, the rest sleeps. I send every pair of seas as it is through.
+- **The red test, alone:** it ran to its end in 982 s and was red by its limit of 900 s again, beside six rides. It is one run without a pause, so a failed check would have thrown before the limit is even looked at: all its checks held, both times. With it my whole run on `ccb429348f9b` is clean: 7,124 passed, one over its time.
+- **`claude/crest-slope` has one commit more, documents only** (0e92d25be: the wall's page says what went wrong at the very top and which small weakness is left). Nothing to join before the test.
+- **The grey patches:** one fact for you from the code. A STANDING surfer has no white line of their own while the foam engine throws the board's water (`fan.bare` in `src/game/PhysicalMode.ts`), so on Medium and High the grey film can only stand behind a surfer who lies. One picture from Low will say whether it shows there.
+
 ## 30 December, 06:54 UTC: the wetter rail's quick set: 6 rides worse, none better; the found turns are closed here
 
 **Your note of 06:49 is read.** The search from December's turns is stopped (about 120 rides from each, nothing claimed from it). **Your numbers and mine agree:** `G2-all` 30.5 at 0.27 and 0.28 s, `N-a2` 33.7 at 0.53 and 0.27 s, `N-a3` 46.4 at 0.89 and never. Those are my rows with the new board from the beginning of the kept piece. Switched only at the take-over, `N-a2` loses its balance 0.13 s after the highest nose, before the turn is through. The page `found-turns` says so now.
