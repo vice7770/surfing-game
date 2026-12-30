@@ -525,6 +525,14 @@ export const CANYON_TERRACE = {
    */
   starts: [{ height: 0.9, x: 60, out: 155 }, { height: 1.4, x: 105, out: 215 }, { height: 2.4, x: 105, out: 225 }],
   /**
+   * `?canyonStart=along` (off by default): the surfer waits this much further along the wave, m toward -x, on Medium and on
+   * Big (`onDay`), no nearer to the beach; from Small, where the start is at the reef's corner already, it grows in
+   * proportion. On Medium the white runs along the wave faster than most surfers ride: from today's start it is past them
+   * when the steep wall stands (9 s on); from here it is behind them. On Big more fall at the start and nobody comes to the
+   * wall, so nothing moves there (docs/research/start-along.md).
+   */
+  further: [15, 0],
+  /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
    */
@@ -546,14 +554,15 @@ export function canyonDay(height: number): number {
   return Math.min(1, Math.max(0, (height - medium) / (big - medium)));
 }
 
-/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them. */
-export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0]): { x: number; out: number } {
+/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them; with `along`, further along the wave (`CANYON_TERRACE.further`). */
+export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0], along = false): { x: number; out: number } {
   const starts = CANYON_TERRACE.starts;
   let k = 1;
   while (k < starts.length - 1 && height > starts[k].height) k += 1;
   const from = starts[k - 1], to = starts[k];
   const part = Math.min(1, Math.max(0, (height - from.height) / (to.height - from.height)));
-  return { x: from.x + (to.x - from.x) * part, out: from.out + (to.out - from.out) * part };
+  const further = along ? onDay(CANYON_TERRACE.further, canyonDay(height)) * (k > 1 ? 1 : part) : 0;
+  return { x: from.x + (to.x - from.x) * part - further, out: from.out + (to.out - from.out) * part };
 }
 
 /** One of `CANYON_TERRACE`'s pairs on a day (`canyonDay`). */
