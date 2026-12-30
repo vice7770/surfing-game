@@ -50,12 +50,12 @@ export const PRESSURE_COEFFICIENT = (() => {
  * - the mean scale over a wetted length of 3 beams is 1, matching `PRESSURE_COEFFICIENT`;
  * - `alongShare` is the squared share of the relative flow along the strip. Flow
  *   meeting the hull head-on (0), as in a drop, spreads the pressure evenly;
- * - `towed` (`STEEP_PLATE`): the mean over the wetted length goes as Shuford's plates (NACA TN 3939, eq. 20), 1/(1 + λ), 1 at three beams as before;
- * - `fall` is the power the pressure falls off with behind the root, p ∝ x^−fall: a half unless the bench word `root` asks for `STEEP_PLATE.fall`;
+ * - `fall` is the power the pressure falls off with behind the root, p ∝ x^−fall: a half unless the bench word `root` asks for `STEEP_PLATE.fall`,
+ *   and then the mean over the wetted length goes as Shuford's (NACA TN 3939, eq. 20), 1/(1 + λ), 1 at three beams as before;
  * - `ahead`, with `fall` only, is filled with how far in front of its patch's centre (m, toward the leading end) each patch's push stands: with x^−6/7 three quarters of it stand within a tenth of the wetted length of the root,
  *   and a push kept at the patches' centres would jump half a patch, 7 cm, each time the water's edge comes into the next one.
  */
-export function planingScales(shares: ArrayLike<number>, stationLength: number, beams: ArrayLike<number>, alongShare: number, out: Float64Array, fall = 0.5, ahead?: Float64Array, towed = fall !== 0.5): Float64Array {
+export function planingScales(shares: ArrayLike<number>, stationLength: number, beams: ArrayLike<number>, alongShare: number, out: Float64Array, fall = 0.5, ahead?: Float64Array): Float64Array {
   const count = shares.length;
   out.fill(1, 0, count);
   ahead?.fill(0, 0, count);
@@ -65,7 +65,7 @@ export function planingScales(shares: ArrayLike<number>, stationLength: number, 
   let wetted = 0;
   // Shuford's linear part goes with 1/(1 + λ) where x^−fall alone would give λ^−fall: the whole strip is put on his, 1 at three beams.
   let whole = 1;
-  if (towed) {
+  if (fall !== 0.5) {
     let long = 0;
     for (let i = 0; i < count; i += 1) if (shares[i] > 0 && beams[i] > 0) long += (shares[i] * stationLength) / beams[i];
     whole = (4 / (1 + long)) * (long / 3) ** fall;
@@ -77,7 +77,7 @@ export function planingScales(shares: ArrayLike<number>, stationLength: number, 
     wetted = high;
     // Mean of √(b/x) over the stretch, normalized by its mean 2/√3 over three beams.
     const mean = (2 * Math.sqrt(beams[i]) * (Math.sqrt(high) - Math.sqrt(low))) / (high - low);
-    out[i] = fall === 0.5 ? 1 + alongShare * ((towed ? whole : 1) * ((mean * Math.sqrt(3)) / 2) - 1)
+    out[i] = fall === 0.5 ? 1 + alongShare * ((mean * Math.sqrt(3)) / 2 - 1)
       : 1 + alongShare * ((whole * (3 * beams[i]) ** fall * (high ** (1 - fall) - low ** (1 - fall))) / (high - low) - 1);
     if (ahead && fall !== 0.5) {
       const stands = (((1 - fall) / (2 - fall)) * (high ** (2 - fall) - low ** (2 - fall))) / (high ** (1 - fall) - low ** (1 - fall));
@@ -181,7 +181,7 @@ export const RAIL_SUCTION = {
  *   where the water falls along a steep wall it presses less, as it does on the slab;
  * Not in the switch, a bench word (`root`, `fall`): where the rest of the push stands. Shuford's linear part stands at 7/8 of the wetted length in front of the tail edge, ours at 2/3; p ∝ x^−6/7 behind the spray root puts it there. On a
  *   rolled board the root line runs obliquely and the push gathered at it moves to the inside rail as well as forward: at 10.5 m/s and 30 degrees of roll the feet must press 133 mm toward the wave instead of 107 to 112, the hardest
- *   turn falls from 1.1-1.3 to 0.46 g and the low turn on Big throws the surfer. Whether real boards do that is open, so the push stays 0.10 to 0.17 of the wetted length too far back (it was 0.02 to 0.14).
+ *   turn falls from 1.1-1.3 to 0.46 g and the low turn on Big throws the surfer. Whether real boards do that is open, so the push stays 0.10 to 0.17 of the wetted length too far back (it was 0.01 to 0.14).
  * `cosFloor`: past 35 degrees nobody towed a plate; the cross-flow's cosine stays at its value there, so a bottom met face on carries 0.94, between a plate with air behind it (0.88, Kirchhoff) and one with water behind it (`SUBMERGED`).
  */
 export const STEEP_PLATE = (() => {
