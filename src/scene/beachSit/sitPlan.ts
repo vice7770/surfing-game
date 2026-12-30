@@ -41,12 +41,12 @@ export interface Standing {
 /** The figures of the movement: times in s, angles in degrees, `leg` a share of the leg (hip joint to ankle), the rest in m. */
 export const SIT = {
   /** The board as it lies: its middle ahead of the ankles and beside the middle of the feet, and its nose off the surfer's own way (+ to their left). */
-  board: { ahead: 0.13, beside: -0.41, turn: 0 },
+  board: { ahead: 0.17, beside: -0.41, turn: 0 },
   /** Where the hands have it, shares of its length from the tail, laying it down and picking it up: the left hand on the near rail, the right hand on the far one. */
   grip: { left: 0.57, right: 0.39 },
-  picked: { left: 0.5, right: 0.36 },
+  picked: { left: 0.48, right: 0.34 },
   /** Where the palms press it. */
-  pressed: { left: 0.6, right: 0.39 },
+  pressed: { left: 0.58, right: 0.37 },
   /** How far the nose is up as the tail touches the sand. */
   nose: 21,
   /** The stoop as the board comes down: the hip joints over the ankles, the pelvis and the back. */
