@@ -16,6 +16,7 @@
  * `load` body weights, for `most` s at the longest, as much as the hips and the feet's grip give (`free`: so many times the hips' strength, up to what the grip holds: load times weight times 0.31 m); it ends when the nose turns at 500 deg/s or
  * points 20 below. `coast`: for so many s after it the balance may not twist the board back.
  * `behind`: [m, at, for]: the hips go so far toward the tail (the rear foot stands 0.315 m behind the feet's middle), from `at` s after the hand's own begin (a branch: after the trunk), until the nose from above is 45 below, or for `for` s; a spring of 9 1/s there and home.
+ * `low`: with `snapMove`, the low turn counts as done, with the stick on that side (-1: toward a wave that runs the way of these benches): for a surfer set down on the wall. `feet`: the feet hold so many times as wide across the board (0.13 m each way as it ships).
  * `rhythm`: Snap's legs long and half its weight on the tail until the nose is highest (it has come back 2 degrees), from then on folded so deep, of 0.3 m, and the weight as it ships.
  * `kick`: a Snap made of the planned balance's own moves (Snap itself stays off, the button only says when): held before the throw the upper body winds up toward the beach (`wind` N m at the hips, which turn the
  * board the other way, up the wave); from the throw on the hips bring the board round (`throw` N m for `for` s, never more than the hips and the feet's grip give, or `free` times that), the legs fold `fold` of 0.3 m
@@ -169,6 +170,8 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     };
   }
   if (set.noFall) rider.fallCounts = () => false;
+  if (set.low && rider.snapMove) rider.snapMove.low = set.low;
+  if (set.feet) { let now = rider.support; Object.defineProperty(rider, 'support', { configurable: true, enumerable: true, get: () => now, set: (v: Any) => { now = { ...v, xMin: v.xMin * set.feet, xMax: v.xMax * set.feet }; } }); rider.support = now; }
   rider.leanPace = pace;
   for (const r of (set.reads ?? '').split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true;
   let now = -1, wave = -1, over: number | undefined, last: number | undefined, turned = 0, most = 0, folded = false;
