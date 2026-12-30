@@ -42,7 +42,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     const back = Boolean(ride.back);
     for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1800) }); old(...said); }; }
     const sea = ride.swell ? physicalSettingsFor('canyon', { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }) : settings;
-    await hooks.start(sea, ride.seed === undefined ? overrides : { ...overrides, seed: ride.seed });
+    await hooks.start(sea, ride.seed === undefined ? overrides : { ...overrides, seed: ride.seed }, { rider: true });
     (hooks as Any).setTimeOfDay?.('midday');
     hooks.resize(W, H);
     const host = hooks.mode.host;
