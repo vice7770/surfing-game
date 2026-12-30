@@ -14,7 +14,7 @@ import { horizonHazeUniforms, waterHazeColorPars, waterHazeUniformPars } from '.
  *   as far as its white reaches, so against the sun the photo's colour is met on a shorter way: the depth of the low haze is multiplied by 1 + `glow` times the lobe.
  * - **It lies low** (`height`): it thins out upward, by e over `height` metres. From a board one looks along it, from a dune or a high camera down through it,
  *   so the far lines of swell can still be read from there.
- * - **It begins behind the wave one rides** (`clear`, by eye): over d metres its depth is β d · d⁴ / (d⁴ + clear⁴), so that wave keeps its contrast and the sea
+ * - **It begins behind the waves one reads** (`clear`, by eye): over d metres its depth is β d · d⁴ / (d⁴ + clear⁴), so the wave one rides and the next to come keep their dark fronts and the sea
  *   behind it sinks away.
  * - **The far end is the photo's own colour there** (the ring `horizonHaze.ts` reads from it), so sea and sky meet as they did: nothing is added that the photo lacks.
  *
@@ -34,8 +34,8 @@ export interface Air {
 
 /** The low haze of dawn and of sunset. Midday stays the clear day it is, its programs to the letter: a sixth of this could not be told from today's picture. */
 export const AIR_HOURS: Record<Exclude<TimeOfDay, 'midday'>, Air> = {
-  dawn: { strength: 3.912 / 600, clear: 150, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
-  sunset: { strength: 3.912 / 600, clear: 160, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
+  dawn: { strength: 3.912 / 600, clear: 230, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
+  sunset: { strength: 3.912 / 600, clear: 230, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
 };
 
 /** The wavelengths the three colours stand for, nm (as sky models take them), and the one `strength` is given at. */
