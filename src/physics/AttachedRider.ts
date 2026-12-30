@@ -5624,6 +5624,7 @@ export class AttachedRider {
       // `turnForce`: the stick asks for a turn, and the lean is the one that turn's force needs. Off, or without the stick, the ask above.
       if (this.turnForce) {
         this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, h);
+        this.turnForce.snaps = this.snapping > 0 || (this.snapMove?.held ?? 0) > 0;
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
       }

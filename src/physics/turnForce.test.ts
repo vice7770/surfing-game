@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SurfZoneRunner } from '../wave/SurfZoneRunner';
+import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { PlaneWater } from './PlaneWater';
 import { RideSession } from './RideSession';
 import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsBack, holdsOf, leanFor } from './turnForce';
 
@@ -325,6 +329,48 @@ describe('the turn follows the force', () => {
     still.hear(h, 0);
     for (let k = 0; k < 30; k += 1) { still.push(h, -0.3, 0, 1, 0, 0); still.weigh(h, true); }
     expect(Math.abs(still.place)).toBe(0);
+  });
+
+  it('with `turnHold=free` leaves the Snap as it is, to the end of its turn', () => {
+    const go = (t: TurnForce, stick: number, lean: number, seconds: number, snaps = false): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.snaps = snaps; t.lean(stick, 5, 0.6, lean, stick * 0.1); t.feel(0, lean, 0, 5, 1 / 60); } };
+    const t = new TurnForce(); t.free = true;
+    // Pressed in the low turn and thrown over: a Snap, also once the button is let go with the stick still out.
+    go(t, 1, 0.5, 1); go(t, 1, 0.5, 0.2, true); go(t, -1, -0.5, 0.2, true); expect([t.back, t.loose]).toEqual([true, 0]);
+    go(t, -1, -0.5, 0.6); expect([t.back, t.loose]).toEqual([true, 0]);
+    // The stick back in the middle and out again without the button: a plain turn back.
+    go(t, 0, -0.4, 0.05); go(t, -1, -0.5, 0.1); expect([t.back, t.loose]).toEqual([true, 1]);
+    // The button in the middle of it: from there on a Snap. The stick thrown over again without it: none.
+    go(t, -1, -0.5, 1 / 60, true); expect(t.loose).toBe(0);
+    go(t, -1, -0.5, 0.3); expect(t.loose).toBe(0);
+    go(t, 1, 0.5, 0.1); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Let go before the throw it is no Snap.
+    go(t, 1, 0.5, 0.2, true); go(t, 1, 0.5, 0.2); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Today's own Snap, which the rider rides without asking for a lean here.
+    t.snaps = true; t.turns(-1, -0.5); expect(t.loose).toBe(0);
+  });
+
+  it('is told of the Snap by the rider, of both kinds', () => {
+    for (const snapMove of [undefined, 'light' as const]) {
+      const water = new PlaneWater(), session = new RideSession({ rider: 'new', waterPicture: 'face', turnForce: 'on', turnHold: 'free', ...(snapMove ? { snapMove } : {}) }), force = session.rider.turnForce!;
+      session.place({ x: 0, z: 0, heading: 0, speed: 7, phase: 'standing' }, water);
+      const go = (steer: number, snap: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) session.step(1 / 60, water, { paddle: false, popUp: false, steer, snap }); };
+      go(1, 0, 0.9); go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 1]);
+      go(-1, 1, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, true, 0]);
+      go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 0]);
+    }
+  });
+
+  it("reaches the game's own surfer through the runner, and the stability report's", () => {
+    const sea: SurfZoneConfig = {
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face', turnForce: 'on',
+    };
+    const free = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.free;
+    expect(free({ ...sea, turnHold: 'free' })).toBe(true);
+    expect(free(sea)).toBe(false);
+    // The report's rides on the Canyon hand their surfers the switches in RIDER_KEYS; one left out of it would ride without a word.
+    const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
+    for (const key of ['turnForce', 'turnHold']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {

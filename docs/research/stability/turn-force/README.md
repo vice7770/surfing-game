@@ -1021,6 +1021,8 @@ On Big an empty bar in the turn back comes too late: nobody is saved. On Medium 
 
 **Open.** Two tall surfers on Big 1 are down within a second of the throw in `quick` and `free`, none today, and both go into the throw deeper than today. Wave 3, first stick 0.7 s after the stand and held 1.7 s, 10.2 m/s: 28 degrees over on a board at 18 (today 25 at 17), the feet at the sole's edge 0.15 s later, down after 0.3. Wave 6, first stick 1.7 s after the stand and held 1.4 s, 7.5 m/s: 50 over (today 36), where the board's own limit is 52, and never up again, 61 after 0.6 s, down after 0.9 to 1.0.
 
+A low turn the other way after a long cutback (100 degrees) does not exist yet on Big 1, in today's game either: 20 of 23 are down within a second of its start today, 38 of 41 with this version. The cutback ends on the flat, 10 m in front of the crest, at 5.4 m/s through the water today and 4.6 with this version (the coordinator’s count), with the body still 30 degrees over to the side the stick then asks for again, so it is no change of side; with this version the bar is empty by then.
+
 ### The way into the lean
 
 Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *On firm ground*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. **It is no limit for a surfer: a board gives way under such a push, see below.** The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
