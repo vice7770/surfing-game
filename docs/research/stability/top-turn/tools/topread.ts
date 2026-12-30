@@ -1,0 +1,29 @@
+/** What a ride is asked: the speed at the foot, and the turn at the top as the count on the Canyon reads it (`kicks.py`), from above and as the beach sees it, and what the body did for it (`stripride.ts`, `searide.ts`). `foam` is one of the columns: m from the white's line. */
+import { DEG, wrap } from '../../../../../scripts/timing-moments';
+import { STEP, type Any } from './sea';
+
+export const r3 = (x: number | null | undefined): number | null => (x === undefined || x === null || !Number.isFinite(x) ? null : Math.round(x * 1000) / 1000);
+/** What the ride is asked: the speed at the foot, and the turn at the top as the count on the Canyon reads it (`kicks.py`), from above and as the beach sees it. */
+export function reader(COLUMNS: readonly string[], WAY: number): (r: { rows: number[][]; deep: number[]; fell?: number }) => Any {
+  const c = (k: string): number => { const i = COLUMNS.indexOf(k); if (i < 0) throw new Error(k); return i; };
+  const C = Object.fromEntries(['t', 'qx', 'qy', 'qz', 'qw', 'stick', 'snap', 'face', 'ahead', 'load', 'through', 'slopeX', 'slopeZ', 'foam', 'reserve', 'legRate', 'by', 'twist'].map((k) => [k, c(k)]));
+  return (r) => {
+  const R = r.rows, n = r.fell === undefined ? R.length : R.length - 1, slope = R.map((x) => Math.atan(Math.hypot(x[C.slopeX], x[C.slopeZ])) * DEG), round: number[] = [], seen: number[] = []; let last = Number.NaN;
+  for (const x of R) {
+    const [a, b, e, w] = [x[C.qx], x[C.qy], x[C.qz], x[C.qw]], nx = 2 * (a * e + w * b), ny = 2 * (b * e - w * a), nz = 1 - 2 * (a * a + b * b), up = Math.atan2(-nz, WAY * nx) * DEG;
+    last = Number.isFinite(last) ? last + wrap(up - last) : up; round.push(last); seen.push(Math.hypot(nx, ny) < 0.35 ? Number.NaN : Math.atan2(ny, WAY * nx) * DEG);
+  }
+  const out: Any = {}; let low = false;
+  for (let i = 0; i < n; i += 1) { if (slope[i] < 8) low = true; if (low && slope[i] >= 10) { out.foot = r3(i * STEP); out.v = [-18, 0, 18, 30].map((k) => (i + k >= 0 && i + k < n ? r3(R[i + k][C.through]) : null)); out.slopes = [18, 30].map((k) => (i + k < n ? r3(slope[i + k]) : null)); out.footFoam = r3(R[i][C.foam]); break; } }
+  const o = R.findIndex((x) => x[C.stick] < -0.05), b = R.findIndex((x) => x[C.snap] > 0.5); if (b >= 0) out.button = { t: r3((b + 1) * STEP), slope: r3(slope[b]), face: r3(R[b][C.face]), v: r3(R[b][C.through]) };
+  if (o < 0 || o >= n) return out;
+  let h = o; for (let i = o; i < Math.min(n, o + 90); i += 1) if (round[i] > round[h]) h = i;
+  const at = (i: number): Any => ({ face: r3(R[i][C.face]), slope: r3(slope[i]), v: r3(R[i][C.through]), foam: r3(R[i][C.foam]), load: r3(R[i][C.load]), reserve: r3(R[i][C.reserve]) }), base = 360 * Math.round(round[o] / 360);
+  out.throw = { t: r3((o + 1) * STEP), ...at(o) }; out.top = { t: r3((h + 1) * STEP), nose: r3(round[h] - base), ...at(h) };
+  for (const a of [20, 45]) for (let i = h; i < n; i += 1) if (round[i] - base <= -a && R[i][C.load] > 0.2) { out[`c${a}`] = r3((i - h) * STEP); if (a === 45) out.at45 = at(i); break; }
+  let k = -1; for (let i = o; i < Math.min(n, o + 90); i += 1) if (Number.isFinite(seen[i]) && (k < 0 || seen[i] > seen[k])) k = i;
+  if (k >= 0) { out.sTop = { nose: r3(seen[k]), ...at(k) }; for (let i = k; i < n && Number.isFinite(seen[i]); i += 1) for (const a of [0, 20, 45]) if (seen[i] <= -a) out[`s${a}`] ??= r3((i - k) * STEP); } if (k >= 0) out.sLow = r3(Math.min(seen[k], ...seen.slice(k, Math.min(n, k + 36)).filter(Number.isFinite)));
+  // What the body did for it: from 0.6 s before the highest nose as seen (from the button on) until 45 below, or 0.3 s after: the legs' quickest stretch, m/s; the most load, body weights; the body's quickest rise, m/s; the most twist, deg, and its pace, deg/s; how deep the body's middle was in the water, m.
+  if (k >= 0) { const a = Math.max(b, 1, k - 36), z = Math.min(n - 1, k + (out.s45 === undefined ? 18 : Math.round(out.s45 / STEP))), top = (f: (i: number) => number, from = a): number | null => { let x = -Infinity; for (let i = from; i <= z; i += 1) if (Number.isFinite(f(i))) x = Math.max(x, f(i)); return r3(x); }; out.did = { legs: top((i) => R[i][C.legRate]), load: top((i) => R[i][C.load]), rise: top((i) => (R[i][C.by] - R[i - 1][C.by]) / STEP), twist: top((i) => Math.abs(R[i][C.twist])), pace: top((i) => Math.abs(R[i][C.twist] - R[i - 1][C.twist]) / STEP), deep: top((i) => r.deep[i], Math.max(1, k - 12)) }; }
+  out.after = r3((n - o) * STEP); return out;
+}; }

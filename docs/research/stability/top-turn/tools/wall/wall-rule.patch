@@ -1,0 +1,59 @@
+--- a/src/physics/snapMove.ts
++++ b/src/physics/snapMove.ts
+@@ -30,6 +30,9 @@
+ /** Leaned further than this, rad, to the stick's side and up the wave, the surfer is in the low turn. */
+ const LOW_TURN = 10 / DEG;
+ 
++/** `square`: the share of the water's tilt the lean is asked from; `time`: the tilt followed over this, s; `ahead`: read so far ahead, s; `own`: the stick's share on the climb; `first`: further over to the beach already on the climb, rad; `over`: over the board once the turn is thrown, rad; `most`: the deepest, rad; `pace`: how fast the lean asked goes at least, rad/s. */
++export interface SnapWall { square: number; time: number; ahead: number; own: number; first: number; over: number; most: number; pace: number; way?: number; told?: number }
++
+ export class SnapMove {
+   /** The button, 0–1. */
+   held = 0;
+@@ -53,6 +56,25 @@
+   climb = Infinity;
+   /** SNAP_MOVE, for the bench to set. */
+   its = SNAP_MOVE;
++  /**
++   * Bench only, undefined in the game: on a wall the lean is asked from the water under the board, not from upright (`SnapWall`). A body that stands on a wall lies with it: its weight and the push of the wall meet along the wall's own upright.
++   */
++  wall?: SnapWall;
++  private wallNow = Number.NaN;
++  private wallWas = 0;
++  /** `wall`: the lean asked now, rad, for a stick asking `own`, water tilted by `tilt` across the board (+ as the lean) and as much as `deep` asked anyway; undefined: the Snap's own. */
++  onWall(tilt: number, own: number, deep: number, h: number): number | undefined {
++    const { wall } = this;
++    if (!wall || this.held <= 0) { this.wallNow = Number.NaN; return undefined; }
++    if (Number.isNaN(this.wallNow)) { this.wallNow = tilt; this.wallWas = tilt; }
++    this.wallNow += (tilt - this.wallNow) * (1 - Math.exp(-h / wall.time));
++    this.wallWas += (this.wallNow - this.wallWas) * (1 - Math.exp(-h / 0.1));
++    // `told` (bench): the direction the push to come points in, worked out outside; otherwise the tilt under the board, carried on by its own pace.
++    const soon = wall.told ?? wall.square * (this.wallNow + (wall.ahead / 0.1) * (this.wallNow - this.wallWas));
++    if (this.side === 0) return Math.max(-wall.most, Math.min(wall.most, soon + Math.max(-this.its.climb, Math.min(this.its.climb, own)) * wall.own + (wall.way ?? Math.sign(soon)) * wall.first));
++    // The new side is the one the water falls away to: over the board by `over`, and never less than the Snap asks anywhere.
++    return this.side * Math.min(wall.most, Math.max(deep, this.side * soon + wall.over));
++  }
+ 
+   constructor(private readonly light = false) {}
+ 
+--- a/src/physics/AttachedRider.ts
++++ b/src/physics/AttachedRider.ts
+@@ -5628,7 +5628,9 @@
+         const { side, lean } = this.snapMove, deep = lean > 0 && most > 0 ? Math.min(lean, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
+         if (deep > 0) own = side * Math.max(side * own, deep);
+         else if (this.snapMove.climb < Infinity) own = Math.max(-this.snapMove.climb, Math.min(this.snapMove.climb, own));
+-        this.waterBalance!.snapLean = deep;
++        const onWall = this.snapMove.wall && this.snapMove.onWall(roll - rail, wantOwn, deep, h);
++        if (onWall !== undefined) own = onWall;
++        this.waterBalance!.snapLean = onWall === undefined ? deep : Math.abs(own);
+       }
+       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
+       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
+@@ -5667,6 +5669,7 @@
+       }
+       // `turnForce`: on the way out the lean asked goes at least at the rider's own pace in every stance.
+       if (this.turnForce && this.snapping <= 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace = this.turnForce.softly(Math.max(pace, paced), Math.abs(own - this.leanAsked));
++      if (this.snapMove?.wall && this.snapMove.held > 0) pace = Math.max(pace, this.snapMove.wall.pace);
+       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
+       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
+       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;

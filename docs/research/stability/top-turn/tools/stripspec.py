@@ -87,3 +87,85 @@ if name=='upreads':
             for lab,q in READS.items():
                 for word,low in(('',{}),(' low counted',{'low':-1})): P.append({'name':f'time {st} up/{w} {lab}{word}','set':{**low,**q},'steps':[{**({a:[1,0,.001] for a in ST[st]}),'snap':1,'until':{'t':w}},{'stick':[-1,0,.1],**OFF[st],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':4})
     json.dump({'starts':S,'plans':P},open(f'{T}/stripspec/{name}.json','w')); print(name,len(S),len(P))
+R3='swing body roll'
+WALLS={'as it is':{},'square':{'wall':{},'reads':R3},'square, own reading':{'wall':{}},'square, 30 over':{'wall':{'over':30},'reads':R3},'square, 15 over on the climb':{'wall':{'first':15},'reads':R3},'square, 0.2 ahead':{'wall':{'ahead':.2},'reads':R3}}
+def lifted(labs,name):
+    base=json.load(open(f'{T}/stripspec/high16.json')); P=[]
+    for st in 'TC':
+        for k in(.75,1):
+            for at in(-40,-25,-15):
+                P.append(tr(st,k,at))
+                for kid in kids(st,k,at,throws=(.2,.35,.5),noses=()):
+                    if kid['name'].startswith('alone'): continue
+                    for lab,s in labs.items(): P.append({**kid,'name':f"{kid['name']} {lab}",'set':s})
+    json.dump({'starts':base['starts'],'plans':P},open(f'{T}/stripspec/{name}.json','w')); print(name,len(base['starts']),len(P))
+def upright(labs,name):
+    S=json.load(open(f'{T}/stripspec/upfeet.json'))['starts']; P=[]
+    for st in 'TC':
+        for w in(.05,.15,.25,.35,.45,.6):
+            for lab,q in labs.items(): P.append({'name':f'time {st} up/{w} {lab}','set':{'low':-1,**q},'steps':[{**({a:[1,0,.001] for a in ST[st]}),'snap':1,'until':{'t':w}},{'stick':[-1,0,.1],**OFF[st],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':4})
+    json.dump({'starts':S,'plans':P},open(f'{T}/stripspec/{name}.json','w')); print(name,len(S),len(P))
+def meet(labs,name,waits=(.3,.5,.7,.9),throws=(.15,.3,.45)):
+    # the entry of the found turns: 8.5 m/s, upright, before the wall's foot, and the wall comes to the surfer; low until the button, then the throw
+    S=[dict(s=s,ahead=a,round=r,speed=8.5) for s in(.5,2,3.5) for a in(4.9,5.5,6.1,6.7) for r in(-23,-8,7)]; P=[]
+    for st in 'CL':
+        for w in waits:
+            for u in throws:
+                for lab,q in labs.items(): P.append({'name':f'time {st} meet/{w}+{u} {lab}','set':{'low':-1,**q},'steps':[{**({a:[1,0,.001] for a in ST[st]}),'until':{'t':w}},{**OFF[st],'snap':1,'until':{'t':u}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':4})
+    json.dump({'starts':S,'plans':P},open(f'{T}/stripspec/{name}.json','w')); print(name,len(S),len(P))
+if name=='wallclimb': lifted({k:v for k,v in WALLS.items() if k!='as it is'},name)
+if name=='wallup': upright({k:v for k,v in WALLS.items() if k!='as it is'},name)
+if name=='wallmeet': meet(WALLS,name)
+FLIPS={'flip':{'flip':{}},'flip, no wind':{'flip':{'wind':None}},'flip, hands off':{'flip':{'hands':1}},'flip, no foot':{'flip':{'footB':None}},'flip, no swing':{'flip':{'swingB':None}},'flip, square':{'flip':{},'wall':{}}}
+if name=='flipmeet': meet(FLIPS,name,waits=(.4,.6,.8),throws=(.15,.3))
+if name=='flipup': upright(FLIPS,name)
+if name=='flipclimb': lifted(FLIPS,name)
+def hands_meet(st,w,u,at='meet'): return {'name':f'time {st} {at}/{w}+{u}','steps':[*([{**({a:[1,0,.001] for a in ST[st]}),'until':{'t':w}}] if w else []),{**(OFF[st] if w else {a:[1,0,.001] for a in ST[st]}),'snap':1,'until':{'t':u}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':3.2}
+if name=='seek_meet':
+    S=[dict(s=s,ahead=a,round=r,speed=v) for s,v in((.5,8.5),(2.5,8)) for a in(4.9,5.8) for r in(-23,-33)]
+    json.dump({'starts':S,'hands':[hands_meet('L',w,u) for w in(.3,.5,.7) for u in(.2,.35)]},open(f'{T}/stripspec/{name}.json','w')); print(name,len(S))
+if name=='seek_all':
+    # 40 starts: 13 climbs (high16), 13 upright (upfeet), 14 of the found turns' kind; every second one for the search, the others for the test at the end; three moments of the hand for each kind
+    import random; rng=random.Random(11)
+    H=json.load(open(f'{T}/stripspec/high16.json'))['starts']; U=json.load(open(f'{T}/stripspec/upfeet.json'))['starts']; rng.shuffle(H); rng.shuffle(U)
+    M=[dict(s=round(rng.uniform(.5,3.5),2),ahead=round(rng.uniform(4.3,6.5),2),round=round(rng.uniform(-38,5)),speed=round(rng.uniform(7.7,9.2),1)) for _ in range(14)]
+    S=[(k,s) for k,Q in(('C',H[:13]),('U',U[:13]),('M',M)) for s in Q]
+    for part,pick in(('seek',0),('test',1)):
+        Q=[x for i,x in enumerate(S) if i%2==pick]; at={k:[i+1 for i,x in enumerate(Q) if x[0]==k] for k in 'CUM'}; P=[]; T0=tr('C',1,-40); T0['at']=at['C']; T0['ends']=3; trunks=[T0]
+        K=[]
+        for q in kids('C',1,-40,throws=(.15,.3,.5),noses=()):
+            if q['name'].startswith('alone'): continue
+            q['at']=at['C']; q['ends']=3; K.append(q)
+        for w in(.1,.25,.45): P.append({'name':f'time C up/{w}','at':at['U'],'steps':[{**({a:[1,0,.001] for a in ST['C']}),'snap':1,'until':{'t':w}},{'stick':[-1,0,.1],**OFF['C'],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':w+1.2})
+        for w,u in((.25,.35),(.4,.45),(.55,.5)): P.append({'name':f'time L meet/{w}+{u}','at':at['M'],'steps':[{**({a:[1,0,.001] for a in ST['L']}),'until':{'t':w}},{**OFF['L'],'snap':1,'until':{'t':u}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':w+u+1.2})
+        json.dump({'starts':[x[1] for x in Q],'trunks':trunks,'kids':K,'hands':P},open(f'{T}/stripspec/{part}_all.json','w')); print(part,len(Q),{k:len(v) for k,v in at.items()},len(K),len(P),K[0]['from'],K[0]['name'])
+def comers(n,seed):
+    # surfers riding along on the flat in front of the wall, 0 to 38 deg toward the beach, as the found turns' entries do; the button 0.55 s before the wall's foot is there, the throw 0, 0.15 and 0.3 s after it
+    import random,math; rng=random.Random(seed); S=[]
+    while len(S)<n:
+        s=dict(s=round(rng.uniform(.5,3.5),2),ahead=round(rng.uniform(6.5,10),2),round=round(rng.uniform(-38,0)),speed=round(rng.uniform(7.7,9.2),1)); t=(s['ahead']-4.3)/(7.28+s['speed']*math.sin(math.radians(s['round'])))
+        if .55<=t<=1.4 and 0<=s['s']+0*t: S.append((s,t))
+    return S
+def comerhands(S,first=1,press=.55,throws=(0,.15,.3),st='L'):
+    P=[]
+    for i,(s,t) in enumerate(S):
+        w=round(t-press,3)
+        for u in throws:
+            P.append({'name':f'time {st} come/-{press}+{u}','at':[first+i],'steps':[*([{**({a:[1,0,.001] for a in ST[st]}),'until':{'t':w}}] if w>.03 else []),{**(OFF[st] if w>.03 else {a:[1,0,.001] for a in ST[st]}),'snap':1,'until':{'t':round(press+u,3)}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':round(max(w,0)+press+u+1.2,2)})
+    return P
+if name=='comers':
+    S=comers(12,5); json.dump({'starts':[x[0] for x in S],'trunks':[],'kids':[],'hands':comerhands(S)},open(f'{T}/stripspec/comers_all.json','w')); print(name,len(S),[(x[0],round(x[1],2)) for x in S[:4]])
+if name=='seek_two':
+    # 40 starts again, half for the search and half for the test: 10 comers, 6 climbs, 2 upright at the foot, 2 near the wall in each half
+    import random; rng=random.Random(23)
+    H=json.load(open(f'{T}/stripspec/high16.json'))['starts']; U=json.load(open(f'{T}/stripspec/upfeet.json'))['starts']; rng.shuffle(H); rng.shuffle(U)
+    M=[dict(s=round(rng.uniform(.5,3.5),2),ahead=round(rng.uniform(4.9,6.5),2),round=round(rng.uniform(-38,-10)),speed=round(rng.uniform(7.7,9.2),1)) for _ in range(4)]; O=comers(20,31)
+    for part,k in(('seek2',0),('test2',1)):
+        o=O[k::2]; S=[x[0] for x in o]+H[k*6:k*6+6]+U[k*2:k*2+2]+M[k*2:k*2+2]; t0=tr('C',1,-40); t0['at']=list(range(11,17)); t0['ends']=3; K=[]
+        for q in kids('C',1,-40,throws=(.15,.3,.5),noses=()):
+            if q['name'].startswith('alone'): continue
+            q['at']=list(range(11,17)); q['ends']=3; K.append(q)
+        P=comerhands(o)
+        for w in(.1,.25,.45): P.append({'name':f'time C up/{w}','at':[17,18],'steps':[{**({a:[1,0,.001] for a in ST['C']}),'snap':1,'until':{'t':w}},{'stick':[-1,0,.1],**OFF['C'],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':w+1.2})
+        for w,u in((.02,.4),(.02,.6),(.1,.7)): P.append({'name':f'time L meet/{w}+{u}','at':[19,20],'steps':[{**({a:[1,0,.001] for a in ST['L']}),'until':{'t':w}},{**OFF['L'],'snap':1,'until':{'t':u}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':w+u+1.2})
+        json.dump({'starts':S,'trunks':[t0],'kids':K,'hands':P},open(f'{T}/stripspec/{part}_all.json','w')); print(part,len(S),len(K),len(P))
