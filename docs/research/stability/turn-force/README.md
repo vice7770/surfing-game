@@ -936,7 +936,7 @@ The first turn with the full stick until the nose is 30 or 45 degrees round or f
 - **What makes it calm in `turnForce`** is that the balance's plan goes on from where the ride is once the ride is ahead of it (`ON_FROM`). Without that 60 for 51 degrees on Medium, and 9 of 24 down for 1. It stays.
 - **Held on for 2.5 s** in place of 1.2: on Big 1 `quick` is as sharp as today (65 and 63 degrees, pairs up in both) with 19 of 58 down for 32 of 48, `across` 55. On Medium 1 nobody of today's game catches the test version standing: 41 of 48 are down.
 
-**On Medium the lean asked is the limit**: 29 degrees at 5 m/s, the circle of 4.5 m of `COMES_UP`, and in Low the body lies there. A wider ask in the turn back alone, with the full stick only (nothing changes at three quarters of it and below), on top of `quick`; 3.5 m is what the mended hull was measured to bring up (above), 3 m is a trial:
+**In Low on Medium the body lies at the lean asked**: 29 degrees at 5 m/s, the circle of 4.5 m of `COMES_UP`. A wider ask in the turn back alone, with the full stick only (nothing changes at three quarters of it and below), on top of `quick`; 3.5 m is what the mended hull was measured to bring up (above), 3 m is a trial:
 
 | each hand against itself at 4.5 m, best 0.85 s, degrees (a quarter less than / the middle / a quarter more than); hands 2 or more further / less | 3.5 m | 3 m | down within 2.5 / 3.5 s: 4.5 m, 3.5 m, 3 m |
 |---|---|---|---|
@@ -963,6 +963,21 @@ So 3.5 m gives Low, the one stance that gets to the lean asked, up to 20 degrees
 | Big 1, held 2.5 s, 48 (14 pairs) | 61; 32 / 44 | 65 (63); 15 / 40 | 82 (63); 18 / 39 | 73 (63); 22 / 46 | 69 (56); 30 / 48 |
 
 So "both" is today's sharpness on Big with fewer falls when the stick is let go, and no safer than today when it is held. Which part of the slowing it is, one left out at a time on Big 1 (58 hands; 39 up after 2.5 s in every version): without the capture point's margin (`SPARE`) 60 degrees for 54, down by 3.5 s 32 for 28; without the rail's or the feet's part 54 and 54. That was not what I expected (the feet's).
+
+**Is the fall announced?** (`backside.py bar`; the full stick held on for 2.5 s, Medium 1 and Big 1, 96 hands; to the fall, the middle and the first quarter)
+
+| | today | `quick` | 3.5 m | both |
+|---|---|---|---|---|
+| down within 5 s of the throw | 94 | 80 | 85 | 87 |
+| the 80 that fall in every version: seconds from the throw | 1.9 (1.6) | 2.9 (2.3) | 2.8 (2.2) | 2.4 (2.1) |
+| the player's bar red (under 0.3) without a break up to the fall | 0.10 (0.07) | 2.4 (1.0) | 2.4 (1.4) | 2.3 (1.9) |
+| the bar as good as empty (under 0.1) | 0.05 (0.02) | 0.83 (0.50) | 0.67 (0.43) | 0.65 (0.48) |
+| of those, less than 0.3 s | 85 of 94 | 8 of 80 | 8 of 85 | 7 of 87 |
+| the least of the balance's own parts under 0.3 | 0.10 (0.07) | 0.12 (0.07) | 0.12 (0.07) | 0.12 (0.07) |
+
+Red alone doesn't tell: those who stay up have it as long (2.4 s), since a full stick is red by the rule of the bar. Empty does: of the 16, 11 and 9 who stay up 5, 2 and 2 ever have it for 0.3 s. The balance's own parts warn no sooner than in today's game; the warning is the lean's part of the bar, the lean by the deepest one a board of that speed brings up again.
+
+**What holds the turn back on Medium** (`backside.py trace`, the 43 hands of three seas still up after 1.5 s in both). Not the way over: the body is upright 0.60 s after the throw, in today's game 0.71, and at 0.9 s both lie at 11 to 14 degrees with the board at 16. Then today's body goes on down, 28 degrees after 1.2 s and 34 after 1.4, past the lean asked (29, by then falling), the deck at 41 and its rail 43 degrees to the water, turning 114 degrees a second; most of these fall (on Medium 1 and 3 84 of 96 within 2.5 s). In `quick` the body stops at 21 to 23 degrees, 7 under the lean asked, the deck with it, the rail at 13 to 16, turning 53 to 67. The feet are at the same place (18 to 36 mm). So a wider lean asked does nothing there except in Low, which gets to it. The stick is let go 1.2 s after the throw, so 0.6 s of it are left on the new side.
 
 `?turnHold=back` is that one change as a dev switch, off by default (`holdsBack` in `turnForce.ts`): 3.5 m in the turn back with the full stick, going back to 4.5 m at three quarters of it; the first turn, the half stick and `HOLD` as they are. It needs `turnForce=on` and `wallGlide=on`.
 
@@ -1067,3 +1082,4 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `TF=<folder> python wayin.py <folder>:<tag>:<label>` (the way into the lean), `TF=<runs> python turnback.py "b1 m1" <tag>:<label>` (the turn back).
 - `TF=<folder> python ankle.py <folder> <tag>` (what the balance orders of the ankles and what reaches the deck), `ADDRESS=… node giveback.mjs` (what outward press a board gives back), `TF=<folder> python outread.py "m1 b1" <folder>:<tag>:p0:without <folder>:<tag>:p1:with` (hands with and without `set.out`).
 - `TF=<folder> STANCE=1 python throws.py "m1 b1" <folder>:<tag>:today <folder>:<tag>:quick …` (the turn back after a full first turn, arm by arm; a fourth part `:<word>` picks a bench word of `set.over`, `turnBack` in `turn-force/tools/settings.ts`).
+- `TF=<folder> python backside.py bar|trace "m1 b1" <folder>:<tag>:today …` (the same hands: how long the bar warns before a fall; body, deck, rail and feet after the throw).
