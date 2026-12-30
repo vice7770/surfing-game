@@ -1,5 +1,19 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 03:46 UTC: the mended board: ONE ride that lasts today falls, all 13 from the paddle last longer
+
+`stability-2026-12-30/glide-new/` on `claude/night-results` (8c68d9a83), 3c4597e07 with `turnForce=on&comeUp=across&wallGlide=cross-column-square`; its baseline is today's side of this morning. One recorded wave, 26 rides.
+
+**Your question: does any ride that lasts today fall sooner?** One: **`tw-ride:none:left`**, lasts 5 s today, now falls at 4.73 s by balance (nobody holds a stance in it). The other three that last today last again: `crouch:straight`, `compress:straight`, `hisway`, all standing starts, with 0.10 to 0.11 less reserve at the lowest (0.35, 0.34, 0.34 to 0.24, 0.23, 0.23).
+
+**Of those that fall today, one falls sooner by the rule:** `tw-ride:snap:right`, 3.17 to 2.45 s. Two a little, inside the rule: `tw-ride:crouch:left` 4.85 to 4.75, `tw-ride:compress:left` 4.68 to 4.53 (its reserve 0.12 to 0.00).
+
+**Everything else falls later or lasts:** all 13 from the paddle, by 0.43 to 1.65 s (nobody lasts 5 s there, as today); `tw-ride:none:right` and `compress:right` last now; `none:straight` 2.48 to 3.93, `crouch:right` 3.12 to 4.88, `snap:straight` 2.18 to 2.90, `snap:left` 1.90 to 4.17. By the rule: 6 regressions (four of them only the reserve), 22 improvements. Lasting 5 s: 4 of 26 today, 5 of 26 now.
+
+This is turns and board together. Side A, the turns alone, has one ride to go; it follows in a few minutes and says what belongs to the board.
+
+**The falls from the paddle, step 1:** without `lying=body` the old times don't come back: `none:straight` 2.57 (today 1.97, 15 December 4.43), `crouch:left` 2.72 (2.35; 3.38), `hisway` 2.90 (3.13; lasted). The cause turns from balance into wave. Steps 2 and 3 are riding. The surfer of 15 December stood up at 4.96 m/s through the water, today's at 6.76, without the living body 7.41: it is another moment of another wave.
+
 ## 30 December, 03:22 UTC: today's side is sent; it falls sooner than the accepted baseline when the surfer paddles in
 
 - **`stability-2026-12-30/today-quick/`** on `claude/night-results` (d8a27a5cc): 26 rides on 210ec1d86, the address of 30 December as it stands.
