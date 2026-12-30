@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T15:10:11+00:00',
+  updated: '2026-12-30T15:19:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,10 +21,13 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is a setting in your game, off at first: Settings, Gameplay, with Off, On, and On with a later fall. It needs the controller. With it on, a quick thumb gets a quicker turn, and more surfers fall. Its numbers from 28 December were measured before the new turns: the sideways pull in the low turn went from 0.84 to 1.14 body weights on Medium waves; real boards pull about 1.26.',
       next: 'With the new turns in your game, Quick moves is measured again. Your M1 timed the new version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, before it 1.1, in the videos 3.0. The turn at the top is not there: 57 degrees a second, sensors on real boards 138. That is the work of the card on the top turn.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 0, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, before it 5 of 128. The quick turn on a steep wall is still being built. The honest rate, on three waves nobody searched, from a start right at the reef: seen from above 59 of 1,052 test throws come all the way round, from the beach only 16, because the nose stays in the air while the tail sinks into the wave. A film of the best one is with you since 14:04 UTC.',
-      next: 'Why most throws fail: the wave carries the board over its crest within a quarter of a second, and in the air nobody can turn it. Close to the top our steep wall sends the water up faster than real waves do. I tried the same turns on the test bench with the water of real waves, slower near the top: no more of them come round (1 of 176, with our water 4 of 180). So the wave stays as it is. Next I look at your videos again for what holds the board on the wave at the top, before any more test rides. The repair of the Snap named here at 13:51 UTC did not hold and is not in your game: on the 168 throws only 12 boards came round with it, 41 without it.' },
+      next: 'Why most throws fail: the wave carries the board over its crest within a quarter of a second. Slower water near the top, as in real waves, does not change that (1 of 176 turns, with our water 4 of 180), so the wave stays as it is. In your videos the turn happens right beside the white, where the top of the wave stands nearly upright; our test turns happen 8 to 15 metres in front of it, where the wall is 45 to 50 degrees steep. Since 15:20 UTC on 30 December an adviser looks into this and into what the falling lip does to a real board, from your videos and the rides we have. No new test rides before that. The repair of the Snap named here at 13:51 UTC did not hold, and a second try cost turns as well: the Snap stays as built.',
+      crew: [
+        { does: 'Compares the turn at the top in your videos with our rides: what holds the board on the wave there', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
@@ -93,7 +96,7 @@ window.LINEUP = {
     { id: 'webgpu', area: 'Waves', state: 'now', agents: 1,
       title: 'What WebGPU could bring the game',
       what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
-      now: 'You chose "Water first" (about 14:40 UTC, 30 December). Since 14:43 UTC one agent works on its own branch, nothing is merged. First it takes what your running game hands to the graphics card for its water, has a program translate it for WebGPU, and compares the two pictures point by point. The new water has to be the same picture as today’s.',
+      now: 'You chose "Water first" (about 14:40 UTC, 30 December). One agent works on its own branch, nothing is merged. First step done at 15:13 UTC: the water your running game draws was taken at two moments and drawn again outside the game, and not one of 4.5 million points differs. Now a program that translates this water for WebGPU is being written; the ready-made one of our 3D library cannot read it.',
       next: 'The answer to two questions: does our real water come out the same without being written by hand, and what does it cost the computer there. With that I choose the way for the rest and show you both pictures side by side. The rest can start from 5 January on, if you still want it then.',
       crew: [
         { does: 'Translates the water for WebGPU and compares the pictures', model: 'Opus 5.6', effort: 'xhigh' },
