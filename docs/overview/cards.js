@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T03:05:09+00:00',
+  updated: '2026-12-30T03:22:23+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The new Snap button is finished for the test: of the same 168 tries on four waves, 45 come round past the turn, 7 in your game of today. But it is still about twice as slow as in your videos, and most of those rides fall within two seconds. In your videos the surfers stand over the back foot as the wave lifts them, with the front leg long. Ours press on the front foot. And their lean goes over quickly only if they still lean far the other way, a limit that belongs to another move.',
-      next: 'That limit comes out of the Snap now. Then the weight goes over the back foot on the way up: before, the tail would have sunk, on the repaired board it carries. A second repair: pressed right after the first turn begins, the button threw the surfer into that turn. Then once more the test at the corner of the reef, where our wave stands steep, arriving there the way real surfers do. If a turn like yours is possible there, you get a film and one question about the shape of the wave.',
+      now: 'Your goal: the top turns of your videos. A step tonight: in your videos the hips are over the back foot as the wave lifts the board. Our surfer now does the same when you press Snap. On four waves 41 of 168 tries come all the way round at the top, 5 in your game of today, and 22 of them are still standing a second later. It is still about twice as slow as in your videos, and the nose rises only about 20 degrees, 40 to 80 there.',
+      next: 'The same hands at the corner of the reef, where our wave stands steep, beside the same wave where it is flat. If a turn like yours is possible there, you get a film and one question about the shape of the wave. Two films of the new Snap on a Big and a Medium wave are being made.',
       crew: [
         { does: 'rides, measures and builds the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -46,25 +46,22 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 2, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'The first rides with the repaired board are in. On one Big wave, the same 48 rides: the tail goes 32 centimetres under water on the way up, 74 before, and 7 surfers fall in the first five seconds, 25 before and 35 in your game of today. The bottom of the board now carries almost what flat plates towed over water carry, 5 to 8 per cent less, because a surfboard has round edges; every number has a published source. An independent check found three small faults, which are mended. One part made the low turn worse, so it is out.',
-      next: 'The mended board rides four waves now, beside the board of today: depth of the tail, falls, speed of the first drop, the first turn and the pump. Your other computer checks that no ordinary ride falls sooner. You asked for it to be true to real physics: it is held against towed plates, sensors on real boards and your videos. If it holds by about four, it is in the morning’s test, with a film of the ride you saw on the sheet.',
+      now: 'The mended board has ridden three waves, 48 tries on each. Surfers down in the first five seconds: 59 of 144, 104 with the old board, 116 in your game of today. On the climb the tail sinks as deep as a flat plate towed over water would under the same push, to within 6 per cent. The old board sank almost twice as deep. One thing got worse: the low turn comes about 10 degrees less far round, because the balance still reckons with the old board.',
+      next: 'The balance learns the new board now: how the water pushes back when it lies on its edge. If the low turn comes back without more falls, that goes into the morning’s test too. The fourth wave, the first drop, the first turn and the pump are still riding, and your other computer checks that no ordinary ride falls sooner. Then a film of the ride you saw on the sheet, before and now.',
       crew: [
         { does: 'builds and tests the repair of the board', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'reads the code independently', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
+    { id: 'low-turn-speed', area: 'Surfer', state: 'next', agents: 0, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
-      now: 'On Big waves your surfer runs about 13 metres out in front of the wave, turns, and then drives back out to sea into it: they meet at 8 to 10 metres a second. In your videos it is hardly more than 2 to 4. So the hit is hard, whatever the board does. Tried and closed: weight further forward, pressing 2 centimetres nearer the rail, an earlier turn, letting go sooner, coming up at once when the stick is let go.',
-      next: 'The repaired board was measured in steady turns at 32 to 43 km/h: it holds no more than the old one, because the feet come to the end of their reach. Two things would change it, and both are for you to decide after the test, with pictures: feet that move on the board, or a wave that stands steeper where you turn. The agent writes its closing report.',
-      crew: [
-        { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
+      next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turns with your rules are finished for the test. In the rhythm of your guide (let the stance go in the low turn, then throw the stick over) they fall about as often as today’s game: 67 of 160 tries, 73 today. One weak spot stays: if you let Crouch go on a fast Big wave, more surfers fall in the first second than today (27 of 70, 15 today).',
-      next: 'A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave. Then your test. The rocking of the load on the feet in a long, fast turn is the next cause to look at, on another day.',
+      next: 'The balance is being taught the new board, so that the low turn gets as sharp as before. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave. Then your test.',
       crew: [
-        { does: 'finishes the turns with your rules', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'teaches the balance the new board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
