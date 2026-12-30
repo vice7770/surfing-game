@@ -2732,6 +2732,20 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // `?paddleWater=on` (2026-12-29): the water round a surfer who lies on the board, at every spot and never in a room's sea.
+  it('carries the water round a paddler from `?paddleWater=on`, and nothing without it or in a room', () => {
+    const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?paddleWater=on' });
+      expect(surfZoneConfigFor(settings, 5, false).paddleWater).toBe('on');
+      expect(surfZoneConfigFor(settings, 5, false, { paddleWater: undefined }).paddleWater).toBeUndefined();
+      vi.stubGlobal('location', { search: '?paddleWater=off' });
+      expect('paddleWater' in surfZoneConfigFor(settings, 5, false)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // `?lipThrow=steep` (canyon-bend, 2026-12-29): the drawn lip only off a steep face, at the Canyon alone and never in a room's sea.
   it('carries the lip off steep faces from `?lipThrow=steep` at the Canyon alone, and nothing without it', () => {
     const settings = (spot: 'canyon' | 'pool') => physicalSettingsFor(spot, { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
@@ -3501,6 +3515,23 @@ describe('PhysicalMode', () => {
         mode.camera.setView(view);
       }
     }
+    mode.stop();
+    water.dispose();
+  });
+
+  it('begins the water round a paddler anew after R', async () => {
+    vi.stubGlobal('location', { search: '?paddleWater=on' });
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    vi.unstubAllGlobals();
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
+    const picture = () => { mode.advance(1); mode.update(1 / 60); };
+    picture();
+    const sleep = vi.spyOn(mode.paddle!, 'sleep');
+    picture();
+    expect(sleep).not.toHaveBeenCalled();
+    mode.retry();
+    for (let n = 0; n < 5; n += 1) picture();
+    expect(sleep).toHaveBeenCalledTimes(1);
     mode.stop();
     water.dispose();
   });

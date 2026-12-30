@@ -386,7 +386,7 @@ export const EN = {
   'settings.waterLook.rich': 'Rich',
   'settings.bigWaveLight': 'Big-wave light',
   'settings.boardWater': 'Water round the board',
-  'settings.boardWater.help': 'The groove the board cuts, its spray and the white line behind it. Medium graphics and up (Rich water look); the groove shows on the Canyon only.',
+  'settings.boardWater.help': 'The groove the board cuts, its spray and the white line behind it, and the small waves and froth round a surfer who paddles. Medium graphics and up (Rich water look); the groove shows on the Canyon only.',
   'settings.newFoam': 'New foam',
   'settings.newFoam.help': 'The breaking waves’ foam as single pieces. Canyon only, Medium graphics and up (Rich water look). A change shows after Replay wave, New wave or Paddle out.',
   'settings.splash': 'Splash',
