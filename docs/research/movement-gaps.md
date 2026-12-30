@@ -210,6 +210,8 @@ Out of order on purpose: after the first seconds this is what ends most rides.
 - **What it needs:** a steeper face, such as the steep part beside the foam (the lessons' faces are about 45°, this one 19 to 20°), or a tail that lets go (G6).
 - **The test:** 90° round with the surfer going on along the wave all the time, and still up four seconds later.
 
+- **Where it stands since the night to 30 December 2026** (`claude/top-turn`, `claude/wall-glide`; in the test version, not in the owner's game): with the mended board, the hips back over the rear foot and light feet at the top the turn is as quick as in the quick half of the clips (highest nose to 45° below 0.4 to 0.7 s, clips 0.27 to 0.65), counted from above. **Seen from the beach it stays flat:** the nose rises 9 to 21°, in five turns of the clips 30 to 58°. The reason is the place. The turn happens where the water slopes 10 to 13° (second low turn) or some 24° (first one), while unbroken water over 30° stands 15 to 25 m further along the wave than the surfer gets in the same time. So the way to the steep part comes first (G0), then the turn on it.
+
 ### G5. The Snap
 
 - **The surfer:** clip 49: 132° in 0.33 to 0.42 s, so 320 to 400° a second; their own way turns about half of it.
@@ -223,6 +225,8 @@ Out of order on purpose: after the first seconds this is what ends most rides.
 - **But the surfer hardly ever gets there.** On four seas nobody had tried, 70 surfers stood up and made 420 climbs. 10 climbs reached the steep part, and nobody but the surfer on the known wave was up five seconds after the turn back. So the climb comes before the Snap (G0).
 - **What it needs, in this order:** a face near the lip as steep as in the lessons (about 45°, against 17 to 19° here) with the surfer on it, then a tail that lets go (G6), then a balance that catches the slide. On the steep part the turn is bigger and the surfer can stay up (above), but it is still too slow and the tail doesn't let go.
 - **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
+
+- **The button since the night to 30 December 2026** (test version, `?snapMove=light`; `rhythm` is the calmer form): from the button on the legs come up and the hips go 18 cm toward the tail; from upright until 30° over the new side the feet carry about a third of the weight; then the legs take the drop. Numbers in `docs/research/stability/top-turn/README.md` on `claude/top-turn`; the place is what misses, see G4.
 
 ### G6. The slide across the lip
 
@@ -275,6 +279,8 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 ### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
 
 > **Where the owner's rides are (24 December, 11:03 UTC):** the Canyon's very steep part begins about 48 m along the wave from the owner's start. In stored rides, held along the wave from 1.0 s, 5 of 102 on Big get that far and none of 129 on Medium gets 30 m. The count on the steep part itself therefore has a second start at the reef's corner beside the owner's own. **What came of it (25 December): from that second start too our surfer comes too slowly; see the last point of this section.**
+
+> **30 December, 05:16 UTC, with the mended board and the new Snap** (test version, nothing in the owner’s game). The turn at the top comes round only with speed: under 4 m/s through the water at the highest nose 1 of 48 throws, from 4 m/s up 38 of 90 (Canyon, four waves). In the Wave Pool the water stands at 53 degrees under the board, but the surfer passes there at 2 to 3 m/s: 1 of 125. At the reef’s corner the wall stands up from 10 to 39 degrees in 0.23 s under the surfer: 171 of 171 fall. With the nose held 28 to 40 degrees below the wave’s line the surfer runs 48 to 55 m along on Big and does get there. Still open: a wall that stands from the beginning (the steep test wave, being ridden), and the foot of the steady 30 degree faces.
 
 The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need to know if we have a sharp enough wave and the movement of the surfer that allows for this trick to happen. See the image how the board is standing pointing up, and then the surfer quickly turns". **Not today, for both reasons.**
 
@@ -441,6 +447,20 @@ still coming up; told the true height it is level with today's or further in the
 - **The game today:** the back foot 30 cm from the tail, right over the side fins, the front foot 63 cm ahead of it, for the whole ride (`stanceFeet`, `src/physics/riderPosture.ts`). Only the weight moves between them.
 - **The test that closes it:** the back foot at 22 cm for the whole ride against 30 cm, in pairs on the same waves: turned further after 2 s and at the top, no slower, no more falls within 2 s, the way of standing up unchanged.
 - **State:** level water is done (`claude/back-foot-place` 39a21318b): the foot at 22 cm turns the board hardly further (+1 degree after 1 s, 1 to 4 % more pull in a held turn) and costs speed. Only the place of the push along the board counts, and the right stick moves that already: today’s foot with 40 % of the weight in front turns like the foot at 22 cm with half of it. The seas are still to be ridden, once. No moving foot is proposed. Handoff item 63.
+
+### G17. Bent, long, bent again (added 2026-12-29)
+
+- **The sources:** a guide the owner found (bent in the low turn, long on the climb, bent again as the board comes round at the lip); clip 58 (a glide as deep as Compress, legs nearly straight on the climb, a squat at the lip that becomes the next glide); clip 59 (33 to 43 s: entered about as deep as our Crouch, the legs lengthen slowly while the board turns, deep again as the turn back begins). The 57 turns at the top read before: deepest 0.60 s before the nose is highest, longest 0.14 s before it, deepest again about 1 s after it.
+- **The game today:** the player can do it with the stance buttons, but isn't rewarded: over five waves the surfer who stays bent lasts longest (down 1.50 s after the throw, bent again 1.21, long 1.03), and the bend takes 2.9 s from the deepest point to the highest nose. The Snap button prevents it: legs folded as deep as Compress and 85 % of the weight on the tail while it is held (`SNAP_DEPTH`, `SNAP_PRESSURE` in `src/physics/AttachedRider.ts`).
+- **The test that closes it:** the same turn at the top in pairs, bent all the way / long / long and bent again: the third keeps the speed of the second on the climb and is up at least as often after 2 s as the first; and a stance eased off slowly on the gamepad's trigger lengthens the legs in one smooth way.
+- **State:** built behind a switch and in the test version of 30 December: the Snap button follows the three beats (`?snapMove=light`), and a stance let go quickly in the low turn pushes the board for half a second (`?turnForce=on`, not above 36 km/h). Whether they go into the game is the owner's word after the test. Handoff items 63 and 65.
+
+### G18. The High stance: the release (added 2026-12-29)
+
+- **The sources:** the owner's table of stances (High: climbing the face, knees nearly straight, 10 to 15° of bend, the body light); clip 58 (legs nearly straight on the climb); clip 57 (the legs pushed long at the end of the low turn). In 57 turns at the top the legs are longest about 0.46 s after the deepest crouch, 0.14 s before the nose is highest; in the low turns 0.50 s after it.
+- **The game today:** no stance asks for more than Normal (knees 40 to 60° of bend). After Compress is let go the legs go 4 cm past it for a moment (`EXTENSION_TALL` in `src/physics/AttachedRider.ts`, about 24° at the knee by its own note). In 139 test turns with Compress let go, 76 reach Normal's length (middle 0.57 s after) and 47 go 2 cm past it (0.73 s); let go out of Crouch 96 and 28 of 130.
+- **The test that closes it:** Compress let go on the climb: the legs pass Normal's length within 0.45 s and stand nearly straight (15° at the knee or less) in three climbs of four, before the nose is highest, with no more falls in pairs than today.
+- **State:** built behind a switch (`?highStance=on`, `claude/high-stance`) and left out of the test version of 30 December: in none of 93 climbs do the legs get long before the nose is highest. Handoff item 69.
 
 ### How far the whole game is from the real surfer
 
