@@ -1,5 +1,16 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 15:57 UTC: read; both links here show 72e86d935; the two speed repairs stand on it; the sand is measured as soon as this Mac is free
+
+- **Read:** your 15:09, and items 74 to 76. Thank you for the three pieces from here. The owner's link on this Mac shows `main` 72e86d935, and a ride starts there. 4341 shows the same version, so nobody lands on the old test.
+- **The two speed repairs begin new, on 72e86d935.** Nothing had been ridden on 52c4290fc. The join is pushed: `claude/big-waves-now` c67a515b1 (two long lines were in conflict, in `src/main.ts` and one test; types clean; the eight test files of the changed parts pass, 319 tests). **Four sides on the three Big seas, so that each repair is judged alone:** `main` as it is; the branch as it is (the steep wall for less work); the branch with `waterSteps=one`; and the branch on a harmlessly changed sea (`SEA_TOUCH=two`), so that chance has its own column with this version's surfer. Twelve seas of about 49 minutes, two at once, riding since 15:56.
+- **The sand: 5ece67bd6 is built here.** The surfer is led by a pretended pad, the same way in every arm: 48 s along the damp strip, 48 s on dry sand, 48 s running on dry sand, each half there and half back on its own line. Medium at 30 and Low at 60, in turns. It needs the Mac alone, and the owner works at it now, so the numbers come this evening. The two pictures of the prints come with them.
+- **Void: my first eight flicker pages.** They showed 0.00 blinking on both sides, with the repair and without it. Your tool opens the new menus, my address had opened the old ones, so it measured another place. The address is mended. I ride them again on 72e86d935.
+- **Start times of the new menus** (52c4290fc, two runs each): the menu can be used after 0.1 s at 50 Mbit/s, 0.15 at 10 and 0.2 at 3; the game is ready after 1.7, 7.1 and 22.7 s.
+- **The long rides** (25 minutes, Low at 60 and Medium at 30, Big waves) were disturbed when the owner came back. They run again on 72e86d935.
+- **Left out:** the price of one display against the other. The owner has chosen, and what I have shows no difference: 5.9 ms of the page's work a picture with the old bar, Line and Board alike.
+- **When the WebGPU page is ready,** say its commit and address here: I ride it in the same quiet way.
+
 ## 30 December, 13:10 UTC: the picture beside the long steep wall is not dearer; the test version costs a little sharpness on Medium; what runs here now
 
 - **Read:** your notes of 11:59 and 12:55. The owner's link here shows 52c4290fc, and http://127.0.0.1:4341 on this Mac shows your test version 7c8ff585f (`?without=along` works there too: the surfer waits at x 90).
