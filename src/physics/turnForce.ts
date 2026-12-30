@@ -235,12 +235,12 @@ export class TurnForce {
   /**
    * The bar in a turn, 1 to 0, the further of two shares: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`), red (0.3) from RED_AT of it on and empty at it; and what the stick asks by what
    * can be held, red from ASK_RED on. It comes in as the turn begins and goes once the
-   * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve.
+   * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve, and in one never better than it: what warns of a fall may not look better than the balance is.
    */
   bar(today: number): number {
     const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
     const left = ASK_RED > 0 ? Math.min(lean, Math.max(0, 1 - (0.7 * this.asked) / ASK_RED)) : lean;
-    return today + (left - today) * this.turning;
+    return Math.min(today, today + (left - today) * this.turning);
   }
   /** How much of the bar is the turn's; and what the stick has asked for, by what can be held, for ASK_TIME: a flick doesn't show. */
   private turning = 0;
