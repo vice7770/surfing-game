@@ -43,7 +43,7 @@ def turn(folder, j, x, c):
     g, t, f, e, sl = basics(j, x, c); sn = np.where(g('snap')[:e] > .5)[0]; o = dict(name=j['name'], arm=j['arm'], wave=j['wave'], fell=f, both=False, above=False, level=False, nose=None)
     if not len(sn): return {**o, 'gone': True}
     b = int(sn[0]); a = [g(p) for p in ('qx', 'qy', 'qz', 'qw')]; nx = 2 * (a[0] * a[2] + a[3] * a[1]); ny = 2 * (a[1] * a[2] - a[3] * a[0]); nz = 1 - 2 * (a[0] ** 2 + a[1] ** 2); se = np.degrees(np.arctan2(ny, -nx)); ab = np.unwrap(np.arctan2(-nz, -nx)) * 180 / np.pi; ab -= 360 * round((ab[b] - np.degrees(np.arctan2(-nz[b], -nx[b]))) / 360); vis = np.hypot(nx, ny)
-    body = np.degrees(np.arctan2(g('hz') - g('z'), g('hy') - g('y'))); ld = g('load'); ah = g('ahead'); sp = np.sqrt(sum((g(p) - g(q)) ** 2 for p, q in (('vx', 'flowx'), ('vy', 'flowy'), ('vz', 'flowz')))); gr = np.hypot(g('vx'), g('vz')); o['gone'] = False; al = [i for i in range(max(0, b - 6), e) if vis[i] >= .35 and ab[i] > -30]
+    body = np.degrees(np.arctan2(g('hz') - g('z'), g('hy') - g('y'))); ld = g('load'); ah = g('ahead'); sp = np.sqrt(sum((g(p) - g(q)) ** 2 for p, q in (('vx', 'flowx'), ('vy', 'flowy'), ('vz', 'flowz')))); gr = np.hypot(g('vx'), g('vz')); o['gone'] = False; th = np.where(g('stick')[b:e] < -.1)[0]; o['key'] = (b, round(float(g('x')[b]), 3), b + int(th[0]) if len(th) else None, round(float(ab[min(b + 18, e - 1)] % 360), 2)); al = [i for i in range(max(0, b - 6), e) if vis[i] >= .35 and ab[i] > -30]
     ft = next((i for i in range(max(0, b - 6), e) if sl[i] >= 20), None)
     if ft is not None: o.update(foot=t[ft], lead=t[ft] - t[b], lean=body[ft], up=ab[ft], **square(folder, j, x, c, ft))
     if not al: return o

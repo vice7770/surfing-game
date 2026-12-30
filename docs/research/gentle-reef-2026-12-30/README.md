@@ -63,6 +63,18 @@ The rider of the owner's game as it is now, put down standing on the open face, 
 
 Here the changes are the middle of each wave's own change, so they can differ a little from the difference of two middles in the first table.
 
+## Step 2b
+
+### Expected for step 2b, written before its first ride (30 December, about 19:03 UTC)
+
+The rule stays as it is above ("Refuted", "Better"). The form of the reef itself is out for the game (the coordinator, after step 1); 2b asks only whether a wall that meets the surfer more slowly gives more whole turns.
+
+- The speed square to the wall at the foot of the low turn, middle over the turns that meet it on both floors: 0.5 to 0.9 m/s lower with the trial, so close to the line of 0.7.
+- More low turns meet the wall with the trial, since it rises earlier; on both floors a third or more never meet it, most of them because they fall first.
+- Whole turns in both views: today 1 to 2 of 100 presses, the trial 2 to 3; nearly all with the shoulders leading (L1).
+- At the same meeting speed the two floors give the same share of whole turns: about 5 of 100 under 6 m/s, 1 or fewer over 7.
+- The low turn held on without a button: up 5 s after the stand about 35 of 100 today, about 30 with the trial, because the wall comes to the surfer sooner.
+
 ## Not checked
 
 - The low turn into the wall and the throw: the speed square to the wall, whole turns from the beach and from above. The plans and readers are written (`plans.py`, `meet.py`, `turns.py`) and have not been used on these seas; `meet.py` got one more condition after its last comparison with older rides.
