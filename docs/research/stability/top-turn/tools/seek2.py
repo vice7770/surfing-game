@@ -6,7 +6,7 @@ PAR=[('wind',-1.6,.3,-1.4,.4),('over',-.3,1.6,1.3,.4),('back',-1.6,1.2,-.6,.5),(
 # ONE: a search over named arrivals with the hand's three moments among the numbers (let go, s from the arrival; the button so long after it; the throw so long after that): is there any ride at all that comes round there?
 MX=.25 if os.environ.get('ONE') or os.environ.get('FAST') else .6; ONE=[e for e in os.environ.get('ONE','').split(',') if e]; REST=os.environ.get('AT')=='rest'
 # from arrivals that stand upright already: only the button and the throw are the hand's, s from the moment the water under the board first stands at 10 deg with nothing pressed (`wall`)
-if ONE and REST: PAR+=[('w.first',-30,15,-15,8),('alongA',-.3,.3,-.15,.12),('h.throw',-.4,.6,.12,.12),('h.press',.03,1,.55,.12)]
+if ONE and REST: PAR+=[('w.first',-30,15,-15,8),('alongA',-.3,.3,-.15,.12),*[('h.throw:'+e,-.4,.6,.0,.1) for e in ONE],('h.press',.03,1,.55,.12)]
 elif ONE: PAR+=[('h.let',-1.6,-.2,-.95,.2),('h.soft',.05,.7,.15,.15),('h.press',-.4,.7,0,.15),('h.throw',.05,1.2,.4,.2)]
 # FAST: starts as entry G's on the strip (fast, a little below the line, upright), the hand's two moments among the numbers: the button s after the start, the throw s after the button, each try three throws 0.08 s apart
 FAST=os.environ.get('FAST')
@@ -25,7 +25,7 @@ def hit(M):
 def score(M):
     t=M.get('sTop')
     if not t or not t.get('nose') or t['nose']<=0 or t['nose']>90 or not t.get('load') or t['foam'] is None or t['foam']<0: return 0.
-    H=t['nose']; base=min(1,H/30)**2*min(1,t['load']/.35)*min(1,t['v']/2)*min(1,max(0,t['face'])/.5)*(1-min(1,max(0,(M['did']['deep'] or 0))/.3))*(1-min(1,max(0,(M.get('hang') or 0)-78)/14)); p=min(1,max(0,H-M.get('sLow',H))/(H+45))
+    H=t['nose']; base=min(1,H/30)**2*min(1,t['load']/.35)*min(1,t['v']/2)*min(1,max(0,t['face'])/.5)*(1-min(1,max(0,(M['did']['deep'] or 0))/.3))*np.exp(-(max(0,(M.get('hang') or 0)-78)/18)**2); p=min(1,max(0,H-M.get('sLow',H))/(H+45))
     if 'over' in M and 's45' not in M: return base*.2
     s=base*(.2+.5*p)
     if M.get('s45',9)<=.65 and H>=30: s+=base*min(1,(M.get('hold') or .35)/.35)*(.3+.5*min(1,max(0,.65-M['s45'])/.35)+(.05 if M.get('stays') and M['stays'][1] is not None and -90<=M['stays'][1]<=-45 else 0))
@@ -70,11 +70,11 @@ def seahands():
                 P.append({'press':round(b,4),'name':f'sea {e} {q:g}/{u:+g}','entry':e,'steps':([{'until':{'since':round(b,4)}}] if os.environ.get('AT')=='rest' else [{'stick':[1,0,.001],'l2':[L5['stance'][e][0],0,.05],'r2':[L5['stance'][e][1],0,.05],'until':{'since':L5['lets'][e]}},{'stick':[0,0,.1],'until':{'since':round(b,4)}}])+[{'l2':[0,0,.05],'r2':[0,0,.05],'snap':1,'until':{'since':round(t,4)}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':round(t+1.3,3)})
     return P
 def resthands(Xs):
-    P=[]; i2=[K.index(k) for k in('h.throw','h.press')]
+    P=[]; ip=K.index('h.press')
     for i,x in enumerate(Xs):
-        u,b=(float(x[j]) for j in i2)
+        b=float(x[ip])
         for e in ONE:
-            a=L5['wall'][e]; r=L5['rests'][e]; t0=max(r+.03,a+u-b)
+            u=float(x[K.index('h.throw:'+e)]); a=L5['wall'][e]; r=L5['rests'][e]; t0=max(r+.03,a+u-b)
             for w in(-.08,0,.08):
                 t=max(t0+.03,a+u+w); P.append({'entry':e,'press':round(t0,4),'trunk':f'{e} {i}','steps':[{'until':{'since':round(t0,4)}},{'l2':[0,0,.05],'r2':[0,0,.05],'snap':1,'until':{'since':round(t,4)}},{'stick':[-1,0,.1],'snap':1,'until':{'t':1.1}},{'stick':0,'snap':0}],'ends':round(t+1.2,3),'name':f'sea {e} {t0-a:+.2f}/{t-a:+.2f} c{i}','set':setof(x)})
     return P

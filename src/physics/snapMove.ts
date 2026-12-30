@@ -1,7 +1,7 @@
 import type { Quaternion } from 'three';
 import type { BoardBody } from './BoardBody';
 import { createWaterSample, type SurfWater } from './SurfWater';
-import { WaveFrameGauge } from './waveFrame';
+import { WaveFrameGauge, type WaveFrame } from './waveFrame';
 
 /**
  * **The Snap in the rhythm of the surfers in the clips** (`AttachedRiderOptions.snapMove: 'rhythm'`, the `?snapMove=rhythm` dev switch; `docs/research/stability/top-turn/README.md`, "The Snap in the rhythm of the turn"):
@@ -102,8 +102,13 @@ export class SnapMove {
  * Angles are toward the beach, + the way the water of the wall falls away (`WallTurn.beach`); lengths in m, the legs as a share of Low's depth.
  */
 export const WALL_TURN = {
-  /** The wall counts from here, rad, seen `sight` s ahead at most: the water as it stands, carried on at the crest's own pace, along the board's way. */
-  steep: 20 / DEG, sight: 0.9, every: 0.075,
+  /**
+   * Where the turn is this one: the water in front of the crest beside the surfer stands at `stands` or steeper across the wave, looked at every `apart` m down to `reach` m from the crest, and the board is about to meet at least `steep` of it.
+   * At the reef that water stands at 39 to 66 degrees 0.6 to 0.3 s before the board has 10 under it (twenty presses, four starts), on the four usual waves of the count at 16 to 30, all the way through (`sight.py`).
+   */
+  stands: 35 / DEG, apart: 0.4, reach: 4.8,
+  /** What the board is about to meet, rad, seen `sight` s ahead at most: the water as it stands, carried on at the crest's own pace, along the board's way. */
+  steep: 15 / DEG, sight: 0.9, every: 0.075,
   /** The lean told is the mean tilt of the water to come, the nearer the more it counts, exp(-nearer t), 1/s: a body stays over its feet when it leans now as the pushes to come will point (the fall's own pace, the root of g over the leg). Read `lead` s on, by `share`. */
   nearer: 3.5, lead: 0, share: 1.07,
   /** On top of it: `first` before the throw, `over` after it, and once thrown at least `deep` of the Snap's own lean; at most `most`; rad. */
@@ -169,7 +174,7 @@ export class WallTurn {
     // How far the nose points up as the beach sees it, and which way along the crest.
     const along = 2 * (q.x * q.z + q.w * q.y) * frame.directionZ - (1 - 2 * (q.x * q.x + q.y * q.y)) * frame.directionX;
     if (this.phase === 0) {
-      if (Math.abs(most) < its.steep) return;
+      if (thrown || Math.abs(most) < its.steep || this.stands(frame, c, water) < its.stands) return;
       this.phase = 1; this.since = 0; this.beach = Math.sign(most); this.rides = Math.sign(along) || 1;
     } else this.since += h;
     const nose = Math.atan2(2 * (q.y * q.z - q.x * q.w), this.rides * along);
@@ -178,6 +183,17 @@ export class WallTurn {
       this.best = Math.max(this.best, nose);
       if (this.since > its.longest || (this.since > 0.08 && nose < this.best - its.drops)) { this.phase = 3; this.since = 0; }
     } else if (this.phase === 3 && this.since > its.last) this.phase = 4;
+  }
+
+  /** How steep the water stands at the most between the crest beside the surfer and `reach` m in front of it, across the wave, rad. */
+  private stands(frame: WaveFrame, at: { x: number; z: number }, water: SurfWater): number {
+    if (!frame.valid) return 0;
+    let most = 0;
+    for (let k = 0; k * this.its.apart <= this.its.reach + 1e-9; k += 1) {
+      const m = k * this.its.apart - frame.aheadOfCrest, x = at.x + frame.directionX * m, z = at.z + frame.directionZ * m, n = water.sampleAt(x, water.surfaceAt(x, z), z, this.at);
+      most = Math.max(most, Math.atan2(n.normalX * frame.directionX + n.normalZ * frame.directionZ, n.normalY));
+    }
+    return most;
   }
 
   /** The lean told, rad: with the water to come, and once thrown (`side`) no less than a share of the Snap's own (`deep`). */

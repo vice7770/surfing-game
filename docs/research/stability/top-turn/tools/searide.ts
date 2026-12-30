@@ -94,7 +94,7 @@ function round(specFile: string, out: string): void {
     for (const r of rides) if (!r.trunk) {
       const m = read({ rows: r.rows, deep: r.deep, ...(r.fell === undefined ? {} : { fell: r.fell }), ...(r.plan.look === undefined ? {} : { look: r.plan.look }) }), keep = E.ROWS === 'all'; let at = 0;
       if (keep) { const flat = new Float32Array(r.rows.length * W); r.rows.forEach((x, j) => flat.set(x, j * W)); const bytes = new Uint8Array(flat.buffer); for (let left = bytes.length, p = 0; left > 0;) { const n = writeSync(file, bytes, p, left); p += n; left -= n; } at = written; written += r.rows.length; }
-      count += 1; lines.push(JSON.stringify({ kind: 'ride', wave: r.entry.number, entry: r.entry.name, arm: 'test', name: r.plan.name, fell: r.fell === undefined ? null : r3(r.fell), cause: r.cause ?? null, test: r.test ?? null, saw: r.saw ?? null, at, count: keep ? r.rows.length : 0, m }));
+      count += 1; lines.push(JSON.stringify({ kind: 'ride', wave: r.entry.number, entry: r.entry.name, arm: 'test', name: r.plan.name, fell: r.fell === undefined ? null : r3(r.fell), cause: r.cause ?? null, test: r.test ?? null, saw: r.saw ?? null, ...(r.session.rider.wallTurn?.log ? { sight: r.session.rider.wallTurn.log } : {}), at, count: keep ? r.rows.length : 0, m }));
     }
   });
   closeSync(file); lines.push(JSON.stringify({ kind: 'done', rides: count })); writeFileSync(`${out}.jsonl`, `${lines.join('\n')}\n`);

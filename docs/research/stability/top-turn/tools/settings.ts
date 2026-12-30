@@ -1,3 +1,4 @@
+import './sight';
 /** Found movements by name, the parts' numbers one every `every` s from the surfer's set-down on (`stripride.ts` fills it from its SPEC). */
 export const bodies: Record<string, Any> = {};
 /** `look(x, z, s)`: the water's normal there in `s` seconds, for the setting `push`; the bench sets it. */
