@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:10:13+00:00',
+  updated: '2026-12-30T01:23:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -46,8 +46,8 @@ window.LINEUP = {
       next: 'It goes into main tonight and is part of the test branch. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The night’s tests found a fault in the new turns: letting the stance go in the low turn and then throwing the stick over fell within 2 seconds in 39 of 75 rides, in today’s game in 1 of 60. That is the rhythm of your guide. The repair is built: the lean now comes out as the legs go long, like in your video. On the first two waves none of 40 rides falls any more.',
-      next: 'The same rides on all eight waves, and a second agent reads the new code for mistakes. Then the board shall come round further at the top. If something doesn’t hold by the morning, the new turns stay off in the test branch, and your list says so.',
+      now: 'Letting the stance go in the low turn and then throwing the stick over, the rhythm of your guide, now falls about as often as in today’s game: 67 of 160 rides on four waves, 73 today, 114 before tonight’s repair. A second fault is repaired too: letting stick and stance go together and then changing side threw the surfer. What it does not do: the turn back at the top gets no sharper by it, the nose even rises a little less. That is the Snap button’s work.',
+      next: 'One hand still falls and never does today: Crouch let go on a fast Big wave. After its cure the four other waves are ridden, and the High stance is tried behind its own switch. If something doesn’t hold by the morning, the new turns stay off in the test branch, and your list says so.',
       crew: [
         { does: 'Builds and repairs the turning rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads the new code for mistakes', model: 'Opus 5.6', effort: 'xhigh' },
