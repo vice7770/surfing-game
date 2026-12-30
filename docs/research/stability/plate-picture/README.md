@@ -71,11 +71,11 @@ Three versions between `s2` and `k` were built to let the correction in by the b
 ## What is left
 
 - Four of the 12 waves (Big 3 and Medium 3) were not ridden with `k`.
-- A fit over old rides holds for one hull, and knows little of moments that few of those rides contain, such as the first second after the stand. The next idea is to ask the board's own forces at the state it is in.
+- A fit over old rides holds for one hull, and knows little of moments that few of those rides contain, such as the first second after the stand. The next idea was to ask the board's own forces at the state it is in; its first test failed, see below.
 
 ## The next idea, on paper: the board's own forces
 
-Nothing of this is built. What the balance asks of the law, counted on level water with the stick full out in Crouch (`waterMiss` and `waterSlope`, one tick):
+Nothing of this is built, and its first test failed (next section). What the balance asks of the law, counted on level water with the stick full out in Crouch (`waterMiss` and `waterSlope`, one tick):
 
 - The law's word at a state 3 times, and its slope at a state 12 times with a gentle lean asked, 24 with 30 degrees (the aim is followed up from upright in steps of 5 degrees, several rounds each).
 - One pass over the hull, `patchForce` on all 48 patches, takes 6 to 8 microseconds here, about 10 with the geometry (an estimate). A whole tick takes 1.2 to 1.5 ms here, 768 `patchForce` calls among it.
@@ -87,6 +87,30 @@ Two limits. The table gives the board's roll, turn and slip, three of the law's 
 
 The cheap first test, before any build: the ticks already stored, 12 waves, both hulls. The table must miss the board's roll by less than 3 rad/s² in every speed and lean where the old fit misses 10 to 15, and by no more than the old fit elsewhere, the first second included. If it fails that, nothing needs to be ridden.
 
+## The first test of that idea, without a ride: it fails
+
+`hullstep.ts` sets both hulls down on flat water at every stored tick (`hull.ts`: the board's own substep, sink and trim found so that it carries what the feet press). What the repaired hull does more than the shipped one goes through the plant of the balance's picture and is added to the old law's word. That is the best such a table could do, since nothing is lost between its places. Source: 72 rides of the rule on the repaired hull, Big 1 to 3 and Medium 1 to 3, 12 waves, 20,270 ticks; in 1,780 of them no steady place was found.
+
+The board's roll missed, rad/s², + into the lean, mean and in brackets the median size, at 28 to 50 degrees of lean:
+
+| Speed, m/s | Mid, old fit | Mid, with the hull | Crouch, old fit | Crouch, with the hull | Low, old fit | Low, with the hull |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7 to 8 | -12.5 (12.5) | 4.2 (3.4) | -15.3 (15.7) | 4.3 (5.3) | -12.5 (12.9) | 3.0 (4.2) |
+| 8 to 9 | -11.0 (10.6) | 4.5 (3.9) | -10.4 (10.6) | 5.5 (5.8) | -11.9 (12.6) | 2.3 (3.2) |
+| 9 to 9.7 | -7.6 (7.8) | 4.4 (4.0) | -1.6 (3.1) | **9.4 (8.8)** | -5.3 (5.3) | 5.2 (5.2) |
+| 9.7 to 10.45 | -7.6 (7.2) | 1.1 (2.0) | 0.0 (2.4) | **9.2 (9.2)** | -1.6 (2.6) | 6.6 (6.2) |
+
+- **The size is right, the sign too, but it says too much**: where the old fit misses 10 to 15, 2.3 to 5.5 are left, on the other side. The bar was 3.
+- **It is worse than the old fit** in Crouch and Low above 9 m/s, and at 18 to 28 degrees of lean below 8 m/s (Mid at 5 to 7 m/s 1.4 before, 10.2 with it).
+- **The first second after the stand**: no change (0.6 and 0.7, 4,028 ticks). The board lies under 10 degrees there and the two hulls hardly differ. In the second after it the ticks over 18 degrees get worse, 4.1 to 6.3 in the median (1,805 ticks, nearly all on Medium).
+- The lean's rate gets worse as well, -2.0 to 3.3 on average over 28 degrees, the turn from -0.5 to 3.0.
+
+**The plant is not the reason.** `kick.ts` copies a surfer in a low turn on level water and pushes the copy's board for one tick: 10 N m of roll moment give 5.8 to 6.9 rad/s² of roll in the game, and the plant says 5.3 to 5.7, so it says too little and not too much. A yaw moment rolls the leaned board a little the other way than the plant says. With the game's own answers the turn comes right (-0.5 before, near 1 with it) and Mid under 9 m/s too (-0.4 to 1.0), but fast Crouch stays at 9.3 and 8.4 and the lean's rate gets worse still. What does it in fast Crouch is open. Two things that could, not shown: the hull in a ride isn't in its steady place (it lies 1 to 2 degrees flatter than the one set down), and the wave's face isn't flat water.
+
+So it stops here. Nothing was built into the rider, and no number was moved to make the table fit.
+
 ## How to repeat it
 
 From the root, bundled as in `turn-force/README.md`, section 12: `ride.ts` on a sea recorded with `turnForce=on&wallGlide=on` (a plan with `"plates": true` reads the new weights), `levelrows.ts` for level water, `onestep.ts` (`TOP=10.5`) for the ticks, `fitplates.py` (form `S`) for the weights, `levelpairs.py` for the turns on level water.
+
+The test of the board's own forces: `hullstep.ts` (`RUNS`, `OUT`) and `onestep.ts` on the same stored rides, then `hullmiss.py <folder> <run> ...`; `kick.ts` (`ADDRESS`, `SPEEDS=8,10`, `HANDS=tall,crouch,compress`, `AMOUNTS=1`) for the pushes.
