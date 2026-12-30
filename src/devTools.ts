@@ -7,7 +7,18 @@
 export const DEV_TOOLS = true;
 
 /** What an address may hold and still be the game as it comes: these name no part of the game itself. The page's first script knows them too (index.html). */
-export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook']);
+export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'without']);
+
+/**
+ * The pieces of the version for the test of 2026-12-30, each by a short word: `?without=turns,haze` plays the page's own list without
+ * them. Beside each of its switches stands what the list says instead; undefined: the switch goes.
+ */
+export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
+  turns: { turnForce: undefined, comeUp: 'quick' },
+  green: { grooveAir: undefined, foamGlow: undefined },
+  haze: { air: undefined },
+  foam: { foamLight: undefined },
+};
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
 let brought: string | undefined;
@@ -26,7 +37,11 @@ export function gameSearch(search = globalThis.location?.search ?? '', switches 
   for (const name of given.keys()) if (!BESIDE.has(name)) return search;
   const beside = given.toString();
   // What the address says itself, it says instead of the page.
-  const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).join('&');
+  const left = Object.assign({}, ...(given.get('without') ?? '').split(',').map((word) => PIECES[word.trim()])) as Record<string, string | undefined>;
+  const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).flatMap((pair) => {
+    const name = pair.split('=')[0];
+    return !(name in left) ? [pair] : left[name] === undefined ? [] : [`${name}=${left[name]}`];
+  }).join('&');
   return `?${own}${beside && `&${beside}`}`;
 }
 
