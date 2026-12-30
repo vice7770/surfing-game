@@ -19,36 +19,58 @@ const D = 180 / Math.PI;
 const still = () => ({ ...createWaterSample(), surfaceY: 0, stillDepth: 3, waterDepth: 3, wet: true, regime: 'profile' as const });
 
 /** A flat plate towed over still water, its deck dry: lift on the wetted area, where the pushes on the bottom stand (in wetted lengths in front of the tail edge), and drag. */
-function towed(trim: number, lambda: number, speed: number, steep: boolean, beam = 0.4): { lift: number; at: number; drag: number } {
-  const t = trim / D, stations = 48, length = 6 * beam, ds = length / stations, draft = lambda * beam * Math.sin(t), out = createPatchForce(), scales = new Float64Array(stations);
+function towed(trim: number, lambda: number, speed: number, steep: boolean, beam = 0.4, stations = 48): { lift: number; at: number; drag: number } {
+  const t = trim / D, length = 6 * beam, ds = length / stations, draft = lambda * beam * Math.sin(t), out = createPatchForce(), scales = new Float64Array(stations), ahead = new Float64Array(stations);
   const depths = Array.from({ length: stations }, (_, i) => draft - (length - (i + 0.5) * ds) * Math.sin(t));
-  planingScales(depths.map(wettedShare), ds, depths.map(() => beam), Math.cos(t) ** 2, scales, steep ? STEEP_PLATE.fall : 0.5);
+  planingScales(depths.map(wettedShare), ds, depths.map(() => beam), Math.cos(t) ** 2, scales, steep ? STEEP_PLATE.fall : 0.5, ahead);
   let y = 0, z = 0, push = 0, moment = 0;
   depths.forEach((depth, i) => {
     const s = length - (i + 0.5) * ds, patch: WorldPatch = { position: { x: 0, y: -depth, z: s * Math.cos(t) }, normal: { x: 0, y: -Math.cos(t), z: Math.sin(t) }, area: ds * beam, thickness: 0.05 };
     patchForce(patch, still(), { x: 0, y: 0, z: speed }, lambda * beam, out, scales[i], 0, 0, steep ? 1 : 0, 0, -1, steep ? { cross: true, column: columnShare(lambda * beam, lambda * beam * beam) } : undefined);
     const fy = out.pressure.y + out.buoyancy.y, fz = out.pressure.z + out.buoyancy.z, n = fy * Math.cos(t) - fz * Math.sin(t);
-    y += fy; z += fz; push += n; moment += n * s;
+    y += fy; z += fz; push += n; moment += n * s + (steep ? out.rootShare * ahead[i] * (out.pressure.y * Math.cos(t) - out.pressure.z * Math.sin(t)) : 0);
   });
   const q = 0.5 * WATER.density * speed * speed * lambda * beam * beam;
   return { lift: y / q, at: moment / push / (lambda * beam), drag: -z / q };
 }
 
 describe('the bottom beside towed flat plates', () => {
-  // NACA TN 3939 (Shuford 1957), Table I, taken to three beams wet: the lift coefficient on the wetted area at 12, 18, 24 and 30 degrees of trim.
-  it('lifts what they lift at 12 to 30 degrees within 6 %, where the law of 4 degrees is 28 to 47 % short', () => {
+  /** Shuford's eq. 23 (NACA TN 3939), lift on the wetted area, `edge` his cross-flow coefficient: 4/3 with sharp edges, 1.15 with the roundest he towed. */
+  const shuford = (trim: number, lambda: number, edge: number): number => {
+    const t = trim / D;
+    return (((Math.PI / 2) * t * Math.cos(t) ** 2) / (1 + lambda) + edge * Math.sin(t) ** 2 * Math.cos(t)) * Math.cos(t);
+  };
+  // NACA TN 3939, Table I, sharp edges, taken to three beams wet: the lift coefficient on the wetted area at 12, 18, 24 and 30 degrees of trim. A rounded edge lifts less, by his own equation 5 to 9 %.
+  it('lifts 5 to 9 % less than the sharp-edged plates of his table at 12 to 30 degrees, where the law of 4 degrees is 28 to 47 % short', () => {
     for (const [trim, measured] of [[12, 0.133], [18, 0.214], [24, 0.303], [30, 0.369]]) {
-      expect(Math.abs(towed(trim, 3, 30, true).lift / measured - 1), `${trim}`).toBeLessThan(0.06);
+      const short = 1 - towed(trim, 3, 30, true).lift / measured;
+      expect(short, `${trim}`).toBeGreaterThan(0.04);
+      expect(short, `${trim}`).toBeLessThan(0.1);
       expect(1 - towed(trim, 3, 30, false).lift / measured, `${trim} before`).toBeGreaterThan(0.28);
+    }
+  });
+  it('lifts what his equation gives a rounded edge, never more than 3 % over it, from a quarter of a beam wet to five', () => {
+    for (const trim of [4, 8, 12, 18, 24, 30]) for (const lambda of [0.25, 0.5, 1, 2, 3, 5]) {
+      const share = towed(trim, lambda, 60, true).lift / shuford(trim, lambda, 1.15);
+      expect(share, `${trim} ${lambda}`).toBeLessThan(1.03);
+      expect(share, `${trim} ${lambda}`).toBeGreaterThan(trim > 18 && lambda < 1 ? 0.83 : 0.88);
     }
   });
   it('is the law it was at 4 degrees and three beams', () => {
     expect(towed(4, 3, 30, true).lift / towed(4, 3, 30, false).lift).toBeCloseTo(1, 1);
-    expect(STEEP_PLATE.linear + STEEP_PLATE.cross * Math.sin(4 / D) * Math.cos(4 / D)).toBeCloseTo(PRESSURE_COEFFICIENT, 12);
+    expect(STEEP_PLATE.linear * Math.cos(4 / D) ** 2 + STEEP_PLATE.cross * Math.sin(4 / D) * Math.cos(4 / D)).toBeCloseTo(PRESSURE_COEFFICIENT, 12);
   });
   // Shuford's eq. 25: the linear part at 7/8 of the wetted length, the cross-flow at its half; TN 4187 measured 0.69 to 0.80.
   it('stands where theirs stands, within a twentieth of the wetted length', () => {
     for (const [trim, lambda, at] of [[4, 3, 0.8], [8, 3, 0.75], [12, 3, 0.72], [18, 3, 0.68], [24, 3, 0.65], [12, 2, 0.74], [12, 5, 0.68]]) expect(Math.abs(towed(trim, lambda, 30, true).at - at), `${trim} ${lambda}`).toBeLessThan(0.05);
+  });
+  it('moves with the water’s edge, not a patch at a time, on patches as long as the board’s (15 cm): 2 cm more of the bottom wet move it less than 3.5 cm (7 without its place inside the patch)', () => {
+    const theirs = (trim: number, lambda: number): number => { const t = trim / D, linear = ((Math.PI / 2) * t * Math.cos(t) ** 2) / (1 + lambda), cross = 1.15 * Math.sin(t) ** 2 * Math.cos(t); return (0.875 * linear + 0.5 * cross) / (linear + cross); };
+    for (const trim of [4, 6, 8]) for (let lambda = 1.6; lambda <= 3.6; lambda += 0.05) {
+      const here = towed(trim, lambda, 30, true, 0.4, 16).at, next = towed(trim, lambda + 0.05, 30, true, 0.4, 16).at;
+      expect(Math.abs(here - theirs(trim, lambda)), `${trim} ${lambda}`).toBeLessThan(0.06);
+      expect(0.4 * Math.abs(next * (lambda + 0.05) - here * lambda), `${trim} ${lambda}`).toBeLessThan(0.035);
+    }
   });
   it('carries the standing water’s share of Savitsky’s fit when slow and deep, within a seventh of his lift', () => {
     const beam = 0.4, speed = 6, cv = speed / Math.sqrt(WATER.gravity * beam);
@@ -65,6 +87,25 @@ describe('the bottom beside towed flat plates', () => {
     expect(push(slant(0.2), 0, part)).toEqual(push(slant(0.2), 0));
     expect(push(slant(-0.4, true), 0, part)).toEqual(push(slant(-0.4, true), 0));
     expect(push(slant(-0.4), 0, part)[1]).toBeGreaterThan(push(slant(-0.4), 0)[1]);
+  });
+  it('presses less beside a wall the water falls along, as the slab’s own support does', () => {
+    const share = (wall: number): number => {
+      const w = wall / D, water = { ...still(), normalY: Math.cos(w), normalZ: -Math.sin(w), slopeZ: Math.tan(w), buoyancyNormal: Math.cos(w) }, patch: WorldPatch = { position: { x: 0, y: -0.3, z: 0 }, normal: { x: 0, y: -Math.cos(w), z: Math.sin(w) }, area: 0.05, thickness: 0.05 };
+      const f = patchForce(patch, water as Any, { x: 0, y: 0, z: 5 }, 1.2, createPatchForce(), 1, 0, 0, 0, 0, -1, { cross: false, column: 0.7 });
+      return Math.hypot(f.buoyancy.x, f.buoyancy.y, f.buoyancy.z);
+    };
+    // The slab's own part goes with the cosine and what the column adds to it with its square.
+    const slab = WATER.density * WATER.gravity * 0.05 * 0.05, adds = share(0) - slab;
+    for (const wall of [30, 45, 60]) expect(share(wall), `${wall}`).toBeCloseTo(slab * Math.cos(wall / D) + adds * Math.cos(wall / D) ** 2, 6);
+  });
+  it('hands over to the deep plate without a step as the deck floods', () => {
+    const push = (share: number, steep?: Any): number => {
+      const t = 24 / D, f = patchForce({ position: { x: 0, y: -0.3, z: 0 }, normal: { x: 0, y: -Math.cos(t), z: Math.sin(t) }, area: 0.05, thickness: 0.05 }, still(), { x: 0, y: 0, z: 8 }, 1.2, createPatchForce(), 1, share, 1, 0, 0, -1, steep);
+      return Math.hypot(f.pressure.x, f.pressure.y, f.pressure.z);
+    };
+    const part = { cross: true, column: 0 };
+    expect(Math.abs(push(1e-6, part) - push(0, part))).toBeLessThan(0.01);
+    expect(push(1, part)).toBeCloseTo(push(1), 9);
   });
 });
 
