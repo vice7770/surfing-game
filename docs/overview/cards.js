@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:50:05+00:00',
+  updated: '2026-12-30T06:55:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -57,9 +57,9 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. In the strongest 0.85 seconds of a hard turn Big waves bring 49 degrees with it, the test version 44, your game today 38; on Medium 62, 58 and 57. Real boards measured 69 to 92. As many surfers fall early as without it, a few more fall late: 61 of 231 still up after five seconds instead of 72. Beside plates that were towed over water it is the softest a real board could be. So it is in the test version as a trial that is off at first, with a link of its own on your morning page.',
-      next: 'What limits the turn now is how quickly the surfer gets into the lean: 23 degrees after half a second, 38 after one. The number I gave for what a body could do, 48 after half a second, holds only on firm ground. A board gives way under the feet, so there is less to win than I wrote. One agent rides the most that a push of the feet could bring at all. If it is little, that idea is closed.',
+      next: 'The idea of a short push of the feet to the outside is closed: it brings next to nothing, or it throws the surfer. A new weak spot came up in the count: the turn back to the other side is calmer in the test version, but softer than in your game of today. One and a half seconds after the stick the nose has come back 10 degrees on Medium and 15 on Big, today 28 and 27. One agent looks for the cause. Your M1 rides its fixed set with the trial board.',
       crew: [
-        { does: 'A quicker way into the lean', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Why the turn back became softer', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
