@@ -342,7 +342,7 @@ export class SandBed {
     }
     if (i1 < 0) return undefined;
     i0 -= AROUND - 1; i1 += AROUND; j0 -= AROUND - 1; j1 += AROUND;
-    if (moved > 0) this.rim(moved * (stamp.rim ?? 1) * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, x0, z0, span, i0, i1, j0, j1, stamp.back ? { x: -ahead.x, z: -ahead.z } : way);
+    if (moved > 0) this.rim(moved * (stamp.rim ?? 1) * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, x0, z0, span, i0, i1, j0, j1, stamp.back ? { x: -ahead.x, z: -ahead.z } : way, stamp.most, stamp.dragged);
     const rest = SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp);
     this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, moved > 0 ? slides : 2, i0, i1, j0, j1, span);
     this.keep(x0, z0, h, was, top, span, i0 - 1, i1 + 1, j0 - 1, j1 + 1);
@@ -350,7 +350,7 @@ export class SandBed {
   }
 
   /** `raise` (m, summed over the points) comes up round what is pressed, up to `AROUND` points from its edge, never into the body. */
-  private rim(raise: number, h: Float32Array, top: Float32Array, far: Float32Array, x0: number, z0: number, span: number, i0: number, i1: number, j0: number, j1: number, way?: { x: number; z: number }): void {
+  private rim(raise: number, h: Float32Array, top: Float32Array, far: Float32Array, x0: number, z0: number, span: number, i0: number, i1: number, j0: number, j1: number, way?: { x: number; z: number }, most = Infinity, dragged = 2): void {
     // How far every point is from the pressed part, in points: there and back over the rows.
     let mx = 0, mz = 0, pressed = 0;
     for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
@@ -366,8 +366,8 @@ export class SandBed {
     const weigh = (at: number, i: number, j: number) => {
       const e = far[at] * CELL;
       if (e <= 0 || e > AROUND * CELL) return 0;
-      const ahead = wx || wz ? Math.max(0.15, 1 + 2 * ((i - mx) * wx + (j - mz) * wz) / Math.max(1, Math.hypot(i - mx, j - mz))) : 1;
-      return ahead * broken(x0 + i, z0 + j) * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
+      const ahead = wx || wz ? Math.max(0.15, 1 + dragged * ((i - mx) * wx + (j - mz) * wz) / Math.max(1, Math.hypot(i - mx, j - mz))) : 1;
+      return Math.max(0, 1 - Math.max(0, h[at]) / most) * ahead * broken(x0 + i, z0 + j) * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
     };
     let ring = 0;
     for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) ring += weigh(j * span + i, i, j);
