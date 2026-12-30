@@ -27,6 +27,8 @@
 - **What the hard turn costs is speed**: 3 km/h more on Medium and 2 on Big after 2 s with the full stick, and what follows starts slower.
 - **Who loses**: standing tall on Medium with the full stick falls 23 times for 16.
 - **The turn at speed (second piece, sections 15 to 17)**, from 38 km/h over the ground with the full stick for 1.5 s: standing leans 34 degrees after 1 s for today's 26, pulls 1.30 g for 0.97 and comes 59 degrees round for 49; the three stances come about equally far round and standing pulls hardest. **Held longer than 1.5 s the full stick throws on a fast Big wave** (8 of 21 standing rides down after 2.4 s, today none); three quarters can be held.
+- **The turn back wants an earlier stick** (section 18). As a stance is let go the lean now comes back to 35 degrees while the legs go long, and the board has come round sooner than today's. Thrown over while the nose still points 30 degrees or more below the line of the wave the turn holds; thrown later it falls, as today's does.
+- **A trigger eased off is one smooth rise** at the player's pace, and falls less than today's (from 10 m/s on 6 of 63 rides down within 2 s, today 18; below it 2 of 42, today 10; section 16).
 - **The legs**: a stance let go quickly on a board under 9 m/s is a push of half a second with the weight on the back foot (43 % in front for 54), 5 to 8 degrees further round after half a second, no speed. Faster, or with a trigger eased off, the legs come up smoothly by their own law.
 - **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9).
 
@@ -406,6 +408,8 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 ## 9. The same to the last digit, and the reports
 
 - **Switch off**: the stability report from the starting commit and from this branch, 27 rides, 5,627 rows, all the same (only the clock differs).
+- **Switch off, the form of 30 December** (`fd01a7d5c`) against the start of the branch (`ab6036df0`), each from its own tree: Big 1 waves 1 and 5, stances let go in the turn and held, 40 rides, 12,153 rows, every column the same.
+- **The price**: the rule's own arithmetic takes 11 microseconds a picture (16 steps of 1/960 s, on the owner's M4 Pro, timed alone); a picture has 16,700. No frame rate was measured.
 - **Switch on, no stick**: 156 rides on 26 waves of all six seas (standing, Crouch, Crouch late, Compress, the pump, Compress let go), 59,425 rows, the same as today's in everything the surfer and the board do (`tools/equal.py nos`).
 
 **The stability report, quick, the switch on beside today** (the test wave; the full stick from 1.0 to 2.0 s after the stand, then the stick centred until the end). The 10 rides that never touch the stick are the same to the last digit. The 16 with the stick: fell at, s, today / on; the reserve in a turn is the turn's own bar with the switch on, so its lowest values can't be set beside today's.
@@ -458,9 +462,15 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 - **Standing tall with the full stick on Medium** loses 7 of 35 rides more than today (section 6).
 - **On Big 9 of 11 falls at three quarters come without a warning**, and with the full stick the bar is red in every ride (section 5).
 - **The full stick held longer than 1.5 s on a fast Big wave** throws far more than today's (section 17). How much of that the change at speed brought and how much was there before it was not ridden.
-- **The legs' push**: letting a stance go above 10 m/s with the stick kept out throws a quarter, as today; at 7 to 9 m/s 15 of 34 fall within 2 s where 5 fall with the stance held. In about half the pushes the legs stop 0.17 to 0.19 m short of long once the stick is back: today's balance bends the knees then (`human.knees`), before as now. The light moment is rare (section 16).
+- **The legs' push** (counted before the way out of the lean, section 18): letting a stance go above 10 m/s with the stick kept out throws a quarter, as today; at 7 to 9 m/s 15 of 34 fall within 2 s where 5 fall with the stance held. In about half the pushes the legs stop 0.17 to 0.19 m short of long once the stick is back: today's balance bends the knees then (`human.knees`), before as now. The light moment is rare (section 16).
 - **"Quick moves" (`quickHands`) on together with the switch**: ridden on one sea of each size only (4 waves, 24 rides a cell, three stances). Full stick, pull: Medium 1.29 g (the switch alone 1.41, today with "Quick moves" 1.01), Big 1.05 (1.07, 1.10); falls within 2.5 s, three quarters and full together: Medium 14 of 48 (15, 26), Big 5 (5, 9). Nothing breaks, and on Big the full stick turns no harder than today's with "Quick moves" there. In the low turn the rule's limit takes the place of its 50 degrees; its faster way in stays.
+- **A stance let go on the climb has to be followed by the stick sooner than today** (section 18): the board is there 0.2 to 0.5 s earlier, and a hand that keeps today's time throws too late.
+- **The stability report and the time map with the way out of the lean** were not ridden here. The four regressions below are the first piece's.
 - **The stability report has four regressions with the switch on**, all with the full stick held for a second and then let go (section 9). **The time map on Big: 13 for 19 of 42 up after 5 s.** The time map was ridden on one sea of each size.
+- **A short first turn to the wrong side** (half the stick for 0.3 s) makes every low turn after it count as the turn back, with at least today's lean asked, until the surfer falls or stands up anew (`first`). The Snap's code tells the two apart by the slope of the water, which is the better way for both.
+- **The bar is red (0.16) through every turn back made with a key**, although the balance's own reserve is 0.6 to 0.9 there.
+- **Crouch let go on a fast Big wave** falls more often in the first second than today's, 27 for 15 of 70, and 43 for 38 within 2.6 s (section 18).
+- **On Medium the rhythm of section 18 with today's timing falls more often**, 45 of 80 rides for 26, most of all on the slowest wave (Medium 2 wave 6, 30 for 14 of 40): the stick has to go over sooner.
 - **A stick that swings a little past the middle when it is let go** counts as gone over (more than 0.05 after the pad's dead zone): from there until the surfer rides straight the lean asked is at least today's. It asks for nothing by itself.
 - **After a long correction to the wrong side** (leaned past 10 degrees for 0.4 s) that side counts as the low turn's for the rest of the ride, and the real low turn is ridden with at least today's ask.
 - **From the coordinator's check of the joined version**: at three quarters of the stick the rule outlasts today's in 11 of 12 low turns held to the end (six waves, Crouch and Compress). With the full stick on the two fastest Big waves (43 km/h at the start) Crouch falls 2.3 to 2.4 s into the held turn, where today's holds on; the reserve stands at 0.16 all the way there, so the bar says it.
@@ -481,6 +491,7 @@ The seas are written once with `tools/record.ts` and ridden with `tools/ride.ts`
 6. `Controls.rideRequest` and `ride.turnBack`: local rides only.
 7. `WaterBalance.aimTop`, `gainsFor` and `caught` (section 15): nothing of them may run without the stick or below 10.5 m/s; the first line of `read` and of `decide` is where the speed is held down. The senses' picture is taken at the held speed too.
 8. `TurnForce.push`, `hear` and `weigh` (section 16): `hear` runs in every step, with a push or without, is told the stance the player holds and decides whether it was let go quickly with the stick out; `spent` keeps the rest of an old push out of the new turn. `place` and `pace` are added to the press of the back foot's (`goPlace`, `goPace`), once a step.
+9. `TurnForce.yield` (section 18): `bent` is 1 in every ride that never lets a stance go, and `lean` is then the rule's as before. `StanceHand` is told the buttons, not the legs.
 
 **What an independent reader should look at first**, in this order:
 
@@ -488,7 +499,8 @@ The seas are written once with `tools/record.ts` and ridden with `tools/ride.ts`
 2. `caught`: the pace over is taken from the feet's reach over the height of the body's middle (0.84, 0.65, 0.55 m), three numbers from the picture of the water. Are they right for the legs' length in between, as a trigger is eased off?
 3. `aimTop` holds the speed the whole balance reads at 10.5 m/s in a turn, and only from there on: is the step at 10.5 (over half a metre a second) seen in a ride that slows down through it?
 4. The counts: the hands of section 15 let go at 45 degrees or 1.5 s, those of section 17 hold on. Both are straight hands that answer nothing; a player sees the wave and lets the stick come back.
-5. The places where the rule costs more than it gives: standing tall on Medium with the full stick (section 6), the full stick held on Big (section 17), the four regressions of the stability report (section 9).
+5. The way out of the lean (section 18): `YIELD.lean` is today's own limit in the riding stance, `YIELD.ahead` (0.2 s) is the body's lag. Does a stance let go only half way (from Compress to Crouch, or a trigger to half) leave the lean where it belongs?
+6. The places where the rule costs more than it gives: standing tall on Medium with the full stick (section 6), the full stick held on Big (section 17), the four regressions of the stability report (section 9).
 
 ## 14. `how-the-surfer-moves.html`: what is untrue with the switch on
 
@@ -498,12 +510,13 @@ With the switch off nothing on the page changes; while it is off by default it i
 - 650 and 662: with the stick still out, a stance let go quickly is one push of 0.5 s with the weight going back, on a board up to 9 m/s through the water, fading out until 10; faster, or with a trigger eased off, the legs keep the law of the page.
 - 682 to 687: the stick asks for a share of the pull that can be held, not for up to 50 degrees; the 4.5 m circle caps the lean at the speed the board will have; the way in is as quick in every stance and ends softly from 8.5 m/s on.
 - 698: only the Snap keeps its own cap.
+- 662 and 682 to 687: once a stance is let go in the turn the lean asked comes back to 35 degrees at the riding stance, 0.2 s ahead of the legs.
 - 738 to 754: in the low turn the planned balance has a say at every speed, and the limits 35, 40 and 45 degrees and the 50 of "Quick moves" give way to the rule's.
 - 968: in a turn the bar is the further of two shares, the lean by what the board brings up and the stick by what can be held.
 - 1669: how often the bar flashes at the start of a turn was counted without the switch.
 - 1749: "how deep to lean" is one rule for all three stances.
 
-Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (line 484); PhysicalMode.ts 2949 -> 2956 (line 484); SurfZoneRunner.ts 732 -> 734 (line 484); RideSession.ts 667 -> 670 (line 484); AttachedRider.ts 60 -> 61 (line 495); AttachedRider.ts 5197 -> 5216 (line 540); AttachedRider.ts 8854 -> 8887 (line 549); AttachedRider.ts 8674 -> 8707 (line 560); AttachedRider.ts 7043 -> 7073 (line 570); AttachedRider.ts 6563 -> 6593 (line 614); AttachedRider.ts 4895 -> 4907 (line 650); AttachedRider.ts 6678 -> 6708 (line 671); AttachedRider.ts 5338 -> 5357 (line 682); AttachedRider.ts 5411 -> 5436 (line 687); AttachedRider.ts 5491 -> 5518 (line 709); waterPicture.ts 1086 -> 1156 (line 747, 2668); waterPicture.ts 1033 -> 1102 (line 749); waterPicture.ts 1117 -> 1187 (line 754); AttachedRider.ts 4353 -> 4362 (line 757); AttachedRider.ts 6620 -> 6650 (line 861); AttachedRider.ts 7679 -> 7712 (line 887); AttachedRider.ts 8107 -> 8140 (line 964); AttachedRider.ts 8242 -> 8275 (line 969); AttachedRider.ts 8287 -> 8320 (line 970); AttachedRider.ts 5154 -> 5173 (line 979); PhysicalMode.ts 3152 -> 3159 (line 980); AttachedRider.ts 1430 -> 1431 (line 1741); AttachedRider.ts 7271 -> 7304 (line 2070); AttachedRider.ts 7481 -> 7514 (line 2071); AttachedRider.ts 6868 -> 6898 (line 2622); AttachedRider.ts 6877 -> 6907 (line 2665); PhysicalMode.ts 2611 -> 2618 (line 2731); AttachedRider.ts 7431 -> 7464 (line 2776); AttachedRider.ts 9172 -> 9205 (line 2869); AttachedRider.ts 9247 -> 9280 (line 2869); AttachedRider.ts 9290 -> 9323 (line 2869); AttachedRider.ts 9885 -> 9918 (line 2869).
+Code lines that moved with this branch, old -> new: Controls.ts 202 -> changed (line 484); PhysicalMode.ts 2949 -> 2956 (line 484); SurfZoneRunner.ts 732 -> 734 (line 484); RideSession.ts 667 -> 670 (line 484); AttachedRider.ts 60 -> 61 (line 495); AttachedRider.ts 5197 -> 5222 (line 540); AttachedRider.ts 8854 -> 8893 (line 549); AttachedRider.ts 8674 -> 8713 (line 560); AttachedRider.ts 7043 -> 7079 (line 570); AttachedRider.ts 6563 -> 6599 (line 614); AttachedRider.ts 4895 -> 4913 (line 650); AttachedRider.ts 6678 -> 6714 (line 671); AttachedRider.ts 5338 -> 5363 (line 682); AttachedRider.ts 5411 -> 5442 (line 687); AttachedRider.ts 5491 -> 5524 (line 709); waterPicture.ts 1086 -> 1156 (line 747, 2668); waterPicture.ts 1033 -> 1102 (line 749); waterPicture.ts 1117 -> 1187 (line 754); AttachedRider.ts 4353 -> 4368 (line 757); AttachedRider.ts 6620 -> 6656 (line 861); AttachedRider.ts 7679 -> 7718 (line 887); AttachedRider.ts 8107 -> 8146 (line 964); AttachedRider.ts 8242 -> 8281 (line 969); AttachedRider.ts 8287 -> 8326 (line 970); AttachedRider.ts 5154 -> 5179 (line 979); PhysicalMode.ts 3152 -> 3159 (line 980); AttachedRider.ts 1430 -> 1431 (line 1741); AttachedRider.ts 7271 -> 7310 (line 2070); AttachedRider.ts 7481 -> 7520 (line 2071); AttachedRider.ts 6868 -> 6904 (line 2622); AttachedRider.ts 6877 -> 6913 (line 2665); PhysicalMode.ts 2611 -> 2618 (line 2731); AttachedRider.ts 7431 -> 7470 (line 2776); AttachedRider.ts 9172 -> 9211 (line 2869); AttachedRider.ts 9247 -> 9286 (line 2869); AttachedRider.ts 9290 -> 9329 (line 2869); AttachedRider.ts 9885 -> 9926 (line 2869).
 
 ## 15. The turn at speed (second piece, 29 December, from `7e019dc48`)
 
@@ -648,11 +661,12 @@ What the coach says in the owner's clip 57: lean early; hold until the nose poin
 |---|---|---|---|---|---|---|
 | today | 3 (1) | 0.25 | 0.42 (0.65) | 0.83 (0.77) | 41, 78 | 3 |
 | the rule, each 5 cm a push of its own | 35 (7) | 0.38 | 0.51 (1.15) | 0.80 (0.47) | 57, 113 | 0 |
-| **as built, no push for a slow trigger** | 6 (3) | 0.26 | 0.49 (0.99) | 0.80 (0.57) | 54, 118 | 0 |
+| no push for a slow trigger (29 December) | 6 (3) | 0.26 | 0.49 (0.99) | 0.80 (0.57) | 54, 118 | 0 |
+| **with the way out of the lean (section 18)** | 5 (3) | 0.25 | 0.50 (0.77) | 0.80 (0.65) | 50, 95 | 0 |
 
 - **One smooth rise at the player's pace**: over 1.0 and 1.5 s one change of pace in 12 rides. Compress at 9 m/s, 1.0 s: 0.30 m/s from 0.35 s on to the end, the lean 44 to 50 degrees all the way, the load 1.35 to 1.5. Over 0.6 s at 9 m/s the legs are at their own limit (0.53 m/s) and the load goes from 1.7 down to 0.6 as they stop.
 - **The weight stays where it is**, 54 to 59 % on the front foot.
-- **On the waves** (Medium 1 and Big 1, the turn begun 0.7 and 1.7 s after the stand): under 10 m/s 45 rides with an eased trigger, fell within 2 s of the easing 13 today, 11 now, round after 2 s 69 to 88 degrees today, 86 to 93 now. From 10 m/s through the water (Big 1) 51 rides, 14 today, 24 now: Crouch 2 and 10 of 24, Compress 12 and 14 of 27; with the stance held 6 and 2 of 17. There no push acts in either version. The difference is the lean while the legs lengthen: today's Crouch comes up out of it (38 degrees, then 31 to 35), with the rule it stays or deepens (40, then 40 to 50) on legs whose feet reach less far the longer they are.
+- **On the waves** (Medium 1 and Big 1, the turn begun 0.7 and 1.7 s after the stand): under 10 m/s 45 rides with an eased trigger, fell within 2 s of the easing 13 today, 11 now, round after 2 s 69 to 88 degrees today, 86 to 93 now. From 10 m/s through the water (Big 1) 51 rides, 14 today, 24 now: Crouch 2 and 10 of 24, Compress 12 and 14 of 27; with the stance held 6 and 2 of 17. There no push acts in either version. The difference was the lean while the legs lengthen: today's Crouch comes up out of it (38 degrees, then 31 to 35), with the rule it stayed or deepened (40, then 40 to 50) on legs whose feet reach less far the longer they are. **Cured by the way out of the lean (section 18)**: the same hands ridden again, 63 rides with an eased trigger from 10 m/s on, down within 2 s of the easing's begin 18 today, 28 before the cure, **6** with it; below 10 m/s 10, 8 and 2 of 42.
 - **Held at half** from full in 0.1 s is a push to half: the legs stop there.
 
 ## 17. The full stick held to the end at speed
@@ -679,5 +693,40 @@ What the coach says in the owner's clip 57: lean early; hold until the nose poin
 
 **What was built, first: the way out of the lean** (`YIELD` and `yield` in `turnForce.ts`). A stance held with the stick out and then let go: the lean asked comes back out of the turn while the legs go long, from the force's own at the stance's depth to no more than 35 degrees in the riding stance, today's limit there. It goes 0.2 s ahead of the legs, for the body follows the lean asked that much later. It holds for every way the legs come up, the push, their own law above 10 m/s, a trigger eased off. It is over as a stance is pressed again or the stick is out anew. Up from Compress to Crouch is no stance let go. **A surfer who rides standing from the start keeps the deep lean of the rule**, and one who holds the stance too.
 
-**What was built, second: on a fast board the legs start gently** (`FAST_RISE` and `slowly`). With the first alone one hand still fell in every ride of one wave: Crouch let go with the nose at 65 on Big 2 wave 6, at 11.7 m/s through the water (42 km/h). There is no push at that speed. The legs' own law starts as fast as the feet can spare at that moment, 0 to 0.32 m/s in 0.15 s, and then goes on evenly: the load on the feet goes from 1.33 body weights to 0.85 in a quarter of a second, the feet are at the edge of the sole already (13 cm), nothing holds the body any more and it goes over to the inside, 33 to 43 degrees in 0.35 s, although the lean asked comes back. Compress let go on the same wave starts gently by itself (0.3 m/s after 0.75 s) and holds. Now the legs of a stance let go in the turn gain no more than 0.8 m/s of pace a second from 10 m/s through the water on, a share of that from 9. The ten hands of that wave, down before the throw and within 2 s of it: without it 10, with 1.2 m/s² 0, with 0.8 0; the least load 1.01.
+**The hands of that rhythm, four waves** (Crouch and Compress, full stick, let go with the nose 65 or 55 degrees below the line of the wave, thrown over 0.45 to 0.75 s later or as the load goes light), down before the throw or within 2 s of it, ridden with `fd01a7d5c`:
 
+| | today | the rule |
+|---|---|---|
+| Big 1 wave 5 | 25 of 40 | **3 of 40** |
+| Big 2 wave 6 | 22 | 22 |
+| Medium 1 wave 4 | 12 | 15 |
+| Medium 2 wave 6 | 14 | **30** |
+| let go at 65, all four waves | 21 of 80 | 20 of 80 |
+| let go at 55 | 52 of 80 | 50 of 80 |
+| all | 73 of 160 | 70 of 160 |
+
+The sums are level only because one Big wave outweighs the Medium ones. **On Medium the same hands fall more often than today, 45 of 80 for 26**, most of all on the slowest wave (Medium 2 wave 6). There the board has come further round when the stick goes over: the nose stands at 20 degrees below the line instead of 34 for the hands let go at 65, at 9 instead of 23 for those at 55.
+
+**The same nose at the throw.** The board comes round sooner with the rule, so a hand that keeps today's time throws later in the turn. Down within 2 s of the throw, by where the nose pointed then (the same four waves, let go at 65, 55 or 45 below, 180 rides today, 203 with the rule as in `ec3cc4f68`):
+
+| nose below the line of the wave at the throw | today | the rule |
+|---|---|---|
+| more than 40 degrees | 0 of 27 | 3 of 28 |
+| 40 to 30 | 0 of 43 | 1 of 31 |
+| 30 to 20 | 23 of 41 | 11 of 41 |
+| 20 to 10 | 41 of 44 | 25 of 35 |
+| less than 10, or above the line | 25 of 25 | 68 of 68 |
+
+So the player has to throw the stick over earlier, while the nose still points clearly down the wave (30 degrees or more). Thrown there the rule falls 4 times in 59, today's never in 70; from 30 to 10 degrees it falls less than today's.
+
+**Crouch let go on a fast Big wave stays the weak spot.** Full stick, let go at ten moments from 1.5 to 2.4 s after the stand, the stick kept out 0.6 s and then thrown over; seven Big waves, 70 rides an arm; down within 1 s / within 2.6 s of the letting go, of 10 a wave:
+
+| | Big 1 w1 | Big 1 w5 | Big 2 w4 | Big 2 w6 | Big 2 w8 | Big 3 w5 | Big 3 w6 | all of 70 |
+|---|---|---|---|---|---|---|---|---|
+| today | 0 / 0 | 0 / 5 | 0 / 3 | 2 / 2 | 1 / 10 | 2 / 8 | 10 / 10 | 15 / 38 |
+| as built, the legs' own law | 3 / 4 | 2 / 3 | 0 / 3 | 5 / 6 | 7 / 10 | 1 / 7 | 9 / 10 | 27 / 43 |
+| tried: a gentle start of the legs | 1 / 1 | 6 / 6 | 0 / 2 | 3 / 3 | 7 / 10 | 0 / 6 | 9 / 10 | 26 / 38 |
+
+- **What decides is the weight on the board as the stance is let go.** As built, 53 rides from 9 m/s through the water on: under 1.2 body weights 11 of 27 were down within 1 s, above it 2 of 26. Whether the load was falling or not says less (7 of 22, 6 of 31). A held stance with the full stick rocks in and out about twice a second at that speed, in today's game too. The cure is the rocking, and that is not built.
+- **Tried and left out: a gentle start of the legs** (no more than 0.8 m/s of pace gained a second from 10 m/s on). It cured one moment on Big 2 wave 6 and stood in one commit for an hour. Over the ten moments it saves 9 rides and loses 4 within 2.6 s, saves 6 and loses 5 within 1 s, and on Big 1 wave 5 it falls in 6 of 10 within 1 s where the own law falls in 2. Pressing after the load as well gave the same counts.
+- A first sweep of twelve moments was void: all branches of one trunk in `top-turn/tools/ride.ts` start at the first branch's step, so its moments were one. Every moment needs a trunk of its own.
