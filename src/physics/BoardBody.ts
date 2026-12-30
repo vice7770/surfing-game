@@ -4,7 +4,7 @@ import type { BoardContactBody } from './DetachedSurfer';
 import { RAIL_BAND, buildBoardShape, type BoardShape } from './boardShape';
 import { THRUSTER, createFinForce, finForce, type FinSpec } from './finForces';
 import { hollowWetShare, railDepth, transomDry } from './deckHollow';
-import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, railWetShare, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
+import { RAIL_SUCTION, STEEP_PLATE, WATER, WET_RAMP, columnShare, createPatchForce, patchForce, planingScales, railWetShare, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
 import { bankLedger } from './bankLedger';
 import { WOBBLE } from './wobbleKnobs';
 import { solveLinear } from './legSpring';
@@ -115,6 +115,11 @@ export interface BoardBodyOptions {
    * volume and the low rail are untouched. By default as before: a rolled bottom wets only where it lies under the surface.
    */
   railWet?: 'on';
+  /**
+   * **The bottom at a steep angle to the flow carries what towed plates carry** (`hullForces`' `STEEP_PLATE`, `?wallGlide=on`), opt-in: while a rider stands on the board, its push gains the plate's cross-flow and, under a dry
+   * deck, the standing pressure of the water beside a tail that runs deep. `'cross'` and `'column'`: one of the two alone, for the bench. By default as before.
+   */
+  wallGlide?: string;
 }
 
 /**
@@ -584,6 +589,12 @@ export class BoardBody implements BoardContactBody {
   private readonly buoyHull: number;
   /** Step 3.8m (`railWet: 'on'`): the rolled bottom's spray root while a rider stands (`liftWetting`). */
   private readonly railWet: boolean;
+  /** `wallGlide`: the two parts of `STEEP_PLATE` this board has (undefined: the hull as it ships), the column's share set each substep; and whether they act now (a rider stands on the board). */
+  private readonly steep?: { cross: boolean; column: number };
+  private readonly steepColumn: boolean;
+  private readonly steepFall: number;
+  private readonly steepSquare: number;
+  private steepNow = false;
   /**
    * Step 3.8m, **probes only**: the roll-plant lab's board carries its rider as a payload, with no `AttachedRider` to stand,
    * so the lab sets this to let `railWet` act on a riderless board. Never set by the game; false by default.
@@ -676,6 +687,11 @@ export class BoardBody implements BoardContactBody {
     this.hollowTail = options.deckHollow === 'dry';
     this.buoyHull = options.buoyFrame === 'hull' ? 1 : 0;
     this.railWet = options.railWet === 'on';
+    const parts = options.wallGlide === 'on' ? ['cross', 'column', 'root', 'square'] : (options.wallGlide ?? '').split('-');
+    this.steepColumn = parts.includes('column');
+    this.steepSquare = parts.includes('square') ? 1 : 0;
+    this.steepFall = parts.includes('root') ? STEEP_PLATE.fall : 0.5;
+    if (options.wallGlide) this.steep = { cross: parts.includes('cross'), column: 0 };
     this.mass = shape.mass + payloads.reduce((sum, payload) => sum + payload.mass, 0);
     this.inverseMass = 1 / this.mass;
     const maxThickness = Math.max(...shape.patches.map((patch) => patch.thickness));
@@ -1470,8 +1486,14 @@ export class BoardBody implements BoardContactBody {
       }
     }
     const wettedLength = wetMax >= wetMin ? wetMax - wetMin + this.stationLength : this.stationLength;
+    this.steepNow = this.steep !== undefined && this.rider !== undefined && this.rider.attached && this.rider.upright;
     this.placePressure();
     if (this.hollow) this.placeHollow();
+    if (this.steep && this.steepNow && this.steepColumn) {
+      let area = 0;
+      for (let k = 0; k < count; k += 1) if (samples[k].wet && !samples[k].outsideDomain) area += this.area[k] * wettedShare(samples[k].surfaceY - point[k * 3 + 1] + (this.lifting ? this.wetLift[k] : 0));
+      this.steep.column = columnShare(wettedLength, area);
+    }
     this.placeBand(h, wettedLength);
     // With the rigid rider on it (lying, climbing on, standing) the board keeps the hull law the rider was calibrated on:
     // a rigid body perched on a deep board is no physical pair (it is top-heavy; a real one moves), and its climb back
@@ -1544,11 +1566,11 @@ export class BoardBody implements BoardContactBody {
       const share = this.plateShareNow;
       this.plateShare[k] = share;
       const deckWet = this.hollowOpen ? this.hollowWetAt(this.alongBoard[k], sample.surfaceY - (patch.position.y - ny * patch.thickness), sample) : 1;
-      if (this.lifting || WOBBLE.buoyColumn >= 0) {
+      if (this.lifting || WOBBLE.buoyColumn >= 0 || this.steepNow) {
         // Step 3.8l's knobs: the rolled bottom's wetting lift, and the column under the deck while a rider stands (W1s);
         // step 3.8m's `railWet` takes the lift's path.
         const column = WOBBLE.buoyColumn >= 0 && this.rider?.attached && this.rider.upright ? WOBBLE.buoyColumn : -1;
-        patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, this.lifting ? this.wetLift[k] : 0, column);
+        patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.steepNow ? Math.max(this.buoyHull, this.steepSquare) : this.buoyHull, this.lifting ? this.wetLift[k] : 0, column, this.steepNow ? this.steep : undefined);
       } else patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
       submerged += force.submerged * patch.area * patch.thickness;
       wetted += force.wettedArea;
@@ -2135,7 +2157,7 @@ export class BoardBody implements BoardContactBody {
           ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
-      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales);
+      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5);
       for (let i = 0; i < n; i += 1) this.pressureScale[strip[noseFirst ? n - 1 - i : i]] = this.stripScales[i];
     }
   }

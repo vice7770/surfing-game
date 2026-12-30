@@ -305,7 +305,7 @@ const RIDER_KEYS = [
   // and the press of the back foot (`?backFoot=press`), which no ride of the report makes.
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot',
   // Water that climbs the tilted board (`?railWet=on`).
-  'railWet',
+  'railWet', 'wallGlide',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
   // A quick hand gets a quick turn (`?quickHands=off|on|late`).

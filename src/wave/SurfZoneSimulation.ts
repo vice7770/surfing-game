@@ -752,6 +752,11 @@ export interface SurfZoneConfig {
    */
   railWet?: 'on';
   /**
+   * 'on': while a surfer stands on it, the board's bottom carries at steep angles to the flow what towed plates carry (`RideSessionOptions.wallGlide`, `docs/research/stability/wall-glide/README.md`). Every spot. The
+   * `?wallGlide=on` dev switch, opt-in, to test ('cross' and 'column': one of its two parts alone); online rooms pin it off.
+   */
+  wallGlide?: string;
+  /**
    * 'board': climbing back on after a fall, a part of the body loses its water only where it lies inside the board (`RideSessionOptions.climbWater`, `docs/research/wipeout-2026-12-24/SINK.md`).
    * Every spot. The `?climbWater=board` dev switch, opt-in, to test; online rooms pin it off.
    */
