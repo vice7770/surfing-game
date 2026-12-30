@@ -58,6 +58,12 @@ const PUSH_LEAST = 0.05;
  * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
  */
 const LET_GO = 0.05;
+/**
+ * After a stance let go with the stick still out the lean comes back out of the turn while the legs go long, `ahead` s before them, for the body follows the lean asked that much later: from the force's own lean at the stance's depth (from
+ * `crouch` m down, up from the deepest stance to the crouch is no stance let go) to `lean` rad in the riding stance, today's limit there (`plannedLeanLimit`). In the owner's clip the lean is deepest with the legs bent, and as they are
+ * longest the board lies nearly flat; a surfer on long legs at 45 degrees doesn't come over any more when the stick goes to the other side (README, section 18).
+ */
+const YIELD = { ahead: 0.2, crouch: 0.195, lean: 35 / DEG };
 /** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
 const RED_AT = 0.8;
 const BAR_TIME = 0.15;
@@ -181,7 +187,8 @@ export class TurnForce {
     this.pull = this.asks * holdable(v, tilt);
     const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then);
     this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
-    const lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+    let lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+    if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
     return this.back ? side * Math.max(lean, side * today) : side * lean;
   }
 
@@ -236,6 +243,7 @@ export class TurnForce {
    * Undefined: no push, the legs' own law. It ends as a stance is pressed again and as the stick goes over to the other side.
    */
   push(h: number, rest: number, asked: number, out: number, knee: number, own: number): number | undefined {
+    this.yield(h, rest, asked, out);
     if (asked - rest < PUSH_LEAST) this.spent = false;
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
@@ -258,6 +266,34 @@ export class TurnForce {
     // Over, or a stance pressed again.
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return this.quick * ((this.to - this.from) / all) * way(x, legs.rise, legs.fall) * this.drives + (1 - this.quick) * own;
+  }
+
+  /** YIELD, for the bench to set; `undefined`: the lean stays the force's own whatever the legs do. */
+  yields: typeof YIELD | undefined = YIELD;
+  /** How much of the force's own lean is left as the legs go long: 1 all of it, 0 no more than `lean`. How deep the legs were with a stance held in this turn, m; the least that was asked of them since; the side of the stick; where they were. */
+  private bent = 1;
+  private deep = 0;
+  private high = 0;
+  private side = 0;
+  private wasAt = Number.NaN;
+  /** `bent`, from the legs as `push` is told of them: a stance held with the stick out and then let go; whole again with a stance pressed or the stick out anew. */
+  private yield(h: number, rest: number, asked: number, out: number): void {
+    const y = this.yields, pace = Number.isNaN(this.wasAt) ? 0 : Math.max(0, Math.min(1.5, (rest - this.wasAt) / h));
+    this.wasAt = rest;
+    if (!y || out === 0 || out !== this.side || asked < this.high - PUSH_LEAST) {
+      this.side = out;
+      this.bent = 1;
+      this.deep = 0;
+      this.high = asked;
+      if (!y || out === 0) return;
+    }
+    this.high = Math.max(this.high, asked);
+    this.deep = Math.max(this.deep, Math.min(-rest, -asked));
+    if (this.deep < PUSH_LEAST) return;
+    // What the stance still held keeps of the lean, and of the rest as much as the legs have left of their way to it.
+    const keeps = Math.min(1, Math.max(0, -asked) / Math.min(this.deep, y.crouch));
+    const left = Math.max(0, Math.min(1, (asked - rest - pace * y.ahead) / Math.max(PUSH_LEAST, asked + this.deep)));
+    this.bent = Math.min(this.bent, keeps + (1 - keeps) * left);
   }
 
   /** The weight's way back in the push and home after it, over a step of `h` s, with the stick out or not: a spring without a swing. */
