@@ -41,6 +41,8 @@ export interface Stamp {
   low: number;
   /** It leaves so little that nothing slides after it is gone. */
   thin?: boolean;
+  /** How much of the usual rim comes up round it: a broad soft body packs the sand under it more than it pushes it out (a choice). 1 when left out. */
+  rim?: number;
 }
 
 export const NOTHING = 1e3;
@@ -111,20 +113,24 @@ function finStamp(): Stamp {
   });
 }
 
+/** The lower of two heights, run together over `soft` m where they meet. */
+const blend = (a: number, b: number, soft: number) => { const t = Math.max(0, soft - Math.abs(a - b)) / soft; return Math.min(a, b) - t * t * soft / 4; };
+
 /**
- * A sitting body's underside, the knees up ahead (+z): two halves with a low ridge between them, 31 cm over both (a middle adult's breadth over the hips
- * sitting is some 36 cm, its lower side is narrower: a choice), the ridge a good centimetre as cloth leaves it, and the thighs going up at some 40 degrees.
+ * A sitting body's underside, the knees up ahead (+z): one soft hollow some 30 cm across (a middle adult's breadth over the hips sitting is 36 cm, its lower
+ * side is narrower: a choice), a little deeper at the back, no more than a trace of the two halves in it, and the thighs going up ahead at some 40 degrees.
+ * Not quite even, as cloth and a body that settles leave it.
  */
 function seatStamp(): Stamp {
   const rise = Math.tan(0.7);
-  return stamp(0.2, -0.16, 0.24, (a, l) => {
-    const x = Math.abs(a);
-    const half = egg(((x - 0.068) / (x < 0.068 ? 0.13 : 0.087)) ** 2 + ((l + 0.005) / 0.115) ** 2, 0.075);
-    const t = Math.max(0, l - 0.03), middle = 0.075 + 0.1 * t, wide = 0.075 - 0.06 * t;
-    const thigh = l > 0.03 ? 0.012 + rise * t + egg(((x - middle) / wide) ** 2, 0.06) : NOTHING;
-    // Soft: where the two meet they run together.
-    return Math.min(half, thigh, NOTHING);
-  });
+  return { ...stamp(0.21, -0.17, 0.24, (a, l) => {
+    const turn = Math.atan2(l + 0.01, a), uneven = 1 + 0.07 * Math.sin(2 * turn + 0.7) + 0.05 * Math.sin(3 * turn - 1.1);
+    const r2 = ((a / 0.178) ** 2 + ((l + 0.012) / 0.132) ** 2) * uneven;
+    const hollow = 0.055 * Math.max(0, l + 0.1) + 0.0025 * Math.exp(-((a / 0.022) ** 2)) * Math.min(1, Math.max(0, (l + 0.1) / 0.1)) + egg(r2, 0.062);
+    const t = Math.max(0, l - 0.03), middle = 0.08 + 0.1 * t, wide = 0.08 - 0.06 * t;
+    const thigh = l > 0.03 ? 0.014 + rise * t + egg(((Math.abs(a) - middle) / wide) ** 2, 0.06) : NOTHING;
+    return thigh === NOTHING ? hollow : blend(hollow, thigh, 0.015);
+  }), rim: 0.22 };
 }
 
 /** A bare heel, 6 cm wide, and the sole that goes up ahead of it. */
@@ -136,7 +142,7 @@ function heelStamp(): Stamp {
   });
 }
 
-/** The right hand flat, fingers ahead and a little apart; the heel of the hand lowest, the fingers 6 to 8 mm higher. Lengths: a middle adult's hand, 18.5 cm. */
+/** The right hand flat, fingers ahead and a little apart; the heel of the hand lowest, the fingers 2.5 to 5 mm higher (a choice: a hand that is leaned on). Lengths: a middle adult's hand, 18.5 cm. */
 const FINGERS: readonly (readonly [number, number, number, number, number])[] = [
   // Root across and ahead, angle outward, length, half width.
   [-0.031, 0.046, -0.2, 0.068, 0.0085], [-0.0105, 0.052, -0.05, 0.077, 0.0085], [0.0105, 0.049, 0.09, 0.071, 0.0082], [0.03, 0.038, 0.26, 0.056, 0.0075],
@@ -156,7 +162,7 @@ function handStamp(loose: boolean): Stamp {
       const c = Math.cos(turn), n = Math.sin(turn), dx = a - fx, dl = l - fl;
       const along = Math.max(0, Math.min(length, dl * c + dx * n));
       const off = Math.hypot(dx - along * n, dl - along * c) / wide;
-      if (off < 1.6) low = Math.min(low, 0.005 + 0.003 * along / length + egg(off * off, 0.007));
+      if (off < 1.6) low = Math.min(low, 0.0025 + 0.0025 * along / length + egg(off * off, 0.008));
     }
     return low;
   });
@@ -217,26 +223,43 @@ const spots: Partial<Record<'board' | 'deck', readonly (readonly [number, number
 function spotsOf(deckDown: boolean): readonly (readonly [number, number, number])[] {
   return spots[deckDown ? 'deck' : 'board'] ??= (() => {
     const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board'), list: [number, number, number][] = [];
-    // Every second point each way is enough; the fins by their blades' true thickness.
-    for (let j = 0; j < nz; j += 2) for (let i = 0; i < nx; i += 2) if (y[j * nx + i] < 0.2) list.push([z0 + j * CELL, y[j * nx + i], CELL * CELL * 4]);
-    if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) if (f.reach(l) > 0) list.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.004]);
+    // Every fourth point each way is enough; the fins by their blades' true thickness.
+    for (let j = 1; j < nz; j += 4) for (let i = 1; i < nx; i += 4) if (y[j * nx + i] < 0.2) list.push([z0 + j * CELL, y[j * nx + i], CELL * CELL * 16]);
+    if (!deckDown) for (const f of FINS) for (let l = f.from + 0.004; l < f.to; l += 0.008) if (f.reach(l) > 0) list.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.008]);
     return list;
   })();
 }
 
-/** What the sand gives back to the board at a height and a slope of its nose: the force, N, and its turn about the board's middle, N·m. */
-function hold(deckDown: boolean, k: number, height: number, slope: number): [number, number] {
-  let up = 0, turn = 0;
-  for (const [l, low, area] of spotsOf(deckDown)) { const z = -(height + low + l * slope); if (z > 0) { const p = k * z ** PUSH_BACK.power * area; up += p; turn += p * l; } }
-  return [up, turn];
+/** What the sand gives back to the board at a height and a slope of its nose: the force, N, its turn about the board's middle, N·m, and how much more a metre deeper would give, N/m. */
+function hold(deckDown: boolean, k: number, height: number, slope: number): [number, number, number] {
+  let up = 0, turn = 0, stiff = 0;
+  for (const [l, low, area] of spotsOf(deckDown)) {
+    const z = -(height + low + l * slope);
+    if (z <= 0) continue;
+    const p = k * z ** PUSH_BACK.power * area;
+    up += p; turn += p * l; stiff += PUSH_BACK.power * p / z;
+  }
+  return [up, turn, stiff];
+}
+
+/** The height at which the sand carries `newtons`, by Newton's steps from `start`, and the turn it gives there. */
+function carried(deckDown: boolean, k: number, slope: number, newtons: number, start: number): [number, number] {
+  let height = start, turned = 0;
+  for (let n = 0; n < 60; n += 1) {
+    const [up, turn, stiff] = hold(deckDown, k, height, slope);
+    // In the air: down until it touches.
+    if (stiff <= 0) { height -= 0.01; continue; }
+    const step = Math.max(-0.02, (up - newtons) / stiff);
+    turned = turn;
+    height += step;
+    if (Math.abs(step) < 1e-5) break;
+  }
+  return [height, turned];
 }
 
 /** How high the board's middle stands when its nose is raised by `pitch` and the sand carries `newtons` of it (what hands don't hold, and what they press). */
 export function boardHeight(deckDown: boolean, pitch: number, firm: number, newtons: number): number {
-  const slope = Math.tan(pitch), k = stiffness(firm);
-  let a = -0.2, b = 1;
-  for (let n = 0; n < 22; n += 1) { const m = (a + b) / 2; if (hold(deckDown, k, m, slope)[0] > newtons) a = m; else b = m; }
-  return (a + b) / 2;
+  return carried(deckDown, stiffness(firm), Math.tan(pitch), newtons, 0.04 + 0.85 * Math.abs(Math.tan(pitch)))[0];
 }
 
 /**
@@ -246,9 +269,13 @@ export function boardHeight(deckDown: boolean, pitch: number, firm: number, newt
 export function boardAtRest(deckDown: boolean, firm: number, push?: { force: number; along: number }): BoardRest {
   const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0), k = stiffness(firm);
   // The nose goes up as long as the sand pushes harder ahead of the middle than the hand does.
-  let a = -0.3, b = 0.3;
-  for (let n = 0; n < 18; n += 1) { const m = (a + b) / 2; if (hold(deckDown, k, boardHeight(deckDown, m, firm, force), Math.tan(m))[1] > moment) a = m; else b = m; }
-  const pitch = (a + b) / 2, height = boardHeight(deckDown, pitch, firm, force);
+  let a = -0.3, b = 0.3, height = 0.04;
+  for (let n = 0; n < 15; n += 1) {
+    const m = (a + b) / 2, [at, turn] = carried(deckDown, k, Math.tan(m), force, height);
+    height = at;
+    if (turn > moment) a = m; else b = m;
+  }
+  const pitch = (a + b) / 2;
   let fins = 0;
   if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) fins = Math.max(fins, -(height + f.y - f.reach(l) + (f.z + l) * Math.tan(pitch)));
   return { height, pitch, fins };

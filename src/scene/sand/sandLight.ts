@@ -60,10 +60,11 @@ type Edge = 'wrap' | 'hold';
 
 /**
  * The two shares at every point of `x0..x1` by `z0..z1` (ends left out): `sun` 0 (its own shade or a neighbour's) to `BRIGHTEST`, `sky` about 0.4 to 1.2.
+ * `coarse` works the sky out at every second point of an area with even sides and lays it smoothly between them (the area needs a point more past its ends).
  * `reach` is how far a form's shade is followed, m, and `soft` how gently its edge falls (a slope: the point's own size at the caster's distance).
  */
 export function lightForms(grid: HeightGrid, sun: SandSun, edge: Edge, out: { sun: Float32Array; sky: Float32Array }, area = { x0: 0, x1: grid.nx, z0: 0, z1: grid.nz },
-  reach = 0.2, soft = 0.1, rings: readonly number[] = [0.02, 0.05]): void {
+  reach = 0.2, soft = 0.1, rings: readonly number[] = [0.02, 0.05], coarse = false): void {
   const { heights, nx, nz, dx, dz } = grid;
   // Toward the sun in steps that grow with the distance, then the sky round a point, eight ways by rings: the points as steps along x and z, and one over
   // their distance.
@@ -87,6 +88,26 @@ export function lightForms(grid: HeightGrid, sun: SandSun, edge: Edge, out: { su
   const ix = (i: number) => wrap ? ((i % nx) + nx) % nx : i < 0 ? 0 : i >= nx ? nx - 1 : i;
   const iz = (j: number) => wrap ? ((j % nz) + nz) % nz : j < 0 ? 0 : j >= nz ? nz - 1 : j;
   const around = new Float32Array(count);
+  // Light from a clear sky over a flat point, by the cosine: a horizon at angle a hides sin² a of its slice.
+  const skyHidden = (h: number) => {
+    let hidden = 0;
+    for (let way = 0, k = first; way < 8; way += 1) {
+      let horizon = 0;
+      for (const end = ends[way]; k < end; k += 1) {
+        const slope = (around[k] - h) * per[k];
+        if (slope > horizon) horizon = slope;
+      }
+      hidden += horizon * horizon / (1 + horizon * horizon);
+    }
+    return hidden / 8;
+  };
+  const wide = ((area.x1 - area.x0) >> 1) + 1, half = coarse ? new Float32Array(wide * (((area.z1 - area.z0) >> 1) + 1)) : new Float32Array(0);
+  if (coarse) for (let j = area.z0, to = 0; j <= area.z1; j += 2) for (let i = area.x0; i <= area.x1; i += 2, to += 1) {
+    const at = j * nx + i, inside = j >= inJ && j < nz - inJ && i >= inI && i < nx - inI;
+    for (let k = first; k < count; k += 1) around[k] = inside ? heights[at + steps[k]] : heights[iz(j + stepJ[k]) * nx + ix(i + stepI[k])];
+    half[to] = skyHidden(heights[at]);
+  }
+  const read = coarse ? first : count;
   const { rise } = sun, blur = 1 / (soft * Math.max(0.3, rise)), px = 1 / (2 * dx), pz = 1 / (2 * dz);
   for (let j = area.z0; j < area.z1; j += 1) {
     const row = j * nx, rowIn = j >= inJ && j < nz - inJ;
@@ -94,11 +115,11 @@ export function lightForms(grid: HeightGrid, sun: SandSun, edge: Edge, out: { su
       const at = row + i, h = heights[at];
       let sx: number, sz: number;
       if (rowIn && i >= inI && i < nx - inI) {
-        for (let k = 0; k < count; k += 1) around[k] = heights[at + steps[k]];
+        for (let k = 0; k < read; k += 1) around[k] = heights[at + steps[k]];
         sx = (heights[at + 1] - heights[at - 1]) * px;
         sz = (heights[at + nx] - heights[at - nx]) * pz;
       } else {
-        for (let k = 0; k < count; k += 1) around[k] = heights[iz(j + stepJ[k]) * nx + ix(i + stepI[k])];
+        for (let k = 0; k < read; k += 1) around[k] = heights[iz(j + stepJ[k]) * nx + ix(i + stepI[k])];
         sx = (heights[row + ix(i + 1)] - heights[row + ix(i - 1)]) * px;
         sz = (heights[iz(j + 1) * nx + i] - heights[iz(j - 1) * nx + i]) * pz;
       }
@@ -116,16 +137,10 @@ export function lightForms(grid: HeightGrid, sun: SandSun, edge: Edge, out: { su
         lit = seen <= 0 ? 0 : shoulder(lit) * Math.min(1, seen);
       } else lit = 0;
       let hidden = 0;
-      for (let way = 0, k = first; way < 8; way += 1) {
-        let horizon = 0;
-        for (const end = ends[way]; k < end; k += 1) {
-          const slope = (around[k] - h) * per[k];
-          if (slope > horizon) horizon = slope;
-        }
-        // Light from a clear sky over a flat point, by the cosine: a horizon at angle a hides sin² a of its slice.
-        hidden += horizon * horizon / (1 + horizon * horizon);
-      }
-      hidden /= 8;
+      if (coarse) {
+        const a = i - area.x0, b = j - area.z0, k = (b >> 1) * wide + (a >> 1), l = k + (b & 1) * wide;
+        hidden = 0.25 * (half[k] + half[k + (a & 1)] + half[l] + half[l + (a & 1)]);
+      } else hidden = skyHidden(h);
       out.sun[at] = lit;
       out.sky[at] = (1 - hidden + hidden * SAND_BACK) * Math.max(0.35, Math.min(1.6, 1 + SKY_LEAN * toward)) * size;
     }

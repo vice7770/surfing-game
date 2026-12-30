@@ -15,6 +15,10 @@ const SIDE = 1536;
 const MARGIN = 21;
 /** Two rings round a point that take sky from it, m. */
 const RINGS = [0.025, 0.055] as const;
+/** From the lowest point of a print to the highest beside it, m: how far a shade must be followed (a fin's narrow cut is deeper, and dark anyway). */
+const DEEPEST = 0.07;
+/** How many points of the map are lit in one picture at the most: a foot's print has some 2500 with what lies round it. */
+const POINTS: Record<SandDetail, number> = { full: 1600, some: 1200, none: 1200 };
 /** The bytes' ranges: light from the sun up to 2.5 times flat sand's, the sky's up to 2 times, heights from −7 to +3 cm. */
 const SUN_TOP = 2.5, SKY_TOP = 2, HEIGHT_LOW = -0.07, HEIGHT_SPAN = 0.1;
 /** The map's empty value: flat, untouched sand. */
@@ -69,7 +73,14 @@ export class DeepSand {
   /** The map's middle in the world's count of points, a whole number of pieces. */
   private middle = { x: NaN, z: NaN };
   private pending: Points[] = [];
-  private turn = false;
+  /** What waits for its light, oldest first; `begun`: a part of it is done. */
+  private dirty: (Points & { begun: boolean })[] = [];
+  /** The next picture lights all that waits: another sun, or a walker who was set down elsewhere. */
+  private whole = false;
+  /** Which pieces' places in the map hold anything but untouched sand. */
+  private readonly written = new Uint8Array((SIDE / PIECE) ** 2);
+  /** Sent parts the smaller pictures of the map don't know yet, counted in pictures. */
+  private stale = 0;
   /** The bodies on the sand but the walking feet, by kind and side: where they were last, how long they have lain still, and the part of the beach they touch. */
   private readonly laid = new Map<string, { at: number[]; still: number; seen: boolean; area?: Points; damp: number; soaked: number; thin: boolean }>();
   private readonly frame = { at: new Vector3(), ax: new Vector3(), up: new Vector3(), ahead: new Vector3() };
@@ -158,6 +169,7 @@ export class DeepSand {
     this.thrown.clear();
     this.laid.clear();
     this.pending = [];
+    this.dirty = [];
     this.middle = { x: NaN, z: NaN };
   }
 
@@ -270,30 +282,82 @@ export class DeepSand {
   update(renderer: WebGLRenderer, x: number, z: number): void {
     const mx = Math.round(x / CELL / PIECE) * PIECE, mz = Math.round(z / CELL / PIECE) * PIECE;
     if (mx !== this.middle.x || mz !== this.middle.z) this.travel(mx, mz);
-    // What changed is lit anew every second picture.
-    this.turn = !this.turn;
-    if (this.turn && this.pending.length === 0) return;
-    // As far as a rim's shade falls under this sun, and the rings.
-    const far = Math.min(MARGIN, Math.ceil(Math.max(0.02 / this.sunSeen.rise, RINGS[1]) / CELL));
-    for (const area of this.bed.takeChanged()) this.pack(area.x0 - far, area.x1 + far, area.z0 - far, area.z1 + far);
+    for (const area of this.bed.takeChanged()) { const { x0, x1, z0, z1 } = this.around(area); this.wait(x0, x1, z0, z1); }
+    // A share of it each picture, the oldest first: a print that a wave takes, or one under a foot, may lag a few pictures.
+    const { dirty } = this;
+    for (let left = this.whole ? Infinity : POINTS[this.detail]; left > 0 && dirty.length;) {
+      const area = dirty[0], wide = area.x1 - area.x0, rows = Math.min(area.z1 - area.z0, 2 * Math.ceil(left / wide / 2));
+      this.pack(area.x0, area.x1, area.z0, area.z0 + rows);
+      left -= wide * rows;
+      area.z0 += rows;
+      area.begun = true;
+      if (area.z0 >= area.z1) dirty.shift();
+    }
+    this.whole = false;
     this.send(renderer);
+  }
+
+  /** A changed rectangle with what lies round it, as far as a rim's shade falls under this sun and the rings reach. Even ends: the sky is worked out at every second point. */
+  private around({ x0, x1, z0, z1 }: Points): Points {
+    const far = Math.min(MARGIN, Math.ceil(Math.max(0.02 / this.sunSeen.rise, RINGS[1]) / CELL));
+    return { x0: x0 - far & ~1, x1: x1 + far + 1 & ~1, z0: z0 - far & ~1, z1: z1 + far + 1 & ~1 };
+  }
+
+  /** A rectangle waits for its light. */
+  private wait(x0: number, x1: number, z0: number, z1: number): void {
+    const half = SIDE / 2, { x, z } = this.middle;
+    x0 = Math.max(x0, x - half); x1 = Math.min(x1, x + half);
+    z0 = Math.max(z0, z - half); z1 = Math.min(z1, z + half);
+    if (x0 >= x1 || z0 >= z1) return;
+    // The same place twice is one work, unless much between them would be lit for nothing.
+    for (const d of this.dirty) {
+      if (d.begun) continue;
+      const a0 = Math.min(d.x0, x0), a1 = Math.max(d.x1, x1), b0 = Math.min(d.z0, z0), b1 = Math.max(d.z1, z1);
+      if ((a1 - a0) * (b1 - b0) > 1.1 * ((x1 - x0) * (z1 - z0) + (d.x1 - d.x0) * (d.z1 - d.z0))) continue;
+      d.x0 = a0; d.x1 = a1; d.z0 = b0; d.z1 = b1;
+      return;
+    }
+    this.dirty.push({ x0, x1, z0, z1, begun: false });
   }
 
   /** The map moves by whole pieces: only the ones that come in are written, over the ones that went out. */
   private travel(mx: number, mz: number): void {
     const half = SIDE / 2, old = this.middle, count = SIDE / PIECE;
     this.middle = { x: mx, z: mz };
+    if (!(Math.abs(mx - old.x) + Math.abs(mz - old.z) < SIDE / 4)) this.whole = true;
     this.uniforms.sandTrackAt.value.set(mx * CELL, mz * CELL, half * CELL, 1 / (SIDE * CELL));
     for (let b = 0; b < count; b += 1) for (let a = 0; a < count; a += 1) {
       const x0 = mx - half + a * PIECE, z0 = mz - half + b * PIECE;
       if (x0 >= old.x - half && x0 < old.x + half && z0 >= old.z - half && z0 < old.z + half) continue;
-      this.pack(x0, x0 + PIECE, z0, z0 + PIECE);
+      const i = x0 / PIECE, j = z0 / PIECE, slot = this.slot(i, j);
+      if (this.written[slot]) { this.fillFlat(x0, z0); this.written[slot] = 0; }
+      // Its own prints and the shade of its neighbours'.
+      for (let q = j - 1; q <= j + 1; q += 1) for (let p = i - 1; p <= i + 1; p += 1) {
+        const box = this.bed.piece(p, q)?.box;
+        if (!box || box.x1 <= box.x0) continue;
+        const area = this.around({ x0: p * PIECE + box.x0, x1: p * PIECE + box.x1, z0: q * PIECE + box.z0, z1: q * PIECE + box.z1 });
+        this.wait(Math.max(area.x0, x0), Math.min(area.x1, x0 + PIECE), Math.max(area.z0, z0), Math.min(area.z1, z0 + PIECE));
+      }
     }
+  }
+
+  /** A piece's place in the map. */
+  private slot(i: number, j: number): number {
+    const count = SIDE / PIECE;
+    return (((j % count) + count) % count) * count + ((i % count) + count) % count;
+  }
+
+  /** Untouched sand over a piece's place. */
+  private fillFlat(x0: number, z0: number): void {
+    const { bytes } = this, x = ((x0 % SIDE) + SIDE) % SIDE, z = ((z0 % SIDE) + SIDE) % SIDE;
+    for (let j = 0; j < PIECE; j += 1) for (let i = 0, to = ((z + j) * SIDE + x) * 4; i < PIECE; i += 1, to += 4) for (let k = 0; k < 4; k += 1) bytes[to + k] = FLAT[k];
+    this.pending.push({ x0, x1: x0 + PIECE, z0, z1: z0 + PIECE });
   }
 
   private repack(): void {
     const { x, z } = this.middle;
     if (Number.isNaN(x)) return;
+    this.dirty = [];
     this.middle = { x: NaN, z: NaN };
     this.travel(x, z);
   }
@@ -310,7 +374,8 @@ export class DeepSand {
     const { heights, left, light, bytes } = this;
     const nx = x1 - x0 + 2 * MARGIN, nz = z1 - z0 + 2 * MARGIN;
     const any = this.bed.block(x0 - MARGIN, z0 - MARGIN, nx, nz, heights, left);
-    if (any) lightForms({ heights, nx, nz, dx: CELL, dz: CELL }, this.sunSeen, 'hold', light, { x0: MARGIN, x1: nx - MARGIN, z0: MARGIN, z1: nz - MARGIN }, MARGIN * CELL, 0.25, RINGS);
+    if (any) lightForms({ heights, nx, nz, dx: CELL, dz: CELL }, this.sunSeen, 'hold', light, { x0: MARGIN, x1: nx - MARGIN, z0: MARGIN, z1: nz - MARGIN }, Math.min(MARGIN * CELL, DEEPEST / this.sunSeen.rise), 0.25, RINGS, true);
+    for (const i of [x0, x1 - 1]) for (const j of [z0, z1 - 1]) this.written[this.slot(Math.floor(i / PIECE), Math.floor(j / PIECE))] = 1;
     for (let z = z0; z < z1; z += 1) {
       const row = (((z % SIDE) + SIDE) % SIDE) * SIDE;
       let from = (z - z0 + MARGIN) * nx + MARGIN;
@@ -329,12 +394,20 @@ export class DeepSand {
   /** Sends what was written: a few rectangles as they are, many as the whole map. */
   private send(renderer: WebGLRenderer): void {
     const { pending, track } = this;
-    if (!pending.length) return;
+    if (!pending.length) {
+      if (!this.stale) return;
+      const gl = renderer.getContext() as WebGL2RenderingContext, state = renderer.state as unknown as State;
+      state.activeTexture(gl.TEXTURE0);
+      state.bindTexture(gl.TEXTURE_2D, (renderer.properties.get(track) as { __webglTexture: WebGLTexture }).__webglTexture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      this.stale = 0;
+      return;
+    }
     this.pending = [];
     if (pending.length > 40) track.needsUpdate = true;
     const kept = renderer.properties.get(track) as { __webglTexture?: WebGLTexture; __version?: number };
     // The whole map, the first time and after a far jump.
-    if (!kept.__webglTexture || kept.__version !== track.version) { renderer.initTexture(track); return; }
+    if (!kept.__webglTexture || kept.__version !== track.version) { renderer.initTexture(track); this.stale = 0; return; }
     const wrap = (v: number) => ((v % SIDE) + SIDE) % SIDE;
     const parts: [number, number, number, number][] = [];
     for (const { x0, x1, z0, z1 } of pending) for (let z = z0; z < z1;) {
@@ -361,8 +434,8 @@ export class DeepSand {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x, z, nx, nz, gl.RGBA, gl.UNSIGNED_BYTE, this.bytes);
     }
     for (const name of [gl.UNPACK_ROW_LENGTH, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS]) state.pixelStorei(name, 0);
-    // The smaller pictures of the map are made once, after the last part.
-    gl.generateMipmap(gl.TEXTURE_2D);
+    // The smaller pictures of the map, which only sand some way off reads, are made every fourth picture and once more at the end.
+    if (++this.stale >= 4) { gl.generateMipmap(gl.TEXTURE_2D); this.stale = 0; }
   }
 
   dispose(): void {
