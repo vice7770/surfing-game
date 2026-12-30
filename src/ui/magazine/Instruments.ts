@@ -7,13 +7,13 @@ import { speedParts, type Units } from '../units';
 import './instruments.css';
 
 /**
- * A trial (the word `instruments` in the address): the instruments over a ride in the magazine's look, in three ways the owner rides and compares
+ * A trial (the word `instruments` in the address): the instruments over a ride in the magazine's look, in two ways the owner rides and compares
  * (docs/style/concepts/round-3-instruments). Without the word this file is never fetched and today's instruments stand (`RideHud`); in a room they stand
- * with it too. All three say, by the same settings and from the same values as today's: the speed, how much is left (of the sprint while paddling, of the
- * balance while standing, of the breath under water) and the stance asked for. None names a side to steer away from: what helps is less stick, whichever
+ * with it too. Both say, by the same settings and from the same values as today's: the speed, how much is left (of the sprint while paddling, of the
+ * balance while standing, of the breath under water) and the stance asked for. Neither names a side to steer away from: what helps is less stick, whichever
  * side the surfer tips to.
  */
-export type InstrumentWay = 'line' | 'board' | 'edge';
+export type InstrumentWay = 'line' | 'board';
 
 type Ride = SurfZoneStatus['ride'];
 export type StanceInput = Pick<RideInput, 'crouch' | 'compress' | 'snap' | 'trim' | 'rotate'>;
@@ -42,10 +42,6 @@ export function settled(was: number | undefined, share: number, seconds: number)
 
 /** The slip that has turned dark stays so this long after the last low moment, ms: a balance that trembles on its line doesn't make it blink. */
 export const LOW_STAYS = 500;
-
-/** Where the picture's margins begin to close (`edge`), as a share of the balance: a surfer who stands quietly has about two thirds, and never less than this. */
-export const CLOSES = 0.55;
-export const closed = (left: Left['of'] | undefined, shown: number) => (left === 'balance' ? within(1 - shown / CLOSES) : 0);
 
 /** The stance in words, as a caption has them: "Low stance, weight back". Never "Low" alone beside a speed. The weight is named past a quarter of its way, the turn of the body (a pad's stick) too. */
 const NAMED = 0.25;
@@ -79,7 +75,7 @@ export class Instruments {
   private readonly name = el('span', { class: 'in-name' });
   private readonly level = el('b');
   private readonly more = el('span');
-  /** What is left, for a screen reader: the same in all three ways, whatever the eye gets. */
+  /** What is left, for a screen reader: the same in both ways, whatever the eye gets. */
   private readonly meter = el('div', { class: 'in-meter', attrs: { role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-hidden': 'true' } });
   private readonly fill = el('i');
   private readonly parts: Record<string, SVGElement | HTMLElement> = {};
@@ -95,21 +91,20 @@ export class Instruments {
   constructor(readonly way: InstrumentWay) {
     const speed = el('p', { class: 'in-speed' }, this.value, this.unit), how = el('span', { class: 'in-how' }, this.level, this.more);
     const words = el('p', { class: 'in-words' }, ...(way === 'line' ? [this.name, how] : [how]));
-    const line = el('div', { class: 'in-line', attrs: { 'aria-hidden': 'true' } }, this.fill), slip = el('div', { class: 'in-slip' }, speed, words);
-    if (way !== 'board') slip.append(line);
-    const sides = way === 'edge' ? (['left', 'right'] as const).map((side) => (this.parts[side] = el('i', { class: 'in-side', dataset: { side } }))) : [];
-    this.root = el('div', { class: 'instruments', dataset: { way } }, ...sides, ...(way === 'board' ? [this.board()] : []), slip, this.meter);
+    const slip = el('div', { class: 'in-slip' }, speed, words);
+    if (way === 'line') slip.append(el('div', { class: 'in-line', attrs: { 'aria-hidden': 'true' } }, this.fill));
+    this.root = el('div', { class: 'instruments', dataset: { way } }, ...(way === 'board' ? [this.board()] : []), slip, this.meter);
   }
 
   private board(): HTMLElement {
     boards += 1;
     const inside = `in-board-${boards}`;
     this.parts.deck = draw('rect', { class: 'deck', x: '-25', y: '-80', width: '50', height: '160' });
-    this.parts.dot = draw('g', { class: 'dot' }, draw('path', { class: 'turn', d: 'M0 0 V-20' }), draw('circle', { r: '8' }));
+    this.parts.dot = draw('g', { class: 'dot' }, draw('path', { class: 'turn', d: 'M0 0 V-20' }), draw('circle', { r: '9.5' }));
     const picture = draw('svg', { viewBox: '-31 -82 62 163' },
       draw('clipPath', { id: inside }, draw('path', { d: OUTLINE })),
       draw('path', { class: 'rim', d: OUTLINE }),
-      draw('g', { 'clip-path': `url(#${inside})` }, this.parts.deck, draw('path', { class: 'stringer', d: 'M0 -72 V71' })),
+      draw('g', { 'clip-path': `url(#${inside})` }, this.parts.deck),
       draw('path', { class: 'line', d: OUTLINE }), this.parts.dot);
     return el('div', { class: 'in-board', attrs: { 'aria-hidden': 'true' } }, picture);
   }
@@ -138,12 +133,11 @@ export class Instruments {
   private show(): void {
     const { left, stood, way } = this;
     const what = left ? t(left.low ? `hud.low.${left.of}` : left.of === 'sprint' ? 'hud.sprint.short' : `hud.${left.of}`) : '';
-    // The line says beside the stance what its line is. The two others name only what isn't the balance, and no stance while the surfer just stands.
-    const words = stood ? stanceWords(stood) : { level: way !== 'line' && left && left.of !== 'balance' ? what : '', more: '' };
-    const quiet = way !== 'line' && stood?.level === 'normal';
+    // The line says beside the stance what its line is. The board names only what isn't the balance, no stance while the surfer just stands, and shows the weight.
+    const board = way === 'board', words = stood ? stanceWords(stood) : { level: board && left && left.of !== 'balance' ? what : '', more: '' };
     this.text('name', this.name, what);
-    this.text('level', this.level, quiet ? '' : words.level);
-    this.text('more', this.more, way === 'board' || !words.more ? '' : quiet ? words.more : `, ${words.more}`);
+    this.text('level', this.level, board && stood?.level === 'normal' ? '' : words.level);
+    this.text('more', this.more, board || !words.more ? '' : `, ${words.more}`);
     this.data('left', this.root, 'left', left?.of ?? '');
     this.data('low', this.root, 'low', left?.low ? 'yes' : '');
     this.attr('hidden', this.meter, 'aria-hidden', left ? 'false' : 'true');
@@ -153,15 +147,11 @@ export class Instruments {
       this.attr('now', this.meter, 'aria-valuenow', percent.toString());
       this.attr('text', this.meter, 'aria-valuetext', `${left.low ? `${what}, ` : ''}${percent} %`);
     }
-    if (way === 'board') return this.showBoard();
-    this.move('fill', this.fill, `scaleX(${this.shown.toFixed(3)})`);
-    if (way !== 'edge') return;
-    const open = (1 - closed(left?.of, this.shown)) * 100;
-    this.move('left', this.parts.left, `translateX(${(-open).toFixed(1)}%)`);
-    this.move('right', this.parts.right, `translateX(${open.toFixed(1)}%)`);
+    if (board) this.showBoard();
+    else this.move('fill', this.fill, `scaleX(${this.shown.toFixed(3)})`);
   }
 
-  /** What is left is the light strip along the middle: the dark comes from both rails alike, and reaches the dot where the balance is low. */
+  /** What is left is the light strip along the middle: the dark comes from both rails alike, reaches the dot where the balance is low, and when nothing is left the board is all dark. */
   private showBoard(): void {
     const { left, stood, standing } = this;
     // Nothing to show of somebody who stands, by the player's settings: no board.

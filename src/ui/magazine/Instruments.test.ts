@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BEHIND, closed, Instruments, LOW_STAYS, RISES, settled, stanceWords, whatIsLeft, type InstrumentWay } from './Instruments';
+import { BEHIND, Instruments, LOW_STAYS, RISES, settled, stanceWords, whatIsLeft, type InstrumentWay } from './Instruments';
 
 type Ride = NonNullable<Parameters<typeof whatIsLeft>[0]>;
 const ride = (more: object): Ride => ({ phase: 'standing', speed: 7, balance: 0.68, breath: 1, sprint: { reserve: 1, spent: false, paddling: false, sprinting: false }, ...more }) as unknown as Ride;
-const WAYS: InstrumentWay[] = ['line', 'board', 'edge'];
+const WAYS: InstrumentWay[] = ['line', 'board'];
 
 class Part {
   constructor(readonly tag: string) {}
@@ -59,11 +59,6 @@ describe('what is left', () => {
     expect(turns(line)).toBeLessThanOrEqual(1);
     expect(line.every((x, i) => x <= QUIET[i] / 1000 + 1e-9 && x >= QUIET[i] / 1000 - BEHIND - 1e-9)).toBe(true);
   });
-
-  it('closes the margins for the balance alone, and not while the surfer stands quietly', () => {
-    expect([0.68, 0.58, 0.275, 0].map((shown) => closed('balance', shown))).toEqual([0, 0, 0.5, 1]);
-    expect([closed('breath', 0), closed(undefined, 0)]).toEqual([0, 0]);
-  });
 });
 
 it('says the stance as a caption, and the weight and the turned body only when they are far from the middle', () => {
@@ -99,4 +94,11 @@ describe.each(WAYS)('the instruments as %s', (way) => {
     one.update(ride({ balance: 0.283 }), 'metric', false, true, 0);
     expect(meter(one)['aria-hidden']).toBe('true');
   });
+});
+
+it('leaves nothing light on the board when the balance is gone', () => {
+  const one = new Instruments('board');
+  one.update(ride({ balance: 0 }), 'metric', true, true, 0);
+  expect(shown(one).all).toContain('scaleX(0.000)');
+  expect(shown(one).all).not.toContain('stringer');
 });
