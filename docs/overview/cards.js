@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T15:19:38+00:00',
+  updated: '2026-12-30T15:27:21+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -40,13 +40,10 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since the night and in your own game since 12:55 UTC on 30 December. Crouch and Snap stay. Only words on the screen changed.',
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It stays out for now.' },
-    { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 1, title: 'The board glides up the wave instead of sinking in',
+    { id: 'wall-glide', area: 'Surfer', state: 'next', agents: 0, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'The board that glides up the wave is in your game and in main since 15:07 UTC on 30 December: of 288 test surfers 87 are down in the first five seconds, before it 231. The work goes on with two pieces. One: from a start right at the reef the low turn alone brings the nose up the wall as steeply as in your videos (85 of 454 test turns 30 degrees up or more). Two: a low turn that sees the steep wall coming; it works on one Medium wave of three so far.',
-      next: 'The start at the reef is ridden through on the test bench since 15:04 UTC: it gives the first low turn a steep wall, and with the best hand 8 to 9 of 100 turns come round at the top seen from above, 2 of 100 seen from the beach. That is not yet worth a link for you. The low turn that sees the wall has one last set of rides; then both wait for the answer on the turn at the top. No wave is changed.',
-      crew: [
-        { does: 'Teaches the low turn to see the steep wall coming', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The board that glides up the wave is in your game and in main since 15:07 UTC on 30 December: of 288 test surfers 87 are down in the first five seconds, before it 231. The two pieces that followed are ridden through on the test bench and stay out: the start right at the reef, and a low turn that sees the steep wall coming (it gets 10 of 23 surfers up the wall on one Medium wave, nobody on two others).',
+      next: 'It goes on with the card on the top turn: an adviser compares your videos with our rides. If the place beside the white is what counts, the next piece is getting your surfer there with speed. No wave is changed.' },
     { id: 'low-turn-speed', area: 'Surfer', state: 'next', agents: 0, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
