@@ -80,6 +80,8 @@ export const riderLightUniforms = {
   rlMany: { value: BARS },
   /** 1 near the camera, 0 where a surfer is far away. */
   rlFine: { value: 1 },
+  /** The gain of the sun in the film of water: the one the sea's own glints have at this hour (`waterMoodGlint`). */
+  rlGlint: { value: 1 },
   /** The board: its middle and half its length; toward the nose and half its width; out of the deck, and how wet that is; the deck's colour, and how much of it stands in the sun. */
   rlDeck: { value: bars(4) },
 };
@@ -211,10 +213,13 @@ vec2 rlFree = vec2( 1.0 );
 /** How whole the film of water over it is; three asks for the mirror under the film first, then for the film's. */
 float rlFilm = 0.0;
 bool rlUnder = true;
+/** How much of what mirrors the sun is water: that share glints as the sea does. */
+float rlWet = 0.0;
+uniform vec3 rlOn;
+uniform float rlGlint;
 #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
 ${placePars}
 uniform sampler2D rlLight;
-uniform vec3 rlOn;
 uniform vec4 rlBars[ ${2 * BARS} ];
 uniform vec4 rlDeck[ 4 ];
 uniform int rlMany;
@@ -348,6 +353,7 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
               material.clearcoatRoughness = max(material.clearcoatRoughness, 0.34 * wet * fabric);
               float underWater = mix(1.0, 0.09, wet);
               rlFilm = wet;
+              rlWet = wet;
               material.specularColor *= underWater;
               material.specularColorBlended *= underWater;
               material.specularF90 *= underWater;`],
@@ -358,12 +364,18 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
 /** A line of the hair's program (`hairFinish`). Its cards lie over each other round the head's bar and look every way: no bar is in its light, and its mirror is the light from that side. */
 const HAIR = 'float soaked = smoothstep(0.0, 0.93, vMoisture);';
 
+/** Loose cloth's film of water (`clothMaterial`). */
+const CLOTH = 'float film = pow(soaked, 5.0);';
+/** The sun in the film (three's `RE_Direct_Physical`): with the gain the sea's own glints have, and no other light. */
+const GLINT = ['clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat(', 'clearcoatSpecularDirect += ( rlOn.x < 0.5 ? 1.0 : mix( 1.0, rlGlint, rlWet ) ) * ccIrradiance * BRDF_GGX_Clearcoat('] as const, DIRECT = '#include <lights_physical_pars_fragment>';
+
 /** The wet deck: over the wax, which stays matt, the water lies smooth between the bumps (`waxPixels`: the wax is the rough part). */
 const WET_DECK = `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
   float lies = rlDeck[ 2 ].w * smoothstep( 0.78, 0.5, roughnessFactor );
   material.clearcoat = mix( material.clearcoat, 1.0, lies );
   material.clearcoatF0 = mix( material.clearcoatF0, vec3( 0.02 ), lies );
   material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.12, lies );
+  rlWet = lies;
 #endif`;
 /**
  * A highlight smaller than a pixel: what the normal turns within the pixel is added to the lobe, so that it is neither lost nor sparkles (Tokuyoshi & Kaplanyan 2019,
@@ -389,7 +401,8 @@ const SUN = '#define getDirectionalLightInfo( l, d ) getDirectionalLightInfo( l,
 function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
-  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1]);
+  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1])
+    .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1])).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   Object.assign(shader.uniforms, riderLightUniforms);

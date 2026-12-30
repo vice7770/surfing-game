@@ -12,6 +12,7 @@ import { BONES } from '../rig/humanoidBones';
 import { waterHeightPars, type WaterSurface } from '../WaterSurface';
 import { hourFoamUniforms } from './hourTints';
 import { steepLook } from './steepGlsl';
+import { waterMood, waterMoodUniforms } from './waterMood';
 
 /**
  * What `?riderLight=sea` lights the surfer and the board with (`riderLight.ts`), worked out on the card once a picture:
@@ -285,6 +286,8 @@ export class PlaceLight {
     const ashore = beach !== undefined, share = ashore ? scene.environmentIntensity / skyLight : RIDER_SKY.value * (RIDER_SKY.hour ? hour.y : 1);
     rlOn.value.y = (share * skyLight) / scene.environmentIntensity;
     rlOn.value.z = RIDER_SKY.hour && !ashore ? hour.x : 1;
+    // What the sea's glints have over their lobe's own light, the sun in the film of water has; not under Classic water, and not on the beach.
+    riderLightUniforms.rlGlint.value = waterMood.on && !ashore ? waterMoodUniforms.waterMoodGlint.value.x : 1;
     // The same sun and sky on what of them is seen through the water.
     riderLimbUniforms.riderLimb.value.set(rlOn.value.z, share);
     const { inputs } = this;

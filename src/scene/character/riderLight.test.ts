@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms, ShaderChunk } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hazeObject } from '../water/hazeLand';
 import { FILM, applyRiderLightConfig, riderLight, riderLightConfig, riderLightSwitch, riderLimbKey, riderLimbUniforms, riderLit, setRiderLight, withRiderLimbs } from './riderLight';
@@ -43,6 +43,7 @@ describe('?riderLight=sea', () => {
     const { key, fragment } = program(here);
     expect(key).toBe(`${was.key}-riderLight`);
     expect(fragment).toContain('rlTrace(');
+    expect(fragment).toContain('mix( 1.0, rlGlint, rlWet )');
     setRiderLight(false);
     const { uniforms: _c, ...again } = program(here);
     expect(again).toEqual(was);
@@ -59,7 +60,8 @@ describe('?riderLight=sea', () => {
     expect(fragment).toContain('vec3 Fcc = EnvironmentBRDF(');
     for (const [line, film] of FILM) { expect(fragment).not.toContain(line); expect(fragment).toContain(film); }
     const samplers = (text: string) => (text.match(/uniform sampler2D (?!rl)/g) ?? []).length;
-    expect(samplers(fragment)).toBe(samplers(today));
+    // The sun's part is written out in it, with the one sampler three has there.
+    expect(samplers(fragment)).toBe(samplers(today.replace('#include <lights_physical_pars_fragment>', () => ShaderChunk.lights_physical_pars_fragment)));
     expect(fragment.match(/uniform sampler2D rl\w+/g)).toEqual(['uniform sampler2D rlPlace', 'uniform sampler2D rlLight']);
     expect(uniforms).toHaveProperty('rlPlace');
   });
