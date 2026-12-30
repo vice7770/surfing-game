@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T20:08:52+00:00',
+  updated: '2026-12-30T20:09:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'deep-body', area: 'Surfer', state: 'you', agents: 0, title: 'The drawn surfer in deep and steep turns',
       what: 'You asked at about 17:05 UTC on 30 December what else can go on in the meantime. The turns lean deeper since today, and the drawn body does not keep up everywhere.',
       now: 'Done and waiting for your answer. In the turn at the top the chest, the head and the arms now go round with the board; today they stay turned toward the wave with both arms spread. In a deep low turn the palm of the back hand stays at the surface, where today it goes 14 to 21 cm under, and the back knee comes out of the water. Only the drawing changes: the ride, the balance and the falls stay as they are, and the price is too small to notice.',
-      next: 'With your yes it goes into your game and main. The version is built and has passed all its tests (20:08 UTC on 30 December): from the plain address the new drawing is on, and ?without=body leaves it out. After that: fresh films of surfing for the main screen with the new turns.',
+      next: 'Not cured: in deep Crouch turns the back knee of one of the men still dips into the water, in 24 of 156 test pictures. With your yes it goes into your game and main. The version is built and has passed all its tests (20:08 UTC on 30 December); ?without=body leaves the new drawing out. After that: fresh films of surfing for the main screen with the new turns.',
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
