@@ -1011,9 +1011,7 @@ export class WaterPictureController extends PredictiveController {
   leanBack = false;
   /** `snapMove`: the lean its Snap asks for on this substep, rad, which the balance then goes for; 0 without one. */
   snapLean = 0;
-  /** The same, while the body comes over in the Snap: the side it goes to (−1 or 1, the rider's), over to which the feet roll the board no further than the body leans; 0: no such rule. */
-  feetWait = 0;
-  /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
+  /** `turnForce`: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
   /** The same: the speed over which the picture is read at this one, m/s (`WaterBalance.aimTop`); Infinity without one. */
   aimTop = Infinity;
@@ -1203,12 +1201,6 @@ export class WaterPictureController extends PredictiveController {
         this.raw[q] += w * (water.raw[q] - this.raw[q]);
       }
       for (let i = 0; i < N; i += 1) this.predicted[i] += w * (water.predicted[i] - this.predicted[i]);
-    }
-    // The Snap: feet that roll the board over ahead of the body push the body back, and it stops upright. A command + rolls the board further to the rider's + side than the body leans.
-    if (this.feetWait * this.raw[0] > 0) {
-      this.raw[0] = 0;
-      this.sent[0] = 0;
-      this.commands[this.commands.length - 1][0] = 0;
     }
     water.told(this.sent[0], this.sent[1]);
     return this.sent;
