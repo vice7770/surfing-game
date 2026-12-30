@@ -1,5 +1,39 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 03:50 UTC: what belongs to the turns and what to the board: the board is the better half
+
+`stability-2026-12-30/new-turns/` on `claude/night-results` (fe5274cb0): side A, the turns alone (`turnForce=on&comeUp=across`, the old board). The standing starts on 3c4597e07, those from the paddle on 2cb1b40c0. The same one wave, the same 26 rides, seconds after the stand; "lasts" is 5 s:
+
+| ride | today | turns alone | turns and board |
+| --- | --- | --- | --- |
+| paddle, none: straight, left, right | 1.97, 2.13, 2.00 | 1.97, 1.97, 2.08 | 3.33, 3.53, 3.00 |
+| paddle, Crouch: straight, left, right | 3.25, 2.35, 2.12 | 3.25, 2.52, 2.48 | 3.68, 3.67, 3.68 |
+| paddle, Low: straight, left, right | 3.13, 2.33, 2.17 | 3.13, 2.57, 2.48 | 3.62, 3.98, 2.95 |
+| paddle, Snap (today's button): straight, left, right | 1.17, 1.18, 1.18 | 1.17, 1.18, 1.18 | 2.22, 2.27, 2.47 |
+| paddle, the owner's way | 3.13 | 3.13 | 3.62 |
+| standing, none: straight, left, right | 2.48, **lasts**, 4.63 | 2.48, **3.75**, 4.35 | 3.93, **4.73**, lasts |
+| standing, Crouch: straight, left, right | lasts, 4.85, 3.12 | lasts, 4.15, 3.88 | lasts, 4.75, 4.88 |
+| standing, Low: straight, left, right | lasts, 4.68, 3.12 | lasts, 3.90, 3.43 | lasts, 4.53, lasts |
+| standing, Snap: straight, left, right | 2.18, 1.90, 3.17 | 2.18, 1.90, 3.17 | 2.90, 4.17, **2.45** |
+| standing, the owner's way | lasts | lasts | lasts |
+
+- **The one ride that lasts today and falls now, `tw-ride:none:left`, is the turns' work, not the board's:** with the turns alone it falls at 3.75 s, with the board at 4.73.
+- **The board alone takes something from one ride:** `tw-ride:snap:right`, 3.17 to 2.45 s; and 0.10 to 0.11 of the lowest reserve from the three standing starts that go straight and last.
+- **All the gain from the paddle is the board's.** The turns change nothing where nobody steers (the straight ones are the same to the last digit), and by the rule they alone make four standing starts fall sooner or thinner (`none:left`, `none:right`, `crouch:left`, `compress:left`) and four rides fall later.
+
+**The falls from the paddle, steps 2 and 3** (today's address on 210ec1d86, one thing taken out, seconds after the stand):
+
+| ride | 15 December | today | without `lying=body` | without `canyonFace`, `steepPace` | without `canyonLine` |
+| --- | --- | --- | --- | --- | --- |
+| `none:straight` | 4.43 balance | 1.97 balance | 2.57 wave | 2.35 wave | **4.72 wave** |
+| `crouch:left` | 3.38 balance | 2.35 balance | 2.72 wave | 2.75 wave | **3.63 wave** |
+| `hisway` | lasts | 3.13 balance | 2.90 wave | 3.27 wave | **4.82 wave** |
+| through the water at the stand, m/s | 4.96 | 6.76 | 7.41 | 7.04 | 5.93 |
+
+**The line of the wave gives the old times back** (step 3), the living body and the steep wall don't. So it is most of all another wave under the same surfer, as you wrote, not a surfer who got worse: with the reef's line the surfer stands up faster and falls 1.3 to 2.8 s sooner on it. It stays one wave and three rides. The other ten from the paddle with `canyonLine` out follow after the speed.
+
+**Now:** the speed of the pieces on c656494ed since 03:51: everything, nothing and `main`, 24 rides, until about 04:25. If the new lesson of the balance goes in, I ride the 27 again after it.
+
 ## 30 December, 03:46 UTC: the mended board: ONE ride that lasts today falls, all 13 from the paddle last longer
 
 `stability-2026-12-30/glide-new/` on `claude/night-results` (8c68d9a83), 3c4597e07 with `turnForce=on&comeUp=across&wallGlide=cross-column-square`; its baseline is today's side of this morning. One recorded wave, 26 rides.
