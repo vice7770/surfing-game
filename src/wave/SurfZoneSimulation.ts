@@ -1340,6 +1340,11 @@ export interface SurfZoneConfig {
    */
   air?: 'sun';
   /**
+   * With `waterMood`: the flat foam's lumps lit by the hour's sun and sky, as snow is, and not painted by their height
+   * (`?foamLight=snow`, `src/scene/foamLive/foamSnow.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  foamLight?: 'snow';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.

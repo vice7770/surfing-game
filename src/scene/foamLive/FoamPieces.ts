@@ -10,6 +10,7 @@ import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
 import { foamLanesOf } from './foamLanes';
 import type { FoamMotion } from './foamMotion';
+import { foamSnowKey, onFoamSnowChange, withSnowPieces } from './foamSnow';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
 import { FoamStand, foamSeenWords, foamStandPars, foamStandWords } from './foamStand';
 import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, foamPiecePars } from './foamState';
@@ -444,6 +445,8 @@ export class FoamPieces {
         .replace('#include <beginnormal_vertex>', vertex(pile.stand !== undefined))
         .replace('#include <begin_vertex>', 'vec3 transformed = fpPlace.xyz;')
         .replace('#include <project_vertex>', project(info, look, early, pile.stand !== undefined));
+      // `?foamLight=snow`: what lies flat on the water is lit as the flat foam under it.
+      if (uniforms.waterChurnMap) shader.vertexShader = withSnowPieces(shader.vertexShader);
       // On the Canyon's steep face the water stands where it is drawn: by the sea's own height a piece on the wall was under water and cut away.
       if (steepLook.on && uniforms.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
@@ -458,8 +461,9 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${'foamLanes' in uniforms ? '-lanes' : ''}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${'foamLanes' in uniforms ? '-lanes' : ''}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}${uniforms.waterChurnMap ? foamSnowKey() : ''}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
+    onFoamSnowChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };
     this.mesh.frustumCulled = false;
