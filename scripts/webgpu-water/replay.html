@@ -1,18 +1,22 @@
 <!doctype html><meta charset="utf-8"><title>The game's water, drawn again</title>
 <script type="module">
-// ?m=moment-260&way=webgl : draws each row of the capture's water and compares it with the game's own picture. ?keep=1 sends the pictures to the runner.
+// ?m=moment-260&way=webgl|webgpu : draws each row of the capture's water and compares it with the game's own picture. &programs=3 only the rows' draws of these programs, against the WebGL 2
+// replay of the same draws. &up=1 WebGPU's own way round. &ground=1 checks what lies under the water too. &nudge=1 moves
+// the first number of every camera matrix by its last bit: what rounding alone does to the picture. &keep=1 sends the pictures to the runner.
 import { changed, compare } from './compare.js';
-const q = new URLSearchParams(location.search), name = q.get('m'), way = q.get('way') ?? 'webgl';
+const q = new URLSearchParams(location.search), name = q.get('m'), way = q.get('way') ?? 'webgl', upright = q.get('up') === '1', only = q.get('programs')?.split(',').map(Number);
 globalThis.onerror = (m) => { globalThis.result ??= { error: String(m) }; }; globalThis.onunhandledrejection = (e) => { globalThis.result ??= { error: String(e.reason?.stack ?? e.reason).slice(0, 3000) }; };
 const file = async (n) => { const a = await fetch(`/capture/${n}.bin`); if (!a.ok) throw new Error(`no ${n}`); return new Uint8Array(await a.arrayBuffer()); };
 const keep = (n, bytes) => (q.has('keep') ? fetch(`/keep/${n}`, { method: 'POST', body: bytes }) : undefined);
-const capture = await (await fetch(`/capture/${name}.json`)).json(), said = {};
-const open = async (w) => (w === 'webgl' ? (await import('./replay-webgl.js')).openWebgl(capture, file) : (await import('./replay-webgpu.js')).openWebgpu(capture, file, { upright: q.get('up') === '1', prepared: q.has('live') ? undefined : await (await fetch('/wgsl.json')).json() }));
-const ours = await open(way); said.compileMs = Math.round(ours.compileMs); said.rows = [];
+const whole = await (await fetch(`/capture/${name}.json`)).json(), said = {}, capture = only ? { ...whole, rows: whole.rows.map((r) => ({ ...r, draws: r.draws.filter((d) => only.includes(d.program)) })).filter((r) => r.draws.length) } : whole;
+if (q.has('nudge')) for (const r of capture.rows) for (const d of r.draws) for (const u of d.uniforms) if (/^(projectionMatrix|modelViewMatrix|viewMatrix)$/.test(u.name)) u.value = Object.values(u.value).map((v, i) => (i ? v : v * (1 + 2 ** -23)));
+const { openWebgl } = await import('./replay-webgl.js'), webgl = way === 'webgl' || only ? await openWebgl(capture, file) : undefined;
+const ours = way === 'webgl' ? webgl : await (await import('./replay-webgpu.js')).openWebgpu(capture, file, { upright });
+said.compileMs = Math.round(ours.compileMs); said.translateMs = Math.round(ours.translateMs ?? 0); if (ours.unset?.length) said.unset = ours.unset; said.rows = [];
 for (let n = 0; n < capture.rows.length; n += 1) {
-  const [before, after] = [await file(capture.rows[n].before), await file(capture.rows[n].after)], where = changed(before, after), one = { row: n, inGame: compare(before, after).beyond3 };
-  if (q.has('ground')) { ours.before(n); ours.resolve(); one.ground = compare(await ours.read(), before); }
-  const mine = await ours.picture(n); one.water = compare(mine, after, where); one.all = compare(mine, after); await keep(`${name}-r${n}-${way}${q.get('up') === '1' ? '-up' : ''}.rgba`, mine); said.rows.push(one);
+  const before = await file(capture.rows[n].before), after = only && way !== 'webgl' ? await webgl.picture(n) : await file(capture.rows[n].after), where = changed(before, after), one = { row: n };
+  if (q.has('ground')) one.ground = compare(await ours.picture(n, way === 'webgl' ? -1 : false), before);
+  const mine = await ours.picture(n); one.water = compare(mine, after, where); one.all = compare(mine, after); await keep(`${name}-r${n}${only ? `-p${only.join('')}` : ''}-${way}${upright ? '-up' : ''}${q.has('nudge') ? '-nudge' : ''}.rgba`, mine); said.rows.push(one);
 }
 said.error = await ours.error(); globalThis.result = said;
 </script>

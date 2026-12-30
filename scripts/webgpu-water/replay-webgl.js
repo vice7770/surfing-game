@@ -9,8 +9,8 @@ export function programOf(gl, vs, fs) {
 }
 export function linked(gl, p) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${gl.getProgramInfoLog(p)} ${gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join(' ')}`.slice(0, 1500)); return p; }
 
-/** Everything a capture needs, on the card. `file(name)`: the bytes of a kept file. */
-export async function openWebgl(capture, file, { samples = capture.samples, programs: texts = capture.programs } = {}) {
+/** Everything a capture needs, on the card. `file(name)`: the bytes of a kept file. `numbers`: a picture of full numbers in place of colours (rules.html). */
+export async function openWebgl(capture, file, { samples = capture.samples, programs: texts = capture.programs, numbers = false } = {}) {
   const [W, H] = capture.size, canvas = new OffscreenCanvas(16, 16), gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
   for (const e of ['EXT_color_buffer_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic', 'EXT_conservative_depth', 'EXT_clip_cull_distance']) gl.getExtension(e);
   const from = performance.now(), made = texts.map((t) => programOf(gl, t.vs, t.fs)), programs = made.map((p, i) => { try { return linked(gl, p); } catch (e) { throw new Error(`program ${i}: ${e.message} lost ${gl.isContextLost()} error ${gl.getError()}`); } }), compileMs = performance.now() - from;
@@ -34,9 +34,9 @@ export async function openWebgl(capture, file, { samples = capture.samples, prog
   }));
   gl.bindVertexArray(null);
   const blank = (format) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); if (samples) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, W, H); else gl.renderbufferStorage(gl.RENDERBUFFER, format, W, H); return r; };
-  const many = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, blank(gl.RGBA8)); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, blank(gl.DEPTH24_STENCIL8));
+  const many = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, blank(numbers ? gl.RGBA32F : gl.RGBA8)); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, blank(gl.DEPTH24_STENCIL8));
   const flat = (format, data, f, type) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, format, W, H); if (data) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, f, type, data); for (const n of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, n, gl.NEAREST); return t; };
-  const smooth = flat(gl.RGBA8), one = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, smooth, 0);
+  const smooth = flat(numbers ? gl.RGBA32F : gl.RGBA8), one = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, smooth, 0);
   const ground = await Promise.all(capture.rows.map(async (r) => ({ depth: flat(gl.RGBA32F, new Float32Array((await file(r.depth)).buffer), gl.RGBA, gl.FLOAT), colours: await Promise.all(r.colours.map(async (c) => flat(gl.RGBA8, await file(c), gl.RGBA, gl.UNSIGNED_BYTE))) })));
   const lay = linked(gl, programOf(gl, FULL, '#version 300 es\nprecision highp float; precision highp sampler2D; uniform sampler2D depth; uniform sampler2D colour; uniform int s; out vec4 c; void main() { ivec2 p = ivec2( gl_FragCoord.xy ); gl_FragDepth = texelFetch( depth, p, 0 )[ s ]; c = texelFetch( colour, p, 0 ); }')), at = (n) => gl.getUniformLocation(lay, n);
   /** What lay in the picture before the water: every sample its own depth and colour. */
@@ -56,7 +56,7 @@ export async function openWebgl(capture, file, { samples = capture.samples, prog
     gl.bindVertexArray(null); gl.colorMask(true, true, true, true); gl.depthMask(true);
   }
   function resolve() { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, one); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
-  const read = () => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, one); const out = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, out); return out; }, dot = new Uint8Array(4), finished = () => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, one); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); };
+  const read = () => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, one); const out = numbers ? new Float32Array(W * H * 4) : new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, numbers ? gl.FLOAT : gl.UNSIGNED_BYTE, out); return out; }, dot = new Uint8Array(4), finished = () => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, one); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); };
   /** The clear that takes the place of `before` where only the price is asked. */
   const clear = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); };
   return { gl, compileMs, rows: rows.length, before, water, resolve, read, finished, clear, picture: async (n, only) => { before(n); water(n, only); resolve(); return read(); }, error: () => gl.getError() };
