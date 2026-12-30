@@ -4258,7 +4258,8 @@ export class AttachedRider {
   }
   private get compressKept(): number {
     const own = this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
-    return this.snapMove ? Math.max(own, this.snapMove.fold) : own;
+    // `snapMove: 'wall'`: while that turn lasts its own legs count, not the Snap's fold.
+    return this.wallTurn?.legs ?? (this.snapMove ? Math.max(own, this.snapMove.fold) : own);
   }
 
   /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap, a dip or a tube's cover make of them. */
@@ -6043,7 +6044,7 @@ export class AttachedRider {
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
       if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
       // `snapMove: 'wall'`: where the feet press across the board and the hips' twist, as long as the turn asks for them.
-      if (this.wallTurn) this.wallTurn.hold(this.predictor.held, sense[5], sense[6], this.human.frozen ? undefined : this.human.state.across, this.feetLoad, this.twistBody, -sense[0], -sense[1]);
+      if (this.wallTurn) this.wallTurn.hold(this.predictor.held, sense[5], sense[6], this.human.frozen ? undefined : this.human.state.across, this.feetLoad, this.twistBody, -sense[0]);
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

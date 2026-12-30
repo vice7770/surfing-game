@@ -251,7 +251,7 @@ describe('`snapMove: wall`', () => {
   it('asks nothing before the button and nothing after it', () => {
     const turn_ = new WallTurn(), held = [0, 0];
     expect(turn_.on).toBe(false);
-    turn_.hold(held, 0, 0, 0, 800, { angle: 0, rate: 0 }, 0, 0);
+    turn_.hold(held, 0, 0, 0, 800, { angle: 0, rate: 0 }, 0);
     expect(held).toEqual([0, 0]);
     expect([turn_.lean(1, 1), turn_.legs, turn_.along, turn_.bends({ angle: 0.1, rate: 0 })]).toEqual([undefined, undefined, 0, undefined]);
   });
