@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T14:05:27+00:00',
+  updated: '2026-12-30T14:26:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,11 +17,13 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'test-branch', area: 'Style', state: 'you', agents: 0, title: 'Your test branch for 30 December',
+    { id: 'test-branch', area: 'Style', state: 'now', agents: 1, title: 'Your test branch for 30 December',
       what: 'You asked on 30 December, just after midnight: work through the night, put all the work into one branch, and you test it in the day.',
-      now: 'The version for your test is ready: one branch, claude/test-30-december. Your page is private to you: https://claude.ai/artifact/C6cwa1yFdLyMF4jUJM9nLG. It has three films, a before and an after of the other pieces, how to try each one, what is still weak and what stayed out. New on the page: beside each piece stands what I recommend and why, and one button takes all my recommendations. Four things from it are in your game since 12:55 UTC: the cure of the frozen sea, the names Mid and Low, the balance bar without delay and the water round you while you paddle.',
-      next: 'I recommend for your game: the board on the wave, the turns, the Snap, the foam, the haze, the cure of the green patches, the spray that hangs, the cured patches beside the paddler, the line that tells you if the sea stops, and Line as the balance display. Not yet: the start by the steep wall. Leave out: the easier board. Somebody who did not write it reads the new turns once more before they go in.',
-      need: 'Which pieces go into your game? Beside each piece on the page stands what I recommend. Write “take all you recommend” in the chat, or name the pieces you want or don’t want. If you want to play first, write “I want to play” and I open the version for you.' },
+      now: 'At your “Take them all” the pieces I recommended are on their way into your game and main: the board on the wave, the turns, the Snap, the foam, the haze, the green cures, the spray that hangs, the cured patches beside the paddler, the line should the sea ever stop, and Line as the balance display. All 7,108 tests pass. The page checks and the rides in the real page are running.',
+      next: 'Then they go in, and this card says so with the time. Two trials stay a link: the start by the steep wall and the easier board.',
+      crew: [
+        { does: 'Updates the page “How the Surfer Moves” for the new version', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
@@ -90,16 +92,16 @@ window.LINEUP = {
       now: 'when the Mac has room.' },
     { id: 'sand', area: 'Waves', state: 'now', agents: 1, title: 'Sand that gives way under your surfer',
       what: 'You asked on 30 December whether the sand can use the same graphics as the snow of the snowboarding game, so that your surfer moves through it. Yes: the same method, built by us.',
-      now: 'The new sand is ready to be joined with the test version: small ripples with a sunny and a shaded side, feet that sink in, sand thrown up behind the feet when your surfer runs. Its price is measured on a quiet machine: on Medium at most 0.3 thousandths of a second per picture, on High at most 0.7. The mark of a sitting person was too faint, so it is being rebuilt: the ripples are gone where somebody sat.',
-      next: 'Your M1 measures what the sand costs there. Then the test version gets it together with sitting down, and you see before and after pictures. It stays behind a switch until your yes.',
+      now: 'The new sand is finished since 14:06 UTC and with you as three pairs of pictures (midday, sunset, dawn): small ripples with a sunny and a shaded side, feet that sink in, sand thrown up behind the feet when your surfer runs, and a clear hollow where somebody sat. Its price: on Medium at most 0.3 thousandths of a second per picture, on High at most 0.7. In work since 14:26 UTC, at your word: the board leaves marks too.',
+      next: 'The board’s bed in the sand: a smooth hollow in the shape of its belly, a low rim along both edges and three cuts from the fins, seen while it lies there and after you pick it up. Then the sand is joined with sitting down, and you get one question for both, with pictures.',
       crew: [
-        { does: 'Builds sand that gives way: ripples, footprints, thrown sand', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Marks of the board in the sand', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'beach-sit', area: 'Movement', state: 'now', agents: 1,
       title: 'Sitting down on the beach',
       what: 'You asked for the surfer to put the board down and sit in the sand, with sand that reacts.',
-      now: 'The whole movement works in the game’s test page since 13:35 UTC: your surfer lays the board down, sits, gets up over one hand, picks the board up and walks on. You saw the first four pictures at 13:26 UTC. Two arm positions are being corrected.',
-      next: 'The long mark of the board and the mark of the seat that stay in the sand after they have gone, on dry and on damp sand. Then what happens when a wave reaches the sitting surfer, or when you press the button twice. A trial behind a switch; your yes decides.',
+      now: 'The whole movement works in the game’s test page: your surfer lays the board down, sits, gets up over one hand, picks the board up and walks on. One fault is being repaired first: when the surfer sits, the shorts open at the hip. All five surfers are checked. New at your word: the surfer beds the board into the sand with both hands and a small push.',
+      next: 'The marks on damp sand, a wave that reaches the sitting surfer, the button pressed twice, and what it costs. Then one question for you together with the sand. A trial behind a switch; your yes decides.',
       crew: [
         { does: 'Builds sitting down and laying the board down', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
