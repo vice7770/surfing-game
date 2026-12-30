@@ -1348,6 +1348,8 @@ export interface SurfZoneConfig {
   grooveAir?: 'top';
   /** The white along a hard turn's outer edge runs out along the path and does not stop at one slice (`?grooveRim=torn`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
   grooveRim?: 'torn';
+  /** The hollow behind the board is shaded or smooth, not both (`?grooveDark=once`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
+  grooveDark?: 'once';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the

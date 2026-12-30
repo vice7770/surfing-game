@@ -12,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false, /** `?grooveAir=top`: its foam's bubbles light none of the water under them (`grooveFoam.ts`). */ air: false, /** `?grooveRim=torn`: the white along a turn's outer edge runs out along the path (`BoardGrooveView.runRims`). */ rim: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false, /** `?grooveAir=top`: its foam's bubbles light none of the water under them (`grooveFoam.ts`). */ air: false, /** `?grooveRim=torn`: the white along a turn's outer edge runs out along the path (`BoardGrooveView.runRims`). */ rim: false, /** `?grooveDark=once`: the shade gives way where the ripples are calmed (`grooveCalmOnce`). */ dark: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -31,15 +31,16 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 }
 
 /** The switch as a sea's config says (absent: off). */
-export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top'; grooveRim?: 'torn' } | undefined): void {
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top'; grooveRim?: 'torn'; grooveDark?: 'once' } | undefined): void {
   asked = config?.boardGroove === 'on';
   boardGroove.foldOut = config?.grooveFold === 'out';
-  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', air = config?.grooveAir === 'top', rim = config?.grooveRim === 'torn';
-  const changed = (boardGroove.broken !== broken || boardGroove.bank !== bank || boardGroove.air !== air || boardGroove.rim !== rim) && boardGroove.on;
+  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', air = config?.grooveAir === 'top', rim = config?.grooveRim === 'torn', dark = config?.grooveDark === 'once';
+  const changed = (boardGroove.broken !== broken || boardGroove.bank !== bank || boardGroove.air !== air || boardGroove.rim !== rim || boardGroove.dark !== dark) && boardGroove.on;
   boardGroove.broken = broken;
   boardGroove.bank = bank;
   boardGroove.air = air;
   boardGroove.rim = rim;
+  boardGroove.dark = dark;
   refresh();
   if (changed && boardGroove.on) for (const listener of listeners) listener();
 }
@@ -59,7 +60,7 @@ export function setGrooveFoam(foam: boolean): void {
 
 /** The Rich program's cache-key part: empty with the switch off. */
 export function boardGrooveProgramKey(): string {
-  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}${boardGroove.air ? '-air' : ''}${boardGroove.rim ? '-rim' : ''}` : '';
+  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}${boardGroove.air ? '-air' : ''}${boardGroove.rim ? '-rim' : ''}${boardGroove.dark ? '-dark' : ''}` : '';
 }
 
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
@@ -829,7 +830,8 @@ if ( vGrooveKept > 0.0 ) {
 const grooveSlope = 'waterSlope += groove.yz;\n  vec2 grooveCut = waterSlope;';
 /** Pixel program, after every ripple, just before the normal: `GROOVE_LOOK.calm` in a hard turn, `fresh` in the rest. */
 const grooveNormal = 'vec3 waterWorldNormal = normalize(';
-const grooveCalm = `waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * mix( vGrooveKept * grooveWiped, smoothstep( ${n(GROOVE_LOOK.calm.from)}, ${n(GROOVE_LOOK.calm.to)}, length( groove.yz ) ), grooveTurn ) );`;
+const grooveCalms = `mix( vGrooveKept * grooveWiped, smoothstep( ${n(GROOVE_LOOK.calm.from)}, ${n(GROOVE_LOOK.calm.to)}, length( groove.yz ) ), grooveTurn )`;
+const grooveCalm = `waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * ${grooveCalms} );`;
 const grooveShade = /* glsl */ `
 {
   float grooveShade = 1.0 - grooveLight.x * mix( grooveSoft.w, 1.0, grooveTurn ) * max( smoothstep( 0.0, ${n(GROOVE_LOOK.full)}, - groove.x ),
@@ -840,6 +842,15 @@ const grooveShade = /* glsl */ `
   reflectedLight.indirectSpecular *= grooveShade;
 }
 `;
+
+/**
+ * `?grooveDark=once`: the hollow behind the board is darkened once, not twice. The shade takes up to 35 % of its light; the ripples calmed
+ * there (`calm`, `fresh`) take their glints as well, and behind a slow board the two together were a black hole. Where the ripples are calmed
+ * the shade gives way by as much.
+ */
+const grooveCalmOnce = `grooveCalmed = ${grooveCalms};
+  waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * grooveCalmed );`;
+const grooveShadeOnce = grooveShade.replace('  float grooveBody =', '  grooveShade = mix( grooveShade, 1.0, grooveCalmed );\n  float grooveBody =');
 
 export type GrooveShader = { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string };
 
@@ -909,10 +920,10 @@ export function withBoardGroove(shader: GrooveShader): void {
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
   f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], boardGroove.bank ? grooveSlope.replace('groove.yz;', 'groove.yz;\n  waterSlope += vBankSlope;') : grooveSlope);
   if (f.split(grooveNormal).length !== 2) throw new Error(`The board's groove needs this line of the water's program once: ${grooveNormal}`);
-  f = f.replace(grooveNormal, () => `${grooveCalm}\n  ${grooveNormal}`);
-  f = after(f, '#include <aomap_fragment>', grooveShade);
+  f = f.replace(grooveNormal, () => `${boardGroove.dark ? grooveCalmOnce : grooveCalm}\n  ${grooveNormal}`);
+  f = after(f, '#include <aomap_fragment>', boardGroove.dark ? grooveShadeOnce : grooveShade);
   const pars = boardGroove.broken ? withBrokenGroove(lies) : lies;
-  shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\n${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
+  shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\n${boardGroove.dark ? 'float grooveCalmed = 0.0;\n' : ''}${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
   if (boardGroove.broken) shader.fragmentShader = withBrokenLight(shader.fragmentShader);
 }
 
