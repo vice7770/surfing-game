@@ -8,6 +8,7 @@
 - About 23:46: “see what strategies and technics we are not using that could improve the visuals of out game. The snow is vety good.”
 - 30 December, about 00:59: “I dont want you to do the camera work, that part fromt the snowboard game is not to be used.” “keep the camera as it is”.
 - About 01:03: “I want you to study and implement worth graphics improvements into the game.”
+- 30 December, about 11:08: “can we use the same graphics for the snow in the game to use on the sand? the surfer needs to move thro the sand can we use the same graphics?”
 
 ## How it was studied
 
@@ -53,6 +54,7 @@ The change is the mean difference of the snow on the scale 0 to 255 at the best 
 | Flat foam with ripples lit by the sun, a bluer shade at midday | `?foamLight=snow` | `claude/foam-snow` |
 | Haze that takes blue first and stands thicker toward the sun, only at dawn and sunset | `?air=sun` | `claude/air-light` |
 | A soft, torn veil after the wall of water of a sharp turn, as in the owner's own clip | `?splashVeil=torn` | `claude/splash-veil` |
+| Sand that gives way: ripples with a sunny and a shaded side, footprints that are hollows with a rim, feet that sink in, thrown sand (in work) | `?beachSand=deep` | `claude/beach-sand` |
 
 After these, if they hold: the pile's swells against the pile around them; sunlit foam lighting the shade close by.
 
@@ -61,7 +63,7 @@ After these, if they hold: the pile's swells against the pile around them; sunli
 - **Its camera** (the owner's word). Measured and laid aside.
 - A finishing pass for the whole picture: it brings almost nothing.
 - Whiter foam: our 0.50 to 0.55 is settled. Crystals or glitter on foam.
-- Everything worked out in advance for ground that stands still, tracks that stay, mist in valleys.
+- For the water: everything worked out in advance for ground that stands still, tracks that stay, mist in valleys. (For the beach’s SAND, which does stay where it is put, the tracks are taken up since 30 December, see the table above.)
 
 ## Public sources for the methods
 
