@@ -647,6 +647,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
     ...railWetSwitch(),
+    // `?wallGlide=on`: while a surfer stands on it, the board's bottom carries at steep angles what towed plates carry, opt-in, to test.
+    ...wallGlideSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
     // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
@@ -2131,6 +2133,15 @@ export function lyingSwitch(search?: string): { lying?: 'body' } {
  */
 export function railWetSwitch(search?: string): { railWet?: 'on' } {
   return devParam('railWet', search) === 'on' ? { railWet: 'on' } : {};
+}
+
+/**
+ * The `?wallGlide=on` dev switch (`SurfZoneConfig.wallGlide`; `docs/research/stability/wall-glide/README.md`): while a surfer stands on it, the board's bottom carries at steep angles to the flow what towed flat plates carry
+ * (`hullForces`' `STEEP_PLATE`), so it need not stand so steep where the wave's wall rises under it. `cross` and `column` are its two parts alone, for the bench. Only these values, as written; anything else, the hull as it ships.
+ */
+export function wallGlideSwitch(search?: string): { wallGlide?: string } {
+  const value = devParam('wallGlide', search);
+  return value && /^(on|(cross|column|root|square)(-(cross|column|root|square))*)$/.test(value) ? { wallGlide: value } : {};
 }
 
 /**
