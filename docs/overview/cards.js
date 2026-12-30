@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:55:38+00:00',
+  updated: '2026-12-30T06:59:49+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -57,7 +57,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. In the strongest 0.85 seconds of a hard turn Big waves bring 49 degrees with it, the test version 44, your game today 38; on Medium 62, 58 and 57. Real boards measured 69 to 92. As many surfers fall early as without it, a few more fall late: 61 of 231 still up after five seconds instead of 72. Beside plates that were towed over water it is the softest a real board could be. So it is in the test version as a trial that is off at first, with a link of its own on your morning page.',
-      next: 'The idea of a short push of the feet to the outside is closed: it brings next to nothing, or it throws the surfer. A new weak spot came up in the count: the turn back to the other side is calmer in the test version, but softer than in your game of today. One and a half seconds after the stick the nose has come back 10 degrees on Medium and 15 on Big, today 28 and 27. One agent looks for the cause. Your M1 rides its fixed set with the trial board.',
+      next: 'The idea of a short push of the feet to the outside is closed: it brings next to nothing, or it throws the surfer. A new weak spot came up in the count: the turn back to the other side is calmer in the test version, but softer than in your game of today. One and a half seconds after the stick the nose has come back 10 degrees on Medium and 15 on Big, today 28 and 27. One agent looks for the cause. On your M1’s fixed set the trial board made 6 of 26 rides worse and none better, so I recommend leaving it out.',
       crew: [
         { does: 'Why the turn back became softer', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -76,7 +76,7 @@ window.LINEUP = {
     { id: 'm1-rides', area: 'Movement', state: 'you', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Your M1 found why the sea stood still in the middle of a ride: one line in the formula of the steep wave. After a fall the loose board can drift onto the very edge of the wave, and there the numbers broke. The cure is in the test version, and its 26 fixed rides are the same as before to the last digit. The fault has been in your game and in the main version since 24 December; if the sea stops there, start the ride again. Before that it showed that all the new graphics together cost it nothing that shows, and that your game of today falls sooner from the paddle than on 15 December because of the wave, not the surfer.',
-      next: 'It rides the turns found in December again on the mended board, then its fixed set with the board that rolls more easily.',
+      next: 'It rode its fixed set with the board that rolls more easily: 6 of 26 rides got worse, none better. So that trial stays off, and I recommend leaving it out. Next it takes the grey patches behind the paddling surfer, then its full set of 203 rides with your test version.',
       need: 'Shall the cure for the sea that stands still go into your game and into main? I recommend yes: it changes no ride, it only takes the fault out. Write “yes” or “not yet” in the chat.' },
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
