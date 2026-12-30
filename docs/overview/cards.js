@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T22:20:18+00:00',
+  updated: '2026-12-30T23:06:11+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,16 +27,11 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'The light is done: skin and board now stand in the light of the wave, the white water and the sand, and mirror them. A film with today beside new came in the chat at 21:42 UTC. The wetsuit has its first pictures since 22:08 UTC: folds where the body bends, seams, and a broken wet shine. At midday 6.4 % of the suit is bright from close by, 4.7 % with the light alone; your clearest photo has 11 %, your photos together 1 to 11 %. From the game’s own camera the difference is much smaller.',
-      next: 'Being checked now: the suit in motion, on all five surfers, and its price. Then one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The light costs a tenth of a millisecond a picture on High and on Medium, and on your other Mac the real pictures a second stay the same with it.',
+      now: 'The light is done, and the wetsuit has folds, seams and a wet knit. Since 23:00 UTC on 30 December the water on suit, skin and hair has a small relief of its own, so white glints stand on the arms, the thighs and the hair also from the game’s own camera at midday. They stay fewer than the sea’s: at midday sun and camera stand almost opposite each other, and a smooth body shows only little of the sun then. The surfer is darker there than today. At sunset the picture is good from both distances.',
+      next: 'The last checks run now: whether anything flickers, all five surfers, paddling, a fall, the Wave Pool, and the price. Then you get one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The light alone costs a tenth of a millisecond a picture on High and on Medium, and on your other Mac the real pictures a second stay the same with it.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-body', area: 'Surfer', state: 'you', agents: 0, title: 'The drawn surfer in deep and steep turns',
-      what: 'You asked at about 17:05 UTC on 30 December what else can go on in the meantime. The turns lean deeper since today, and the drawn body does not keep up everywhere.',
-      now: 'Done and waiting for your answer. In the turn at the top the chest, the head and the arms now go round with the board; today they stay turned toward the wave with both arms spread. In a deep low turn the palm of the back hand stays at the surface, where today it goes 14 to 21 cm under, and the back knee comes out of the water. Only the drawing changes: the ride, the balance and the falls stay as they are, and the price is too small to notice.',
-      next: 'Not cured: in deep Crouch turns the back knee of one of the men still dips into the water, in 24 of 156 test pictures. With your yes it goes into your game and main. The version is built and has passed all its tests (20:08 UTC on 30 December); ?without=body leaves the new drawing out. After that: fresh films of surfing for the main screen with the new turns.',
-      need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'Counted on 26 waves, 442 rides with each reading: with the right reading 284 surfers are still up after five seconds, today 264. On the nine waves it had not been seen on the gain was larger than before. The turns stay the same, and the Snap does not get better or worse. Most of these falls come later and are not saved: after eight seconds it is 109 instead of 101.',
@@ -46,8 +41,8 @@ window.LINEUP = {
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (22:20 UTC): a computer looked for the movement from ten ways of arriving at the steep wall. From each of the nine that reach a wall it found a turn that comes all the way round and stays on the feet until then, seven of them high on the wave. The nose stands 28 to 44 degrees up, and 0.3 to 0.4 seconds later the board points 45 down. In your videos the nose stands 50 to 58 up. Small changes in the timing still break most of these turns.',
-      next: 'Running now, about two hours: the same search with the whole body free to move, as on 27 December, from the best turns found so far. I am looking for a nose of 45 degrees or more. Then one setting that works for many arrivals becomes a rule for the button. The best turns are being drawn, and a film follows when they are worth showing. Nothing changes in your game before your yes.',
+      now: 'From nine of ten arrivals at the wall the computer found a turn that comes all the way round, seen from the beach and from above; the nose points 28 to 44 degrees up, the surfers of your videos 50 to 58. Two of these turns were ridden again in the game’s own water on 30 December, 22:48 UTC. The one on the big wave gets high too, 41 to 44 degrees up near the top, but there the wave comes 0.05 seconds sooner and the balance ends the turn before the board is all the way round. So the found turns are still fragile.',
+      next: 'Running now: the search with the whole body free to move, about two hours. It aims at 45 degrees and more, and from now on a turn counts only if it also holds when the start is a little different and when it is ridden in the game’s own water. The first good one is filmed for you.',
       crew: [
         { does: 'The top turn of the videos on the board of today', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -98,6 +93,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'deep-body', area: 'Surfer', state: 'done', agents: 0, title: 'The drawn surfer in deep and steep turns',
+      what: 'You asked at about 17:05 UTC on 30 December what else can go on in the meantime. The turns lean deeper since today, and the drawn body does not keep up everywhere.',
+      now: 'In your game and in the main version since 23:05 UTC on 30 December, at your yes. In the turn at the top the chest, the head and the arms now go round with the board; before, they stayed turned toward the wave with both arms spread. In a deep low turn the palm of the back hand stays at the surface, where it went 14 to 21 cm under, and the back knee comes out of the water. Only the drawing changes: the ride, the balance and the falls stay as they are.',
+      next: 'Not cured: in deep Crouch turns the back knee of one of the men still dips into the water, in 24 of 156 test pictures. You can leave the new drawing out with ?without=body at the end of the address. New films for the main screen with the new turns come after the light on the surfer is settled.' },
     { id: 'gold-top', area: 'Waves', state: 'done', agents: 0, title: 'Gold light through the top of the wave',
       what: 'One of the two further ideas named after your question of 18:24 UTC on 30 December: at dawn and sunset the low sun stands behind the wave, and a real wave glows in its thin top.',
       now: 'Looked into and stopped at 21:03 UTC on 30 December, by the line set before the start. A steep wave in front of the low sun is there in only 2 of 100 riding pictures at sunset and in almost none at dawn. And the waves of the game have round tops, so by the physics they glow green, about as they are drawn now.',

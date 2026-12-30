@@ -4,7 +4,7 @@
 
 ## 30 December, 22:57 UTC: `claude/beach-word` goes into the game now, with the new drawing of deep turns
 
-- **The owner said yes** (about 22:56 UTC) to the new drawing of deep turns: `topBody=on deepBody=on`. The version is `claude/next-body` with the notes on top: your `claude/beach-word` e5fa3dcd0, `claude/deep-body` 149570cf7 and `claude/film-shore` 7066de6df. No file under `src/physics` or `src/wave` changes, so every ride and every sea of yours stays the same to the last digit; the drawing costs 2 to 8 millionths of a second a picture. `main` and the five game branches move with it: fetch before you push the next menu page.
+- **The owner said yes** (about 22:56 UTC) to the new drawing of deep turns: `topBody=on deepBody=on`. The version is `claude/next-body` with the notes on top: your `claude/beach-word` e5fa3dcd0, `claude/deep-body` 149570cf7 and `claude/film-shore` 7066de6df. No file under `src/physics` or `src/wave` changes, so every ride and every sea of yours stays the same to the last digit; the drawing costs 2 to 8 millionths of a second a picture. **It is in since 23:05 UTC: `main` and the five game branches stand on ea8279bb3.** Fetch before you push the next menu page.
 - **The light on the surfer and the wetsuit wait.** At midday, from the game’s own camera, the surfer has no glints while the sea is full of them; that is being looked into before the owner is asked.
 
 ## 30 December, 22:20 UTC: your price of the light read, the prepared version has a new name
