@@ -7,9 +7,10 @@ import { EdgeBand } from '../EdgeBand';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { LipSheetMesh } from '../LipSheetMesh';
 import { SprayPoints } from '../SprayPoints';
+import { airFragment, hourFragment } from '../moodSky';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
-import { AIR_HOURS, AIR_OUTPUT, airDepth, airFragmentPars, airLandPars, airLobe, airLoss, airLow, airShare, airSunConfig, airSunSwitch, airVertexPars, applyAirSun } from './airSun';
+import { AIR_DIP, AIR_HOURS, AIR_OUTPUT, airDepth, airFragmentPars, airLandPars, airLobe, airLoss, airLow, airShare, airSunConfig, airSunSwitch, airVertexPars, applyAirSun } from './airSun';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { hazeMaterial, setHazeLandLook } from './hazeLand';
@@ -52,6 +53,10 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
       vi.stubGlobal('location', { search });
       expect(surfZoneConfigFor(canyon, 5, false).air, search).toBe(air);
     }
+    // The Wave Pool keeps its own light.
+    vi.stubGlobal('location', { search: '?waterMood=bold&moodHours=on&poolSea=new&air=sun' });
+    const pool = physicalSettingsFor('pool', { ...sunset, swell: 'medium' }, { stage: 2, compute: 'cpu' });
+    for (const settings of [pool, { ...pool, poolWaves: 'barrel' as const, poolLip: 'peeling' as const }]) expect(surfZoneConfigFor(settings, 5, false).air).toBeUndefined();
     expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('air: undefined');
   });
 
@@ -131,6 +136,12 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
       setWaterMoodWanted(true);
     }
     for (const mesh of [water, far, band]) mesh.dispose();
+  });
+
+  it('keeps the horizon\'s colour a little way under it in the photo shown, not in the photo\'s light', () => {
+    const dip = ` - step( hdr, 0.001 ) * ${((AIR_DIP * Math.PI) / 180).toFixed(5)}`;
+    expect(airFragment.split(dip)).toHaveLength(2);
+    expect(airFragment.replace(dip, '')).toBe(hourFragment);
   });
 
   it('goes over the sand, the spray and the thrown lip alike, and recompiles them as it comes and goes', () => {
