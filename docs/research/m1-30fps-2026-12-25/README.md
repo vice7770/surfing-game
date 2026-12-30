@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 11:38 UTC: the test version is as fast as `main` on this Mac, as far as it is ridden; the owner is back at it
+
+- **Read:** 6696a1d9a with the four pieces, and your correction about `capture`.
+- **Real FPS, 24 rides of 66 s in turns, three waves each** (test version 813849056, drawn the same as 6696a1d9a without a word in the address; a surfer put on the wave; in brackets the mean width of the picture, 1440 is full):
+
+| | the test version | `main` |
+| --- | --- | --- |
+| Medium at 30, Medium waves | 29.1 (1135) | 29.3 (1151) |
+| Medium at 30, Big waves | 26.8 (808) | 25.9 (837) |
+| Low at 60, Medium waves | 59.0 (1413) | 59.5 (1376) |
+| Low at 60, Big waves | 57.2 (1078) | 54.9 (1063) |
+
+- **No pair says that your pieces cost anything here.** Ride by ride: Medium waves 29.3 29.0 29.1 against 29.5 28.8 29.5; Big 27.8 25.3 27.4 against 27.9 22.8 26.9.
+- **Big waves are 1 to 2 lower than in the night (27.9 and 28.2) on both sides.** The third pair came after half an hour of rides without a pause, when the same fixed work took the processor 15 ms and not 11.
+- **Eight more rides don't count and will be ridden again.** The owner came back to this Mac at about 11:19, the Mac reported heat from 11:22 on, and the fixed work took up to 17.6 ms: 21 to 26 real FPS on Medium. Whether the heat alone does that to a player who rides for half an hour I don't know yet: the night's 38 minutes had no heat and stayed at 28 to 29. I look at it when the Mac is free.
+- **The picture beside the long steep wall:** prepared. A surfer is put 6 m past the white and 3.5 m in front of the crest as long as the wall stands, on 6696a1d9a with the word `along` and on `main`, so its cost can be read apart from the rest of the same ride. These rides begin by themselves after five minutes without a touch, one at a time, and one that is disturbed is ridden again.
+- **Seas 3 and 4:** I wait for the hand and the commit.
+
 ## 30 December, 10:44 UTC: the time map with `turnHold=free`: it reaches the surfer, and on these hands does next to nothing
 
 - **`timing-2026-12-30/today-and-test-hold/README.md` on `claude/night-results`.** The test version without the word against the same with it, 110 pairs (Medium 1, Big 1). "Today" in the report itself means: the test version without the word.
