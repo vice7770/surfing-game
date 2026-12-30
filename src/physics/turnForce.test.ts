@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SurfZoneRunner } from '../wave/SurfZoneRunner';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { PlaneWater } from './PlaneWater';
 import { RideSession } from './RideSession';
 import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
 
@@ -281,6 +282,35 @@ describe('the turn follows the force', () => {
     expect([free.back, free.loose]).toEqual([false, 0]);
     free.clear();
     expect(free.free).toBe(true);
+  });
+
+  it('with `turnHold=free` leaves the Snap as it is, to the end of its turn', () => {
+    const go = (t: TurnForce, stick: number, lean: number, seconds: number, snaps = false): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.snaps = snaps; t.lean(stick, 5, 0.6, lean, stick * 0.1); t.feel(0, lean, 0, 5, 1 / 60); } };
+    const t = new TurnForce(); t.free = true;
+    // Pressed in the low turn and thrown over: a Snap, also once the button is let go with the stick still out.
+    go(t, 1, 0.5, 1); go(t, 1, 0.5, 0.2, true); go(t, -1, -0.5, 0.2, true); expect([t.back, t.loose]).toEqual([true, 0]);
+    go(t, -1, -0.5, 0.6); expect([t.back, t.loose]).toEqual([true, 0]);
+    // The stick back in the middle and out again without the button: a plain turn back.
+    go(t, 0, -0.4, 0.05); go(t, -1, -0.5, 0.1); expect([t.back, t.loose]).toEqual([true, 1]);
+    // The button in the middle of it: from there on a Snap. The stick thrown over again without it: none.
+    go(t, -1, -0.5, 1 / 60, true); expect(t.loose).toBe(0);
+    go(t, -1, -0.5, 0.3); expect(t.loose).toBe(0);
+    go(t, 1, 0.5, 0.1); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Let go before the throw it is no Snap.
+    go(t, 1, 0.5, 0.2, true); go(t, 1, 0.5, 0.2); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Today's own Snap, which the rider rides without asking for a lean here.
+    t.snaps = true; t.turns(-1, -0.5); expect(t.loose).toBe(0);
+  });
+
+  it('is told of the Snap by the rider, of both kinds', () => {
+    for (const snapMove of [undefined, 'light' as const]) {
+      const water = new PlaneWater(), session = new RideSession({ rider: 'new', waterPicture: 'face', turnForce: 'on', turnHold: 'free', ...(snapMove ? { snapMove } : {}) }), force = session.rider.turnForce!;
+      session.place({ x: 0, z: 0, heading: 0, speed: 7, phase: 'standing' }, water);
+      const go = (steer: number, snap: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) session.step(1 / 60, water, { paddle: false, popUp: false, steer, snap }); };
+      go(1, 0, 0.9); go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 1]);
+      go(-1, 1, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, true, 0]);
+      go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 0]);
+    }
   });
 
   it("reaches the game's own surfer through the runner, and the stability report's", () => {
