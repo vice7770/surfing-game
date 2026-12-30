@@ -3,7 +3,7 @@ import {
   type MeshStandardMaterial, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { DEV_TOOLS } from '../../devTools';
-import { BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, riderLight, riderLightUniforms, riderLimbUniforms } from '../character/riderLight';
+import { BARS, FAR_BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, riderLight, riderLightUniforms, riderLimbUniforms } from '../character/riderLight';
 import type { FoamLive } from '../foamLive/FoamLive';
 import { foamPilePars } from '../foamLive/foamFill';
 import { FoamPass, foamPasses, foamTarget } from '../foamLive/foamState';
@@ -74,7 +74,7 @@ void main() {
 `;
 
 /**
- * What the board throws (`FoamBoard`) has no weight in the pile: laid over the place piece by piece, each twice, once in either picture. What lies on the sea makes
+ * What the board throws (`FoamBoard`) has no weight in the pile: laid over the fine picture of the place piece by piece, 5 m round the surfer. What lies on the sea makes
  * it white; what flies covers it, and the highest is how high it flies. A piece is drawn 2.4 times as wide as it is counted, and fills 0.27 of that (`PIECES_LOOK.drawn`).
  */
 const THROWN_VERTEX = /* glsl */ `
@@ -83,12 +83,11 @@ uniform vec4 rlBody;
 uniform vec4 rlCorner;
 flat out vec4 piece;
 void main() {
-  int k = gl_VertexID >> 1, wide = textureSize( splashIs, 0 ).x;
+  int k = gl_VertexID, wide = textureSize( splashIs, 0 ).x;
   ivec2 at = ivec2( k % wide, k / wide );
   vec4 is = texelFetch( splashIs, at, 0 ), place = texelFetch( splashPlace, at, 0 ), move = texelFetch( splashMove, at, 0 );
-  bool coarse = ( gl_VertexID & 1 ) == 1;
-  float side = coarse ? ${PLACE_CELL[1]} : ${PLACE_CELL[0]};
-  vec2 cell = ( place.xz - ( coarse ? rlCorner.zw : rlCorner.xy ) ) / side;
+  const float side = ${PLACE_CELL[0]};
+  vec2 cell = ( place.xz - rlCorner.xy ) / side;
   gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
   gl_PointSize = 1.0;
   // Mist is no foam; one that waits is not there yet.
@@ -97,7 +96,7 @@ void main() {
   piece = covers / ( many * many ) * ( is.x > 2.5 ? vec4( ${FOAM_WHITE}, 0.0, 0.0, 0.0 ) : vec4( 0.0, 1.0, 0.0, 0.0 ) );
   piece.w = is.x > 2.5 ? - 1000.0 : place.y + move.w - rlBody.z;
   gl_PointSize = many;
-  gl_Position = vec4( vec2( cell.x + ( coarse ? ${PLACE_CELLS}.0 : 0.0 ), cell.y ) / vec2( ${PLACE_CELLS}.0, ${PLACE_CELLS / 2}.0 ) - 1.0, 0.0, 1.0 );
+  gl_Position = vec4( cell / vec2( ${PLACE_CELLS}.0, ${PLACE_CELLS / 2}.0 ) - 1.0, 0.0, 1.0 );
 }
 `;
 const THROWN = /* glsl */ `
@@ -169,15 +168,16 @@ void main() {
   if ( k > 8 ) sum = ${Math.PI} * textureCubeUV( envMap, rlTurn * vec3( 0.0, 1.0, 0.0 ), 1.0 ).rgb * rlSky.x;
   else {
     float all_ = 0.0;
-    for ( int j = 0; j < ${SIDES}; j ++ ) for ( int i = 0; i < ${SIDES}; i ++ ) {
-      vec3 d = rlSide( vec2( i, j ) + 0.5 );
+    // Four directions with one read, at the corner they share.
+    for ( int j = 1; j < ${SIDES}; j += 2 ) for ( int i = 1; i < ${SIDES}; i += 2 ) {
+      vec3 d = rlSide( vec2( i, j ) );
       float l = inversesqrt( dot( d, d ) ), w = l * l * l;
       d *= l;
       // Each of the nine squared over its length, and what a matt surface keeps of it: pi, two thirds of pi, a quarter of pi.
       float y = k == 0 ? ${(Math.PI * 0.282095 ** 2).toFixed(6)} : k < 4 ? ${((2 * Math.PI) / 3 * 0.488603 ** 2).toFixed(6)} * ( k == 1 ? d.y : k == 2 ? d.z : d.x )
         : k == 6 ? ${((Math.PI / 4) * 0.315392 ** 2).toFixed(6)} * ( 3.0 * d.z * d.z - 1.0 ) : k == 8 ? ${((Math.PI / 4) * 0.546274 ** 2).toFixed(6)} * ( d.x * d.x - d.y * d.y )
         : ${((Math.PI / 4) * 1.092548 ** 2).toFixed(6)} * ( k == 4 ? d.x * d.y : k == 5 ? d.y * d.z : d.x * d.z );
-      sum += w * y * texelFetch( rlAround, ivec2( first + i, j ), 0 ).rgb;
+      sum += w * y * textureLod( rlAround, vec2( first + i, j ) / vec2( ${2 * SIDES}.0, ${SIDES}.0 ), 0.0 ).rgb;
       all_ += w;
     }
     sum *= ${(4 * Math.PI).toFixed(6)} / all_;
@@ -194,13 +194,17 @@ const SAND = [0.47, 0.396, 0.233] as const;
 /** Each bar: from a bone to a bone, how thick it is, m, and how far in from its ends it stops, in thicknesses: the joints' own skin is no shade. */
 const BAR: readonly (readonly [string, string, number, number, number])[] = [
   [BONES.hips, BONES.neck, 0.12, 0.2, 0.6],
+  ...(['left', 'right'] as const).flatMap((side) => [
+    [BONES.upLeg[side], BONES.leg[side], 0.075, 1, 0.5], [BONES.leg[side], BONES.foot[side], 0.048, 0.8, 0.2],
+  ] as [string, string, number, number, number][]),
   [BONES.neck, BONES.head, 0.09, 1, -1],
   ...(['left', 'right'] as const).flatMap((side) => [
     [BONES.arm[side], BONES.foreArm[side], 0.045, 1.2, 0.5], [BONES.foreArm[side], BONES.hand[side], 0.035, 0.7, -1.5],
-    [BONES.upLeg[side], BONES.leg[side], 0.075, 1, 0.5], [BONES.leg[side], BONES.foot[side], 0.048, 0.8, 0.2],
     [BONES.foot[side], BONES.toe[side], 0.04, 0.2, -0.6],
   ] as [string, string, number, number, number][]),
 ];
+/** From here on the head's, the arms' and the feet's bars grow thin, and there they are gone, m from the camera: a hand's breadth is a dozen pixels then. */
+const FAR = [6, 8] as const;
 if (BAR.length !== BARS) throw new Error('riderLight: a bar too many or too few');
 
 export interface PlaceInput {
@@ -213,6 +217,8 @@ export interface PlaceInput {
   board?: Group;
   /** How wet they are, 0 to 1. */
   wet?: number;
+  /** Where the camera stands. */
+  eye: Vector3;
   /** The sand under the walker, m; nobody walks: absent. */
   beach?: number;
   /** The sea's time, s. */
@@ -224,7 +230,7 @@ export const RIDER_SKY = { value: 1, hour: true };
 
 export class PlaceLight {
   readonly place = foamTarget(2 * PLACE_CELLS, PLACE_CELLS, 1, HalfFloatType, LinearFilter);
-  readonly around = foamTarget(2 * SIDES, SIDES, 1, HalfFloatType);
+  readonly around = foamTarget(2 * SIDES, SIDES, 1, HalfFloatType, LinearFilter);
   readonly nine = foamTarget(10, 2, 1, HalfFloatType, LinearFilter);
   private readonly inputs = { rlTurn: { value: new Matrix3() }, rlSky: { value: { x: 1, y: 1 } }, envMap: { value: null as Texture | null }, rlEase: { value: 1 }, rlBeach: { value: { x: 0, y: 0 } }, rlAround: { value: this.around.texture } };
   private passes?: [FoamPass, FoamPass, FoamPass];
@@ -235,6 +241,9 @@ export class PlaceLight {
   private hour?: Texture;
   /** The sea's time of the last picture; not a number: the next one starts anew. */
   last = Number.NaN;
+  /** The next picture brings the place anew, the one after it the light from it. */
+  private placeNext = true;
+  private litAt = Number.NaN;
 
   constructor() {
     riderLightUniforms.rlPlace.value = this.place.texture;
@@ -243,15 +252,17 @@ export class PlaceLight {
   }
 
   /** Before each picture that shows a surfer. */
-  draw({ renderer, scene, skyLight, water, foam, body, board, wet = 0, beach, time }: PlaceInput): void {
+  draw({ renderer, scene, skyLight, water, foam, body, board, wet = 0, eye, beach, time }: PlaceInput): void {
     const { rlOn, rlBody, rlCorner, rlSun, rlSunFoam, rlSunSea, rlSea, rlSand } = riderLightUniforms, sky = scene.environment;
     const height = (sky?.image as { height?: number } | undefined)?.height ?? 0;
     rlOn.value.x = riderLight.on && body && height > 0 && scene.environmentIntensity > 0 ? 1 : 0;
     if (!rlOn.value.x || !body || !sky) return;
     const own = water.materialUniforms, value = <T>(name: string) => own[name].value as T;
-    if (!standsIn(body)) { rlOn.value.x = 0; return; }
+    // One half of the work a picture, the place or the light from it; another hour, another sea, or one that jumped: both at once.
+    const gone = time - this.last, anew = this.hour !== sky || !(gone >= 0 && gone < 0.5), place = anew || this.placeNext, light = anew || !this.placeNext;
+    if (!standsIn(body, place, eye)) { rlOn.value.x = 0; return; }
     if (board) layDeck(board, wet, value<Vector3>('waterSunDirection')); else riderLightUniforms.rlDeck.value[0].set(0, -1e4, 0, 0.01);
-    for (const [n, cell] of PLACE_CELL.entries()) {
+    if (place) for (const [n, cell] of PLACE_CELL.entries()) {
       // Whole cells: a sea that stands still stays the same picture while the surfer goes over it.
       const from = [rlBody.value.x, rlBody.value.y].map((v) => (Math.round(v / cell) - PLACE_CELLS / 2) * cell);
       if (n === 0) rlCorner.value.set(from[0], from[1], rlCorner.value.z, rlCorner.value.w); else { rlCorner.value.z = from[0]; rlCorner.value.w = from[1]; }
@@ -273,19 +284,24 @@ export class PlaceLight {
     inputs.envMap.value = sky;
     inputs.rlTurn.value.setFromMatrix4(this.turn.makeRotationFromEuler(this.euler.copy(scene.environmentRotation))).transpose();
     inputs.rlBeach.value = { x: beach ?? 0, y: beach === undefined ? 0 : 1 };
-    // Another hour, another sea, or one that jumped: at once.
-    const gone = time - this.last;
-    inputs.rlEase.value = this.hour === sky && gone >= 0 && gone < 0.5 ? 1 - Math.exp(-gone / EASE) : 1;
+    if (light) {
+      inputs.rlEase.value = anew ? 1 : 1 - Math.exp(-Math.max(0, time - this.litAt) / EASE);
+      this.litAt = time;
+    }
     this.hour = sky;
     this.last = time;
+    this.placeNext = !place || anew;
     this.make(own, foam, height);
     foamPasses(renderer, () => {
-      const [place, around, nine] = this.passes!;
-      place.draw(renderer, this.place, { clear: true });
-      const many = foam?.board?.places.places.used ?? 0;
-      if (many > 0) this.thrown?.draw(renderer, this.place, { points: 2 * many });
-      around.draw(renderer, this.around, { clear: true });
-      nine.draw(renderer, this.nine, { points: 3 });
+      const [from, around, nine] = this.passes!, many = foam?.board?.places.places.used ?? 0;
+      if (place) {
+        from.draw(renderer, this.place, { clear: true });
+        if (many > 0) this.thrown?.draw(renderer, this.place, { points: many });
+      }
+      if (light) {
+        around.draw(renderer, this.around, { clear: true });
+        nine.draw(renderer, this.nine, { points: 3 });
+      }
     });
   }
 
@@ -319,8 +335,8 @@ export class PlaceLight {
 const skeletons = new WeakMap<Object3D, Map<string, Bone>>();
 const from = new Vector3(), to = new Vector3(), way = new Vector3();
 
-/** The bars and the feet's height from the pose of this picture; false for a body without bones. */
-function standsIn(body: Object3D): boolean {
+/** The bars from the pose of this picture, and with a new `place` where it is taken: the feet's height and the hips. False for a body without bones. */
+function standsIn(body: Object3D, place: boolean, eye: Vector3): boolean {
   let bones = skeletons.get(body);
   if (!bones) {
     const found = new Map<string, Bone>();
@@ -330,7 +346,9 @@ function standsIn(body: Object3D): boolean {
   }
   if (!BAR.every(([a, b]) => bones.has(a) && bones.has(b))) return false;
   body.updateWorldMatrix(true, true);
-  const { rlBars, rlBody } = riderLightUniforms;
+  const { rlBars, rlBody, rlMany } = riderLightUniforms, hips = bones.get(BONES.hips)!.matrixWorld.elements;
+  const fine = 1 - Math.min(1, Math.max(0, (Math.hypot(hips[12] - eye.x, hips[13] - eye.y, hips[14] - eye.z) - FAR[0]) / (FAR[1] - FAR[0])));
+  rlMany.value = fine > 0 ? BARS : FAR_BARS;
   let low = Infinity;
   BAR.forEach(([a, b, thick, near, far], k) => {
     from.setFromMatrixPosition(bones.get(a)!.matrixWorld);
@@ -339,12 +357,11 @@ function standsIn(body: Object3D): boolean {
     way.divideScalar(Math.max(1e-4, long));
     from.addScaledVector(way, Math.min(0.45 * long, near * thick));
     to.addScaledVector(way, -Math.min(0.45 * long, far * thick));
-    rlBars.value[2 * k].set(from.x, from.y, from.z, thick);
+    rlBars.value[2 * k].set(from.x, from.y, from.z, k < FAR_BARS ? thick : Math.max(1e-3, fine * thick));
     rlBars.value[2 * k + 1].set(to.x, to.y, to.z, 0);
     low = Math.min(low, from.y, to.y);
   });
-  const hips = bones.get(BONES.hips)!.matrixWorld.elements;
-  rlBody.value.set(hips[12], hips[14], low, ROWS[1] - ROWS[0]);
+  if (place) rlBody.value.set(hips[12], hips[14], low, ROWS[1] - ROWS[0]);
   return true;
 }
 

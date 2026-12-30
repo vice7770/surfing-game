@@ -50,8 +50,8 @@ export function setRiderLight(on: boolean, version = riderLight.version): void {
 /** Cells along a side of each of the two pictures of the place, and how wide a cell is in each, m: 12 m round the surfer finely, 48 m coarsely. */
 export const PLACE_CELLS = 64;
 export const PLACE_CELL = [0.1875, 0.75] as const;
-/** Bars a body is made of here: trunk, head, two each for the arms and the legs, two feet. */
-export const BARS = 12;
+/** Bars a body is made of here: trunk, thighs and shins, then the head, the arms and the feet, which a surfer far away does without (`FAR_BARS`). */
+export const BARS = 12, FAR_BARS = 5;
 /** What foam sends back at its whitest, as the foam's own colour has it (`foamAlbedo.ts`). */
 export const FOAM_WHITE = 0.529;
 
@@ -76,6 +76,8 @@ export const riderLightUniforms = {
   rlSand: { value: new Vector4() },
   /** The bars: one end and the thickness, the other end. */
   rlBars: { value: bars(2 * BARS) },
+  /** How many of the bars are counted. */
+  rlMany: { value: BARS },
   /** The board: its middle and half its length; toward the nose and half its width; out of the deck, and how wet that is; the deck's colour, and how much of it stands in the sun. */
   rlDeck: { value: bars(4) },
 };
@@ -128,7 +130,7 @@ float rlTrace( vec3 from, vec3 way, float spread, out vec3 at, out float white )
   vec3 hit;
   at = vec3( 0.0 );
   white = 0.0;
-  for ( int k = 0; k < 10; k ++ ) {
+  for ( int k = 0; k < 7; k ++ ) {
     vec3 p = from + t * way;
     vec4 here = rlPlaceAt( p.xz, spread * t );
     float gap = p.y - here.z;
@@ -157,7 +159,7 @@ float rlTrace( vec3 from, vec3 way, float spread, out vec3 at, out float white )
     if ( met >= 1.0 ) break;
     was = t;
     over = gap;
-    t *= 1.75;
+    t *= 2.3;
   }
   float level = clamp( 0.5 - 0.5 * way.y / max( spread, 0.01 ), 0.0, 1.0 );
   if ( level > met ) {
@@ -195,20 +197,23 @@ vec3 rlSends( float place, vec3 up, vec3 way, vec3 sky, vec3 mirrored ) {
 const names = (chunk: string) => chunk.replace('vec3 getIBLIrradiance(', 'vec3 skyIBLIrradiance(').replace('vec3 getIBLRadiance(', 'vec3 skyIBLRadiance(');
 
 /** GLSL in place of three's `envmap_physical_pars_fragment`: the same two questions, answered by the place. */
-const surroundings = (first: number, board: boolean) => /* glsl */ `#define RL_FROM ${first}
-${board ? '#define RL_BOARD\n' : ''}vec3 getIBLIrradiance( const in vec3 normal );
+const surroundings = (part: 'body' | 'board' | 'hair') => /* glsl */ `${part === 'body' ? '' : part === 'board' ? '#define RL_BOARD\n' : '#define RL_HAIR\n'}vec3 getIBLIrradiance( const in vec3 normal );
 vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness );
 ${names(ShaderChunk.envmap_physical_pars_fragment)}
 /** The surface's own colour: what the bars and the strip that hide the light give back of it. */
 vec3 rlOwn = vec3( 0.2 );
 /** What of its light a surface still gets past the bars (x) and past the board (y). */
 vec2 rlFree = vec2( 1.0 );
+/** How whole the film of water over it is; three asks for the mirror under the film first, then for the film's. */
+float rlFilm = 0.0;
+bool rlUnder = true;
 #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
 ${placePars}
 uniform sampler2D rlLight;
 uniform vec3 rlOn;
 uniform vec4 rlBars[ ${2 * BARS} ];
 uniform vec4 rlDeck[ 4 ];
+uniform int rlMany;
 vec3 rlHere() { return cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz; }
 /** The light on a surface that looks along \`n\`, from the nine numbers at its height. */
 vec3 rlShine( vec3 n, float high ) {
@@ -224,7 +229,7 @@ vec3 rlDeckSends() { return rlDeck[ 3 ].rgb * ( rlShine( rlDeck[ 2 ].xyz, rlDeck
 /** The share of its light a surface still gets past the bars (x) and past the board (y): a bar takes the form factor between a ball's and an endless rod's, the board a plate's. */
 vec2 rlOpen( vec3 p, vec3 n ) {
   float open = 1.0;
-  for ( int k = RL_FROM; k < ${BARS}; k ++ ) {
+  for ( int k = 0; k < rlMany; k ++ ) {
     vec4 a = rlBars[ 2 * k ];
     vec3 along = rlBars[ 2 * k + 1 ].xyz - a.xyz, d = rlNear( p, a.xyz, along ) - p;
     float far2 = max( dot( d, d ), a.w * a.w ), half2 = 0.25 * dot( along, along );
@@ -244,7 +249,7 @@ vec2 rlOpen( vec3 p, vec3 n ) {
 /** How much of a cone from \`p\` along \`way\` the bars (x) and the board (y) stand in. */
 vec2 rlHides( vec3 p, vec3 way, float spread ) {
   float open = 1.0;
-  for ( int k = RL_FROM; k < ${BARS}; k ++ ) {
+  for ( int k = 0; k < rlMany; k ++ ) {
     vec4 a = rlBars[ 2 * k ];
     vec3 along = rlBars[ 2 * k + 1 ].xyz - a.xyz, w = p - a.xyz;
     // The ray's and the bar's points nearest to each other.
@@ -274,6 +279,9 @@ vec2 rlHides( vec3 p, vec3 way, float spread ) {
 vec3 getIBLIrradiance( const in vec3 normal ) {
   if ( rlOn.x < 0.5 ) return skyIBLIrradiance( normal );
   vec3 n = transformNormalByInverseViewMatrix( normal, viewMatrix ), p = rlHere(), light = rlShine( n, p.y );
+  #ifdef RL_HAIR
+    return light;
+  #endif
   rlFree = rlOpen( p, n );
   // A limb that hides the light gives back its own share, and the light goes to and fro; the board gives back the deck's.
   return rlFree.x * ( light * rlFree.y / ( 1.0 - rlOwn * ( 1.0 - rlFree.x ) ) + ( 1.0 - rlFree.y ) * ( dot( p - rlDeck[ 0 ].xyz, rlDeck[ 2 ].xyz ) > 0.0 ? rlDeckSends() : vec3( 0.0 ) ) );
@@ -285,6 +293,13 @@ vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float
   vec3 around = ${f(1 / Math.PI)} * rlShine( way, p.y );
   // Half the width of the lobe over its length: half the facets of GGX lean less than its alpha, and a mirror that leans turns the ray twice as far.
   float spread = max( 0.012, 2.0 * roughness * roughness );
+  #ifdef RL_HAIR
+    return around;
+  #endif
+  // Under a whole film a tenth of the mirror is left (underWater): no ray for that.
+  bool under = rlUnder;
+  rlUnder = false;
+  if ( under && rlFilm > 0.85 ) return rlFree.x * around;
   // So wide a lobe takes in nearly all the hemisphere: the nine numbers have it.
   float broad = smoothstep( 0.45, 0.65, roughness );
   vec3 seen = around;
@@ -320,6 +335,7 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
   ['material.clearcoatRoughness += bareWet * (0.18 - 0.12 * runs);', `material.clearcoatRoughness = mix(material.clearcoatRoughness, mix(0.38, 0.22, smoothstep(0.3, 0.75, runs)), bareWet);
               material.clearcoatRoughness = max(material.clearcoatRoughness, 0.34 * wet * fabric);
               float underWater = mix(1.0, 0.09, wet);
+              rlFilm = wet;
               material.specularColor *= underWater;
               material.specularColorBlended *= underWater;
               material.specularF90 *= underWater;`],
@@ -327,7 +343,7 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
   ['float looksDown = 0.95 *', 'float looksDown = 0.0 *'],
 ];
 
-/** A line of the hair's program (`hairFinish`). Hair lies round the head's bar and its cards look every way: the trunk's and the head's bars are not in its light. */
+/** A line of the hair's program (`hairFinish`). Its cards lie over each other round the head's bar and look every way: no bar is in its light, and its mirror is the light from that side. */
 const HAIR = 'float soaked = smoothstep(0.0, 0.93, vMoisture);';
 
 /** The wet deck: over the wax, which stays matt, the water lies smooth between the bumps (`waxPixels`: the wax is the rough part). */
@@ -361,7 +377,7 @@ const SUN = '#define getDirectionalLightInfo( l, d ) getDirectionalLightInfo( l,
 function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
-  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(fragmentShader.includes(HAIR) ? 2 : 0, board)).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1]);
+  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1]);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   Object.assign(shader.uniforms, riderLightUniforms);

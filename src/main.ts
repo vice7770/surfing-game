@@ -1844,7 +1844,7 @@ export class SurfGame implements GameHost {
       this.photoBackground.hide();
     }
     // `?riderLight=sea`: what the place throws on the surfer and the board, before the picture that shows them.
-    if (riderLight.on) this.lightRider();
+    if (riderLight.on) this.lightRider(view.position);
     // `?seeThrough=on` (round G6): the rider and the board under the water, into the layer the water's program reads.
     if (lookSwitchState.seeThrough) this.drawSeeThrough(view);
     // `?lightThrift=map`: the light in the waves for this eye, before the picture that reads it.
@@ -1872,10 +1872,10 @@ export class SurfGame implements GameHost {
 
   /** `?riderLight=sea` (`placeLight.ts`). */
   private placeLight?: PlaceLight;
-  private lightRider(): void {
+  private lightRider(eye: Vector3): void {
     const { host, liveFoam } = this.physicalMode, walker = this.beachTerrain && this.beachWalker;
     (this.placeLight ??= new PlaceLight()).draw({
-      renderer: this.renderer, scene: this.scene, skyLight: this.photoSky.environmentIntensity, water: this.water, foam: liveFoam, body: this.drawnSurfer?.group, board: this.drawnBoard, wet: this.drawnSurfer?.wetness,
+      renderer: this.renderer, scene: this.scene, skyLight: this.photoSky.environmentIntensity, water: this.water, foam: liveFoam, body: this.drawnSurfer?.group, board: this.drawnBoard, wet: this.drawnSurfer?.wetness, eye,
       time: host?.snapshot.status.seaTime ?? 0, beach: walker ? this.beachTerrain!.heightAt(walker.position.x, walker.position.z) : undefined,
     });
   }
