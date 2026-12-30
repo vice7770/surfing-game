@@ -8,12 +8,12 @@ def rides(p):
     cols=next(d['columns'] for d in ls if d.get('kind')=='sea'); C={k:i for i,k in enumerate(cols)}; m=np.memmap(p+'.f32',dtype=np.float32,mode='r').reshape(-1,len(cols))
     for d in ls:
         if d.get('kind')=='ride': yield d,np.array(m[d['at']:d['at']+d['count']],float),C
-def one(d,m,C):
+def one(d,m,C,turns=0):
     st=m[:,C['stick']]; s0=np.abs(st)>.3
     if not s0.any(): return None
     a=int(np.argmax(s0)); ph=m[:,C['phase']]==m[a,C['phase']]; e=len(m) if ph[a:].all() else a+int(np.argmax(~ph[a:])); T=m[:,C['t']]; qx,qy,qz,qw=(m[:,C[k]] for k in('qx','qy','qz','qw'))
     h=np.unwrap(np.arctan2(2*(qx*qz+qw*qy),1-2*(qx*qx+qy*qy)))*D; v=np.hypot(m[:,C['vx']],m[:,C['vz']]); w=np.unwrap(np.arctan2(m[:,C['vx']],m[:,C['vz']])); fell=e<len(m) or d.get('fell') is not None; sg=np.sign(st[a+3])
-    i=min(a+36,e-1); way=np.sign(h[i]-h[a]) or 1; r=dict(last=T[e-1]-T[a],fell=fell,v0=v[a]*3.6); lean=lambda i:abs(m[i,C['bank']])
+    i=min(a+75,e-1); way=turns*sg or np.sign(h[i]-h[a]) or 1; r=dict(last=T[e-1]-T[a],fell=fell,v0=v[a]*3.6); lean=lambda i:abs(m[i,C['bank']])
     b=np.where(st[a:e]*sg<-.25)[0]; r['thrown']=len(b)>0
     if not len(b): return r
     b=a+int(b[0]); r['blast']=T[e-1]-T[b]; n=way*(h-h[a]); r['nose']=n[b]; r['vb']=v[b]*3.6; r['leanb']=lean(b); r['ahead']=m[b,C['ahead']]; r['face']=m[b,C['face']]; r['t']=T[b]-T[a]
@@ -24,10 +24,18 @@ def one(d,m,C):
     return r
 if __name__=='__main__':
     seas=sys.argv[1].split(); A=[x.split(':') for x in sys.argv[2:]]; X={}
+    def side(R):
+        # which way the nose goes with the stick at +1: what most of the rides do 1.25 s after it
+        v=0
+        for d,m,C in R:
+            on=np.abs(m[:,C['stick']])>.3; a=int(np.argmax(on))
+            if on.any() and a+75<len(m): qx,qy,qz,qw=(m[a:a+76,C[k]] for k in('qx','qy','qz','qw')); h=np.unwrap(np.arctan2(2*(qx*qz+qw*qy),1-2*(qx*qx+qy*qy))); v+=np.sign(h[-1]-h[0])*np.sign(m[a+3,C['stick']])
+        return np.sign(v) or 1
     for tag,label in A:
         for s in seas:
-            for d,m,C in rides(N+f'{tag}-{s}'):
-                r=one(d,m,C)
+            R=list(rides(N+f'{tag}-{s}')); w0=side(R) if R else 1
+            for d,m,C in R:
+                r=one(d,m,C,w0)
                 if r: X.setdefault((s,d['wave'],d['name']),{})[label]=r
     L=[x[1] for x in A]; K=[k for k in X if all(l in X[k] for l in L)]; print(len(K),'hands,',len({k[:2] for k in K}),'waves; the same hands in all arms')
     med=lambda v:S.median(v) if len(v) else float('nan')
