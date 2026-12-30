@@ -75,8 +75,8 @@ export function airShare(depth: number, exponent: number): [number, number, numb
  * camera of 20 m it stops 0.8 degrees under the horizon, and the photo's dark sea stood there as a line between the sky and the bright far water.
  */
 export const AIR_DIP = 2;
-/** And how far over the horizon it goes over into the ring's colours, degrees: the ring knows 32 directions, so beside the sun and at a cloud's foot a faint line stood where the photo began. */
-export const AIR_RIM = 3;
+/** And how far over the horizon it goes over into the ring's colours, degrees: the ring knows 32 directions, so beside the sun and at a cloud's foot a faint line stood where the photo began. The low sun of dawn ends a degree over the horizon and stays whole. */
+export const AIR_RIM = 1.2;
 
 export function airSunSwitch(search?: string): boolean {
   return devParam('air', search)?.trim().toLowerCase() === 'sun';
