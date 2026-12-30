@@ -3,7 +3,7 @@
 // The worker is broken by this check's own server, which puts a few lines after the worker's file: told to, they throw in place of the next step but so many. Nothing in the game knows of it.
 // ride: one line over the picture and nothing else, its button in focus; no key of the ride that is still down presses it; Enter begins the same sea again, seen by the same camera; the ride is in the Logbook; the console has the words, once. The error comes late, out of a promise, as the game's own do.
 // twice: the fresh sea breaks too: the line again, and one sea at work, no more; with the mouse and with a pad (one made up). away: Escape opens the pause, "Resume" leads back to the line, and from the pause to the menu.
-// card: the graphics card is taken away from the worker: a breakdown that is not made up.
+// card: the graphics card is taken away from the worker: that is no break, the sea goes on on the processor and no line comes.
 // beach, lesson, practice, lab: each through its own start. video: it waits with the sea and goes on in the same file, which plays whole.
 // live: the waves behind the old menus, quietly, once a minute at most, and the menu can be used all the while. test: the test of the graphics behind the magazine.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -124,37 +124,44 @@ const round = async (name, id, more = () => {}) => {
 };
 
 const parts = {
-  async ride(how = 'late', name = 'ride') {
-    await begin('ride'); let before;
+  async ride() {
+    const name = 'ride'; await begin('ride'); let before;
     await check(`${name}: one line over the picture, alone, with "Start again" in focus`, async () => {
       for (let i = 0; i < 5 && (await sea()).view !== 'side'; i += 1) { await page.press('KeyC'); await sleep(200); }
       await pictures(`${name}-before`); const lying = await sea();
       // The surfer on their feet for a while, so that there is a ride to keep and a bar to go; they would soon fall by themselves out there.
       await page.eval(`(() => { const { host } = window.breaklinePhysical, [x, , z] = host.snapshot.board; window.breaklinePhysical.place({ x, z, heading: Math.PI / 2, speed: 6, phase: 'standing' }); })()`);
-      await page.waitFor(`${still} > ${lying.time + 1.3}`, 20000, 30);
+      await page.waitFor(`${still} > ${lying.time + 1.15}`, 20000, 20);
       before = await sea(); expect(before.view === 'side', `the camera is ${before.view}`);
       // A key of the ride held down, as it is in a crouch or a pop-up, and let go after the line has come.
       await page.keyDown('Space'); const holding = setInterval(() => void page.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'Space', key: ' ', windowsVirtualKeyCode: 32, autoRepeat: true, text: ' ' }).catch(() => {}), 60);
-      await breaks(how, 3); await says(); await sleep(600); clearInterval(holding); await sleep(100); await page.keyUp('Space'); await sleep(300); await says();
+      await breaks('late', 2); await says(); await sleep(600); clearInterval(holding); await sleep(100); await page.keyUp('Space'); await sleep(300); await says();
       const { time } = await sea(); await pictures(`${name}-line`); await sleep(1500);
       expect((await sea()).time === time, 'the sea still moves');
       return `at ${time.toFixed(1)} s, ${before.phase}, on the ${before.compute}; the console: ${errors[0]}`;
     });
     await check(`${name}: Enter begins the same sea again, seen by the same camera, and the ride is in the Logbook`, async () => {
-      const first = (await seas()).started.at(-1), waited = await comesBack('ride', before); await pictures(`${name}-started-again`);
+      const first = (await seas()).started.at(-1), stood = (await sea()).phase === 'standing', waited = await comesBack('ride', before); await pictures(`${name}-started-again`);
       const now = await sea(), last = (await seas()).started.at(-1);
       expect(last.id !== first.id && last.config === first.config, 'the fresh worker was asked for another sea');
       expect(now.view === 'side', `the camera is ${now.view} now`); expect(errors.length === 1, `the console has ${errors.length}: ${errors.join(' | ')}`);
       const rides = await page.eval(`JSON.parse(localStorage.getItem('breakline.logbook.v1') ?? '{}').recent ?? []`);
-      expect(rides.length === 1 && rides[0].outcome === 'ended', `the Logbook has ${JSON.stringify(rides.map(({ outcome, seconds }) => [outcome, seconds]))}`);
-      return `the card stood ${waited.toFixed(1)} s; the surfer is ${now.phase}, the sea on the ${now.compute}; the ride kept: ${rides[0].seconds.toFixed(1)} s`;
+      expect(rides.length === 1 && rides[0].outcome === (stood ? 'ended' : 'wipeout'), `the surfer ${stood ? 'stood' : 'had fallen by itself'}, the Logbook has ${JSON.stringify(rides.map(({ outcome, seconds }) => [outcome, seconds]))}`);
+      return `the card stood ${waited.toFixed(1)} s; the surfer is ${now.phase}, the sea on the ${now.compute}; the ride kept: ${rides[0].outcome}, ${rides[0].seconds.toFixed(1)} s`;
     });
     await check(`${name}: the keys are the surfer's`, async () => {
       const was = await sea(); await page.keyDown('Space'); await page.waitFor(`${still} > ${was.time + 4}`, 60000); await page.keyUp('Space'); const now = await sea(), way = Math.hypot(now.board[0] - was.board[0], now.board[2] - was.board[2]);
       expect(way > 1, `4 s of the sea, paddling: ${way.toFixed(2)} m`); return `4 s of the sea, paddling: ${way.toFixed(1)} m`;
     });
   },
-  card: () => parts.ride('card', 'card'),
+  async card() {
+    await begin('ride'); await sleep(1500);
+    await check('card: the sea goes on on the processor, and nothing is said', async () => {
+      const before = await sea(); if (before.compute !== 'gpu') return `the sea is on the ${before.compute} here: nothing to take away`;
+      await breaks('card'); await page.waitFor(`window.breaklinePhysical.host.snapshot.status.compute === 'cpu'`, 30000).catch(() => { throw new Error('the sea has not gone over to the processor'); });
+      const { time } = await sea(); await page.waitFor(`${still} > ${time + .5}`, 60000); expect(!(await page.eval(line)) && !errors.length, `a line, or in the console: ${errors.join(' | ')}`);
+    });
+  },
   async twice() {
     await begin('ride'); await sleep(1500); const before = await sea(), waits = [];
     await check('twice: every break brings the line again; the mouse, a pad and Enter begin again; one sea at work, no more', async () => {
