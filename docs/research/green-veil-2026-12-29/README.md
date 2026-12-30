@@ -12,7 +12,7 @@
 
 ## The numbers
 
-Canyon, Big waves, sea 2, 4.03 to 4.7 s after the stand, Ultra, midday; the ride is stored, the switches are the owner's full list. *Mint* counts the pixels of the 1920 x 1080 picture in which green stands more than 45 over red and more than 8 over blue.
+Canyon, Big waves, sea 2, 3.35 to 4.03 s after the stand, Ultra, midday; the ride is stored, the switches are the owner's full list. *Mint* counts the pixels of the 1920 x 1080 picture in which green stands more than 45 over red and more than 8 over blue.
 
 | Step | Mint today | Mint with `grooveAir=top` |
 | --- | --- | --- |

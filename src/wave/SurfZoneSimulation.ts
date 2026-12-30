@@ -1274,6 +1274,11 @@ export interface SurfZoneConfig {
    */
   foamWake?: 'lies';
   /**
+   * The water under the foam is no brighter than the sea's own where a node's foam has only begun, either (`?foamGlow=own`,
+   * `src/scene/foamLive/foamUnder.ts`). Drawn only. Absent: as before. Read only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamGlow?: 'own';
+  /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
    * felt water is untouched. Absent: as before. Online rooms pin it absent.

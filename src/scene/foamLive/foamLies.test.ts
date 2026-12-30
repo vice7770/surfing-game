@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
-import { foamEngineConfig, foamWakeSwitch } from '../water/foamEngine';
+import { foamEngineConfig, foamGlowSwitch, foamWakeSwitch } from '../water/foamEngine';
 import { FOAM_UNDER, FoamUnder } from './foamUnder';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 41, nz: 71 };
@@ -159,7 +159,10 @@ describe('the white behind a wave stays where the wave left it (`?foamWake=lies`
       const canyon = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
       vi.stubGlobal('location', { search: '?foamEngine=on&foamWake=lies' });
       expect(surfZoneConfigFor(canyon, 5, false).foamWake).toBe('lies');
-      expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('foamWake: undefined');
+      expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('foamWake: undefined, foamGlow: undefined');
+      expect([undefined, 'on', ' Own '].map((said) => foamGlowSwitch(said === undefined ? '' : `?foamGlow=${said}`))).toEqual([undefined, undefined, 'own']);
+      expect(foamEngineConfig('?foamGlow=own')).toEqual({});
+      expect(foamEngineConfig('?foamEngine=on&foamGlow=own')).toEqual({ foamEngine: 'on', foamGlow: 'own' });
     });
   });
 });

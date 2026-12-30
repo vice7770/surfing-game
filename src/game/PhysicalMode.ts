@@ -3400,7 +3400,9 @@ export class PhysicalMode {
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
         if (of !== this.host) lies.forget();
         of = this.host;
-        if (lag >= 0 && lag < 0.5) (this.config?.foamWake === 'lies' ? lies : under).write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined, sea?.status.seaTime);
+        const law = this.config?.foamWake === 'lies' ? lies : under;
+        law.glow = this.config?.foamGlow;
+        if (lag >= 0 && lag < 0.5) law.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined, sea?.status.seaTime);
       };
       water.foamTone = this.toneFoam;
       this.foamLive = live;

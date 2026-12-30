@@ -85,6 +85,11 @@ export class FoamUnder {
   private late = new Float32Array(0);
   private readonly lies?: FoamLies;
 
+  /** `?foamGlow=own`: the water under the foam is no brighter than the sea's own where a node's foam has only begun, either (`keepGlow`). */
+  glow?: 'own';
+  /** With it: for each raised node its place in the list of them, where its own air and depth stand. */
+  private place = new Int32Array(0);
+
   /** `wake` 'lies' (`?foamWake=lies`): what is behind a crest stays where the crest left it. Without it, it is laid straight back from the crest anew each time. */
   constructor(wake?: 'lies') {
     if (wake === 'lies') this.lies = new FoamLies(leaves, Math.max(FOAM_UNDER.wake[1], FOAM_UNDER.opens[1]), FOAM_UNDER.begins);
@@ -108,6 +113,7 @@ export class FoamUnder {
       this.told = new Float32Array(nx);
       if (this.lies) this.late = new Float32Array(nx * nz);
     }
+    if (this.glow && this.place.length !== nx * nz) this.place = new Int32Array(nx * nz);
     const { deep, left, had, near, ahead: on, touched, up, landed, told, lies, late } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
@@ -226,6 +232,7 @@ export class FoamUnder {
         own[2 * raised + 1] = depth;
         // The list is behind the loop here: the raised nodes stand at its front afterwards.
         touched[raised] = n;
+        if (this.glow) this.place[n] = raised;
         raised += 1;
         up[n] = 1;
         air[2 * n] = full;
@@ -250,10 +257,13 @@ export class FoamUnder {
    * most of that depth, a white line along the grid. So a node beside raised ones takes the depth that brings the product halfway to
    * each of them nearest to the sea's own (least squares), and holds to its own depth as far as it has bubbles itself. Its air stays,
    * and with it the lace.
+   *
+   * A node whose foam has only begun is raised too, by a hair, and still as deep as before: left as it was beside air 1, the middle between the
+   * two was full of light for one picture. With `glow` such a node goes on as one beside, the less, the more air its foam has brought it.
    */
   private keepGlow(air: Float32Array, nx: number, nz: number): void {
     // The working fields of `write` are empty again: here they hold the two sums of a node's best depth.
-    const { touched: raised, beside, own, up, deep: over, near: under } = this;
+    const { touched: raised, beside, own, up, deep: over, near: under, place, glow } = this;
     for (let k = 0; k < raised.length; k += 1) {
       const n = raised[k];
       const i = n % nx;
@@ -262,7 +272,7 @@ export class FoamUnder {
       const east = i === nx - 1 ? n : n + 1;
       const north = n < nx ? n : n - nx;
       const south = n >= nx * (nz - 1) ? n : n + nx;
-      if ((up[west] & up[east] & up[north] & up[south]) === 1) continue;
+      if (!glow && (up[west] & up[east] & up[north] & up[south]) === 1) continue;
       const is = air[2 * n];
       const depth = air[2 * n + 1];
       const was = own[2 * k];
@@ -270,26 +280,39 @@ export class FoamUnder {
       // Its four straight neighbours, and the ones aslant that have no raised node straight beside them on this side.
       for (let side = 0; side < 8; side += 1) {
         let m = side === 0 ? west : side === 1 ? east : side === 2 ? north : south;
+        let share = 1;
         if (side > 3) {
           const across = side < 6 ? north : south;
           const along = side % 2 === 0 ? west : east;
-          if ((up[across] | up[along]) === 1) continue;
+          if (glow) share = this.begun(air, across, is) * this.begun(air, along, is);
+          else if ((up[across] | up[along]) === 1) continue;
           m = across + along - n;
         }
-        if (up[m] === 1) continue;
+        if (glow) {
+          share *= this.begun(air, m, is);
+          if (!(share > 0)) continue;
+        } else if (up[m] === 1) continue;
         const has = air[2 * m];
         const both = has + is;
         if (under[m] === 0) beside.push(m);
-        over[m] += both * ((has + was) * (air[2 * m + 1] + deep) - both * depth);
-        under[m] += both * both;
+        // The sea's own there: a node beside has it still, a raised one's is in the list.
+        const o = up[m] === 1 ? 2 * place[m] : -1;
+        over[m] += share * both * (((o < 0 ? has : own[o]) + was) * ((o < 0 ? air[2 * m + 1] : own[o + 1]) + deep) - both * depth);
+        under[m] += share * both * both;
       }
     }
     for (const m of beside) {
-      const hold = FOAM_UNDER.holds * air[2 * m] * air[2 * m];
+      const bubbles = up[m] === 1 ? own[2 * place[m]] : air[2 * m];
+      const hold = FOAM_UNDER.holds * bubbles * bubbles;
       air[2 * m + 1] = Math.max(0, (over[m] + hold * air[2 * m + 1]) / (under[m] + hold));
       over[m] = under[m] = 0;
     }
     for (const n of raised) up[n] = 0;
     beside.length = 0;
+  }
+
+  /** How much a node still is one beside a raised one of air `is`: 1 with its own air, 0 from half of `is` that its foam has brought it. */
+  private begun(air: Float32Array, m: number, is: number): number {
+    return this.up[m] === 1 ? Math.max(0, 1 - (2 * (air[2 * m] - this.own[2 * this.place[m]])) / is) : 1;
   }
 }
