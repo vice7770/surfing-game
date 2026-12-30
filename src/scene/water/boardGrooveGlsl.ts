@@ -12,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false, /** `?grooveAir=top`: its foam's bubbles light none of the water under them (`grooveFoam.ts`). */ air: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?grooveFold=out` (`BoardGrooveView.foldOut`). */ foldOut: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false, /** `?grooveBank=on`: the water pushed up beside it (`GROOVE_BANK`). */ bank: false, /** `?grooveAir=top`: its foam's bubbles light none of the water under them (`grooveFoam.ts`). */ air: false, /** `?grooveRim=torn`: the white along a turn's outer edge runs out along the path (`BoardGrooveView.runRims`). */ rim: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -31,14 +31,15 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 }
 
 /** The switch as a sea's config says (absent: off). */
-export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top' } | undefined): void {
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on'; grooveWall?: 'broken'; grooveFold?: 'out'; grooveBank?: 'on'; grooveAir?: 'top'; grooveRim?: 'torn' } | undefined): void {
   asked = config?.boardGroove === 'on';
   boardGroove.foldOut = config?.grooveFold === 'out';
-  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', air = config?.grooveAir === 'top';
-  const changed = (boardGroove.broken !== broken || boardGroove.bank !== bank || boardGroove.air !== air) && boardGroove.on;
+  const broken = config?.grooveWall === 'broken', bank = config?.grooveBank === 'on', air = config?.grooveAir === 'top', rim = config?.grooveRim === 'torn';
+  const changed = (boardGroove.broken !== broken || boardGroove.bank !== bank || boardGroove.air !== air || boardGroove.rim !== rim) && boardGroove.on;
   boardGroove.broken = broken;
   boardGroove.bank = bank;
   boardGroove.air = air;
+  boardGroove.rim = rim;
   refresh();
   if (changed && boardGroove.on) for (const listener of listeners) listener();
 }
@@ -58,7 +59,7 @@ export function setGrooveFoam(foam: boolean): void {
 
 /** The Rich program's cache-key part: empty with the switch off. */
 export function boardGrooveProgramKey(): string {
-  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}${boardGroove.air ? '-air' : ''}` : '';
+  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}${boardGroove.bank ? '-bank' : ''}${boardGroove.air ? '-air' : ''}${boardGroove.rim ? '-rim' : ''}` : '';
 }
 
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
@@ -88,6 +89,8 @@ export class BoardGrooveView {
   private folds = 0;
   /** `?grooveBank=on`: by slice, the section of the water pushed up beside it, m², over 0 to the left (`GrooveSlice.bank`). */
   readonly bank = new Float32Array(GROOVE_SLICES);
+  /** `?grooveRim=torn`: how much white each slice has along its left and its right edge, 0 to 1 (`runRims`). */
+  readonly rims = new Float32Array(GROOVE_SLICES * 2);
   /** `?boardSplash=engine`: what fed it, and by slice how strongly and at which way (`grooveFoam.ts`). */
   readonly fed = new GrooveFoam();
   readonly lies = new Float32Array(GROOVE_SLICES * 2);
@@ -197,6 +200,7 @@ export class BoardGrooveView {
     this.speed = had && speed > 0 ? this.speed + (speed - this.speed) * (1 - Math.exp(-dt / GROOVE_LOOK.hard.settle)) : speed;
     if (first >= 0) this.runOut(first, n);
     this.harden(n);
+    if (boardGroove.rim) this.runRims(first, n);
     if (boardGroove.foam) this.feed(first, n);
     if (boardGroove.foldOut && first >= 0) this.foldOut(first, n, dt);
     if (boardGroove.bank) this.bankEnds(first, n);
@@ -375,6 +379,39 @@ export class BoardGrooveView {
     }
   }
 
+  /**
+   * `?grooveRim=torn`: `rims` for the first `n` slices. The white along the outer edge goes by which side is the shallow one, how deep the cut is and how much of
+   * a turn it is, and each of them can turn over from one slice to the next: the band stopped there, cut off along that slice. Here it is their mean over
+   * `GROOVE_LOOK.white.runs` m of the path to each side, so it runs out and its lace tears open. Past the newest mark of a board that has left the water there is none.
+   */
+  private runRims(first: number, n: number): void {
+    const { slices, rims } = this, { turn, cut, runs } = GROOVE_LOOK.white;
+    const white = (i: number, side: number) => {
+      const o = i * GROOVE_STRIDE, left = slices[o + 4], right = slices[o + 5];
+      return MathUtils.smoothstep(slices[o + 10], turn.from, turn.to) * MathUtils.smoothstep(Math.max(left, right), cut.from, cut.to) * MathUtils.smoothstep(side ? left - right : right - left, -SHALLOW, SHALLOW);
+    };
+    for (let side = 0; side < 2; side += 1) {
+      for (let i = 0; i < n; i += 1) {
+        let sum = 0, all = 0;
+        for (const to of [-1, 1]) {
+          let way = 0, was = white(i, side);
+          for (let k = i + to; way < runs; k += to) {
+            if (k < 0 || k >= n) {
+              if (k < 0 && first === 0) all += runs - way;
+              break;
+            }
+            const far = this.far(Math.max(k, k - to), Math.min(k, k - to)), next = white(k, side), part = far > 0 ? Math.min(1, (runs - way) / far) : 1, end = was + (next - was) * part;
+            sum += 0.5 * (was + end) * far * part;
+            all += far * part;
+            way += far;
+            was = next;
+          }
+        }
+        rims[2 * i + side] = all > 0 ? sum / all : white(i, side);
+      }
+    }
+  }
+
   /** `lies` for the first `n` slices, the marks from `first` on: under the hull there is none but at the tail, which is the last slice before them. */
   private feed(first: number, n: number): void {
     const { slices, lies } = this, tail = Math.max(0, first - 1), [whole, none] = GROOVE_FOAM.behind;
@@ -435,8 +472,9 @@ export const GROOVE_LOOK = {
    * straight board wobbles as tightly, 7 cm deep), and from `speed.from` to `speed.to` m/s, a white band `band` m wide lies along the outer
    * edge, the shallow side, and the middle stays clean; where a groove from `deep.from` to `deep.to` m deep has come up
    * again, a little on the hump: a slow board's, not a fast flat one's, which is too shallow. The band is young, churned foam: `air`.
+   * `?grooveRim=torn`: along the path the band is the mean over `runs` m to each side (`BoardGrooveView.runRims`).
    */
-  white: { speed: { from: 5, to: 7 }, turn: { from: 0.35, to: 0.8 }, cut: { from: 0.1, to: 0.18 }, band: 0.3, bright: 1.1, deep: { from: 0.1, to: 0.25 }, hump: 0.85, air: 0.3 },
+  white: { speed: { from: 5, to: 7 }, turn: { from: 0.35, to: 0.8 }, cut: { from: 0.1, to: 0.18 }, band: 0.3, bright: 1.1, deep: { from: 0.1, to: 0.25 }, hump: 0.85, air: 0.3, runs: 0.9 },
   /**
    * What counts as a hard turn: a path that bends this tightly (1/m) over `along` m to each side, cut this deep (m), at
    * this mean speed (m/s); from there it goes over into the soft along `over` m of the path, its foam along `foam` m; the speed is eased over `settle` s. The rest, a slow board and a straight one, is drawn `soft`.
@@ -481,6 +519,7 @@ export const grooveUniforms = {
 const axis = [new Vector3(), new Vector3(), new Vector3()] as const;
 
 /** `?grooveBank=on`: `BoardGrooveView.bank`. */
+const grooveRimUniforms = { grooveRims: { value: new Float32Array(GROOVE_SLICES * 2) } };
 const grooveBankUniforms = { grooveBankOf: { value: new Float32Array(GROOVE_SLICES) } };
 
 /** The slices and the board for the next picture. */
@@ -493,6 +532,7 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
   }
   grooveFoamUniforms.grooveFed.value.set(view.lies);
   grooveBankUniforms.grooveBankOf.value.set(view.bank);
+  grooveRimUniforms.grooveRims.value.set(view.rims);
   const { from, to } = GROOVE_LOOK.white.speed;
   grooveUniforms.grooveWhite.value = MathUtils.smoothstep(view.speed, from, to);
   for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
@@ -512,6 +552,9 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
  * and grow to full over this distance, m.
  */
 const GROWS = 0.5;
+
+/** A side counts as the shallow one from so many m less deep than the other. */
+const SHALLOW = 0.02;
 
 /** `grooveSlice` and `grooveAt` (`src/wave/boardGroove.ts`) in GLSL. */
 export const groovePars = /* glsl */ `
@@ -562,7 +605,7 @@ float grooveSlice( float across, vec4 b, vec4 c, vec2 hardness, out vec4 trim ) 
   float deep = max( b.x, b.y );
   float bump = ( away - edge - ${n(GROOVE_LOOK.lip.wide)} ) / ${n(GROOVE_LOOK.lip.wide)};
   float lip = smoothstep( ${n(GROOVE_LOOK.lip.from)}, ${n(GROOVE_LOOK.lip.to)}, deep ) * exp( - bump * bump - t * t * ${n(1 / GROOVE_LOOK.lip.gone ** 2)} );
-  float shallow = smoothstep( -0.02, 0.02, ( across > 0.0 ? b.y - b.x : b.x - b.y ) );
+  float shallow = smoothstep( ${n(-SHALLOW)}, ${n(SHALLOW)}, ( across > 0.0 ? b.y - b.x : b.x - b.y ) );
   float grown = mix( 1.0, grooveGrown, shallow );
   float light = mix( 1.0, ${n(GROOVE_LOOK.lip.dim)}, smoothstep( ${n(GROOVE_LOOK.lip.deep.from)}, ${n(GROOVE_LOOK.lip.deep.to)}, deep ) );
   float band = grooveWhite * smoothstep( ${n(GROOVE_LOOK.white.turn.from)}, ${n(GROOVE_LOOK.white.turn.to)}, c.z ) * shallow * smoothstep( ${n(GROOVE_LOOK.white.cut.from)}, ${n(GROOVE_LOOK.white.cut.to)}, deep )
@@ -858,9 +901,10 @@ export function withBoardGroove(shader: GrooveShader): void {
   if (grooveSeen.split(foam).length !== 2 || groovePars.split(GROOVE_FOAM_AT).length !== 2) throw new Error('The groove changed: its foam has no place');
   const foamed = boardGroove.foam ? grooveSeen.replace(/(\n {2}vWaterAir = max\( vWaterAir, .*;\n)/, (line) => `${line}${grooveFoamSeen}`) : grooveSeen;
   const laid = boardGroove.foam ? `${grooveFoamPars}${groovePars.replace(GROOVE_FOAM_AT, () => `${GROOVE_FOAM_AT}${grooveFoamHere}`)}` : groovePars;
-  const [lies, seen] = boardGroove.air ? withAirOnTop(laid, foamed) : [laid, foamed];
+  const [lies, seen] = boardGroove.air ? withAirOnTop(boardGroove.rim ? withTornRim(laid) : laid, foamed) : [boardGroove.rim ? withTornRim(laid) : laid, foamed];
+  if (boardGroove.rim) Object.assign(shader.uniforms, grooveRimUniforms);
   if (boardGroove.foam) Object.assign(shader.uniforms, grooveFoamUniforms);
-  if (boardGroove.foam || boardGroove.air) f = withDeepAir(f);
+  if (boardGroove.foam || boardGroove.air) f = withDeepAir(f, boardGroove.air);
   f = after(f, '#include <clipping_planes_fragment>', seen);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
   f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], boardGroove.bank ? grooveSlope.replace('groove.yz;', 'groove.yz;\n  waterSlope += vBankSlope;') : grooveSlope);
@@ -870,6 +914,16 @@ export function withBoardGroove(shader: GrooveShader): void {
   const pars = boardGroove.broken ? withBrokenGroove(lies) : lies;
   shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\n${boardGroove.bank ? BANK_SLOPE : ''}void main() {`);
   if (boardGroove.broken) shader.fragmentShader = withBrokenLight(shader.fragmentShader);
+}
+
+/** `?grooveRim=torn`: `grooveSlice` takes how much white lies along the edge from `BoardGrooveView.rims`. */
+function withTornRim(pars: string): string {
+  const { turn, cut } = GROOVE_LOOK.white, slice = 'float grooveSlice(', here = '    vec4 here;\n';
+  const band = `grooveWhite * smoothstep( ${n(turn.from)}, ${n(turn.to)}, c.z ) * shallow * smoothstep( ${n(cut.from)}, ${n(cut.to)}, deep )`;
+  for (const line of [slice, here, band]) if (pars.split(line).length !== 2) throw new Error(`The white along the groove's edge needs this once: ${line}`);
+  return pars.replace(slice, () => `uniform vec2 grooveRims[ ${GROOVE_SLICES} ];\n/** How much white lies along the left and the right edge here. */\nvec2 grooveRim = vec2( 0.0 );\n${slice}`)
+    .replace(here, () => `${here}    grooveRim = mix( grooveRims[ i ], grooveRims[ i - 1 ], u );\n`)
+    .replace(band, 'grooveWhite * ( across > 0.0 ? grooveRim.x : grooveRim.y )');
 }
 
 /**
