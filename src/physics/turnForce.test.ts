@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { type Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { SurfZoneRunner } from '../wave/SurfZoneRunner';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -57,6 +58,48 @@ describe('the turn follows the force', () => {
     const slowing = new TurnForce();
     for (let k = 0; k < 30; k += 1) slowing.feel(0, 0, 0, 7 - k * 0.05, 1 / 60);
     expect(slowing.lean(1, 5.5, 0.6)!).toBeLessThan(asked(1, 5.5));
+  });
+
+  it('leaves the slowing of a board that only slips under the surfer out of its look ahead', () => {
+    // The Wave Pool: 8 m/s, then the board brakes with 13 m/s2 for a fifth of a second, surfer and board together with 3 all the while.
+    const after = (brakes: number, together: number, knows = true): { asked: number; speed: number } => {
+      const t = new TurnForce(), h = 1 / 960; let speed = 8, pair = 8;
+      for (let k = 0; k < 960; k += 1) t.feel(0, 0, 0, speed, h, knows ? pair : speed);
+      for (let k = 0; k < 192; k += 1) { speed -= brakes * h; pair -= together * h; t.feel(0, 0, 0, speed, h, knows ? pair : speed); }
+      return { asked: t.lean(0.75, speed, 0.6)! * DEG, speed };
+    };
+    const steady = (speed: number): number => new TurnForce().lean(0.75, speed, 0.6)! * DEG, slip = after(13, 3), blind = after(13, 3, false);
+    expect(slip.asked).toBeCloseTo(steady(slip.speed), 6);
+    expect(blind.asked).toBeLessThan(slip.asked - 10);
+    // The two slowed together is a slowing: the lean comes down for it. And a slip as small as those on the Canyon changes nothing, to the last digit.
+    expect(after(13, 12).asked).toBe(after(13, 12, false).asked);
+    expect(after(5, 3).asked).toBe(after(5, 3, false).asked);
+    expect(after(5, 5).asked).toBeLessThan(steady(7) - 5);
+  });
+
+  it('forgets a slip as the speed it follows does', () => {
+    const t = new TurnForce(), h = 1 / 960; let speed = 8;
+    const go = (seconds: number, brakes: number, pair?: number): void => { for (let k = 0; k < Math.round(seconds / h); k += 1) { speed -= brakes * h; t.feel(0, 0, 0, speed, h, pair ?? speed); } };
+    go(1, 0); go(0.2, 13, 8); go(1.2, 0);
+    // A second later the board slows with the surfer on it, and that counts again.
+    const plain = new TurnForce(); let v = speed; for (let k = 0; k < 960; k += 1) plain.feel(0, 0, 0, v, h);
+    go(0.4, 4); for (let k = 0; k < 384; k += 1) { v -= 4 * h; plain.feel(0, 0, 0, v, h); }
+    expect(t.lean(0.75, speed, 0.6)!).toBeCloseTo(plain.lean(0.75, v, 0.6)!, 2);
+  });
+
+  it('is told by the rider how fast surfer and board go together', () => {
+    const water = new PlaneWater(), session = new RideSession({ rider: 'new', waterPicture: 'face', turnForce: 'on' }), { rider, board } = session, force = rider.turnForce!, feel = force.feel.bind(force);
+    let apart = 0, off = 0;
+    force.feel = (tilt, lean, rail, speed, h, pair) => {
+      const body = rider.velocity.dot(new Vector3(0, 0, 1).applyQuaternion((rider as unknown as { heading: Quaternion }).heading));
+      apart = Math.max(apart, Math.abs(body - speed));
+      off = Math.max(off, Math.abs(pair! * (board.mass + rider.mass) - board.mass * speed - rider.mass * body));
+      feel(tilt, lean, rail, speed, h, pair);
+    };
+    session.place({ x: 0, z: 0, heading: 0, speed: 7, phase: 'standing' }, water);
+    for (let k = 0; k < 90; k += 1) session.step(1 / 60, water, { paddle: false, popUp: false, steer: k > 20 ? 1 : 0 });
+    expect(apart).toBeGreaterThan(0.1);
+    expect(off).toBeLessThan(1e-9);
   });
 
   it('ends its way into the lean softly on a fast board, and leaves a slow one its pace', () => {

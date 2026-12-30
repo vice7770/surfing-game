@@ -5642,7 +5642,9 @@ export class AttachedRider {
       let own = Math.max(-most, Math.min(most, wantOwn));
       // `turnForce`: the stick asks for a turn, and the lean is the one that turn's force needs. Off, or without the stick, the ask above.
       if (this.turnForce) {
-        this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, h);
+        // And the speed of the two together, by their weights: the light board alone can slip under the surfer.
+        const body = this.velocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
+        this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, h, (board.mass * speed + this.mass * body) / (board.mass + this.mass));
         this.turnForce.snaps = this.snapping > 0 || (this.snapMove?.held ?? 0) > 0;
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
