@@ -148,6 +148,45 @@ describe('the turn follows the force', () => {
     expect(t.push(h, -0.3, 0, -1, 0, 0)).toBeDefined();
   });
 
+  it('after a stance let go the lean comes back out as the legs go long, and is the force\'s own again with a stance pressed or the stick out anew', () => {
+    const h = 1 / 960, today = 50 / DEG;
+    // A turn in a stance `deep` m down, let go over `over` s, the legs `rate` m/s behind it: the lean asked by where the legs are.
+    const ride = (deep: number, over: number, rate: number, to = 0) => {
+      const t = new TurnForce(), at: number[][] = [];
+      let rest = -deep;
+      for (let k = 0; k * h < over + 1.2; k += 1) {
+        const asked = to - (deep + to) * Math.max(0, 1 - (k * h) / over);
+        t.feel(0, 40 / DEG, 0, 8, h);
+        rest += Math.max(-rate * h, Math.min(rate * h, asked - rest));
+        t.push(h, rest, asked, 1, 0, 0);
+        at.push([rest, t.lean(1, 8, 0.6, today, today)! * DEG]);
+      }
+      return { t, at };
+    };
+    const still = new TurnForce();
+    still.feel(0, 40 / DEG, 0, 8, h);
+    // The riding stance from the start, or a stance held: the force's own lean.
+    still.push(h, 0, 0, 1, 0, 0);
+    const own = still.lean(1, 8, 0.6, today, today)! * DEG;
+    expect(own).toBeGreaterThan(45);
+    for (const [deep, over, rate] of [[0.3, 0.05, 1], [0.195, 0.05, 1], [0.3, 1, 0.5], [0.195, 0.4, 2]]) {
+      const { t, at } = ride(deep, over, rate);
+      expect(at[0][1]).toBeCloseTo(own, 0);
+      expect(at[at.length - 1][1]).toBeCloseTo(35, 1);
+      // Never deeper again on the way, and in no jump.
+      for (let i = 1; i < at.length; i += 1) { expect(at[i][1]).toBeLessThanOrEqual(at[i - 1][1] + 1e-9); expect(at[i - 1][1] - at[i][1]).toBeLessThan(1); }
+      t.push(h, 0, -0.195, 1, 0, 0);
+      expect(t.lean(1, 8, 0.6, today, today)! * DEG).toBeCloseTo(own, 0);
+    }
+    // Up from the deepest stance to the crouch is no stance let go; and the stick back and out again begins anew.
+    const { at } = ride(0.3, 0.05, 1, -0.195);
+    expect(at[at.length - 1][1]).toBeCloseTo(own, 0);
+    const { t } = ride(0.3, 0.05, 1);
+    t.push(h, 0, 0, 0, 0, 0);
+    t.push(h, 0, 0, 1, 0, 0);
+    expect(t.lean(1, 8, 0.6, today, today)! * DEG).toBeCloseTo(own, 0);
+  });
+
   it('a trigger eased off slowly is no push: the legs follow it by their own law', () => {
     const h = 1 / 960;
     // The trigger evenly off over so many seconds, the legs 0.03 m behind what is asked and more: how many steps are pushed.
