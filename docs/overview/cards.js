@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T14:26:25+00:00',
+  updated: '2026-12-30T14:43:42+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -113,11 +113,14 @@ window.LINEUP = {
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
       now: 'All cured: the pale green patches, the beige smear, the green flash where the white begins, and since tonight also the black hollow and the grey film behind a slow board. In one whole ride the green falls from 38,000 dots to 900, and spots that light up for a moment on open water from 961 to 5.',
       next: 'They are in the morning’s test, together under one word (?without=green). Two marks stay: a large hole in the standing foam now and then, and a thin grey line on the crest. The film of the midday wave from above can now be made with the cure.' },
-    { id: 'webgpu', area: 'Waves', state: 'done', agents: 0,
+    { id: 'webgpu', area: 'Waves', state: 'now', agents: 1,
       title: 'What WebGPU could bring the game',
       what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
-      now: 'Done at 13:52 UTC, nothing in the game changed. We already use WebGPU, to calculate the sea. The picture is drawn with the older WebGL 2. Drawing with WebGPU could bring about twice as many foam pieces for the same price, but about 9,300 lines of our picture code would have to be written anew and every look you accepted checked again. My recommendation: nothing from it now.',
-      next: 'Look again when three.js, the library that draws our picture, calls its WebGPU part finished, or when you want several times today’s foam. One find to keep for the day High falls under 60 pictures a second: smoothing the edges half as finely saves about a tenth of a picture’s time, and the outline of surfer and board gets a little more restless.' },
+      now: 'You chose "Water first" (about 14:40 UTC, 30 December). Since 14:43 UTC one agent works on its own branch, nothing is merged. First it takes what your running game hands to the graphics card for its water, has a program translate it for WebGPU, and compares the two pictures point by point. The new water has to be the same picture as today’s.',
+      next: 'The answer to two questions: does our real water come out the same without being written by hand, and what does it cost the computer there. With that I choose the way for the rest and show you both pictures side by side. The rest can start from 5 January on, if you still want it then.',
+      crew: [
+        { does: 'Translates the water for WebGPU and compares the pictures', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'In your game and in main since 22:04 UTC on 29 December, after your yes. The game laid the white behind a broken wave anew for each picture, and its far end jumped by metres. Now the white lies where the wave left it. In the running game no spot of the foam blinks any more; before it was 16 to 30 spots at any moment.',
