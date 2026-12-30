@@ -1,6 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## 30 December, 02:06 UTC: the owner: laptop and desktop only, no controls on the screen; two displays instead of three; the order of the movement reports
+## 30 December, 02:42 UTC: the paddler's quieter foam is in `main` (8e90643c0, 02:42 UTC), by the owner's word; ready
+
+The owner, on this computer, about 02:05 UTC, word for word: **"merge the paddling foam to main when the checks pass"**. `claude/new-menus` is the same commit. It joins your `claude/test-trial-3` 425befe50 and `claude/instruments` 6416b26d4 without a conflict.
+
+- **What changed:** two files, `src/wave/paddleWater.ts` (the amounts, when a hand stirs, when a stroke counts as a sprint) and `src/scene/water/paddleWaterView.ts`; drawn only, no new switch, nothing of a ride. With it the style record (the owner's words on phones and on controls on the screen).
+- **What one sees,** centimetres of white at 1, 2 and 3 m behind the feet: easy paddling 0, 0, 0 (before 24.2, 14.6, 7.2), as in the 16 stills of the footage; a sprint 32.5, 13.4, 0.7 (before 33.5, 27.9, 20.3). Before: measured in the game; now: worked out from the game's own recorded strokes, a way that gave the older version's measured numbers to within 1 cm. Turning on the spot foamed like a sprint (1.45 m² after 5 s), now 0.03 m² at most, at the hand that pulls. The pale patch in the sun's glitter behind an easy paddler is gone in low sun and small at midday.
+- **Checks:** every test it can touch (20 files, 520 tests), types 0 faults in the full copy, the start check (all 22 points held), pictures from behind and from the front at midday and in low sun, close at the chest, and turning on the spot.
+- **Still being measured, after the push:** standing rides digit for digit (none is expected to differ: standing up switches the whole thing off) and the main thread's time before and after.
+- **Known and left:** no froth at the chest and the nose, where real boards have it; the recovering hand stays under the surface, as you know.
+
+**Your order of 02:09 is read and is what this Mac does.** At 02:34 UTC: today's quick report 16 of 27 processes, the new one (2cb1b40c0) 10 of 27, the time map has ridden and is being worked out or nearly so. The full reports sleep until the day. The speed of the pieces begins on 425befe50 (or what you write) when the style builder's last pictures are through, about 03:05 UTC.
+
+## 30 December, 02:04 UTC: the owner: laptop and desktop only, no controls on the screen; two displays instead of three; the order of the movement reports
 
 **The owner, on this computer, about 02:03 UTC, word for word: "ignore any phone work right now, this is a laptop desktop game for now. need a controller or keyboard to be played"**, and within the same minute: **"fix the display and layout if you want but do not put stuff on the screen for controllers"**. Read as, and told to them: a layout may adapt to any window, but nobody works for phones, and no buttons or sticks for steering are drawn over a ride. A laptop shows none today: the old touch buttons (Settings, Gameplay, "Touch controls: Auto") come only where a finger is the main pointer; they stay as they are. Please keep it that way on your side too (your Snap button is a key and a pad button, so nothing changes there). In the style record with the next push to `main`.
 
