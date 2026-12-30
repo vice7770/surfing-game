@@ -636,6 +636,9 @@ export class BoardBody implements BoardContactBody {
   private readonly plateWall = new Float64Array(6);
 
   private readonly pressureScale: Float64Array;
+  /** `wallGlide`: how far in front of its centre each patch's planing push stands, m along the board toward the nose (`planingScales`). */
+  private readonly pressureAhead: Float64Array;
+  private readonly stripAhead: Float64Array;
   private readonly stripShares: Float64Array;
   private readonly stripBeams: Float64Array;
   private readonly stripScales: Float64Array;
@@ -690,7 +693,8 @@ export class BoardBody implements BoardContactBody {
     const parts = options.wallGlide === 'on' ? ['cross', 'column', 'root', 'square'] : (options.wallGlide ?? '').split('-');
     this.steepColumn = parts.includes('column');
     this.steepSquare = parts.includes('square') ? 1 : 0;
-    this.steepFall = parts.includes('root') ? STEEP_PLATE.fall : 0.5;
+    const root = parts.find((part) => part.startsWith('root'));
+    this.steepFall = root ? Number(root.slice(4) || 0) / 100 || STEEP_PLATE.fall : 0.5;
     if (options.wallGlide) this.steep = { cross: parts.includes('cross'), column: 0 };
     this.mass = shape.mass + payloads.reduce((sum, payload) => sum + payload.mass, 0);
     this.inverseMass = 1 / this.mass;
@@ -805,6 +809,8 @@ export class BoardBody implements BoardContactBody {
     });
     this.strips = strips.map((strip) => Int32Array.from(strip.sort((a, b) => shape.patches[a].position.z - shape.patches[b].position.z)));
     this.pressureScale = new Float64Array(count).fill(1);
+    this.pressureAhead = new Float64Array(count);
+    this.stripAhead = new Float64Array(beam.size);
     this.stripShares = new Float64Array(beam.size);
     this.stripBeams = new Float64Array(beam.size);
     this.stripScales = new Float64Array(beam.size);
@@ -1370,7 +1376,7 @@ export class BoardBody implements BoardContactBody {
   }
 
   /** Step 3.8l: one patch's explicit loads and places into `pitchCentres` (read-only; `patchForce`'s output as it is). */
-  private pitchPatch(k: number, h: number, relative: Vec, force: PatchForce): void {
+  private pitchPatch(k: number, h: number, relative: Vec, force: PatchForce, ahead: number): void {
     const r = this.rotation;
     const ux = r[1];
     const uy = r[4];
@@ -1380,7 +1386,7 @@ export class BoardBody implements BoardContactBody {
     const p = force.pressure;
     const lift = p.x * ux + p.y * uy + p.z * uz;
     sums[0] += h * lift;
-    sums[1] += h * lift * at;
+    sums[1] += h * lift * (at + ahead);
     const b = force.buoyancy;
     const buoy = b.x * ux + b.y * uy + b.z * uz;
     if (buoy !== 0) {
@@ -1585,13 +1591,26 @@ export class BoardBody implements BoardContactBody {
       totals.bty += bz * b.x - bx * b.z;
       totals.btz += bx * b.y - by * b.x;
       const p = force.pressure;
-      if (BoardBody.pitchLedger) this.pitchPatch(k, h, relative, force);
+      const ahead = this.steepNow ? this.pressureAhead[k] * force.rootShare : 0;
+      if (BoardBody.pitchLedger) this.pitchPatch(k, h, relative, force, ahead);
       totals.px += p.x;
       totals.py += p.y;
       totals.pz += p.z;
       totals.ptx += ry * p.z - rz * p.y;
       totals.pty += rz * p.x - rx * p.z;
       totals.ptz += rx * p.y - ry * p.x;
+      let hx = rx;
+      let hy = ry;
+      let hz = rz;
+      if (ahead !== 0) {
+        const r = this.rotation;
+        hx += ahead * r[2];
+        hy += ahead * r[5];
+        hz += ahead * r[8];
+        totals.ptx += ahead * (r[5] * p.z - r[8] * p.y);
+        totals.pty += ahead * (r[8] * p.x - r[2] * p.z);
+        totals.ptz += ahead * (r[2] * p.y - r[5] * p.x);
+      }
       const q = force.suction;
       if (q.x !== 0 || q.y !== 0 || q.z !== 0) {
         totals.sx += q.x;
@@ -1687,9 +1706,9 @@ export class BoardBody implements BoardContactBody {
         a[0] = nx;
         a[1] = ny;
         a[2] = nz;
-        a[3] = ry * nz - rz * ny;
-        a[4] = rz * nx - rx * nz;
-        a[5] = rx * ny - ry * nx;
+        a[3] = hy * nz - hz * ny;
+        a[4] = hz * nx - hx * nz;
+        a[5] = hx * ny - hy * nx;
         addSquare(system, damping, a);
       }
       // The water's inertia answers the patch's motion into the local surface, along
@@ -2141,6 +2160,7 @@ export class BoardBody implements BoardContactBody {
       flowZ += share * (v.z + w.x * ry - w.y * rx - sample.flowZ);
     }
     this.pressureScale.fill(1);
+    this.pressureAhead.fill(0);
     const speed = Math.hypot(flowX, flowY, flowZ);
     this.alongFlow = 0;
     if (!(speed > 0)) return;
@@ -2157,8 +2177,12 @@ export class BoardBody implements BoardContactBody {
           ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
-      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5);
-      for (let i = 0; i < n; i += 1) this.pressureScale[strip[noseFirst ? n - 1 - i : i]] = this.stripScales[i];
+      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5, this.stripAhead);
+      for (let i = 0; i < n; i += 1) {
+        const k = strip[noseFirst ? n - 1 - i : i];
+        this.pressureScale[k] = this.stripScales[i];
+        this.pressureAhead[k] = noseFirst ? this.stripAhead[i] : -this.stripAhead[i];
+      }
     }
   }
 
