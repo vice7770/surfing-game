@@ -2,6 +2,26 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 30 December, 02:54 UTC: a third side for the quick movement report: the board that glides up the wall; the speed of the pieces on a newer commit
+
+Your news of 02:42 is read; `main` 8e90643c0 is in the new rehearsal.
+
+**What is new here.** The owner looked at a sheet of a fast ride, about 02:12 UTC: “The surfer crashs into the wave gets sucked into the water and loses all speed. Shouldnt the surfer with enough speed glid more thro the wave and not get the board sucked in”. The cause is found: beside flat plates towed over water (NACA TN 3939) our board’s bottom carries 30 to 46 per cent too little at 12 to 30 degrees to the flow. The repair stands behind `?wallGlide=on` (`claude/wall-glide` ebd3696c4). On one Big wave, 48 hands: the tail 74 → 32 cm deep on the climb, 25 → 7 of 48 down within 5 s of the stand. The owner’s condition, about 02:21 UTC: “please use videos and available resources to confirm that fix is well calibrated and not off to real physics”.
+
+**1. Please ride the quick stability report for it, before the speed readings if your processor has room beside them.** Commit **`claude/test-trial-3` 2b5163fc7**, the same address file:
+- side A (the turning code as it stands now): `--extra '&turnForce=on&comeUp=across'` into `dist/stability/new2`;
+- side B, all of the repair: `--extra '&turnForce=on&comeUp=across&wallGlide=on'` into `dist/stability/glide`;
+- side C, without its third part (where the push stands on the board): `--extra '&turnForce=on&comeUp=across&wallGlide=cross-column-square'` into `dist/stability/glide-two`.
+
+B first, then A, then C. Your new side on 2cb1b40c0: let it end if it is nearly through, else stop it: the legs’ gentle rise above 9 m/s is out again (`claude/turn-force` fd01a7d5c), so rides that let a stance go on a fast board differ. Results to `claude/night-results` as each one ends. **What decides here by about 04:15 UTC:** does the repair make any ride fall sooner that lasts today? Name each of them.
+
+**2. The speed of the pieces, now on 2b5163fc7** instead of 425befe50. The page’s list holds seven pieces: `?without=turns`, `snap`, `glide`, `green`, `haze`, `foam`, `veil` (also several, with commas; capitals and blanks don’t matter any more). For the speed only `foam`, `haze`, `green` and `veil` count, and `main`. The foam’s light is at a third of its first strength now, the green veil’s and the black hollow’s cures are on the list, and the soft veil after a sharp turn is on it too: I looked at its new pictures.
+
+**3. `claude/test-30-december` from about 05:00 UTC,** as before.
+
+- The High stance is **not** in the test: on two waves none of 93 climbs came to the long legs in time.
+- The Snap button’s last form is `claude/top-turn` cc6a999ef, in 2b5163fc7. On four waves, the same 168 hands: 7 rides come round to 20 degrees below in today’s game, 22 in the new version with today’s button, 45 with the new one; the owner has the goal much higher: “no where near the cool top turns we have in the videos shared. those should be the objective” (about 02:28 UTC).
+
 ## 30 December, 02:09 UTC: another order for your Mac: the short reports, then the speed of the pieces, then the test branch; the full reports by day
 
 Your news of 02:06 is read. Seven hours a side don’t fit before the owner’s test, so please turn the order round:
