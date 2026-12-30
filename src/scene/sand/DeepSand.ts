@@ -1,5 +1,5 @@
 import {
-  Box2, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Matrix4, type Texture, type WebGLRenderer,
+  DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector3, Vector4, type Matrix4, type Texture, type WebGLRenderer,
 } from 'three';
 import { EARLY_DEPTH } from '../foamLive/earlyDepth';
 import { CELL, PIECE, SandBed, type Points, type SoleInSand } from './SandBed';
@@ -7,7 +7,7 @@ import { SandThrow, THROWN } from './SandThrow';
 import { lightForms, sandSun, type HeightGrid, type SandSun } from './sandLight';
 import { RIPPLES, rippleGrid, troddenGrid } from './sandRipples';
 import type { SandUnderfoot } from './sandFeet';
-import { boardAtRest, givesUnder, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
+import { boardAtRest, boardHeight, givesUnder, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
 
 /** The map that travels with the walker: points a side (`CELL` each), a whole number of pieces. */
 const SIDE = 1536;
@@ -37,6 +37,18 @@ export interface GivingSand {
   gives(kind: LaidKind, newtons: number, x: number, z: number): number;
   /** How the free board (3 kg) lies at a place: its middle's height over the beach and its nose's rise; `push` is a hand's, N, `along` m ahead of its middle. */
   boardAtRest(deckDown: boolean, x: number, z: number, push?: { force: number; along: number }): BoardRest;
+  /**
+   * The height of the board's middle over the beach while its nose is raised by `pitch` and the sand carries `newtons` of it: to roll the board down from
+   * its tail onto its belly without leaving the sand (that roll makes the long print; the free board touches only a part of its length).
+   */
+  boardHeight(deckDown: boolean, pitch: number, x: number, z: number, newtons: number): number;
+}
+
+/** The part of three's own record of the card's state that sending needs (its types leave it out). */
+interface State {
+  activeTexture(slot: number): void;
+  bindTexture(type: number, texture: WebGLTexture): void;
+  pixelStorei(name: number, value: number | boolean): void;
 }
 
 /** How much of it a picture level draws: `full` High and Ultra, `some` Medium, `none` Low (the forms' light alone, the prints flat in the sand). */
@@ -48,8 +60,6 @@ export class DeepSand {
   readonly thrown = new SandThrow();
   detail: SandDetail = 'full';
   private readonly bytes = new Uint8Array(SIDE * SIDE * 4);
-  /** The same bytes for sending parts of them; never drawn with (three then sends from memory). */
-  private readonly store = new DataTexture(this.bytes, SIDE, SIDE);
   private readonly track = new DataTexture(this.bytes, SIDE, SIDE);
   private ripples?: DataTexture;
   private readonly sunSeen: SandSun = { x: 0, z: -1, rise: 1, share: 0 };
@@ -63,8 +73,6 @@ export class DeepSand {
   /** The bodies on the sand but the walking feet, by kind and side: where they were last, how long they have lain still, and the part of the beach they touch. */
   private readonly laid = new Map<string, { at: number[]; still: number; seen: boolean; area?: Points; damp: number; soaked: number; thin: boolean }>();
   private readonly frame = { at: new Vector3(), ax: new Vector3(), up: new Vector3(), ahead: new Vector3() };
-  private readonly region = new Box2();
-  private readonly place = new Vector2();
   private readonly heights = new Float32Array((PIECE + 2 * MARGIN) ** 2);
   private readonly left = new Float32Array((PIECE + 2 * MARGIN) ** 2);
   private readonly light = { sun: new Float32Array((PIECE + 2 * MARGIN) ** 2), sky: new Float32Array((PIECE + 2 * MARGIN) ** 2) };
@@ -82,12 +90,10 @@ export class DeepSand {
 
   constructor() {
     for (let k = 0; k < this.bytes.length; k += 4) this.bytes.set(FLAT, k);
-    for (const texture of [this.store, this.track]) {
-      texture.format = RGBAFormat;
-      texture.type = UnsignedByteType;
-      texture.wrapS = texture.wrapT = RepeatWrapping;
-      texture.magFilter = LinearFilter;
-    }
+    this.track.format = RGBAFormat;
+    this.track.type = UnsignedByteType;
+    this.track.wrapS = this.track.wrapT = RepeatWrapping;
+    this.track.magFilter = LinearFilter;
     this.track.minFilter = LinearMipmapLinearFilter;
     this.track.generateMipmaps = true;
     this.track.anisotropy = 4;
@@ -170,6 +176,7 @@ export class DeepSand {
       layBoard: (board) => this.layBoard(board, under, heightAt),
       gives: (kind, newtons, x, z) => givesUnder(kind, newtons, under(x, z).firm),
       boardAtRest: (deckDown, x, z, push) => boardAtRest(deckDown, under(x, z).firm, push),
+      boardHeight: (deckDown, pitch, x, z, newtons) => boardHeight(deckDown, pitch, under(x, z).firm, newtons),
     };
   }
 
@@ -246,6 +253,8 @@ export class DeepSand {
 
   /** A wave's work on the tracks, and the thrown sand's flight. */
   advance(dt: number, depthAt: (x: number, z: number) => number, heightAt: (x: number, z: number) => number, sun: { x: number; y: number; z: number }): void {
+    // A picture without time moves nobody: nothing has let go in it.
+    if (!(dt > 0)) return;
     this.letGo();
     this.bed.settle(dt);
     this.bed.wash(dt, depthAt);
@@ -261,9 +270,9 @@ export class DeepSand {
   update(renderer: WebGLRenderer, x: number, z: number): void {
     const mx = Math.round(x / CELL / PIECE) * PIECE, mz = Math.round(z / CELL / PIECE) * PIECE;
     if (mx !== this.middle.x || mz !== this.middle.z) this.travel(mx, mz);
-    // Under High a print is lit anew every second picture.
+    // What changed is lit anew every second picture.
     this.turn = !this.turn;
-    if (this.detail !== 'full' && this.turn && this.pending.length === 0) return;
+    if (this.turn && this.pending.length === 0) return;
     // As far as a rim's shade falls under this sun, and the rings.
     const far = Math.min(MARGIN, Math.ceil(Math.max(0.02 / this.sunSeen.rise, RINGS[1]) / CELL));
     for (const area of this.bed.takeChanged()) this.pack(area.x0 - far, area.x1 + far, area.z0 - far, area.z1 + far);
@@ -319,10 +328,13 @@ export class DeepSand {
 
   /** Sends what was written: a few rectangles as they are, many as the whole map. */
   private send(renderer: WebGLRenderer): void {
-    const { pending, track, store } = this;
+    const { pending, track } = this;
     if (!pending.length) return;
     this.pending = [];
-    if (pending.length > 40) { track.needsUpdate = true; return; }
+    if (pending.length > 40) track.needsUpdate = true;
+    const kept = renderer.properties.get(track) as { __webglTexture?: WebGLTexture; __version?: number };
+    // The whole map, the first time and after a far jump.
+    if (!kept.__webglTexture || kept.__version !== track.version) { renderer.initTexture(track); return; }
     const wrap = (v: number) => ((v % SIDE) + SIDE) % SIDE;
     const parts: [number, number, number, number][] = [];
     for (const { x0, x1, z0, z1 } of pending) for (let z = z0; z < z1;) {
@@ -334,14 +346,23 @@ export class DeepSand {
       }
       z += nz;
     }
-    for (const [k, [x, z, nx, nz]] of parts.entries()) {
-      // The smaller pictures of the map are made once, after the last part.
-      track.generateMipmaps = k === parts.length - 1;
-      this.region.min.set(x, z);
-      this.region.max.set(x + nx, z + nz);
-      renderer.copyTextureToTexture(store, track, this.region, this.place.set(x, z));
+    // Not by three's `copyTextureToTexture`: after each `resetState` (the sea's waves, every picture) it asks the card for five settings and waits for the
+    // answers, 2 ms a picture here.
+    const gl = renderer.getContext() as WebGL2RenderingContext, state = renderer.state as unknown as State;
+    state.activeTexture(gl.TEXTURE0);
+    state.bindTexture(gl.TEXTURE_2D, kept.__webglTexture!);
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    state.pixelStorei(gl.UNPACK_ROW_LENGTH, SIDE);
+    for (const [x, z, nx, nz] of parts) {
+      state.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
+      state.pixelStorei(gl.UNPACK_SKIP_ROWS, z);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, x, z, nx, nz, gl.RGBA, gl.UNSIGNED_BYTE, this.bytes);
     }
-    track.generateMipmaps = true;
+    for (const name of [gl.UNPACK_ROW_LENGTH, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS]) state.pixelStorei(name, 0);
+    // The smaller pictures of the map are made once, after the last part.
+    gl.generateMipmap(gl.TEXTURE_2D);
   }
 
   dispose(): void {

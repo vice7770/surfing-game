@@ -113,13 +113,13 @@ function finStamp(): Stamp {
 
 /**
  * A sitting body's underside, the knees up ahead (+z): two halves with a low ridge between them, 31 cm over both (a middle adult's breadth over the hips
- * sitting is some 36 cm, its lower side is narrower: a choice), and the thighs going up at some 40 degrees.
+ * sitting is some 36 cm, its lower side is narrower: a choice), the ridge a good centimetre as cloth leaves it, and the thighs going up at some 40 degrees.
  */
 function seatStamp(): Stamp {
   const rise = Math.tan(0.7);
   return stamp(0.2, -0.16, 0.24, (a, l) => {
     const x = Math.abs(a);
-    const half = egg(((x - 0.068) / 0.087) ** 2 + ((l + 0.005) / 0.115) ** 2, 0.075);
+    const half = egg(((x - 0.068) / (x < 0.068 ? 0.13 : 0.087)) ** 2 + ((l + 0.005) / 0.115) ** 2, 0.075);
     const t = Math.max(0, l - 0.03), middle = 0.075 + 0.1 * t, wide = 0.075 - 0.06 * t;
     const thigh = l > 0.03 ? 0.012 + rise * t + egg(((x - middle) / wide) ** 2, 0.06) : NOTHING;
     // Soft: where the two meet they run together.
@@ -198,35 +198,47 @@ export function givesUnder(kind: LaidKind, newtons: number, firm: number, size =
 /** The board's weight, N: 3 kg. */
 export const BOARD_WEIGHT = 29.4;
 
-/** How the free board comes to lie on level sand: its middle's height over the beach, m, and how far its nose is raised, rad. */
+/** How the board lies on level sand: its middle's height over the beach, m, and how far its nose is raised, rad. */
 export interface BoardRest { height: number; pitch: number; /** How deep the fins' tips stand, m (0 on its deck). */ fins: number }
+
+/** The board's underside as spots along it: where, how high in its frame, and how much of the beach each stands for (m, m, m²). */
+const spots: Partial<Record<'board' | 'deck', readonly (readonly [number, number, number])[]>> = {};
+function spotsOf(deckDown: boolean): readonly (readonly [number, number, number])[] {
+  return spots[deckDown ? 'deck' : 'board'] ??= (() => {
+    const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board'), list: [number, number, number][] = [];
+    // Every second point each way is enough; the fins by their blades' true thickness.
+    for (let j = 0; j < nz; j += 2) for (let i = 0; i < nx; i += 2) if (y[j * nx + i] < 0.2) list.push([z0 + j * CELL, y[j * nx + i], CELL * CELL * 4]);
+    if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) if (f.reach(l) > 0) list.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.004]);
+    return list;
+  })();
+}
+
+/** What the sand gives back to the board at a height and a slope of its nose: the force, N, and its turn about the board's middle, N·m. */
+function hold(deckDown: boolean, k: number, height: number, slope: number): [number, number] {
+  let up = 0, turn = 0;
+  for (const [l, low, area] of spotsOf(deckDown)) { const z = -(height + low + l * slope); if (z > 0) { const p = k * z ** PUSH_BACK.power * area; up += p; turn += p * l; } }
+  return [up, turn];
+}
+
+/** How high the board's middle stands when its nose is raised by `pitch` and the sand carries `newtons` of it (what hands don't hold, and what they press). */
+export function boardHeight(deckDown: boolean, pitch: number, firm: number, newtons: number): number {
+  const slope = Math.tan(pitch), k = stiffness(firm);
+  let a = -0.2, b = 1;
+  for (let n = 0; n < 22; n += 1) { const m = (a + b) / 2; if (hold(deckDown, k, m, slope)[0] > newtons) a = m; else b = m; }
+  return (a + b) / 2;
+}
 
 /**
  * The board lying free on the sand, on its bottom or its deck, held where weight and the sand's push meet in force and in turn. `push` is a hand's: `force` N at
  * `along` m ahead of the board's middle.
  */
 export function boardAtRest(deckDown: boolean, firm: number, push?: { force: number; along: number }): BoardRest {
-  const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board');
-  const k = stiffness(firm), area = CELL * CELL * 4;
-  // Every second point each way is enough.
-  const spots: [number, number, number][] = [];
-  for (let j = 0; j < nz; j += 2) for (let i = 0; i < nx; i += 2) if (y[j * nx + i] < 0.2) spots.push([z0 + j * CELL, y[j * nx + i], area]);
-  if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) if (f.reach(l) > 0) spots.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.004]);
-  const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0);
-  const hold = (height: number, tilt: number) => {
-    let up = 0, turn = 0;
-    for (const [l, low, a] of spots) { const z = -(height + low + l * tilt); if (z > 0) { const p = k * z ** PUSH_BACK.power * a; up += p; turn += p * l; } }
-    return [up, turn];
-  };
-  const heightAt = (tilt: number) => {
-    let a = -0.15, b = 0.4;
-    for (let n = 0; n < 22; n += 1) { const m = (a + b) / 2; if (hold(m, tilt)[0] > force) a = m; else b = m; }
-    return (a + b) / 2;
-  };
-  // The nose up as long as the sand pushes harder ahead of the middle than the hand does.
+  const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0), k = stiffness(firm);
+  // The nose goes up as long as the sand pushes harder ahead of the middle than the hand does.
   let a = -0.3, b = 0.3;
-  for (let n = 0; n < 18; n += 1) { const m = (a + b) / 2; if (hold(heightAt(m), m)[1] > moment) a = m; else b = m; }
-  const tilt = (a + b) / 2, height = heightAt(tilt);
-  const fins = deckDown ? 0 : Math.max(0, ...FINS.map((f) => { let d = 0; for (let l = f.from; l < f.to; l += 0.004) d = Math.max(d, -(height + f.y - f.reach(l) + (f.z + l) * tilt)); return d; }));
-  return { height, pitch: Math.atan(tilt), fins };
+  for (let n = 0; n < 18; n += 1) { const m = (a + b) / 2; if (hold(deckDown, k, boardHeight(deckDown, m, firm, force), Math.tan(m))[1] > moment) a = m; else b = m; }
+  const pitch = (a + b) / 2, height = boardHeight(deckDown, pitch, firm, force);
+  let fins = 0;
+  if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) fins = Math.max(fins, -(height + f.y - f.reach(l) + (f.z + l) * Math.tan(pitch)));
+  return { height, pitch, fins };
 }
