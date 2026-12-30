@@ -40,6 +40,13 @@ export const FOAM_SNOW = {
   round: 0.6,
   /** Where the surfer or the wave stands before the sun only so much of the relief is left, in the sky's light: the shade lies over it, as clear as on the flat mat (P). */
   shaded: 0.35,
+  /**
+   * The side away is bluer, and no darker for it: what sun still comes round a lump has the hour's own sky's colour there, as bright as it was.
+   * `from`: by so much less sun than on the flat mat it is whole; `most`: so much of it (P). Without it lit and shaded white were one grey at midday.
+   */
+  blue: { from: 0.25, most: 0.8 },
+  /** Under the surfer's or the wave's own shadow the mat has so much of its sky: who stands before the sun hides some of that too (P). */
+  under: 0.93,
   /** Of what was painted before in its place, lumps and folds, so much goes (P). */
   painted: [0.45, 0.25] as const,
   /**
@@ -103,13 +110,14 @@ float snowFaces( float faces, float flat_ ) {
 const v3 = (v: readonly number[]) => `vec3( ${v.map(f).join(', ')} )`;
 
 const shared = /* glsl */ `
-// \`?foamLight=snow\`: how much of the mat's own shape is drawn here; how it rises toward the sun, m a metre; its own upright, and the water's under it; the sun on it, and how much of the sun nothing stands before.
+// \`?foamLight=snow\`: how much of the mat's own shape is drawn here; how it rises toward the sun, m a metre; its own upright, and the water's under it; the sun on it, how much of the sun nothing stands before; how far it turns away from it.
 float snowOn = 0.0;
 float snowRise = 0.0;
 vec3 snowUp = vec3( 0.0, 1.0, 0.0 );
 vec3 snowFlat = vec3( 0.0, 1.0, 0.0 );
 float snowSun = 0.0;
 float snowSeen = 1.0;
+float snowAway = 0.0;
 `;
 
 const pars = () => /* glsl */ `${sunOn}
@@ -180,6 +188,7 @@ const sun = () => /* glsl */ `
     float faces = dot( snowUp, waterSunDirection );
     float flat_ = max( 0.05, moodFoamSun );
     faces = snowFaces( faces, flat_ );
+    snowAway = snowOn * smoothstep( 0.0, ${f(S.blue.from)}, 1.0 - faces / flat_ );
     snowSun = mix( snowSun, faces + ${f(S.thrown)} * max( 0.0, flat_ - faces ), snowOn );
   }`;
 
@@ -215,6 +224,11 @@ export function withFoamSnow(fragment: string, wanted = on): string {
     if ( snowOn > 0.0 ) {
       vec3 side = normalize( mix( snowFlat, snowUp, mix( ${f(S.shaded)}, 1.0, snowSeen ) ) );
       snowSky = mix( snowSky, getIBLIrradiance( normalize( ( viewMatrix * vec4( side, 0.0 ) ).xyz ) ) + ${f(S.round)} * ( 1.0 - dot( side, snowFlat ) ) * snowSky, snowOn );
+#if NUM_DIR_LIGHTS > 0
+      const vec3 weigh = vec3( 0.2126, 0.7152, 0.0722 );
+      vec3 round_ = ${f(S.blue.most)} * snowAway * snowSeen * snowSun * directionalLights[ 0 ].color;
+      snowSky = snowSky * ( mix( 1.0, mix( ${f(S.under)}, 1.0, snowSeen ), snowOn ) + dot( round_, weigh ) / max( 1e-4, dot( snowSky, weigh ) ) ) - round_;
+#endif
     }
     iblIrradiance = mix( iblIrradiance * moodSky, snowSky * ${flat}, waterGlitterCover );
   }`);
@@ -238,10 +252,10 @@ const SPLASH_SEEN = '\nif ( fpCover < 0.006 ) discard;\n';
 export function withSnowSplash(program: { vertexShader: string; fragmentShader: string }, wanted = on): void {
   if (!wanted) return;
   if (program.vertexShader.match(SPLASH_LIGHT)?.length !== 1) throw new Error('foamSnow: expected once: the light of a splash that lies');
-  program.vertexShader = once(program.vertexShader, 'void main() {', 'varying vec4 vSnowAt;\nvoid main() {\n  vSnowAt = vec4( 0.0 );')
-    .replace(SPLASH_LIGHT, (_all, line: string) => `\n${line}\n      vSnowAt = vec4( at.xz + off, move.xz );`);
-  program.fragmentShader = once(once(program.fragmentShader, SPLASH_SEEN, `${SPLASH_SEEN}if ( vSpForm.x > 0.5 ) snowLit *= snowLaid( vSnowAt.xy, vSnowAt.zw, vSpDrops.z );\n`)
-    .replace(/vFpLight\.([xy])\b/g, 'snowLit.$1'), 'void main() {', `varying vec4 vSnowAt;\n${flatLumps()}\nvoid main() {\n  vec2 snowLit = vFpLight.xy;`);
+  program.vertexShader = once(program.vertexShader, 'void main() {', 'varying vec4 vSnowAt;\nvarying float vSnowLies;\nvoid main() {\n  vSnowAt = vec4( 0.0 );\n  vSnowLies = 0.0;')
+    .replace(SPLASH_LIGHT, (_all, line: string) => `\n${line}\n      vSnowAt = vec4( at.xz + off, move.xz );\n      vSnowLies = smoothstep( ${f(S.stands[0])}, ${f(S.stands[1])}, normal_.y );`);
+  program.fragmentShader = once(once(program.fragmentShader, SPLASH_SEEN, `${SPLASH_SEEN}if ( vSpForm.x > 0.5 && vSnowLies > 0.0 ) snowLit *= mix( vec2( 1.0 ), snowLaid( vSnowAt.xy, vSnowAt.zw, vSpDrops.z ), vSnowLies );\n`)
+    .replace(/vFpLight\.([xy])\b/g, 'snowLit.$1'), 'void main() {', `varying vec4 vSnowAt;\nvarying float vSnowLies;\n${flatLumps()}\nvoid main() {\n  vec2 snowLit = vFpLight.xy;`);
 }
 
 const flatLumps = () => /* glsl */ `${sunOn}
