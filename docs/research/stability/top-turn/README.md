@@ -1,6 +1,6 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 30 December, 08:03 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+**State of 30 December, 08:20 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
 
 1. **Does our surfer turn at the top as they do? No. It comes round now, sometimes at their pace, but much flatter, and it falls.** On four waves 40 of 168 hands bring the nose from up the wave to 45 below; with today's button in today's game 5 of 168.
 2. **Speed of the turn:** from the highest nose to 45 below 0.67 s in the middle (0.97 without the light feet), the best 0.42; the clips' top turns 0.27 / 0.40 / 0.65 s, their snaps 0.21 to 0.30 s. 18 of the 40 take 0.65 s or less.
@@ -743,9 +743,29 @@ The found turns lie with the wall, within about 10 degrees, all the way up, and 
 
 **A plain hand arrives leaning the wrong way.** It leaves its second low turn 0.7 to 1.5 s before the arrival with the body 45 degrees into the wave; let go, the body swings back at about 110 deg/s, and the balance brakes that swing at upright.
 
-### The rule and the search
+### The entry was the key: the first turns on the Canyon's own water
 
-Being worked on; the tools are in `tools/` (`settings.ts`: `flip`, `wall`, `push`; `stripride.ts`, `searide.ts`, `seek2.py`), the change to the Snap's rule is `tools/wall/wall-rule.patch` (a bench word, not in this branch's code).
+**How a turn is counted since 07:47 UTC** (`tools/topread.ts`). In both views: the beach sees the nose 30 or more up (at least 0.35 of its length showing), then 45 below within 0.65 s, while from above it is at least 10 below the crest's line, with the crest still behind the board and 15 degrees of wall under it all the way. From the highest nose until it is level again the feet carry at least 0.35 body weights and the board runs at least 2 m/s; after that any load. The clips' own surfers carry nothing there either (clips 52 to 54, s from the highest nose: -0.2 1.44, -0.1 0.80, 0 0.76, +0.1 0.46, +0.2 0.01, +0.3 0.00, +0.4 0.60). A board that leaves over the back is counted as such, not as a turn: two rides of 07:24 looked like "20 below" from the beach alone and were that.
+
+**The starts.** December's movements began at 8.5 m/s, nose 23 below the crest's line, upright. The first fourteen arrivals by plain keys on the Canyon have 5.8 to 8.2 m/s and mostly lean 45 degrees into the wave 0.9 s before the wall: no turn in 534 rides (read in both views by the coordinator). Four starts by plain keys are like December's (`climb5-a`, `-b`, `-c` on Big 2 wave 5, `climb1-d` on Big 1 wave 1; 8.0 to 8.7 m/s, 21 to 25 below, upright).
+
+**December's movements from those starts**, as they are, numbers over time, nothing pressed; set so that their wall comes when the start's does, and 0.2 to 0.6 s shifted. Bench, mended hull, the Canyon's recorded water, 4 starts x 7 timings in steps of 0.1 s and 2 starts x 9 in steps of 0.05 s for each movement (126 different rides; over the back 13):
+
+| Ride | Highest nose seen, share of the wall | Load, speed there | Level, 20, 45 below after | Falls after |
+| --- | --- | --- | --- | --- |
+| `climb1-d`, `N-a2`, 0.30 s later | 43 at 0.82 | 1.84, 5.1 m/s | 0.18, 0.25, 0.32 s | 0.42 s |
+| `climb1-d`, `G2-all`, 0.50 s later | 46 at 0.81 | 0.98, 3.7 m/s | 0.17, 0.22, 0.27 s | 0.47 s |
+
+(clips: 45 below after 0.38 to 0.50 s.) One timing each: the neighbours 0.05 s away don't come round. So the turn is there on the Canyon with today's board and body; as numbers over time it is a find, not a door for a player.
+
+**Both do the same thing at the same moment, counted from the wall** (0 = the water under the board first at 10 degrees):
+
+- from -0.45 s the shoulders wind up the wave and stand at the hips' stop (52 degrees) by -0.2 s, until the water stands at about 20 degrees;
+- meanwhile the body tips 17 to 20 degrees INTO the wave (-0.25 s) and swings from there to the beach side: 0 at the wall's foot, 16 at 30 degrees of wall, 28 at 42, 46 at 59, 56 at 65; the deck rolls with the water, within 5 degrees;
+- the shoulders are thrown over when the water stands at 20 to 26 degrees (+0.12 s), 300 deg/s; the nose climbs while they come round and turns back when they reach the other stop (44 to 53 degrees, +0.35 s);
+- the legs stay nearly long (0 to 0.2 m), the weight 0.3 to 0.5 m behind the board's middle.
+
+**The rule from a press and a throw** is being searched on these four starts (`tools/seek2.py`); its count follows here.
 
 ## Tools (`tools/`), hands (`plans/`)
 

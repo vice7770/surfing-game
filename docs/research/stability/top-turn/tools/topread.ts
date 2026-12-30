@@ -32,6 +32,9 @@ export function reader(COLUMNS: readonly string[], WAY: number): (r: { rows: num
       if (out.s45 !== undefined) break;
     }
     out.sLow = r3(low);
+    // From the highest nose until it is level again: the least load and speed (after that the clips' own surfers carry nothing: load at -0.2 .. +0.4 s 1.44, 0.80, 0.76, 0.46, 0.01, 0.00, 0.60 in clips 52 to 54). `stays`: 0.45 s after the highest nose, seen and from above.
+    if (out.s0 !== undefined) { const part = R.slice(k, k + Math.round(out.s0 / STEP) + 1); out.hold = r3(Math.min(...part.map((x) => x[C.load]))); out.slow = r3(Math.min(...part.map((x) => x[C.through]))); }
+    if (k + 27 < R.length) out.stays = [r3(seen[k + 27]), r3(round[k + 27] - base)];
   }
   // What the body did for it: from 0.6 s before the highest nose as seen (from the button on) until 45 below, or 0.3 s after: the legs' quickest stretch, m/s; the most load, body weights; the body's quickest rise, m/s; the most twist, deg, and its pace, deg/s; how deep the body's middle was in the water, m.
   if (k >= 0) { const a = Math.max(b, 1, k - 36), z = Math.min(n - 1, k + (out.s45 === undefined ? 18 : Math.round(out.s45 / STEP))), top = (f: (i: number) => number, from = a): number | null => { let x = -Infinity; for (let i = from; i <= z; i += 1) if (Number.isFinite(f(i))) x = Math.max(x, f(i)); return r3(x); }; out.did = { legs: top((i) => R[i][C.legRate]), load: top((i) => R[i][C.load]), rise: top((i) => (R[i][C.by] - R[i - 1][C.by]) / STEP), twist: top((i) => Math.abs(R[i][C.twist])), pace: top((i) => Math.abs(R[i][C.twist] - R[i - 1][C.twist]) / STEP), deep: top((i) => r.deep[i], Math.max(1, k - 12)) }; }
