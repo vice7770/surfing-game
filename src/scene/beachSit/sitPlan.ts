@@ -87,6 +87,8 @@ export const PALM = { wrist: 0.05, tips: 0.018, long: 0.165, up: 0.1, lies: Math
 const PALMS = { right: 1, left: 1.2, long: 0.3 };
 /** Pressing, they shove the board this far toward its nose, m, from when and how long, s: small and firm, and it goes from how it was laid into its bed. */
 const SHOVE = { by: BEDDING.way, from: 1.55, long: BEDDING.seconds };
+/** The body goes with the shove: the weight this far toward the hands and the hips up on pushing legs, m, the shoulders down over the hands by the pelvis, rad; and back again within this long, s. */
+const PUSHES = { ahead: 0.035, legs: 0.035, tip: 8 * DEG, back: 0.45 };
 /** Fingers that go under a rail dig into the sand no further than this, m; the hand takes hold higher until the rail comes up. */
 const DIGS = 0.012;
 /** How far the fingers are bent: round a rail, and flat on the deck. */
@@ -250,6 +252,11 @@ class Lay {
     return this.presses ? reach((t - 1.2) / 0.35) - reach((t - 1.8) / 0.4) : 0;
   }
 
+  /** How far the body is into the shove, 0 to 1. */
+  shoves(t: number): number {
+    return this.presses ? reach((t - SHOVE.from) / SHOVE.long) - reach((t - SHOVE.from - SHOVE.long) / PUSHES.back) : 0;
+  }
+
   /** The height of the shoulders, m. */
   private shoulders(): number {
     return (this.who.shoulder('left', scratch).y + this.who.shoulder('right', scratch2).y) / 2;
@@ -370,16 +377,16 @@ export class SitPlan {
     // Half up with the board let go, the hips back and down, the seat on the sand; then the back comes up and the arms go to the knees.
     this.d = {
       x: moves(hips.x, [2.1, 3.1, low.x], [3.15, sat, this.seat.x]),
-      y: moves(up(stoop.height), [1.75, 2.45, up(half.height)], [2.25, 3.15, up(low.height)], [3.1, sat, this.seat.y]),
-      z: moves(-stoop.behind * leg, [1.75, 2.4, -half.behind * leg], [2.3, 3.1, -low.behind * leg], [3.1, sat - 0.05, this.seat.z]),
-      tip: deg(stoop.tip, [1.8, 2.5, half.tip], [2.35, 3.1, low.tip], [3.2, 4.3, seat.tip]),
-      bend: deg(stoop.bend, [1.8, 2.5, half.bend], [2.4, 3.1, low.bend], [3.9, 4.9, seat.bend]),
-      turn: deg(stoop.turn, [1.75, 2.5, 0], [2.4, 3.1, low.turn], [3.7, 4.7, 0]),
-      twist: deg(stoop.twist, [1.75, 2.5, 0], [2.35, 3.1, low.twist], [3.8, 4.8, 0]),
-      side: deg(stoop.side, [1.75, 2.5, 0], [2.4, 3.1, low.side], [3.6, 4.7, 0]),
+      y: moves(up(stoop.height), [1.86, 2.45, up(half.height)], [2.25, 3.15, up(low.height)], [3.1, sat, this.seat.y]),
+      z: moves(-stoop.behind * leg, [1.86, 2.4, -half.behind * leg], [2.3, 3.1, -low.behind * leg], [3.1, sat - 0.05, this.seat.z]),
+      tip: deg(stoop.tip, [1.88, 2.5, half.tip], [2.35, 3.1, low.tip], [3.2, 4.3, seat.tip]),
+      bend: deg(stoop.bend, [1.88, 2.5, half.bend], [2.4, 3.1, low.bend], [3.9, 4.9, seat.bend]),
+      turn: deg(stoop.turn, [1.86, 2.5, 0], [2.4, 3.1, low.turn], [3.7, 4.7, 0]),
+      twist: deg(stoop.twist, [1.86, 2.5, 0], [2.35, 3.1, low.twist], [3.8, 4.8, 0]),
+      side: deg(stoop.side, [1.86, 2.5, 0], [2.4, 3.1, low.side], [3.6, 4.7, 0]),
       tilt: deg(0, [2.4, 3.1, low.tilt], [3.2, 3.9, 0]),
-      look: deg(stoop.look, [1.75, 2.3, 0], [2.4, 2.85, 16], [3.2, 3.9, 0]),
-      nod: deg(stoop.nod, [1.75, 2.35, 12], [2.4, 2.85, 22], [3.2, 4, 2]),
+      look: deg(stoop.look, [1.86, 2.3, 0], [2.4, 2.85, 16], [3.2, 3.9, 0]),
+      nod: deg(stoop.nod, [1.86, 2.35, 12], [2.4, 2.85, 22], [3.2, 4, 2]),
       cant: deg(0),
       knees: deg(stoop.knees, [2.3, 3.2, low.knees], [3.3, 4, 9]),
       round: moves(0.46, [1.8, 2.4, 0.05], [4, down, 0.2]),
@@ -414,18 +421,26 @@ export class SitPlan {
   down(t: number, out: Moment): void {
     const v = this.d;
     if (t < SIT.down) this.still = 0;
+    const shoves = this.lay.shoves(t);
     if (t <= SIT.free) {
       this.lay.moment(t, out);
       this.flatHands(t, out.pose);
       if (t > 1.75) this.trunk(out.pose, v, t);
-      this.settle(out, () => this.lay.carry(t, out), 0.06, reach(t / 0.8), 0, this.lay.leans(t));
+      this.push(out.pose, shoves);
+      this.settle(out, () => this.lay.carry(t, out), 0.06 + PUSHES.ahead * shoves, reach(t / 0.8), 0, this.lay.leans(t));
       return;
     }
     this.lay.moment(SIT.free, out);
     this.flatHands(t, out.pose);
     this.lay.lying(SIT.free, out.board);
     this.trunk(out.pose, v, t);
-    this.settle(out, () => this.downHands(t, out), v.aim(t), 1 - v.free(t), 0, this.lay.leans(t));
+    this.push(out.pose, shoves);
+    this.settle(out, () => this.downHands(t, out), v.aim(t) + PUSHES.ahead * shoves, 1 - v.free(t), 0, this.lay.leans(t));
+  }
+
+  private push(pose: SitPose, shoves: number): void {
+    pose.tip += PUSHES.tip * shoves;
+    pose.hips.y += PUSHES.legs * shoves;
   }
 
   /** The fingers flat while the palms press the board. */
