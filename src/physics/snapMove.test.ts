@@ -100,6 +100,35 @@ describe('`snapMove: rhythm`', () => {
       expect(Math.min(...shown(1.44 + late, 1.55 + late)), `${name}, ${late}`).toBe(1);
     }
   });
+  it('takes the surfer over as quickly from a small lean as from a deep one', () => {
+    // Thrown late, the lean has come out on the climb: under 20 degrees over the old side the lean asked used to go over at a quarter of the pace.
+    for (const [name, game] of Object.entries(GAMES)) for (const late of [0.2, 0.6]) {
+      const water = new PlaneWater({ slopeX: -Math.tan(6 / DEG), slopeZ: 0 }), session = new RideSession({ ...game, snapMove: 'rhythm' }), rider = session.rider as unknown as { leanAsked: number; bank: { angle: number }; standingBody: { goPlace: number } };
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+      const rows = Array.from({ length: Math.round((1.35 + late) / STEP) }, (_, i) => {
+        const t = i * STEP; session.step(STEP, water, { paddle: false, popUp: false, steer: -ramp(t - 0.4, 0.1) + ramp(t - 0.9, 0.1) + ramp(t - 1 - late, 0.1), snap: t >= 0.9 ? 1 : 0 });
+        return { t, asked: rider.leanAsked * DEG, lean: rider.bank.angle * DEG, hips: rider.standingBody.goPlace };
+      }), at = (t: number) => rows[Math.round(t / STEP)];
+      if (late > 0.5) expect(at(1 + late).lean, name).toBeGreaterThan(-20);
+      expect(at(1.25 + late).asked, `${name}, ${late}`).toBeGreaterThan(35);
+      expect(at(1 + late).hips, name).toBeLessThan(-0.05);
+      expect(at(0.85).hips, name).toBeGreaterThan(-0.05);
+    }
+  });
+  it('knows no side of the wave any more after lying down and standing up again', () => {
+    const water = new PlaneWater({ slopeZ: -0.25 }), session = new RideSession({ ...GAMES.today, lying: 'body', climbWater: 'board', fallUp: 'on', fallBody: 'muscles', snapMove: 'rhythm' });
+    const rider = session.rider as unknown as { upSide: number; snapMove: { low: number } }, rows: { phase: string; low: number; side: number }[] = [];
+    session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
+    for (let i = 0; i < 480; i += 1) {
+      const t = i * STEP, at = (when: number): boolean => i === Math.round(when / STEP);
+      session.step(STEP, water, { paddle: false, popUp: at(1) || at(4.4) || at(6), steer: t > 2.4 && t < 3.1 ? -1 : 0 });
+      rows.push({ phase: session.phase, low: rider.snapMove.low, side: rider.upSide });
+    }
+    const stands = rows.flatMap((r, i) => (i > 0 && r.phase === 'standing' && rows[i - 1].phase !== 'standing' ? [i] : []));
+    expect(stands).toHaveLength(2);
+    expect(rows[stands[1] - 1].low).toBe(-1);
+    expect([rows[stands[1]].low, rows[stands[1]].side]).toEqual([0, 0]);
+  });
   it('keeps its fold beside the player’s own stance: the Snap let go with the stick out is no stance let go by hand', () => {
     for (const [name, game] of Object.entries(GAMES)) {
       const session = new RideSession({ ...game, snapMove: 'rhythm' }), rider = session.rider as unknown as { compress: number; compressAsked: number; playersDepth: number; snapMove: SnapMove };
@@ -133,8 +162,9 @@ describe('SnapMove', () => {
     expect(now(move, 1, 1, -20)).toEqual([1, 1, 50, 'own']);
     expect(now(move, 1, 0.3, 30)).toEqual([1, 1, 50, 'own']);
     expect(now(move, 1, 0, 30)).toEqual([0, 0, 0, 12]);
-    expect(now(move, 1, 1, 30)).toEqual([0, 0, 0, 12]);
-    expect(now(move, 1, -1, 30)).toEqual([-1, 1, 50, 'own']);
+    // Over again in the turn back: thrown again. To the side of the first turn: never.
+    expect(now(move, 1, 1, 30)).toEqual([1, 1, 50, 'own']);
+    expect(now(move, 1, -1, 30)).toEqual([0, 0, 0, 12]);
     expect(now(move, 0, -1, -30)).toEqual([0, 0, 0, 'own']);
   });
   it('throws only a stick that has left the low turn’s side since', () => {
@@ -156,9 +186,37 @@ describe('SnapMove', () => {
       expect(now(new SnapMove(), 1, -1, lean, true, -1), `${lean}`).toEqual([0, 0, 0, 12]);
       expect(now(new SnapMove(), 1, 1, lean, true, -1), `${lean}`).toEqual([1, 1, 50, 'own']);
     }
-    const middle = new SnapMove();
-    expect(now(middle, 1, 0, -3)).toEqual([0, 0, 0, 12]);
-    expect(now(middle, 1, -1, -3)).toEqual([-1, 1, 50, 'own']);
+  });
+  it('takes the first turn for the low one until the water has told the wave’s side', () => {
+    for (const out of [0.4, 0.75, 1]) {
+      const move = new SnapMove();
+      // The button right after the low turn's stick, the lean still coming: before, it threw the surfer into the low turn.
+      for (const lean of [2, 0, -4, -9, -14, -6, 1]) expect(now(move, 1, -out, lean), `${out}, ${lean}`).toEqual([0, 0, 0, 12]);
+      expect(now(move, 1, 1, -5), `${out}`).toEqual([1, 1, 50, 'own']);
+      // Let go and pressed again far over in the turn back: thrown again.
+      expect(now(move, 0, 1, 35), `${out}`).toEqual([0, 0, 0, 'own']);
+      expect(now(move, 1, 1, 35), `${out}`).toEqual([1, 1, 50, 'own']);
+    }
+    // A touch of the stick to the wrong side, without a lean, leaves nothing behind; and what the water says goes before the first turn.
+    const touched = new SnapMove();
+    now(touched, 0, 1, 3); now(touched, 0, 0, 0); now(touched, 0, -1, -15);
+    expect(now(touched, 1, 1, -15)).toEqual([1, 1, 50, 'own']);
+    const other = new SnapMove();
+    now(other, 0, 1, 15); now(other, 0, 0, 5, true, -1);
+    expect(now(other, 1, 1, 0, true, -1)).toEqual([1, 1, 50, 'own']);
+    // Cleared, it knows nothing any more.
+    other.clear();
+    now(other, 0, -1, -15);
+    expect(now(other, 1, -1, -15)).toEqual([0, 0, 0, 12]);
+  });
+  it('takes the hips back with the button and brings them home without it, with no jump and no swing', () => {
+    const move = new SnapMove(), places: number[] = [];
+    for (let i = 0; i < 150; i += 1) { move.step(i < 60 ? 1 : 0, 0, 0, true, -1); move.weigh(STEP); places.push(move.place); }
+    expect(places[59]).toBeCloseTo(-0.18, 2);
+    expect(Math.min(...places)).toBeGreaterThan(-0.181);
+    expect(Math.max(...places.map((p, i) => Math.abs(p - (places[i - 1] ?? 0))))).toBeLessThan(0.02);
+    expect(places[149]).toBe(0);
+    expect(Math.max(...places)).toBe(0);
   });
   it('throws at once with the stick over already: the body still over the old side, upright, or in the turn back', () => {
     // The nose goes up the wave on the stick's − side. The button after the stick, the surfer 25 degrees over the old side, upright, 8, 20 and 40 over the new one.

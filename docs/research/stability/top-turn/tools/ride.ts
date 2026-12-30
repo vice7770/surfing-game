@@ -1,7 +1,7 @@
 /**
  * Rides for the turn at the top on a recorded sea (`turn-force/tools/record.ts` keeps the seas): the surfer paddles in once per arm (= a list of switches), and at the pop-up every hand goes on from a copy.
  * Each ride is read by the time map's own rules (`timing-moments.ts`, `bottomTops`), as the clips are.
- * Env: SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`).
+ * Env: SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`), KEYS (the file with the surfer's switches, for a switch this checkout doesn't have yet).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
@@ -22,8 +22,10 @@ import { WaveFrameGauge } from '../../../../../src/physics/waveFrame';
 
 const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${DIR}/sea.json`, 'utf8')) as Any, address = E.ADDRESS ? readFileSync(E.ADDRESS, 'utf8').trim() : info.address as string;
 const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
-const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
+const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed, E.KEYS)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
 const W = COLUMNS.length;
+/** The sign of a roll about the board's length into the low turn. */
+const LOW = 1;
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, columns: COLUMNS, way: WAY })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
 interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void }
@@ -52,11 +54,29 @@ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
 }
 /** Where the crest is at a place along the wave: its z, within 5 m of `near`. */
 function crestAt(x: number, near: number): number { let z = near, best = -Infinity; for (let k = -50; k <= 50; k += 1) { const y = water.surfaceAt(x, near + k * 0.1); if (y > best) { best = y; z = near + k * 0.1; } } return z; }
+/** Where that crest was, s after the wave's stand and m, looked at from 0.6 s before on (`Plan.place.foot`). */
+const crests = new Map<Plan, [number, number][]>();
+/** The same crest to a hundredth of a metre. */
+function crestFine(x: number, near: number): number { const z0 = crestAt(x, near); let z = z0, best = -Infinity; for (let k = -30; k <= 30; k += 1) { const y = water.surfaceAt(x, z0 + k * 0.01); if (y > best) { best = y; z = z0 + k * 0.01; } } return z; }
+/** A surfer who comes to the wall as real ones do: with the wave toward the beach, a few m/s slower than its crest (`Plan.place.foot`). */
+function arrive(plan: Plan, arm: string, session: Any): void {
+  const p = plan.place!, x = sea.startX + WAY * p.along, z0 = crestFine(x, p.crest), seen = crests.get(plan)!, [t1, z1] = seen[0], [t2, z2] = seen[seen.length - 1], pace = (z2 - z1) / (t2 - t1);
+  let z = z0; for (let k = 1; k <= 200; k += 1) { const y0 = water.surfaceAt(x, z0 + k * 0.1 - 0.1), y1 = water.surfaceAt(x, z0 + k * 0.1 + 0.1); z = z0 + k * 0.1; if (k > 5 && Math.atan((y0 - y1) / 0.2) * DEG <= p.foot!) break; }
+  const top = water.sampleAt(x, water.surfaceAt(x, z), z, sample), vx = WAY * p.vx!, vz = pace - p.behind!, rx = vx - top.flowX, rz = vz - top.flowZ, turned = Math.atan2(rx, rz) - WAY * -(p.round / DEG);
+  session.place({ x, z, heading: turned, speed: Math.hypot(rx, rz), phase: 'standing', followSurface: true }, water);
+  const { board, rider } = session, s = water.sampleAt(x, water.surfaceAt(x, z), z, sample), v = new Vector3(vx, s.flowY + rx * s.slopeX + rz * s.slopeZ, vz), lean = (p.lean ?? 0) / DEG;
+  // Into the low turn the surfer leans to the side a stick toward the wave leans to; the board rolls with the body, about its own length.
+  board.place(board.position.clone(), board.orientation.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), LOW * lean)), v);
+  rider.phase = 'standing'; board.attach(rider);
+  if (lean) { rider.bank.angle = -LOW * lean; rider.leanAsked = -LOW * lean; rider.frame(board, false); rider.position.copy(rider.target); }
+  if (E.SAY !== '0') console.log(`${plan.name}: crest ${z0.toFixed(1)} at ${pace.toFixed(2)} m/s, foot ${(z - z0).toFixed(1)} m in front, flow ${top.flowX.toFixed(1)}/${top.flowZ.toFixed(1)}, through the water ${Math.hypot(rx, rz).toFixed(1)} m/s, nose from the wave ${(-Math.atan2(rz, WAY * rx) * DEG).toFixed(0)}, bank ${(rider.bank.angle * DEG).toFixed(0)}`);
+}
 /** A surfer put on the wave standing (`Plan.place`). */
 function put(plan: Plan, arm: string): Ride {
   const p = plan.place!, x = sea.startX + WAY * p.along, z = crestAt(x, p.crest) + p.ahead, session = new RideSession(seas[arm]) as Any, a = p.round / DEG;
   // From above 0 is along the wave (-x), + toward the wave (-z): the heading is told from +z toward +x.
   session.place({ x, z, heading: Math.atan2(WAY * Math.cos(a), -Math.sin(a)), speed: p.speed, phase: 'standing', followSurface: true }, water);
+  if (p.foot !== undefined) arrive(plan, arm, session);
   if (p.tilt || p.legs) {
     const { board, rider } = session, at = board.position.clone(), v = board.velocity.clone();
     board.place(at, board.orientation.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -(p.tilt ?? 0) / DEG)), v);
@@ -84,6 +104,7 @@ for (const n of wanted) {
       }
     }
     for (const r of rides) if (!r.done) go(r, t, false, tape);
+    for (const p of putDown) if (!p.on && p.plan.place!.foot !== undefined && t >= head.stand! + p.plan.place!.t - 0.6 && i % 3 === 0) { const q = p.plan.place!, at = crests.get(p.plan) ?? []; if (!at.length || at[at.length - 1][0] < t) { at.push([t, crestFine(sea.startX + WAY * q.along, at.length ? at[at.length - 1][1] : q.crest)]); crests.set(p.plan, at); } }
     for (const p of putDown) if (!p.on && t >= head.stand! + p.plan.place!.t - 1e-6) {
       p.on = true;
       const r = put(p.plan, p.arm); r.stand = t; rides.push(r); go(r, t, false, tape);
