@@ -14,7 +14,7 @@ The question: at dawn and at sunset a warm sky stood straight on a cold blue sea
 - **The waves that come in can still be read.** At sunset a wave about 130 m away keeps two thirds to all of the step in brightness across its line. One 164 m away stands out more than today, because the air behind it is paler.
 - **Midday, the Wave Pool and Low graphics do not change.** At midday the programs are the same to the letter. The pool keeps its own photo of the sky. Low has no big-wave light, so it has no air.
 - **Off is the game as it is:** six pictures (three hours, the play camera and a high one) are the same byte for byte as those of the version it stands on, and the 100 programs of the page are the same to the letter.
-- **Price:** nothing I could measure. One trial on High at a breaking crest gave 0.01 ms more per picture, plus or minus 0.1 ms: 10 pairs drawn in turn, on mains power, but on a busy machine. The measurement alone on the machine, with Medium, was not made yet. The air reads no texture (counted in the test).
+- **Price:** nothing that can be measured. Alone on the machine (30 December, 04:37 UTC, mains power, sunset at a breaking crest, 10 pairs drawn in turn, 1600 x 900): High 9.42 ms today and 9.54 with it, 0.12 more, plus or minus 0.28; Medium 6.43 and 6.35, plus or minus 0.35. With all the night's pieces on, Big waves hold 59.8 pictures a second on High and 60.0 on Medium on the ride, 59.5 and 60.0 at a breaking crest. The air reads no texture (counted in the test).
 - **Rides keep their numbers.** Only drawing changes, so there is no stability report. The program texts above are the proof.
 
 ## What it does
@@ -131,9 +131,8 @@ The pictures in this table, except those at midday, were made one commit before 
 ## What was not checked
 
 - **The M1.** Nothing was run on it. A guess: nothing on Low, which has no air, and at most 0.4 ms on Medium. The trial cannot hide more than about 0.1 ms here, and I take the M1's graphics to be three to four times slower.
-- **The price alone on the machine,** on High and on Medium.
 - **The pictures of the running game with the last commit.** The first two rows of the sheet, the hardest step, the motion and Medium were made one commit before it, with the strip over the horizon at 3 degrees and not 1.2.
-- **Medium's price and its dawn.** Only its sunset was looked at.
+- **Medium's dawn.** Only its sunset was looked at.
 - **Rain, fog, night, an online room:** the game has none of these skies, and a room pins the switch off.
 - **The Surf School's light** (another branch) is not touched.
 
