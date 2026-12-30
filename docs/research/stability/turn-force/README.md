@@ -937,14 +937,16 @@ The first turn with the full stick until the nose is 30 or 45 degrees round or f
 
 **On Medium the lean asked is the limit**: 29 degrees at 5 m/s, the circle of 4.5 m of `COMES_UP`, and in Low the body lies there. A wider ask in the turn back alone, with the full stick only (nothing changes at three quarters of it and below), on top of `quick`; 3.5 m is what the mended hull was measured to bring up (above), 3 m is a trial:
 
-| Medium 1, let go after 1.2 s, 16 hands a stance | 4.5 m | 3.5 m | 3 m |
+| each hand against itself at 4.5 m, best 0.85 s, degrees (a quarter less than / the middle / a quarter more than); hands 2 or more further / less | 3.5 m | 3 m | down within 2.5 / 3.5 s: 4.5 m, 3.5 m, 3 m |
 |---|---|---|---|
-| Low: best 0.85 s / body / board | 56 / 32 / 33 | **62 / 36 / 39** | 73 / 41 / 47 |
-| Low: down within 2.5 / 3.5 s | 2 / 5 | 2 / 6 | 4 / 10 |
-| Crouch | 41 / 24 / 23; 3 / 4 | 44 / 25 / 24; 3 / 4 | 46 / 26 / 26; 3 / 5 |
-| tall | 52 / 25 / 28; 4 / 8 | 53 / 26 / 28; 4 / 8 | 54 / 26 / 29; 4 / 8 |
+| Medium 1, Low, 16 hands | 0 / **+5** / +20; 11 / 0 | +2 / +13 / +28; 13 / 0 | 2 / 5, 2 / 6, 4 / 10 |
+| Medium 1, Crouch, 16 | 0 / +2 / +3; 7 / 0 | +1 / +3 / +5; 10 / 0 | 3 / 4, 3 / 4, 3 / 5 |
+| Medium 1, tall, 16 | 0 / +1 / +4; 5 / 0 | 0 / +2 / +4; 7 / 0 | 4 / 8, 4 / 8, 4 / 8 |
+| Big 1, Low, 20 | 0 / +3 / +6; 11 / 0 | 0 / +4 / +6; 14 / 0 | 7 / 12, 8 / 12, 7 / 12 |
+| Big 1, Crouch, 18 | 0 / 0 / +1; 3 / 0 | 0 / +1 / +2; 5 / 0 | 3 / 8, 3 / 8, 3 / 8 |
+| Big 1, tall, 20 | 0 / +1 / +2; 2 / 1 | 0 / +1 / +2; 4 / 2 | 6 / 8, 6 / 8, 6 / 8 |
 
-Big 1 and the held stick are being ridden.
+So 3.5 m gives Low, the one stance that gets to the lean asked, up to 20 degrees more on Medium for one ride more lost of 16 (the board's roll 33 to 39 in the middle; real boards in the turn back 46 to 74, Shormann and in het Panhuis), and the others next to nothing: they are not at the lean asked before the stick is let go. 3 m gives more and loses twice as many in Low on Medium after 3.5 s. The plan not slowed on top of `quick`, Big 1: 59 for 54 degrees and 33 down for 28 of 58 after 3.5 s; on Medium nothing. Left out.
 
 ### The way into the lean
 
