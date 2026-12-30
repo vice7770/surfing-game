@@ -58,10 +58,10 @@ export const FOAM_SNOW = {
   laid: { sky: 0.4 },
   /**
    * The swells of the foam that stands up, a metre or two across, turn to the sun too: how much steeper it falls toward the sun over 0.6 m than over twice `wide`, m,
-   * counts as standing so much higher among the foam round it, m, under a low sun and from a sun as high as `stand` says (P); at twice that the shade in the pile wavered, 27 % more there and back than today. Where the pile itself
+   * counts as standing so much higher among the foam round it, m, under a low sun and from a sun as high as `stand` says (P); at 0.3 and 0.5 the shade in the pile wavered, 27 % more there and back than today. Where the pile itself
    * falls as steep as `front`, m a metre, it is gone: a crest's whole front was one swell, and flat blue paint.
    */
-  swells: { wide: 1.5, lift: [0.15, 0.22], front: [0.2, 0.6] } as const,
+  swells: { wide: 1.5, lift: [0.08, 0.15], front: [0.2, 0.6] } as const,
   /** The pixel's long side, m, up to which it is drawn whole and from which it is gone: a lump is then two pixels (P). */
   far: [0.12, 0.3] as const,
   /** On water that stands up so far (its upright's height) it comes in: on a groove's wall the pattern is drawn out to stripes, and has no lumps (P). */
