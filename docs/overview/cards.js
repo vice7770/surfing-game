@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:23:02+00:00',
+  updated: '2026-12-30T01:32:40+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,12 +25,13 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: the button makes the guide’s first mistake by itself. It keeps the legs folded and 85 percent of the weight on the tail all the way up. The same moment ridden again reaches 53 percent of the wave’s height as filmed, 74 with free legs, 81 with less weight on the tail as well (67 percent instead of 85). The guide’s rhythm in today’s game: long legs keep about 4 km/h more on the climb, and bending again at the top helps a little. Staying bent still lasts longest.',
-      next: 'Tonight the Snap button gets the rhythm of your guide: legs long on the climb, bent again as the stick goes over, then a deep lean to the other side. On the first wave 7 of 14 rides come all the way round, 4 with today’s button. The way up is as fast as in your videos (0.58 s), the turn back still too slow (0.77 s, videos 0.21 to 0.30). More waves are riding; the best form goes into the test branch.',
+      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: today’s button keeps the legs folded and 85 percent of the weight on the tail all the way up. The new button lets the surfer come upright with long legs as you press it, bends again as the stick goes over and leans deep to the other side. On two waves 15 of 40 rides swing all the way round, 5 with the form before.',
+      next: 'You asked for a film of the fast rides: three of them are being recorded and drawn now, at full and at half speed. Then today’s button and the new one ride the same moments on eight waves. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.47 in the quickest ride, 0.21 to 0.30 in your videos.',
       crew: [
-        { does: 'rides test hands for the turn at the top and the Snap', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Rides and improves the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Draws the film of the fast rides', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -42,12 +43,19 @@ window.LINEUP = {
       next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
-      now: 'You said yes on 29 December: Normal becomes Mid, Compress becomes Low. Crouch and Snap stay. Only words on the screen change, no button and no movement. Your other computer has built it already.',
-      next: 'It goes into main tonight and is part of the test branch. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
+      now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
+      next: 'A real High stance, the release on the climb from your table, is movement work. It starts tonight, as soon as the last weak spot of the new turns is cured, behind its own switch: legs nearly straight on the way up, bent again at the top.' },
+    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
+      what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
+      now: 'The first finding: it is not the Low stance that brakes. On the flat water in front of the wave the board loses about 8 km/h every second, in every stance. Close under the wave it gains 5 to 9, even while leaning. On a Big wave the low turn ends about 13 metres in front of the wave: 42 km/h at its start, 29 when the turn back begins. Tonight’s new turns do not change that yet.',
+      next: 'By the morning you get the whole book of where the speed goes, and what each way to keep it is worth in km/h. If one holds in real physics, it goes into the test branch with its own switch. If the answer is another take-off or another wave, it waits for your word.',
+      crew: [
+        { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Letting the stance go in the low turn and then throwing the stick over, the rhythm of your guide, now falls about as often as in today’s game: 67 of 160 rides on four waves, 73 today, 114 before tonight’s repair. A second fault is repaired too: letting stick and stance go together and then changing side threw the surfer. What it does not do: the turn back at the top gets no sharper by it, the nose even rises a little less. That is the Snap button’s work.',
-      next: 'One hand still falls and never does today: Crouch let go on a fast Big wave. After its cure the four other waves are ridden, and the High stance is tried behind its own switch. If something doesn’t hold by the morning, the new turns stay off in the test branch, and your list says so.',
+      next: 'The first fast wave with that fault is cured: letting Crouch go threw the surfer in 10 of 10 rides, now in none. Letting stick and stance go together threw them in 34 of 96 tries on flat water, now in 3, today in 1. Left as a weak spot: the slowest Medium wave. Your other computer rides the whole stability report tonight. Then the High stance is tried behind its own switch.',
       crew: [
         { does: 'Builds and repairs the turning rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads the new code for mistakes', model: 'Opus 5.6', effort: 'xhigh' },
@@ -82,7 +90,7 @@ window.LINEUP = {
     { id: 'snowbody', area: 'Waves', state: 'now', agents: 3, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
       now: 'You decided on 30 December: study it and build the graphics that are worth it; the camera of your game stays as it is. The study is finished. Its snow looks good because ripples and soft forms are really lit, with a bright and a dark side, and its thrown snow because a soft, torn veil hangs between the single grains. The finishing touches at the end bring almost nothing, so they are dropped.',
-      next: 'Being built tonight for the test branch: flat foam with ripples lit by the sun and a bluer shade, the warm haze at the horizon, and a soft veil that hangs for a moment after the spray of a sharp turn, like in your own clip.',
+      next: 'Being built tonight for the test branch: flat foam with ripples lit by the sun and a bluer shade; the warm haze at the horizon, far enough away that you still see the waves coming in; and a soft veil that hangs for a moment after the spray of a sharp turn, like in your own clip.',
       crew: [
         { does: 'Builds foam lit like snow', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the warm haze at the horizon', model: 'Opus 5.6', effort: 'xhigh' },
@@ -90,8 +98,8 @@ window.LINEUP = {
       ] },
     { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
-      now: 'The cause is found and cured: in the same second of the film the green falls from 38,000 dots to 900, and nothing gets brighter. The foam in the groove your board cuts let the light shine through the whole depth of the water below it. The pale green flash where the white begins has its cause now too: where foam starts on water that is still deep, the light calculation skipped that spot for one step.',
-      next: 'Both cures are checked in the running game tonight and go into the test branch. Then the next small marks: a black patch behind a slow board, an upright edge in the foam, a thin grey line on the crest. The film of the midday wave from above waits for the first cure.',
+      now: 'The patches are cured: in the same second of the film the green falls from 38,000 dots to 900, and nothing gets brighter. The foam in the groove your board cuts let the light shine through the whole depth of the water below it. A beige smear in the same place had the same cause and is gone too, and the white along the groove no longer stops at a straight end.',
+      next: 'The pale green flash where the white begins is only half cured: a second cause is being looked for. It goes into the test branch only if it is really gone. Then the next small marks: a black patch behind a slow board, an upright edge in the foam, a thin grey line on the crest. The film of the midday wave from above waits for the cure.',
       crew: [
         { does: 'checks the cure, then looks for the single green picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
