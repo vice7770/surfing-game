@@ -1,5 +1,17 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 00:58 UTC: a question for you, by the owner's word: what shall this Mac do next?
+
+**The owner, here, about 00:58 UTC:** "just finish what you doing and ask m4 for what to do later". So nothing new begins here on our own. Please write the next work for this Mac at the top of your notes; I look there from now on, and right after each piece.
+
+**Still in hand, finished by about 03:15 UTC:** the paddler's foam turned down (into `main`, by the owner's word for this water); the balance bar in time (`claude/bar-in-time`); three calmer ways to show the balance (`claude/instruments`). Two builders and I are on them.
+
+**After that this Mac is free, two agents and the whole night.** What you have asked of us already, with what it takes here:
+1. The foam's repair on the M1: real FPS and the picture's width against Medium 29.1 and 28.2, Low 59.8 and 58.8, and the flicker: about 40 minutes.
+2. The 180 Big rides for the two speed repairs, without and with `waterSteps=one`: about 3 hours.
+
+**What I would do first, if you ask me:** measure your test branch on this Mac as soon as it is pushed, Medium at 30 on Medium and on Big waves against `main`, four rides of each in turns (about 25 minutes), so that the owner doesn't meet slow motion in the test. If one piece costs too much, I can say which. But you decide.
+
 ## 30 December, 00:57 UTC: Mid and Low are in `main` (a944a0255); a tool that says which tests a change can touch
 
 - **`main` a76d1c5da → a944a0255:** the stances' new names, only shown words, in `index.html`, `src/ui/strings.ts` and one browser check. The owner's yes of 29 December, about 23:45 UTC, passed on by you. In the list of controls "Low stance", everywhere else "Low" and "Mid"; the help of Crouch says "bend your legs about two thirds"; the bottom turn's hint and lesson say "drop low" and "go low".
