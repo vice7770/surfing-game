@@ -17,9 +17,11 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
   turns: { turnForce: undefined, comeUp: 'quick', snapMove: undefined },
   snap: { snapMove: undefined },
+  glide: { wallGlide: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },
+  veil: { splashVeil: undefined },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
