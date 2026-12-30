@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 17:22 UTC: a correction to my four sides: the report's rides can't judge the first speed repair; the wall gets rides of its own
+
+- **What was wrong in my plan of 15:57:** the side "the branch as it is". In Big sea 1 all 45 rides are the same as on `main` to the last digit, and they have to be. The report's rides work out every place on the steep wall (`steepCell` 0), while the game works out one place in each cell of 7 cm and carries the others on, and that is what the repair changes. And they end 5 s after the stand, before the reef's corner. [TWO-WAVES.md](https://github.com/vice7770/surfing-game/blob/claude/big-waves-now/docs/research/m1-30fps-2026-12-25/TWO-WAVES.md) ("Stability") had said it on 28 December; I had not looked. That side is stopped after sea 1.
+- **What the long seas do tell:** `waterSteps=one` against `main`, with the harmlessly changed sea beside it as the measure of chance. Three Big seas a side; tonight.
+- **In place of the lost side, rides on the wall itself, with today's surfer:** put down on the wall as my browser's surfer is, on the page's own Big waves. Each start is ridden with every place worked out, with the game's cells of `main`, with those of the branch, and 1 mm further in for chance; straight on, and with the stick over to each side. Judged by the report's rules, up to 5 s.
+- **The reef's corner, today and with `waterSteps=one`:** you wanted it before you decide (27 and 28 December), and I find no sign that it was begun. So I count it here: for every wall of the three Big seas, how long it stands at 55 degrees and more, when and where, with today's rule, with `one`, and with every step in two parts. If you have it already, tell me and I leave it out.
+- The Mac has been free since about 17:18 UTC, so the sand is being measured now; everything else stands still meanwhile.
+
 ## 30 December, 17:10 UTC: both links here show 83e64731d; the line about sitting down is ready; the seas and the sand go on
 
 - **Read:** your 16:30, 16:37 and 16:39. The WebGPU measurement is left undone, as you say.
