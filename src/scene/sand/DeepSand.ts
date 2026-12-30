@@ -17,8 +17,12 @@ const MARGIN = 21;
 const RINGS = [0.025, 0.055] as const;
 /** From the lowest point of a print to the highest beside it, m: how far a shade must be followed (a fin's narrow cut is deeper, and dark anyway). */
 const DEEPEST = 0.07;
-/** A body that sits down lands harder than it then rests, and digs itself in as it settles: how many times its resting load (a choice). */
-const SITS_DOWN = 1.7;
+/**
+ * A wide body goes deeper into sand than a narrow one at the same pressure, and the law in `sandStamps.ts` is a foot's: how many times the load a seat goes in
+ * like. From a foot's 8 cm to a seat's 30 cm that is 5.6 by Terzaghi and Peck 1948 (settlement as (2B / (B + 0.3 m))²) and some 1.8 by a root of the width, as
+ * others found for looser sand: 5 is a choice between them.
+ */
+const WIDE_SEAT = 5;
 /** How many points of the map are lit in one picture at the most: a foot's print has some 2500 with what lies round it. */
 const POINTS: Record<SandDetail, number> = { full: 1600, some: 1200, none: 1200 };
 /** The bytes' ranges: light from the sun up to 2.5 times flat sand's, the sky's up to 2 times, heights from −7 to +3 cm. */
@@ -39,7 +43,7 @@ export interface GivingSand {
   lay(body: LaidInSand): void;
   /** The drawn board as it is, with its fins: on its bottom, its deck, its tail, tilted. `board` is its mesh's world matrix. */
   layBoard(board: Matrix4): void;
-  /** How deep a body goes under `newtons` at a place, m: how much lower to draw it. A seat's are what it rests with; that it lands harder is in here. */
+  /** How deep a body goes under `newtons` at a place, m: how much lower to draw it. For a seat, the load it rests with. */
   gives(kind: LaidKind, newtons: number, x: number, z: number): number;
   /** How the free board (3 kg) lies at a place: its middle's height over the beach and its nose's rise; `push` is a hand's, N, `along` m ahead of its middle. */
   boardAtRest(deckDown: boolean, x: number, z: number, push?: { force: number; along: number }): BoardRest;
@@ -190,7 +194,7 @@ export class DeepSand {
       press: (sole, dt) => this.press(sole, heightAt(sole.x, sole.z), dt),
       lay: (body) => this.lay(body, under(body.x, body.z)),
       layBoard: (board) => this.layBoard(board, under, heightAt),
-      gives: (kind, newtons, x, z) => givesUnder(kind, kind === 'seat' ? newtons * SITS_DOWN : newtons, under(x, z).firm),
+      gives: (kind, newtons, x, z) => givesUnder(kind, kind === 'seat' ? newtons * WIDE_SEAT : newtons, under(x, z).firm),
       boardAtRest: (deckDown, x, z, push) => boardAtRest(deckDown, under(x, z).firm, push),
       boardHeight: (deckDown, pitch, x, z, newtons) => boardHeight(deckDown, pitch, under(x, z).firm, newtons),
     };
