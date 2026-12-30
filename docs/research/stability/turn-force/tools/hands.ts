@@ -25,7 +25,9 @@ export interface Turn { after: number; stick: number; deg: number; most: number;
   /** The Snap button is held for this long from the turn's begin, s. */
   snap?: number;
   /** Or the legs are let go when the nose has come this many degrees round; and they stay so for `free` s after the turn. */
-  legsAt?: number; free?: number }
+  legsAt?: number; free?: number;
+  /** The stick is let go `react` s (0.25) after the player's balance bar first falls under this in the turn. */
+  bar?: number; react?: number }
 export class Axis {
   private from = 0; private to = 0; private begun = 0; private over = 0; now = 0;
   constructor(private readonly moves: Move[] = []) {}
@@ -42,7 +44,7 @@ export class Axis {
 const gentle = (x: number): number => x ** 3 * (10 - 15 * x + 6 * x * x);
 /** The hands of a list of `Turn`s: the stick, and how much of Compress is held, 0 to 1. */
 export class Turns {
-  private next = 0; private free = 0; private loose = -1; private begun = Number.NaN; private from = 0; private turned = 0; private last = Number.NaN;
+  private next = 0; private free = 0; private loose = -1; private begun = Number.NaN; private from = 0; private turned = 0; private last = Number.NaN; private low = Number.NaN;
   private axis = { from: 0, to: 0, at: 0, now: 0 }; private legs = { from: 1, to: 1, at: 0, now: 1 };
   constructor(private readonly list: readonly Turn[], private readonly quick = 0.1, private readonly key?: Plan['key']) {}
   private readonly ramp = new AxisRamp(); private heldFor = 0;
@@ -53,12 +55,13 @@ export class Turns {
     return a.now;
   }
   /** `t` s after the stand, with the nose at `nose` degrees. */
-  at(t: number, nose: number, most = 1, back = false): { stick: number; compress: number; snap: number } {
+  at(t: number, nose: number, most = 1, back = false, bar = 1): { stick: number; compress: number; snap: number } {
     if (!Number.isNaN(this.last)) this.turned += ((nose - this.last + 540) % 360) - 180;
     this.last = nose;
     let turn: Turn | undefined = this.list[this.next];
-    if (turn && Number.isNaN(this.begun) && t - this.free >= turn.after - 1e-9) { this.begun = t; this.from = this.turned; }
-    if (turn && !Number.isNaN(this.begun) && (Math.abs(this.turned - this.from) >= turn.deg || t - this.begun >= turn.most)) { this.begun = Number.NaN; this.free = t; this.next += 1; turn = undefined; }
+    if (turn && Number.isNaN(this.begun) && t - this.free >= turn.after - 1e-9) { this.begun = t; this.from = this.turned; this.low = Number.NaN; }
+    if (turn?.bar !== undefined && !Number.isNaN(this.begun) && Number.isNaN(this.low) && bar < turn.bar) this.low = t;
+    if (turn && !Number.isNaN(this.begun) && (Math.abs(this.turned - this.from) >= turn.deg || t - this.begun >= turn.most || t - this.low >= (turn.react ?? 0.25) - 1e-9)) { this.begun = Number.NaN; this.free = t; this.next += 1; turn = undefined; }
     const on = turn !== undefined && !Number.isNaN(this.begun);
     if (on && ((turn!.legs !== undefined && t - this.begun >= turn!.legs - 1e-9) || (turn!.legsAt !== undefined && Math.abs(this.turned - this.from) >= turn!.legsAt))) this.loose = t + (turn!.free ?? 0);
     else if (!on && this.next > 0 && this.list[this.next - 1].legsAt === this.list[this.next - 1].deg && t === this.free) this.loose = t + (this.list[this.next - 1].free ?? 0);

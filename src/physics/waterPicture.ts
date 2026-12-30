@@ -767,6 +767,8 @@ export class PlannedWaterBalance extends WaterBalance {
   go = 1;
   /** `turnForce`, in a turn: the board's rail to the water now, rad. Undefined without it. */
   railNow?: number;
+  /** `turnHold=both`, in the turn back: how much of the slowing by the capture point's margin is left out, 0 to 1 (`TurnForce.loose`). */
+  loose = 0;
   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
   private readonly hits: number[][] = [];
   private readonly word = new Float64Array(N);
@@ -974,7 +976,7 @@ export class PlannedWaterBalance extends WaterBalance {
       const [place, push, left] = this.feet.length > 0 ? this.feet[0] : [0, 1, 1];
       const out = -side * place;
       this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
-      if (this.railNow !== undefined) this.go = Math.min(this.go, clamp01((left - SPARE_NONE) / SPARE_SLOWS), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
+      if (this.railNow !== undefined) this.go = Math.min(this.go, Math.max(this.loose, clamp01((left - SPARE_NONE) / SPARE_SLOWS)), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
       if (this.railNow !== undefined && this.own > 0) this.go = Math.min(this.go, 1 - this.own * (1 - this.caught(side * (next[2] - at[2]), side * (this.predicted[2] - this.predicted[0]))));
       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
       if (this.go < 1 && side * (next[2] - at[2]) > 0) {
@@ -1013,6 +1015,8 @@ export class WaterPictureController extends PredictiveController {
   snapLean = 0;
   /** `turnForce`: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
+  /** The same: `PlannedWaterBalance.loose`. */
+  loose = 0;
   /** The same: the speed over which the picture is read at this one, m/s (`WaterBalance.aimTop`); Infinity without one. */
   aimTop = Infinity;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
@@ -1182,7 +1186,7 @@ export class WaterPictureController extends PredictiveController {
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush, this.pressLeft);
-    if (planner) { planner.railNow = this.railNow; planner.aimTop = this.aimTop; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
+    if (planner) { planner.railNow = this.railNow; planner.loose = this.loose; planner.aimTop = this.aimTop; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');

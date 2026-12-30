@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RideSession } from './RideSession';
-import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsBack, holdsOf, leanFor } from './turnForce';
+import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsBack, holdsBoth, holdsOf, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
 
@@ -122,6 +122,20 @@ describe('the turn follows the force', () => {
     for (const t of [own, wide]) { go(t, 0, 0, 2); go(t, 1, 0.4, 0.5); }
     expect(wide.back).toBe(false);
     expect(wide.lean(1, 5, 0.6, 0.4, 0.1)).toBe(own.lean(1, 5, 0.6, 0.4, 0.1));
+  });
+
+  it('with `turnHold=both` leaves the plan its own pace in the turn back, with the full stick alone', () => {
+    expect(holdsBoth(undefined)).toBeUndefined();
+    expect(holdsBoth('on')).toEqual({ ...holdsBack('on'), free: true });
+    const t = new TurnForce(holdsBoth('on')), go = (stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.1); t.feel(0, asked, 0, 5, 1 / 60); } };
+    go(1, 0.4, 1); expect(t.loose).toBe(0);
+    go(-1, -0.4, 0.5); expect(t.loose).toBe(1);
+    for (const stick of [-0.75, -0.5]) { t.lean(stick, 5, 0.6, -0.4, -0.1); expect(t.loose, String(stick)).toBe(0); }
+    t.lean(-1, 5, 0.6, -0.4, -0.1); expect(t.loose).toBe(1);
+    go(0, 0, 2); expect(t.loose).toBe(0);
+    go(1, 0.4, 0.5); expect(t.loose).toBe(0);
+    // Only `both` does it.
+    const own = new TurnForce(holdsBack('on')); own.lean(1, 5, 0.6, 0.4, 0.1); own.feel(0, 0.4, 0, 5, 1 / 60); own.lean(-1, 5, 0.6, -0.4, -0.1); expect(own.loose).toBe(0);
   });
 
   it('takes no tap to the wrong side for the low turn', () => {
