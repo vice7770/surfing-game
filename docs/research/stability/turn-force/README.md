@@ -6,7 +6,7 @@
 
 ## Answers
 
-**On the board of 30 December and with `railWet` (section 20):** `railWet` is inside what towed plates and V-bottoms measured. Nothing wrong holds the board flat on Big: it is the planing push itself, and the feet stand 100 mm inside to match it. The full stick turns 5 degrees further with `railWet` after 1.5 s on all 26 waves; `HOLD` read again changes nothing, `COMES_UP` stays 4.5 m. What limits the turn is the way into the lean: 30 degrees after 0.73 s, where a body could be there in half the time.
+**On the board of 30 December and with `railWet` (section 20):** `railWet` is inside what towed plates and V-bottoms measured. Nothing wrong holds the board flat on Big: it is the planing push itself, and the feet stand 100 mm inside to match it. The full stick turns 5 degrees further with `railWet` after 1.5 s on all 26 waves; `HOLD` read again changes nothing, `COMES_UP` stays 4.5 m. What limits the turn is the way into the lean, 30 degrees after 0.73 s: on firm ground a body could be there in half the time, on a board nothing tried gets it there sooner (a push of the feet to the outside first throws the surfer or brings nothing).
 
 **The low turn follows the rule, in every stance.** Recorded seas, the same waves and the same surfer at the stand for both; pull = how fast the nose goes round times the speed over the ground, the best 0.3 s; falls within 2.5 s of the stick:
 
@@ -912,7 +912,7 @@ Is being ridden: today's game, the version for the test, with `railWet`.
 
 ### The way into the lean
 
-Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *Limit*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
+Full stick from upright (the body within 10 degrees of it), the middle ride, degrees (`wayin.py`). *On firm ground*: the most an inverted pendulum as long as the surfer gets to with the feet pressing 130 mm to the outside from the first moment, with the load, the leg and the turn's own pull as ridden. **It is no limit for a surfer: a board gives way under such a push, see below.** The same sum with the feet where they really pressed gives the ridden lean within about 1 degree up to half a second and within 4 at the end. *Falls in*: past 60 degrees.
 
 | after the stick, s | 0.25 | 0.5 | 0.75 | 1.0 | body at 30 degrees |
 |---|---|---|---|---|---|
@@ -921,18 +921,72 @@ Full stick from upright (the body within 10 degrees of it), the middle ride, deg
 | today's game (92 rides) | 8 / 5 | 24 / 22 | 32 / 31 | 36 / 35 | 0.68 |
 | feet inside, mm, test version | 51 | 70 | 57 | 49 | |
 | the body with the feet in the middle | 8 | 27 | 45 | falls in | 0.53 |
-| limit | 15 | 48 | falls in | | 0.38 |
+| on firm ground | 15 | 48 | falls in | | 0.38 |
 | **Big**, 119 rides, 14 waves, 11.1 m/s: test version | 8 / 4 | 23 / 17 | 31 / 24 | 37 / 27 | 0.73 |
 | with `railWet` (120) | 8 / 5 | 24 / 19 | 32 / 26 | 38 / 30 | 0.68 |
 | today's game (110) | 9 / 5 | 27 / 21 | 33 / 28 | 35 / 31 | 0.64 |
 | feet inside, mm, test version | 58 | 83 | 86 | 89 | |
 | the body with the feet in the middle | 9 | 29 | 51 | falls in | 0.52 |
-| limit | 16 | 50 | falls in | | 0.37 |
+| on firm ground | 16 | 50 | falls in | | 0.37 |
 
-- **Ours is not near the limit: it needs twice the time to 30 degrees, and after half a second it has 45 % of the lean a body could have.**
-- **What holds it up is the feet.** From the first moment they press inside, 50 to 60 mm after a quarter of a second, 70 to 85 after half: that rolls the board in, and it holds the body upright for as long. Without it (feet in the middle) the body would be 4 to 6 degrees further after half a second and 14 to 18 after three quarters.
-- **The board:** ours reaches 95 % of its deepest roll after 1.0 s on Medium and 1.3 on Big (1.2 with `railWet`), 37 and 30 degrees a second in the mean (38 and 34). Real boards reach their 34 to 46 degrees at 46 to 61 degrees a second. So ours is a fifth to a half slower.
-- **What it is worth, on paper only:** a push to the outside for the first tenth of a second and the feet as ridden after it would have the body at 35 degrees after half a second for 22. If the board went on lying as far behind the body as it does, the nose would be 8 to 10 degrees further round after 0.75 s and 14 to 15 after 1 s. Order 20 of December (`lean-in-time`) found 4 to 7 on the older rule, whose lean ended at 38 to 41 degrees; the turn now asks for 50. An upper bound: such a push rolls the board the wrong way first, and none was ridden. No rule was made from it.
+- **Ours needs twice the time to 30 degrees that a body on firm ground would, and has 45 % of its lean after half a second.**
+- **What holds the body up is the feet**, 50 to 60 mm inside after a quarter of a second, 70 to 85 after half: that rolls the board in.
+- **The board:** ours reaches 95 % of its deepest roll after 1.0 s on Medium and 1.3 on Big (1.2 with `railWet`), 37 and 30 degrees a second in the mean (38 and 34). Real boards reach their 34 to 46 degrees at 46 to 61 degrees a second: ours is a fifth to a half slower.
+
+### The push outward: people do it before a step, the balance orders it already, the board gives way
+
+Before people lean or step to one side, the pressure under their feet first goes to the other side and lets gravity take the body over; how far it goes follows how far they want to go (Honeine and others 2016, 14 adults, read in part, no centimetres), and it takes them from 0.3 s at their fastest to 0.5 s and more (Farinelli and others 2021, citing Crenna and Frigo). Could the surfer lean in quicker that way?
+
+**The balance orders it already.** 227 hands of the test version from upright, middle, + outward (`ankle.py`):
+
+| after the stick, s | 0.03 | 0.07 | 0.1 | 0.13 | 0.17 | 0.2 | 0.25 |
+|---|---|---|---|---|---|---|---|
+| the ankles' order, by what it would press on firm ground, mm, Medium / Big | 26 / 28 | 72 / 72 | 88 / 90 | 73 / 82 | 41 / 67 | 6 / 46 | -20 / 18 |
+| what their damping takes of it | 7 / 7 | 27 / 26 | 39 / 38 | 42 / 44 | 31 / 39 | 15 / 32 | -4 / 17 |
+| **on the deck** | 3 / 2 | 5 / 5 | 4 / 3 | -6 / -5 | -18 / -18 | -31 / -32 | -48 / -53 |
+
+The body begins to go over the feet, and the ankles' passive damping, 80 N m s, holds against that as much as the muscles, 0.05 s behind their order, push. (**The 80 has no source**, see below.)
+
+**And a board is not firm ground.** How far off its middle the water stands on the mended board, level water, 756 N (`giveback.ts`), mm:
+
+| lying over the wrong way | rolling on the wrong way at 0 / 30 / 60 / 100 degrees a second, 8.1 m/s | 11.1 m/s |
+|---|---|---|
+| 2 degrees | 1 / 18 / 35 / 56 | 14 / 32 / 50 / 74 |
+| 6 | 25 / 41 / 57 / 76 | 45 / 62 / 79 / 96 |
+| 10 | 31 / 47 / 62 / 82 | 55 / 71 / 86 / 109 |
+| 15 | 47 / 61 / 73 / 88 | 76 / 88 / 99 / 112 |
+
+A foot that presses 50 mm out gets that back only while the board rolls outward at about 85 degrees a second (60 at the higher speed), or once it lies 15 degrees over the wrong way (8).
+
+**Ridden** as a bench word (`set.out` in `turn-force/tools/settings.ts`; nothing in the game reads it): as the stick goes out for a lean more than 15 degrees past the body's own, the feet press outward, the whole of it at 50 degrees past, once for each way out of the stick, from upright only. Four waves, 12 hands, beside the same hands without it:
+
+| | nose after 1 s, Medium / Big | body after 0.5 s | the wrong way first | down within 2.5 s, of 6 / 6 (without it 0 / 0) |
+|---|---|---|---|---|
+| 100 mm for 0.1 s, a person's muscles (50 ms late) | +0.1 / -0.3 | +0.2 / -0.3 | -0.1 / +0.1 | 0 / 0 |
+| 50 mm for 0.2 s, the same | -0.6 / -2.1 | -0.4 / -2.3 | 0 / +0.4 | 0 / 0 |
+| *the ceiling: the press on the deck at once, more than a person can do* | | | | |
+| 100 mm for 0.1 s | -1.2 / -0.9 | -1.3 / -1.9 | -0.6 / +2.0 | 0 / 1 |
+| 50 mm for 0.2 s | **+6.7** / all down | +5.9 / all down | +2.1 / +3.6 | **3 / 6** |
+| 100 mm for 0.2 s | all down | all down | +3.6 / +4.7 | 6 / 6 |
+
+**Closed.** With a person's muscles it brings nothing. With the press forced onto the deck the short one brings nothing either, for the feet then stand 100 to 130 mm inside a moment later to bring the board back; the longer one brings 6.7 degrees on Medium and throws half the surfers there, and all of them on Big. A board is not firm ground.
+
+**The ankles' 80 N m s has no source, and it is not what holds the turn back.** The code calls it the older surfer's number, picked on the roll model; the stiffness beside it is held against three measurements, the damping against none. In our code it stands for the joint's own damping only: the reflexes are the balance itself, which works 0.05 s late on top of it. Measured, the joint's own: 0.06 to 0.09 N m s a degree for one ankle, up to 0.04 of that the apparatus (Loram and Lakie 2002, 15 people, at a steady 5 to 25 N m, not in quiet standing; they call the part in standing very small, without a number), so 2 to 10 N m s/rad for both legs. Not to be read, or without a number in the text: Peterka 2002, Mirbagheri and Kearney, Vlutters 2015, Sakanaka 2018 (only drawn). A surfer's working legs are stiffer than a standing person's, so 10 is the top of the measured range, not a surfer's number.
+
+The balance's own picture of the body holds the same 80, so both were set to 10 for one ride: 36 hands, four waves, nothing fitted again, beside the same hands with 80.
+
+| 10 less 80 | Medium | Big |
+|---|---|---|
+| nose after 0.75 / 1 / 1.5 s | +1.1 / +1.4 / +1.1 | +0.7 / +0.7 / +0.4 |
+| body after 0.5 s | +0.8 | +0.8 |
+| the wrong way first | +0.2 | +0.1 |
+| falls sooner / later by 0.25 s | 5 / 1 of 18 | 2 / 1 of 18 |
+| down within 2.5 s, 80 / 10 | 1 / 0 | 2 / 2 |
+| up after 5 s, 80 / 10 | 8 / 7 | 10 / 10 |
+
+The balance knows its ankles: with 80 it orders 99 and 67 mm outward after 0.1 s to get over them, with 10 only 33 and 40, and the deck gets the same few millimetres either way. The big order was the balance making up for its own damper, not a push that got lost. The 80 stays; it is worth a source one day, not a round.
+
+Earlier rounds beside it: `lean-speed` (28 November, on the balance's own picture) found that this push could lean the body 2.7 to 3.6 times as far in half a second and that every quicker lean by the ankles turns the nose further the wrong way; `turn-entry` (27 November) had the lean planned from the first moment, and the body went in quicker than the board carried it.
 
 ### `how-the-surfer-moves.html`: what this changes
 
@@ -943,6 +997,7 @@ Nothing while the switches are off. Lines of the page on this branch:
 - **1350 to 1356** (3.8m): "doesn't pass" was counted with the old hull and the balance of 23 December; the counts on the version of 30 December stand above.
 - **1990** (the first turn falls at the edge of the foot, 10.5 to 11.5 cm out at 10 to 12 m/s): 9.9 to 12.5 on the mended hull, 9.7 to 12.1 with `railWet`, level water, 30 to 48 degrees.
 - **2043** ("101 to 106 of the sole's 130 mm", a lean of 41 degrees turns the board like one of 29): with `railWet` 93 to 100 mm, and 38 degrees of lean have the board at 31.
+- **867 and 1158** (the ankle: a spring of 800 N m/rad and a damper of 80 N m s/rad): the 80 has no source; measured in standing people, both legs, 3 to 10. As the stick goes out the balance orders the ankles 70 to 90 mm outward for 0.15 s and this damper takes all of it; 0 to 6 mm reach the deck.
 
 ### How to repeat it
 
@@ -954,3 +1009,4 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `rolled.ts` (towed plates and V-bottoms), `boardroll.ts` (the game's own board, any grid): the head of each file has its line.
 - `turn-ceiling/steady.ts` and `up.ts`: `ADDRESS=… EXTRA='&wallGlide=on&railWet=on' OUT=<f> node …`, for `up.ts` with `HANDS=keep SPEEDS=5,6,7,8,9 LEANS=24:68:4`.
 - `TF=<folder> python wayin.py <folder>:<tag>:<label>` (the way into the lean), `TF=<runs> python turnback.py "b1 m1" <tag>:<label>` (the turn back).
+- `TF=<folder> python ankle.py <folder> <tag>` (what the balance orders of the ankles and what reaches the deck), `ADDRESS=… node giveback.mjs` (what outward press a board gives back), `TF=<folder> python outread.py "m1 b1" <folder>:<tag>:p0:without <folder>:<tag>:p1:with` (hands with and without `set.out`).
