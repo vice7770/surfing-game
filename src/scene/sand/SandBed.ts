@@ -80,6 +80,8 @@ const REACH = 38;
 /** Points round a body where its rim and its slides lie, and how long a left print goes on sliding at the most, s (a choice). */
 const AROUND = 7;
 const TRICKLE = 1.5;
+/** How far the ripples' crests stand over the level the heights count from, m (`RIPPLES.height` in `sandRipples.ts`, a good half of it). */
+const CREST = 0.0044;
 const SPAN = 2 * REACH;
 /** How far from the sole's edge the raised sand lies, m. */
 const RIM = 0.017;
@@ -149,8 +151,16 @@ export class SandBed {
   }
 
   /** What a foot changed, and of what larger bodies and the waves changed the `most` pieces that wait longest: the rest comes with the next pictures. */
-  takeChanged(most = 3): Points[] {
-    const { changed, waiting } = this;
+  takeChanged(most = 4): Points[] {
+    const { waiting } = this;
+    // The same foot's work of two pictures is one place.
+    const changed: Points[] = [];
+    for (const area of this.changed) {
+      const same = changed.find((c) => c.x0 < area.x1 && area.x0 < c.x1 && c.z0 < area.z1 && area.z0 < c.z1);
+      if (!same) { changed.push({ ...area }); continue; }
+      same.x0 = Math.min(same.x0, area.x0); same.x1 = Math.max(same.x1, area.x1);
+      same.z0 = Math.min(same.z0, area.z0); same.z1 = Math.max(same.z1, area.z1);
+    }
     this.changed = [];
     for (const [key, area] of waiting) {
       if (most-- <= 0) break;
@@ -308,7 +318,7 @@ export class SandBed {
       if (Number.isNaN(low)) continue;
       const under = at.y + a * ax.y + l * ahead.y + low * up.y, k = j * span + i;
       top[k] = under;
-      if (h[k] < under - 5e-4) continue;
+      if (h[k] < under - CREST) continue;
       if (h[k] > under) { moved += h[k] - under; h[k] = under; }
       if (i < i0) i0 = i;
       if (i > i1) i1 = i;
@@ -360,10 +370,11 @@ export class SandBed {
       const xs = Math.max(x0 + i0, a * PIECE), xe = Math.min(x0 + i1, (a + 1) * PIECE), zs = Math.max(z0 + j0, b * PIECE), ze = Math.min(z0 + j1, (b + 1) * PIECE);
       let piece = this.piece(a, b), taken = false, xa = xe, xb = xs - 1, za = ze, zb = zs - 1;
       for (let z = zs; z < ze; z += 1) for (let x = xs; x < xe; x += 1) {
-        const k = (z - z0) * span + x - x0, d = Math.abs(h[k] - was[k]), on = top !== undefined && h[k] >= top[k] - 1e-6;
-        if (d < 1e-6 && !on) continue;
+        const k = (z - z0) * span + x - x0, d = Math.abs(h[k] - was[k]), gap = top ? top[k] - h[k] : CREST;
+        if (d < 1e-6 && gap >= CREST) continue;
         const to = (z - b * PIECE) * PIECE + x - a * PIECE, left = piece ? piece.ripples[to] : 1;
-        const now = on ? 0 : Math.max(0, left - d / 0.0025);
+        // A body that only skims the beach takes the ripples' crests off.
+        const now = Math.min(Math.max(0, left - d / 0.0025), Math.max(0, gap - 1e-6) / CREST);
         if (d < 1e-6 && now === left) continue;
         if (!taken) { piece = this.take(a, b); taken = true; }
         piece!.height[to] = h[k];
@@ -379,8 +390,8 @@ export class SandBed {
 
   /** The body that made this print is gone: its walls slide on for a moment, down to where sand rests. */
   loosen(area: Points, damp: number, soaked: number): void {
-    // Sand that has begun to slide stops a little lower than the slope it began at (some 3 degrees, from memory).
-    const rest = (SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp)) * 0.9;
+    // Sand that has begun to slide stops lower than the slope it began at (some 3 to 5 degrees, from memory).
+    const rest = (SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp)) * 0.85;
     this.loose.push({ ...area, drop: (rest + (SAND.rest.soaked - rest) * soaked) * CELL, left: TRICKLE });
   }
 

@@ -125,7 +125,8 @@ describe('the light on it', () => {
 });
 
 describe('the map that goes with the walker', () => {
-  const renderer = { copyTextureToTexture() {} } as unknown as WebGLRenderer;
+  // A card that takes everything.
+  const renderer = { getContext: () => ({ texSubImage2D() {}, generateMipmap() {} }), initTexture() {}, properties: { get: () => ({}) }, state: { activeTexture() {}, bindTexture() {}, pixelStorei() {} } } as unknown as WebGLRenderer;
   const read = (sand: DeepSand) => (sand as unknown as { bytes: Uint8Array }).bytes;
   const at = (bytes: Uint8Array, x: number, z: number) => {
     const side = Math.sqrt(bytes.length / 4), wrap = (v: number) => ((v % side) + side) % side, k = (wrap(z) * side + wrap(x)) * 4;
