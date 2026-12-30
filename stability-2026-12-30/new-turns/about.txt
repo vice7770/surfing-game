@@ -1,0 +1,2 @@
+ridden on the M1 at 3c4597e07 (standing starts) and 2cb1b40c0 (from the paddle; one of them the same digit for digit on 2b5163fc7)
+Quick set, the new turns alone: turnForce=on, comeUp=across, the old board. The baseline in it is today's side of the same morning.
