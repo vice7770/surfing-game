@@ -2132,7 +2132,7 @@ export function railWetSwitch(search?: string): { railWet?: 'on' } {
  */
 export function wallGlideSwitch(search?: string): { wallGlide?: string } {
   const value = devParam('wallGlide', search);
-  return value && /^(on|(cross|column|root|square)(-(cross|column|root|square))*)$/.test(value) ? { wallGlide: value } : {};
+  return value && /^(on|(cross|column|root\d*|square)(-(cross|column|root\d*|square))*)$/.test(value) ? { wallGlide: value } : {};
 }
 
 /**
