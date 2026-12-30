@@ -8,7 +8,7 @@
 - **The standing foam gains a little** (33 to 38 at midday, 62 to 68 at sunset). It could have more depth, but then its shade wavers.
 - **At dawn there is hardly a difference.**
 - **Nothing blinks more than a tenth above today over all the foam** (1 to 7 % more). One belt at the foot of the pile does: 61 % more on Medium at midday, cause not proven.
-- **The price is not known yet.** On a busy machine it read 0.35 to 0.4 ms, over the 0.3 ms aimed at.
+- **The price, alone on the machine:** on High none that can be told from the noise; on Medium about 0.3 ms a picture at the breaking crest, about nothing on the ride. The game holds its 60 pictures a second on both with it (below).
 - **Off, nothing changes:** every program is the same to the letter (tested).
 
 ## What it does
@@ -55,13 +55,16 @@ The limit was a tenth above today. The swells' shade goes with the lumps and doe
 
 **In the running game**, 60 s a round with a surfer riding, with the version before the last (swells at 0.22 and 0.15): blinking pictures today 9 and new 6 on High (three rounds each), today 6 and new 8 on Medium (two each; today alone gave 1 and 5). The strongest of the first Medium round with 7 were looked at: sun glitter on open water, a restart, the jolt at the landing; none was foam. This count hangs on the wave each round gets and cannot settle a tenth.
 
-**Price: open.** The aim was 0.3 ms a picture on High at the breaking crest. It has not been shown to be met: every number so far comes from a machine with other games running on it, from one held step, before the swells were added. New less today, the quietest tenth of the pictures:
+**Price.** Measured alone on the machine (30 December, 04:31 to 04:35 UTC, mains power, the coordinator with `bench/price.sh`): today, new without the swells and new, drawn in turns, 22 rounds, 1600 x 900. New less today, in ms a picture:
 
-- High at step 1200, the first form: +0.62 ms, of which the water +0.51.
-- High at step 1200, the water alone after two of its texture reads took the place of twelve: +0.40 and +0.36 (two runs, two nearly equal forms). The whole piece was not measured again.
-- Medium at step 725: +0.35 ms for the whole piece.
+| | quietest tenth | quarter | middle | of that the swells (middle) |
+| --- | --- | --- | --- | --- |
+| High, on the ride (step 1150) | -0.06 | -0.50 | -0.37 | 0.35 |
+| High, at the crest (step 1200) | -0.48 | -0.95 | -0.82 | 0.04 |
+| Medium, on the ride (step 560) | +0.30 | +0.08 | -0.02 | -0.23 |
+| Medium, at the crest (step 725) | +0.65 | +0.27 | +0.36 | 0.08 |
 
-The swells are a few reads more a cell in the small pass, once a picture; their price is not known. `bench/price.sh` measures today, new without the swells, and new in turns, on High and Medium, on a plain ride and at the crest, and wants the machine to itself.
+More work can't be cheaper, so the minus signs show the size of the noise: up to about 1 ms on High, a third of that on Medium. What can be said: on High no price shows; on Medium the crest costs about 0.3 ms. In the running game with all of the night's pieces on, Big waves, the pictures a second are 59.8 on High and 60.0 on Medium on the ride, 59.5 and 60.0 at a breaking crest, the sea in real time (the owner's game in the same half hour 59.7, 60.0, 60.0, 60.0). The earlier readings of 0.35 to 0.6 ms came from a machine with other games running on it.
 
 ## What was tried and left
 
@@ -111,7 +114,7 @@ No code, texture or number comes from any game.
 
 ## Not checked
 
-- The price on a quiet machine, and what it costs on the owner's other computer (M1).
+- What this piece costs by itself on the owner's other computer (M1). All of the night's pieces together cost it a tenth of a picture a second in Medium waves and nothing in Big ones.
 - Dawn on Medium, in motion.
 - The running game's flicker count with the last, lower swells: they were lowered after it. The replayed strips above are with the last version.
 - Any wind, tide or wave size but those of the two rides.
