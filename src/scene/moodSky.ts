@@ -137,8 +137,8 @@ void main() {
   }
   gl_FragColor = vec4( hdr < 0.001 ? min( c, 1.0 ) : c, 1.0 );
 }`;
-/** `?air=sun`: the photo shown (not its light) keeps the horizon's colour a little way under the horizon, where the drawn sea has ended (`AIR_DIP`). */
-export const airFragment = hourFragment.replace('smoothstep( 0.0, 0.02, -elevation )', () => `smoothstep( 0.0, 0.02, -elevation - step( hdr, 0.001 ) * ${(AIR_DIP * RAD).toFixed(5)} )`);
+/** `?air=sun`: the photo keeps the horizon's colour `dip` radians under the horizon, where the drawn sea has ended (`AIR_DIP`): in what is shown and read, not in the light. */
+export const airFragment = hourFragment.replace('uniform float hdr,', 'uniform float dip, hdr,').replace('smoothstep( 0.0, 0.02, -elevation )', 'smoothstep( 0.0, 0.02, -elevation - dip )');
 
 /** The skies of the mood: the midday photo turned into the lower sun's; with `hours`, the photos of dawn and sunset too, each with its sun's light from where that hour has it. Only the sky asked for is loaded. */
 export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false): PhotoSkyLoads {
@@ -164,7 +164,9 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       const [px, py, pz] = photos.find((sky) => sky.timeOfDay === entry.timeOfDay)!.sun.direction, photoSun = Math.asin(py) / RAD;
       const v3 = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
       const hour = entry.timeOfDay === 'midday' ? undefined : HOUR_SKIES[entry.timeOfDay], hdrGain = hour?.hdrGain ?? settings.hdrGain;
-      const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: airSunSwitch() ? airFragment : hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
+      const air = hour !== undefined && airSunSwitch(), dip = { value: 0 };
+      const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: air ? airFragment : hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
+        ...(air ? { dip } : {}),
         photo: { value: null as Texture | null }, hdr: { value: 0 }, sun: { value: new Vector3(px, py, pz).normalize() }, light: { value: v3(hour.light) }, disc: { value: v3(hour.disc) }, core: { value: hour.core },
         haze: { value: v3(hour.haze) }, hazeShare: { value: hour.hazeShare }, hazeHeight: { value: hour.hazeHeight }, glow: { value: v3(hour.glow) }, veil: { value: hour.veil }, below: { value: v3(hour.below) },
       } }) : new ShaderMaterial({ vertexShader, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
@@ -175,20 +177,22 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       } });
       const quad = new FullScreenQuad(material), before = renderer.getRenderTarget();
       const draw = (source: Texture, gain: number, target: WebGLRenderTarget) => {
+        dip.value = target === lit ? 0 : AIR_DIP * RAD;
         material.uniforms.photo.value = source; material.uniforms.hdr.value = gain; renderer.setRenderTarget(target); quad.render(renderer);
       };
       const image = photo.image as { width: number; height: number };
       const shown = new WebGLRenderTarget(image.width, image.height, { type: UnsignedByteType, format: RGBAFormat, colorSpace: SRGBColorSpace, depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping });
-      draw(photo, 0, shown);
       const lit = new WebGLRenderTarget(1024, 512, { type: HalfFloatType, format: RGBAFormat, depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping });
+      draw(photo, 0, shown);
       draw(hdr, hdrGain, lit);
       lit.texture.mapping = EquirectangularReflectionMapping;
       // Both again, small, to read: the horizon's colours for the water's haze and the sky's light on the level.
       const W = 256, H = 128, small = new WebGLRenderTarget(W, H, { type: FloatType, format: RGBAFormat, depthBuffer: false });
       const read = (source: Texture, gain: number) => { draw(source, gain, small); const data = new Float32Array(4 * W * H); renderer.readRenderTargetPixels(small, 0, 0, W, H, data); return data; };
-      const ring = (data: Float32Array) => {
+      // With the air the haze heads for the very colour the horizon has, the row under it (`dip`); without, for the row over it, 0.7 degrees up.
+      const low = air ? 1 : 0, ring = (data: Float32Array) => {
         const out = new Float32Array(3 * HAZE_RING_SIZE), per = W / HAZE_RING_SIZE;
-        for (let x = 0; x < W; x += 1) for (let c = 0; c < 3; c += 1) out[3 * Math.floor(x / per) + c] += data[4 * ((H / 2) * W + x) + c] / per;
+        for (let x = 0; x < W; x += 1) for (let c = 0; c < 3; c += 1) out[3 * Math.floor(x / per) + c] += data[4 * ((H / 2 - low) * W + x) + c] / per;
         return out;
       };
       const horizon = ring(read(photo, 0)), light = read(hdr, hdrGain), environmentHorizon = ring(light);

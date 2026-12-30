@@ -34,8 +34,8 @@ export interface Air {
 
 /** The low haze of dawn and of sunset. Midday stays the clear day it is, its programs to the letter: a sixth of this could not be told from today's picture. */
 export const AIR_HOURS: Record<Exclude<TimeOfDay, 'midday'>, Air> = {
-  dawn: { strength: 3.912 / 500, clear: 180, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
-  sunset: { strength: 3.912 / 500, clear: 180, height: 10, exponent: 1.3, glow: 2, g: 0.5 },
+  dawn: { strength: 3.912 / 600, clear: 150, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
+  sunset: { strength: 3.912 / 600, clear: 160, height: 10, exponent: 1.3, glow: 1.5, g: 0.5 },
 };
 
 /** The wavelengths the three colours stand for, nm (as sky models take them), and the one `strength` is given at. */
@@ -115,9 +115,11 @@ vec3 airShare( float depth ) {
 }
 `;
 
-/** Vertex GLSL in the place of `waterHazeVertexPars`: rgb the horizon's colour that way, a the air's depth. The far ocean's rim goes the rest of the way (`horizon`). */
+/**
+ * Vertex GLSL in the place of `waterHazeVertexPars`: rgb the horizon's colour that way, a the air's depth. The far ocean's rim goes the rest of
+ * the way (`horizon`). Read inside the triangle (`centroid`): on the rows where the far crests end, a point beside its triangle read a depth under zero, a dark dash in the bright air. */
 export const airVertexPars = /* glsl */ `
-${waterHazeUniformPars}varying vec4 vWaterHaze;
+${waterHazeUniformPars}centroid varying vec4 vWaterHaze;
 ${waterHazeColorPars}${depthPars}vec4 waterHazeAt( vec3 world, float horizon ) {
   if ( waterHazeExtinction <= 0.0 ) return vec4( 0.0 );
   vec3 toward = world - cameraPosition;
@@ -126,7 +128,7 @@ ${waterHazeColorPars}${depthPars}vec4 waterHazeAt( vec3 world, float horizon ) {
 `;
 
 /** Fragment GLSL pars in the place of `waterHazeFragmentPars`. */
-export const airFragmentPars = `varying vec4 vWaterHaze;\n${airSharePars}`;
+export const airFragmentPars = `centroid varying vec4 vWaterHaze;\n${airSharePars}`;
 
 /** Fragment GLSL in the place of `WATER_HAZE_OUTPUT`. */
 export const AIR_OUTPUT = /* glsl */ `#include <tonemapping_fragment>

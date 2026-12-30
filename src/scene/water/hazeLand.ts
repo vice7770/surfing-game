@@ -187,12 +187,12 @@ function declare(source: string, pars: string, stage: string): string {
 export function withHazeLand(shader: { vertexShader: string; fragmentShader: string }, site: HazeSite): void {
   const output = site.outputAnchor ?? TONE_MAPPING;
   // `?air=sun`: the same places, with the sun in the air (`airSun.ts`).
-  const on = waterMood.air, pars = on ? airLandPars : hazeLandPars, share = (depth: string) => (on ? `airShare( ${depth} )` : depth);
+  const on = waterMood.air, inside = on ? 'centroid ' : '', pars = on ? airLandPars : hazeLandPars, share = (depth: string) => (on ? `airShare( ${depth} )` : depth);
   if (site.route === 'vertex') {
     const anchor = site.vertexAnchor ?? PROJECT;
-    let vertex = declare(shader.vertexShader, `${pars}varying vec4 vHazeLand;`, 'vertex');
+    let vertex = declare(shader.vertexShader, `${pars}${inside}varying vec4 vHazeLand;`, 'vertex');
     vertex = once(vertex, anchor, `${anchor}\nvHazeLand = hazeLandToward( ${site.vertexToward ?? MV_TOWARD} );`, 'vertex');
-    let fragment = declare(shader.fragmentShader, `varying vec4 vHazeLand;${on ? `\n${airSharePars}` : ''}`, 'fragment');
+    let fragment = declare(shader.fragmentShader, `${inside}varying vec4 vHazeLand;${on ? `\n${airSharePars}` : ''}`, 'fragment');
     fragment = once(fragment, output, `${output}\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vHazeLand.rgb, ${share('vHazeLand.a')} );`, 'fragment');
     shader.vertexShader = vertex;
     shader.fragmentShader = fragment;

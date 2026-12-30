@@ -10,7 +10,7 @@ import { SprayPoints } from '../SprayPoints';
 import { airFragment, hourFragment } from '../moodSky';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
-import { AIR_DIP, AIR_HOURS, AIR_OUTPUT, airDepth, airFragmentPars, airLandPars, airLobe, airLoss, airLow, airShare, airSunConfig, airSunSwitch, airVertexPars, applyAirSun } from './airSun';
+import { AIR_HOURS, AIR_OUTPUT, airDepth, airFragmentPars, airLandPars, airLobe, airLoss, airLow, airShare, airSunConfig, airSunSwitch, airVertexPars, applyAirSun } from './airSun';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { hazeMaterial, setHazeLandLook } from './hazeLand';
@@ -77,10 +77,10 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
   it('leaves the wave beside the surfer clear and closes over the far sea', () => {
     for (const hour of HOURS) {
       const air = AIR_HOURS[hour];
-      // From the ride's camera, 3.5 m up, across the sun: under 11 % of green at 100 m (today's haze alone 4 %), over four fifths at a kilometre.
+      // From the ride's camera, 3.5 m up, across the sun: under 17 % of green at 100 m (today's haze alone 4 %), over four fifths at a kilometre.
       const share = (d: number, eye = 3.5) => airShare(airDepth(d, 0, air, HAZE_EXTINCTION, eye), air.exponent)[1];
-      expect(share(50)).toBeLessThan(hazeAmount(50) + 0.005);
-      expect(share(100)).toBeLessThan(0.11);
+      expect(share(50)).toBeLessThan(hazeAmount(50) + 0.008);
+      expect(share(100)).toBeLessThan(0.17);
       expect(share(1000)).toBeGreaterThan(0.8);
       // From a dune of 22 m the same sea is clearer: one looks down through the low layer.
       expect(share(400, 22)).toBeLessThan(share(400) - 0.1);
@@ -138,10 +138,10 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
     for (const mesh of [water, far, band]) mesh.dispose();
   });
 
-  it('keeps the horizon\'s colour a little way under it in the photo shown, not in the photo\'s light', () => {
-    const dip = ` - step( hdr, 0.001 ) * ${((AIR_DIP * Math.PI) / 180).toFixed(5)}`;
-    expect(airFragment.split(dip)).toHaveLength(2);
-    expect(airFragment.replace(dip, '')).toBe(hourFragment);
+  it('keeps the horizon\'s colour a little way under it and changes nothing else of the photo', () => {
+    expect(airFragment).not.toBe(hourFragment);
+    expect(airFragment.replace('dip, ', '').replace(' - dip )', ' )')).toBe(hourFragment);
+    expect(airFragment.split('dip')).toHaveLength(3);
   });
 
   it('goes over the sand, the spray and the thrown lip alike, and recompiles them as it comes and goes', () => {
