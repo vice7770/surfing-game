@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAP_CHOICES } from './MultiplayerScreen';
 import { endingLine } from './LogbookScreen';
 import { t } from './strings';
 import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { AutoBenchmark, PRESETS } from '../game/Graphics';
+import { LessonFlow } from '../game/school/lessonFlow';
 import { LESSONS } from '../game/school/lessons';
 import { Controls } from '../game/Controls';
 import { AudioEngine } from '../audio/AudioEngine';
@@ -297,7 +298,7 @@ describe('behind the menus', () => {
     };
     Object.assign(app, {
       autoThirty, showLowPerformanceNotice: vi.fn(), tellSlowSea() {}, menuInput: { poll() {} }, controls: {}, controllerStatus: {}, telemetryFrame() {},
-      behind, film: new MenuFilm(film), rested: false, settings, adapter: 'M1', stack: { base: 'menu', current: 'menu', stack: [] },
+      behind, film: new MenuFilm(film), rested: false, mendFrom: 0, haltShown: false, settings, adapter: 'M1', stack: { base: 'menu', current: 'menu', stack: [] },
       root: { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name), contains: (name: string) => classes.has(name) } },
       loading: { classList: { contains: () => !card } }, surfChoice: { spot, conditions }, seed: 7, way: { state: 'ready' }, sound: { frame() {}, music: { menu() {} }, fetchRecordings: () => { sounds += 1; } },
       host: {
@@ -494,6 +495,73 @@ describe('behind the menus', () => {
     await menu.ready();
     menu.app.redetect();
     expect(menu.app.detecting).toBe(true);
+  });
+
+  describe('when the waves there break down', () => {
+    const breaks = (menu: ReturnType<typeof page>, broke = true) => { (menu.app.host as { seaBroke: boolean }).seaBroke = broke; };
+    /** The menu, its waves up; and what a fresh sea does: it comes whole. */
+    const waves = async (kind: 'live' | 'still', tested = true) => {
+      const menu = page(kind, tested), say = vi.fn(), game = menu.app.host as GameHost, show = game.showBackdrop;
+      Object.assign(menu.app, { showNotice: say });
+      await menu.ready();
+      menu.done.length = 0;
+      game.showBackdrop = async (...how) => { breaks(menu, false); return show(...how); };
+      return { menu, say, game };
+    };
+
+    it('the picture stands there at once, and new ones come without a word', async () => {
+      const { menu, say } = await waves('live');
+      breaks(menu);
+      menu.frames(1);
+      expect([menu.picture, menu.covered]).toEqual([true, true]);
+      await settled();
+      expect([menu.done, menu.picture, menu.covered, say.mock.calls]).toEqual([[WAVES], false, false, []]);
+    });
+
+    it('once a minute at most; until then the picture stays', async () => {
+      const { menu } = await waves('live');
+      for (let i = 0; i < 2; i += 1) {
+        breaks(menu);
+        menu.frames(3);
+        await settled();
+      }
+      expect([menu.done, menu.picture]).toEqual([[WAVES], true]);
+      await vi.advanceTimersByTimeAsync(59_000);
+      menu.frames(1);
+      expect(menu.done).toEqual([WAVES]);
+      await vi.advanceTimersByTimeAsync(1_100);
+      menu.frames(1);
+      await settled();
+      expect([menu.done, menu.picture]).toEqual([[WAVES, WAVES], false]);
+    });
+
+    it('and none come: the menu goes on over its picture', async () => {
+      const { menu, say, game } = await waves('live');
+      game.showBackdrop = async () => { throw new Error('the worker failed'); };
+      breaks(menu);
+      for (let i = 0; i < 5; i += 1) {
+        menu.frames(1);
+        await settled();
+      }
+      expect([menu.picture, menu.covered, say.mock.calls]).toEqual([true, true, []]);
+      // Another break is made ready as ever, and with it come its waves.
+      game.showBackdrop = async (spot) => { menu.done.push(spot); breaks(menu, false); return true; };
+      menu.choose('pool');
+      await rest();
+      await menu.ready();
+      expect([menu.done.at(-1), menu.picture]).toEqual(['pool', false]);
+    });
+
+    it('in the middle of the test of the graphics, behind a film: the ride is made ready again, the test begins anew and the film goes on', async () => {
+      const { menu, say } = await waves('still', false);
+      menu.frames(100);
+      const test = menu.app.benchmark;
+      expect(test).toBeDefined();
+      breaks(menu);
+      menu.frames(1);
+      await menu.ready();
+      expect([menu.done, menu.app.detecting, menu.app.benchmark === test, menu.film.paused, say.mock.calls]).toEqual([[WHOLE, WAVES], true, false, false, []]);
+    });
   });
 
   it('restarts frozen Low waves for Re-detect without preparing again', async () => {
@@ -755,11 +823,13 @@ describe('the menu and loading card', () => {
       append(...parts: Part[]) { this.children.push(...parts); }
       replaceChildren(...parts: Part[]) { this.children = parts; }
       contains(item: Part) { return this.children.includes(item); }
+      matches() { return false; }
+      closest() { return null; }
       querySelector(selector: string) {
         if (selector === '.sound-label') return this.find(p => p.className === 'sound-label');
         if (selector === 'svg') return null;
         if (selector === 'video.is-on') return film.classes.has('is-on') ? film : null;
-        return button;
+        return (selector.startsWith('[data-nav-default]') && this.find(p => p.dataset.navDefault !== undefined)) || button;
       }
       querySelectorAll(selector: string): Part[] {
         if (selector === 'video') return [film];
@@ -1240,7 +1310,7 @@ describe('the menu and loading card', () => {
   function recording(can = true) {
     if (can) vi.stubGlobal('MediaRecorder', { isTypeSupported: () => true });
     vi.stubGlobal('HTMLCanvasElement', class { captureStream() {} });
-    const { app, ui, canvas } = page(true), did: string[] = [], saved: string[] = [];
+    const { app, ui, canvas, hidden } = page(true), did: string[] = [], saved: string[] = [];
     if (can) Object.assign(app['video']!['parts'], {
       begin: () => ({ picture() {}, wait: (on: boolean) => did.push(on ? 'waits' : 'goes on'), end: async () => { did.push('ends'); return { size: 1, type: 'video/mp4' }; } }),
       save: (_: Blob, name: string) => saved.push(name),
@@ -1250,7 +1320,7 @@ describe('the menu and loading card', () => {
     app['stack'].reset('ride');
     app['showLoading'](false);
     app['show']();
-    return { app, ui, canvas, did, saved, key: () => ui.find(p => p.className === 'ride-record'), settle: () => new Promise(done => setTimeout(done)) };
+    return { app, ui, canvas, hidden, did, saved, key: () => ui.find(p => p.className === 'ride-record'), settle: () => new Promise(done => setTimeout(done)) };
   }
 
   it('has nothing of the recording while it is switched off, in the old look, or where the browser can’t', () => {
@@ -1355,6 +1425,226 @@ describe('the menu and loading card', () => {
     // In the menu there is nothing to record.
     if (why === 'the ride is left') app.toggleVideo();
     expect(app['video']!.running).toBe(false);
+  });
+
+  describe('when the sea breaks down', () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+    type Scene = 'ride' | 'beach' | 'lesson' | 'practice' | 'wavelab';
+    const LINE = ['The sea stopped.', 'Start again'];
+
+    /** The magazine in this scene, its sea well; the player looks from the side. */
+    function playing(scene: Scene) {
+      const own = recording(), { app, ui } = own, started: unknown[][] = [], base = scene === 'practice' ? 'lesson' : scene;
+      const start = (what: string) => async (...how: unknown[]) => {
+        started.push([what, ...how, own.app['ui'].inert ? 'behind the card' : 'in the open']);
+        await new Promise((done) => setTimeout(done, 5000));
+        if (sea.none) throw new Error('worker failed');
+        sea.seaBroke = false;
+        return true;
+      };
+      const frame = { phase: 'standing', speed: 8, resets: 0, seaTime: 10, x: 0, z: 0 }, heard = vi.fn(), tried = vi.fn();
+      const sea = Object.assign(app['game'] as unknown as { seaBroke: boolean; none: boolean; paused: boolean }, {
+        seaBroke: false, none: false, paused: false, viewName: 'side', rideFrame: frame, listenerPose: {}, setPaused: (on: boolean) => { sea.paused = on; },
+        soundFrame: (_: number, paused: boolean) => { heard(paused); },
+        startSurf: start('ride'), startBeach: start('beach'), school: { enter: start('lesson'), frame: tried, leave() {} },
+      });
+      Object.assign(app['game'].lab, { enter: start('lab'), apply: start('lab'), leave() {}, setLight() {}, setWaterLook() {} });
+      const hud = { update: vi.fn(), updateStance() {}, showInColumn() {} };
+      Object.assign(app, {
+        telemetryFrame() {}, rideHud: hud, lessonStart: 'pocket',
+        lessonFlow: base === 'lesson' ? new LessonFlow(scene === 'lesson' ? LESSONS[0] : undefined, { start: 'pocket' }) : undefined,
+      });
+      app['lessonFlow']?.start();
+      if (scene === 'beach') app['surfChoice'].spot = 'canyon';
+      app['stack'].reset(base);
+      app['scene'] = base;
+      app['show']();
+      const kept = vi.spyOn(app['logbook'], 'add');
+      /** Pictures of the game, a sixtieth of a second apart, for this long; the sea goes on with them while it is well. */
+      const plays = async (seconds: number) => {
+        for (let i = 0; i < seconds * 60; i += 1) {
+          if (!sea.seaBroke && !sea.paused) frame.seaTime += 1 / 60;
+          app.frame(1000 / 60);
+          await vi.advanceTimersByTimeAsync(1000 / 60);
+        }
+      };
+      const breaks = async () => { sea.seaBroke = true; await plays(.1); };
+      const button = () => ui.find((part) => part.textContent === LINE[1]);
+      return {
+        ...own, sea, started, hud, heard, tried, kept, plays, breaks, button, again: () => button()!.click(),
+        /** Every word that stands over the picture, whatever part it is in. */
+        words: () => ui.children.flatMap((part) => part.all()).map((part) => part.textContent).filter(Boolean),
+        line: () => ui.children.length === 1 && ui.children[0].className.split(' ').includes('notice'),
+      };
+    }
+
+    it.each(['ride', 'beach', 'lesson', 'practice', 'wavelab'] as const)('one line stands over it, alone, with the one thing to do: %s', async (scene) => {
+      const { app, sea, started, plays, breaks, words, line, button, hidden } = playing(scene);
+      await plays(2);
+      expect([line(), button()]).toEqual([false, undefined]);
+      await breaks();
+      expect([line(), words()]).toEqual([true, LINE]);
+      // It holds the focus, and the keys and the pad are the menus' now: Enter and A press it.
+      expect(button()!.focus).toHaveBeenCalled();
+      expect([button()!.dataset.navDefault, app['menuInput'].active, app['controls'].enabled]).toEqual(['', true, false]);
+      // Nothing begins by itself.
+      await plays(60);
+      expect([started, line(), button()!.focus.mock.calls.length, sea.paused, hidden()]).toEqual([[], true, 1, true, true]);
+    });
+
+    it('nothing of the ride goes on under it: no bar, no prompt, no attempt, no board to be heard', async () => {
+      for (const scene of ['ride', 'lesson'] as const) {
+        const { hud, heard, tried, plays, breaks } = playing(scene);
+        await plays(1);
+        expect([hud.update.mock.calls.length > 0, tried.mock.calls.length > 0, heard.mock.lastCall]).toEqual([true, scene === 'lesson', [false]]);
+        await breaks();
+        hud.update.mockClear();
+        tried.mockClear();
+        await plays(5);
+        expect([hud.update.mock.calls.length, tried.mock.calls.length, heard.mock.lastCall]).toEqual([0, 0, [true]]);
+      }
+    });
+
+    it('"Start again" begins the ride again: the same break, conditions and waves, the camera as it was; the one that broke is kept as ended', async () => {
+      const { app, canvas, sea, started, plays, breaks, again, line, kept, hidden } = playing('ride');
+      await plays(4);
+      await breaks();
+      canvas.focus.mockClear();
+      again();
+      again();
+      await plays(1);
+      const { spot, conditions } = app['surfChoice'];
+      expect([started, hidden()]).toEqual([[['ride', spot, conditions, app['seed'], 'side', 'behind the card']], false]);
+      await plays(5);
+      expect([hidden(), app['stack'].current, line(), sea.paused, started.length]).toEqual([true, 'ride', false, false, 1]);
+      expect([app['controls'].enabled, app['menuInput'].active]).toEqual([true, false]);
+      expect(canvas.focus).toHaveBeenCalled();
+      expect(kept).toHaveBeenCalledOnce();
+      expect(kept.mock.calls[0][0]).toMatchObject({ outcome: 'ended', reason: 'ride.reason.retry', spot, seed: app['seed'] });
+      expect(kept.mock.calls[0][0].seconds).toBeCloseTo(4, 0);
+    });
+
+    it('the walk, a lesson, the practice wave and the Wave Lab begin again too, each through its own start', async () => {
+      const again = async (scene: Exclude<Scene, 'ride'>) => {
+        const one = playing(scene);
+        await one.breaks();
+        one.again();
+        await one.plays(6);
+        expect([one.app['stack'].current, one.line(), one.sea.paused]).toEqual([scene === 'practice' ? 'lesson' : scene, false, false]);
+        return one;
+      };
+      const { app, started } = await again('beach');
+      expect(started).toEqual([['beach', app['surfChoice'].conditions, app['seed'], 'behind the card']]);
+      // As "Restart" does it: ridden at once, seen as before.
+      const lesson = await again('lesson'), practice = await again('practice');
+      expect(lesson.started).toEqual([['lesson', LESSONS[0].start, 'side', false, 'behind the card']]);
+      expect(practice.started).toEqual([['lesson', 'pocket', 'side', true, 'behind the card']]);
+      expect([lesson, practice].map((one) => [one.app['lessonFlow']!.lesson, one.app['lessonFlow']!.state, one.app['lessonOverlay']])).toEqual([[LESSONS[0], 'attempt', undefined], [undefined, 'attempt', undefined]]);
+      expect((await again('wavelab')).started).toEqual([['lab', expect.objectContaining({ waterLook: expect.any(String) }), false, 'behind the card']]);
+    });
+
+    it.each(['ride', 'wavelab'] as const)('a second break shows the line again, and so does a start that comes to nothing: %s', async (scene) => {
+      const { app, sea, started, plays, breaks, again, line, words, button } = playing(scene);
+      // A notice of before, never dismissed, stands back too, and is there again after it.
+      app['showNotice']('notice.lowPerformance.title', 'notice.lowPerformance.body');
+      await breaks();
+      expect(line()).toBe(true);
+      again();
+      await plays(6);
+      expect(line()).toBe(false);
+      await breaks();
+      expect([line(), words(), started.length]).toEqual([true, LINE, 1]);
+      sea.none = true;
+      again();
+      await plays(6);
+      expect([line(), words(), started.length]).toEqual([true, LINE, 2]);
+      expect(button()!.focus).toHaveBeenCalledTimes(2);
+      sea.none = false;
+      again();
+      await plays(6);
+      expect([line(), started.length]).toEqual([false, 3]);
+      expect(words()).toContain(t('notice.lowPerformance.title'));
+    });
+
+    it.each(['ride', 'beach', 'lesson', 'practice', 'wavelab'] as const)('one step back opens the pause, from there to the menu or back to the line: %s', async (scene) => {
+      const { app, plays, breaks, line } = playing(scene), pad: { buttons: boolean[] }[] = [];
+      Object.assign(app['menuInput']['options'], { pads: () => pad });
+      await breaks();
+      app.back();
+      await plays(1);
+      expect([app['stack'].current, line()]).toEqual(['pause', false]);
+      app.back();
+      await plays(1);
+      expect([app['stack'].current, line()]).toEqual([scene === 'practice' ? 'lesson' : scene, true]);
+      // Start on a pad, as in a ride.
+      pad.push(Object.assign({ axes: [] }, { buttons: Array.from({ length: 17 }, (_, i) => i === 9) }));
+      await plays(1);
+      expect(app['stack'].current).toBe('pause');
+      app['quitToMenu']();
+      await plays(1);
+      expect([app['stack'].current, line()]).toEqual(['menu', false]);
+    });
+
+    it('"Restart" in the pause of a lesson makes a fresh sea of a broken one', async () => {
+      const { app, started, plays, breaks, line, ui } = playing('lesson');
+      await breaks();
+      app['render'] = (id) => App.prototype['render'].call(app, id);
+      app.back();
+      ui.find((part) => part.tag === 'button' && part.children[0]?.textContent === t('school.restart'))!.click();
+      await plays(7);
+      expect([started.length, app['stack'].current, line()]).toEqual([1, 'lesson', false]);
+    });
+
+    it('comes after a pause, and after a paper of the lesson', async () => {
+      const ride = playing('ride');
+      ride.app.go('pause');
+      await ride.breaks();
+      expect([ride.app['stack'].current, ride.line()]).toEqual(['pause', false]);
+      ride.app.back();
+      await ride.plays(1);
+      expect(ride.line()).toBe(true);
+      const lesson = playing('lesson');
+      lesson.app['lessonOverlay'] = 'howto';
+      lesson.app['show']();
+      await lesson.breaks();
+      expect(lesson.line()).toBe(false);
+      lesson.app.back();
+      await lesson.plays(1);
+      expect(lesson.line()).toBe(true);
+    });
+
+    it('leaves a room to itself: its sea is made anew there', async () => {
+      const { app, plays, breaks, line, button } = playing('ride');
+      Object.assign(app, { online: { status: 'open', feed: [], close() {} }, onlineHud: { update() {} } });
+      await breaks();
+      await plays(3);
+      expect([app['stack'].current, line(), button()]).toEqual(['ride', false, undefined]);
+    });
+
+    it('a video waits with it and goes on in the fresh sea, in the same file; the way to the menu saves it', async () => {
+      const film = async () => {
+        const one = playing('ride');
+        one.app.settings.update('gameplay', { recordRides: true });
+        one.app.toggleVideo();
+        await one.plays(3);
+        await one.breaks();
+        expect([one.did, one.saved, one.app['video']!.running]).toEqual([['waits'], [], true]);
+        return one;
+      };
+      const on = await film();
+      on.again();
+      await on.plays(6);
+      expect([on.did, on.saved, on.app['video']!.running]).toEqual([['waits', 'goes on'], [], true]);
+      on.app.toggleVideo();
+      await on.plays(1);
+      expect([on.did.at(-1), on.saved.length]).toEqual(['ends', 1]);
+      const out = await film();
+      out.app.back();
+      out.app['quitToMenu']();
+      await out.plays(1);
+      expect([out.did.at(-1), out.saved.length]).toEqual(['ends', 1]);
+    });
   });
 
   it.each(['ride', 'lesson', 'beach', 'wavelab'] as const)('keeps music in %s, its pause and settings until switched off', base => {

@@ -907,6 +907,11 @@ export class SurfGame implements GameHost {
     return this.physicalMode.host?.snapshot.status.ride;
   }
 
+  /** The running sea has broken down (`SurfZoneHost.broke`). */
+  get seaBroke(): boolean {
+    return this.physicalMode.host?.broke !== undefined;
+  }
+
   /** Accessibility (plan P8): the menu's cinematic camera holds still. */
   setReducedMotion(reduced: boolean): void {
     this.physicalMode.camera.setReducedMotion(reduced);

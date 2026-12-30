@@ -546,6 +546,8 @@ export const EN = {
   'notice.slowSea.title': 'The sea runs slowly here',
   'notice.slowSea.browser': "This browser can't run the sea at full speed. Use a current Chrome, Edge or Safari.",
   'notice.slowSea.restart': 'The graphics card did not answer in time, so the sea runs slowly. Start the game again.',
+  'notice.seaStopped': 'The sea stopped.',
+  'notice.seaStopped.again': 'Start again',
   'notice.dismiss': 'Dismiss',
   'ride.reason.balance': 'Lost balance',
   'ride.reason.footSlip': 'Feet slipped',
