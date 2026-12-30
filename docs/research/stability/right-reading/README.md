@@ -1,0 +1,110 @@
+# Does the balance ride better when it reads the board right with its nose up?
+
+*Surfer track, Claude Opus 5.6 at xhigh, 2026-12-30. Branch `claude/right-reading`, from `83e64731d`. No line of the game was changed and no switch was built.*
+
+**In ordinary riding the wrong reading costs 4 to 5 rides in 100:** with the deck read as the ankles feel it (`rollRead` and `ankleRead`), 284 of 442 rides still stand 5 s after the stand, today 264. By 8 s it is 2 in 100 (109, today 101), so most of these falls are put off, not saved.
+
+- **It turns no further:** 45.1 degrees after 2 s (today 45.4), pull 0.82 g (0.83) on the first 17 waves; 54.6 (55.0) and 0.76 g (0.79) on the nine others.
+- **The Snap comes round no more often:** 43 of 145 different hands to 45 below seen from above, today 41 of 149. In both views, from a nose 20 up or more, 2 against 0, both low on the wave; high on the wave 0 of 44 against 0 of 38.
+- **The order's line is not met.** On the 17 waves of step 2 the best of four arms has 2.8 more in 100, the line was 3. The same arm on nine waves it was not picked on has 7.8. Both are told; the coordinator and the owner decide.
+- **It is the small error that costs, not the big one.** With the nose 30 to 60 up the reading is off by 5 degrees and more, but there the ride is mostly lost already. The rides that are won go another way in the first turn, while the roll is read wrong by 0.2 to 1.2 degrees (20 of 22; the ankle's own error is not in that number).
+
+All rides: bench, recorded seas of 29 December, usual start, the owner's address `../address-2026-12-30-evening.txt`, 17 hands a wave (straight, turn at once, turn after 1 s, pump; three stances; `tools/hands.json`). No hand of these presses the Snap. Up = standing on the board; later / sooner = the fall moves by more than 0.25 s.
+
+## 1. The nine waves nobody picked the arm on
+
+| | rides | up at 5 s | won / lost | up at 8 s | later / sooner | waves more / same / fewer at 5 s | at 8 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Big 3 (waves 2 to 6) | 85 | 44 > 52 (+9.4 of 100) | 9 / 1 | 10 > 12 | 15 / 2 | 5 / 0 / 0 | 1 / 4 / 0 |
+| Medium 3 (waves 2 to 5) | 68 | 23 > 27 (+5.9) | 4 / 0 | 6 > 6 | 10 / 0 | 3 / 1 / 0 | 0 / 4 / 0 |
+| **both** | **153** | **67 > 79 (+7.8)** | **13 / 1** | **16 > 18 (+1.3)** | **25 / 2** | **8 / 1 / 0** | **1 / 8 / 0** |
+
+With step 2's 17 waves, all 26: 5 s +20 of 442 (+4.5 of 100; Big +5.9, Medium +2.9), won 21, lost 1, waves 14 / 12 / 0; 8 s +8 (+1.8), won 9, lost 1, waves 7 / 19 / 0; later / sooner 63 / 11. Drawing the waves again at random gives +2.9 to +6.1 of 100 at 5 s in 90 of 100 draws.
+Five of the 21 won rides pass the 5 s by 0.2 s or less. Without them it is +15, or 3.4 of 100.
+I had expected +2 of 100 here, between 0 and 4. That was too low.
+
+## 2. Step 2: four ways to read, 17 waves
+
+Big 1 (waves 1, 3, 5, 6, 7), Big 2 (4, 5, 6, 8), Medium 1 (1, 3, 4, 5), Medium 2 (6, 7, 8, 10); 289 rides an arm. Angle and pull only over the time both rides of a pair stand, today's value for the same rides in brackets.
+
+| arm | 2.5 s | 5 s | 8 s | net at 5 s, of 100 (Big / Medium) | later / sooner | round after 1 s | after 2 s | pull |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 275 | 197 | 85 | | | 15.6 | 45.4 | 0.83 g |
+| `rollRead` | 276 | 203 | 90 | +2.1 (+2.6 / +1.5) | 37 / 9 | 15.4 (15.6) | 45.3 (45.5) | 0.83 (0.83) |
+| **`rollRead` `ankleRead`** | 276 | 205 | 91 | **+2.8** (+3.9 / +1.5) | **38 / 9** | 15.2 (15.6) | 45.1 (45.4) | 0.82 (0.83) |
+| `rollRead` `bodyRead` `swingAxis` | 276 | 205 | 87 | +2.8 (+3.9 / +1.5) | 39 / 24 | 15.7 (15.6) | 45.1 (45.4) | 0.84 (0.83) |
+| all four | 276 | 203 | 88 | +2.1 (+3.9 / 0.0) | 41 / 21 | 15.4 (15.6) | 44.9 (45.4) | 0.82 (0.83) |
+
+The body's reading (`bodyRead`, `swingAxis`) brings more early falls and no more rides. Two or three rides an arm left the recorded water after 7.2 s; they count as up at 8 s.
+
+Up at 5 s by wave, 17 rides each: today / `rollRead` / `rollRead` `ankleRead` / with the body / all four
+
+| Big 1 | | Big 2 | | Medium 1 | | Medium 2 | | fresh: today / best arm | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 13 13 13 13 13 | 4 | 14 14 15 14 15 | 1 | 17 17 17 17 17 | 6 | 14 14 14 14 13 | Big 3: 2, 3, 4, 5, 6 | 9 10, 5 7, 9 12, 12 13, 9 10 |
+| 3 | 11 11 11 11 11 | 5 | 15 15 16 15 15 | 3 | 12 12 12 11 12 | 7 | 4 4 4 5 4 | Medium 3: 2, 3, 4, 5 | 6 6, 6 8, 11 12, 0 1 |
+| 5 | 8 9 10 11 12 | 6 | 16 16 16 16 16 | 4 | 11 13 13 13 12 | 8 | 13 13 13 13 13 | | |
+| 6 | 13 15 14 16 14 | 8 | 15 16 16 15 15 | 5 | 7 7 7 7 7 | 10 | 0 0 0 0 0 | | |
+| 7 | 14 14 14 14 14 | | | | | | | | |
+
+**Every ride that falls more than 0.25 s sooner with the best arm** (seconds after the stand; 11 of 442):
+Big 1 wave 3 turn Mid 1.0 1.0, 8.00 > 5.73; Big 1 wave 5 turn Crouch 0.1 0.6, 5.88 > 5.53; Big 1 wave 7 turn Low 0.1 1.0, 6.93 > 6.27; Big 2 wave 4 turn Low 1.0 1.0, 7.43 > 6.73; Big 2 wave 6 turn Low 1.0 1.0, 7.63 > 6.53, turn Mid 1.0 1.0, 6.10 > 5.33, turn Low 0.1 0.6, 7.48 > 7.08; Medium 1 wave 5 turn Crouch 0.1 1.0, 3.55 > 3.18; Medium 2 wave 6 turn Mid 0.1 1.0, 6.67 > 6.38; Big 3 wave 6 **turn Low 1.0 0.6, 7.82 > 2.55**, pump Crouch 0.1, 7.53 > 7.22.
+
+## 3. The Snap's 168 hands
+
+`snapMove=light`, 42 hands on each of Big 1 wave 5, Big 2 wave 6, Medium 1 wave 4, Medium 2 wave 6 (plans z2 of `../top-turn`). Hands that ride the same ride twice are counted once. "Both views" by the coordinator's rule, from a nose 20 degrees up or more as the beach sees it; high = nose 45 up or more at 0.6 of the height or more.
+
+| arm | different hands / thrown | from above to 20 / 45 below | time to 45 below | LOW: noses, level again on the feet, 20 / 45 below | HIGH: noses, level, 20 / 45 below | down within 1 / 2 s of the throw |
+| --- | --- | --- | --- | --- | --- | --- |
+| today | 149 / 133 | 60 / 41 | 0.72 s | 71, 5, 0 / 0 | 38, 0, 0 / 0 | 50 / 118 |
+| `rollRead` `ankleRead` | 145 / 129 | 55 / 43 | 0.78 s | 60, 6, 2 / 2 | 44, 0, 0 / 0 | 47 / 112 |
+| all four | 147 / 131 | 54 / 42 | 0.90 s | 63, 6, 1 / 0 | 52, 0, 0 / 0 | 40 / 115 |
+
+- To 45 below from above, by wave (Big 1, Big 2, Medium 1, Medium 2): today 13, 5, 12, 11; best arm 14, 7, 11, 11; all four 10, 6, 15, 11. The best arm wins 11 hands and loses 9: other hands, not more turns.
+- Both turns in both views are on Big 1 wave 5. From any height, also noses under 20 up, the rule reads 15, 19 and 10 to 45 below.
+- More surfers get high (44 and 52, today 38); none of them comes down again on the feet.
+- **Falls move both ways here:** best arm later 38, sooner 24 of 141; all four 46 and 22 of 143. Three hands up at 8 s today fall: Big 1 wave 5, Low, throw 0.35 s after the button at 40 below, 8.00 > 4.73; the same 0.8 s after it, 8.00 > 5.57; Low, 25 below, nose along, 8.00 > 4.80; and Crouch, 40 below, 0.35 s, 8.00 > 6.30.
+
+<details><summary>All hands of the Snap that fall sooner with the best arm</summary>
+
+Names as in the plans: how the throw is told (seconds after the button, or the nose's angle), C Crouch or L Low, the nose at the button. Big 1 wave 5: time C -40/0.35 8.00 > 6.30; time L -40/0.35 8.00 > 4.73; time L -40/0.5 4.78 > 4.33; time L -40/0.8 8.00 > 5.57; nose L -40/0 4.70 > 4.33; time C -25/0.35 4.83 > 4.28; nose C -25/15 4.67 > 4.25; nose L -25/0 8.00 > 4.80; nose C -15/30 4.92 > 4.38. Big 2 wave 6: time C -40/0.65 6.12 > 4.90; time L -40/0.65 5.53 > 4.58; nose L -25/15 5.35 > 4.93; nose C -15/0 5.63 > 4.70; nose L -15/0 5.45 > 4.98. Medium 1 wave 4: nose C -40/15 and -40/30 (one ride) 4.57 > 3.97; time L -40/0.65 6.07 > 5.45; time C -25/0.5 4.87 > 3.80; nose C -15/0 4.25 > 3.92; time L -15/0.35 5.25 > 4.42; time L -15/0.5 5.22 > 4.72; nose L -15/0 5.75 > 5.30; nose L -15/30 5.23 > 4.62. Medium 2 wave 6: time L -15/0.35 4.68 > 4.28; time L -15/0.65 5.37 > 4.78; nose L -15/30 7.02 > 6.53.
+
+</details>
+
+## 4. Step 1: does the error come before the balance is lost?
+
+Often, but that alone says little. 204 falls on today's hull (P runs, arm `on`), last 2 s: the misread roll asks the ankles for over a quarter of what the soles carry **before** the balance bar goes under 0.3 in 46 of 100, after it in 37, never in 17. Against the capture point's own margin: 70, 13, 17. The same on the owner's evening address (204 falls of step 2's arm today): 46, 36, 18 and 69, 13, 18. Other limits (window 1 or 8 s, a half instead of a quarter, any load) give 35 to 46 by the bar and 57 to 70 by the margin.
+**The nose is up in the same moments.** With its highest 20 to 30 up, 98 of 100 falls have the error and 19 of 100 windows without a fall (only 16 such windows); from 30 up nearly all have it, fall or not. In 40 of the 204 falls the nose never passes 20 degrees up.
+
+**Two corrections.** The P runs hold three arms, and only `on` (289 rides) has today's hull: the coordinator's first count over 864 rides was two thirds old board. And a first count of mine, whether the error pushes toward the side of the fall, had the sign the wrong way round (9 of 135). Put right it is 157 of 166, and no test either: the error always points to the low rail, and there nearly all falls across the board end.
+
+## 5. Control
+
+- The P runs' arm `today`, two hands on Big 2 wave 6: the same to the last digit in every column. Arm `on`: the same but for the bar, which was repaired after those runs (4d0dab86c); rebuilt from the stored columns it is today's to the last digit.
+- The readings go in by `READS` of `../wall-glide/tools/ride.ts` as the session's own options. Each ride asked its surfer what it reads: right in all 1,445 rides of step 2. An arm without readings is the same as a run without `READS`, to the last digit.
+
+## 6. What a switch would be (not built)
+
+1. `?deckRead=board`, off by default. It sets two options that are in the code already: `rollRead` and `ankleRead`. **Not** `bodyRead` and `swingAxis`: they bring early falls and no more rides.
+2. About ten lines to pass it on: the field in `SurfZoneConfig`, its parser and call in `PhysicalMode.ts`, the spread in `SurfZoneRunner.ts`, the map to the two options in `RideSession.ts`, `undefined` for rooms in `main.ts`, the name in `RIDER_KEYS`.
+3. One more place to put right, about three lines: `AttachedRider.ts` 9679, where the ankles take over from the lying body at the stand, still reads the roll from the level heading. It was **not** cured in these rides.
+4. `rollRead` also reaches the roll against the water (`rail`): how much ankle the rail's bite leaves (`predictiveBank`), and the pace of the roll the balance senses.
+5. It reaches the turning rule: `turnForce.feel` takes the water's tilt and the rail from it, so the lean the stick asks changes a little.
+6. It reaches the balance's picture of the water: `waterTiltAcross`, for `waterPicture=face` and `slowBoard=square`.
+7. `ankleRead` reaches one place only: the bank the balance senses and the ankle's spring in `predictiveBank`.
+8. `snapMove=wall` (a trial) sets `rollRead`, `swingAxis` and `bodyRead` for its own turn and puts back what was there; `ankleRead` would then stay on inside that turn, which nobody has ridden.
+9. The bar, the fall's tests and the drawn body do not read these angles themselves. They change only because the ride does.
+10. Before it could be asked for: tests with the nose at 0, 45 and 80 degrees through the switch, off = today to the last digit, the stability and timing reports, the price of a step, and `rollRead` alone on the nine fresh waves, for it may be enough by itself.
+
+## 7. Not checked
+
+- **The running sea and the page.** Everything here is on recorded water that the board does not move.
+- The stability and timing reports (no code of the game changed; the coordinator closed step 3 on the low turn), the price of a step, the Wave Pool, turns to the other side.
+- `rollRead` alone, and the arms with the body's reading, on the nine fresh waves.
+- Why so small an error decides so many rides. The rides show where the two part, not the mechanism.
+- Nobody has felt it. 17 hands are not the owner's hands.
+
+## 8. How to ride it again
+
+`READS` (`tools/arms.json`), `ARMS` (every arm `""`), `ADDRESS`, `SEA`, `PLANS=tools/hands.json`, `OUT` for `../wall-glide/tools/ride.ts`; the seas come from `../turn-force/tools/record.ts` (Big and Medium, seeds 1 to 3). Then with `RUNS` = the folder of the runs: `arms.py` (a table per arm, `-v` names the rides), `last.py` (by size and wave), `snap.py`, `clock.py` and `base.py` (step 1), `part2.py` (where won and lost rides part). About 5 minutes for a wave with 5 arms.
+No line of `docs/research/new-rider/how-the-surfer-moves.html` becomes untrue: nothing in the game changed.
