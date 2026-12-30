@@ -73,6 +73,20 @@ Three versions between `s2` and `k` were built to let the correction in by the b
 - Four of the 12 waves (Big 3 and Medium 3) were not ridden with `k`.
 - A fit over old rides holds for one hull, and knows little of moments that few of those rides contain, such as the first second after the stand. The next idea is to ask the board's own forces at the state it is in.
 
+## The next idea, on paper: the board's own forces
+
+Nothing of this is built. What the balance asks of the law, counted on level water with the stick full out in Crouch (`waterMiss` and `waterSlope`, one tick):
+
+- The law's word at a state 3 times, and its slope at a state 12 times with a gentle lean asked, 24 with 30 degrees (the aim is followed up from upright in steps of 5 degrees, several rounds each).
+- One pass over the hull, `patchForce` on all 48 patches, takes 6 to 8 microseconds here, about 10 with the geometry (an estimate). A whole tick takes 1.2 to 1.5 ms here, 768 `patchForce` calls among it.
+- Only four of the ten states belong to the board: roll, roll rate, turn, slip. A slope is then nine passes, one tick in a deep turn about 220: **some 2 ms, more than the whole tick today.** Asked directly it is too dear.
+
+**What could work is a table made from the same function** when the surfer is made: roll, speed and load, for each the sink and trim at which the hull carries that load, and there the forces and how they change with the roll rate, the turn and the slip. About 500 places with some 20 passes each are 0.1 s once, a guess, and nothing more a tick than today's law. It would hold for every hull, also a later one.
+
+Two limits. The table gives the board's roll, turn and slip, three of the law's four columns; the body's lean is not the hull's, and would keep its fit. And it is a hull in its steady place: the first second after the stand, with the board dropping and the legs rising, is not steady, so it is not certain that it does better there.
+
+The cheap first test, before any build: the ticks already stored, 12 waves, both hulls. The table must miss the board's roll by less than 3 rad/s² in every speed and lean where the old fit misses 10 to 15, and by no more than the old fit elsewhere, the first second included. If it fails that, nothing needs to be ridden.
+
 ## How to repeat it
 
 From the root, bundled as in `turn-force/README.md`, section 12: `ride.ts` on a sea recorded with `turnForce=on&wallGlide=on` (a plan with `"plates": true` reads the new weights), `levelrows.ts` for level water, `onestep.ts` (`TOP=10.5`) for the ticks, `fitplates.py` (form `S`) for the weights, `levelpairs.py` for the turns on level water.
