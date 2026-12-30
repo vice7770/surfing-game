@@ -19,25 +19,27 @@ export const FOAM_SNOW = {
   /** How far toward the sun the mat's height is looked for, m, for its slope; no nearer than a pixel is long. */
   look: 0.06,
   /** How the mat stands, m: a thread's own height; fresh foam's lumps by the churn's folds (0.75 m and less), its small folds (13 cm and less) and its bubbles' rims; by the net; by its patches, 4 m wide; an old film and the crumbs on it (P). */
-  tall: { mat: 0.02, folds: 0.55, small: 0.03, rims: 0.008, net: 0.03, wide: 0.6, film: 0.004, crumb: 0.016 },
+  tall: { mat: 0.02, folds: 0.85, small: 0.03, rims: 0.008, net: 0.03, wide: 0.3, film: 0.004, crumb: 0.016 },
   /** Of the lumps, what is left on a mat that is not fresh (P). */
   aged: 0.4,
   /** Over so much of the net's height a thread comes up from its rim (P). */
   rises: 0.3,
   /** Light goes on round a lump: the cosine to the sun levels off to nothing over so much (P). */
-  wrap: 0.08,
+  wrap: 0.2,
   /** How steep the lumps are in the mean, m a metre (P): so much sun as falls on the flat mat falls on them all together, no more. */
-  steep: 0.45,
+  steep: 0.4,
   /** Under a low sun so much of the slopes is left, whole from a sun this high (its sine) (P): with all of it the foam fell into two flat tones, warm and blue. */
   low: [0.5, 0.45] as const,
   /** In full sun it levels off: the cosine at which it is half way to nothing more (P). */
-  cap: 1.2,
+  cap: 0.45,
   /** What the side away gets from sunny foam round it, share of the sun on a flat mat: white that is half white hands on about a quarter (P). */
-  thrown: 0.2,
-  /** A side that leans sees less sky and more of the foam round it, not dark water as the sky's picture has it below the horizon: so much of the sky on the flat mat, times how far it leans (1 upright) (P). */
-  round: 1.1,
+  thrown: 0.22,
+  /** A side that leans sees less sky and more of the foam round it, not dark water as the sky's picture has it below the horizon: so much of the sky on the flat mat, times how far it leans off the water under it (P). */
+  round: 0.6,
+  /** Where the surfer or the wave stands before the sun only so much of the relief is left, in the sky's light: the shade lies over it, as clear as on the flat mat (P). */
+  shaded: 0.35,
   /** Of what was painted before in its place, lumps and folds, so much goes (P). */
-  painted: [0.5, 0.3] as const,
+  painted: [0.45, 0.25] as const,
   /**
    * Of the live pieces those that lie flat on the water (`PIECES_LOOK.laid`) take the same lumps' light, corner by corner. With one light for all
    * of them they were a grey sheet over the lit foam. `sky`: how much more sky a metre of fall toward the sun sees (P; at midday 0.2 more at half a metre).
@@ -45,6 +47,8 @@ export const FOAM_SNOW = {
   laid: { sky: 0.4 },
   /** The pixel's long side, m, up to which it is drawn whole and from which it is gone: a lump is then two pixels (P). */
   far: [0.12, 0.3] as const,
+  /** On water that stands up so far (its upright's height) it comes in: on a groove's wall the pattern is drawn out to stripes, and has no lumps (P). */
+  stands: [0.6, 0.85] as const,
 } as const;
 
 export function foamSnowSwitch(search?: string): boolean {
@@ -96,11 +100,13 @@ float snowFaces( float faces, float flat_ ) {
 const v3 = (v: readonly number[]) => `vec3( ${v.map(f).join(', ')} )`;
 
 const shared = /* glsl */ `
-// \`?foamLight=snow\`: how much of the mat's own shape is drawn here; how it rises toward the sun, m a metre; its own upright; the sun on it.
+// \`?foamLight=snow\`: how much of the mat's own shape is drawn here; how it rises toward the sun, m a metre; its own upright, and the water's under it; the sun on it, and how much of the sun nothing stands before.
 float snowOn = 0.0;
 float snowRise = 0.0;
 vec3 snowUp = vec3( 0.0, 1.0, 0.0 );
+vec3 snowFlat = vec3( 0.0, 1.0, 0.0 );
 float snowSun = 0.0;
+float snowSeen = 1.0;
 `;
 
 const pars = () => /* glsl */ `${sunOn}
@@ -124,7 +130,9 @@ vec3 snowChurn( vec2 p, vec2 flow, vec2 dx, vec2 dy ) {
 float snowTall( vec2 cells, vec3 churn, float at, float open, float fresh, float old ) {
   vec2 grain = vec2( dot( churn.xy, vec2( 0.64, 0.36 ) ), churn.z );
   float mat_ = smoothstep( 0.0, ${f(S.rises)}, at - cells.x + open * ( ${f(L.frays[0])} * grain.y + ${f(L.frays[1])} * grain.x ) );
-  float young = mat_ * ( ${f(S.tall.mat)} + mix( ${f(S.aged)}, 1.0, fresh ) * ( dot( churn, ${v3([S.tall.folds, S.tall.small, S.tall.rims])} ) + ${f(S.tall.net)} * ( 1.0 - smoothstep( 0.0, 0.7, cells.x ) ) ) ) + ${f(S.tall.wide)} * cells.y;
+  float lump = mix( ${f(S.aged)}, 1.0, fresh );
+  // The lumps go on under a hole's rim: cut off there, a hollow place stood up at the rim and was shaded all round.
+  float young = mat_ * ( ${f(S.tall.mat)} + lump * ${f(S.tall.net)} * ( 1.0 - smoothstep( 0.0, 0.7, cells.x ) ) ) + lump * dot( churn, ${v3([S.tall.folds, S.tall.small, S.tall.rims])} ) + ${f(S.tall.wide)} * cells.y;
   if ( old <= 0.0 ) return young;
   float lies = smoothstep( LACE_EDGE.x, LACE_EDGE.y, at - cells.x + LACE_EDGE.z * ( 0.65 * grain.x + 0.35 * grain.y ) );
   float crumb = lies * smoothstep( LACE_CRUMBS.x, LACE_CRUMBS.y, 0.5 + grain.y + LACE_CRUMBS.z * ( lies - 0.5 ) );
@@ -136,18 +144,23 @@ float snowTall( vec2 cells, vec3 churn, float at, float open, float fresh, float
 const shape = () => {
   const there = (apart: string, name: string) => /* glsl */ `
     vec2 ${name}At = p + ${apart} * snowWay;
-    vec2 ${name}One = foamLaceAt( ${name}At - flow * a * FOAM_FLOW_PERIOD ) / ( cell * FOAM_TILE ) * size;
-    vec2 ${name}Two = ( foamLaceAt( ${name}At - flow * b * FOAM_FLOW_PERIOD ) / ( cell * FOAM_TILE ) + vec2( 17.3, 5.9 ) / FOAM_TILE ) * size;
+    vec2 ${name}One = foamLaceAt( ${name}At - ( flow + snowBend ) * a * FOAM_FLOW_PERIOD ) / ( cell * FOAM_TILE ) * size;
+    vec2 ${name}Two = ( foamLaceAt( ${name}At - ( flow + snowBend ) * b * FOAM_FLOW_PERIOD ) / ( cell * FOAM_TILE ) + vec2( 17.3, 5.9 ) / FOAM_TILE ) * size;
     vec4 ${name}Net = vec4( textureLod( waterFoamTile, ${name}Two, 0.0 ).rg, textureLod( waterFoamTile, ${name}One, 0.0 ).rg );
     if ( next > 0.0 ) ${name}Net = mix( ${name}Net, vec4( textureLod( waterFoamTile, 0.5 * ${name}Two, 0.0 ).rg, textureLod( waterFoamTile, 0.5 * ${name}One, 0.0 ).rg ), next );
-    float ${name} = snowTall( max( vec2( 0.0 ), 0.35 + ( mix( ${name}Net.xy, ${name}Net.zw, w ) - 0.35 ) * deep ), snowChurn( ${name}At, flowAll, snowDx, snowDy ), at, open, fresh, laceNear );`;
+    float ${name} = snowTall( max( vec2( 0.0 ), 0.35 + ( mix( ${name}Net.xy, ${name}Net.zw, w ) - 0.35 ) * deep ), snowChurn( ${name}At, flowAll + snowBend, snowDx, snowDy ), at, open, fresh, laceNear );`;
   return /* glsl */ `
-  vec2 snowDx = dFdx( p ) / CHURN_TILE, snowDy = dFdy( p ) / CHURN_TILE;
-  snowOn = froth.z * smoothstep( 0.02, 0.15, cover ) * ( 1.0 - smoothstep( ${f(S.far[0])}, ${f(S.far[1])}, metres ) );
+  vec2 snowDx = dFdx( p ) / CHURN_TILE, snowDy = dFdy( p ) / CHURN_TILE, snowFlowX = dFdx( flowAll ), snowFlowY = dFdy( flowAll );
+  snowOn = froth.z * smoothstep( 0.02, 0.15, cover ) * ( 1.0 - smoothstep( ${f(S.far[0])}, ${f(S.far[1])}, metres ) )
+    * smoothstep( ${f(S.stands[0])}, ${f(S.stands[1])}, abs( normalize( cross( dFdx( vWaterWorld ), dFdy( vWaterWorld ) ) ).y ) );
   if ( snowOn > 0.0 ) {
     vec2 snowWay = normalize( waterSunDirection.xz );
     float snowHere = snowTall( cells, snowChurn( p, flowAll, snowDx, snowDy ), at, open, fresh, laceNear );
-    float snowApart = max( ${f(S.look)}, metres );${there('snowApart', 'snowNext')}
+    float snowApart = max( ${f(S.look)}, metres );
+    // The current there, from how it changes over a pixel: where it changes fast the pattern is drawn stretched, and its slopes are as much less. With the current from here a steep place was a smear of one light.
+    float snowDet = snowDx.x * snowDy.y - snowDx.y * snowDy.x;
+    vec2 snowTo = snowApart / CHURN_TILE * vec2( snowWay.x * snowDy.y - snowWay.y * snowDy.x, snowDx.x * snowWay.y - snowDx.y * snowWay.x ) / ( abs( snowDet ) > 1e-12 ? snowDet : 1e-12 );
+    vec2 snowBend = clamp( snowFlowX * snowTo.x + snowFlowY * snowTo.y, -0.5, 0.5 );${there('snowApart', 'snowNext')}
     snowRise = snowLow() * ( snowNext - snowHere ) / snowApart;
     light -= snowOn * ( 1.0 - laceNear ) * ${f(S.painted[0] * L.lumps)} * fresh * lumps;
   }
@@ -158,9 +171,9 @@ const shape = () => {
 const sun = () => /* glsl */ `
   snowSun = moodFoamSun;
   if ( snowOn > 0.0 ) {
-    vec3 snowStill = normalize( waterN + waterN.y * vec3( moodStill.x, 0.0, moodStill.y ) );
+    snowFlat = normalize( waterN + waterN.y * vec3( moodStill.x, 0.0, moodStill.y ) );
     vec2 snowWay = normalize( waterSunDirection.xz );
-    snowUp = normalize( snowStill / max( 0.2, snowStill.y ) - snowRise * vec3( snowWay.x, 0.0, snowWay.y ) );
+    snowUp = normalize( snowFlat / max( 0.2, snowFlat.y ) - snowRise * vec3( snowWay.x, 0.0, snowWay.y ) );
     float faces = dot( snowUp, waterSunDirection );
     float flat_ = max( 0.05, moodFoamSun );
     faces = snowFaces( faces, flat_ );
@@ -189,10 +202,17 @@ export function withFoamSnow(fragment: string, wanted = on): string {
   for (const line of [SUN, SKY]) if (out.match(line)?.length !== 1) throw new Error(`foamSnow: expected once: ${line}`);
   out = out.replace(SUN, (line) => `${line}${sun()}`);
   out = once(out, 'vec3( moodFoamSun ), clamp(', 'vec3( snowSun ), clamp(');
+  out = once(out, 'vec3 moodDirect = ', `#if NUM_DIR_LIGHTS > 0
+  snowSeen = clamp( directLight.color.g / max( 1e-4, directionalLights[ 0 ].color.g ), 0.0, 1.0 );
+#endif
+  vec3 moodDirect = `);
   // The sky as the mat's side sees it: warm and bright toward the sun, blue and less on the side away, at each hour its own.
   return out.replace(SKY, (_line, flat: string) => `{
     vec3 snowSky = iblIrradiance;
-    if ( snowOn > 0.0 ) snowSky = mix( snowSky, getIBLIrradiance( normalize( ( viewMatrix * vec4( snowUp, 0.0 ) ).xyz ) ) + ${f(S.round)} * ( 1.0 - snowUp.y ) * snowSky, snowOn );
+    if ( snowOn > 0.0 ) {
+      vec3 side = normalize( mix( snowFlat, snowUp, mix( ${f(S.shaded)}, 1.0, snowSeen ) ) );
+      snowSky = mix( snowSky, getIBLIrradiance( normalize( ( viewMatrix * vec4( side, 0.0 ) ).xyz ) ) + ${f(S.round)} * ( 1.0 - dot( side, snowFlat ) ) * snowSky, snowOn );
+    }
     iblIrradiance = mix( iblIrradiance * moodSky, snowSky * ${flat}, waterGlitterCover );
   }`);
 }
