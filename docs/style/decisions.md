@@ -14,7 +14,7 @@ The bar looks as it did. Only its time is another: less is shown at once, more r
 
 > just finish what you doing and ask m4 for what to do later
 
-So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. The three calmer displays (`claude/instruments`) are finished as a trial and go into the owner's test branch, switched off.
+So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. Two calmer displays (`claude/instruments`, `line` and `board`) are finished as a trial and go into the owner's test branch, switched off; a third, with dark margins that close in, was dropped before the owner saw it, because it hides the breaking part of the wave.
 
 ## 30 December 2026, about 00:46 UTC: no more lesson screens for now
 
