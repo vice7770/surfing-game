@@ -620,3 +620,13 @@ By wave, fresh, strict: Medium 1 wave 4 1 of 11 hands, Big 1 wave 1 2 of 7.
 - That was found on these rides and is not tested.
 
 **Closed:** a later low turn as a player's way to the wall (4 of 31 reach it); the shoulders leading with a button 0.14 to 0.22 s before the throw.
+
+## 24. Flat on the wall (30 December, in work)
+
+**The question:** on file, a board that lies flat on the wall at its foot comes round from above in 220 of 415 throws, one with the wave-side rail in by more than 15 degrees in 3 of 905. With the shoulders leading, what lays the board flat also turns it. Does a surfer who comes off the rail in time and leans with the wall go up it on the feet with the nose high, and can the turn then be made at the top?
+
+**Written down before the first ride** (19:51 UTC). 101 low turns at the reef on six waves; the surfer still holds the stick 0.4 s before the foot of the undisturbed ride. One act 0.35, 0.5, 0.65 or 0.8 s before that foot: the stick let go, and from then on the lean asked is the tilt of the water the board will stand on 0.3 s later (all of it, 45 degrees at most, kept while the wall stands). No throw.
+
+- **Expected by the coordinator:** 5 of 10 flat within 8 degrees at the foot (1 in 4 on file), 3 of 10 at 0.6 of the height on loaded feet with the nose 35 up as the beach sees it. The order stops if that is under 1 in 10 at every lead.
+- **Expected by the builder:** 4 of 10 flat at the best lead (0.5 s), 1 in 10 at most up there. A board leant onto its beach side steers down the wave, so the nose comes down by itself within 0.3 s of the foot. Shown wrong if half of the flat ones still have the nose 15 up from above 0.2 s after the foot.
+- **Beside it:** the stick let go alone; the same lean with feet that press on the middle line while the wall lifts the board (the water rolls the deck, the ankles do not hold it); the button with still shoulders; the button in today's order and with the shoulders leading, both without a throw.
