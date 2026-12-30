@@ -28,6 +28,7 @@ import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { airSunConfig } from '../scene/water/airSun';
 import { glintEdgeConfig } from '../scene/water/glintEdge';
 import { applyMoodHoursConfig, moodHoursConfig } from '../scene/water/moodHours';
 import { awayFromLanding } from '../scene/water/poolFoam';
@@ -444,6 +445,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...moodHoursConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
     // `?glintEdge=soft`: midday's glitter in that light without its straight upright edge; drawn only.
     ...glintEdgeConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    // `?air=sun`: the haze over the Canyon's sea with the sun in it, at dawn and sunset in the same light; drawn only.
+    ...airSunConfig(moodHoursConfig(waterMoodConfig(settings.spot))),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
