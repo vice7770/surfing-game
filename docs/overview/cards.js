@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:59:49+00:00',
+  updated: '2026-12-30T07:57:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,11 +28,11 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. Two steps came together this morning, both on the test bench. With normal button presses the surfer now reaches the steep part at the reef standing upright, on three Big waves. And from there the Snap of your test version lifts the nose to 51 degrees as seen from the beach and brings it level 0.45 seconds later. In your videos it is 50 to 58 degrees, level after about 0.27 seconds and 45 below after 0.40. Ours falls before it points down. December’s turn, which a search had found, also works on the mended board: two of three rides come round in under 0.3 seconds, from a lower climb.',
-      next: 'What was missing is clearer now: the surfer has to lean toward the beach before the steep wall comes, else the wall pushes the body into the wave. One agent builds that into a rule for the Snap button and searches its numbers on many starts at once. A second one tries when exactly to press and to throw at the reef. When a normal ride turns like your videos I show you a film and ask before anything goes into your game.',
+      now: 'Your goal: the top turns of your videos. A finding of this morning: it matters most how the surfer meets the wave. With the nose already pointing up, the wave comes at them with 12 to 14 metres a second and is gone before a turn can happen. With the nose still 20 to 30 degrees down the wave it comes with about 4, like in your videos, and then the nose can go up on the wall itself. Four such rides by normal button presses exist now, at about 30 km/h. No ride turns like your videos yet.',
+      next: 'One agent rides the Snap from these four starts. A second one builds the button a new rule for the steep wall: lean toward the beach before the wall comes. When a normal ride turns like your videos I show you a film and ask before anything goes into your game.',
       crew: [
-        { does: 'One rule for the Snap button, searched on many starts', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'When to press and to throw at the steep part', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'One rule for the Snap button, searched from fast starts', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Fast rides that meet the wall the right way', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -56,10 +56,10 @@ window.LINEUP = {
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. In the strongest 0.85 seconds of a hard turn Big waves bring 49 degrees with it, the test version 44, your game today 38; on Medium 62, 58 and 57. Real boards measured 69 to 92. As many surfers fall early as without it, a few more fall late: 61 of 231 still up after five seconds instead of 72. Beside plates that were towed over water it is the softest a real board could be. So it is in the test version as a trial that is off at first, with a link of its own on your morning page.',
-      next: 'The idea of a short push of the feet to the outside is closed: it brings next to nothing, or it throws the surfer. A new weak spot came up in the count: the turn back to the other side is calmer in the test version, but softer than in your game of today. One and a half seconds after the stick the nose has come back 10 degrees on Medium and 15 on Big, today 28 and 27. One agent looks for the cause. On your M1’s fixed set the trial board made 6 of 26 rides worse and none better, so I recommend leaving it out.',
+      now: 'The turn back to the other side was softer in the test version than in your game of today. One reason was a change of mine, the quicker change of side: in Crouch it left the board flat. It is out since this morning, after 297 test throws on 26 waves. On Big the turn back is sharper again, on Medium fewer surfers fall. The Snap did not need it.',
+      next: 'It is still softer than today, above all on Medium: 10 degrees back after one and a half seconds, today 26. In return far fewer surfers fall: 14 of 136 two seconds after the throw, today 55. A tighter circle for the full stick helps only a little, about 6 degrees on Medium and nothing on Big. One agent now tries what else holds the turn back.',
       crew: [
-        { does: 'Why the turn back became softer', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'A tighter circle for the full stick in the turn back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
