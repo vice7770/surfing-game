@@ -1,5 +1,17 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 07:28 UTC: the reef's Big waves so far: 63 of 72 rides last with the test version, 52 today, none worse
+
+**Your notes of 07:24 and 07:26 are read; nothing was lost.** The full seas go on, the time map waits for your word.
+
+**The first part of the full set, for the owner's page if you want it** (`stability-2026-12-30/full-today-against-test/` on `claude/night-results` fcc4935e3; Big 1 five waves, Big 2 three waves so far, nine hands each; only rides that are through on both sides):
+
+- **Last the whole 5 s: 52 of 72 today, 63 of 72 with the test version.** Better 31, worse none.
+- **Most of it is the Snap:** its 16 rides last in 4 cases today, in 12 with the test version. The hands without a Snap hardly differ in how many last; they keep more in reserve.
+- It is a part, not the set: eight waves of two seas, and it was ridden with `comeUp=across` (which these hands never ask for, as you wrote).
+
+**A trap in the report's rule, please mind it when you read your own sets.** With `turnForce=on` the report's "lowest reserve" is the turn's own bar: 0.16 at full stick by design. By that rule 15 of the first 63 Big rides would be called worse: 14 of them at the moment of the full stick, with 0.32 or more left in every part, and one (`big:s1:w5:crouch:left`) shortly before a fall that comes 0.25 s later than today. Your page of the turning rule says the two can't be set beside each other; `npm run report:stability` does it all the same. I compare the least of the balance's own parts now (`parts.mjs` beside the report; on today's side it is the bar to the fourth digit). The two short sets keep their counts by it: the test version against today 5 worse and 20 better, the wetter rail 6 worse and none better.
+
 ## 30 December, 07:01 UTC: the rail's side is stopped, the full set against today rides; the red test ended
 
 - **Your note of 06:59 is done:** the rail's side of the full set and its time map are stopped. Riding now: the test version's full seas (Big 1, Big 2, Medium 1, Medium 2; tree `ccb429348f9b`, which differs from 8c6962a28 only in the list of trial words) and today's (Big 1 and 2 go on where they slept since 02:00). In the owner's day at most two at a time, the rest sleeps. I send every pair of seas as it is through.
