@@ -1066,6 +1066,7 @@ export class HumanoidRig {
   private readonly deck = { up: new Vector3(), high: 0, over: 0 };
   private readonly clearPalm = new Vector3();
   private readonly clearFrom = new Vector3();
+  private readonly shoulderScratch = { root: new Vector3(), across: new Vector3(), back: new Vector3(), upper: new Vector3(), turn: new Quaternion() };
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
   /** The switch as last solved, and when it was turned in a ride (its row in the settings), s. */
@@ -1875,6 +1876,7 @@ export class HumanoidRig {
         const free = RIG_DETAIL.swing.share * state.standingBlend * (1 - this.reaching[side]);
         this.swing.follow(side, shoulder, target, free, state.clock, (RIG_DETAIL.swing.most * Math.PI) / 180);
       } else this.swing.still(side, shoulder, state.clock);
+      if (this.clips && this.bodyMoves.upWave > 0) this.withinShoulder(shoulder, target, pole, smooth(this.bodyMoves.upWave / TOP_BODY.shoulder) * (1 - this.reaching[side]));
       const off = this.handsOff(state);
       if (this.clips && !this.isRearFoot(state, side)) this.roundKnee(side, shoulder, target, off * (1 - this.reaching[side]));
       if (this.clips) this.clearOfBody(state, shoulder, target, off * (1 - this.reaching[side]));
@@ -3446,6 +3448,26 @@ export class HumanoidRig {
       this.blendAim(shoulder, target, spread, this.alarm, Math.max(RIG_DETAIL.armReach * this.armLength, spread.distanceTo(shoulder)));
     }
     if (this.reaching[side] > 0) this.blendAim(shoulder, target, ride, this.reaching[side]);
+  }
+
+  /**
+   * `?topBody=on`, in the turn steeply up the wave: the whole arm swung forward about its shoulder, its elbow bent as it was, by what its upper arm points further behind the chest than a shoulder lets it
+   * (`TOP_BODY.behind`), by `share`. The chest as this solve has it: from one collar bone's root to the other, and up to the neck.
+   */
+  private withinShoulder(shoulder: Vector3, target: Vector3, pole: Vector3, share: number): void {
+    const { root, across, back, upper, turn } = this.shoulderScratch;
+    const at = (name: string, out: Vector3) => out.setFromMatrixPosition(this.bones.get(name)!.matrixWorld);
+    at(BONES.shoulder.left, across).sub(at(BONES.shoulder.right, root));
+    at(BONES.neck, back).sub(at(BONES.spine[2], root)).cross(across).normalize();
+    solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, upper, root);
+    upper.sub(shoulder).normalize();
+    const [most, band] = TOP_BODY.behind;
+    const behind = Math.asin(Math.max(-1, Math.min(1, upper.dot(back)))) / DEG;
+    const over = share * (behind - softCap(behind, most, band)) * DEG;
+    if (over <= 1e-6) return;
+    turn.setFromAxisAngle(across.crossVectors(back, upper).normalize(), over);
+    target.sub(shoulder).applyQuaternion(turn).add(shoulder);
+    pole.applyQuaternion(turn);
   }
 
   /** Round at the top toward the toes the front arm comes down past the outside of its own knee (`pastKnee`): swung about its shoulder, as long as it was. */

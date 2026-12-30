@@ -1,0 +1,20 @@
+/**
+ * Dev only: every ride drawn with a switch and without, standing pictures with weight on the feet: how many differ at all and at what lean first; how far a hand and a knee go; the fastest shoulder and elbow, rad/s; the palm's shake on the
+ * body (what is left of its way from the shoulder when the mean over 0.1 s each way is off, mm RMS) where the two differ; the most the upper arm points behind the chest and the elbow's sharpest bend; and how near the palm comes to a leg, cm.
+ * Args: states files; SWITCH (deepBody=on), EVERY (every n-th picture), BODY (surfer1).
+ */
+import '../../../../scripts/stability-location';
+import { Vector3 } from 'three';
+import { lay, statesOf, type Picture } from '../../draw-top-2026-12-30/tools/lay';
+const every = Number(process.env.EVERY ?? 1), body = `public/assets/surfers/new/${process.env.BODY ?? 'surfer1'}.glb`, [key, value] = (process.env.SWITCH ?? 'deepBody=on').split('='), SIDES = ['left', 'right'] as const, base = JSON.parse(process.env.BASE ?? '{}');
+const apart = (a: number[], b: number[]) => Math.hypot(...a.map((x, i) => x - b[i])), f = (x: number, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '-');
+console.log('ride | pictures, differ, over 1 cm | from s, at lean | hand, knee go cm | rad/s: shoulder, elbow, knee | shake mm | behind, bend deg | palm from a leg cm');
+for (const file of process.argv.slice(2)) {
+  const { stand, frames } = statesOf(file), t0 = frames[0].t + stand, on = (p: Picture) => p.phase === 'standing' && p.load > 0.05, A = lay(file, { every, body, switches: base }), B = lay(file, { every, body, switches: { ...base, [key]: value } }), use = A.map((_, i) => i).filter((i) => on(A[i]));
+  const differs = use.filter((i) => Object.keys(A[i].at).some((k) => apart(A[i].at[k], B[i].at[k]) > 0)), off = (i: number, k: string) => Math.max(...SIDES.map((s) => apart(A[i].at[`${k} ${s}`], B[i].at[`${k} ${s}`]))) * 100;
+  const wide = Math.round(6 / every), shake = (P: Picture[]) => { let sum = 0, n = 0; for (const s of SIDES) { const way = P.map((p) => new Vector3(...p.at[`palm ${s}`]).sub(new Vector3(...p.at[`shoulder ${s}`]))); for (const i of differs) { if (i < wide || i + wide >= P.length || apart(A[i].at[`hand ${s}`], B[i].at[`hand ${s}`]) === 0) continue; const mean = new Vector3(); for (let j = i - wide; j <= i + wide; j += 1) mean.add(way[j]); sum += way[i].distanceToSquared(mean.divideScalar(2 * wide + 1)); n += 1; } } return n ? Math.sqrt(sum / n) * 1000 : Number.NaN; };
+  const near = (p: Picture) => { let least = Infinity; for (const s of SIDES) for (const l of SIDES) for (const [a, b] of [['hip', 'knee'], ['knee', 'ankle']]) { const P = new Vector3(...p.at[`palm ${s}`]), a0 = new Vector3(...p.at[`${a} ${l}`]), line = new Vector3(...p.at[`${b} ${l}`]).sub(a0), u = Math.max(0, Math.min(1, P.clone().sub(a0).dot(line) / line.lengthSq())); least = Math.min(least, a0.addScaledVector(line, u).distanceTo(P)); } return least * 100; };
+  const say = (P: Picture[]) => { const at = (differs.length ? differs : use).map((i) => P[i]), most = (g: (p: Picture) => number) => Math.max(...at.map(g).filter(Number.isFinite)); return [`${f(most((p) => Math.max(p.fast['shoulder left'], p.fast['shoulder right'])), 1)} ${f(most((p) => Math.max(p.fast['elbow left'], p.fast['elbow right'])), 1)} ${f(most((p) => Math.max(p.fast['knee left'], p.fast['knee right'])), 1)}`, f(shake(P), 1), `${f(most((p) => Math.max(p.arm[0].behind, p.arm[1].behind)))} ${f(most((p) => Math.max(p.arm[0].bend, p.arm[1].bend)))}`, f(-most((p) => -near(p)))]; };
+  const [a, b] = [say(A), say(B)];
+  console.log(`${file.split('/').at(-1)!.replace('.states.json', '').padEnd(12)}| ${use.length} ${differs.length} ${differs.filter((i) => Math.max(off(i, 'hand'), off(i, 'elbow'), off(i, 'knee')) > 1).length} | ${differs.length ? `${f(A[differs[0]].t - t0, 2)} ${f(Math.min(...differs.map((i) => A[i].legs)))}` : '-'} | ${f(Math.max(0, ...differs.map((i) => off(i, 'hand'))), 1)} ${f(Math.max(0, ...differs.map((i) => off(i, 'knee'))), 1)} | ${a.map((x, i) => `${x} -> ${b[i]}`).join(' | ')}`);
+}

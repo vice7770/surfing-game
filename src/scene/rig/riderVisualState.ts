@@ -125,6 +125,8 @@ export interface RiderVisualState {
    * `AttachedRider.handTouch`): a hand at rest under the hips is 0. Local only; NaN where unknown.
    */
   readonly touch: [number, number];
+  /** The water's surface as the page draws it, m high at (x, z) (`RIG_SWITCHES.deepBody`); undefined where it isn't told, and nothing is drawn by it. */
+  water?: (x: number, z: number) => number;
   /**
    * The front pump's arm swing (the ride status's `pumpSwing`): 1 or −1 at its middle, + the front hand going forward and
    * the rear one back, − the other way round; 0 with none running. Local only; NaN where unknown, and drawn as none.

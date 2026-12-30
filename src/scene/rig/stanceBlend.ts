@@ -59,8 +59,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   over in opposite directions. Drawn only; every surfer this page draws.
  * - `topBody: 'on'` (`?topBody=on`): in a turn whose board has gone steeply up the wave, 14 to 20 degrees and more, the drawn hips go with the physics' own, where the
  *   motion filter had left them behind, the feet stay on the board (`topBody.ts`), and the body takes clip 53's shape with the Snap's button held too (`lipTurn.ts`). Drawn only; every surfer this page draws.
+ * - `deepBody: 'on'` (`?deepBody=on`): in a deep turn the drawn inside hand and its elbow stay out of the water beside the board, on it where the ride's own hand is, and the knees as far as the hips turn (`deepBody.ts`).
+ *   Drawn only; the page's own surfer, whose water it knows (`RiderVisualState.water`).
  */
-export interface RigSwitches { topBody?: 'on'; fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
+export interface RigSwitches { deepBody?: 'on'; topBody?: 'on'; fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -104,6 +106,10 @@ export function turnOverSwitch(search: string, enabled = true): Pick<RigSwitches
 /** `?topBody=on` from a page's address (`RIG_SWITCHES.topBody`); `enabled` false (the dev tools off), none. */
 export function topBodySwitch(search: string, enabled = true): Pick<RigSwitches, 'topBody'> {
   return enabled && new URLSearchParams(search).get('topBody')?.trim().toLowerCase() === 'on' ? { topBody: 'on' } : {};
+}
+/** `?deepBody=on` from a page's address (`RIG_SWITCHES.deepBody`); `enabled` false (the dev tools off), none. */
+export function deepBodySwitch(search: string, enabled = true): Pick<RigSwitches, 'deepBody'> {
+  return enabled && new URLSearchParams(search).get('deepBody')?.trim().toLowerCase() === 'on' ? { deepBody: 'on' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;

@@ -40,8 +40,14 @@ export interface Picture {
   fast: Record<string, number>;
   joints: Record<string, [number, number, number, number]>;
   at: Record<string, [number, number, number]>;
+  /** How far each of those places is under the water as the page draws it, m, square to the surface (+ under): with a ride that has its water (`deep-body-2026-12-30/tools/record.ts`). */
+  under?: Record<string, number>;
+  /** The physics' own points, the same: its two hands (left, right), and the hand it has in the water. */
+  ride2?: { hands: [number, number]; reach?: number; side?: number };
   /** As the clips' traced poses measure (POSES.md): degrees and body heights, places from the middle of the ankles, `nose` and `toes` of the board's level heading. */
   as: Record<string, number>;
+  /** Per arm (left, right), on the chest: how far the upper arm is from hanging, how far behind the chest's side-to-side plane it points, how far behind the back the wrist is, m; the collar bone's rise and its way back from rest; how far the upper arm is turned about its length from the straight swing out of rest, degrees; the elbow's bend, 0 straight. */
+  arm: { from: number; behind: number; wrist: number; rise: number; back: number; turn: number; bend: number }[];
   /** Which of the clips' shapes the drawing takes: how much of the body is in the turn at the top (`LipTurn`), and how folded and how laid out. */
   lip: Record<string, number>;
 }
@@ -57,6 +63,19 @@ export function switchesOf(states: any): RigSwitches {
     ...(is('fallStart', 'slow') ? { fallStart: 'slow' } : {}), ...(is('surfers', 'new') ? { turnOver: 'together' } : {}), ...(is('fallUp', 'on') ? { fallUp: 'on' } : {}), ...(is('fallBody', 'muscles') ? { fallBody: 'muscles' } : {}),
     ...(states.config.rider === 'new' ? { twistHips: 'whole' } : {}), ...(states.config.trunk === 'mass' ? { trunk: 'mass' } : {}), ...(states.config.flows === 'three' ? { turnLead: 'on', turnTrunk: 'into' } : {}),
   } as RigSwitches;
+}
+/** The water a ride brings along (`[x0, z0, heights in mm …]`, 21 x 21 at 0.2 m), as the page's `heightAt`. */
+export function waterOf(water: number[]): (x: number, z: number) => number {
+  const N = 21, GAP = 0.2, [x0, z0] = water;
+  return (x, z) => {
+    const u = Math.max(0, Math.min(N - 1.001, (x - x0) / GAP)), v = Math.max(0, Math.min(N - 1.001, (z - z0) / GAP)), i = Math.floor(u), k = Math.floor(v), a = u - i, b = v - k, h = (p: number, q: number) => water[2 + q * N + p] / 1000;
+    return (h(i, k) * (1 - a) + h(i + 1, k) * a) * (1 - b) + (h(i, k + 1) * (1 - a) + h(i + 1, k + 1) * a) * b;
+  };
+}
+/** How far a place is under it, m, square to the surface. */
+export function depthOf(water: (x: number, z: number) => number, [x, y, z]: number[]): number {
+  const d = 0.1, sx = (water(x + d, z) - water(x - d, z)) / (2 * d), sz = (water(x, z + d) - water(x, z - d)) / (2 * d);
+  return (water(x, z) - y) / Math.hypot(1, sx, sz);
 }
 const angle = (a: Vector3, b: Vector3) => a.angleTo(b) * DEG, between = (a: Quaternion, b: Quaternion) => 2 * Math.acos(Math.min(1, Math.abs(a.dot(b))));
 const JOINTS: [string, string, string][] = [
@@ -77,6 +96,14 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
   state.rise = standRiseTime(states.config.standRise); state.riseGentle = standRiseGentle(states.config.standRise);
   const bone = (name: string) => bones.get(name) as Bone, at = (name: string) => bone(name).getWorldPosition(new Vector3()), turn = (name: string) => bone(name).getWorldQuaternion(new Quaternion());
   const height = tall(at);
+  const chestRest = turn(BONES.spine[2]).invert(), armRest = SIDES.map((s) => ({ way: at(BONES.foreArm[s]).sub(at(BONES.arm[s])).normalize(), turn: turn(BONES.arm[s]), collar: at(BONES.arm[s]).sub(at(BONES.shoulder[s])).normalize() }));
+  const armNow = (s: Side, i: number) => {
+    // The chest's own axes: x to its left, y up, z out of its front, as the skeleton stands at rest.
+    const chest = turn(BONES.spine[2]).multiply(chestRest).invert(), rest = armRest[i], to = (a: string, b: string) => at(b).sub(at(a)).applyQuaternion(chest), way = to(BONES.arm[s], BONES.foreArm[s]).normalize(), collar = to(BONES.shoulder[s], BONES.arm[s]).normalize(), out = i === 0 ? 1 : -1;
+    const now = chest.clone().multiply(turn(BONES.arm[s])), swung = new Quaternion().setFromUnitVectors(rest.way, way).multiply(rest.turn), spin = now.multiply(swung.invert()), about = 2 * Math.atan2(new Vector3(spin.x, spin.y, spin.z).dot(way), spin.w) * DEG;
+    const wrist = to(BONES.spine[2], BONES.hand[s]), low = to(BONES.foreArm[s], BONES.hand[s]).normalize();
+    return { from: Math.acos(Math.max(-1, Math.min(1, -way.y))) * DEG, behind: Math.asin(Math.max(-1, Math.min(1, -way.z))) * DEG, wrist: -wrist.z, rise: (Math.asin(collar.y) - Math.asin(rest.collar.y)) * DEG, back: (Math.atan2(-collar.z, collar.x * out) - Math.atan2(-rest.collar.z, rest.collar.x * out)) * DEG, turn: about > 180 ? about - 360 : about < -180 ? about + 360 : about, bend: angle(way, low) };
+  };
   // Where the rig's own solve has the feet and the hips, before any smoothing: taken as the solve ends.
   let solved: any, smoothed: any;
   const note = () => { bone(BONES.hips).updateWorldMatrix(true, true); return { hips: at(BONES.hips), ankle: SIDES.map((s) => at(BONES.foot[s])), sole: SIDES.map((s) => turn(BONES.foot[s])) }; };
@@ -87,7 +114,7 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
   states.frames.forEach((frame: any, n: number) => {
     if (n % (plan.every ?? 1)) return;
     readRiderSnapshot(frame.rider.map((x: number | null) => x ?? Number.NaN), frame.board, state);
-    state.separation = frame.sep ?? undefined; state.stance = 'regular'; state.look = states.config.flows === 'three' ? frame.look ?? 0 : 0; state.steer = states.config.flows === 'three' ? state.look : frame.held[0];
+    state.separation = frame.sep ?? undefined; state.stance = states.stance ?? 'regular'; state.look = states.config.flows === 'three' ? frame.look ?? 0 : 0; state.steer = states.config.flows === 'three' ? state.look : frame.held[0];
     Object.assign(state.held, { stick: frame.held[0], crouch: plan.filmed ? 0 : frame.held[1], compress: plan.filmed ? 0 : frame.held[2] });
     state.touch[0] = frame.touch?.[0] ?? 0; state.touch[1] = frame.touch?.[1] ?? 0; state.pumpSwing = frame.pump ?? 0;
     state.phaseBegan = RIG_SWITCHES.bodyMoves === 'clips' && frame.phase === state.phase ? frame.began ?? Number.NaN : Number.NaN;
@@ -96,6 +123,7 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
     motion.update(state, frame.t);
     state.stroking = frame.asked && state.phase === 'prone' ? 1 : 0; state.clock = frame.t;
     const raw = state.points.map((p) => p.clone());
+    if (frame.water) state.water = waterOf(frame.water); else state.water = undefined;
     body.update(state);
     bone(BONES.hips).updateWorldMatrix(true, true);
     const dt = frame.t - last; last = frame.t;
@@ -113,7 +141,7 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
     }
     const back = state.boardQuaternion.clone().invert(), on = (p: Vector3) => p.clone().sub(state.boardPosition).applyQuaternion(back);
     const places: Picture['at'] = {};
-    for (const [name, b] of [['hips', BONES.hips], ['neck', BONES.neck], ['head', BONES.head], ...SIDES.flatMap((s) => [[`hip ${s}`, BONES.upLeg[s]], [`knee ${s}`, BONES.leg[s]], [`ankle ${s}`, BONES.foot[s]], [`toe ${s}`, BONES.toe[s]], [`shoulder ${s}`, BONES.arm[s]], [`elbow ${s}`, BONES.foreArm[s]], [`hand ${s}`, BONES.hand[s]]])] as [string, string][]) places[name] = at(b).toArray();
+    for (const [name, b] of [['hips', BONES.hips], ['neck', BONES.neck], ['head', BONES.head], ...SIDES.flatMap((s) => [[`hip ${s}`, BONES.upLeg[s]], [`knee ${s}`, BONES.leg[s]], [`ankle ${s}`, BONES.foot[s]], [`toe ${s}`, BONES.toe[s]], [`shoulder ${s}`, BONES.arm[s]], [`elbow ${s}`, BONES.foreArm[s]], [`hand ${s}`, BONES.hand[s]], [`palm ${s}`, BONES.hand[s].replace('Hand', 'HandMiddle1')], [`tip ${s}`, BONES.hand[s].replace('Hand', 'HandMiddle3')]])] as [string, string][]) places[name] = at(b).toArray();
     const ahead = levelHeading(state.boardQuaternion, true, new Vector3()), toes = new Vector3().crossVectors(ahead, UP), right = new Vector3(-1, 0, 0).applyQuaternion(state.boardQuaternion);
     const under = drawn.ankle[0].clone().add(drawn.ankle[1]).multiplyScalar(0.5), place = (v: Vector3) => v.clone().sub(under).divideScalar(height), off = (v: Vector3) => Math.atan2(v.dot(toes), v.dot(ahead)) * DEG;
     const facing = (l: string, r: string, up: Vector3) => at(l).sub(at(r)).cross(up), line = neck.clone().sub(drawn.hips).normalize(), tilt = Math.acos(line.y) * DEG, level = Math.hypot(line.dot(ahead), line.dot(toes)) || 1;
@@ -134,7 +162,8 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
       high: [over(raw[POINT.pelvis]), over(solved.hips), over(drawn.hips)], hips: drawn.hips.distanceTo(raw[POINT.pelvis]), hipsLag: drawn.hips.distanceTo(solved.hips),
       ride: angle(raw[POINT.pelvis].clone().sub(middle), UP), legs: angle(drawn.hips.clone().sub(middle), UP), trunk: angle(neck.clone().sub(drawn.hips), UP),
       head: angle(new Vector3(0, 1, 0).applyQuaternion(rig.neckRests[2]).applyQuaternion(turn(BONES.head)), UP), fold: 180 - angle(neck.clone().sub(drawn.hips), thighs),
-      knee: [knee('left'), knee('right')], along: raw.length && Math.abs(span) > 0.1 ? drawn.hips.clone().sub(feet[1]).dot(nose) / span : Number.NaN, fast, joints, at: places,
+      knee: [knee('left'), knee('right')], along: raw.length && Math.abs(span) > 0.1 ? drawn.hips.clone().sub(feet[1]).dot(nose) / span : Number.NaN, fast, joints, at: places, arm: SIDES.map(armNow),
+      ...(frame.water ? { under: Object.fromEntries(Object.entries(places).map(([k, p]) => [k, depthOf(waterOf(frame.water), p)])), ride2: { hands: [depthOf(waterOf(frame.water), raw[POINT.leftHand].toArray()), depthOf(waterOf(frame.water), raw[POINT.rightHand].toArray())], ...(frame.reach ? { reach: depthOf(waterOf(frame.water), frame.reach.slice(1, 4)), side: frame.reach[0] } : {}) } } : {}),
     });
     boardWas.copy(state.boardQuaternion);
   });

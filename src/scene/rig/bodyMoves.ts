@@ -645,6 +645,8 @@ export class BodyMoves {
   /** Which way a turn at the top goes, whatever the stick says. */
   private readonly top = new TopStick();
   atLip = 0;
+  /** `?topBody=on`: how far this is a turn steeply up the wave (`LipTurn.steep`). */
+  upWave = 0;
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
   private readonly goals = CHANNELS.map(() => 0);
@@ -947,6 +949,7 @@ export class BodyMoves {
     pose.look = undefined;
     pose.trunk.straight = 0;
     this.atLip = 0;
+    this.upWave = 0;
     if (board) {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
@@ -960,6 +963,7 @@ export class BodyMoves {
       pose.rear.toes += CLEAR.toes * flat;
       this.low.apply(pose);
       this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
+      this.upWave = this.lip.steep;
     }
     return pose;
   }

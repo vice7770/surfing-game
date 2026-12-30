@@ -43,7 +43,7 @@ import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, deepBodySwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -2650,6 +2650,8 @@ export class PhysicalMode {
     RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
     // `?topBody=on`: in a turn whose board has gone steeply up the wave the drawn body goes with the physics' (drawn only; every rider this page draws).
     RIG_SWITCHES.topBody = topBodySwitch(gameSearch(), DEV_TOOLS).topBody;
+    // `?deepBody=on`: in a deep turn the inside hand and the knees stay out of the water beside the board (drawn only; the page's own surfer).
+    RIG_SWITCHES.deepBody = deepBodySwitch(gameSearch(), DEV_TOOLS).deepBody;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
@@ -3240,6 +3242,7 @@ export class PhysicalMode {
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,
       });
+      this.riderState.water = RIG_SWITCHES.deepBody === 'on' ? this.surfaceAt : undefined;
       this.riderMotion.update(this.riderState, time);
       this.riderState.stroking = this.paddling && this.riderState.phase === 'prone' ? 1 : 0;
       this.riderState.clock = time;

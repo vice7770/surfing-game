@@ -28,6 +28,13 @@ export const TOP_BODY = {
   most: 0.05,
   /** It comes in over so long at the quickest, s, and goes out again over so long: in the middle of the turn the hips stand still over the board for a tenth of a second. Est. */
   comes: 0.1, goes: 0.4,
+  /**
+   * The upper arm points no further behind the chest than this, degrees, eased over the second either way: shaped as clip 53's while the ride turns the chest its own way, the rear one stood 60 to 72 degrees behind it on the five surfers, the collar
+   * bone at rest, and the shoulder's head came through as a point. A person's arm goes 60 back past the hip and 45 back from out at the side at most (AAOS joint ranges, recalled); moving freely, less.
+   */
+  behind: [40, 10],
+  /** All of that limit from this share of the turn on: the arm swings back as the turn's shape comes in. */
+  shoulder: 0.25,
   /** The deck going over faster than this, degrees a second, the board is kicked round; and for so long after it, s. */
   kick: 300, after: 0.4,
 } as const;

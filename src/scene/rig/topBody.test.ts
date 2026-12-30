@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BodyMoves, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
 import { CAUSE_FILTER, CauseFilter } from './causeFilter';
 import { BONES } from './humanoidBones';
+import { HumanoidRig } from './HumanoidRig';
 import type { BoardNow } from './lipTurn';
 import { PosedBody } from './posedBody';
 import { posturePoints } from './posturePoints';
@@ -197,6 +198,32 @@ describe('the body in a turn that throws the board over (`?topBody=on`)', () => 
   it('is the same body for a goofy surfer', () => {
     const [a, b] = [turned(24, true, { twist: 20 }), turned(24, true, { stance: 'goofy', twist: 20 })];
     a.poses.forEach((pose, i) => channelsOf(pose).forEach((v, k) => expect(v).toBeCloseTo(channelsOf(b.poses[i])[k], 6)));
+  });
+
+  it('takes the rear arm round with the chest, its elbow too: however far the ride turns the shoulders, it hangs from them alike', () => {
+    const [straight, ahead] = [0, 20].map((twist) => turned(24, true, { twist, till: 144 }).pose), way = ({ nose, toes }: { nose: number; toes: number }) => Math.atan2(toes, nose) / DEG;
+    expect(Math.abs(ahead.chest - straight.chest)).toBeGreaterThan(15);
+    for (const part of [(pose: BodyPose) => pose.rear, (pose: BodyPose) => pose.rear.elbow]) expect(Math.cos((way(part(ahead)) - way(part(straight)) - (ahead.chest - straight.chest)) * DEG)).toBeGreaterThan(Math.cos(5 * DEG));
+    // An ordinary wave's Snap keeps the arm where it has it.
+    const [a, b] = [0, 20].map((twist) => turned(12, true, { twist, till: 144 }).pose);
+    expect(way(b.rear)).toBeCloseTo(way(a.rear), 6);
+  });
+
+  it('lets no upper arm point further behind the chest than a shoulder goes, and leaves one within it where it is', () => {
+    const { bones } = createTestHumanoid(), rig = new HumanoidRig(bones), at = (name: string) => bones.get(name)!.getWorldPosition(new Vector3());
+    bones.get(BONES.hips)!.updateWorldMatrix(true, true);
+    const [most, band] = TOP_BODY.behind, across = at(BONES.shoulder.left).sub(at(BONES.shoulder.right)).normalize(), back = at(BONES.neck).sub(at(BONES.spine[2])).cross(across).normalize();
+    const shoulder = at(BONES.arm.right), long = at(BONES.foreArm.right).distanceTo(shoulder), down = new Vector3().crossVectors(back, across).normalize();
+    if (down.y > 0) down.negate();
+    for (const angle of [-60, 0, 25, 45, 60, 80]) {
+      // A straight arm, `angle` degrees behind.
+      const target = shoulder.clone().addScaledVector(back, 1.9 * long * Math.sin(angle * DEG)).addScaledVector(down, 1.9 * long * Math.cos(angle * DEG)), was = target.clone(), far = target.distanceTo(shoulder);
+      rig['withinShoulder'](shoulder, target, back.clone().negate(), 1);
+      const now = Math.asin(target.clone().sub(shoulder).normalize().dot(back)) / DEG;
+      expect(now).toBeLessThan(most + band);
+      expect(target.distanceTo(shoulder)).toBeCloseTo(far, 9);
+      if (angle < most - 2 * band) expect(target.distanceTo(was)).toBeLessThan(1e-6);
+    }
   });
 
   it('comes in by as much as the nose is over 14 degrees, without a step', () => {

@@ -99,6 +99,12 @@ export const swingAt = (heading: number, way: number, up: number) => ({ nose: up
 /** The elbow's side, `up` degrees over the level. */
 export const elbowAt = (heading: number, way: number, up: number) => ({ nose: Math.cos(up * DEG) * Math.cos((heading - way) * DEG), up: Math.sin(up * DEG), toes: Math.cos(up * DEG) * Math.sin((heading - way) * DEG) });
 
+/** An arm turned about the plumb line by so many degrees, from the nose toward the toes, its elbow with it. In place. */
+function withChest(arm: ArmPose, degrees: number): void {
+  const [c, k] = [Math.cos(degrees * DEG), Math.sin(degrees * DEG)];
+  for (const of of [arm, arm.elbow]) [of.nose, of.toes] = [of.nose * c - of.toes * k, of.nose * k + of.toes * c];
+}
+
 /** The whole upper body there. Ways are the wave's: -90 along it the way the ride goes, 90 back along it, 180 into it, 0 the beach. Traced, but where it says est. */
 export function lipPose({ heading, round, into, stands, laid, raised, over: side, steep = 0, fallen = 0, twist = 0 }: LipState): Shape {
   const come = Math.max(0, round) * into;
@@ -138,6 +144,8 @@ export function lipPose({ heading, round, into, stands, laid, raised, over: side
     elbow: elbowAt(heading, 90, mix(-32, 12, smooth(come / 40))), hand: { drop: 2, side: -5, turn: 0, curl: 0.7, open: 0.45 },
   }, stands);
   armToward(rear, { ...swingAt(heading, mix(90, 128, gone), mix(62, mix(50, 28, raised), gone)), reach: 0.97, elbow: elbowAt(heading, 20, 5), hand: { drop: 8, side: -5, turn: 0, curl: 0.8, open: 0.3 } }, laid);
+  // Turned by the ride's own twist and not by the clip's, the chest takes the rear arm round with it: left where the clip has it in the world, it stood far behind the shoulders (`TOP_BODY.behind`).
+  if (steep > 0) withChest(rear, chest - turned);
   const folded = stands * (1 - laid);
   return {
     trunk: {
@@ -344,6 +352,11 @@ export class LipTurn {
     this.stands.follow(most.stands, now);
     this.laid.follow(most.laid, now);
     this.raised.follow(most.raised, now);
+  }
+
+  /** `?topBody=on`: how far this is a turn steeply up the wave, 0 to 1 (`LIP.steep`); 0 in any other. */
+  get steep(): number {
+    return Math.max(0, Math.min(1, this.steepness.value));
   }
 
   /** Whether a turn toward the heels from this heading goes away from the wave. */

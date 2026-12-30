@@ -1,6 +1,7 @@
 import type { Bone } from 'three';
 import { BodyInertia } from './bodyInertia';
 import { CauseFilter } from './causeFilter';
+import { DeepBody } from './deepBody';
 import { FallenSides } from './fallenSides';
 import { takeOwnRise } from './getUp';
 import { RIG_SWITCHES } from './stanceBlend';
@@ -36,6 +37,8 @@ export class PosedBody {
   private readonly points?: PointInertia;
   private readonly filter?: CauseFilter;
   private readonly inertia?: BodyInertia;
+  /** `?deepBody=on`: the inside arm and the knees out of the water in a deep turn. */
+  readonly deep: DeepBody;
 
   constructor(bones: Map<string, Bone>, options: PosedBodyOptions = {}) {
     this.rig = new HumanoidRig(bones);
@@ -44,6 +47,7 @@ export class PosedBody {
     if (options.points ?? inertia) this.points = new PointInertia();
     if (options.filter ?? true) this.filter = new CauseFilter();
     if (options.bones ?? inertia) this.inertia = new BodyInertia(bones);
+    this.deep = new DeepBody(bones);
   }
 
   /** Forgets the motion: the next state is drawn as the rig solves it (a new tile of the surfer sheet, a teleport). */
@@ -53,6 +57,7 @@ export class PosedBody {
     this.points?.reset();
     this.filter?.reset();
     this.inertia?.reset();
+    this.deep.reset();
   }
 
   update(state: RiderVisualState): void {
@@ -72,5 +77,6 @@ export class PosedBody {
       this.rig.holdFeet(state, !thrown);
     }
     this.rig.drawHands(state);
+    if (RIG_SWITCHES.deepBody === 'on') this.deep.apply(state);
   }
 }
