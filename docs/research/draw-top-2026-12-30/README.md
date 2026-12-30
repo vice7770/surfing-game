@@ -50,7 +50,7 @@ The clip's hips are measured from the board's middle, a few cm under its deck. A
 
 Every picture of six ordinary rides, on against off, at 60 and at 30 a second (`tools/same.ts`): **no picture differs** in five of them (snap-light-big, snap-light-medium, m2-0-t12, m2-1-t17, m2-2-t7). In glide-now, whose nose goes 19 degrees up in the middle of a held Snap, the most is 0.4 cm at 60, and at 30 one hand by 6 cm for a moment (5 pictures over 1 cm). The unevenness of hips and head there is the same.
 
-**No jump at 14 degrees.** Two rides cross it in the middle of a held Snap: glide-now (19 up, 0.4 cm) and snap-long (24.5 up, 3.0 cm). The joints turn as fast as today to a tenth. A Snap already coming round keeps its shape. In the turns that do begin over 14 the shape opens in about 0.15 s (`tools/gate.ts`, `tools/each.ts`).
+**No jump at 14 degrees.** Two rides cross it in the middle of a held Snap: glide-now (19 up, 0.4 cm) and snap-long (24.5 up, 3.0 cm). The joints turn as fast as today to a tenth. A Snap already coming round keeps its shape. In the turns that do begin over 14 the shape opens in about 0.15 s. And one whose nose stops at 17.6, in the middle of the gate (the hand of turn-top7-5 0.05 s sooner), takes the shape by 0.64: feet 0.0 cm off (today 2.0), the most folded knee 35 degrees (26), the fastest joint 12 rad/s (20) (`tools/gate.ts`, `tools/each.ts`).
 
 An earlier form let the hips go in every fast Snap. It brought them 2 cm nearer to the physics' on the mean, moved the head up to 15 cm and made the hips half as uneven again, so it was taken out. How fast the deck turns does not tell this turn from another: over 150 stored rides it passes 300 degrees a second for a step in 15, glide-now with 331 among them. The nose does.
 
