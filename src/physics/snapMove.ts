@@ -122,7 +122,7 @@ export const WALL_TURN = {
   /** The upper body bent over the hips toward the beach (- toward the wave: +), rad. */
   trunk: [-0.28, -0.29, 0.26],
   /** Where the feet press across the board, m from its middle; undefined: as the balance wants. And how much they go after a body that slides off that place. */
-  feet: [undefined, 0.1, -0.045] as (number | undefined)[], after: 2.4, goal: 0, calm: 0, felt: 0,
+  feet: [undefined, 0.1, -0.045] as (number | undefined)[], after: 2.4,
   /** Where the weight goes along the board, rad of the ankles' rest, - toward the tail. */
   along: [0.04, -0.11, -0.11],
   /** The legs, 0 long, 1 as deep as Low. */
@@ -162,7 +162,6 @@ export class WallTurn {
   step(h: number, held: number, thrown: boolean, heading: Quaternion, board: BoardBody, water: SurfWater): void {
     const { centerOfMass: c, velocity: v, orientation: q } = board, frame = this.gauge.update(water, c, v, h, 55);
     if (held <= 0.05) { this.clear(); return; }
-    this.h = h;
     const { its } = this, x = 1 - 2 * (heading.y * heading.y + heading.z * heading.z), z = 2 * (heading.x * heading.z - heading.w * heading.y), pace = frame.valid ? frame.crestSpeed : 0;
     let sum = 0, weight = 0, most = 0;
     for (let s = 0; s <= its.sight + 1e-9; s += its.every) {
@@ -178,8 +177,9 @@ export class WallTurn {
     const along = 2 * (q.x * q.z + q.w * q.y) * frame.directionZ - (1 - 2 * (q.x * q.x + q.y * q.y)) * frame.directionX;
     if (this.phase === 0) {
       const beach = Math.sign(frame.directionX * x + frame.directionZ * z) || Math.sign(most);
-      if ((!thrown && -beach * this.body > its.wound) || this.stands(frame, c, water) < its.stands) return;
-      this.phase = 1; this.since = 0; this.was = undefined; this.beach = beach; this.rides = Math.sign(along) || 1;
+      if (this.stands(frame, c, water) < its.stands) return;
+      if (!thrown && -beach * this.body > its.wound) return;
+      this.phase = 1; this.since = 0; this.beach = beach; this.rides = Math.sign(along) || 1;
     } else this.since += h;
     const nose = Math.atan2(2 * (q.y * q.z - q.x * q.w), this.rides * along);
     if (this.phase === 1 && thrown) { this.phase = 2; this.since = 0; this.best = nose; }
@@ -204,7 +204,7 @@ export class WallTurn {
   lean(deep: number, side: number): number | undefined {
     if (!this.on) return undefined;
     const { its, beach, soon } = this;
-    return (this.told = side === 0 ? Math.max(-its.most, Math.min(its.most, soon + beach * its.first)) : side * Math.min(its.most, Math.max(its.deep * deep, side * soon + its.over)));
+    return side === 0 ? Math.max(-its.most, Math.min(its.most, soon + beach * its.first)) : side * Math.min(its.most, Math.max(its.deep * deep, side * soon + its.over));
   }
 
   /** The weight along the board, rad of the ankles' rest. */
@@ -220,26 +220,17 @@ export class WallTurn {
   }
 
   /** The balance's two commands, while the turn has them: the feet's place across (`held[0]`; the ankle's `angle` and `rate`, how far the body is off its feet `across`, m, and what they carry, N) and the hips' twist (`held[1]`). */
-  hold(held: number[], angle: number, rate: number, across: number | undefined, load: number, twist: { angle: number; rate: number }, lean: number, leans: number): void {
+  hold(held: number[], angle: number, rate: number, across: number | undefined, load: number, twist: { angle: number; rate: number }, lean: number): void {
     this.body = lean;
     if (!this.on) { if (this.held) { held[0] = Number.NaN; held[1] = Number.NaN; this.held = false; } return; }
     this.held = true;
-    const { its } = this, asks = this.was === undefined ? 0 : (this.told - this.was) / this.h; this.was = this.told; this.goes += (asks - this.goes) * Math.min(1, this.h / 0.03);
-    // How far the body leans over to the beach's side beyond what is told, rad, and how fast that grows, as felt `felt` s ago.
-    this.line.push(this.beach * (lean - this.told), this.beach * (leans - this.goes)); const late = 2 * Math.round(its.felt / this.h), at = Math.max(0, this.line.length - 2 - late), off = this.line[at], grows = this.line[at + 1]; if (at > 0) this.line.splice(0, at);
-    const answer = this.phase >= 2 ? its.goal * off + its.calm * grows : 0, away = -this.beach, foot = this.pick(its.feet), to = this.pick(its.shoulders);
-    held[0] = foot === undefined ? Number.NaN : -limit(-angle - (away * (across === undefined ? foot : limit(foot + answer + its.after * away * across, SOLE)) * Math.max(70, load) + 80 * rate) / 800, 0.25);
+    const { its } = this, away = -this.beach, foot = this.pick(its.feet), to = this.pick(its.shoulders);
+    held[0] = foot === undefined ? Number.NaN : -limit(-angle - (away * (across === undefined ? foot : limit(foot + its.after * away * across, SOLE)) * Math.max(70, load) + 80 * rate) / 800, 0.25);
     held[1] = to === undefined ? Number.NaN : -away * limit(150 * (to + away * twist.angle) + 20 * away * twist.rate, 100);
   }
   private held = false;
-  /** The lean told now and a step ago, rad, how fast it goes, rad/s, and what the body was off it, step by step. */
-  private told = 0;
   /** The body's lean, rad, on every step. */
   private body = 0;
-  private was: number | undefined;
-  private goes = 0;
-  private line: number[] = [];
-  private h = 1 / 60;
 
-  clear(): void { this.phase = 0; this.since = 0; this.beach = 0; this.soon = 0; this.was = undefined; this.goes = 0; this.line.length = 0; }
+  clear(): void { this.phase = 0; this.since = 0; this.beach = 0; this.soon = 0; }
 }
