@@ -1050,9 +1050,10 @@ export interface SurfZoneConfig {
   /**
    * The Canyon's start along the shore: by default CANYON_START_ALONG m along x from its take-off (screen-left in the start's
    * front view), clear of the waves breaking on the rider; 'old' (the `?canyonStart=old` dev switch) at the take-off, as
-   * before 2026-11-08. Every other spot ignores it; online rooms always run the default.
+   * before 2026-11-08; 'along' (`?canyonStart=along`), on the straight map only, further along the wave
+   * (`CANYON_TERRACE.further`). Every other spot ignores it; online rooms always run the default.
    */
-  canyonStart?: 'old';
+  canyonStart?: 'old' | 'along';
   /**
    * The Wave Pool's Barrel floor's breaking-age join, in place of its own (`POOL_BARREL.ageJoin`): the `?poolAgeJoin=<J>`
    * dev switch, 0 for rule A as the training floor runs, to A/B the gate alone. Every other floor and spot ignores it;
@@ -1967,7 +1968,7 @@ export const CANYON_START_ALONG = -10;
  * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
 export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
-  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight).x - CANYON_TERRACE.tip;
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, config.canyonStart === 'along').x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
