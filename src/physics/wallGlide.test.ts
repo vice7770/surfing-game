@@ -19,10 +19,10 @@ const D = 180 / Math.PI;
 const still = () => ({ ...createWaterSample(), surfaceY: 0, stillDepth: 3, waterDepth: 3, wet: true, regime: 'profile' as const });
 
 /** A flat plate towed over still water, its deck dry: lift on the wetted area, where the pushes on the bottom stand (in wetted lengths in front of the tail edge), and drag. */
-function towed(trim: number, lambda: number, speed: number, steep: boolean, beam = 0.4, stations = 48): { lift: number; at: number; drag: number } {
+function towed(trim: number, lambda: number, speed: number, steep: boolean, beam = 0.4, stations = 48, fall = 0.5): { lift: number; at: number; drag: number } {
   const t = trim / D, length = 6 * beam, ds = length / stations, draft = lambda * beam * Math.sin(t), out = createPatchForce(), scales = new Float64Array(stations), ahead = new Float64Array(stations);
   const depths = Array.from({ length: stations }, (_, i) => draft - (length - (i + 0.5) * ds) * Math.sin(t));
-  planingScales(depths.map(wettedShare), ds, depths.map(() => beam), Math.cos(t) ** 2, scales, steep ? STEEP_PLATE.fall : 0.5, ahead);
+  planingScales(depths.map(wettedShare), ds, depths.map(() => beam), Math.cos(t) ** 2, scales, fall, ahead, steep);
   let y = 0, z = 0, push = 0, moment = 0;
   depths.forEach((depth, i) => {
     const s = length - (i + 0.5) * ds, patch: WorldPatch = { position: { x: 0, y: -depth, z: s * Math.cos(t) }, normal: { x: 0, y: -Math.cos(t), z: Math.sin(t) }, area: ds * beam, thickness: 0.05 };
@@ -60,14 +60,17 @@ describe('the bottom beside towed flat plates', () => {
     expect(towed(4, 3, 30, true).lift / towed(4, 3, 30, false).lift).toBeCloseTo(1, 1);
     expect(STEEP_PLATE.linear * Math.cos(4 / D) ** 2 + STEEP_PLATE.cross * Math.sin(4 / D) * Math.cos(4 / D)).toBeCloseTo(PRESSURE_COEFFICIENT, 12);
   });
-  // Shuford's eq. 25: the linear part at 7/8 of the wetted length, the cross-flow at its half; TN 4187 measured 0.69 to 0.80.
-  it('stands where theirs stands, within a twentieth of the wetted length', () => {
-    for (const [trim, lambda, at] of [[4, 3, 0.8], [8, 3, 0.75], [12, 3, 0.72], [18, 3, 0.68], [24, 3, 0.65], [12, 2, 0.74], [12, 5, 0.68]]) expect(Math.abs(towed(trim, lambda, 30, true).at - at), `${trim} ${lambda}`).toBeLessThan(0.05);
+  // Shuford's eq. 25: the linear part at 7/8 of the wetted length, the cross-flow at its half; TN 4187 measured 0.69 to 0.80. The switch keeps the push where it stood, at 0.6 to 0.67; the bench word `root` puts it at theirs.
+  it('stands 0.10 to 0.17 of the wetted length behind theirs, the known gap of the switch', () => {
+    for (const [trim, lambda, at] of [[4, 3, 0.8], [8, 3, 0.75], [12, 3, 0.72], [18, 3, 0.68], [12, 2, 0.74]]) { const behind = at - towed(trim, lambda, 30, true).at; expect(behind, `${trim} ${lambda}`).toBeGreaterThan(0.1); expect(behind, `${trim} ${lambda}`).toBeLessThan(0.175); }
   });
-  it('moves with the water’s edge, not a patch at a time, on patches as long as the board’s (15 cm): 2 cm more of the bottom wet move it less than 3.5 cm (7 without its place inside the patch)', () => {
+  it('stands where theirs stands with `root`, within a twentieth of the wetted length', () => {
+    for (const [trim, lambda, at] of [[4, 3, 0.8], [8, 3, 0.75], [12, 3, 0.72], [18, 3, 0.68], [24, 3, 0.65], [12, 2, 0.74], [12, 5, 0.68]]) expect(Math.abs(towed(trim, lambda, 30, true, 0.4, 48, STEEP_PLATE.fall).at - at), `${trim} ${lambda}`).toBeLessThan(0.05);
+  });
+  it('moves, with `root`, with the water’s edge, not a patch at a time, on patches as long as the board’s (15 cm): 2 cm more of the bottom wet move it less than 3.5 cm (7 without its place inside the patch)', () => {
     const theirs = (trim: number, lambda: number): number => { const t = trim / D, linear = ((Math.PI / 2) * t * Math.cos(t) ** 2) / (1 + lambda), cross = 1.15 * Math.sin(t) ** 2 * Math.cos(t); return (0.875 * linear + 0.5 * cross) / (linear + cross); };
     for (const trim of [4, 6, 8]) for (let lambda = 1.6; lambda <= 3.6; lambda += 0.05) {
-      const here = towed(trim, lambda, 30, true, 0.4, 16).at, next = towed(trim, lambda + 0.05, 30, true, 0.4, 16).at;
+      const here = towed(trim, lambda, 30, true, 0.4, 16, STEEP_PLATE.fall).at, next = towed(trim, lambda + 0.05, 30, true, 0.4, 16, STEEP_PLATE.fall).at;
       expect(Math.abs(here - theirs(trim, lambda)), `${trim} ${lambda}`).toBeLessThan(0.06);
       expect(0.4 * Math.abs(next * (lambda + 0.05) - here * lambda), `${trim} ${lambda}`).toBeLessThan(0.035);
     }
