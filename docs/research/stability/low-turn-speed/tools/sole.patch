@@ -1,0 +1,89 @@
+diff --git a/src/physics/turnForce.ts b/src/physics/turnForce.ts
+index 7bae80bc8..cf08ff121 100644
+--- a/src/physics/turnForce.ts
++++ b/src/physics/turnForce.ts
+@@ -89,9 +89,9 @@ const TURNED_FOR = 0.4;
+ 
+ export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
+ /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
+-export const askedMost = (now: number, soon: number): number => {
++export const askedMost = (now: number, soon: number, least = FAST_LEAST): number => {
+   const x = Math.max(0, Math.min(1, (now - FAST_FROM) / (FAST_FULL - FAST_FROM)));
+-  return Math.min(COMES_UP_SHARE * comesUpFrom(soon), FAST_MOST + (FAST_LEAST - FAST_MOST) * x * x * (3 - 2 * x));
++  return Math.min(COMES_UP_SHARE * comesUpFrom(soon), FAST_MOST + (least - FAST_MOST) * x * x * (3 - 2 * x));
+ };
+ 
+ const between = (v: number, y: readonly number[]): number => {
+@@ -104,15 +104,15 @@ const between = (v: number, y: readonly number[]): number => {
+  * The hardest pull that can be held at a speed through the water, g, with the water tilted by `tilt`, rad (+ up on the inside of the turn: on the way up the face, where the board can lie that much less far over; down
+  * on the inside in the turn back at the top, where it can lie over further).
+  */
+-export const holdable = (speed: number, tilt = 0): number => Math.min((speed * speed) / (G * TIGHTEST), (between(speed, HOLD) * Math.tan(Math.max(0.2, Math.min(1.1, RAIL_HOLDS - tilt)))) / Math.tan(RAIL_HOLDS));
++export const holdable = (speed: number, tilt = 0, hold: readonly number[] = HOLD): number => Math.min((speed * speed) / (G * TIGHTEST), (between(speed, hold) * Math.tan(Math.max(0.2, Math.min(1.1, RAIL_HOLDS - tilt)))) / Math.tan(RAIL_HOLDS));
+ /**
+  * How far the body leans in a steady turn of `pull` g at a speed, m/s, with its middle `length` m from the feet, rad. The body goes round inside the board's own circle, so its force is less than the board's by that part of
+  * the radius; and the feet press inside, which costs the body's line that much more.
+  */
+-export function leanFor(pull: number, speed: number, length: number): number {
++export function leanFor(pull: number, speed: number, length: number, hold: readonly number[] = HOLD): number {
+   if (!(pull > 0) || !(speed > 0.5)) return 0;
+   const radius = (speed * speed) / (G * pull);
+-  const press = between(speed, PRESS) * Math.min(1, pull / between(speed, HOLD));
++  const press = between(speed, PRESS) * Math.min(1, pull / between(speed, hold));
+   let lean = Math.atan(pull);
+   for (let k = 0; k < 12; k += 1) lean += 0.5 * (Math.atan(pull * Math.max(0.3, 1 - (length * Math.sin(lean)) / radius)) + press / length - lean);
+   return lean;
+@@ -186,16 +186,19 @@ export class TurnForce {
+     // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
+     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
+     this.asks = ASK_MOST * out ** ASK_POWER;
+-    this.pull = this.asks * holdable(v, tilt);
+-    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then);
++    this.pull = this.asks * holdable(v, tilt, this.hold);
++    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then, this.fastLeast);
+     this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
+-    let lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
++    let lean = Math.min(this.most, leanFor(this.pull, v, length, this.hold), Math.max(0.2, RAIL_HOLDS + side * this.body));
+     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
+     return this.back ? side * Math.max(lean, side * today) : side * lean;
+   }
+ 
+   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
+   soft = 0.3;
++  /** HOLD and FAST_LEAST, for the bench to set. */
++  hold: readonly number[] = HOLD;
++  fastLeast = FAST_LEAST;
+   /** AIM_TOP, for the bench to set. */
+   aimTop = AIM_TOP;
+   /** The pace of the lean asked on its way out, rad/s, with `left` rad to go and `pace` without this. */
+diff --git a/src/physics/waterPicture.ts b/src/physics/waterPicture.ts
+index 232241464..f75c683d0 100644
+--- a/src/physics/waterPicture.ts
++++ b/src/physics/waterPicture.ts
+@@ -765,6 +765,8 @@ export class PlannedWaterBalance extends WaterBalance {
+   at: Float64Array | undefined;
+   /** How far the plan goes on at the last tick that reached his feet, 0–1. */
+   go = 1;
++  /** How much further out than PRESS_FREE, PRESS_FULL and FEET_REACH the feet may press on the side of the lean, m (0; for the bench to set). */
++  pressMore = 0;
+   /** `turnForce`, in a turn: the board's rail to the water now, rad. Undefined without it. */
+   railNow?: number;
+   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
+@@ -936,7 +938,7 @@ export class PlannedWaterBalance extends WaterBalance {
+ 
+   /** The share of the plan's way over on this tick, `way` rad, that the feet can stop again, with the body `ahead` rad of the board's own line (FEET_REACH). */
+   private caught(way: number, ahead: number): number {
+-    const high = stanceAt(this.depth, true).height, reach = Math.atan(FEET_REACH / high), most = reach * Math.sqrt(WATER.gravity / high) * CONTROL_STEP;
++    const high = stanceAt(this.depth, true).height, reach = Math.atan((FEET_REACH + this.pressMore) / high), most = reach * Math.sqrt(WATER.gravity / high) * CONTROL_STEP;
+     return Math.min(way > most ? most / way : 1, clamp01((reach - ahead) / (REACH_SLOWS * reach)));
+   }
+ 
+@@ -973,7 +975,7 @@ export class PlannedWaterBalance extends WaterBalance {
+     if (wanted) {
+       const [place, push, left] = this.feet.length > 0 ? this.feet[0] : [0, 1, 1];
+       const out = -side * place;
+-      this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
++      this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL + this.pressMore - out) / (PRESS_FULL - PRESS_FREE));
+       if (this.railNow !== undefined) this.go = Math.min(this.go, clamp01((left - SPARE_NONE) / SPARE_SLOWS), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
+       if (this.railNow !== undefined && this.own > 0) this.go = Math.min(this.go, 1 - this.own * (1 - this.caught(side * (next[2] - at[2]), side * (this.predicted[2] - this.predicted[0]))));
+       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.

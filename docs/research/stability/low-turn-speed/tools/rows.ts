@@ -18,7 +18,25 @@ const HULL = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed
 const BOOK = [...HULL.flatMap((k) => XYZ.map((a) => `F${k}.${a}`)), ...BODY.flatMap((k) => XYZ.map((a) => `B${k}.${a}`)), 'bvx', 'bvy', 'bvz', 'boardMass', 'bodyMass'];
 const SPIN = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth', 'gyro', 'rider', 'total'] as const, LEDGER = process.env.LEDGER === '1';
 if (LEDGER) BoardBody.rollLedger = true;
-export const COLUMNS = [...BASE, ...MORE, ...EXTRA, ...BOOK, ...(LEDGER ? [...SPIN.map((k) => `s${k[0].toUpperCase()}${k.slice(1)}`), 'sTwist'] : [])];
+/** How far from the tail the bottom is wet, of the board's length (0 the tail, 1 the nose, NaN all dry): anywhere, along the middle, along the rail on the wave's side (-x) and on the other; and where it begins to be wet at the tail's end. */
+const WET = ['wetFore', 'wetMid', 'wetIn', 'wetOut', 'wetAft'];
+export const COLUMNS = [...BASE, ...MORE, ...EXTRA, ...BOOK, ...(LEDGER ? [...SPIN.map((k) => `s${k[0].toUpperCase()}${k.slice(1)}`), 'sTwist'] : []), ...WET];
+function wetsOf(board: Any): number[] {
+  const { samples, local, alongBoard, strips, centerOfMass: c, orientation: q } = board, R = [2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z), 2 * (q.y * q.z - q.w * q.x)], z0 = -board.shape.length / 2, L = board.shape.length;
+  const under = (k: number): number => samples[k].surfaceY - (c.y + R[0] * local[3 * k] + R[1] * local[3 * k + 1] + R[2] * local[3 * k + 2]);
+  const lanes = (strips as Int32Array[]).map((strip) => {
+    let fore = NaN, aft = NaN;
+    for (let i = strip.length - 1; i >= 0; i -= 1) {
+      const d = under(strip[i]); if (d <= 0) continue;
+      const z = alongBoard[strip[i]], next = i + 1 < strip.length ? strip[i + 1] : -1, dry = next < 0 ? 0 : under(next);
+      if (Number.isNaN(fore)) fore = ((next < 0 ? -z0 : z + (alongBoard[next] - z) * d / (d - dry)) - z0) / L;
+      const last = i > 0 ? strip[i - 1] : -1; if (last < 0) aft = 0; else { const e = under(last); if (e <= 0) aft = (z - (z - alongBoard[last]) * d / (d - e) - z0) / L; }
+    }
+    return { x: local[3 * strip[strip.length >> 1]] as number, fore, aft };
+  }).sort((p, q) => p.x - q.x);
+  const most = (v: number[]): number => v.reduce((m, x) => (Number.isNaN(x) ? m : Number.isNaN(m) ? x : Math.max(m, x)), NaN), mid = [...lanes].sort((p, q) => Math.abs(p.x) - Math.abs(q.x)).slice(0, 2);
+  return [most(lanes.map((l) => l.fore)), most(mid.map((l) => l.fore)), lanes[0].fore, lanes[lanes.length - 1].fore, -most(lanes.map((l) => -l.aft))];
+}
 const sample = createWaterSample(), p0 = new Vector3(), p2 = new Vector3(), up = new Vector3(), across = new Vector3(), ahead = new Vector3();
 /** One step of a ride: the surfer of `session` on `water` at `time`, the wave beside them (`f`), and what the hand holds. */
 export function rowOf(session: Any, water: SurfWater, time: number, f: Any, held: Any): number[] {
@@ -31,7 +49,7 @@ export function rowOf(session: Any, water: SurfWater, time: number, f: Any, held
     held.snap, held.trim, held.back, rd.bank.angle * DEG, roll * DEG, (roll - tilt) * DEG, cop.x, cop.z, force.x, force.y, force.z, n(rd.human.state.margin), n(rd.frictionUsed), n(rd.kneeUsed), n(rd.leg.extension), n(rd.leg.rest), n(rd.leg.rate), up.dot(w) * DEG, rd.twistBody.angle * DEG, rd.swing.angle * DEG,
     Math.atan2(rx * across.x + rz * across.z, rx * ahead.x + rz * ahead.z) * DEG, board.wettedArea, rd.leanProbe.ask * DEG, rd.leanProbe.want * DEG, rd.leanProbe.cap * DEG, rd.position.x, rd.position.y, rd.position.z, w.x, w.y, w.z, wet * u.flowX, wet * u.flowY, wet * u.flowZ, tilt * DEG, n(rd.human.state.past),
     n(wb ? wb.raw[1] : NaN), n(wb ? wb.sent[1] : NaN), n(wb ? wb.raw[0] * DEG : NaN), n(wb ? wb.sent[0] * DEG : NaN), wet * u.slopeX, wet * u.slopeZ,
-    ...HULL.flatMap((k) => XYZ.map((d) => board.forces[k][d])), ...Array.from(rd.reaction as Float64Array, (j) => j * 60), rd.velocity.x, rd.velocity.y, rd.velocity.z, board.mass, rd.mass, ...(LEDGER ? [...SPIN.map((k) => board.roll[k]), n(rd.twistBody.torque)] : [])];
+    ...HULL.flatMap((k) => XYZ.map((d) => board.forces[k][d])), ...Array.from(rd.reaction as Float64Array, (j) => j * 60), rd.velocity.x, rd.velocity.y, rd.velocity.z, board.mass, rd.mass, ...(LEDGER ? [...SPIN.map((k) => board.roll[k]), n(rd.twistBody.torque)] : []), ...wetsOf(board)];
   if (row.length !== COLUMNS.length) throw new Error(`a row of ${row.length}, ${COLUMNS.length} names`);
   return row;
 }

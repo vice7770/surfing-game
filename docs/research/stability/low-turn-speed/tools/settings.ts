@@ -20,7 +20,10 @@
  */
 /* `glide`: { m, speed, rail, from, ease }: once the board is slower through the water than `speed` m/s (all of it from 1.5 m/s less on) and flatter on the water than `rail` deg (all of it from 10 deg less on), `from` s after the stand at the earliest,
  * the surfer takes the feet's pressure `m` m further forward along the board, going there and back in `ease` s (the game's own `copShift`, off in the game). `lets`: only with the stick back in the middle.
- * `drive`: { m, over, ease }: the same with the stick out and the board faster than `over` m/s (all of it from 1 m/s more on), whatever its rail: the weight forward in the low turn and home before the stick comes back. */
+ * `drive`: { m, over, ease }: the same with the stick out and the board faster than `over` m/s (all of it from 1 m/s more on), whatever its rail: the weight forward in the low turn and home before the stick comes back.
+ * `sole`: { in, out, more, hold, fast, over }: with the stick toward the wave the feet reach `in` m from the middle line on that side and `out` m on the other (0.13 both), going there and back in `over` s; the plan's own limits of the press (`PRESS_FREE`, `PRESS_FULL`)
+ * lie `more` m further out; and the turning rule holds `hold` g from 10.5 m/s on, its lean at 12 m/s `fast` deg.
+ * `lets`: { from, to }: the game's own quick way out of a lean (`comeUpStep`: the asked lean 4 times as fast, the plan's quick gains) from every let-go of the stick with the body leaning more than `from` deg (20), the stance held or not, until it leans `to` deg (12). */
 import type { Any } from './sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
 export function settle(session: Any, set: Any): ((session: Any, since: number, held: Any) => void) | undefined {
@@ -33,7 +36,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['climb', 'lean'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
-  const { glide, drive } = set; let forward = 0;
+  const { glide, drive, sole } = set; let forward = 0, reaches = 0;
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;
   if (kick?.roll) rider.goesAcross = true;
   if (kick) {
@@ -115,6 +118,18 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       rider.askedPace = COME_PACE; rider.quickLeast = 1;
     };
   }
+  if (set.lets) {
+    const own = rider.comeUpStep.bind(rider), { from = 20, to = 12 } = set.lets;
+    let was = false, comes = false;
+    rider.comeUpStep = () => {
+      own();
+      const out = Math.abs(rider.steer) > 0.05, lean = Math.abs(rider.bank.angle) * 57.29578;
+      if (was && !out && lean > from) comes = true;
+      if (comes && (out || lean <= to || session.phase !== 'standing')) { comes = false; if (!rider.comingUp) { rider.askedPace = 1; rider.quickLeast = 0; } }
+      if (comes) { rider.askedPace = COME_PACE; rider.quickLeast = 1; }
+      was = out;
+    };
+  }
   return (_, since, held) => {
     now = since;
     if (glide || drive) {
@@ -123,6 +138,13 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       const share = (x: number): number => Math.max(0, Math.min(1, x)), out = Math.abs(held.stick) > 0.1;
       const late = !glide || since < (glide.from ?? 1) || (glide.lets && out) ? 0 : glide.m * share((glide.speed - speed) / 1.5) * share((glide.rail - rail) / 10), early = drive && out ? drive.m * share(speed - drive.over) : 0;
       const goal = Math.abs(early) > Math.abs(late) ? early : late, step = Math.max(Math.abs(glide?.m ?? 0) / (glide?.ease ?? 0.3), Math.abs(drive?.m ?? 0) / (drive?.ease ?? 0.3)) / 60; forward += Math.max(-step, Math.min(step, goal - forward)); rider.copShift = forward;
+    }
+    if (sole) {
+      reaches = Math.max(0, Math.min(1, reaches + (held.stick > 0.1 ? 1 : -1) / (sole.over ?? 0.2) / 60));
+      // The wave is on the board's -x side here.
+      if (session.phase === 'standing') rider.support = { ...rider.support, xMin: -0.13 - reaches * ((sole.in ?? 0.13) - 0.13), xMax: 0.13 - reaches * (0.13 - (sole.out ?? 0.13)) };
+      if (rider.waterBalance?.water) rider.waterBalance.water.pressMore = reaches * (sole.more ?? 0);
+      if (rider.turnForce && sole.hold) { rider.turnForce.hold = [1.02, 1.1, 1.1, 1.1, sole.hold, sole.hold]; rider.turnForce.fastLeast = (sole.fast ?? 50) / 57.29578; }
     }
     if (held.stick > 0.3) wave = since;
     if (over === undefined && held.stick < -0.3 && wave >= 0 && since - wave <= 0.3) over = since;
