@@ -631,6 +631,48 @@ By wave, fresh, strict: Medium 1 wave 4 1 of 11 hands, Big 1 wave 1 2 of 7.
 - **Expected by the builder:** 4 of 10 flat at the best lead (0.5 s), 1 in 10 at most up there. A board leant onto its beach side steers down the wave, so the nose comes down by itself within 0.3 s of the foot. Shown wrong if half of the flat ones still have the nose 15 up from above 0.2 s after the foot.
 - **Beside it:** the stick let go alone; the same lean with feet that press on the middle line while the wall lifts the board (the water rolls the deck, the ankles do not hold it); the button with still shoulders; the button in today's order and with the shoulders leading, both without a throw.
 
-**Written down before the first throw** (20:15 UTC, after step 1, whose table follows with the results). The throw by height, at the moment that very ride reaches 0.4, 0.5, 0.6 or 0.7 of the wave without a throw; shoulders leading from 0.25 s before it. The order goes on if 5 of 100 hands are whole in both views with the highest nose at half the height or more (0 on file).
+### Step 1, no throw: the lean alone does not carry a surfer up the wall
+
+The coordinator's table was checked on the raw rides first: the deck against the water's own normal differs from its formula by 0.2 degrees in the middle of 1,693 throws. The form of section 13 is rebuilt in `tools/flat.ts` and repeats one of its rides to the last digit.
+
+2,352 rides, 98 low turns a lead (three more would have had to act within half a second of the turn’s begin), six waves at the reef, the game's set (`turnForce=on turnHold=free snapMove=wall wallGlide=on`). "Up there" is 0.6 of the height or more, the crest still behind, at least 0.35 of the body's weight on the feet, the nose 35 up as the beach sees it, for at least 0.05 s. "Flat" is within 8 degrees where the water first stands at 20 degrees, of those that meet it.
+
+| from the act on | lead | flat at the foot | lie of the deck there | nose from above, 0.2 s later | up there, % of all | still up 1 s after the foot, % |
+| --- | --- | --- | --- | --- | --- | --- |
+| the stick let go, nothing else | 0.35 / 0.5 / 0.65 / 0.8 | 0 / 0 / 0 / 1 % | -28 / -24 / -28 / -31 | 20 / 17 / 9 / 9 | 8 / 6 / 1 / 0 | 1 / 0 / 0 / 0 |
+| **the order's lean** | | 3 / 9 / 33 / 37 % | -22 / -12 / -11 / -9 | 19 / 11 / 3 / 1 | **16 / 4 / 2 / 0** | 1 / 0 / 2 / 7 |
+| the same with soft feet | | 1 / 0 / 0 / 1 % | -27 / -22 / -24 / -29 | 18 / 16 / 6 / 3 | 3 / 3 / 0 / 0 | 1 / 0 / 0 / 0 |
+| the button, shoulders still | | 24 / 30 / 47 / 26 % | -19 / -12 / 3 / 20 | 31 / 19 / 0 / -6 | **52 / 49 / 11 / 1** | 7 / 11 / 12 / 7 |
+| the button, today's order | | 1 / 3 / 36 / 27 % | -23 / -19 / -12 / -9 | 28 / 17 / 7 / -11 | 34 / 26 / 7 / 1 | 1 / 3 / 0 / 6 |
+| the button, shoulders leading (L1) | | 32 / 30 / 43 / 28 % | -18 / -9 / 5 / 12 | 36 / 29 / 16 / 16 | **63 / 60 / 31 / 3** | 29 / 24 / 12 / 10 |
+
+- **Neither expectation of the coordinator came:** 3 to 37 of 100 flat instead of 50, 16 of 100 up there at the best lead instead of 30. That is over the stop line (1 in 10) at one lead only.
+- **How long:** 0.10 s in the middle with the order's lean, 0.17 s with the shoulders leading.
+- **What ends the order's lean:** 10 of 392 are still up a second after the foot; in 244 the balance is lost with the body within 25 degrees of plumb, 64 fall into the wave, 7 to the beach.
+- **The builder's expectation holds:** of the 76 flat boards of the order's lean none still points 15 up from above 0.2 s after the foot.
+- **The builder's own idea, soft feet, is refuted.** The water does not lay the board flat in the time there is; the feet do.
+
+**Flat at the foot and nose high up there exclude each other.** Leads 0.35 and 0.5, share of the rides that get up there by the lie of the deck at the foot:
+
+| deck at the foot, degrees off the water | the order's lean | shoulders still | shoulders leading |
+| --- | --- | --- | --- |
+| rail in by more than 25 | 13 of 41 | 27 of 42 | 33 of 36 |
+| rail in by 15 to 25 | 6 of 73 | 43 of 55 | 42 of 46 |
+| rail in by 8 to 15 | 1 of 64 | 26 of 40 | 28 of 32 |
+| flat within 8 | 0 of 11 | 3 of 53 | 18 of 59 |
+| over to the beach | 0 of 2 | 0 of 6 | 0 of 19 |
+
+The rail in the wave is what turns the board up. A board that is flat has stopped turning up, and with the body over on the beach side it already turns down. So the 220 of 415 whole turns on file are the low ones, and the high noses belong to the boards with the rail in.
+
+### Step 2, the throw by height
+
+**Written down before the first throw** (20:14 UTC, after step 1). The throw by height, at the moment that very ride reaches 0.4, 0.5, 0.6 or 0.7 of the wave without a throw; shoulders leading from 0.25 s before it. The order goes on if 5 of 100 hands are whole in both views with the highest nose at half the height or more (0 on file).
 
 - **Expected by the builder:** 0 to 1 of 100 in every form. Without a throw a board that is flat at the foot is up there with its nose 35 up in 3 of 53 rides with still shoulders (18 of 59 with the shoulders leading), and one with its rail in by 15 to 25 in 43 of 55 (42 of 46): what brings the nose up and what lays the board flat work against each other. From above alone: 1 in 4 at 0.4 of the height, 1 in 10 at 0.7.
+
+### Step 2b, the slow arrivals
+
+**Written down before the first ride** (20:41 UTC). The one turn of step 2 that is high and whole in both views belongs to a low turn whose crest comes at the body with only 4.2 m/s. 37 more low turns on file have a crest that closes with 2.5 to 5 m/s and a wall of 50 degrees or more later; still shoulders 0.35, 0.5 and 0.65 s before the foot, the shoulders leading 0.25 s before a throw at 0.4, 0.5, 0.6 and 0.7 of the height.
+
+- **Expected by the coordinator:** 5 of the 37 low turns have a throw that is whole in both views with the nose 35 up at half the height or more. Under 3 of 37 the slow arrival is not the door either.
+- **Expected by the builder:** 1 of the 37. The feet are loaded for 0.3 s after the foot at every meeting speed; the fast ones leave the wall into the air, the slow ones lose their balance.

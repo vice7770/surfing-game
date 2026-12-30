@@ -1,0 +1,59 @@
+Bench only (README, sections 20 and 24): the button of WALL_TURN waits until the board is so many seconds from the foot of the wall. Goes on src/physics/snapMove.ts of 472dc7bd6.
+--- a/src/physics/snapMove.ts
++++ b/src/physics/snapMove.ts
+@@ -109,6 +109,8 @@
+   stands: 35 / DEG, apart: 0.4, reach: 4.8,
+   /** A surfer who still leans more than this into the wave, rad, comes out of the low turn, wound up already: there the turn begins with the throw, else with the button. */
+   wound: 20 / DEG,
++  /** Bench: the button waits: the first act begins when the board is `leads` s from water of `foot` degrees as the rule sees it, and not at all if that takes longer than `keeps` s: the press is forgotten until the button is let go. Until then the whole button is held back, the stick acts as without it. Where no such wall stands at the press the button acts at once, as before; undefined: everywhere. `least`: so long the first act lasts at least, s, the stick over or not. */
++  leads: undefined as number | undefined, keeps: 0.6, foot: 20 / DEG, least: 0,
+   /** What the board is about to meet, seen `sight` s ahead at most: the water as it stands, carried on at the crest's own pace, along the board's way. */
+   sight: 0.9, every: 0.075,
+   /** The lean told is the mean tilt of the water to come, the nearer the more it counts, exp(-nearer t), 1/s: a body stays over its feet when it leans now as the pushes to come will point (the fall's own pace, the root of g over the leg). Read `lead` s on, by `share`. */
+@@ -163,6 +165,12 @@
+     const { centerOfMass: c, velocity: v, orientation: q } = board, frame = this.gauge.update(water, c, v, h, 55);
+     if (held <= 0.05) { this.clear(); return; }
+     this.h = h;
++    if (this.phase === 0 && !this.open) {
++      this.waits += h;
++      if (this.its.leads === undefined || this.stands(frame, c, water) < this.its.stands) this.open = true;
++      else if (this.waits > this.its.keeps || this.footIn(frame, c, v, water) > this.its.leads!) return;
++      else this.open = true;
++    }
+     const { its } = this, x = 1 - 2 * (heading.y * heading.y + heading.z * heading.z), z = 2 * (heading.x * heading.z - heading.w * heading.y), pace = frame.valid ? frame.crestSpeed : 0;
+     let sum = 0, weight = 0, most = 0;
+     for (let s = 0; s <= its.sight + 1e-9; s += its.every) {
+@@ -182,11 +190,25 @@
+       this.phase = 1; this.since = 0; this.was = undefined; this.beach = beach; this.rides = Math.sign(along) || 1;
+     } else this.since += h;
+     const nose = Math.atan2(2 * (q.y * q.z - q.x * q.w), this.rides * along);
+-    if (this.phase === 1 && thrown) { this.phase = 2; this.since = 0; this.best = nose; }
++    if (this.phase === 1 && thrown && this.since >= its.least) { this.phase = 2; this.since = 0; this.best = nose; }
+     if (this.phase === 2) {
+       this.best = Math.max(this.best, nose);
+       if (this.since > its.longest || (this.since > 0.08 && nose < this.best - its.drops)) { this.phase = 3; this.since = 0; }
+     } else if (this.phase === 3 && this.since > its.last) this.phase = 4;
++  }
++
++  /** How long the button has waited, s, and how long until the board stands on water of `foot`, s, as seen: the way straight back toward the crest to such water, by what the crest gains on the surfer. */
++  waits = 0;
++  /** The button acts: what it waited for is there. */
++  open = false;
++  private footIn(frame: WaveFrame, c: { x: number; z: number }, v: { x: number; z: number }, water: SurfWater): number {
++    if (!frame.valid) return 0;
++    const steep = Math.tan(this.its.foot), gain = frame.crestSpeed - v.x * frame.directionX - v.z * frame.directionZ;
++    for (let m = 0; m <= Math.max(0, gain) * (this.its.leads! + 0.05); m += 0.1) {
++      const x = c.x - frame.directionX * m, z = c.z - frame.directionZ * m, n = water.sampleAt(x, water.surfaceAt(x, z), z, this.at);
++      if (Math.hypot(n.slopeX, n.slopeZ) >= steep) return m / Math.max(0.5, gain);
++    }
++    return Infinity;
+   }
+ 
+   /** How steep the water stands at the most between the crest beside the surfer and `reach` m in front of it, across the wave, rad. */
+@@ -241,5 +263,5 @@
+   private line: number[] = [];
+   private h = 1 / 60;
+ 
+-  clear(): void { this.phase = 0; this.since = 0; this.beach = 0; this.soon = 0; this.was = undefined; this.goes = 0; this.line.length = 0; }
++  clear(): void { this.phase = 0; this.waits = 0; this.open = false; this.since = 0; this.beach = 0; this.soon = 0; this.was = undefined; this.goes = 0; this.line.length = 0; }
+ }
