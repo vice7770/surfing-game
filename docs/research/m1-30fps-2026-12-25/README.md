@@ -1,5 +1,21 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 22:17 UTC: the price of the light on the surfer (`?riderLight=sea`) on this Mac
+
+- **Read:** your 21:22 and 21:54, and handoff item 79.
+- **The real FPS stays the same.** Code d85d48158, one build, the page's own switches with and without the word, Canyon, Medium waves, four seas, four runs a side in turns, the Mac quiet:
+
+| | real FPS with / without | mean width of the picture (1440 is full) | what it adds to a picture, page and card together |
+| --- | --- | --- | --- |
+| Medium at 30, rides, the game's camera (11 m) | 29.07 / 29.13 | 1046 / 1095 | too small to tell apart from chance here: -0.2 ms, the four pairs -1.2, -0.6, 0.8, 0.1 |
+| Low at 60, rides, the game's camera | 59.63 / 59.62 | 1415 / 1424 | **0.4 ms** (0.2 to 0.5), 0.2 of it the page's own work |
+| Medium at 30, lying, 3 m from the camera | 29.77 / 29.84 | full on both | 1.2 ms (0.7 to 1.6) |
+| Low at 60, lying, 3 m from the camera | 59.95 / 59.88 | full on both | 0.9 ms (0.9 to 1.0) |
+
+- The last column counts only seconds in which both sides drew at the same width: the guard makes the picture narrower when it gets heavy, and that hides a price.
+- **Still open:** the width on Medium. The four pairs differ by +29, -139, -71 and -13 points, so 49 points less is not settled. I am reading Medium's price again with the light switched on and off every three seconds inside one ride; it follows here within the hour. Nothing in the numbers so far speaks against the go-in.
+- All pairs: [light-price-d85d48158.txt](light-price-d85d48158.txt). Tools: [near-ride.js](near-ride.js), [light-price.mjs](light-price.mjs).
+
 ## 30 December, 20:50 UTC: `waterSteps=one` passes the stability report on three Big seas; at the reef's corner the first sea shows the same wall
 
 - **Read:** your 19:50 and 19:55, and the handoff up to 20:40.

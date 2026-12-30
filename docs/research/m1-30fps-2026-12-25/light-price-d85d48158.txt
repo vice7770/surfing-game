@@ -1,0 +1,24 @@
+# ?riderLight=sea on the M1, 30 December 2026, 21:35 to 22:16 UTC: code d85d48158 (claude/rider-light 769623d52), the page's own switches with and without the word, Canyon, Medium waves, four seas (7232, 1000, 4242, 8128), sixteen runs of 110 s, one at a time
+# rides: long-watch.mjs --stand --page=near-ride.js --seconds=110; read with light-price.mjs
+== Medium at 30
+3 m away, lying: camera 3.0 / 3.0 m away, standing in 0.00 / 0.00 of the pictures, 27 s a run
+  real FPS with / without 29.77 / 29.84  (29.82 29.70 29.83 29.74 | 29.82 29.80 29.85 29.89)
+  width 1440 / 1440  (1440 1440 1440 1440 | 1440 1440 1440 1440)
+  whole picture 26.10 / 25.27 ms, adds 0.83 (0.4 1.5 0.9 0.5); the page's work 10.40 / 10.35, adds 0.05 (-0.1 0.4 -0.1 0.0); the card 15.85 / 15.02, adds 0.83 (0.6 1.0 1.0 0.7); slowest twentieth 41.3 / 39.5, adds 1.87 (1.8 1.6 0.7 3.4)
+  at equal width, 108 seconds (100 %: 108): the whole picture 1.16 (pairs 1.0 1.6 0.7 1.3) ms more, the page's work 0.09 (pairs -0.2 0.3 -0.1 0.3) more
+rides, the game's camera: camera 11.1 / 11.1 m away, standing in 0.26 / 0.23 of the pictures, 84 s a run
+  real FPS with / without 29.07 / 29.13  (28.46 29.35 29.49 28.97 | 28.47 29.42 29.54 29.11)
+  width 1046 / 1095  (883 1040 1209 1054 | 854 1179 1280 1067)
+  whole picture 44.60 / 45.63 ms, adds -1.02 (-1.0 -3.3 0.1 0.1); the page's work 12.92 / 13.02, adds -0.10 (-1.1 0.2 0.4 0.1); the card 30.10 / 30.73, adds -0.63 (0.7 -3.2 0.0 0.0); slowest twentieth 55.8 / 56.5, adds -0.68 (-0.8 -3.1 1.7 -0.5)
+  at equal width, 182 seconds (50 %: 44, 52 %: 2, 61 %: 3, 72 %: 36, 85 %: 56, 100 %: 41): the whole picture -0.23 (pairs -1.2 -0.6 0.8 0.1) ms more, the page's work -0.26 (pairs -1.2 0.7 0.1 -0.0) more
+== Low at 60
+3 m away, lying: camera 3.0 / 3.0 m away, standing in 0.00 / 0.00 of the pictures, 27 s a run
+  real FPS with / without 59.95 / 59.88  (59.93 60.00 59.89 59.97 | 59.93 59.86 59.89 59.86)
+  width 1440 / 1440  (1440 1440 1440 1440 | 1440 1440 1440 1440)
+  whole picture 14.47 / 13.52 ms, adds 0.95 (0.9 0.9 1.0 1.0); the page's work 2.67 / 2.55, adds 0.13 (0.1 0.2 0.1 0.1); the card 11.45 / 10.28, adds 1.18 (1.1 1.1 1.2 1.3); slowest twentieth 18.5 / 18.3, adds 0.15 (-0.2 0.1 0.6 0.1)
+  at equal width, 108 seconds (100 %: 108): the whole picture 0.94 (pairs 0.9 1.0 1.0 0.9) ms more, the page's work 0.12 (pairs 0.1 0.2 0.1 0.1) more
+rides, the game's camera: camera 11.1 / 11.1 m away, standing in 0.27 / 0.21 of the pictures, 80 s a run
+  real FPS with / without 59.63 / 59.62  (59.33 59.92 59.93 59.33 | 59.43 59.92 59.94 59.17)
+  width 1415 / 1424  (1351 1440 1440 1428 | 1404 1440 1440 1413)
+  whole picture 13.72 / 13.37 ms, adds 0.35 (0.2 0.4 0.4 0.4); the page's work 3.15 / 3.02, adds 0.13 (0.0 0.2 0.1 0.2); the card 10.22 / 9.90, adds 0.32 (0.2 0.4 0.4 0.3); slowest twentieth 19.4 / 19.1, adds 0.30 (0.3 0.4 0.2 0.3)
+  at equal width, 282 seconds (85 %: 1, 100 %: 281): the whole picture 0.39 (pairs 0.2 0.4 0.5 0.4) ms more, the page's work 0.18 (pairs 0.1 0.2 0.2 0.2) more
