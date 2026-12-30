@@ -84,6 +84,9 @@ export const PALM = { wrist: 0.05, tips: 0.018, long: 0.165, up: 0.1, lies: Math
 
 /** From when each hand goes from its rail to the deck, and how long it takes, s: the tail's first, the other eases the nose down. */
 const PALMS = { right: 1, left: 1.2, long: 0.3 };
+/** How far the fingers are bent: round a rail, and flat on the deck. */
+const GRIP = 1.15;
+const FLAT = 0.25;
 
 /** One leg of a hand's way: from when to when, to where, and how far it goes round (`over`, at the middle of the way). */
 interface Way { from: number; to: number; goal: (out: HandTarget) => void; over?: Vector3 }
@@ -203,7 +206,7 @@ class Lay {
       pose.knees[side] = body.knees(t);
       pose.round[side] = body.round(t);
       pose.shrug[side] = 0;
-      pose.curl[side] = 1.15;
+      pose.curl[side] = GRIP;
       pose.open[side] = 0.1;
     }
   }
@@ -404,14 +407,21 @@ export class SitPlan {
     if (t < SIT.down) this.still = 0;
     if (t <= SIT.free) {
       this.lay.moment(t, out);
+      this.flatHands(t, out.pose);
       if (t > 1.75) this.trunk(out.pose, v, t);
       this.settle(out, () => this.lay.carry(t, out), 0.06, reach(t / 0.8), 0, this.lay.leans(t));
       return;
     }
     this.lay.moment(SIT.free, out);
+    this.flatHands(t, out.pose);
     this.lay.lying(SIT.free, out.board);
     this.trunk(out.pose, v, t);
     this.settle(out, () => this.downHands(t, out), v.aim(t), 1 - v.free(t), 0, this.lay.leans(t));
+  }
+
+  /** The fingers flat while the palms press the board. */
+  private flatHands(t: number, { curl }: SitPose): void {
+    for (const side of SIDES) curl[side] = GRIP + (FLAT - GRIP) * (reach((t - PALMS[side]) / PALMS.long) - reach((t - SIT.free) / PALMS.long));
   }
 
   private trunk(pose: SitPose, v: Tracks<Whole>, t: number): void {
