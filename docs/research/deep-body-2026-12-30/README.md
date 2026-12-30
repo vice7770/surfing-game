@@ -90,6 +90,8 @@ Measured on all five surfers at the four moments (turn-top7-5, `feet.ts`):
 ## In the running game
 The deep low turn was drawn in the page too, from the ride's stored hand (b2s-r-low, Big, Low held, 9.6 to 7.6 m/s): at the four moments the page's own board is 46, 48, 46 and 35 degrees over, the body 43, 47, 47 and 40, and the page's ride is 0 mm from the bench's. The hand, the elbow and the knee are there as in the tables. The tables themselves are from the bench.
 
+**Clothes:** all five surfers were drawn in the page in both turns, four moments each (the women in the long-sleeved top and shorts, the men in shorts), and looked at: closed everywhere. Other outfits were not looked at.
+
 ## What it changes and what it doesn't
 - **Off:** the same to the last digit, 59,892 pictures (29 rides, two surfers), every joint, against the version before this work.
 - **`deepBody` on:** nothing under 25 degrees of lean, all of it from 38; after such a turn the arm comes down again over about a third of a second. 6 of the 27 rides don't change at all.
