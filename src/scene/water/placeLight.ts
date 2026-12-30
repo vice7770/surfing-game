@@ -145,7 +145,7 @@ void main() {
   // A foot in the foam is still lit: from over it.
   from.y = max( from.y, rlPlaceAt( from.xz, 0.0 ).z + 0.15 );
   const float spread = 0.08;
-  float met = rlTrace( from, way, spread, at, place );
+  float met = rlTrace( from, way, spread, 7, at, place );
   vec3 sky = textureCubeUV( envMap, rlTurn * way, 0.3 ).rgb * rlSky.x * rlSky.y;
   if ( met > 0.0 ) {
     float wide = spread * length( at - from );
@@ -354,9 +354,10 @@ function standsIn(body: Object3D, place: boolean, eye: Vector3): boolean {
   }
   if (!BAR.every(([a, b]) => bones.has(a) && bones.has(b))) return false;
   body.updateWorldMatrix(true, true);
-  const { rlBars, rlBody, rlMany } = riderLightUniforms, hips = bones.get(BONES.hips)!.matrixWorld.elements;
+  const { rlBars, rlBody, rlMany, rlFine } = riderLightUniforms, hips = bones.get(BONES.hips)!.matrixWorld.elements;
   const fine = 1 - Math.min(1, Math.max(0, (Math.hypot(hips[12] - eye.x, hips[13] - eye.y, hips[14] - eye.z) - FAR[0]) / (FAR[1] - FAR[0])));
   rlMany.value = fine > 0 ? BARS : FAR_BARS;
+  rlFine.value = fine;
   let low = Infinity;
   BAR.forEach(([a, b, thick, near, far], k) => {
     from.setFromMatrixPosition(bones.get(a)!.matrixWorld);
