@@ -30,7 +30,7 @@ describe('bodies in the giving sand', () => {
       expect(-low).toBeGreaterThan(0.022);
       expect(-low).toBeLessThan(0.031);
       expect(high).toBeGreaterThan(0.001);
-      expect(high).toBeLessThan(kind === 'seat' ? 0.012 : 0.025);
+      expect(high).toBeLessThan(kind === 'seat' ? 0.015 : 0.025);
       if (kind === 'heel' || kind === 'seat') expect(Math.hypot(sx / n - 0.7, sz / n + 0.4)).toBeLessThan(0.06);
     }
   });
@@ -80,6 +80,24 @@ describe('bodies in the giving sand', () => {
     expect(before).toBeLessThan(-0.012);
     for (let k = 0; k < 100; k += 1) firm.advance(1 / 60, () => 0, () => 0, { x: 0.6, y: 0.74, z: -0.3 });
     expect(height(firm, 0.06, -0.06)).toBeCloseTo(before, 4);
+  });
+
+  it('where somebody sat the ripples are gone, wider than deep, with the sand pushed up low behind', () => {
+    const sand = new DeepSand(), depth = sand.giving(() => dry, () => 0).gives('seat', 550, 0, 0);
+    put(sand, { kind: 'seat', x: 0, z: 0, heading: 0, depth });
+    let wide = 0, long = 0, behind = 0, ahead = 0;
+    for (let k = -40; k < 40; k += 1) {
+      const bare = (x: number, z: number) => (sand.bed.piece(Math.floor(x / 64), Math.floor(z / 64))?.ripples[(z & 63) * 64 + (x & 63)] ?? 1) < 0.2;
+      if (bare(k, -2)) wide += CELL;
+      if (bare(11, k)) long += CELL;
+      for (let x = -12; x <= 12; x += 1) { if (k < 0) behind = Math.max(behind, sand.bed.heightOf(x, k)); else ahead = Math.max(ahead, sand.bed.heightOf(x, k)); }
+    }
+    expect(depth).toBeLessThan(0.03);
+    expect(wide).toBeGreaterThan(0.34);
+    expect(long).toBeGreaterThan(0.24);
+    expect(behind).toBeGreaterThan(0.002);
+    expect(behind).toBeLessThan(0.01);
+    expect(ahead).toBeLessThan(behind * 0.6);
   });
 
   it('fingers are seen in damp sand and run together in dry sand', () => {

@@ -342,7 +342,7 @@ export class SandBed {
     }
     if (i1 < 0) return undefined;
     i0 -= AROUND - 1; i1 += AROUND; j0 -= AROUND - 1; j1 += AROUND;
-    if (moved > 0) this.rim(moved * (stamp.rim ?? 1) * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, x0, z0, span, i0, i1, j0, j1, way);
+    if (moved > 0) this.rim(moved * (stamp.rim ?? 1) * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, x0, z0, span, i0, i1, j0, j1, stamp.back ? { x: -ahead.x, z: -ahead.z } : way);
     const rest = SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp);
     this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, moved > 0 ? slides : 2, i0, i1, j0, j1, span);
     this.keep(x0, z0, h, was, top, span, i0 - 1, i1 + 1, j0 - 1, j1 + 1);

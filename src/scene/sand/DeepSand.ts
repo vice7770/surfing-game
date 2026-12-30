@@ -479,7 +479,8 @@ export function deepSandFragment(detail: SandDetail): string {
   vec2 off = abs( at - sandTrackAt.xy ) / sandTrackAt.z;
   float near = 1.0 - smoothstep( 0.80, 0.96, max( off.x, off.y ) );
   float sunk = 0.0;
-  if ( near > 0.0 ) {
+  // Points of 27 cm of the map's small pictures tell where nothing was ever pressed, wider than a rim's shade: there the sand is as it was.
+  if ( near > 0.0 && textureLod( sandTrack, at * sandTrackAt.w, 5.0 ).a < 0.9985 ) {
 ${march ? `    // Only where a foot has been: the eye's line is followed down into the sand to where it meets it.
     if ( textureLod( sandTrack, at * sandTrackAt.w, 4.0 ).a < 0.998 ) {
       vec2 slant = sandView.xz / max( 0.16, sandView.y );
