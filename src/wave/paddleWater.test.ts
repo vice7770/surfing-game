@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from '../physics/boardShape';
 import { PaddleField } from './paddleField';
 import rides from './paddleWater.fixture.json';
-import { PADDLE, PADDLE_CLAMP, PADDLE_HAND, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
+import { PADDLE_LOOK } from '../scene/water/paddleWaterGlsl';
+import { PADDLE, PADDLE_CLAMP, PADDLE_HAND, PADDLE_STIR, PaddleWater, paddleWaterConfig, type PaddleMoment } from './paddleWater';
 
 const shape = buildBoardShape();
 const calm: Omit<PaddleMoment, 'board'> = { sprint: 0, pushes: true, depth: 3, flowX: 0, flowZ: 0, heightAt: () => 0 };
@@ -52,8 +53,8 @@ function run(speed: keyof typeof HULLS, law: Partial<Record<keyof typeof PADDLE,
   return { water, z, drag: work / way };
 }
 
-function heights(water: PaddleWater): (x: number, z: number) => number {
-  const { size, cell, height } = water.field, at = (i: number, j: number) => height[(j & (size - 1)) * size + (i & (size - 1))];
+function heights(water: PaddleWater, of: ArrayLike<number> = water.field.height): (x: number, z: number) => number {
+  const { size, cell } = water.field, height = of, at = (i: number, j: number) => height[(j & (size - 1)) * size + (i & (size - 1))];
   return (x, z) => {
     const a = x / cell, b = z / cell, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j;
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
@@ -218,9 +219,59 @@ describe('the water round a surfer who lies on the board', () => {
       if (name === 'cruise') expect(stirred).toBeLessThan(0.45);
       else expect(stirred).toBeGreaterThan(0.55);
       ride(name, 60, { seen: (water) => { stirred = Math.max(stirred, most(water.stirred)); } });
-      expect(stirred, name).toBeGreaterThan(0.6);
+      expect(stirred, name).toBeGreaterThan(name === 'cruise' ? 0.45 : 0.85);
       expect(stirred, name).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('is white at the hands of an easy stroke, and behind the feet only in a sprint, broken from two metres on', () => {
+    const { gain, from, edge } = PADDLE_LOOK.white;
+    /** How much of the water is white, 0 to 1, going across the way at `ahead` m from a place, every 2 cm. */
+    const across = (water: PaddleWater, [x, z]: readonly number[], ahead: number, wide: number) => {
+      const at = heights(water, water.stirred), { dirX, dirZ } = water;
+      return Array.from({ length: wide * 50 + 1 }, (_, i) => i / 50 - wide / 2)
+        .map((a) => Math.max(0, gain * at(x + dirX * ahead + dirZ * a, z + dirZ * ahead - dirX * a) - from - edge / 2));
+    };
+    const lane = (name: Ride, sprint: number) => {
+      const white = [0, 0, 0], hands: { at: number[]; time: number; wide: number; last: number }[] = [];
+      let pictures = 0;
+      ride(name, 30, { sprint, seen: (water, time) => {
+        const { board, hands: at } = pictureOf(name, time);
+        for (const side of [0, 1]) if (time > 2 && water.hit[side] > 0) hands.push({ at: [at[side * 3], at[side * 3 + 2]], time, wide: 0, last: time });
+        for (const hand of hands) if (time - hand.time < 1.2) {
+          const seen = across(water, hand.at, 0, 0.8).filter((w) => w > 0.1).length / 50;
+          hand.wide = Math.max(hand.wide, seen);
+          if (seen > 0) hand.last = time;
+        }
+        // The board's middle lies about a metre before the feet.
+        if (time < 2.5) return;
+        pictures += 1;
+        white.forEach((_, i) => { white[i] += across(water, [board[0], board[2]], -2 - i, 4).reduce((sum, w) => sum + 2 * w, 0); });
+      } });
+      const whole = hands.filter((hand) => hand.time < lengthOf(name) - 1.2);
+      return { white: white.map((sum) => sum / pictures), wide: whole.map((hand) => hand.wide), lasts: whole.map((hand) => hand.last - hand.time) };
+    };
+    const easy = lane('cruise', 0), hard = lane('sprint', 1), between = [0.25, 0.5, 0.75].map((sprint) => lane('sprint', sprint).white[0]);
+    expect(easy.white[0]).toBeLessThan(5);
+    expect(Math.max(easy.white[1], easy.white[2])).toBeLessThan(0.5);
+    expect(easy.wide.length).toBeGreaterThan(4);
+    expect(Math.min(...easy.wide)).toBeGreaterThan(0.2);
+    expect(Math.max(...easy.wide)).toBeLessThan(0.4);
+    expect(Math.max(...easy.lasts)).toBeLessThan(0.65);
+    expect(hard.white[0]).toBeGreaterThan(30);
+    expect(hard.white[0]).toBeLessThan(45);
+    expect(hard.white[1]).toBeGreaterThan(8);
+    expect(hard.white[1]).toBeLessThan(20);
+    expect(hard.white[2]).toBeLessThan(8);
+    // From the one into the other without a step.
+    const all = [lane('sprint', 0).white[0], ...between, hard.white[0]];
+    all.slice(1).forEach((w, i) => {
+      expect(w).toBeGreaterThan(all[i]);
+      expect(w - all[i]).toBeLessThan(12);
+    });
+    // The smooth path stays: that much is stirred two metres behind an easy stroke, and no more.
+    expect(PADDLE_STIR.thick * gain).toBeGreaterThan(PADDLE_LOOK.smooth.from);
+    expect(PADDLE_STIR.thick * gain - from - edge / 2).toBeLessThan(0.01);
   });
 
   it('is not stirred by a surfer who only lies there in a swell', () => {
@@ -316,6 +367,17 @@ describe('the water round a surfer who lies on the board', () => {
       expect(strokes(-0.05, -0.11, rate, false), `at rest, ${rate}`).toHaveLength(0);
     }
     expect(Math.max(...strokes(-0.05, -0.4, 30))).toBeLessThan(3);
+  });
+
+  it('forgets a hand that was about to go in when it starts anew', () => {
+    const water = new PaddleWater(shape), at = (arm: number, y: number, z = 0) => water.picture(1 / 30, { ...calm, board: HULLS[1](z), arms: [Number.NaN, arm], hands: [1, 1, z, -0.5, y, z] });
+    // The arm is there and the hand still in the air; then the board is put 5 m on, and the hand comes down in the middle of its pull.
+    for (const arm of [0.9, 0.93, 0.96, 0.99]) at(arm, 0.3);
+    at(0.2, 0.3, 5);
+    for (const y of [0.2, 0.05, -0.1, -0.25]) {
+      at(0.25, y, 5);
+      expect(water.hit[1]).toBe(0);
+    }
   });
 
   it('says how high its waves are, and how long ago an arm stroked', () => {
