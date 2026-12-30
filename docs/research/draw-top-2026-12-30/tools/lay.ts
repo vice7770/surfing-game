@@ -43,7 +43,7 @@ export interface Picture {
   /** As the clips' traced poses measure (POSES.md): degrees and body heights, places from the middle of the ankles, `nose` and `toes` of the board's level heading. */
   as: Record<string, number>;
   /** Which of the clips' shapes the drawing takes: how much of the body is in the turn at the top (`LipTurn`), and how folded and how laid out. */
-  lip: { share: number; stands: number; laid: number; round: number };
+  lip: Record<string, number>;
 }
 /** The drawn surfer's height, m: the hips' joint to the neck, the head and both leg bones as the skeleton stands. */
 const tall = (at: (name: string) => Vector3) => at(BONES.head).y - (at(BONES.foot.left).y + at(BONES.foot.right).y) / 2 + 0.3;
@@ -124,7 +124,7 @@ export function lay(file: string, plan: Plan = {}): Picture[] {
       'front knee': knee('left'), 'rear knee': knee('right'), 'front hand up': fh.y, 'front hand out': -fh.dot(toes), 'front hand nose': fh.dot(ahead), 'rear hand up': rh.y, 'rear hand out': -rh.dot(toes), 'rear hand nose': rh.dot(ahead),
     };
     const { lip } = rig.bodyMoves as any;
-    out.push({ as, lip: { share: rig.bodyMoves.atLip, stands: lip.stands.value, laid: lip.laid.value, round: lip.round },
+    out.push({ as, lip: { share: rig.bodyMoves.atLip, stands: lip.stands.value, laid: lip.laid.value, round: lip.round, up: lip.up, top: lip.top, most: lip.most.top, into: lip.into.body.value, steep: lip.steepness.value, climbs: lip.climbs.value },
       t: frame.t, n, load: frame.load, phase: state.phase, nose: Math.asin(nose.y) * DEG, deck: angle(deckUp, UP), spin: dt > 0 ? between(state.boardQuaternion, boardWas) / dt : 0,
       on: { feet: [on(drawn.ankle[0]), on(drawn.ankle[1])], hips: on(drawn.hips), rideFeet: [on(feet[0]), on(feet[1])], rideHips: on(raw[POINT.pelvis]), solved: [on(solved.ankle[0]), on(solved.ankle[1])] },
       shin: pair((i) => 90 - angle(at(BONES.leg[SIDES[i]]).sub(drawn.ankle[i]), deckUp)), heel: pair((i) => 90 - angle(drawn.ankle[i].clone().sub(at(BONES.toe[SIDES[i]])), deckUp)),

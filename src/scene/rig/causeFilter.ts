@@ -128,6 +128,8 @@ export interface DrawnCues {
   alarm: number;
   /** From the pelvis the filter draws to the physics' own, m: how far the drawn hips trail (`leash` at most). */
   behind: Vector3;
+  /** `?topBody=on`: the board turns so fast under the surfer that the body goes with it (`TopBody.carries`). */
+  carried: boolean;
 }
 
 /**
@@ -155,8 +157,8 @@ const WORLD_UP = new Vector3(0, 1, 0);
  * the filter starts over, at no jump, at every switch, a teleport and a fall.
  */
 export class CauseFilter {
-  readonly cues: DrawnCues = { alarm: 0, behind: new Vector3() };
-  /** `?topBody=on`: how much of the pelvis and the trunk is let go to the physics' own. */
+  readonly cues: DrawnCues = { alarm: 0, behind: new Vector3(), carried: false };
+  /** `?topBody=on`: how much of the pelvis is let go to the physics' own. */
   readonly top = new TopBody();
   private readonly pelvis = [0, 1, 2].map(() => new Follower(CAUSE_FILTER.pelvis.omega, CAUSE_FILTER.pelvis.damping));
   private readonly roll = new Follower(CAUSE_FILTER.lean.omega, CAUSE_FILTER.lean.damping);
@@ -183,6 +185,7 @@ export class CauseFilter {
   apply(state: RiderVisualState): DrawnCues {
     this.cues.alarm = balanceAlarmOf(state.points);
     this.cues.behind.set(0, 0, 0);
+    this.cues.carried = false;
     const dt = state.clock - this.clock;
     // The yaw rate: one more pole, exact for a rate held over the frame.
     if (dt > 0 && dt < GAP) this.yawRate += (state.yawRate - this.yawRate) * (1 - Math.exp(-dt / CAUSE_FILTER.yawRate.time));
@@ -243,14 +246,16 @@ export class CauseFilter {
         this.scratch.copy(WORLD_UP).multiplyScalar(Math.cos(over)).addScaledVector(left, s * roll).addScaledVector(nose, s * pitch).normalize();
       } else this.scratch.copy(WORLD_UP).addScaledVector(left, Math.tan(roll)).addScaledVector(nose, Math.tan(pitch)).normalize();
       this.turn.setFromUnitVectors(trunk, this.scratch);
-      // Partly filtered, the turn and the pelvis's move are taken by `holds`.
-      if (holds < 1) this.turn.slerp(new Quaternion(), 1 - holds);
+      // Partly filtered, the turn and the pelvis's move are taken by what is held of each.
+      const keeps = share * (1 - this.top.thrown);
+      if (keeps < 1) this.turn.slerp(new Quaternion(), 1 - keeps);
       followed.lerp(p[POINT.pelvis], 1 - holds);
       for (const index of [POINT.torso, POINT.head]) {
         p[index].sub(p[POINT.pelvis]).applyQuaternion(this.turn).add(followed);
       }
     }
     this.cues.behind.subVectors(p[POINT.pelvis], followed);
+    this.cues.carried = this.top.carries;
     p[POINT.pelvis].copy(followed);
     return this.cues;
   }
