@@ -14,9 +14,10 @@ export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'g
  * them. Beside each of its switches stands what the list says instead; undefined: the switch goes.
  */
 export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
-  turns: { turnForce: undefined, comeUp: 'quick' },
+  // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
+  turns: { turnForce: undefined, comeUp: 'quick', snapMove: undefined },
   snap: { snapMove: undefined },
-  green: { grooveAir: undefined, grooveRim: undefined },
+  green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },
 };
@@ -38,7 +39,7 @@ export function gameSearch(search = globalThis.location?.search ?? '', switches 
   for (const name of given.keys()) if (!BESIDE.has(name)) return search;
   const beside = given.toString();
   // What the address says itself, it says instead of the page.
-  const left = Object.assign({}, ...(given.get('without') ?? '').split(',').map((word) => PIECES[word.trim()])) as Record<string, string | undefined>;
+  const left = Object.assign({}, ...(given.get('without') ?? '').toLowerCase().split(/[\s,]+/).map((word) => PIECES[word])) as Record<string, string | undefined>;
   const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).flatMap((pair) => {
     const name = pair.split('=')[0];
     return !(name in left) ? [pair] : left[name] === undefined ? [] : [`${name}=${left[name]}`];

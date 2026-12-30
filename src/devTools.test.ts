@@ -40,6 +40,9 @@ describe('devTools', () => {
     const words = Object.keys(PIECES).join(','), none = read(`?without=${words}&graphics=high`);
     for (const switches of Object.values(PIECES)) for (const [name, before] of Object.entries(switches)) expect(none.get(name)).toBe(before ?? null);
     expect(none.get('graphics')).toBe('high');
+    // Capitals and blanks are no other words.
+    expect(new URLSearchParams(gameSearch('?without=Haze+foam', all)).get('air')).toBe(PIECES.haze.air ?? null);
+    expect(new URLSearchParams(gameSearch('?without=HAZE,%20Foam', all)).get('foamLight')).toBe(PIECES.foam.foamLight ?? null);
     // An unknown word changes nothing.
     expect(gameSearch('?without=nothing', all)).toBe(`?${all}&without=nothing`);
   });
