@@ -10,6 +10,7 @@ import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
+import { HighStance } from './highStance';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2402,6 +2403,10 @@ export interface AttachedRiderOptions {
    */
   turnForce?: 'on';
   /**
+   * **The High stance** (`?highStance=on`; `docs/research/stability/high-stance/README.md`): on the climb a stance let go is one push past the riding stance until the legs are nearly straight, and they give again by themselves (`HighStance`).
+   */
+  highStance?: 'on';
+  /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
    * It waits from the stand until the stick was out or the board did 6 m/s: a board still coming up to speed has not slowed.
@@ -3077,6 +3082,8 @@ export class AttachedRider {
   private beyond = 0;
   /** `turnForce`: how far the turn the stick asks for leans the surfer; undefined without it. */
   readonly turnForce?: TurnForce;
+  /** `highStance`: the legs' push past the riding stance on the climb; undefined without it. */
+  readonly highStance?: HighStance;
   /** The press of the back foot (`backFoot: 'press'`, with `comeUp` and a planned balance); without it, undefined. */
   readonly press?: BackFootPress;
   /** The button of the back foot is down on this step; the session sets it. */
@@ -3809,6 +3816,7 @@ export class AttachedRider {
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
+    if (planned && options.highStance === 'on') this.highStance = new HighStance();
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -4432,6 +4440,7 @@ export class AttachedRider {
     this.restRate = 0;
     this.quickHands?.clear();
     this.turnForce?.clear();
+    this.highStance?.clear();
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -7075,6 +7084,13 @@ export class AttachedRider {
     return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y);
   }
 
+  /** `highStance`: the water's slope under the board, rad, how far the board points up it (-1 straight down, 1 straight up), and its speed through the water, m/s. */
+  private climb(): { slope: number; up: number; speed: number } {
+    const { waterUp: up, boardVelocity: v, waterFlow: flow } = this, level = Math.hypot(up.x, up.z);
+    const y = 2 * Math.atan2(this.heading.y, this.heading.w), x = Math.sin(y), z = Math.cos(y);
+    return { slope: Math.atan2(level, up.y), up: level < 1e-6 ? 0 : -(up.x * x + up.z * z) / level, speed: (v.x - flow.x) * x + (v.z - flow.z) * z };
+  }
+
   /** Standing: the leg's state and load before the board's solve. */
   private prepareLeg(h: number, board: BoardBody, water: SurfWater): void {
     const stance = board.velocityAt(this.baseWorld, this.localScratch);
@@ -7210,11 +7226,17 @@ export class AttachedRider {
     // `turnForce`: a stance let go while the stick is out is one push of the legs, on a board no faster than it can drive. Off, on a faster board or without the stick, the law above.
     this.turnForce?.hear(h, -this.playersDepth, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0);
     if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed, this.restRate) ?? this.restRate;
+    // `highStance`: on the climb the push goes on past the riding stance, and the legs give again. Off, nothing here runs.
+    if (this.highStance) {
+      const pace = this.highStance.step(h, { rest: this.leg.rest, asked, held: -this.playersDepth, own: this.restRate, stick: this.steer, lean: this.bank.angle, knee: this.kneeUsed, ...this.climb(), can: this.freeBody && this.phase === 'standing' && this.planing && !fpPress && !dipping && snap === 0 && !this.risePath.live });
+      if (pace !== undefined) this.restRate = pace;
+      if (this.highStance.live) { this.tall = 0; this.tallReached = false; this.tallFrom = false; }
+    }
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);
     // Up to the riding stance, or over it as far as the projection's aim (EXTENSION_TALL); settling, down from where it is.
-    const tallest = Math.max(0, rest, this.leg.rest);
+    const tallest = Math.max(0, rest, this.leg.rest, this.highStance?.reach ?? 0);
     this.leg.rest = Math.max(-deepest, Math.min(tallest, this.leg.rest + this.restRate * h));
     if (this.risePath.live) {
       if ((this.leg.rest === tallest && this.restRate > 0) || this.leg.rest === -deepest) this.restRate = 0;

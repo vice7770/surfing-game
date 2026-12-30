@@ -714,6 +714,8 @@ export interface SurfZoneConfig {
   quickHands?: 'off' | 'on' | 'late';
   /** `RideSessionOptions.turnForce` (`docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the lean follows its force. The `?turnForce` dev switch; online rooms pin it off. */
   turnForce?: 'on';
+  /** `RideSessionOptions.highStance` (`docs/research/stability/high-stance/README.md`): on the climb a stance let go is one push until the legs are nearly straight. The `?highStance` dev switch; online rooms pin it off. */
+  highStance?: 'on';
   /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.

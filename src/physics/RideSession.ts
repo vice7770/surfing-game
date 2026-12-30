@@ -344,6 +344,8 @@ export interface RideSessionOptions {
   quickHands?: 'off' | 'on' | 'late';
   /** The turn follows the force (`AttachedRiderOptions.turnForce`): the `?turnForce=on` dev switch. Only with a planned balance. */
   turnForce?: 'on';
+  /** The High stance on the climb (`AttachedRiderOptions.highStance`): the `?highStance=on` dev switch. Only with a planned balance. */
+  highStance?: 'on';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
@@ -534,6 +536,7 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
+      ...(options.highStance ? { highStance: options.highStance } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
       ...(options.climbWater ? { climbWater: options.climbWater } : {}),

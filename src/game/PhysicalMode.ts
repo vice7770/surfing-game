@@ -619,6 +619,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...quickHandsSwitch(),
     // `?turnForce=on`: the stick says how tight the turn is and the lean follows its force, opt-in, to ride.
     ...turnForceSwitch(),
+    // `?highStance=on`: on the climb the legs go on past the riding stance as a stance is let go, opt-in, to ride.
+    ...(devParam('highStance') === 'on' ? { highStance: 'on' as const } : {}),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
