@@ -200,7 +200,7 @@ Two more falls showed only once the stick went back (level water, step by step):
 
 1. **The ask.** The stick asks for a pull: 1.2 × stick^1.2 of the pull that can be held at the speed the board has through the water (1.02 to 1.1 g from 6 to 9 m/s, 0.86 at 10.5, 0.8 at 12, `stability/turn-ceiling`), less where the water is tilted up on the inside, more where it falls away. So half a stick asks for 0.52 of what holds, three quarters for 0.85, the full stick for 1.2: more than can be held, at every speed.
 2. **The lean** is the one that pull needs in a steady turn: the body goes round inside the board's circle, and the feet press 22 to 132 mm inside, which costs the short body more. One rule for every stance.
-3. **Ahead of the ride.** It is asked for the speed and the water 0.35 s ahead, only ever slower and steeper. So the lean comes up by itself while the board slows.
+3. **Ahead of the ride.** It is asked for the speed and the water 0.35 s ahead, only ever slower and steeper. So the lean comes up by itself while the board slows. A slowing of the light board alone, which slips under the surfer for a moment, does not count (section 21, on `claude/turn-free`).
 4. **No deeper than the surfer comes up from.** The deepest lean a board brings up again is that of a circle of 4.5 m, one curve for all stances (`turn-ceiling`): 48 degrees at 7 m/s, 39 at 6, 29 at 5. The lean asked stays a quarter under it over the first three quarters of the stick and goes to it at the end, at the speed the board will have in half a second, and never past 54 degrees. On a very fast board a deeper lean pulls no harder, because the feet stand at the edge of the sole already: over those three quarters the lean asked comes down from 50 degrees at 10.5 m/s to 35 at 12.
    **A soft end of the way in.** From 8.5 m/s on, whole from 9.5, the lean asked goes no faster than what is left of its way in 0.3 s (`soft`, one number), and at least 8 degrees a second. A body that falls into the lean at 80 to 100 degrees a second takes load off the board; stopped, it puts load on, the board is thrown up and drops away under the feet, and 0.35 s later the feet lose it (`turn-ceiling`; section 5 has the same swing from our rides).
 5. **The plan of the balance** stops at 48 degrees of rail and near the edge of the capture point, and goes on from the ride's own place when the water brings the surfer up faster than planned (the two falls of section 2).
@@ -1194,3 +1194,83 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `turn-force/tools/gains.ts`: `ride.ts` with the balance's command taken apart 0.6, 0.75, 0.9 and 1.05 s after the stick, a line of kind `gain` each.
 - `python short.py <run>=<name> …` and `thrown.py`, the same: plan, board and body after a full stick, by time and by load; the line from the feet to the body's middle against how hard the board is drawn in.
 - `python pair.py <run>=today <run>=new` and `turned.py`: like hands beside each other, the falls, the least of the balance's own parts, the turns that come to an end.
+
+## 21. The look ahead and a board that slips under the surfer (30 December, `claude/turn-free`)
+
+**The question.** In the Wave Pool the lean asked fell back in the middle of the low turn: about a second after the stand the board slows hard, the look ahead read a slow board to come, and the lean came up again. The board was not slow afterwards.
+
+### What happens there
+
+It is not the water that changes: the flow under the board makes 0.4 of the 9 m/s2. The board itself is braked, where the short steep face ends in the flat, 8.5 m/s2 over 0.1 s and 13 at a moment (load 1.39, nose up 12.6 degrees). Along the nose, through the water, big pool wave, the middle of 54 hands, 0 = the start of each hand's hardest 0.1 s:
+
+| m/s | 0.1 s before | 0 | 0.1 s on | 0.2 s on | 0.3 s on | 0.5 s on |
+|---|---|---|---|---|---|---|
+| the board | 8.0 | 7.5 | 6.6 | 6.2 | 6.2 | 6.6 |
+| the surfer's body | 7.3 | 7.0 | 6.7 | 6.6 | 6.5 | 6.3 |
+
+The board weighs 3 kg and the surfer 73. It had run ahead from under the surfer and comes back. The speed of the two together goes down evenly, by 2 to 3 m/s2, no more than a carving board of ours loses in steady water (3.2 to 3.6 m/s2 at a rail of 48 to 50 degrees, from 6 to 12 m/s, `turn-ceiling`). The look ahead took the blow for the ride: in the hard steps it foretold 2.4 m/s less than came.
+
+### What was built
+
+`TurnForce.feel` is also told the speed of surfer and board together, by their weights. **Slip** is what the board has lost against the two, each speed followed over 0.2 s (`CHANGE_TIME`). From a slip of 0.4 m/s on, whole at 0.5, the look ahead leaves the slowing out (`SLIPS`, `SLIPS_EASE`); it forgets a slip over the same 0.2 s, for so long the speed followed still has it in it. The steepening ahead stays as it was.
+
+Where 0.4 comes from: the slip in turns, stick out, `tools/slips.py`.
+
+| sea | rides | 95 of 100 steps under | 99 of 100 under | speed foretold less the speed that came, hard steps: before | now | rides asked for another lean |
+|---|---|---|---|---|---|---|
+| pool, big | 54 | 0.50 | 0.75 | -2.43 | -0.18 | 38 |
+| pool, small | 54 | 0.50 | 0.80 | -2.53 | +0.14 | 34 |
+| Medium 1, 2, 3 | 144 | 0.23 to 0.26 | 0.34 to 0.38 | -1.47, -1.25, -1.35 | -1.30, -1.24, -1.08 | 19 |
+| Big 1, 3 | 120 | 0.20 to 0.25 | 0.36 to 0.38 | -1.04, -0.89 | -0.84, -0.69 | 11 |
+| Small | 108 | 0.10 | 0.19 | no hard steps | | 3 |
+
+So 0.4 lies just over what the Canyon does and under what the pool does. 0.35 rode the same in the pool (14 of 54, below) and touches more rides on the Canyon.
+
+### The rides
+
+The version for the test of 30 December (`turnHold=free`, `wallGlide=on`, `snapMove=light`), without and with this change.
+
+**The Canyon stays as it was.** The turn back, equal to the last digit: Medium 1 47 of 48, Medium 2 48 of 48, Medium 3 47 of 48, Big 1 53 of 60, Big 3 56 of 60. No ride there falls a quarter of a second sooner or later. The ordinary hands on Small: 90 of 108 equal, one falls later, none sooner. The code as committed (`52cc3d097`) rides both pool waves and Medium 1 like the form measured, to the last digit.
+
+**The Wave Pool**, 72 hands, three take-offs; 18 of them straight on, all equal to the last digit:
+
+| big wave | 45 degrees round and still up half a second later | most round | middle fall | covered | over a second |
+|---|---|---|---|---|---|
+| before | 10 of 54 | 36 | 4.02 s | 45 of 63 | 17 |
+| **now** | **14** | 40 | 3.99 | 54 | 20 |
+| a bound of 3.3 m/s2 on every slowing | 18 | 41 | 4.07 | 53 | 24 |
+| `wallGlide` alone, without `turnForce` | 29 | 51 | 3.90 | 44 | 25 |
+| the owner's game | 11 | 63 | 2.08 | 15 | 5 |
+
+Four hands fall over a quarter of a second sooner, all in the riding stance (by 1.05, 0.72, 0.50 and 0.45 s), ten later (by 0.28 to 0.63). On the small wave it changes little: 18 for 17 of 54, middle fall 2.43 s both, one hand later, none sooner.
+
+### Tried and left out
+
+- **A bound on the slowing, `c v2`.** In steady turns the drag does not grow with v2: 2.0 + 1.05 pull2, at most 4.2 m/s2, about the same from 6 to 12 m/s. With 0.055 v2 half of all slowing steps under 7 m/s on the Canyon are cut, and Small is foretold 0.26 m/s of loss where 1.17 come.
+- **A bound at 3.3 m/s2, step by step.** The best count in the pool, but the chop brakes the board for single steps harder than that all the time: nearly every ride on the Canyon changes, on Medium 1 six fall a quarter of a second or more sooner and one later (20 for 17 of 48 down 3.5 s after the stick). At 4.2: 16 of 54 in the pool.
+- **The same bound on the speed followed** (never more than 0.66 m/s under it): on paper it touches 69 of 96 rides on Medium and 54 of 60 on Big 1, and in the pool's hard steps it is still 1.9 m/s off.
+- **The slowing of the two together, always**: 14 of 54 in the pool, all rides on the Canyon change (down 3.5 s after the stick: Medium 1 17 for 17 of 48, Medium 2 31 for 32, Big 1 32 for 32 of 60).
+- **Speed and slowing of the two together**: on the Canyon the turn back goes 8 to 11 degrees further on Medium after 1.5 s (30 for 22, 24 for 14) with as many falls (down 3.5 s after the stick 17 for 17 and 30 for 32 of 48), on Big 1 4 less far (33 for 37; 29 down for 32), on Small 6 less; in the pool the gentle hands lose (0 of 36). Both tables of the rule were measured at the speed of the two, so this is worth a look of its own.
+- **The followed speed put back to the board's own** while it slips, instead of the weight: the same in the pool (15 of 54).
+
+### What still keeps the pool behind the hull alone
+
+By hand, `tools/leans.py`, after 1.5 s, now and with `wallGlide` alone:
+
+- **Half a stick:** nothing. The rule goes further, 34, 31 and 35 degrees in Low, Crouch and Mid for 30, 27 and 30.
+- **Three quarters:** 40, 34 and 40 for 52, 44 and 45. The stick asks for 42 degrees of lean and the water would hold 43 to 47; what binds is the quarter the rule stays under the lean that comes up again (`askedMost`): 33 degrees at 6.7 m/s, 29 at 6.2, where the old cap asks for 37 all the way. In Low over half of the gap is there when the stick is let go (27 for 34 after 1.1 s), in Crouch a third. The rest comes after it: the old ask comes out more slowly (0.1 s after the stick 28 degrees for the rule's 18).
+- **The full stick:** nothing. 65, 46 and 52 for 60, 48 and 45.
+
+So neither the stick's share (`ASK_POWER`) nor `HOLD` nor the push of the legs.
+
+### The bar
+
+It reads the board's own speed too. On the big pool wave the blow does not turn it red: the lean there is at most 0.64 of the deepest in nine of ten steps, and the one ride where the lean's part passes 0.8 is red already (0.16) and falls 0.4 s later. On the small wave the lean's part goes red at the board's speed and not at that of the two in 14 of 54 rides, for 0.03 to 0.2 s, and each of them falls 0.1 to 1.1 s later: there it is a warning. Nothing changed.
+
+### How to repeat it
+
+`TF=<runs' folder> python slips.py <run> …` and `TF=<…> python leans.py <run>=<name> …`; the rides are those of `poolday.ts` with `poolhands.json` and of `ride.ts` with the turn back's hands.
+
+### `how-the-surfer-moves.html`
+
+Nothing: the page does not describe the look ahead of `turnForce`. When `turnForce` ships, one sentence in its paragraph: a slowing of the board alone does not bring the lean up.
