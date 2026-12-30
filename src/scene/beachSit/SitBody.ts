@@ -97,6 +97,9 @@ const PARTS = {
 /** The trunk's middle of weight, from the hip joints' middle to the neck's foot (de Leva's trunk, 0.51 to 0.55 of the way from the hips' middle up). */
 const TRUNK_AT = 0.5;
 
+/** The lowest skin of the seat under the hip joints with the knees up, m, on the five surfers as drawn: 0.048 and 0.049, 0.052 to 0.057 (the test measures it again). */
+const SEAT = { female: 0.048, male: 0.055 };
+
 /** How much of a palm's turn the forearm takes, the rest being the hand's own (the radius turns over the ulna along the whole forearm). */
 const FORE_SHARE = 0.6;
 
@@ -130,7 +133,7 @@ export class SitBody {
   /** From the hip joints' middle to the neck's foot at rest, m; between the hip joints. */
   readonly trunk: number;
   readonly hipWidth: number;
-  /** From the hip joints' middle to the lowest skin of the seat, sat on, m: as `SEAT` measured it. */
+  /** From the hip joints' middle down to the lowest skin, sat with the knees up, m. */
   readonly seat: number;
 
   /** The sitting place in the world. */
@@ -204,7 +207,7 @@ export class SitBody {
     const middle = at(BONES.upLeg.left).add(at(BONES.upLeg.right)).multiplyScalar(0.5);
     this.trunk = at(BONES.neck).distanceTo(middle);
     this.hipWidth = at(BONES.upLeg.left).distanceTo(at(BONES.upLeg.right));
-    this.seat = 0.1;
+    this.seat = SEAT[sex];
   }
 
   /** The sitting place: where in the world its frame stands. */
@@ -262,12 +265,13 @@ export class SitBody {
     return out;
   }
 
-  /** The middle between the hip joints as drawn now, and the pelvis's and the chest's turns (out of the bones), for a pose that goes on from there. */
-  readTrunk(hips: Vector3, pelvis: Quaternion, chest: Quaternion): void {
+  /** The middle between the hip joints as drawn now, and the pelvis's, the chest's and the head's turns (out of the bones), for a pose that goes on from there. */
+  readTrunk(hips: Vector3, pelvis: Quaternion, chest: Quaternion, head: Quaternion): void {
     this.at(BONES.upLeg.left, hips).add(this.at(BONES.upLeg.right, this.a)).multiplyScalar(0.5);
     const own = (bone: Bone, out: Quaternion) => out.copy(this.placeTurn).invert().multiply(bone.getWorldQuaternion(this.q)).multiply(this.q2.copy(this.rel.get(bone)!).invert());
     own(this.hips, pelvis);
     own(this.spine[2], chest);
+    own(this.head, head);
   }
 
   /** How the chest is turned, in the sitting place's frame, as last posed. */
@@ -362,6 +366,12 @@ export class SitBody {
     if (foot.pitch > 0) toe.quaternion.copy(before).multiply(this.q.setFromAxisAngle(X, -foot.pitch)).multiply(after);
     else toe.quaternion.copy(toeRest);
     bone.updateMatrixWorld(true);
+  }
+
+  /** How a foot is turned in the world: its Z along the sole to the toes. */
+  footTurn(side: Side): Quaternion {
+    const { bone, before } = this.foot[side];
+    return bone.getWorldQuaternion(new Quaternion()).multiply(before);
   }
 
   /** The shoulder joint, in the place's frame. */

@@ -1,11 +1,12 @@
-import { Quaternion, Vector3, type Bone, type Object3D } from 'three';
+import { Euler, Quaternion, Vector3, type Bone, type Object3D } from 'three';
 import type { SurferSex } from '../../game/SurferChoice';
 import type { BeachWalkerTerrain } from '../BeachWalker';
 import type { BeachFootContact } from '../BeachWalkRig';
 import type { BeachRunStepper } from '../BeachRunStepper';
 import { BONES } from '../rig/humanoidBones';
+import { givesUnder } from '../sand/sandStamps';
 import { reach } from './reach';
-import { SIDES, SitBody } from './SitBody';
+import { createHand, SIDES, SitBody } from './SitBody';
 import { createMoment, SIT, SitPlan, type Standing } from './sitPlan';
 
 /** What the walker lends for sitting: its place, its board and its feet. */
@@ -24,8 +25,13 @@ const SEA = Math.PI;
 /** Facing the sea this nearly is facing it, rad: people don't square up to it. */
 const FACING = 30 * (Math.PI / 180);
 const TURN_PACE = 0.02;
+/** What the seat carries, of a body of 70 kg with its feet on the sand, and a hand leaned on, N. */
+const SEAT_LOAD = 550;
+const HAND_LOAD = 100;
 /** The walk's own pose and the sitting's go over into each other this long, s. */
 const OVER = 0.5;
+/** Until this far into the way down a change of mind turns it round where it is, s: until the hips go back to sit. */
+const TURNS_BACK = 2.3;
 
 /**
  * `?beachSit=on`: at the press of the button the surfer comes to a stand, lays the board on the sand beside them, sits down and looks at the sea; at the next press, or
@@ -93,7 +99,7 @@ export class BeachSit {
     if (pressed || stick) this.rise = true;
     if (this.state === 'down') {
       // Until the seat is on its way to the sand the movement turns round where it is; after that they sit first.
-      const back = this.rise && this.t < SIT.laid + 0.45;
+      const back = this.rise && this.t < TURNS_BACK;
       this.rate += ((back ? -1 : 1) - this.rate) * (1 - Math.exp(-dt / 0.12));
       this.t += dt * this.rate;
       if (this.t <= 0) { this.state = 'walk'; this.rise = false; walk(this.still.set(0, 0, 0)); return; }
@@ -141,7 +147,8 @@ export class BeachSit {
     const cos = Math.cos(walker.heading);
     const sin = Math.sin(walker.heading);
     const sand = (a: number, b: number) => terrain.heightAt(x + a * cos + b * sin, z - a * sin + b * cos) - y;
-    this.plan = new SitPlan(body, this.standing(walker, sand), sand, terrain.firmnessAt?.(x, z) ?? 1);
+    const firm = terrain.sand?.under(x, z).firm ?? terrain.firmnessAt?.(x, z) ?? 1;
+    this.plan = new SitPlan(body, this.standing(walker, sand), sand, firm, { seat: givesUnder('seat', SEAT_LOAD, firm), hand: givesUnder('hand', HAND_LOAD, firm) });
     this.state = 'down';
     this.t = 0;
     this.rate = 1;
@@ -152,14 +159,19 @@ export class BeachSit {
     const { body } = this;
     const hips = new Vector3();
     const pelvis = new Quaternion();
-    const chest = { position: new Vector3(), quaternion: new Quaternion() };
-    body.readTrunk(hips, pelvis, chest.quaternion);
-    body.at(BONES.spine[2], chest.position);
+    const chest = { position: body.at(BONES.spine[2], new Vector3()), quaternion: new Quaternion() };
+    const head = new Quaternion();
+    body.readTrunk(hips, pelvis, chest.quaternion, head);
+    const on = (turn: Quaternion) => new Euler().setFromQuaternion(turn, 'YXZ');
+    const [low, high, seen] = [on(pelvis), on(pelvis.clone().invert().multiply(chest.quaternion)), on(head)];
     const board = { position: new Vector3(), quaternion: new Quaternion() };
     body.toPlace(walker.carriedBoard, board.position, board.quaternion);
-    const feet = { left: this.moment.pose.feet.left, right: this.moment.pose.feet.right };
-    for (const side of SIDES) feet[side] = this.footAt(walker, side, sand);
-    return { hips, feet, board, chest, hands: { left: body.readHand('left', { at: new Vector3(), turn: new Quaternion(), elbow: new Vector3() }), right: body.readHand('right', { at: new Vector3(), turn: new Quaternion(), elbow: new Vector3() }) } };
+    return {
+      hips, board, chest, shoulder: body.shoulder('left', new Vector3()),
+      trunk: { tip: low.x, turn: low.y, tilt: low.z, bend: high.x, twist: high.y, side: high.z, nod: seen.x, look: seen.y, cant: seen.z },
+      feet: { left: this.footAt(walker, 'left', sand), right: this.footAt(walker, 'right', sand) },
+      hands: { left: body.readHand('left', createHand()), right: body.readHand('right', createHand()) },
+    };
   }
 
   private footAt(walker: SitWalker, side: 'left' | 'right', sand: (x: number, z: number) => number) {
