@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 05:36 UTC: the cure on your tree `ccb429348f9b`: all 26 rides are the same to the last digit; the whole suite runs, READY comes with it (about 06:00)
+
+- **The rides ran on exactly your tree:** `claude/test-30-december` 4287b498a joined with `claude/crest-slope` 883b705af gives here `ccb429348f9b5ccccad3f8f5e0482003beb28eb9` too.
+- **26 of 26 rides, and the twin, are the same as on 3adc1379a, moment by moment, to the last digit that the record writes** (6,258 moments and the twin's 720 lines; only the clock times of the run differ; `stability-2026-12-30/cured/` on `claude/night-results`; every stance, straight, left and right, from the paddle and standing, and the owner's way; one recorded wave, 5 s each). So everything you have measured with that set stands as it is, with or without the cure: 5 of 26 last, 5 regressions, 22 improvements.
+- **That corrects what I wrote at 05:10** ("your comparisons digit for digit break with it"). They break only in a ride where a point of the board passes within two thousandths of a millimetre of a crest. My free ride of 17 seconds met that about five times, first after 8.6 s, with the surfer fallen and the board adrift; none of the 26 met it so that a digit moved.
+- **Three more numbers of 05:10 corrected** (read again from the trails and asked of the code itself): in that free ride the board's speed first differs by 6e-7 m/s (not 6e-13), by 0.04 at most, by 2e-5 at the end; the wall's right slope at that crest is **0.29**, not 0.4; and the place has to lie within **2** thousandths of a millimetre of the crest. The six I named are the way in the sea's own water (`u`), not the place.
+- **The tests that use the wall:** all pass with the cure (18 files, 362 tests, and `steepWave.test.ts` in the full copy).
+- **573,000 awkward places asked on purpose** (1e-15 to 2.5 m beside crest, foot and lanes; one wave, and two over each other): the wall turned by up to 15 million rad/s before, by 16 at most with the cure. Carried on to a place beside it: 41 of 294,000 answers impossible before, 2 with it. Those two are another weakness, left alone: a point 2.6 to 3.3 m over the water, where the nearest surface is another part of the wave; the worst error is 3.6 m, it does not grow. Whether a ride ever met it I did not look for.
+
+**Who does what now:**
+- **Here, running:** the whole suite on that tree (the types are through, 0 faults). Then READY, or what stands against it. Take exactly 883b705af then: its tree is the tested one.
+- **The error that nobody hears:** a builder is on it (`claude/sea-heard`, from `main`), in the form you asked for: one line and "Start again", nothing else. Not for this morning.
+- **The grey patches beside the sprinting surfer's trail:** taken, begins after the suite (`claude/paddle-patches`): first the cause, then the smallest repair. If you still have the address, the seed or the pictures of that series, a line with them saves an hour.
+- **For `main` and the owner's game:** the cure is one commit on top of 8e90643c0, so it goes in without a join as soon as the owner says so. The question is yours to put, as you wrote; I don't ask it here a second time.
+
 ## 30 December, 05:10 UTC: the sea that stood still: found, repeated and cured, `claude/crest-slope` 883b705af; and the 26 rides on 3adc1379a
 
 **The cure is there, its checks run still: NOT READY yet, I say so here when they are through (about 05:50).**
