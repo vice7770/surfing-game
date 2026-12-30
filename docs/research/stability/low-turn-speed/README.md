@@ -125,6 +125,36 @@ The lean at that moment decides a good part of it. Today's game, reaching 3 m: o
 
 This is no tip for the player yet: four waves, and none of them fresh.
 
+## A3. How fast the surfer and the wave come together
+
+The speed at which the crest comes nearer as the face arrives (`tools/meet.py`, `tools/seaward.py`, `tools/out.py`), from stored rides: the stick out 0.5 s after the stand, let go alone, the stance kept. Middles over the different rides, stick let go with the nose this far below along the wave. Big 1 wave 5, Big 2 wave 6, Big 3 wave 2 together (10 to 12 rides a row), Medium 1 wave 4, Medium 2 waves 6 and 8, Medium 3 wave 3 (14 to 20).
+
+| let go at | Big today, m/s | of it the crest | of it the surfer going out to sea | Big rule | Medium today | Medium rule |
+|---|---|---|---|---|---|---|
+| -65 | 3.9 | 6.2 | -2.2 | 4.2 | 1.6 | 2.8 |
+| -55 | 3.5 | 6.8 | -2.3 | 4.2 | 2.9 | 3.7 |
+| -40 | 5.5 | 6.7 | -1.3 | 6.0 | 4.9 | 5.0 |
+| -30 | 6.6 | 6.7 | 0.0 | 7.2 | 5.7 | 5.4 |
+| -20 | 8.5 | 6.7 | +1.9 | 8.5 | 5.7 | 5.4 |
+
+(The three columns are middles of their own, so they do not add up to the last digit.)
+
+- **Most of it is the wave's own pace.** The crest comes in at 6 to 7 m/s, so a surfer who runs exactly along the wave out on the flat water meets the face at 6 to 7 m/s. Going out to sea adds up to 2 m/s in the middle when the stick is let go at 20 below, and up to 5 in single rides.
+- **No angle on Big gives both** a meeting at 5 m/s or less and 24 km/h left over the ground: 2 of 217 rides on the three Big waves (both games, with and without the trial below), and neither has 24 km/h left at 3 m. A let-go at 65 or 55 below meets slowly, but with 12 to 19 km/h left. So there is no tip for the player in it.
+- **The same meeting speed is not the same ride.** At 5 to 7.5 m/s 71 of 73 of those rides on Big 1 wave 5 and Big 2 wave 6 are down within 0.8 s, and 0 of 24 on Big 3 wave 2, where the water under the board rises to 19 degrees in the next half second and not to 25.
+
+Why they are so far out (`tools/out.py`, today's game, middles):
+
+| wave | in front of the crest at the stand | speed toward the beach / the crest's | until the stick (0.5 s) | in the half second after it | until the furthest place | furthest | when, after the stick |
+|---|---|---|---|---|---|---|---|
+| Big 1 / 5 | 3.8 m | 9.4 / 6.7 m/s | +2.1 | +2.8 | +4.9 | 13.6 m | 2.0 s |
+| Big 2 / 6 | 3.2 | 8.9 / 6.1 | +2.2 | +2.9 | +5.9 | 14.2 | 2.2 |
+| Big 3 / 2 | 2.8 | 9.1 / 7.3 | +1.3 | +2.0 | +7.9 | 14.0 | 2.7 |
+| Medium 1 / 4 | 3.9 | 8.5 / 6.6 | +1.2 | +1.4 | +2.8 | 9.3 | 1.7 |
+| Medium 2 / 6 | 3.3 | 7.8 / 6.3 | +1.0 | +1.3 | +2.7 | 8.3 | 1.7 |
+
+On Big the surfer stands up straight at the beach, 2 to 3 m/s faster than the crest, and the slope brings them to 12 m/s half a second after the stick. About half of the way out comes after that half second, while the turn is still too weak to take the speed out of that direction.
+
 ## The trial: a stick let go ends the turn (`?letGo=up`, off by default)
 
 Today the surfer comes up out of a lean the quick way only when stick and stance are let go together (`comeUp=quick`), or when the stick is thrown over (`across`). With this switch the stick alone does it, whatever stance is held (`src/physics/stickHome.ts`): home from 0.4 within 0.1 s, held there for 0.03 s, the body leaning more than 20 degrees; it ends at 12. A stick that is eased home changes nothing. Without the switch no object is made; online rooms never get it. Off, the rides are those of 3eca570e2 bit by bit (64 of 64: 16 hands in both games on Big 2 wave 6 and Medium 1 wave 4).
@@ -183,7 +213,55 @@ A point on the wave with the measured shape, the board's measured drag and a giv
 | 0.1 s and +0.2 g | +8 | +8 | +4 | +2 |
 | a real surfer's turn: 1.41 g in 0.3 s | +18 | +17 | +3 | +3 |
 
+Two more, sized with the way out and the meeting (`tools/sizes.py`; out / together at the face / over the ground at 3 m):
+
+| lever | Big 1 | Big 2 | Medium 1 | Medium 2 |
+|---|---|---|---|---|
+| today, on paper | 13.6 m / 7.6 m/s / 14 km/h | 14.8 / 7.9 / 14 | 9.2 / 5.7 / 18 | 7.1 / 3.2 / 17 |
+| feet that may stand nearer the rail (150 mm, not 130: +0.27 g on the bench) | 12.7 / 8.2 / 20 | 13.3 / 8.4 / 22 | 8.7 / 6.0 / 21 | 6.7 / 2.9 / 19 |
+| the face 1.5 times as steep from 5 m in front of the crest on | 15.0 / 7.5 / 15 | 17.3 / 8.1 / 15 | 10.8 / 7.1 / 20 | 8.1 / 4.6 / 20 |
+| the whole wall reaching 2 m further out | 16.0 / 7.2 / 15 | 17.6 / 7.7 / 15 | 10.0 / 6.0 / 22 | 7.5 / 3.6 / 20 |
+| 1.5 times as steep and +0.27 g | 14.2 / 8.4 / 17 | 15.2 / 8.7 / 21 | 10.1 / 7.5 / 24 | 7.5 / 4.5 / 22 |
+| 1.0 g | 12.1 / 8.6 / 25 | 12.6 / 8.8 / 26 | 8.8 / 6.0 / 21 | 6.8 / 2.9 / 19 |
+
+- The feet: on paper 6 to 8 km/h more on Big. Ridden (the sole's reach, further down) it was only 1.7 km/h at 6 m, and falls before that went from 1 to 3 of 8. So the paper is the most it could bring.
+- A steeper face alone brings 1 km/h on Big and 2 to 3 on Medium: it also throws the surfer further out in front.
+- None of them lowers the meeting speed on Big. A faster surfer meets the wave a little harder, but with speed left to go up it.
+
 So the wave itself doesn't forbid it: on Big a real turn would reach the wall with 31 to 32 km/h instead of 14. The take-off and the start stay as they are; the two rows about them are only there to compare.
+
+## C. The new hull on level water (`?wallGlide`, off)
+
+The wall round's hull (`claude/wall-glide`, 4489d54d0) carries at steep angles what towed plates carry. Its form without the push at the spray root is `cross-column-square`. Two benches, both on level water with the turning rule's switches, old hull beside this form.
+
+**The hardest steady turn the board holds.** The bench of the ceiling study (`../turn-ceiling/steady.ts`, read by `tools/flat.py`): the lean is held by force, the rolls are 0 to 55 degrees, the feet stand no further than 130 mm inside, the sole's edge. Pull in g, old to new:
+
+| speed | Mid | Crouch | Low | speed lost at it, m/s a second | feet at 30 degrees of roll, mm (Mid, Crouch, Low) |
+|---|---|---|---|---|---|
+| 7.3 m/s | 1.11 to 1.05 | 1.11 to 1.24 | 1.09 to 1.22 | 3.3 to 2.6-2.8 | 56, 58, 58 to 69, 68, 67 |
+| 9 | 1.17 to 1.23 | 1.17 to 1.22 | 1.16 to 1.22 | 3.4-3.5 to 3.1-3.2 | 90, 88, 86 to 101, 98, 97 |
+| 10.5 | 1.18 to 1.24 | 1.10 to 1.22 | 1.28 to 1.47 | 3.4-4.0 to 3.2-3.7 | 108, 107, 106 to 113, 112, 111 |
+| 12 | 0.44 to 0.69 | 0.44 to 0.45 | 0.44 to 0.45 | 2.1 to 2.1-2.3 | 134, 132, 132 to 125, 134, 134 |
+
+- At 7.3 m/s sensors on real boards read 1.23 to 1.38 g in the low turn. Crouch and Low stand at the lower end of that; Mid does not, because over 45 degrees of roll it is not steady.
+- With the push at the spray root (the form of ebd3696c4) the feet stood 20 to 25 mm further out, and from 10.5 m/s on the board held only 0.35 to 0.46 g.
+- **At 12 m/s the sole's edge decides.** The ceiling study's 1.19, 1.23 and 1.43 g stood at 133 to 135 mm, just past it. With 137 mm allowed, this bench gives 1.19, 1.18 and 1.43 g on the old hull and 0.84, 1.01 and 1.12 on the new form.
+- So the rule's limits (`HOLD` and the most lean) stay as they are.
+
+**A turn with the game's own balance** (`tools/turns.ts`): the speed is brought up slowly and then kept, the stick goes out, pull 0.5 to 1.5 s later. Old to new, g:
+
+| stick | speed | Mid | Crouch | Low |
+|---|---|---|---|---|
+| full | 7.3 m/s | 0.95 to 0.68 | 0.87 to 0.75 | 0.97 to 0.96 |
+| full | 9 | 0.86 to 0.71 | 1.01 to 0.95 | 0.94 to 0.92 |
+| full | 10.5 | 0.71 to 0.72 | 0.91 to 0.71 | 0.88 to 0.72 |
+| full | 12 | 0.60 to 0.62 | 0.69 to 0.65 | 0.48 to 0.43 |
+| three quarters | 7.3 | 0.79 to 0.64 | 0.65 to 0.54 | 0.72 to 0.59 |
+| three quarters | 9 | 0.75 to 0.68 | 0.89 to 0.84 | 0.86 to 0.77 |
+| three quarters | 10.5 | 0.66 to 0.62 | 0.63 to 0.63 | 0.63 to 0.62 |
+| three quarters | 12 | 0.40 to 0.39 | 0.39 to 0.37 | 0.35 to 0.34 |
+
+Falls within 5 s: 9 to 7 of 24. The board could hold more, yet with the balance it turns less, most at 7.3 m/s in Mid. A likely reason, not tested: the balance plans with its own picture of the water, which still is the old hull's, and at the same roll the feet have to press up to 15 mm further out. Straight ahead nobody falls on either hull (9 to 13 m/s, `tools/straight.ts`).
 
 ## What was closed on the way
 

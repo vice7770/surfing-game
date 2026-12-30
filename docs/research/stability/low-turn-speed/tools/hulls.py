@@ -1,6 +1,6 @@
 """hulls.py TAG WAVES PAIRS: the same hands on two hulls (arms `old:new,old:new`), stick let go alone (`<stance> 0.5 <stick> alone <angle> | none`): how fast surfer and crest come together at the face (`meet.py`), how deep the tail lies under the water from there on (the most, cm, over 0.6 s),
-the speed through the water at the highest place (the pace at the top), the share of the wave, 3 m and 1 m reached with the speed there, the pull 0.5 to 1.5 s after the stick, how far round 1.5 s after it, how long the bottom is wet at the deepest lean, and the falls. TAG may be `TAG1+TAG2`.
-Different pairs once a wave. Env BOOK_RUNS."""
+the speed through the water at the highest place, how far up the wave the nose points at most from the face on and the speed there, the share of the wave, 3 m and 1 m reached with the speed there, the pull 0.5 to 1.5 s after the stick, how far round 1.5 s after it, how long the bottom is wet at the deepest lean, and the falls. TAG may be `TAG1+TAG2`.
+Middles are over the pairs that have the number on both hulls, how many in brackets; the counts are over all pairs. Different pairs once a wave. Env BOOK_RUNS."""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import book, meet
@@ -9,11 +9,11 @@ def one(r, q):
     x = meet.meets(r, q)
     if x is None: return None
     t = q['t']; m = q.marks(); on = m['on']; x['far'] = m['far'] is not None and q['ahead'][m['far']] or NAN
-    turn = np.radians(np.gradient(q.nose) / np.gradient(t)) * q.ground / 3.6 / 9.81; a = (t > t[on] + 0.5) & (t < t[on] + 1.5); x['pull'] = turn[a].mean() if a.any() else NAN
+    turn = np.radians(np.gradient(q.nose) / np.gradient(t)) * q.ground / 3.6 / 9.81; a = (t > t[on] + 0.5) & (t < t[on] + 1.5); x['pull'] = turn[a].mean() if a.any() and t[-1] >= t[on] + 1.5 else NAN; x['inturn'] = x['fell'] <= t[on] + 2.0
     k = int(np.searchsorted(t, t[on] + 1.5)); x['round'] = q.nose[k] - q.nose[on] if k < len(t) else NAN; x['v15'] = q.water[k] if k < len(t) else NAN
     lean = -q['bank']; b = (t > t[on]) & (t < t[on] + 2.0); b &= lean > (lean[b].max() - 5 if b.any() else 0); x['mid'], x['rail'] = (np.nanmedian(q['wetMid'][b]), np.nanmedian(q['wetIn'][b])) if b.any() else (NAN, NAN)
     if 'at' in x:
-        i = int(np.searchsorted(t, x['at'])); j = int(np.searchsorted(t, x['at'] + 0.6)); x['tail'] = 100 * np.nanmax(q['tailUnder'][i:j + 1]); h = i + int(np.nanargmax(q['face'][i:])); x['top'] = q.water[h]; x['slow'] = np.nanmin(q.water[i:j + 1])
+        i = int(np.searchsorted(t, x['at'])); j = int(np.searchsorted(t, x['at'] + 0.6)); x['tail'] = 100 * np.nanmax(q['tailUnder'][i:j + 1]); h = i + int(np.nanargmax(q['face'][i:])); x['top'] = q.water[h]; x['slow'] = np.nanmin(q.water[i:j + 1]); u = i + int(np.nanargmax(q.nose[i:])); x['up'], x['gup'], x['wup'] = q.nose[u], q.ground[u], q.water[u]; x['down20'] = x['fell'] <= x['at'] + 2
         n = np.where(q['ahead'][i:] <= 1)[0]; x['g1'] = q.ground[i + int(n[0])] if len(n) else NAN
     else: x['g1'] = NAN
     return x
@@ -27,9 +27,9 @@ for tag in sys.argv[1].split('+'):
             if h.split()[3] == 'alone' and k == 'none': X[(w, r['arm'], h)] = one(r, q)
 def line(name, A):
     if not A: return
-    c = lambda s, f: '%d -> %d' % tuple(sum(bool(f(p[i])) for p in A) for i in (0, 1)); v = lambda k, f='%.0f': (f + ' -> ' + f) % tuple(med([p[i].get(k, NAN) for p in A]) for i in (0, 1)); ok = lambda k: (lambda x: not np.isnan(x.get(k, NAN)))
-    print('%-22s %3d pairs | together %s m/s | tail %s cm | slowest %s, at the top %s km/h | share %s | 3 m %s at %s km/h, 1 m %s | down within 0.8 s %s, by 4 s %s, 5 s %s | turn: %s g, %s deg round, %s km/h after 1.5 s, wet %s to %s' % (name, len(A), v('clo', '%.1f'), v('tail'), v('slow'), v('top'), v('share', '%.2f'), c(0, ok('g3')), v('g3'), c(0, ok('g1')),
-        c(0, lambda x: x.get('down8')), c(0, lambda x: x['down4']), c(0, lambda x: x['down5']), v('pull', '%.2f'), v('round'), v('v15'), v('mid', '%.2f'), v('rail', '%.2f')))
+    c = lambda s, f: '%d -> %d' % tuple(sum(bool(f(p[i])) for p in A) for i in (0, 1)); both = lambda k: [p for p in A if np.isfinite(p[0].get(k, NAN)) and np.isfinite(p[1].get(k, NAN))]; v = lambda k, f='%.0f': (f + ' -> ' + f) % tuple(med([p[i][k] for p in both(k)]) for i in (0, 1)) + ' [%d]' % len(both(k)); ok = lambda k: (lambda x: not np.isnan(x.get(k, NAN)))
+    print('%-22s %3d pairs | together %s m/s | tail %s cm | slowest %s, at the highest place %s km/h; nose furthest up %s deg, there %s ground %s water | share %s | 3 m %s at %s km/h, 1 m %s | down within 0.8 s of the face %s, 2 s %s (of %s that meet it); within 2 s of the stick %s; by 2 s after the stand %s, 3 s %s, 5 s %s | turn: %s g, %s deg round, %s km/h after 1.5 s, wet %s to %s' % (name, len(A), v('clo', '%.1f'), v('tail'), v('slow'), v('top'), v('up'), v('gup'), v('wup'), v('share', '%.2f'), c(0, ok('g3')), v('g3'), c(0, ok('g1')),
+        c(0, lambda x: x.get('down8')), c(0, lambda x: x.get('down20')), c(0, lambda x: 'at' in x), c(0, lambda x: x['inturn']), c(0, lambda x: x['fell'] < 2), c(0, lambda x: x['fell'] < 3), c(0, lambda x: x['down5']), v('pull', '%.2f'), v('round'), v('v15'), v('mid', '%.2f'), v('rail', '%.2f')))
 for a, b in P:
     print('== %s -> %s' % (a, b)); L = []
     for w in waves:

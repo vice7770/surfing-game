@@ -15,7 +15,7 @@ def last(A, s, v, edge=.130):
         best = r
     return best, why
 cell = lambda b: '-' if b[0] is None else '%.2f g | %.0f deg | %.0f | %.0f mm | %.1f | %s' % (b[0]['pull'], b[0]['rail'], b[0]['lean'], 1000 * abs(b[0]['press']), b[0]['drag'], b[1])
-for edge in (.130, .100):
+for edge in (.130, .137, .100):
     print('\nThe hardest steady turn with the feet no further than %d mm inside: pull | roll | lean | press | speed lost, m/s a second | what ends it' % (1000 * edge))
     for v in V:
         for s in ST: print('%4.1f m/s %-6s old: %-62s new: %s' % (v, ST[s], cell(last(S[0], s, v, edge)), cell(last(S[1], s, v, edge))))

@@ -8,7 +8,7 @@ NAN = np.nan
 def med(x): x = np.array(x, float); return np.nanmedian(x) if (~np.isnan(x)).any() else NAN
 def meets(r, q):
     t = q['t']; T = t - t[0]
-    if len(t) < 100: return None
+    if len(t) < 10: return None
     ah = q['ahead']; clo = np.convolve(-np.gradient(ah) / np.gradient(t), np.ones(7) / 7, 'same'); nose = q.nose; up = np.degrees(np.arctan(-q['slopeZ']))
     out = np.where(q['stick'] > 0.05)[0]
     if not len(out): return None
