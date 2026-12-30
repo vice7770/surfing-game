@@ -86,7 +86,7 @@ export class SandFeet {
       const moved = Math.abs(f.x - s.x) + Math.abs(f.z - s.z) + Math.abs(f.heading - s.turn) + Math.abs(toes - s.deep);
       s.still = moved < 2e-4 ? s.still + 1 : 0;
       s.x = f.x; s.z = f.z; s.turn = f.heading; s.deep = toes;
-      if (s.still > 12) continue;
+      if (s.still > 10) continue;
       // The foot rolls about its ball (toes down) or its heel (toes up): the print stays where the flat foot stood, `BeachRunStepper.ankleAt` turned round.
       const rolled = f.pitch > 0 ? foot.ballForward * (1 - c) + (foot.ankleHeight - foot.toeHeight) * n : -HEEL_ROLL * (1 - c) + foot.ankleHeight * n;
       const back = behind + rolled;

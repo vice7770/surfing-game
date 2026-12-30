@@ -262,25 +262,34 @@ export class SandBed {
   /** Lets sand slide wherever it stands steeper than `drop` from point to point, never into a foot (`top`: the most a point can hold). Nothing is lost. */
   private slide(h: Float32Array, top: Float32Array, drop: number, times: number, i0: number, i1: number, j0: number, j1: number, span = SPAN): boolean {
     const slant = drop * Math.SQRT2;
+    // Right, down and the two slants down: every pair once.
+    const ways = [1, span, span + 1, span - 1];
+    let a0 = i0, a1 = i1, b0 = j0, b1 = j1;
     for (let n = 0; n < times; n += 1) {
-      let any = false;
-      for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
-        const at = j * span + i;
-        // Right, down and the two slants down: every pair once.
+      let iMin = span, iMax = -1, jMin = 1e9, jMax = -1;
+      for (let j = b0; j < b1; j += 1) for (let i = a0, at = j * span + a0; i < a1; i += 1, at += 1) {
+        const here = h[at];
+        let slid = false;
         for (let k = 0; k < 4; k += 1) {
-          const to = at + (k === 0 ? 1 : k === 1 ? span : k === 2 ? span + 1 : span - 1);
-          const most = k < 2 ? drop : slant;
-          const d = h[at] - h[to];
+          const to = at + ways[k], most = k < 2 ? drop : slant, d = h[at] - h[to];
+          if (d <= most && d >= -most) continue;
           if (d > most) {
             const q = Math.min((d - most) * 0.3, Math.max(0, top[to] - h[to]));
-            if (q > 1e-7) { h[at] -= q; h[to] += q; any = true; }
-          } else if (d < -most) {
+            if (q > 1e-7) { h[at] -= q; h[to] += q; slid = true; }
+          } else {
             const q = Math.min((-d - most) * 0.3, Math.max(0, top[at] - h[at]));
-            if (q > 1e-7) { h[at] += q; h[to] -= q; any = true; }
+            if (q > 1e-7) { h[at] += q; h[to] -= q; slid = true; }
           }
         }
+        if (!slid && h[at] === here) continue;
+        if (i < iMin) iMin = i;
+        if (i > iMax) iMax = i;
+        if (j < jMin) jMin = j;
+        jMax = j;
       }
-      if (!any) return n > 0;
+      if (iMax < 0) return n > 0;
+      // Next only where something slid, and round it.
+      a0 = Math.max(i0, iMin - 2); a1 = Math.min(i1, iMax + 3); b0 = Math.max(j0, jMin - 2); b1 = Math.min(j1, jMax + 3);
     }
     return true;
   }
