@@ -2183,10 +2183,11 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?turnHold` dev switch (30 December 2026): opt-in; only `hull`, as written; online rooms pin it off.
+  // The `?turnHold` dev switch (30 December 2026): opt-in; only `hull` and `back`, as written; online rooms pin it off.
   it('asks for the turn by what the mended hull holds with `?turnHold=hull`, and not otherwise', () => {
     expect(turnHoldSwitch('?turnForce=on&wallGlide=on&turnHold=hull')).toEqual({ turnHold: 'hull' });
-    for (const search of ['', '?turnHold', '?turnHold=', '?turnHold=Hull', '?turnHold=on', '?turnHold=wet', '?turnHold=hull%20', '?turnForce=on']) expect(turnHoldSwitch(search), search).toEqual({});
+    expect(turnHoldSwitch('?turnForce=on&wallGlide=on&turnHold=back')).toEqual({ turnHold: 'back' });
+    for (const search of ['', '?turnHold', '?turnHold=', '?turnHold=Hull', '?turnHold=on', '?turnHold=wet', '?turnHold=Back', '?turnHold=hull%20', '?turnForce=on']) expect(turnHoldSwitch(search), search).toEqual({});
     const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
     const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bturnHold: undefined\b/);

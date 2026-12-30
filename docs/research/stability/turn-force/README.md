@@ -930,6 +930,7 @@ The first turn with the full stick until the nose is 30 or 45 degrees round or f
 
 - Today's extra degrees are partly surfers on their way down: those who fall turn 86 degrees in 0.85 s on Medium with the body 53 over, those who stay up 62 with 36. The calm is the mended hull's.
 - **`across` against `quick`, all six seas (26 waves; best 0.85 s of the pairs up in both; down within 2.5 s):** Medium 52 against 51, 68 down against 60 of 144; Big 45 against 54, 41 down against 40 of 154. In Crouch 37 against 53 on Big and 26 down against 18 of 48 on Medium. In Low nothing.
+- **`quick` against today's game, the same six seas** (the hands in which both threw the stick): down within 2.5 s of the throw Medium 54 of 138 against 121, Big 36 of 134 against 71. Best 0.85 s of the pairs up in both: Big 54 against 59 (60 pairs; Low 71 against 65, Crouch 55 against 58, tall 50 against 55). On Medium only 15 pairs are up in both: 42 against 63.
 - **Why.** The body comes over at about 140 degrees a second. To stop it the feet go to the edge of the sole on the new side (130 mm, 0.3 to 0.4 s after the throw), and that turns the board 60 to 90 degrees a second into the new turn under a body that still stands upright. The board runs out from under it, the ankles swing back to 97 mm on the other side and over once more; the body stands from 0.4 to 0.6 s and again from 0.7 to 1.0 s (Crouch, Medium, 46 pairs, the middle; `quick`: never more than 19 mm, and the lean builds evenly). So the nose is ahead for a second and behind from 1.5 s on, 18 against 26 degrees on Big.
 - **What it is not**, each part taken out alone in the turn back (`set.over`): the hand-over to the ordinary way in at 12 degrees, and the lean asked: nothing on Medium, within 2 degrees on Big. The plan's own slowing: nothing on Medium; with `across` on Big 56 for 50 degrees (2 waves, 22 hands).
 - **What makes it calm in `turnForce`** is that the balance's plan goes on from where the ride is once the ride is ahead of it (`ON_FROM`). Without that 60 for 51 degrees on Medium, and 9 of 24 down for 1. It stays.
@@ -947,6 +948,8 @@ The first turn with the full stick until the nose is 30 or 45 degrees round or f
 | Big 1, tall, 20 | 0 / +1 / +2; 2 / 1 | 0 / +1 / +2; 4 / 2 | 6 / 8, 6 / 8, 6 / 8 |
 
 So 3.5 m gives Low, the one stance that gets to the lean asked, up to 20 degrees more on Medium for one ride more lost of 16 (the board's roll 33 to 39 in the middle; real boards in the turn back 46 to 74, Shormann and in het Panhuis), and the others next to nothing: they are not at the lean asked before the stick is let go. 3 m gives more and loses twice as many in Low on Medium after 3.5 s. The plan not slowed on top of `quick`, Big 1: 59 for 54 degrees and 33 down for 28 of 58 after 3.5 s; on Medium nothing. Left out.
+
+`?turnHold=back` is that one change as a dev switch, off by default (`holdsBack` in `turnForce.ts`): 3.5 m in the turn back with the full stick, going back to 4.5 m at three quarters of it; the first turn, the half stick and `HOLD` as they are. It needs `turnForce=on` and `wallGlide=on`.
 
 ### The way into the lean
 

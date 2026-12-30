@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RideSession } from './RideSession';
-import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsOf, leanFor } from './turnForce';
+import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsBack, holdsOf, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
 
@@ -103,6 +103,25 @@ describe('the turn follows the force', () => {
     // A slow board in a full turn: the lean it brings up again is what limits the ask there, and the mended board brings up a deeper one.
     const lean = (holds?: ReturnType<typeof holdsOf>): number => new TurnForce(holds).lean(1, 6, 0.6)!;
     expect(lean(holdsOf('on'))).toBeGreaterThan(lean() + 1 / DEG);
+  });
+
+  it('with `turnHold=back` asks for a wider lean in the turn back alone, with the full stick alone', () => {
+    expect(holdsBack(undefined)).toBeUndefined();
+    const ride = { rider: 'new', waterPicture: 'face', turnForce: 'on', turnHold: 'back' } as const;
+    expect(new RideSession({ ...ride, wallGlide: 'on' }).rider.turnForce!.holds).toEqual({ ...new TurnForce().holds, back: MENDED_UP });
+    const go = (t: TurnForce, stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.1); t.feel(0, asked, 0, 5, 1 / 60); } };
+    const own = new TurnForce(), wide = new TurnForce(holdsBack('on'));
+    for (const t of [own, wide]) go(t, 1, 0.4, 1);
+    // The low turn as ever; the turn back deeper with the full stick, at that circle; as ever at three quarters of it and at a half; and the low turn after a straight ride as ever.
+    expect(wide.lean(1, 5, 0.6, 0.4, 0.1)).toBe(own.lean(1, 5, 0.6, 0.4, 0.1));
+    for (const t of [own, wide]) go(t, -1, -0.4, 0.5);
+    expect(wide.back).toBe(true);
+    expect(wide.lean(-1, 5, 0.6, -0.4, -0.1)!).toBeLessThan(own.lean(-1, 5, 0.6, -0.4, -0.1)! - 3 / DEG);
+    expect(wide.most!).toBeCloseTo(comesUpFrom(5, MENDED_UP), 6);
+    for (const stick of [-0.75, -0.5]) expect(wide.lean(stick, 5, 0.6, -0.4, -0.1), String(stick)).toBe(own.lean(stick, 5, 0.6, -0.4, -0.1));
+    for (const t of [own, wide]) { go(t, 0, 0, 2); go(t, 1, 0.4, 0.5); }
+    expect(wide.back).toBe(false);
+    expect(wide.lean(1, 5, 0.6, 0.4, 0.1)).toBe(own.lean(1, 5, 0.6, 0.4, 0.1));
   });
 
   it('takes no tap to the wrong side for the low turn', () => {

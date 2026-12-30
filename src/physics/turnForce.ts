@@ -86,8 +86,8 @@ const COMING_UP = 1.5;
 const TURNED_LEAN = 10 / DEG;
 const TURNED_FOR = 0.4;
 
-/** What a board holds: HOLD, PRESS and COMES_UP of one hull. */
-export interface Holds { readonly hold: readonly number[]; readonly press: readonly number[]; readonly up: number }
+/** What a board holds: HOLD, PRESS and COMES_UP of one hull; `back`: another circle for the turn back, asked with the full stick alone. */
+export interface Holds { readonly hold: readonly number[]; readonly press: readonly number[]; readonly up: number; readonly back?: number }
 const DRY: Holds = { hold: HOLD, press: PRESS, up: COMES_UP };
 /**
  * The same two read on the board the water climbs when it is tilted (`railWet=on` with `wallGlide=on`; `stability/turn-rail`), on level water too: the rail at 48 degrees up to 9 m/s, and from there on with the feet no nearer the edge of
@@ -101,6 +101,11 @@ export const WET: Holds = { hold: [1.14, 1.15, 1.12, 1.15, 0.93, 0.97], press: [
 export const MENDED_UP = 3.5;
 /** `turnHold=hull`: what the hull under the surfer holds, where it was read on that hull; undefined: the numbers of the hull as it ships. HOLD is the same on the mended board, with the feet up to 8 mm further out. */
 export const holdsOf = (wallGlide?: string, railWet?: string): Holds | undefined => (wallGlide === 'on' ? { ...(railWet === 'on' ? WET : DRY), up: MENDED_UP } : undefined);
+/**
+ * `turnHold=back`: MENDED_UP in the turn back alone, on the hull it was read on, and with the full stick alone: at three quarters of the stick and below nothing changes. In the first turn
+ * the wider lean loses rides; here it lost one more of 48 on one sea and none of 58 on another, and in Low, where the body gets to the lean asked, the board turns sharper (section 20).
+ */
+export const holdsBack = (wallGlide?: string): Holds | undefined => (wallGlide === 'on' ? { ...DRY, back: MENDED_UP } : undefined);
 
 export const comesUpFrom = (speed: number, radius = COMES_UP): number => Math.atan((speed * speed) / (G * radius));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
@@ -159,6 +164,8 @@ export class TurnForce {
   /** The water's tilt across the board, rad, + with its left side down, and the body's lean less the board's rail to the water, both followed over TILT_TIME; the body's lean, rad, and the speed through the water, m/s, now. */
   private tilt = 0;
   private body = 0;
+  /** The circle of the deepest lean that comes up again, m, as it was last asked by. */
+  private up?: number;
   private leans = 0;
   private fast = 9;
   /** The speed and the tilt followed over CHANGE_TIME: how far the ride is before them says how fast they change. NaN: not yet read. */
@@ -202,8 +209,10 @@ export class TurnForce {
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
     this.pull = this.asks * holdable(v, tilt, this.holds);
-    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then, this.holds.up);
-    this.most = most + (Math.min(DEEPEST, comesUpFrom(then, this.holds.up)) - most) * Math.max(0, out * 4 - 3);
+    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), { up: own, back } = this.holds;
+    const up = this.back && back !== undefined ? own + (back - own) * Math.max(0, Math.min(1, out * 4 - 3)) : own, most = askedMost(speed, then, up);
+    this.up = up;
+    this.most = most + (Math.min(DEEPEST, comesUpFrom(then, up)) - most) * Math.max(0, out * 4 - 3);
     let lean = Math.min(this.most, leanFor(this.pull, v, length, this.holds), Math.max(0.2, RAIL_HOLDS + side * this.body));
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
     return this.back ? side * Math.max(lean, side * today) : side * lean;
@@ -229,7 +238,7 @@ export class TurnForce {
    * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve.
    */
   bar(today: number): number {
-    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast), this.holds.up), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
+    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast), this.up ?? this.holds.up), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
     const left = ASK_RED > 0 ? Math.min(lean, Math.max(0, 1 - (0.7 * this.asked) / ASK_RED)) : lean;
     return today + (left - today) * this.turning;
   }
@@ -333,5 +342,5 @@ export class TurnForce {
   }
 
   /** A new ride: nothing of the last one, but the same board and the bench's settings. */
-  clear(): void { const { holds, soft, aimTop, legs, yields } = this; Object.assign(this, new TurnForce(), { most: undefined, holds, soft, aimTop, legs, yields }); }
+  clear(): void { const { holds, soft, aimTop, legs, yields } = this; Object.assign(this, new TurnForce(), { most: undefined, up: undefined, holds, soft, aimTop, legs, yields }); }
 }
