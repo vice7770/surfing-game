@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T08:51:00+00:00',
+  updated: '2026-12-30T09:02:26+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,7 +29,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The button now has its own rule for a steep wall, written in the game’s code behind a switch that is off. With one and the same setting the turn at the top comes round from three of the four rides that reach the reef’s steep wall on Big: the nose points 27 to 52 degrees up, and 45 down again 0.30 to 0.38 seconds later. Your videos: 30 to 58 up, 0.38 to 0.50 seconds. I checked it myself, seen from the beach and from above. It is only on my test bench so far, the stick has to go over at the right moment within less than a tenth of a second, and in two of the four turns the body hangs out too far.',
-      next: 'The search goes on until the same setting forgives you about 0.15 seconds in the press and in the throw, with a body that leans like the surfers in your videos. Then the same button is ridden on ordinary waves, so that nothing gets worse there, and in the running game, where I film it for you. I ask before anything goes into your game. After that Medium, where a long steep wall runs along in front of the white water.',
+      next: 'The search goes on until the same setting forgives you about 0.15 seconds in the press and in the throw, with a body that leans like the surfers in your videos. Right now the same button is ridden on the four ordinary waves, so that nothing gets worse there. Then the running game, where I film it for you. I ask before anything goes into your game. On Medium a long steep wall runs along in front of the white water: a surfer who waits 15 metres further along rides beside it for up to four seconds, with time to choose the moment. The turn is being tried there too.',
       crew: [
         { does: 'teaches the Snap button the movement at the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -48,7 +48,7 @@ window.LINEUP = {
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 1, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
       now: 'The mended board is finished and in the test version. Six waves, 48 tries on each: down in the first five seconds 87 of 288, 198 with the old board, 231 in your game of today. Ordinary riding on four seas (straight, first turns, pump): 10 of 289 tries fall sooner, 183 later. To carry the same push it needs 4 to 19 per cent more wet bottom than a real plate towed over water, the old board about twice as much. Your M1 rode its fixed set of 26 rides on the finished version: 20 got better and 5 worse, one of them a ride that lasted five seconds and now falls at 4.7.',
-      next: 'A surfer who leans with the steep wall by themselves: tried in every form this morning, and closed. Leaning toward the beach in time keeps 7 of 15 up for one second instead of 2, but nothing brings the leaning body up again. Throwing the stick out of that lean is closed too: 56 throws, the board comes down from the line at once and never climbs. So the order matters: climb first, lean while the nose goes up. That is how the new rule of the Snap button does it. The agent now looks for the place to wait for a Medium wave, so that you reach the long wall right in front of the white water. The board itself is finished; its film, before and now, is on your morning page.',
+      next: 'New this morning: on a Medium wave the place where you wait decides whether you ever see the long steep wall. From today’s start the white water runs away from every surfer, 7.5 metres a second against 5 to 6. Fifteen metres further along the wave, 9 of 16 test surfers on two waves ride right beside a wall of 45 degrees and more, in front of the breaking lip, two of them for more than three seconds. From today’s place nobody does, from 5 or 10 metres further nobody either. The agent now rides the low turn and the Snap from there, and checks the place on a second sea. After that I tell you where to sit. No wave and no start is changed for it.',
       crew: [
         { does: 'measures whether a surfer who sees the wall coming stays up; then rides to the wall on Medium', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -59,7 +59,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turn back to the other side was softer in the test version than in your game of today. One reason was a change of mine, the quicker change of side: in Crouch it left the board flat. It is out since this morning, after 297 test throws on 26 waves. On Big the turn back is sharper again, on Medium fewer surfers fall. The Snap did not need it.',
-      next: 'The turn back holds back less: with the full stick your surfer no longer slows the turn to stay safe, which is your own rule. Built this morning behind a switch and being ridden. So far on Big, with the stick held: the nose comes back 23 degrees in a second and a half and 58 in two seconds (test version 17 and 49, your game today 30 and 61), and 18 of 48 are down after two and a half seconds instead of 32. On Medium it changes nearly nothing. It goes into the test version once all its rides are counted.',
+      next: 'The turn back holds back less: with the full stick your surfer no longer slows the turn to stay safe, which is your own rule. All its rides are counted now. On Big, two seas: a second and a half after the throw the nose has come back 25 and 28 degrees (test version 15 and 13, your game today 31 and 30), and 13 and 23 surfers are down after two and a half seconds instead of 24 and 33 today. On Medium and from side to side it changes nearly nothing. The Snap keeps its old rule, it lost turns with the new one. It goes into the test version after one last proof.',
       crew: [
         { does: 'takes the slowing out of the turn back and checks it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
