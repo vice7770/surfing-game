@@ -2,6 +2,20 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 30 December 2026, about 00:46 UTC: no more lesson screens for now
+
+The owner, while the new stance names were being checked on a lesson's page:
+
+> finish this lessons screen from now on, do it for this last one but dont do it for others
+
+Read as: finish the one in hand, then stop with the lesson screens. They were told that reading at once; they have not confirmed or corrected it yet. **Parked with it,** each on its branch: Surf School and the pool's practice waves in the newer light, with the Canyon's fine foam (`claude/school-light`, `claude/practice-foam`); pictures of the move each lesson teaches; another wave for the lessons.
+
+**The stances' names, 29 December, about 23:45 UTC.** To the question "Rename Normal to Mid and Compress to Low?":
+
+> Yes, rename them
+
+Crouch and Snap stay. In `main` since 30 December, 00:56 UTC. In the list of controls it says "Low stance", because Low alone is also a graphics setting; on the drawings, the phone's button and the display it says "Low" and "Mid". The code keeps `normal` and `compress`.
+
 ## 29 December 2026, about 21:03 UTC: the Controls page is good
 
 The owner, after seeing the Steam Controller and the keyboard drawn on the new page:
