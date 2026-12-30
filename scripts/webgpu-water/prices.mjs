@@ -1,0 +1,22 @@
+// What the game's water costs, WebGL 2 beside WebGPU, as a table in text. One command, nothing to install: node 22 and Chrome. Dev only.
+//   node scripts/webgpu-water/prices.mjs [<capture folder> …] [--rounds=2] [--cold=3] [--json=<file>]      (from a folder of pack.mjs: node prices.mjs)
+// One page after the other, the order turned round each round. Leave the machine alone while it runs, plugged in: about six seconds a page.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpus, loadavg, tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url)), words = process.argv.slice(2), flag = (n, d) => words.find((w) => w.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, given = words.filter((w) => !w.startsWith('--')), beside = join(here, '../../moments');
+const folders = given.length ? given : [beside], moments = folders.flatMap((f) => (existsSync(f) ? readdirSync(f).filter((n) => /^moment-\d+\.json$/.test(n)).sort().map((n) => [f, n.slice(0, -5)]) : [])), WAYS = [['webgl', 4], ['webgpu', 4], ['webgl', 2], ['webgl', 0], ['webgpu', 0]];
+if (!moments.length) { console.log('No moment found: give a folder of capture.mjs.'); process.exit(1); }
+const own = mkdtempSync(join(tmpdir(), 'water-price-')), kept = join(own, 'one.json'), all = [];
+const one = ([folder, m], way, samples, cold = '') => { try { execFileSync(process.execPath, [join(here, 'run-page.mjs'), folder, `price.html?m=${m}&way=${way}&samples=${samples}${cold && `&cold=${cold}`}`, `--json=${kept}`, '--quiet', '--wait=90'], { stdio: 'ignore' }); all.push({ ...JSON.parse(readFileSync(kept, 'utf8')), cold: Boolean(cold) }); } catch { all.push({ m, way, samples, cold: Boolean(cold), error: 'the page did not finish' }); } rmSync(kept, { force: true }); };
+const state = () => { let power = ''; try { power = /'(.*?)'/.exec(execFileSync('pmset', ['-g', 'batt']).toString())?.[1] ?? ''; } catch { /* not a Mac */ } return `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, ${cpus()[0].model}, ${power}, work waiting ${loadavg()[0].toFixed(1)}`; };
+const before = state(); for (let r = 0; r < +flag('rounds', 2); r += 1) for (const m of moments) for (const [way, samples] of r % 2 ? [...WAYS].reverse() : WAYS) one(m, way, samples);
+for (let r = 0; r < +flag('cold', 3); r += 1) for (const way of r % 2 ? ['webgpu', 'webgl'] : ['webgl', 'webgpu']) one(moments[Math.min(1, moments.length - 1)], way, 4, Math.floor(Math.random() * 1e6) + 1);
+const middle = (l) => { const s = [...l].sort((a, b) => a - b); return s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; }, wide = (v, n) => String(v).padStart(n), of = (rows, k) => middle(rows.map((r) => r[k])).toFixed(2);
+console.log(`before: ${before}\nafter:  ${state()}\n\nOne picture of the water, thousandths of a second (middle of the rounds, lowest and highest turn of ten pictures)\n${'moment'.padEnd(12)}${'way'.padEnd(8)}samples  picture    lowest-highest   handing over   graphics process   page`);
+for (const [, m] of moments) for (const [way, samples] of WAYS) { const rows = all.filter((r) => r.m === m && r.way === way && r.samples === samples && !r.cold && !r.error); if (rows.length) console.log(`${m.padEnd(12)}${way.padEnd(8)}${wide(samples || 'none', 7)}${wide(of(rows, 'pictureMs'), 9)}${wide(`${Math.min(...rows.map((r) => r.least)).toFixed(2)}-${Math.max(...rows.map((r) => r.most)).toFixed(2)}`, 18)}${wide(of(rows, 'callMs'), 15)}${wide(of(rows, 'cardProcess'), 19)}${wide(of(rows, 'pageProcess'), 7)}`); else console.log(`${m.padEnd(12)}${way.padEnd(8)}${wide(samples || 'none', 7)}   did not run`); }
+console.log('\nA first visit (texts no cache knows), thousandths of a second'); for (const way of ['webgl', 'webgpu']) { const rows = all.filter((r) => r.cold && r.way === way && !r.error); if (rows.length) console.log(`${way.padEnd(8)}programs ready after ${rows.map((r) => r.makeMs).sort((a, b) => a - b).join(', ')}; of it translating ${rows.map((r) => r.translateMs).join(', ')}; first picture after that ${rows.map((r) => r.firstMs.toFixed(0)).join(', ')}`); }
+const bad = all.filter((r) => r.error); if (bad.length) console.log(`\n${bad.length} pages with an error, first: ${JSON.stringify(bad[0]).slice(0, 300)}`);
+if (flag('json')) writeFileSync(flag('json'), JSON.stringify({ before, all })); rmSync(own, { recursive: true, force: true });

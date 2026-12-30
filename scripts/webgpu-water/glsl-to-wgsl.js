@@ -27,7 +27,7 @@ const KEPT = new Set(`NULL Self abstract active alignas alignof as asm asm_fragm
   textureLoad textureDimensions textureSampleCompareLevel function private uniform read write U_`.split(/\s+/));
 const SAME = new Set('sin cos tan asin acos sinh cosh tanh asinh acosh atanh radians degrees exp log exp2 log2 sqrt abs sign floor ceil fract trunc normalize'.split(' '));
 const COMPARE = { lessThan: '<', lessThanEqual: '<=', greaterThan: '>', greaterThanEqual: '>=', equal: '==', notEqual: '!=' };
-const BUILTIN = { gl_FragCoord: 'vec4', gl_FrontFacing: 'bool', gl_VertexID: 'int', gl_InstanceID: 'int', gl_Position: 'vec4', gl_FragDepth: 'float', gl_PointSize: 'float' };
+const BUILTIN = { gl_FragCoord: 'vec4', gl_FrontFacing: 'bool', gl_VertexID: 'int', gl_InstanceID: 'int', gl_Position: 'vec4', gl_FragDepth: 'float' };
 const PLACE = { '||': 2, '&&': 3, '|': 4, '^': 5, '&': 6, '==': 7, '!=': 7, '<': 7, '>': 7, '<=': 7, '>=': 7, '<<': 8, '>>': 8, '+': 9, '-': 9, '*': 10, '/': 10, '%': 10 };
 const PARTS = (f) => (/^[stpq]+$/.test(f) ? f.replace(/[stpq]/g, (x) => 'xyzw'['stpq'.indexOf(x)]) : f);
 /** Goes through every node under `x`. */

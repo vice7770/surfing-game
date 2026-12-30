@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Does the card take the translated texts?</title>
+<script type="module">
+// Every program of <capture folder>/programs.json (a list of { vs, fs }) translated and given to the browser's WGSL compiler: how many it takes, and the first thing it says about each other one. Nothing is drawn.
+import { translateProgram } from './glsl-to-wgsl.js';
+globalThis.onerror = (m, f, line) => { globalThis.result ??= { error: `${m} line ${line}` }; }; globalThis.onunhandledrejection = (e) => { globalThis.result ??= { error: String(e.reason?.stack ?? e.reason).slice(0, 1500) }; };
+const programs = await (await fetch('/capture/programs.json')).json(), device = await (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })).requestDevice(), stopped = [], refused = []; let taken = 0; device.onuncapturederror = () => {};
+for (const [i, { vs, fs }] of programs.entries()) {
+  let made; try { made = translateProgram(vs, fs); } catch { stopped.push(i); continue; }
+  const said = []; for (const stage of ['vertex', 'fragment']) for (const m of (await device.createShaderModule({ code: made[stage] }).getCompilationInfo()).messages) if (m.type === 'error') said.push(`${i} ${stage} line ${m.lineNum}: ${m.message.slice(0, 160)} | ${made[stage].split('\n')[m.lineNum - 1]?.trim().slice(0, 160)}`);
+  if (said.length) refused.push(said[0]); else taken += 1;
+}
+globalThis.result = { programs: programs.length, taken, refused, stopped: stopped.length };
+</script>

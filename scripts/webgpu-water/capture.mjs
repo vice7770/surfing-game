@@ -1,7 +1,7 @@
 // Writes down the water of the built game at held moments of a stored ride, as the game hands it to the card. Dev only.
-//   node scripts/webgpu-water/capture.mjs <built game> <ride.json> <capture folder> --holds=260,400 [--size=2646x1718] [--level=high] [--port=5441] [--debug=9690] [--minutes=15]
+//   node scripts/webgpu-water/capture.mjs <built game> <ride.json> <capture folder> --holds=260,400 [--size=2646x1718] [--level=high] [--port=5441] [--debug=9690] [--minutes=15] [--view=x,y,z,to x,to y,to z,angle]
 // The ride: one of scripts/surf-film/scout.ts with its sea file beside it. A hold is counted in steps (1/60 s) after the stand. The page is the built game's own, with its own list of switches;
-// src/dev/surfMovie.ts rides the stored hand and stands still at each hold. Each moment gives moment-<hold>.json, its files (*.bin, named by their contents) and picture-<hold>.png.
+// src/dev/surfMovie.ts rides the stored hand and stands still at each hold. Each moment gives moment-<hold>.json, its files (*.bin, named by their contents) and picture-<hold>.png. `--view`: a camera of its own in place of the ride's.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { serveDist } from '../browser/dist-server.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), [dist, rideFile, outDir, ...flags] = process.argv.slice(2), flag = (n, d) => flags.find((f) => f.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
 const out = resolve(outDir), ride = JSON.parse(readFileSync(rideFile, 'utf8')), level = flag('level', 'high'), size = flag('size', '2646x1718').split('x').map(Number), stand = Math.round(ride.stand * 60), holds = flag('holds', '').split(',').filter(Boolean).map(Number), PORT = +flag('port', 5441);
 mkdirSync(out, { recursive: true });
-const movie = { name: 'm', views: { play: 'play' }, from: stand + holds[0], to: stand + holds.at(-1) + 1, every: 1, size, scale: 1, warm: 6, time: 'midday', bigWaveLight: true, holds: holds.map((h) => stand + h) };
+const movie = { name: 'm', views: { play: flag('view') ? [flag('view').split(',').map(Number)] : 'play' }, from: stand + holds[0], to: stand + holds.at(-1) + 1, every: 1, size, scale: 1, warm: 6, time: 'midday', bigWaveLight: true, holds: holds.map((h) => stand + h) };
 const served = { 'ride.json': readFileSync(rideFile), 'movie.json': JSON.stringify(movie), 'sea.json': readFileSync(join(dirname(resolve(rideFile)), ride.sea)) };
 const receiver = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*'); if (req.method === 'OPTIONS') return res.end();

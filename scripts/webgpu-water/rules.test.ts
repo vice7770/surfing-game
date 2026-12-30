@@ -15,6 +15,7 @@ describe('the translator from GLSL to WGSL', () => {
     expect([...known].filter((r) => !tried.has(r))).toEqual([]);
   });
   it.each(REFUSED as [string, string, string, RegExp][])('stops at %s', (_, head, main, says) => { expect(() => translateProgram(vertexText({ give: ['out float corner;', ''] }), pointText({ head, main }))).toThrow(says); });
+  it('stops at points of a size: a card draws them one point wide', () => { const c = (CASES as Case[])[0]!; expect(() => translateProgram(vertexText(c).replace('gl_Position =', 'gl_PointSize = 2.0; gl_Position ='), pointText(c))).toThrow(/gl_PointSize is not known/); });
   it('names the line it stops at', () => { expect(() => translateProgram(vertexText({}), pointText({ main: 'o = vec4( 1.0 );\n\no = nothing;' }))).toThrow(/line 10/); });
   it('gives the same bytes each time', () => { const c = (CASES as Case[])[0]; for (const upright of [false, true]) { const one = () => { const r = translateProgram(vertexText(c), pointText(c!), { upright }); return JSON.stringify([r.vertex, r.fragment, r.uniforms, r.textures]); }; expect(one()).toBe(one()); } });
 });

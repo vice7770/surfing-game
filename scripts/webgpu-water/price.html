@@ -13,7 +13,7 @@ if (cold) capture.programs = capture.programs.map((p) => ({ vs: last(p.vs, `if (
 let ours, draw, finished;
 if (way === 'webgl') { ours = await openWebgl(capture, file, { samples, light: true }); draw = () => { ours.clear(); for (let n = 0; n < capture.rows.length; n += 1) ours.water(n); if (samples) ours.resolve(); ours.gl.flush(); }; finished = async () => ours.finished(); }
 else {
-  ours = await (await import('./replay-webgpu.js')).openWebgpu(capture, file, { samples: samples || 1, upright: true, light: true }); const { device } = ours, dot = device.createBuffer({ size: 256, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  ours = await (await import('./replay-webgpu.js')).openWebgpu(capture, file, { samples: samples || 1, light: true }); const { device } = ours, dot = device.createBuffer({ size: 256, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
   draw = () => { for (let n = 0; n < capture.rows.length; n += 1) ours.fresh(n); const e = device.createCommandEncoder(), p = ours.pass(e); for (let n = 0; n < capture.rows.length; n += 1) ours.water(p, n); p.end(); device.queue.submit([e.finish()]); };
   finished = async () => { const e = device.createCommandEncoder(); e.copyTextureToBuffer({ texture: ours.smooth }, { buffer: dot, bytesPerRow: 256 }, [1, 1]); device.queue.submit([e.finish()]); await dot.mapAsync(GPUMapMode.READ); dot.unmap(); };
 }
