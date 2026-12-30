@@ -117,7 +117,8 @@ export interface BoardBodyOptions {
   railWet?: 'on';
   /**
    * **The bottom at a steep angle to the flow carries what towed plates carry** (`hullForces`' `STEEP_PLATE`, `?wallGlide=on`), opt-in: while a rider stands on the board, its push gains the plate's cross-flow and, under a dry
-   * deck, the standing pressure of the water beside a tail that runs deep. `'cross'` and `'column'`: one of the two alone, for the bench. By default as before.
+   * deck, the standing pressure of the water beside a tail that runs deep, both square to the bottom. By default as before. For the bench, words joined by `-`: `cross` the plate's law, `column` the standing pressure, `square` the
+   * slab's own support square to the bottom (`on` is these three), and `root`, not in `on`: the push gathered behind the spray root as Shuford's (`STEEP_PLATE` says why it stays out).
    */
   wallGlide?: string;
 }
@@ -690,7 +691,7 @@ export class BoardBody implements BoardContactBody {
     this.hollowTail = options.deckHollow === 'dry';
     this.buoyHull = options.buoyFrame === 'hull' ? 1 : 0;
     this.railWet = options.railWet === 'on';
-    const parts = options.wallGlide === 'on' ? ['cross', 'column', 'root', 'square'] : (options.wallGlide ?? '').split('-');
+    const parts = options.wallGlide === 'on' ? ['cross', 'column', 'square'] : (options.wallGlide ?? '').split('-');
     this.steepColumn = parts.includes('column');
     this.steepSquare = parts.includes('square') ? 1 : 0;
     const root = parts.find((part) => part.startsWith('root'));
@@ -2177,7 +2178,7 @@ export class BoardBody implements BoardContactBody {
           ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
-      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5, this.stripAhead);
+      planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales, this.steepNow ? this.steepFall : 0.5, this.stripAhead, this.steepNow && this.steep!.cross);
       for (let i = 0; i < n; i += 1) {
         const k = strip[noseFirst ? n - 1 - i : i];
         this.pressureScale[k] = this.stripScales[i];

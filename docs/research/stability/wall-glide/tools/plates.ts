@@ -6,18 +6,18 @@
  */
 import { STEEP_PLATE, WATER, columnShare, createPatchForce, patchForce, planingScales, savitskyLift, wettedShare } from '../../../../../src/physics/hullForces';
 const D = 180 / Math.PI;
-type Law = 'before' | 'cross' | 'both' | 'on';
+type Law = 'before' | 'cross' | 'on' | 'root';
 /** One plate. */
 export function plate(trim: number, lambda: number, v: number, b: number, law: Law): { lift: number; drag: number; push: number; at: number; still: number; draft: number } {
   const t = trim / D, stations = 48, L = 6 * b, ds = L / stations, out = createPatchForce(), draft = lambda * b * Math.sin(t), normal = { x: 0, y: -Math.cos(t), z: Math.sin(t) };
   const depths = Array.from({ length: stations }, (_, i) => draft - (L - (i + 0.5) * ds) * Math.sin(t)), shares = depths.map(wettedShare), scales = new Float64Array(stations), ahead = new Float64Array(stations);
-  planingScales(shares, ds, shares.map(() => b), Math.cos(t) ** 2, scales, law === 'on' ? STEEP_PLATE.fall : 0.5, ahead);
+  planingScales(shares, ds, shares.map(() => b), Math.cos(t) ** 2, scales, law === 'root' ? STEEP_PLATE.fall : 0.5, ahead, law !== 'before');
   const steep = law === 'before' ? undefined : { cross: true, column: law !== 'cross' ? columnShare(lambda * b, lambda * b * b) : 0 };
   let y = 0, z = 0, push = 0, moment = 0, still = 0;
   for (let i = 0; i < stations; i += 1) {
     const s = L - (i + 0.5) * ds;
     patchForce({ position: { x: 0, y: -depths[i], z: s * Math.cos(t) }, normal, area: ds * b, thickness: 0.05 }, { surfaceY: 0, wet: true, outsideDomain: false, slopeX: 0, slopeZ: 0, normalX: 0, normalY: 1, normalZ: 0, flowX: 0, flowY: 0, flowZ: 0 } as never,
-      { x: 0, y: 0, z: v }, lambda * b, out, scales[i], 0, 0, law === 'on' ? 1 : 0, 0, -1, steep);
+      { x: 0, y: 0, z: v }, lambda * b, out, scales[i], 0, 0, law === 'on' || law === 'root' ? 1 : 0, 0, -1, steep);
     const { pressure: p, buoyancy: u, friction: f } = out, n = -(p.y + u.y) * normal.y - (p.z + u.z) * normal.z;
     push += n; moment += n * s - ahead[i] * out.rootShare * (p.y * normal.y + p.z * normal.z); still += u.y; y += p.y + u.y + f.y; z += p.z + u.z + f.z;
   }

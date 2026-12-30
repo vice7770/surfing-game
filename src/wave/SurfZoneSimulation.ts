@@ -753,7 +753,7 @@ export interface SurfZoneConfig {
   railWet?: 'on';
   /**
    * 'on': while a surfer stands on it, the board's bottom carries at steep angles to the flow what towed plates carry (`RideSessionOptions.wallGlide`, `docs/research/stability/wall-glide/README.md`). Every spot. The
-   * `?wallGlide=on` dev switch, opt-in, to test ('cross' and 'column': one of its two parts alone); online rooms pin it off.
+   * `?wallGlide=on` dev switch, opt-in, to test (for the bench its parts, words joined by `-`, `BoardBodyOptions.wallGlide`); online rooms pin it off.
    */
   wallGlide?: string;
   /**
