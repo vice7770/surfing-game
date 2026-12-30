@@ -23,6 +23,8 @@ the few lines its programs keep. A surfer who lies still and waits sees none of 
 
 ## How white it is, and after what
 
+![Easy paddling and a sprint in a low sun, before and now](reference/before-now.jpg)
+
 The first version was too white: easy paddling left a lane as long and as wide as a sprint's. Five clips of real paddlers were read afterwards (by eye from
 single stills, sizes good to about half; the lines are in [DESIGN.md](DESIGN.md), "Not known"). Behind the feet of an easy paddler they show no white,
 and behind a hard one a broken lane that is gone by 3 m. The amounts now follow that:
