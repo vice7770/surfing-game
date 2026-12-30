@@ -1347,6 +1347,8 @@ export interface SurfZoneConfig {
   boardSplash?: 'engine';
   /** `?snapSplash=on|foam`: with it a bottom that is pressed into the water throws by the push on it (`throwPressed`, `src/physics/boardSpray.ts`), drawn as a white wall or as the wave's own foam (`src/wave/snapFoam.ts`). Drawn only; absent = off. */
   snapSplash?: 'on' | 'foam';
+  /** With `snapSplash: 'foam'`: the soft, torn veil that hangs for a moment after that wall of water (`?splashVeil=torn`, `src/wave/splashVeil.ts`). Drawn only. Absent: off. Online rooms pin it absent. */
+  splashVeil?: 'torn';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /** The water round a surfer who lies on the board (`?paddleWater=on`, `src/wave/paddleWater.ts`). Drawn only. Absent: off. Online rooms pin it absent. */
