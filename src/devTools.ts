@@ -24,6 +24,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   haze: { air: undefined },
   foam: { foamLight: undefined },
   veil: { splashVeil: undefined },
+  // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
+  stiff: { railWet: 'on' },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
