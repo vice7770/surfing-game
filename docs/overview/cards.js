@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T19:47:08+00:00',
+  updated: '2026-12-30T19:50:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,7 +39,7 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New find of 30 December, 19:46 UTC, counted over 1,701 test turns: what decides is how the board lies when the wall of the wave reaches it. Flat on the wall, 220 of 415 turns come round. With the edge on the wave’s side still dug in, 3 of 905, whatever the speed. The surfers who fail do the same movement only 0.1 to 0.2 seconds too late. The turns that work still come at half the height of the wave or lower.',
+      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New find of 30 December: what decides is how the board lies when the wall of the wave reaches it. Counted over 1,701 test turns and then again over 878 new ones: flat on the wall about half of the turns come round (220 of 415, then 41 of 86). With the edge on the wave’s side still dug in almost none do (3 of 905, then 2 of 699), whatever the speed. The surfers who fail do the same movement only 0.1 to 0.2 seconds too late. The turns that work still come at half the height of the wave or lower.',
       next: 'Being ridden on the test bench now: the surfer comes off the edge earlier and leans with the wall, first without a turn, to see whether they get up the wave on their feet with the nose high. Then the turn is thrown at the top. If it works, a film for you. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The turn at the top, flat on the wall', model: 'Opus 5.6', effort: 'xhigh' },
@@ -64,13 +64,10 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. Now the second bend, at the reef: the seabed there climbs so steeply that the top of the wave shoots forward and meets the surfer at more than 30 kilometres an hour. A reef that climbs half as steeply was tried on the test bench (18:55 UTC on 30 December). The top of a big wave runs in more slowly there, 24 in place of 29 kilometres an hour at the corner, but the biggest wave loses 31 centimetres of height, and surfers standing at the corner fall just as often: 59 of 100 still up after three seconds, today 60. So this reef will not be proposed for your game. One question is still being ridden on the same recordings: does a wall that comes in more slowly let the surfer finish the turn at the top?',
-      next: 'If yes, another form of the reef that keeps the height of the wave. If no, the reef is not the answer and the turn is looked at anew. The wave in your game changes only with your yes.',
-      crew: [
-        { does: 'Tries a reef that climbs half as steeply, on the test bench', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend is made by the reef: the seabed there climbs so steeply that the top of the wave shoots forward. A reef that climbs half as steeply was tried on the test bench on 30 December and is out: the biggest wave loses 31 centimetres of height, surfers at the corner fall just as often (59 and 60 of 100 still up after three seconds), and the turn at the top does not come round more often (4 turns against 3). The reef in your game stays as it is.',
+      next: 'What helps at the steep wall is how the board lies when the wall comes, not a slower wave: that work goes on in the card “A sharp turn at the top”. The wave in your game changes only with your yes.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, with the surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In your own game since 12:55 UTC on 30 December too: the stances under their new names Mid and Low, a balance bar that falls without delay, and repairs of the menus. The button that records your ride and the Controls page with the keyboard, the pad and your Steam Controller were there before.',
