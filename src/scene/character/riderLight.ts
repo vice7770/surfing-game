@@ -71,7 +71,7 @@ export const riderLightUniforms = {
   rlSun: { value: new Vector3(0, 1, 0) },
   rlSunFoam: { value: new Vector4() },
   rlSunSea: { value: new Vector3() },
-  /** The deep water's own colour, a share of the light on it; the sand's, and how much of the photo's sky the sand is drawn with. */
+  /** The water's own colour as deep as it is here, a share of the light on it; the sand's, and how much of the photo's sky the sand is drawn with. */
   rlSea: { value: new Vector3() },
   rlSand: { value: new Vector4() },
   /** The bars: one end and the thickness, the other end. */

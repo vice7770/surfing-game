@@ -207,6 +207,9 @@ const BAR: readonly (readonly [string, string, number, number, number])[] = [
 const FAR = [6, 8] as const;
 if (BAR.length !== BARS) throw new Error('riderLight: a bar too many or too few');
 
+/** The cosine a ray has in the water that meets it at `cosine`. */
+const inWater = (cosine: number) => Math.sqrt(1 - (1 - Math.min(1, Math.max(0, cosine)) ** 2) / 1.33 ** 2);
+
 export interface PlaceInput {
   renderer: WebGLRenderer; scene: Scene;
   /** The photo's own light, without the hour's `riderSky`. */
@@ -271,7 +274,12 @@ export class PlaceLight {
     const sun = value<Color>('waterSunRadiance'), hour = hourFoamUniforms.hourFoam.value, up = Math.max(0.1, rlSun.value.y);
     rlSunFoam.value.set(sun.r, sun.g, sun.b, 0).multiplyScalar(FOAM_SUN * FOAM_LIT * up * hour.x).setW(FOAM_LIT * hour.y);
     rlSunSea.value.set(sun.r, sun.g, sun.b);
-    rlSea.value.copy(value<Vector3>('waterDeepReflectance'));
+    // Over a bed the sea sends back more: the water's own formula (`waterBodyReflectance`) at the depth under the surfer, for light that comes up from all sides.
+    if (place) {
+      const deep = value<Vector3>('waterDeepReflectance'), bed = value<Vector3>('waterBedAlbedo'), loss = value<Vector3>('waterDiffuseAttenuation');
+      const path = Math.max(0, water.beachDepthAt(rlBody.value.x, rlBody.value.y)) * (1 / inWater(rlSun.value.y) + 1 / inWater(2 / 3));
+      for (const c of ['x', 'y', 'z'] as const) rlSea.value[c] = deep[c] + (bed[c] - deep[c]) * Math.exp(-loss[c] * path);
+    }
     rlSand.value.set(...SAND, scene.environmentIntensity / skyLight);
     // One sun and one sky for the surfer and for what is beside them: the white water's, whatever the hour makes of them (`MOOD_HOURS`), and on the beach the drawn sand's.
     const ashore = beach !== undefined, share = ashore ? scene.environmentIntensity / skyLight : RIDER_SKY.value * (RIDER_SKY.hour ? hour.y : 1);
