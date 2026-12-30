@@ -86,6 +86,7 @@ const tries: Record<string, Any> = E.TRIES ? JSON.parse(E.TRIES) : {};
 /** How far off the middle the feet can press on this water, m a degree of the board's roll, by the speed through the water (`feet.py`: green 0.08 at 1.5 m/s to 0.5 at 8; on the white 0.06 up to 4 m/s). */
 const PRESS: [number, number][] = [[1.5, 0.0007], [2.5, 0.0011], [3.5, 0.0017], [4.5, 0.0026], [5.5, 0.0034], [6.5, 0.0042], [8, 0.005]];
 const pressAt = (v: number): number => { if (v <= PRESS[0][0]) return PRESS[0][1]; for (let k = 1; k < PRESS.length; k += 1) if (v <= PRESS[k][0]) { const [a, p] = PRESS[k - 1], [b, q0] = PRESS[k]; return p + ((q0 - p) * (v - a)) / (b - a); } return PRESS[PRESS.length - 1][1]; };
+const reaches = new WeakMap<object, { more: number; speeds: number[] }>(), HAND = 0.063;
 function tryOn(session: Any, what: Any): void {
   const { rider } = session; if (!what || rider.tried) return; rider.tried = true;
   if (what.firm) {
@@ -94,6 +95,9 @@ function tryOn(session: Any, what: Any): void {
     board.step = (h: number, w: Any, ...rest: Any[]): Any => { const q = board.orientation as Quaternion, u = w.sampleAt(board.position.x, board.position.y, board.position.z, s), r = new Vector3(u.normalX, u.normalY, u.normalZ).applyQuaternion(q.clone().invert()), v = rider.waterBalance?.water?.speed ?? 9;
       const roll = Math.atan2(-r.x, r.y) * DEG, lack = v < 6 ? Math.max(0, pressAt(6) - pressAt(v) * 0.6) * 716 : 0, ahead = new Vector3(0, 0, 1).applyQuaternion(q); (board.angularVelocity as Vector3).addScaledVector(ahead, (what.firm * lack * roll * h) / board.bodyInertia[8]); return step(h, w, ...rest); };
   }
+  // `forward`: the forward hand's own reach, so many times today's (3: 18.9 cm, 80 of 100 on the front foot), all of it under 6 m/s through the water as it was 0.1 s ago, none from 7.5. It moves the pressure's target (`copShift`), so the
+  // ankle's delay and lag and the body's pace are the game's. Set before each picture in `go`.
+  if (what.forward) reaches.set(session, { more: what.forward - 1, speeds: [] });
   if (what.gain) {
     // The ankles ask as much more as the board gives less: the raw command times the press a degree of roll gives at 6 m/s, the lowest speed the balance knows, over what it gives at this speed; `gain` at most.
     const wb = rider.predictor, tick = wb.tick.bind(wb), top = pressAt(6);
@@ -118,6 +122,8 @@ function go(r: Ride, t: number): void {
   let stick = 0, trim = 0, stance = p.stance; for (const k of list) if (t >= k.from - 1e-9) { stick = k.stick ?? stick; trim = k.trim ?? trim; stance = k.stance ?? stance; }
   // The stick: + toward the wave is steer -1 for a surfer who rides to -x (`way.ts`, WAY = -1); it goes out within a tenth of a second.
   const ease = Math.min(1, (t + STEP) / 0.1), input = { paddle: false, sprint: false, popUp: false, steer: -stick * ease, ...(stance === 'l2' ? { crouch: 1 } : stance === 'r2' ? { compress: 1 } : {}), ...(trim ? { trim: trim * ease } : {}) };
+  const far = r.held ? undefined : reaches.get(session);
+  if (far) { const p = board.position, u = water.sampleAt(p.x, p.y, p.z, s), v = board.velocity as Vector3, k = u.outsideDomain ? 0 : 1; far.speeds.push(Math.hypot(v.x - k * u.flowX, v.y - k * u.flowY, v.z - k * u.flowZ)); while (far.speeds.length > 7) far.speeds.shift(); rider.copShift = Math.max(0, trim * ease) * far.more * HAND * Math.max(0, Math.min(1, (7.5 - far.speeds[0]) / 1.5)); }
   if (r.held) board.step(STEP, water); else session.step(STEP, water, input);
   if (r.settling !== undefined) return;
   const c = board.centerOfMass, v = board.velocity as Vector3, f = r.gauge.update(water, c, v, STEP, 55);

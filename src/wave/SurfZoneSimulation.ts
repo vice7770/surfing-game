@@ -723,8 +723,6 @@ export interface SurfZoneConfig {
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
   slowBoard?: 'square';
-  /** `RideSessionOptions.slowHips` (`docs/research/stability/slow-top/README.md`): on a slow board the hips begin where the feet stop reaching. The `?slowHips=on` dev switch, opt-in, to test; online rooms pin it off. */
-  slowHips?: 'on';
   /**
    * `RideSessionOptions.lying` (`docs/research/stability/lying-body/DESIGN.md`): the surfer's own body while they lie, get up and lie down again, held to the board by force. The
    * `?lying=body` dev switch, opt-in, to test; online rooms pin it off.

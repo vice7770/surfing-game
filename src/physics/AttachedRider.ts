@@ -12,7 +12,7 @@ import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
 import { SNAP_LIGHT, SnapMove, WallTurn } from './snapMove';
 import { TurnForce } from './turnForce';
-import { SQUARE_FULL, SQUARE_NONE, WaterPictureController } from './waterPicture';
+import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPressForce, frontPumpProfile, frontPumpRoom, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
 import { MinimumJerkTrack } from './MinimumJerkTrack';
@@ -21,7 +21,7 @@ import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, MAX_PITCH, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
 import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, WEIGHTLESS, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
-import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, SLOW_REACH, rotorImpulse, stanceRoom } from './humanBalance';
+import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
 import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
@@ -2490,16 +2490,6 @@ export interface AttachedRiderOptions {
    */
   slowBoard?: 'square';
   /**
-   * **On a slow board the hips begin where the feet stop reaching** (`?slowHips=on`; `docs/research/stability/slow-top/README.md`): a board that has slowed rolls away under the feet, which can then press only a few centimetres off its
-   * middle (SLOW_REACH). Horak and Nashner (1986): on a support too short for the ankles people keep upright with the hips. So under SQUARE_NONE m/s through the water, all of it at SQUARE_FULL, the hips answer the
-   * capture point as soon as it is past HIP_SHARE of that reach, with twice the weight for each metre past, which brings the weight back as fast as it would fall. Their torque, their range and the arms are as ever.
-   * Not in Snap. Opt-in, off by default, pinned off for online rooms; the new rider only.
-   *
-   * **Measured, and not kept** (2026-12-30): on 108 placed starts on the white, falls that a body that cannot fall would have been spared 52 without it, 69 with it. The hips feel the weight BALANCE_DELAY late, and that alone turns
-   * the gain into a loss (a bench trial that felt it at once had 38). As HIP_CAPTURE_GAIN's own notes, for a fourth time.
-   */
-  slowHips?: 'on';
-  /**
    * **The surfer's own body while they lie, get up and lie down again** (`?lying=body`; `docs/research/stability/lying-body/DESIGN.md`, step 1): in every phase but standing the body is no
    * longer one stiff piece with the board. Its place, its turn and both their speeds are its own, and the two only push on each other through one contact that gives as flesh, arms and legs do and is as
    * strong as they are (`lyingBody.ts`). A body that slips stays where it slipped to and is pulled back by force; nothing is placed. The standing body starts from where the lying one really is, and how
@@ -3542,8 +3532,6 @@ export class AttachedRider {
   private readonly railCap: number;
   /** Step 3.2x: the hip's gain on its trigger, N·m/m, and the ankle rest's slew bound, rad/s. */
   private readonly hipCapture: number;
-  /** `slowHips`: on a slow board the hips begin where the feet stop reaching. */
-  private readonly slowHips: boolean;
   private readonly ankleRestRate: number;
   private readonly anklePlumb: number;
   /** Step 3.5i (`bodyBank: 'hip'`): whether the trunk rotor's own angular momentum rate is counted in the contact's bound. */
@@ -4133,9 +4121,7 @@ export class AttachedRider {
     this.readsAnkle = options.ankleRead === 'board';
     this.swingsOnBoard = options.swingAxis === 'board';
     this.readsBody = options.bodyRead === 'board';
-    this.slowHips = options.slowHips === 'on';
-    // `slowHips`: a torque T at the hips moves the place the push goes through the deck by T / (m g), so with 2 m g for each metre past the feet's reach the weight comes back at the rate it would have left.
-    this.hipCapture = this.slowHips ? 2 * this.mass * WATER.gravity : options.balance?.hipCapture ?? HIP_CAPTURE_GAIN;
+    this.hipCapture = options.balance?.hipCapture ?? HIP_CAPTURE_GAIN;
     this.ankleRestRate = options.balance?.ankleRestRate ?? ANKLE_REST_RATE;
     this.anklePlumb = options.balance?.anklePlumb ?? ANKLE_PLUMB;
     this.windowed = this.capsLegs || this.newRider;
@@ -6013,10 +5999,6 @@ export class AttachedRider {
       sense[8] = this.pitchRateSense;
       const forward = this.localScratch.set(0, 0, 1).applyQuaternion(this.heading);
       const speed = this.boardVelocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
-      if (this.slowHips) {
-        human.hipReach = SLOW_REACH * Math.max(0, speed);
-        human.hipOwn = this.snapping > 0 ? 0 : Math.max(0, Math.min(1, (SQUARE_NONE - speed) / (SQUARE_NONE - SQUARE_FULL)));
-      }
       const grip = FOOT_FRICTION * Math.max(0, this.legLoad) * TWIST_GRIP_SPAN;
       // The ankle's command is let past the feet's reach (the hip takes the rest); the predictor is fed what the ankle sent.
       // Step 3.2f: the schedule's rail is the rail that holds the lean asked for. The turn's pull at a rail is

@@ -355,8 +355,6 @@ export interface RideSessionOptions {
   snapMove?: 'rhythm' | 'light' | 'wall';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
-  /** On a slow board the hips begin where the feet stop reaching (`AttachedRiderOptions.slowHips`): the `?slowHips=on` dev switch. */
-  slowHips?: 'on';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
   lying?: 'body';
   /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
@@ -553,7 +551,7 @@ export class RideSession {
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
       ...(options.turnHold === 'free' ? { turnFree: true } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
-      ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}), ...(options.slowHips ? { slowHips: options.slowHips } : {}),
+      ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
       ...(options.climbWater ? { climbWater: options.climbWater } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
