@@ -128,8 +128,12 @@ const parts = {
     const name = 'ride'; await begin('ride'); let before;
     await check(`${name}: one line over the picture, alone, with "Start again" in focus`, async () => {
       for (let i = 0; i < 5 && (await sea()).view !== 'side'; i += 1) { await page.press('KeyC'); await sleep(200); }
-      await pictures(`${name}-before`); const lying = await sea();
-      // The surfer on their feet for a while, so that there is a ride to keep and a bar to go; they would soon fall by themselves out there.
+      await pictures(`${name}-before`);
+      // The surfer on their feet for a while, so that there is a ride to keep and a bar to go; they would soon fall by themselves out there. Not as a swell goes by under them: half a
+      // second behind its crest the game itself calls a ride over, and one that short isn't kept. So the next crest is to be 2.5 s off at least.
+      await page.waitFor(`(({ valid, aheadOfCrest, crestSpeed, speedShoreward }) => !valid || (aheadOfCrest > 0 && aheadOfCrest > 2.5 * Math.max(.5, crestSpeed - speedShoreward)))(window.breaklinePhysical.host.snapshot.status.ride.wave)`, 40000, 20)
+        .catch(() => { throw new Error('no calm water between two swells within 40 s'); });
+      const lying = await sea();
       await page.eval(`(() => { const { host } = window.breaklinePhysical, [x, , z] = host.snapshot.board; window.breaklinePhysical.place({ x, z, heading: Math.PI / 2, speed: 6, phase: 'standing' }); })()`);
       await page.waitFor(`${still} > ${lying.time + 1.15}`, 20000, 20);
       before = await sea(); expect(before.view === 'side', `the camera is ${before.view}`);
@@ -150,8 +154,13 @@ const parts = {
       return `the card stood ${waited.toFixed(1)} s; the surfer is ${now.phase}, the sea on the ${now.compute}; the ride kept: ${rides[0].outcome}, ${rides[0].seconds.toFixed(1)} s`;
     });
     await check(`${name}: the keys are the surfer's`, async () => {
-      const was = await sea(); await page.keyDown('Space'); await page.waitFor(`${still} > ${was.time + 4}`, 60000); await page.keyUp('Space'); const now = await sea(), way = Math.hypot(now.board[0] - was.board[0], now.board[2] - was.board[2]);
-      expect(way > 1, `4 s of the sea, paddling: ${way.toFixed(2)} m`); return `4 s of the sea, paddling: ${way.toFixed(1)} m`;
+      // Asked of the surfer, not of the way over the ground: a swell carries a paddler 3 to 9 m in these 4 s, or holds them where they are.
+      const paddles = `window.breaklinePhysical.host.snapshot.status.ride.sprint?.paddling === true`, was = await sea();
+      expect(!(await page.eval(paddles)), 'the surfer paddles before a key is down');
+      await page.keyDown('Space'); await page.waitFor(`${paddles} || ${still} > ${was.time + 2}`, 60000, 20); const begun = await sea();
+      expect(await page.eval(paddles), 'the surfer does not paddle with the key down'); await page.waitFor(`${still} > ${was.time + 4}`, 60000); expect(await page.eval(paddles), 'the surfer has stopped with the key still down');
+      const now = await sea(); await page.keyUp('Space'); await page.waitFor(`!(${paddles})`, 10000, 20).catch(() => { throw new Error('the surfer goes on after the key is up'); });
+      return `they paddle ${(begun.time - was.time).toFixed(2)} s after the key and rest when it is up; ${Math.hypot(now.board[0] - was.board[0], now.board[2] - was.board[2]).toFixed(1)} m in 4 s of the sea`;
     });
   },
   async card() {
