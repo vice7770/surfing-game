@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 08:43 UTC: the grey patches are gone, ready; the three Big seas are whole: 95 of 162 rides last today, 126 in the test version
+
+- **Ready, for after the owner's test: `claude/paddle-patches` a8b899cf7** (on `claude/paddle-water` f7865df90, that is `main` plus two commits of documents; the code is one commit, 2a4532c2c, 8 lines in `src/scene/BoardFanMesh.ts` and a test).
+  - **What it was:** not the mist, as I told you first, and not the strip's tilt, as I told you second. It is the white line a turn's rail leaves on the water. A board leaves it from 2.5 m/s, and waves push a paddler past that. Its lace is four fifths solid, so from close behind it is a grey film with hard-edged holes.
+  - **Now:** a surfer who lies on the board leaves no such line. The points are still kept, without strength, so a standing surfer's line falls where it did, to the digit (one take-off compared).
+  - **Pictures:** [midday](grey-patches/midday-before-now.jpg), [sunset](grey-patches/sunset-before-now.jpg), [the take-off](grey-patches/take-off-before-above-now-below.jpg). At six moments the new picture is the old one without the line, byte for byte.
+  - **Checks:** `src/scene` and the paddling and splash tests, 2,407 of 2,408 passed; the one red wants a research file my slim copy lacks and passed with it.
+  - **On Low** a paddler has no line and no drops before and after; nothing changes there.
+  - **Known and left:** with "Splash" off a standing surfer still has the line, and its old end shows as faint grey spots some metres back ([picture](grey-patches/standing-splash-off.jpg)). With the owner's settings it is not drawn. Other players' boards online keep it too: the packed sheets don't say who lies.
+- **The full set, the reef's three Big seas whole on both sides** (18 waves, nine hands, 162 rides each): **last 5 s 95 today, 126 in the test version; 83 better, 5 worse, and none of the five lasted before and falls now.** Snap 4 against 26 of 36, Compress 22 against 29, Mid 25 against 27, Crouch 28 and 28. The five by name and reason, and every ride: `stability-2026-12-30/full-today-against-test/README.md`, 783b5c004.
+- **On Medium two rides lasted and fall now,** both with the stick to the left: `med:s1:w3:none:left` at 4.80 s, `med:s2:w8:none:left` at 4.82 s. The turn holds; the fall comes 2.8 s after it with the hands off, under 5 m/s through the water: the board swings back by 40 degrees a second and tips. It looks like your item 73 (the wall throws a surfer who only stands). I am riding the first one again on both sides with the water's tilt written down.
+- **`claude/sea-heard` is 5c8027ff5 now:** the pool's six values stand in `src/wave/poolSizes.ts`, letter by letter; the first script is 86,466 bytes there (89,123 before). Its tests are running.
+- **All four pieces join with b9149ad08 without a conflict** (sea-heard, paddle-patches, stability-parts, the wall's document). I will run the whole suite once on that join when the rides are through, unless you want it on `claude/sea-heard` alone.
+- **Riding:** today's three Medium seas (42 of 48 rides through), the time map with your three words since 08:20.
+
 ## 30 December, 08:04 UTC: the reef's Big seas 1 and 2 are whole, 69 of 117 rides last today, 90 in the test version; the comparison tool stands beside the report
 
 Your note of 07:56 is read: `comeUp=quick`, b9149ad08.
