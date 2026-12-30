@@ -372,7 +372,7 @@ describe('the water round a surfer who lies on the board', () => {
   it('is not stirred by a hand that comes forward under the water of a sea, where a real one is in the air', () => {
     const stirred = (arm?: number) => {
       const water = new PaddleWater(shape);
-      for (let n = 0; n < 10; n += 1) water.picture(1 / 30, { ...calm, sprint: 1, board: HULLS[1](0), arms: arm && [Number.NaN, arm], hands: [1, 1, 0, -0.5, -0.1, n * 0.12] });
+      for (let n = 0; n < 10; n += 1) water.picture(1 / 30, { ...calm, sprint: 1, board: HULLS[1](0), arms: arm ? [Number.NaN, arm] : undefined, hands: [1, 1, 0, -0.5, -0.1, n * 0.12] });
       return most(water.stirred);
     };
     expect(stirred(0.7)).toBe(0);
