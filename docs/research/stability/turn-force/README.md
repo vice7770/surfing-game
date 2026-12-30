@@ -805,3 +805,103 @@ Up after 2 s 65 / 65 of 72, after 5 s 8 / 19.
 - Teaching the balance the new hull didn't bring the rail back: with form `k` of the refit it stands under the lean as before (0.2 and 0.3 degrees of nose; 12 pairs each on Medium and Big, 1.4 and 1.3 degrees in all).
 
 **The full stick held to the end** (section 17's weak spot), the coordinator's count, 54 hands on Big: down within 2.5 s 14 today, 20 with the rule on the old hull, 11 on the new one; the middle ride standing lasts 4.6 / 1.9 / 5.6 s after the stick.
+
+## 22. The low turn that sees the wall coming (`?turnWall=ahead`, 30 December, from `7c8ff585f`)
+
+**In one paragraph.** A low turn that leans for the reef's steep wall before it is there gets up that wall on **one wave of three**: 10 of 23 held turns reach 0.8 of its height there, without it none of 22. On the other two it gets nobody up (0 of 77). It costs nothing on ordinary waves (81 rides of 81 are the same to the last digit). It is a switch, off by default, and **no candidate for the game as it stands**. What the round leaves behind is a finding for the turn at the top: with the button 0.35 s before the wall's foot and the shoulders thrown at the foot, whole turns appear on three of the four waves, few of them, and with or without this switch.
+
+**The question.** A fast surfer should glide up the wall and turn at its top, as in the owner's clips. Today a low turn still held when the steep wall comes ends there: the water under the board goes from 10 to 40 degrees in 0.2 to 0.3 s, the board stands on edge in it, and the surfer is thrown.
+
+**What was built** (`src/physics/wallAhead.ts`, `TurnForce.lean`, `AttachedRider.beginStep`). With `turnForce=on` and the stick toward the wall, the surfer looks 0.9 s ahead along the board's way, 13 readings of the water as it stands, carried on at the crest's own pace: the look of `WallTurn.step`. The mean tilt of that water, the near counting more (`exp(-3.5 t)`), is taken off the turn's own lean. It has a say only from 30 degrees of steepest water to come, all of it at 45; the faces of ordinary Medium and Big waves show 16 to 30, the reef's wall 39 to 66. On the way out of the turn the lean asked may go as fast as the wall comes. With the stick home, without the switch and in a room it is not there.
+
+**What holds the body in the turn**, traced tick by tick: not the lean asked, nor its pace, nor the brakes on the balance's plan. It is the feet. Standing a surfer up in 0.3 s on that water takes 230 to 630 N m about the feet, and the sole gives 117 to 193. And a rail 40 to 50 degrees in the water pulls less the steeper the water gets: 52 on the level, 28 on 3 to 10 degrees of slope, 19 on 10 to 20, 6 on 20 to 30, then the other way. **So the body has to come out before the wall's foot. On the wall it is too late.**
+
+### The held low turn
+
+Full stick held into the wall, all on the Medium sea, from the reef's start, each different ride once. "The foot" is the moment the board has 20 degrees of water under it; only turns that meet it 0.35 s or more after the stick.
+
+| Medium | meet the wall, without / with | reach 0.8 of the height on loaded feet | still stand 0.5 s after the foot |
+|---|---|---|---|
+| seed 2, wave 8 | 22 / 23 | **0 / 10** | **0 / 10** |
+| seed 1, wave 4 | 37 / 40 | 1 / 0 | 0 / 0 |
+| seed 1, wave 3 | 13 / 37 | 0 / 0 | 0 / 0 |
+
+The coordinator's own reader has 4 of 42 without and 17 of 43 with on wave 8, and 11 and 28 that stand. At 0.8 of the height the nose is 24 degrees up seen from the beach and 13 seen from above, and the balance has 0.16 left. On wave 6 of seed 2 the held turns were not counted.
+
+**Why wave 8 and not the others** (rides without the switch, the middle one):
+
+| | seed 2, wave 8 | seed 1, wave 4 |
+|---|---|---|
+| from the stick to the wall's foot | 0.61 s | 0.98 s |
+| lean 0.4 s before the foot / at it | 6 / 27 degrees | 31 / 50 |
+| height on the wave at the foot | 0.25 | 0.09 |
+| the crest gains on the board | 2.6 m/s | 4.6 m/s |
+| speed | 6.8 m/s | 7.5 m/s |
+
+On wave 8 the wall comes while the turn is still beginning. On wave 4 the turn is deep by then, low on the wave, and the crest runs over it.
+
+### Closed here
+
+- **Other forms of the look, all ridden, none kept:** along the turn as the stick asks for it (`curve 1`), read 0.15 s later; along the turn as the board goes now; more of the balance's quick gains on the way up; the brakes on its plan left out; a dearer lateness; a deeper bite of the feet; a gain on the tilt. The first of these got 12 of 18 to 0.8 on wave 8 and all 18 stood half a second, with more reserve (0.55 for 0.16), but the nose stays flat (13 degrees from the beach for 24, 3 from above for 13), and on waves 3 and 4 it got 0 of 110 up. Commit `4bb025c9c` has them all.
+- **A lean told by time instead of by the tilt.** On wave 8 the body has to begin to come out 0.6 to 0.2 s before the foot, and any lean from 15 degrees into the turn to 15 out of it works (two hands, 88 of 164 to 0.8). With the foot later, 0.69 s after the stick, 0.6 to 0.3 s before it; 30 degrees left in the turn never works there. On wave 4 the best tables of all get 14 of 248 up. **So no lean asked in this way opens wave 4.** As a rule in the switch, one set on wave 8: told upright by the foot 12 of 18 to 0.8 and all 18 stand half a second, with the nose flatter (8 degrees from above for 12); told to 15 into the turn 13 of 23 and 14; by the tilt 8 of 19 and 9. Safer again, turning less again, on one wave. The switch keeps the tilt.
+- **Starting the stick later so that the wall comes early in the turn: no.** Seed 1, wave 4, stick 0.5 to 0.7 s before the foot: 0 of 9 without, 0 of 9 and 0 of 16 with two forms. The board is faster by then (7.6 to 8.1 m/s) and the lean at the foot is still 44 to 48. And 111 of 200 late starts fall in the turn itself, before any wall; 101 of 138 on wave 3; 1 of 126 on wave 8.
+- **Today's shoulders in this turn:** 0 of 220 come round at any lead.
+
+### The throw out of it (`snapMove=wall`)
+
+The shoulders called `L1` (1.6, -0.48 and -0.48 rad in the wall turn's three acts), told out of these low turns. A turn is **whole** when the nose is 20 degrees up or more, seen both from the beach and from above, and then 45 below on loaded feet with the crest behind it. **In every whole turn the board is lost within 0.3 s after that.** By the owner's word that is no gate; it is said so that nobody reads "whole" as "ridden out".
+
+- **What counts most is how old the wall turn's first act is when the board meets the foot: 0.20 to 0.30 s.** On wave 8, first set: 18 of 32 throws come 45 below at that age, 3 of 189 at the others. Second set: 28 of 72, 7 of them whole, for 19 of 176 and 3. The last set below: 38 of 72, 8 whole, for 13 of 120 and 3. **It is not enough by itself**: on waves 6 and 4 of the last set 4 of 295 at that age.
+- **The first act doesn't begin while the body leans more than 20 degrees into the wave** (`WallTurn`'s `wound`). On wave 8 the lean is under that at the button; on the others it is 35 to 50. That is why the earlier sets had whole turns on wave 8 only.
+
+**The last set: button and throw told by the clock of the foot.** Button 0.35 or 0.25 s before it, throw 0.05 or 0.2 s after it, `wound` 20 and 90, every held hand that meets the wall. Rides whose button comes before a fall. "45 below" is on the feet from any height of the nose; counted with the coordinator's reader, both views.
+
+| Medium | low turns | throws | test version, `wound` 20: 45 below / whole | test version, `wound` 90 | with `turnWall`, `wound` 90 |
+|---|---|---|---|---|---|
+| seed 2, wave 8 | 22 | 88 | 18 / 2 | 23 / **7** | 28 / 5 |
+| seed 2, wave 6 | 32 | 128 | 0 / 0 | 2 / **2** | 2 / 2 |
+| seed 1, wave 4 | 37 | 148 | 0 / 0 | 2 / **2** | 2 / 2 |
+| seed 1, wave 3 | 7 | 28 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Many of these rides are the same ride twice: with the button in, the wall turn's own lean takes over, so `turnWall` changes 14 of 128 rides on wave 6, 3 of 148 on wave 4 and none on wave 3. `wound` 90 changes 16 of 88 on wave 8. The two whole turns on wave 6 are one low turn with two moments of the throw; on wave 4 they are two low turns.
+
+- **All 4 whole turns outside wave 8 have the button 0.35 s before the foot, and three of the four the throw 0.05 s after it.** At 0.25 s there are none.
+- **The door stays narrow**: 4 of 276 on waves 6 and 4.
+- This comes near a closed idea, the wall's turn begun by the button while the body lies in the low turn (0 of 60). The difference is the shoulders (`L1`) and the clock of the foot. With today's shoulders it is still 0.
+
+**Where the board is 0.2 s after the nose is highest**, middle of the rides that are still up then:
+
+| Medium | arm | still up | height | load on the feet |
+|---|---|---|---|---|
+| seed 2, wave 8 | test version, `wound` 20 | 71 of 88 | 0.56 | 0.32 |
+| | `wound` 90 (the 16 that differ) | 13 | 0.74 | 0.39 |
+| | `turnWall`, `wound` 90 | 83 of 88 | 0.55 | 0.30 |
+| seed 2, wave 6 | `wound` 20 | 17 of 124 | 0.05 | 1.54 |
+| | `wound` 90 | 26 of 111 | **0.96** | **0.00** |
+| seed 1, wave 4 | `wound` 20 | 6 of 142 | 0.23 | 0.43 |
+| | `wound` 90 | 55 of 134 | 0.73 | 0.33 |
+| seed 1, wave 3 | `wound` 90 | 5 of 20 | 0.97 | 0.01 |
+
+The whole turns are at 0.50 to 0.65 there, with 0.4 to 1.1 of a body weight. Most of the others on waves 6, 4 and 3 are down before that moment (85 of 111 on wave 6). Those still up on waves 6 and 3 are at the crest with nothing on the feet.
+
+**The same set on the wall whose water rises no faster than a real one's** (`steepPace=face`), wave 8: **no difference**. Of 192 different throws 51 come 45 below for 51, whole 11 for 12; height 0.55 for 0.56, load 0.35 for 0.33. These turns are over at half the height; the water that is too fast stands at nine tenths. On waves 6 and 3, where the board gets there, it was not ridden here.
+
+**The nose is not held down by the water alone.** Set beside turns told from the reef's start, these begin lower: at the nose's highest point 7 degrees off the water for 10, level again 9 for 22. A higher nose goes with more time between the stick and the foot (rank correlation 0.80 and 0.62 in the two sets), with little lean left at the foot (0.78) and with more height at the throw (0.77 and 0.75).
+
+### What it costs
+
+| ordinary waves, nine hands (standing, Crouch, Low, full stick 1.5 s) | rides | the same to the last digit | down within 2.5 s | within 5 s | nose after 1.5 s |
+|---|---|---|---|---|---|
+| Medium 1, 4 waves | 36 | **36** | 2 / 2 | 26 / 26 | 58.5 / 58.5 |
+| Big 1, 5 waves | 45 | **45** | 5 / 5 | 28 / 28 | 36.3 / 36.3 |
+
+- **With the switch off the code rides as `7c8ff585f`**, to the last digit: the 36 rides on Medium 1 ridden with both.
+- **Neither turning nor falls change there**, because no water of 30 degrees comes in sight.
+- **Time: 0.44 ms a tick** in a profile of five rides, of about 7 for the whole surfer and board. Only 0.05 of it is the look; 0.39 is `WaveFrameGauge.update`, and the Snap's `WallTurn` runs the same gauge with the same numbers once more on every tick, button or not. One gauge for both would give 0.39 ms back to the test version as well.
+
+### For the reader of the code
+
+- `WALL_AHEAD` has all its numbers. `WallAhead.step` runs once a physics tick, not once a substep. `quicker` hurries only the way out of the turn.
+- `turnWall` is in `RIDER_KEYS` of `scripts/stability-ride.ts`. The face bench on `claude/wall-turn` (`src/dev/faceRide.ts`) needs it in its own list.
+- `how-the-surfer-moves.html`: nothing is untrue with the switch off. If it were ever on: "The lean asked" (the turn's own lean, less the tilt to come) and the pace of that lean on the way out, both only near a steep wall.
+- Not ridden: other seeds of the reef's wall than these four waves, and the stability report with this switch; the 81 ordinary rides above stand in for it.
