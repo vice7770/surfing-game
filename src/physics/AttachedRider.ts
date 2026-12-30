@@ -10,6 +10,7 @@ import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
+import { SnapMove } from './snapMove';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2469,6 +2470,12 @@ export interface AttachedRiderOptions {
    */
   turnForce?: 'on';
   /**
+   * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held with the stick thrown over to the other side it takes the body over the quick way, folds the
+   * legs and brings the weight to the back foot (`SnapMove`), and the balance the surfer rides with goes on through it; before the throw it leaves the legs to come up. Without it, today's Snap.
+   * Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  snapMove?: 'rhythm';
+  /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
    * It waits from the stand until the stick was out or the board did 6 m/s: a board still coming up to speed has not slowed.
@@ -3142,6 +3149,8 @@ export class AttachedRider {
   /** The speed through the water `quickLean` was read at, for the legs too, m/s. */
   private quickSpeed = 0;
   private beyond = 0;
+  /** `snapMove`: the Snap's button and what it asks for; undefined without it. */
+  readonly snapMove?: SnapMove;
   /** `turnForce`: how far the turn the stick asks for leans the surfer; undefined without it. */
   readonly turnForce?: TurnForce;
   /** The press of the back foot (`backFoot: 'press'`, with `comeUp` and a planned balance); without it, undefined. */
@@ -3894,6 +3903,7 @@ export class AttachedRider {
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
+    if (planned && options.snapMove === 'rhythm') this.snapMove = new SnapMove();
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -4071,7 +4081,7 @@ export class AttachedRider {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
       this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare);
-      this.waterBalance.presses = this.press !== undefined;
+      this.waterBalance.presses = this.press !== undefined || (this.snapMove !== undefined && this.snapMove.its.back !== 0);
       this.slowBoardBuilt = options.slowBoard === 'square' && options.waterPicture === 'face';
       this.waterBalance.squares = this.slowBoardBuilt;
     }
@@ -4186,6 +4196,25 @@ export class AttachedRider {
   /** Snap held, 0–1 (the snap stance): standing only; it wins over the crouch, Compress and the trim. The rig gates Snap's arms on it. */
   get snapping(): number {
     return this.upright && this.phase === 'standing' && this.snap > 0 ? Math.min(1, this.snap) : 0;
+  }
+
+  /**
+   * The Snap's button on this step of `dt` s, 0–1, after the other inputs. Without `snapMove` it is `snap`, which today's Snap rides. With it `snap` stays 0: once the turn is thrown the legs are asked down as Compress asks them,
+   * and the stick's way up and down, which a stick thrown over picks up, moves no weight.
+   */
+  pressSnap(dt: number, held: number): void {
+    const move = this.snapMove;
+    if (!move) { this.snap = held; return; }
+    this.snap = 0;
+    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY));
+    if (move.side === 0) return;
+    this.compress = Math.max(this.compress, move.fold);
+    this.trim *= 1 - move.held;
+  }
+
+  /** The Snap as the drawing is told of it, 0–1: with `snapMove` once the turn is thrown, for on the climb the surfer comes up long. */
+  get snapShown(): number {
+    return this.snapMove && this.upright && this.phase === 'standing' ? (this.snapMove.side === 0 ? 0 : this.snapMove.held) : this.snapping;
   }
 
   /** The crouch and Compress held on this step: the player's own, or with `comeUp` what keeps the legs folded on the way up (`comeUpStep`). `crouch` and `compress` stay what the player asks. */
@@ -4515,6 +4544,7 @@ export class AttachedRider {
     this.restRate = 0;
     this.quickHands?.clear();
     this.turnForce?.clear();
+    this.snapMove?.clear();
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -5023,16 +5053,18 @@ export class AttachedRider {
   /**
    * `comeUp: 'across'`, after `comeUpStep` (which a steered stick has just ended): from the stick thrown over to the other side until the body leans COME_UPRIGHT that way, the lean asked goes
    * COME_PACE times as fast and the plan's quick gains stay on. It ends as well when the stick leaves that side or Snap is pressed.
+   * `snapMove`: the Snap's throw takes the surfer over the same way wherever on the wave they press it.
    */
   private acrossStep(dt: number, board: BoardBody, water: SurfWater): void {
-    const side = Math.abs(this.steer) >= ACROSS_STICK ? Math.sign(this.steer) : 0;
+    const side = Math.abs(this.steer) >= ACROSS_STICK ? Math.sign(this.steer) : 0, thrown = this.snapMove?.side ?? 0;
     if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) { this.stickSide = 0; this.stickAway = Infinity; this.endAcross(); return; }
     if (side !== 0) {
       // The lean goes with the steer: `bank.angle` + is over the side a + steer leans to.
-      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && (this.legsBent() || this.alongFace(board, water) || this.highOnFace(board, water))) this.acrossTo = side;
+      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && (this.legsBent() || this.alongFace(board, water) || this.highOnFace(board, water)) && this.goesAcross) this.acrossTo = side;
       this.stickSide = side;
       this.stickAway = 0;
     } else this.stickAway += dt;
+    if (thrown !== 0 && this.acrossTo === 0 && -thrown * this.bank.angle > COME_FROM) this.acrossTo = thrown;
     if (this.acrossTo === 0) return;
     if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
     this.askedPace = COME_PACE;
@@ -5135,12 +5167,18 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
-    if (this.goesAcross) this.acrossStep(dt, board, water);
+    if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
     // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
     if (this.turnForce) {
       this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
       this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place;
       this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace;
+    }
+    // `snapMove`: the weight goes to the back foot in the Snap, on top of either. Never pressed, this adds nothing.
+    if (this.snapMove) {
+      this.standingBody.goPlace = (this.press?.place ?? 0) + (this.turnForce?.place ?? 0) + this.snapMove.place;
+      this.standingBody.goPace = (this.press?.pace ?? 0) + (this.turnForce?.pace ?? 0) + this.snapMove.pace;
+      if (this.snapMove.its.back !== 0) this.waterBalance!.station = (this.press ? this.waterBalance!.station : 0) + this.snapMove.its.known * this.snapMove.place;
     }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
@@ -5549,6 +5587,13 @@ export class AttachedRider {
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
       }
+      // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
+      if (this.snapMove) {
+        const { side, lean } = this.snapMove, deep = lean > 0 && most > 0 ? Math.min(lean, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
+        if (deep > 0) own = side * Math.max(side * own, deep);
+        else if (this.snapMove.climb < Infinity) own = Math.max(-this.snapMove.climb, Math.min(this.snapMove.climb, own));
+        this.waterBalance!.snapLean = deep;
+      }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
       // Step 3.2q's lean hold was applied here and is gone (see `leanHeld`'s note): the lean the player asks for is
@@ -5931,7 +5976,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; } if (this.snapMove) this.waterBalance.feetWait = this.snapMove.waits; }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

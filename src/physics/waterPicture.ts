@@ -1009,6 +1009,10 @@ export class WaterPictureController extends PredictiveController {
   leanMost?: number;
   /** And once the stick has gone over to the other side (`TurnForce.back`): no less deep than `plannedLeanLimit`. */
   leanBack = false;
+  /** `snapMove`: the lean its Snap asks for on this substep, rad, which the balance then goes for; 0 without one. */
+  snapLean = 0;
+  /** The same, while the body comes over in the Snap: the side it goes to (−1 or 1, the rider's), over to which the feet roll the board no further than the body leans; 0: no such rule. */
+  feetWait = 0;
   /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
   /** The same: the speed over which the picture is read at this one, m/s (`WaterBalance.aimTop`); Infinity without one. */
@@ -1186,6 +1190,7 @@ export class WaterPictureController extends PredictiveController {
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     if (planner && this.quickLean > 0) cap += this.quickLean * (QUICK_LEAN - cap);
     if (this.leanMost !== undefined) cap = this.leanBack ? Math.max(cap, this.leanMost) : this.leanMost;
+    if (this.snapLean > 0) cap = Math.max(cap, this.snapLean);
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
     // its filter runs.
@@ -1198,6 +1203,12 @@ export class WaterPictureController extends PredictiveController {
         this.raw[q] += w * (water.raw[q] - this.raw[q]);
       }
       for (let i = 0; i < N; i += 1) this.predicted[i] += w * (water.predicted[i] - this.predicted[i]);
+    }
+    // The Snap: feet that roll the board over ahead of the body push the body back, and it stops upright. A command + rolls the board further to the rider's + side than the body leans.
+    if (this.feetWait * this.raw[0] > 0) {
+      this.raw[0] = 0;
+      this.sent[0] = 0;
+      this.commands[this.commands.length - 1][0] = 0;
     }
     water.told(this.sent[0], this.sent[1]);
     return this.sent;
