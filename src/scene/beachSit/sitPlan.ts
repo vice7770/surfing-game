@@ -3,6 +3,7 @@ import { BONES, type Side } from '../rig/humanoidBones';
 import { BoardPlace, boardPoint, boardTurn, type SandAt } from './boardOnSand';
 import { reach, track, type Move } from './reach';
 import type { RestPose } from './sitRest';
+import { BEDDING } from '../sand/sandStamps';
 import { createHand, createSitPose, handTurn, SIDES, SitBody, type HandTarget, type SitFoot, type SitPose } from './SitBody';
 
 const DEG = Math.PI / 180;
@@ -60,9 +61,9 @@ export const SIT = {
   seat: { behind: 0.67, beside: 0.02, tip: -26, bend: 46 },
   /** The hand on the sand: its wrist beside the middle of the seat, and ahead of it, sitting down and getting up. */
   prop: { beside: 0.31, down: 0.17, up: 0.1 },
-  /** The board down; pressed into the sand from its tail to its nose; and the hands off it. */
+  /** The board down, the palms on it; shoved into its bed; and the hands off it. */
   laid: 1.5,
-  bedded: 1.95,
+  bedded: 1.9,
   free: 2,
   /** The seat on the sand; all of it, the hands together on the knees. */
   sat: 3.9,
@@ -84,8 +85,10 @@ export const PALM = { wrist: 0.05, tips: 0.018, long: 0.165, up: 0.1, lies: Math
 
 /** From when each hand goes from its rail to the deck, and how long it takes, s: the tail's first, the other eases the nose down. */
 const PALMS = { right: 1, left: 1.2, long: 0.3 };
-/** Pressing, they push the board this far toward its nose, m, from when and how long, s: a small firm shove that beds the belly and draws the fins' cuts long. */
-const SHOVE = { by: 0.08, from: 1.55, long: 0.35 };
+/** Pressing, they shove the board this far toward its nose, m, from when and how long, s: small and firm, and it goes from how it was laid into its bed. */
+const SHOVE = { by: BEDDING.way, from: 1.55, long: BEDDING.seconds };
+/** Fingers that go under a rail dig into the sand no further than this, m; the hand takes hold higher until the rail comes up. */
+const DIGS = 0.012;
 /** How far the fingers are bent: round a rail, and flat on the deck. */
 const GRIP = 1.15;
 const FLAT = 0.25;
@@ -141,8 +144,8 @@ class Lay {
   private readonly tail = new Vector3();
   private under = 0;
   private readonly spot: BoardAt = { position: new Vector3(), quaternion: new Quaternion() };
-  /** How the board lies at the end of its way: pressed at its tail, or as it was left. */
-  private readonly lies: BoardPlace['rest'];
+  /** How the board lies at the end of its way: under the palms, or in the bed they made. */
+  private readonly lies: BoardPlace['bed'];
 
   /** `at` how far the feet are ahead of the sitting place, m; `free` when the free hand goes to its rail, s, and how long it takes. */
   constructor(private readonly who: SitBody, private readonly standing: Standing, private readonly place: BoardPlace, readonly at: number,
@@ -176,8 +179,8 @@ class Lay {
     const roll = Math.atan2(Math.sin(turn), Math.cos(turn));
     const { beside, ahead } = SIT.board;
     const way = SIT.board.turn * DEG;
-    this.lies = presses ? place.first : place.rest;
-    place.tilted(place.first.pitch, place.first, q);
+    this.lies = presses ? place.laid : place.bed;
+    place.bedded(1, q);
     this.tail.copy(boardPoint(0.05, 0, 0, scratch)).applyQuaternion(q).add(scratch2.set(beside, 0, ahead));
     // Tail first: the nose stays up until the tail is on the sand, then the board rolls down onto its belly.
     this.board = {
@@ -222,12 +225,13 @@ class Lay {
   /** The board on its way down over the place of its tail, turned as the hands turn it, then rolled onto its bottom. */
   lying(t: number, { position, quaternion }: BoardAt): void {
     if (this.presses && t > SIT.laid) {
-      position.y = this.place.bedded(reach((t - SIT.laid) / (SIT.bedded - SIT.laid)), quaternion);
-      this.byTail(position, quaternion, SHOVE.by * (1 - reach((t - SHOVE.from) / SHOVE.long)));
+      const k = reach((t - SHOVE.from) / SHOVE.long);
+      position.y = this.place.bedded(k, quaternion);
+      this.byTail(position, quaternion, SHOVE.by * (1 - k));
       return;
     }
     const pitch = this.board.pitch(t);
-    position.y = this.place.tilted(pitch, this.lies, quaternion);
+    position.y = this.presses ? this.place.comesDown(pitch, quaternion) : this.place.comesUp(pitch, quaternion);
     boardTurn(this.board.yaw(t), pitch, this.board.roll(t), q);
     quaternion.slerp(q, 1 - reach((t - 1.05) / 0.12));
     this.byTail(position, quaternion, this.presses ? SHOVE.by : 0);
@@ -315,6 +319,8 @@ class Lay {
     }
     out.at.applyQuaternion(quaternion).add(position);
     out.turn.premultiply(quaternion);
+    const tips = out.at.y + along.set(0, 0, 1).applyQuaternion(out.turn).y * PALM.long - PALM.tips;
+    out.at.y += soft(this.place.ground - DIGS - tips, 0.004);
     out.elbow.set(side === 'left' ? 0.75 : -0.75, 0.1, -0.65).normalize();
   }
 }
