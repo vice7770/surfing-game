@@ -81,7 +81,7 @@ export const LIP = {
    * `?topBody=on`: with the Snap's button held too, a turn that began with the nose up from the one to the other, degrees, is this one and not the Snap's own shape: that one is clip 49's coming round flat, the board 15 to 45 over. The game's
    * go up 20 to 25 (turn-top7), an ordinary wave's Snaps 8 to 14. And folded from its heel edge `edge` degrees over, whatever the nose: clip 53's lean 24 with the nose highest and 70 level, the game's 34 and 83.
    */
-  steep: [14, 20], edge: [12, 32], opens: 35,
+  steep: [14, 20], edge: [12, 32], opens: 20,
   /**
    * There the board comes round by going over as much as by turning on the level, and the body goes by what the nose has come down from its highest, `falls` times the root of it, where that is more: clips 53 and 39 came round by 40 and 28 degrees as
    * it was 8 down, by 88 and 66 at 33. The shoulders are ahead of the hips by the physics' own turn (`BoardNow.twist`: 53 degrees at the highest nose, gone 0.3 s later; the clips' 25 to 33, gone at 0.24 to 0.39 s). And the head goes `head` degrees off
@@ -365,15 +365,21 @@ export class LipTurn {
     const sides = { body: pose.trunk.side ?? 0, front: pose.front.side ?? 0, rear: pose.rear.side ?? 0 };
     const into = (part: Part) => Math.max(0, Math.min(1, Math.max(this.into[part].value, this.stays[part].value, -sides[part])));
     const clip = (x: number) => Math.max(0, Math.min(1, x));
-    const steep = clip(this.steepness.value);
-    const free = (part: Part) => this.left[part].value * Math.max(this.free.value, steep);
-    const share = (part: Part) => clip((before + (this.top - before) * into(part)) * free(part));
+    // A turn steeply up the wave comes in by its own share, beside what the Snap's button leaves of any other.
+    const steep = clip(this.steepness.value), chosen = this.chosen.value;
+    const free = (part: Part) => this.left[part].value * this.free.value;
+    const share = (part: Part) => clip(Math.max((before + (chosen - before) * into(part)) * free(part), steep * into(part) * this.left[part].value));
     const [body, head] = [share('body'), share('front')];
     // The arms go on from the way up as far as the board comes round, and back as it ends: toward the turn's own whole shape, not toward half a shape by half.
-    const rise = (part: Part) => clip(this.rises.value * stays * free(part));
-    const turn = (part: 'front' | 'rear') => clip(this.top * Math.max(into(part), this.keen) * (1 - (1 - this.swing[part].value) * (1 - this.asks.value)) * free(part));
+    const rise = (part: Part) => clip(this.rises.value * stays * Math.max(free(part), this.left[part].value * steep));
+    const turn = (part: 'front' | 'rear') => {
+      const asked = Math.max(into(part), this.keen), swung = 1 - (1 - this.swing[part].value) * (1 - this.asks.value);
+      return clip(Math.max(chosen * asked * swung * free(part), steep * asked * swung * this.left[part].value));
+    };
     if (body + head + rise('front') + rise('rear') + turn('front') + turn('rear') < 1e-6) return 0;
-    const state = { heading: this.heading, round: this.round, stands: clip(this.stands.value), laid: clip(this.laid.value), raised: clip(this.raised.value), over: clip(this.over.value), steep, fallen: this.fallen, twist: this.twist };
+    // Its shape, by its part of what there is.
+    const only = steep > 0 ? steep / Math.max(steep, chosen * this.free.value) : 0;
+    const state = { heading: this.heading, round: this.round, stands: clip(this.stands.value), laid: clip(this.laid.value), raised: clip(this.raised.value), over: clip(this.over.value), steep: only, fallen: this.fallen, twist: this.twist };
     const to = lipPose({ ...state, into: into('body') });
     pose.trunk.nose = mix(pose.trunk.nose, to.trunk.nose, body);
     pose.trunk.toes = mix(pose.trunk.toes, to.trunk.toes, body);
@@ -384,7 +390,7 @@ export class LipTurn {
     const ahead = lipPose({ ...state, into: into('front') });
     // Out of the low turn the head may be up the wave already (`LowTurn`): this one takes it over as it comes.
     const other = (pose.look?.share ?? 0) * (1 - head);
-    pose.look = { yaw: mix(pose.look?.yaw ?? 0, ahead.head, other > 0 ? head / (other + head) : 1), share: head + other, ...(steep > 0 ? { down: ahead.down, deep: steep } : {}) };
+    pose.look = { yaw: mix(pose.look?.yaw ?? 0, ahead.head, other > 0 ? head / (other + head) : 1), share: head + other, ...(only > 0 ? { down: ahead.down, deep: only } : {}) };
     const climb = lipPose({ ...state, into: 0, stands: 0, raised: 0 });
     armToward(pose.front, climb.front, rise('front'), LIP.clear, PAST.front);
     armToward(pose.rear, climb.rear, rise('rear'), 0, PAST.rear);
