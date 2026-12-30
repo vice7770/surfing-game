@@ -10,7 +10,7 @@ import { readPieces, type PiecesInfo } from './piecesAsset';
 const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
 const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
 function veil() {
-  const motion = new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null } } as never, 128);
+  const motion = new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null } } as never);
   const wall = new SnapFoam();
   return new VeilPieces(readPieces(info, picture(), picture()), {}, new FoamBoard(motion, () => 0, wall), wall, new Vector2(0, 1));
 }
