@@ -1,7 +1,9 @@
 import { devParam } from '../../devTools';
+import { AIR_OUTPUT, airFragmentPars, airVertexPars } from './airSun';
 import { WATER_HAZE_OUTPUT, waterHazeFragmentPars, waterHazeVertexPars } from './horizonHaze';
 import { RICH_REFLECTION } from './richWaterGlsl';
 import { WATER_SKY_PARS, richSkyReflection } from './skyReflection';
+import { waterMood } from './waterMood';
 
 /**
  * The horizon plan's Rich water (item 3): the haze toward the horizon (`horizonHaze`) and the sky mirrored from the
@@ -42,14 +44,16 @@ function once(source: string, target: string, replacement: string): string {
 export function withRichHorizon(shader: { vertexShader: string; fragmentShader: string }, horizon = '0.0', vertexPars = ''): void {
   if (!horizonLookOn()) return;
   const haze = horizonHazeOn();
-  let vertex = once(shader.vertexShader, '#include <common>', `#include <common>\n${waterHazeVertexPars}${vertexPars}`);
+  // `?air=sun`: the same places, with the sun in the air (`airSun.ts`).
+  const [vertexHaze, fragmentHaze, output] = waterMood.air ? [airVertexPars, airFragmentPars, AIR_OUTPUT] : [waterHazeVertexPars, waterHazeFragmentPars, WATER_HAZE_OUTPUT];
+  let vertex = once(shader.vertexShader, '#include <common>', `#include <common>\n${vertexHaze}${vertexPars}`);
   vertex = once(vertex, WORLD, `${WORLD}\nvWaterHaze = ${haze ? `waterHazeAt( vWaterWorld, ${horizon} )` : 'vec4( 0.0 )'};`);
-  let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${waterHazeFragmentPars}`);
+  let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${fragmentHaze}`);
   if (horizonSkyOn()) {
     fragment = once(fragment, '#include <lights_physical_pars_fragment>', WATER_SKY_PARS);
     fragment = once(fragment, RICH_REFLECTION, richSkyReflection());
   }
-  if (haze) fragment = once(fragment, '#include <tonemapping_fragment>', WATER_HAZE_OUTPUT);
+  if (haze) fragment = once(fragment, '#include <tonemapping_fragment>', output);
   shader.vertexShader = vertex;
   shader.fragmentShader = fragment;
 }

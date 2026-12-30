@@ -1328,6 +1328,11 @@ export interface SurfZoneConfig {
    */
   glintEdge?: 'soft';
   /**
+   * With `moodHours`: at dawn and sunset the haze over the sea takes blue first and stands thicker toward the sun (`?air=sun`,
+   * `src/scene/water/airSun.ts`), a trial. Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  air?: 'sun';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.

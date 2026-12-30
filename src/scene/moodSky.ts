@@ -7,6 +7,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { hears } from './filesHere';
 import type { LoadedSky, PhotoSkyLoads, SkyEntry, TimeOfDay } from './PhotoSky';
 import { HAZE_RING_SIZE } from './water/horizonHaze';
+import { AIR_DIP, airSunSwitch } from './water/airSun';
 import { MOOD_HOURS } from './water/moodHours';
 import { WATER_MOOD } from './water/waterMood';
 
@@ -136,6 +137,8 @@ void main() {
   }
   gl_FragColor = vec4( hdr < 0.001 ? min( c, 1.0 ) : c, 1.0 );
 }`;
+/** `?air=sun`: the photo shown (not its light) keeps the horizon's colour a little way under the horizon, where the drawn sea has ended (`AIR_DIP`). */
+const airFragment = hourFragment.replace('smoothstep( 0.0, 0.02, -elevation )', () => `smoothstep( 0.0, 0.02, -elevation - step( hdr, 0.001 ) * ${(AIR_DIP * RAD).toFixed(5)} )`);
 
 /** The skies of the mood: the midday photo turned into the lower sun's; with `hours`, the photos of dawn and sunset too, each with its sun's light from where that hour has it. Only the sky asked for is loaded. */
 export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false): PhotoSkyLoads {
@@ -161,7 +164,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       const [px, py, pz] = photos.find((sky) => sky.timeOfDay === entry.timeOfDay)!.sun.direction, photoSun = Math.asin(py) / RAD;
       const v3 = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
       const hour = entry.timeOfDay === 'midday' ? undefined : HOUR_SKIES[entry.timeOfDay], hdrGain = hour?.hdrGain ?? settings.hdrGain;
-      const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
+      const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: airSunSwitch() ? airFragment : hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
         photo: { value: null as Texture | null }, hdr: { value: 0 }, sun: { value: new Vector3(px, py, pz).normalize() }, light: { value: v3(hour.light) }, disc: { value: v3(hour.disc) }, core: { value: hour.core },
         haze: { value: v3(hour.haze) }, hazeShare: { value: hour.hazeShare }, hazeHeight: { value: hour.hazeHeight }, glow: { value: v3(hour.glow) }, veil: { value: hour.veil }, below: { value: v3(hour.below) },
       } }) : new ShaderMaterial({ vertexShader, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
