@@ -9,6 +9,7 @@
 3. **Where the fit broke**: of 48 rides on the waves 12 fell sooner and 2 later, and the turn hardly gained (0.94 to 0.95 g).
 4. **Where the table broke**: it says too much. 2.3 to 5.5 rad/s² are left below 9 m/s, and in Crouch above 9 m/s it is off by 9, where the old law was right.
 5. **Open**: why the two hulls differ less in a ride than their steady forces say, in every stance and on level water too. It is not the balance's plant, and in fast Crouch not the board's heave, its roll rate or a landing. Standing, it does go with the heave.
+   **What is at stake is the turn, not the falls**: on the repaired hull the rule's nose comes no further round after 1.5 s than today's game (Medium 60 / 77 / 60 degrees, Big 41 / 53 / 43; today / rule, old hull / rule, repaired hull), while far fewer fall within 2.5 s of the stick (93 / 76 / 26 of 231; the coordinator's counts). Most of that loss is the board lying 6 to 8 degrees flatter under the same lean, and form `k` didn't change that (`turn-force/README.md`, section 19).
 
 ## The question
 
