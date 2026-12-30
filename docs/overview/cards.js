@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T10:25:26+00:00',
+  updated: '2026-12-30T10:36:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,8 +28,8 @@ window.LINEUP = {
       next: 'Your M1 timed the test version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, today 1.1, in the videos 3.0, and the nose is highest at 83 per cent of the wave’s height, today at 40. The turn at the top is not there: 57 degrees a second, today 73, sensors on real boards 138. That is the work of the card on the top turn.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. New at 10:25 UTC: the first top turns that come all the way round in the running game, from the Snap button, on a Medium wave. The nose goes 22 and 26 degrees up and points 45 down half a second later, and in the best one the surfer rides on for another 0.7 seconds. In your videos it goes 30 to 58 up, takes 0.38 to 0.50 seconds and happens in the upper half of the wall. Ours is still on the lower quarter. Letting go may be a few hundredths of a second early or late, the throw of the stick has to be very exact. It needs the start 15 metres further along the wave and the new rule for steep walls, both off by themselves.',
-      next: 'A film of it for you. Then higher up the wall: when you let go a few hundredths of a second later, the nose already goes 35 to 54 degrees up, the highest close to the lip, but the surfer falls before the board comes round. The feet alone can’t hold the body there, so the lean has to be right when the wall arrives. The length of the legs and the moment are tried next. After that the same turn is ridden on eight Medium waves, to see how often a hand finds it. I ask before anything goes into your game.',
+      now: 'Your goal: the top turns of your videos. A correction (10:36 UTC): this morning I said that the first top turns come all the way round in the running game. They were ridden on a copy of the game’s water, and the copy goes its own way after seven seconds. In the game’s own water the same ride gets the nose only 14 degrees up and the board does not come round. So for now the whole turn stands on the test bench only: 29 of 1,620 tries on a Medium wave, nose up to 39 degrees up, 45 below a third of a second later. In your videos it goes 30 to 58 up and takes 0.38 to 0.50 seconds. The timing is too narrow for a hand.',
+      next: 'First it is found out where copy and game part, so that every number counts for your game. Then the turn is made less sensitive, with something your videos and your second guide show: legs long on the way up, then folding as the wall comes, so that the feet are nearly empty while the board swings round. Today the wall hits bent legs and throws the body back. A film for you when one comes round in the game’s own water. I ask before anything goes into your game.',
       crew: [
         { does: 'teaches the Snap button the movement at the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
