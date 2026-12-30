@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T04:12:43+00:00',
+  updated: '2026-12-30T04:25:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -31,7 +31,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The Snap for your test is chosen: on the way up the hips go back over the rear foot, and at the top the feet get light, as in your videos. On four waves about every fourth throw brings the board all the way round, in your game of today one in twenty-five. The quick ones take half a second, as in your videos. From the beach it still looks much flatter: the nose rises 14 to 21 degrees, in your videos 30 to 58. The last count and the films are being made.',
-      next: 'The turn at the top out of a second low turn, close to the wave, as in your videos: until tonight nearly no surfer lasted long enough for one. After your test I show you with pictures why our wave makes the same turn look flatter.',
+      next: 'The turn at the top on the steep part of the wave. After a second low turn the board comes round five times as often as after the first one, but the water under it is almost level there, so it looks flat. The steep part stands 15 to 25 metres further along the wave. Being looked for now: how the surfer rides there first. If it can not be reached, I ask you about a start nearer to the reef, with a count and a film.',
       crew: [
         { does: 'Last count of the new Snap, rides for the films', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Search for the turn out of a second low turn', model: 'Opus 5.6', effort: 'xhigh' },
