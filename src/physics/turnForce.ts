@@ -85,13 +85,20 @@ const TURNED_LEAN = 10 / DEG;
 const TURNED_FOR = 0.4;
 
 /** What a board holds: HOLD, PRESS and COMES_UP of one hull. */
-export interface Holds { hold: readonly number[]; press: readonly number[]; up: number }
+export interface Holds { readonly hold: readonly number[]; readonly press: readonly number[]; readonly up: number }
 const DRY: Holds = { hold: HOLD, press: PRESS, up: COMES_UP };
 /**
  * The same two read on the board the water climbs when it is tilted (`railWet=on` with `wallGlide=on`; `stability/turn-rail`), on level water too: the rail at 48 degrees up to 9 m/s, and from there on with the feet no nearer the edge of
  * the sole than PRESS has them at 10.5 m/s and than the edge itself, 130 mm, at 12.
  */
 export const WET: Holds = { hold: [1.14, 1.15, 1.12, 1.15, 0.93, 0.97], press: [0.038, 0.049, 0.067, 0.096, 0.117, 0.13], up: COMES_UP };
+/**
+ * COMES_UP on the board whose bottom carries at steep angles what towed plates carry (`wallGlide=on`), m, with `railWet` or without: the same 360 leans on level water, 5 to 9 m/s, in three stances, that give 4.5 m on the hull as it ships.
+ * Of the leans no deeper than the curve 21 in 180 fell there and 14 in 234 fall here (`stability/turn-rail`).
+ */
+export const MENDED_UP = 3.5;
+/** `turnHold=hull`: what the hull under the surfer holds, where it was read on that hull; undefined: the numbers of the hull as it ships. HOLD is the same on the mended board, with the feet up to 8 mm further out. */
+export const holdsOf = (wallGlide?: string, railWet?: string): Holds | undefined => (wallGlide === 'on' ? { ...(railWet === 'on' ? WET : DRY), up: MENDED_UP } : undefined);
 
 export const comesUpFrom = (speed: number, radius = COMES_UP): number => Math.atan((speed * speed) / (G * radius));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
@@ -200,8 +207,9 @@ export class TurnForce {
     return this.back ? side * Math.max(lean, side * today) : side * lean;
   }
 
-  /** What the board under the surfer holds, by its hull. */
-  holds: Holds = DRY;
+  /** What the board under the surfer holds: `holdsOf` its hull, or the numbers of the hull as it ships. */
+  holds: Holds;
+  constructor(holds: Holds = DRY) { this.holds = holds; }
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
   /** AIM_TOP, for the bench to set. */

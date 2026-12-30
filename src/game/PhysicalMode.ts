@@ -641,6 +641,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...quickHandsSwitch(),
     // `?turnForce=on`: the stick says how tight the turn is and the lean follows its force, opt-in, to ride.
     ...turnForceSwitch(),
+    // `?turnHold=hull`: and by what the mended hull holds, opt-in, to test.
+    ...turnHoldSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
@@ -2108,6 +2110,11 @@ export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light'
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
 export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
   return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
+}
+
+/** The `?turnHold=hull` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): the turn asks by what the hull under the surfer holds. Only the one value, as written. Nothing without `?turnForce=on` and `?wallGlide=on`. */
+export function turnHoldSwitch(search?: string): { turnHold?: 'hull' } {
+  return devParam('turnHold', search) === 'hull' ? { turnHold: 'hull' } : {};
 }
 
 /**

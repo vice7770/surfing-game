@@ -15,6 +15,8 @@ export function settle(session: Any, set: Any): Told {
   if (set.aimTop !== undefined && rider.turnForce) rider.turnForce.aimTop = set.aimTop;
   // What the board is taken to hold (`TurnForce.holds`): `wet` for the numbers read on the board the water climbs, or tables of one's own.
   if (set.holds !== undefined && rider.turnForce) rider.turnForce.holds = set.holds === 'wet' ? WET : set.holds;
+  // The circle of the deepest lean that comes up again, m (`Holds.up`), over the hull's own.
+  if (set.up !== undefined && rider.turnForce) rider.turnForce.holds = { ...rider.turnForce.holds, up: set.up };
   // The push of the legs (`TurnForce.legs`): false for none, the legs' own law, or some of its numbers.
   if (set.legs !== undefined && rider.turnForce) rider.turnForce.legs = set.legs ? { ...rider.turnForce.legs, ...set.legs } : undefined;
   return told;

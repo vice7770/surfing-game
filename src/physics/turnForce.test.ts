@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TurnForce, WET, comesUpFrom, holdable, leanFor } from './turnForce';
+import { RideSession } from './RideSession';
+import { MENDED_UP, TurnForce, WET, comesUpFrom, holdable, holdsOf, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
 
@@ -87,6 +88,21 @@ describe('the turn follows the force', () => {
     expect(turn.holds).toBe(WET);
     expect(turn.rides).toBe(false);
     expect(turn.pull).toBe(0);
+  });
+
+  it('with `turnHold=hull` asks by what the mended hull holds, and only on it', () => {
+    expect(holdsOf(undefined, 'on')).toBeUndefined();
+    expect(holdsOf('cross', undefined)).toBeUndefined();
+    expect(holdsOf('on')).toEqual({ ...new TurnForce().holds, up: MENDED_UP });
+    expect(holdsOf('on', 'on')).toEqual({ ...WET, up: MENDED_UP });
+    const ride = { rider: 'new', waterPicture: 'face', turnForce: 'on' } as const, own = new TurnForce().holds;
+    expect(new RideSession({ ...ride, wallGlide: 'on' }).rider.turnForce!.holds).toBe(own);
+    expect(new RideSession({ ...ride, turnHold: 'hull' }).rider.turnForce!.holds).toBe(own);
+    expect(new RideSession({ ...ride, wallGlide: 'on', turnHold: 'hull' }).rider.turnForce!.holds).toEqual(holdsOf('on'));
+    expect(new RideSession({ ...ride, wallGlide: 'on', railWet: 'on', turnHold: 'hull' }).rider.turnForce!.holds).toEqual(holdsOf('on', 'on'));
+    // A slow board in a full turn: the lean it brings up again is what limits the ask there, and the mended board brings up a deeper one.
+    const lean = (holds?: ReturnType<typeof holdsOf>): number => new TurnForce(holds).lean(1, 6, 0.6)!;
+    expect(lean(holdsOf('on'))).toBeGreaterThan(lean() + 1 / DEG);
   });
 
   it('takes no tap to the wrong side for the low turn', () => {

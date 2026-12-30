@@ -14,6 +14,7 @@ import { RIDER_PARTS, deckHeight, type StanceName } from './riderPosture';
 import { settleNumbers } from './settleNumbers';
 import { createWaterSample, type SurfWater } from './SurfWater';
 import { SurfWaterBodyField } from './SurfWaterBodyField';
+import { holdsOf } from './turnForce';
 
 /** What the player asks for in one step. */
 /**
@@ -349,6 +350,8 @@ export interface RideSessionOptions {
   quickHands?: 'off' | 'on' | 'late';
   /** The turn follows the force (`AttachedRiderOptions.turnForce`): the `?turnForce=on` dev switch. Only with a planned balance. */
   turnForce?: 'on';
+  /** 'hull': `turnForce` works with what the hull under the surfer holds, by `wallGlide` and `railWet` (`holdsOf`): the `?turnHold=hull` dev switch. Without `wallGlide=on` nothing changes. */
+  turnHold?: 'hull';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
@@ -547,6 +550,7 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
+      ...(options.turnHold === 'hull' ? { turnHolds: holdsOf(options.wallGlide, options.railWet) } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
