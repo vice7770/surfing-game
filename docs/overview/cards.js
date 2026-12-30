@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:59:19+00:00',
+  updated: '2026-12-30T01:59:30+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,12 +45,13 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
       next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
-    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
+    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 2, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'What was found: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again, because its nose stands 9 to 15 degrees up there. At high speed the game’s own safety margin stops the lean before the feet reach the edge of their soles. On the flat Mid, Crouch and Low lose the same, about 8 km/h every second.',
       next: 'On the test bench now, four waves each: a smaller safety margin, the feet 2 cm nearer to the inside rail, and the weight further forward while the turn is fast. On paper a turn of real strength brings about 10 km/h more back to the wall on Big and 3 on Medium. Starting the turn earlier does not help: more falls. If one way holds, it goes into the test branch with its own switch; moving feet need your word.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads in your videos how flat real boards lie in the bottom turn', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
