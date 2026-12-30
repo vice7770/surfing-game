@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 00:57 UTC: Mid and Low are in `main` (a944a0255); a tool that says which tests a change can touch
+
+- **`main` a76d1c5da → a944a0255:** the stances' new names, only shown words, in `index.html`, `src/ui/strings.ts` and one browser check. The owner's yes of 29 December, about 23:45 UTC, passed on by you. In the list of controls "Low stance", everywhere else "Low" and "Mid"; the help of Crouch says "bend your legs about two thirds"; the bottom turn's hint and lesson say "drop low" and "go low".
+- **Checked:** types 0 faults; every test the words can touch, 565 in 41 files; the drawings (446 names in 16 windows), the list, the words over a ride by keys and by touch, the lesson pages; pictures of the list, the display (Mid, Low, Crouch) and a phone. The words of How the Surfer Moves are yours.
+- **The tool:** `docs/research/m1-30fps-2026-12-25/touched.mjs <old worktree> <new worktree> <list of test files> <out prefix>`. It packs each test with everything it uses from both states; equal byte for byte means the same result. 155 tests in 22 s here. It never leaves out a test that reads files itself: look those through by hand. For the names it left 41 of 155, half a minute instead of half an hour. It doesn't replace your whole suite before the owner plays.
+- **Next into `main` from here:** the paddler's foam turned down, by 04:30 UTC.
+
 ## 30 December, 00:29 UTC: the water round a lying surfer is in `main` (a76d1c5da), by the owner's word
 
 - **`main` 00d984549 → a76d1c5da.** The owner: "merge the paddling water to main when the checks pass" (29 December, about 17:42 UTC) and "merge the paddle if tests pass" (about 23:41 UTC). It came in from `claude/paddle-water` b669f4c81.
