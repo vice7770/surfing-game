@@ -767,7 +767,7 @@ export class PlannedWaterBalance extends WaterBalance {
   go = 1;
   /** `turnForce`, in a turn: the board's rail to the water now, rad. Undefined without it. */
   railNow?: number;
-  /** `turnHold=both`, in the turn back: how much of the slowing by the capture point's margin is left out, 0 to 1 (`TurnForce.loose`). */
+  /** `turnHold=free`, in the turn back: how much of the slowing by the capture point's margin is left out, 0 to 1 (`TurnForce.loose`). */
   loose = 0;
   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
   private readonly hits: number[][] = [];

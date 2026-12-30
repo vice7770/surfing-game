@@ -2475,6 +2475,8 @@ export interface AttachedRiderOptions {
   turnForce?: 'on';
   /** `turnForce` works with what this board holds (`holdsOf`) in place of the numbers of the hull as it ships. */
   turnHolds?: Holds;
+  /** `turnForce`: in the turn back the plan isn't slowed by the capture point's margin (`TurnForce.free`). */
+  turnFree?: boolean;
   /**
    * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held on the climb the lean comes out and the legs come up; with the stick thrown over to the
    * other side the body goes over the quick way, the legs fold and the lean is deep (`SnapMove`), and the balance the surfer rides with goes on through it. Without it, today's Snap.
@@ -3909,7 +3911,7 @@ export class AttachedRider {
     this.goesAcross = planned && options.comeUp === 'across';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
-    if (planned && options.turnForce === 'on') this.turnForce = new TurnForce(options.turnHolds);
+    if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(options.turnHolds); this.turnForce.free = options.turnFree === true; }
     if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove === 'light');
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;

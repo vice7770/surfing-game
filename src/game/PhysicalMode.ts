@@ -641,7 +641,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...quickHandsSwitch(),
     // `?turnForce=on`: the stick says how tight the turn is and the lean follows its force, opt-in, to ride.
     ...turnForceSwitch(),
-    // `?turnHold=hull`: and by what the mended hull holds; `back`: a wider lean in the turn back alone; `both`: and the plan at its own pace there; opt-in, to test.
+    // `?turnHold=hull`: and by what the mended hull holds; `back`: a wider lean in the turn back alone; `free`: the plan at its own pace there; `both`: the two; opt-in, to test.
     ...turnHoldSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
@@ -2112,10 +2112,10 @@ export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
   return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
 }
 
-/** The `?turnHold=hull` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): the turn asks by what the hull under the surfer holds. `?turnHold=back`: only the turn back asks for the wider lean of that hull, with the full stick; `?turnHold=both`: and the balance's plan isn't slowed there by the capture point's margin. These three values, as written. Nothing without `?turnForce=on` and `?wallGlide=on`. */
-export function turnHoldSwitch(search?: string): { turnHold?: 'hull' | 'back' | 'both' } {
+/** The `?turnHold=hull` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): the turn asks by what the hull under the surfer holds. `?turnHold=back`: only the turn back asks for the wider lean of that hull, with the full stick; `?turnHold=free`: the balance's plan isn't slowed there by the capture point's margin; `?turnHold=both`: the two. These values, as written. Nothing without `?turnForce=on`, and `hull` and `back` nothing without `?wallGlide=on`. */
+export function turnHoldSwitch(search?: string): { turnHold?: 'hull' | 'back' | 'free' | 'both' } {
   const value = devParam('turnHold', search);
-  return value === 'hull' || value === 'back' || value === 'both' ? { turnHold: value } : {};
+  return value === 'hull' || value === 'back' || value === 'free' || value === 'both' ? { turnHold: value } : {};
 }
 
 /**

@@ -738,6 +738,33 @@ describe('the two balances side by side', () => {
       // Not on a slower board.
       expect(fastest(10, 0)).toBeGreaterThan(50);
     });
+
+    it('goes over at its own pace with no margin of the capture point left, as far as `loose` says (`turnHold=free`)', () => {
+      const pace = (margin: number, loose: number): number => {
+        const { own } = faced();
+        own.reset();
+        own.railNow = deg(12);
+        own.loose = loose;
+        for (let k = 0; k < 20; k += 1) {
+          const at = own.at ?? new Float64Array(10);
+          own.pressed(0, 1, margin);
+          own.feel([at[2], at[3], at[7], at[6], at[7] - at[4], at[2] - at[0], at[3] - at[1], 0, 0], 7, 0.195, deg(12));
+          own.decide(7, deg(30), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+          own.told(own.sent[0], own.sent[1]);
+        }
+        return own.go;
+      };
+      expect(pace(1, 0)).toBe(1);
+      expect(pace(0.1, 0)).toBe(0);
+      expect(pace(0.1, 1)).toBe(1);
+      expect(pace(0.1, 0.5)).toBe(0.5);
+      // The rail near the water still slows it.
+      const { own } = faced();
+      own.reset(); own.loose = 1; own.railNow = deg(48);
+      own.feel([0, 0, 0, 0, 0, 0, 0, 0, 0], 7, 0.195, deg(48));
+      own.decide(7, deg(30), 0, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+      expect(own.go).toBe(0);
+    });
   });
 
   it('are refused with a part of the balance the law was not fitted with', () => {

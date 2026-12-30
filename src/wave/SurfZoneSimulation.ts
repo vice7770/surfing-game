@@ -714,8 +714,8 @@ export interface SurfZoneConfig {
   quickHands?: 'off' | 'on' | 'late';
   /** `RideSessionOptions.turnForce` (`docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the lean follows its force. The `?turnForce` dev switch; online rooms pin it off. */
   turnForce?: 'on';
-  /** `RideSessionOptions.turnHold` (`docs/research/stability/turn-force/README.md`, section 20): the turn asks by what the hull under the surfer holds. The `?turnHold=hull` dev switch, opt-in, to test; online rooms pin it off. `back`: a wider lean in the turn back alone, with the full stick; `both`: and the balance's plan at its own pace there. */
-  turnHold?: 'hull' | 'back' | 'both';
+  /** `RideSessionOptions.turnHold` (`docs/research/stability/turn-force/README.md`, section 20): the turn asks by what the hull under the surfer holds. The `?turnHold=hull` dev switch, opt-in, to test; online rooms pin it off. `back`: a wider lean in the turn back alone, with the full stick; `free`: the balance's plan at its own pace there; `both`: the two. */
+  turnHold?: 'hull' | 'back' | 'free' | 'both';
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
   snapMove?: 'rhythm' | 'light';
   /**

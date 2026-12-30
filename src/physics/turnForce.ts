@@ -86,8 +86,8 @@ const COMING_UP = 1.5;
 const TURNED_LEAN = 10 / DEG;
 const TURNED_FOR = 0.4;
 
-/** What a board holds: HOLD, PRESS and COMES_UP of one hull; `back`: another circle for the turn back, asked with the full stick alone; `free`: the balance's plan isn't slowed there by the capture point's margin. */
-export interface Holds { readonly hold: readonly number[]; readonly press: readonly number[]; readonly up: number; readonly back?: number; readonly free?: boolean }
+/** What a board holds: HOLD, PRESS and COMES_UP of one hull; `back`: another circle for the turn back, asked with the full stick alone. */
+export interface Holds { readonly hold: readonly number[]; readonly press: readonly number[]; readonly up: number; readonly back?: number }
 const DRY: Holds = { hold: HOLD, press: PRESS, up: COMES_UP };
 /**
  * The same two read on the board the water climbs when it is tilted (`railWet=on` with `wallGlide=on`; `stability/turn-rail`), on level water too: the rail at 48 degrees up to 9 m/s, and from there on with the feet no nearer the edge of
@@ -106,11 +106,6 @@ export const holdsOf = (wallGlide?: string, railWet?: string): Holds | undefined
  * the wider lean loses rides; here it lost one more of 48 on one sea and none of 58 on another, and in Low, where the body gets to the lean asked, the board turns sharper (section 20).
  */
 export const holdsBack = (wallGlide?: string): Holds | undefined => (wallGlide === 'on' ? { ...DRY, back: MENDED_UP } : undefined);
-/**
- * `turnHold=both`: that, and with the full stick the plan goes over in the turn back at its own pace, whatever margin the capture point has left (`PlannedWaterBalance.loose`): the slowing that kept the turn back on Big softer than in today's game. The surfer can
- * then be thrown over by a stick held too long, as in today's game: the bar says so (section 20).
- */
-export const holdsBoth = (wallGlide?: string): Holds | undefined => { const back = holdsBack(wallGlide); return back && { ...back, free: true }; };
 
 export const comesUpFrom = (speed: number, radius = COMES_UP): number => Math.atan((speed * speed) / (G * radius));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
@@ -162,6 +157,10 @@ export class TurnForce {
   private leant = 0;
   /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
+  /** `turnHold=free`: in the turn back, with the full stick, the balance's plan goes over at its own pace, whatever margin the capture point has left (`PlannedWaterBalance.loose`). A stick held too long can then throw the surfer over: the bar says so, and it is the player's to let go. */
+  free = false;
+  /** How much of that slowing is left out now, 0 to 1: all of it with the full stick, none at three quarters of it and below. */
+  loose = 0;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
   pull = 0;
@@ -171,8 +170,6 @@ export class TurnForce {
   private body = 0;
   /** The circle of the deepest lean that comes up again, m, as it was last asked by. */
   private up?: number;
-  /** `turnHold=both`: how much of the slowing by the capture point's margin the plan leaves out now, 0 to 1. */
-  loose = 0;
   private leans = 0;
   private fast = 9;
   /** The speed and the tilt followed over CHANGE_TIME: how far the ride is before them says how fast they change. NaN: not yet read. */
@@ -210,7 +207,7 @@ export class TurnForce {
   lean(stick: number, speed: number, length: number, asked = 0, today = 0): number | undefined {
     if (!this.rides) this.back = false;
     if (Math.abs(stick) > STICK_OUT && this.first !== 0 && Math.sign(stick) !== this.first) this.back = true;
-    this.loose = 0;
+    this.loose = this.free && this.back ? Math.max(0, Math.min(1, Math.abs(stick) * 4 - 3)) : 0;
     if (!this.turns(stick, asked)) return undefined;
     const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast);
     // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
@@ -220,7 +217,6 @@ export class TurnForce {
     const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), { up: own, back } = this.holds;
     const full = this.back ? Math.max(0, Math.min(1, out * 4 - 3)) : 0, up = back === undefined ? own : own + (back - own) * full, most = askedMost(speed, then, up);
     this.up = up;
-    this.loose = this.holds.free ? full : 0;
     this.most = most + (Math.min(DEEPEST, comesUpFrom(then, up)) - most) * Math.max(0, out * 4 - 3);
     let lean = Math.min(this.most, leanFor(this.pull, v, length, this.holds), Math.max(0.2, RAIL_HOLDS + side * this.body));
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
@@ -351,5 +347,5 @@ export class TurnForce {
   }
 
   /** A new ride: nothing of the last one, but the same board and the bench's settings. */
-  clear(): void { const { holds, soft, aimTop, legs, yields } = this; Object.assign(this, new TurnForce(), { most: undefined, up: undefined, holds, soft, aimTop, legs, yields }); }
+  clear(): void { const { holds, free, soft, aimTop, legs, yields } = this; Object.assign(this, new TurnForce(), { most: undefined, up: undefined, holds, free, soft, aimTop, legs, yields }); }
 }
