@@ -19,9 +19,9 @@ import { SNAP_SHEET, type SnapColumn, type SnapSheet } from './snapSheet';
 export const VEIL = {
   /** Places for its pieces, and the most born in a step. */
   places: 256,
-  most: 10,
+  most: 7,
   /** So many pieces for a kilo thrown up as fast as the second of `rises`, m/s over the ground, and none under the first. Counted on stored rides: a low turn throws up at 4.1 to 4.8 (5.2 as it begins), a turn at the top at 5.4 to 6.1. */
-  kilo: 7,
+  kilo: 4.2,
   rises: [4.6, 6.4] as const,
   /** And only from so much water on, kg/s: a trickle between two turns, 1 to 9 kg/s on a stored ride, left single puffs hanging. A turn at the top throws 30 to 65, the wall of a sharp one 60 to 140. */
   enough: [8, 30] as const,

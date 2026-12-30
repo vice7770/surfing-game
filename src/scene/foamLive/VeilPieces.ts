@@ -2,8 +2,6 @@ import { CustomBlending, DataTexture, DoubleSide, DynamicDrawUsage, Float32Buffe
 import type { SnapFoam } from '../../wave/snapFoam';
 import { SplashVeil, VEIL_STRIDE } from '../../wave/splashVeil';
 import { waterHeightPars } from '../WaterSurface';
-import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
-import { horizonHazeUniforms } from '../water/horizonHaze';
 import { hourFoamSky, hourFoamSun } from '../water/hourTints';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { steepLook, steepProgramKey } from '../water/steepGlsl';
@@ -19,7 +17,7 @@ import { withSteepHeights } from './steepHeights';
  * sheet of forms, so that the sea shows through in holes and strings from the start. Lit by the foam's own light.
  *
  * Where a piece is follows from its birth and its age alone (`flies`), so nothing is kept on the card and the same moment always gives the same picture. A mesh and a program of its own: what
- * the other pieces are drawn with is as it was, to the letter.
+ * the other pieces are drawn with is as it was, to the letter. It has no haze of the distance: it is never further off than the surfer is.
  */
 export const VEIL_LOOK = {
   /** Torn off the wall it flies on with what it had, and the air stops it in so many s; it sinks at so many m/s: drops of 0.2 mm. */
@@ -31,8 +29,8 @@ export const VEIL_LOOK = {
   /** It is so much longer than wide along its throw, first and last. */
   long: [1.9, 1.25] as const,
   /** It covers so much in its middle: it comes between the first two ages, s, for before that the wall itself is there; and over the last share of its life it goes. */
-  cover: 0.32,
-  comes: [0.05, 0.32] as const,
+  cover: 0.25,
+  comes: [0.08, 0.6] as const,
   goes: 0.55,
   /** How much of its area is eaten away when it comes and when it goes; and how soft the edge of a hole is. */
   eaten: [-0.6, 0.1] as const,
@@ -43,10 +41,12 @@ export const VEIL_LOOK = {
   thins: 0.65,
   /** The tile that tears it (`veilTile`) is so wide across the throw and so long along it, m, and its threads so many times finer. A piece has its holes up to so far beside the next one's, m; the threads are the same for all, or they wipe each other out. */
   tile: [1.2, 1.8] as const,
-  finer: 2.2,
+  finer: 1.3,
+  /** So many small forms make the threads, each so much of the tile wide. */
+  woven: [2000, [0.05, 0.11]] as const,
   apart: 0.3,
   /** So much of it stands in its threads and drops, first and last: water in the air falls apart into them. */
-  threads: [0.25, 0.6] as const,
+  threads: [0.35, 0.75] as const,
   /** Thin over the water: it ends within so many m of it. */
   foot: 0.35,
   /** Near the lens it is gone, from the first to the second, m. */
@@ -157,11 +157,16 @@ const vec3 vFpSunA = vec3( 1.0, 0.0, 0.0 ), vFpSunB = vec3( 0.0 ), vFpSkyA = vec
 diffuseColor = vec4( vec3( ( 1.0 - ${f(L.thin)} * ( 1.0 - veilStands ) ) * max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ), fpCover );
 `;
 
-const TILE = 256;
-/** `field` in its order: the least 0, the most 1 and each value as often as any other, so that what is under a share of it is that share of its area. */
-export function evenly(field: Float32Array): Float32Array {
-  const order = Uint32Array.from(field, (_, k) => k).sort((a, b) => field[a] - field[b]), out = new Float32Array(field.length);
-  order.forEach((k, place) => { out[k] = place / (field.length - 1); });
+const TILE = 512;
+/** `field` in its order: the least 0, the most 1 and each value as often as any other, so that what is under a share of it is that share of its area. Counted in bins: a sort of a whole tile would hold the page up. */
+export function evenly(field: Float32Array, bins = 4096): Float32Array {
+  let least = Infinity, most = -Infinity;
+  for (const v of field) { least = Math.min(least, v); most = Math.max(most, v); }
+  const counts = new Float64Array(bins), bin = (v: number) => Math.min(bins - 1, Math.floor(((v - least) / Math.max(1e-9, most - least)) * bins)), out = new Float32Array(field.length);
+  for (const v of field) counts[bin(v)] += 1;
+  // Each bin to the middle of the places it takes.
+  for (let k = 0, under = 0; k < bins; k += 1) { const own = counts[k]; counts[k] = (under + 0.5 * own) / field.length; under += own; }
+  for (let k = 0; k < field.length; k += 1) out[k] = counts[bin(field[k])];
   return out;
 }
 /** `field`, a tile `side` wide, blurred over `reach` places to each side; it joins its own ends. */
@@ -179,15 +184,20 @@ export function blurred(field: Float32Array, side: number, reach: number): Float
   }
   return from;
 }
-/** What tears the veil: the breaking wave's own torn forms and nets (`pieces-a.png`), thrown over each other on a tile that joins its own ends. Red its soft holes, green its threads; both `evenly`. */
+/** What tears the veil: the breaking wave's own torn forms and nets (`pieces-a.png`), thrown over each other on a tile that joins its own ends. Red its soft holes, from few and wide ones; green its threads, from many small ones on the same tile: a small tile over and over showed as a pattern. Both `evenly`. */
 function veilTile({ info, a }: PiecesAsset): Texture {
-  const canvas = typeof document === 'undefined' ? undefined : document.createElement('canvas'), field = new Float32Array(TILE * TILE), random = seededRandom(7, 0x7e11);
+  const canvas = typeof document === 'undefined' ? undefined : document.createElement('canvas'), random = seededRandom(7, 0x7e11);
   if (canvas) canvas.width = canvas.height = TILE;
   const pen = canvas?.getContext('2d', { willReadFrequently: true });
-  if (pen) {
+  /** `many` forms, each `least` to `most` of the tile wide. */
+  const woven = (many: number, least: number, most: number): Float32Array => {
+    const field = new Float32Array(TILE * TILE);
+    if (!pen) return field;
     const { from, count, ages } = kindCells(info, PIECE_KIND.clump), { pixels, cells: [columns] } = info;
-    for (let n = 0; n < 170; n += 1) {
-      const cell = from + Math.floor(random() * count) + (n % 3 === 0 ? 1 : ages - 1) * columns, x = random() * TILE, y = random() * TILE, turn = 2 * Math.PI * random(), wide = TILE * (0.15 + 0.18 * random());
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, TILE, TILE);
+    for (let n = 0; n < many; n += 1) {
+      const cell = from + Math.floor(random() * count) + (n % 3 === 0 ? 1 : ages - 1) * columns, x = random() * TILE, y = random() * TILE, turn = 2 * Math.PI * random(), wide = TILE * (least + (most - least) * random());
       pen.globalAlpha = 0.45 + 0.4 * random();
       for (const dx of [-TILE, 0, TILE]) for (const dy of [-TILE, 0, TILE]) {
         if (Math.abs(x + dx - TILE / 2) > TILE / 2 + wide || Math.abs(y + dy - TILE / 2) > TILE / 2 + wide) continue;
@@ -197,10 +207,12 @@ function veilTile({ info, a }: PiecesAsset): Texture {
     }
     const { data } = pen.getImageData(0, 0, TILE, TILE);
     for (let k = 0; k < field.length; k += 1) field[k] = Math.max(0, data[4 * k + 3] - 12);
-  }
-  // The threads take a little of the soft field, or in the gaps the last trace of a drawn cell's straight edge would be put in order too, and show.
-  const soft = blurred(blurred(field, TILE, 4), TILE, 4), holes = evenly(soft), threads = evenly(field.map((v, k) => v + 0.5 * soft[k])), out = new Uint8Array(2 * field.length);
-  for (let k = 0; k < field.length; k += 1) { out[2 * k] = Math.round(255 * holes[k]); out[2 * k + 1] = Math.round(255 * threads[k]); }
+    return field;
+  };
+  const soft = (field: Float32Array, reach: number) => blurred(blurred(field, TILE, reach), TILE, reach), fine = woven(VEIL_LOOK.woven[0], ...VEIL_LOOK.woven[1]), finer = soft(fine, 5), out = new Uint8Array(2 * fine.length);
+  // The threads take a little of their own softened field, or in the gaps the last trace of a drawn cell's straight edge would be put in order too, and show.
+  const holes = evenly(soft(woven(170, 0.15, 0.33), 8)), threads = evenly(fine.map((v, k) => v + 0.5 * finer[k]));
+  for (let k = 0; k < fine.length; k += 1) { out[2 * k] = Math.round(255 * holes[k]); out[2 * k + 1] = Math.round(255 * threads[k]); }
   const tile = new DataTexture(out, TILE, TILE, RGFormat, UnsignedByteType, undefined, RepeatWrapping, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter);
   tile.generateMipmaps = true;
   tile.needsUpdate = true;
@@ -248,15 +260,9 @@ export class VeilPieces {
         .replace('#include <color_fragment>', () => color())
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
         .replace('#include <opaque_fragment>', () => pieceLight(PIECES_LOOK).replace('#include <opaque_fragment>', () => whitened()));
-      const haze = hazeLandRoute('front', 'rich');
-      if (haze) {
-        Object.assign(shader.uniforms, horizonHazeUniforms);
-        withHazeLand(shader, { route: haze, pixelToward: VIEW_TOWARD });
-      }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-splash-veil${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
-    onHazeLandChange(() => { material.needsUpdate = true; });
+    material.customProgramCacheKey = () => `breakline-splash-veil${steepProgramKey()}`;
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
     // Over the drops, which are drawn after the water.
