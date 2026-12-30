@@ -84,11 +84,20 @@ const COMING_UP = 1.5;
 const TURNED_LEAN = 10 / DEG;
 const TURNED_FOR = 0.4;
 
-export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
+/** What a board holds: HOLD, PRESS and COMES_UP of one hull. */
+export interface Holds { hold: readonly number[]; press: readonly number[]; up: number }
+const DRY: Holds = { hold: HOLD, press: PRESS, up: COMES_UP };
+/**
+ * The same two read on the board the water climbs when it is tilted (`railWet=on` with `wallGlide=on`; `stability/turn-rail`), on level water too: the rail at 48 degrees up to 9 m/s, and from there on with the feet no nearer the edge of
+ * the sole than PRESS has them at 10.5 m/s and than the edge itself, 130 mm, at 12.
+ */
+export const WET: Holds = { hold: [1.14, 1.15, 1.12, 1.15, 0.93, 0.97], press: [0.038, 0.049, 0.067, 0.096, 0.117, 0.13], up: COMES_UP };
+
+export const comesUpFrom = (speed: number, radius = COMES_UP): number => Math.atan((speed * speed) / (G * radius));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
-export const askedMost = (now: number, soon: number): number => {
+export const askedMost = (now: number, soon: number, radius = COMES_UP): number => {
   const x = Math.max(0, Math.min(1, (now - FAST_FROM) / (FAST_FULL - FAST_FROM)));
-  return Math.min(COMES_UP_SHARE * comesUpFrom(soon), FAST_MOST + (FAST_LEAST - FAST_MOST) * x * x * (3 - 2 * x));
+  return Math.min(COMES_UP_SHARE * comesUpFrom(soon, radius), FAST_MOST + (FAST_LEAST - FAST_MOST) * x * x * (3 - 2 * x));
 };
 
 const between = (v: number, y: readonly number[]): number => {
@@ -101,15 +110,15 @@ const between = (v: number, y: readonly number[]): number => {
  * The hardest pull that can be held at a speed through the water, g, with the water tilted by `tilt`, rad (+ up on the inside of the turn: on the way up the face, where the board can lie that much less far over; down
  * on the inside in the turn back at the top, where it can lie over further).
  */
-export const holdable = (speed: number, tilt = 0): number => Math.min((speed * speed) / (G * TIGHTEST), (between(speed, HOLD) * Math.tan(Math.max(0.2, Math.min(1.1, RAIL_HOLDS - tilt)))) / Math.tan(RAIL_HOLDS));
+export const holdable = (speed: number, tilt = 0, holds = DRY): number => Math.min((speed * speed) / (G * TIGHTEST), (between(speed, holds.hold) * Math.tan(Math.max(0.2, Math.min(1.1, RAIL_HOLDS - tilt)))) / Math.tan(RAIL_HOLDS));
 /**
  * How far the body leans in a steady turn of `pull` g at a speed, m/s, with its middle `length` m from the feet, rad. The body goes round inside the board's own circle, so its force is less than the board's by that part of
  * the radius; and the feet press inside, which costs the body's line that much more.
  */
-export function leanFor(pull: number, speed: number, length: number): number {
+export function leanFor(pull: number, speed: number, length: number, holds = DRY): number {
   if (!(pull > 0) || !(speed > 0.5)) return 0;
   const radius = (speed * speed) / (G * pull);
-  const press = between(speed, PRESS) * Math.min(1, pull / between(speed, HOLD));
+  const press = between(speed, holds.press) * Math.min(1, pull / between(speed, holds.hold));
   let lean = Math.atan(pull);
   for (let k = 0; k < 12; k += 1) lean += 0.5 * (Math.atan(pull * Math.max(0.3, 1 - (length * Math.sin(lean)) / radius)) + press / length - lean);
   return lean;
@@ -183,14 +192,16 @@ export class TurnForce {
     // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
-    this.pull = this.asks * holdable(v, tilt);
-    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then);
-    this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
-    let lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
+    this.pull = this.asks * holdable(v, tilt, this.holds);
+    const then = Math.max(1, speed + slows * (COMES_UP_AHEAD / CHANGE_TIME)), most = askedMost(speed, then, this.holds.up);
+    this.most = most + (Math.min(DEEPEST, comesUpFrom(then, this.holds.up)) - most) * Math.max(0, out * 4 - 3);
+    let lean = Math.min(this.most, leanFor(this.pull, v, length, this.holds), Math.max(0.2, RAIL_HOLDS + side * this.body));
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
     return this.back ? side * Math.max(lean, side * today) : side * lean;
   }
 
+  /** What the board under the surfer holds, by its hull. */
+  holds: Holds = DRY;
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
   /** AIM_TOP, for the bench to set. */
@@ -208,7 +219,7 @@ export class TurnForce {
    * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve.
    */
   bar(today: number): number {
-    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
+    const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast), this.holds.up), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
     const left = ASK_RED > 0 ? Math.min(lean, Math.max(0, 1 - (0.7 * this.asked) / ASK_RED)) : lean;
     return today + (left - today) * this.turning;
   }
