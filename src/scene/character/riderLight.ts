@@ -283,8 +283,8 @@ vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float
   vec3 way = transformDirectionByInverseViewMatrix( normalize( mix( reflect( - viewDir, normal ), normal, pow4( roughness ) ) ), viewMatrix ), p = rlHere(), at;
   float place;
   vec3 around = ${f(1 / Math.PI)} * rlShine( way, p.y );
-  // Half the width of the lobe over its length: the tangent the GGX lobe has half its light within is its alpha.
-  float spread = max( 0.012, roughness * roughness );
+  // Half the width of the lobe over its length: half the facets of GGX lean less than its alpha, and a mirror that leans turns the ray twice as far.
+  float spread = max( 0.012, 2.0 * roughness * roughness );
   // So wide a lobe takes in nearly all the hemisphere: the nine numbers have it.
   float broad = smoothstep( 0.45, 0.65, roughness );
   vec3 seen = around;
