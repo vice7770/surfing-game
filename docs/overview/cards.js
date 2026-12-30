@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T20:40:07+00:00',
+  updated: '2026-12-30T21:03:30+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,16 +25,9 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'gold-top', area: 'Waves', state: 'now', agents: 1, title: 'Gold light through the top of the wave',
-      what: 'One of the two further ideas named after your question of 18:24 UTC on 30 December: at dawn and sunset the low sun stands behind the wave, and a real wave glows in its thin top.',
-      now: 'Begun at 20:10 UTC on 30 December. In our game the upper face is green there, but right in front of the sun the top of the wave stays dark with a thin pale line. First it is measured how often you would see the glow while riding and how bright it should be.',
-      next: 'If it is worth it: a form that is switched off at first, then pictures of today beside new. The lines on the face you saw on 12 December must not come back. Nothing goes into your game without your yes.',
-      crew: [
-        { does: 'The sun through the thin top of the wave', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more; on ours 2 to 4 times. And our surfer is too bright for the place: their skin stands at 69 per cent of the brightness of the white water beside them, on your photos at 21 to 31 per cent. The cause: they mirror only a photo of the sky, without the wave and the white water. The first pictures with the light of the wave and the foam came in the chat at 19:49 UTC on 30 December. Since then hands and knees under water have become darker, as they should. The first price was too high: half a millisecond a picture on High. A form that costs about a quarter of that is being built. Still to check: a dark-skinned surfer at sunset, and whether the wet shine is strong enough at midday from the camera of the game.',
+      now: 'Measured, and you are right: our surfer mirrors only a photo of the sky, without the wave and the white water, and is two to three times too bright beside the white water. The new light gives skin and board their own colours, and at sunset the wetsuit shines gold on the back and hips. The price on High is now a tenth of a millisecond a picture. One thing went back to the builder: at midday the wetsuit has less shine than now from the camera of the game. The sun glints on the water are drawn 2.4 times stronger than real ones, and the surfer gets the same rule.',
       next: 'Two sheets of pictures, today beside new, at midday and at sunset. It is switched off at first and goes into your game only with your yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
@@ -46,10 +39,10 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (20:39 UTC): the first turn that is high on the wave and complete. Nose 44 degrees up at two thirds of the height, 45 below level 0.3 seconds later, with weight on the feet all the way. It is one ride on one Medium wave. Of 2,133 tries that get up there, nearly all fall before the turn is finished: when the wall reaches them, the top of the wave catches up at 7 to 9 metres a second. In the ride that works it is 4.5.',
-      next: 'Being ridden now: the same movement from 37 other low turns in which the wave catches up slowly. If that holds, the next step is a bottom turn that a player can make on purpose to arrive like that, and then a film for you. Nothing changes in your game before your yes.',
+      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (20:39 UTC): the first turn that is high on the wave and complete. Nose 44 degrees up at two thirds of the height, 45 below level 0.3 seconds later, with weight on the feet all the way. It is one ride on one Medium wave. Nearly all other tries fall before the turn is finished, and 36 more bottom turns where the wave catches up just as slowly did not give a second one.',
+      next: 'Running now: a computer moves the surfer’s body on the board of today, from ten ways of arriving at the steep wall, on eight waves. On 27 December it found turns like the ones in your videos that way. If it finds them again, the few things that make the turn become a rule for the button, and you get a film. Nothing changes in your game before your yes.',
       crew: [
-        { does: 'The turn at the top, flat on the wall', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'The top turn of the videos on the board of today', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -98,6 +91,10 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'gold-top', area: 'Waves', state: 'done', agents: 0, title: 'Gold light through the top of the wave',
+      what: 'One of the two further ideas named after your question of 18:24 UTC on 30 December: at dawn and sunset the low sun stands behind the wave, and a real wave glows in its thin top.',
+      now: 'Looked into and stopped at 21:03 UTC on 30 December, by the line set before the start. A steep wave in front of the low sun is there in only 2 of 100 riding pictures at sunset and in almost none at dawn. And the waves of the game have round tops, so by the physics they glow green, about as they are drawn now.',
+      next: 'Nothing. Real gold needs a thinner top, which would change the shape of the wave. That is not planned.' },
     { id: 'webgpu', area: 'Waves', state: 'done', agents: 0,
       title: 'What WebGPU could bring the game',
       what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
