@@ -1,0 +1,232 @@
+import { THRUSTER } from '../../physics/finForces';
+import { BEACH_BOARD_SHAPE } from '../board/beachBoardShape';
+import { finOutline } from '../board/finGeometry';
+import { CELL } from './SandBed';
+
+/**
+ * Bodies that lie, sit or lean on the giving sand (`?beachSand=deep`), other than a walking foot: each a small grid of its underside in its own frame.
+ * `board` lies on its bottom, `deck` on its deck, `fins` are the board's three fins (they stand out of its bottom and share its frame), `seat` is a sitting
+ * body with the thighs' beginnings, `heel` a bare heel with the sole rising ahead of it, `hand` an open hand.
+ */
+export type LaidKind = 'board' | 'deck' | 'fins' | 'seat' | 'heel' | 'hand';
+
+/** One body on the sand this picture, by its place. */
+export interface LaidInSand {
+  kind: LaidKind;
+  /** Two hands or two heels are two bodies; the hand's thumb lies on the inner side. */
+  side?: 'left' | 'right';
+  /** The body's own middle on the ground, m: the board's as `BoardMesh` has it, between the sitting bones, the heel's middle, the palm's middle. */
+  x: number;
+  z: number;
+  /** Where its front points, rad, as the walker's heading: the board's nose, the knees, the toes, the fingers. */
+  heading: number;
+  /** How far its lowest point stands under the untouched beach, m; less than 0: in the air. */
+  depth: number;
+  /** Its front raised and its +x side raised against the beach, rad (both 0: it lies as the beach does). */
+  pitch?: number;
+  roll?: number;
+  /** Its lengths and widths against the middle one, 1. */
+  size?: number;
+}
+
+/** An underside: heights `y`, m, row after row ahead; `NOTHING` where the body has none. The frame's middle is at `x0`, `z0` before the first point. */
+export interface Stamp {
+  y: Float32Array;
+  nx: number;
+  nz: number;
+  /** The frame's place of the first point's middle, m. */
+  x0: number;
+  z0: number;
+  /** The lowest height in it. */
+  low: number;
+  /** It leaves so little that nothing slides after it is gone. */
+  thin?: boolean;
+}
+
+export const NOTHING = 1e3;
+
+/** A grid over `half` across and from `back` to `front` ahead, m, filled by `at`. */
+function stamp(half: number, back: number, front: number, at: (a: number, l: number) => number, thin = false): Stamp {
+  const nx = 2 * Math.ceil(half / CELL), nz = Math.ceil((front - back) / CELL);
+  const x0 = (-nx / 2 + 0.5) * CELL, z0 = back + 0.5 * CELL;
+  const y = new Float32Array(nx * nz);
+  let low = Infinity;
+  for (let j = 0; j < nz; j += 1) for (let i = 0; i < nx; i += 1) {
+    const v = at(x0 + i * CELL, z0 + j * CELL);
+    y[j * nx + i] = v;
+    if (v < low) low = v;
+  }
+  return { y, nx, nz, x0, z0, low, thin };
+}
+
+/** The round underside of an egg standing on its long side: `r` from its middle (1 at the edge), `c` its half height; steep on past the edge. */
+const egg = (r2: number, c: number) => r2 < 0.94 ? c * (1 - Math.sqrt(1 - r2)) : c * (0.755 + 2.05 * (r2 - 0.94));
+
+/** The board's bottom or, turned over, its deck, as drawn (`BoardMesh.ts`), in the frame of its mesh. */
+function boardStamp(deck: boolean): Stamp {
+  const { length, centerOfMass: c, taper, curves } = BEACH_BOARD_SHAPE;
+  let half = 0;
+  for (let s = 0; s <= 1; s += 0.02) half = Math.max(half, curves.width(s) / 2);
+  const margin = 0.012;
+  return stamp(half + margin + Math.abs(c.x), -length / 2 - c.z - margin, length / 2 - c.z + margin, (a, l) => {
+    const s = Math.min(1, Math.max(0, (l + c.z) / length + 0.5));
+    const wide = curves.width(s) / 2, x = a + c.x;
+    // Past the outline the rail turns up.
+    const out = Math.max(0, Math.abs(x) - wide, Math.abs((l + c.z) / length) > 0.5 ? Math.abs(l + c.z) - length / 2 : 0);
+    if (out > margin) return NOTHING;
+    const u = wide > 1e-4 ? Math.min(1, Math.abs(x) / wide) : 0;
+    const face = deck ? -(curves.rocker(s) + curves.thickness(s) * (1 - taper * u * u) - c.y) : curves.rocker(s) - c.y;
+    return face + 2 * out;
+  }, true);
+}
+
+/** A fin where the mesh has it: its root's middle, its toe, and how far down it reaches at a place along it. */
+const FINS = THRUSTER.map((spec) => {
+  const { length, centerOfMass: c, curves } = BEACH_BOARD_SHAPE;
+  const s = spec.fromTail / length, { points } = finOutline(spec);
+  const [lead, tipLead, tipBack, back] = points;
+  const reach = (l: number) => {
+    // Down to the outline's edge: the raked front and back, the tip between.
+    if (l > lead[0] || l < back[0]) return 0;
+    if (l > tipLead[0]) return spec.depth * (lead[0] - l) / (lead[0] - tipLead[0]);
+    return l < tipBack[0] ? spec.depth * (l - back[0]) / (tipBack[0] - back[0]) : spec.depth;
+  };
+  return { x: spec.side * (curves.width(s) / 2 - spec.fromRail) - c.x, z: (s - 0.5) * length - c.z, y: curves.rocker(s) - c.y, toe: -spec.side * spec.toe, tip: curves.rocker(s) - c.y - spec.depth, from: back[0], to: lead[0], reach };
+});
+/** The drawn fin's thickness with its rounded edge, m. */
+const FIN_THICK = 0.009;
+
+function finStamp(): Stamp {
+  const front = Math.max(...FINS.map((f) => f.z + f.to)) + 0.02, back = Math.min(...FINS.map((f) => f.z + f.from)) - 0.02;
+  return stamp(Math.max(...FINS.map((f) => Math.abs(f.x))) + 0.04, back, front, (a, l) => {
+    let low = NOTHING;
+    for (const f of FINS) {
+      const dx = a - f.x, dz = l - f.z, c = Math.cos(f.toe), n = Math.sin(f.toe);
+      const along = dz * c + dx * n, across = Math.abs(dx * c - dz * n);
+      const reach = f.reach(along);
+      // Sand can't show a cut thinner than two of its points: its walls lean out from the blade.
+      if (reach > 0 && across < 0.03) low = Math.min(low, f.y - reach + 5 * Math.max(0, across - FIN_THICK / 2));
+    }
+    return low;
+  });
+}
+
+/**
+ * A sitting body's underside, the knees up ahead (+z): two halves with a low ridge between them, 31 cm over both (a middle adult's breadth over the hips
+ * sitting is some 36 cm, its lower side is narrower: a choice), and the thighs going up at some 40 degrees.
+ */
+function seatStamp(): Stamp {
+  const rise = Math.tan(0.7);
+  return stamp(0.2, -0.16, 0.24, (a, l) => {
+    const x = Math.abs(a);
+    const half = egg(((x - 0.068) / 0.087) ** 2 + ((l + 0.005) / 0.115) ** 2, 0.075);
+    const t = Math.max(0, l - 0.03), middle = 0.075 + 0.1 * t, wide = 0.075 - 0.06 * t;
+    const thigh = l > 0.03 ? 0.012 + rise * t + egg(((x - middle) / wide) ** 2, 0.06) : NOTHING;
+    // Soft: where the two meet they run together.
+    return Math.min(half, thigh, NOTHING);
+  });
+}
+
+/** A bare heel, 6 cm wide, and the sole that goes up ahead of it. */
+function heelStamp(): Stamp {
+  return stamp(0.05, -0.05, 0.12, (a, l) => {
+    const heel = egg((a / 0.031) ** 2 + (l / 0.036) ** 2, 0.03);
+    const sole = l > 0 ? 0.006 + l * Math.tan(0.35) + egg((a / (0.031 + 0.1 * l)) ** 2, 0.02) : NOTHING;
+    return Math.min(heel, sole);
+  });
+}
+
+/** The right hand flat, fingers ahead and a little apart; the heel of the hand lowest, the fingers 6 to 8 mm higher. Lengths: a middle adult's hand, 18.5 cm. */
+const FINGERS: readonly (readonly [number, number, number, number, number])[] = [
+  // Root across and ahead, angle outward, length, half width.
+  [-0.031, 0.046, -0.2, 0.068, 0.0085], [-0.0105, 0.052, -0.05, 0.077, 0.0085], [0.0105, 0.049, 0.09, 0.071, 0.0082], [0.03, 0.038, 0.26, 0.056, 0.0075],
+  [-0.036, -0.022, -0.95, 0.06, 0.01],
+];
+function handStamp(): Stamp {
+  return stamp(0.1, -0.075, 0.145, (a, l) => {
+    const r2 = (a / 0.043) ** 2 + (l / 0.056) ** 2;
+    // The heel of the hand carries, the middle of the palm hardly touches.
+    let low = r2 < 1.7 ? 0.004 * Math.min(1, Math.max(0, (l + 0.05) / 0.09)) + 0.003 * Math.max(0, 1 - (a / 0.024) ** 2 - ((l - 0.005) / 0.028) ** 2) + egg(Math.max(0, r2 - 0.45) / 0.55, 0.012) : NOTHING;
+    for (const [fx, fl, turn, length, wide] of FINGERS) {
+      const c = Math.cos(turn), n = Math.sin(turn), dx = a - fx, dl = l - fl;
+      const along = Math.max(0, Math.min(length, dl * c + dx * n));
+      const off = Math.hypot(dx - along * n, dl - along * c) / wide;
+      if (off < 1.6) low = Math.min(low, 0.005 + 0.003 * along / length + egg(off * off, 0.007));
+    }
+    return low;
+  });
+}
+
+const MAKE: Record<LaidKind, () => Stamp> = { board: () => boardStamp(false), deck: () => boardStamp(true), fins: finStamp, seat: seatStamp, heel: heelStamp, hand: handStamp };
+const made: Partial<Record<LaidKind, Stamp>> = {};
+/** The kind's underside; worked out when it is first asked for. */
+export function stampOf(kind: LaidKind): Stamp {
+  return made[kind] ??= MAKE[kind]();
+}
+
+/**
+ * How hard sand pushes back: pressure = `k` × depth^1.1 (the form is Bekker's, the power for dry sand from memory). `k` is set by the walking foot: some 58 kPa under a
+ * whole sole (70 kg, a tenth more than the weight as it rolls, 130 cm²: a choice) stands 3.8 cm deep in dry sand and 1.25 cm on the damp strip (`SINK` in `sandFeet.ts`).
+ */
+export const PUSH_BACK = { power: 1.1, dry: 2.09e6, damp: 7.2e6 };
+const stiffness = (firm: number) => PUSH_BACK.dry * (PUSH_BACK.damp / PUSH_BACK.dry) ** Math.min(1, Math.max(0, firm));
+
+/** The force, N, that holds a body whose lowest point is `depth` m in the sand, lying as the beach does. */
+export function pushBack(kind: LaidKind, depth: number, firm: number, size = 1): number {
+  if (depth <= 0) return 0;
+  let sum = 0;
+  if (kind === 'fins') {
+    // By the blades' true thickness, not the cut's.
+    const low = Math.min(...FINS.map((f) => f.tip));
+    for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) { const z = depth - (f.y - f.reach(l) - low); if (z > 0 && f.reach(l) > 0) sum += z ** PUSH_BACK.power * FIN_THICK * 0.004; }
+  } else {
+    const { y, low } = stampOf(kind);
+    for (let k = 0; k < y.length; k += 1) { const z = depth - (y[k] - low); if (z > 0) sum += z ** PUSH_BACK.power; }
+    sum *= CELL * CELL * size * size;
+  }
+  return stiffness(firm) * sum;
+}
+
+/** How deep a body goes under `newtons`, m; `firm` 0 dry and loose, 1 damp. */
+export function givesUnder(kind: LaidKind, newtons: number, firm: number, size = 1): number {
+  if (!(newtons > 0)) return 0;
+  let a = 0, b = 0.12;
+  for (let n = 0; n < 16; n += 1) { const m = (a + b) / 2; if (pushBack(kind, m, firm, size) < newtons) a = m; else b = m; }
+  return (a + b) / 2;
+}
+
+/** The board's weight, N: 3 kg. */
+export const BOARD_WEIGHT = 29.4;
+
+/** How the free board comes to lie on level sand: its middle's height over the beach, m, and how far its nose is raised, rad. */
+export interface BoardRest { height: number; pitch: number; /** How deep the fins' tips stand, m (0 on its deck). */ fins: number }
+
+/**
+ * The board lying free on the sand, on its bottom or its deck, held where weight and the sand's push meet in force and in turn. `push` is a hand's: `force` N at
+ * `along` m ahead of the board's middle.
+ */
+export function boardAtRest(deckDown: boolean, firm: number, push?: { force: number; along: number }): BoardRest {
+  const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board');
+  const k = stiffness(firm), area = CELL * CELL * 4;
+  // Every second point each way is enough.
+  const spots: [number, number, number][] = [];
+  for (let j = 0; j < nz; j += 2) for (let i = 0; i < nx; i += 2) if (y[j * nx + i] < 0.2) spots.push([z0 + j * CELL, y[j * nx + i], area]);
+  if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) if (f.reach(l) > 0) spots.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.004]);
+  const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0);
+  const hold = (height: number, tilt: number) => {
+    let up = 0, turn = 0;
+    for (const [l, low, a] of spots) { const z = -(height + low + l * tilt); if (z > 0) { const p = k * z ** PUSH_BACK.power * a; up += p; turn += p * l; } }
+    return [up, turn];
+  };
+  const heightAt = (tilt: number) => {
+    let a = -0.15, b = 0.4;
+    for (let n = 0; n < 22; n += 1) { const m = (a + b) / 2; if (hold(m, tilt)[0] > force) a = m; else b = m; }
+    return (a + b) / 2;
+  };
+  // The nose up as long as the sand pushes harder ahead of the middle than the hand does.
+  let a = -0.3, b = 0.3;
+  for (let n = 0; n < 18; n += 1) { const m = (a + b) / 2; if (hold(heightAt(m), m)[1] > moment) a = m; else b = m; }
+  const tilt = (a + b) / 2, height = heightAt(tilt);
+  const fins = deckDown ? 0 : Math.max(0, ...FINS.map((f) => { let d = 0; for (let l = f.from; l < f.to; l += 0.004) d = Math.max(d, -(height + f.y - f.reach(l) + (f.z + l) * tilt)); return d; }));
+  return { height, pitch: Math.atan(tilt), fins };
+}

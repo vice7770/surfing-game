@@ -60,7 +60,7 @@ export class SpotSeabed {
     if (this.deepSand === sand?.uniforms && this.sandDetail === detail) return;
     this.deepSand = sand?.uniforms;
     this.sandDetail = detail;
-    this.mesh.material.dispose();
+    // Its programs stay side by side, each under its own key: after a walk the ride's is there, not linked anew.
     this.mesh.material.needsUpdate = true;
   }
 

@@ -65,48 +65,61 @@ type Edge = 'wrap' | 'hold';
 export function lightForms(grid: HeightGrid, sun: SandSun, edge: Edge, out: { sun: Float32Array; sky: Float32Array }, area = { x0: 0, x1: grid.nx, z0: 0, z1: grid.nz },
   reach = 0.2, soft = 0.1, rings: readonly number[] = [0.02, 0.05]): void {
   const { heights, nx, nz, dx, dz } = grid;
+  // Toward the sun in steps that grow with the distance, then the sky round a point, eight ways by rings: the points as steps along x and z, and one over
+  // their distance.
+  const ways: { i: number; j: number; per: number }[][] = [[]];
+  const least = Math.min(dx / Math.max(1e-6, Math.abs(sun.x)), dz / Math.max(1e-6, Math.abs(sun.z)));
+  for (let d = least; d <= reach; d = Math.max(d + least, d * 1.22)) {
+    const i = Math.round(sun.x * d / dx), j = Math.round(sun.z * d / dz);
+    if ((i || j) && !ways[0].some((s) => i === s.i && j === s.j)) ways[0].push({ i, j, per: 1 / Math.hypot(i * dx, j * dz) });
+  }
+  for (let a = 0; a < 8; a += 1) {
+    const x = Math.cos(a * Math.PI / 4), z = Math.sin(a * Math.PI / 4);
+    ways.push(rings.map((d) => ({ i: Math.round(x * d / dx), j: Math.round(z * d / dz) })).filter(({ i, j }) => i || j)
+      .map(({ i, j }) => ({ i, j, per: 1 / Math.hypot(i * dx, j * dz) })));
+  }
+  const flat = ways.flat(), count = flat.length, first = ways[0].length;
+  const stepI = Int32Array.from(flat, ({ i }) => i), stepJ = Int32Array.from(flat, ({ j }) => j), per = Float64Array.from(flat, (s) => s.per);
+  const steps = Int32Array.from(flat, ({ i, j }) => j * nx + i), ends = Int32Array.from(ways.slice(1), (_, k) => first + ways.slice(1, k + 2).reduce((n, w) => n + w.length, 0));
+  // A point this far inside reads its neighbours straight; nearer the edge every one is brought back in.
+  const inI = Math.max(1, ...stepI.map(Math.abs)), inJ = Math.max(1, ...stepJ.map(Math.abs));
   const wrap = edge === 'wrap';
   const ix = (i: number) => wrap ? ((i % nx) + nx) % nx : i < 0 ? 0 : i >= nx ? nx - 1 : i;
   const iz = (j: number) => wrap ? ((j % nz) + nz) % nz : j < 0 ? 0 : j >= nz ? nz - 1 : j;
-  // Toward the sun in steps that grow with the distance: the points and their distances.
-  const steps: { i: number; j: number; d: number }[] = [];
-  const least = Math.min(dx / Math.max(1e-6, Math.abs(sun.x)), dz / Math.max(1e-6, Math.abs(sun.z)));
-  for (let d = least; d <= reach; d = Math.max(d + least, d * 1.22)) {
-    const step = { i: Math.round(sun.x * d / dx), j: Math.round(sun.z * d / dz), d };
-    step.d = Math.hypot(step.i * dx, step.j * dz);
-    if (step.d > 0 && !steps.some(({ i, j }) => i === step.i && j === step.j)) steps.push(step);
-  }
-  // The sky round a point: eight ways, two rings.
-  const round: { i: number; j: number; d: number }[][] = [];
-  for (let a = 0; a < 8; a += 1) {
-    const x = Math.cos(a * Math.PI / 4), z = Math.sin(a * Math.PI / 4);
-    round.push(rings.map((d) => ({ i: Math.round(x * d / dx), j: Math.round(z * d / dz), d: 0 })).filter(({ i, j }) => i || j)
-      .map(({ i, j }) => ({ i, j, d: Math.hypot(i * dx, j * dz) })));
-  }
+  const around = new Float32Array(count);
+  const { rise } = sun, blur = 1 / (soft * Math.max(0.3, rise)), px = 1 / (2 * dx), pz = 1 / (2 * dz);
   for (let j = area.z0; j < area.z1; j += 1) {
-    const up = iz(j - 1) * nx, down = iz(j + 1) * nx, row = j * nx;
+    const row = j * nx, rowIn = j >= inJ && j < nz - inJ;
     for (let i = area.x0; i < area.x1; i += 1) {
       const at = row + i, h = heights[at];
-      const sx = (heights[row + ix(i + 1)] - heights[row + ix(i - 1)]) / (2 * dx);
-      const sz = (heights[down + i] - heights[up + i]) / (2 * dz);
+      let sx: number, sz: number;
+      if (rowIn && i >= inI && i < nx - inI) {
+        for (let k = 0; k < count; k += 1) around[k] = heights[at + steps[k]];
+        sx = (heights[at + 1] - heights[at - 1]) * px;
+        sz = (heights[at + nx] - heights[at - nx]) * pz;
+      } else {
+        for (let k = 0; k < count; k += 1) around[k] = heights[iz(j + stepJ[k]) * nx + ix(i + stepI[k])];
+        sx = (heights[row + ix(i + 1)] - heights[row + ix(i - 1)]) * px;
+        sz = (heights[iz(j + 1) * nx + i] - heights[iz(j - 1) * nx + i]) * pz;
+      }
       const size = 1 / Math.sqrt(1 + sx * sx + sz * sz);
       // Lambert against flat sand: n·l / l.y.
       const toward = -(sx * sun.x + sz * sun.z);
-      let lit = (1 + toward / sun.rise) * size;
+      let lit = (1 + toward / rise) * size;
       if (lit > 0) {
         let horizon = -1;
-        for (const s of steps) {
-          const slope = (heights[iz(j + s.j) * nx + ix(i + s.i)] - h) / s.d;
+        for (let k = 0; k < first; k += 1) {
+          const slope = (around[k] - h) * per[k];
           if (slope > horizon) horizon = slope;
         }
-        const seen = (sun.rise - horizon) / (soft * Math.max(0.3, sun.rise)) + 0.5;
+        const seen = (rise - horizon) * blur + 0.5;
         lit = seen <= 0 ? 0 : shoulder(lit) * Math.min(1, seen);
       } else lit = 0;
       let hidden = 0;
-      for (const way of round) {
+      for (let way = 0, k = first; way < 8; way += 1) {
         let horizon = 0;
-        for (const s of way) {
-          const slope = (heights[iz(j + s.j) * nx + ix(i + s.i)] - h) / s.d;
+        for (const end = ends[way]; k < end; k += 1) {
+          const slope = (around[k] - h) * per[k];
           if (slope > horizon) horizon = slope;
         }
         // Light from a clear sky over a flat point, by the cosine: a horizon at angle a hides sin² a of its slice.

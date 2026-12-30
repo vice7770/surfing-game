@@ -875,13 +875,10 @@ export class SurfGame implements GameHost {
     const sand = this.deepSand ??= new DeepSand();
     this.setSandDetail();
     sand.setSky(this.currentSunDirection(), this.physicalSettings.windSpeed);
-    return {
-      under: (x, z) => {
-        const water = this.water.beachDepthAt(x, z);
-        return { firm: beachFirmness(this.water.beachWetnessAt(x, z), water), water };
-      },
-      press: (sole, dt) => sand.press(sole, this.beachTerrain!.heightAt(sole.x, sole.z), dt),
-    };
+    return sand.giving((x, z) => {
+      const water = this.water.beachDepthAt(x, z);
+      return { firm: beachFirmness(this.water.beachWetnessAt(x, z), water), water };
+    }, (x, z) => this.beachTerrain!.heightAt(x, z));
   }
 
   /** The giving sand by the picture's level: the beach's own detail (High and Ultra, Medium, Low). */
@@ -1772,7 +1769,7 @@ export class SurfGame implements GameHost {
         this.water.beachRipples.stamp(contact, depth);
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
-      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt);
+      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt, this.currentSunDirection());
     }
   }
 
