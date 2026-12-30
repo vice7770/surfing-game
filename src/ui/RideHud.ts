@@ -141,6 +141,30 @@ export function stanceReadout(input: Pick<RideInput, 'crouch' | 'compress' | 'sn
 
 /** The balance meter turns to the accent colour below this reserve. */
 export const LOW_BALANCE = 0.3;
+/** How long the balance bar takes to rise, in ms. */
+const BAR_RISES = 100;
+
+/**
+ * What the balance bar shows: less at once, more within a tenth of a second. Eased both ways it said a third while the
+ * balance was already gone, and was empty 0.12 s later, when the fall is 0.12 to 0.28 s away.
+ */
+export class BalanceBar {
+  private from = 0;
+  private to = 0;
+  private since = 0;
+
+  /** The length at `now`, in ms; `atOnce` when the bar has just come, or nothing on the screen should ease. */
+  shows(balance: number, now: number, atOnce = false): number {
+    const shown = this.from + (this.to - this.from) * Math.min(1, (now - this.since) / BAR_RISES);
+    if (atOnce || balance <= shown) return (this.from = this.to = balance);
+    if (balance !== this.to) {
+      this.from = shown;
+      this.to = balance;
+      this.since = now;
+    }
+    return shown;
+  }
+}
 
 /**
  * The clean ride HUD (plan P8): one prompt line, the speed, a balance meter while
@@ -154,6 +178,7 @@ export class RideHud {
   private readonly speedUnit = el('small');
   private readonly balance = el('div', { class: 'hud-balance', attrs: { role: 'meter', 'aria-label': t('hud.balance'), 'aria-valuemin': '0', 'aria-valuemax': '100' } });
   private readonly balanceFill = el('div', { class: 'hud-balance-fill' });
+  private readonly bar = new BalanceBar();
   /**
    * Step 3.2v: **which** of the balance's three limits is nearest, under the meter, and on a fall the one that let go
    * with the speed it let go at. The meter has always drawn only the minimum of the three, so it could say how close
@@ -307,10 +332,12 @@ export class RideHud {
     const { value, unit } = speedParts(ride?.speed ?? 0, units);
     if (this.speedValue.textContent !== value) this.speedValue.textContent = value;
     if (this.speedUnit.textContent !== unit) this.speedUnit.textContent = unit;
+    const came = this.balance.hidden;
     this.balance.hidden = !standing || !showBalance;
     if (standing) {
       const reserve = ride.balance;
-      this.balanceFill.style.transform = `scaleY(${reserve.toFixed(3)})`;
+      const shown = this.bar.shows(reserve, performance.now(), came || this.root.closest('.is-reduced-motion') !== null);
+      this.balanceFill.style.transform = `scaleY(${shown.toFixed(3)})`;
       this.balance.classList.toggle('is-low', reserve < LOW_BALANCE);
       this.balance.setAttribute('aria-valuenow', Math.round(reserve * 100).toString());
     }
