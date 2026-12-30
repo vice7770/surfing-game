@@ -216,6 +216,8 @@ float rlFilm = 0.0;
 bool rlUnder = true;
 /** How much of what mirrors the sun is water: that share glints as the sea does. */
 float rlWet = 0.0;
+/** The film's own alpha, before a highlight smaller than a pixel is widened. */
+float rlOwnAlpha = 1.0;
 uniform vec3 rlOn;
 uniform float rlGlint;
 #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
@@ -373,6 +375,8 @@ const HAIR_FILM = /material\.clearcoat = mix\(0\.025, 0\.\d+, soaked \* soaked\)
 
 /** Loose cloth's film of water (`clothMaterial`). */
 const CLOTH = 'float film = pow(soaked, 5.0);';
+/** How much the film's facets hide each other: by its own roughness, not by the widened one, which took a twentieth of the light away. */
+const HIDES = /(vec3 BRDF_GGX_Clearcoat\([\s\S]*?V_GGX_SmithCorrelated\( )alpha,/;
 /** The sun in the film (three's `RE_Direct_Physical`): with the gain the sea's own glints have, and no other light. */
 const GLINT = ['clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat(', 'clearcoatSpecularDirect += ( rlOn.x < 0.5 ? 1.0 : mix( 1.0, rlGlint, rlWet ) ) * ccIrradiance * BRDF_GGX_Clearcoat('] as const, DIRECT = '#include <lights_physical_pars_fragment>';
 
@@ -398,12 +402,13 @@ const wetDeck = () => `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
 #endif`;
 /**
  * A highlight smaller than a pixel: what the normal turns within the pixel is added to the lobe, so that it is neither lost nor sparkles (Tokuyoshi & Kaplanyan 2019,
- * "Improved Geometric Specular Antialiasing": a kernel of 1/(2 pi) of a pixel's variance, no more than 0.18). After the film, whose own roughness is written over three's.
+ * "Improved Geometric Specular Antialiasing": a kernel of 1/(2 pi) of a pixel's variance, no more than 0.18). Its facets hide each other no more than before (`HIDES`). After the film, whose own roughness is written over three's.
  */
 const FILTERED = `{
   vec3 du = dFdx( normal ), dv = dFdy( normal );
   material.roughness = sqrt( sqrt( pow4( material.roughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
   #ifdef USE_CLEARCOAT
+    rlOwnAlpha = pow2( material.clearcoatRoughness );
     du = dFdx( clearcoatNormal );
     dv = dFdy( clearcoatNormal );
     material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
@@ -421,7 +426,7 @@ function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
   fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? wetDeck() : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1])
-    .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1])).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(HAIR_FILM, (today) => (WATER.hair ? `material.clearcoat = mix(0.025, ${f(WATER.hair)}, soaked * soaked);` : today)).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
+    .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1]).replace(HIDES, '$1rlOwnAlpha,')).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(HAIR_FILM, (today) => (WATER.hair ? `material.clearcoat = mix(0.025, ${f(WATER.hair)}, soaked * soaked);` : today)).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   if (board) riderLightUniforms.rlLumps.value ??= waterLumps();

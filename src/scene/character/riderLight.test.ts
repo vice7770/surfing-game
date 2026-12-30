@@ -5,6 +5,7 @@ import { hazeObject } from '../water/hazeLand';
 import { FILM, applyRiderLightConfig, riderLight, riderLightConfig, riderLightSwitch, riderLimbKey, riderLimbUniforms, riderLit, setRiderLight, withRiderLimbs } from './riderLight';
 import { withPoolLimbs } from '../water/poolUnder';
 import { withSteepLimbs } from '../water/steepLimbs';
+import { strandStyles } from './hairStyles';
 import { DEFAULT_COLORS, dressMaterial, wetMaterial } from './surferMaterial';
 
 function program(material: MeshStandardMaterial) {
@@ -90,6 +91,24 @@ void main() {
       expect(shader.fragmentShader).not.toMatch(/(3\.0+|hourUnder\.x) \* getIBLIrradiance/);
       expect(riderLimbKey()).not.toBe('');
     }
+  });
+
+  it('on, the water has a relief on the wet deck and a real film on wet hair, and a widened highlight hides its facets as before', () => {
+    const deck = new MeshPhysicalMaterial({ clearcoat: 1 }), hair = wetMaterial(new MeshStandardMaterial({ name: Object.keys(strandStyles).find((name) => !strandStyles[name]!.tied && !strandStyles[name]!.baked)! }), 'cards', 'new');
+    riderLit(under(deck), true);
+    riderLit(under(hair));
+    const today = program(hair).fragment;
+    expect(today).toMatch(/material\.clearcoat = mix\(0\.025, 0\.\d+, soaked \* soaked\);/);
+    setRiderLight(true);
+    const { fragment, uniforms } = program(deck);
+    expect(fragment).toContain('uniform highp sampler3D rlLumps;');
+    expect(fragment).toContain('clearcoatNormal = normalize( clearcoatNormal - ');
+    expect(uniforms).toHaveProperty('rlLumps');
+    for (const text of [fragment, program(hair).fragment]) expect(text.split('V_GGX_SmithCorrelated( rlOwnAlpha, dotNL, dotNV )')).toHaveLength(2);
+    expect(program(hair).fragment).toContain('material.clearcoat = mix(0.025, 0.55, soaked * soaked);');
+    // The relief's picture is behind the board's own word: no sampler more on the hair.
+    expect(fragment).toContain('#define RL_BOARD\n');
+    expect(program(hair).fragment).not.toContain('#define RL_BOARD');
   });
 
   it('leaves materials that take no light alone', () => {
