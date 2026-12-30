@@ -1,0 +1,2 @@
+ridden on the M1 at 813849056
+The test version (address of 30 December with turnForce=on, snapMove=light, wallGlide=on) without turnHold (called today's in the report) against the same with turnHold=free: 96 of 110 pairs the same to the digit, 14 part, a small gain in the turn back, two falls 0.25 s or more sooner. See README.md.
