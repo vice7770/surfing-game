@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T20:09:05+00:00',
+  updated: '2026-12-30T20:10:59+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,9 +25,16 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
+    { id: 'gold-top', area: 'Waves', state: 'now', agents: 1, title: 'Gold light through the top of the wave',
+      what: 'One of the two further ideas named after your question of 18:24 UTC on 30 December: at dawn and sunset the low sun stands behind the wave, and a real wave glows in its thin top.',
+      now: 'Begun at 20:10 UTC on 30 December. In our game the upper face is green there, but right in front of the sun the top of the wave stays dark with a thin pale line. First it is measured how often you would see the glow while riding and how bright it should be.',
+      next: 'If it is worth it: a form that is switched off at first, then pictures of today beside new. The lines on the face you saw on 12 December must not come back. Nothing goes into your game without your yes.',
+      crew: [
+        { does: 'The sun through the thin top of the wave', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more; on ours 2 to 4 times. And our surfer is too bright for the place: their skin stands at 69 per cent of the brightness of the white water beside them, on your photos at 21 to 31 per cent. The cause: they mirror only a photo of the sky, without the wave and the white water, and at midday that sky lights them three times too strongly from all sides. The first trial (18:46 UTC on 30 December) brings back the shape of the muscles and the narrow streaks on the wetsuit. Now the light of the wave and the foam is being built, a real mirror of the wave on skin, wetsuit and board, and arms and legs that shade each other.',
+      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more; on ours 2 to 4 times. And our surfer is too bright for the place: their skin stands at 69 per cent of the brightness of the white water beside them, on your photos at 21 to 31 per cent. The cause: they mirror only a photo of the sky, without the wave and the white water. The first pictures with the light of the wave and the foam came in the chat at 19:49 UTC on 30 December: skin at 21 per cent, the shine at midday about twice as strong, the wetsuit dark with narrow bright streaks. Still in work: hands and knees under water look too pale, and at sunset a dark-skinned surfer is hard to make out from the camera of the game.',
       next: 'Two sheets of pictures, today beside new, at midday and at sunset. It is switched off at first and goes into your game only with your yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
