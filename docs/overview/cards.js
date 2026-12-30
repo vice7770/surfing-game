@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T02:24:22+00:00',
+  updated: '2026-12-30T02:29:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Today’s Snap button beside the new one, the same 168 tries on four waves: the board turns back at the top in 7 rides today, in 44 with the new button; all the way round 5 and 25. The falls are the same. Best moment: press Snap while the nose still points about 25 degrees down the wave, throw the stick over a third of a second later.',
-      next: 'The film of three rides with the new Snap is with you: two fall, one stays up. One caution about the counts on this card: they set your whole game of today beside the whole new version. How much of it is the button alone is being ridden now, on the same waves with the same hands. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos.',
+      now: 'Your goal, after you saw the film: the top turns of your videos, not a better version of our own. Ours is far from it: from the highest point to well past the turn 0.95 seconds in the middle and 0.52 in the quickest ride, against 0.21 to 0.30 in your sharpest videos. Two things are in the way that no button cures: the board sinks at the wall, and where our surfer turned, the wave stands only at 29 degrees. In your videos the surfers turn on a wall that stands.',
+      next: 'A test on the bench: our turn at the one place where our wave has a steep wall (the corner of the reef), arriving there as the surfers in your videos do. It shows whether the turn itself is right once the board arrives well. If it is, you get a film and one question: whether the wave may stand steeper where you turn. Beside it the count of what the new Snap button brings by itself.',
       crew: [
         { does: 'Rides and improves the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the film of the fast rides', model: 'Sonnet 5.6', effort: 'default' },
@@ -47,8 +47,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 3, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'You are right. In that ride the board meets the wall at 29 km/h and does 12 half a second later; the climb itself costs only about 7. The nose turns up far too fast and the tail goes 80 cm under water, so the board brakes. The same happens in your game of today: on all four waves measured about half the speed is gone in that half second.',
-      next: 'First the cause, force by force, then the smallest repair that is true to real water and to what a surfer can do. It is checked against your videos (two readers who do not know our numbers read eight climbs), against sensors on real boards (they keep about nine tenths of the speed between the low turn and the turn back) and against measured planing plates. If it holds by half past four, it is in the morning’s test.',
+      now: 'You are right. In that ride the board meets the wall at 29 km/h and does 12 half a second later; the climb itself costs only about 7. A first cause is found: when the board meets the water at a steep angle, our water lifts it a third to almost a half too little, compared with real plates towed over water. So the board has to stand up steeply to carry the surfer, and then it brakes and sinks.',
+      next: 'The repair is being built now and ridden on four waves: speed at the wall, how deep the tail goes, falls. It also changes ordinary riding, so top speed, the first turn and the pump are measured beside it. Then it is checked against your videos (two readers who do not know our numbers read eight climbs) and against sensors on real boards. If it holds by half past four, it is in the morning’s test.',
       crew: [
         { does: 'Finds the cause and builds the repair', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads the climbs in your videos, first reader', model: 'Sonnet', effort: 'default' },
