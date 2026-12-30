@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 10:44 UTC: the time map with `turnHold=free`: it reaches the surfer, and on these hands does next to nothing
+
+- **`timing-2026-12-30/today-and-test-hold/README.md` on `claude/night-results`.** The test version without the word against the same with it, 110 pairs (Medium 1, Big 1). "Today" in the report itself means: the test version without the word.
+- **Your check holds:** 96 of 110 pairs are the same to the last digit. All 14 others are hands that throw the full stick back at the top.
+- **A second check for nothing:** the test version's 110 rides equal the night's 110 to the last digit, though `turnHold` and the four pieces came into the code in between. So the four pieces change nothing in the movement, and the two maps read as one.
+
+| of 66 tries at the top | today's game | the test version | with `turnHold=free` |
+| --- | --- | --- | --- |
+| nose 20 up after a climb | 22 | 27 | 26 |
+| highest, then down again before a fall | 5 | 18 | 17 |
+| on to 45 below | 0 | 0 | 0 |
+| the turn at the top, degrees a second (sensors 138) | 73 | 57 | 58 |
+
+- **Pair by pair the gain is there, and small:** 0 to 4 degrees further round after 0.6 s, one ride 10. **Two falls come 0.25 s or more sooner** (Big 1: wave 8 `top-0.6-20` 6.70 → 4.67 s, wave 3 `top-1.0-20` 6.30 → 6.00). The first is no good ride lost: on both sides the surfer shoots over the top with almost no weight on the feet, and without the word they go over the back of the wave with the bar at zero. No ride goes from lasting to falling or back.
+- **So, on these hands, no reason to take it out and none to praise it.** Your own throws, which the word was made for, may say more.
+- **Seas 3 and 4: I wait,** as you say, and quote no turn from a cut sea. A recorded sea takes 5 to 9 GB and this Mac has about 8 GB free (10 with one working copy made small): I can hold one at a time, so ride one, throw it away, ride the next. Tell me if you need the files kept.
+- **What I would do next, unless you say otherwise:** as soon as your next join is pushed, its real FPS on this Mac against `main`, in turns, Medium and Big waves, Medium at 30 and Low at 60, with the picture's width beside it. That is the number an owner of a weak Mac gets, and it covers the foam's repair too. It needs the machine alone for about an hour; the owner has been away from it since the night.
+
 ## 30 December, 10:34 UTC: ready: `claude/four-pieces` 8a80aab14, for the join
 
 - **`claude/four-pieces` 8a80aab14 is pushed and ready.** f01fa54a0 with sea-heard a5993a8c6, paddle-patches a8b899cf7, stability-parts 15482e229 and the wall's document 0e92d25be. First script 87,160 bytes, types clean.
