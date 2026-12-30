@@ -17,6 +17,8 @@ const MARGIN = 21;
 const RINGS = [0.025, 0.055] as const;
 /** From the lowest point of a print to the highest beside it, m: how far a shade must be followed (a fin's narrow cut is deeper, and dark anyway). */
 const DEEPEST = 0.07;
+/** A body that sits down lands harder than it then rests, and digs itself in as it settles: how many times its resting load (a choice). */
+const SITS_DOWN = 1.7;
 /** How many points of the map are lit in one picture at the most: a foot's print has some 2500 with what lies round it. */
 const POINTS: Record<SandDetail, number> = { full: 1600, some: 1200, none: 1200 };
 /** The bytes' ranges: light from the sun up to 2.5 times flat sand's, the sky's up to 2 times, heights from −7 to +3 cm. */
@@ -37,7 +39,7 @@ export interface GivingSand {
   lay(body: LaidInSand): void;
   /** The drawn board as it is, with its fins: on its bottom, its deck, its tail, tilted. `board` is its mesh's world matrix. */
   layBoard(board: Matrix4): void;
-  /** How deep a body goes under `newtons` at a place, m: how much lower to draw it. */
+  /** How deep a body goes under `newtons` at a place, m: how much lower to draw it. A seat's are what it rests with; that it lands harder is in here. */
   gives(kind: LaidKind, newtons: number, x: number, z: number): number;
   /** How the free board (3 kg) lies at a place: its middle's height over the beach and its nose's rise; `push` is a hand's, N, `along` m ahead of its middle. */
   boardAtRest(deckDown: boolean, x: number, z: number, push?: { force: number; along: number }): BoardRest;
@@ -73,6 +75,7 @@ export class DeepSand {
   /** The map's middle in the world's count of points, a whole number of pieces. */
   private middle = { x: NaN, z: NaN };
   private pending: Points[] = [];
+  private even = false;
   /** What waits for its light, oldest first; `begun`: a part of it is done. */
   private dirty: (Points & { begun: boolean })[] = [];
   /** The next picture lights all that waits: another sun, or a walker who was set down elsewhere. */
@@ -175,7 +178,8 @@ export class DeepSand {
 
   /** One foot this picture: `ground` the untouched beach's height under it, `dt` the picture's time. */
   press(sole: SoleInSand, ground: number, dt: number): void {
-    this.bed.press(sole);
+    // The two feet's work comes in turn, each every second picture: the foot itself covers what is late.
+    if (this.even === (sole.side === 'left')) this.bed.press(sole);
     this.thrown.foots(sole, ground, dt);
   }
 
@@ -186,7 +190,7 @@ export class DeepSand {
       press: (sole, dt) => this.press(sole, heightAt(sole.x, sole.z), dt),
       lay: (body) => this.lay(body, under(body.x, body.z)),
       layBoard: (board) => this.layBoard(board, under, heightAt),
-      gives: (kind, newtons, x, z) => givesUnder(kind, newtons, under(x, z).firm),
+      gives: (kind, newtons, x, z) => givesUnder(kind, kind === 'seat' ? newtons * SITS_DOWN : newtons, under(x, z).firm),
       boardAtRest: (deckDown, x, z, push) => boardAtRest(deckDown, under(x, z).firm, push),
       boardHeight: (deckDown, pitch, x, z, newtons) => boardHeight(deckDown, pitch, under(x, z).firm, newtons),
     };
@@ -267,6 +271,7 @@ export class DeepSand {
   advance(dt: number, depthAt: (x: number, z: number) => number, heightAt: (x: number, z: number) => number, sun: { x: number; y: number; z: number }): void {
     // A picture without time moves nobody: nothing has let go in it.
     if (!(dt > 0)) return;
+    this.even = !this.even;
     this.letGo();
     this.bed.settle(dt);
     this.bed.wash(dt, depthAt);
