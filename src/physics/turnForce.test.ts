@@ -109,6 +109,7 @@ describe('the turn follows the force', () => {
       const t = new TurnForce();
       t.feel(0, 0, 0, speed, h);
       t.hear(h, -0.3);
+    t.hear(h, 0);
       let rest = -0.3, time = 0, most = 0, at = 0, rate = t.push(h, rest, 0, 1, 0, own);
       while (rate !== undefined && time < 2) { rest += rate * h; if (rate > most) { most = rate; at = time; } time += h; rate = t.push(h, rest, 0, 1, 0, own); }
       return { time, rest, most, late: at / time };
@@ -126,12 +127,14 @@ describe('the turn follows the force', () => {
     const waits = new TurnForce();
     waits.feel(0, 0, 0, 7, h);
     waits.hear(h, -0.3);
+    waits.hear(h, 0);
     let far = -0.3;
     for (let k = 0; k < 960; k += 1) far += (waits.push(h, far, 0, 1, 0.9, 0) ?? 0) * h;
     expect(far).toBeLessThan(-0.28);
     const t = new TurnForce();
     t.feel(0, 0, 0, 7, h);
     t.hear(h, -0.3);
+    t.hear(h, 0);
     // Without the stick, or with next to nothing to go, the legs keep their own law.
     expect(t.push(h, -0.3, 0, 0, 0, 0)).toBeUndefined();
     expect(t.push(h, -0.02, 0, 1, 0, 0)).toBeUndefined();
@@ -187,6 +190,29 @@ describe('the turn follows the force', () => {
     expect(t.lean(1, 8, 0.6, today, today)! * DEG).toBeCloseTo(own, 0);
   });
 
+  it('a stance let go together with the stick is no push when the stick goes out again, to either side', () => {
+    const h = 1 / 960;
+    for (const depth of [0.195, 0.3]) for (const side of [-1, 1]) for (const over of [0.02, 0.1, 0.2, 0.4]) for (const off of [0, 0.05, 0.15]) {
+      const t = new TurnForce();
+      let rest = -depth, pushed = 0;
+      t.feel(0, (-side * 30) / DEG, 0, 7.5, h);
+      for (let k = 0; k * h < 1.2; k += 1) {
+        // The turn in the stance for 0.2 s, then both let go (the trigger in `off` s), and the stick to the other side `over` s later. The legs are held folded for the player while it is in the middle, and that ends in one step.
+        const gone = k * h - 0.2, out = gone < 0 ? -side : gone < over ? 0 : side, held = -depth * Math.max(0, Math.min(1, 1 - gone / Math.max(off, h))), asked = gone < over ? -depth : held;
+        t.hear(h, held, out);
+        const pace = t.push(h, rest, asked, out, 0, 0);
+        if (pace !== undefined) pushed += 1;
+        rest += (pace ?? Math.max(-1, Math.min(1, (asked - rest) / 0.2))) * h;
+      }
+      expect(pushed).toBe(0);
+      // Over on the new side, pressed again and let go with the stick out: the player's own push.
+      t.feel(0, (side * 20) / DEG, 0, 7.5, h);
+      for (let k = 0; k < 300; k += 1) { t.hear(h, -depth, side); t.push(h, -depth, -depth, side, 0, 0); }
+      t.hear(h, 0, side);
+      expect(t.push(h, -depth, 0, side, 0, 0)).toBeDefined();
+    }
+  });
+
   it('a trigger eased off slowly is no push: the legs follow it by their own law', () => {
     const h = 1 / 960;
     // The trigger evenly off over so many seconds, the legs 0.03 m behind what is asked and more: how many steps are pushed.
@@ -216,6 +242,7 @@ describe('the turn follows the force', () => {
     expect([t.place, t.pace]).toEqual([0, 0]);
     t.feel(0, 0, 0, 7, h);
     t.hear(h, -0.3);
+    t.hear(h, 0);
     let rest = -0.3, back = 0;
     for (let k = 0; k < 36; k += 1) { rest += (t.push(h, rest, 0, 1, 0, 0) ?? 0) * h; t.weigh(h, true); back = Math.min(back, t.place); }
     expect(back).toBeLessThan(-0.05);
@@ -225,6 +252,7 @@ describe('the turn follows the force', () => {
     const still = new TurnForce();
     still.feel(0, 0, 0, 11, h);
     still.hear(h, -0.3);
+    still.hear(h, 0);
     for (let k = 0; k < 30; k += 1) { still.push(h, -0.3, 0, 1, 0, 0); still.weigh(h, true); }
     expect(Math.abs(still.place)).toBe(0);
   });

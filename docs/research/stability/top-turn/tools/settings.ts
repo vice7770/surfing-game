@@ -27,7 +27,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.quick) rider.setQuickHands(set.quick);
   if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
   if (set.press !== undefined) rider.snapPress = set.press;
-  if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['from', 'climb', 'lean', 'wait'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
+  if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['climb', 'lean'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;
