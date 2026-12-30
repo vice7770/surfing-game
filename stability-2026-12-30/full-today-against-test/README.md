@@ -17,9 +17,10 @@ The Snap on Big: 4 of 36 today, 26 of 36 in the test version.
 **The seven worse ones**
 - **Two lasted and fall now, both on Medium with the stick to the left:** `med:s1:w3:none:left` at 4.80 s, `med:s2:w8:none:left` at 4.82 s. The first was ridden again with every detail written down.
   - The turn itself holds. It brings the board round further. At 4.4 s it points 72 degrees from the beach, 50 today, so the surfer runs along the wall with the crest 4 m behind (today 6.3) and the water 13 degrees steep across the board (today 9.5).
-  - The hands are off from 2 s. From 4.3 to 4.7 s the deck rolls into the wave, from 1 degree toward the beach to 36 into the wave, while the body goes from 1 to 17. The margin is gone at 4.67 s.
+  - The hands are off from 2 s. At 4.2 to 4.35 s the board, drifting 20 degrees sideways of its nose, crosses uneven water: from 4.30 to 4.33 s it loses 0.4 m/s through the water and nothing over the ground, and it yaws by 16 degrees a second one way, by 4.6 s 49 the other way.
+  - The feet then press toward the wave's side: 3 cm off the middle at 4.27 s, 13 cm at 4.53 s, which is the end of the sole, with the ankles at their limit. The deck rolls into the wave, from level at 4.33 s to 36 degrees at 4.70 s; the body follows, 17 degrees. The margin is gone at 4.67 s.
   - The other ride has the same trace in speed, yaw and margin; its details were not ridden. The three other rides of the test version with every detail come round to 53 degrees at most and stay up.
-  - This is the fall of handoff item 73: a surfer who only stands is rolled into the wave by the wall. It is not a fall of the turn.
+  - Its end is that of handoff item 73: the feet at the end of the sole roll the deck into the wave. Its beginning is not: no steep wall comes, the water under the board stays 12 to 14 degrees steep. It is not a fall of the turn, which was over two seconds before.
 - **Four last on both sides** (`big:s2:w13:none:left`; `big:s3:w12` with Mid left, Mid right and Compress left). The board leans deeper in the turn, as it is meant to: the least part dips to 0.22 to 0.29 for a moment (today 0.38 to 0.40) and comes back.
 - **One falls on both sides:** `big:s3:w6:none:left`, at 2.57 s today and 2.45 s in the test version.
 
