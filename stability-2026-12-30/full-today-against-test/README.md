@@ -16,9 +16,9 @@ The Snap on Big: 4 of 36 today, 26 of 36 in the test version.
 
 **The seven worse ones**
 - **Two lasted and fall now, both on Medium with the stick to the left:** `med:s1:w3:none:left` at 4.80 s, `med:s2:w8:none:left` at 4.82 s. The first was ridden again with every detail written down.
-  - The turn itself holds. It brings the board round further, 72 degrees from the beach against 50 today, so the surfer runs along the wall with the crest 4 m behind (today 6.3) and the water 13 degrees steep across the board (today 9).
-  - The hands are off from 2 s. From 4.3 to 4.7 s the deck rolls into the wave, from 1 degree toward the beach to 36 into the wave, while the body goes from 1 to 17. The margin is gone at 4.65 s.
-  - The other ride has the same trace in speed, yaw and margin; its details were not ridden. Three other Medium rides with every detail come round to 48 degrees at most and stay up.
+  - The turn itself holds. It brings the board round further. At 4.4 s it points 72 degrees from the beach, 50 today, so the surfer runs along the wall with the crest 4 m behind (today 6.3) and the water 13 degrees steep across the board (today 9.5).
+  - The hands are off from 2 s. From 4.3 to 4.7 s the deck rolls into the wave, from 1 degree toward the beach to 36 into the wave, while the body goes from 1 to 17. The margin is gone at 4.67 s.
+  - The other ride has the same trace in speed, yaw and margin; its details were not ridden. The three other rides of the test version with every detail come round to 53 degrees at most and stay up.
   - This is the fall of handoff item 73: a surfer who only stands is rolled into the wave by the wall. It is not a fall of the turn.
 - **Four last on both sides** (`big:s2:w13:none:left`; `big:s3:w12` with Mid left, Mid right and Compress left). The board leans deeper in the turn, as it is meant to: the least part dips to 0.22 to 0.29 for a moment (today 0.38 to 0.40) and comes back.
 - **One falls on both sides:** `big:s3:w6:none:left`, at 2.57 s today and 2.45 s in the test version.
