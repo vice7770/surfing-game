@@ -35,6 +35,7 @@ export const PAGE_ONLY: Record<string, string> = {
   snapshotPace: 'src/game/snapshotPace.ts',
   foamPace: 'src/game/snapshotPace.ts',
   menuLook: 'index.html',
+  instruments: 'src/ui/App.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
