@@ -10,7 +10,7 @@ export const DEV_TOOLS = true;
 export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without']);
 
 /**
- * The pieces of the version for the test of 2026-12-30, each by a short word: `?without=turns,haze` plays the page's own list without
+ * The pieces of the test versions of 2026-12-30 and 31, each by a short word: `?without=turns,haze` plays the page's own list without
  * them. Beside each of its switches stands what the list says instead; undefined: the switch goes. Of two words for the same switch the one further down counts.
  */
 export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
@@ -24,6 +24,9 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   haze: { air: undefined },
   foam: { foamLight: undefined },
   veil: { splashVeil: undefined },
+  // The sand that gives way, with the prints of feet, board and seat; and laying the board down to sit beside it. Each goes without the other.
+  sand: { beachSand: undefined },
+  sit: { beachSit: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.

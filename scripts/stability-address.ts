@@ -20,6 +20,8 @@ export const PAGE_ONLY: Record<string, string> = {
   frameCap: 'src/game/frameLimit.ts',
   beachWalk: 'src/scene/beachWalkSwitch.ts',
   walkGait: 'src/scene/walkGaitRef.ts',
+  beachSand: 'src/scene/beachSandSwitch.ts',
+  beachSit: 'src/scene/beachSit/beachSitSwitch.ts',
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
   backShape: 'src/scene/rig/stanceBlend.ts',
