@@ -198,6 +198,8 @@ export interface RideSessionOptions {
   ankleRead?: 'board';
   swingAxis?: 'board';
   bodyRead?: 'board';
+  /** 'board': the balance reads the deck as the ankles feel it, with the nose up too: `rollRead` and `ankleRead` together, and nothing else (`docs/research/stability/right-reading/README.md`): the `?deckRead=board` dev switch. */
+  deckRead?: 'board';
   /** Step 3.5b, shipped by default since 3.5c (the owner's ruling D, "keep the row"): the stance ladder's fourth rung, the tube tuck's 0.45 m, read by the balance's plant and its gain schedule (`AttachedRiderOptions.stanceDeep`). 'off' (the `?stanceDeep=off` dev switch) is the old three-row ladder and `stanceAt`'s 0.30 m clamp. */
   stanceDeep?: 'on' | 'off';
   /** Step 3.5b: the deepen button — full manual crouch reaches the tuck's 0.45 m anywhere and Compress does not fade it (`AttachedRiderOptions.deepen`): 'on' (the `?deepen=on` dev switch); by default the tuck under a tube's curl only, as it always was. */
@@ -491,8 +493,8 @@ export class RideSession {
       ...(options.ankleRange ? { ankleRange: options.ankleRange } : {}),
       ...(options.bankClamp ? { bankClamp: options.bankClamp } : {}),
       ...(options.bodyBank ? { bodyBank: options.bodyBank } : {}),
-      ...(options.rollRead ? { rollRead: options.rollRead } : {}),
-      ...(options.ankleRead ? { ankleRead: options.ankleRead } : {}),
+      ...(options.rollRead ?? options.deckRead ? { rollRead: options.rollRead ?? options.deckRead } : {}),
+      ...(options.ankleRead ?? options.deckRead ? { ankleRead: options.ankleRead ?? options.deckRead } : {}),
       ...(options.swingAxis ? { swingAxis: options.swingAxis } : {}),
       ...(options.bodyRead ? { bodyRead: options.bodyRead } : {}),
       ...(options.askCap ? { askCap: options.askCap } : {}),

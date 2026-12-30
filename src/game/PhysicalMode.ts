@@ -651,6 +651,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?wallGlide=on`: while a surfer stands on it, the board's bottom carries at steep angles what towed plates carry, opt-in, to test.
     ...wallGlideSwitch(),
+    // `?deckRead=board`: the balance reads the deck as the ankles feel it, with the nose up too, opt-in, to test.
+    ...deckReadSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
     // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
@@ -2150,6 +2152,14 @@ export function railWetSwitch(search?: string): { railWet?: 'on' } {
 export function wallGlideSwitch(search?: string): { wallGlide?: string } {
   const value = devParam('wallGlide', search);
   return value && /^(on|(cross|column|root\d*|square)(-(cross|column|root\d*|square))*)$/.test(value) ? { wallGlide: value } : {};
+}
+
+/**
+ * The `?deckRead=board` dev switch (`SurfZoneConfig.deckRead`; `docs/research/stability/right-reading/README.md`): the balance reads the deck's roll and the ankle's angle on the board itself. As it ships both
+ * are read from the level heading, which makes them larger the further the nose stands up. Only the one value, as written; anything else, the readings as they ship.
+ */
+export function deckReadSwitch(search?: string): { deckRead?: 'board' } {
+  return devParam('deckRead', search) === 'board' ? { deckRead: 'board' } : {};
 }
 
 /**

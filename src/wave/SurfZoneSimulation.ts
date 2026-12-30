@@ -759,6 +759,11 @@ export interface SurfZoneConfig {
    */
   wallGlide?: string;
   /**
+   * 'board': the balance reads the deck's roll and the ankle's angle on the board itself, not from the level heading, so a nose that stands up doesn't make them larger (`RideSessionOptions.deckRead`,
+   * `docs/research/stability/right-reading/README.md`). Every spot. The `?deckRead=board` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  deckRead?: 'board';
+  /**
    * 'board': climbing back on after a fall, a part of the body loses its water only where it lies inside the board (`RideSessionOptions.climbWater`, `docs/research/wipeout-2026-12-24/SINK.md`).
    * Every spot. The `?climbWater=board` dev switch, opt-in, to test; online rooms pin it off.
    */

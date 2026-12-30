@@ -9672,12 +9672,12 @@ export class AttachedRider {
     // The vertical is felt anew, not on from the last ride on the feet.
     this.pairFresh = true;
     own.low = undefined;
-    // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg.
+    // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg. With `ankleRead: 'board'` from the angle `predictiveBank` reads (`frame` has just written it).
     const held = -length * own.force.dot(this.across);
     const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
     const side = this.localScratch.set(1, 0, 0).applyQuaternion(this.heading);
-    const roll = Math.atan2(boardUp.dot(side), boardUp.y);
-    this.human.startRest(this.bank.angle - roll + ((HUMAN_ANKLE_STIFFNESS * this.substep + HUMAN_ANKLE_DAMPING) * sideways - held) / HUMAN_ANKLE_STIFFNESS);
+    const angle = this.readsAnkle ? this.ownAnkle : this.bank.angle - Math.atan2(boardUp.dot(side), boardUp.y);
+    this.human.startRest(angle + ((HUMAN_ANKLE_STIFFNESS * this.substep + HUMAN_ANKLE_DAMPING) * sideways - held) / HUMAN_ANKLE_STIFFNESS);
     this.standingBody.startTorque(-length * own.force.dot(this.forward));
   }
 

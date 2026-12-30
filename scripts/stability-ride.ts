@@ -306,6 +306,8 @@ const RIDER_KEYS = [
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot',
   // Water that climbs the tilted board (`?railWet=on`).
   'railWet', 'wallGlide',
+  // The deck read as the ankles feel it, with the nose up too (`?deckRead=board`).
+  'deckRead',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
   // A quick hand gets a quick turn (`?quickHands=off|on|late`).
