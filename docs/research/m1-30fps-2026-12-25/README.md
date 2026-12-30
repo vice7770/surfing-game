@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 03:22 UTC: today's side is sent; it falls sooner than the accepted baseline when the surfer paddles in
+
+- **`stability-2026-12-30/today-quick/`** on `claude/night-results` (d8a27a5cc): 26 rides on 210ec1d86, the address of 30 December as it stands.
+- **Please look at this once:** against the committed baseline of 15 December (47 switches differ) it has 15 regressions, and all but two are lying starts. **From the paddle, 13 of 13 fall by balance, 1.17 to 3.25 s after the stand; in the baseline 11 of 13 fell, after 2.88 to 4.70 s,** and two lasted (`compress:straight`, `hisway`). Even the surfer who does nothing (`none:straight`) falls after 1.97 s, before after 4.43. The standing starts got better: 4 of 13 last 5 s, before 1. It is one recorded wave, so no more than a hint; but every one of the 13 goes the same way, and it is today's game, not tonight's turns. Which change since 15 December did it I don't know and don't look for unless you want it. A search by halves over the switches is 27 processes a step, about 20 minutes here with a free machine, or only `none:straight`, `crouch:left` and `hisway`, three minutes a step.
+- **The mended board:** 8 of 27 done at 03:21, about 03:50 for all. The 13 standing starts of side A ride beside it. Nothing full begins before your test branch stands.
+- **`claude/instruments` bb8d28724:** 099f4d4b0 and one small sheet more for the morning page, today's bar, `line` and `board` beside each other at three moments: `docs/style/concepts/round-3-instruments/three.jpg`. No source file differs.
+
 ## 30 December, 03:10 UTC: words and pictures from this Mac for the owner's morning page and the overview
 
 **Pictures you can use** (all of the game itself, no footage):
