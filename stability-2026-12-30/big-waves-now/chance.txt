@@ -1,0 +1,94 @@
+today (main 72e86d935) against every step of the sea in at least two parts: a harmless change, the measure of chance
+main: 162 rides, 126 last 5 s, falls: balance 27, wave 9, whitewater 0
+two-parts: 144 rides, 112 last 5 s, falls: balance 16, wave 16, whitewater 0
+seas 1, 2, 3; 135 rides on both sides, 0 the same to the last digit; regressions 46 (in 40 rides), the other way 29 (in 20 rides), other changes 12
+FAIL big:s1:w5:compress:right: least part 0.174 to 0.035
+FAIL big:s1:w6:hisway: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:none:left: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:none:right: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:crouch:left: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:crouch:right: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:compress:left: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w6:compress:right: lasted 5 s, now no stand; least 0.129 to -
+FAIL big:s1:w8:hisway: lasted 5 s, now no stand; least 0.323 to -
+FAIL big:s1:w8:none:left: lasted 5 s, now no stand; least 0.336 to -
+FAIL big:s1:w8:none:right: lasted 5 s, now no stand; least 0.345 to -
+FAIL big:s1:w8:crouch:left: lasted 5 s, now no stand; least 0.345 to -
+FAIL big:s1:w8:crouch:right: lasted 5 s, now no stand; least 0.345 to -
+FAIL big:s1:w8:compress:left: lasted 5 s, now no stand; least 0.323 to -
+FAIL big:s1:w8:compress:right: lasted 5 s, now no stand; least 0.323 to -
+FAIL big:s1:w8:snap:left: lasted 5 s, now no stand; least 0.345 to -
+FAIL big:s1:w8:snap:right: lasted 5 s, now no stand; least 0.345 to -
+FAIL big:s2:w5:none:left: lasted 5 s, now falls at 1.67 s (balance); least 0.176 to 0.036
+FAIL big:s2:w5:none:left: least part 0.176 to 0.036
+FAIL big:s2:w5:none:right: lasted 5 s, now falls at 1.67 s (balance); least 0.178 to 0.014
+FAIL big:s2:w5:none:right: least part 0.178 to 0.014
+FAIL big:s2:w5:crouch:left: lasted 5 s, now falls at 1.77 s (balance); least 0.266 to 0.110
+FAIL big:s2:w5:crouch:left: least part 0.266 to 0.110
+FAIL big:s2:w5:crouch:right: lasted 5 s, now falls at 1.78 s (balance); least 0.266 to 0.030
+FAIL big:s2:w5:crouch:right: least part 0.266 to 0.030
+FAIL big:s2:w5:compress:left: lasted 5 s, now falls at 1.65 s (balance); least 0.277 to 0.053
+FAIL big:s2:w5:compress:left: least part 0.277 to 0.053
+FAIL big:s2:w5:compress:right: lasted 5 s, now falls at 1.63 s (balance); least 0.255 to 0.077
+FAIL big:s2:w5:compress:right: least part 0.255 to 0.077
+FAIL big:s2:w6:hisway: lasted 5 s, now no stand; least 0.082 to -
+FAIL big:s2:w6:none:left: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w6:none:right: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w6:crouch:left: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w6:crouch:right: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w6:compress:left: lasted 5 s, now no stand; least 0.082 to -
+FAIL big:s2:w6:compress:right: lasted 5 s, now no stand; least 0.082 to -
+FAIL big:s2:w6:snap:left: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w6:snap:right: lasted 5 s, now no stand; least 0.248 to -
+FAIL big:s2:w11:none:left: lasted 5 s, now falls at 1.53 s (balance); least 0.078 to 0.042
+FAIL big:s2:w11:none:right: lasted 5 s, now falls at 1.60 s (balance); least 0.087 to 0.045
+FAIL big:s2:w11:crouch:left: lasted 5 s, now falls at 1.62 s (balance); least 0.092 to 0.011
+FAIL big:s2:w11:crouch:right: lasted 5 s, now falls at 1.65 s (balance); least 0.122 to 0.024
+FAIL big:s2:w11:compress:left: lasted 5 s, now falls at 1.47 s (balance); least 0.106 to 0.012
+FAIL big:s2:w11:compress:right: lasted 5 s, now falls at 1.50 s (balance); least 0.097 to 0.008
+FAIL big:s3:w3:hisway: least part 0.150 to 0.000
+FAIL big:s3:w4:none:right: least part 0.235 to 0.000
+better big:s1:w5:none:left: fell at 4.95 s (balance), now lasts 5 s
+better big:s1:w5:none:right: fell at 4.88 s (balance), now lasts 5 s
+better big:s1:w5:crouch:left: fell at 4.98 s (balance), now lasts 5 s
+better big:s1:w5:crouch:right: fell at 4.98 s (balance), now lasts 5 s
+better big:s1:w5:compress:left: fell at 5.00 s (balance), now lasts 5 s
+better big:s1:w5:snap:left: falls later, 4.95 against 4.50 s
+better big:s1:w5:snap:right: falls later, 4.93 against 4.45 s
+better big:s2:w15:hisway: least part 0.049 to 0.391
+better big:s2:w15:hisway: fell at 4.10 s (balance), now lasts 5 s
+better big:s2:w15:none:left: least part 0.000 to 0.402
+better big:s2:w15:none:left: fell at 3.33 s (balance), now lasts 5 s
+better big:s2:w15:none:right: least part 0.000 to 0.402
+better big:s2:w15:none:right: fell at 3.30 s (balance), now lasts 5 s
+better big:s2:w15:crouch:left: least part 0.000 to 0.405
+better big:s2:w15:crouch:left: fell at 4.05 s (balance), now lasts 5 s
+better big:s2:w15:crouch:right: least part 0.071 to 0.405
+better big:s2:w15:crouch:right: fell at 3.73 s (balance), now lasts 5 s
+better big:s2:w15:compress:left: least part 0.018 to 0.405
+better big:s2:w15:compress:left: fell at 3.57 s (balance), now lasts 5 s
+better big:s2:w15:compress:right: least part 0.000 to 0.405
+better big:s2:w15:compress:right: fell at 3.67 s (balance), now lasts 5 s
+better big:s2:w15:snap:left: falls later, 5.00 against 2.75 s
+better big:s2:w15:snap:right: falls later, 4.48 against 2.73 s
+better big:s3:w4:snap:left: least part 0.235 to 0.396
+better big:s3:w4:snap:right: least part 0.235 to 0.396
+better big:s3:w6:none:left: least part 0.005 to 0.287
+better big:s3:w6:none:left: fell at 2.45 s (balance), now lasts 5 s
+better big:s3:w6:compress:right: least part 0.069 to 0.222
+better big:s3:w6:compress:right: fell at 2.18 s (balance), now lasts 5 s
+note big:s1:w6:snap:left: only in main
+note big:s1:w6:snap:right: only in main
+note big:s3:w3:snap:right: falls sooner, 4.45 against 4.72 s (wave)
+note big:s1:w7:hisway: only in two-parts (lasts 5 s)
+note big:s1:w7:none:left: only in two-parts (lasts 5 s)
+note big:s1:w7:none:right: only in two-parts (lasts 5 s)
+note big:s1:w7:crouch:left: only in two-parts (lasts 5 s)
+note big:s1:w7:crouch:right: only in two-parts (lasts 5 s)
+note big:s1:w7:compress:left: only in two-parts (lasts 5 s)
+note big:s1:w7:compress:right: only in two-parts (lasts 5 s)
+note big:s1:w7:snap:left: only in two-parts (lasts 5 s)
+note big:s1:w7:snap:right: only in two-parts (lasts 5 s)
+
+two-parts against main, seas 1, 2, 3: waves stood on 18 and 16, the same 15; only main: big:s1:w6 big:s1:w8 big:s2:w6; only two-parts: big:s1:w7
+  on the waves both stand on: 135 rides, 0 the same to the digit; last 5 s 101 and 103; worse in 15, better in 20; falls apart 0.050 s in the middle, 9 of 10 under 1.750; least part apart 0.013, 9 of 10 under 0.161

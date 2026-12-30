@@ -1,0 +1,12 @@
+today (main 72e86d935) against waterSteps=one
+main: 162 rides, 126 last 5 s, falls: balance 27, wave 9, whitewater 0
+one: 162 rides, 127 last 5 s, falls: balance 26, wave 9, whitewater 0
+seas 1, 2, 3; 162 rides on both sides, 10 the same to the last digit; regressions 0 (in 0 rides), the other way 5 (in 4 rides), other changes 0
+better big:s1:w5:none:right: least part 0.007 to 0.142
+better big:s2:w15:hisway: falls later, 4.43 against 4.10 s
+better big:s2:w15:crouch:left: falls later, 4.37 against 4.05 s
+better big:s3:w6:none:left: least part 0.005 to 0.202
+better big:s3:w6:none:left: fell at 2.45 s (balance), now lasts 5 s
+
+one against main, seas 1, 2, 3: waves stood on 18 and 18, the same 18; only main: none; only one: none
+  on the waves both stand on: 162 rides, 10 the same to the digit; last 5 s 126 and 127; worse in 0, better in 4; falls apart 0.033 s in the middle, 9 of 10 under 0.217; least part apart 0.004, 9 of 10 under 0.040
