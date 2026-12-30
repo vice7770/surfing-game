@@ -45,23 +45,29 @@ describe('the High stance, the release', () => {
     for (const middle of [0, 0.1, 0.2]) expect(top(ride(0.3, t => ({ stick: t < 0 ? 1 : t < middle ? 0 : -1 }))).rest).toBeLessThanOrEqual(0.001);
   });
 
+  it('from 10 m/s on no push: the legs come up by their own law and go on past the riding stance from there', () => {
+    const r = ride(0.3, () => ({ speed: 11 }));
+    expect(r.filter(p => p.rest < -0.06).some(p => p.live)).toBe(false);
+    expect(top(r).rest).toBeCloseTo(HIGH, 3);
+  });
+
   it('a stance pressed takes over at once', () => {
     const r = ride(0.3, t => (t > 0.3 ? { held: -0.3, asked: -0.3 } : {}), 0.6);
     expect(r.filter(p => p.t > 0.302).every(p => !p.live)).toBe(true);
   });
 
-  it('nothing on the flat run, down the wave, from 10 m/s on, without a stance let go, with a trigger eased off, or while the game has the legs', () => {
-    for (const not of [{ slope: 3 / DEG }, { up: -0.97 }, { up: -0.9, stick: 0 }, { speed: 10 }, { can: false }]) expect(ride(0.3, () => not).some(p => p.live)).toBe(false);
+  it('nothing on the flat run, down the wave, without a stance let go, with a trigger eased off, or while the game has the legs', () => {
+    for (const not of [{ slope: 3 / DEG }, { up: -0.97 }, { up: -0.9, stick: 0 }, { can: false }]) expect(ride(0.3, () => not).some(p => p.live)).toBe(false);
     expect(ride(0, () => ({})).some(p => p.live)).toBe(false);
     expect(ride(0.3, t => { const held = -0.3 * Math.max(0, Math.min(1, 1 - t / 0.8)); return { held, asked: held }; }).some(p => p.live)).toBe(false);
   });
 
-  it('waits while the surfer leans deep into the low turn, takes the legs over at the pace they have, and forgets after half a second', () => {
+  it('waits while the surfer leans deep into the low turn, takes the legs over at the pace they have, and forgets after a second and a half', () => {
     const soon = ride(0.3, t => ({ lean: (t < 0.25 ? 45 : 30) / DEG }));
     expect(soon.filter(p => p.t < 0.24).some(p => p.live)).toBe(false);
     expect(top(soon).rest).toBeCloseTo(HIGH, 3);
     expect(soon.every((p, i) => i === 0 || i === 1 || Math.abs(p.rest - 2 * soon[i - 1].rest + soon[i - 2].rest) / h < 0.4)).toBe(true);
-    expect(ride(0.3, t => ({ lean: (t < 0.6 ? 45 : 30) / DEG })).some(p => p.live)).toBe(false);
+    expect(ride(0.3, t => ({ lean: (t < 1.6 ? 45 : 30) / DEG })).some(p => p.live)).toBe(false);
   });
 
   it('starts only from what the player lets go: the depth the game holds for them is waited for, its end is no stance let go', () => {
@@ -69,7 +75,7 @@ describe('the High stance, the release', () => {
     const held = ride(0.3, t => (t >= 0 && t < 0.2 ? { asked: -0.3 } : {}));
     expect(held.filter(p => p.t < 0.19).some(p => p.live)).toBe(false);
     expect(top(held).rest).toBeCloseTo(HIGH, 3);
-    // Longer than half a second: nothing.
-    expect(ride(0.3, t => (t >= 0 && t < 0.7 ? { asked: -0.3 } : {})).some(p => p.live)).toBe(false);
+    // Longer than a second and a half: nothing.
+    expect(ride(0.3, t => (t >= 0 && t < 1.7 ? { asked: -0.3 } : {})).some(p => p.live)).toBe(false);
   });
 });

@@ -14,7 +14,7 @@ const PUSH = { time: 0.45, far: 0.3 + HIGH, rise: 2, fall: 2, knee: 0.85, ease: 
 const PUSH_LEAST = 0.05;
 /** Leaning more than this the legs don't go past the riding stance, rad: long legs on a deep lean never came over (`stability/turn-force/README.md`, section 18). The stance let go is remembered for WAIT s. */
 const LEAN = 35 / DEG;
-const WAIT = 0.5;
+const WAIT = 1.5;
 /** They give over this long, s, and stay long for this long at most. */
 const GIVE = 0.3;
 const STAY = 0.8;
@@ -26,8 +26,12 @@ const TILT = 6 / DEG;
 const DOWN = -0.6;
 const TURNING = -0.95;
 const TURNED = 0.25;
-/** No push from this speed through the water on, m/s: there the feet stand near the edge of the sole and any push of its own time threw the surfer (`stability/turn-force/README.md`, section 16). */
+/**
+ * No push from this speed through the water on, m/s: there the feet stand near the edge of the sole and any push of its own time threw the surfer (`stability/turn-force/README.md`, section 16). The legs come up by their own law and go on from
+ * NEAR short of the riding stance.
+ */
 const FAST = 10;
+const NEAR = 0.05;
 
 /** The pace of a way of 1 gone in a time of 1, at `x` of that time: x^a (1-x)^b. */
 const way = (x: number, a: number, b: number): number => {
@@ -83,7 +87,7 @@ export class HighStance {
       }
       if (this.waits === 0) return undefined;
       this.most = Math.max(this.most, s.up);
-      if (s.held < -PUSH_LEAST || s.asked < -PUSH_LEAST || Math.abs(s.lean) > k.lean || s.slope < TILT || s.up < (this.side !== 0 && s.stick * this.side > 0.05 ? k.turning : k.down) || s.speed >= FAST) return undefined;
+      if (s.held < -PUSH_LEAST || s.asked < -PUSH_LEAST || Math.abs(s.lean) > k.lean || s.slope < TILT || s.up < (this.side !== 0 && s.stick * this.side > 0.05 ? k.turning : k.down) || (s.speed >= FAST && s.rest < -NEAR)) return undefined;
       if (this.over(s)) { this.waits = 0; this.spent = true; return undefined; }
       const far = k.high - s.rest;
       this.had = Math.max(0, s.own);
