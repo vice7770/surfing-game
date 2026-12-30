@@ -45,6 +45,27 @@ and behind a hard one a broken lane that is gone by 3 m. The amounts now follow 
   the most of it in easy paddling (`reference/chest-and-nose.jpg`: easy above, a sprint below). Two more places that stir, by the board's speed and by how
   fast the nose dips, would bring it to the water beside the board; froth that washes over the deck needs more, since the water's program does not draw on the board.
 
+## The grey patches beside the trail (30 December 2026)
+
+Flat pale patches with hard edges stood behind a paddler, at sunset and at midday. They were never this water: they stay when all of it is switched off.
+
+- **What made them:** the white line a turn's rail leaves on the water (`CARVE_LINE` in `src/scene/BoardFanMesh.ts`). A board leaves it from 2.5 m/s, and
+  waves push a paddler past that: in five times 16 s of lying (Canyon, Small, two seas) a paddling or sprinting surfer left it in all four rides, a resting
+  one never. Its first point came after 0.7 to 10.9 s, so a short series can miss it.
+- **Why hard edges:** its lace reads a texture that is four fifths solid with creases between. As close as the camera behind a paddler that is a grey film with
+  holes. With the lace replaced by a constant all the curved edges go; the straight one is the strip's end. The lace itself is as it was.
+- **Who saw it:** where the foam engine throws the board's water (Medium and High, "Splash" not off) a standing surfer has no such line, so a lying one's was
+  the only one, and it stayed on the water behind them after they stood up. On Low nobody has one: no thrown water reaches the page there.
+- **The change:** a surfer who lies on the board leaves no such line. The points are still kept, without strength, so a standing surfer's line has the same
+  points as before (one take-off with "Splash" off: 27 points, the 23 laid lying without strength, the 4 after the stand the same to the digit). At six
+  moments, three each at sunset and midday, the new picture is the old one without the line, byte for byte.
+- **What was named wrongly first,** so nobody looks there again: the smoothed water (a guess from the first pictures); then the board's mist, because the
+  mist, the drops and the line had been hidden together, as one group, and the mist was blamed before the three were hidden one by one; then the strip's tilt
+  against the water, and the water standing over the strip. With each edge laid on the water 0.02 % of the picture changes, and with nothing able to cover
+  the strip 0.00 %, at the moment where the line itself makes 4.64 %.
+- **Still there:** the line behind other players' boards online, lying or not. Their pose says who lies (`RemoteSurfers`), but the packed sheets from which
+  the line is drawn do not.
+
 ## What it costs (an M1 without a fan, Medium at 30 FPS, Canyon, 29 December 2026)
 
 - **Real FPS is not enough to judge by.** When the graphics card falls behind, the game draws a smaller picture and keeps its FPS (`seaGuard.ts`).
