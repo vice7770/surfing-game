@@ -209,8 +209,17 @@ at Medium the slot of `waterChopMoments` is paid for but reads nothing (`waterCh
 
 ## Not known
 
-No footage was measured for this: heights rest on theory cut down to a believable drag, and lives of bubbles are guesses. One clip of a paddler from
-behind on glassy water would settle the first hump's height and the patches' life. No decision of the owner is needed to build.
+No footage was measured for the waves: their heights rest on theory cut down to a believable drag. One clip of a paddler from behind on glassy water
+would settle the first hump's height. No decision of the owner is needed to build.
+
+The white was read from footage afterwards (29 December 2026): five clips, by eye from single stills, sizes good to about half, no patch timed.
+
+- **Easy paddling:** no white behind the feet, at most a slightly smoother, darker path (16 stills, the surest line). At a hand from nothing to a
+  broken splash 20 to 40 cm across, gone or changed 0.35 to 0.5 s later.
+- **Hard:** thick white 40 to 80 cm across at the hands; behind the feet solid white 50 to 100 cm wide, broken up by 2 m, by 3 m gone or single blobs of
+  20 to 30 cm. One line of patches, never two clear rows. (Those surfers kick with their feet; the game's do not.)
+- **Both:** a steady froth at the chest and the nose, about the board's width. The game has none there.
+- **Not seen:** how long a patch lives, whether it goes milky or smooth first, and one clip with easy and hard paddling on the same flat water.
 
 ## As built (29 December 2026)
 
@@ -228,6 +237,8 @@ Behind `paddleWater=on`: `src/wave/paddleField.ts` (the waves), `src/wave/paddle
 | Patch at every 2nd line | at every **4th, today's**; its lines stand still in the water and it moves on by whole cells | small triangles shade their edges twice: 7 to 9 % of a picture on the graphics card. Moving lines would make the white pulse |
 | Window's middle 1.2 m behind the board, drawn 4.5 m back | 1.9 m and 5.5 m | the player's camera is 11 m off: a longer trail is what it can show |
 | Stirred water lasts 2.5 s | 3.8 s | about what the froth of a whitecap does on salt water (from memory of Monahan's whitecap papers, G) |
+| One life for all stirred water: white 1.5 s, smooth 4 s | the bubbles go first: the square of how much there is falls evenly, so a hand's small easy patch is white for half a second and a sprint's dense one for longer; the smooth water keeps its 3.8 s | footage (below); of whitecaps too the small ones go first |
+| A lazy stroke stirs six tenths of a sprint's | an easy and a hard stroke, each with its own amounts for the hand's entry, the pull and the tail; the stroke's own cycle leads from one to the other | six tenths filled a patch as full in one pull as the sprint did, and the tail did not ask how hard the stroke was: easy paddling was as white as the sprint |
 | White from two octaves of noise, a grain of 7 and 3 cm | the breaking wave's own froth, with a pale cloud of bubbles under it | the noise read as a net |
 | The froth's light parts lift the white | the white **sits on** the froth's crumbs and stays out of its hollows, however stirred the water is; the crumbs are set from the froth picture's measured spread (2nd to 98th in 100 parts: 0.36 to 0.82); lit as the wave's own froth is | with the first rule a sprint closed into flat grey plates |
 | Tail smooth, no white | in a sprint (from 1.7 m/s) also white at the tail's two edges | a wave that short and steep breaks a little |

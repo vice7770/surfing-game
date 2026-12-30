@@ -369,6 +369,18 @@ describe('the water round a surfer who lies on the board', () => {
     expect(Math.max(...strokes(-0.05, -0.4, 30))).toBeLessThan(3);
   });
 
+  it('is not stirred by a hand that comes forward under the water of a sea, where a real one is in the air', () => {
+    const stirred = (arm?: number) => {
+      const water = new PaddleWater(shape);
+      for (let n = 0; n < 10; n += 1) water.picture(1 / 30, { ...calm, sprint: 1, board: HULLS[1](0), arms: arm && [Number.NaN, arm], hands: [1, 1, 0, -0.5, -0.1, n * 0.12] });
+      return most(water.stirred);
+    };
+    expect(stirred(0.7)).toBe(0);
+    expect(stirred(0.2)).toBeGreaterThan(0.5);
+    // A hand of no stroke, as in a turn on the spot, stirs whichever way it goes.
+    expect(stirred()).toBeGreaterThan(0.5);
+  });
+
   it('forgets a hand that was about to go in when it starts anew', () => {
     const water = new PaddleWater(shape), at = (arm: number, y: number, z = 0) => water.picture(1 / 30, { ...calm, board: HULLS[1](z), arms: [Number.NaN, arm], hands: [1, 1, z, -0.5, y, z] });
     // The arm is there and the hand still in the air; then the board is put 5 m on, and the hand comes down in the middle of its pull.
