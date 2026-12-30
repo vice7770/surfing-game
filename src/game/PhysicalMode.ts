@@ -627,6 +627,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnForceSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
+    // `?letGo=up`: a stick let go ends the turn, opt-in, to ride.
+    ...letGoSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
@@ -2079,6 +2081,11 @@ export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' }
 export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' | 'late' } {
   const v = devParam('quickHands', search);
   return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
+}
+
+/** The `?letGo=up` dev switch (`SurfZoneConfig.letGo`; `docs/research/stability/low-turn-speed/README.md`): the stick let go, and not eased, brings the surfer up out of the turn the quick way, the stance held or not. Nothing without `?comeUp=quick|across` and a planned balance. */
+export function letGoSwitch(search?: string): { letGo?: 'up' } {
+  return devParam('letGo', search)?.trim() === 'up' ? { letGo: 'up' } : {};
 }
 
 /** The `?snapMove=rhythm` dev switch (`SurfZoneConfig.snapMove`; `docs/research/stability/top-turn/README.md`): the Snap in the rhythm of the turn, long on the climb and bent again at the throw. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */

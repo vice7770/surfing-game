@@ -11,6 +11,7 @@ import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
 import { SnapMove } from './snapMove';
+import { StickHome } from './stickHome';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2455,6 +2456,8 @@ export interface AttachedRiderOptions {
    * the new side: while the board runs along the wave's face or up it, high on the wave, or with the legs at Crouch's depth. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
    */
   comeUp?: 'quick' | 'across';
+  /** **A stick let go ends the turn** (`?letGo=up`; `StickHome`): the stick let go, not eased, and the surfer comes up out of the lean the quick way of `comeUp`, the stance held or not. Opt-in, off by default, pinned off for online rooms; only with `comeUp`. */
+  letGo?: 'up';
   /**
    * **On bent legs the lean follows the stick quicker on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), twice as fast in Compress and one and a half times
    * in Crouch, or over to the other side, so a turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
@@ -3143,6 +3146,8 @@ export class AttachedRider {
   private readonly legsWait: boolean;
   /** Letting go of the stick and the stance in a lean stands him up (`comeUp: 'quick'`, with a planned balance). */
   private readonly comesUp: boolean;
+  /** `letGo`: the clock of a stick let go; undefined without it. */
+  readonly stickHome?: StickHome;
   /** The legs' rest on the last substep, m, for the quicker lean (`leanIn: 'quick'`, with a planned balance); without it, undefined. */
   private readonly leanIn?: { rest: number };
   /** `quickHands`: how quick the player's hands are and what they ask for now; undefined on a ride built without it. */
@@ -3904,6 +3909,7 @@ export class AttachedRider {
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && (options.comeUp === 'quick' || options.comeUp === 'across');
     this.goesAcross = planned && options.comeUp === 'across';
+    if (this.comesUp && options.letGo === 'up') this.stickHome = new StickHome();
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
@@ -4579,6 +4585,7 @@ export class AttachedRider {
     this.quickHands?.clear();
     this.turnForce?.clear();
     this.snapMove?.clear();
+    this.stickHome?.clear();
     this.upSide = this.upRead = this.upFor = 0;
     this.quickLean = 0;
     this.quickSpeed = 0;
@@ -5134,6 +5141,14 @@ export class AttachedRider {
     this.acrossTo = 0;
   }
 
+  /** `letGo: 'up'`, after `comeUpStep`: the stick alone let go. Its pace and gains are that step's own, and where that one already brings the surfer up it does nothing. */
+  private stickHomeStep(home: StickHome, dt: number): void {
+    const was = home.comes, comes = home.step(dt, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && this.snap <= 0);
+    if (this.comingUp || (!comes && !was)) return;
+    this.askedPace = comes ? COME_PACE : 1;
+    this.quickLeast = comes ? 1 : 0;
+  }
+
   private endComeUp(): void {
     this.comingUp = false;
     this.askedPace = 1;
@@ -5201,6 +5216,7 @@ export class AttachedRider {
   /** Called by the board at the start of each step, `dt` s long. */
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
+    if (this.stickHome) this.stickHomeStep(this.stickHome, dt);
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.snapMove) this.feelUpSide(dt, board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);

@@ -23,7 +23,8 @@
  * `drive`: { m, over, ease }: the same with the stick out and the board faster than `over` m/s (all of it from 1 m/s more on), whatever its rail: the weight forward in the low turn and home before the stick comes back.
  * `sole`: { in, out, more, hold, fast, over }: with the stick toward the wave the feet reach `in` m from the middle line on that side and `out` m on the other (0.13 both), going there and back in `over` s; the plan's own limits of the press (`PRESS_FREE`, `PRESS_FULL`)
  * lie `more` m further out; and the turning rule holds `hold` g from 10.5 m/s on, its lean at 12 m/s `fast` deg.
- * `lets`: { from, to }: the game's own quick way out of a lean (`comeUpStep`: the asked lean 4 times as fast, the plan's quick gains) from every let-go of the stick with the body leaning more than `from` deg (20), the stance held or not, until it leans `to` deg (12). */
+ * `letGo`: the trial of `?letGo=up` (`StickHome`) on this surfer alone. */
+import { StickHome } from '../../../../../src/physics/stickHome';
 import type { Any } from './sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
 export function settle(session: Any, set: Any): ((session: Any, since: number, held: Any) => void) | undefined {
@@ -118,18 +119,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       rider.askedPace = COME_PACE; rider.quickLeast = 1;
     };
   }
-  if (set.lets) {
-    const own = rider.comeUpStep.bind(rider), { from = 20, to = 12 } = set.lets;
-    let was = false, comes = false;
-    rider.comeUpStep = () => {
-      own();
-      const out = Math.abs(rider.steer) > 0.05, lean = Math.abs(rider.bank.angle) * 57.29578;
-      if (was && !out && lean > from) comes = true;
-      if (comes && (out || lean <= to || session.phase !== 'standing')) { comes = false; if (!rider.comingUp) { rider.askedPace = 1; rider.quickLeast = 0; } }
-      if (comes) { rider.askedPace = COME_PACE; rider.quickLeast = 1; }
-      was = out;
-    };
-  }
+  if (set.letGo) rider.stickHome = new StickHome();
   return (_, since, held) => {
     now = since;
     if (glide || drive) {

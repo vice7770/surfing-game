@@ -343,6 +343,8 @@ export interface RideSessionOptions {
   legPace?: 'feet';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
   comeUp?: 'quick' | 'across';
+  /** A stick let go ends the turn (`AttachedRiderOptions.letGo`): the `?letGo=up` dev switch. Only with `comeUp` and a planned balance. */
+  letGo?: 'up';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
   leanIn?: 'quick';
   /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=off|on|late` dev switch. Only with a planned balance. */
@@ -546,6 +548,7 @@ export class RideSession {
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
+      ...(options.letGo ? { letGo: options.letGo } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
       ...(options.climbWater ? { climbWater: options.climbWater } : {}),

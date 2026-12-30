@@ -314,6 +314,8 @@ const RIDER_KEYS = [
   'turnForce',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
+  // A stick let go ends the turn (`?letGo=up`).
+  'letGo',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.

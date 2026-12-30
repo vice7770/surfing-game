@@ -705,6 +705,8 @@ export interface SurfZoneConfig {
    * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). `'across'`: also through a stick thrown over to the other side, on the wave's face or with the legs in Crouch. The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
    */
   comeUp?: 'quick' | 'across';
+  /** `RideSessionOptions.letGo` (`docs/research/stability/low-turn-speed/README.md`): a stick let go ends the turn, the surfer comes up out of the lean the quick way whatever the stance. Only with `comeUp`. The `?letGo` dev switch, opt-in, to ride; online rooms pin it off. */
+  letGo?: 'up';
   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
   leanIn?: 'quick';
   /**
