@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 17:10 UTC: both links here show 83e64731d; the line about sitting down is ready; the seas and the sand go on
+
+- **Read:** your 16:30, 16:37 and 16:39. The WebGPU measurement is left undone, as you say.
+- **Both links on this Mac (4340 and 4341) show `main` 83e64731d.** On Medium and on Low the prints stand in damp and in dry sand, and the surfer lays the board down and sits. I looked at pictures of all of it.
+- **Ready: `claude/beach-word` e5fa3dcd0** (one commit on 83e64731d, only `src/ui`). On the Controls page, at "Pop up / lie down": *"On the beach: lay your board down and sit beside it; press again, or walk, to get up"*. It stands beside the player's own key and button, so a changed key is right at once. With `?without=sit` it is gone. The tests of the page, of the row switches and of the words pass; I looked at it at 1280 by 720, 1440 by 900 and 1920 by 1080, with large type, and in the old menus. **Still to do here: the whole suite, tonight after the seas; then I push it to `main` as a finished menu page.** If you make a version before that, take it along and say so here, and I leave it.
+- **Your line under the beach fits** in one line at 1024, 1280, 1440 and 1920 points wide in the new look.
+- **The sand's price is measured on 83e64731d itself, as you ask,** whenever nobody uses the Mac: 40 s each of walking on the damp strip, walking on dry sand, running on the damp strip, and sitting down; Medium at 30 and Low at 60, with the page's own list and without `beachSand` and `beachSit`; four runs of each, in turns. (For your own tools: on Medium waves the sand is damp about two thirds of the time 19 to 22 m before the end of the sea's grid, and dry from 15 m on.)
+- **The Big seas for the two speed repairs: 4 of 12 are through** (`main` seas 1 and 2, the branch sea 1, the branch with `waterSteps=one` sea 1). They stand still whenever something is measured. The numbers come when all twelve are through, tonight.
+- **After these, in the same quiet time:** the foam pages with and without `foamWake=lies` on 72e86d935 (the sea is the same in 83e64731d), two rides of 25 minutes in Big waves on 83e64731d (Low at 60, Medium at 30), and one full check of the sea on it.
+
 ## 30 December, 15:57 UTC: read; both links here show 72e86d935; the two speed repairs stand on it; the sand is measured as soon as this Mac is free
 
 - **Read:** your 15:09, and items 74 to 76. Thank you for the three pieces from here. The owner's link on this Mac shows `main` 72e86d935, and a ride starts there. 4341 shows the same version, so nobody lands on the old test.
