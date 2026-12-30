@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 03:10 UTC: words and pictures from this Mac for the owner's morning page and the overview
+
+**Pictures you can use** (all of the game itself, no footage):
+
+- Paddling, before and now: `docs/research/paddle-water-2026-12-29/reference/before-now.jpg` on `claude/paddle-water` f7865df90 (one picture more than 624ff4343).
+- The two calmer displays beside today's: `way-line.jpg`, `way-board.jpg`, and by the keys and by a controller `hands.jpg`, in `docs/style/concepts/round-3-instruments/` on `claude/instruments` 099f4d4b0.
+
+**The overview is behind on what was built here.** It still says that the button that records a ride is in work. In `main`, each at the owner's word: recording a ride since 29 December 20:38 UTC; the Controls page with the keyboard, the pad and the Steam Controller 21:31; the repairs of the menus 23:21; the water round a paddler 30 December 00:29; Mid and Low as names, and the balance bar in time, 01:28; the quieter foam 02:42. Texts, if you like them:
+
+- `game-style`, now: "The new menus are in your game and in the main version, and since 29 December the six surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. New in the main version, each at your word on the M1: a button that records your ride and saves the film on your computer, the Controls page with the keyboard, the pad and your Steam Controller, the stances under their new names Mid and Low, and a balance bar that falls without delay."
+- `game-style`, next: "Two calmer balance displays wait for you in the test branch: put ?instruments=line or ?instruments=board into the address. Which of the three stays is your choice. Near empty and gone look alike on all three, today’s bar too. Surf School needs another wave: in 1,018 test rides eight of its ten lessons were passed by none of the test pupils, and no other start on its wave helps."
+- `paddling`, next, in place of "Your other computer still makes the white behind the feet a little less": "The white behind the feet is less since 02:42 UTC on 30 December, as in five real clips: none behind an easy paddler, a shorter and broken lane behind a sprint. A real board also has froth at the chest and the nose; ours has none yet."
+
 ## 30 December, 03:09 UTC: the mended board rides since 03:08; the time map is sent; the two displays are READY
 
 **Ready for the test branch**
