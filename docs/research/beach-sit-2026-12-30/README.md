@@ -9,10 +9,10 @@ The owner's words: "can you do like a sitting down animation and putting the boa
 On the beach, press the button that stands you up on the board (Enter, or A on the pad).
 
 1. The surfer comes to a stand with the walk's own steps and faces the sea (within 30 degrees).
-2. The free hand comes across to the board. They squat, lay it on the sand beside them, bottom down and nose to the sea, and press it in from its tail to its nose.
+2. The free hand comes across to the board. They squat, lay it on the sand beside them, bottom down and nose to the sea, press it in from its tail to its nose and shove it 8 cm toward the sea as they do, as surfers bed a board.
 3. Half up again, hips back and down, one hand to the sand beside the hip, the other on its knee. The seat lands behind the heels, the back comes up, the forearms go to the knees.
 4. They look at the sea: breathing, a turn of the head now and then, rarely a small shift or a hand that moves. The times are drawn by chance, so no stretch comes twice.
-5. Press again, or push the stick: the feet come in, one hand pushes, up through a deep squat over the feet, straight into the reach for the board, up with it under the arm, and the walk goes on.
+5. Press again, or push the stick: the feet come in, one hand pushes, up through a deep squat over the feet, straight into the reach for the board, up with it under the arm, its nose first and the fins last out of their cuts, and the walk goes on.
 
 What happens in between:
 

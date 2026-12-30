@@ -1,18 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { Group, Quaternion, Vector3 } from 'three';
+import { Group, Quaternion, Vector3, type SkinnedMesh } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../../game/SurferChoice';
+import { DEFAULT_SURFER, SURFER_BODIES, sexOf, type SurferBody } from '../../game/SurferChoice';
 import { BeachWalker, type BeachWalkerTerrain } from '../BeachWalker';
 import { SkinnedSurfer } from '../character/SkinnedSurfer';
+import { readSurfer } from '../character/surferTestSupport';
 import { readGlbSkeleton } from '../rig/glbSkeleton';
 import { halfTurn, twistAbout } from '../rig/armTwist';
 import { BONES } from '../rig/humanoidBones';
 import type { GivingSand } from '../sand/DeepSand';
 import { boardAtRest, boardHeight, givesUnder, type LaidInSand } from '../sand/sandStamps';
-import { PRESS } from './boardOnSand';
+import { boardPoint, PRESS } from './boardOnSand';
 import { canSitAt } from './sitPlace';
 import { SitRest } from './sitRest';
-import { SIDES } from './SitBody';
+import { createSitPose, SIDES, SitBody } from './SitBody';
 import { sitRun, type SitFrame, type SitRun } from './sitLab';
 import { SIT } from './sitPlan';
 
@@ -113,6 +114,36 @@ describe('sitting down on the beach (?beachSit=on)', () => {
     }
   }, 90000);
 
+  it('sits on the skin it has: the seat’s lowest point under the hip joints is the body’s own', async () => {
+    for (const { id } of SURFER_BODIES) {
+      const group = new Group().add(await readSurfer(`public/assets/surfers/new/${id}.glb`));
+      const body = new SitBody(group, sexOf(id));
+      body.stand(0, 0, 0, 0);
+      const pose = createSitPose();
+      pose.hips.set(0, 1, 0);
+      Object.assign(pose, { tip: SIT.seat.tip * DEG, bend: SIT.seat.bend * DEG });
+      for (const side of SIDES) {
+        const way = side === 'left' ? 1 : -1;
+        // The feet as the walk leaves them, 6 degrees out.
+        Object.assign(pose.feet[side], { x: way * 0.087, z: SIT.seat.behind * (body.thigh + body.shank), ground: 0.9, heading: way * 0.1 });
+        pose.knees[side] = 9 * DEG;
+      }
+      body.draw(pose);
+      group.updateMatrixWorld(true);
+      let low = Infinity;
+      const at = new Vector3();
+      group.traverse((object) => {
+        const mesh = object as SkinnedMesh;
+        if (!mesh.isSkinnedMesh) return;
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i += 1) {
+          mesh.getVertexPosition(i, at).applyMatrix4(mesh.matrixWorld);
+          if (Math.abs(at.z) < 0.16 && Math.abs(at.x) < 0.2) low = Math.min(low, at.y);
+        }
+      });
+      expect(Math.abs(1 - low - body.seat), id).toBeLessThan(0.003);
+    }
+  }, 60000);
+
   it('stands on its feet: no sole on the sand slides', async () => {
     const frames = run(await walkerFor('surfer2'), { press: [0, 6], seconds: 10.5 });
     const moving = frames.slice(frames.findIndex((f) => f.state === 'down'));
@@ -183,6 +214,25 @@ describe('sitting down on the beach (?beachSit=on)', () => {
     }
     expect(seen.filter((s, i) => s !== seen[i - 1])).toEqual(['settle', 'down', 'seated', 'up', 'walk']);
   }, 30000);
+
+  it('shoves the board 8 cm toward the sea as it is pressed in, and picks it up nose first, the fins last out of their cuts', async () => {
+    for (const { id } of SURFER_BODIES) {
+      const frames = run(await walkerFor(id), { press: [0, 6], seconds: 10.5 });
+      const at = (f: SitFrame, s: number, under = 0) => boardPoint(s, 0, 0, new Vector3()).add(new Vector3(0, -under, 0)).applyMatrix4(f.board);
+      const pressing = frames.filter((f) => f.state === 'down' && f.t >= SIT.laid && f.t <= SIT.bedded + 2 * DT);
+      const way = at(pressing[pressing.length - 1], 0.05).sub(at(pressing[0], 0.05));
+      expect(way.z, id).toBeCloseTo(0.08, 2);
+      expect(Math.abs(way.x), id).toBeLessThan(0.005);
+      const up = frames.filter((f) => f.state === 'up');
+      const from = (s: number) => at(up[0], s).y;
+      const nose = up.findIndex((f) => at(f, 0.95).y > from(0.95) + 0.05);
+      const tail = up.findIndex((f) => at(f, 0.05).y > from(0.05) + 0.05);
+      expect(tail - nose, id).toBeGreaterThan(0.2 / DT);
+      // The tail keeps its place till the nose is well up.
+      const well = up.find((f) => at(f, 0.95).y > from(0.95) + 0.3)!;
+      expect(Math.hypot(at(well, 0.05).x - at(up[0], 0.05).x, at(well, 0.05).z - at(up[0], 0.05).z), id).toBeLessThan(0.02);
+    }
+  }, 60000);
 
   it('leaves its prints in the giving sand: the seat, the hand and the board', async () => {
     const laid: LaidInSand[] = [];

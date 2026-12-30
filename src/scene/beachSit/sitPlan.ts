@@ -84,6 +84,8 @@ export const PALM = { wrist: 0.05, tips: 0.018, long: 0.165, up: 0.1, lies: Math
 
 /** From when each hand goes from its rail to the deck, and how long it takes, s: the tail's first, the other eases the nose down. */
 const PALMS = { right: 1, left: 1.2, long: 0.3 };
+/** Pressing, they push the board this far toward its nose, m, from when and how long, s: a small firm shove that beds the belly and draws the fins' cuts long. */
+const SHOVE = { by: 0.08, from: 1.55, long: 0.35 };
 /** How far the fingers are bent: round a rail, and flat on the deck. */
 const GRIP = 1.15;
 const FLAT = 0.25;
@@ -221,21 +223,22 @@ class Lay {
   lying(t: number, { position, quaternion }: BoardAt): void {
     if (this.presses && t > SIT.laid) {
       position.y = this.place.bedded(reach((t - SIT.laid) / (SIT.bedded - SIT.laid)), quaternion);
-      this.byTail(position, quaternion);
+      this.byTail(position, quaternion, SHOVE.by * (1 - reach((t - SHOVE.from) / SHOVE.long)));
       return;
     }
     const pitch = this.board.pitch(t);
     position.y = this.place.tilted(pitch, this.lies, quaternion);
     boardTurn(this.board.yaw(t), pitch, this.board.roll(t), q);
     quaternion.slerp(q, 1 - reach((t - 1.05) / 0.12));
-    this.byTail(position, quaternion);
+    this.byTail(position, quaternion, this.presses ? SHOVE.by : 0);
   }
 
-  /** Its tail stays over its place. */
-  private byTail(position: Vector3, quaternion: Quaternion): void {
+  /** Its tail over its place, or `short` of it along the board, m. */
+  private byTail(position: Vector3, quaternion: Quaternion, short: number): void {
     const tail = boardPoint(0.05, 0, 0, scratch).applyQuaternion(quaternion);
-    position.x = this.tail.x - tail.x;
-    position.z = this.tail.z - tail.z;
+    const way = SIT.board.turn * DEG;
+    position.x = this.tail.x - tail.x - Math.sin(way) * short;
+    position.z = this.tail.z - tail.z - Math.cos(way) * short;
   }
 
   /** How much of the push is on the board, 0 to 1. */

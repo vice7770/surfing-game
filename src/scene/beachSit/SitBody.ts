@@ -97,8 +97,8 @@ const PARTS = {
 /** The trunk's middle of weight, from the hip joints' middle to the neck's foot (de Leva's trunk, 0.51 to 0.55 of the way from the hips' middle up). */
 const TRUNK_AT = 0.5;
 
-/** The lowest skin of the seat under the hip joints with the knees up, m, on the five surfers as drawn: 0.048 and 0.049, 0.052 to 0.057 (the test measures it again). */
-const SEAT = { female: 0.048, male: 0.055 };
+/** The lowest skin or cloth of the seat under the hip joints with the knees up, m, on the five surfers as drawn: 0.074 and 0.076, 0.065 (a test measures it). */
+const SEAT = { female: 0.075, male: 0.065 };
 
 /** From this share of its length an arm slows, and it never gets straighter than this. */
 const STRAIGHT = { from: 0.94, most: 0.992 };
