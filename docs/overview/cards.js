@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T03:35:31+00:00',
+  updated: '2026-12-30T03:52:24+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. A step tonight: in your videos the hips are over the back foot as the wave lifts the board. Our surfer now does the same when you press Snap. On four waves 41 of 168 tries come all the way round at the top, 5 in your game of today, and 22 of them are still standing a second later. It is still about twice as slow as in your videos, and the nose rises only about 20 degrees, 40 to 80 there.',
-      next: 'The same hands at the corner of the reef, where our wave stands steep, beside the same wave where it is flat. If a turn like yours is possible there, you get a film and one question about the shape of the wave. Two films of the new Snap on a Big and a Medium wave are being made.',
+      now: 'Your goal: the top turns of your videos. With the new Snap 41 of 168 tries on four waves come all the way round at the top, 5 in your game of today. It takes about a second, 0.3 to 0.65 in your videos. New tonight: with light feet, as the surfers in your videos have them at the top, the turn takes 0.65 to 0.7 seconds, but more surfers fall right after it. It is being counted on all four waves. The steep wall at the reef does not help so far: the surfer flies there, and the board does not come round quicker.',
+      next: 'The better of the two forms goes into the test version. Then the turn out of a second low turn, close to the wave, as in your videos: until tonight nearly no surfer lasted long enough for one. The film of the new Snap on a Medium and a Big wave is finished and comes on your morning page.',
       crew: [
         { does: 'rides, measures and builds the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -46,8 +46,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 2, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'The mended board has ridden three waves, 48 tries on each. Surfers down in the first five seconds: 59 of 144, 104 with the old board, 116 in your game of today. On the climb the tail sinks as deep as a flat plate towed over water would under the same push, to within 6 per cent. The old board sank almost twice as deep. One thing got worse: the low turn comes about 10 degrees less far round, because the balance still reckons with the old board.',
-      next: 'The balance learns the new board now: how the water pushes back when it lies on its edge. If the low turn comes back without more falls, that goes into the morning’s test too. The fourth wave, the first drop, the first turn and the pump are still riding, and your other computer checks that no ordinary ride falls sooner. Then a film of the ride you saw on the sheet, before and now.',
+      now: 'The mended board is finished and in the test version. Six waves, 48 tries on each: down in the first five seconds 87 of 288, 198 with the old board, 231 in your game of today. Ordinary riding on four seas (straight, first turns, pump): 10 of 289 tries fall sooner, 183 later. To carry the same push it needs 4 to 19 per cent more wet bottom than a real plate towed over water, the old board about twice as much. Your M1 rode the fixed set of 26 rides: 22 got better, and one that lasted five seconds now falls at 4.7.',
+      next: 'What it costs: the low turn comes 0.2 to 0.5 seconds later on Medium, so a small wave is sometimes gone before you climb it. The balance has to learn the new board for that. A film of the ride you saw on the sheet, before and now, comes on your morning page.',
       crew: [
         { does: 'builds and tests the repair of the board', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'reads the code independently', model: 'Opus 5.6', effort: 'xhigh' },
@@ -59,7 +59,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turns with your rules are finished for the test. In the rhythm of your guide (let the stance go in the low turn, then throw the stick over) they fall about as often as today’s game: 67 of 160 tries, 73 today. One weak spot stays: if you let Crouch go on a fast Big wave, more surfers fall in the first second than today (27 of 70, 15 today).',
-      next: 'The balance is being taught the new board, so that the low turn gets as sharp as before. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave. Then your test.',
+      next: 'The balance is being taught the new board, so that the low turn gets as sharp as before. Three tries so far brought the turn back but threw surfers in the first two seconds on some waves; the next one is riding. If none passes in time, the test goes with the balance of today. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave.',
       crew: [
         { does: 'teaches the balance the new board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -77,7 +77,7 @@ window.LINEUP = {
       next: 'The two small repairs of the M1 are in your game and in main since 11:10 on 28 December: a step of the sea is cheaper on weaker computers, and the steep wall has no hole any more while a second wave is born over it. Next are the M1’s two larger savings for Big waves. They change the sea a little, so first I compare the steep wall at the reef’s corner with and without them. That comes after 29 December.' },
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'You gave your M1 for whatever does not fit on this Mac. Tonight it rides the movement reports: your game of today, the new turns, and the new turns on the mended board. They show whether anyone falls sooner in ordinary riding. A ride comes out the same on both computers, to the last digit.',
+      now: 'You gave your M1 for whatever does not fit on this Mac. Tonight it rode the movement reports: your game of today, and the new turns on the mended board. All 13 rides that start from paddling last 0.4 to 1.7 seconds longer with them. It also looks for the reason why your game of today falls sooner from the paddle than on 15 December.',
       next: 'Then it measures what each new piece of graphics costs there, so that Medium stays at 30 real pictures a second. In the morning it runs the whole test branch once more on its own graphics card.' },
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
