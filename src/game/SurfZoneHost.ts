@@ -33,6 +33,8 @@ export interface SurfZoneHost {
   readonly config: SurfZoneConfig;
   /** Resolves once the surf zone has spun up and `init` and `snapshot` exist. */
   readonly ready: Promise<void>;
+  /** Why it stands still for good, once its worker has broken down after the start: a new one must be made. */
+  readonly broke?: Error;
   readonly init: SurfZoneInit;
   readonly snapshot: SurfZoneSnapshot;
   /** Request `steps` fixed physics steps (`SURF_ZONE_STEP` each), with the player's input for a ridden board. */

@@ -82,6 +82,24 @@ Codex read the branch and found eight faults ([its text](review-codex.md)). All 
 | "Re-detect" could step the sea that was made ready for the ride | It has a sea of its own; one that is lent can't be stepped (unit tests) |
 | A sky fetched and not used kept its graphics memory | It is let go (unit test) |
 
+## When the sea breaks down
+
+*30 December 2026.* The sea runs in a worker of its own. Until now an error in it after the start was heard by nobody: sea and surfer stood still for good, and the page said nothing. Now the page knows it (`SurfZoneHost.broke`), writes the error once to the console with where it broke, and ends that worker.
+
+| Where | What the player gets |
+|---|---|
+| A ride, the beach walk, a lesson, the practice wave, the Wave Lab | One line, "The sea stopped.", with "Start again" beside it, in place of all that stood over the picture. The game holds still and is heard as in a pause. |
+| "Start again" (mouse, Enter, A) | The same scene on a fresh sea through its own start: same break, waves, light and camera. The ride that broke is in the Logbook, as after "Try again". |
+| Escape, B, Start | The pause, as ever: back to the line, or to the menu. |
+| It breaks again, or no fresh sea comes | The same line. |
+| Behind the menus | The picture stands there at once. New waves come without a word, once a minute at most. The menus wait for nothing. |
+| A video of the ride | It waits, and goes on in the same file after "Start again". Its key saves it, or the way to the menu. |
+| A room | As before: its sea is made anew when it falls behind the room's clock. |
+
+- `App` looks at `seaBroke` once a picture, so it doesn't matter when the error comes: under the loading card, in a pause or in a ride. `App.halted` says whether the line stands.
+- Only an error counts. A sea that is slow, or that stops without an error, is not heard yet.
+- The check breaks the worker from outside, in the file its own server hands out: `node scripts/browser/sea-check.mjs <dist> --pictures=<folder>`.
+
 ## What isn't done, or isn't as before
 
 - **The menu's own waves come later than before**, because the ride goes first: at 50 Mbit/s the pool's after 7.3 to 7.6 s, before 4.0 to 5.1; the Canyon's not within the 12 s that were watched, before 8.3 to 8.5. With the still or a film behind the menu this no longer matters.

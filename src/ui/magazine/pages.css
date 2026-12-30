@@ -282,7 +282,7 @@
 
 /* ---- over the ride: the words that stood there, in the kit's letters, and their grounds plain paper. #app has no .bl in the game, so these hang on its look; in a room all stays as it was.
    No box is larger than it was, none stands elsewhere and none covers the surfer (pause-check.mjs, "words"): these letters are narrow, so they can be larger in the same box. ---- */
-.ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab, .ride-row, .video-note, .panel .music-player {
+.ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab, .ride-row, .video-note, .notice-line, .panel .music-player {
   --bl-big: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif; --bl-serif: 'Source Serif 4', Charter, Georgia, serif;
   --bl-paper: #fff; --bl-ink: #101820; --bl-grey: #616c74; --bl-soft: #c9d0d4; --bl-mark: #ffd60a;
 }
@@ -313,6 +313,11 @@
 #app[data-look='magazine']:not([data-room]) .ride-telemetry { border-radius: 0; background: var(--bl-paper); box-shadow: none; }
 #app[data-look='magazine']:not([data-room]) .telemetry-head { color: var(--bl-ink); font: 700 .97em/1.3 var(--bl-big); }
 #app[data-look='magazine']:not([data-room]) .telemetry-head small { color: var(--bl-grey); font: 400 .95em/1 var(--bl-serif); text-transform: none; }
+
+/* The line of a sea that has stopped, dressed like a notice over a page. */
+#app[data-look='magazine'] .notice-line { border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font: 400 1.15em/1.2 var(--bl-serif); }
+#app[data-look='magazine'] .notice-line .strip-button { min-height: 0; padding: .32em .6em; border: 0; border-radius: 0; background: var(--bl-ink); color: var(--bl-paper); font: 700 1.35em/1 var(--bl-big); }
+#app[data-look='magazine'] .notice-line .strip-button:focus { outline: 0; background: var(--bl-mark); color: var(--bl-ink); }
 
 /* The ride's own row, beside Pause: the player, and left of it the button that records. The middle stays free for the surfer and the prompt. On the pause paper the song's name can wrap. */
 .music-player { display: flex; flex: none; align-items: center; color: var(--bl-ink); }

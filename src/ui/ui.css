@@ -8,6 +8,10 @@
 .notice .strip-button { backdrop-filter: none; }
 .notice h2 { margin: 0 0 .35em; font-size: 1.05em; }
 .notice p { margin: 0 0 .8em; color: var(--muted); font-size: .85em; line-height: 1.5; }
+/* The sea of a ride has stopped: one line, and beside it the one thing to do. Nothing else stands over the picture then. */
+.notice-line { display: flex; align-items: center; gap: 1.1em; width: max-content; max-width: 92vw; padding: .6em .7em .6em 1.1em; }
+.notice-line p { margin: 0; color: inherit; font-size: 1em; }
+.notice-line .strip-button { flex: none; background: #173f43; color: #f6f1df; }
 
 /* Panels: Surf, Logbook, Settings. The game's two places stand side by side, on a phone one over the other. */
 .screen-panel { background: rgba(15, 57, 64, .2); }
