@@ -7,7 +7,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { hears } from './filesHere';
 import type { LoadedSky, PhotoSkyLoads, SkyEntry, TimeOfDay } from './PhotoSky';
 import { HAZE_RING_SIZE } from './water/horizonHaze';
-import { AIR_DIP } from './water/airSun';
+import { AIR_DIP, AIR_RIM } from './water/airSun';
 import { MOOD_HOURS } from './water/moodHours';
 import { WATER_MOOD } from './water/waterMood';
 
@@ -137,8 +137,18 @@ void main() {
   }
   gl_FragColor = vec4( hdr < 0.001 ? min( c, 1.0 ) : c, 1.0 );
 }`;
-/** `?air=sun`: the photo keeps the horizon's colour `dip` radians under the horizon, where the drawn sea has ended (`AIR_DIP`): in what is shown and read, not in the light. */
-export const airFragment = hourFragment.replace('uniform float hdr,', 'uniform float dip, hdr,').replace('smoothstep( 0.0, 0.02, -elevation )', 'smoothstep( 0.0, 0.02, -elevation - dip )');
+/**
+ * `?air=sun`: the photo keeps the horizon's colour `dip` radians under the horizon, where the drawn sea has ended (`AIR_DIP`): in what is shown and read, not in the light. And what is shown
+ * goes over into the very ring of colours the haze heads for (`rim`) over the last `rimHeight` radians above the horizon (`AIR_RIM`), as the same haze lies before the lowest sky.
+ */
+export const airFragment = hourFragment.replace('uniform float hdr,', `uniform vec3 rim[ ${HAZE_RING_SIZE} ];\nuniform float dip, rimHeight, hdr,`)
+  .replace('  if ( elevation < 0.0 ) {', `  if ( rimHeight > 0.0 ) {
+    float bin = vUv.x * ${HAZE_RING_SIZE.toFixed(1)} - 0.5, first = floor( bin );
+    vec3 low = mix( rim[ int( mod( first, ${HAZE_RING_SIZE.toFixed(1)} ) ) ], rim[ int( mod( first + 1.0, ${HAZE_RING_SIZE.toFixed(1)} ) ) ], bin - first );
+    c = mix( low, c, smoothstep( 0.0, rimHeight, elevation ) );
+  }
+  if ( elevation < 0.0 ) {`)
+  .replace('smoothstep( 0.0, 0.02, -elevation )', 'smoothstep( 0.0, 0.02, -elevation - dip )');
 
 /** The skies of the mood: the midday photo turned into the lower sun's; with `hours`, the photos of dawn and sunset too, each with its sun's light from where that hour has it. Only the sky asked for is loaded. */
 export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false, airs = false): PhotoSkyLoads {
@@ -164,9 +174,9 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       const [px, py, pz] = photos.find((sky) => sky.timeOfDay === entry.timeOfDay)!.sun.direction, photoSun = Math.asin(py) / RAD;
       const v3 = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
       const hour = entry.timeOfDay === 'midday' ? undefined : HOUR_SKIES[entry.timeOfDay], hdrGain = hour?.hdrGain ?? settings.hdrGain;
-      const air = hour !== undefined && airs, dip = { value: 0 };
+      const air = hour !== undefined && airs, dip = { value: 0 }, rimHeight = { value: 0 }, rim = { value: new Float32Array(3 * HAZE_RING_SIZE) };
       const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: air ? airFragment : hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
-        ...(air ? { dip } : {}),
+        ...(air ? { dip, rim, rimHeight } : {}),
         photo: { value: null as Texture | null }, hdr: { value: 0 }, sun: { value: new Vector3(px, py, pz).normalize() }, light: { value: v3(hour.light) }, disc: { value: v3(hour.disc) }, core: { value: hour.core },
         haze: { value: v3(hour.haze) }, hazeShare: { value: hour.hazeShare }, hazeHeight: { value: hour.hazeHeight }, glow: { value: v3(hour.glow) }, veil: { value: hour.veil }, below: { value: v3(hour.below) },
       } }) : new ShaderMaterial({ vertexShader, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
@@ -196,6 +206,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
         return out;
       };
       const horizon = ring(read(photo, 0)), light = read(hdr, hdrGain), environmentHorizon = ring(light);
+      if (air) { rim.value = horizon; rimHeight.value = AIR_RIM * RAD; draw(photo, 0, shown); }
       let level = 0;
       for (let y = H / 2; y < H; y += 1) {
         const e = ((y + 0.5) / H - 0.5) * Math.PI, weight = Math.sin(e) * Math.cos(e) * (Math.PI / H) * ((2 * Math.PI) / W);
