@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>What the game's water costs</title>
+<script type="module">
+// ?m=moment-260&way=webgl|webgpu&samples=4 : the capture's water, all its rows in one picture on a cleared target (what stands before it is left out, so more of it is painted than in the game).
+// pictureMs: ten pictures handed over and finished by reading one point, by ten, the middle of nine turns (docs/research/webgpu-review-2026-12-30). callMs: the page's thread while it hands a
+// picture over, every number of every program sent anew. cardProcess and pageProcess: what the browser's graphics process and page used of the processor, a picture. &cold=<any number>: a line that
+// never acts goes into every text, so that no cache of the browser or the system knows it: makeMs is what a first visit waits for the programs, firstMs the first picture after that.
+import { openWebgl } from './replay-webgl.js';
+const q = new URLSearchParams(location.search), name = q.get('m'), way = q.get('way'), samples = +(q.get('samples') ?? 4), TURNS = 9, cold = q.get('cold');
+globalThis.onerror = (m, f, line, c, e) => { globalThis.result ??= { error: `${m} line ${line} ${String(e?.stack ?? '').slice(0, 1500)}` }; }; globalThis.onunhandledrejection = (e) => { globalThis.result ??= { error: String(e.reason?.stack ?? e.reason).slice(0, 2000) }; };
+const file = async (n) => { const a = await fetch(`/capture/${n}.bin`); if (!a.ok) throw new Error(`no ${n}`); return new Uint8Array(await a.arrayBuffer()); }, middle = (l) => [...l].sort((a, b) => a - b)[l.length >> 1], round = (v) => Math.round(v * 1000) / 1000;
+const capture = await (await fetch(`/capture/${name}.json`)).json(), last = (text, line) => text.replace(/\}\s*$/, `${line}\n}`);
+if (cold) capture.programs = capture.programs.map((p) => ({ vs: last(p.vs, `if ( gl_Position.w == ${Number(cold)}.125 ) gl_Position.x = 0.0;`), fs: last(p.fs, `if ( gl_FragCoord.x == ${Number(cold)}.125 ) discard;`) }));
+let ours, draw, finished;
+if (way === 'webgl') { ours = await openWebgl(capture, file, { samples, light: true }); draw = () => { ours.clear(); for (let n = 0; n < capture.rows.length; n += 1) ours.water(n); if (samples) ours.resolve(); ours.gl.flush(); }; finished = async () => ours.finished(); }
+else {
+  ours = await (await import('./replay-webgpu.js')).openWebgpu(capture, file, { samples: samples || 1, upright: true, light: true }); const { device } = ours, dot = device.createBuffer({ size: 256, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  draw = () => { for (let n = 0; n < capture.rows.length; n += 1) ours.fresh(n); const e = device.createCommandEncoder(), p = ours.pass(e); for (let n = 0; n < capture.rows.length; n += 1) ours.water(p, n); p.end(); device.queue.submit([e.finish()]); };
+  finished = async () => { const e = device.createCommandEncoder(); e.copyTextureToBuffer({ texture: ours.smooth }, { buffer: dot, bytesPerRow: 256 }, [1, 1]); device.queue.submit([e.finish()]); await dot.mapAsync(GPUMapMode.READ); dot.unmap(); };
+}
+const from = performance.now(); draw(); await finished(); const firstMs = performance.now() - from; for (let i = 0; i < 20; i += 1) draw(); await finished();
+const calls = [], pictures = [], clock = async () => (await fetch('/clock')).json(), a0 = await clock();
+for (let t = 0; t < TURNS; t += 1) { const a = performance.now(); let call = 0; for (let i = 0; i < 10; i += 1) { const b = performance.now(); draw(); call += performance.now() - b; } await finished(); calls.push(call / 10); pictures.push((performance.now() - a) / 10); }
+const a1 = await clock(), each = (k) => round((a1[k] - a0[k]) * 1000 / (TURNS * 10));
+globalThis.result = { m: name, way, samples, makeMs: Math.round(ours.compileMs), translateMs: Math.round(ours.translateMs ?? 0), firstMs: round(firstMs), pictureMs: round(middle(pictures)), least: round(Math.min(...pictures)), most: round(Math.max(...pictures)), callMs: round(middle(calls)), cardProcess: each('card'), pageProcess: each('page'), error: await ours.error() };
+</script>

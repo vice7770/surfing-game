@@ -67,7 +67,7 @@ class Stage {
     if (!this.structs.has(t)) { const members = []; for (const m of this.structNames.get(t).members) { const type = this.type(m.type, m); this.wgsl(type); members.push({ name: m.name, type }); } this.structs.set(t, members); }
     return this.structs.get(t);
   }
-  texture(t) { return { sampler2D: 'texture_2d<f32>', sampler3D: 'texture_3d<f32>', samplerCube: 'texture_cube<f32>', sampler2DArray: 'texture_2d_array<f32>', isampler2D: 'texture_2d<i32>', usampler2D: 'texture_2d<u32>', sampler2DShadow: 'texture_depth_2d' }[t] ?? this.fail(null, `no WGSL texture for ${t}`); }
+  texture(t) { return { sampler2D: 'texture_2d<f32>', sampler2DArray: 'texture_2d_array<f32>', sampler2DShadow: 'texture_depth_2d' }[t] ?? this.fail(null, `no WGSL texture for ${t}`); }
 
   // ---- names
   find(name) { for (let i = this.scopes.length - 1; i >= 0; i -= 1) { const v = this.scopes[i].get(name); if (v) return v; } return undefined; }
@@ -135,7 +135,7 @@ class Stage {
       this.rule('the second half of && or || only when it is needed', node); const t = this.temp(); this.line(`var ${t}: bool = ${a.s};`); this.line(`if (${op === '&&' ? '' : '!'}${t}) {`); this.out.push(...lines); this.line(`  ${t} = ${b.s};`); this.line('}'); return { s: t, t: 'bool', p: 20, simple: true };
     }
     const b = this.expr(node.b), more = { c: a.c && b.c, heavy: a.heavy || b.heavy }, ka = kindOf(a.t), kb = kindOf(b.t), least = PLACE[op];
-    if (op === '^^') { this.rule('one or the other, not both', node); return { ...more, s: `${this.wrap(a, 9)} != ${this.wrap(b, 9)}`, t: 'bool', p: 7 }; }
+    if (!least) this.fail(node, `no rule for ${op}`);
     if (least === 7) {
       if (a.t !== b.t || !(ka.scalar || (ka.vec && /=$/.test(op) && !/[<>]/.test(op)))) this.fail(node, `${a.t} ${op} ${b.t}`); const s = `${this.wrap(a, 9)} ${op} ${this.wrap(b, 9)}`; if (ka.scalar) return { ...more, s, t: 'bool', p: 7 };
       this.rule('two vectors compared', node); return { ...more, s: `${op === '==' ? 'all' : 'any'}(${s})`, t: 'bool', p: 20 };
@@ -182,12 +182,8 @@ class Stage {
       if (left) this.fail(node, `${type} of ${given}`); return parts.length === 1 ? { ...parts[0], ...more, p: parts[0].p } : say(parts.map((p) => p.s));
     }
     if (!k.mat) this.fail(node, `no way to make ${type}`);
-    const row = (c, from = 0) => Array.from({ length: k.rows - from }, (_, r) => (r + from === c ? '1.0f' : '0.0f')).join(', ');
     if (args.length === k.cols && args.every((a) => a.t === vecOf('float', k.rows))) return say(args.map((a) => a.s)); if (args.length === k.n && args.every((a) => a.t === 'float')) return say(args.map((a) => a.s));
-    this.rule('a matrix cut, filled up or made of pieces', node);
-    if (one && ko.mat) { const m = this.hold(one, node); return say(Array.from({ length: k.cols }, (_, c) => (c >= ko.cols ? `vec${k.rows}f(${row(c)})` : ko.rows === k.rows ? `${m.s}[${c}]` : ko.rows > k.rows ? `${m.s}[${c}].${'xyzw'.slice(0, k.rows)}` : `vec${k.rows}f(${m.s}[${c}], ${row(c, ko.rows)})`))); }
-    if (one && ko.scalar) { const v = this.hold(this.cast(one, 'float', node), node); return say(Array.from({ length: k.n }, (_, i) => (i % (k.rows + 1) === 0 ? v.s : '0.0f'))); }
-    const parts = args.flatMap((a) => { const { n } = kindOf(a.t); if (n === 1) return [a.s]; const h = this.hold(a, node); return [...'xyzw'.slice(0, n)].map((x) => `${this.wrap(h, 20)}.${x}`); }); if (parts.length !== k.n) this.fail(node, `${type} of ${given}`); return say(parts);
+    return this.fail(node, `${type} of ${given}`);
   }
 
   // ---- calls
@@ -200,32 +196,29 @@ class Stage {
     const fitted = () => { if (args.some((a) => a.t !== widest)) this.rule('one number for a whole vector', node); return args.map((a) => this.fit(a, widest)).join(', '); }, alias = (as) => { this.rule('another name for the same', node); return say(`${as}(${plain})`); };
     switch (name) {
       case 'min': case 'max': case 'clamp': case 'step': case 'pow': return say(`${name}(${fitted()})`, widest);
-      // With its two edges turned round WGSL leaves the result open where it is worked out beforehand; written out it is what WebGL's card does.
-      case 'smoothstep': { const f = fitted(); if (!args[0].c || !args[1].c) return say(`smoothstep(${f})`, widest); this.rule('smoothstep written out where its edges are known', node); const w = this.wgsl(widest), both = kindOf(widest).n > 1; this.helper(`smooth_${widest}`, `fn glsl_smoothstep_${widest}(a: ${w}, b: ${w}, x: ${w}) -> ${w} { let t = clamp((x - a) / (b - a), ${both ? `${w}(0.0f), ${w}(1.0f)` : '0.0f, 1.0f'}); return t * t * (3.0f - 2.0f * t); }`); return say(`glsl_smoothstep_${widest}(${f})`, widest, run); }
+      // WGSL refuses two known edges that are turned round; written out it is what WebGL's card does.
+      case 'smoothstep': { const f = fitted(), [a, b] = args.map((x) => (/^-?[\d.]+(e[+-]?\d+)?f$/.test(x.s) ? parseFloat(x.s) : NaN)); if (!args[0].c || !args[1].c || a < b) return say(`smoothstep(${f})`, widest); this.rule('smoothstep with its known edges turned round', node); const w = this.wgsl(widest), both = kindOf(widest).n > 1; this.helper(`smooth_${widest}`, `fn glsl_smoothstep_${widest}(a: ${w}, b: ${w}, x: ${w}) -> ${w} { let t = clamp((x - a) / (b - a), ${both ? `${w}(0.0f), ${w}(1.0f)` : '0.0f, 1.0f'}); return t * t * (3.0f - 2.0f * t); }`); return say(`glsl_smoothstep_${widest}(${f})`, widest, run); }
       case 'mix': if (/^b/.test(t[2])) { this.rule('a choice of two values (select)', node); return say(`select(${plain})`); } return say(`mix(${plain})`);
       case 'atan': return args.length === 1 ? say(`atan(${plain})`) : alias('atan2');
       case 'inversesqrt': return alias('inverseSqrt');
-      case 'faceforward': return alias('faceForward');
       case 'mod': { this.rule('mod written out', node); const w = this.wgsl(widest); this.helper(`mod_${widest}`, `fn glsl_mod_${widest}(x: ${w}, y: ${w}) -> ${w} { return x - y * floor(x / y); }`); return say(`glsl_mod_${widest}(${args.map((a) => this.fit(a, widest)).join(', ')})`, widest, run); }
       case 'reflect': case 'refract': case 'cross': case 'transpose': return say(`${name}(${plain})`);
-      case 'length': case 'distance': case 'dot': case 'determinant': return say(`${name}(${plain})`, 'float');
+      case 'length': case 'distance': case 'dot': return say(`${name}(${plain})`, 'float');
       case 'any': case 'all': return say(`${name}(${plain})`, 'bool');
       case 'not': return say(`!(${plain})`, t[0], { p: 18 });
-      case 'isinf': case 'isnan': { this.rule(`${name} from the bits`, node); const u = this.wgsl(vecOf('uint', k.n)), n = (x) => (many ? `${u}(${x})` : x); return say(`((bitcast<${u}>(${plain}) & ${n('0x7fffffffu')}) ${name === 'isnan' ? '>' : '=='} ${n('0x7f800000u')})`, vecOf('bool', k.n), run); }
       case 'dFdx': case 'dFdy': case 'fwidth': { this.rule('the change from point to point', node); const turned = name === 'dFdy' && this.options.upright; return say(`${turned ? '-' : ''}${{ dFdx: 'dpdx', dFdy: 'dpdy', fwidth: 'fwidth' }[name]}(${plain})`, t[0], { c: false, p: turned ? 18 : 20 }); }
-      case 'inverse': { this.rule('the inverse of a matrix written out', node); if (t[0] !== 'mat3') this.fail(node, `the inverse of ${t[0]}`); this.helper('inverse', 'fn glsl_inverse(m: mat3x3f) -> mat3x3f { let a = cross(m[1], m[2]); let b = cross(m[2], m[0]); let c = cross(m[0], m[1]); return transpose(mat3x3f(a, b, c)) * (1.0f / dot(m[0], a)); }'); return say(`glsl_inverse(${plain})`, t[0], run); }
       default: if (!COMPARE[name]) this.fail(node, `no rule for ${name}( ${t.join(', ')} )`); this.rule('two vectors compared', node); return say(`(${this.wrap(args[0], 9)} ${COMPARE[name]} ${this.wrap(args[1], 9)})`, vecOf('bool', k.n));
     }
   }
   helper(key, text) { this.helpers.set(key, text); }
   textureCall(node) {
-    const { name } = node, from = this.expr(node.args[0]); if (!from.sampler) this.fail(node, `${name} of no texture`); const { t, s } = from.sampler, kind = from.t, args = node.args.slice(1).map((a) => this.expr(a)), of = { i: 'ivec4', u: 'uvec4' }[kind[0]] ?? 'vec4', say = (text, type = of) => ({ s: text, t: type, p: 20, heavy: true }), rest = (from2) => args.slice(from2).map((a) => `, ${a.s}`).join(''); this.rule('a texture read', node);
-    if (name === 'textureSize' && kind !== 'sampler2DArray') { const type = kind === 'sampler3D' ? 'ivec3' : 'ivec2'; return { s: `${this.wgsl(type)}(textureDimensions(${t}, ${args[0].s}))`, t: type, p: 20 }; }
-    if (!/^(sampler2D|sampler2DArray|sampler2DShadow|[iu]sampler2D|samplerCube|sampler3D)$/.test(kind)) this.fail(node, `${name} of ${kind}`); const layered = kind === 'sampler2DArray', p = layered || kind === 'sampler2DShadow' ? this.hold(args[0], node) : args[0];
+    const { name } = node, from = this.expr(node.args[0]); if (!from.sampler) this.fail(node, `${name} of no texture`); const { t, s } = from.sampler, kind = from.t, args = node.args.slice(1).map((a) => this.expr(a)), say = (text, type = 'vec4') => ({ s: text, t: type, p: 20, heavy: true }), rest = (from2) => args.slice(from2).map((a) => `, ${a.s}`).join(''); this.rule('a texture read', node);
+    if (name === 'textureSize' && kind !== 'sampler2DArray') return { s: `vec2i(textureDimensions(${t}, ${args[0].s}))`, t: 'ivec2', p: 20 };
+    const layered = kind === 'sampler2DArray', p = layered || kind === 'sampler2DShadow' ? this.hold(args[0], node) : args[0];
     if (name === 'texelFetch') return say(`textureLoad(${t}, ${layered ? `${p.s}.xy, ${p.s}.z` : p.s}, ${args[1].s})`);
     this.shared.sampled(from.sampler); if (kind === 'sampler2DShadow') return name === 'texture' && args.length === 1 ? say(`textureSampleCompareLevel(${t}, ${s}, ${p.s}.xy, ${p.s}.z)`, 'float') : this.fail(node, `${name} of a shadow`);
     const at = `${t}, ${s}, ${layered ? `${p.s}.xy, i32(round(${p.s}.z))` : p.s}`;
-    if (name === 'texture') return this.stage === 'vertex' ? say(`textureSampleLevel(${at}, 0.0f)`) : say(`${args[1] ? 'textureSampleBias' : 'textureSample'}(${at}${rest(1)})`);
+    if (name === 'texture' && args.length === 1) return this.stage === 'vertex' ? say(`textureSampleLevel(${at}, 0.0f)`) : say(`textureSample(${at})`);
     if (name === 'textureLod') return say(`textureSampleLevel(${at}${rest(1)})`); if (name === 'textureGrad') return say(`textureSampleGrad(${at}${rest(1)})`);
     return this.fail(node, `no rule for ${name}`);
   }
@@ -299,7 +292,7 @@ class Stage {
   loop(node) {
     this.scopes.push(new Map()); const bare = (l) => l.trim().replace(/;$/, ''), first = this.aside(() => node.from.forEach((s) => this.write(s))).lines, c = this.aside(() => (node.if ? this.expr(node.if).s : '')), step = this.aside(() => node.step && this.effect(node.step)).lines;
     if (!c.lines.length && step.length <= 1 && first.length <= 1) { this.line(`for (${bare(first[0] ?? '')}; ${c.e}; ${bare(step[0] ?? '')}) {`); this.block(node.body); this.line('}'); this.scopes.pop(); return; }
-    this.rule('a loop taken apart', node); this.line('{'); this.out.push(...first); this.depth += 1; this.line('loop {'); this.out.push(...c.lines); if (c.e) this.line(`  if (!(${c.e})) { break; }`); this.block(node.body); if (step.length) { this.line('  continuing {'); this.out.push(...step); this.line('  }'); } this.line('}'); this.depth -= 1; this.line('}'); this.scopes.pop();
+    this.fail(node, 'a loop whose head has to be written out');
   }
 
   /** The names a function sets: a parameter among them needs a place of its own. */
@@ -316,7 +309,7 @@ class Stage {
       if (set.has(p.name)) { this.rule('a parameter that is changed', fn); heads.push(`${s}_in: ${w}`); this.line(`var ${s}: ${w} = ${s}_in;`); here.set(p.name, { type, s, local: true }); return; }
       heads.push(`${s}: ${w}`); here.set(p.name, { type, s });
     });
-    this.scopes.push(new Map()); fn.body.body.forEach((x) => this.write(x)); if (fn.gives !== 'void' && !ends(fn.body)) { this.rule('a last value where none is given', fn); this.line(`return ${this.wgsl(fn.gives)}();`); }
+    this.scopes.push(new Map()); fn.body.body.forEach((x) => this.write(x)); if (fn.gives !== 'void' && !ends(fn.body)) this.fail(fn, `${fn.name} does not always give something back`);
     this.scopes = []; return `fn ${fn.as}(${heads.join(', ')})${fn.gives === 'void' ? '' : ` -> ${this.wgsl(fn.gives)}`} {\n${this.out.join('\n')}\n}`;
   }
   /** Everything `main` reaches. */
@@ -374,7 +367,7 @@ export function translateProgram(vs, fs, options = {}) {
   const text = (S, other) => {
     for (const { type } of shared.uniforms.values()) { const t = type.replace(/\[.*$/, ''); if (!S.structNames.has(t) && other.structNames.has(t)) S.structNames.set(t, other.structNames.get(t)); if (S.structNames.has(t)) S.struct(t); }
     return ['diagnostic(off, derivative_uniformity);', ...[...S.structs].map(([n, m]) => `struct ${S.safe(n)} {\n${m.map((x, i) => `  ${i ? '' : '@align(16) '}${S.safe(x.name)}: ${S.wgsl(x.type)},`).join('\n')}\n}`),
-      ...(shared.uniforms.size ? [`struct Uniforms_ {\n${members.join('\n')}\n}`, '@group(0) @binding(0) var<uniform> U_: Uniforms_;'] : []),
+      ...(members.length ? [`struct Uniforms_ {\n${members.join('\n')}\n}`, '@group(0) @binding(0) var<uniform> U_: Uniforms_;'] : []),
       ...textures.filter((t) => t.stages.includes(S.stage)).flatMap((t) => [`@group(1) @binding(${t.texture.binding}) var ${t.texture.as}: ${S.texture(t.type)};`, ...(t.sampler ? [`@group(1) @binding(${t.sampler.binding}) var ${t.sampler.as}: ${t.type.endsWith('Shadow') ? 'sampler_comparison' : 'sampler'};`] : [])]),
       ...[...S.builtins].map((b) => `var<private> ${b}: ${S.wgsl(BUILTIN[b])};`),
       ...[...S.usedGlobals.values()].filter((g) => g.global).map((g) => `${g.constant ? 'const' : 'var<private>'} ${g.s}: ${S.wgsl(g.type)}${g.init ? ` = ${g.init}` : ''};`), ...S.helpers.values(), ...S.done.values()];

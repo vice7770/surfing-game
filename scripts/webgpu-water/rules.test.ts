@@ -11,7 +11,7 @@ const rulesOf = (c: Case) => { const { stats } = translateProgram(vertexText(c),
 describe('the translator from GLSL to WGSL', () => {
   it.each((CASES as Case[]).map((c) => [c.name, c] as const))('%s', (_, c) => { expect(rulesOf(c)).toEqual(expect.arrayContaining(c.rules)); });
   it('has a case for every rule it knows', () => {
-    const source = readFileSync(new URL('./glsl-to-wgsl.js', import.meta.url), 'utf8'), known = new Set([...source.matchAll(/this\.rule\((['`])(.+?)\1/g)].map((m) => m[2]!.replace('${name}', 'isinf'))), tried = new Set((CASES as Case[]).flatMap((c) => c.rules)); known.delete('spelling');
+    const source = readFileSync(new URL('./glsl-to-wgsl.js', import.meta.url), 'utf8'), known = new Set([...source.matchAll(/this\.rule\((['`])(.+?)\1/g)].map((m) => m[2]!)), tried = new Set((CASES as Case[]).flatMap((c) => c.rules)); known.delete('spelling');
     expect([...known].filter((r) => !tried.has(r))).toEqual([]);
   });
   it.each(REFUSED as [string, string, string, RegExp][])('stops at %s', (_, head, main, says) => { expect(() => translateProgram(vertexText({ give: ['out float corner;', ''] }), pointText({ head, main }))).toThrow(says); });
