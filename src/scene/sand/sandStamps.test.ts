@@ -68,8 +68,9 @@ describe('bodies in the giving sand', () => {
 
   it('the bedded board lies in its own shape: no sand over its underside, a rim along both rails, three cuts, and what is lowered comes up but for the packed part', () => {
     const { curves, length, centerOfMass: c } = BEACH_BOARD_SHAPE, sun = { x: 0.6, y: 0.74, z: -0.3 };
-    for (const under of [dry, damp]) for (const heading of [0, 0.9]) {
-      const sand = new DeepSand(), g = sand.giving(() => under, () => 0), from = g.boardAtRest(false, 0, 0, { force: BEDDING.palms, along: 0.35 }), bed = g.boardBed(0, 0);
+    // Pressed at the tail, as the sitting surfer should, and with the press ending at the nose.
+    for (const under of [dry, damp]) for (const heading of [0, 0.9]) for (const along of [-0.4, 0.35]) {
+      const sand = new DeepSand(), g = sand.giving(() => under, () => 0), from = g.boardAtRest(false, 0, 0, { force: BEDDING.palms, along }), bed = g.boardBed(0, 0);
       const ahead = [Math.sin(heading), Math.cos(heading)], ax = [ahead[1], -ahead[0]], m = new Matrix4();
       const lie = (k: number) => {
         const e = k * k * (3 - 2 * k), pitch = from.pitch + (bed.pitch - from.pitch) * e;
