@@ -702,9 +702,9 @@ export interface SurfZoneConfig {
   legPace?: 'feet';
   /**
    * `RideSessionOptions.comeUp` (`docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn stands the surfer up in about
-   * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
+   * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). `'across'`: also through a stick thrown over to the other side, on the wave's face or with the legs in Crouch. The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
   leanIn?: 'quick';
   /**

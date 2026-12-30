@@ -2023,11 +2023,12 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
 
 /**
  * The `?comeUp=quick` dev switch (`SurfZoneConfig.comeUp`; `docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn
- * stands the surfer up in about half a second. Only the one value, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing
- * on the default rider.
+ * stands the surfer up in about half a second. `?comeUp=across` (`docs/research/stability/top-turn/README.md`): that, and a stick thrown straight over to the other side takes
+ * the body over as quickly, on the wave's face or with the legs at Crouch's depth. Only the two values, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
  */
-export function comeUpSwitch(search?: string): { comeUp?: 'quick' } {
-  return devParam('comeUp', search)?.trim() === 'quick' ? { comeUp: 'quick' } : {};
+export function comeUpSwitch(search?: string): { comeUp?: 'quick' | 'across' } {
+  const value = devParam('comeUp', search)?.trim();
+  return value === 'quick' || value === 'across' ? { comeUp: value } : {};
 }
 
 /**
@@ -2049,7 +2050,7 @@ export function backFootSwitch(search?: string): { backFoot?: 'press' } {
 
 /** Whether the press of the back foot does anything in a sea of this config (as `AttachedRider` asks for it): then its buttons are its own while the surfer stands. Online rooms pin it off. */
 export function backFootLive(config: Pick<SurfZoneConfig, 'backFoot' | 'comeUp' | 'waterPicture' | 'rider'> | undefined): boolean {
-  return config?.backFoot === 'press' && config.comeUp === 'quick' && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
+  return config?.backFoot === 'press' && (config.comeUp === 'quick' || config.comeUp === 'across') && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
 }
 
 /**

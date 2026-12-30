@@ -18,7 +18,7 @@ import { MinimumJerkTrack } from './MinimumJerkTrack';
 import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
-import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
+import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, MAX_PITCH, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
 import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_TIME, RISE_TOLD, STROKE, TILT, WEIGHTLESS, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
@@ -27,6 +27,7 @@ import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReac
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, FEET_STATION, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
 import type { RailRows } from './railRows';
+import { WaveFrameGauge } from './waveFrame';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
 /**
@@ -1244,6 +1245,20 @@ const COME_PACE = 4;
 const COME_LET_GO = 0.05;
 const COME_SAME = 0.01;
 /**
+ * `comeUp: 'across'`: the stick from past ACROSS_STICK on one side to past it on the other within ACROSS_TIME, s, takes the surfer over from the old lean (more than COME_FROM) the same quick
+ * way, until the body leans COME_UPRIGHT to the new side. Where the old way over comes too late or the quick one costs no more falls (`docs/research/stability/top-turn/README.md`), any one of:
+ * - the water rises to a wave (ACROSS_TILT, metres of height a metre or steeper) and the board runs along it or up it, not away from it (the nose drops less than ACROSS_DOWN of the steepest way);
+ * - the board stands above ACROSS_HIGH of the wave's height;
+ * - the legs stand within ACROSS_BENT, m, of the depth that Crouch holds.
+ * Everywhere else, tall or in Compress in front of the wave, the quick way makes more surfers fall to the other side.
+ */
+const ACROSS_STICK = 0.5;
+const ACROSS_TIME = 0.3 + 1e-9;
+const ACROSS_TILT = 0.03;
+const ACROSS_DOWN = 0.5;
+const ACROSS_HIGH = 0.6;
+const ACROSS_BENT = 0.06;
+/**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
  */
@@ -2101,6 +2116,55 @@ export interface AttachedRiderOptions {
    */
   bodyBank?: 'hip';
   /**
+   * **The deck's roll and the water's tilt read about the board's own long axis** (`rollRead: 'board'`, the steep wall of
+   * 2026-12-23), and the roll's pace with them.
+   *
+   * As shipped they are read from the level heading, `atan2(up · side, up.y)`, which is the roll over the cosine of the
+   * nose: with the nose 60° up a deck rolled 10° reads 19°, and at 80° it reads 45°. The body's lean across has no such
+   * error, so the ankle's spring acts on the difference and pushes with nothing to push against. Here they are angles
+   * about the nose, from the direction square to it that is nearest to upright. With the nose level that direction is
+   * upright itself, and every number is the shipped one.
+   *
+   * Opt-in and off by default: a rider's option for the bench, with no address switch. No force and no gain is touched.
+   */
+  rollRead?: 'board';
+  /**
+   * **The ankle's angle across read on the board itself** (`ankleRead: 'board'`, 2026-12-23): how far the leg leans off the
+   * deck's normal, across the board. As shipped it is the body's lean less the deck's roll, both from the heading's upright
+   * plane, and that difference is too small, or of the wrong sign, for a leg that also leans along a rolled board: 2° at
+   * 15° along and 50° of roll, 6° at 25° along. The shipped number has this with the nose level too (0.7° at 10° along and
+   * 40° of roll), so it is not part of `rollRead`. With the leg square along the board both are the same number.
+   *
+   * Opt-in and off by default: a rider's option for the bench, with no address switch.
+   */
+  ankleRead?: 'board';
+  /**
+   * **The side swing turns about the board's long axis** (`swingAxis: 'board'`, the steep wall of 2026-12-23). As shipped
+   * the couple the upper body's swing gives the board is about the level heading. With the nose 60° up, 87 % of that turns
+   * the board about its own upright, like a hand from outside, and none of it asks the feet for grip. About the long axis
+   * the swing can only roll the board. With the nose level both are the same axis.
+   *
+   * Opt-in and off by default: a rider's option for the bench, with no address switch.
+   */
+  swingAxis?: 'board';
+  /**
+   * **The body's own frame measured on the board** (`bodyRead: 'board'`, the steep wall of 2026-12-23): how far the leg
+   * leans off the deck's normal, along the board and across it, in the board's own two planes.
+   *
+   * As shipped the body is measured from the level heading: its lean along the board in the heading's upright plane, its
+   * lean across from that plane, no more than 70° of it. On a wall the deck itself lies further round than that: 75 to 90°
+   * from upright while the nose passes level on the way down a 70° wall. The body's frame then stops at 70°, the body is
+   * "off its posture" and lets go, also when it stands square on the deck. And the lean along the board reads larger by
+   * the cosine of the deck's roll: 1.3 times at 40°, 4 times at 75°.
+   *
+   * With the deck level across, or the body's lean read there, every number is the shipped one. The pace of the lean takes
+   * the deck's pitching about its own side axis without the part that comes of turning with the heading, so a steady turn
+   * asks nothing of the feet here either. The balance across is left alone (`rollRead`, `ankleRead`).
+   *
+   * Opt-in and off by default: a rider's option for the bench, with no address switch.
+   */
+  bodyRead?: 'board';
+  /**
    * **The water's own heel datum for the balance's internal model** (step 3.3p, `?waterHeel=tilt`): `'tilt'` reads
    * the twelve captive derivatives' three heel coefficients at the board's heel **against the water** and hands the
    * face's own tilt to the predictor as a measured input, instead of reading them at the board's roll from the
@@ -2381,8 +2445,11 @@ export interface AttachedRiderOptions {
    * owner's weight on the back foot): legs that come up first make the body longer while it still leans, and the lean stays. So the stance is kept until the body is nearly
    * upright, the lean asked comes back four times as fast, and the plan's quick gains stay on all the way (`comeUpStep`). Letting go of the stick alone changes nothing. Only
    * with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   *
+   * `'across'` (`docs/research/stability/top-turn/README.md`): the same, and the quick way up also carries through a stick thrown straight over to the other side, until the body leans a little to
+   * the new side: while the board runs along the wave's face or up it, high on the wave, or with the legs at Crouch's depth. As `'quick'` ships a steered stick ends it, so a turn back at the top of the wave took the body 0.9 s to come upright.
    */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /**
    * **On bent legs the lean follows the stick quicker on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), twice as fast in Compress and one and a half times
    * in Crouch, or over to the other side, so a turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
@@ -3449,6 +3516,18 @@ export class AttachedRider {
   private readonly anklePlumb: number;
   /** Step 3.5i (`bodyBank: 'hip'`): whether the trunk rotor's own angular momentum rate is counted in the contact's bound. */
   private readonly banksBody: boolean;
+  /** `rollRead`, `ankleRead`, `swingAxis` and `bodyRead: 'board'`: off by default. */
+  private readonly readsRoll: boolean;
+  private readonly readsAnkle: boolean;
+  private readonly swingsOnBoard: boolean;
+  private readonly readsBody: boolean;
+  /** `rollRead: 'board'`: what stands for upright across the board, square to its nose in the heading's upright plane; read only with the switch on. */
+  private readonly ownUp = new Vector3(0, 1, 0);
+  private readonly ownAxis = new Vector3(0, 0, 1);
+  /** `ankleRead: 'board'`: the leg's lean off the deck's normal across the board less the posture's own, rad (board +x); written and read only with the switch on. */
+  private ownAnkle = 0;
+  /** `bodyRead: 'board'`: the body's bank off the deck, no more than MAX_PITCH, rad (board +x); written and read only with the switch on. */
+  private ownBank = 0;
   /**
    * Step 3.5i, **a read-out and nothing else**: how far the trunk rotor's own angular impulse about the roll axis
    * moved the demanded centre of pressure this substep, m (board +x; signed). **0 in every substep off the switch,
@@ -3577,6 +3656,11 @@ export class AttachedRider {
   /** `comeUp`: the stance that keeps the legs there, and how far it is held for them on this step, 0–1 (0: the player's own). */
   private comeBy: 'compress' | 'crouch' = 'compress';
   private comeHeld = 0;
+  /** `comeUp: 'across'`: the switch; the side the stick was last out on and for how long it has not been, s; and the side the body is being taken over to (0: none), this file's steer sign. */
+  private readonly goesAcross: boolean = false;
+  private stickSide = 0;
+  private stickAway = Infinity;
+  private acrossTo = 0;
   /**
    * Standing, the body's bank on its ankles (the turn redesign): its angle from
    * the vertical toward the board's +x side, rad, and its rate, rad/s; 0 in any
@@ -3805,7 +3889,8 @@ export class AttachedRider {
     if (this.newRider && options.lying === 'body') this.own = new LyingBody(RIDER_PARTS.length);
     this.climbsInWater = options.climbWater === 'board';
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
-    this.comesUp = planned && options.comeUp === 'quick';
+    this.comesUp = planned && (options.comeUp === 'quick' || options.comeUp === 'across');
+    this.goesAcross = planned && options.comeUp === 'across';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
@@ -4010,6 +4095,10 @@ export class AttachedRider {
     // riders turning, the term alone took `tip` from 90 of 90 to 66 of 90 and the drive on top of it put the ride at
     // 0.917 s against the term's own 1.083 s. The gain stays reachable through `balance.hipCapture` for the probes.
     this.banksBody = options.bodyBank === 'hip';
+    this.readsRoll = options.rollRead === 'board';
+    this.readsAnkle = options.ankleRead === 'board';
+    this.swingsOnBoard = options.swingAxis === 'board';
+    this.readsBody = options.bodyRead === 'board';
     this.hipCapture = options.balance?.hipCapture ?? HIP_CAPTURE_GAIN;
     this.ankleRestRate = options.balance?.ankleRestRate ?? ANKLE_REST_RATE;
     this.anklePlumb = options.balance?.anklePlumb ?? ANKLE_PLUMB;
@@ -4931,6 +5020,53 @@ export class AttachedRider {
     if (this.comeFold > 0) this.comeHeld = Math.min(1, this.comeFold / (this.comeBy === 'compress' ? CROUCH_DEPTH : CROUCH_DEPTH * CROUCH_SHARE));
   }
 
+  /**
+   * `comeUp: 'across'`, after `comeUpStep` (which a steered stick has just ended): from the stick thrown over to the other side until the body leans COME_UPRIGHT that way, the lean asked goes
+   * COME_PACE times as fast and the plan's quick gains stay on. It ends as well when the stick leaves that side or Snap is pressed.
+   */
+  private acrossStep(dt: number, board: BoardBody, water: SurfWater): void {
+    const side = Math.abs(this.steer) >= ACROSS_STICK ? Math.sign(this.steer) : 0;
+    if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) { this.stickSide = 0; this.stickAway = Infinity; this.endAcross(); return; }
+    if (side !== 0) {
+      // The lean goes with the steer: `bank.angle` + is over the side a + steer leans to.
+      if (side === -this.stickSide && this.stickAway <= ACROSS_TIME && -side * this.bank.angle > COME_FROM && (this.legsBent() || this.alongFace(board, water) || this.highOnFace(board, water))) this.acrossTo = side;
+      this.stickSide = side;
+      this.stickAway = 0;
+    } else this.stickAway += dt;
+    if (this.acrossTo === 0) return;
+    if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
+    this.askedPace = COME_PACE;
+    this.quickLeast = 1;
+  }
+
+  /** Whether the board is on the wave's face and runs along it or up it (ACROSS_TILT, ACROSS_DOWN). */
+  private alongFace(board: BoardBody, water: SurfWater): boolean {
+    const { centerOfMass: at } = board;
+    const { slopeX, slopeZ, outsideDomain } = water.sampleAt(at.x, at.y, at.z, this.sample);
+    const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
+    const tilt = Math.hypot(slopeX, slopeZ);
+    return !outsideDomain && tilt >= ACROSS_TILT && -(slopeX * along.x + slopeZ * along.z) <= ACROSS_DOWN * tilt * Math.hypot(along.x, along.z);
+  }
+
+  /** Whether the board stands above ACROSS_HIGH of the wave's height, from the trough in front to the crest, looked for down and up the water's slope there. */
+  private highOnFace(board: BoardBody, water: SurfWater): boolean {
+    const { centerOfMass: at, velocity } = board;
+    const { slopeX, slopeZ, outsideDomain } = water.sampleAt(at.x, at.y, at.z, this.sample);
+    if (outsideDomain || Math.hypot(slopeX, slopeZ) < ACROSS_TILT) return false;
+    const wave = new WaveFrameGauge({ directionX: -slopeX, directionZ: -slopeZ }).update(water, at, velocity, 0, 90);
+    return wave.valid && wave.faceFraction >= ACROSS_HIGH;
+  }
+
+  /** Whether the legs stand about as deep as Crouch holds them (within ACROSS_BENT, m). */
+  private legsBent(): boolean {
+    return Math.abs(-this.leg.rest - CROUCH_SHARE * CROUCH_DEPTH) <= ACROSS_BENT;
+  }
+
+  private endAcross(): void {
+    if (this.acrossTo !== 0 && !this.comingUp) { this.askedPace = 1; this.quickLeast = 0; }
+    this.acrossTo = 0;
+  }
+
   private endComeUp(): void {
     this.comingUp = false;
     this.askedPace = 1;
@@ -4999,6 +5135,7 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
+    if (this.goesAcross) this.acrossStep(dt, board, water);
     // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
     if (this.turnForce) {
       this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
@@ -5363,11 +5500,21 @@ export class AttachedRider {
     // into the water, from its surface under the board (the rail's bite, RAIL_BITE).
     const side = this.scratch.set(1, 0, 0).applyQuaternion(this.heading);
     const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
-    const roll = Math.atan2(boardUp.dot(side), boardUp.y);
-    const rail = roll - Math.atan2(this.waterUp.dot(side), this.waterUp.y);
-    if (this.carveRelease) this.crRail = rail;
+    let roll = Math.atan2(boardUp.dot(side), boardUp.y);
+    let rail = roll - Math.atan2(this.waterUp.dot(side), this.waterUp.y);
     this.rollAxis.set(0, 0, -1).applyQuaternion(this.heading);
-    const rollRate = this.rollAxis.dot(this.boardSpin);
+    let rollRate = this.rollAxis.dot(this.boardSpin);
+    if (this.readsRoll) {
+      const nose = this.ownAxis.set(0, 0, 1).applyQuaternion(board.orientation);
+      const own = cross(nose, side, this.ownUp).normalize();
+      roll = Math.atan2(boardUp.dot(side), boardUp.dot(own));
+      rail = roll - Math.atan2(this.waterUp.dot(side), this.waterUp.dot(own));
+      // Its pace: the board's turning about its nose, less that of the upright plane, which goes round with the heading.
+      const turn = cross(this.boardSpin, nose, this.localScratch);
+      rollRate = (nose.y * (turn.x * nose.z - turn.z * nose.x)) / Math.max(1e-4, nose.x * nose.x + nose.z * nose.z) - nose.dot(this.boardSpin);
+    }
+    if (this.carveRelease) this.crRail = rail;
+    if (this.swingsOnBoard) this.rollAxis.set(0, 0, -1).applyQuaternion(board.orientation);
     // The bank asked for, no more than a turn at the board's speed through the water can hold, eased in.
     const forward = this.localScratch.set(0, 0, 1).applyQuaternion(this.heading);
     const speed = this.boardVelocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
@@ -5679,7 +5826,8 @@ export class AttachedRider {
   private predictiveBank(h: number, roll: number, rail: number, rollRate: number): void {
     const human = this.human;
     const relative = this.bankSpeed / this.legLength;
-    human.sense(h, this.bank.angle);
+    const bank = this.readsAnkle ? roll + this.ownAnkle : this.bank.angle;
+    human.sense(h, bank);
     this.bank.rate = human.bankRate;
     // Step 3.2p (ruling 29w item 1): the board's own heave and pitch, sensed the way a rider senses them. Both were
     // already measured in the game and neither was connected to the balance.
@@ -5726,13 +5874,13 @@ export class AttachedRider {
       const turn = this.up.dot(this.boardSpin);
       const upper = tb.coupled ? tb.upper : turn + tb.rate;
       const sense = this.senseScratch;
-      sense[0] = -this.bank.angle;
+      sense[0] = -bank;
       // The bank's rate as the canals sense it: the body's own angular rate (its rate on the board and the board's roll rate).
       sense[1] = this.rateSense === 'difference' ? -this.bank.rate : -(relative + rollRate);
       sense[2] = -upper;
       sense[3] = -tb.angle;
       sense[4] = -(upper - turn);
-      sense[5] = -(this.bank.angle - roll);
+      sense[5] = -(bank - roll);
       sense[6] = -relative;
       // Step 3.2p: the load and the board's pitch rate. Both are + up and + nose up in the model's own sense, which is
       // a physical direction and not an axis, so neither turns over as the angles across do.
@@ -5817,9 +5965,9 @@ export class AttachedRider {
       // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the ankle's impedance × L / L₀.
       const s = this.ankleLeverScale();
       const c = (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) * s;
-      this.setAnkle(HUMAN_ANKLE_STIFFNESS * s * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * s * h + c) * relative, this.bank.angle - roll);
+      this.setAnkle(HUMAN_ANKLE_STIFFNESS * s * (bank - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * s * h + c) * relative, bank - roll);
     } else {
-      this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, this.bank.angle - roll);
+      this.setAnkle(HUMAN_ANKLE_STIFFNESS * (bank - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, bank - roll);
     }
     tb.active += (this.heldTwist - tb.active) * (1 - Math.exp(-h / MOTOR_LAG));
   }
@@ -7066,7 +7214,7 @@ export class AttachedRider {
   private waterTiltAcross(): number {
     const up = this.waterUp;
     const y = 2 * Math.atan2(this.heading.y, this.heading.w);
-    return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y);
+    return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), this.readsRoll ? up.dot(this.ownUp) : up.y);
   }
 
   /** Standing: the leg's state and load before the board's solve. */
@@ -8446,26 +8594,32 @@ export class AttachedRider {
       const cy = this.localCenter.y - this.base.y;
       const cz = this.localCenter.z - this.base.z;
       const boardUp = this.scratch.set(0, 1, 0).applyQuaternion(board.orientation);
+      // `bodyRead: 'board'`: measured on the board while the body balances across; a landing carries it upright from the heading, as it ships.
+      const own = this.readsBody && this.banking ? board.orientation : undefined;
       if (measure) {
         const lean = this.scratch2.subVectors(this.position, this.baseWorld).sub(sway);
-        this.standingBody.measure(this.heading, boardUp, Math.atan2(cz, cy), lean);
+        this.standingBody.measure(this.heading, boardUp, Math.atan2(cz, cy), lean, own);
+        if (own) this.ownBank = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.standingBody.bankOf(own, lean) - Math.atan2(cx, Math.hypot(cy, cz))));
         if (this.banking) {
           const angle = this.standingBody.bankOf(this.heading, lean) - Math.atan2(cx, Math.hypot(cy, cz));
           // Step 3.4i: the reading, then the bound. `bankRaw` is the reading itself, recorded always and read by
           // nothing in the game; `bankMax` is MAX_BANK as it ships and Math.PI — no bound — with `bankClamp: 'off'`.
           this.bankRaw = angle;
           this.bank.angle = Math.max(-this.bankMax, Math.min(this.bankMax, angle));
+          if (this.readsAnkle) this.ownAnkle = this.acrossDeck(lean, board) - Math.atan2(cx, Math.hypot(cy, cz));
         }
       } else {
         // A placed start's 'plumb' posture (`mountPosture`): the leg line measured as if along gravity, so the body
         // starts plumb in pitch (the pitch ankle at the deck's own pitch) and across; else square to the deck.
         const plumb = this.mountPosture === 'plumb';
-        this.standingBody.measure(this.heading, boardUp, Math.atan2(cz, cy), plumb ? Y : undefined);
+        this.standingBody.measure(this.heading, boardUp, Math.atan2(cz, cy), plumb ? Y : undefined, own);
+        if (own) this.ownBank = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.standingBody.bankOf(own, plumb ? Y : boardUp) - Math.atan2(cx, Math.hypot(cy, cz))));
         // A new mount on a planing board: square to the deck across as well (`mount`).
         if (this.banking) {
           const angle = this.standingBody.bankOf(this.heading, plumb ? Y : boardUp) - Math.atan2(cx, Math.hypot(cy, cz));
           this.bankRaw = angle;
           this.bank.angle = Math.max(-this.bankMax, Math.min(this.bankMax, angle));
+          if (this.readsAnkle) this.ownAnkle = this.acrossDeck(plumb ? Y : boardUp, board) - Math.atan2(cx, Math.hypot(cy, cz));
         }
       }
       if (!this.banking) {
@@ -8473,7 +8627,8 @@ export class AttachedRider {
         this.bank.rate = 0;
         this.bankRaw = 0;
       }
-      this.standingBody.frame(this.heading, this.bank.angle, this.bodyFrame);
+      if (own) this.standingBody.frame(own, this.ownBank, this.bodyFrame);
+      else this.standingBody.frame(this.heading, this.bank.angle, this.bodyFrame);
       this.up.copy(Y).applyQuaternion(this.bodyFrame);
       this.across.copy(X).applyQuaternion(this.bodyFrame);
       this.forward.copy(Z).applyQuaternion(this.bodyFrame);
@@ -8508,6 +8663,12 @@ export class AttachedRider {
       board.toWorld(this.localCenter, this.target);
     }
     this.target.addScaledVector(this.up, this.flex);
+  }
+
+  /** How far `lean` (world) leans off the deck's normal across the board, rad, + toward its +x (`ankleRead: 'board'`). */
+  private acrossDeck(lean: Vector3, board: BoardBody): number {
+    const own = this.feltScratch.copy(lean).applyQuaternion(this.spin.copy(board.orientation).invert());
+    return Math.atan2(own.x, own.y);
   }
 
   /** Standing, the velocity that keeps the body's bank as the board rolls and pitches under the stance point. */
