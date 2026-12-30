@@ -57,8 +57,8 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
- * - `topBody: 'on'` (`?topBody=on`): in a turn that throws the board over under the feet, as at the top of a steep wall, the drawn hips and trunk go with
- *   the physics' own, where the motion filter had left them behind (`topBody.ts`). Drawn only; every surfer this page draws.
+ * - `topBody: 'on'` (`?topBody=on`): in a turn whose board has gone steeply up the wave, 14 to 20 degrees and more, the drawn hips go with the physics' own, where the
+ *   motion filter had left them behind, the feet stay on the board (`topBody.ts`), and the body takes clip 53's shape with the Snap's button held too (`lipTurn.ts`). Drawn only; every surfer this page draws.
  */
 export interface RigSwitches { topBody?: 'on'; fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 

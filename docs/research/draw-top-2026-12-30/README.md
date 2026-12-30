@@ -67,7 +67,7 @@ An earlier form let the hips go in every fast Snap. It brought them 2 cm nearer 
 
 For scale: in jumps knee and ankle reach 13 to 15 rad/s ([a student's measurement](https://websites.umich.edu/~mvs330/f97/vertjump/results2.html)), in a goalkeeper's dive the ankle 14.7 ([PMC7739716](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739716/)). These and the golf figure come from a search's summary; the papers were not read whole. So the back is inside a surfer's own, the arms and the neck about 1.3 to 1.5 times over it for one or two pictures, and inside what people do elsewhere.
 
-One thing is not: the right thigh turns at 44 rad/s in one picture (11.73 s, turn-top7-5) as the surfer is thrown. Today it is the ankle there, 31.
+One thing is not: as the surfer is thrown and the legs go straight, with no weight on the feet, the right thigh turns at 44 rad/s in one picture (11.73 s, turn-top7-5; today the ankle there, 31), and a knee at 23 with the fourth hand (today 11).
 
 ## The price
 

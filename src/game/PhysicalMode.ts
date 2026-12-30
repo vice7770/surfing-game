@@ -2648,7 +2648,7 @@ export class PhysicalMode {
     // `?fallStart=slow`: as the feet leave the board the drawn body falls on from how it rode (drawn only; every rider this page draws).
     RIG_SWITCHES.fallStart = fallStartSwitch(gameSearch(), DEV_TOOLS).fallStart;
     RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
-    // `?topBody=on`: in a turn that throws the board over under the feet the drawn body goes with the physics' (drawn only; every rider this page draws).
+    // `?topBody=on`: in a turn whose board has gone steeply up the wave the drawn body goes with the physics' (drawn only; every rider this page draws).
     RIG_SWITCHES.topBody = topBodySwitch(gameSearch(), DEV_TOOLS).topBody;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
