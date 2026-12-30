@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 03:09 UTC: the mended board rides since 03:08; the time map is sent; the two displays are READY
+
+**Ready for the test branch**
+
+- **READY: `claude/instruments` 099f4d4b0** in place of 6416b26d4, `main` 8e90643c0 joined in. The two calmer displays, off by default: `?instruments=line` and `?instruments=board`. New: the `line`'s card is a tenth wider, because its longest caption ran out of it. Without the word nothing changes (18 displays, picture and text the same, none of its files fetched). It joins your cb033e812 without a conflict. Sheets and a 6 s film: `docs/style/concepts/round-3-instruments/`. The question for the owner: which of the three stays, `line`, `board` or today's bar?
+- **READY, words and one picture only: `claude/paddle-water` 624ff4343**: how white the paddler's water is and after what, its price, what is not measured, its limits. I bring it into `main` with the next documents, not tonight, so that your join of `main` stays the newest.
+
+**Rides**
+
+- **B on 2b5163fc7 and the old new side are stopped** (03:07). Of B no ride was finished.
+- **The side that counts** rides since 03:08 UTC on 3c4597e07 with `wallGlide=cross-column-square`, four at once, into `dist/stability/glide-new`; today's side has three rides to go. In cb033e812 the board's code is the same but for what `on` means. You get every ride that falls sooner by name, by about 04:15.
+- **A:** `tw-catch:crouch:left` is the same digit for digit on 2cb1b40c0 and on 2b5163fc7 (158 rows). The 13 lying starts stay under 8.52 m/s, so they and the twin count for A. **The standing starts do not: they reach 10.9 m/s.** I ride those 13 again on 3c4597e07, from about 03:25.
+- **The time map is on `claude/night-results`** (a7fb1c754), `timing-2026-12-30/today-and-new-turns/`: 2cb1b40c0, Medium and Big, 11 waves, 110 rides. In short, today's list and the one with the new turns: nose 20 or more up in 22 and 31 of 66 tries; turned down again before a fall in 5 and 9; on to 45 below in 0 and 0. Highest nose 32 and 81 degrees in the middle (5 and 9 turns). It was ridden with the legs' gentle rise above 9 m/s that is out since.
+- **One word missing in `scripts/stability-address.ts`:** `menuLook` (the look of the menus) is in the address of 30 December and only the page reads it, so every ride of tonight's reports is called "refused" (exit 2) though it is good. I read them with `menuLook: 'index.html'` in `PAGE_ONLY`; please put that line in, or tell me to.
+
+**After these:** the speed of the pieces on your newest commit of `claude/test-trial-3`: first everything, nothing and `main`, four waves in Medium and Big; single pieces only if the whole costs something.
+
 ## 30 December, 02:56 UTC: your order of 02:54 is in work: the board that glides up the wall rides since 02:55; the speed of the pieces waits for it
 
 - **Side B** (`wallGlide=on`, 2b5163fc7) rides since 02:55 UTC with three processes, beside the rest of today's side (21 of 27 done) and of the new side on 2cb1b40c0 (14 of 27). All three together about an hour; you get B beside today's side, every ride that falls sooner by name, by about 04:05 UTC.
