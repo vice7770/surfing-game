@@ -7,7 +7,7 @@
 - **It turns no further:** 45.1 degrees after 2 s (today 45.4), pull 0.82 g (0.83) on the first 17 waves; 54.6 (55.0) and 0.76 g (0.79) on the nine others.
 - **The Snap comes round no more often:** 43 of 145 different hands to 45 below seen from above, today 41 of 149. In both views, from a nose 20 up or more, 2 against 0, both low on the wave; high on the wave 0 of 44 against 0 of 38.
 - **The order's line is not met.** On the 17 waves of step 2 the best of four arms has 2.8 more in 100, the line was 3. The same arm on nine waves it was not picked on has 7.8. Both are told; the coordinator and the owner decide.
-- **It is the small error that costs, not the big one.** With the nose 30 to 60 up the reading is off by 5 degrees and more, but there the ride is mostly lost already. The rides that are won go another way in the first turn, while the roll is read wrong by 0.2 to 1.2 degrees (20 of 22; the ankle's own error is not in that number).
+- **It is the small error that costs, not the big one.** In the last two seconds before a fall the roll is read wrong by up to 5.5 degrees (middle), with the nose 35 up. Curing that saves little: on the first 17 waves 198 of the 204 falls within 8 s still come, and the middle ride changes by 0.02 s. The 22 rides that change sides at 5 s (21 won, 1 lost) go another way 0.9 to 3.9 s after the stand (one at 4.7), and up to there the roll was wrong by 0.1 to 1.2 degrees in 21 of them (the ankle's own error is not in that number).
 
 All rides: bench, recorded seas of 29 December, usual start, the owner's address `../address-2026-12-30-evening.txt`, 17 hands a wave (straight, turn at once, turn after 1 s, pump; three stances; `tools/hands.json`). No hand of these presses the Snap. Up = standing on the board; later / sooner = the fall moves by more than 0.25 s.
 
@@ -63,7 +63,7 @@ Big 1 wave 3 turn Mid 1.0 1.0, 8.00 > 5.73; Big 1 wave 5 turn Crouch 0.1 0.6, 5.
 - To 45 below from above, by wave (Big 1, Big 2, Medium 1, Medium 2): today 13, 5, 12, 11; best arm 14, 7, 11, 11; all four 10, 6, 15, 11. The best arm wins 11 hands and loses 9: other hands, not more turns.
 - Both turns in both views are on Big 1 wave 5. From any height, also noses under 20 up, the rule reads 15, 19 and 10 to 45 below.
 - More surfers get high (44 and 52, today 38); none of them comes down again on the feet.
-- **Falls move both ways here:** best arm later 38, sooner 24 of 141; all four 46 and 22 of 143. Three hands up at 8 s today fall: Big 1 wave 5, Low, throw 0.35 s after the button at 40 below, 8.00 > 4.73; the same 0.8 s after it, 8.00 > 5.57; Low, 25 below, nose along, 8.00 > 4.80; and Crouch, 40 below, 0.35 s, 8.00 > 6.30.
+- **Falls move both ways here:** best arm later 38, sooner 24 of 141; all four 46 and 22 of 143. Four hands up at 8 s today fall: Big 1 wave 5, Low, throw 0.35 s after the button at 40 below, 8.00 > 4.73; the same 0.8 s after it, 8.00 > 5.57; Low, 25 below, nose along, 8.00 > 4.80; and Crouch, 40 below, 0.35 s, 8.00 > 6.30.
 
 <details><summary>All hands of the Snap that fall sooner with the best arm</summary>
 
