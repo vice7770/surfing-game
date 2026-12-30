@@ -1,6 +1,7 @@
 import type { Bone } from 'three';
 import { BodyInertia } from './bodyInertia';
 import { CauseFilter } from './causeFilter';
+import { DeepBody } from './deepBody';
 import { FallenSides } from './fallenSides';
 import { takeOwnRise } from './getUp';
 import { RIG_SWITCHES } from './stanceBlend';
@@ -36,6 +37,8 @@ export class PosedBody {
   private readonly points?: PointInertia;
   private readonly filter?: CauseFilter;
   private readonly inertia?: BodyInertia;
+  /** `?deepBody=on`: the inside arm and the knees out of the water in a deep turn. */
+  readonly deep: DeepBody;
 
   constructor(bones: Map<string, Bone>, options: PosedBodyOptions = {}) {
     this.rig = new HumanoidRig(bones);
@@ -44,6 +47,7 @@ export class PosedBody {
     if (options.points ?? inertia) this.points = new PointInertia();
     if (options.filter ?? true) this.filter = new CauseFilter();
     if (options.bones ?? inertia) this.inertia = new BodyInertia(bones);
+    this.deep = new DeepBody(bones);
   }
 
   /** Forgets the motion: the next state is drawn as the rig solves it (a new tile of the surfer sheet, a teleport). */
@@ -53,6 +57,7 @@ export class PosedBody {
     this.points?.reset();
     this.filter?.reset();
     this.inertia?.reset();
+    this.deep.reset();
   }
 
   update(state: RiderVisualState): void {
@@ -63,12 +68,15 @@ export class PosedBody {
     const cues = this.filter?.apply(state);
     this.rig.solve(state, cues);
     if (this.inertia) this.rig.markFeet(state);
-    this.inertia?.apply(state, this.rig.gettingUp);
+    // `?topBody=on`: the board throws the legs round with it, and that is no jump of theirs.
+    const thrown = this.rig.gettingUp === undefined && this.filter?.top.carries;
+    this.inertia?.apply(state, thrown ? 'board' : this.rig.gettingUp);
     this.rig.settleArms(state);
     if (this.inertia) {
       this.rig.shareNeck(state.clock);
-      this.rig.holdFeet(state);
+      this.rig.holdFeet(state, !thrown);
     }
     this.rig.drawHands(state);
+    if (RIG_SWITCHES.deepBody === 'on') this.deep.apply(state);
   }
 }

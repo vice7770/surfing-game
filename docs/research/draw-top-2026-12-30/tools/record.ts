@@ -1,0 +1,39 @@
+/**
+ * Dev only: rides a stored ride of the surf film (`<name>.ride.json` and the sea beside it) again in node and writes down, step by
+ * step, everything the page hands to the drawn surfer (`PhysicalMode`: the rider's snapshot, the board, the ride's status, what the
+ * player holds), and what the feet carry. `lay.ts` then draws the surfer from it as often as it likes, in milliseconds.
+ * Env: RIDE (a ride file), OUT (a folder), SEAS (where its sea lies; beside the ride unless said).
+ */
+import '../../../../scripts/stability-location';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { SurfHand } from '../../../../src/dev/surfHand';
+import { SurfZoneRunner } from '../../../../src/wave/SurfZoneRunner';
+import { decodeSurfZoneState } from '../../../../src/wave/surfZoneState';
+
+const { RIDE, OUT, SEAS } = process.env as Record<string, string>, STEP = 1 / 60;
+const ride = JSON.parse(readFileSync(RIDE, 'utf8')), address: string = ride.address ?? readFileSync(process.env.ADDRESS!, 'utf8').trim();
+(globalThis as any).location = { search: address };
+const runner = new SurfZoneRunner({ ...ride.config, compute: 'cpu' }, { rider: true, stance: 'regular', seesWhite: true } as any);
+runner.simulation.importState(decodeSurfZoneState(new Uint8Array(Buffer.from(JSON.parse(readFileSync(`${SEAS ?? dirname(RIDE)}/${ride.sea}`, 'utf8')).sea, 'base64'))));
+const IDLE = { paddle: false, popUp: false, steer: 0, retry: false }, tick = () => Math.round(runner.simulation.solver.time / STEP), place = Math.round(ride.placed / STEP);
+while (tick() < place - 1) runner.advance(1, IDLE as any);
+const hand = new SurfHand(runner, { placed: ride.placed, start: ride.start, hand: ride.hand }), buffers = runner.createBuffers();
+const frames: unknown[] = [], n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+let apart = 0, at = 0;
+for (let i = 0; i < ride.rows.length; i += 1) {
+  runner.advance(1, { ...IDLE, ...(i === 0 ? { place: hand.placement } : {}) } as any);
+  runner.fill(buffers as any);
+  const status: any = runner.status(), session = (runner as any).session, { rider } = session, row = hand.rows[i], his = ride.rows[i], held: any = hand.last;
+  const off = Math.hypot(row[2] - his[2], row[3] - his[3], row[4] - his[4]);
+  if (off > apart) { apart = off; at = i; }
+  const r = status.ride;
+  frames.push({
+    t: status.seaTime, rider: [...(buffers as any).rider].map(n), board: [...(buffers as any).board].map(n), held: [held.steer ?? 0, held.crouch ?? 0, held.compress ?? 0], asked: Boolean(held.paddle),
+    look: n(r.look), touch: r.touch, pump: n(r.pumpSwing), phase: r.phase, began: n(r.phaseBegan), own: r.ownRise ?? null, stroke: r.stroke ?? null, white: r.white ? { time: n(r.white.time), from: r.white.from } : null, sep: r.separation ?? null,
+    load: rider.attached ? rider.contact.load : 0, cop: rider.attached ? rider.contact.centreOfPressure.toArray() : null, reserve: row[23], apart: off,
+  });
+}
+hand.release();
+writeFileSync(`${OUT}/${ride.name}.states.json`, JSON.stringify({ name: ride.name, address, stand: hand.standAt, fell: hand.fellAt, cause: hand.cause, config: { standRise: ride.config.standRise, trunk: ride.config.trunk, rider: ride.config.rider, flows: ride.config.flows, lying: ride.config.lying }, frames }));
+console.log(`${ride.name}: stand ${hand.standAt?.toFixed(3)} (${ride.stand?.toFixed(3)}), fell ${hand.fellAt?.toFixed(3)} (${ride.fell?.toFixed(3)}) ${hand.cause ?? ''}, ${frames.length} steps, farthest from the stored ride ${(apart * 1000).toFixed(1)} mm at ${(at * STEP - (hand.standAt ?? 0)).toFixed(2)} s after the stand`);

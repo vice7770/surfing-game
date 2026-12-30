@@ -1,5 +1,6 @@
 import { Follower } from './causeFilter';
 import type { ArmPose, BodyPose } from './bodyMoves';
+import { RIG_SWITCHES } from './stanceBlend';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s * s * (3 - 2 * s); };
@@ -24,6 +25,8 @@ export interface BoardNow {
   legs: number;
   /** The line from the middle of the feet to the hips, degrees from upright out over the toe side (`DropTurn`). */
   hang: number;
+  /** The physics' shoulders ahead of its hips toward the heels, degrees (`?topBody=on`). */
+  twist?: number;
 }
 
 /**
@@ -74,32 +77,53 @@ export const LIP = {
   chosen: { from: 0.3, whole: 0.75, rate: 14 },
   /** The board going up before it has come round by this, degrees, it is a turn at the top. Est. */
   begins: 25,
+  /**
+   * `?topBody=on`: with the Snap's button held too, a turn that began with the nose up from the one to the other, degrees, is this one and not the Snap's own shape: that one is clip 49's coming round flat, the board 15 to 45 over. The game's
+   * go up 20 to 25 (turn-top7), an ordinary wave's Snaps 8 to 14. And folded from its heel edge `edge` degrees over, whatever the nose: clip 53's lean 24 with the nose highest and 70 level, the game's 34 and 83.
+   */
+  steep: [14, 20], edge: [12, 32], opens: 20,
+  /**
+   * There the board comes round by going over as much as by turning on the level, and the body goes by what the nose has come down from its highest, `falls` times the root of it, where that is more: clips 53 and 39 came round by 40 and 28 degrees as
+   * it was 8 down, by 88 and 66 at 33. The shoulders are ahead of the hips by the physics' own turn (`BoardNow.twist`: 53 degrees at the highest nose, gone 0.3 s later; the clips' 25 to 33, gone at 0.24 to 0.39 s). And the head goes `head` degrees off
+   * the nose, into the turn, and stays behind the board by that share of what it comes round; and looks down, from the one to the other by the share. Traced (clip 53).
+   */
+  falls: 15.4, head: { ahead: -22, behind: 0.42 }, down: { from: 4, share: 0.18, most: 27 },
 } as const;
 
-type Shape = { trunk: { nose: number; toes: number; lean: number }; chest: number; hips: number; head: number; front: ArmPose; rear: ArmPose };
+type Shape = { trunk: { nose: number; toes: number; lean: number }; chest: number; hips: number; head: number; down: number; front: ArmPose; rear: ArmPose };
 /** Where a turn stands: the nose's `heading`, degrees from the beach (`LIP.headings`); how far it has come `round` since the stick went out; how far that has begun (`into`); which shape; how far the board is `over` on its heel side (`LIP.fold`). */
-export interface LipState { heading: number; round: number; into: number; stands: number; laid: number; raised: number; over: number }
+export interface LipState { heading: number; round: number; into: number; stands: number; laid: number; raised: number; over: number; /** `?topBody=on` (`LIP.steep`): how far it is such a turn, 0 to 1; how far the nose has come down from its highest, degrees; and the physics' `twist`. */ steep?: number; fallen?: number; twist?: number }
 
 /** A direction in the world, `way` degrees as headings are and `up` from hanging, as an arm's swing off a nose at `heading`. */
 export const swingAt = (heading: number, way: number, up: number) => ({ nose: up * Math.cos((heading - way) * DEG), toes: up * Math.sin((heading - way) * DEG) });
 /** The elbow's side, `up` degrees over the level. */
 export const elbowAt = (heading: number, way: number, up: number) => ({ nose: Math.cos(up * DEG) * Math.cos((heading - way) * DEG), up: Math.sin(up * DEG), toes: Math.cos(up * DEG) * Math.sin((heading - way) * DEG) });
 
+/** An arm turned about the plumb line by so many degrees, from the nose toward the toes, its elbow with it. In place. */
+function withChest(arm: ArmPose, degrees: number): void {
+  const [c, k] = [Math.cos(degrees * DEG), Math.sin(degrees * DEG)];
+  for (const of of [arm, arm.elbow]) [of.nose, of.toes] = [of.nose * c - of.toes * k, of.nose * k + of.toes * c];
+}
+
 /** The whole upper body there. Ways are the wave's: -90 along it the way the ride goes, 90 back along it, 180 into it, 0 the beach. Traced, but where it says est. */
-export function lipPose({ heading, round, into, stands, laid, raised, over: side }: LipState): Shape {
+export function lipPose({ heading, round, into, stands, laid, raised, over: side, steep = 0, fallen = 0, twist = 0 }: LipState): Shape {
   const come = Math.max(0, round) * into;
   const across = laid * raised;
   // How far a small turn, or a laid out one, has gone: 52's came round by 30 and by 80.
   const share = Math.min(1, come / mix(24, 62, across));
   const gone = smooth(share);
   // The shoulders into the wave as the turn begins, 15 off a board that points straight up it; and round again only by half of what the board turns, after it.
-  const chest = under(under(over(heading - come + 195, 15), mix(62, 70, laid)) + 0.45 * come * smooth(come / 60), mix(90, 100, laid));
+  const turned = under(under(over(heading - come + 195, 15), mix(62, 70, laid)) + 0.45 * come * smooth(come / 60), mix(90, 100, laid));
   const hips = mix(mix(60, 48, stands), 72, laid) + mix(30, 36, stands) * smooth((come - mix(60, 30, laid)) / mix(110, 50, laid));
   // The eyes along the wave, where the turn goes (laid out, up at the lip): fixed there while the board turns under them, as far as the neck goes; round a big turn they go on by half.
   const eyes = heading + mix(115, 150, laid);
-  const head = over(under(over(eyes > 0 ? eyes * mix(mix(0.75, 0.45, stands), 0.85, laid) : eyes, -20), mix(45, 100, laid)), chest - 60);
+  const chest = mix(turned, hips - twist, steep);
+  const along = over(under(over(eyes > 0 ? eyes * mix(mix(0.75, 0.45, stands), 0.85, laid) : eyes, -20), mix(45, 100, laid)), chest - 60);
+  const head = mix(along, over(under(LIP.head.ahead + LIP.head.behind * come, 45), chest - 60), steep);
+  // How far the board has come round, or the nose down.
+  const went = mix(come, Math.max(come, LIP.falls * Math.sqrt(Math.max(0, fallen)) * into), steep);
   // Folded, the trunk hangs back, then over the drop as the board goes down; the flat ones' nearly upright, a little back at the top.
-  const drop = swingAt(heading, 73 - 60 * smooth(come / 45) - 52 * smooth((come - 45) / 120), 31 - 12 * smooth(come / 40) + 19 * smooth((come - 40) / 90));
+  const drop = swingAt(heading, 73 - 60 * smooth(went / 45) - 52 * smooth((went - 45) / 120), 31 - 12 * smooth(went / 40) + 19 * smooth((went - 40) / 90));
   const front: ArmPose = {
     ...swingAt(heading, mix(-130, -168, gone), mix(70, 92, gone)), reach: mix(0.98, 0.95, gone), elbow: elbowAt(heading, -50, mix(20, -55, gone)),
     hand: { drop: -10, side: -5, turn: 0, curl: 0.7, open: 0.35 },
@@ -120,13 +144,15 @@ export function lipPose({ heading, round, into, stands, laid, raised, over: side
     elbow: elbowAt(heading, 90, mix(-32, 12, smooth(come / 40))), hand: { drop: 2, side: -5, turn: 0, curl: 0.7, open: 0.45 },
   }, stands);
   armToward(rear, { ...swingAt(heading, mix(90, 128, gone), mix(62, mix(50, 28, raised), gone)), reach: 0.97, elbow: elbowAt(heading, 20, 5), hand: { drop: 8, side: -5, turn: 0, curl: 0.8, open: 0.3 } }, laid);
+  // Turned by the ride's own twist and not by the clip's, the chest takes the rear arm round with it: left where the clip has it in the world, it stood far behind the shoulders (`TOP_BODY.behind`).
+  if (steep > 0) withChest(rear, chest - turned);
   const folded = stands * (1 - laid);
   return {
     trunk: {
       nose: mix(mix(-6, 6, gone) - 10 * into * Math.sin(Math.PI * share), drop.nose, folded),
       toes: mix(LIP.fold.most * (1 - side), drop.toes, folded), lean: mix(mix(0.5, 0.6, into), 0, folded),
     },
-    chest, hips, head, front, rear,
+    chest, hips, head, down: under(LIP.down.from + LIP.down.share * went, LIP.down.most, 4), front, rear,
   };
 }
 
@@ -228,7 +254,7 @@ export class LipTurn {
   private readonly rises = new Lift(LIP.climb.rate);
   private readonly climbs = new Follower(LIP.climb.rate);
   /** Which shape (`LIP`): the most of each in the turn, followed. */
-  private readonly most = { top: 0, stands: 0, laid: 0, raised: 0, over: 0 };
+  private readonly most = { top: 0, steep: 0, stands: 0, laid: 0, raised: 0, over: 0 };
   private readonly chosen = new Follower(LIP.chosen.rate);
   private readonly stands = new Follower(LIP.stands.rate);
   private readonly laid = new Follower(LIP.laid.rate);
@@ -236,6 +262,11 @@ export class LipTurn {
   private readonly over = new Follower(LIP.fold.rate);
   /** Not while the Snap's button is held, but on a board that stands on its tail. */
   private readonly free = new Follower(20);
+  /** How far this turn is one steeply up the wave (`LIP.steep`), and how high its nose was. */
+  private readonly steepness = new Follower(LIP.opens);
+  private highest = -90;
+  private fallen = 0;
+  private twist = 0;
   /** How far R2 is held, followed: pressed on the way up it doesn't drop the arms in one picture. */
   private readonly held = new Follower(LIP.presses);
   /** For each part: how far it has left the turn toward the toes, and come into the one toward the heels. */
@@ -247,11 +278,11 @@ export class LipTurn {
   reset(clock: number): void {
     for (const turning of this.turning) turning.follower.reset();
     for (const lift of [this.swing.front, this.swing.rear, this.asks, this.rises]) lift.reset(clock);
-    for (const follower of [this.held, this.climbs, this.stands, this.laid, this.raised, this.over, ...PARTS.flatMap((part) => [this.into[part], this.stays[part]])]) follower.seed(0, clock);
+    for (const follower of [this.held, this.steepness, this.climbs, this.stands, this.laid, this.raised, this.over, ...PARTS.flatMap((part) => [this.into[part], this.stays[part]])]) follower.seed(0, clock);
     for (const follower of [this.free, ...PARTS.map((part) => this.left[part])]) follower.seed(1, clock);
     this.up = this.top = this.round = 0;
     this.chosen.seed(0, clock);
-    this.most.top = this.most.stands = this.most.laid = this.most.raised = this.most.over = 0;
+    this.most.top = this.most.steep = this.most.stands = this.most.laid = this.most.raised = this.most.over = 0;
     this.began = this.asked = Number.NaN;
   }
 
@@ -271,7 +302,6 @@ export class LipTurn {
     this.swing.front.follow(swing, now);
     this.swing.rear.follow(swing, now);
     const climbs = this.climbs.follow(Math.max(steep, smooth((board.climb - LIP.climb.from) / (LIP.climb.whole - LIP.climb.from))), now) * this.away(heading);
-    this.free.follow(Math.max(steep, 1 - snap), now);
     this.held.follow(low, now);
     // The way up: out of a turn toward the toes, for a while.
     this.up = climbs * (1 - smooth((sinceToes - LIP.after + 0.6) / 0.6));
@@ -288,23 +318,31 @@ export class LipTurn {
         this.began = heading;
         // From how far the way up has the body, unless the last turn is still going out.
         if (this.stays.body.value < 0.1) this.chosen.seed(this.up, now);
-        this.round = most.top = most.stands = most.laid = most.raised = most.over = 0;
+        this.round = most.top = most.steep = most.stands = most.laid = most.raised = most.over = 0;
       }
       // From where the nose turns back: it may go on up into the wave a little after the stick has gone over.
       if (this.round < 1) this.began = Math.min(this.began, heading);
       // One that begins as the board goes up.
-      if (this.round < LIP.begins) most.top = Math.max(most.top, between(climbs, [LIP.chosen.from, LIP.chosen.whole]));
+      if (this.round < LIP.begins) {
+        most.top = Math.max(most.top, between(climbs, [LIP.chosen.from, LIP.chosen.whole]));
+        if (RIG_SWITCHES.topBody === 'on') most.steep = Math.max(most.steep, between(board.nose, LIP.steep));
+      }
       this.round = Math.max(this.round, heading - this.began);
     } else {
       this.began = Number.NaN;
-      if (this.stays.rear.value < 0.02) most.stands = most.laid = most.raised = 0;
+      if (this.stays.rear.value < 0.02) most.steep = most.stands = most.laid = most.raised = 0;
     }
-    this.top = this.chosen.follow(most.top, now);
+    this.free.follow(Math.max(steep, 1 - snap), now);
+    this.highest = most.steep > 0 && Number.isFinite(this.began) ? Math.max(this.highest, board.nose) : board.nose;
+    this.fallen = this.highest - board.nose;
+    this.twist = board.twist ?? 0;
+    // The nose so high it is one, and needn't wait to be seen climbing.
+    this.top = Math.max(this.chosen.follow(most.top, now), this.steepness.follow(most.steep, now));
     const ask = Number.isFinite(this.began) ? heels * between(board.nose, LIP.asks.nose) : 0;
     if (!Number.isFinite(this.began)) this.asked = Number.NaN;
     else if (Number.isNaN(this.asked) && ask > 0.5) this.asked = now;
     this.asks.follow(now - this.asked < LIP.asks.waits || swing > LIP.asks.turns ? LIP.asks.share * ask : 0, now);
-    most.stands = Math.max(most.stands, between(board.nose, [LIP.stands.from, LIP.stands.whole]));
+    most.stands = Math.max(most.stands, between(board.nose, [LIP.stands.from, LIP.stands.whole]), most.steep * between(board.lean, LIP.edge));
     most.laid = Math.max(most.laid, between(board.out, LIP.laid.out) * between(board.legs, LIP.laid.legs));
     most.raised = Math.max(most.raised, between(board.lean, [LIP.raised.from, LIP.raised.whole]));
     // Up once in a turn, the trunk doesn't fold again as the board lies down.
@@ -314,6 +352,11 @@ export class LipTurn {
     this.stands.follow(most.stands, now);
     this.laid.follow(most.laid, now);
     this.raised.follow(most.raised, now);
+  }
+
+  /** `?topBody=on`: how far this is a turn steeply up the wave, 0 to 1 (`LIP.steep`); 0 in any other. */
+  get steep(): number {
+    return Math.max(0, Math.min(1, this.steepness.value));
   }
 
   /** Whether a turn toward the heels from this heading goes away from the wave. */
@@ -335,14 +378,21 @@ export class LipTurn {
     const sides = { body: pose.trunk.side ?? 0, front: pose.front.side ?? 0, rear: pose.rear.side ?? 0 };
     const into = (part: Part) => Math.max(0, Math.min(1, Math.max(this.into[part].value, this.stays[part].value, -sides[part])));
     const clip = (x: number) => Math.max(0, Math.min(1, x));
+    // A turn steeply up the wave comes in by its own share, beside what the Snap's button leaves of any other.
+    const steep = clip(this.steepness.value), chosen = this.chosen.value;
     const free = (part: Part) => this.left[part].value * this.free.value;
-    const share = (part: Part) => clip((before + (this.top - before) * into(part)) * free(part));
+    const share = (part: Part) => clip(Math.max((before + (chosen - before) * into(part)) * free(part), steep * into(part) * this.left[part].value));
     const [body, head] = [share('body'), share('front')];
     // The arms go on from the way up as far as the board comes round, and back as it ends: toward the turn's own whole shape, not toward half a shape by half.
-    const rise = (part: Part) => clip(this.rises.value * stays * free(part));
-    const turn = (part: 'front' | 'rear') => clip(this.top * Math.max(into(part), this.keen) * (1 - (1 - this.swing[part].value) * (1 - this.asks.value)) * free(part));
+    const rise = (part: Part) => clip(this.rises.value * stays * Math.max(free(part), this.left[part].value * steep));
+    const turn = (part: 'front' | 'rear') => {
+      const asked = Math.max(into(part), this.keen), swung = 1 - (1 - this.swing[part].value) * (1 - this.asks.value);
+      return clip(Math.max(chosen * asked * swung * free(part), steep * asked * swung * this.left[part].value));
+    };
     if (body + head + rise('front') + rise('rear') + turn('front') + turn('rear') < 1e-6) return 0;
-    const state = { heading: this.heading, round: this.round, stands: clip(this.stands.value), laid: clip(this.laid.value), raised: clip(this.raised.value), over: clip(this.over.value) };
+    // Its shape, by its part of what there is.
+    const only = steep > 0 ? steep / Math.max(steep, chosen * this.free.value) : 0;
+    const state = { heading: this.heading, round: this.round, stands: clip(this.stands.value), laid: clip(this.laid.value), raised: clip(this.raised.value), over: clip(this.over.value), steep: only, fallen: this.fallen, twist: this.twist };
     const to = lipPose({ ...state, into: into('body') });
     pose.trunk.nose = mix(pose.trunk.nose, to.trunk.nose, body);
     pose.trunk.toes = mix(pose.trunk.toes, to.trunk.toes, body);
@@ -353,7 +403,7 @@ export class LipTurn {
     const ahead = lipPose({ ...state, into: into('front') });
     // Out of the low turn the head may be up the wave already (`LowTurn`): this one takes it over as it comes.
     const other = (pose.look?.share ?? 0) * (1 - head);
-    pose.look = { yaw: mix(pose.look?.yaw ?? 0, ahead.head, other > 0 ? head / (other + head) : 1), share: head + other };
+    pose.look = { yaw: mix(pose.look?.yaw ?? 0, ahead.head, other > 0 ? head / (other + head) : 1), share: head + other, ...(only > 0 ? { down: ahead.down, deep: only } : {}) };
     const climb = lipPose({ ...state, into: 0, stands: 0, raised: 0 });
     armToward(pose.front, climb.front, rise('front'), LIP.clear, PAST.front);
     armToward(pose.rear, climb.rear, rise('rear'), 0, PAST.rear);
