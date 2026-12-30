@@ -1009,7 +1009,9 @@ export class WaterPictureController extends PredictiveController {
   leanMost?: number;
   /** And once the stick has gone over to the other side (`TurnForce.back`): no less deep than `plannedLeanLimit`. */
   leanBack = false;
-  /** The same: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
+  /** `snapMove`: the lean its Snap asks for on this substep, rad, which the balance then goes for; 0 without one. */
+  snapLean = 0;
+  /** `turnForce`: the board's rail to the water in such a turn and as the surfer comes up out of it, rad (`PlannedWaterBalance.railNow`); undefined without one. */
   railNow?: number;
   /** The same: the speed over which the picture is read at this one, m/s (`WaterBalance.aimTop`); Infinity without one. */
   aimTop = Infinity;
@@ -1186,6 +1188,7 @@ export class WaterPictureController extends PredictiveController {
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     if (planner && this.quickLean > 0) cap += this.quickLean * (QUICK_LEAN - cap);
     if (this.leanMost !== undefined) cap = this.leanBack ? Math.max(cap, this.leanMost) : this.leanMost;
+    if (this.snapLean > 0) cap = Math.max(cap, this.snapLean);
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
     // its filter runs.

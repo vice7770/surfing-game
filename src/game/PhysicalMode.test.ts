@@ -2066,9 +2066,10 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick`, as written; online rooms pin it off.
+  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick` or `across`, as written; online rooms pin it off.
   it('reads the surfer who stands up out of a turn with `?comeUp=quick` (an opt-in dev switch), and not otherwise', () => {
     expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=quick')).toEqual({ comeUp: 'quick' });
+    expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=across')).toEqual({ comeUp: 'across' });
     for (const search of ['', '?comeUp', '?comeUp=', '?comeUp=Quick', '?comeUp=on', '?comeUp=4', '?legPace=quick', '?waterPicture=quick']) expect(comeUpSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
@@ -2727,6 +2728,21 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon('medium'), 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonMiddle: undefined })).toMatchObject({ canyonBed: 'reef', canyonLine: undefined, spreading: 150 });
       vi.stubGlobal('location', { search: `${sandbars}&canyonLine=straight` });
       expect(surfZoneConfigFor(canyon('medium'), 5, false)).toMatchObject({ canyonMiddle: 'shifted', barBreak: 'vb', canyonHold: 5, spreading: 150 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // `?lipThrow=steep` (canyon-bend, 2026-12-29): the drawn lip only off a steep face, at the Canyon alone and never in a room's sea.
+  it('carries the lip off steep faces from `?lipThrow=steep` at the Canyon alone, and nothing without it', () => {
+    const settings = (spot: 'canyon' | 'pool') => physicalSettingsFor(spot, { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?lipThrow=steep' });
+      expect(surfZoneConfigFor(settings('canyon'), 5, false).lipThrow).toBe('steep');
+      expect('lipThrow' in surfZoneConfigFor(settings('pool'), 5, false)).toBe(false);
+      expect(surfZoneConfigFor(settings('canyon'), 5, false, { lipThrow: undefined }).lipThrow).toBeUndefined();
+      vi.stubGlobal('location', { search: '' });
+      expect('lipThrow' in surfZoneConfigFor(settings('canyon'), 5, false)).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }

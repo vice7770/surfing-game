@@ -193,6 +193,11 @@ export interface RideSessionOptions {
   bankClamp?: 'off';
   /** Step 3.5i: THE BODY BANKS WITH THE DECK (`AttachedRiderOptions.bodyBank`) — the hips throw the trunk on the capture point's own trigger and the contact's bound gains the rotor's angular momentum rate: 'hip' (the `?bodyBank=hip` dev switch); by default the contact's bound as it ships. */
   bodyBank?: 'hip';
+  /** The steep wall's four readings, the bench's only and off by default (`AttachedRiderOptions`): the deck's roll and the water's tilt about the board's long axis, the ankle's angle on the board itself, the side swing's couple about the long axis, and the body's frame measured on the board. */
+  rollRead?: 'board';
+  ankleRead?: 'board';
+  swingAxis?: 'board';
+  bodyRead?: 'board';
   /** Step 3.5b, shipped by default since 3.5c (the owner's ruling D, "keep the row"): the stance ladder's fourth rung, the tube tuck's 0.45 m, read by the balance's plant and its gain schedule (`AttachedRiderOptions.stanceDeep`). 'off' (the `?stanceDeep=off` dev switch) is the old three-row ladder and `stanceAt`'s 0.30 m clamp. */
   stanceDeep?: 'on' | 'off';
   /** Step 3.5b: the deepen button — full manual crouch reaches the tuck's 0.45 m anywhere and Compress does not fade it (`AttachedRiderOptions.deepen`): 'on' (the `?deepen=on` dev switch); by default the tuck under a tube's curl only, as it always was. */
@@ -337,13 +342,15 @@ export interface RideSessionOptions {
   /** The legs fold and rise only as fast as the feet can bear (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
   legPace?: 'feet';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
   leanIn?: 'quick';
   /** A quick hand gets a quick turn (`AttachedRiderOptions.quickHands`): the `?quickHands=off|on|late` dev switch. Only with a planned balance. */
   quickHands?: 'off' | 'on' | 'late';
   /** The turn follows the force (`AttachedRiderOptions.turnForce`): the `?turnForce=on` dev switch. Only with a planned balance. */
   turnForce?: 'on';
+  /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm` dev switch. Only with a planned balance. */
+  snapMove?: 'rhythm';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
@@ -480,6 +487,10 @@ export class RideSession {
       ...(options.ankleRange ? { ankleRange: options.ankleRange } : {}),
       ...(options.bankClamp ? { bankClamp: options.bankClamp } : {}),
       ...(options.bodyBank ? { bodyBank: options.bodyBank } : {}),
+      ...(options.rollRead ? { rollRead: options.rollRead } : {}),
+      ...(options.ankleRead ? { ankleRead: options.ankleRead } : {}),
+      ...(options.swingAxis ? { swingAxis: options.swingAxis } : {}),
+      ...(options.bodyRead ? { bodyRead: options.bodyRead } : {}),
       ...(options.askCap ? { askCap: options.askCap } : {}),
       ...(options.stanceDeep ? { stanceDeep: options.stanceDeep } : {}),
       ...(options.deepen ? { deepen: options.deepen } : {}),
@@ -534,6 +545,7 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
+      ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
       ...(options.climbWater ? { climbWater: options.climbWater } : {}),
@@ -679,7 +691,7 @@ export class RideSession {
       rider.trim = input.trim ?? 0;
       rider.crouch = input.crouch ?? 0;
       rider.compress = input.compress ?? 0;
-      rider.snap = this.snapOff ? 0 : input.snap ?? 0;
+      rider.pressSnap(this.snapOff ? 0 : input.snap ?? 0);
       rider.rotate = input.rotate ?? Number.NaN;
       rider.hand = input.hand ?? false;
       rider.duckDive = input.duckDive ?? 0;

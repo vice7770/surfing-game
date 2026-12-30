@@ -1,9 +1,11 @@
 // Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|note|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|note|keys|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
 // shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
-// note: the note about the big-wave light shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone; no other hour moves anything, and Training keeps its place free.
+// note: no other hour moves anything. Since dawn and sunset have a big-wave light of their own (moodHours=on, in the page's list) no page says that the hour changes nothing, nor keeps a place for it;
+// without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone, and Training keeps its place free.
+// keys: on Settings, Controls every key and button of the list is in the drawing or named beside it, with every kind of pad, with changed keys too; nothing touches; what is held turns dark; closed, it reads no pad.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
 // film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
@@ -294,16 +296,18 @@ const checks = {
   },
   note: async () => {
     await open(); await ready(); const bad = []; let hours = 0;
+    // An address that names the light itself is played without the page's list.
+    const lit = await page.eval(`(() => { const asked = new URLSearchParams(location.search); return asked.has('moodHours') ? asked.get('moodHours') === 'on' : !asked.has('waterMood') && document.querySelector('meta[name="breakline-switches"]').content.split(/\\s+/).includes('moodHours=on'); })()`);
     for (const [spot, kind] of [['canyon'], ['pool', 'Training'], ['pool', 'Peeling']]) for (const [width, height] of [[1440, 810], [1024, 768], [844, 390], [390, 844]]) {
       await size(1440, 810); await wave(spot); if (kind) await choice(kind); await choice('Midday'); await size(width, height); await sleep(150);
       const where = `${kind ?? 'Canyon'} at ${width}x${height}`, said = () => page.eval(`(() => { const note = document.querySelector('.bl-wave .bl-note'); return note ? { shown: note.checkVisibility({ visibilityProperty: true }), text: note.textContent } : undefined; })()`);
       // Once the page and its film stand.
       const places = async () => { await page.eval(`document.getElementById('app').scrollTop = 0`); let was = await page.eval(PLACES); for (let before; before !== String(was);) { before = String(was); await sleep(250); was = await page.eval(PLACES); } return was; }, midday = await places();
-      if (!(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? 'the note shows' : 'no place is kept for the note'}`);
+      if (lit ? await said() : !(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? (lit ? 'the note is still there' : 'the note shows') : 'no place is kept for the note'}`);
       for (const hour of ['Dawn', 'Sunset']) {
         await choice(hour); const now = await places(), moved = now.filter((one, n) => one !== midday[n]), note = await said(); hours += 1;
         if (moved.length || now.length !== midday.length) bad.push(`${where}, ${hour}: moves ${moved[0]}`);
-        if (Boolean(note?.shown) !== (kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
+        if (Boolean(note?.shown) !== (!lit && kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
         if (note?.shown && !note.text.startsWith(kind ? 'The Peeling tube' : 'The Canyon')) bad.push(`${where}, ${hour}: it says "${note.text}"`);
       }
       // From Peeling to Training the table loses or gets a size; what stands over it and beside it stays.
@@ -314,6 +318,77 @@ const checks = {
     }
     await size(1440, 810); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${hours} changes of the hour on 3 pages in 4 shapes, and from Peeling to Training`;
+  },
+  keys: async () => {
+    // A Steam Controller comes by WebHID: a stand-in sends its reports (src/game/steam/tritonProtocol.ts). `steam` turns it on.
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (sessionStorage.steam) { let tell; const device = { vendorId: 0x28de, productId: 0x1302, opened: true, collections: [{ usagePage: 0xff00, usage: 1 }], open: async () => {}, sendFeatureReport: async () => {}, addEventListener: (_, listener) => { tell = listener; } };
+      Object.defineProperty(navigator, 'hid', { configurable: true, value: { getDevices: async () => [device], requestDevice: async () => [device], addEventListener() {} } });
+      window.steam = 0; setInterval(() => { const data = new DataView(new ArrayBuffer(45)); data.setUint32(1, window.steam, true); tell?.({ reportId: 0x42, data }); }, 50); }` });
+    const IDS = { standard: 'Xbox Wireless Controller', dualsense: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)' };
+    // What the player changed, by the page itself; F7 and the number pad are not in the drawing.
+    const press = (code) => page.eval(`(() => { for (const type of ['keydown', 'keyup']) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(type, { code: '${code}', key: '${code}', bubbles: true, cancelable: true })); })()`);
+    const change = async (id, code) => { await page.eval(`document.querySelector('[data-focus-key="${id}"]').click()`); await press(code); await sleep(40); };
+    const CHANGES = [['bind:keyboard:snap:0', 'KeyP'], ['bind:keyboard:hand:0', 'F7'], ['bind:keyboard:compress:0', 'KeyG'], ['bind:keyboard:duckDive:1', 'Numpad5'], ['bind:keyboard:camera:0', 'NumpadEnter'], ['bind:keyboard:paddle:1', 'MediaPlayPause'], ['bind:keyboard:trimForward:0', 'KeyT']];
+    const missing = `(() => {
+      const named = [...document.querySelectorAll('.bl-picture [data-does]')].flatMap((e) => [e.dataset.input, e.dataset.second].filter(Boolean).map((input) => input + ' ' + e.dataset.does)), kind = '%';
+      return [...document.querySelectorAll('.bl-key[data-input]')].filter((key) => key.querySelector('.bl-in').dataset.shape !== 'none').map((key) => [key.dataset.focusKey.split(':'), key.dataset.input]).filter(([[, device, action, slot], input]) => {
+        // An ordinary pad has no buttons at its back: they are left out where the move has another.
+        if (kind === 'standard' && Number(input) > 16 && document.querySelector('[data-focus-key="bind:gamepad:' + action + ':' + (1 - slot) + '"]')?.dataset.input < 17) return false;
+        return !named.some((one) => one.split(' ')[0] === input && one.split(' ').slice(1).includes(action));
+      }).map(([[, , action], input]) => action + ' on ' + input);
+    })()`;
+    const crowded = `(() => {
+      const drawn = document.querySelector('.bl-drawn'); if (!drawn.getClientRects().length) return null;
+      const faults = [], room = document.querySelector('.bl-picture').getBoundingClientRect(), out = (e, r, box, what) => { if (r.left < box.left - .6 || r.right > box.right + .6 || r.top < box.top - .6 || r.bottom > box.bottom + .6) faults.push(what + ': ' + (e.textContent || e.dataset.input)); };
+      const words = (e) => { const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect(); };
+      const boxes = [...drawn.querySelectorAll('.bl-cap')]; for (const cap of boxes) for (const part of cap.children) out(cap, words(part), cap.getBoundingClientRect(), 'over its key');
+      for (const cap of boxes) { const [b, ...names] = [...cap.children].map(words); for (const name of names) if (name.top < b.bottom - b.height * .25) faults.push('on the letter: ' + cap.textContent); }
+      const said = [...drawn.querySelectorAll('.bl-said')], pad = [...drawn.querySelectorAll('.bl-padded .bl-part :is(rect, circle, path), .bl-body-line')].map((e) => e.getBoundingClientRect());
+      const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+      said.forEach((one, n) => { const r = one.getBoundingClientRect(); out(one, r, room, 'beyond the page'); for (const other of said.slice(n + 1)) if (meet(r, other.getBoundingClientRect())) faults.push('touch: ' + one.textContent + ' and ' + other.textContent); if (one.closest('.bl-names')) for (const part of pad) if (meet(r, part)) { faults.push('on the pad: ' + one.textContent); break; } });
+      for (const text of drawn.querySelectorAll('svg text')) { const scale = drawn.querySelector('svg').getBoundingClientRect().width / drawn.querySelector('svg').viewBox.baseVal.width, px = parseFloat(getComputedStyle(text).fontSize) * scale; if (px < 14) faults.push('type of ' + px.toFixed(1) + ' px on the pad'); }
+      const all = document.createTreeWalker(drawn, NodeFilter.SHOW_TEXT); while (all.nextNode()) { const e = all.currentNode.parentElement; if (!e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 14) faults.push('type of ' + getComputedStyle(e).fontSize + ': ' + e.textContent); }
+      return [...new Set(faults)];
+    })()`;
+    const bad = [], seen = [], without = new Set(); let named = 0;
+    for (const kind of ['standard', 'dualsense', 'steam']) {
+      await open(); await page.eval(kind === 'steam' ? 'sessionStorage.steam = 1' : 'delete sessionStorage.steam'); await page.send('Page.reload'); await sleep(300); await page.waitFor(`document.querySelector('.bl-home') && document.getElementById('app').dataset.screen === 'menu'`, 20000); await ready();
+      const calls = async () => { await page.eval(`window.asked = 0, window.pads ??= navigator.getGamepads, navigator.getGamepads = () => { window.asked += 1; return window.pads(); }, 0`); await sleep(600); return page.eval('window.asked / 600 * 1000'); };
+      await size(1440, 810); await tab('Audio'); const quiet = await calls(); await page.click('.bl-tabs .bl-choice', 'Controls'); await sleep(200);
+      const hold = (button, on) => page.eval(kind === 'steam' ? `window.steam = ${on ? [1, 2, 4, 8, 0x80000, 0x200][button] : 0}, 0` : `window.pad ??= { connected: true, mapping: 'standard', id: ${JSON.stringify(IDS[kind])}, index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }, window.pad.buttons[${button}] = { pressed: ${on}, value: ${on ? 1 : 0} }, 0`);
+      // What is held is dark, in the drawing of the pad and at its name.
+      const dark = (input) => page.eval(`[...document.querySelectorAll('.bl-picture [data-input="${input}"]')].map((e) => e.classList.contains('is-held') && getComputedStyle(e.matches('g') ? e.firstElementChild : e.matches('.bl-said') ? e.firstElementChild : e)[e.matches('g') ? 'fill' : 'backgroundColor'] === 'rgb(16, 24, 32)').join()`);
+      await hold(5, true); await sleep(250); if (await dark(5) !== 'true' && await dark(5) !== 'true,true') bad.push(`${kind}: RB held is ${await dark(5)}`); await hold(5, false); await sleep(250); if ((await dark(5)).includes('true')) bad.push(`${kind}: RB let go is ${await dark(5)}`);
+      const legend = await page.eval(`document.querySelector('[data-focus-key="bind:gamepad:snap:0"] .bl-in').textContent`); if (legend !== (kind === 'dualsense' ? 'R1' : 'RB')) bad.push(`${kind}: Snap is on ${legend}`);
+      if (kind !== 'steam') { await page.eval('window.pad.axes[0] = 1, 0'); await sleep(200); const moved = await page.eval(`document.querySelector('[data-stick="left"]').getAttribute('transform')`); if (moved !== 'translate(6.0 0.0)') bad.push(`${kind}: the stick stands at ${moved}`); await page.eval('window.pad.axes[0] = 0, 0'); await sleep(200); }
+      for (const [round, change_] of [['as they come', []], ['changed', CHANGES]]) {
+        await size(1440, 810); for (const [id, code] of change_) await change(id, code);
+        const lost = []; for (const moment of ['Lying down', 'Standing']) {
+          await page.click('.bl-picture .bl-choice', moment); await sleep(60); lost.push(await page.eval(missing.replace('%', kind)));
+          named += await page.eval(`document.querySelectorAll('.bl-picture [data-does]').length`);
+          for (const scale of SCALES) for (const [width, height] of SIZES) {
+            await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(50); const faults = await page.eval(crowded), at = `${width}x${height}${scale === 1 ? '' : `, type ${scale}`}`;
+            if (!faults) without.add(at); else { seen.push(at); if (faults.length) bad.push(`${kind}, ${round}, ${moment}, ${at}: ${faults.slice(0, 3).join('; ')}`); }
+            if (scale === 1) await picture(`keys-${kind}-${round.split(' ')[0]}-${moment.split(' ')[0].toLowerCase()}-${width}x${height}`);
+          }
+          await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810);
+        }
+        // A move that is done only lying down, or only standing, is in one of the two.
+        const nowhere = lost[0].filter((one) => lost[1].includes(one)); if (nowhere.length) bad.push(`${kind}, ${round}: not in the drawing and not beside it: ${nowhere.join(', ')}`);
+      }
+      if (kind === 'standard') {
+        // A key too, and none of it changes what the keys do in the menu.
+        await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
+        await page.eval(`document.querySelector('[data-focus-key="moment:lying"]').focus()`); await page.press('ArrowRight', 20); if (await page.eval('document.activeElement.dataset.focusKey') !== 'moment:standing') bad.push('the arrows no longer walk the page');
+        // "Change keys and buttons" leads from the drawing to the first key of the list, with the head of the list in sight.
+        await page.click('.bl-picture .bl-small', 'Change keys and buttons'); await sleep(200); const led = await page.eval(`(() => { const now = document.activeElement, r = now.getBoundingClientRect(), head = document.querySelector('.bl-row--sides').getBoundingClientRect(); return now.dataset.focusKey + ' ' + (head.top >= -1 && r.top > head.bottom - 1 && r.bottom < innerHeight); })()`);
+        if (led !== 'bind:keyboard:paddle:0 true') bad.push(`"Change keys and buttons" leads to ${led}`);
+      }
+      await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet * 1.2 + 4) bad.push(`closed, the pads are read ${after.toFixed(0)} times a second, before ${quiet.toFixed(0)}`);
+      await page.eval('window.pad = undefined, 0');
+    }
+    await page.eval('delete sessionStorage.steam'); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${named} names with 3 kinds of pad, as they come and changed; drawn in ${new Set(seen).size} windows, only the list in ${[...without].join(' | ')}`;
   },
   marks: async () => {
     let let_go; const held = new Promise((done) => { let_go = done; });

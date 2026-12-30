@@ -55,7 +55,7 @@ A test for every screen: *would you leave it on while you make coffee?*
 **Music** (six songs are in the menus since 28 December 2026, **decided**: "download them yes"; all about them in [music.md](music.md))
 
 21. The music follows the light. *Day:* bossa nova and easy lo-fi. *Evening:* slow lo-fi and calm jazz. Two songs fit any hour. Eight more tracks with a clean licence wait in the list.
-22. When the sound is on, the screen says what plays and who made it. A Credits page names every maker and licence: most of the licences ask for it.
+22. When the sound is on, the screen says what plays and who made it. A Credits page names every maker and licence: most of the licences ask for it. The song goes on while one surfs, with a small player beside Pause: previous, stop, next, title and maker (**decided**, 29 December 2026); one switch in the settings ends it.
 23. The game starts with the sound off while it is a test version (**decided**). So "Sound off" is the first thing the song's place says.
 24. "Soft Sunday" can't be licensed: we take its mood, not the track. Bon Chic can be asked; that is the owner's step.
 25. **Gap:** we have no slow surf guitar with a clean licence yet.

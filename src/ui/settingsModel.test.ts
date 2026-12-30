@@ -317,6 +317,13 @@ describe('the Audio tab (S1)', () => {
     expect(settingsModel('accessibility', defaultSettings(), { devTools: false, detecting: false }).map((row) => row.id)).toContain('monoAudio');
   });
 
+  it('puts Music while you surf under Music in the magazine', () => {
+    const rows = settingsModel('audio', defaultSettings(), { devTools: false, detecting: false, magazine: true });
+    expect(rows.slice(1, 3).map(row => row.id)).toEqual(['music', 'musicWhileSurfing']);
+    expect(rows[2]).toMatchObject({ kind: 'toggle', value: true, label: 'Music while you surf', help: expect.stringMatching(/top right/i) });
+    expect(applyRow(defaultSettings(), 'musicWhileSurfing', false)).toEqual({ tab: 'audio', patch: { musicWhileSurfing: false } });
+  });
+
   it('applies volumes to the Audio tab and Mono to Accessibility', () => {
     expect(applyRow(defaultSettings(), 'sea', 0.5)).toEqual({ tab: 'audio', patch: { sea: 0.5 } });
     expect(applyRow(defaultSettings(), 'muteInBackground', false)).toEqual({ tab: 'audio', patch: { muteInBackground: false } });

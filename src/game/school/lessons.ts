@@ -310,7 +310,7 @@ export const LESSONS: readonly Lesson[] = [
   { id: 'pocket', start: 'pocket', view: 'behind', actions: ['trimForward', 'trimBack', ...steer], goal: () => new PocketGoal() },
   { id: 'popUp', start: 'caught', view: 'front', actions: ['popUp'], goal: () => new StandGoal() },
   { id: 'catch', start: 'waiting', view: 'front', actions: ['paddle', 'popUp'], goal: () => new StandGoal() },
-  { id: 'duckDive', start: 'inside', view: 'front', actions: ['paddle', 'duckDive'], goal: () => new DuckDiveGoal(), hint: 'duckDive' },
+  { id: 'duckDive', start: 'inside', view: 'front', actions: ['paddle', 'duckDive'], goal: () => new DuckDiveGoal() },
 ];
 
 export function lessonById(id: LessonId): Lesson {

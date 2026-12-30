@@ -138,6 +138,7 @@ export class Magazine {
       this.lit(card);
     }
     this.away('is-out', shown && own);
+    if (!shown) this.name();
   }
 
   private away(why: 'is-out' | 'is-resting', on: boolean): void {
@@ -153,6 +154,7 @@ export class Magazine {
     const was = this.resting;
     this.quiet = 0;
     this.away('is-resting', false);
+    if (was) this.name();
     return was;
   }
 
@@ -215,20 +217,38 @@ export class Magazine {
   private begins(song?: SongName): void {
     this.begun = song;
     this.unname();
+    if (song) this.name();
+    else if (this.song?.contains(document.activeElement)) this.leaveSong();
+  }
+
+  private leaveSong(): void {
+    const near = this.ui.querySelector<HTMLElement>('[data-sound-toggle]') ?? this.ui.querySelector<HTMLElement>('.bl-top .bl-small');
+    if (near) near.focus({ preventScroll: true });
+    else this.options.focusDefault();
+    this.mark();
   }
 
   /**
    * A song has begun. Where its line has no room for the name, the name stands in place of the film's caption for a while, as a record player shows it, so that
    * its maker is named. Only for the eye: a screen reader finds the name in the song's line, at any width.
    */
-  private name(song: SongName): void {
-    const words = this.song?.querySelector<HTMLElement>('span'), caption = this.ui.querySelector<HTMLElement>('.bl-home [data-caption]');
+  private name(): void {
+    const song = this.begun;
+    if (!song || !this.whole || this.resting || this.ui.inert || !this.song?.isConnected) return;
+    const words = this.song.querySelector<HTMLElement>('span'), caption = this.ui.querySelector<HTMLElement>('.bl-home [data-caption]');
     if (words && words.offsetWidth > 1 && words.scrollWidth <= words.clientWidth) this.begun = undefined;
     // On a page without the caption, and while the game's own line has its place, the name waits.
     else if (caption?.getClientRects().length) {
-      const root = el('span', { class: 'bl-now', attrs: { 'aria-hidden': 'true' } }, ...nameOf(song)), at = caption.getBoundingClientRect(), record = this.song!.getBoundingClientRect();
+      const root = el('span', { class: 'bl-now', attrs: { 'aria-hidden': 'true' } }, ...nameOf(song)), at = caption.getBoundingClientRect(), record = this.song.getBoundingClientRect();
       // As far as the record, where that stands in the same row; a longer name takes a second line.
-      if (record.width && record.top < at.bottom && record.bottom > at.top) root.style.maxWidth = `${Math.floor(this.song!.firstElementChild!.getBoundingClientRect().left - at.left - 8)}px`;
+      if (record.width && record.top < at.bottom && record.bottom > at.top) {
+        // Anchor the credit to the record. Allow for the corners of its rotating box.
+        const disc = this.song.firstElementChild!, box = disc.getBoundingClientRect();
+        const edge = box.left + box.width / 2 - disc.clientWidth * Math.SQRT1_2;
+        root.style.width = `${Math.floor(edge - at.left - 2)}px`;
+        root.style.maxWidth = 'none';
+        root.style.textAlign = 'right';
+      }
       this.begun = undefined;
       this.named = { root, ends: setTimeout(() => this.unname(), NAME_MS) };
       caption.after(root);
@@ -253,6 +273,7 @@ export class Magazine {
   /** A page has been put up, and the mark on it. */
   settled(): void {
     if (this.stands) this.ui.querySelector('[data-song]')?.append(this.song ??= this.options.song((song) => this.begins(song)));
+    this.name();
     this.waits = this.stands && this.ui.querySelector('[data-nav-default]:disabled') ? document.activeElement ?? undefined : undefined;
     this.mark();
   }
@@ -309,13 +330,11 @@ export class Magazine {
     // A press beside the words, or a word that went to sleep: the mark never goes, so the keyboard comes back to it.
     if (!now || !this.ui.contains(now)) {
       if (this.marked?.isConnected && this.marked.matches('[data-nav]:not(:disabled)') && this.marked.getClientRects().length) (this.marked as HTMLElement).focus({ preventScroll: true });
-      // The song's "Next" goes with its song: the mark waits beside it, not on a word that leads away.
-      else if (this.marked?.closest('[data-song]')) (this.ui.querySelector<HTMLElement>('[data-sound-toggle]') ?? this.ui.querySelector<HTMLElement>('.bl-top .bl-small'))?.focus({ preventScroll: true });
+      else if (this.marked?.closest('[data-song]')) this.leaveSong();
       else this.options.focusDefault();
     }
     this.mark();
     this.rest(intervalMs);
-    if (this.begun && !this.resting) this.name(this.begun);
   }
 
   /** The one yellow mark stands where the keyboard is, also while the window has none: a browser shows no `:focus` then. */

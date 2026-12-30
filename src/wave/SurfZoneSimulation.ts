@@ -702,9 +702,9 @@ export interface SurfZoneConfig {
   legPace?: 'feet';
   /**
    * `RideSessionOptions.comeUp` (`docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn stands the surfer up in about
-   * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
+   * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). `'across'`: also through a stick thrown over to the other side, on the wave's face or with the legs in Crouch. The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  comeUp?: 'quick';
+  comeUp?: 'quick' | 'across';
   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
   leanIn?: 'quick';
   /**
@@ -714,6 +714,8 @@ export interface SurfZoneConfig {
   quickHands?: 'off' | 'on' | 'late';
   /** `RideSessionOptions.turnForce` (`docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the lean follows its force. The `?turnForce` dev switch; online rooms pin it off. */
   turnForce?: 'on';
+  /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
+  snapMove?: 'rhythm';
   /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
@@ -1012,6 +1014,11 @@ export interface SurfZoneConfig {
    */
   steepPace?: 'half' | 'face';
   /**
+   * The spilling lip drawn only off a face steep enough to throw one, its edge level with the crest (`?lipThrow=steep`, `src/scene/lipThrow.ts`). Drawn only, and
+   * only while the foam engine's pieces are. Absent: as before. Online rooms pin it absent.
+   */
+  lipThrow?: 'steep';
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
@@ -1309,6 +1316,11 @@ export interface SurfZoneConfig {
    * Online rooms pin it absent.
    */
   poolSea?: 'light' | 'foam' | 'new';
+  /**
+   * With `waterMood`: dawn and sunset drawn in that light, each with its own sky and sun, instead of midday whatever hour is
+   * chosen (`?moodHours=on`, `src/scene/water/moodHours.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  moodHours?: 'on';
   /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.

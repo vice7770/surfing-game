@@ -16,6 +16,7 @@
 | Canyon, Wave Pool | One step to the left or right of each other, in place of "Pick a break". Every row is there, and the sizes are a table: height, name, seconds between waves. Home to the water is two presses if nothing is changed. The note about the big-wave light shows only at dawn and sunset, on the Canyon's page and with the pool's Peeling tube, and its place stays free at midday and with Training: nothing moves when it comes or goes. |
 | Your surfer | A page of its own, with the live figure where the film is. She is first seen from the front. The sun stands behind her there, so a soft light goes round with the camera (`SURFER_ANGLE` and `SURFER_FILL` in `SurferPage.ts`); the old card has none. |
 | Settings | Draws the rows of `settingsModel` and adds Credits from `src/ui/credits.ts`. A pad can move a slider or open a link. |
+| Settings, Controls | A keyboard and a pad stand drawn at the top, with the name of each move at its key: "Lying down" or "Standing". They are drawn from the player's own keys and buttons, so a changed one moves at once; the pad has the letters and the lay of the one used last; what is held down turns dark. A key that is not in the drawing (F7, the number pad) is named under it. Keys are changed in the list below, where each has its own shape; "Change keys and buttons" leads there. The drawing needs a wide window (1280 by 720 is enough); a smaller one, or large type in a middling one, shows only the list. |
 | On the way to a ride | The page slides away, the film has the window, and one small label says "Paddling out…". |
 | Left alone for 20 seconds | On the main menu and on a break's page the film has the window. Any key, click, pad button or move of the mouse brings the page back and does nothing else. While the game is on its way, or can't come, the page stays: its line has something to say. |
 | Logbook | The bests of both breaks as a table. Under each ride one plain sentence says how it ended; a press opens the whole line of what let go (`endingLine`), the next closes it. The arrows or a pad walk down the rides. An empty book has only the word "Surf". |
@@ -26,16 +27,17 @@
 | Lesson passed | A low band of paper; the wave stands above it. Under "Next lesson" stands which one that is. |
 | The pause, of a ride, the beach, a lesson and the Wave Lab | The paper comes from the left, in a tall window from below, and the picture moves by half of it, so the surfer stays in sight. "Resume" leads. The picture is back at its place within a quarter of a second, and only then the sea moves. |
 | Settings from a pause | On the pause's own paper: a change can be seen on the wave at once, and nothing moves on the way in or out. The rows are those of the main menu's page. Back, Esc or B leads to the pause, with the mark on "Settings". |
-| Over a ride and at the beach | The same words at the same places, in the kit's letters. Every line that comes and goes stands dark on white paper; the speed and the meters stay on the water. Nothing is larger than it was, nothing comes nearer to the middle of the window, and nothing covers the surfer. |
+| Over a ride and at the beach | The music player sits to the left of Pause. Its record stays still over the water and turns on the pause page while music plays. In narrow windows it drops the name first. On a phone the prompt starts below the buttons. The speed and meters stay on the water. |
 | Wave Lab | A tool: every control where it was, with the kit's paper, letters and buttons. |
 
-Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others everything over the ride is the old look too, and stays so for now. The order for these pages was [round 3](../style/orders/round-3.md).
+Still in the old look, whole: the sound check of the Wave Lab (a tool for us). The card at the end of a ride has no new look, because it never comes: the owner took it away on 31 October (`showsEndCard` in `RideEndCard.ts` always says no). In a room with others the music player joins the old display and pause panel. The order for these pages was [round 3](../style/orders/round-3.md).
 
 ## Where things are
 
 - `index.html`: the main menu's markup, the film's frame with the names of its files, and the script that picks the look before the first picture.
 - `src/ui/magazine/home.css`: the values and what the first page needs, inside the page. `pages.css`: the rest. The names are the kit's.
 - `Magazine.ts`: turning pages, the papers beside the game, the one yellow mark, the step from word to word, the rest. `FilmFrame.ts`: the film. `WavePage.ts`, `SurferPage.ts`, `SettingsPage.ts`, `LogbookPage.ts`, `OnlinePage.ts`, `SchoolPage.ts`, `PausePage.ts`: the pages and papers, on the models of the old screens.
+- `controlsPicture.ts` and `controls.css`: the drawn keyboard and pad. `src/ui/inputMarks.ts`: the shape of one key or button, for the drawing and the list.
 - What stands over a ride and in the Wave Lab has no page of its own: `RideHud.ts`, `BeachScreen.ts` and `WaveLabScreen.ts` serve both looks, and two parts of `pages.css` with their names dress them.
 - `public/films/`: a still and a film for each break and hour, by one name: `canyon-midday.webp`, `canyon-midday.mp4`. The one list is `menuFilms.ts` in the root; the build writes on `#frame` which of them are there. An hour without a film shows its still, and without a still the film of midday. How they are made: [the films](../style/films/README.md).
 
@@ -46,10 +48,11 @@ npx vite build --outDir <folder>
 node scripts/browser/magazine-check.mjs <folder>
 node scripts/browser/menu-habits-check.mjs <folder>
 node scripts/browser/pause-check.mjs <folder>
+node scripts/browser/music-check.mjs <folder>
 node scripts/browser/start-check.mjs <folder> --look=magazine   # and --look=today
 ```
 
-`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; the note about the big-wave light, which comes and goes without moving anything; exactly one yellow mark at every step; every part by the arrows alone; from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
+`magazine-check.mjs` walks the real menus, including the Logbook empty and with rides: windows of twelve shapes with the normal and the largest type; the same with and without a song, where nothing may move; the name of every song, readable whole when it begins, with the sound on; the note about the big-wave light, which comes and goes without moving anything; exactly one yellow mark at every step; every part by the arrows alone; on Settings, Controls every key and button of the list in the drawing or named beside it, for three kinds of pad, as they come and with changed keys, nothing touching and nothing under 14 px (`keys`); from the menu into the water with a pad alone; the rest and what wakes it; the film running on from page to page.
 
 `menu-habits-check.mjs` tries what only a real browser can say: a key's change that is left, the sound's word from the first press on, the sound with a pad alone, presses before the script has come, less motion while a film runs, a film that stands still, the wheel, a second window.
 
@@ -63,13 +66,19 @@ Not measured yet. To come: three starts each on 50, 10 and 3 Mbit/s with `script
 
 ## The songs
 
-Six songs play behind the menus: two by day, two in the evening, two at any hour. The list is `public/music/songs.json`; it is built in, so build again after a change. Makers and licences: `public/music/CREDITS.txt`. The game starts muted. "Next song" takes the next one of the hour. Where the main menu has no room for the name of a song, it stands in place of the film's caption for six seconds when the song begins, title and maker; then the caption comes back. A screen reader finds the name in the song's line at any width.
+The test game starts muted. On a ride, press Play beside “Sound off” to turn on the game and start the music. The same song continues through loading, the ride, a walk, a lesson, the Wave Lab, pauses and their settings. It plays 4 dB lower in the game. The Wave Lab has the player on its pause paper only. Use the arrows or pad on the paper. Over the wave, a click gives the keys back to the surfer.
+
+Under Settings → Audio, “Music while you surf” starts on, including for old saves. Switch it off for music in the menus alone. Setting Master or Music to zero hides the player too. The old look (`?menuLook=today`) keeps its menu music and has no player.
+
+Stop keeps the place until Play, Next or Previous. Previous goes back a song in the first three seconds and otherwise starts this one again. Next follows the songs already heard, then picks by the hour. The 1.5 second gap comes only after a natural ending. Where supported, the browser’s media keys do the same.
+
+Two songs suit the day, two the evening and two either hour. The build reads `public/music/songs.json`. The makers and licences are in `public/music/CREDITS.txt`. On the main menu a name too long for the line takes the place of the film’s caption for six seconds when the song begins.
 
 ## What is open
 
 - **Films.** All six are there since 28 December 2026, made on an M4 Pro ([how](../style/films/README.md)). The pictures of the strip were taken at midday and look so at every hour.
 - **Safari.** Our own server sends films and songs in parts now, which Safari asks for (`server/staticFiles.ts`). Nobody has looked at the menus in Safari yet.
-- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and "Next song" stand (the name comes for six seconds when a song begins, see above). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
+- **"Connect Steam Controller" on the main menu: for the owner to choose.** At 1440 by 810 it takes the room of the song's name, so beside it only the record and the three music buttons stand (the name comes for six seconds when a song begins, see above). It stands on the main menu only while the browser knows a Steam Controller that is not connected yet, and its row stands in Settings, Controls, already. On a phone with large type (from about 1.25) the song's line is left out on the main menu and on a break's page.
 - **Not looked at:** Safari, Firefox, a real phone, a real pad and a screen reader. The checks run in a hidden Chrome, and the pad in them is a pretended one.
 - **First visit.** The film doesn't wait for the test of the graphics any more. On an M1 it ran 4.1 to 5.0 s after the page was opened (five first visits, hidden Chrome, two pixels to a point); before, it took 26 and 29 s (two visits). See [the quick start](../app-shell/README.md).
 

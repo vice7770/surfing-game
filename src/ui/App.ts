@@ -18,6 +18,7 @@ import type { SpotName } from '../wave/Bathymetry';
 import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import type { ReadoutRow } from '../wave/SwellReadout';
 import { applyAccessibility } from './accessibility';
+import { mediaKeys } from '../audio/MenuMusic';
 import { GameSound } from '../audio/GameSound';
 import type { ListenerPose } from '../audio/AudioEngine';
 import type { SoundFrame } from '../audio/soundMapping';
@@ -53,7 +54,8 @@ import type { CallId } from '../net/protocol';
 import { createRideEndCard, endCardModel, showsEndCard } from './RideEndCard';
 import { bestTwo, scoreRide } from '../game/waveScore';
 import { HintBook, HintCoach, offersHint, type HintId } from '../game/hints';
-import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './RideHud';
+import type { PromptKeys } from './ridePrompt';
+import { RideHud, showsBalanceMeter, showsBreathMeter } from './RideHud';
 import { ScreenStack, type ScreenId } from './ScreenStack';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
@@ -74,7 +76,7 @@ import { createHowToPage, createLessonPage, createPassPage, createSchoolPage } f
 import { createLessonPausePage, createPausePage, createScenePausePage } from './magazine/PausePage';
 import { createLogbookPage } from './magazine/LogbookPage';
 import { createOnlinePage } from './magazine/OnlinePage';
-import { songLine } from './songLine';
+import { gamePlayer, songLine } from './songLine';
 import { onlineUrl } from '../net/NetClient';
 import type { OnlineController, OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -302,6 +304,7 @@ export class App {
   private rotateHint?: HTMLElement;
   private rotateDismissed = false;
   private readonly sound: GameSound;
+  private readonly player?: ReturnType<typeof gamePlayer>;
   /** The 2026 Steam Controller over WebHID (spec C1), when the game has one. */
   private readonly steam?: SteamControllerDriver;
   /** Online (N1): the room session while in one, and the Multiplayer screen's state. */
@@ -346,6 +349,7 @@ export class App {
     this.setLoadingText('loading.break');
     this.bindTouch();
     this.settings.subscribe((_, change) => {
+      if (change === 'audio') this.updateMusic();
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
       if (change === 'accessibility' && this.behind === 'still') this.cover();
       // On the paper beside the game the figures come and go with their switch.
@@ -356,7 +360,14 @@ export class App {
       // The stance and the graphics are part of the ride's sea.
       if (change === 'gameplay' || change === 'graphics' || (this.autoThirty && change === 'detected')) this.prepareSoon();
     });
-    this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture));
+    this.sound = new GameSound(settings, () => {
+      refreshSoundToggles(this.ui, this.sound.muted, this.sound.needsGesture);
+      this.player?.update();
+    });
+    if (this.magazine) {
+      mediaKeys(this.sound.music);
+      this.player = gamePlayer(this.sound, () => settings.value.audio, () => this.toggleMute(), () => this.game.canvas.focus({ preventScroll: true }));
+    }
     // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
     // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
     if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
@@ -519,10 +530,13 @@ export class App {
     ].join(' · ');
   }
 
-  /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
+  /**
+   * Whether the big-wave light on show has one sun, whatever the time of day chosen, which the menus then say: with the switch, the row on, and on graphics that
+   * can (or on the Wave Lab's own water look). With `?moodHours=on` it has a dawn and a sunset of its own, and there is nothing to say.
+   */
   private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
     const { graphics } = this.settings.value, rows = rowSwitches();
-    return rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
+    return !rows.moodHours && rows.bigWaveLight && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, rows.mediumLight);
   }
 
   private showPerfBadge(text: string): void {
@@ -580,25 +594,21 @@ export class App {
     }
     if (this.stack.current === 'lesson' && this.lessonFlow) this.lessonFrame(dt);
     if (this.stack.current === 'ride') {
-      const { gameplay, seen } = this.settings.value;
+      const { gameplay } = this.settings.value;
       const ride = this.game.rideStatus;
       // The touch buttons show for the rider's phase: paddle lying down, Crouch, Compress and Snap standing.
       this.root.dataset.phase = ride?.phase ?? '';
-      // Broken water coming at the rider: a breaking crest seaward of it (the wipeout spec's duck-dive hint).
-      const coming = ride?.wave.valid && ride.wave.crestBreaking > 0.3 && ride.wave.aheadOfCrest > 0 ? ride.wave.aheadOfCrest : Infinity;
       const hint = this.coach.update(intervalMs / 1000, {
         standing: ride?.phase === 'standing',
         crestBreaking: ride?.wave.valid ? ride.wave.crestBreaking : 0,
         input: this.controls.lastRequest,
         phase: ride?.phase,
-        whitewaterAhead: coming,
         leashIntact: ride ? !ride.leash.snapped : false,
         boardInReach: ride?.boardInReach ?? false,
       }, (id) => this.hintText(id) !== '' && offersHint(id, this.practiceSwell));
       const newRider = this.game.newRider === true;
       const standingNow = ride?.phase === 'standing' || ride?.phase === 'recover';
-      const keys = this.hintKeys();
-      this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
+      this.rideHud.update(ride, gameplay.units, this.promptKeys(),
         showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', undefined,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell), newRider);
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
@@ -769,6 +779,7 @@ export class App {
     if (current !== 'menu') delete this.mainMenu.root.dataset.first;
     const waits = base === 'menu' && this.way.state !== 'ready', { magazine } = this, own = !playing && this.paper(current);
     const nodes = [...this.render(current), ...(waits && !own ? [this.line] : []), ...(this.notice ? [this.notice] : [])], shown = [...this.ui.children];
+    if (this.player && playing && (current === 'ride' || current === 'beach' || current === 'lesson')) nodes.unshift(this.player.ride);
     const stands = nodes.length === shown.length && nodes.every((node, index) => node === shown[index]);
     const change = () => {
       if (!stands) this.ui.replaceChildren(...nodes);
@@ -795,6 +806,10 @@ export class App {
       this.cover();
       this.sound.fetchRecordings();
     } else if (this.scene !== 'backdrop' && !this.starting) void this.openBackdrop();
+  }
+
+  private pauseSound() {
+    return { muted: this.sound.muted, toggle: () => this.toggleMute(), player: this.player?.pause };
   }
 
   private render(id: ScreenId): Node[] {
@@ -837,7 +852,7 @@ export class App {
     if (id === 'settings') {
       const options: SettingsScreenOptions = {
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
+        context: () => ({ magazine: !!this.magazine, devTools: DEV_TOOLS, detecting: this.testDue, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, ...rowSwitches() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -881,7 +896,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         leave: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), this.playersPanel.root)];
     }
     if (id === 'school') {
@@ -920,7 +935,7 @@ export class App {
         } : {}),
         lessons: () => this.toSchool(),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel())];
     }
     if (id === 'pause' && (this.stack.base === 'wavelab' || this.stack.base === 'beach')) {
@@ -928,7 +943,7 @@ export class App {
         resume: () => this.back(),
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }), ...this.figures()];
     }
     if (id === 'wavelab') return [this.createLabScreen()];
@@ -945,7 +960,7 @@ export class App {
         },
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
-        sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
+        sound: this.pauseSound(),
       }, this.viewLabel(), surf), ...this.figures()];
     }
     return [];
@@ -1068,7 +1083,6 @@ export class App {
     if (score !== undefined) this.sessionScores.push(score);
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot, conditions, seed: this.seed, at: Date.now(), ...(score !== undefined ? { score } : {}) });
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     if (records.length > 0) this.sound.playUi('chime');
     this.hideEndCard();
     if (!showsEndCard(result)) return;
@@ -1078,7 +1092,7 @@ export class App {
       newWave: () => this.nextWave(),
       changeSpot: () => this.changeSpot(),
       menu: () => this.quitToMenu(),
-    }, this.hintKeys().retry);
+    }, this.promptKeys().retry);
     if (this.stack.current === 'ride') this.ui.append(this.endCard);
   }
 
@@ -1093,7 +1107,6 @@ export class App {
     const { report: _, timeScale: __, ...summary } = result;
     const records = this.logbook.add({ ...summary, spot: room.spot, conditions: room.conditions, seed: room.seed, at: Date.now(), online: true });
     if (records.length > 0) this.sound.playUi('chime');
-    if (!this.settings.value.seen.rideHints) this.settings.markSeen('rideHints');
     online.rideFinished(result.distance, result.seconds);
   }
 
@@ -1235,7 +1248,7 @@ export class App {
     if (JSON.stringify(choice) === JSON.stringify(this.surfChoice)) return;
     this.surfChoice = choice;
     keepChoice(choice, localStore());
-    this.sound.music.menu(this.menuStands, choice.conditions.time);
+    this.updateMusic();
     this.magazine?.sea(choice);
     if (!this.autoThirty && this.benchmark) {
       this.benchmark = undefined;
@@ -1305,12 +1318,17 @@ export class App {
     this.cover();
   }
 
+  private updateMusic(): void {
+    const surf = !!this.magazine && this.stack.base !== 'stage' && this.settings.value.audio.musicWhileSurfing;
+    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time, surf);
+  }
+
   /** Inert blocks clicks and tabbing. The window's keys and pad readers need the same rule. */
   private setInput(): boolean {
     const { current } = this.stack;
     const ride = current === 'ride' || current === 'beach' || (current === 'lesson' && !this.lessonOverlay);
     const playing = ride || current === 'wavelab' || current === 'stage';
-    this.sound.music.menu(this.menuStands, this.surfChoice.conditions.time);
+    this.updateMusic();
     this.controls.enabled = !this.ui.inert && ride;
     this.menuInput.active = !this.ui.inert && !playing;
     if (this.host) this.host.lab.input.enabled = !this.ui.inert && current === 'wavelab';
@@ -1343,7 +1361,7 @@ export class App {
       if (id === 'crouch') return t('hint.crouch', { keys: t('touch.crouch') });
       if (id === 'compress') return t('hint.compress', { keys: t('touch.compress') });
       if (id === 'snap') return t('hint.snap', { keys: t('touch.snap') });
-      // Touch has no duck-dive (the milestone spec's touch subset); its pop-up button reels the leash.
+      // Touch: the pop-up button reels the leash.
       if (id === 'reel') return t('hint.reel', { keys: t('touch.popUp') });
       return '';
     }
@@ -1453,11 +1471,11 @@ export class App {
       }
     }
     const ride = this.game.rideStatus;
-    const keys = this.hintKeys();
+    const keys = this.promptKeys();
     const hud = lessonHud(flow, this.actionLabel, keys.retry);
     // The ride's own "Pop up now" wins while it shows: it is the moment the pop-up and catch lessons teach.
     const prompt = ride?.cue && flow.state === 'attempt' ? undefined : hud.prompt;
-    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, false, true, hud.coach, prompt);
+    this.rideHud.update(ride, this.settings.value.gameplay.units, keys, true, hud.coach, prompt);
     this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', this.settings.value.gameplay.stanceReadout);
   }
 
@@ -1563,22 +1581,14 @@ export class App {
     this.game.school.leave();
   }
 
-  /** The keys (or pad buttons) the prompts and hints name, from the player's bindings and last-used device. */
-  private hintKeys(): HintKeys {
+  /** The keys (or pad buttons) the prompts name, from the player's bindings and last-used device. */
+  private promptKeys(): PromptKeys {
     // On touch the prompts name the on-screen buttons; paddling out again is the end card's Replay.
-    if (this.touchActive()) {
-      return { paddle: t('touch.paddle'), popUp: t('touch.popUp'), retry: t('touch.retry'), steer: '', pause: '' };
-    }
+    if (this.touchActive()) return { popUp: t('touch.popUp'), retry: t('touch.retry') };
     const { bindings } = this.settings.value.controls;
     const pad = this.controls.lastDevice === 'gamepad';
     const label = (action: Action) => (pad ? buttonLabel(bindings.gamepad[action][0], this.controls.lastPadKind) : keyLabel(bindings.keyboard[action][0]));
-    return {
-      paddle: label('paddle'),
-      popUp: label('popUp'),
-      retry: label('retry'),
-      steer: pad ? t('hud.stick') : `${label('steerLeft')} ${label('steerRight')}`,
-      pause: label('pause'),
-    };
+    return { popUp: label('popUp'), retry: label('retry') };
   }
 
   /** The touch buttons: labelled from the strings, Pop up wired, shown per the Touch controls setting. */

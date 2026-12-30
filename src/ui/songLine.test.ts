@@ -3,12 +3,14 @@ import { songLine } from './songLine';
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('shows the song, wires Next for menu navigation and stops listening on disposal', () => {
+it('keeps the song and all three menu buttons when stopped and unsubscribes on disposal', () => {
   class Part extends EventTarget {
     constructor(readonly tag: string) { super(); }
     dataset = {};
     children: (Part | string)[] = [];
-    setAttribute() {}
+    attrs: Record<string, string> = {};
+    content = { firstElementChild: this };
+    setAttribute(key: string, value: string) { this.attrs[key] = value; }
     append(...items: Part[]) { this.children.push(...items); }
     replaceChildren(...items: Part[]) { this.children = items; }
   }
@@ -16,7 +18,7 @@ it('shows the song, wires Next for menu navigation and stops listening on dispos
   const dispose = vi.fn();
   let update!: () => void;
   const player = {
-    nowPlaying: undefined as { title: string; maker: string } | undefined, next: vi.fn(),
+    nowPlaying: undefined as { title: string; maker: string } | undefined, next: vi.fn(), previous: vi.fn(), stopped: false, stop: vi.fn(), play: vi.fn(),
     subscribe(listener: () => void) { update = listener; return dispose; },
   };
   const begins = vi.fn(), line = songLine(player, begins);
@@ -29,9 +31,24 @@ it('shows the song, wires Next for menu navigation and stops listening on dispos
   expect(line.root).toMatchObject({ hidden: false, className: 'bl-song', children: [
     { tag: 'i', className: 'bl-disc' },
     { tag: 'span', children: ['<title>, ', { tag: 'em', textContent: 'M' }] },
-    { tag: 'button', textContent: 'Next song', className: 'bl-small', dataset: { nav: '' } },
+    { tag: 'button', attrs: { 'aria-label': 'Previous song' }, dataset: { nav: '' } },
+    { tag: 'button', attrs: { 'aria-label': 'Stop music' }, dataset: { nav: '' } },
+    { tag: 'button', attrs: { 'aria-label': 'Next song' }, dataset: { nav: '' } },
   ] });
-  line.root.children[2].dispatchEvent(new Event('click'));
+  const [, , previous, toggle, next] = line.root.children;
+  previous.dispatchEvent(new Event('click'));
+  expect(player.previous).toHaveBeenCalledOnce();
+  toggle.dispatchEvent(new Event('click'));
+  expect(player.stop).toHaveBeenCalledOnce();
+  player.stopped = true;
+  update();
+  expect(line.root.hidden).toBe(false);
+  expect(line.root.children[3]).toBe(toggle);
+  expect(toggle).toMatchObject({ attrs: { 'aria-label': 'Play music' } });
+  toggle.dispatchEvent(new Event('click'));
+  expect(player.play).toHaveBeenCalledOnce();
+  expect(begins).toHaveBeenCalledOnce();
+  next.dispatchEvent(new Event('click'));
   expect(player.next).toHaveBeenCalledOnce();
   player.nowPlaying = undefined;
   update();
