@@ -1,12 +1,14 @@
-# The full set: today against the test version, the reef's Big seas 1 and 2 whole
+# The full set: today against the test version, the reef's three Big seas whole
 
-*M1, 30 December 2026, 08:04 UTC. Today: 210ec1d86 with `address-2026-12-30.txt`. Test version: tree `ccb429348f9b` (the ride code of 8c6962a28) with `&comeUp=across&turnForce=on&snapMove=light&wallGlide=on` behind it. These hands never throw the stick to the other side, so `comeUp=quick` (b9149ad08) gives the same rides. 13 waves, nine hands, 117 rides on each side; Big 3 and the three Medium seas still run.*
+*M1, 30 December 2026, 08:42 UTC. Today: 210ec1d86 with `address-2026-12-30.txt`. Test version: tree `ccb429348f9b` (the ride code of 8c6962a28) with `&comeUp=across&turnForce=on&snapMove=light&wallGlide=on` behind it. These hands never throw the stick to the other side, so `comeUp=quick` (b9149ad08) gives the same rides. 18 waves, nine hands, 162 rides on each side. Today's Medium seas still run.*
 
 **Read by the balance's own parts** (`npm run report:parts` on `claude/stability-parts`), not by the report's "lowest reserve": with `turnForce=on` that number is the turn's own bar, 0.16 at full stick by design.
 
-**In short:** 69 of 117 rides last five seconds today, 90 in the test version. 60 are better, one is worse. The Snap: 4 of 26 today, 18 of 26.
+**In short:** 95 of 162 rides last five seconds today, 126 in the test version. 83 are better, 5 are worse; none of the five lasted before and falls now. The Snap: 4 of 36 today, 26 of 36.
 
-**The one worse ride**, `big:s2:w13:none:left`, lasts on both sides. In the test version its board turns further (17 against 12 degrees after the turn's second); the feet's margin dips to 0.29 at 1.57 s, where it is 0.46 to 0.56 today, and is back at 0.97 half a second later.
+**The five worse ones**
+- Four last on both sides (`big:s2:w13:none:left`; `big:s3:w12` with Mid left, Mid right and Compress left). In the test version the board leans deeper in the turn, as it is meant to: the least part dips to 0.22 to 0.29 for a moment (today 0.38 to 0.40) and comes back.
+- `big:s3:w6:none:left` falls on both sides, at 2.57 s today and 2.45 s in the test version.
 
 | switch | old | new |
 | --- | --- | --- |
@@ -15,7 +17,7 @@
 | snapMove | not set | light |
 | wallGlide | not set | on |
 
-The bar against the least part, largest difference in a row: old side 0.0001 (28919 rows), new side 0.7093 (32983 rows).
+The bar against the least part, largest difference in a row: old side 0.0001 (40236 rows), new side 0.7567 (45960 rows).
 
 **On the new side the bar is not the least part** (`turnForce=on`): what the report calls "lowest reserve" can't be laid beside the other side's.
 
@@ -23,28 +25,33 @@ The bar against the least part, largest difference in a row: old side 0.0001 (28
 | --- | --- | --- | --- | --- | --- |
 | big s1 | 45 | 30 | 36 | 0 | 17 |
 | big s2 | 72 | 39 | 54 | 1 | 43 |
-| all | 117 | 69 | 90 | 1 | 60 |
+| big s3 | 45 | 26 | 36 | 4 | 23 |
+| all | 162 | 95 | 126 | 5 | 83 |
 
 | by the hand | rides on both sides | last 5 s, old | last 5 s, new | worse | better |
 | --- | --- | --- | --- | --- | --- |
-| hisway | 13 | 11 | 11 | 0 | 2 |
-| none left | 13 | 9 | 10 | 1 | 7 |
-| none right | 13 | 10 | 10 | 0 | 5 |
-| crouch left | 13 | 10 | 10 | 0 | 3 |
-| crouch right | 13 | 10 | 10 | 0 | 2 |
-| compress left | 13 | 8 | 10 | 0 | 7 |
-| compress right | 13 | 7 | 11 | 0 | 8 |
-| snap left | 13 | 3 | 9 | 0 | 13 |
-| snap right | 13 | 1 | 9 | 0 | 13 |
-| all | 117 | 69 | 90 | 1 | 60 |
+| hisway | 18 | 16 | 16 | 0 | 2 |
+| none left | 18 | 12 | 13 | 3 | 9 |
+| none right | 18 | 13 | 14 | 1 | 9 |
+| crouch left | 18 | 14 | 14 | 0 | 4 |
+| crouch right | 18 | 14 | 14 | 0 | 2 |
+| compress left | 18 | 11 | 14 | 1 | 11 |
+| compress right | 18 | 11 | 15 | 0 | 10 |
+| snap left | 18 | 3 | 13 | 0 | 18 |
+| snap right | 18 | 1 | 13 | 0 | 18 |
+| all | 162 | 95 | 126 | 5 | 83 |
 
-**Worse, 1:**
+**Worse, 5:**
 
 | ride | old | new | why |
 | --- | --- | --- | --- |
 | big:s2:w13:none:left | lasts | lasts | least part 0.40 to 0.29 (margin, at 1.57 s) |
+| big:s3:w6:none:left | falls at 2.57 s | falls at 2.45 s | least part 0.11 to 0.00 (margin, at 2.43 s) |
+| big:s3:w12:none:left | lasts | lasts | least part 0.40 to 0.22 (margin, at 1.48 s) |
+| big:s3:w12:none:right | lasts | lasts | least part 0.40 to 0.22 (margin, at 1.48 s) |
+| big:s3:w12:compress:left | lasts | lasts | least part 0.38 to 0.27 (knee, at 2.33 s) |
 
-**Better, 60:**
+**Better, 83:**
 
 | ride | old | new | why |
 | --- | --- | --- | --- |
@@ -108,6 +115,29 @@ The bar against the least part, largest difference in a row: old side 0.0001 (28
 | big:s2:w16:compress:right | falls at 1.90 s | falls at 2.78 s | 0.88 s later |
 | big:s2:w16:snap:left | falls at 1.33 s | falls at 2.15 s | 0.82 s later |
 | big:s2:w16:snap:right | falls at 1.33 s | falls at 2.22 s | 0.88 s later |
+| big:s3:w2:none:left | lasts | lasts | least part 0.13 to 0.30 |
+| big:s3:w2:none:right | lasts | lasts | least part 0.09 to 0.26 |
+| big:s3:w2:compress:left | lasts | lasts | least part 0.27 to 0.39 |
+| big:s3:w2:compress:right | lasts | lasts | least part 0.21 to 0.36 |
+| big:s3:w2:snap:left | falls at 2.93 s | lasts | fell, lasts now; least part 0.00 to 0.39 |
+| big:s3:w2:snap:right | falls at 3.68 s | lasts | fell, lasts now; least part 0.08 to 0.39 |
+| big:s3:w4:none:left | lasts | lasts | least part 0.09 to 0.24 |
+| big:s3:w4:none:right | lasts | lasts | least part 0.12 to 0.24 |
+| big:s3:w4:compress:left | lasts | lasts | least part 0.01 to 0.23 |
+| big:s3:w4:compress:right | lasts | lasts | least part 0.00 to 0.24 |
+| big:s3:w4:snap:left | falls at 2.20 s | lasts | fell, lasts now; least part 0.00 to 0.24 |
+| big:s3:w4:snap:right | falls at 2.07 s | lasts | fell, lasts now; least part 0.00 to 0.24 |
+| big:s3:w3:none:right | falls at 4.45 s | falls at 4.37 s | least part 0.00 to 0.12 |
+| big:s3:w3:crouch:left | falls at 3.95 s | falls at 4.25 s | 0.30 s later |
+| big:s3:w3:compress:left | falls at 3.65 s | falls at 4.28 s | 0.63 s later |
+| big:s3:w3:snap:left | falls at 3.02 s | falls at 4.72 s | 1.70 s later |
+| big:s3:w3:snap:right | falls at 2.93 s | falls at 4.72 s | 1.78 s later |
+| big:s3:w6:none:right | falls at 2.62 s | lasts | fell, lasts now; least part 0.05 to 0.20 |
+| big:s3:w6:compress:left | falls at 2.30 s | lasts | fell, lasts now; least part 0.08 to 0.23 |
+| big:s3:w6:snap:left | falls at 2.72 s | lasts | fell, lasts now; least part 0.00 to 0.39 |
+| big:s3:w6:snap:right | falls at 2.05 s | lasts | fell, lasts now; least part 0.01 to 0.39 |
+| big:s3:w12:snap:left | falls at 2.93 s | lasts | fell, lasts now; least part 0.00 to 0.39 |
+| big:s3:w12:snap:right | falls at 3.13 s | lasts | fell, lasts now; least part 0.00 to 0.39 |
 
 | ride | old: least part, at | new: least part, at | new: lowest bar |
 | --- | --- | --- | --- |
@@ -228,3 +258,48 @@ The bar against the least part, largest difference in a row: old side 0.0001 (28
 | big:s2:w16:compress:right | 0.046 margin, 1.88 s | 0.021 margin, 2.68 s | 0.000 |
 | big:s2:w16:snap:left | 0.034 margin, 1.32 s | 0.000 margin, 2.07 s | 0.000 |
 | big:s2:w16:snap:right | 0.047 margin, 1.32 s | 0.000 margin, 1.97 s | 0.000 |
+| big:s3:w2:hisway | 0.388 knee, 0.00 s | 0.386 knee, 0.00 s | 0.386 |
+| big:s3:w2:none:left | 0.132 margin, 1.40 s | 0.302 margin, 1.42 s | 0.161 |
+| big:s3:w2:none:right | 0.091 margin, 1.40 s | 0.259 margin, 1.42 s | 0.161 |
+| big:s3:w2:crouch:left | 0.292 margin, 1.37 s | 0.386 knee, 0.00 s | 0.160 |
+| big:s3:w2:crouch:right | 0.268 margin, 1.37 s | 0.331 knee, 1.73 s | 0.160 |
+| big:s3:w2:compress:left | 0.273 knee, 1.60 s | 0.386 knee, 0.00 s | 0.160 |
+| big:s3:w2:compress:right | 0.210 knee, 1.65 s | 0.360 knee, 1.70 s | 0.160 |
+| big:s3:w2:snap:left | 0.000 grip, 2.82 s | 0.386 knee, 0.00 s | 0.161 |
+| big:s3:w2:snap:right | 0.085 margin, 3.67 s | 0.386 knee, 0.00 s | 0.161 |
+| big:s3:w4:hisway | 0.236 knee, 0.08 s | 0.235 knee, 0.08 s | 0.235 |
+| big:s3:w4:none:left | 0.086 margin, 1.33 s | 0.235 knee, 0.08 s | 0.161 |
+| big:s3:w4:none:right | 0.115 margin, 1.33 s | 0.235 knee, 0.08 s | 0.161 |
+| big:s3:w4:crouch:left | 0.183 knee, 1.60 s | 0.235 knee, 0.08 s | 0.160 |
+| big:s3:w4:crouch:right | 0.161 knee, 1.62 s | 0.235 knee, 0.08 s | 0.160 |
+| big:s3:w4:compress:left | 0.013 knee, 1.57 s | 0.231 knee, 1.42 s | 0.160 |
+| big:s3:w4:compress:right | 0.000 knee, 1.55 s | 0.235 knee, 0.08 s | 0.160 |
+| big:s3:w4:snap:left | 0.000 knee, 1.62 s | 0.235 knee, 0.08 s | 0.161 |
+| big:s3:w4:snap:right | 0.000 knee, 1.92 s | 0.235 knee, 0.08 s | 0.161 |
+| big:s3:w3:hisway | 0.106 knee, 0.73 s | 0.150 knee, 0.72 s | 0.150 |
+| big:s3:w3:none:left | 0.046 margin, 4.25 s | 0.000 margin, 4.23 s | 0.000 |
+| big:s3:w3:none:right | 0.000 grip, 4.35 s | 0.123 margin, 4.35 s | 0.000 |
+| big:s3:w3:crouch:left | 0.104 margin, 3.93 s | 0.103 margin, 4.23 s | 0.000 |
+| big:s3:w3:crouch:right | 0.000 grip, 4.23 s | 0.006 margin, 4.43 s | 0.000 |
+| big:s3:w3:compress:left | 0.006 margin, 3.63 s | 0.036 margin, 4.27 s | 0.000 |
+| big:s3:w3:compress:right | 0.000 grip, 4.02 s | 0.000 grip, 4.53 s | 0.000 |
+| big:s3:w3:snap:left | 0.000 margin, 2.40 s | 0.000 margin, 4.57 s | 0.000 |
+| big:s3:w3:snap:right | 0.000 margin, 2.62 s | 0.000 margin, 4.67 s | 0.000 |
+| big:s3:w6:hisway | 0.197 knee, 2.88 s | 0.178 knee, 2.82 s | 0.178 |
+| big:s3:w6:none:left | 0.108 margin, 2.55 s | 0.005 margin, 2.43 s | 0.160 |
+| big:s3:w6:none:right | 0.046 margin, 2.60 s | 0.203 margin, 1.60 s | 0.161 |
+| big:s3:w6:crouch:left | 0.244 knee, 3.02 s | 0.242 knee, 2.87 s | 0.161 |
+| big:s3:w6:crouch:right | 0.310 knee, 3.02 s | 0.305 knee, 2.87 s | 0.161 |
+| big:s3:w6:compress:left | 0.077 margin, 2.28 s | 0.231 knee, 2.85 s | 0.161 |
+| big:s3:w6:compress:right | 0.048 margin, 2.25 s | 0.069 margin, 2.17 s | 0.161 |
+| big:s3:w6:snap:left | 0.000 margin, 2.33 s | 0.390 knee, 0.23 s | 0.161 |
+| big:s3:w6:snap:right | 0.011 margin, 2.03 s | 0.390 knee, 0.23 s | 0.161 |
+| big:s3:w12:hisway | 0.403 knee, 0.18 s | 0.400 knee, 0.18 s | 0.400 |
+| big:s3:w12:none:left | 0.398 knee, 0.22 s | 0.216 margin, 1.48 s | 0.160 |
+| big:s3:w12:none:right | 0.398 knee, 0.22 s | 0.220 margin, 1.48 s | 0.161 |
+| big:s3:w12:crouch:left | 0.398 knee, 2.45 s | 0.323 knee, 1.97 s | 0.160 |
+| big:s3:w12:crouch:right | 0.403 knee, 0.18 s | 0.332 knee, 2.00 s | 0.160 |
+| big:s3:w12:compress:left | 0.381 knee, 1.78 s | 0.272 knee, 2.33 s | 0.160 |
+| big:s3:w12:compress:right | 0.385 knee, 1.78 s | 0.344 knee, 1.80 s | 0.160 |
+| big:s3:w12:snap:left | 0.000 margin, 2.67 s | 0.394 knee, 0.23 s | 0.161 |
+| big:s3:w12:snap:right | 0.000 knee, 2.55 s | 0.394 knee, 0.23 s | 0.161 |
