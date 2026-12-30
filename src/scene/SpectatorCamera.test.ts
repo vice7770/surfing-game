@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
-  LIFT_CLEARANCE, LIFT_HIGHEST, LIFT_LOWEST, LIFT_PIVOT, LIFT_RATE, SWING_EASE, SWING_RATE, SpectatorCamera, liftRate, swingRate,
+  AHEAD, LIFT_CLEARANCE, LIFT_HIGHEST, LIFT_LOWEST, LIFT_PIVOT, LIFT_RATE, SWING_EASE, SWING_RATE, SpectatorCamera, liftRate, swingRate,
   type FollowTarget, type SpectatorScene,
 } from './SpectatorCamera';
 
@@ -497,5 +497,173 @@ describe('SpectatorCamera lift (the owner, 2026-12-14: the right stick up and do
         expect(steered.camera.quaternion.toArray(), view).toEqual(plain.camera.quaternion.toArray());
       }
     }
+  });
+});
+
+describe('SpectatorCamera ahead view (`?rideCamera=ahead`: a second ride camera beside the front view, to compare)', () => {
+  const focus = { x: 0, z: -60 };
+  const dt = 1 / 60;
+  /** A wave whose crest runs along x, `CREST` m seaward of the rider's line, 3 m over the water in front of it. */
+  const CREST = 4;
+  const wave = (line: number): SpectatorScene => ({ heightAt: (_x, z) => 3 * Math.exp(-(((z - line) / 3) ** 2)), bedAt: () => -3 });
+  const cameraIn = (view: 'front' | 'ahead', aspect = 16 / 9) => {
+    const spectator = new SpectatorCamera();
+    spectator.camera.aspect = aspect;
+    spectator.camera.updateProjectionMatrix();
+    spectator.setView(view);
+    return spectator;
+  };
+  /** Ride along the crest for `seconds` and give the rider's last place; `each` sees every picture. */
+  const ride = (spectator: SpectatorCamera, seconds: number, how: { along?: number; standing?: boolean; white?: number }, from = { x: 0, y: 0.5, z: -50 }, each?: () => void) => {
+    const position = { ...from }, velocity = { x: how.along ?? 0, y: 0, z: 0 };
+    for (let n = Math.round(seconds * 60); n > 0; n -= 1) {
+      position.x += velocity.x * dt;
+      const follow: FollowTarget = { position, velocity, heading: 0, crest: { x: position.x, y: 3, z: position.z - CREST }, standing: how.standing, white: how.white };
+      spectator.update(wave(position.z - CREST), focus, dt, follow);
+      spectator.camera.updateMatrixWorld();
+      each?.();
+    }
+    return position;
+  };
+  const inPicture = (spectator: SpectatorCamera, x: number, y: number, z: number) => {
+    const seen = new Vector3(x, y, z).project(spectator.camera);
+    return Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && seen.z < 1;
+  };
+  const numbers = ({ camera }: SpectatorCamera) => [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov, ...camera.projectionMatrix.elements];
+
+  it('leaves the front view as it was before it, to the last digit', () => {
+    // Written down from the camera of 00d984549, before this view was there.
+    const before: [number, number[], number[]][] = [
+      [80, [-15.78285072215142, 4, -38.13613854926042], [-0.07698886714635063, -0.10982219678577816, -0.008532490278307712, 0.9909283506078115]],
+      [160, [-26.400361585134483, 4, -40.41368471050224], [-0.07346856167430553, -0.10300532403778681, -0.007629186137677648, 0.9919345085156862]],
+      [240, [-37.06612793185155, 4, -39.23838498941962], [-0.07971920947252387, -0.11207265433443055, -0.009020433920045985, 0.9904560563515199]],
+    ];
+    const spectator = cameraIn('front'), position = { x: 0, y: 0.5, z: -50 };
+    for (let n = 1; n <= 240; n += 1) {
+      const velocity = { x: -8, y: 0, z: 3 * Math.sin(n / 30) };
+      position.x += velocity.x / 60;
+      position.z += velocity.z / 60;
+      spectator.update(scene, focus, 1 / 60, { position, heading: 0, velocity, crest: { x: position.x, y: 3.5, z: position.z - 5 }, standing: true, white: 6 });
+      const was = before.find(([picture]) => picture === n);
+      if (!was) continue;
+      was[1].forEach((value, k) => expect(spectator.camera.position.toArray()[k]).toBeCloseTo(value, 12));
+      was[2].forEach((value, k) => expect(spectator.camera.quaternion.toArray()[k]).toBeCloseTo(value, 12));
+      expect(spectator.camera.fov).toBe(52);
+    }
+  });
+
+  it('is the front view while the surfer lies, swims or has fallen', () => {
+    const front = cameraIn('front'), ahead = cameraIn('ahead');
+    for (const how of [{ along: 0 }, { along: -3 }, { along: 5, white: -4 }]) {
+      ride(front, 1.5, how);
+      ride(ahead, 1.5, how);
+      expect(numbers(ahead)).toEqual(numbers(front));
+    }
+    // And again a few seconds after a fall.
+    ride(ahead, 4, { along: -8, standing: true });
+    ride(front, 4, { along: -8 });
+    expect(numbers(ahead)).not.toEqual(numbers(front));
+    ride(ahead, 12, { along: 0 });
+    ride(front, 12, { along: 0 });
+    numbers(ahead).forEach((value, k) => expect(value).toBeCloseTo(numbers(front)[k], 8));
+    expect(ahead.camera.fov).toBe(52);
+  });
+
+  it.each([-1, 1])('keeps the next 10 m of the crest and the white 8 m behind in the picture, nearer than the front view (going to %i x)', (way) => {
+    for (const aspect of [16 / 9, 16 / 10, 21 / 9]) {
+      const ahead = cameraIn('ahead', aspect), front = cameraIn('front', aspect);
+      const at = ride(ahead, 5, { along: 7 * way, standing: true, white: -7 * way });
+      ride(front, 5, { along: 7 * way });
+      for (const along of [10, 5, 0, -5, -8]) expect(inPicture(ahead, at.x + way * along, 3, at.z - CREST), `${along} m`).toBe(true);
+      expect(inPicture(ahead, at.x, 0, at.z) && inPicture(ahead, at.x, 2.2, at.z)).toBe(true);
+      const away = (spectator: SpectatorCamera) => spectator.camera.position.distanceTo(new Vector3(at.x, at.y, at.z));
+      expect(away(ahead)).toBeLessThan(away(front));
+      expect(ahead.camera.position.y).toBeGreaterThan(wave(at.z - CREST).heightAt(ahead.camera.position.x, ahead.camera.position.z) + 1);
+    }
+  });
+
+  it('is the same for both ways along the crest, mirrored', () => {
+    const left = cameraIn('ahead'), right = cameraIn('ahead');
+    const a = ride(left, 4, { along: -8, standing: true, white: 6 }), b = ride(right, 4, { along: 8, standing: true, white: -6 });
+    expect(left.camera.position.x - a.x).toBeCloseTo(b.x - right.camera.position.x, 9);
+    expect(left.camera.position.y).toBeCloseTo(right.camera.position.y, 9);
+    expect(left.camera.position.z).toBeCloseTo(right.camera.position.z, 9);
+    expect(left.camera.fov).toBeCloseTo(right.camera.fov, 9);
+  });
+
+  it('widens its lens with speed inside its two ends, and gives it back to every other view', () => {
+    const slow = cameraIn('ahead'), fast = cameraIn('ahead');
+    ride(slow, 6, { along: -2, standing: true });
+    ride(fast, 6, { along: -12, standing: true });
+    expect(slow.camera.fov).toBeCloseTo(AHEAD.lens[0], 1);
+    expect(fast.camera.fov).toBeCloseTo(AHEAD.lens[1], 1);
+    for (const view of ['front', 'behind', 'side', 'overview', 'profile', 'below', 'cinematic', 'free'] as const) {
+      const spectator = cameraIn('ahead'), plain = cameraIn('front');
+      ride(spectator, 3, { along: -12, standing: true });
+      spectator.setView(view);
+      expect(spectator.camera.projectionMatrix.elements, view).toEqual(plain.camera.projectionMatrix.elements);
+    }
+    // No rider left in the water: the break from the cliff, with its own lens.
+    fast.update(scene, focus, dt);
+    expect(fast.camera.fov).toBe(52);
+    for (let n = 0; n < 300; n += 1) fast.update(scene, focus, dt);
+    expect(fast.camera.position.y).toBeGreaterThan(10);
+  });
+
+  it('holds its lens still under reduced motion', () => {
+    const spectator = cameraIn('ahead');
+    spectator.setReducedMotion(true);
+    let at = ride(spectator, 6, { along: -2, standing: true });
+    const { fov } = spectator.camera;
+    at = ride(spectator, 3, { along: -12, standing: true }, at);
+    expect(spectator.camera.fov).toBeCloseTo(fov, 3);
+  });
+
+  it('is calm: standing up, turning round, the white coming and going and a fall never move it with a jerk', () => {
+    const spectator = cameraIn('ahead'), { camera } = spectator;
+    const place = new Vector3(), look = new Vector3(), lastLook = new Vector3();
+    let last: number[] | undefined, lens = 0, x = 0, at = { x: 0, y: 0.5, z: -50 };
+    let step = 0, turn = 0, zoom = 0;
+    for (const how of [
+      { along: -6 }, { along: -6, standing: true }, { along: -8, standing: true, white: 6 }, { along: -8, standing: true },
+      { along: 4, standing: true, white: 3 }, { along: -8, standing: true, white: 12 }, { along: 0 },
+    ]) {
+      // The rider's own path is no jerk of the camera: count its place from the led point it follows.
+      at = ride(spectator, 2.5, { ...how, along: 0 }, at, () => {
+        camera.getWorldDirection(look);
+        if (last) {
+          step = Math.max(step, place.fromArray(last).distanceTo(camera.position));
+          turn = Math.max(turn, lastLook.angleTo(look) * 180 / Math.PI);
+          zoom = Math.max(zoom, Math.abs(camera.fov - lens));
+        }
+        last = camera.position.toArray();
+        lastLook.copy(look);
+        lens = camera.fov;
+      });
+      x = at.x;
+    }
+    expect(x).toBe(0);
+    // Per picture at 60 a second: 5 m/s, 30 degrees/s and 10 degrees/s of lens.
+    expect(step).toBeLessThan(5 / 60);
+    expect(turn).toBeLessThan(30 / 60);
+    expect(zoom).toBeLessThan(10 / 60);
+    // The horizon stays level.
+    expect(Math.abs(new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).y)).toBeLessThan(1e-9);
+  });
+
+  it('starts at once in its own framing when it is chosen in the middle of a ride, and swings and lifts like the others', () => {
+    const long = cameraIn('ahead'), chosen = cameraIn('front');
+    const at = ride(long, 8, { along: -8, standing: true });
+    ride(chosen, 7.5, { along: -8, standing: true });
+    chosen.setView('ahead');
+    ride(chosen, 0.5, { along: -8, standing: true }, { x: -60, y: 0.5, z: -50 });
+    expect(chosen.camera.position.distanceTo(long.camera.position)).toBeLessThan(1);
+    const before = Math.hypot(long.camera.position.x - at.x, long.camera.position.z - at.z);
+    for (let n = 0; n < 60; n += 1) {
+      long.steerSwing(1, dt);
+      ride(long, dt, { standing: true }, at);
+    }
+    expect(long.swing).toBeGreaterThan(1);
+    expect(Math.hypot(long.camera.position.x - at.x, long.camera.position.z - at.z)).toBeGreaterThan(0.5 * before);
   });
 });

@@ -6,13 +6,14 @@ export type SpectatorView = 'overview' | 'profile' | 'below' | 'cinematic' | 'fr
 /**
  * Views that follow the rider: in front (from the beach side, looking out at the
  * rider and the incoming wave), behind (looking where the board heads), and side
- * (across the wave, showing its profile and the face).
+ * (across the wave, showing its profile and the face). Ahead is the front view that
+ * comes nearer while the rider stands (`AHEAD`), only with `?rideCamera=ahead`.
  */
-export type RideView = 'front' | 'behind' | 'side';
+export type RideView = 'front' | 'behind' | 'side' | 'ahead';
 export const RIDE_VIEWS: readonly RideView[] = ['front', 'behind', 'side'];
 
 function isRideView(view: SpectatorView): view is RideView {
-  return view === 'front' || view === 'behind' || view === 'side';
+  return view === 'front' || view === 'behind' || view === 'side' || view === 'ahead';
 }
 
 /** What the ride view follows: the board's position and heading (radians from +z toward +x). */
@@ -23,6 +24,10 @@ export interface FollowTarget {
   velocity?: { x: number; y: number; z: number };
   /** The crest of the wave the rider rides, when there is one: the front view keeps its lip in frame. */
   crest?: { x: number; y: number; z: number };
+  /** Whether the rider is up on the board, getting up included: only then does the ahead view leave the front view's framing. */
+  standing?: boolean;
+  /** Metres along shore from the rider to where the wave breaks, toward +x positive, when it breaks anywhere near: the ahead view keeps the white behind them in frame. */
+  white?: number;
 }
 
 export interface SpectatorScene {
@@ -39,6 +44,11 @@ const FRONT_SIDE = -5;
 const FRONT_SHOREWARD = 9;
 const FRONT_HEIGHT = 3.5;
 const FRONT_LOOK_SEAWARD = 6;
+/** The lens of every view, degrees from the picture's top to its bottom; only the ahead view changes it. */
+const FRONT_LENS = 52;
+/** Where a front view stands and looks from the led rider, m: the camera to +x, shoreward and above; the look to +x and seaward. */
+interface FrontFrame { side: number; shoreward: number; height: number; look: number; seaward: number }
+const FRONT_FRAME: Readonly<FrontFrame> = { side: FRONT_SIDE, shoreward: FRONT_SHOREWARD, height: FRONT_HEIGHT, look: 0, seaward: FRONT_LOOK_SEAWARD };
 const BEHIND_DISTANCE = 6.5;
 const BEHIND_HEIGHT = 2.6;
 const SIDE_DISTANCE = 14;
@@ -155,6 +165,64 @@ function swingAbout<T extends { x: number; z: number }>(point: T, pivotX: number
   return point;
 }
 
+/**
+ * The ahead view (`?rideCamera=ahead`): the front view until the rider stands and after they fall; standing, it is
+ * worked out from what has to be in the picture along the crest. That is `next` m of the wave where the rider goes and
+ * `back` m behind them, and `white` m behind them where the wave breaks there within `near` m, with `spare` of that
+ * width to spare. The camera stands square to the middle of it, as near as its lens allows, between `nearest` and `farthest` m
+ * shoreward of the rider: near under a face, whose crest is further off, and farther back up at the crest. Its lens widens
+ * from `lens[0]` to `lens[1]` degrees with the rider's speed from `speed[0]` to `speed[1]` m/s. No tilt and no shake.
+ */
+export const AHEAD = {
+  next: 11.5, back: 6, white: 9, near: 14, spare: 0.1,
+  nearest: 5.5, farthest: 13,
+  height: 3, lookSeaward: 5,
+  lens: [58, 65] as const, speed: [4, 11] as const,
+  /**
+   * The crest at both ends of that width is looked for from so many m seaward of the rider to so many shoreward, the
+   * highest water every `step` m. One further off than `counts` counts as that far, or a crest far away would draw the
+   * camera up to the rider; without a wave it is `noCrest` seaward.
+   */
+  crest: { seaward: 14, shoreward: 5, step: 1, counts: 4 }, noCrest: 1.5,
+  /** The rider goes along the crest all the way at this speed, m/s. */
+  way: 4,
+  /** How soon each follows, 1/s (critically damped, so nothing starts or stops with a jerk): 90 % after about 4 over it, in s. */
+  come: 2, turn: 0.8, frame: 1.5, climb: 3, zoom: 1.6,
+} as const;
+
+/** How far seaward of z the crest lies at x, m: the highest water across shore there (`AHEAD.crest`). */
+function crestOff(scene: SpectatorScene, x: number, z: number): number {
+  const { seaward, shoreward, step } = AHEAD.crest;
+  let highest = -Infinity, off = 0;
+  for (let out = seaward; out >= -shoreward; out -= step) {
+    const height = scene.heightAt(x, z - out);
+    if (height > highest) {
+      highest = height;
+      off = out;
+    }
+  }
+  return off;
+}
+
+/** A value that goes to where it is wanted without a jump in place or speed (critically damped; the exact step for a place that holds over the picture). */
+class Glide {
+  value = 0;
+  private rate = 0;
+
+  to(wanted: number, pace: number, dt: number): number {
+    const gap = this.value - wanted, push = (this.rate + pace * gap) * dt, left = Math.exp(-pace * dt);
+    this.value = wanted + (gap + push) * left;
+    this.rate = (this.rate - pace * push) * left;
+    return this.value;
+  }
+
+  at(value: number): number {
+    this.value = value;
+    this.rate = 0;
+    return value;
+  }
+}
+
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
@@ -177,7 +245,7 @@ export const CINEMA_HEIGHT = 11;
 
 /** Camera for the physical surf zone: cliff overview, water-line profile, underwater, or following the ride. */
 export class SpectatorCamera {
-  readonly camera = new PerspectiveCamera(52, 1, 0.1, 3000);
+  readonly camera = new PerspectiveCamera(FRONT_LENS, 1, 0.1, 3000);
   private currentView: SpectatorView = 'overview';
   /**
    * Which side of the break the overview stands, along shore: +1 (+70 m, every spot's) or −1, beside the Wave Pool's
@@ -212,6 +280,10 @@ export class SpectatorCamera {
   private liftStop: -1 | 0 | 1 = 0;
   /** The point the lift turns round, this frame. */
   private readonly liftPivot = new Vector3();
+  /** The ahead view, as followed: how much of it there is (0: the front view), the way the rider goes along the crest (−1 to 1), the metres kept behind them, how far off the crest is, and the lens, degrees. */
+  private readonly ahead = { share: new Glide(), way: new Glide(), back: new Glide(), crest: new Glide(), lens: new Glide() };
+  private readonly frame: FrontFrame = { ...FRONT_FRAME };
+  private lens = FRONT_LENS;
 
   get view(): SpectatorView {
     return this.currentView;
@@ -230,6 +302,7 @@ export class SpectatorCamera {
   /** Change view and cut straight to it, so the camera never drifts through the surface; every view starts unswung and unlifted. */
   setView(view: SpectatorView): void {
     this.currentView = view;
+    this.setLens(FRONT_LENS);
     this.settled = false;
     this.swingAngle = 0;
     this.swingSpeed = 0;
@@ -284,6 +357,49 @@ export class SpectatorCamera {
     this.reducedMotion = reduced;
   }
 
+  /** The ahead view's place and look round the led rider, and its lens. With none of it (`share` 0) they are the front view's, to the last digit. */
+  private frameAhead(scene: SpectatorScene, follow: FollowTarget, dt: number): FrontFrame {
+    const { share, way, back, crest, lens } = this.ahead, { velocity, white } = follow;
+    const along = velocity?.x ?? 0, speed = Math.hypot(along, velocity?.z ?? 0), settled = this.settled;
+    const go = (glide: Glide, wanted: number, pace: number) => settled ? glide.to(wanted, pace, dt) : glide.at(wanted);
+    go(share, follow.standing ? 1 : 0, AHEAD.come);
+    // Lying, swimming and a while after a fall it is the front view again.
+    if (!follow.standing && share.value < 1e-4) share.at(0);
+    const heads = go(way, Math.max(-1, Math.min(1, along / AHEAD.way)), AHEAD.turn);
+    // The white counts where it is behind the rider as they go now; ahead of them it lies in the next metres anyway.
+    const behind = white === undefined ? Infinity : -Math.sign(heads) * white;
+    const kept = go(back, behind > 0 && behind < AHEAD.near ? AHEAD.white : AHEAD.back, AHEAD.frame);
+    const middle = 0.5 * (AHEAD.next - kept) * heads, half = (0.5 + AHEAD.spare) * (AHEAD.next + kept);
+    const { x, z } = follow.position;
+    // The nearer of the crest's two ends decides how far back the camera has to stand.
+    const off = go(crest, follow.crest ? Math.min(AHEAD.crest.counts, crestOff(scene, x + middle - half, z), crestOff(scene, x + middle + half, z)) : AHEAD.noCrest, AHEAD.climb);
+    const quick = this.reducedMotion ? 0.5 : smoothstep(AHEAD.speed[0], AHEAD.speed[1], speed);
+    const degrees = go(lens, AHEAD.lens[0] + (AHEAD.lens[1] - AHEAD.lens[0]) * quick, AHEAD.zoom);
+    if (share.value === 0) {
+      this.setLens(FRONT_LENS);
+      return FRONT_FRAME;
+    }
+    // How far from the crest the lens sees all of that width.
+    const away = half / (Math.tan((degrees * Math.PI) / 360) * this.camera.aspect) - off;
+    const mix = (from: number, to: number) => from + (to - from) * share.value;
+    this.setLens(mix(FRONT_LENS, degrees));
+    const { frame } = this;
+    frame.side = mix(FRONT_SIDE, middle);
+    frame.shoreward = mix(FRONT_SHOREWARD, Math.max(AHEAD.nearest, Math.min(AHEAD.farthest, away)));
+    frame.height = mix(FRONT_HEIGHT, AHEAD.height);
+    frame.look = mix(0, middle);
+    frame.seaward = mix(FRONT_LOOK_SEAWARD, AHEAD.lookSeaward);
+    return frame;
+  }
+
+  /** The ahead view's lens; `FRONT_LENS` gives the camera back the one it had. Where that view never was, nothing here touches the lens. */
+  private setLens(degrees: number): void {
+    if (this.lens === degrees) return;
+    this.lens = degrees;
+    this.camera.fov = degrees;
+    this.camera.updateProjectionMatrix();
+  }
+
   update(scene: SpectatorScene, focus: { x: number; z: number }, dt: number, follow?: FollowTarget): void {
     const view = this.currentView;
     // The lab's free camera (spec L1) is flown by its owner.
@@ -302,7 +418,7 @@ export class SpectatorCamera {
       let pivotX = p.x;
       let pivotZ = p.z;
       let pivotY = p.y + LIFT_PIVOT;
-      if (view === 'front') {
+      if (view === 'front' || view === 'ahead') {
         // The video brief's wide, elevated three-quarter view from the beach side,
         // looking back out to sea: the incoming wave while paddling, the face and lip
         // while riding (waves run toward +z). It leads a moving rider, holds its
@@ -313,9 +429,10 @@ export class SpectatorCamera {
         pivotX = x;
         pivotZ = z;
         pivotY = this.followHeight + LIFT_PIVOT;
-        swingAbout(this.desired.set(x + FRONT_SIDE, 0, z + FRONT_SHOREWARD), x, z, swing);
-        this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + FRONT_HEIGHT);
-        swingAbout(this.target.set(x, this.followHeight + 0.4, z - FRONT_LOOK_SEAWARD), x, z, swing);
+        const frame = view === 'ahead' ? this.frameAhead(scene, follow, dt) : FRONT_FRAME;
+        swingAbout(this.desired.set(x + frame.side, 0, z + frame.shoreward), x, z, swing);
+        this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + frame.height);
+        swingAbout(this.target.set(x + frame.look, this.followHeight + 0.4, z - frame.seaward), x, z, swing);
         // Waves run toward +z, so the crest is seaward of the rider by the rider's z less the crest's. The
         // gauge's crest can vanish or change wave between steps, so the lean eases at the follow rate. Swung
         // away from facing out to sea, the lean fades: by side-on the crest is no longer ahead of the camera.
@@ -375,7 +492,8 @@ export class SpectatorCamera {
         if (lift !== 0) camera.y = Math.max(camera.y, scene.heightAt(camera.x, camera.z) + LIFT_CLEARANCE);
       }
       this.appliedLift = lift;
-    } else if (view === 'overview' || view === 'front' || view === 'behind' || view === 'side') {
+    } else if (view === 'overview' || isRideView(view)) {
+      this.setLens(FRONT_LENS);
       this.desired.set(focus.x + this.overviewSide * 70, 16, focus.z + 95);
       this.target.set(focus.x, 0, focus.z - 40);
     } else if (view === 'profile') {

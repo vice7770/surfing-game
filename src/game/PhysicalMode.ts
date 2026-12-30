@@ -2191,6 +2191,14 @@ export function fallViewSwitch(search?: string): { fallView?: 'steady' } {
 }
 
 /**
+ * The `?rideCamera=ahead` dev switch: a ride view that comes nearer while the surfer stands and keeps in the picture the next metres
+ * of the wave and the white behind them (`AHEAD` in `SpectatorCamera.ts`). The camera only, this page's own. Only the one value, as written.
+ */
+export function rideCameraSwitch(search?: string): { rideCamera?: 'ahead' } {
+  return devParam('rideCamera', search) === 'ahead' ? { rideCamera: 'ahead' } : {};
+}
+
+/**
  * The `?snapArms=old` dev switch (snap-carve 2026-11-08, the owner's "the surfer doesn't move the arms"): Snap's arms drawn
  * as before (the trailing arm hanging, the leading arm by the yaw rate alone, no hand at the water), for A/Bs of the
  * drawing; the physics is the same. Drawing only: every rider on this page, the player's and other players'.
@@ -2531,6 +2539,10 @@ export class PhysicalMode {
   /** The followed point and sea time at the latest new snapshot, for the ride view's lead; `moves`, how often the rider had been put somewhere else by then. */
   private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false, moves: 0 };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
+  /** `?rideCamera=ahead`: C has one more view, first in line, and a ride that would start in front starts in it. */
+  readonly rideCamera = rideCameraSwitch().rideCamera;
+  /** The view the player last chose with C, when it is one of these two: with `?rideCamera=ahead` the next rides start in it. */
+  private picked?: 'ahead' | 'front';
   /** `?fallView=steady`: the followed point without a jump at a fall, on every sea; without it the Wave Pool only stops the lead (`followMotion`). */
   private steadyFollow?: SteadyFollow;
 
@@ -2563,6 +2575,13 @@ export class PhysicalMode {
     }
     if (!(elapsed === 0)) Object.assign(followedAt, follow.position, { seaTime });
     this.followWave(host);
+  }
+
+  /** For the ahead view: whether the surfer is up, from the push of getting up to a fall, and where along the crest the wave breaks. */
+  private followAhead(host: SurfZoneHost, riding: boolean): void {
+    const { follow } = this, { rider, status } = host.snapshot, wave = status.ride?.wave, phase = RIDER_PHASES[rider[RIDER_SNAPSHOT.phase]];
+    follow.standing = riding && phase !== 'prone' && phase !== 'fallen';
+    follow.white = wave?.valid && Number.isFinite(wave.curlDistance) ? wave.curlSide * wave.curlDistance * Math.sign(wave.directionZ || 1) : undefined;
   }
 
   /** The crest of the wave at the followed point, for the ride view's lip. */
@@ -2901,7 +2920,8 @@ export class PhysicalMode {
       this.holds.reset();
       this.surfer.skinned?.resetMotion();
     }
-    this.chosenView = this.defaultView;
+    const ahead = this.rideCamera && (this.picked === 'ahead' || (this.defaultView === 'front' && this.picked !== 'front'));
+    this.chosenView = ahead ? 'ahead' : this.defaultView;
     this.camera.setView(this.homeView);
     return true;
   }
@@ -2938,12 +2958,13 @@ export class PhysicalMode {
     this.camera.setView(view);
   }
 
-  /** Cycle the camera: in front, behind, to the side of the rider, then the overview of the break. */
+  /** Cycle the camera: in front, behind, to the side of the rider, then the overview of the break; with `?rideCamera=ahead`, ahead before them. */
   nextView(): SpectatorView {
-    const order: (RideView | 'overview')[] = [...RIDE_VIEWS, 'overview'];
+    const order: (RideView | 'overview')[] = [...(this.rideCamera ? ['ahead' as const] : []), ...RIDE_VIEWS, 'overview'];
     const current = order.indexOf(this.camera.view as RideView | 'overview');
     const next = order[(current + 1) % order.length];
     this.chosenView = next;
+    this.picked = next === 'ahead' || next === 'front' ? next : undefined;
     this.camera.setView(next);
     return next;
   }
@@ -3086,6 +3107,7 @@ export class PhysicalMode {
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
     this.cutToNewPlace(moves);
     this.followMotion(host, time, fallen);
+    if (this.rideCamera) this.followAhead(host, riding);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
