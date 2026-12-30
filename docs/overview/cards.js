@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T16:37:20+00:00',
+  updated: '2026-12-30T16:39:36+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,12 +79,11 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
-    { id: 'webgpu', area: 'Waves', state: 'you', agents: 0,
+    { id: 'webgpu', area: 'Waves', state: 'done', agents: 0,
       title: 'What WebGPU could bring the game',
       what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
       now: 'You chose “Water first” (about 14:40 UTC, 30 December), on its own branch, nothing merged. The first step is done. A program of our own translates the finished text of the water, nothing by hand, and WebGPU draws the same water: at three moments of a Big wave on High, 99.99 of 100 points are the same or one step of 255 apart (counted twice). But it brings no speed. The same water costs your graphics card 12 to 21 per cent more there: 11.1 to 13.1 thousandths of a second a picture, today 9.9 to 10.8. A first visit would wait about 1.6 seconds less for it.',
-      next: 'My advice: leave the picture as it is, and use WebGPU only where it can do something new, as the sea’s own calculation already does. Besides the price, it has no smoothing with 2 samples, which Medium and Low use. Your M1 can still measure its side. The branch rests until you say otherwise.',
-      need: 'Say whether the rest of the picture shall move to WebGPU after 5 January. My advice: not now.' },
+      next: 'It rests, at your word of 16:39 UTC on 30 December: “Not now”. The branch stays as it is, nothing is merged, and nobody works on it. Your M1 does not measure it either.' },
     { id: 'beach-sit', area: 'Movement', state: 'done', agents: 0,
       title: 'Sitting down on the beach',
       what: 'You asked for the surfer to put the board down and sit in the sand, with sand that reacts.',
