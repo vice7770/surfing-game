@@ -19,7 +19,7 @@
 .in-words b { font: 700 1.07em/1 var(--bl-big); }
 
 /* ---- line: a caption under the picture. What is left stands on top of it, from the left; the gap in it is where it is low. ---- */
-[data-way='line'] .in-slip { gap: .8em; width: 20em; max-width: calc(100vw - 2 * var(--at-left)); padding: 1.2em .8em .4em .6em; }
+[data-way='line'] .in-slip { gap: .8em; width: 22em; max-width: calc(100vw - 2 * var(--at-left)); padding: 1.2em .8em .4em .6em; }
 .in-line { position: absolute; left: 0; right: 0; top: 0; height: .8em; overflow: hidden; background: var(--rest); }
 .in-line i { display: block; height: 100%; background: var(--letter); transform-origin: 0; }
 .in-line::after { content: ''; position: absolute; top: 0; bottom: 0; left: 30%; width: 2px; background: var(--ground); }
