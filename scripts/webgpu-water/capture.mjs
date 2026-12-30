@@ -1,7 +1,8 @@
 // Writes down the water of the built game at held moments of a stored ride, as the game hands it to the card. Dev only.
-//   node scripts/webgpu-water/capture.mjs <built game> <ride.json> <capture folder> --holds=260,400 [--size=2646x1718] [--level=high] [--port=5441] [--debug=9690] [--minutes=15] [--view=x,y,z,to x,to y,to z,angle]
+//   node scripts/webgpu-water/capture.mjs <built game> <ride.json> <capture folder> --holds=260,400 [--size=2646x1718] [--level=high] [--port=5441] [--debug=9690] [--minutes=15] [--view=x,y,z,to x,to y,to z,angle] [--shore]
 // The ride: one of scripts/surf-film/scout.ts with its sea file beside it. A hold is counted in steps (1/60 s) after the stand. The page is the built game's own, with its own list of switches;
 // src/dev/surfMovie.ts rides the stored hand and stands still at each hold. Each moment gives moment-<hold>.json, its files (*.bin, named by their contents) and picture-<hold>.png. `--view`: a camera of its own in place of the ride's.
+// `--shore`: the water of the running game. The film page never turns the Canyon's shoreline on, so without this the sea is drawn as one whole sheet with its full program, which the game does not do.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
@@ -29,7 +30,9 @@ try {
   await page.eval(`localStorage.clear(); localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(kept))}); true`);
   await page.send('Page.navigate', { url: `${origin}/?inpage&record&diagnostics&spot=${ride.spot ?? 'canyon'}&graphics=${level}&surfMovie=1&receiver=http://127.0.0.1:${PORT}&${own}` });
   for (const h of holds) {
-    await page.waitFor(`globalThis.movieHold?.step === ${stand + h}`, 600000, 300); await page.eval(`${readFileSync(join(here, 'capture-take.js'), 'utf8')}; true`);
+    await page.waitFor(`globalThis.movieHold?.step === ${stand + h}`, 600000, 300);
+    if (flags.includes('--shore')) console.log('shore', await page.eval(`(() => { const D = breaklineDiagnostics; D.water.setBeachShoreline('surf'); D.renderView(movieHold.camera); D.renderView(movieHold.camera); const w = D.water; return JSON.stringify({ deep: Boolean(w.deep), rows: w.deep?.coarse.mesh.visible, groups: w.deep?.coarse.mesh.geometry.groups.length, calm: w.calm !== undefined, wall: w.strip?.isCut }); })()`));
+    await page.eval(`${readFileSync(join(here, 'capture-take.js'), 'utf8')}; true`);
     const said = JSON.parse(await page.eval(readFileSync(join(here, 'capture-game.js'), 'utf8').replaceAll('$HOLD', String(h)).replaceAll('$REC', String(PORT)))); writeFileSync(join(out, `said-${h}.json`), JSON.stringify(said, null, 1));
     console.log(`moment ${h}: ${said.size.join(' x ')}, ${said.samples} samples, ${said.seconds} s, the picture stands still: ${said.steady}, draws ${said.rows.map((r) => r.draws.length).join(' + ')}, error ${said.glError}`); await page.eval('movieHold.go()');
   }

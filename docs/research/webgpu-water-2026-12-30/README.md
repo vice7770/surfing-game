@@ -6,6 +6,8 @@
 
 **The answer (16:20 UTC): yes, for three held moments on High.** All of the game's water, the steep wall included, goes from its finished text to WebGPU without one line written by hand, and at least 99.99 of 100 points of the water come out within 1 step of 255. **Not shown:** the water in motion, the other levels and lights, and the rest of the picture. What it costs is in [section 5](#5-what-it-costs).
 
+**Corrected at 18:05 UTC: these three moments are not the water the running game draws.** The film page never turns the Canyon’s shoreline on, so it draws the sea as one whole sheet with its full program; the game draws most of it in tiles with smaller programs. On the game’s own water WebGPU isn’t dearer, it is level or a little cheaper: [section 5b](#5b-the-same-on-the-running-games-own-water-and-why).
+
 ## 1. The capture
 
 | | |
@@ -194,6 +196,41 @@ One picture of the water, 2646 x 1718, all its rows on a cleared target, in thou
 
 So for the picture as it is, WebGPU buys no speed here. What it would buy are things WebGL can't do at all (section 10, step E).
 
+**The table above is the film page’s water, not the game’s. Section 5b holds the prices that count.**
+
+## 5b. The same on the running game's own water, and why
+
+*The coordinator, 30 December 2026, 17:08 to 18:03 UTC, the same computer and size, High. Written after the owner asked whether the extra cost can come from the way it is built.*
+
+**What was wrong with section 5.** `src/dev/surfMovie.ts` starts the scene without a surfer, so `setBeachShoreline('surf')` is never called, the see-through wash is off and the sea’s tiles (`src/scene/water/{deepWater,calmWater,wallTiles}.ts`) stay unused: 408,000 triangles in one program. In a real ride on High the same sheet draws 197,000 to 282,000 of them in 20 to 38 runs with four programs. `capture.mjs … --shore` turns the shoreline on before each hold.
+
+**The translation holds there too:** 11, 11 and 14 programs, none stopped; 99.97, 99.87 and 99.65 % of the water’s points within one step (the replay in plain WebGL 2 of the third moment, whose picture did not stand quite still, 99.97 %).
+
+One picture of the water, thousandths of a second (the middle of each page’s nine turns; every number is one test of two or three pages, the order turned; other work ran on the computer in the first two tests):
+
+| Moment | WebGL 2, 4 samples | WebGPU, 4 samples | WebGPU against it | WebGL 2, 2 samples |
+|---|---|---|---|---|
+| 260 | 8.52, 9.05, 9.44 | 8.00, 8.87, 8.87 | 2 to 6 % cheaper | 8.42, 8.74 |
+| 400 | 8.68, 8.82, 9.07 | 8.02, 8.50, 8.92 | 2 to 8 % cheaper | 7.91, 8.35 |
+| 70, beside the steep wall | 8.81 | 8.69 | 1 % cheaper | 8.20 |
+| the page’s thread, handing over | 1.05 to 1.86 | 0.20 to 0.32 | about 1 to 1.5 less | the same as with 4 |
+
+So on High WebGPU is level or a little cheaper, and the page is freed of about a millisecond a picture, because the tiles’ many runs cost WebGL a call each. On Medium and Low (2 samples, which WebGPU doesn’t have) it would be 2 to 7 % dearer.
+
+**Why the whole sheet was dearer.** On the film page’s water, the big sheet alone, in both ways:
+
+| | WebGL 2 | WebGPU |
+|---|---|---|
+| as it is, moments 70 and 260 | 4.10, 4.04 | 5.07, 4.74 |
+| without `discard` in its program (a wrong picture) | 4.13, 4.04 | 3.35, 3.28 |
+| the browser’s guards round every read left out (`disable_robustness`, for finding out only), all the water | | 0.5 to 0.7 less |
+
+`discard` cuts the holes in which the finer patches lie. In WebGL having it costs nothing here; in WebGPU it costs 1.5 to 1.7 ms on that sheet. Leaving the program right after it saves nothing: having it at all is what costs. The likely reason, not proven: with it the card can’t leave out hidden points beforehand.
+
+**What a tuned version could reach, at best.** On the game’s own water, with every `discard` taken out (a wrong picture, and the points kept by mistake hide water behind them, so this is a ceiling): 7.46 and 7.96 against 9.27 and 9.71 at moment 260, 8.16 against 9.71 at moment 400: 16 to 20 % cheaper than today, where WebGL gains 4 % by the same. Taking it out only where no point is lost (programs 2, 3, 4, 8, 9 and 10) keeps the picture and gains nothing: the big programs 0 and 1 do cut holes. They would have to be cut another way, by tiles.
+
+**Foam.** Twice the living pieces cost the whole picture about a tenth more, eight times about double (24 to 28 ms today, 27.7 to 29.6, 52.7; a broken crest filling the view, everything moved and drawn). WebGPU makes only the moving cheaper (0.26 for 0.59 ms at today’s number, 1.63 for 3.81 at a million). From the game’s own camera the finer foam can hardly be told from today’s; under a strong zoom it is fuller.
+
 ## 6. The rest of the picture: which programs go through
 
 One ride of 22 s on a Big wave, High, midday: the game made **91 programs**. They were written out by the translator as it stands, and not drawn.
@@ -297,5 +334,6 @@ Nothing here is started. Each step ends with a comparison like section 4's and a
 6. `node scripts/webgpu-water/prices.mjs <capture folder> …` prints the table of prices (about six seconds a page, the machine left alone).
 7. For another computer: `node scripts/webgpu-water/pack.mjs <new folder> <capture folder>/moment-400 …` makes one folder (114 MB for the three moments). There, with node 22 and Chrome and nothing else: `node prices.mjs`.
 8. `capture.mjs … --view=x,y,z,to x,to y,to z,angle` takes a camera of its own; (c) is `--holds=70 --view=22,3.4,-113,38,1.3,-131,45`.
+9. For section 5b add `--shore` to step 2; `&free=all` or `&free=2,3` in a page’s address takes `discard` out of all or of these programs, in both ways.
 
 **A second run gives nearly the same moment, not the same one.** Two runs of step 2 had the same texts, corners and switches, but the camera stood a hair apart (third digit of its turn), and with it the shadow and the sea's last digits. So every comparison here is made within one capture, never between two.
