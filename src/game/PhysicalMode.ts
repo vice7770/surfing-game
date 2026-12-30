@@ -630,6 +630,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...leanInSwitch(),
     // `?quickHands=off|on|late`: a quick push of the stick and Compress let go quickly turn the surfer quicker, opt-in, to ride.
     ...quickHandsSwitch(),
+    // `?turnForce=on`: the stick says how tight the turn is and the lean follows its force, opt-in, to ride.
+    ...turnForceSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
@@ -2081,6 +2083,11 @@ export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' }
 export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' | 'late' } {
   const v = devParam('quickHands', search);
   return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
+}
+
+/** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
+export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
+  return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
 }
 
 /**
