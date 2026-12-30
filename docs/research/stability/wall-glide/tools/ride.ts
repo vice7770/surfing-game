@@ -3,6 +3,7 @@
  * Each ride is read by the time map's own rules (`timing-moments.ts`, `bottomTops`), as the clips are.
  * Env: KNOBS (`name=value,...`, the probes' knobs of `wobbleKnobs.ts`), SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`),
  * READS (json: arm to a list of the surfer's own options that no address carries, each set to `'board'`: `rollRead`, `ankleRead`, `bodyRead`, `swingAxis`; every ride's line says in `reads` what its surfer had: roll, ankle, body, swing).
+ * NUDGE (json: arm to metres; its paddler starts that much further along the wave, and nothing else is different; every ride's line then says `nudge`): the control for a switch, how many rides change sides by themselves.
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { forkOf } from '../../../../../scripts/rider-copy';
@@ -26,9 +27,11 @@ const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(r
 const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
 const reads = JSON.parse(E.READS ?? '{}') as Record<string, string[]>, READABLE = ['rollRead', 'ankleRead', 'bodyRead', 'swingAxis'];
 for (const [arm, list] of Object.entries(reads)) if (!(arm in arms) || list.some((k) => !READABLE.includes(k))) throw new Error(`READS: no arm or no reading ${arm} ${list}`);
+const nudges = JSON.parse(E.NUDGE ?? '{}') as Record<string, number>;
+for (const [arm, by] of Object.entries(nudges)) if (!(arm in arms) || !Number.isFinite(by)) throw new Error(`NUDGE: no arm or no length ${arm} ${by}`);
 const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, { ...optionsOf(withExtra(address, extra), info.swell, info.seed), ...Object.fromEntries((reads[k] ?? []).map((r) => [r, 'board'])) }])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
 const W = COLUMNS.length;
-writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, ...(E.READS ? { reads } : {}), columns: COLUMNS, way: WAY })}\n`);
+writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, ...(E.READS ? { reads } : {}), ...(E.NUDGE ? { nudges } : {}), columns: COLUMNS, way: WAY })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
 interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void }
 
@@ -66,7 +69,7 @@ function put(plan: Plan, arm: string): Ride {
 const r3 = (x: unknown): unknown => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const wanted = E.WAVES ? E.WAVES.split(',').map(Number) : recordedWaves(DIR);
 for (const n of wanted) {
-  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).map(([arm, options]) => ({ arm, swimmer: new Swimmer(sea, options, false), gone: false })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
+  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).map(([arm, options]) => ({ arm, swimmer: new Swimmer(nudges[arm] ? { ...sea, startX: sea.startX + WAY * nudges[arm] } : sea, options, false), gone: false })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
   if (!paddled.length) for (const s of swimmers) s.gone = true;
   for (let i = 0; i < head.frames.length; i += 1) {
     tape.apply(i);
@@ -104,7 +107,7 @@ for (const n of wanted) {
     const bytes = new Uint8Array(flat.buffer); let left = bytes.length, at = 0; while (left > 0) { const k = writeSync(file, bytes, at, left); at += k; left -= k; }
     const zero = head.placed + (r.stand ?? 0), rows = rowsOf({ way: WAY, columns: COLUMNS, rows: r.rows.map((x) => [x[0] - zero, ...x.slice(1)]) });
     const tops = rows.length > 5 ? bottomTops(rows, WAY).map((m) => r3({ moments: m.moments, why: m.why, measures: { ...wayMeasures(trackOf(rows), m.moments), ...m.measures } })) : [];
-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), ...(E.READS ? { reads: ['readsRoll', 'readsAnkle', 'readsBody', 'swingsOnBoard'].map((k) => (r.session.rider[k] ? 1 : 0)) } : {}), at: written, count: r.rows.length, tops })}\n`);
+    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, ...(E.NUDGE ? { nudge: nudges[r.arm] ?? 0 } : {}), name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), ...(E.READS ? { reads: ['readsRoll', 'readsAnkle', 'readsBody', 'swingsOnBoard'].map((k) => (r.session.rider[k] ? 1 : 0)) } : {}), at: written, count: r.rows.length, tops })}\n`);
     written += r.rows.length;
   }
   tape.close();
