@@ -3,14 +3,15 @@ import {
   type MeshStandardMaterial, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { DEV_TOOLS } from '../../devTools';
-import { BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, riderLight, riderLightUniforms } from '../character/riderLight';
+import { BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, onRiderLightChange, riderLight, riderLightUniforms } from '../character/riderLight';
 import type { FoamLive } from '../foamLive/FoamLive';
 import { foamPilePars } from '../foamLive/foamFill';
 import { FoamPass, foamPasses, foamTarget } from '../foamLive/foamState';
 import { withSteepHeights } from '../foamLive/steepHeights';
 import { BONES } from '../rig/humanoidBones';
 import { waterHeightPars, type WaterSurface } from '../WaterSurface';
-import { hourFoamUniforms } from './hourTints';
+import { hourFoamUniforms, hourUnderUniforms } from './hourTints';
+import { moodLight } from './moodHours';
 import { steepLook } from './steepGlsl';
 
 /**
@@ -69,19 +70,19 @@ void main() {
   ${piled ? `float deep = dot( foamPileAt( xz ), vec4( 1.0 ) );
   vec2 cell;
   if ( foamPileLevel( xz, cell ) < 4 ) { high += deep; white = max( white, ${FOAM_WHITE} * ( 1.0 - exp( ${(-LAYERS).toFixed(1)} * deep ) ) ); }` : ''}
-  place = vec4( white, sand, vec2( high - rlBody.z ) );
+  place = vec4( sand > 0.5 ? - 1.0 : white, 0.0, vec2( high - rlBody.z ) );
 }
 `;
 
 /**
- * What the board throws (`FoamBoard`) has no weight in the pile: laid over the place piece by piece, each twice, once in either picture. The whites add up, the
- * highest is the height. A piece is drawn 2.4 times as wide as it is counted, and fills 0.27 of that (`PIECES_LOOK.drawn`).
+ * What the board throws (`FoamBoard`) has no weight in the pile: laid over the place piece by piece, each twice, once in either picture. What lies on the sea makes
+ * it white; what flies covers it, and the highest is how high it flies. A piece is drawn 2.4 times as wide as it is counted, and fills 0.27 of that (`PIECES_LOOK.drawn`).
  */
 const THROWN_VERTEX = /* glsl */ `
 uniform sampler2D splashPlace, splashMove, splashIs;
 uniform vec4 rlBody;
 uniform vec4 rlCorner;
-flat out vec2 piece;
+flat out vec4 piece;
 void main() {
   int k = gl_VertexID >> 1, wide = textureSize( splashIs, 0 ).x;
   ivec2 at = ivec2( k % wide, k / wide );
@@ -94,15 +95,16 @@ void main() {
   // Mist is no foam; one that waits is not there yet.
   if ( is.x < 0.5 || is.x > 3.5 || place.w < 0.0 || any( lessThan( cell, vec2( 2.0 ) ) ) || any( greaterThan( cell, vec2( ${PLACE_CELLS - 2}.0 ) ) ) ) return;
   float covers = ${(Math.PI * 2.4 ** 2 * 0.27).toFixed(4)} * move.w * move.w / ( side * side ), many = max( 1.0, floor( 2.0 * move.w / side + 0.5 ) );
-  piece = vec2( ${FOAM_WHITE} * covers / ( many * many ), is.x > 2.5 ? - 1000.0 : place.y + move.w - rlBody.z );
+  piece = covers / ( many * many ) * ( is.x > 2.5 ? vec4( ${FOAM_WHITE}, 0.0, 0.0, 0.0 ) : vec4( 0.0, 1.0, 0.0, 0.0 ) );
+  piece.w = is.x > 2.5 ? - 1000.0 : place.y + move.w - rlBody.z;
   gl_PointSize = many;
   gl_Position = vec4( vec2( cell.x + ( coarse ? ${PLACE_CELLS}.0 : 0.0 ), cell.y ) / vec2( ${PLACE_CELLS}.0, ${PLACE_CELLS / 2}.0 ) - 1.0, 0.0, 1.0 );
 }
 `;
 const THROWN = /* glsl */ `
-flat in vec2 piece;
+flat in vec4 piece;
 out vec4 place;
-void main() { place = vec4( piece.x, 0.0, 0.0, piece.y ); }
+void main() { place = piece; }
 `;
 
 const SKY = (height: number) => {
@@ -141,15 +143,16 @@ void main() {
   bool head = gl_FragCoord.x > ${SIDES}.0;
   vec3 way = normalize( rlSide( gl_FragCoord.xy - vec2( head ? ${SIDES}.0 : 0.0, 0.0 ) ) );
   vec3 from = vec3( rlBody.x, head ? ${ROWS[1]} : ${ROWS[0]}, rlBody.y ), at;
+  float place;
   // A foot in the foam is still lit: from over it.
-  from.y = max( from.y, rlPlaceAt( from.xz, 0.0 ).x + 0.15 );
+  from.y = max( from.y, rlPlaceAt( from.xz, 0.0 ).z + 0.15 );
   const float spread = 0.08;
-  float met = rlTrace( from, way, spread, at );
+  float met = rlTrace( from, way, spread, at, place );
   vec3 sky = textureCubeUV( envMap, rlTurn * way, 0.3 ).rgb * rlSky.x * rlSky.y;
   if ( met > 0.0 ) {
     float wide = spread * length( at - from );
     vec3 up = rlUp( at, wide ), level = ${Math.PI} * textureCubeUV( envMap, rlTurn * vec3( 0.0, 1.0, 0.0 ), 1.0 ).rgb * rlSky.x;
-    sky = mix( sky, rlSends( rlPlaceAt( at.xz, wide ), up, way, level, textureCubeUV( envMap, rlTurn * reflect( way, up ), 0.4 ).rgb * rlSky.x * rlSky.y ), met );
+    sky = mix( sky, rlSends( place, up, way, level, textureCubeUV( envMap, rlTurn * reflect( way, up ), 0.4 ).rgb * rlSky.x * rlSky.y ), met );
   }
   around = vec4( sky, 1.0 );
 }
@@ -209,6 +212,8 @@ export interface PlaceInput {
   foam?: FoamLive;
   body?: Object3D;
   board?: Group;
+  /** How wet they are, 0 to 1. */
+  wet?: number;
   /** The sand under the walker, m; nobody walks: absent. */
   beach?: number;
   /** The sea's time, s. */
@@ -216,7 +221,7 @@ export interface PlaceInput {
 }
 
 /** How much of the photo's light the surfer's sky has (`riderSky` without the switch: 3 at midday, 1.8 at dawn, 1.4 at sunset). */
-export const RIDER_SKY = { value: 1 };
+export const RIDER_SKY = { value: 1, hour: true };
 
 export class PlaceLight {
   readonly place = foamTarget(2 * PLACE_CELLS, PLACE_CELLS, 1, HalfFloatType, LinearFilter);
@@ -235,18 +240,19 @@ export class PlaceLight {
   constructor() {
     riderLightUniforms.rlPlace.value = this.place.texture;
     riderLightUniforms.rlLight.value = this.nine.texture;
+    onRiderLightChange(() => { if (!riderLight.on) hourUnderUniforms.hourUnder.value.x = moodLight().riderSky; });
     if (DEV_TOOLS && typeof window !== 'undefined') Object.assign(window, { riderPlace: this, riderSky: RIDER_SKY });
   }
 
   /** Before each picture that shows a surfer. */
-  draw({ renderer, scene, skyLight, water, foam, body, board, beach, time }: PlaceInput): void {
+  draw({ renderer, scene, skyLight, water, foam, body, board, wet = 0, beach, time }: PlaceInput): void {
     const { rlOn, rlBody, rlCorner, rlSun, rlSunFoam, rlSunSea, rlSea, rlSand } = riderLightUniforms, sky = scene.environment;
     const height = (sky?.image as { height?: number } | undefined)?.height ?? 0;
     rlOn.value.x = riderLight.on && body && height > 0 && scene.environmentIntensity > 0 ? 1 : 0;
     if (!rlOn.value.x || !body || !sky) return;
     const own = water.materialUniforms, value = <T>(name: string) => own[name].value as T;
     if (!standsIn(body)) { rlOn.value.x = 0; return; }
-    if (board) layDeck(board); else riderLightUniforms.rlDeck.value[0].set(0, -1e4, 0, 0.01);
+    if (board) layDeck(board, wet, value<Vector3>('waterSunDirection')); else riderLightUniforms.rlDeck.value[0].set(0, -1e4, 0, 0.01);
     for (const [n, cell] of PLACE_CELL.entries()) {
       // Whole cells: a sea that stands still stays the same picture while the surfer goes over it.
       const from = [rlBody.value.x, rlBody.value.y].map((v) => (Math.round(v / cell) - PLACE_CELLS / 2) * cell);
@@ -258,9 +264,14 @@ export class PlaceLight {
     rlSunSea.value.set(sun.r, sun.g, sun.b);
     rlSea.value.copy(value<Vector3>('waterDeepReflectance'));
     rlSand.value.fromArray(SAND);
-    rlOn.value.y = (RIDER_SKY.value * skyLight) / scene.environmentIntensity;
+    // One sun and one sky for the surfer and for the white water beside them, whatever the hour makes of them (`MOOD_HOURS`).
+    const share = RIDER_SKY.value * (RIDER_SKY.hour ? hour.y : 1);
+    rlOn.value.y = (share * skyLight) / scene.environmentIntensity;
+    rlOn.value.z = RIDER_SKY.hour ? hour.x : 1;
+    // The same sky on what of them is seen through the water.
+    hourUnderUniforms.hourUnder.value.x = share;
     const { inputs } = this;
-    inputs.rlSky.value = { x: skyLight, y: RIDER_SKY.value };
+    inputs.rlSky.value = { x: skyLight, y: share };
     inputs.envMap.value = sky;
     inputs.rlTurn.value.setFromMatrix4(this.turn.makeRotationFromEuler(this.euler.copy(scene.environmentRotation))).transpose();
     inputs.rlBeach.value = { x: beach ?? 0, y: beach === undefined ? 0 : 1 };
@@ -342,7 +353,7 @@ function standsIn(body: Object3D): boolean {
 const decks = new WeakMap<Object3D, { half: Vector3; middle: Vector3; colour: Vector3 }>();
 
 /** The board as one strip, from the mesh as it is drawn. */
-function layDeck(board: Group): void {
+function layDeck(board: Group, wet: number, sun: Vector3): void {
   let deck = decks.get(board);
   if (!deck) {
     board.updateWorldMatrix(true, true);
@@ -366,8 +377,30 @@ function layDeck(board: Group): void {
   // An outline is no box: a board's area is some four fifths of it.
   nose.set(from.x, from.y, from.z, 0.8 * deck.half.x);
   from.set(0, 1, 0).transformDirection(m);
-  out.set(from.x, from.y, from.z, 0);
-  colour.set(deck.colour.x, deck.colour.y, deck.colour.z, 0);
+  out.set(from.x, from.y, from.z, wet);
+  colour.set(deck.colour.x, deck.colour.y, deck.colour.z, sunOn(sun));
+}
+
+/** How much of the deck round the feet the sun reaches past the body: three by five places against the bars. */
+function sunOn(sun: Vector3): number {
+  const { rlBars: { value: bars }, rlDeck: { value: [middle, nose, out] } } = riderLightUniforms;
+  let free = 0;
+  for (let i = -2; i <= 2; i += 1) for (let j = -1; j <= 1; j += 1) {
+    // Across the board: out x nose.
+    const u = 0.35 * i * middle.w, v = 0.6 * j * nose.w;
+    from.set(middle.x + u * nose.x + v * (out.y * nose.z - out.z * nose.y), middle.y + u * nose.y + v * (out.z * nose.x - out.x * nose.z), middle.z + u * nose.z + v * (out.x * nose.y - out.y * nose.x));
+    let open = 1;
+    for (let k = 0; k < BARS && open > 0; k += 1) {
+      const a = bars[2 * k], b = bars[2 * k + 1], ax = b.x - a.x, ay = b.y - a.y, az = b.z - a.z, wx = from.x - a.x, wy = from.y - a.y, wz = from.z - a.z;
+      const along = sun.x * ax + sun.y * ay + sun.z * az, c = Math.max(1e-5, ax * ax + ay * ay + az * az), d = sun.x * wx + sun.y * wy + sun.z * wz, e = ax * wx + ay * wy + az * wz;
+      const s = Math.min(1, Math.max(0, (e - along * d) / Math.max(1e-5, c - along * along))), t = along * s - d;
+      if (t <= 0) continue;
+      const gap = Math.hypot(wx + t * sun.x - s * ax, wy + t * sun.y - s * ay, wz + t * sun.z - s * az) - a.w;
+      open *= Math.min(1, Math.max(0, 0.5 + gap / 0.06));
+    }
+    free += open / 15;
+  }
+  return free;
 }
 
 /** The deck's own colour in the mean, linear, from the picture on it. */

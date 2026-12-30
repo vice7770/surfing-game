@@ -1875,7 +1875,7 @@ export class SurfGame implements GameHost {
   private lightRider(): void {
     const { host, liveFoam } = this.physicalMode, walker = this.beachTerrain && this.beachWalker;
     (this.placeLight ??= new PlaceLight()).draw({
-      renderer: this.renderer, scene: this.scene, skyLight: this.photoSky.environmentIntensity, water: this.water, foam: liveFoam, body: this.drawnSurfer?.group, board: this.drawnBoard,
+      renderer: this.renderer, scene: this.scene, skyLight: this.photoSky.environmentIntensity, water: this.water, foam: liveFoam, body: this.drawnSurfer?.group, board: this.drawnBoard, wet: this.drawnSurfer?.wetness,
       time: host?.snapshot.status.seaTime ?? 0, beach: walker ? this.beachTerrain!.heightAt(walker.position.x, walker.position.z) : undefined,
     });
   }

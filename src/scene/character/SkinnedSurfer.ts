@@ -374,6 +374,11 @@ export class SkinnedSurfer {
     return this.exposure?.runoff;
   }
 
+  /** How wet the body is, 0 to 1. */
+  get wetness(): number {
+    return this.exposure?.body.moisture ?? 0;
+  }
+
   /** Read the finished pose after the renderer has received this frame's sea. */
   updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts, this.kit, this.pieces.filter((piece) => piece.cloth).map((piece) => piece.mesh));

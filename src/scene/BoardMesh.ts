@@ -140,7 +140,7 @@ export function createBoardMesh(shape: BoardVisualShape, design: BoardDesign = B
   group.add(hull, pad, fins);
   // In the Rich look the board greys toward the horizon with distance (`hazeLand.ts`), as the water it rides.
   hazeObject(group);
-  riderLit(group);
+  riderLit(group, true);
   return group;
 }
 
