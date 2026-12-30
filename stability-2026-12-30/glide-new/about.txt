@@ -1,0 +1,2 @@
+ridden on the M1 at 3c4597e07
+Quick set, the new turns with the mended board: turnForce=on, comeUp=across, wallGlide=cross-column-square. The baseline in it is today's side (today-quick of the same morning).
