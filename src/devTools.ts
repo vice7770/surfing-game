@@ -17,7 +17,7 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The light feet of the new Snap alone: the same Snap, calmer and slower round.
   quick: { snapMove: 'rhythm' },
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
-  turns: { turnForce: undefined, snapMove: undefined },
+  turns: { turnForce: undefined, turnHold: undefined, snapMove: undefined },
   snap: { snapMove: undefined },
   glide: { wallGlide: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
