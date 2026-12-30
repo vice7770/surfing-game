@@ -1,0 +1,322 @@
+import {
+  Box2, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector4, type Texture, type Vector3, type WebGLRenderer,
+} from 'three';
+import { EARLY_DEPTH } from '../foamLive/earlyDepth';
+import { CELL, PIECE, SandBed, type Points, type SoleInSand } from './SandBed';
+import { SandThrow, THROWN } from './SandThrow';
+import { lightForms, sandSun, type HeightGrid, type SandSun } from './sandLight';
+import { RIPPLES, rippleGrid, troddenGrid } from './sandRipples';
+
+/** The map that travels with the walker: points a side (`CELL` each), a whole number of pieces. */
+const SIDE = 1536;
+/** The most points round a place that its light looks at: a rim's shade under a low sun. */
+const MARGIN = 21;
+/** Two rings round a point that take sky from it, m. */
+const RINGS = [0.025, 0.055] as const;
+/** The bytes' ranges: light from the sun up to 2.5 times flat sand's, the sky's up to 2 times, heights from −7 to +3 cm. */
+const SUN_TOP = 2.5, SKY_TOP = 2, HEIGHT_LOW = -0.07, HEIGHT_SPAN = 0.1;
+/** The map's empty value: flat, untouched sand. */
+const FLAT = [Math.round(255 / SUN_TOP), Math.round(255 / SKY_TOP), Math.round(-255 * HEIGHT_LOW / HEIGHT_SPAN), 255];
+
+/** How much of it a picture level draws: `full` High and Ultra, `some` Medium, `none` Low (the forms' light alone, the prints flat in the sand). */
+export type SandDetail = 'full' | 'some' | 'none';
+
+/** Everything of `?beachSand=deep` that is drawn on the ground: the ripples' light, the tracks' map and what the sand's program needs to read them. */
+export class DeepSand {
+  readonly bed = new SandBed();
+  readonly thrown = new SandThrow();
+  detail: SandDetail = 'full';
+  private readonly bytes = new Uint8Array(SIDE * SIDE * 4);
+  /** The same bytes for sending parts of them; never drawn with (three then sends from memory). */
+  private readonly store = new DataTexture(this.bytes, SIDE, SIDE);
+  private readonly track = new DataTexture(this.bytes, SIDE, SIDE);
+  private ripples?: DataTexture;
+  private readonly sunSeen: SandSun = { x: 0, z: -1, rise: 1, share: 0 };
+  private wind = 0;
+  private blown?: HeightGrid & { wind: number };
+  private trodden?: HeightGrid;
+  /** The map's middle in the world's count of points, a whole number of pieces. */
+  private middle = { x: NaN, z: NaN };
+  private pending: Points[] = [];
+  private readonly region = new Box2();
+  private readonly place = new Vector2();
+  private readonly heights = new Float32Array((PIECE + 2 * MARGIN) ** 2);
+  private readonly left = new Float32Array((PIECE + 2 * MARGIN) ** 2);
+  private readonly light = { sun: new Float32Array((PIECE + 2 * MARGIN) ** 2), sky: new Float32Array((PIECE + 2 * MARGIN) ** 2) };
+
+  readonly uniforms = {
+    sandTrack: { value: this.track as Texture },
+    /** The map's middle (world x and z, m), half its size, and one over its size. */
+    sandTrackAt: { value: new Vector4(0, 0, SIDE * CELL / 2, 1 / (SIDE * CELL)) },
+    sandRipples: { value: null as Texture | null },
+    /** Where people walk: the bar's middle, how far round it, and half the width of the way down to the sea, m. */
+    sandTrodden: { value: new Vector4(1e6, 1e6, 9, 1.7) },
+    /** The sun's share of flat sand's light, how much of the forms is drawn, and the height over the sea the ripples begin at (from, to). */
+    sandForms: { value: new Vector4(0.8, 0.8, 0.5, 0.75) },
+  };
+
+  constructor() {
+    for (let k = 0; k < this.bytes.length; k += 4) this.bytes.set(FLAT, k);
+    for (const texture of [this.store, this.track]) {
+      texture.format = RGBAFormat;
+      texture.type = UnsignedByteType;
+      texture.wrapS = texture.wrapT = RepeatWrapping;
+      texture.magFilter = LinearFilter;
+    }
+    this.track.minFilter = LinearMipmapLinearFilter;
+    this.track.generateMipmaps = true;
+    this.track.anisotropy = 4;
+    this.track.needsUpdate = true;
+  }
+
+  /** The sun and the wind the sand lies under; the ripples are lit anew only when one of them changed. */
+  setSky(direction: Vector3, wind: number): void {
+    const sun = sandSun(direction);
+    const blown = wind < 0 ? -1 : 1;
+    const same = Math.abs(sun.x - this.sunSeen.x) + Math.abs(sun.z - this.sunSeen.z) + Math.abs(sun.rise - this.sunSeen.rise) < 1e-4;
+    if (this.ripples && same && blown === this.wind) return;
+    Object.assign(this.sunSeen, sun);
+    this.wind = blown;
+    this.uniforms.sandForms.value.x = sun.share;
+    this.lightRipples();
+    this.repack();
+  }
+
+  private lightRipples(): void {
+    const grid = this.blown?.wind === this.wind ? this.blown : this.blown = { ...rippleGrid(this.wind), wind: this.wind };
+    this.trodden ??= troddenGrid();
+    const bytes = new Uint8Array(grid.nx * grid.nz * 4);
+    this.lightPiece(grid, bytes, 0, grid.nz);
+    this.lightPiece(this.trodden, bytes, 2, grid.nz);
+    this.ripples?.dispose();
+    const map = new DataTexture(bytes, grid.nx, grid.nz);
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.magFilter = LinearFilter;
+    map.minFilter = LinearMipmapLinearFilter;
+    map.generateMipmaps = true;
+    map.anisotropy = 8;
+    map.needsUpdate = true;
+    this.ripples = map;
+    this.uniforms.sandRipples.value = map;
+  }
+
+  /** One piece's two lights into two of the four bytes, its rows spread to `rows`. The whole gives as much light as flat sand: from afar the beach keeps its brightness. */
+  private lightPiece(grid: HeightGrid, bytes: Uint8Array, first: number, rows: number): void {
+    const { nx, nz } = grid, count = nx * nz;
+    const light = { sun: new Float32Array(count), sky: new Float32Array(count) };
+    lightForms(grid, this.sunSeen, 'wrap', light, undefined, 0.12, 0.35);
+    let sun = 0, sky = 0;
+    for (let k = 0; k < count; k += 1) { sun += light.sun[k]; sky += light.sky[k]; }
+    sun = count / Math.max(1e-6, sun);
+    sky = count / sky;
+    let seed = 1;
+    for (let j = 0; j < rows; j += 1) {
+      const v = j * nz / rows, j0 = Math.floor(v), f = v - j0, a = j0 * nx, b = (j0 + 1) % nz * nx;
+      for (let i = 0; i < nx; i += 1) {
+        // A step of a byte is broken up by a little noise, so no smooth slope shows bands.
+        seed = (seed * 16807) % 2147483647;
+        const noise = seed / 2147483647, to = (j * nx + i) * 4 + first;
+        bytes[to] = Math.min(255, (light.sun[a + i] * (1 - f) + light.sun[b + i] * f) * sun / SUN_TOP * 255 + noise);
+        bytes[to + 1] = Math.min(255, (light.sky[a + i] * (1 - f) + light.sky[b + i] * f) * sky / SKY_TOP * 255 + noise);
+      }
+    }
+  }
+
+  clear(): void {
+    this.bed.clear();
+    this.thrown.clear();
+    this.pending = [];
+    this.middle = { x: NaN, z: NaN };
+  }
+
+  /** One foot this picture: `ground` the untouched beach's height under it, `dt` the picture's time. */
+  press(sole: SoleInSand, ground: number, dt: number): void {
+    this.bed.press(sole);
+    this.thrown.foots(sole, ground, dt);
+  }
+
+  /** A wave's work on the tracks, and the thrown sand's flight. */
+  advance(dt: number, depthAt: (x: number, z: number) => number, heightAt: (x: number, z: number) => number): void {
+    this.bed.wash(dt, depthAt);
+    this.thrown.update(dt, heightAt);
+  }
+
+  setDetail(detail: SandDetail): void {
+    this.detail = detail;
+    this.thrown.setLimit(THROWN[detail]);
+  }
+
+  /** Before a picture: the map follows `x`, `z`, and what changed is lit and sent. */
+  update(renderer: WebGLRenderer, x: number, z: number): void {
+    const mx = Math.round(x / CELL / PIECE) * PIECE, mz = Math.round(z / CELL / PIECE) * PIECE;
+    if (mx !== this.middle.x || mz !== this.middle.z) this.travel(mx, mz);
+    // As far as a rim's shade falls under this sun, and the rings.
+    const far = Math.min(MARGIN, Math.ceil(Math.max(0.02 / this.sunSeen.rise, RINGS[1]) / CELL));
+    for (const area of this.bed.takeChanged()) this.pack(area.x0 - far, area.x1 + far, area.z0 - far, area.z1 + far);
+    this.send(renderer);
+  }
+
+  /** The map moves by whole pieces: only the ones that come in are written, over the ones that went out. */
+  private travel(mx: number, mz: number): void {
+    const half = SIDE / 2, old = this.middle, count = SIDE / PIECE;
+    this.middle = { x: mx, z: mz };
+    this.uniforms.sandTrackAt.value.set(mx * CELL, mz * CELL, half * CELL, 1 / (SIDE * CELL));
+    for (let b = 0; b < count; b += 1) for (let a = 0; a < count; a += 1) {
+      const x0 = mx - half + a * PIECE, z0 = mz - half + b * PIECE;
+      if (x0 >= old.x - half && x0 < old.x + half && z0 >= old.z - half && z0 < old.z + half) continue;
+      this.pack(x0, x0 + PIECE, z0, z0 + PIECE);
+    }
+  }
+
+  private repack(): void {
+    const { x, z } = this.middle;
+    if (Number.isNaN(x)) return;
+    this.middle = { x: NaN, z: NaN };
+    this.travel(x, z);
+  }
+
+  /** Lights a rectangle of points and writes its bytes; more than a piece a side is cut up. */
+  private pack(x0: number, x1: number, z0: number, z1: number): void {
+    const half = SIDE / 2;
+    x0 = Math.max(x0, this.middle.x - half); x1 = Math.min(x1, this.middle.x + half);
+    z0 = Math.max(z0, this.middle.z - half); z1 = Math.min(z1, this.middle.z + half);
+    for (let zs = z0; zs < z1; zs += PIECE) for (let xs = x0; xs < x1; xs += PIECE) this.packPiece(xs, Math.min(x1, xs + PIECE), zs, Math.min(z1, zs + PIECE));
+  }
+
+  private packPiece(x0: number, x1: number, z0: number, z1: number): void {
+    const { heights, left, light, bytes } = this;
+    const nx = x1 - x0 + 2 * MARGIN, nz = z1 - z0 + 2 * MARGIN;
+    const any = this.bed.block(x0 - MARGIN, z0 - MARGIN, nx, nz, heights, left);
+    if (any) lightForms({ heights, nx, nz, dx: CELL, dz: CELL }, this.sunSeen, 'hold', light, { x0: MARGIN, x1: nx - MARGIN, z0: MARGIN, z1: nz - MARGIN }, MARGIN * CELL, 0.25, RINGS);
+    for (let z = z0; z < z1; z += 1) {
+      const row = (((z % SIDE) + SIDE) % SIDE) * SIDE;
+      let from = (z - z0 + MARGIN) * nx + MARGIN;
+      for (let x = x0; x < x1; x += 1, from += 1) {
+        const to = (row + ((x % SIDE) + SIDE) % SIDE) * 4;
+        if (!any) { bytes[to] = FLAT[0]; bytes[to + 1] = FLAT[1]; bytes[to + 2] = FLAT[2]; bytes[to + 3] = FLAT[3]; continue; }
+        bytes[to] = Math.min(255, light.sun[from] / SUN_TOP * 255 + 0.5);
+        bytes[to + 1] = Math.min(255, light.sky[from] / SKY_TOP * 255 + 0.5);
+        bytes[to + 2] = Math.max(0, Math.min(255, (heights[from] - HEIGHT_LOW) / HEIGHT_SPAN * 255 + 0.5));
+        bytes[to + 3] = left[from] * 255 + 0.5;
+      }
+    }
+    this.pending.push({ x0, x1, z0, z1 });
+  }
+
+  /** Sends what was written: a few rectangles as they are, many as the whole map. */
+  private send(renderer: WebGLRenderer): void {
+    const { pending, track, store } = this;
+    if (!pending.length) return;
+    this.pending = [];
+    if (pending.length > 40) { track.needsUpdate = true; return; }
+    const wrap = (v: number) => ((v % SIDE) + SIDE) % SIDE;
+    const parts: [number, number, number, number][] = [];
+    for (const { x0, x1, z0, z1 } of pending) for (let z = z0; z < z1;) {
+      const tz = wrap(z), nz = Math.min(z1 - z, SIDE - tz);
+      for (let x = x0; x < x1;) {
+        const tx = wrap(x), nx = Math.min(x1 - x, SIDE - tx);
+        parts.push([tx, tz, nx, nz]);
+        x += nx;
+      }
+      z += nz;
+    }
+    for (const [k, [x, z, nx, nz]] of parts.entries()) {
+      // The smaller pictures of the map are made once, after the last part.
+      track.generateMipmaps = k === parts.length - 1;
+      this.region.min.set(x, z);
+      this.region.max.set(x + nx, z + nz);
+      renderer.copyTextureToTexture(store, track, this.region, this.place.set(x, z));
+    }
+    track.generateMipmaps = true;
+  }
+
+  dispose(): void {
+    this.track.dispose();
+    this.ripples?.dispose();
+    this.thrown.dispose();
+  }
+}
+
+/** What the sand's program needs before its own `main`. With `early` the card can throw hidden points away although the program writes a depth. */
+export function deepSandPars(detail: SandDetail, early: boolean): string {
+  return /* glsl */ `
+${detail !== 'none' && early ? EARLY_DEPTH : ''}
+uniform sampler2D sandTrack;
+uniform vec4 sandTrackAt;
+uniform sampler2D sandRipples;
+uniform vec4 sandForms;
+uniform vec4 sandTrodden;
+`;
+}
+
+/** How many steps the eye's line is followed down into the sand, and their height, m. */
+const MARCH = { full: [16, 0.0055], some: [9, 0.0098] } as const;
+
+/**
+ * In the sand's program, after its colour and before what it mirrors: the forms' light. `sandWorld`, `sandWet`, `sandBroad`, `sandLow`, `sandMottled` and
+ * `sandView` are the sand's own (`sandTexture.ts`).
+ */
+export function deepSandFragment(detail: SandDetail): string {
+  const march = detail !== 'none' && MARCH[detail];
+  return /* glsl */ `
+{
+  vec2 at = sandWorld;
+  vec2 gradX = dFdx( sandWorld ), gradY = dFdy( sandWorld );
+  vec4 track = vec4( ${(1 / SUN_TOP).toFixed(4)}, ${(1 / SKY_TOP).toFixed(4)}, 0.0, 1.0 );
+  vec2 off = abs( at - sandTrackAt.xy ) / sandTrackAt.z;
+  float near = 1.0 - smoothstep( 0.80, 0.96, max( off.x, off.y ) );
+  float sunk = 0.0;
+  if ( near > 0.0 ) {
+${march ? `    // Only where a foot has been: the eye's line is followed down into the sand to where it meets it.
+    if ( textureLod( sandTrack, at * sandTrackAt.w, 4.0 ).a < 0.998 ) {
+      vec2 slant = sandView.xz / max( 0.16, sandView.y );
+      float lod = max( 0.0, log2( min( length( gradX ), length( gradY ) ) * ${(1 / CELL).toFixed(1)} ) );
+      float over = 0.0, high = 0.02, was = 0.02;
+      const float STEP = ${march[1].toFixed(4)};
+      for ( int i = 0; i < ${march[0]}; ++i ) {
+        float ground = textureLod( sandTrack, ( sandWorld + slant * high ) * sandTrackAt.w, lod ).b * ${HEIGHT_SPAN} - ${-HEIGHT_LOW};
+        over = high - ground;
+        if ( over <= 0.0 ) { high += STEP * ( -over ) / max( 1e-5, was - over ); break; }
+        was = over;
+        high -= STEP;
+      }
+      at = sandWorld + slant * high;
+      sunk = max( 0.0, -high ) * near;
+    }
+` : ''}    vec4 seen = textureGrad( sandTrack, at * sandTrackAt.w, gradX * sandTrackAt.w, gradY * sandTrackAt.w );
+    track = mix( track, seen, near );
+  }
+${march ? `  // A foot in its hollow is seen down to the sand it stands on: there the picture's depth is the hollow's, never nearer than the beach.
+  gl_FragDepth = sunk > 0.0004
+    ? max( gl_FragCoord.z, 1.0 - ( 1.0 - gl_FragCoord.z ) / ( 1.0 + sunk / max( 0.05, cameraPosition.y - vSeabedWorld.y ) ) ) : gl_FragCoord.z;
+` : ''}
+  float away = length( cameraPosition - vSeabedWorld );
+  float seenForms = 1.0 - smoothstep( 14.0, 46.0, away );
+  float fromSun = track.r * ${SUN_TOP.toFixed(1)}, fromSky = track.g * ${SKY_TOP.toFixed(1)};
+  float dryForms = seenForms * ( 1.0 - smoothstep( 0.02, 0.4, sandWet ) ) * smoothstep( sandForms.z, sandForms.w, sandHeight + 0.05 * sandLow ) * track.a;
+  if ( dryForms > 0.004 ) {
+    // One piece laid twice, moved along by a slow field, so that it never shows as a piece; the slow field also bends its crests by some ten degrees.
+    vec2 lain = at + vec2( 0.55, 0.42 ) * vec2( sandLow, sandBroad );
+    vec2 grid = vec2( ${(1 / RIPPLES.width).toFixed(6)}, ${(1 / RIPPLES.length).toFixed(6)} );
+    vec2 gx = gradX * grid, gy = gradY * grid;
+    float lay = sandValue( at * 0.23 + vec2( 7.0, 3.0 ) ) * 6.0;
+    float layAt = floor( lay );
+    vec4 blown = textureGrad( sandRipples, lain * grid + sin( vec2( 3.0, 7.0 ) * layAt ), gx, gy );
+${detail === 'none' ? '' : `    vec4 next = textureGrad( sandRipples, lain * grid + sin( vec2( 3.0, 7.0 ) * ( layAt + 1.0 ) ), gx, gy );
+    blown = mix( blown, next, smoothstep( 0.36, 0.64, fract( lay ) ) );
+`}    // Where the wind sweeps the sand, over some ten metres, and where people walk: round the bar and from it to the sea.
+    float swept = smoothstep( -0.42, 0.3, ( 2.0 * sandValue( sandWorld / 11.0 + vec2( 3.4, 8.2 ) ) - 1.0 ) + 0.3 * sandMottled + 0.25 * sandBroad );
+    vec2 bar = sandWorld - sandTrodden.xy;
+    float walked = 1.0 - smoothstep( 0.55, 1.15, length( bar ) / sandTrodden.z + 0.22 * sandBroad );
+    float path = abs( bar.x + 3.0 + 1.4 * sandLow ) / sandTrodden.w + 0.35 * sandMottled;
+    walked = max( walked, ( 1.0 - smoothstep( 0.6, 1.7, path ) ) * step( bar.y, 0.0 ) );
+    float ripples = dryForms * mix( 0.1, 1.0, swept ) * ( 1.0 - walked );
+    float prints = dryForms * max( walked, 0.42 * ( 1.0 - swept ) );
+    fromSun *= 1.0 + ripples * ( blown.r * ${SUN_TOP.toFixed(1)} - 1.0 ) + prints * ( blown.b * ${SUN_TOP.toFixed(1)} - 1.0 );
+    fromSky *= 1.0 + ripples * ( blown.g * ${SKY_TOP.toFixed(1)} - 1.0 ) + prints * ( blown.a * ${SKY_TOP.toFixed(1)} - 1.0 );
+  }
+  float light = 1.0 + sandForms.y * ( mix( fromSky, fromSun, sandForms.x ) - 1.0 );
+  diffuseColor.rgb *= mix( 1.0, light, clamp( vSeabedSand, 0.0, 1.0 ) );
+}
+`;
+}

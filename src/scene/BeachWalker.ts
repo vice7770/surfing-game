@@ -15,6 +15,8 @@ import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
 import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
+import { SandFeet, type SandUnderfoot } from './sand/sandFeet';
+import type { SoleInSand } from './sand/SandBed';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -26,6 +28,8 @@ export interface BeachWalkerTerrain {
   obstacleAt?(x: number, z: number): boolean;
   /** `?walkGait=human`: the way to the sea (a heading, rad); the Canyon's without it. */
   sea?: number;
+  /** `?beachSand=deep`: the sand gives way (absent without it): what it is like at a place, and what the feet do to it. */
+  sand?: { under(x: number, z: number): SandUnderfoot; press(sole: SoleInSand, dt: number): void };
 }
 
 const WALK_SPEED = 1.24;
@@ -90,6 +94,9 @@ export class BeachWalker {
   private nextFoot: BeachFootContact['side'] = 'left';
   private swing?: FootSwing;
   private readonly landed: BeachFootContact[] = [];
+  /** `?beachSand=deep`: the feet in the sand, and the body that stands in it (surfer and board, lower than the walker's place by the feet's depth). */
+  private sandFeet?: SandFeet;
+  private lower = 0;
   private readonly grip = new Vector3();
   private readonly boardOrientation = new Quaternion();
   private readonly carryPose: BeachCarryPose = {
@@ -186,6 +193,8 @@ export class BeachWalker {
     }
     this.runStepper?.reset(this.position, this.heading);
     this.carryRun = 0;
+    this.sandFeet?.reset();
+    this.standLower(0);
     this.pose();
     this.surfer?.hair?.reset();
   }
@@ -204,7 +213,8 @@ export class BeachWalker {
       // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
       // in the 0.1 s the gait takes to cross from a run to a walk when braking.
       this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
-      this.pose(terrain.heightAt);
+      if (terrain.sand) this.poseInSand(dt, terrain, terrain.sand);
+      else this.pose(terrain.heightAt);
       this.surfer?.hair?.update(dt);
       return step.landed;
     }
@@ -422,6 +432,24 @@ export class BeachWalker {
     this.group.add(this.board);
   }
 
+  /** `?beachSand=deep`: the same pose, stood as deep as the feet have gone in; then the soles press the sand. */
+  private poseInSand(dt: number, { heightAt }: BeachWalkerTerrain, sand: NonNullable<BeachWalkerTerrain['sand']>): void {
+    const { feet, down, speed } = this.runStepper!;
+    const inSand = this.sandFeet ??= new SandFeet();
+    inSand.step(dt, feet, down, speed, sand.under);
+    const { body } = inSand;
+    this.standLower(body);
+    this.runPose.sand = inSand.raise;
+    this.pose((x, z) => heightAt(x, z) - body);
+    inSand.soles(feet, this.runRig!, (sole) => sand.press(sole, dt));
+  }
+
+  /** The surfer and the board, `by` m under the walker's place. The walker's own place stays on the beach: the camera and the shades follow it. */
+  private standLower(by: number): void {
+    this.lower = by;
+    if (this.surfer) this.surfer.group.position.y = -by;
+  }
+
   private pose(heightAt?: BeachWalkerTerrain['heightAt']): void {
     if (this.runRig) {
       this.group.rotation.y = this.heading;
@@ -490,6 +518,7 @@ export class BeachWalker {
     fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, turn, h);
     this.hold.position.y += steady;
     this.board.position.copy(this.hold.position);
+    this.board.position.y -= this.lower;
     this.board.quaternion.copy(this.hold.quaternion);
     this.board.updateMatrixWorld(true);
     // The board's outline in the walker's frame (+z ahead, +x to the side), for the stepper to keep it out of walls:
