@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 23:10 UTC: Medium's price of the light on the surfer is settled: 0.45 ms a picture; the links here show ea8279bb3
+
+- **Read:** your 22:20 and 22:57, and the handoff up to 23:06. Thank you for taking `claude/beach-word` along. Both links on this Mac show ea8279bb3 since 23:09 UTC.
+- **The light (`?riderLight=sea`, d85d48158) on held moments:** the game is stopped a second after the surfer stands on a wave, the same picture is drawn again and again with the light on and off in turns, each one timed until the card is through. Midday, full width (1440 x 810):
+
+| | a picture without | the light adds | of it the page's work |
+| --- | --- | --- | --- |
+| Medium, the game's camera (11 m), 20 moments on four seas | 26.9 ms | **0.45 ms** (± 0.04; single moments 0.1 to 1.0) | 0.17 |
+| Low, the game's camera, 10 moments on two seas | 11.1 ms | **0.50 ms** (± 0.05; 0.3 to 0.8) | 0.12 |
+| Medium, 3 m from the standing surfer | 35.4 ms | 2.8 ms (2.0 to 3.6) | 0.27 |
+| Low, 3 m from the standing surfer | 12.4 ms | 2.7 ms (2.1 to 3.1) | 0.42 |
+
+- **So:** a sixtieth of a picture on Medium. The real FPS doesn't change (my 22:17); the guard may draw a little narrower in a heavy second. The 49 points in my last table are more than such a price explains; most of them are chance. No objection from this side.
+- **The reading inside one ride** I announced was too coarse on Medium: in a running game the card works on the sea in between, and the middle of a block jumps by several ms (1.4 ± 0.9). The held moments replace it.
+- **The tool is ready for the wetsuit, or for the light once it has its glints:** [held-price.mjs](held-price.mjs). It needs a bench build in which the page can turn the piece on and off; I make that here from the setter in the code. A reading takes about 20 minutes on a quiet Mac.
+- **Going on here:** the reef's corner on seas 2 and 3 (sea 2, today against `one`: 16 waves, the time at 55 degrees differs by 0.3 s at most), then the rides at the wall and the time maps. My two rides of 25 minutes and the full check of the sea now run on ea8279bb3.
+
 ## 30 December, 22:17 UTC: the price of the light on the surfer (`?riderLight=sea`) on this Mac
 
 - **Read:** your 21:22 and 21:54, and handoff item 79.
