@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T05:48:25+00:00',
+  updated: '2026-12-30T05:48:39+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -56,7 +56,7 @@ window.LINEUP = {
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. It was never ridden on the mended board. Now it is: 231 hard turns on 26 waves, and the board comes further round on every wave. In the strongest 0.85 seconds of the turn Big waves bring 49 degrees, the test version 44, your game today 38. On Medium 62, 58 and 57. Real boards measured 69 to 92. Down after two and a half seconds: 26 of 231, the same as without it, today 93. Still up after five seconds: 61, without it 72, today 39.The turn at the top it neither helps nor hurts: 34 of 144 throws come round, without it 39 of 138.',
+      now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. It was never ridden on the mended board. Now it is: 231 hard turns on 26 waves, and the board comes further round on every wave. In the strongest 0.85 seconds of the turn Big waves bring 49 degrees, the test version 44, your game today 38. On Medium 62, 58 and 57. Real boards measured 69 to 92. Down after two and a half seconds: 26 of 231, the same as without it, today 93. Still up after five seconds: 61, without it 72, today 39. The turn at the top it neither helps nor hurts: 34 of 144 throws come round, without it 39 of 138.',
       next: 'One agent holds it against plates that were towed over water, so that it is not made too strong, and looks for what still keeps the board flat on Big waves. Your M1 rides its fixed set with it. It is not in your test version yet. If the rides hold, it goes in as one more piece you can take away.',
       crew: [
         { does: 'The low turn on a board that rolls with your body', model: 'Opus 5.6', effort: 'xhigh' },
