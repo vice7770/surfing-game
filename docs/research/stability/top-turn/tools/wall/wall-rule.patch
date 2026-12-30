@@ -4,8 +4,8 @@
  /** Leaned further than this, rad, to the stick's side and up the wave, the surfer is in the low turn. */
  const LOW_TURN = 10 / DEG;
  
-+/** `square`: the share of the water's tilt the lean is asked from; `time`: the tilt followed over this, s; `ahead`: read so far ahead, s; `own`: the stick's share on the climb; `first`: further over to the beach already on the climb, rad; `over`: over the board once the turn is thrown, rad; `most`: the deepest, rad; `pace`: how fast the lean asked goes at least, rad/s. */
-+export interface SnapWall { square: number; time: number; ahead: number; own: number; first: number; over: number; most: number; pace: number; way?: number; told?: number }
++/** `square`: the share of the water's tilt the lean is asked from; `time`: the tilt followed over this, s; `ahead`: read so far ahead, s; `own`: the stick's share on the climb; `first`: further over to the beach already on the climb, rad; `over`: over the board once the turn is thrown, rad; `most`: the deepest, rad; `pace`: how fast the lean asked goes at least, rad/s; `deep`: the share of the Snap's own lean (from upright, by the speed) asked at least once thrown. */
++export interface SnapWall { square: number; time: number; ahead: number; own: number; first: number; over: number; most: number; pace: number; way?: number; told?: number; deep?: number }
 +
  export class SnapMove {
    /** The button, 0–1. */
@@ -31,7 +31,7 @@
 +    const soon = wall.told ?? wall.square * (this.wallNow + (wall.ahead / 0.1) * (this.wallNow - this.wallWas));
 +    if (this.side === 0) return Math.max(-wall.most, Math.min(wall.most, soon + Math.max(-this.its.climb, Math.min(this.its.climb, own)) * wall.own + (wall.way ?? Math.sign(soon)) * wall.first));
 +    // The new side is the one the water falls away to: over the board by `over`, and never less than the Snap asks anywhere.
-+    return this.side * Math.min(wall.most, Math.max(deep, this.side * soon + wall.over));
++    return this.side * Math.min(wall.most, Math.max((wall.deep ?? 1) * deep, this.side * soon + wall.over));
 +  }
  
    constructor(private readonly light = false) {}

@@ -57,7 +57,7 @@ function step(r: Ride): void {
 const over = (r: Ride): boolean => r.fell !== undefined || r.n * STEP >= r.plan.ends - 1e-9 || (r.rows.length > 0 && (r.rows[r.rows.length - 1][C.ahead] < -4 || r.rows[r.rows.length - 1][C.foam] < -1.5));
 const read = reader(COLUMNS, WAY);
 function write(r: Ride, arm: string, w: number): void {
-  const m = read(r), high = m.sTop !== undefined && m.sTop.nose >= 30 && m.sTop.face >= 0.5 && m.sTop.v >= 4 && m.sTop.foam >= 0, rows = keep === 'all' || (keep === 'high' && (high || m.c45 !== undefined)) || (keep === 'good' && ((m.c20 !== undefined && m.top.nose >= 10) || m.s20 !== undefined)); let at = 0;
+  const look = (r.plan as Any).look as number | undefined, m = read(look === undefined ? r : { ...r, look }), high = m.sTop !== undefined && m.sTop.nose >= 30 && m.sTop.face >= 0.5 && m.sTop.v >= 4 && m.sTop.foam >= 0, rows = keep === 'all' || (keep === 'high' && (high || m.c45 !== undefined)) || (keep === 'good' && ((m.c20 !== undefined && m.top.nose >= 10) || m.s20 !== undefined)); let at = 0;
   if (rows) { const flat = new Float32Array(r.rows.length * W); r.rows.forEach((x, i) => flat.set(x, i * W)); const bytes = new Uint8Array(flat.buffer); for (let left = bytes.length, p = 0; left > 0;) { const k = writeSync(file, bytes, p, left); p += k; left -= k; } at = written; written += r.rows.length; }
   count += 1; const end = r.rows[r.rows.length - 1];
   appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: w, arm, name: r.plan.name, placed: 0, stand: 0, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined ? null : r3(r.fell), cause: r.cause ?? null, test: r.test ?? null, ends: r3(r.n * STEP), foam: r3(end[C.foam]), at, count: rows ? r.rows.length : 0, m })}\n`);

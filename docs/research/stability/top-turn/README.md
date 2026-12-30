@@ -1,6 +1,6 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 30 December, 07:05 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+**State of 30 December, 08:03 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
 
 1. **Does our surfer turn at the top as they do? No. It comes round now, sometimes at their pace, but much flatter, and it falls.** On four waves 40 of 168 hands bring the nose from up the wave to 45 below; with today's button in today's game 5 of 168.
 2. **Speed of the turn:** from the highest nose to 45 below 0.67 s in the middle (0.97 without the light feet), the best 0.42; the clips' top turns 0.27 / 0.40 / 0.65 s, their snaps 0.21 to 0.30 s. 18 of the 40 take 0.65 s or less.
@@ -725,6 +725,23 @@ One part at a time left to the balance (highest nose at the share of the wall, 4
 - **The readings of a body on a steep board** (`readsBody`, `readsRoll`, `swingsOnBoard`) bring nothing by themselves: from the button on, 45 below as the beach sees it in 0 of 531 and 0 of 516 throws from the climbs (16 starts), 0 of 692 and 0 of 690 from the upright starts (72 starts).
 - **A law of ours pulls the body back up.** The Snap's lean is told from upright and capped by the speed squared over g times 2.2 m: as the board slows on the wall the ask falls (49 to 30 degrees) while the wall gets steeper (35 to 59).
 - **The lean has to be there before the wall is.** In the found rides body and deck lean toward the beach half a second before the top (12 to 30 and 15 to 37 degrees), then roll over with the wall, within about 10 degrees of it. In the rides of our rule that were looked at step by step the wall meets an upright body: the deck stays flat while the water goes to 60 degrees, the body tips into the wave, the balance is gone at 2 to 2.5 body weights. The feet's push points along the water's normal; a body that stands plumb when it comes is pushed over.
+
+### The found turns beside the Snap, over time
+
+Seconds from the moment the water under the board first stands at 10 degrees. Each cell: the wall under the board / the body's lean / the deck's roll / load / the nose as the beach sees it; lean and roll + toward the beach. The found turns on the mended board and their own kept water; the Snap (form 3b, plain keys) from three arrivals on the Canyon's own water (`big2-w5`, hull builder's list, repeated here to 0.0 cm).
+
+| Ride | -0.4 s | -0.2 s | +0 s | +0.1 s | +0.2 s | +0.3 s | +0.4 s | +0.5 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `G2-all` | - | -0 / 22 / 22 / 1.3 / 6 | 11 / 23 / 18 / 2.1 / 13 | 29 / 39 / 39 / 2.3 / 24 | 42 / 42 / 49 / 1.4 / 30 | 48 / 35 / 45 / 1.1 / 15 | 46 / 12 / 24 / 0.3 / -17 | 41 / 44 / 25 / 0.0 / -82 |
+| `N-a2` | - | -0 / 14 / 20 / 1.5 / 7 | 11 / 11 / 13 / 1.6 / 8 | 25 / 24 / 28 / 1.6 / 12 | 44 / 45 / 49 / 1.7 / 24 | 60 / 56 / 65 / 1.6 / 34 | 64 / 55 / 68 / 1.4 / 20 | 64 / 40 / 53 / 0.4 / -18 |
+| `N-a3` | - | - | 11 / 6 / 8 / 1.7 / 7 | 27 / 21 / 26 / 1.5 / 12 | 44 / 44 / 48 / 1.7 / 22 | 64 / 75 / 78 / 1.2 / 38 | 58 / 102 / 103 / 0.0 / 46 | 51 / 117 / 106 / 0.0 / 37 |
+| Snap, `big2-w5-e`, throw +0.05 s | 1 / -30 / -29 / 1.3 / 6 | 1 / -14 / -11 / 1.0 / 7 | 11 / -6 / 2 / 2.1 / 11 | 22 / -8 / -1 / 2.2 / 17 | 34 / -14 / -15 / 2.3 / 27 | 50 / -28 / -34 / nan / 38 | - | - |
+| Snap, `big2-w5-b`, throw +0.3 s | 12 / -5 / -2 / 1.0 / -0 | 16 / -4 / -2 / 1.0 / -3 | 23 / -1 / 3 / 1.4 / -1 | 28 / 1 / 7 / 1.8 / 5 | 33 / 2 / 9 / 1.8 / 12 | 39 / 1 / 9 / 1.7 / 18 | 48 / -2 / 2 / 1.3 / 24 | 33 / -9 / -8 / 0.5 / 27 |
+| Snap, `big2-w5-g`, throw +0.05 s | 1 / -5 / -1 / 0.9 / 7 | 1 / -4 / -3 / 1.3 / 8 | 11 / -4 / -2 / 1.8 / 12 | 21 / -6 / -9 / 1.5 / 16 | 34 / -9 / -14 / 1.4 / 20 | 49 / -15 / -13 / 1.2 / 28 | - | - |
+
+The found turns lie with the wall, within about 10 degrees, all the way up, and have 14 to 23 degrees of that lean 0.2 s before the wall is there. The Snap's body stands at -30 to 0 when the wall comes and stays there while the water goes to 50 degrees.
+
+**A plain hand arrives leaning the wrong way.** It leaves its second low turn 0.7 to 1.5 s before the arrival with the body 45 degrees into the wave; let go, the body swings back at about 110 deg/s, and the balance brakes that swing at upright.
 
 ### The rule and the search
 

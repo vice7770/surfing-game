@@ -21,6 +21,7 @@ export const world: { look?: (x: number, z: number, s: number) => { x: number; y
  * points 20 below. `coast`: for so many s after it the balance may not twist the board back.
  * `behind`: [m, at, for]: the hips go so far toward the tail (the rear foot stands 0.315 m behind the feet's middle), from `at` s after the hand's own begin (a branch: after the trunk), until the nose from above is 45 below, or for `for` s; a spring of 9 1/s there and home.
  * `low`: with `snapMove`, the low turn counts as done, with the stick on that side (-1: toward a wave that runs the way of these benches): for a surfer set down on the wall. `feet`: the feet hold so many times as wide across the board (0.13 m each way as it ships).
+ *   `from`: nothing of it begins before the body leans this far, deg, + to the beach (until then the balance brings it over by itself, told the lean by `push`);
  * `push`: with `wall`, the lean told from the direction of the push to come (the water's normal along the board's way for `far` s, weighed by exp(-pace s)): { pace, far, lead, share }.
  * `flip`: with `snapMove`, the found turns' movement as a law: A from the button on, B from the throw until `most` s or until the nose has dropped `drop` deg, C for `last` s; in each: where the shoulders go (wind, over, back; rad, - up the wave; within 100 N m), where the feet press (foot A, B, C; m, + the wave's side; `catch`: with so much of the body's sway),
  * the upper body to the side (swing A, B, C; rad, + to the beach), the pitch ankle's rest (along A, B; rad, - toward the tail), the legs (legs A, B, C; 0 long, 1 as deep as Low); reads; hands. NaN or null: the balance's own.
@@ -197,7 +198,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   rider.leanPace = pace;
   for (const r of (set.reads ?? '').split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true;
   let bodyHand: ((since: number, held: Any) => void) | undefined;
-  let pushHand: (() => void) | undefined;
+  let pushHand: (() => void) | undefined, pressed = false;
   let flipHand: ((since: number, held: Any) => void) | undefined;
   if (set.body) {
     // The body's own numbers over time in place of the balance's (`bodyPlan.ts` of `claude/wall-turn`, the wave to the surfer's right: side -1).
@@ -220,18 +221,19 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   }
   if (set.push && rider.snapMove?.wall && world.look) {
     // What the feet will carry points along the water's normal: a body stays over them when its lean now is the coming directions' mean, the nearer the more it counts (exp(-pace s), pace = sqrt(g / leg)). The board is taken to run on as it does now, and the steepest it meets stays (it turns there).
-    const p = { pace: 3.5, far: 0.9, lead: 0.05, share: 1, ...set.push }, across = new Vector3(), { wall } = rider.snapMove;
+    const p = { pace: 3.5, far: 0.9, lead: 0.05, share: 1, ...set.push }, across = new Vector3(), { wall } = rider.snapMove, told = (): boolean => pressed;
     pushHand = () => {
+      if (!told()) return;
       const c = session.board.centerOfMass, v = session.board.velocity; across.set(1, 0, 0).applyQuaternion(rider.heading); let sum = 0, weight = 0, most = 0;
-      for (let s = 0; s <= p.far + 1e-9; s += 0.05) { const n = world.look!(c.x + v.x * (s + p.lead), c.z + v.z * (s + p.lead), s + p.lead), tilt = Math.atan2(n.x * across.x + n.z * across.z, n.y); if (Math.abs(tilt) > Math.abs(most)) most = tilt; const w = Math.exp(-p.pace * s) * (s === 0 ? 0.5 : 1); sum += w * most; weight += w; }
+      for (let s = 0; s <= p.far + 1e-9; s += 0.075) { const n = world.look!(c.x + v.x * (s + p.lead), c.z + v.z * (s + p.lead), s + p.lead), tilt = Math.atan2(n.x * across.x + n.z * across.z, n.y); if (Math.abs(tilt) > Math.abs(most)) most = tilt; const w = Math.exp(-p.pace * s) * (s === 0 ? 0.5 : 1); sum += w * most; weight += w; }
       wall.told = p.share * (sum / weight);
     };
   }
   if (set.flip && rider.snapMove) {
     // The found turns' movement as a law: what the body does from the button on (A), from the throw on (B), and from the highest nose on (C, for `last` s); then the game's own balance has it again.
-    const f = { wind: -1.5, footA: Number.NaN, swingA: Number.NaN, alongA: 0, legsA: 0.1, over: 1.35, footB: 0.13, catch: 2, swingB: 1.3, alongB: -0.2, legsB: 0.9, most: 0.35, drop: 3, back: -0.7, footC: 0.05, swingC: 0.5, legsC: 0.5, last: 0.4, extra: 0, reads: 'swing body roll', hands: 0, ...Object.fromEntries(Object.entries(set.flip).map(([k, v]) => [k, v ?? Number.NaN])) } as Any, side = -1, { predictor, snapMove: move } = rider, tick = predictor.tick.bind(predictor), swings = rider.humanSwingStep.bind(rider);
-    const lim = (x: number, m: number): number => Math.max(-m, Math.min(m, x)); let phase = 0, t0 = 0, best = -999;
-    const pick = (a: number, b: number, c: number): number | undefined => { const v = phase === 1 ? a : phase === 2 ? b : phase === 3 ? c : Number.NaN; return Number.isNaN(v) ? undefined : v; };
+    const f = { wind: -1.5, footA: Number.NaN, swingA: Number.NaN, alongA: 0, legsA: 0.1, over: 1.35, footB: 0.13, catch: 2, swingB: 1.3, alongB: -0.2, legsB: 0.9, most: 0.35, drop: 3, back: -0.7, footC: 0.05, swingC: 0.5, legsC: 0.5, last: 0.4, extra: 0, from: -90, reads: 'swing body roll', hands: 0, ...Object.fromEntries(Object.entries(set.flip).map(([k, v]) => [k, v ?? Number.NaN])) } as Any, side = -1, { predictor, snapMove: move } = rider, tick = predictor.tick.bind(predictor), swings = rider.humanSwingStep.bind(rider);
+    const lim = (x: number, m: number): number => Math.max(-m, Math.min(m, x)); let phase = 0, t0 = 0, best = -999, awake = false;
+    const pick = (a: number, b: number, c: number): number | undefined => { const v = !awake ? Number.NaN : phase === 1 ? a : phase === 2 ? b : phase === 3 ? c : Number.NaN; return Number.isNaN(v) ? undefined : v; };
     predictor.tick = (sense: number[], ...rest: Any[]) => {
       const to = pick(f.wind, f.over, f.back); let across = pick(f.footA, f.footB, f.footC), twist: number | undefined;
       if (across !== undefined && !rider.human.frozen) across = lim(across + f.catch * side * rider.human.state.across, 0.13);
@@ -244,12 +246,13 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     flipHand = (since, held) => {
       const q = session.board.orientation, up = Math.atan2(2 * (q.y * q.z - q.x * q.w), -2 * (q.x * q.z + q.w * q.y)) * 57.29578;
       if (held.snap <= 0.05) { if (phase > 0) phase = -1; }
-      else if (phase === 0) { phase = 1; t0 = since; for (const r of f.reads.split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true; }
+      else if (phase === 0) { phase = 1; t0 = since; awake = false; for (const r of f.reads.split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true; }
       if (phase === 1 && held.stick < -0.3) { phase = 2; t0 = since; best = up; }
+      if (phase > 0 && !awake) { t0 = since; best = up; if (rider.bank.angle * 57.29578 >= f.from) awake = true; }
       if (phase === 2) { best = Math.max(best, up); if (since > t0 + f.most || (since > t0 + 0.08 && up < best - f.drop)) { phase = 3; t0 = since; } }
       else if (phase === 3 && since > t0 + f.last) { phase = 4; predictor.held[0] = Number.NaN; predictor.held[1] = Number.NaN; }
       rider.standingBody.restAsk = pick(f.alongA, f.alongB, f.alongB) ?? 0;
-      if (phase >= 1 && phase <= 3) { held.l2 = 0; held.r2 = pick(f.legsA, f.legsB, f.legsC); }
+      if (awake && phase >= 1 && phase <= 3) { held.l2 = 0; held.r2 = pick(f.legsA, f.legsB, f.legsC); }
       if (phase === 4 && f.hands) { held.snap = 0; held.stick = 0; }
     };
   }
@@ -288,7 +291,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     };
   }
   return (_, since, held) => {
-    now = since;
+    now = since; pressed = held.snap > 0.05;
     bodyHand?.(since, held); flipHand?.(since, held); pushHand?.();
     if (held.stick > 0.3) wave = since;
     if (over === undefined && held.stick < -0.3 && wave >= 0 && since - wave <= 0.3) over = since;
