@@ -19,3 +19,5 @@ Speed, balance, stance, breath and sprint in the look of the menus, two ways, on
 
 - **Why it went:** at the end it shut 12 % of the picture's width, and in a turn with the full stick the balance is low all the time. It cut off the breaking part of the wave, which is what a player reads. To someone who saw it without a word it "can pass for a cinematic frame or a screen fault", and nothing said that it is about balance.
 - **What it was good at:** it was the only one of the three that was noticed from the corner of the eye. For the day someone wants such a sign.
+
+`three.jpg`: the corner with the display, today's bar, `line` and `board` beside each other, calm, at the limit and gone.
