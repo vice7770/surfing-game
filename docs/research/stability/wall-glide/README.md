@@ -536,6 +536,87 @@ The surfer goes over the crest as before. Without a button nobody of 88 is up 1 
 
 - **Holds:** a wait at the reef's edge gives the first low turn a steep wall; the shoulders' order decides whether the throw turns the board up or down; the lead that works is 0.15 to 0.35 s before the board has 20 degrees of water under it.
 - **Closed:** the usual break with a second low turn, for any hand tried; more climb before the throw; today's order with a surer hand; the button that waits, as a way to more turns; a real face's pace; the weight along the board.
+- **Settled since, in section 23:** the speed at which the wall meets the surfer decides how many low turns come round; the game's own crest speed misreads it beside the white.
 - **Open:** why the board lies flat on the wall and lets the beach see only a quarter of the turns; the falls within 0.2 s of the end of the turn; whether the running sea gives the same shares (these are recorded seas, without the falling lip's strike).
 - **None of it is in the code.** The forms are numbers of `WALL_TURN.shoulders`, set in a plan with `set: { turn: { its: { shoulders: [1.6, -0.48, -0.48] } } }`.
 - **Tools:** `tools/reef.ts` steps a sea once and keeps wide tapes with every place at the reef; `tools/way.ts` rides plans from them (`PLACES`, `PLANS`, `WAVES`) and branches them. The code ridden is `claude/next-join` 472dc7bd6 with `comeUp=quick&turnForce=on&turnHold=free&snapMove=wall&wallGlide=on`; `snapMove=wall` is not on this branch.
+
+## 23. The speed at which the wall meets the surfer (30 December, two tests, 112 rides)
+
+**The cause stands: the same low turns met once the wall is up come round more often. Two things keep it from being a cure: most later low turns never reach the wall, and only 1 of 18 fresh ones is whole in both views.** Both predictions were written down before the first ride.
+
+**How the speed is read.** The crest line comes from the lanes of the reef tapes (`tools/reef.ts`): its speed at the surfer's place, plus what the surfer's own way along adds where the crest lies askew, less the surfer's own way to the beach, all square to the wall. The lean that holds against it is atan(speed squared / 39.24), for a hip 2 m from the water's push.
+
+**Why the game's gauge misreads it beside the white.** `WaveFrameGauge` (`src/physics/waveFrame.ts`) looks for the crest along the slope under the surfer, smoothed over 0.5 s, and calls the movement of the point it finds the crest's speed. Beside the white the wall's slope faces 14 to 19 degrees away from the beach and the crest lies askew. The point then runs 10 m/s along the crest: the surfer's own 5, and the rest because the line gets shorter as the wall comes. On Medium 1 wave 4 that gives 11.7 m/s, and the gauge reads 11.8; the crest at that place moves 5.
+
+A check without any crest: a board that stays on the water climbs at the meeting speed times the water's slope. From 0.03 to 0.13 s after the foot, all throws on the reef's six waves:
+
+| m/s, middle values | throws | from the climb | square to the wall | the game's gauge |
+| --- | --- | --- | --- | --- |
+| all | 2,047 | 4.6 | 5.1 | 6.3 |
+| where the gauge reads over 9 | 440 | 5.6 | 6.1 | 10.8 |
+| the later turns on Medium 1 wave 4 (test A) | 11 | 5.0 | 5.1 | 10.6 |
+
+The gains quoted in sections 17 to 21 come from the gauge. Of the reef's 1,645 different throws with the nose 20 up (section 20), sorted by the speed square to the wall ("whole from above" is the strict count: 45 below on loaded feet, at least 0.35 body weights, body under 80 degrees):
+
+| meeting speed at the foot | throws | whole from above | whole in both views |
+| --- | --- | --- | --- |
+| under 4 m/s | 70 | 2 | 0 |
+| 4 to 6 | 698 | 80 (11 %) | 19 |
+| 6 to 7 | 404 | 13 (3 %) | 6 |
+| 7 and more | 473 | 5 (1 %) | 1 |
+
+With a lean within 15 degrees of the need 84 of 454 are whole from above, 23 of the 26 in both views among them; 30 or more degrees short 1 of 892, none in both.
+
+**Test A: the same low turn, begun 1.0 to 1.3 s later.** From the reef, shoulders leading, Medium 1 wave 4 and Big 1 wave 1, 52 rides. Predicted: 7.5 to 5 m/s, 55 to 30 degrees of lean needed, 30 to 10 of 100 over the crest within 0.6 s. The fresh rides were ridden after the prediction; those on file (low turns begun at 1.2 s, section 20) had been seen before it.
+
+| middle values | before | later, fresh | later, on file |
+| --- | --- | --- | --- |
+| hands / different low turns | 18 / 6 | 18 / 7 | 9 / 3 |
+| meet water of 20 degrees | 18 | 17 | 8 |
+| share of the wall standing at the foot | 0.45 | 0.71 | 0.68 |
+| meeting speed at the foot, m/s | 9.2 | 5.3 | 5.4 |
+| the same at the highest nose | 6.7 | 4.4 | 4.0 |
+| lean needed / lean there, degrees | 65 / 7 | 36 / 31 | 36 / 31 |
+| the lean fits within 15 degrees | 0 | 10 | 7 |
+| nose from above at the foot | 26 | 23 | 22 |
+| highest nose from the beach / share of the height | 53 / 0.82 | 34 / 0.45 | 34 / 0.44 |
+| nose 20 up; of those over the crest within 0.6 s | 15; 6 | 17; 2 | 8; 0 |
+| over it or fallen within 0.6 s | 15 | 9 | 3 |
+| level again on the feet, from 20 up | 0 | 2 | 1 |
+| whole from above, strict (counted from the turn's own highest nose) | 0 (0) | 3 (8) | 2 (3) |
+| whole in both views | 0 | 1 | 0 |
+
+By wave, fresh, strict: Medium 1 wave 4 1 of 11 hands, Big 1 wave 1 2 of 7.
+
+- **Most later low turns never reach the wall.** Of 31 ridden without a button 4 meet water of 38 degrees, 25 fall in the low turn with the crest 1.2 to 2.2 m behind them, 2 are still up when the tape ends. On Medium 1 wave 4 they are 3 of the 9 from the start nearest the white and none of the 10 from further along; on Big 1 wave 1 1 of 1 and none of 11.
+- The later low turns are the old hold in one or in several pieces; the one repeat of an old hand in one piece met its foot 0.02 s sooner than on file.
+
+**Test B: the shoulders leading, from 15 m along on Medium.** The 56 throws on file whose meeting speed was right (2 to 4.5 m/s, nose at least 8 up) but whose lean was 5 to 35 degrees short; the same hands with the shoulders in the other order. Four repeats of the old order came out the same to the last digit. Predicted: 14 degrees more lean to the beach, 5 of 56 level. **Refuted as written: the lean at the foot moves 6 degrees the wrong way in the middle, and nobody comes level.**
+
+| today's order / shoulders leading | Medium 2 wave 8 | Medium 1 wave 4 | Medium 1 wave 3 | all |
+| --- | --- | --- | --- | --- |
+| hands / low turns | 36 / 15 | 14 / 14 | 6 / 4 | 56 / 33 |
+| meeting speed at the foot, m/s | 2.2 / 2.2 | 4.1 / 4.1 | 3.5 / 3.5 | 3.1 / 3.3 |
+| lean needed | 7 / 7 | 23 / 23 | 17 / 17 | 14 / 15 |
+| lean there | -20 / -20 | -1 / -16 | -14 / -22 | -13 / -17 |
+| nose from above at the foot | 4 / 4 | 14 / 3 | 11 / 3 | 11 / 3 |
+| nose 20 up; of those over the crest within 0.6 s | 16; 14 / 13; 11 | 13; 2 / 7; 0 | 5; 0 / 3; 0 | 34; 16 / 23; 11 |
+| over it or fallen within 0.6 s | 16 / 13 | 11 / 7 | 5 / 3 | 32 / 23 |
+| level again on the feet, from 20 up | 0 / 0 | 3 / 0 | 1 / 0 | 4 / 0 |
+| whole from above, strict; in both views | 0 / 0; 0 / 0 | 1 / 0; 1 / 0 | 0 / 0; 0 / 0 | 1 / 0; 1 / 0 |
+
+- **The hand gives the new order no time.** These hands press 0.14 to 0.22 s before the stick is thrown, and the throw comes 0.2 s before the wall takes the board. At the reef the body needs 0.25 s of turned shoulders to lean 15 degrees further to the beach and 0.35 s for 31. Here it gets none of that, and the throw turns the shoulders back. Today's order leans to the beach with the throw itself.
+- **On Medium 2 wave 8 no button could have moved it:** the wall already takes the board at the press, with the crest 0.2 m behind. All 15 low turns stand at one place.
+- **The lean still sorts them:** the 5 hands of today's order that come level at all are the 5 whose lean fits.
+- **Who reaches the wall:** on Medium 2 wave 8 all 15 low turns, on Medium 1 wave 3 all 4, on Medium 1 wave 4 9 of 14 (the others meet 28 to 35 degrees). Each wave's low turns arrive at one place, so these are three places.
+
+**What a hand would have to do.** Begin the low turn 1.1 to 1.4 s after the stand, hold the stick 1.7 to 2 s, let it go and press the button 0.3 to 0.4 s before the wall takes the board, and throw the stick as it does. With the shoulders leading the lean then stays within 15 degrees of the need for 0.20 s (the 64 of 100 later hands that ever fit); with today's order from 15 m along it is 0.08 s.
+
+**Where everything fits and it still fails.** 40 later hands from 20 low turns fit in speed, lean and nose; 11 are whole from above by the strict count.
+
+- The board turns up at 84 degrees a second in the middle and 152 at its quickest, but only for 0.12 s; then the throw turns it down at 227. It does come round: 45 below after 0.23 s.
+- **The body doesn't stay over the feet.** 0.1 s after the foot it leans 45 to 48 degrees to the beach in both groups. At 0.4 s it still leans 25 to the beach in those that hold and 40 to the wave in the others, with 0.7 against 0.3 body weights on the feet. The board then goes 2.1 m/s to the beach in those that fail, the crest 4.3.
+- That was found on these rides and is not tested.
+
+**Closed:** a later low turn as a player's way to the wall (4 of 31 reach it); the shoulders leading with a button 0.14 to 0.22 s before the throw.
