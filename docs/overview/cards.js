@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T02:04:42+00:00',
+  updated: '2026-12-30T02:24:22+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Today’s Snap button beside the new one, the same 168 tries on four waves: the board turns back at the top in 7 rides today, in 44 with the new button; all the way round 5 and 25. The falls are the same. Best moment: press Snap while the nose still points about 25 degrees down the wave, throw the stick over a third of a second later.',
-      next: 'Your film of the three fast rides is being drawn; then the same ride with today’s button beside it. The fault with the held stick is fixed: the new button no longer throws you back into the low turn. The comparison is ridden again with the fixed version. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos. The balance holds the board back there; the next trial takes that away.',
+      next: 'The film of three rides with the new Snap is with you: two fall, one stays up. One caution about the counts on this card: they set your whole game of today beside the whole new version. How much of it is the button alone is being ridden now, on the same waves with the same hands. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos.',
       crew: [
         { does: 'Rides and improves the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the film of the fast rides', model: 'Sonnet 5.6', effort: 'default' },
@@ -45,10 +45,19 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
       next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
+    { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 3, title: 'The board glides up the wave instead of sinking in',
+      what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
+      now: 'You are right. In that ride the board meets the wall at 29 km/h and does 12 half a second later; the climb itself costs only about 7. The nose turns up far too fast and the tail goes 80 cm under water, so the board brakes. The same happens in your game of today: on all four waves measured about half the speed is gone in that half second.',
+      next: 'First the cause, force by force, then the smallest repair that is true to real water and to what a surfer can do. It is checked against your videos (two readers who do not know our numbers read eight climbs), against sensors on real boards (they keep about nine tenths of the speed between the low turn and the turn back) and against measured planing plates. If it holds by half past four, it is in the morning’s test.',
+      crew: [
+        { does: 'Finds the cause and builds the repair', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads the climbs in your videos, first reader', model: 'Sonnet', effort: 'default' },
+        { does: 'Reads the same climbs without seeing the first read', model: 'Sonnet', effort: 'default' },
+      ] },
     { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
-      now: 'What was found: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again, because its nose stands 9 to 15 degrees up there. At high speed the game’s own safety margin stops the lean before the feet reach the edge of their soles. On the flat Mid, Crouch and Low lose the same, about 8 km/h every second.',
-      next: 'On the test bench now, four waves each: a smaller safety margin, the feet 2 cm nearer to the inside rail, and the weight further forward while the turn is fast. On paper a turn of real strength brings about 10 km/h more back to the wall on Big and 3 on Medium. Starting the turn earlier does not help: more falls. If one way holds, it goes into the test branch with its own switch; moving feet need your word.',
+      now: 'What was found: no part of the body drags in the water. The surfers meet the wall while they still lean into the turn, because the lean stays in for 0.7 seconds after you let go of the stick. The rising water then tips the board back under them: on four waves almost every ride that reached the wall this way fell, toward the wave.',
+      next: 'On the test bench now: the surfer comes up at once when you let go of the stick, as the rule says: the stick sets the turn. Tried and closed: weight further forward, feet nearer to the inside rail, a smaller safety margin, an earlier turn. None of them brought the speed back.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
