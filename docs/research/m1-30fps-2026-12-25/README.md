@@ -1,5 +1,28 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 09:08 UTC: the time map of the test version: the surfer climbs the wave now, the turn at the top is slower and never reaches 45 below
+
+- **Where:** `timing-2026-12-30/today-and-test-quick/` (report.md, moves.md, report.json) on `claude/night-results`, be5229614. Today's address against the same with `&turnForce=on&snapMove=light&wallGlide=on`, `comeUp=quick` on both sides, Medium and Big, sea 1, 11 waves, the same ten hands, 110 rides on each side. It is your "before" for `turnHold=free`. Today's side is the same to the digit as in the first map of this night.
+
+  | | videos | today | test version |
+  | --- | --- | --- | --- |
+  | nose 20 up after a climb, of 66 tries | | 22 | 27 |
+  | highest nose, then down again before a fall, of 66 | | 5 | 18 |
+  | on to 45 below, of 66 | | 0 | 0 |
+  | quickest rise of the body, m/s | 2.96 (2 turns) | 1.05 | **2.43** |
+  | height gained, m | 1.50 (one) | 0.91 | 2.07 |
+  | where the nose is highest, share of the wave's face | | 0.40 | **0.83** |
+  | speed through the water at the highest nose, m/s | | 4.78 | 3.36 |
+  | the low turn, degrees a second | 100 (sensors) | 47 | 49 |
+  | the turn at the top, degrees a second | 138 (sensors) | 73 | **57** |
+  | turn back until the nose points at the white water, of 11 | | 3 | 6 |
+  | the same, seconds | 1.06 | 1.54 | 2.09 |
+
+- **Better:** the way up. In 14 of 14 pairs of rides (same wave, same hand) the quickest rise differs, by +1.04 m/s in the middle.
+- **Worse:** the turn at the top. The board goes round 26 degrees less in the middle of 31 pairs and 12 degrees a second slower in the middle of 18. The surfer arrives high with 3.4 m/s through the water, below the 4 m/s you name for a turn that comes round.
+- **The same:** standing up, the pump, how fast the low turn comes round (47 against 49; the first map's turning code had 55 with `comeUp=across`).
+- **Your rule for counting at the top:** no ride on either side gets to 45 below by the beach's view, so nothing here needs the view from above. The "18 of 66" says only: highest nose, then down again.
+
 ## 30 December, 08:53 UTC: a correction, the new Medium fall only ends like your item 73
 
 - **I wrote at 08:51 that `med:s1:w3:none:left` is your item 73. That is half right.** I have now read it step by step (60 rows a second).
