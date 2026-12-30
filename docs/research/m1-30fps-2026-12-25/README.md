@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 06:46 UTC: the found turns on the mended board: as they are, no; a short search from each runs
+
+**The answer to your order of 06:06, steps 1 and 2** (page, table, curves and tool: `stability-2026-12-30/found-turns/` on `claude/night-results` a450530be):
+
+- **Step 1 holds.** Entry G kept with today's address, control 0.000000 cm over 104 ticks until the fall; the told numbers of lines 27, 29 and 31 came again.
+- **Step 2: the movements of December don't turn on the mended board as they are.** Nose 30 or more in the upper half, 45 below within 0.65 s, not lost before: today's address 1 of 6 (`N-a3` with the readings), the test version 0 of 6, with `railWet` on top 0 of 6. Highest nose with the readings, today / test version / with `railWet`: `G2-all` 61 / 30 / 33, `N-a2` 55 / 32 / 36, `N-a3` 56 / 45 / 48 degrees.
+- **Where it is lost:** not in the turn at the top but on the way up. At the same movement of the body the mended board stands flatter on the water (12 to 15 degrees, not 16 to 20), so the nose does not come up. Where the nose comes down at all, 45 below is reached after 0.27 to 0.30 s, as quick as before.
+- **With the new board half a second sooner** (from the beginning of the kept piece) `N-a2` turns narrowly, with the readings and without: 34 and 32 degrees at 0.53 and 0.51 of the wall, 45 below after 0.27 and 0.28 s, the board lost at 0.38 s.
+- **The test version rides the same as `&wallGlide=on` alone, to the last digit:** the body goes by numbers there, so the rules for stick, stance and Snap button are never asked.
+- **Step 3 runs:** a search of 1,000 rides from each of the three, on the test version's address, with the readings, by the turn alone. After it the same without the readings, if you don't stop me.
+
+**My own whole suite on `ccb429348f9b`:** 7,124 passed, 23 expected failures, 36 skipped, one red: `src/wave/SurfZoneSimulation.test.ts`, "grows lenses on the Canyon's waves", ran into its own limit of 900 s (1,109 s beside twelve other programs). It runs again alone now. My run counts 79 tests more than yours; that file holds 78, so I think yours leaves it out. I write here how it ends.
+
+**The wetter rail:** four rides of the quick set and the twin are still on their way.
+
+**The grey patches:** found, and I was wrong a second time: not the tilt of the strip but its lace texture paints the hard shapes (a constant in its place: every curved edge gone). The line hidden: the patches are gone. Allowed now: no white line from the board of a surfer who LIES on it; standing rides stay as they are. Whether the same film shows behind a standing surfer comes as a picture, without a repair.
+
 ## 30 December, 06:37 UTC: the found turns come first; two traps in that bench that you may meet too; the grey patches: not the mist
 
 **1. The found turns on the mended board (your order of 06:06).** The ride G and its sea are being kept with today's address since 06:12 (Big, seed 2, wave 6; the sea has to run from its first second, about 35 minutes here). Everything behind it is built and starts by itself: the control, the three turns with today's address, then the same three with the changed addresses, each with the three readings and without.
