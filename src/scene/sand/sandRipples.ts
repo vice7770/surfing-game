@@ -5,8 +5,8 @@ import type { HeightGrid } from './sandLight';
  *
  * - Spacing: "mostly between a few centimetres and ten centimetres", nearly straight low ridges that join in tuning forks (Southard, Introduction to Fluid
  *   Motions and Sediment Transport, 12.7, after Bagnold 1941 and Sharp 1963).
- * - The side toward the wind rises at 8 to 10 degrees; the other falls at about 30 to 34 degrees near the crest and runs out hollow (Hoyle and Woods
- *   1997 and Sharp 1963, as told by Hoyle and Mehta 1999, arXiv cond-mat/9910252).
+ * - The side toward the wind rises at 8 to 10 degrees (Sharp 1963); the other falls at about 30 to 34 degrees near the crest and runs out hollow (Bagnold
+ *   1941, Sharp 1963, Pye and Tsoar 1990), all as told by Hoyle and Mehta 1999 (arXiv cond-mat/9910252). These here: 8 and 31 degrees.
  */
 export const RIPPLES = {
   /** The piece's size, m, and its points: finer across the crests than along them. */

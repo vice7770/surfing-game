@@ -1,5 +1,9 @@
+import { ShaderLib, Vector3, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { beachSandDeep } from '../beachSandSwitch';
+import { SpotSeabed } from '../SpotSeabed';
+import { WaterSurface } from '../WaterSurface';
+import { DeepSand } from './DeepSand';
 import { CELL, PIECE, SAND, SandBed, type SoleInSand } from './SandBed';
 import { lightForms, sandSun } from './sandLight';
 import { RIPPLES, rippleGrid, rippleProfile } from './sandRipples';
@@ -42,7 +46,6 @@ describe('the sand under a foot', () => {
       const k = damp ? 0.25 : 1;
       step(bed, foot({ damp, soaked, heel: 0.03 * k, toes: 0.045 * k }));
       const m = measure(bed);
-      console.log(damp, soaked, m);
       expect(m.up).toBeGreaterThan(0);
       expect(m.up).toBeLessThan(m.down);
       expect(-m.deepest).toBeLessThanOrEqual(0.0451 * k);
@@ -58,7 +61,6 @@ describe('the sand under a foot', () => {
       return measure(bed).steepest;
     };
     const dry = slope(0), damp = slope(1);
-    console.log('steepest', dry, damp);
     expect(dry).toBeLessThan(SAND.rest.dry * 1.06);
     expect(damp).toBeGreaterThan(dry * 1.3);
   });
@@ -91,15 +93,12 @@ describe('the wind ripples', () => {
       up = Math.max(up, s);
       down = Math.min(down, s);
     }
-    console.log('ripple slopes', Math.atan(up) * 57.3, Math.atan(down) * 57.3);
     expect(Math.atan(up) * 57.3).toBeLessThan(16);
     expect(-Math.atan(down) * 57.3).toBeGreaterThan(20);
     expect(-Math.atan(down) * 57.3).toBeLessThan(35);
   });
   it('repeat without a seam', () => {
-    const t0 = performance.now();
     const g = rippleGrid(1);
-    console.log('ripple grid ms', performance.now() - t0);
     let across = 0, inside = 0;
     for (let j = 0; j < g.nz; j += 1) {
       across = Math.max(across, Math.abs(g.heights[j * g.nx] - g.heights[j * g.nx + g.nx - 1]));
@@ -120,8 +119,63 @@ describe('the light on it', () => {
   });
   it('the sun\'s share falls with its height', () => {
     const share = (deg: number) => sandSun({ x: Math.cos(deg / 57.3), y: Math.sin(deg / 57.3), z: 0 }).share;
-    console.log('shares', share(47.9), share(6.1), share(2.1));
     expect(share(47.9)).toBeGreaterThan(share(6.1));
     expect(share(6.1)).toBeGreaterThan(share(2.1) - 1e-9);
+  });
+});
+
+describe('the map that goes with the walker', () => {
+  const renderer = { copyTextureToTexture() {} } as unknown as WebGLRenderer;
+  const read = (sand: DeepSand) => (sand as unknown as { bytes: Uint8Array }).bytes;
+  const at = (bytes: Uint8Array, x: number, z: number) => {
+    const side = Math.sqrt(bytes.length / 4), wrap = (v: number) => ((v % side) + side) % side, k = (wrap(z) * side + wrap(x)) * 4;
+    return [bytes[k], bytes[k + 1], bytes[k + 2], bytes[k + 3]];
+  };
+
+  it('keeps every point where it is in the world, there and back, and leaves nothing of what went out', () => {
+    const sand = new DeepSand();
+    sand.setSky(new Vector3(0.5, 0.6, -0.6), 0);
+    sand.update(renderer, 0, 0);
+    step(sand.bed, foot({ x: 0.3, z: 0.2 }));
+    sand.update(renderer, 0, 0);
+    const seen: number[][] = [];
+    const look = () => { const out: number[] = []; for (let z = 10; z < 70; z += 3) for (let x = 20; x < 90; x += 3) out.push(...at(read(sand), x, z)); return out; };
+    seen.push(look());
+    expect(new Set(seen[0]).size).toBeGreaterThan(20);
+    for (const x of [1.4, 3.1, 5.2]) { sand.update(renderer, x, 0.4); seen.push(look()); }
+    for (const one of seen) expect(one).toEqual(seen[0]);
+    // Far away the same bytes hold other, untouched sand.
+    sand.update(renderer, 60, 0);
+    expect(new Set(look()).size).toBeLessThanOrEqual(4);
+    sand.update(renderer, 0.2, 0);
+    expect(look()).toEqual(seen[0]);
+  });
+});
+
+describe('a ride', () => {
+  it('has the sand\'s program of today, also after a walk on the giving sand', () => {
+    const water = new WaterSurface({ grid: { xMin: 0, zMin: 0, spacing: 1, nx: 4, nz: 4 }, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {} });
+    const seabed = new SpotSeabed();
+    seabed.useSandTexture(true);
+    seabed.useCaustics(water.causticUniforms, water.causticSource as never);
+    const program = () => {
+      const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.basic.vertexShader, fragmentShader: ShaderLib.basic.fragmentShader };
+      seabed.mesh.material.onBeforeCompile(shader as never, undefined as never);
+      return { key: seabed.mesh.material.customProgramCacheKey(), text: shader.fragmentShader + shader.vertexShader };
+    };
+    const ride = program();
+    expect(ride.text).not.toContain('sandTrack');
+    const sand = new DeepSand();
+    for (const detail of ['full', 'some', 'none'] as const) {
+      sand.setDetail(detail);
+      seabed.useDeepSand(sand);
+      const walk = program();
+      expect(walk.text).toContain('sandTrack');
+      expect(walk.key).not.toBe(ride.key);
+      expect(walk.text.includes('gl_FragDepth')).toBe(detail !== 'none');
+    }
+    seabed.useDeepSand(undefined);
+    expect(program()).toEqual(ride);
+    water.dispose();
   });
 });

@@ -1772,7 +1772,7 @@ export class SurfGame implements GameHost {
         this.water.beachRipples.stamp(contact, depth);
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
-      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt);
+      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt, this.currentSunDirection());
     }
   }
 

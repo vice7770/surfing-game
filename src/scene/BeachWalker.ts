@@ -447,7 +447,7 @@ export class BeachWalker {
   /** The surfer and the board, `by` m under the walker's place. The walker's own place stays on the beach: the camera and the shades follow it. */
   private standLower(by: number): void {
     this.lower = by;
-    if (this.surfer) this.surfer.group.position.y = -by;
+    if (this.surfer) this.surfer.group.position.y = 0 - by;
   }
 
   private pose(heightAt?: BeachWalkerTerrain['heightAt']): void {

@@ -19,10 +19,12 @@ export const SOLE: readonly (readonly [number, number, number, number, number])[
 ];
 /** The sole's width beside its length: `SOLE`'s numbers across are of this. */
 const SOLE_WIDTH = 0.53;
+/** `SOLE` as one row of numbers: middle, one over the half sizes, the press, and the shorter half size in the foot's lengths. */
+const PADS = Float64Array.from(SOLE.flatMap(([a, l, ra, rl, p]) => [a, l, 1 / ra, 1 / rl, p, Math.min(ra * SOLE_WIDTH, rl)]));
 
 /** How sand behaves by its water: dry 0, damp and firm 1; `soaked` under a film of water. */
 export const SAND = {
-  /** Tangent of the slope it slides to: dry about 33 degrees; damp stands steep; soaked slumps (Glover 1995's table: dry 34, wet 45, water-filled 15 to 30; a damp firm wall stands steeper still over a centimetre: Hornbaker and others 1997). */
+  /** Tangent of the slope it slides to: dry about 33 degrees; damp stands steep; soaked slumps (Glover 1995's table: dry 34, wet 45, water-filled 15 to 30; that a damp firm wall stands steeper still over a centimetre is a choice). */
   rest: { dry: 0.65, damp: 2.2, soaked: 0.42 },
   /** The share of the pressed sand that comes up beside the foot; the rest is packed closer. No source for the split: under 1, and little on firm sand. */
   raised: { dry: 0.5, damp: 0.22 },
@@ -84,6 +86,8 @@ export class SandBed {
   /** What changed since `takeChanged`, a rectangle a foot or a washed piece. */
   private changed: Points[] = [];
   private clock = 0;
+  private asked = 0;
+  private wetting = false;
   // A foot's surroundings, worked on in one block.
   private readonly h = new Float32Array(SPAN * SPAN);
   private readonly was = new Float32Array(SPAN * SPAN);
@@ -91,7 +95,7 @@ export class SandBed {
   private readonly far = new Float32Array(SPAN * SPAN);
 
   /** `most` pieces are kept; the ones longest untouched go first. */
-  constructor(readonly most = 700) {}
+  constructor(readonly most = 480) {}
 
   clear(): void {
     this.pieces.clear();
@@ -147,29 +151,40 @@ export class SandBed {
     const x0 = cx - REACH, z0 = cz - REACH;
     this.read(x0, z0, h);
     was.set(h);
+    top.fill(Infinity);
+    far.fill(1e3);
     const wide = length * SOLE_WIDTH, mirror = sole.side === 'left' ? -1 : 1;
+    // The part of the block round the sole, wide enough for its rim and what slides.
+    const ri = Math.min(REACH - 1, Math.ceil((Math.abs(fx) * length * 0.5 + Math.abs(fz) * wide * 0.5 + 0.09) / CELL));
+    const rj = Math.min(REACH - 1, Math.ceil((Math.abs(fz) * length * 0.5 + Math.abs(fx) * wide * 0.5 + 0.09) / CELL));
+    const i0 = REACH - ri, i1 = REACH + ri, j0 = REACH - rj, j1 = REACH + rj;
+    // Firm sand keeps the sole's edge; dry sand rounds it at once.
+    const soft = 0.3 - 0.14 * damp;
     let moved = 0, ring = 0;
-    for (let j = 0; j < SPAN; j += 1) {
+    for (let j = j0; j < j1; j += 1) {
       const wz = (z0 + j + 0.5) * CELL - sole.z;
-      for (let i = 0; i < SPAN; i += 1) {
+      for (let i = i0; i < i1; i += 1) {
         const wx = (x0 + i + 0.5) * CELL - sole.x;
         const along = (wx * fx + wz * fz) / length;
         // Facing +z the walker's left lies on +x; SOLE is a right foot, its big toe on the inner side.
         const across = (wx * fz - wz * fx) / wide * mirror;
         const at = j * SPAN + i;
         // Too far from the sole for its rim.
-        if (along < -0.25 || along > 1.25 || across < -0.95 || across > 0.95) { far[at] = 1e3; top[at] = Infinity; continue; }
+        if (along < -0.25 || along > 1.25 || across < -0.95 || across > 0.95) continue;
         let cover = 0, press = 0, edge = 1e3;
-        for (const [a, l, ra, rl, p] of SOLE) {
-          const da = (across - a) / ra, dl = (along - l) / rl, r = Math.sqrt(da * da + dl * dl);
-          const c = smooth((1.1 - r) / 0.3);
-          if (c > cover) cover = c;
-          if (c * p > press) press = c * p;
-          const out = (r - 1) * Math.min(ra * wide, rl * length);
+        for (let k = 0; k < PADS.length; k += 6) {
+          const da = (across - PADS[k]) * PADS[k + 2], dl = (along - PADS[k + 1]) * PADS[k + 3], rr = da * da + dl * dl;
+          const short = PADS[k + 5] * length, most = 1 + 0.05 / short;
+          if (rr > most * most) continue;
+          const r = Math.sqrt(rr), out = (r - 1) * short;
           if (out < edge) edge = out;
+          if (r >= 1.1) continue;
+          const c = smooth((1.1 - r) / soft);
+          if (c > cover) cover = c;
+          if (c * PADS[k + 4] > press) press = c * PADS[k + 4];
         }
         far[at] = edge;
-        if (cover <= 0.02) { top[at] = Infinity; continue; }
+        if (cover <= 0.02) continue;
         // The sole's underside: from the heel's depth to the toes', the arch a little higher, its rim rounded up.
         const deep = sole.heel + (sole.toes - sole.heel) * smooth((along - 0.12) / 0.6);
         const under = -deep + 0.006 * (1 - press) + 0.012 * (1 - cover);
@@ -188,23 +203,23 @@ export class SandBed {
         const back = sole.push > 0 ? 1 + 2.5 * sole.push * smooth((0.62 - along) / 0.3) : 1;
         return back * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
       };
-      for (let j = 0; j < SPAN; j += 1) for (let i = 0; i < SPAN; i += 1) if (top[j * SPAN + i] === Infinity) ring += weigh(j * SPAN + i, i, j);
-      if (ring > 0) for (let j = 0; j < SPAN; j += 1) for (let i = 0; i < SPAN; i += 1) {
+      for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) if (top[j * SPAN + i] === Infinity) ring += weigh(j * SPAN + i, i, j);
+      if (ring > 0) for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
         const at = j * SPAN + i;
         if (top[at] === Infinity) h[at] += raise * weigh(at, i, j) / ring;
       }
     }
     const rest = SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp);
-    this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, slides);
-    this.write(x0, z0, h, was);
+    this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, moved > 0 ? slides : 4, i0, i1, j0, j1);
+    this.write(x0, z0, h, was, i0, i1, j0, j1);
   }
 
   /** Lets sand slide wherever it stands steeper than `drop` from point to point, never into a foot (`top`: the most a point can hold). Nothing is lost. */
-  private slide(h: Float32Array, top: Float32Array, drop: number, times: number): void {
+  private slide(h: Float32Array, top: Float32Array, drop: number, times: number, i0: number, i1: number, j0: number, j1: number): void {
     const slant = drop * Math.SQRT2;
     for (let n = 0; n < times; n += 1) {
       let any = false;
-      for (let j = 1; j < SPAN - 1; j += 1) for (let i = 1; i < SPAN - 1; i += 1) {
+      for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
         const at = j * SPAN + i;
         // Right, down and the two slants down: every pair once.
         for (let k = 0; k < 4; k += 1) {
@@ -245,10 +260,10 @@ export class SandBed {
   }
 
   /** Writes back the part of the block that moved; a point that moved loses its ripples. */
-  private write(x0: number, z0: number, h: Float32Array, was: Float32Array): void {
+  private write(x0: number, z0: number, h: Float32Array, was: Float32Array, fromI: number, toI: number, fromJ: number, toJ: number): void {
     let i0 = SPAN, i1 = -1, j0 = SPAN, j1 = -1;
-    for (let j = 0, k = 0; j < SPAN; j += 1) for (let i = 0; i < SPAN; i += 1, k += 1) {
-      const d = h[k] - was[k];
+    for (let j = fromJ; j <= toJ; j += 1) for (let i = fromI - 1; i <= toI; i += 1) {
+      const k = j * SPAN + i, d = h[k] - was[k];
       if (d < 1e-6 && d > -1e-6) continue;
       if (i < i0) i0 = i;
       if (i > i1) i1 = i;
@@ -284,14 +299,21 @@ export class SandBed {
   /** A wave over the tracks takes them within `WASH_TIME`, also when it has already run back. */
   wash(dt: number, depthAt: (x: number, z: number) => number): void {
     if (!(dt > 0)) return;
+    // A wave stays over a place for a second or more: a piece is asked for its water each eighth time, and all of them as soon as one has got wet, so that
+    // the corners two pieces share go together.
+    this.asked = (this.asked + 1) % 8;
+    const all = this.wetting;
+    this.wetting = false;
+    let n = 0;
     for (const piece of this.pieces.values()) {
-      if (piece.flat) continue;
+      n += 1;
+      if (piece.flat || (!all && n % 8 !== this.asked && piece.washed.every((w) => w <= 0))) continue;
       let any = false, done = true;
       for (let b = 0; b < 5; b += 1) for (let a = 0; a < 5; a += 1) {
         const k = b * 5 + a;
         if (piece.washed[k] <= 0) {
           const x = (piece.i + a / 4) * PIECE * CELL, z = (piece.j + b / 4) * PIECE * CELL;
-          if (depthAt(x, z) > WASH_DEPTH) piece.washed[k] = 1e-6;
+          if (depthAt(x, z) > WASH_DEPTH) { piece.washed[k] = 1e-6; this.wetting = true; }
         }
         if (piece.washed[k] > 0) { piece.washed[k] = Math.min(1, piece.washed[k] + dt / WASH_TIME); any = true; }
         if (piece.washed[k] < 1) done = false;

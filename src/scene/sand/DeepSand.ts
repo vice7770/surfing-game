@@ -38,6 +38,7 @@ export class DeepSand {
   /** The map's middle in the world's count of points, a whole number of pieces. */
   private middle = { x: NaN, z: NaN };
   private pending: Points[] = [];
+  private turn = false;
   private readonly region = new Box2();
   private readonly place = new Vector2();
   private readonly heights = new Float32Array((PIECE + 2 * MARGIN) ** 2);
@@ -136,9 +137,9 @@ export class DeepSand {
   }
 
   /** A wave's work on the tracks, and the thrown sand's flight. */
-  advance(dt: number, depthAt: (x: number, z: number) => number, heightAt: (x: number, z: number) => number): void {
+  advance(dt: number, depthAt: (x: number, z: number) => number, heightAt: (x: number, z: number) => number, sun: { x: number; y: number; z: number }): void {
     this.bed.wash(dt, depthAt);
-    this.thrown.update(dt, heightAt);
+    this.thrown.update(dt, heightAt, sun);
   }
 
   setDetail(detail: SandDetail): void {
@@ -150,6 +151,9 @@ export class DeepSand {
   update(renderer: WebGLRenderer, x: number, z: number): void {
     const mx = Math.round(x / CELL / PIECE) * PIECE, mz = Math.round(z / CELL / PIECE) * PIECE;
     if (mx !== this.middle.x || mz !== this.middle.z) this.travel(mx, mz);
+    // Under High a print is lit anew every second picture.
+    this.turn = !this.turn;
+    if (this.detail !== 'full' && this.turn && this.pending.length === 0) return;
     // As far as a rim's shade falls under this sun, and the rings.
     const far = Math.min(MARGIN, Math.ceil(Math.max(0.02 / this.sunSeen.rise, RINGS[1]) / CELL));
     for (const area of this.bed.takeChanged()) this.pack(area.x0 - far, area.x1 + far, area.z0 - far, area.z1 + far);
@@ -262,7 +266,7 @@ export function deepSandFragment(detail: SandDetail): string {
 {
   vec2 at = sandWorld;
   vec2 gradX = dFdx( sandWorld ), gradY = dFdy( sandWorld );
-  vec4 track = vec4( ${(1 / SUN_TOP).toFixed(4)}, ${(1 / SKY_TOP).toFixed(4)}, 0.0, 1.0 );
+  vec4 track = vec4( ${(1 / SUN_TOP).toFixed(4)}, ${(1 / SKY_TOP).toFixed(4)}, ${(-HEIGHT_LOW / HEIGHT_SPAN).toFixed(4)}, 1.0 );
   vec2 off = abs( at - sandTrackAt.xy ) / sandTrackAt.z;
   float near = 1.0 - smoothstep( 0.80, 0.96, max( off.x, off.y ) );
   float sunk = 0.0;
@@ -315,8 +319,13 @@ ${detail === 'none' ? '' : `    vec4 next = textureGrad( sandRipples, lain * gri
     fromSun *= 1.0 + ripples * ( blown.r * ${SUN_TOP.toFixed(1)} - 1.0 ) + prints * ( blown.b * ${SUN_TOP.toFixed(1)} - 1.0 );
     fromSky *= 1.0 + ripples * ( blown.g * ${SKY_TOP.toFixed(1)} - 1.0 ) + prints * ( blown.a * ${SKY_TOP.toFixed(1)} - 1.0 );
   }
-  float light = 1.0 + sandForms.y * ( mix( fromSky, fromSun, sandForms.x ) - 1.0 );
-  diffuseColor.rgb *= mix( 1.0, light, clamp( vSeabedSand, 0.0, 1.0 ) );
+  // A film of water fills the small forms and throws light into their shade.
+  float light = 1.0 + sandForms.y * ( 1.0 - 0.4 * sandGloss ) * ( mix( fromSky, fromSun, sandForms.x ) - 1.0 );
+  // Damp sand pressed together shows its water: a print there is a little darker than the strip, as today's drawn one.
+  light *= 1.0 - 0.22 * sandWet * near * smoothstep( 0.0015, 0.007, ${-HEIGHT_LOW} - ${HEIGHT_SPAN} * track.b );
+  // In the shade the light comes from the sunny sand round it: a little warmer (a choice).
+  vec3 warm = light * mix( vec3( 1.0 ), vec3( 1.06, 1.0, 0.92 ), clamp( 1.0 - light, 0.0, 1.0 ) );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), warm, clamp( vSeabedSand, 0.0, 1.0 ) );
 }
 `;
 }

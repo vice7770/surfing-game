@@ -11,7 +11,7 @@ const SIDES = ['left', 'right'] as const;
  */
 export const SINK = {
   dry: { heel: 0.031, toes: 0.046 },
-  firm: { heel: 0.007, toes: 0.011 },
+  firm: { heel: 0.01, toes: 0.015 },
   /** How much deeper a run presses than a walk, at full speed (faster steps go deeper on one sand, the same study; the size is a choice). */
   run: 0.25,
   /** How long a foot takes to go down, and to come out once it has let go, s. */
@@ -91,7 +91,7 @@ export class SandFeet {
       const rolled = f.pitch > 0 ? foot.ballForward * (1 - c) + (foot.ankleHeight - foot.toeHeight) * n : -HEEL_ROLL * (1 - c) + foot.ankleHeight * n;
       const back = behind + rolled;
       each({
-        side, heading: f.heading, length, heel: -heel, toes: -toes, damp: s.firm, soaked: smooth(s.water / 0.006), push: smooth((f.pitch - 0.1) / 0.5) * s.load, leaving: !s.down, speed: this.speed,
+        side, heading: f.heading, length, heel: -heel, toes: -toes, damp: s.firm, soaked: smooth((s.water - 0.01) / 0.03), push: smooth((f.pitch - 0.1) / 0.5) * s.load, leaving: !s.down, speed: this.speed,
         x: f.x - Math.sin(f.heading) * back, z: f.z - Math.cos(f.heading) * back,
       });
     }
