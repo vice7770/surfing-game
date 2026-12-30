@@ -31,28 +31,30 @@ export const VEIL_LOOK = {
   /** It is so much longer than wide along its throw, first and last. */
   long: [1.9, 1.25] as const,
   /** It covers so much in its middle: it comes between the first two ages, s, for before that the wall itself is there; and over the last share of its life it goes. */
-  cover: 0.22,
-  comes: [0.08, 0.5] as const,
+  cover: 0.12,
+  comes: [0.05, 0.32] as const,
   goes: 0.55,
   /** How much of its area is eaten away when it comes and when it goes; and how soft the edge of a hole is. */
-  eaten: [0.1, 0.55] as const,
-  soft: 0.5,
+  eaten: [0.1, 0.5] as const,
+  soft: 0.6,
   /** Its rim is eaten so much further than its middle. */
   rim: 0.15,
-  /** The tile that tears it (`veilTile`) is so wide and so high, m, and its threads so many times finer. A piece reads it so far beside the next, m. */
-  tile: [1.1, 1.5] as const,
-  finer: 2.3,
-  apart: 0.25,
+  /** The tile that tears it (`veilTile`) is so wide and so high, m, and its threads so many times finer. A piece has its holes up to so far beside the next one's, m; the threads are the same for all, or they wipe each other out. */
+  tile: [1.6, 3.2] as const,
+  finer: 2.4,
+  apart: 0.6,
   /** So much of it stands in its threads and drops, first and last: water in the air falls apart into them. */
-  threads: [0.5, 0.9] as const,
-  /** Thin over the water: it ends within so many m of it. */
-  foot: 0.35,
+  threads: [0.6, 1] as const,
+  /** It is whole from so high over the water, m, and ends at it: what a low turn throws stays under that, and leaves a trace. */
+  foot: 0.9,
   /** Near the lens it is gone, from the first to the second, m. */
   near: [1.2, 3] as const,
   /** Before the surfer it keeps so little, from so far beside their line on, m. */
   surfer: { keeps: 0.2, beside: [0.25, 0.8] as const },
-  /** Its light: so much of the sun's and of the sky's; the thin parts so much darker; and what the sun behind it sends through, over the big foam's. */
-  light: [0.92, 0.95] as const,
+  /** Its light: so much of the sun's, seen away from it and toward it (fine drops send it on, hardly back), and of the sky's; so far to white, for light goes from drop to drop in it; the thin parts so much darker; and what the sun behind it sends through, over the big foam's. */
+  sun: [0.35, 1.05] as const,
+  sky: 1,
+  white: 0.4,
   thin: 0.12,
   glow: 0.3,
 } as const;
@@ -78,6 +80,7 @@ varying vec3 vFpLight;
 varying float vFpThrough;
 varying float vVeilCover;
 varying vec2 vVeilAt;
+flat varying vec2 vVeilBeside;
 flat varying vec2 vVeil;
 /** Where it is after so many s: with the water it left with, as that flies (\`SnapSheet.place\`), and from \`veilGoes.w\` on by itself. */
 vec3 veilFlies( float age ) {
@@ -120,14 +123,15 @@ if ( age >= 0.0 && lived < 1.0 ) {
     // What tears it is one pattern for the whole throw, which stands in the air it is in and sinks and drifts with it: where pieces lie over each other the holes stay open.
     float since = veilNow - veilThrow.w;
     vec3 stands = world - veilThrow.xyz - vec3( veilWind.x + veilOwn.x, ${f(-L.sinks)}, veilWind.y + veilOwn.y ) * since;
-    vVeilAt = vec2( dot( stands.xz, normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) + 1e-5 ) ), stands.y ) + ${f(L.apart)} * vec2( fract( own * 57.0 ), fract( own * 29.0 ) );
+    vVeilAt = vec2( dot( stands.xz, normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) + 1e-5 ) ), stands.y );
+    vVeilBeside = ${f(L.apart)} * vec2( fract( own * 57.0 ), fract( own * 29.0 ) );
     vVeil = vec2( mix( ${f(L.eaten[0])}, ${f(L.eaten[1])}, lived ), mix( ${f(L.threads[0])}, ${f(L.threads[1])}, lived ) );
     vec3 eye = normalize( at - cameraPosition );
     float ahead = dot( eye, waterSunDirection );
     float glow = max( 0.0, ${f(+(1 - PIECES_LOOK.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + PIECES_LOOK.through.ahead ** 2).toFixed(4))} - ${f(2 * PIECES_LOOK.through.ahead)} * ahead, 1.5 ) - 1.0 );
     vFpThrough = ${f(+(L.glow * PIECES_LOOK.through.most).toFixed(4))} * glow / ( 1.0 + glow );
     mvPosition.xy += off;
-    vFpLight = vec3( ${f(L.light[0])}, ${f(L.light[1])}, mvPosition.z );
+    vFpLight = vec3( mix( ${f(L.sun[0])}, ${f(L.sun[1])}, smoothstep( -0.6, 0.8, ahead ) ), ${f(L.sky)}, mvPosition.z );
     gl_Position = projectionMatrix * mvPosition;
   }
 }
@@ -137,10 +141,10 @@ if ( age >= 0.0 && lived < 1.0 ) {
 const color = (L = VEIL_LOOK) => /* glsl */ `
 float veilFar = dot( vFpIn, vFpIn );
 if ( veilFar >= 1.0 || vVeilCover < 0.002 ) discard;
-float veilWhole = 1.0 - veilFar, veilHoles = texture2D( veilTile, vVeilAt * vec2( ${f(+(1 / L.tile[0]).toFixed(4))}, ${f(+(1 / L.tile[1]).toFixed(4))} ) ).r;
+float veilWhole = 1.0 - veilFar, veilHoles = texture2D( veilTile, ( vVeilAt + vVeilBeside ) * vec2( ${f(+(1 / L.tile[0]).toFixed(4))}, ${f(+(1 / L.tile[1]).toFixed(4))} ) ).r;
 float veilThread = texture2D( veilTile, vVeilAt * vec2( ${f(+(L.finer / L.tile[0]).toFixed(4))}, ${f(+(L.finer / L.tile[1]).toFixed(4))} ) + 0.37 ).g;
 float veilEaten = vVeil.x + ${f(L.rim)} * veilFar, veilStands = smoothstep( veilEaten, veilEaten + ${f(L.soft)}, veilHoles );
-float fpCover = vVeilCover * veilStands * smoothstep( 0.0, 0.7, veilWhole ) * mix( 1.0, 2.0 * veilThread, vVeil.y );
+float fpCover = vVeilCover * veilStands * smoothstep( 0.0, 0.7, veilWhole ) * mix( 1.0, 3.0 * veilThread * veilThread, vVeil.y );
 if ( fpCover < 0.002 ) discard;
 vec4 fpA = vec4( 1.0 ), fpB = vec4( 0.0 );
 const vec3 vFpSunA = vec3( 1.0, 0.0, 0.0 ), vFpSunB = vec3( 0.0 ), vFpSkyA = vec3( 1.0, 0.0, 0.0 ), vFpSkyB = vec3( 0.0 );
@@ -176,8 +180,8 @@ function veilTile({ info, a }: PiecesAsset): Texture {
   const pen = canvas?.getContext('2d', { willReadFrequently: true });
   if (pen) {
     const { from, count, ages } = kindCells(info, PIECE_KIND.clump), { pixels, cells: [columns] } = info;
-    for (let n = 0; n < 46; n += 1) {
-      const cell = from + Math.floor(random() * count) + (n % 3 === 0 ? 1 : ages - 1) * columns, x = random() * TILE, y = random() * TILE, turn = 2 * Math.PI * random(), wide = TILE * (0.3 + 0.35 * random());
+    for (let n = 0; n < 170; n += 1) {
+      const cell = from + Math.floor(random() * count) + (n % 3 === 0 ? 1 : ages - 1) * columns, x = random() * TILE, y = random() * TILE, turn = 2 * Math.PI * random(), wide = TILE * (0.15 + 0.18 * random());
       pen.globalAlpha = 0.45 + 0.4 * random();
       for (const dx of [-TILE, 0, TILE]) for (const dy of [-TILE, 0, TILE]) {
         if (Math.abs(x + dx - TILE / 2) > TILE / 2 + wide || Math.abs(y + dy - TILE / 2) > TILE / 2 + wide) continue;
@@ -186,15 +190,19 @@ function veilTile({ info, a }: PiecesAsset): Texture {
       }
     }
     const { data } = pen.getImageData(0, 0, TILE, TILE);
-    for (let k = 0; k < field.length; k += 1) field[k] = data[4 * k + 3] + 0.5 * random();
+    for (let k = 0; k < field.length; k += 1) field[k] = Math.max(0, data[4 * k + 3] - 12);
   }
-  const holes = evenly(blurred(blurred(field, TILE, 7), TILE, 7)), threads = evenly(field), out = new Uint8Array(2 * field.length);
+  // The threads take a little of the soft field, or in the gaps the last trace of a drawn cell's straight edge would be put in order too, and show.
+  const soft = blurred(blurred(field, TILE, 4), TILE, 4), holes = evenly(soft), threads = evenly(field.map((v, k) => v + 0.5 * soft[k])), out = new Uint8Array(2 * field.length);
   for (let k = 0; k < field.length; k += 1) { out[2 * k] = Math.round(255 * holes[k]); out[2 * k + 1] = Math.round(255 * threads[k]); }
   const tile = new DataTexture(out, TILE, TILE, RGFormat, UnsignedByteType, undefined, RepeatWrapping, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter);
   tile.generateMipmaps = true;
   tile.needsUpdate = true;
   return tile;
 }
+
+/** Light that has gone from drop to drop comes out whiter than it went in. */
+const whitened = (L = VEIL_LOOK) => `outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${f(L.white)} );\n#include <opaque_fragment>`;
 
 export class VeilPieces {
   readonly veil = new SplashVeil();
@@ -230,10 +238,10 @@ export class VeilPieces {
         .replace('#include <project_vertex>', () => project());
       if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', () => `#include <common>\n${pieceFragmentPars.replace(/flat varying [^;]*;\n/g, '')}uniform sampler2D veilTile;\nvarying float vVeilCover;\nvarying vec2 vVeilAt;\nflat varying vec2 vVeil;`)
+        .replace('#include <common>', () => `#include <common>\n${pieceFragmentPars.replace(/flat varying [^;]*;\n/g, '')}uniform sampler2D veilTile;\nvarying float vVeilCover;\nvarying vec2 vVeilAt;\nflat varying vec2 vVeilBeside;\nflat varying vec2 vVeil;`)
         .replace('#include <color_fragment>', () => color())
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
-        .replace('#include <opaque_fragment>', () => pieceLight(PIECES_LOOK));
+        .replace('#include <opaque_fragment>', () => pieceLight(PIECES_LOOK).replace('#include <opaque_fragment>', () => whitened()));
       const haze = hazeLandRoute('front', 'rich');
       if (haze) {
         Object.assign(shader.uniforms, horizonHazeUniforms);

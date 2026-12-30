@@ -19,9 +19,9 @@ import { SNAP_SHEET, type SnapColumn, type SnapSheet } from './snapSheet';
 export const VEIL = {
   /** Places for its pieces, and the most born in a step. */
   places: 256,
-  most: 6,
+  most: 10,
   /** So many pieces for a kilo thrown up as fast as the second of `rises`, m/s over the ground, and none under the first. Counted on stored rides: a low turn throws up at 4.1 to 4.8 (5.2 as it begins), a turn at the top at 5.4 to 6.1. */
-  kilo: 4,
+  kilo: 7,
   rises: [4.6, 6.4] as const,
   /** Its water is the upper part of what is thrown: between these shares of its speed. */
   share: [0.4, 1.1] as const,
@@ -35,7 +35,7 @@ export const VEIL = {
   /** After so many s without a piece the next one begins a new throw. */
   pause: 0.5,
   /** Half as wide as it opens to, m; and how long it is there, s, least and most. */
-  opens: [0.4, 0.7] as const,
+  opens: [0.45, 0.75] as const,
   lasts: [1.05, 1.55] as const,
 } as const;
 
@@ -64,6 +64,8 @@ export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColum
   if (!(rows[o + SPLASH_AT.ridden] > 1)) return 0;
   const time = rows[o + SPLASH_AT.time], random = seededRandom(Math.round(time / dt), 0x7e11), most = Math.min(VEIL.most, Math.floor(out.length / VEIL_STRIDE));
   let count = 0;
+  // Where in the thrown sheet each leaves is spread evenly, from step to step too (the additive recurrence of the golden ratio's kin for two and for three numbers): by chance they stood in heaps with gaps between, single puffs and not one curtain.
+  const spread = (by: number) => ((Math.round(time / dt) * VEIL.most + count) * by) % 1;
   const whole = (many: number) => Math.min(most - count, Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0));
   /** One at (x, y, z) with the velocity `v`, in water that itself goes at (wx, wz). */
   const put = (x: number, y: number, z: number, v: readonly number[], wx: number, wz: number, strong: number, drag: number) => {
@@ -77,15 +79,15 @@ export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColum
     if (of('fan') >= 1 || !(strong > 0) || !(of('flux') > 0)) continue;
     const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')], fitted = [...aft, ...fore].some((v) => v !== 0);
     for (let many = whole(VEIL.kilo * strong * of('flux') * dt); many > 0; many -= 1) {
-      const along = random(), pace = between(VEIL.share, random()), place = of('length') * along;
+      const along = spread(0.7548776662), pace = between(VEIL.share, spread(0.5698402909)), place = of('length') * along;
       put(of('x') + of('alongX') * place, of('y'), of('z') + of('alongZ') * place, mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * aside()), of('waterX'), of('waterZ'), strong, VEIL.drag);
     }
   }
   if (!column || !(column.kilos > 0)) return count;
   const { sheets, water } = column, top = sheets.length - 1, middle = sheets[top / 2].over, strong = veilRises(water[1] + middle[1]), ahead: [number, number] = [sheets[top].at[0] - sheets[0].at[0], sheets[top].at[2] - sheets[0].at[2]];
   for (let many = whole(VEIL.kilo * strong * column.kilos); many > 0; many -= 1) {
-    const along = 2 * random() - 1, place = (top / 2) * (1 + along), a = Math.min(top - 1, Math.floor(place)), at = sheets[a].at.map((from, k) => from + (sheets[a + 1].at[k] - from) * (place - a));
-    snapWay(middle, ahead, along, 2 * random() - 1, between(VEIL.share, random()), way);
+    const along = 2 * spread(0.8191725134) - 1, place = (top / 2) * (1 + along), a = Math.min(top - 1, Math.floor(place)), at = sheets[a].at.map((from, k) => from + (sheets[a + 1].at[k] - from) * (place - a));
+    snapWay(middle, ahead, along, 2 * spread(0.6710436067) - 1, between(VEIL.share, spread(0.5497004779)), way);
     put(at[0], at[1], at[2], way.map((v, k) => water[k] + v * aside()), water[0], water[2], strong, SNAP_SHEET.drag);
   }
   return count;
