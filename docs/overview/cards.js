@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T08:29:44+00:00',
+  updated: '2026-12-30T08:37:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,8 +28,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. This morning the first one came round on the reef’s own Big wave, in a ride that got there by normal button presses, on the mended board: the nose points 43 degrees up near the lip and 45 down again 0.32 seconds later. Your videos take 0.38 to 0.50. I checked it myself, seen from the beach and from above. It is not on your button yet: the movement of the body came out of a search, it worked in 1 of 84 tries, and the surfer falls right after. What made it possible: they meet the wave fast, standing upright, the nose still pointing a little down the wave.',
-      next: 'The Snap button learns this movement, so that your press and your throw of the stick make it; that is tried at the reef now. A change of plan too: Medium waves come first. On two of five mapped Medium waves a wall of 45 to 55 degrees runs along right in front of the white water for four seconds and more, from about nine seconds after you stand up; on Big it stands for one and a half to two. So on Medium you get more than one chance. Next comes how to be there in time. When the turn works from your button I show you a film, and I ask before anything goes into your game.',
+      now: 'Your goal: the top turns of your videos. This morning the first ones came round at the reef on Big from a press of the Snap button and a throw of the stick, in a ride with normal button presses all the way, on the mended board. Three turns: the nose points 31 to 35 degrees up at about six tenths of the wall and 45 down again 0.27 to 0.33 seconds later. Your videos: 30 to 58 up, 0.38 to 0.50 seconds. I checked them myself, seen from the beach and from above. It is only on my test bench so far: 3 of 192 tries, from one of four starts, and the surfer falls right after the turn.',
+      next: 'The search goes on until the same button works from all four starts and forgives you about 0.15 seconds in the press and in the throw. Then it goes into the game’s code behind a switch, I film it for you, and I ask before anything goes into your game. After that Medium: on two of five mapped Medium waves a wall of 45 to 55 degrees runs along right in front of the white water for four seconds and more, from about nine seconds after you stand up; on Big it stands for one and a half to two.',
       crew: [
         { does: 'teaches the Snap button the movement at the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
