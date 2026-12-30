@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T08:27:22+00:00',
+  updated: '2026-12-30T08:27:33+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -59,7 +59,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turn back to the other side was softer in the test version than in your game of today. One reason was a change of mine, the quicker change of side: in Crouch it left the board flat. It is out since this morning, after 297 test throws on 26 waves. On Big the turn back is sharper again, on Medium fewer surfers fall. The Snap did not need it.',
-      next: 'What held it back on Big is found: the plan of the balance slows the turn to keep a margin. Your rule says the game does not do that, so it comes out for the full stick. On Big, 93 throws: the nose is back 24 degrees after one and a half seconds, 13 with the margin, 31 in your game of today; down after two and a half seconds 38, today 57. If you hold the full stick for two and a half seconds, most surfers fall, as today, and the empty balance bar warns you about half a second before. On Medium the turn back stays softer than today. When the last checks pass, it comes into the test version.',
+      next: 'What held it back on Big is found: the plan of the balance slows the turn to keep a margin. Your rule says the game does not do that, so it comes out for the full stick. On Big, 93 throws: the nose is back 24 degrees after one and a half seconds, 13 with the margin, 31 in your game of today; down after two and a half seconds 38, today 57. If you hold the full stick for two and a half seconds on Big, most surfers fall, as today, and the empty balance bar warns you about half a second before. On Medium the turn back stays softer than today. When the last checks pass, it comes into the test version.',
       crew: [
         { does: 'takes the slowing out of the turn back and checks it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
