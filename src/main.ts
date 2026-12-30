@@ -75,13 +75,15 @@ import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
 import { barLayout, canyonBar } from './scene/CanyonBar';
 import { barAsDrawn } from './scene/beachRunBar';
-import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
+import { BeachWalker, type BeachFootContact, type BeachWalkerTerrain } from './scene/BeachWalker';
 import { BeachReflection } from './scene/BeachReflection';
 import { BeachSpray } from './scene/BeachSpray';
 import { ShoreMist } from './scene/ShoreMist';
 import type { SprayPoints } from './scene/SprayPoints';
 import { WaterDrips } from './scene/WaterDrips';
 import { BeachFootprints } from './scene/BeachFootprints';
+import { beachSandDeep } from './scene/beachSandSwitch';
+import { DeepSand } from './scene/sand/DeepSand';
 import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { moodSkyLoads } from './scene/moodSky';
 import { filesHere } from './scene/filesHere';
@@ -212,6 +214,8 @@ export class SurfGame implements GameHost {
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  /** `?beachSand=deep`: the sand that gives way under the walker; none without the switch. */
+  private deepSand?: DeepSand;
   private beachSpray?: BeachSpray;
   private readonly drips = new WaterDrips();
   private readonly shoreMist = new ShoreMist();
@@ -219,7 +223,7 @@ export class SurfGame implements GameHost {
   private readonly walkSpray: readonly SprayPoints[];
   private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number; obstacleAt?: (x: number, z: number) => boolean };
+  private beachTerrain?: ReturnType<typeof beachGround> & Pick<BeachWalkerTerrain, 'firmnessAt' | 'obstacleAt' | 'sand'>;
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -638,6 +642,8 @@ export class SurfGame implements GameHost {
     this.beachBar?.dispose();
     this.beachBar = undefined;
     this.beachTerrain = undefined;
+    this.physicalMode.seabed.useDeepSand(undefined);
+    this.deepSand?.thrown.mesh.removeFromParent();
     this.configureBeachReflection();
     this.drips.clear();
     this.beachWalker?.skinned?.resetOcean();
@@ -847,7 +853,14 @@ export class SurfGame implements GameHost {
         firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)),
         obstacleAt: blocked,
       } : {}),
+      ...(walker.mode === 'run' && beachSandDeep() ? { sand: this.givingSand() } : {}),
     };
+    if (this.beachTerrain.sand && this.deepSand) {
+      const at = barLayout(terrain);
+      this.deepSand.uniforms.sandTrodden.value.setX(at.x).setY(at.z);
+      this.physicalMode.seabed.useDeepSand(this.deepSand);
+      this.scene.add(this.deepSand.thrown.mesh);
+    }
     this.water.setBeachShoreline('walk');
     this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
@@ -857,7 +870,27 @@ export class SurfGame implements GameHost {
     return this.makeReady(true);
   }
 
+  /** `?beachSand=deep`: what the walker's feet ask of the sand and do to it. */
+  private givingSand(): NonNullable<BeachWalkerTerrain['sand']> {
+    const sand = this.deepSand ??= new DeepSand();
+    this.setSandDetail();
+    sand.setSky(this.currentSunDirection(), this.physicalSettings.windSpeed);
+    return sand.giving((x, z) => {
+      const water = this.water.beachDepthAt(x, z);
+      return { firm: beachFirmness(this.water.beachWetnessAt(x, z), water), water };
+    }, (x, z) => this.beachTerrain!.heightAt(x, z));
+  }
+
+  /** The giving sand by the picture's level: the beach's own detail (High and Ultra, Medium, Low). */
+  private setSandDetail(): void {
+    if (!this.deepSand) return;
+    const detail = this.graphics?.beachDetail ?? 'medium';
+    this.deepSand.setDetail(detail === 'low' ? 'none' : detail === 'medium' ? 'some' : 'full');
+    if (this.beachTerrain?.sand) this.physicalMode.seabed.useDeepSand(this.deepSand);
+  }
+
   private configureBeachReflection(): void {
+    this.setSandDetail();
     const detail = this.graphics?.beachDetail;
     if (this.beachTerrain && (detail === 'high' || detail === 'ultra')) {
       const size = detail === 'ultra' ? 384 : 256;
@@ -879,6 +912,7 @@ export class SurfGame implements GameHost {
     walker.skinned?.resetOcean();
     walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
     this.beachFootprints?.clear();
+    this.deepSand?.clear();
     this.drips.clear();
     this.water.beachRipples.clear();
     if (this.beachSpray) this.beachSpray.mesh.visible = false;
@@ -1294,6 +1328,8 @@ export class SurfGame implements GameHost {
       this.beachCamera.getWorldDirection(this.beachCameraForward).setY(0).normalize();
       this.beachCameraRight.crossVectors(this.beachCameraForward, this.beachCamera.up);
       this.beachInput.copy(this.beachCameraRight).multiplyScalar(right).addScaledVector(this.beachCameraForward, forward);
+      // `?beachSit=on`: the press that stands them up on the board lays it on the sand and sits them beside it, or gets them up (undefined without it).
+      if (controls.input.getUp) this.beachWalker.sitting?.press({ depth: (x, z) => this.water.beachDepthAt(x, z), wet: (x, z) => this.water.beachWetnessAt(x, z) });
       const contacts = this.beachWalker.update(elapsed, this.beachInput, this.beachTerrain);
       this.updateBeachCamera(this.beachWalker.position, elapsed);
       controls.consumeGetUp();
@@ -1664,7 +1700,8 @@ export class SurfGame implements GameHost {
     if (!play) return sea;
     if (!this.beachTerrain) return [...sea, this.drips.mesh];
     const { beachFootprints, beachSpray, beachBar } = this;
-    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
+    const thrown = this.beachTerrain.sand && this.deepSand ? [this.deepSand.thrown.mesh] : [];
+    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : []), ...thrown];
   }
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
@@ -1730,10 +1767,11 @@ export class SurfGame implements GameHost {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
         const depth = this.water.beachDepthAt(contact.x, contact.z);
         const pace = this.beachWalker.runner?.speed ?? this.beachWalker.mappedGait.speed;
-        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth, pace);
+        if (!this.beachTerrain.sand) this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth, pace);
         this.water.beachRipples.stamp(contact, depth);
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
+      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt, this.currentSunDirection());
     }
   }
 
@@ -1779,7 +1817,14 @@ export class SurfGame implements GameHost {
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
       const sun = this.currentSunDirection();
-      this.shadows.follow(position, sun, heightAt(x, z), heading, this.beachShadowNormal);
+      if (this.beachTerrain.sand && this.deepSand) {
+        this.deepSand.setSky(sun, this.physicalSettings.windSpeed);
+        // The map's middle lies ahead of the walker as the camera looks: more of it is in the picture.
+        this.deepSand.update(this.renderer, x - 0.5 * this.beachCameraOffset.x, z - 0.5 * this.beachCameraOffset.z);
+      }
+      // In giving sand the hollows' own shade does most of it: the feet's is small, light and close to the sand.
+      const giving = Boolean(this.beachTerrain.sand);
+      this.shadows.follow(position, sun, heightAt(x, z) - (giving ? 0.017 : 0), heading, this.beachShadowNormal, giving ? 0.5 : 1);
       this.beachReflection?.render(this.renderer, this.scene, view.position, this.beachWalker.group,
         this.beachShadowNormal, this.water, this.physicalSettings.tide, sun.y);
     } else {

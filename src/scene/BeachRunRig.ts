@@ -59,6 +59,8 @@ export interface BeachRunPose {
   plan: SmoothHipPlan;
   /** Walk round 8 (`?walkGait=human`): the hand, the free arm, the board, the shoulders (its `on` is 0 without that switch). */
   human: HumanPose;
+  /** `?beachSand=deep`: how far each foot is over the lowered stand (`SandFeet.raise`), m. The hips don't follow it; absent without the switch. */
+  sand?: Readonly<Record<Side, number>>;
 }
 
 /**
@@ -593,6 +595,7 @@ export class BeachRunRig {
       const leg = this.legs[side];
       const foot = feet[side];
       this.target.set(foot.x, (heightAt?.(foot.x, foot.z) ?? this.origin.y) + leg.restEnd.y + foot.lift, foot.z);
+      if (pose.sand) this.target.y += pose.sand[side];
       // Knees bend forward along the foot's heading.
       // (Walk round 9: they follow only a share of the foot's turn out.)
       const knee = foot.heading - (pose.human.on > 0 ? pose.human.toeOut[side] * pose.human.on * (1 - WALK_HUMAN_TUNING.kneeOut) : 0);
