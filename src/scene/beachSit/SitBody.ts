@@ -365,8 +365,8 @@ export class SitBody {
     this.pole.set(Math.sin(out), 0.6, Math.cos(out)).applyQuaternion(this.placeTurn).normalize();
     upper.bone.getWorldPosition(this.b);
     solveTwoBone(this.b, upper.length, lower.length, target, this.pole, this.c, this.d);
-    const thigh = this.e.subVectors(this.c, this.b);
-    orientBone(upper.bone, upper.axis, upper.hint, thigh, this.pole);
+    this.squareToLine();
+    orientBone(upper.bone, upper.axis, upper.hint, this.e.subVectors(this.c, this.b), this.pole);
     orientBone(lower.bone, lower.axis, lower.hint, this.e.subVectors(this.d, this.c), this.pole);
     const { bone, rest, toe, toeRest, before, after } = this.foot[side];
     bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.parent).invert()).multiply(this.placeTurn)
@@ -375,6 +375,15 @@ export class SitBody {
     if (foot.pitch > 0) toe.quaternion.copy(before).multiply(this.q.setFromAxisAngle(X, -foot.pitch)).multiply(after);
     else toe.quaternion.copy(toeRest);
     bone.updateMatrixWorld(true);
+  }
+
+  /**
+   * The side the knee or the elbow stands on, square to the limb's line from end to end (`b` to `d`), for the twist of both its bones. A slanting pole will not
+   * do: a thigh that points higher than it has it behind, and is drawn half a turn round in its shorts.
+   */
+  private squareToLine(): void {
+    const line = this.e.subVectors(this.d, this.b).normalize();
+    this.pole.addScaledVector(line, -this.pole.dot(line)).normalize();
   }
 
   /** How a foot is turned in the world: its Z along the sole to the toes. */
@@ -399,9 +408,7 @@ export class SitBody {
     if (far > soft) wrist.sub(this.b).multiplyScalar((soft + (most - soft) * (1 - Math.exp((soft - far) / (most - soft)))) / far).add(this.b);
     this.pole.copy(target.elbow).applyQuaternion(this.placeTurn).normalize();
     solveTwoBone(this.b, upper.length, lower.length, wrist, this.pole, this.c, this.d);
-    // The elbow's own side, for the twist of both bones.
-    const line = this.e.subVectors(this.d, this.b).normalize();
-    this.pole.addScaledVector(line, -this.pole.dot(line)).normalize();
+    this.squareToLine();
     orientBone(upper.bone, upper.axis, upper.hint, this.e.subVectors(this.c, this.b), this.pole);
     const fore = this.e.subVectors(this.d, this.c).normalize();
     orientBone(lower.bone, lower.axis, lower.hint, fore, this.pole);

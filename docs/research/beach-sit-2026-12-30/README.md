@@ -19,9 +19,10 @@ What happens in between:
 | | |
 |---|---|
 | The stick or the button while they go down, up to 2.3 s | the movement turns round where it is and runs back |
+| A third quick press, while they turn back | nothing |
 | The same, later than 2.3 s (the hips are on their way to the sand) | they sit down first, then get up at once |
 | The press in water, on sand a wave has left less than about 3 s ago, on steep or uneven sand, within 1.2 m of the bar | nothing, as today |
-| A wave's wash reaches the feet, the seat or the board, or stands 12 mm deep 1.4 m toward the sea | they get up with the board (before 2.3 s: they turn back) |
+| A wave's wash reaches the feet, the seat or the board, or stands 12 mm deep 1.4 m toward the sea, or 5 cm deep 3.5 m toward it | they get up with the board (before 2.3 s: they turn back) |
 
 The beach is a mode for one, so rooms need no override for the switch.
 
@@ -82,4 +83,4 @@ Bench, flat dry sand, a press at 0 s and one at 6 s, all five surfers, 120 pictu
 | One hand helps down and up | the sitting-rising test counts each hand or knee used (Brito and others 2012); one hand is common |
 | Up through a deep squat over both feet | a usual way for adults to rise from the floor (VanSant 1988, by later papers that cite it) |
 
-My choices, without a source: the board is pressed into the sand (no clip shows it; without it the board stands on its fins and leaves almost no mark), the 1.2 m from the bar, the steepest sand (9 degrees), damp sand from about 3 s after a wave has left it, how often the head turns.
+My choices, without a source: both palms press the board into the sand (no clip shows it; without it the board stands on its fins and leaves almost no mark), the 1.2 m from the bar, the steepest sand (9 degrees), damp sand from about 3 s after a wave has left it, how often the head turns.

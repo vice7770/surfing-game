@@ -22,8 +22,8 @@ const PLACES: readonly (readonly [number, number])[] = [
   [0, 0], [0, 0.25], [0, -0.6], [0.4, -0.5],
   ...[-0.9, -0.45, 0, 0.45, 0.9].flatMap((s): [number, number][] => [[beside - 0.25, ahead + s], [beside + 0.2, ahead + s]]),
 ];
-/** Which way the waves come from, m ahead: water here now is at the feet within the second. */
-const COMING = 1.4;
+/** A wave's wash on its way: how far toward the sea it is looked for, m, and how deep it stands there, m. A deep one runs far up the sand, so it is seen from further off. */
+const COMING: readonly (readonly [far: number, deep: number])[] = [[1.4, 0.012], [3.5, 0.05]];
 
 /** Whether a surfer who stands at a place facing `heading` can lay the board down beside them and sit: open, even sand out of the water, with room for all of it. */
 export function canSitAt(terrain: BeachWalkerTerrain, x: number, z: number, heading: number, wash?: WashAt): boolean {
@@ -51,5 +51,5 @@ export function washComes(x: number, z: number, heading: number, sea: number, wa
   if (!wash) return false;
   const [n, c] = [Math.sin(heading), Math.cos(heading)];
   return [[0, 0.2], [0, -0.5], [beside, 1], [beside, 0]].some(([left, front]) => wash.depth(x + left * c + front * n, z - left * n + front * c) > 0.004)
-    || wash.depth(x + Math.sin(sea) * COMING, z + Math.cos(sea) * COMING) > 0.012;
+    || COMING.some(([far, deep]) => wash.depth(x + Math.sin(sea) * far, z + Math.cos(sea) * far) > deep);
 }

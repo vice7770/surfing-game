@@ -24,6 +24,8 @@ export interface SitFrame {
   /** How far the weight is outside what carries it (the soles, a hand on the sand, the seat), seen from above, m. */
   unheld: number;
   board: Matrix4;
+  /** How the thigh is turned in the pelvis and the shin in the thigh, as the bones have it. */
+  turns: Record<Side, [thigh: Quaternion, shin: Quaternion]>;
 }
 
 const DEG = 180 / Math.PI;
@@ -139,6 +141,7 @@ export function lookAt(walker: BeachWalker, time: number, terrain: BeachWalkerTe
     handBoard = Math.min(handBoard, toBoard(arm[2][0], arm[2][1], arm[2][2]));
   }
   for (const { leg } of parts) for (const [a, b, r] of leg) legBoard = Math.min(legBoard, toBoard(a, b, r));
+  const turned = (side: Side): [Quaternion, Quaternion] => [body.bone(BONES.upLeg[side]).quaternion.clone(), body.bone(BONES.leg[side]).quaternion.clone()];
   const weight = body.weight(new Vector3()).applyMatrix4(body.place);
   const middle = hips.clone().applyMatrix4(body.place);
   const held: { x: number; z: number }[] = [];
@@ -158,6 +161,7 @@ export function lookAt(walker: BeachWalker, time: number, terrain: BeachWalkerTe
   return {
     unheld: outsideOf(weight, held), time, state: sit.state, t: sit.t, at, angles, miss, armLeg, armBoard, legBoard, handBoard,
     hips: middle, weight, board,
+    turns: { left: turned('left'), right: turned('right') },
   };
 }
 

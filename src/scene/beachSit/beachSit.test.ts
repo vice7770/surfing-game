@@ -5,6 +5,7 @@ import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../../game/Surfe
 import { BeachWalker, type BeachWalkerTerrain } from '../BeachWalker';
 import { SkinnedSurfer } from '../character/SkinnedSurfer';
 import { readGlbSkeleton } from '../rig/glbSkeleton';
+import { halfTurn, twistAbout } from '../rig/armTwist';
 import { BONES } from '../rig/humanoidBones';
 import type { GivingSand } from '../sand/DeepSand';
 import { boardAtRest, boardHeight, givesUnder, type LaidInSand } from '../sand/sandStamps';
@@ -91,6 +92,23 @@ describe('sitting down on the beach (?beachSit=on)', () => {
         expect(Math.min(...angles), `${id} ${name}`).toBeGreaterThanOrEqual(limits[0]);
         expect(Math.max(...angles), `${id} ${name}`).toBeLessThanOrEqual(limits[1]);
         expect(Math.max(...angles.slice(1).map((a, i) => Math.abs(a - angles[i]) / DT)), `${id} ${name}'s pace`).toBeLessThan(limits[2]);
+      }
+    }
+  }, 90000);
+
+  it('turns no thigh round in its shorts and no shin in its knee', async () => {
+    for (const { id } of SURFER_BODIES) {
+      const { bones } = readGlbSkeleton(Uint8Array.from(readFileSync(`public/assets/surfers/new/${id}.glb`)).buffer);
+      const frames = run(await walkerFor(id), { press: [0, 6], seconds: 10.5 }).filter((f) => f.state !== 'walk' && f.state !== 'settle');
+      for (const side of SIDES) {
+        const names = [BONES.upLeg[side], BONES.leg[side], BONES.foot[side]];
+        for (const [i, most, pace] of [[0, 90, 420], [1, 9, 60]] as const) {
+          const undo = bones.get(names[i])!.quaternion.clone().invert();
+          const along = bones.get(names[i + 1])!.position.clone().normalize();
+          const twists = frames.map((f) => halfTurn(twistAbout(undo.clone().multiply(f.turns[side][i]), along)) / DEG);
+          expect(Math.max(...twists.map(Math.abs)), `${id} ${names[i]}`).toBeLessThan(most);
+          expect(Math.max(...twists.slice(1).map((a, k) => Math.abs(a - twists[k]) / DT)), `${id} ${names[i]}'s pace`).toBeLessThan(pace);
+        }
       }
     }
   }, 90000);
