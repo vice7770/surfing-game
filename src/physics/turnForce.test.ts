@@ -213,6 +213,22 @@ describe('the turn follows the force', () => {
     }
   });
 
+  it('from 10 m/s on the legs of a stance let go in the turn start gently, below 9 m/s and without the stick by their own law', () => {
+    const h = 1 / 960;
+    // Their own law at a pace of 0.35 m/s from the first step on: how fast the legs go after 0.2 s of it.
+    const pace = (speed: number, out: number): number | undefined => {
+      const t = new TurnForce();
+      let said: number | undefined;
+      t.feel(0, 0, 0, speed, h);
+      for (let k = 0; k < 480; k += 1) { t.hear(h, -0.195, out); t.push(h, -0.195, -0.195, out, 0, 0); }
+      for (let k = 0; k < 192; k += 1) { t.hear(h, 0, out); said = t.push(h, -0.15, 0, out, 0, 0.35); }
+      return said;
+    };
+    expect(pace(11, 1)).toBeCloseTo(0.16, 2);
+    expect(pace(11, -1)).toBeCloseTo(0.16, 2);
+    expect(pace(11, 0)).toBeUndefined();
+  });
+
   it('a trigger eased off slowly is no push: the legs follow it by their own law', () => {
     const h = 1 / 960;
     // The trigger evenly off over so many seconds, the legs 0.03 m behind what is asked and more: how many steps are pushed.

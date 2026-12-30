@@ -3,6 +3,8 @@
  * stance, straightening the legs in the turn makes it sharper, and the balance only judges. This file says how far the surfer has to lean for the turn asked, how the legs push, and how near it all is to what can be
  * held; the balance rides it (`PlannedWaterBalance`).
  */
+import { StanceHand } from './stanceHand';
+
 const DEG = 180 / Math.PI;
 const G = 9.81;
 /**
@@ -51,13 +53,13 @@ const LEGS = { time: 0.5, rise: 3, fall: 2, back: 0.13, follows: 9, knee: 0.85, 
 const PUSH_FAR = 0.3;
 const LEGS_FULL = 9;
 const LEGS_NONE = 10;
+/**
+ * On a board too fast for a push the legs of a stance let go get no quicker than this, m/s². Their own law starts as fast as the feet can spare at that moment; the pace steadies after 0.2 s, the load goes with it from 1.3 to 0.85
+ * body weights, and with the feet at the edge of the sole already nothing holds the body any more: Crouch let go at 11 m/s fell to the inside in half a second (README, section 18).
+ */
+const FAST_RISE = 0.8;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
-/**
- * And it is one only for a stance let go quickly: what is asked of the legs has to be PUSH_LEAST from what it was LET_GO s ago (1 m/s: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off is the player's own pace, and
- * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
- */
-const LET_GO = 0.05;
 /** And with the body still leaning this far to the side away from the stick, rad, there is no rail to push against: the legs come up by their own law. */
 const OTHER_SIDE = 5 / DEG;
 /**
@@ -233,17 +235,16 @@ export class TurnForce {
   /** Where the surfer takes their weight along the board on purpose, m (- toward the tail), and how fast, m/s: 0 but in a push and as it comes home. */
   place = 0;
   pace = 0;
-  /** The stance the player held a moment ago, m (LET_GO), and holds now; NaN: never told. */
-  private was = Number.NaN;
-  private now = Number.NaN;
+  /** The player's own hand on the stance. */
+  private readonly hand = new StanceHand();
   /**
    * The stance the player's own hand holds, m (0 the riding stance, less the deeper), on every step of `h` s, with a push or without, the stick to the side `out`. Only a stance let go with the stick out is a push: with the stick in the
    * middle nothing is remembered. What the game asks of the legs beside that says nothing here: a stance let go together with the stick is held on for the player while the surfer comes up (`comeUp`), and ends in one step as the stick goes
    * out again, which was taken for a stance let go just then and pushed the legs long into the new turn with the body still over the old side.
    */
   hear(h: number, held: number, out = 1): void {
-    this.was = Number.isNaN(this.was) || out === 0 ? held : this.was + (held - this.was) * (1 - Math.exp(-h / LET_GO));
-    this.now = held;
+    this.hand.hear(h, held);
+    if (out === 0) this.hand.forget();
   }
   /** The side the stick was on as the push began, and whether it has gone over to the other since: then what is left of the way is no push any more, until the legs are there or a stance is pressed. */
   private outTo = 0;
@@ -258,7 +259,7 @@ export class TurnForce {
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
       const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
-      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !(this.now - this.was >= PUSH_LEAST) || this.leans * out < -OTHER_SIDE) return undefined;
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !this.hand.letGo || this.leans * out < -OTHER_SIDE) return this.slowly(h, rest, asked, out, own);
       this.outTo = out;
       this.from = rest;
       this.to = rest;
@@ -276,6 +277,17 @@ export class TurnForce {
     // Over, or a stance pressed again.
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return this.quick * ((this.to - this.from) / all) * way(x, legs.rise, legs.fall) * this.drives + (1 - this.quick) * own;
+  }
+
+  /** FAST_RISE, for the bench to set; 0: the legs' own law. And the legs' pace on it, m/s. */
+  fastRise = FAST_RISE;
+  private rises = 0;
+  /** The legs' own pace up in a turn on a fast board, `own` but no quicker than FAST_RISE lets it; undefined: their own law. */
+  private slowly(h: number, rest: number, asked: number, out: number, own: number): number | undefined {
+    const share = Math.max(0, Math.min(1, (this.fast - LEGS_FULL) / (LEGS_NONE - LEGS_FULL)));
+    if (!(this.fastRise > 0) || out === 0 || share === 0 || own <= 0 || asked - rest < PUSH_LEAST) { this.rises = Math.max(0, own); return undefined; }
+    this.rises = own + (Math.min(own, this.rises + this.fastRise * h) - own) * share;
+    return this.rises;
   }
 
   /** YIELD, for the bench to set; `undefined`: the lean stays the force's own whatever the legs do. */
