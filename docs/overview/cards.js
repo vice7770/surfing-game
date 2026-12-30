@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T21:03:30+00:00',
+  updated: '2026-12-30T21:04:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,6 +37,13 @@ window.LINEUP = {
       now: 'Done and waiting for your answer. In the turn at the top the chest, the head and the arms now go round with the board; today they stay turned toward the wave with both arms spread. In a deep low turn the palm of the back hand stays at the surface, where today it goes 14 to 21 cm under, and the back knee comes out of the water. Only the drawing changes: the ride, the balance and the falls stay as they are, and the price is too small to notice.',
       next: 'Not cured: in deep Crouch turns the back knee of one of the men still dips into the water, in 24 of 156 test pictures. With your yes it goes into your game and main. The version is built and has passed all its tests (20:08 UTC on 30 December); ?without=body leaves the new drawing out. After that: fresh films of surfing for the main screen with the new turns.',
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
+    { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
+      what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
+      now: 'Begun at 21:04 UTC on 30 December. Counted over 864 stored rides on the board of today: while a surfer rides normally the fault does nothing. In the last half second before a fall it asks the feet for more than half of what they can hold in 64 of 100 falls. That may be the cause of some falls, or only what a falling board looks like.',
+      next: 'The same rides again with the right reading, and a count of who stays up longer and who turns further. Nothing changes in your game before your yes.',
+      crew: [
+        { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (20:39 UTC): the first turn that is high on the wave and complete. Nose 44 degrees up at two thirds of the height, 45 below level 0.3 seconds later, with weight on the feet all the way. It is one ride on one Medium wave. Nearly all other tries fall before the turn is finished, and 36 more bottom turns where the wave catches up just as slowly did not give a second one.',
