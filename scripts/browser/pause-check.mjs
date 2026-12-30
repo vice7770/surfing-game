@@ -109,7 +109,7 @@ const words = () => {
   document.querySelector('.ride-hud').style.visibility = 'hidden';
   const say = (name, text) => { const part = hud.querySelector(name); part.hidden = false; part.textContent = text; return part; };
   say('.hud-prompt', 'Wiped out — hold Enter to pull the leash and climb back on, or R to paddle out'); say('.hud-coach', 'Hold Shift and lean to compress into a sharp turn: weight forward at the bottom, back for a cutback');
-  say('.hud-speed strong', '38'); say('.hud-speed small', 'km/h'); say('.hud-callout', 'EDGE OF THE BREAK, HEAD BACK IN').style.cssText = 'animation: none; opacity: 1'; say('.hud-balance-limit', 'Knees off the side — 31 km/h'); say('.hud-stance-level', 'Compress');
+  say('.hud-speed strong', '38'); say('.hud-speed small', 'km/h'); say('.hud-callout', 'EDGE OF THE BREAK, HEAD BACK IN').style.cssText = 'animation: none; opacity: 1'; say('.hud-balance-limit', 'Knees off the side — 31 km/h'); say('.hud-stance-level', 'Crouch');
   for (const part of hud.querySelectorAll('[hidden]')) part.hidden = false;
   const beach = document.createElement('section'); beach.className = 'beach-hud'; beach.innerHTML = '<p class="beach-hint">Arrow keys to walk, Shift to run · left stick: tilt further to run · Esc / Start to pause</p><button class="hud-pause">II</button>';
   ui.append(hud, beach);
