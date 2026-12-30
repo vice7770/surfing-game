@@ -42,12 +42,15 @@ export interface Standing {
 export const SIT = {
   /** The board as it lies: its middle ahead of the ankles and beside the middle of the feet, and its nose off the surfer's own way (+ to their left). */
   board: { ahead: 0.13, beside: -0.41, turn: 0 },
-  /** Where the hands have it, shares of its length from the tail: the left hand on the near rail, the right hand on the far one. */
+  /** Where the hands have it, shares of its length from the tail, laying it down and picking it up: the left hand on the near rail, the right hand on the far one. */
   grip: { left: 0.57, right: 0.39 },
+  picked: { left: 0.5, right: 0.36 },
+  /** Where the palms press it. */
+  pressed: { left: 0.6, right: 0.39 },
   /** How far the nose is up as the tail touches the sand. */
   nose: 21,
   /** The stoop as the board comes down: the hip joints over the ankles, the pelvis and the back. */
-  stoop: { height: 0.535, behind: 0.24, tip: 53, bend: 58, turn: -33, twist: -5, side: -16, look: -40, nod: 62, knees: 2 },
+  stoop: { height: 0.52, behind: 0.24, tip: 53, bend: 58, turn: -33, twist: -5, side: -16, look: -40, nod: 62, knees: 2 },
   /** Half up again, the board let go. */
   half: { height: 0.68, behind: 0.2, tip: 34, bend: 26 },
   /** Deep down on both feet, the weight going over to the hand beside the seat: on the way to sit, and to get up with the feet drawn in. */
@@ -57,23 +60,30 @@ export const SIT = {
   seat: { behind: 0.67, beside: 0.02, tip: -26, bend: 46 },
   /** The hand on the sand: its wrist beside the middle of the seat, and ahead of it, sitting down and getting up. */
   prop: { beside: 0.31, down: 0.17, up: 0.1 },
-  /** The board down; and the hands off it. */
+  /** The board down; pressed into the sand from its tail to its nose; and the hands off it. */
   laid: 1.5,
-  free: 1.9,
+  bedded: 1.95,
+  free: 2,
   /** The seat on the sand; all of it, the hands together on the knees. */
   sat: 3.9,
   down: 5.2,
   /** Getting up: how far the feet come in; stooped over the board with the hands at it; and all of it, the board under the arm. */
   feetIn: 0.29,
-  squat: 2.35,
-  up: 4.1,
+  squat: 2.45,
+  up: 4.2,
 };
+
+/** How far the weight goes over the board as the arms press it into the sand, m: with 47 % of it on the hands, 0.4 m beside the feet, and the rest on the near foot. */
+const LEANS = 0.1;
 
 /** A hip folds no further than this, rad: heels down, people squat with 95 to 130 (Hemmerich and others 2006). */
 const FOLD = 126 * DEG;
 
 /** A hand on the sand: the wrist's and the fingertips' middle over it, from the one to the other, how far the wrist rises with the fingertips still down, m, and how its line dips lying flat, rad. */
 export const PALM = { wrist: 0.05, tips: 0.018, long: 0.165, up: 0.1, lies: Math.asin((0.05 - 0.018) / 0.165) };
+
+/** From when each hand goes from its rail to the deck, and how long it takes, s: the tail's first, the other eases the nose down. */
+const PALMS = { right: 1, left: 1.2, long: 0.3 };
 
 /** One leg of a hand's way: from when to when, to where, and how far it goes round (`over`, at the middle of the way). */
 interface Way { from: number; to: number; goal: (out: HandTarget) => void; over?: Vector3 }
@@ -120,17 +130,18 @@ type Whole = Body | 'x' | 'reach' | 'aim' | 'free';
 class Lay {
   private readonly body: Tracks<Body>;
   private readonly board: Tracks<'held' | 'placed' | 'yaw' | 'pitch' | 'roll'>;
-  private readonly place: BoardPlace;
   private readonly grip: HandTarget = createHand();
   private readonly near = new Vector3();
   private readonly far = new Vector3();
   private readonly tail = new Vector3();
   private under = 0;
   private readonly spot: BoardAt = { position: new Vector3(), quaternion: new Quaternion() };
+  /** How the board lies at the end of its way: pressed at its tail, or as it was left. */
+  private readonly lies: BoardPlace['rest'];
 
   /** `at` how far the feet are ahead of the sitting place, m; `free` when the free hand goes to its rail, s, and how long it takes. */
-  constructor(private readonly who: SitBody, private readonly standing: Standing, sand: SandAt, readonly at: number, firm: number,
-    private readonly free: { from: number; long: number }) {
+  constructor(private readonly who: SitBody, private readonly standing: Standing, private readonly place: BoardPlace, readonly at: number,
+    private readonly free: { from: number; long: number }, private readonly presses: boolean) {
     const leg = who.thigh + who.shank;
     const { hips, board, trunk } = standing;
     const { stoop } = SIT;
@@ -160,14 +171,14 @@ class Lay {
     const roll = Math.atan2(Math.sin(turn), Math.cos(turn));
     const { beside, ahead } = SIT.board;
     const way = SIT.board.turn * DEG;
-    this.place = new BoardPlace(sand, beside, ahead, way, firm);
-    this.place.tilted(this.place.pitch, q);
+    this.lies = presses ? place.first : place.rest;
+    place.tilted(place.first.pitch, place.first, q);
     this.tail.copy(boardPoint(0.05, 0, 0, scratch)).applyQuaternion(q).add(scratch2.set(beside, 0, ahead));
     // Tail first: the nose stays up until the tail is on the sand, then the board rolls down onto its belly.
     this.board = {
       held: moves(0, [0.05, 0.65, 1]),
       yaw: moves(yaw, [0.25, 1.05, way]),
-      pitch: moves(pitch, [0.2, 0.85, SIT.nose * DEG], [0.85, SIT.laid, this.place.pitch]),
+      pitch: moves(pitch, [0.2, 0.85, SIT.nose * DEG], [0.85, SIT.laid, this.lies.pitch]),
       roll: moves(roll, [0.3, 1.12, 0]),
       placed: moves(0, [0.65, 1.15, 1]),
     };
@@ -176,8 +187,9 @@ class Lay {
     this.grip.at.copy(standing.hands.right.at).sub(board.position).applyQuaternion(undo);
     this.grip.turn.copy(undo).multiply(standing.hands.right.turn);
     this.grip.elbow.copy(standing.hands.right.elbow);
-    boardPoint(SIT.grip.left, 1, 0.5, this.near);
-    boardPoint(SIT.grip.right, -1, 0.5, this.far);
+    const grip = presses ? SIT.grip : SIT.picked;
+    boardPoint(grip.left, 1, 0.5, this.near);
+    boardPoint(grip.right, -1, 0.5, this.far);
   }
 
   /** The body and the board on its own way, `t` s in; the arms wait for `carry`. */
@@ -203,14 +215,29 @@ class Lay {
   }
 
   /** The board on its way down over the place of its tail, turned as the hands turn it, then rolled onto its bottom. */
-  private lying(t: number, { position, quaternion }: BoardAt): void {
+  lying(t: number, { position, quaternion }: BoardAt): void {
+    if (this.presses && t > SIT.laid) {
+      position.y = this.place.bedded(reach((t - SIT.laid) / (SIT.bedded - SIT.laid)), quaternion);
+      this.byTail(position, quaternion);
+      return;
+    }
     const pitch = this.board.pitch(t);
-    position.y = this.place.tilted(pitch, quaternion);
+    position.y = this.place.tilted(pitch, this.lies, quaternion);
     boardTurn(this.board.yaw(t), pitch, this.board.roll(t), q);
     quaternion.slerp(q, 1 - reach((t - 1.05) / 0.12));
+    this.byTail(position, quaternion);
+  }
+
+  /** Its tail stays over its place. */
+  private byTail(position: Vector3, quaternion: Quaternion): void {
     const tail = boardPoint(0.05, 0, 0, scratch).applyQuaternion(quaternion);
     position.x = this.tail.x - tail.x;
     position.z = this.tail.z - tail.z;
+  }
+
+  /** How much of the push is on the board, 0 to 1. */
+  leans(t: number): number {
+    return this.presses ? reach((t - 1.2) / 0.35) - reach((t - 1.8) / 0.4) : 0;
   }
 
   /** The height of the shoulders, m. */
@@ -252,6 +279,23 @@ class Lay {
     this.onRail('right', board, goal);
     mixHand(right, goal, reach(y));
     right.at.addScaledVector(scratch.set(-0.3, -1, 0).applyQuaternion(board.quaternion), 0.1 * (4 * y * (1 - y)) ** 2);
+    if (!this.presses) return;
+    // The board down, the palms go onto the deck to press.
+    for (const side of SIDES) {
+      if (t <= PALMS[side]) continue;
+      this.onDeck(side, board, goal);
+      mixHand(hands[side], goal, reach((t - PALMS[side]) / PALMS.long));
+    }
+  }
+
+  /** A palm on the deck, inside its rail. */
+  private onDeck(side: Side, { position, quaternion }: BoardAt, out: HandTarget): void {
+    const way = side === 'left' ? 1 : -1;
+    boardPoint(SIT.pressed[side], 0.6 * way, 1, out.at);
+    out.at.y += PALM.wrist;
+    out.at.applyQuaternion(quaternion).add(position);
+    handTurn(along.set(-0.45, -PALM.lies, 0.85), Y, out.turn).premultiply(quaternion);
+    out.elbow.set(0.75 * way, 0.1, -0.65).normalize();
   }
 
   /** A hand on its rail, the board where `board` has it: the left one from the outside with its fingers under it, the right one over the deck and round the far edge. */
@@ -295,11 +339,13 @@ export class SitPlan {
     const leg = body.thigh + body.shank;
     const { stoop, half, low, rise, seat, sat, down } = SIT;
     this.feetIn = SIT.feetIn * leg;
-    this.lay = new Lay(body, standing, sand, 0, firm, { from: 0.2, long: 1 });
-    this.pick = new Lay(body, standing, sand, -this.feetIn, firm, { from: 0.2, long: 1 });
+    const place = new BoardPlace(sand, SIT.board.beside, SIT.board.ahead, SIT.board.turn * DEG, firm);
+    const across = { from: 0.15, long: 0.95 };
+    this.lay = new Lay(body, standing, place, 0, across, true);
+    this.pick = new Lay(body, standing, place, -this.feetIn, across, false);
     for (const lay of [this.lay, this.pick]) {
       lay.moment(SIT.laid, this.held);
-      this.settle(this.held, () => {}, 0.06, 1, lay.at);
+      this.settle(this.held, () => {}, 0.06, 1, lay.at, 0);
       lay.hangs();
     }
     this.seat.set(seat.beside, 0, -seat.behind * leg);
@@ -359,12 +405,13 @@ export class SitPlan {
     if (t <= SIT.free) {
       this.lay.moment(t, out);
       if (t > 1.75) this.trunk(out.pose, v, t);
-      this.settle(out, () => this.lay.carry(Math.min(t, SIT.laid), out), 0.06, reach(t / 0.8), 0);
+      this.settle(out, () => this.lay.carry(t, out), 0.06, reach(t / 0.8), 0, this.lay.leans(t));
       return;
     }
-    this.lay.moment(SIT.laid, out);
+    this.lay.moment(SIT.free, out);
+    this.lay.lying(SIT.free, out.board);
     this.trunk(out.pose, v, t);
-    this.settle(out, () => this.downHands(t, out), v.aim(t), 1 - v.free(t), 0);
+    this.settle(out, () => this.downHands(t, out), v.aim(t), 1 - v.free(t), 0, this.lay.leans(t));
   }
 
   private trunk(pose: SitPose, v: Tracks<Whole>, t: number): void {
@@ -402,8 +449,8 @@ export class SitPlan {
     this.down(SIT.down, out);
   }
 
-  /** Draws the body and its arms; the hips move so that its weight, with the board's, stands `aim` ahead of the ankles (`feet`), as far as the feet alone carry it (`share`). */
-  private settle(out: Moment, hands: () => void, aim: number, share: number, feet: number): void {
+  /** Draws the body and its arms; the hips move so that its weight, with the board's, stands `aim` ahead of the ankles (`feet`), as far as the feet alone carry it (`share`), and over the board as they lean on it (`leans`). */
+  private settle(out: Moment, hands: () => void, aim: number, share: number, feet: number, leans: number): void {
     const { body, com } = this;
     for (const side of SIDES) {
       const foot = out.pose.feet[side];
@@ -417,7 +464,7 @@ export class SitPlan {
       for (const side of SIDES) out.pose.tip -= soft(body.fold(side) - FOLD, 2 * DEG) * 0.6;
       body.weight(com, out.board.position, 0);
       out.pose.hips.z += (feet + aim - com.z) * share;
-      out.pose.hips.x += (this.middle(out.pose) - com.x) * share;
+      out.pose.hips.x += (this.middle(out.pose) - LEANS * leans - com.x) * share;
     }
   }
 
@@ -468,25 +515,24 @@ export class SitPlan {
   }
 
   /** The hands where the board still has them, for a way that starts or ends there. */
-  private onBoard(lay: Lay, out: Moment): Record<Side, HandTarget> {
+  private onBoard(lay: Lay, t: number, out: Moment): Record<Side, HandTarget> {
     const { held } = this;
     held.board.position.copy(out.board.position);
     held.board.quaternion.copy(out.board.quaternion);
-    lay.carry(SIT.laid, held);
+    lay.carry(t, held);
     return held.hands;
   }
 
   private downHands(t: number, out: Moment): void {
-    const from = this.onBoard(this.lay, out);
-    const thigh = (side: Side) => (hand: HandTarget) => this.byThigh(side, hand);
+    const from = this.onBoard(this.lay, SIT.free, out);
     follow((hand) => mixHand(hand, from.left, 1), [
-      { from: SIT.free, to: 2.55, over: new Vector3(0, 0.05, 0.14), goal: thigh('left') },
+      { from: SIT.free, to: 2.55, over: new Vector3(0, 0.05, 0.14), goal: (hand) => this.byThigh('left', hand) },
       { from: 2.4, to: 3.1, over: new Vector3(0.08, 0.03, 0), goal: (hand) => this.onSand(SIT.prop.down, hand) },
       { from: 4.05, to: 4.95, over: new Vector3(0.14, 0.16, 0.05), goal: (hand) => this.restHand('left', hand) },
     ], t, out.hands.left);
     follow((hand) => mixHand(hand, from.right, 1), [
-      { from: SIT.free, to: 2.55, over: new Vector3(0, 0.1, 0), goal: thigh('right') },
-      { from: 2.9, to: 4.2, over: new Vector3(-0.05, 0.12, 0.03), goal: (hand) => this.restHand('right', hand) },
+      { from: SIT.free, to: 3.1, over: new Vector3(-0.05, 0.1, 0), goal: (hand) => this.overKnee('right', hand) },
+      { from: 3.85, to: 4.75, over: new Vector3(0, 0.06, 0), goal: (hand) => this.restHand('right', hand) },
     ], t, out.hands.right);
   }
 
@@ -508,6 +554,14 @@ export class SitPlan {
     out.elbow.set(way * 0.7, 0, -0.7).normalize();
   }
 
+  /** The left hand outside its knee and ahead of it. */
+  private pastKnee(out: HandTarget): void {
+    const knee = this.body.at(BONES.leg.left, scratch);
+    out.at.set(knee.x + 0.18, knee.y - 0.04, knee.z + 0.16);
+    handTurn(along.set(-0.1, -0.75, 0.65), back.set(0.9, 0, 0.2), out.turn);
+    out.elbow.set(0.9, 0.1, -0.4).normalize();
+  }
+
   /** From sitting to standing, `t` s in. */
   up(t: number, out: Moment): void {
     const v = this.u;
@@ -515,10 +569,11 @@ export class SitPlan {
     if (t >= squat) {
       const picked = laid * (1 - (t - squat) / (up - squat));
       this.pick.moment(picked, out);
-      this.settle(out, () => this.pick.carry(picked, out), 0.06, reach(picked / 0.8), -this.feetIn);
+      this.settle(out, () => this.pick.carry(picked, out), 0.06, reach(picked / 0.8), -this.feetIn, 0);
       return;
     }
     this.pick.moment(laid, out);
+    this.lay.lying(SIT.free, out.board);
     this.still = 1 - reach(t / 0.8);
     this.trunk(out.pose, v, t);
     for (const [side, from] of [['right', 0.12], ['left', 0.48]] as const) {
@@ -527,14 +582,16 @@ export class SitPlan {
       foot.z = this.standing.feet[side].z - this.feetIn * reach(x);
       foot.lift = 0.04 * (4 * x * (1 - x)) ** 1.5;
     }
-    this.settle(out, () => this.upHands(t, out), v.aim(t), 1 - v.free(t), -this.feetIn);
+    this.settle(out, () => this.upHands(t, out), v.aim(t), 1 - v.free(t), -this.feetIn, 0);
   }
 
   private upHands(t: number, out: Moment): void {
-    const to = this.onBoard(this.pick, out);
+    const to = this.onBoard(this.pick, SIT.laid, out);
     follow((hand) => this.restHand('left', hand), [
       { from: 0.05, to: 0.65, over: new Vector3(0.14, 0.1, 0.02), goal: (hand) => this.onSand(SIT.prop.up, hand) },
-      { from: 1.65, to: 2.35, over: new Vector3(0.1, 0.16, 0.2), goal: (hand) => mixHand(hand, to.left, 1) },
+      // Along the outside of the knee until the shoulder is ahead of it, then across to the board.
+      { from: 1.65, to: 2.2, over: new Vector3(0.05, 0.05, 0), goal: (hand) => this.pastKnee(hand) },
+      { from: 2, to: SIT.squat, over: new Vector3(0, 0.2, 0.2), goal: (hand) => mixHand(hand, to.left, 1) },
     ], t, out.hands.left);
     follow((hand) => this.restHand('right', hand), [
       { from: 0.05, to: 0.75, over: new Vector3(-0.08, 0.1, 0), goal: (hand) => this.overKnee('right', hand) },

@@ -8,7 +8,7 @@ import { readGlbSkeleton } from '../rig/glbSkeleton';
 import { BONES } from '../rig/humanoidBones';
 import type { GivingSand } from '../sand/DeepSand';
 import { boardAtRest, boardHeight, givesUnder, type LaidInSand } from '../sand/sandStamps';
-import { ARMS } from './boardOnSand';
+import { PRESS } from './boardOnSand';
 import { canSitAt } from './sitPlace';
 import { SitRest } from './sitRest';
 import { SIDES } from './SitBody';
@@ -181,13 +181,13 @@ describe('sitting down on the beach (?beachSit=on)', () => {
     expect(deepest('seat')).toBeCloseTo(givesUnder('seat', 550, 0), 2);
     expect(deepest('hand')).toBeGreaterThan(0.6 * givesUnder('hand', 150, 0));
     expect(deepest('hand')).toBeLessThan(1.6 * givesUnder('hand', 150, 0));
-    // The right hand's fingertips only brush it, round the board's far rail.
-    expect(Math.max(0, ...laid.filter((b) => b.kind === 'hand' && b.side === 'right').map((b) => b.depth))).toBeLessThan(0.012);
+    // The right hand's fingers go a little under the board's far rail to pick it up.
+    expect(Math.max(0, ...laid.filter((b) => b.kind === 'hand' && b.side === 'right').map((b) => b.depth))).toBeLessThan(0.02);
     expect(boards).toBeGreaterThan(300);
     // The board lies as its weight and the arms' have left it: on its fins, the nose a little down.
     const seated = frames.find((f) => f.state === 'seated')!.board;
     const nose = new Vector3(0, 0, 1).applyQuaternion(new Quaternion().setFromRotationMatrix(seated));
-    expect(Math.asin(nose.y)).toBeCloseTo(boardAtRest(false, 0, ARMS).pitch, 2);
+    expect(Math.asin(nose.y)).toBeCloseTo(boardAtRest(false, 0, { force: PRESS.force, along: PRESS.nose }).pitch, 2);
   }, 30000);
 });
 

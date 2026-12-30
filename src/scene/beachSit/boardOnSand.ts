@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import { BEACH_BOARD_SHAPE as BOARD } from '../board/beachBoardShape';
-import { BOARD_WEIGHT, boardAtRest, boardHeight } from '../sand/sandStamps';
+import { BOARD_WEIGHT, boardAtRest, boardHeight, type BoardRest } from '../sand/sandStamps';
 
 /** The sand's height at a place, in the sitting place's frame, m. */
 export type SandAt = (x: number, z: number) => number;
@@ -25,36 +25,61 @@ export function boardTurn(yaw: number, pitch: number, roll: number, out: Quatern
 
 /** What the sand carries of the board as it is rolled down onto its bottom: its weight and a light hand, N. */
 const LAID_WITH = 60;
-/** Down, both arms rest on it with their own weight before they let go: each is 4.9 % of a body of 70 kg (de Leva 1996), N, between the two hands, m ahead of its middle. */
-export const ARMS = { force: 2 * 0.049 * 70 * 9.81, along: -0.04 };
-/** Over the last of the way down, rad. */
-const COMES_TO_REST = 0.05;
+/**
+ * Down, both arms lean on it and bed it in from its tail to its nose (the sand's builder's figures: the belly leaves its long mark only under such a push): the push, N,
+ * 47 % of a body of 70 kg, and how far ahead of the board's middle it begins and ends, m.
+ */
+export const PRESS = { force: 320, tail: -0.4, nose: 0.35 };
+/** The push comes on over the last of the way down, rad, and this height, m. */
+const COMES_TO_REST = 0.4;
+const EASED = 0.03;
+
+type Lies = Pick<BoardRest, 'height' | 'pitch'>;
 
 /** The board on its bottom at one place, its nose toward `yaw`, on the slope the sand has there and by the sand's own law (`sandStamps.ts`). */
 export class BoardPlace {
   private readonly up: number;
   private readonly side: number;
-  private readonly rest: { height: number; pitch: number };
   private readonly ground: number;
+  /** Down with the push at its tail; and as the arms leave it: on its fins and its belly, the tail clear and the nose down. Sand doesn't spring back. */
+  readonly first: Lies;
+  readonly rest: Lies;
+  private now: Lies;
+  private along: number = PRESS.tail;
 
   constructor(sand: SandAt, x: number, z: number, private readonly yaw: number, private readonly firm: number) {
     const [n, a] = [Math.sin(yaw), Math.cos(yaw)];
     this.up = Math.atan(sand(x + n * 0.5, z + a * 0.5) - sand(x - n * 0.5, z - a * 0.5));
     this.side = Math.atan((sand(x + a * 0.2, z - n * 0.2) - sand(x - a * 0.2, z + n * 0.2)) / 0.4);
     this.ground = sand(x, z);
-    this.rest = boardAtRest(false, firm, ARMS);
+    this.first = this.pressed(PRESS.tail);
+    this.rest = this.pressed(PRESS.nose);
+    this.now = this.first;
   }
 
-  /** As the arms leave it: on its fins, which go in 2 to 3 cm, the tail clear and the nose down. Sand doesn't spring back. */
-  get pitch(): number {
-    return this.rest.pitch;
+  private pressed(along: number): Lies {
+    return boardAtRest(false, this.firm, { force: PRESS.force, along });
   }
 
-  /** Its turn and its middle's height with the nose raised by `pitch` off the sand and the board touching it. */
-  tilted(pitch: number, quaternion: Quaternion): number {
+  /** The turn and the middle's height of the board pressed down, the push `k` of its way from the tail to the nose. Asked anew only as `k` moves: the balance costs 0.7 ms. */
+  bedded(k: number, quaternion: Quaternion): number {
+    const along = PRESS.tail + (PRESS.nose - PRESS.tail) * k;
+    if (along !== this.along) {
+      this.along = along;
+      this.now = k >= 1 ? this.rest : k <= 0 ? this.first : this.pressed(along);
+    }
+    boardTurn(this.yaw, this.up + this.now.pitch, this.side, quaternion);
+    return this.ground + this.now.height;
+  }
+
+  /** Its turn and its middle's height with the nose raised by `pitch` off the sand and the board touching it, on its way to or from how it `lies`. */
+  tilted(pitch: number, lies: Lies, quaternion: Quaternion): number {
     boardTurn(this.yaw, this.up + pitch, this.side, quaternion);
-    const off = pitch - this.rest.pitch;
-    if (off <= 0) return this.ground + this.rest.height;
-    return this.ground + boardHeight(false, pitch, this.firm, LAID_WITH + (BOARD_WEIGHT + ARMS.force - LAID_WITH) * Math.max(0, 1 - off / COMES_TO_REST));
+    const off = pitch - lies.pitch;
+    if (off <= 0) return this.ground + lies.height;
+    const force = LAID_WITH + (BOARD_WEIGHT + PRESS.force - LAID_WITH) * Math.max(0, 1 - off / COMES_TO_REST);
+    // The hands ease it onto its belly: no jolt as that meets the sand.
+    const over = boardHeight(false, pitch, this.firm, force) - lies.height;
+    return this.ground + lies.height + (over + Math.hypot(over, EASED) - EASED) / 2;
   }
 }

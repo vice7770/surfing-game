@@ -3,6 +3,7 @@ import { BEACH_BOARD_SHAPE as BOARD } from '../board/beachBoardShape';
 import type { BeachWalker, BeachWalkerTerrain } from '../BeachWalker';
 import { BONES, MIDDLE_FINGER, type Side } from '../rig/humanoidBones';
 import { SIDES } from './SitBody';
+import { SIT } from './sitPlan';
 
 /** Measures the sitting surfer (tests and tables only): every frame's joints, angles, contacts and clearances, read off the drawn bones. */
 export interface SitFrame {
@@ -151,6 +152,8 @@ export function lookAt(walker: BeachWalker, time: number, terrain: BeachWalkerTe
     const palm = get(BONES.fingers[side][MIDDLE_FINGER][0]);
     if (palm.y - ground(palm) < 0.045) held.push(palm);
   }
+  // The board that lies under both hands carries what they lean on it.
+  if (sit.state === 'down' && sit.t > SIT.laid - 0.1 && sit.t < SIT.free) held.push(...SIDES.map((side) => get(BONES.fingers[side][MIDDLE_FINGER][0])));
   if (middle.y - ground(middle) < body.seat + 0.005) held.push(...[-1, 1].flatMap((a) => [-1, 1].map((b) => ({ x: middle.x + a * 0.12, z: middle.z + b * 0.08 }))));
   return {
     unheld: outsideOf(weight, held), time, state: sit.state, t: sit.t, at, angles, miss, armLeg, armBoard, legBoard, handBoard,

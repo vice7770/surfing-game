@@ -191,7 +191,8 @@ export class BeachSit {
     const sand = (a: number, b: number) => terrain.heightAt(x + a * cos + b * sin, z - a * sin + b * cos) - y;
     this.bones.forEach((bone, i) => this.stood[i].copy(bone.quaternion));
     const firm = terrain.sand?.under(x, z).firm ?? terrain.firmnessAt?.(x, z) ?? 1;
-    this.plan = new SitPlan(body, this.standing(walker, sand), sand, firm, { seat: givesUnder('seat', SEAT_LOAD, firm), hand: givesUnder('hand', HAND_LOAD, firm) });
+    const gives = (kind: 'seat' | 'hand', newtons: number) => terrain.sand?.gives(kind, newtons, x, z) ?? givesUnder(kind, newtons, firm);
+    this.plan = new SitPlan(body, this.standing(walker, sand), sand, firm, { seat: gives('seat', SEAT_LOAD), hand: gives('hand', HAND_LOAD) });
     this.rest = new SitRest(x + z * 3.7, this.work);
     this.from.copy(walker.position);
     this.state = 'down';
