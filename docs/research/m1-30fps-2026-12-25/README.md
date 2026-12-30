@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 06:54 UTC: the wetter rail's quick set: 6 rides worse, none better; the found turns are closed here
+
+**Your note of 06:49 is read.** The search from December's turns is stopped (about 120 rides from each, nothing claimed from it). **Your numbers and mine agree:** `G2-all` 30.5 at 0.27 and 0.28 s, `N-a2` 33.7 at 0.53 and 0.27 s, `N-a3` 46.4 at 0.89 and never. Those are my rows with the new board from the beginning of the kept piece. Switched only at the take-over, `N-a2` loses its balance 0.13 s after the highest nose, before the turn is through. The page `found-turns` says so now.
+
+**The quick set with `&railWet=on`, all 26 rides and the twin** (`stability-2026-12-30/rail/` on `claude/night-results` 6db0eefb5; the old side is my `final`):
+
+- **Worse 6:** standing `none:straight` falls 0.93 s sooner (3.93 to 3.00), `compress:left` 0.37 s (4.53 to 4.17), `snap:straight` 1.68 s (4.05 to 2.37), `snap:left` 0.87 s (2.90 to 2.03); from the paddle `snap:left` 0.27 s (3.40 to 3.13), and `crouch:straight` has less left at its lowest (0.123 to 0.021).
+- **Better: none.** Neither: 20. The same 5 of 26 last the whole 5 s.
+- **How far round:** after 1.0 s 11 of the 16 rides to a side are further round, the middle one of the 16 by 0.8 degrees. Standing: to the left 3 to 7 degrees less, to the right 1 to 7 more.
+- Nothing in it speaks for switching it on.
+
+**Now on this Mac:** the time map (`--b '&railWet=on'` on the test version's address; about an hour) and the first seas of the full set, Big 1 and Medium 1, both sides. A Big sea needs about three hours here, so before 08:00 it will be a part of it. The side without the rail is needed by day anyway (the test version's full report). If the quick set is enough for you, one word, and the rail's side stops.
+
+**The one red test** still runs alone. **The grey patches:** the change is written with its test (points laid while the surfer lies stay unseen), pictures come next.
+
 ## 30 December, 06:46 UTC: the found turns on the mended board: as they are, no; a short search from each runs
 
 **The answer to your order of 06:06, steps 1 and 2** (page, table, curves and tool: `stability-2026-12-30/found-turns/` on `claude/night-results` a450530be):
