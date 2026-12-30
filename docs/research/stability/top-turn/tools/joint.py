@@ -38,6 +38,11 @@ if __name__=='__main__':
         B=[(v['today'][0],v['new'][0]) for v in L if v['today'][0]['thrown'] and v['new'][0]['thrown']]; x=[(t,n) for t,n in B]
         m=lambda k,n=2:F(mid([b[k]-t[k] for t,b in x if t.get(k) is not None and b.get(k) is not None]),n)
         print(f"      both thrown {len(B)}: down 2 s {sum(t['alive']<2 for t,_ in x)} -> {sum(n['alive']<2 for _,n in x)}, 5 s {sum(t['alive']<5 for t,_ in x)} -> {sum(n['alive']<5 for _,n in x)}; falls sooner by 0.25 {sum(n['alive']<=t['alive']-.25 for t,n in x)}, later {sum(n['alive']>=t['alive']+.25 for t,n in x)}; middle of the differences: seen {m('seen',0)}, face {m('height')}, m/s at the throw {m('v0',1)}, 0.6 s after {m('v6',1)}")
+    print('by the nose at the throw, each game by itself (not pairs)')
+    for lo,hi in((-110,-40),(-40,-25),(-25,-10),(-10,5),(5,90)):
+        for a in('today','new'):
+            D=[v[a][0] for v in S.values() if v[a][0]['thrown'] and lo<=v[a][0]['nose']<hi]; q=lambda k,n=2:F(mid([d[k] for d in D if d.get(k) is not None]),n)
+            print(f"   {lo:4d}..{hi:3d} {a:5s} {len(D):3d} throws, {q('v0',1)} m/s | down 2 s {sum(d['alive']<2 for d in D):3d}, middle {q('alive')} s | upright {sum(d['up'] is not None for d in D):3d} {q('up')} | round to 20 {sum(d['c20'] is not None for d in D):2d}, 45 {sum(d['c45'] is not None for d in D):2d}")
     for k,v in S.items():
         for a in('today','new'):
             if v[a][0]['odd']: print('  odd',a,*k,v[a][0]['odd'],'fell',v[a][0]['fell'])

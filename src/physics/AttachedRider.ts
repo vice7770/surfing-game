@@ -5136,6 +5136,12 @@ export class AttachedRider {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.goesAcross) this.acrossStep(dt, board, water);
+    // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
+    if (this.turnForce) {
+      this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
+      this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place;
+      this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace;
+    }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
       if (!this.freeBody) this.beyond = 0;
@@ -5925,7 +5931,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.railNow = railNow; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; } }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -7343,8 +7349,9 @@ export class AttachedRider {
       : Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
-    // `turnForce`: a stance let go while the stick is out is one push of the legs, begun and ended gently. Off, or without the stick, the law above.
-    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND) ?? this.restRate;
+    // `turnForce`: a stance let go while the stick is out is one push of the legs, on a board no faster than it can drive. Off, on a faster board or without the stick, the law above.
+    this.turnForce?.hear(h, asked);
+    if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed, this.restRate) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);

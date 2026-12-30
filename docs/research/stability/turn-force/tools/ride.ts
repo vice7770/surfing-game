@@ -33,7 +33,7 @@ function go(ride: Ride, t: number, pop: boolean, player: Player): void {
   }
   let stick = on ? ride.stick.at(since, most) : 0, r2 = on ? ride.r2.at(since) : 0;
   let l2 = on ? ride.l2.at(since) : 0, snap = 0;
-  if (on && ride.turns) { const q = session.board.orientation, h = ride.turns.at(since, Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * (180 / Math.PI), most); stick = h.stick; r2 *= h.compress; l2 *= h.compress; snap = h.snap; }
+  if (on && ride.turns) { const q = session.board.orientation, h = ride.turns.at(since, Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * (180 / Math.PI), most, session.rider.turnForce?.back === true); stick = h.stick; r2 *= h.compress; l2 *= h.compress; snap = h.snap; }
   let trim = 0;
   if (on && plan.trims && !ride.trimmed) { if (speedThroughWater(session.board, water, sample) >= 4.4) ride.trimmed = true; else trim = 1; }
   if (on) ride.told.before?.(session, since);

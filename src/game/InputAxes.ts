@@ -28,7 +28,7 @@ export class AxisRamp {
 
 /**
  * A steering key held in a turn that follows its force (`?turnForce=on`): the full stick there asks for more than can be held, so a key held asks for `share` of it, and one held on, from `from` s to `to` s, for all of it: held too
- * long is turning too much, and the bar shows it coming. A tap stays a small turn.
+ * long is turning too much, and the bar shows it coming. A tap stays a small turn. For the low turn: the turn back and what follows it have the key as ever (`TurnForce.back`).
  */
 export const KEY_TURN = { share: 0.75, from: 0.7, to: 1.3 };
 export const keyTurn = (heldFor: number): number => KEY_TURN.share + (1 - KEY_TURN.share) * Math.max(0, Math.min(1, (heldFor - KEY_TURN.from) / (KEY_TURN.to - KEY_TURN.from)));

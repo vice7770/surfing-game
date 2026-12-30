@@ -323,6 +323,8 @@ export interface SurfZoneStatus {
     look?: number;
     /** How far each hand (left, right) really is at the water or in the face, 0–1 (`AttachedRider.handTouch`). For the drawing, local only. */
     touch?: [number, number];
+    /** `turnForce`: the stick has gone over to the other side, and the surfer hasn't ridden straight since (`TurnForce.back`): a steering key asks for the full stick there. Local only; absent without the switch. */
+    turnBack?: boolean;
     /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
     pumpSwing?: number;
     /** When the rider's phase began, sea time, s; absent off the board. For the drawing, local only. */
@@ -1531,6 +1533,7 @@ export class SurfZoneRunner {
         separation: this.session.separation,
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
+        ...(this.config.turnForce ? { turnBack: this.session.rider.attached && this.session.rider.turnForce?.back === true } : {}),
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,

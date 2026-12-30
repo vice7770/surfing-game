@@ -4,6 +4,7 @@ import { CROUCH_SHARE } from '../physics/AttachedRider';
 import { Controls, stanceHandoverSwitch } from './Controls';
 import type { StickSettings } from './Sticks';
 import { AxisRamp } from './InputAxes';
+import { TurnForce } from '../physics/turnForce';
 import { decodeState, tritonPad } from './steam/tritonProtocol';
 
 const pad = (buttons: number[] = [], x = 0): PadState => ({
@@ -730,6 +731,20 @@ describe('A steering key with `turnForce`', () => {
     go(0.5, 1); go(0.4, 0); go(1.6, 1); go(0.1, -1); go(0.4, 0);
     expect(steered()).toEqual(want);
     expect(steered(false)).toEqual(want);
+  });
+
+  it('asks for all of it from the moment the stick has gone over until the surfer rides straight again', () => {
+    const { controls, key } = setup(), turn = new TurnForce();
+    // As the game does it: the keys ask, the surfer turns, and the next frame reads whether the stick has been over (`status.ride.turnBack`).
+    const held = (seconds: number): number => { let steer = 0; for (let k = 0; k < Math.round(seconds / dt); k += 1) { steer = controls.rideRequest(dt, true, !turn.back).steer; turn.lean(steer, 7, 0.6, 0.5 * steer, 0.5 * steer); turn.feel(0, 0.5 * steer, 0, 7, dt); } return steer; };
+    key('keydown', 'KeyD'); expect(held(0.6)).toBeCloseTo(0.75, 6);
+    key('keyup', 'KeyD'); held(0.3);
+    key('keydown', 'KeyA'); expect(held(0.3)).toBe(-1);
+    key('keyup', 'KeyA'); held(0.3);
+    key('keydown', 'KeyD'); expect(held(0.3)).toBe(1);
+    // Straight for longer than the surfer takes to come up, and a low turn again.
+    key('keyup', 'KeyD'); held(2.2);
+    key('keydown', 'KeyD'); expect(held(0.6)).toBeCloseTo(0.75, 6);
   });
 
   it('asks for three quarters, and for the full turn only when held on', () => {

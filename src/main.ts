@@ -156,7 +156,7 @@ const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
 const snapshotPaceRequested = snapshotPaceSwitch();
 const drawnOnceRequested = drawnOnceSwitch();
-// `?turnForce=on`: a steering key held asks for less than the full stick (`KEY_TURN`). Not in a room, where the switch is off.
+// `?turnForce=on`: a steering key held in the low turn asks for less than the full stick (`KEY_TURN`), and for all of it from the moment the stick has gone over until the surfer rides straight again. Not in a room, where the switch is off.
 const turnForceRequested = turnForceSwitch().turnForce === 'on';
 /** `?foamPace=picture` (docs/research/m1-30fps-2026-12-25/orders/foam-near.md): at the 30 pictures limit the live foam takes one step for a picture (`foamLong.ts`). */
 const foamPaceRequested = foamPaceSwitch();
@@ -1297,7 +1297,7 @@ export class SurfGame implements GameHost {
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;
-    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', turnForceRequested);
+    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', turnForceRequested && !ride?.turnBack);
     const pocketReflex = this.schoolActive ? schoolPocketReflex(this.pocketReflex, this.schoolFreePractice)
       : showsPocketReflex(this.pocketReflex, this.surfSwell);
     this.physicalMode.advance(steps, { ...request, ...this.boardAxes(request), pocketReflex });

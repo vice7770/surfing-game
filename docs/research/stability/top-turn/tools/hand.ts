@@ -6,9 +6,9 @@
 export type Go = number | [to: number, after: number, over?: number];
 /**
  * The step ends at the first of these: s in the step, the nose seen from the beach at or over (`seen`, once the board points no more than 45 degrees to the beach: before that it only looks steep) or at or under (`down`),
- * the nose from above at or over, the share of the face at or over (gated the same way); `since`: s after the stand; `near`: the crest is no further behind than so many m. `most`: after so many s in the step the hand gives the move up and goes to its last step.
+ * the feet carrying `light` body weights or less (looked for from 0.15 s in the step on), the nose from above at or over, the share of the face at or over (gated the same way); `since`: s after the stand; `near`: the crest is no further behind than so many m. `most`: after so many s in the step the hand gives the move up and goes to its last step.
  */
-export interface Until { most?: number; t?: number; seen?: number; down?: number; round?: number; face?: number; since?: number; near?: number }
+export interface Until { most?: number; t?: number; seen?: number; down?: number; round?: number; face?: number; since?: number; near?: number; light?: number }
 export interface Step { until?: Until; stick?: Go; l2?: Go; r2?: Go; snap?: Go; trim?: Go; back?: Go }
 export interface Plan {
   name: string; steps: Step[];
@@ -36,7 +36,7 @@ export interface Plan {
 const NAMES = ['stick', 'l2', 'r2', 'snap', 'trim', 'back'] as const;
 export type Name = (typeof NAMES)[number];
 export type Held = Record<Name, number>;
-export interface Eyes { seen: number; round: number; face: number | null; ahead: number | null }
+export interface Eyes { seen: number; round: number; face: number | null; ahead: number | null; load?: number }
 const STEP = 1 / 60, gentle = (x: number): number => x ** 3 * (10 - 15 * x + 6 * x * x);
 class Finger {
   private from = 0; private to = 0; private begun = 0; private over = 0.1; now = 0;
@@ -80,7 +80,7 @@ export class Player {
     if (this.at < 0) this.next(t);
     else {
       const u = this.plan.steps[this.at]?.until, i = t - this.begun;
-      if (u?.most !== undefined && i >= u.most - 1e-9) { this.at = Math.max(this.at, this.plan.steps.length - 2); this.gaveUp = true; this.next(t); } else if (u && ((u.t !== undefined && i >= u.t - 1e-9) || (u.since !== undefined && t >= u.since - 1e-9) || (u.seen !== undefined && e.round > -45 && e.seen >= u.seen) || (u.down !== undefined && e.seen <= u.down) || (u.round !== undefined && e.round >= u.round) || (u.near !== undefined && e.ahead !== null && e.ahead <= u.near) || (u.face !== undefined && e.round > -45 && e.face !== null && e.face >= u.face))) this.next(t);
+      if (u?.most !== undefined && i >= u.most - 1e-9) { this.at = Math.max(this.at, this.plan.steps.length - 2); this.gaveUp = true; this.next(t); } else if (u && ((u.t !== undefined && i >= u.t - 1e-9) || (u.since !== undefined && t >= u.since - 1e-9) || (u.seen !== undefined && e.round > -45 && e.seen >= u.seen) || (u.down !== undefined && e.seen <= u.down) || (u.round !== undefined && e.round >= u.round) || (u.light !== undefined && i >= 0.15 - 1e-9 && e.load !== undefined && e.load <= u.light) || (u.near !== undefined && e.ahead !== null && e.ahead <= u.near) || (u.face !== undefined && e.round > -45 && e.face !== null && e.face >= u.face))) this.next(t);
     }
     return Object.fromEntries(NAMES.map((n) => [n, this.fingers[n].at(t)])) as Held;
   }

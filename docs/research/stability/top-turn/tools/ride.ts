@@ -33,7 +33,7 @@ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
   if (on) {
     const q = board.orientation, lie = [q.x, q.y, q.z, q.w] as const, above = noseRound([{ lie }] as unknown as Row[], WAY)[0];
     r.seen = noseNext(r.seen, lie, WAY); r.round = Number.isFinite(r.round) ? r.round + wrap(above - r.round) : above;
-    const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null };
+    const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, load: Math.hypot(session.rider.contact.force.x, session.rider.contact.force.y, session.rider.contact.force.z) / (session.rider.mass * 9.81) };
     held = r.hand.hold(Math.max(0, since), eyes);
     if (r.plan.trims && !r.trimmed) { if (speedThroughWater(board, water, sample) >= 4.4) r.trimmed = true; else held = { ...held, trim: 1 }; }
     r.before?.(session, since, held);

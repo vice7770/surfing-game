@@ -34,6 +34,8 @@ const FAST_FROM = 10.5;
 const FAST_FULL = 12;
 const FAST_MOST = 50 / DEG;
 const FAST_LEAST = 35 / DEG;
+/** In a turn the balance reads its picture of the water at this speed at most, m/s (`WaterBalance.aimTop`): on a faster board it has no steady turn deep enough. */
+const AIM_TOP = 10.5;
 /** The turn is asked for so far ahead, s: the body takes that long to get to a lean, and the board slows down in the turn and climbs the face. So it leans for the speed and the water it will have when it is there. */
 const ASK_AHEAD = 0.35;
 /** How the speed and the water's tilt change is read over this, s. */
@@ -41,13 +43,21 @@ const CHANGE_TIME = 0.2;
 /** The water's tilt under the board is followed over this, s: chop is no hill. */
 const TILT_TIME = 0.12;
 /**
- * The push of the legs, a stance let go while the stick is out: PUSH_FAR metres take PUSH_TIME seconds (a shorter way less, as its root), most of it in the first half and a long gentle end. A leg stopped quickly takes the
- * weight off the board just as the surfer hangs furthest over (`level.ts`: at 9 m/s with the full stick 6 of 9 stayed up when pushed evenly over 0.6 s; so, 9 of 9).
+ * A stance let go with the stick still out is one push of the legs on a board no faster than LEGS_FULL m/s through the water: `time` seconds for PUSH_FAR, its pace x^rise (1-x)^fall over that time, so it ends more quickly than it begins:
+ * the load goes up while the legs drive the board, and off it as they stop, the light moment. And the weight goes back in it, `back` m along the board, `follows` 1/s. From LEGS_NONE on there is nothing of it, the legs come up by their
+ * own law, which waits for the feet, and between the two a share of each: at that speed the feet stand near the edge of the sole and have little to spare, and any push of its own time threw the surfer (README, section 16).
  */
-const PUSH_TIME = 0.9;
+const LEGS = { time: 0.5, rise: 3, fall: 2, back: 0.13, follows: 9, knee: 0.85, ease: 0.2 };
 const PUSH_FAR = 0.3;
+const LEGS_FULL = 9;
+const LEGS_NONE = 10;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
+/**
+ * And it is one only for a stance let go quickly: what is asked of the legs has to be PUSH_LEAST from what it was LET_GO s ago (1 m/s: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off is the player's own pace, and
+ * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
+ */
+const LET_GO = 0.05;
 /** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
 const RED_AT = 0.8;
 const BAR_TIME = 0.15;
@@ -65,6 +75,9 @@ const SOFT_FULL = 9.5;
 const STICK_OUT = 0.05;
 const TURN_OVER = 0.5 / DEG;
 const COMING_UP = 1.5;
+/** The first turn since the stand counts once the surfer has leaned past this, rad, to one side for this long, s: a tap to the wrong side before the low turn is none. */
+const TURNED_LEAN = 10 / DEG;
+const TURNED_FOR = 0.4;
 
 export const comesUpFrom = (speed: number): number => Math.atan((speed * speed) / (G * COMES_UP));
 /** The deepest lean three quarters of the stick ask for, rad: `now` the speed through the water, `soon` the one the board is about to have, m/s. */
@@ -97,15 +110,24 @@ export function leanFor(pull: number, speed: number, length: number): number {
   return lean;
 }
 
+/** The pace of a way of 1 gone in a time of 1, at `x` of that time: gentle at both ends, x^a (1-x)^b. */
+const way = (x: number, a: number, b: number): number => {
+  if (x <= 0 || x >= 1) return 0;
+  let whole = a + b + 1;
+  for (let i = 1; i <= b; i += 1) whole *= (a + i) / i;
+  return whole * x ** a * (1 - x) ** b;
+};
+
 export class TurnForce {
   /** A turn is on: from the stick's first way out until it is back and the lean asked is gone. */
   private on = false;
   private over = Infinity;
   /** Under way, or over for less than COMING_UP: then the balance is told what is known here. A ride without the stick never is. */
   get rides(): boolean { return this.on || this.over < COMING_UP; }
-  /** The side of the first turn since the stand, 0 before it: the low turn. */
+  /** The side of the first turn since the stand, 0 before it: the low turn; and for how long the surfer has leaned past TURNED_LEAN, s, with the side's sign. */
   private first = 0;
-  /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back at the top and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
+  private leant = 0;
+  /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
@@ -126,6 +148,8 @@ export class TurnForce {
     this.leans = lean;
     this.fast = speed;
     this.over = this.on ? 0 : this.over + h;
+    this.leant = Math.abs(lean) < TURNED_LEAN ? 0 : this.leant + Math.sign(lean) * h;
+    if (this.first === 0 && this.on && Math.abs(this.leant) > TURNED_FOR) this.first = Math.sign(this.leant);
     this.turning += ((this.rides ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
     if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
@@ -138,7 +162,7 @@ export class TurnForce {
 
   /** Whether a turn is on, with the stick at `stick` and the lean asked at `asked`, rad. Without one nothing here has a say. */
   turns(stick: number, asked: number): boolean {
-    if (Math.abs(stick) > STICK_OUT) { this.on = true; if (this.first === 0) this.first = Math.sign(stick); }
+    if (Math.abs(stick) > STICK_OUT) this.on = true;
     else if (Math.abs(asked) < TURN_OVER) this.on = false;
     this.most = undefined;
     if (!this.on) { this.asks = 0; this.pull = 0; }
@@ -163,6 +187,8 @@ export class TurnForce {
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
+  /** AIM_TOP, for the bench to set. */
+  aimTop = AIM_TOP;
   /** The pace of the lean asked on its way out, rad/s, with `left` rad to go and `pace` without this. */
   softly(pace: number, left: number): number {
     if (!(this.soft > 0) || !this.on) return pace;
@@ -189,21 +215,58 @@ export class TurnForce {
   private to = 0;
   private time = 1;
   private since = Number.NaN;
-  /** The pace the legs lengthen at now, m/s, on a push, over a step of `h` s: from the legs' rest `rest` to the one asked, `asked` (m, 0 the riding stance, less the deeper). Undefined: no push, the legs' own law. */
-  push(h: number, rest: number, asked: number, out: boolean): number | undefined {
+  /** LEGS, for the bench to set; `undefined`: no push at any speed, the weight where it is. */
+  legs: typeof LEGS | undefined = LEGS;
+  /** How much of LEGS the speed lets in, 0 to 1, as the push begins. */
+  private quick = 0;
+  /** How far the knees let the legs drive, 0 to 1. */
+  private drives = 1;
+  /** Where the surfer takes their weight along the board on purpose, m (- toward the tail), and how fast, m/s: 0 but in a push and as it comes home. */
+  place = 0;
+  pace = 0;
+  /** What the legs were asked for a moment ago, m (LET_GO); NaN: never. */
+  private was = Number.NaN;
+  /** What is asked of the legs on every step of `h` s, m, with a push or without. */
+  hear(h: number, asked: number): void { this.was = Number.isNaN(this.was) ? asked : this.was + (asked - this.was) * (1 - Math.exp(-h / LET_GO)); }
+  /** The side the stick was on as the push began, and whether it has gone over to the other since: then what is left of the way is no push any more, until the legs are there or a stance is pressed. */
+  private outTo = 0;
+  private spent = false;
+  /**
+   * The pace the legs lengthen at now, m/s, on a push, over a step of `h` s: from the legs' rest `rest` to the one asked, `asked` (m, 0 the riding stance, less the deeper), the stick to the side `out` (-1, 0 the middle, 1), `knee` the share of the knees' strength used, `own` the pace of the legs' own law, m/s.
+   * Undefined: no push, the legs' own law. It ends as a stance is pressed again and as the stick goes over to the other side.
+   */
+  push(h: number, rest: number, asked: number, out: number, knee: number, own: number): number | undefined {
+    if (asked - rest < PUSH_LEAST) this.spent = false;
+    if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
-      if (!out || asked - rest < PUSH_LEAST) return undefined;
+      const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || asked - this.was < PUSH_LEAST) return undefined;
+      this.outTo = out;
       this.from = rest;
       this.to = rest;
       this.since = 0;
+      this.drives = 1;
+      this.quick = quick;
     }
     // A button let go more slowly: the way grows as far as it says.
-    if (asked > this.to) { this.to = asked; this.time = PUSH_TIME * Math.sqrt((asked - this.from) / PUSH_FAR); }
-    this.since += h;
-    const x = this.since / this.time;
+    if (asked > this.to) { this.to = asked; this.time = Math.sqrt((asked - this.from) / PUSH_FAR); }
+    const legs = this.legs!;
+    // The legs drive no harder than the knees can: near their limit the push waits for the load to come down.
+    this.drives += (Math.max(0, Math.min(1, (legs.knee - knee) / legs.ease)) - this.drives) * this.quick * (1 - Math.exp(-h / 0.02));
+    this.since += h * this.drives;
+    const all = legs.time * this.time, x = this.since / all;
     // Over, or a stance pressed again.
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
-    return ((this.to - this.from) / this.time) * 105 * x * x * (1 - x) ** 4;
+    return this.quick * ((this.to - this.from) / all) * way(x, legs.rise, legs.fall) * this.drives + (1 - this.quick) * own;
+  }
+
+  /** The weight's way back in the push and home after it, over a step of `h` s, with the stick out or not: a spring without a swing. */
+  weigh(h: number, out: boolean): void {
+    if (!this.legs) return;
+    const goal = !out || Number.isNaN(this.since) ? 0 : -this.legs.back * this.quick, f = this.legs.follows;
+    if (goal === 0 && Math.abs(this.place) < 0.001 && Math.abs(this.pace) < 0.01) { this.place = 0; this.pace = 0; return; }
+    this.pace += (f * f * (goal - this.place) - 2 * f * this.pace) * h;
+    this.place += this.pace * h;
   }
 
   clear(): void { Object.assign(this, new TurnForce(), { most: undefined }); }
