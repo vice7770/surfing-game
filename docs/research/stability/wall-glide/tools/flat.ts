@@ -46,7 +46,9 @@ class Along extends Player {
     return { ...held, stick: this.stick, l2: w.stance === 'l2' ? Math.min(1, held.l2 + 1) : 0, r2: w.stance === 'r2' ? Math.min(1, held.r2 + 1) : 0 };
   }
 }
-const SEEN = ['tiltNow', 'tiltThen', 'leanPut', 'offWater', 'softNow'] as const, COLS = [...COLUMNS, ...SEEN], W = COLS.length, THROUGH = COLUMNS.indexOf('through');
+/** `WET=1`: how the board and the body lie in the water, m: of each point how deep it is straight under the surface (`..Down`) and to the nearest water surface (`..Near`), both + under water; the share of the bottom that is wet. Tail, middle and nose are on the board's middle line, `tailWave` and `tailBeach` the tail's two rails. */
+const DEPTHS = ['tail', 'tailWave', 'tailBeach', 'middle', 'nose', 'hips', 'chest', 'head'] as const, WET = process.env.WET === '1' ? [...DEPTHS.flatMap((k) => [`${k}Down`, `${k}Near`]), 'bottomWet'] : [];
+const SEEN = ['tiltNow', 'tiltThen', 'leanPut', 'offWater', 'softNow'] as const, COLS = [...COLUMNS, ...SEEN, ...WET], W = COLS.length, THROUGH = COLUMNS.indexOf('through');
 /** PLACES (a file: wave to place to [m further along, m further in, s after the tape's begin at which the surfer is put there], `reef.ts` writes it) instead of STARTS. */
 const places = E.PLACES ? JSON.parse(readFileSync(E.PLACES, 'utf8')) as Record<string, Record<string, [number, number, number]>> : undefined;
 const starts = places ? Object.assign({}, ...Object.values(places)) as Record<string, [number, number]> : E.STARTS ? JSON.parse(E.STARTS) as Record<string, [number, number]> : undefined;
@@ -70,6 +72,20 @@ function offWater(session: Any): number {
   const u = water.sampleAt(x, water.surfaceAt(x, z), z, sample);
   deckOf.copy(board.orientation); across.set(1, 0, 0).applyQuaternion(deckOf); up.set(0, 1, 0).applyQuaternion(deckOf); under.set(u.normalX, u.normalY, u.normalZ);
   return -Math.atan2(under.dot(across) * Math.sign(across.z), under.dot(up)) * DEG;
+}
+/** The columns of `WET`. */
+const at3 = new Vector3();
+function wetOf(session: Any): number[] {
+  const { board } = session, q = board.orientation, side = Math.sign(across.set(1, 0, 0).applyQuaternion(q).z) || 1, out: number[] = []; water.setSampleTime?.(0);
+  const depth = (p: Vector3): void => {
+    const down = water.surfaceAt(p.x, p.z) - p.y; let near = Infinity;
+    for (let a = -0.6; a <= 0.6001; a += 0.1) for (let b = -2; b <= 2.0001; b += 0.05) near = Math.min(near, Math.hypot(a, b, water.surfaceAt(p.x + a, p.z + b) - p.y));
+    out.push(down, Math.sign(down) * near);
+  };
+  for (const [x, z] of [[0, -0.889], [-0.15 * side, -0.75], [0.15 * side, -0.75], [0, 0], [0, 0.889]]) depth(at3.set(x, 0, z).applyQuaternion(q).add(board.position));
+  for (const k of [0, 1, 2]) depth(session.renderPoint(k, at3));
+  const all = [...((board as Any).bandFace as Float64Array)].reduce((n, v) => n + v, 0);
+  out.push(all > 0 ? board.wettedArea / all : Number.NaN); return out;
 }
 /** The hooks on one surfer's balance; what they did is in the returned list after the step. */
 function openEyes(session: Any, see: See, since: () => number): () => number[] {
@@ -127,7 +143,7 @@ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
   const c = board.centerOfMass;
   if (!tape.inside(c.x, c.z)) { r.out = true; r.done = true; return; }
   r.held = held;
-  if (r.stand !== undefined) r.rows.push([...rowOf(session, water, sim.solver.time, f, held), ...(r.said ? r.said() : [Number.NaN, Number.NaN, 0, offWater(session), 0])]);
+  if (r.stand !== undefined) r.rows.push([...rowOf(session, water, sim.solver.time, f, held), ...(r.said ? r.said() : [Number.NaN, Number.NaN, 0, offWater(session), 0]), ...(WET.length ? wetOf(session) : [])]);
   if (!session.rider.attached && r.fell === undefined) { r.fell = t; r.cause = session.separation ?? '?'; r.test = session.rider.fallTest ?? '?'; }
   if (r.fell !== undefined && (r.after += 1) > 3) r.done = true;
   if (r.plan.only && r.hand.gaveUp) r.done = true;

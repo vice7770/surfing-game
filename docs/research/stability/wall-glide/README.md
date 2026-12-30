@@ -621,7 +621,9 @@ By wave, fresh, strict: Medium 1 wave 4 1 of 11 hands, Big 1 wave 1 2 of 7.
 
 **Closed:** a later low turn as a player's way to the wall (4 of 31 reach it); the shoulders leading with a button 0.14 to 0.22 s before the throw.
 
-## 24. Flat on the wall (30 December, in work)
+## 24. Flat on the wall (30 December)
+
+**In short.** A lean with the wall lays few boards flat in time and carries few surfers up it. Of 98 low turns at the reef one has a turn that is high and whole in both views, and 36 more slow arrivals add none. That one door is about two metres wide, on one Medium wave: it needs a crest that comes slowly, a nose still pointing up the wave at the foot, the body over to the beach already, and a wall of 55 degrees or more. The order's line for going on (5 of 100 hands) is not met: 2 of 3,317. Nothing is a proposal for the game.
 
 **The question:** on file, a board that lies flat on the wall at its foot comes round from above in 220 of 415 throws, one with the wave-side rail in by more than 15 degrees in 3 of 905. With the shoulders leading, what lays the board flat also turns it. Does a surfer who comes off the rail in time and leans with the wall go up it on the feet with the nose high, and can the turn then be made at the top?
 
@@ -670,9 +672,76 @@ The rail in the wave is what turns the board up. A board that is flat has stoppe
 
 - **Expected by the builder:** 0 to 1 of 100 in every form. Without a throw a board that is flat at the foot is up there with its nose 35 up in 3 of 53 rides with still shoulders (18 of 59 with the shoulders leading), and one with its rail in by 15 to 25 in 43 of 55 (42 of 46): what brings the nose up and what lays the board flat work against each other. From above alone: 1 in 4 at 0.4 of the height, 1 in 10 at 0.7.
 
+**What came** (1,970 throws, then 2,479 more; 3,317 different ones on the 98 low turns). In the first batch the throw came 0.067 s after the moment planned, the bench's own delay, and so at 0.63 to 0.95 of the height instead of 0.4 to 0.7. The second batch takes that out and adds 0.2 and 0.3. A branch from a shared ride equals the whole ride to the last digit. "High" is a nose 30 up or more at half the height or over, "good" is whole in both views with the nose 35 up there. The first four number columns count low turns, the rest throws.
+
+| what the player does | low turns ridden | with a high nose | whole from above | whole in both views | good | throws | whole from above / both / good | down within 1 s of the highest nose |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the order's lean, then the shoulders or the plain stick, 0.35 s | 96 | 92 | 1 | 0 | 0 | 669 | 1 / 0 / 0 | 99 % |
+| shoulders still, then leading, 0.35 s | 96 | 84 | 8 | 4 | 0 | 618 | 9 / 4 / 0 | 97 % |
+| shoulders still, then leading, 0.5 s | 96 | 79 | 7 | 2 | **1** | 635 | 8 / 4 / 2 | 94 % |
+| shoulders leading throughout (L1), 0.35 s | 98 | 77 | 14 | 5 | 0 | 362 | 37 / 18 / 0 | 91 % |
+| shoulders leading throughout (L1), 0.5 s | 93 | 63 | 11 | 5 | 0 | 368 | 28 / 5 / 0 | 92 % |
+| today's order, 0.35 s | 81 | 57 | 0 | 0 | 0 | 423 | 0 / 0 / 0 | 98 % |
+
+The two good throws are one hand, ridden in both batches. The builder's expectation (0 to 1 of 100) holds; the coordinator's line of 5 of 100 is not met.
+
+**The wall gives 0.3 s, and the turn needs that alone.** At the foot the crest is 2.2 m away and closes with 4 to 9 m/s. The feet stay loaded for 0.27 to 0.35 s after the foot in the middle, at every meeting speed. The 73 whole turns on file took 0.27 s from the stick over to 45 below (0.20 to 0.32), after at least 0.25 s of turned shoulders (section 23). By the square speed at the foot, both batches:
+
+| square to the wall, m/s | low turns | with a high nose | whole from above | whole in both views | good |
+| --- | --- | --- | --- | --- | --- |
+| under 4 | 5 | 4 | 1 | 0 | 0 |
+| 4 to 5 | 12 | 12 | 7 | 3 | 1 |
+| 5 to 6 | 22 | 22 | 12 | 7 | 0 |
+| 6 to 7 | 18 | 18 | 2 | 1 | 0 |
+| over 7 | 41 | 41 | 0 | 0 | 0 |
+
+Of 2,372 high throws, 900 end with feet that go light, 816 with the fall, 377 with a board under 2 m/s and 209 with the body more than 80 degrees over. At its last loaded moment the nose still points 30 up from above. Leaving the load out of the count changes nothing: the same one hand is the only one that is 45 below in both views before the fall.
+
+**Beside the surfers in the owner's videos** (`docs/research/every-video/`, read by eye; push and rise from 13 turns in 10 videos, height from 28). Ours are the rides without a throw, still and leading shoulders and today's order, leads 0.35 and 0.5:
+
+| | quickest rise of the hips | the feet's push on the way up | height the hips gain |
+| --- | --- | --- | --- |
+| the videos | 3.0 m/s (1.9 to 3.7) | 1.45 body weights (1.23 to 1.86) | 1.3 m (0.5 to 2.2) |
+| ours, 4 to 5 m/s square | 1.9 | 1.41 | 0.6 |
+| ours, 6 to 7 | 2.5 | 1.66 | 0.8 |
+| ours, 7 to 8 | 2.9 | 1.73 | 1.0 |
+
+Ours need a harder push for the same rise and gain less height, so their wall ends sooner. Where these low turns meet it the wave is 1.4 to 1.7 m from trough to crest on Medium and 2.1 m on Big. This compares two sets of rides; no taller wave was ridden to test it.
+
 ### Step 2b, the slow arrivals
 
-**Written down before the first ride** (20:41 UTC). The one turn of step 2 that is high and whole in both views belongs to a low turn whose crest comes at the body with only 4.2 m/s. 37 more low turns on file have a crest that closes with 2.5 to 5 m/s and a wall of 50 degrees or more later; still shoulders 0.35, 0.5 and 0.65 s before the foot, the shoulders leading 0.25 s before a throw at 0.4, 0.5, 0.6 and 0.7 of the height.
+**Written down before the first ride** (20:40 UTC). The one turn of step 2 that is high and whole in both views belongs to a low turn whose crest comes at the body with only 4.2 m/s. 37 more low turns on file have a crest that closes with 2.5 to 5 m/s and a wall of 50 degrees or more later; still shoulders 0.35, 0.5 and 0.65 s before the foot, the shoulders leading 0.25 s before a throw at 0.4, 0.5, 0.6 and 0.7 of the height.
 
 - **Expected by the coordinator:** 5 of the 37 low turns have a throw that is whole in both views with the nose 35 up at half the height or more. Under 3 of 37 the slow arrival is not the door either.
 - **Expected by the builder:** 1 of the 37. The feet are loaded for 0.3 s after the foot at every meeting speed; the fast ones leave the wall into the air, the slow ones lose their balance.
+
+**What came.** 111 rides without a throw, then 156 throws from the 34 low turns that reach 0.4 of the height.
+
+| of the 37 slow low turns | |
+| --- | --- |
+| reach 0.4 of the height | 34 |
+| have a high nose | 16 |
+| whole from above / in both views at any height | 4 / 4 |
+| **good** | **1** |
+
+That one (`a50z170`, begun at 0.1 s in Crouch, held 2.0 s) is the good low turn of step 2 with a shorter hold; let go half a second before the wall, the two are the same ride. So 36 are new and none of them is good. **So no new door: the slow arrival alone is not it either.** What the others lack is the nose. At the foot it points 12 degrees toward the beach from above in the middle of them, and 8 to 17 up in the good ones.
+
+**How wide the one good door is.** The same low turn, let go 0.4 to 0.6 s before the wall, five starts, the throw at 0.5 to 0.7 of the height, the shoulders leading 0.25 s before it. 41 throws, 7 good:
+
+| start | square, m/s | let go 0.40 | 0.45 | 0.50 | 0.55 | 0.60 |
+| --- | --- | --- | --- | --- | --- | --- |
+| as ridden | 4.4 | not up there | **1 of 2** | **1 of 3** | 0 of 3 | 0 of 1 |
+| 1 m further along the way ridden | 4.6 | not up there | 0 of 5 | **1 of 2** | **1 of 1** | **1 of 4** |
+| 1 m back along | 3.6 | not up there | not up there | not up there | not up there | not up there |
+| 1 m nearer to the sea | 5.3 | 0 of 5 | 0 of 3 | 0 of 2 | 0 of 1 | **1 of 3** |
+| 1 m nearer to the beach | 4.3 | not up there | not up there | 0 of 1 | **1 of 2** | 0 of 3 |
+
+Good ones come 45 below 0.30 to 0.50 s after the highest nose and stay up 0.1 to 0.7 s more. One start back along the reef the crest finds the nose level and the body 35 to 56 over, and the surfer falls to the beach.
+
+**What stands at the foot in the good ones:** square speed 4.3 to 5.0 m/s, nose 8 to 17 up from above, body 30 to 36 over to the beach, the deck 5 to 10 off the water, and before the board comes round a wall of 55 to 60 degrees under it. With still shoulders and the first three inside wider bounds (4 to 5.5 m/s, 10 to 22 up, 20 to 48 over) 22 low turns were ridden; the four with a good throw are this one low turn, its shorter hold and two neighbours, all on wave 10 of Medium's second sea. On the other waves the wall under the board reached only 37 to 49 degrees in 10 of these 12 low turns. This was sorted after the rides and comes from one wave: a guess to test, no rule.
+
+**The good ride in the water** (`WET=1`, one ride, the same to the last digit). At the highest nose the tail is 0.94 m under the surface straight above it, and 0.52 m from the nearest water, square to the wall. The tail's two rails are 0.43 and 0.44 m deep, the middle of the board is at the surface, the nose 0.47 m out. 53 of 100 of the bottom is wet, 70 at most on the way up, 38 as the board comes level. Hips, chest and head stay out all the way: 0.38, 0.59 and 0.85 m from the nearest water at the highest nose, and never nearer than 0.26 m before the fall 0.57 s later.
+
+**What this leaves open.** Step 3 was not ridden, at the coordinator's word. The rides point at two things that belong to the wave and to the way into it, not to the hand at the top: a wall that stands longer or taller where the surfer meets it, and a low turn that still points up the wave when a slow crest arrives. Neither was tested here.
+
+**Tools.** `tools/flat.ts` (the look-ahead lean of section 13, soft feet, numbers of the turn that change in mid-ride, depths with `WET=1`), `tools/flat-plans.json` (starts, low turns, one plan of each form, the slow arrivals and the good hand), `tools/button-waits.patch` (the waiting button of section 20, for the bench only).
