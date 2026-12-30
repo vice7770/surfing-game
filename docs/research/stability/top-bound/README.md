@@ -29,6 +29,22 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 | 9 | SE5 climb5-a | 10.30, 5.2 | 1500 | 369 | 40 at 0.70 | 0.283 / 0.283 | 0.39 | 9 of 17 |
 | 10 | GD climb1-d | 4.92, 3.1 | 1500 | 659 | 3 at 0.82 | 0.533 / 0.533 | 0.76 | 10 of 17 |
 
+## Step 2: the free body, one arrival at a time
+
+Every part of the body a number of its own each 0.075 s (shoulders, trunk, feet across and along, legs, a push of the hips; 97 numbers), begun from step 1's best turns and from December's four found ones, 3,970 rides an arrival. **The turn passes on 5 arrivals and 4 waves**: Big 1 wave 1 (two arrivals), Medium 1 wave 4, Medium 2 wave 10, Big 2 wave 5. The gate was 4 arrivals on 3 waves.
+
+| | arrival | rides | whole | pass | the best pass: nose at height | 45 below in both views, s | least load till level | hips up, quickest, m/s | of 13 close rides whole / pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | b1-1 a45z175 b0.4 Low 1.4 | 3966 | 681 | 22 | 47 at 0.64 | 0.28 | 0.80 | 2.7 | 3 / 3 |
+| 2 | b1-1 a45z175 b0.8 Crouch 1.1 | 3968 | 1937 | 544 | 48 at 0.96 | 0.35 | 0.39 | 1.7 | 4 / 4 |
+| 5 | m1-4 a50z170 b0.1 Crouch 1.4 | 3967 | 652 | 8 | 47 at 0.69 | 0.32 | 0.39 | | 6 / 4 |
+| 8 | m2-10 a55z170 b0.4 Low 1.4 | 3968 | 742 | 79 | 50 at 0.81 | 0.35 | 0.38 | 1.8 | 5 / 3 |
+| 9 | SE5 climb5-a | 3968 | 1169 | 103 | 50 at 0.80 | 0.30 | 0.38 | 2.7 | 5 / 2 |
+
+Arrival 6 (nose 34, 384 rides) and `climb5-b` (nose 39 at 0.74, 96 rides) were only begun, 3, 4 and 7 not ridden: the gate was decided.
+
+**These are single rides and not a skill yet.** The last column rides each turn thirteen times: as found, from a start 3 cm and 25 cm off along and across with the same keys, and with button and throw together 0.03 and 0.07 s sooner and later (whole ticks of 1/60 s). Three to eight of the thirteen stay whole. What breaks them: 0.03 s later, always; 25 cm, nearly always; 3 cm in one direction and not in the other. So from here on a turn is ranked by that share, and a search's last part is paid by the worst of three such rides.
+
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 
 ### What I expect

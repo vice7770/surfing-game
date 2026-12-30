@@ -25,10 +25,16 @@ const sea = seaOf(address, info.swell, info.seed), options = optionsOf(withExtra
 const tape = new Tape(sim, J.sea, J.wave), { head } = tape, SHARED = [water, sea.physical, sim, sim.solver, sea.config], say = (o: Any): void => appendFileSync(`${OUT}.jsonl`, `${JSON.stringify(o)}\n`), r3 = (x: Any): Any => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : Array.isArray(x) ? x.map(r3) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const STARTS: [number, number][] = J.starts ?? [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]];
 
-interface Ride { session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number }
+interface Ride { session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
 const p = new Vector3(), q0 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
+/** The steepest water across the wave from the crest beside the surfer to 4.8 m in front of it, deg, as `WallTurn.stands` looks for it. */
+function standing(f: Any, c: { x: number; z: number }): number {
+  if (!f.valid) return NaN;
+  let most = 0; for (let k = 0; k <= 12; k += 1) { const m = k * 0.4 - f.aheadOfCrest, x = c.x + f.directionX * m, z = c.z + f.directionZ * m, n = water.sampleAt(x, water.surfaceAt(x, z), z, spot); most = Math.max(most, Math.atan2(n.normalX * f.directionX + n.normalZ * f.directionZ, n.normalY)); }
+  return most * DEG;
+}
 /** One step, as `flat.ts`'s `go`. */
 function step(r: Ride, t: number, pop: boolean): void {
   const { session } = r, on = session.phase === 'standing', since = r.stand === undefined ? -1 : t - r.stand, { board, rider } = session, f = r.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
@@ -50,7 +56,9 @@ function step(r: Ride, t: number, pop: boolean): void {
     const body = Math.atan2(hips.z - c.z, hips.y - c.y) * DEG, dHips = deep(hips), hz = hips.z, dChest = deep(session.renderPoint(1, q0)); q0.set(0, 0, -0.889).applyQuaternion(q).add(board.position);
     r.ticks.push({ t: sim.solver.time - head.placed - r.stand, nose: Math.atan2(ny, -nx) * DEG, above: last ? last.above + wrap(above - last.above) : above, seen: Math.hypot(nx, ny), load: rider.attached ? Math.hypot(F.x, F.y, F.z) / (rider.mass * 9.81) : NaN, face: f.valid ? f.faceFraction : NaN, ahead: f.valid ? f.aheadOfCrest : NaN, pace: Math.hypot(v.x - wet * u.flowX, v.y - wet * u.flowY, v.z - wet * u.flowZ), body, hips: dHips, chest: dChest, tail: deep(q0) });
     // The crest behind the body; the deck's roll; the steepest the water is; the hand; the turn's act.
-    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0]);
+    const stands = r.steep ? standing(f, c) : NaN;
+    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands]);
+    if (r.tests) { const h = (rider as Any).human?.state ?? {}, d = (rider as Any); r.tests.push([h.across, h.along, h.pointAcross, h.past, h.reach, h.height, d.postureError, d.overPose ?? NaN, Math.hypot(d.sway.x, d.sway.z), d.flightTime, d.leg.extension, d.leg.rest, d.human?.frozen ? 1 : 0]); }
     if (r.rows) r.rows.push(rowOf(session, water, sim.solver.time, f, held));
   }
   if (!rider.attached && r.fell === undefined) { r.fell = r.ticks.length - 1; r.fellAt = t; r.cause = `${session.separation ?? '?'} ${rider.fallTest ?? ''}`; }
@@ -76,7 +84,7 @@ function seedsOf(): Seed[] {
       for (const s of swim) if (!s.gone && !Number.isNaN(s.zero)) {
         const came = s.w.step(t - s.zero); if (came === 'lost') { s.gone = true; say({ kind: 'lost', start: s.s }); continue; } if (came !== 'pop') continue;
         s.gone = true; const shared = [...SHARED, (s.w.session as Any).board.shape] as object[];
-        for (const l of LOWS) if (JSON.stringify(l.place) === JSON.stringify(s.place)) { const r = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: l.name, steps: l.low, trims: l.trims !== false, ends: l.ends ?? 6 } as Any), l), seed = { of: l, start: s.s, pop: i, at: copy(r) } as Seed; seeds.push(seed); r.ends = l.watch ?? 6; alone.push({ r, seed }); step(r, t, true); }
+        for (const l of LOWS) if (JSON.stringify(l.place) === JSON.stringify(s.place)) { const r = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: l.name, steps: l.low, trims: l.trims !== false, ends: l.ends ?? 6 } as Any), l), seed = { of: l, start: s.s, pop: i, at: copy(r) } as Seed; seeds.push(seed); r.ends = l.watch ?? 6; r.steep = true; alone.push({ r, seed }); step(r, t, true); }
       }
       return swim.every((s) => s.gone) && alone.every((a) => a.r.done);
     });
@@ -87,7 +95,7 @@ function seedsOf(): Seed[] {
     for (let i = k; i < e - k; i += 1) if (m[i - 1][0] > 4.5 && m[i][0] <= 4.5 && cl(i) > 0.3) i45 = i;
     seed.alone = r; seed.begins = r.hand.begins; if (i45 < 0) { seed.t45 = NaN; seed.arrival = { none: true, fell: r.fell === undefined ? null : T[r.fell].t, cause: r.cause }; continue; }
     seed.t45 = T[i45].t; const steep = Math.max(...m.slice(i45, Math.min(e, i45 + 60)).map((x) => x[2]));
-    seed.arrival = { t: seed.t45, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
+    const wall = m.slice(i45, Math.min(m.length, i45 + 40)).map((x) => x[6]).filter(Number.isFinite); seed.arrival = { wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: seed.t45, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
   }
   const good = seeds.filter((s) => !Number.isNaN(s.t45)); for (const s of seeds) if (Number.isNaN(s.t45)) say({ kind: 'never', name: s.of.name, start: s.start, ...r3(s.arrival) }); if (!good.length) return good;
   // Again to the branch, 0.35 s before that.
@@ -96,8 +104,8 @@ function seedsOf(): Seed[] {
   return good;
 }
 /** The whole plan of a turn: the low turn's steps as they are until the button, then the button, the throw and the hand off, each at its moment (s after the stand); the stick is over its -0.3 exactly at the throw. */
-function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0]): { plan: Any; button: number; thrown: number } {
-  const button = Math.max(seed.t45 - 0.35 + 2 * STEP, seed.t45 + form.button + moved[0]), thrown = Math.max(button + 0.05, seed.t45 + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
+function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0], clock = seed.t45): { plan: Any; button: number; thrown: number } {
+  const button = Math.max(seed.t45 - 0.35 + 2 * STEP, clock + form.button + moved[0]), thrown = Math.max(button + 0.05, clock + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
   // The fingers need a tick (button) and two (stick) to be there.
   const tb = button - STEP, tt = thrown - 2 * STEP, low = seed.of.low, ends = seed.begins, k0 = Math.max(0, ends.filter((b) => b <= seed.t45 - 0.35 + 1e-3).length - 1), steps: Any[] = low.slice(0, k0).map((s: Any) => ({ ...s }));
   const rest: [number, Any][] = [[-1, { ...low[k0] }]]; for (let k = k0 + 1; k < ends.length; k += 1) if (ends[k] < tt - 1e-3) rest.push([ends[k], { ...low[k] }]);
@@ -105,20 +113,21 @@ function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0]): { pla
   all.forEach(([, s], i) => { const { until: _, ...x } = s; steps.push(i + 1 < all.length ? { ...x, until: { since: r(all[i + 1][0]) } } : x); });
   return { plan: { name: seed.of.name, steps, trims: seed.of.trims !== false, ends: r(thrown + 1.8) }, button, thrown };
 }
-export interface Job { seed: Seed; form: Form; moved?: [number, number]; /** From the pop-up on, with the game's own fall test, every row kept. */ whole?: boolean; ends?: number }
-export interface Done { ride: Ride; verdict: Verdict; button: number; thrown: number; plan: Any }
+export interface Job { seed: Seed; form: Form; moved?: [number, number]; /** The keys of another start's arrival: the same moments after the stand. */ clock?: Seed; /** The game's own fall test from the copy on. */ hard?: boolean; tests?: boolean; /** From the pop-up on, with the game's own fall test, every row kept. */ whole?: boolean; ends?: number }
+type On = Pick<Job, 'seed' | 'moved' | 'clock'>;
+export interface Done { /** The test that ended it. */ by: string; ride: Ride; verdict: Verdict; button: number; thrown: number; plan: Any }
 /** Rides them all together over the same frames. */
 function run(jobs: Job[]): Done[] {
-  const mine = jobs.map((j) => { const { plan, button, thrown } = planOf(j.seed, j.form, j.moved); return { j, plan, button, thrown, r: undefined as Ride | undefined, from: j.whole ? j.seed.pop : j.seed.branch, high: -1e9, highAt: 0 }; });
+  const mine = jobs.map((j) => { const { plan, button, thrown } = planOf(j.seed, j.form, j.moved, j.clock?.t45); return { j, plan, button, thrown, r: undefined as Ride | undefined, from: j.whole ? j.seed.pop : j.seed.branch, high: -1e9, highAt: 0 }; });
   for (let i = Math.min(...mine.map((m) => m.from)); i < head.frames.length; i += 1) {
     tape.apply(i); const t = sim.solver.time - head.placed;
     const over = sea.physical.withSurfaceNodeCache(() => {
       for (const m of mine) if (i >= m.from && !m.r?.done) {
         if (!m.r) {
-          m.r = copy(m.j.whole ? m.j.seed.at : m.j.seed.ready); const { r } = m, { rider } = r.session; (r.hand as Any).plan = m.plan; r.ends = m.j.ends ?? m.plan.ends; if (m.j.whole) r.rows = [];
+          m.r = copy(m.j.whole ? m.j.seed.at : m.j.seed.ready); const { r } = m, { rider } = r.session; r.steep = false; (r.hand as Any).plan = m.plan; r.ends = m.j.ends ?? m.plan.ends; if (m.j.whole) r.rows = []; if (m.j.tests) { r.tests = []; }
           m.plan.set = { turn: { its: m.j.form.its } }; settle(r.session, m.plan.set);
           const { body } = m.j.form; if (body) r.ask = (since) => { const s = since - m.button; if (s < -1e-6) return; const w = wants(body, s, since >= m.thrown - 1e-6), { hip, ...its } = w; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
-          if (!m.j.whole) { const own = rider.fallCounts.bind(rider); rider.fallCounts = (h: number): boolean => { if (own(h)) r.would ??= r.ticks.length; return false; }; }
+          if (!m.j.whole && !m.j.hard) { const own = rider.fallCounts.bind(rider); rider.fallCounts = (h: number): boolean => { if (own(h)) r.would ??= r.ticks.length; return false; }; }
         }
         const { r } = m; step(r, t, m.j.whole ? i === m.from : false);
         if (!m.j.whole && !r.done) { const x = r.ticks[r.ticks.length - 1]; if (x.t > m.button && x.seen >= 0.35 && x.above > -30 && x.nose > m.high) { m.high = x.nose; m.highAt = x.t; } if (x.t > m.thrown + 0.1 && x.t > m.highAt + 0.72) r.done = true; }
@@ -127,7 +136,7 @@ function run(jobs: Job[]): Done[] {
     });
     if (over) break;
   }
-  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5), e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.button, thrown: m.thrown, plan: m.plan }; });
+  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5), e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.button, thrown: m.thrown, plan: m.plan }; });
 }
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
@@ -142,15 +151,16 @@ function keep(name: string, list: Done[], more: Any[] = []): void {
     say({ kind: 'ride', wave: J.wave, arm: J.arm ?? 'x', name: list.length > 1 ? `${name}|${i}` : name, plan: { ...d.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, fell: r.fellAt === undefined || r.stand === undefined ? null : r3(r.fellAt - r.stand), cause: r.cause ?? null, at: written, count: r.rows!.length, button: r3(d.button), thrown: r3(d.thrown), verdict: short(d.verdict), ...(more[i] ?? {}) }); written += r.rows!.length;
   });
 }
+type Told = { x?: number[]; o?: Record<string, number>; free: boolean };
+const xOf = (t: Told): number[] => t.x ?? at(t.o!), kind = (t: Told): Form => { const x = xOf(t); return (x.length > NUMBERS.length ? bodyOf : formOf)(x, t.free); };
 const home = (s: Seed): boolean => s.start[0] === 0 && s.start[1] === 0, main = seeds.find(home) ?? seeds[0];
 if (J.do === 'check') {
   // The same turn twice, once among others and once alone; without the button the copy goes on as the ride it was taken from.
   const f = formOf(at(FORMS.fast1.o), false), g = formOf(at(FORMS.T.o), true), [a, , b] = run([{ seed: main, form: f }, { seed: main, form: g }, { seed: main, form: f }]), [c] = run([{ seed: main, form: f }]), [w] = run([{ seed: main, form: f, whole: true, ends: 4.2 }]), same = (x: Done, y: Done): boolean => { const n = Math.min(x.ride.ticks.length, y.ride.ticks.length, x.ride.fell ?? 1e9, y.ride.fell ?? 1e9, x.ride.would ?? 1e9, y.ride.would ?? 1e9); return n > 100 && JSON.stringify(x.ride.ticks.slice(0, n)) === JSON.stringify(y.ride.ticks.slice(0, n)); };
   say({ kind: 'check', twice: same(a, b), alone: same(a, c), whole: same(a, w), ticks: [a.ride.ticks.length, w.ride.ticks.length], would: a.ride.would ?? null, fell: w.ride.fell ?? null, verdicts: [a, w].map((d) => short(d.verdict)) }); keep(`${J.name}|check`, [w]);
 }
-if (J.do === 'ride' && J.lows) for (const t of J.turns as Any[]) for (let i = 0; i < seeds.length; i += 24) { const on = seeds.slice(i, i + 24), all = run(on.map((seed) => ({ seed, form: t.x ? kind(t) : t.form, moved: t.moved, whole: true, ends: t.ends }))); all.forEach((d, k) => keep(`${on[k].of.name}|${t.name}`, [d], [{ turn: t.name, start: on[k].start, low: on[k].of.name }])); }
-else if (J.do === 'ride') for (const t of J.turns as Any[]) { const form = t.x ? (t.x.length > NUMBERS.length ? bodyOf : formOf)(t.x, t.free) : (t.form as Form), s = t.start ? seeds.find((k) => k.start[0] === t.start[0] && k.start[1] === t.start[1]) : main; if (s) keep(t.name, run([{ seed: s, form, moved: t.moved, whole: true, ends: t.ends }]), [{ turn: t.name }]); }
-const kind = (x: { x: number[]; free: boolean }): Form => (x.x.length > NUMBERS.length ? bodyOf : formOf)(x.x, x.free);
+if (J.do === 'ride' && J.lows) for (const t of J.turns as Any[]) for (let i = 0; i < seeds.length; i += 24) { const on = seeds.slice(i, i + 24), all = run(on.map((seed) => ({ seed, form: t.x || t.o ? kind(t) : t.form, moved: t.moved, whole: true, ends: t.ends }))); all.forEach((d, k) => keep(`${on[k].of.name}|${t.name}`, [d], [{ turn: t.name, start: on[k].start, low: on[k].of.name }])); }
+else if (J.do === 'ride') for (const t of J.turns as Any[]) { const form = t.x || t.o ? kind(t) : (t.form as Form), s = t.start ? seeds.find((k) => k.start[0] === t.start[0] && k.start[1] === t.start[1]) : main; if (s) keep(t.name, run([{ seed: s, form, moved: t.moved, whole: true, ends: t.ends }]), [{ turn: t.name }]); }
 if (J.do === 'serve') {
   // A worker of `many.ts`: rides what lies in `desk` (ask-<n>.json: { on: indices of starts, all: [{ x, free, moved }] }) on every seed and lays the verdicts beside it, until it finds `stop`.
   const idle = new Int32Array(new SharedArrayBuffer(4)); writeFileSync(`${J.desk}/here-${J.id}.json`, JSON.stringify(seeds.map((s) => [s.of.name, s.start]))); let quiet = Date.now();
@@ -162,25 +172,38 @@ if (J.do === 'serve') {
     writeFileSync(`${J.desk}/tmp-${J.id}`, JSON.stringify({ seeds: on.map((s) => [s.of.name, s.start]), v: ask.all.map((_: Any, k: number) => out.slice(k * on.length, (k + 1) * on.length).map(short)) })); renameSync(`${J.desk}/tmp-${J.id}`, `${J.desk}/tell-${g}-${J.id}.json`); g += 1; quiet = Date.now();
   }
 }
+/** An arrival and twelve small changes of it: the start 3 and 25 cm off along and in with the same keys, button and throw together 0.03 and 0.06 s sooner and later. */
+const OFF: [number, number][] = [[0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]], LATE = [-4, -2, 2, 4];
+const around = (form: Form): Job[] => [{ seed: main, form, hard: true }, ...OFF.flatMap((o) => { const s = seeds.find((k) => k.start[0] === o[0] && k.start[1] === o[1]); return s ? [{ seed: s, form, clock: main, hard: true }] : []; }), ...LATE.map((k) => ({ seed: main, form, moved: [k * STEP, k * STEP] as [number, number], hard: true }))];
+if (J.do === 'firm') for (const t of J.turns as (Told & { name: string })[]) {
+  const js = around(kind(t)), all = run(js);
+  say({ kind: 'firm', name: t.name, free: t.free ? 1 : 0, ...(t.x ? { x: r3(t.x) } : { o: r3(t.o) }), of: all.length, whole: all.filter((d) => d.verdict.whole).length, good: all.filter((d) => d.verdict.good).length, pass: all.filter((d) => d.verdict.pass).length, level: all.filter((d) => d.verdict.level).length, rides: all.map((d, i) => ({ off: js[i].seed === main ? (js[i].moved ? `${Math.round(js[i].moved![0] * 60)} ticks` : 'own') : js[i].seed.start.join(' '), by: d.by, ...short(d.verdict) })) });
+}
+if (J.do === 'fall') for (const t of J.turns as (Told & { name: string })[]) {
+  const js = around(kind(t)).map((j) => ({ ...j, tests: true })), all = run(js);
+  all.forEach((d, i) => { const n = d.ride.ticks.length - d.ride.tests!.length; say({ kind: 'fall', name: t.name, off: js[i].seed === main ? (js[i].moved ? `${Math.round(js[i].moved![0] * 60)} ticks` : 'own') : js[i].seed.start.join(' '), by: d.by, v: short(d.verdict), steps: d.ride.tests!.map((x, k) => { const y = d.ride.ticks[n + k]; return r3([y.t - d.verdict.at, y.nose, y.above, y.load, y.body, d.ride.more[n + k][1], y.hips, ...x]); }).filter((x) => x[0] > -0.45) }); });
+}
 if (J.do === 'search') {
-  if (J.bodies && NUMBERS.length >= 2 + PARTS.length * KNOTS) throw new Error('the two kinds of numbers are told apart by their count');
-  let rides = 0; const tried: { x: number[]; free: boolean; form: string; cost: number; v: Verdict }[] = [], random = rng(J.random ?? 1), three = [main, ...seeds.filter((s) => s !== main && (s.start[0] === 0.5 || s.start[0] === -0.5)), ...seeds.filter((s) => s !== main && s.start[0] === 0)].slice(0, 3);
-  const batch = (xs: { x: number[]; free: boolean; form: string }[], on: Seed[], stage: string): number[] => {
-    const all = run(xs.flatMap((x) => on.map((seed) => ({ seed, form: kind(x) })))); rides += all.length;
-    return xs.map((x, i) => { const own = all.slice(i * on.length, (i + 1) * on.length), cost = own.reduce((s, d) => s + d.verdict.cost, 0) / on.length; tried.push({ ...x, cost: own[0].verdict.cost, v: own[0].verdict }); say({ kind: 'try', stage, form: x.form, free: x.free ? 1 : 0, cost: r3(cost), x: r3(x.x), v: own.map((d) => short(d.verdict)) }); return cost; });
+  if (NUMBERS.length >= 2 + PARTS.length * KNOTS) throw new Error('the two kinds of numbers are told apart by their count');
+  let rides = 0; const tried: { x: number[]; free: boolean; form: string; cost: number; v: Verdict }[] = [], random = rng(J.random ?? 1), just: On[] = [{ seed: main }];
+  // The last climb's three rides: other starts (their mean), or with `sure` the arrival itself a little off, `[along, in, ticks]` with the same keys (the worst of them).
+  const three: On[] = J.sure ? (J.sure as number[][]).flatMap(([a, b, k]) => { const s = seeds.find((o) => o.start[0] === a && o.start[1] === b); return s ? [{ seed: s, clock: main, moved: [k * STEP, k * STEP] as [number, number] }] : []; }) : [main, ...seeds.filter((s) => s !== main && (s.start[0] === 0.5 || s.start[0] === -0.5)), ...seeds.filter((s) => s !== main && s.start[0] === 0)].slice(0, 3).map((seed) => ({ seed }));
+  const batch = (xs: { x: number[]; free: boolean; form: string }[], on: On[], stage: string): number[] => {
+    const all = run(xs.flatMap((x) => on.map((o) => ({ ...o, form: kind(x) })))); rides += all.length;
+    return xs.map((x, i) => { const own = all.slice(i * on.length, (i + 1) * on.length), cost = J.sure ? Math.max(...own.map((d) => d.verdict.cost)) : own.reduce((s, d) => s + d.verdict.cost, 0) / on.length; tried.push({ ...x, cost: own[0].verdict.cost, v: own[0].verdict }); say({ kind: 'try', stage, form: x.form, free: x.free ? 1 : 0, cost: r3(cost), x: r3(x.x), v: own.map((d) => short(d.verdict)) }); return cost; });
   };
   // 1. The forms at a grid of moments; or the bodies found before (`bodies`: name to { free, button, gap, parts }), each at so many moments round its own.
-  const bodies = J.bodies as Record<string, Any> | undefined, acts = (J.acts ?? []) as { x: number[]; free: boolean; form: string }[], grid = bodies ? [...run(acts.map((a) => ({ seed: main, form: formOf(a.x, a.free) }))).map((d, i) => { const b = d.ride.more.findIndex((m) => m[5] > 0); return { form: acts[i].form, free: acts[i].free, x: bodyFrom(acts[i].x, (s) => d.ride.more[Math.min(d.ride.more.length - 1, b + Math.round(s / STEP))][5]) }; }), ...Object.entries(bodies).flatMap(([form, b]) => (b.at as number[]).map((button) => ({ form, free: !!b.free, x: bodyAt({ first: 0, over: 0, share: 1, lead: 0, after: 2, gap: b.gap, button }, b.parts) })))]
+  const bodies = J.bodies as Record<string, Any> | undefined, acts = ((J.acts ?? []) as (Told & { form: string })[]).map((a) => ({ ...a, x: xOf(a) })), grid = J.begin ? (J.begin as (Told & { form: string })[]).map((b) => ({ form: b.form, free: b.free, x: xOf(b) })) : bodies ? [...run(acts.map((a) => ({ seed: main, form: formOf(a.x, a.free) }))).map((d, i) => { const b = d.ride.more.findIndex((m) => m[5] > 0); return { form: acts[i].form, free: acts[i].free, x: bodyFrom(acts[i].x, (s) => d.ride.more[Math.min(d.ride.more.length - 1, b + Math.round(s / STEP))][5]) }; }), ...Object.entries(bodies).flatMap(([form, b]) => (b.at as number[]).map((button) => ({ form, free: !!b.free, x: bodyAt({ first: 0, over: 0, share: 1, lead: 0, after: 2, gap: b.gap, button }, b.parts) })))]
     : Object.entries(FORMS).flatMap(([form, { free, o }]) => [-0.2, -0.05, 0.1, 0.25].flatMap((button) => [0.2, 0.35, 0.5].map((gap) => ({ form, free, x: at({ ...o, button, gap }) }))));
-  const first: { x: number[]; free: boolean; form: string; cost: number }[] = []; for (let i = 0; i < grid.length; i += 24) { const part = grid.slice(i, i + 24), c = batch(part, [main], 'grid'); part.forEach((g, k) => first.push({ ...g, cost: c[k] })); }
+  const first: { x: number[]; free: boolean; form: string; cost: number }[] = []; for (let i = 0; i < grid.length; i += 24) { const part = grid.slice(i, i + 24), c = batch(part, just, 'grid'); part.forEach((g, k) => first.push({ ...g, cost: c[k] })); }
   first.sort((a, b) => a.cost - b.cost); const from: typeof first = []; for (const f of first) if (!from.some((g) => g.form === f.form)) from.push(f);
   // 2. From the three best forms on, each by itself. 3. The best of all on, the mean over three starts.
-  const climb = (b: { x: number[]; free: boolean; form: string }, sigma: number, lambda: number, rounds: number, on: Seed[], stage: string): { x: number[]; cost: number } => {
+  const climb = (b: { x: number[]; free: boolean; form: string }, sigma: number, lambda: number, rounds: number, on: On[], stage: string): { x: number[]; cost: number } => {
     const c = new Cma(b.x.slice(), sigma, lambda, random, undefined, true); let best = { x: b.x, cost: Infinity };
     for (let g = 0; g < rounds; g += 1) { const xs = c.ask(); if (g === 0) xs[0] = b.x.slice(); const put = xs.map(clamp), cost = batch(put.map((p) => ({ x: p.x, free: b.free, form: b.form })), on, stage); cost.forEach((v, k) => { if (v < best.cost) best = { x: put[k].x, cost: v }; }); c.tell(xs, cost.map((v, k) => v + put[k].pays)); }
     return best;
   };
-  const K = J.size ?? 1, [L1, G1, L2, G2] = (J.plan ?? [16, 20, 12, 13]) as number[], found = from.slice(0, J.best ?? 3).map((b) => ({ b, ...climb(b, J.sigma ?? 0.14, L1, Math.round(G1 * K), [main], `climb ${b.form}`) })); found.sort((a, b) => a.cost - b.cost);
+  const K = J.size ?? 1, [L1, G1, L2, G2] = (J.plan ?? [16, 20, 12, 13]) as number[], found = from.slice(0, J.best ?? 3).map((b) => ({ b, ...climb(b, J.sigma ?? 0.14, L1, Math.round(G1 * K), just, `climb ${b.form}`) })); found.sort((a, b) => a.cost - b.cost);
   const last = climb({ x: found[0].x, free: found[0].b.free, form: found[0].b.form }, J.sigma3 ?? 0.07, L2, Math.round(G2 * K), three, 'three');
   // 4. The best of the one start and the best of the three, ridden whole with the game's own fall test, and twenty neighbours of each.
   const say3 = (name: string, x: number[], free: boolean): void => {
