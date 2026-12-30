@@ -2473,6 +2473,8 @@ export interface AttachedRiderOptions {
    * Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   turnForce?: 'on';
+  /** `turnForce`: in the turn back the plan isn't slowed by the capture point's margin (`TurnForce.free`). */
+  turnFree?: boolean;
   /**
    * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held on the climb the lean comes out and the legs come up; with the stick thrown over to the
    * other side the body goes over the quick way, the legs fold and the lean is deep (`SnapMove`), and the balance the surfer rides with goes on through it. Without it, today's Snap.
@@ -3907,7 +3909,7 @@ export class AttachedRider {
     this.goesAcross = planned && options.comeUp === 'across';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
-    if (planned && options.turnForce === 'on') this.turnForce = new TurnForce();
+    if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(); this.turnForce.free = options.turnFree === true; }
     if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove === 'light');
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
@@ -6012,7 +6014,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: ankles, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

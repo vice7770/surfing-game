@@ -349,6 +349,8 @@ export interface RideSessionOptions {
   quickHands?: 'off' | 'on' | 'late';
   /** The turn follows the force (`AttachedRiderOptions.turnForce`): the `?turnForce=on` dev switch. Only with a planned balance. */
   turnForce?: 'on';
+  /** 'free': in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin (`TurnForce.free`): the `?turnHold=free` dev switch. Nothing without `turnForce`. */
+  turnHold?: 'free';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
@@ -547,6 +549,7 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
+      ...(options.turnHold === 'free' ? { turnFree: true } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),

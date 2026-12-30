@@ -134,6 +134,10 @@ export class TurnForce {
   private leant = 0;
   /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
+  /** `turnHold=free`: in the turn back, with the full stick, the balance's plan goes over at its own pace, whatever margin the capture point has left (`PlannedWaterBalance.loose`). A stick held too long can then throw the surfer over: the bar says so, and it is the player's to let go. */
+  free = false;
+  /** How much of that slowing is left out now, 0 to 1: all of it with the full stick, none at three quarters of it and below. */
+  loose = 0;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
   pull = 0;
@@ -178,6 +182,7 @@ export class TurnForce {
   lean(stick: number, speed: number, length: number, asked = 0, today = 0): number | undefined {
     if (!this.rides) this.back = false;
     if (Math.abs(stick) > STICK_OUT && this.first !== 0 && Math.sign(stick) !== this.first) this.back = true;
+    this.loose = this.free && this.back ? Math.max(0, Math.min(1, Math.abs(stick) * 4 - 3)) : 0;
     if (!this.turns(stick, asked)) return undefined;
     const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast);
     // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
@@ -311,5 +316,5 @@ export class TurnForce {
     this.place += this.pace * h;
   }
 
-  clear(): void { Object.assign(this, new TurnForce(), { most: undefined }); }
+  clear(): void { Object.assign(this, new TurnForce(), { most: undefined, free: this.free }); }
 }

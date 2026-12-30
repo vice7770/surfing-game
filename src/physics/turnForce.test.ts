@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RideSession } from './RideSession';
 import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
@@ -255,6 +256,28 @@ describe('the turn follows the force', () => {
     still.hear(h, 0);
     for (let k = 0; k < 30; k += 1) { still.push(h, -0.3, 0, 1, 0, 0); still.weigh(h, true); }
     expect(Math.abs(still.place)).toBe(0);
+  });
+
+  it('with `turnHold=free` leaves the plan its own pace in the turn back, with the full stick alone', () => {
+    const ride = { rider: 'new', waterPicture: 'face', turnForce: 'on' } as const;
+    expect(new RideSession(ride).rider.turnForce!.free).toBe(false);
+    expect(new RideSession({ ...ride, turnHold: 'free' }).rider.turnForce!.free).toBe(true);
+    expect(new RideSession({ rider: 'new', waterPicture: 'face', turnHold: 'free' }).rider.turnForce).toBeUndefined();
+    const go = (t: TurnForce, stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.1); t.feel(0, asked, 0, 5, 1 / 60); } };
+    const free = new TurnForce(), own = new TurnForce();
+    free.free = true;
+    for (const t of [free, own]) go(t, 1, 0.4, 1);
+    expect(free.loose).toBe(0);
+    for (const t of [free, own]) go(t, -1, -0.4, 0.5);
+    expect([free.back, free.loose, own.loose]).toEqual([true, 1, 0]);
+    // The lean asked is the same.
+    expect(free.lean(-1, 5, 0.6, -0.4, -0.1)).toBe(own.lean(-1, 5, 0.6, -0.4, -0.1));
+    for (const [stick, loose] of [[-0.75, 0], [-0.5, 0], [0, 0], [-0.875, 0.5], [-1, 1]]) { free.lean(stick, 5, 0.6, -0.4, -0.1); expect(free.loose, String(stick)).toBeCloseTo(loose, 9); }
+    // Straight, and a new low turn: slowed as ever. A new ride keeps the word.
+    go(free, 0, 0, 2); go(free, 1, 0.4, 0.5);
+    expect([free.back, free.loose]).toEqual([false, 0]);
+    free.clear();
+    expect(free.free).toBe(true);
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
