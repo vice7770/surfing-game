@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T21:07:44+00:00',
+  updated: '2026-12-30T21:31:58+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'Measured, and you are right: our surfer mirrors only a photo of the sky, without the wave and the white water, and is two to three times too bright beside the white water. The new light gives skin and board their own colours, and at sunset the wetsuit shines gold on the back and hips. The price on High is now a tenth of a millisecond a picture. One thing went back to the builder: at midday the wetsuit has less shine than now from the camera of the game. The sun glints on the water are drawn 2.4 times stronger than real ones, and the surfer gets the same rule.',
-      next: 'Two sheets of pictures, today beside new, at midday and at sunset. It is switched off at first and goes into your game only with your yes.',
+      now: 'The new light is finished and checked against your photos. On your photos a wetsuit is nearly black, with bright streaks on 1 to 11 % of it. In your game today it has a soft grey sheen over 23 % of it at midday, which none of your photos show; with the new light it is 5 %, in narrow streaks. The surfer and the board now stand in the light of the wave, the white water and the sand, and mirror them. The price is a tenth of a millisecond a picture on High and on Medium. At midday the surfer looks a little darker than today, because the sun stands behind the wave.',
+      next: 'A short film with today beside the new light, and two sheets of pictures. Then one question: shall it go into your game? It is switched off until your yes. Not checked yet: Ultra, other browsers and your other Mac.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
