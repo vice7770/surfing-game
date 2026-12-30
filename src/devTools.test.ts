@@ -38,7 +38,9 @@ describe('devTools', () => {
       for (const name of Object.keys(switches)) expect(read('').get(name), `${name} in the page's list`).not.toBe(switches[name] ?? null);
     }
     const words = Object.keys(PIECES).join(','), none = read(`?without=${words}&graphics=high`);
-    for (const switches of Object.values(PIECES)) for (const [name, before] of Object.entries(switches)) expect(none.get(name)).toBe(before ?? null);
+    for (const [name, before] of Object.entries(Object.assign({}, ...Object.values(PIECES)) as Record<string, string | undefined>)) expect(none.get(name)).toBe(before ?? null);
+    // The calmer Snap beside no new Snap at all: none, in whatever order they are said.
+    expect(['quick', 'quick,snap', 'snap,quick', 'turns quick'].map((said) => read(`?without=${said}`).get('snapMove'))).toEqual(['rhythm', null, null, null]);
     expect(none.get('graphics')).toBe('high');
     // Capitals and blanks are no other words.
     expect(new URLSearchParams(gameSearch('?without=Haze+foam', all)).get('air')).toBe(PIECES.haze.air ?? null);
