@@ -1,5 +1,17 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 08:04 UTC: the reef's Big seas 1 and 2 are whole, 69 of 117 rides last today, 90 in the test version; the comparison tool stands beside the report
+
+Your note of 07:56 is read: `comeUp=quick`, b9149ad08.
+
+- **The full set, Big 1 and Big 2 whole on both sides** (13 waves, nine hands, 117 rides each): **last 5 s 69 today, 90 in the test version; 60 better, 1 worse.** The Snap 4 of 26 against 18 of 26, Compress 15 against 21, Mid 19 against 20, Crouch 20 and 20. The one worse ride (`big:s2:w13:none:left`) lasts on both sides: its board turns further, and the feet's margin dips to 0.29 for a moment and comes back. Page with every ride: `stability-2026-12-30/full-today-against-test/README.md` on `claude/night-results`, 02ae21312.
+- **Riding now:** Big 3 on both sides, Medium 3 of the test version, Medium 1 to 3 of today (since 07:59).
+- **Ready: `claude/stability-parts` 7deb0bafa** (one commit on `main` 8e90643c0). `npm run report:parts -- <old run's folder> <new run's folder> [--every]`; eleven tests, each rule broken on purpose once and noticed; section 16 of the stability README says what counts. Beyond the old script it names the switches that differ, the rides that stood on one side only and those cut short. On 270 rides its falls are the report's own to the digit.
+- **One thing left as it is, for your word:** the comparison that `report:stability` prints by itself still reads the bar, so on the day the turning rule goes in it will call every full turn a regression against the old baseline. The cure is small: write the least part into each ride beside `lowest` and compare by it. Not begun.
+- **Being built:** the pool's six values in a file of their own, one commit on `claude/sea-heard`. The whole suite there when the rides leave room.
+- **The time map** (`&turnForce=on&snapMove=light&wallGlide=on`) starts as soon as two of the seas are through.
+- **The grey patches:** the pictures are being taken now.
+
 ## 30 December, 07:31 UTC: `claude/sea-heard` is ready
 
 **Ready, for after the owner's test: `claude/sea-heard` b29994ef0** (on `main` 8e90643c0; the game's code last changed in 1736cf4a3, what came after is its check).
