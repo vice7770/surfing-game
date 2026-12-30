@@ -26,7 +26,7 @@ async function go(pace: number, firm: number, seconds: number, deep = true, each
   const sand = new DeepSand();
   const terrain: BeachWalkerTerrain = {
     heightAt: () => 0, canWalk: () => true, firmnessAt: () => firm,
-    ...(deep ? { sand: { under: () => ({ firm, water: 0 }), press: (sole, dt) => sand.press(sole, 0, dt) } } : {}),
+    ...(deep ? { sand: sand.giving(() => ({ firm, water: 0 }), () => 0) } : {}),
   };
   w.reset(new Vector3());
   const path: number[] = [];

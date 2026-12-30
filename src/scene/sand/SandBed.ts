@@ -4,6 +4,8 @@
  * rests. Drawing and light come after (`DeepSand.ts`); nothing here knows them, and nothing of the sea or the walk reads it.
  */
 
+import type { Stamp } from './sandStamps';
+
 /** A point's size, m, and a piece's points a side. */
 export const CELL = 1 / 120;
 export const PIECE = 64;
@@ -68,10 +70,16 @@ export interface SandPiece {
   flat: boolean;
 }
 
+interface Place { x: number; y: number; z: number }
+interface Loose extends Points { drop: number; left: number }
+
 /** A rectangle of points, in the world's own count, ends left out. */
 export interface Points { x0: number; x1: number; z0: number; z1: number }
 
 const REACH = 38;
+/** Points round a body where its rim and its slides lie, and how long a left print goes on sliding at the most, s (a choice). */
+const AROUND = 7;
+const TRICKLE = 1.5;
 const SPAN = 2 * REACH;
 /** How far from the sole's edge the raised sand lies, m. */
 const RIM = 0.017;
@@ -85,6 +93,9 @@ export class SandBed {
   readonly pieces = new Map<number, SandPiece>();
   /** What changed since `takeChanged`, a rectangle a foot or a washed piece. */
   private changed: Points[] = [];
+  private readonly waiting = new Map<number, Points>();
+  /** Prints a body has just left: their walls go on sliding for a moment. */
+  private loose: Loose[] = [];
   private clock = 0;
   private asked = 0;
   private wetting = false;
@@ -93,6 +104,8 @@ export class SandBed {
   private readonly was = new Float32Array(SPAN * SPAN);
   private readonly top = new Float32Array(SPAN * SPAN);
   private readonly far = new Float32Array(SPAN * SPAN);
+  /** The same for larger bodies, as big as the largest one yet. */
+  private readonly wide = { h: new Float32Array(0), was: new Float32Array(0), top: new Float32Array(0), far: new Float32Array(0) };
 
   /** `most` pieces are kept; the ones longest untouched go first. */
   constructor(readonly most = 480) {}
@@ -100,6 +113,8 @@ export class SandBed {
   clear(): void {
     this.pieces.clear();
     this.changed = [];
+    this.waiting.clear();
+    this.loose = [];
   }
 
   private static key(i: number, j: number): number {
@@ -133,10 +148,24 @@ export class SandBed {
     return this.piece(i, j)?.height[(iz - j * PIECE) * PIECE + ix - i * PIECE] ?? 0;
   }
 
-  takeChanged(): Points[] {
-    const { changed } = this;
+  /** What a foot changed, and of what larger bodies and the waves changed the `most` pieces that wait longest: the rest comes with the next pictures. */
+  takeChanged(most = 3): Points[] {
+    const { changed, waiting } = this;
     this.changed = [];
+    for (const [key, area] of waiting) {
+      if (most-- <= 0) break;
+      waiting.delete(key);
+      changed.push(area);
+    }
     return changed;
+  }
+
+  /** A changed rectangle inside piece `i`, `j` (points of the world's count) joins what waits to be lit. */
+  private wait(i: number, j: number, x0: number, x1: number, z0: number, z1: number): void {
+    const key = SandBed.key(i, j), old = this.waiting.get(key);
+    if (!old) { this.waiting.set(key, { x0, x1, z0, z1 }); return; }
+    old.x0 = Math.min(old.x0, x0); old.x1 = Math.max(old.x1, x1);
+    old.z0 = Math.min(old.z0, z0); old.z1 = Math.max(old.z1, z1);
   }
 
   /**
@@ -215,15 +244,15 @@ export class SandBed {
   }
 
   /** Lets sand slide wherever it stands steeper than `drop` from point to point, never into a foot (`top`: the most a point can hold). Nothing is lost. */
-  private slide(h: Float32Array, top: Float32Array, drop: number, times: number, i0: number, i1: number, j0: number, j1: number): void {
+  private slide(h: Float32Array, top: Float32Array, drop: number, times: number, i0: number, i1: number, j0: number, j1: number, span = SPAN): boolean {
     const slant = drop * Math.SQRT2;
     for (let n = 0; n < times; n += 1) {
       let any = false;
       for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
-        const at = j * SPAN + i;
+        const at = j * span + i;
         // Right, down and the two slants down: every pair once.
         for (let k = 0; k < 4; k += 1) {
-          const to = at + (k === 0 ? 1 : k === 1 ? SPAN : k === 2 ? SPAN + 1 : SPAN - 1);
+          const to = at + (k === 0 ? 1 : k === 1 ? span : k === 2 ? span + 1 : span - 1);
           const most = k < 2 ? drop : slant;
           const d = h[at] - h[to];
           if (d > most) {
@@ -235,8 +264,142 @@ export class SandBed {
           }
         }
       }
-      if (!any) return;
+      if (!any) return n > 0;
     }
+    return true;
+  }
+
+  /**
+   * Any body on the sand this picture: `at` is its frame's middle over the untouched beach (m, world), `ax`, `up`, `ahead` its frame's axes. What it touches goes
+   * down to its underside and loses its ripples, a part comes up round it (more on the side it is dragged to, `way`), loose sand slides up to it. Returns the
+   * part of the beach it touched, nothing if it hangs in the air.
+   */
+  lay(stamp: Stamp, at: Place, ax: Place, up: Place, ahead: Place, size: number, damp: number, soaked: number, way?: { x: number; z: number }, slides = 6): Points | undefined {
+    const { y, nx, nz } = stamp, det = ax.x * ahead.z - ahead.x * ax.z;
+    if (Math.abs(det) < 0.12) return undefined;
+    // The frame's rectangle on the ground, and a rim's width round it.
+    const left = (stamp.x0 - CELL) * size, right = (stamp.x0 + nx * CELL) * size, back = (stamp.z0 - CELL) * size, front = (stamp.z0 + nz * CELL) * size;
+    let xMin = Infinity, xMax = -Infinity, zMin = Infinity, zMax = -Infinity;
+    for (const a of [left, right]) for (const l of [back, front]) {
+      const x = at.x + a * ax.x + l * ahead.x, z = at.z + a * ax.z + l * ahead.z;
+      xMin = Math.min(xMin, x); xMax = Math.max(xMax, x); zMin = Math.min(zMin, z); zMax = Math.max(zMax, z);
+    }
+    const x0 = Math.floor(xMin / CELL) - AROUND, z0 = Math.floor(zMin / CELL) - AROUND;
+    const span = Math.ceil(xMax / CELL) + AROUND - x0, rows = Math.ceil(zMax / CELL) + AROUND - z0, count = span * rows;
+    if (count > this.wide.h.length) for (const key of ['h', 'was', 'top', 'far'] as const) this.wide[key] = new Float32Array(count);
+    const { h, was, top, far } = this.wide;
+    this.block(x0, z0, span, rows, h);
+    was.set(h.subarray(0, count));
+    top.fill(Infinity, 0, count);
+    const per = 1 / det, one = 1 / (CELL * size);
+    let i0 = span, i1 = -1, j0 = rows, j1 = -1, moved = 0;
+    for (let j = AROUND; j < rows - AROUND; j += 1) for (let i = AROUND; i < span - AROUND; i += 1) {
+      const dx = (x0 + i + 0.5) * CELL - at.x, dz = (z0 + j + 0.5) * CELL - at.z;
+      let a = (dx * ahead.z - ahead.x * dz) * per, l = (ax.x * dz - ax.z * dx) * per, low = NaN;
+      // Where the body leans, the underside's own height moves the place looked at: once more with it.
+      for (let n = up.y > 0.995 ? 1 : 0; n < 2; n += 1) {
+        const u = a * one - stamp.x0 / CELL, v = l * one - stamp.z0 / CELL, ui = Math.floor(u), vi = Math.floor(v);
+        if (ui < 0 || vi < 0 || ui >= nx - 1 || vi >= nz - 1) { low = NaN; break; }
+        const k = vi * nx + ui, fu = u - ui, fv = v - vi, p = y[k], q = y[k + 1], r = y[k + nx], s = y[k + nx + 1];
+        if (p > 10 || q > 10 || r > 10 || s > 10) { low = NaN; break; }
+        low = ((p * (1 - fu) + q * fu) * (1 - fv) + (r * (1 - fu) + s * fu) * fv) * size;
+        if (n === 0) { const ex = dx - up.x * low, ez = dz - up.z * low; a = (ex * ahead.z - ahead.x * ez) * per; l = (ax.x * ez - ax.z * ex) * per; }
+      }
+      if (Number.isNaN(low)) continue;
+      const under = at.y + a * ax.y + l * ahead.y + low * up.y, k = j * span + i;
+      top[k] = under;
+      if (h[k] < under - 5e-4) continue;
+      if (h[k] > under) { moved += h[k] - under; h[k] = under; }
+      if (i < i0) i0 = i;
+      if (i > i1) i1 = i;
+      if (j < j0) j0 = j;
+      j1 = j;
+    }
+    if (i1 < 0) return undefined;
+    i0 -= AROUND - 1; i1 += AROUND; j0 -= AROUND - 1; j1 += AROUND;
+    if (moved > 0) this.rim(moved * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, span, i0, i1, j0, j1, way);
+    const rest = SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp);
+    this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, moved > 0 ? slides : 2, i0, i1, j0, j1, span);
+    this.keep(x0, z0, h, was, top, span, i0 - 1, i1 + 1, j0 - 1, j1 + 1);
+    return { x0: x0 + i0, x1: x0 + i1, z0: z0 + j0, z1: z0 + j1 };
+  }
+
+  /** `raise` (m, summed over the points) comes up round what is pressed, up to `AROUND` points from its edge, never into the body. */
+  private rim(raise: number, h: Float32Array, top: Float32Array, far: Float32Array, span: number, i0: number, i1: number, j0: number, j1: number, way?: { x: number; z: number }): void {
+    // How far every point is from the pressed part, in points: there and back over the rows.
+    let mx = 0, mz = 0, pressed = 0;
+    for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
+      const at = j * span + i, on = h[at] >= top[at] - 1e-6;
+      far[at] = on ? 0 : 99;
+      if (on) { mx += i; mz += j; pressed += 1; }
+    }
+    const from = (at: number, to: number, d: number) => { if (far[to] + d < far[at]) far[at] = far[to] + d; };
+    for (let j = j0 + 1; j < j1; j += 1) for (let i = i0 + 1; i < i1 - 1; i += 1) { const at = j * span + i; if (far[at] > 0) { from(at, at - 1, 1); from(at, at - span, 1); from(at, at - span - 1, 1.41); from(at, at - span + 1, 1.41); } }
+    for (let j = j1 - 2; j >= j0; j -= 1) for (let i = i1 - 2; i > i0; i -= 1) { const at = j * span + i; if (far[at] > 0) { from(at, at + 1, 1); from(at, at + span, 1); from(at, at + span + 1, 1.41); from(at, at + span - 1, 1.41); } }
+    mx /= Math.max(1, pressed); mz /= Math.max(1, pressed);
+    const wx = way?.x ?? 0, wz = way?.z ?? 0;
+    const weigh = (at: number, i: number, j: number) => {
+      const e = far[at] * CELL;
+      if (e <= 0 || e > AROUND * CELL) return 0;
+      const ahead = wx || wz ? Math.max(0.15, 1 + 2 * ((i - mx) * wx + (j - mz) * wz) / Math.max(1, Math.hypot(i - mx, j - mz))) : 1;
+      return ahead * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
+    };
+    let ring = 0;
+    for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) ring += weigh(j * span + i, i, j);
+    if (!(ring > 0)) return;
+    for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
+      const at = j * span + i, w = weigh(at, i, j);
+      if (w > 0) h[at] = Math.max(h[at], Math.min(top[at], h[at] + raise * w / ring));
+    }
+  }
+
+  /** Writes back what moved, piece by piece; where the body touches (`top`) or sand moved the ripples go. */
+  private keep(x0: number, z0: number, h: Float32Array, was: Float32Array, top: Float32Array | undefined, span: number, i0: number, i1: number, j0: number, j1: number): void {
+    const a0 = Math.floor((x0 + i0) / PIECE), a1 = Math.floor((x0 + i1 - 1) / PIECE), b0 = Math.floor((z0 + j0) / PIECE), b1 = Math.floor((z0 + j1 - 1) / PIECE);
+    for (let b = b0; b <= b1; b += 1) for (let a = a0; a <= a1; a += 1) {
+      const xs = Math.max(x0 + i0, a * PIECE), xe = Math.min(x0 + i1, (a + 1) * PIECE), zs = Math.max(z0 + j0, b * PIECE), ze = Math.min(z0 + j1, (b + 1) * PIECE);
+      let piece = this.piece(a, b), taken = false, xa = xe, xb = xs - 1, za = ze, zb = zs - 1;
+      for (let z = zs; z < ze; z += 1) for (let x = xs; x < xe; x += 1) {
+        const k = (z - z0) * span + x - x0, d = Math.abs(h[k] - was[k]), on = top !== undefined && h[k] >= top[k] - 1e-6;
+        if (d < 1e-6 && !on) continue;
+        const to = (z - b * PIECE) * PIECE + x - a * PIECE, left = piece ? piece.ripples[to] : 1;
+        const now = on ? 0 : Math.max(0, left - d / 0.0025);
+        if (d < 1e-6 && now === left) continue;
+        if (!taken) { piece = this.take(a, b); taken = true; }
+        piece!.height[to] = h[k];
+        piece!.ripples[to] = now;
+        if (x < xa) xa = x;
+        if (x > xb) xb = x;
+        if (z < za) za = z;
+        zb = z;
+      }
+      if (taken) this.wait(a, b, xa, xb + 1, za, zb + 1);
+    }
+  }
+
+  /** The body that made this print is gone: its walls slide on for a moment, down to where sand rests. */
+  loosen(area: Points, damp: number, soaked: number): void {
+    // Sand that has begun to slide stops a little lower than the slope it began at (some 3 degrees, from memory).
+    const rest = (SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp)) * 0.9;
+    this.loose.push({ ...area, drop: (rest + (SAND.rest.soaked - rest) * soaked) * CELL, left: TRICKLE });
+  }
+
+  /** The sliding of the prints a body has left, a little each picture. */
+  settle(dt: number): void {
+    if (!this.loose.length) return;
+    const { wide } = this;
+    this.loose = this.loose.filter((area) => {
+      const x0 = area.x0 - 2, z0 = area.z0 - 2, span = area.x1 + 2 - x0, rows = area.z1 + 2 - z0, count = span * rows;
+      if (count > wide.h.length) for (const key of ['h', 'was', 'top', 'far'] as const) wide[key] = new Float32Array(count);
+      const { h, was, top } = wide;
+      this.block(x0, z0, span, rows, h);
+      was.set(h.subarray(0, count));
+      top.fill(Infinity, 0, count);
+      const went = this.slide(h, top, area.drop, 1, 1, span - 1, 1, rows - 1, span);
+      if (went) this.keep(x0, z0, h, was, undefined, span, 0, span, 0, rows);
+      area.left -= dt;
+      return went && area.left > 0;
+    });
   }
 
   private read(x0: number, z0: number, out: Float32Array): void {
@@ -345,6 +508,6 @@ export class SandBed {
   }
 
   private touch(piece: SandPiece): void {
-    this.changed.push({ x0: piece.i * PIECE, x1: (piece.i + 1) * PIECE, z0: piece.j * PIECE, z1: (piece.j + 1) * PIECE });
+    this.wait(piece.i, piece.j, piece.i * PIECE, (piece.i + 1) * PIECE, piece.j * PIECE, (piece.j + 1) * PIECE);
   }
 }

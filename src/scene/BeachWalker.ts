@@ -15,8 +15,8 @@ import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
 import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
-import { SandFeet, type SandUnderfoot } from './sand/sandFeet';
-import type { SoleInSand } from './sand/SandBed';
+import { SandFeet } from './sand/sandFeet';
+import type { GivingSand } from './sand/DeepSand';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -28,8 +28,8 @@ export interface BeachWalkerTerrain {
   obstacleAt?(x: number, z: number): boolean;
   /** `?walkGait=human`: the way to the sea (a heading, rad); the Canyon's without it. */
   sea?: number;
-  /** `?beachSand=deep`: the sand gives way (absent without it): what it is like at a place, and what the feet do to it. */
-  sand?: { under(x: number, z: number): SandUnderfoot; press(sole: SoleInSand, dt: number): void };
+  /** `?beachSand=deep`: the sand gives way (absent without it): what it is like at a place, and what feet and other bodies do to it. */
+  sand?: GivingSand;
 }
 
 const WALK_SPEED = 1.24;
