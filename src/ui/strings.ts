@@ -703,14 +703,15 @@ export const EN = {
   'hud.stance.weight': 'Weight',
   'hud.stance.rotation': 'Turn',
   // The instruments on trial (`instruments=…`, magazine/Instruments.ts).
-  'hud.standing': 'Standing',
+  'hud.midStance': 'Mid stance',
+  'hud.lowStance': 'Low stance',
   'hud.weight.forward': 'weight forward',
   'hud.weight.back': 'weight back',
   'hud.turned.left': 'turned left',
   'hud.turned.right': 'turned right',
   'hud.sprint.short': 'Sprint',
-  'hud.low.balance': 'Balance low',
-  'hud.low.breath': 'Breath low',
+  'hud.low.balance': 'Little balance',
+  'hud.low.breath': 'Little breath',
   'hud.low.sprint': 'Sprint used up',
 } as const;
 

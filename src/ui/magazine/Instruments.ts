@@ -31,21 +31,30 @@ export function whatIsLeft(ride: Ride | undefined, balance: boolean, breath: boo
   return undefined;
 }
 
+/**
+ * What the picture shows of it: less at once, more slowly, and never more than `BEHIND` too little. A surfer who stands quietly has a balance that goes up and
+ * down by a twentieth about three times a second; shown as it is, the line trembles (5.6 turns a second in the calm part of a ride, this way 0.3).
+ */
+export const RISES = 0.1, BEHIND = 0.08;
+export function settled(was: number | undefined, share: number, seconds: number): number {
+  return was === undefined || share <= was ? share : Math.min(share, Math.max(was + RISES * seconds, share - BEHIND));
+}
+
 /** The slip that has turned dark stays so this long after the last low moment, ms: a balance that trembles on its line doesn't make it blink. */
 export const LOW_STAYS = 500;
 
-/** Where the picture's margins begin to close (`edge`), as a share of the balance: a surfer who stands quietly has about two thirds. */
-export const CLOSES = 0.6;
-export const closed = (left: Left | undefined) => (left?.of === 'balance' ? within(1 - left.share / CLOSES) : 0);
+/** Where the picture's margins begin to close (`edge`), as a share of the balance: a surfer who stands quietly has about two thirds, and never less than this. */
+export const CLOSES = 0.55;
+export const closed = (left: Left['of'] | undefined, shown: number) => (left === 'balance' ? within(1 - shown / CLOSES) : 0);
 
-/** The stance in words, as a caption has them: "Crouch, weight back". The weight is named past a quarter of its way, the turn of the body (a pad's stick) too. */
+/** The stance in words, as a caption has them: "Low stance, weight back". Never "Low" alone beside a speed. The weight is named past a quarter of its way, the turn of the body (a pad's stick) too. */
 const NAMED = 0.25;
 export function stanceWords({ level, weight, rotate = 0 }: ReturnType<typeof stanceReadout>): { level: string; more: string } {
   const more = [
     Math.abs(weight) > NAMED && t(weight > 0 ? 'hud.weight.forward' : 'hud.weight.back'),
     Math.abs(rotate) > NAMED && t(rotate > 0 ? 'hud.turned.right' : 'hud.turned.left'),
   ].filter(Boolean).join(', ');
-  return { level: t(level === 'normal' ? 'hud.standing' : `hud.stance.${level}`), more };
+  return { level: t(level === 'normal' ? 'hud.midStance' : level === 'compress' ? 'hud.lowStance' : `hud.stance.${level}`), more };
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -75,6 +84,8 @@ export class Instruments {
   private readonly fill = el('i');
   private readonly parts: Record<string, SVGElement | HTMLElement> = {};
   private left?: Left;
+  private shown = 0;
+  private told = 0;
   private lastLow = -Infinity;
   private stood?: ReturnType<typeof stanceReadout>;
   private standing = false;
@@ -108,7 +119,10 @@ export class Instruments {
     const { value, unit } = speedParts(ride?.speed ?? 0, units), left = whatIsLeft(ride, showBalance, showBreath);
     this.text('value', this.value, value);
     this.text('unit', this.unit, unit);
-    if (left?.of !== this.left?.of) this.lastLow = -Infinity;
+    const other = left?.of !== this.left?.of;
+    if (other) this.lastLow = -Infinity;
+    this.shown = left ? settled(other ? undefined : this.shown, left.share, Math.max(0, now - this.told) / 1000) : 0;
+    this.told = now;
     if (left?.low) this.lastLow = now;
     this.left = left && { ...left, low: now - this.lastLow < LOW_STAYS };
     this.standing = ride?.phase === 'standing' || ride?.phase === 'recover';
@@ -122,7 +136,7 @@ export class Instruments {
   }
 
   private show(): void {
-    const { left, stood, way } = this, share = left?.share ?? 0;
+    const { left, stood, way } = this;
     const what = left ? t(left.low ? `hud.low.${left.of}` : left.of === 'sprint' ? 'hud.sprint.short' : `hud.${left.of}`) : '';
     // The line says beside the stance what its line is. The two others name only what isn't the balance, and no stance while the surfer just stands.
     const words = stood ? stanceWords(stood) : { level: way !== 'line' && left && left.of !== 'balance' ? what : '', more: '' };
@@ -135,13 +149,14 @@ export class Instruments {
     this.attr('hidden', this.meter, 'aria-hidden', left ? 'false' : 'true');
     if (left) {
       this.attr('label', this.meter, 'aria-label', t(`hud.${left.of}`));
-      this.attr('now', this.meter, 'aria-valuenow', Math.round(share * 100).toString());
-      this.attr('text', this.meter, 'aria-valuetext', `${left.low ? `${what}, ` : ''}${Math.round(share * 100)} %`);
+      const percent = Math.round(left.share * 100);
+      this.attr('now', this.meter, 'aria-valuenow', percent.toString());
+      this.attr('text', this.meter, 'aria-valuetext', `${left.low ? `${what}, ` : ''}${percent} %`);
     }
     if (way === 'board') return this.showBoard();
-    this.move('fill', this.fill, `scaleX(${share.toFixed(3)})`);
+    this.move('fill', this.fill, `scaleX(${this.shown.toFixed(3)})`);
     if (way !== 'edge') return;
-    const open = (1 - closed(left)) * 100;
+    const open = (1 - closed(left?.of, this.shown)) * 100;
     this.move('left', this.parts.left, `translateX(${(-open).toFixed(1)}%)`);
     this.move('right', this.parts.right, `translateX(${open.toFixed(1)}%)`);
   }
@@ -151,7 +166,7 @@ export class Instruments {
     const { left, stood, standing } = this;
     // Nothing to show of somebody who stands, by the player's settings: no board.
     this.data('empty', this.root, 'empty', standing && !left && !stood ? 'yes' : '');
-    this.move('deck', this.parts.deck, `scaleX(${(left?.share ?? 1).toFixed(3)})`);
+    this.move('deck', this.parts.deck, `scaleX(${(left ? this.shown : 1).toFixed(3)})`);
     this.data('stands', this.root, 'stands', stood ? 'yes' : '');
     this.data('turns', this.root, 'turns', stood?.rotate === undefined ? '' : 'yes');
     this.move('dot', this.parts.dot, `translate(0px, ${(-(stood?.weight ?? 0) * REACH).toFixed(1)}px) rotate(${((stood?.rotate ?? 0) * 70).toFixed(0)}deg) scale(${LOW[stood?.level ?? 'normal']})`);

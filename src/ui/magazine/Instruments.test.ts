@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closed, Instruments, LOW_STAYS, stanceWords, whatIsLeft, type InstrumentWay } from './Instruments';
+import { BEHIND, closed, Instruments, LOW_STAYS, RISES, settled, stanceWords, whatIsLeft, type InstrumentWay } from './Instruments';
 
 type Ride = NonNullable<Parameters<typeof whatIsLeft>[0]>;
 const ride = (more: object): Ride => ({ phase: 'standing', speed: 7, balance: 0.68, breath: 1, sprint: { reserve: 1, spent: false, paddling: false, sprinting: false }, ...more }) as unknown as Ride;
@@ -24,6 +24,9 @@ const meter = (instruments: Instruments) => shown(instruments).children.at(-1)!.
 beforeEach(() => { vi.stubGlobal('document', { createElement: (tag: string) => new Part(tag), createElementNS: (_: string, tag: string) => new Part(tag) }); });
 afterEach(() => vi.unstubAllGlobals());
 
+/** The balance in thousandths, three seconds of a real ride, thirty pictures a second; nobody turns. */
+const QUIET = [669, 667, 660, 655, 659, 668, 664, 654, 655, 661, 663, 660, 661, 677, 666, 657, 656, 656, 649, 635, 629, 638, 655, 664, 661, 655, 658, 669, 678, 678, 669, 668, 677, 689, 690, 680, 665, 654, 652, 652, 648, 637, 631, 635, 647, 655, 655, 650, 651, 657, 662, 658, 646, 641, 646, 658, 674, 695, 715, 726, 729, 707, 692, 691, 677, 659, 641, 625, 609, 595, 587, 586, 594, 605, 619, 634, 648, 663, 679, 693, 706, 713, 719, 722, 724, 723, 713, 702, 690, 678, 664];
+
 describe('what is left', () => {
   it('is the balance while standing, the breath under water and the sprint while paddling below full, each as the settings have it', () => {
     expect(whatIsLeft(ride({}), true, true)).toEqual({ of: 'balance', share: 0.68, low: false });
@@ -37,18 +40,36 @@ describe('what is left', () => {
     expect(whatIsLeft(undefined, true, true)).toBeUndefined();
   });
 
+  it('is shown at once when it falls, and rises slowly, never far behind', () => {
+    expect(settled(undefined, 0.7, 0)).toBe(0.7);
+    expect(settled(0.7, 0, 0.016)).toBe(0);
+    expect(settled(0.6, 0.65, 0.1)).toBeCloseTo(0.6 + RISES * 0.1);
+    expect(settled(0.2, 0.7, 0.016)).toBeCloseTo(0.7 - BEHIND);
+    expect(settled(0.6, 0.601, 1)).toBe(0.601);
+  });
+
+  it('does not tremble under a surfer who stands quietly', () => {
+    const turns = (row: number[]) => {
+      const ways = row.slice(1).map((x, i) => x - row[i]).filter((step) => Math.abs(step) > 0.004).map(Math.sign);
+      return ways.filter((way, i) => i > 0 && way !== ways[i - 1]).length;
+    };
+    let shown: number | undefined;
+    const line = QUIET.map((x) => { shown = settled(shown, x / 1000, 1 / 30); return shown; });
+    expect(turns(QUIET.map((x) => x / 1000))).toBe(18);
+    expect(turns(line)).toBeLessThanOrEqual(1);
+    expect(line.every((x, i) => x <= QUIET[i] / 1000 + 1e-9 && x >= QUIET[i] / 1000 - BEHIND - 1e-9)).toBe(true);
+  });
+
   it('closes the margins for the balance alone, and not while the surfer stands quietly', () => {
-    const at = (balance: number) => closed(whatIsLeft(ride({ balance }), true, true));
-    expect([at(0.68), at(0.6), at(0.3), at(0)]).toEqual([0, 0, 0.5, 1]);
-    expect(closed({ of: 'breath', share: 0, low: true })).toBe(0);
-    expect(closed(undefined)).toBe(0);
+    expect([0.68, 0.58, 0.275, 0].map((shown) => closed('balance', shown))).toEqual([0, 0, 0.5, 1]);
+    expect([closed('breath', 0), closed(undefined, 0)]).toEqual([0, 0]);
   });
 });
 
 it('says the stance as a caption, and the weight and the turned body only when they are far from the middle', () => {
-  expect(stanceWords({ level: 'normal', weight: 0.2 })).toEqual({ level: 'Standing', more: '' });
+  expect(stanceWords({ level: 'normal', weight: 0.2 })).toEqual({ level: 'Mid stance', more: '' });
   expect(stanceWords({ level: 'crouch', weight: -0.8 })).toEqual({ level: 'Crouch', more: 'weight back' });
-  expect(stanceWords({ level: 'compress', weight: 1, rotate: -0.5 })).toEqual({ level: 'Compress', more: 'weight forward, turned left' });
+  expect(stanceWords({ level: 'compress', weight: 1, rotate: -0.5 })).toEqual({ level: 'Low stance', more: 'weight forward, turned left' });
 });
 
 describe.each(WAYS)('the instruments as %s', (way) => {
@@ -74,7 +95,7 @@ describe.each(WAYS)('the instruments as %s', (way) => {
   it('tell a screen reader what is left and how much, and nothing when nothing counts', () => {
     const one = new Instruments(way);
     one.update(ride({ balance: 0.283 }), 'metric', true, true, 0);
-    expect(meter(one)).toMatchObject({ role: 'meter', 'aria-hidden': 'false', 'aria-label': 'Balance', 'aria-valuenow': '28', 'aria-valuetext': 'Balance low, 28 %' });
+    expect(meter(one)).toMatchObject({ role: 'meter', 'aria-hidden': 'false', 'aria-label': 'Balance', 'aria-valuenow': '28', 'aria-valuetext': 'Little balance, 28 %' });
     one.update(ride({ balance: 0.283 }), 'metric', false, true, 0);
     expect(meter(one)['aria-hidden']).toBe('true');
   });

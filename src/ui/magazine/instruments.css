@@ -1,7 +1,7 @@
 /*
  * The instruments over a ride, in three ways to try (`instruments=line|board|edge`, Instruments.ts). This file comes only with that word. In a room, and in
- * the look from before, today's instruments stand. Plain paper and ink, no glass, nothing blinks, and only transforms move. What is left is shown as it
- * is in this picture, without easing: from half to nothing it can take a tenth of a second, and an eased bar would still say half. Every size hangs on the letters' size.
+ * the look from before, today's instruments stand. Plain paper and ink, no glass, nothing blinks, and only transforms move. What is left falls at once,
+ * without easing: from half to nothing it can take a tenth of a second, and an eased bar would still say a third. Every size hangs on the letters' size.
  * About to run out (below 0.3, as today's red): the slip turns, ink with paper letters. Red is for recording alone, and yellow says "you are here" in the menus.
  */
 .instruments { display: none; }
