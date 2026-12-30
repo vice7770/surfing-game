@@ -981,7 +981,45 @@ Red alone doesn't tell: those who stay up have it as long (2.4 s), since a full 
 
 Two things stop it, on Medium 1 (31 hands up after 1.5 s in all three; 1.2 s after the throw): the mended board alone (`wallGlide`) has the body at 29 degrees as today's 28, but the deck at 29 for 33 and 72 degrees a second for 94, since it rights itself harder than the board the balance learned on; with `turnForce` as well the body is at 22, the deck at 22, 52 degrees a second, and that part is the plan going on from where the ride is (`ON_FROM`: without it 60 degrees for 51 in the best 0.85 s, and 9 of 24 down for 1). Closed until the balance learns the mended board.
 
-`?turnHold=back` is that one change as a dev switch, off by default (`holdsBack` in `turnForce.ts`): 3.5 m in the turn back with the full stick, going back to 4.5 m at three quarters of it; the first turn, the half stick and `HOLD` as they are. It needs `turnForce=on` and `wallGlide=on`.
+**The measure for the turn back on Medium, open.** Real cutbacks turn 120 to 178 degrees in 1.0 to 1.1 s, the board rolled 46 to 74 degrees at 52 to 80 degrees a second (Shormann and in het Panhuis 2020, means over the whole turn, four surfers). Ours goes from 37 degrees on the one side to 21 on the other in the first second, 56 to 58 a second, inside that range, but turns about 50 degrees in its best 0.85 s: as quick in the roll, less than half as sharp. Between 0.6 and 1.4 s after the throw nothing slows the plan (`go` 1.00, the margin 0.75 to 0.84, the rail 0 to 17 of the 38 degrees it slows from); it is the plan's own rule, which brakes as it nears the aim: 65 degrees a second at 0.6 s, 56 at 0.8, 31 at 1.0, 14 at 1.2. Held on, the stick brings 1 to 2 degrees more lean and more time: 2.5 s after the throw the nose is 85 degrees on from where it was at 0.6 s, let go 63. And the speed goes: 5.4 to 4.6 m/s in the turn back, and with it the lean asked, 32 degrees at 1.0 s and 25 at 1.8 (the coordinator's reading). The real ones are ridden at 6 to 9 m/s, so on Medium it is a question of the speed at which the turn back begins.
+
+### `?turnHold=free`: the turn back without the margin's slowing
+
+The coordinator's decision of 30 December: of the two changes above only the slowing goes, the circle stays 4.5 m. The slowing brings nearly all of the sharpness, the 3.5 m 3 degrees and nearly all of the falls of the hands held on. `free` (`TurnForce.free`, `PlannedWaterBalance.loose`) leaves out the slowing by the capture point's margin in the turn back with the full stick, all of it at the full stick, none at three quarters and below; the rail's and the feet's slowing stay. `back` (3.5 m there, `holdsBack`) and `both` are dev words. All off by default; `free` stands on `claude/turn-free` on top of the version for the test, for the coordinator to join.
+
+The switch itself, the hands above. Nose back after 1.5 / 2 s over those up in all three; best 0.85 s over those up 2.5 s in all three; down within 2.5 / 3.5 s of the throw:
+
+| | today | `quick` | `free` |
+|---|---|---|---|
+| Big 1, let go, 48 hands (21 up in all) | 32 / 61; 62; 24 / 35 | 17 / 45; 54; 12 / 22 | 25 / 47; 59; 13 / 26 |
+| Big 3, let go, 46 (12) | 31 / 62; 56; 34 / 37 | 14 / 35; 52; 24 / 28 | 30 / 46; 59; 23 / 29 |
+| Medium 1, let go, 48 (8) | 26 / 63; 56; 38 / 41 | 10 / 19; 48; 9 / 17 | 11 / 21; 48; 9 / 17 |
+| Big 1, held 2.5 s, 48 (14) | 31 / 63; 63; 32 / 44 | 18 / 50; 65; 15 / 40 | 24 / 60; 72; 18 / 44 |
+| Medium 1, held, 48 (5) | 25 / 76; 52; 41 / 44 | 9 / 25; 51; 10 / 21 | 10 / 26; 51; 10 / 21 |
+
+| from side to side (1 s each way) and a flick (0.3 s), 24 hands each; down within 1 / 2 / 3 / 5 s of the first throw; best 0.85 s, all | today | `quick` | `free` |
+|---|---|---|---|
+| Big 1, side to side | 0 / 8 / 19 / 24; 62 | 2 / 5 / 10 / 22; 55 | 2 / 5 / 10 / 22; 56 |
+| Big 1, flick | 0 / 2 / 9 / 21; 15 | 2 / 4 / 10 / 19; 16 | the same; 16 |
+| Medium 1, side to side | 2 / 12 / 19 / 24; 81 | 1 / 1 / 11 / 17; 51 | the same; 51 |
+| Medium 1, flick | 2 / 4 / 16 / 19; 25 | 1 / 2 / 11 / 14; 19 | the same; 19 |
+
+Untouched to the last digit: the stick back at a half and at three quarters (Big 1, 48 of 48), first turns (Big 1, 45 of 45).
+
+**The Snap keeps the slowing.** The thrown stick of a Snap is a turn back as well, and at first the switch worked in it. The tester's 57 hands on Big 1, Big 2 and Medium 1: 106 of them differed. The nose turns down quicker in the pairs that stay up (1.0 s after the throw 24 to 49 degrees on Big 1, 5 to 32 on Big 2, 2 to 7 on Medium 1), but fewer come all the way round, to 45 below 21 for 28, and more are down within 1 / 1.5 / 2 s, 60 / 90 / 99 for 44 / 82 / 96 (the coordinator's count). So a turn in which the Snap's button has been held is a Snap to its end (`TurnForce.snapped`), also with the button let go: 57 of 57 on Big 2 equal again.
+
+**What the bar is worth to a player who lets go by it** (`free`, the full stick held in the turn back; down within 2.5 / 3.5 / 5 s of the throw; best 0.85 s, all hands):
+
+| the stick goes home | Big 1, 58 hands | Medium 1, 48 hands |
+|---|---|---|
+| after 2.5 s | 22 / 52 / 58; 81 | 10 / 21 / 33; 54 |
+| 0.25 s after the bar is empty (under 0.1; 1.85 and 1.62 s after the throw) | 21 / 53 / 58; 78 | 9 / 19 / 24; 59 |
+| after 1.2 s | 17 / 32 / 46; 73 | 9 / 17 / 20; 52 |
+| 0.25 s after it is red (under 0.3; 0.38 s after the throw) | 14 / 27 / 44; 34 | 14 / 24 / 33; 29 |
+
+On Big an empty bar in the turn back comes too late: nobody is saved. On Medium 9 of 33 are, 7 of them in Low. Red comes with the full stick itself. About 1.2 s of the full stick and then letting go does better than either on both and keeps nearly all of the turn.
+
+**Open.** Two tall surfers on Big 1 are down within a second of the throw in `quick` and `free`, none today, and both go into the throw deeper than today. Wave 3, first stick 0.7 s after the stand and held 1.7 s, 10.2 m/s: 28 degrees over on a board at 18 (today 25 at 17), the feet at the sole's edge 0.15 s later, down after 0.3. Wave 6, first stick 1.7 s after the stand and held 1.4 s, 7.5 m/s: 50 over (today 36), where the board's own limit is 52, and never up again, 61 after 0.6 s, down after 0.9 to 1.0.
 
 ### The way into the lean
 
@@ -1071,6 +1109,7 @@ Nothing while the switches are off. Lines of the page on this branch:
 - **1990** (the first turn falls at the edge of the foot, 10.5 to 11.5 cm out at 10 to 12 m/s): 9.9 to 12.5 on the mended hull, 9.7 to 12.1 with `railWet`, level water, 30 to 48 degrees.
 - **2043** ("101 to 106 of the sole's 130 mm", a lean of 41 degrees turns the board like one of 29): with `railWet` 93 to 100 mm, and 38 degrees of lean have the board at 31.
 - **867 and 1158** (the ankle: a spring of 800 N m/rad and a damper of 80 N m s/rad): the 80 has no source; measured in standing people, both legs, 3 to 10. As the stick goes out the balance orders the ankles 70 to 90 mm outward for 0.15 s and this damper takes all of it; 0 to 6 mm reach the deck.
+- **New text, once the version for the test ships with `turnHold=free`** (the page has no paragraph on the turn back of `turnForce` yet): in the turn back with the full stick the lean goes over at the plan's own pace and is no longer slowed as the balance's margin gets small; let go after about 1.2 s it is as sharp as before that version on Big (59 degrees in the best 0.85 s for 62 on Big 1, 59 for 56 on Big 3) with fewer falls, held on it throws the surfer as often as before; the Snap keeps the slowing.
 
 ### How to repeat it
 
@@ -1084,4 +1123,5 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `TF=<folder> python wayin.py <folder>:<tag>:<label>` (the way into the lean), `TF=<runs> python turnback.py "b1 m1" <tag>:<label>` (the turn back).
 - `TF=<folder> python ankle.py <folder> <tag>` (what the balance orders of the ankles and what reaches the deck), `ADDRESS=… node giveback.mjs` (what outward press a board gives back), `TF=<folder> python outread.py "m1 b1" <folder>:<tag>:p0:without <folder>:<tag>:p1:with` (hands with and without `set.out`).
 - `TF=<folder> STANCE=1 python throws.py "m1 b1" <folder>:<tag>:today <folder>:<tag>:quick …` (the turn back after a full first turn, arm by arm; a fourth part `:<word>` picks a bench word of `set.over`, `turnBack` in `turn-force/tools/settings.ts`).
+- `turn-force/tools/reached.ts`: `node reached.mjs <run.jsonl>…` builds the surfer from each run's own address and prints whether the turn's switches reached them (`free true`); `ride.ts` writes the same into every ride's line.
 - `TF=<folder> python backside.py bar|trace "m1 b1" <folder>:<tag>:today …` (the same hands: how long the bar warns before a fall; body, deck, rail and feet after the throw).

@@ -82,7 +82,7 @@ for (const n of wanted) {
   for (const r of rides ?? []) {
     const bytes = new Uint8Array(r.rows.buffer, 0, r.count * W * 4);
     let left = bytes.length, at = 0; while (left > 0) { const k = writeSync(file, bytes, at, left); at += k; left -= k; }
-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, name: r.plan.name, plan: { ...r.plan, name: undefined, rows: undefined }, stand: r.stand === undefined ? null : head.placed + r.stand, fell: r.fell === undefined || r.stand === undefined ? null : Math.round((r.fell - r.stand) * 1000) / 1000, cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), at: written, count: r.count, ...(E.CHECK ? { sum: r.sum, steps: r.steps } : {}) })}\n`);
+    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, free: r.session?.rider?.turnForce?.free ?? null, name: r.plan.name, plan: { ...r.plan, name: undefined, rows: undefined }, stand: r.stand === undefined ? null : head.placed + r.stand, fell: r.fell === undefined || r.stand === undefined ? null : Math.round((r.fell - r.stand) * 1000) / 1000, cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), at: written, count: r.count, ...(E.CHECK ? { sum: r.sum, steps: r.steps } : {}) })}\n`);
     written += r.count;
   }
   player.close();
