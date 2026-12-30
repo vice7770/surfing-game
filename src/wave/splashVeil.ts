@@ -63,8 +63,8 @@ const OF_THROW = [8, 9, 16, 17, 18, 19, 20, 21, 22];
 /** How far water that is thrown up at `up` m/s over the ground is torn into the veil, 0 to 1. */
 export const veilRises = (up: number): number => smooth(...VEIL.rises, up);
 
-/** What a step gives: the pieces of the row at `o` (what the rails throw) and of the wall's `column` of the same step, into `out`; how many. The same step always gives the same ones. `dt`: how long it is, s. */
-export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColumn | undefined, dt: number, out: Float32Array): number {
+/** What a step gives: the pieces of the row at `o` (what the rails throw) and of the wall's `column` of the same step, into `out`; how many. The same step always gives the same ones. `dt`: how long it is, s. `share`: so much of the wall is drawn (the row "Splash", `SnapSheet.share`); its veil flies with what is drawn, but is as much as the ride throws. */
+export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColumn | undefined, dt: number, out: Float32Array, share = 1): number {
   if (!(rows[o + SPLASH_AT.ridden] > 1)) return 0;
   const time = rows[o + SPLASH_AT.time], random = seededRandom(Math.round(time / dt), 0x7e11), most = Math.min(VEIL.most, Math.floor(out.length / VEIL_STRIDE));
   let count = 0;
@@ -76,7 +76,7 @@ export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColum
     out.set([x, y, z, time - random() * dt, v[0], v[1], v[2], between(VEIL.torn, random()), VEIL.drifts * wx, VEIL.drifts * wz, random(), Math.sqrt(strong), between(VEIL.opens, random()), between(VEIL.lasts, random()), drag, edge, x, y, z, time, v[0], v[1], v[2], 0], count * VEIL_STRIDE);
     count += 1;
   };
-  let thrown = column ? column.kilos / dt : 0;
+  let thrown = column ? column.kilos / share / dt : 0;
   for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) if (rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT.fan] < 1) thrown += Math.max(0, rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT.flux]);
   const enough = smooth(...VEIL.enough, thrown);
   if (!(enough > 0)) return 0;
@@ -92,8 +92,8 @@ export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColum
     }
   }
   if (!column || !(column.kilos > 0)) return count;
-  const { sheets, water } = column, top = sheets.length - 1, middle = sheets[top / 2].over, strong = enough * veilRises(water[1] + middle[1]), ahead: [number, number] = [sheets[top].at[0] - sheets[0].at[0], sheets[top].at[2] - sheets[0].at[2]];
-  for (let many = whole(VEIL.kilo * strong * column.kilos); many > 0; many -= 1) {
+  const { sheets, water } = column, top = sheets.length - 1, middle = sheets[top / 2].over, strong = enough * veilRises(water[1] + middle[1] / Math.sqrt(share)), ahead: [number, number] = [sheets[top].at[0] - sheets[0].at[0], sheets[top].at[2] - sheets[0].at[2]];
+  for (let many = whole((VEIL.kilo * strong * column.kilos) / share); many > 0; many -= 1) {
     const along = 2 * spread(0.8191725134) - 1, place = (top / 2) * (1 + along), a = Math.min(top - 1, Math.floor(place)), at = sheets[a].at.map((from, k) => from + (sheets[a + 1].at[k] - from) * (place - a));
     const high = spread(0.5497004779);
     snapWay(middle, ahead, along, 2 * spread(0.6710436067) - 1, between(VEIL.share, high), way);
@@ -129,7 +129,7 @@ export class SplashVeil {
       const { columns } = wall;
       let last = columns.length - 1;
       while (last >= 0 && columns[last].born > at + 0.5 * dt) last -= 1;
-      const many = veilBirths(rows, o, last >= 0 && columns[last].born > at - 0.5 * dt ? columns[last] : undefined, dt, this.born);
+      const many = veilBirths(rows, o, last >= 0 && columns[last].born > at - 0.5 * dt ? columns[last] : undefined, dt, this.born, wall.share);
       for (let k = 0; k < many; k += 1) {
         const slot = this.until.findIndex((until) => until <= time);
         if (slot < 0) break;
