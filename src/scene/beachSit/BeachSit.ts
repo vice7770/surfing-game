@@ -94,6 +94,7 @@ export class BeachSit {
 
   reset(): void {
     this.state = 'walk';
+    this.t = 0;
     this.pressed = false;
     this.rise = false;
   }
@@ -113,6 +114,7 @@ export class BeachSit {
       const { x, z } = walker.position;
       if (!pressed || !canSitAt(terrain, x, z, this.facing(terrain, walker), this.water)) { walk(input); return; }
       this.state = 'settle';
+      this.t = 0;
       this.work = Math.min(1, walker.runner!.speed / FULL_RUN);
     }
     if (this.state === 'settle') {
@@ -243,7 +245,7 @@ export class BeachSit {
   /** `?beachSand=deep`: what of the body and the board is on the sand this picture, as it is drawn. */
   private print(dt: number, { sand, heightAt }: BeachWalkerTerrain, walker: SitWalker): void {
     if (!sand) return;
-    const { body, moment, spot, foot: feet, down } = this;
+    const { body, moment, spot, along, foot: feet, down } = this;
     sand.layBoard(walker.carriedBoard.matrixWorld);
     // The feet, unless the walk has pressed them already.
     if (!this.walked && walker.feetInSand) {
@@ -260,14 +262,14 @@ export class BeachSit {
     spot.copy(moment.pose.hips).applyMatrix4(body.place);
     const seat = spot.y - body.seat;
     if (seat < heightAt(spot.x, spot.z)) sand.lay({ kind: 'seat', x: spot.x, z: spot.z, heading: body.heading + moment.pose.turn, depth: heightAt(spot.x, spot.z) - seat });
-    // A hand, by its wrist as drawn: lowest at its heel or, that raised, at its fingertips.
+    // A hand with its palm down, by its wrist as drawn: lowest at its heel or, that raised, at its fingertips.
     for (const side of SIDES) {
-      const along = this.along.set(0, 0, 1).applyQuaternion(moment.hands[side].turn);
+      if (this.along.set(0, 1, 0).applyQuaternion(moment.hands[side].turn).y < 0.7 || along.set(0, 0, 1).applyQuaternion(moment.hands[side].turn).y < -0.75) continue;
       const wrist = body.at(BONES.hand[side], spot);
       const low = Math.min(wrist.y - PALM.wrist, wrist.y + along.y * PALM.long - PALM.tips);
       const flat = Math.atan2(along.x, along.z);
       wrist.addScaledVector(along, 0.07).applyMatrix4(body.place);
-      const depth = heightAt(wrist.x, wrist.z) - walker.position.y - low;
+      const depth = heightAt(wrist.x, wrist.z) - body.place.elements[13] - low;
       if (depth <= 0) continue;
       sand.lay({ kind: 'hand', side, x: wrist.x, z: wrist.z, heading: flat + body.heading, depth, pitch: Math.min(0, Math.asin(along.y) + PALM.lies) });
     }
@@ -290,6 +292,7 @@ export class BeachSit {
 
   private leave(input: Vector3, walk: (input: Vector3) => void): void {
     this.state = 'walk';
+    this.t = 0;
     this.rise = false;
     this.giveBack();
     walk(input);
