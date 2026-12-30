@@ -266,7 +266,8 @@ export const CARVE_LINE = {
    * With `?boardDrops=on` (not in the Wave Pool): no line from a board slower than `slow` m/s (one that bobs as its surfer climbs on cuts no
    * path, but its thrown water over its speed reads as a hard carve; six rides, 2026-12-24: 2.1 m/s and up while riding, 0.2 to 2.5
    * in the climb), and a new line where the place that throws hops
-   * more than `hop` m along the rail since the last point, past the board's own run.
+   * more than `hop` m along the rail since the last point, past the board's own run. Nor is there one from a board its surfer lies on
+   * (`lying`), however fast: a paddler the waves push past `slow` would leave up to a hard carve's strength without a turn.
    */
   slow: 2.5,
   hop: 1,
@@ -344,7 +345,7 @@ export class BoardFanMesh {
   ridden = true;
   /** `?boardSplash=engine`: the foam engine throws the standing player's water (`FoamBoard`), so no drops, no mist and no white line of theirs; others' stay. */
   bare = false;
-  /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`). */
+  /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`), and no board of theirs leaves a white line. */
   lying = false;
   private share = 1;
   private pool = 1;
@@ -536,7 +537,7 @@ export class BoardFanMesh {
   /** Each side's line takes a point where its rail has run on far enough. */
   private trace(now: number, sheets: ArrayLike<number>, count: number, others?: ArrayLike<number>): void {
     const cured = boardDrops.on && !this.peeling;
-    const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
+    const visit = (packed: ArrayLike<number>, n: number, ridden = true, lying = false) => {
       if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
       // A falling body's water (`bodySplash.ts`) has no rail that cuts a line.
@@ -566,11 +567,13 @@ export class BoardFanMesh {
       }
       const strength = Math.min(1, flux / Math.max(1, speed) / CARVE_LINE.perMetre);
       const width = CARVE_LINE.width.min + (CARVE_LINE.width.max - CARVE_LINE.width.min) * strength;
-      line.points.push({ x, z, t: now, width, strength });
+      // A surfer who lies on the board cuts no turn, and has a paddler's own froth: their points are kept, so that the line falls in the
+      // same places once they stand, but never seen.
+      line.points.push({ x, z, t: now, width, strength: cured && lying ? 0 : strength });
       if (line.points.length > CARVE_LINE.points) line.points.shift();
       line.last = now;
     };
-    if (!this.bare) for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden);
+    if (!this.bare) for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden, this.lying);
     if (others) for (let n = 0; n + 1 <= others.length / BOARD_SHEET_STRIDE; n += 1) visit(others, n);
   }
 
