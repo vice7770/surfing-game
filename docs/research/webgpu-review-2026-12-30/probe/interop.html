@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>From a WebGPU compute shader to a WebGL texture: three ways</title><script type="module">
+// Question: can what a compute shader worked out reach a WebGL 2 texture without the processor, exact, and at what price?
+//  read   : buffer -> mapAsync -> Float32Array -> texSubImage2D (the way the game goes today, in one thread here)
+//  canvas : a WebGPU canvas (rgba16float) handed to texSubImage2D
+//  bitmap : the same canvas in a worker, transferToImageBitmap, sent over, texSubImage2D
+const q = new URLSearchParams(location.search), W = +(q.get('w') ?? 512), H = +(q.get('h') ?? 512), ROUNDS = +(q.get('n') ?? 120);
+const WGSL = /* wgsl */ `
+struct P { w: u32, h: u32, s: f32, r: f32 }
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var<storage, read_write> o: array<vec4f>;
+fn value(x: u32, y: u32) -> vec4f { let a = f32(x) / f32(p.w); let b = f32(y) / f32(p.h);
+  return vec4f(12.0 * a - 3.0 + p.s, -8.0 * b, 0.001 * (a + b), 2.0 * a * b); }
+@compute @workgroup_size(64) fn work(@builtin(global_invocation_id) id: vec3u) { let i = id.x; if (i >= p.w * p.h) { return; } o[i] = value(i % p.w, i / p.w); }
+@group(0) @binding(2) var<storage, read> f: array<vec4f>;
+@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0); }
+@fragment fn paint(@builtin(position) at: vec4f) -> @location(0) vec4f { return f[u32(at.y) * p.w + u32(at.x)]; }`;
+const make = async (canvas, alphaMode, toneMapping) => {
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), device = await adapter.requestDevice();
+  const module = device.createShaderModule({ code: WGSL }), B = GPUBufferUsage;
+  const params = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }), out = device.createBuffer({ size: W * H * 16, usage: B.STORAGE | B.COPY_SRC });
+  const staging = device.createBuffer({ size: W * H * 16, usage: B.MAP_READ | B.COPY_DST });
+  const work = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'work' } });
+  const paint = device.createRenderPipeline({ layout: 'auto', vertex: { module, entryPoint: 'corner' }, fragment: { module, entryPoint: 'paint', targets: [{ format: 'rgba16float' }] } });
+  const g = device.createBindGroup({ layout: work.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: params } }, { binding: 1, resource: { buffer: out } }] });
+  const r = device.createBindGroup({ layout: paint.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: params } }, { binding: 2, resource: { buffer: out } }] });
+  const context = canvas?.getContext('webgpu');
+  const configure = (a, t) => context?.configure({ device, format: 'rgba16float', alphaMode: a, toneMapping: { mode: t } });
+  configure(alphaMode ?? 'opaque', toneMapping ?? 'standard');
+  const step = (s, how) => {
+    const p = new ArrayBuffer(16); new Uint32Array(p, 0, 2).set([W, H]); new Float32Array(p, 8, 1)[0] = s; device.queue.writeBuffer(params, 0, p);
+    const e = device.createCommandEncoder(), c = e.beginComputePass(); c.setPipeline(work); c.setBindGroup(0, g); c.dispatchWorkgroups(Math.ceil(W * H / 64)); c.end();
+    if (how === 'read') e.copyBufferToBuffer(out, 0, staging, 0, W * H * 16);
+    if (how === 'canvas') { const d = e.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] }); d.setPipeline(paint); d.setBindGroup(0, r); d.draw(3); d.end(); }
+    device.queue.submit([e.finish()]);
+  };
+  return { device, staging, step, configure };
+};
+if (typeof document === 'undefined') { /* never: the worker gets its own text below */ }
+const workerText = `const W=${W},H=${H};const WGSL=${JSON.stringify(WGSL)};const make=${make.toString()};
+let gpu,canvas;onmessage=async(e)=>{if(e.data.start){canvas=new OffscreenCanvas(W,H);gpu=await make(canvas,e.data.alpha,'standard');postMessage({ready:1});return}
+const t=performance.now();gpu.step(e.data.s,'canvas');const bitmap=canvas.transferToImageBitmap();postMessage({bitmap,ms:performance.now()-t},[bitmap])}`;
+
+const run = async () => {
+  const gl = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }).getContext('webgl2', { powerPreference: 'high-performance' });
+  gl.getExtension('EXT_color_buffer_float'); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const program = gl.createProgram(); gl.attachShader(program, shader(gl.VERTEX_SHADER, `#version 300 es
+void main(){ gl_Position = vec4(float(gl_VertexID & 1) * 4.0 - 1.0, float(gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; uniform highp sampler2D t; out vec4 o; void main(){ o = texelFetch(t, ivec2(gl_FragCoord.xy) % textureSize(t, 0), 0); }`));
+  gl.linkProgram(program); gl.useProgram(program);
+  const texture = (internal) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, internal, W, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
+  const full = texture(gl.RGBA32F), half = texture(gl.RGBA16F), one = new Uint8Array(4);
+  const use = () => gl.drawArrays(gl.TRIANGLES, 0, 3), finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+  const inside = (t) => { const f = gl.createFramebuffer(), data = new Float32Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, data); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); return data; };
+  const wrong = (data, s) => { const worst = [0, 0, 0, 0]; for (let i = 0; i < W * H; i += 1) { const a = (i % W) / W, b = Math.floor(i / W) / H; [12 * a - 3 + s, -8 * b, 0.001 * (a + b), 2 * a * b].forEach((v, k) => { worst[k] = Math.max(worst[k], Math.abs(data[i * 4 + k] - v)); }); } return worst.map((v) => +v.toPrecision(3)); };
+  const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H }), gpu = await make(canvas);
+  const fromCanvas = (source) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, multiply); gl.bindTexture(gl.TEXTURE_2D, half); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.HALF_FLOAT, source); };
+  const ways = {
+    none: async (s) => { gpu.step(s, 'none'); return 0; },
+    read: async (s) => { gpu.step(s, 'read'); await gpu.staging.mapAsync(GPUMapMode.READ); const t = performance.now(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.bindTexture(gl.TEXTURE_2D, full); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.FLOAT, new Float32Array(gpu.staging.getMappedRange())); gpu.staging.unmap(); return performance.now() - t; },
+    canvas: async (s) => { gpu.step(s, 'canvas'); const t = performance.now(); fromCanvas(canvas); return performance.now() - t; },
+  };
+  let multiply = false; const exact = {};
+  for (const alpha of ['opaque', 'premultiplied']) for (const tone of ['standard', 'extended']) for (const m of [false, true]) {
+    multiply = m; gpu.configure(alpha, tone); await ways.canvas(0.5); exact[`canvas ${alpha} ${tone}${m ? ' unpackPremultiply' : ''}`] = wrong(inside(half), 0.5);
+  }
+  gpu.configure('premultiplied', 'standard'); await ways.read(0.5); exact.read = wrong(inside(full), 0.5);
+  const worker = new Worker(URL.createObjectURL(new Blob([workerText], { type: 'text/javascript' }))), answer = () => new Promise((done, fail) => { worker.onmessage = (e) => done(e.data); worker.onerror = (e) => fail(new Error(e.message)); });
+  let next = answer(); worker.postMessage({ start: 1, alpha: 'premultiplied' }); await next;
+  ways.bitmap = async (s) => { next = answer(); worker.postMessage({ s }); const { bitmap } = await next, t = performance.now(); fromCanvas(bitmap); bitmap.close(); return performance.now() - t; };
+  await ways.bitmap(0.5); exact['bitmap premultiplied unpackPremultiply'] = wrong(inside(half), 0.5);
+  // The price: rounds of `step, hand over, draw with it`, each round waited for to its end on the card, the ways in turn.
+  const middle = (list) => list.sort((a, b) => a - b)[list.length >> 1], times = {};
+  for (const k in ways) times[k] = { round: [], page: [] };
+  for (let n = 0; n < ROUNDS; n += 1) for (const k in ways) { await new Promise((done) => setTimeout(done, 3)); const t = performance.now(), page = await ways[k](n / ROUNDS); use(); finish(); times[k].round.push(performance.now() - t); times[k].page.push(page); }
+  const table = Object.fromEntries(Object.entries(times).map(([k, v]) => [k, { roundMs: +middle(v.round).toFixed(2), round90: +v.round[Math.floor(v.round.length * 0.9)].toFixed(2), pageMs: +middle(v.page).toFixed(3) }]));
+  return { size: [W, H], megabytes32: W * H * 16 / 1e6, rounds: ROUNDS, 'largest error, x y z w': exact, table, glError: gl.getError() };
+};
+run().then((r) => { globalThis.result = r; }, (e) => { globalThis.result = { error: String(e.stack ?? e) }; });
+</script>

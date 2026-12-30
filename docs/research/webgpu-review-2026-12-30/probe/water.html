@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>One water, three ways to draw it with three.js</title>
+<script type="importmap">{ "imports": { "three": "/three.module.js", "three/webgpu": "/three.webgpu.js", "three/tsl": "/three.tsl.js" } }</script>
+<script type="module">
+// Water of our kind (a grid of 400 x 510 nodes, its height read from a float texture in the vertex shader; 12 texture reads, a small loop, sky and foam a point)
+// and a number of ordinary meshes. ?r=webgl: WebGLRenderer and GLSL. ?r=webgpu: WebGPURenderer and TSL. ?r=fallback: WebGPURenderer on its WebGL 2 side, same TSL.
+// callMs: the page's thread in render(). pictureMs: ten pictures handed over and finished, by ten.
+const q = new URLSearchParams(location.search), way = q.get('r') ?? 'webgl', MESHES = +(q.get('meshes') ?? 150), TURNS = +(q.get('turns') ?? 9), W = +(q.get('w') ?? 2646), H = +(q.get('h') ?? 1718), SAMPLES = +(q.get('samples') ?? 4);
+const GX = 400, GZ = 510, middle = (l) => [...l].sort((a, b) => a - b)[l.length >> 1], round = (v) => Math.round(v * 100) / 100;
+globalThis.onerror = (m) => { globalThis.result ??= { error: String(m) }; }; globalThis.onunhandledrejection = (e) => { globalThis.result ??= { error: String(e.reason?.stack ?? e.reason) }; };
+const T = await import(way === 'webgl' ? 'three' : 'three/webgpu');
+const data = new Float32Array(GX * GZ * 2); for (let z = 0; z < GZ; z += 1) for (let x = 0; x < GX; x += 1) { const o = (z * GX + x) * 2; data[o] = Math.sin(x * 0.11) * 0.6 + Math.sin(z * 0.17 + x * 0.02) * 0.9; data[o + 1] = Math.max(0, Math.sin(z * 0.17 + 0.6)) ** 4; }
+const height = new T.DataTexture(data, GX, GZ, T.RGFormat, T.FloatType); height.needsUpdate = true;
+const N = 512, noise = new Uint8Array(N * N * 4); let r = 7; for (let i = 0; i < noise.length; i += 1) { r = (Math.imul(r, 1103515245) + 12345) >>> 0; noise[i] = r >>> 24; }
+const grain = new T.DataTexture(noise, N, N, T.RGBAFormat, T.UnsignedByteType); grain.wrapS = grain.wrapT = T.RepeatWrapping; grain.minFilter = T.LinearMipmapLinearFilter; grain.magFilter = T.LinearFilter; grain.generateMipmaps = true; grain.needsUpdate = true;
+let material;
+if (way === 'webgl') material = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { height: { value: height }, grain: { value: grain } }, vertexShader: `uniform sampler2D height; out vec3 at; out vec2 foam;
+vec2 look(vec2 p) { vec2 t = p, i = floor(t), f = t - i; ivec2 a = ivec2(i), top = ivec2(${GX - 1}, ${GZ - 1}); return mix(mix(texelFetch(height, clamp(a, ivec2(0), top), 0).xy, texelFetch(height, clamp(a + ivec2(1, 0), ivec2(0), top), 0).xy, f.x), mix(texelFetch(height, clamp(a + ivec2(0, 1), ivec2(0), top), 0).xy, texelFetch(height, clamp(a + ivec2(1, 1), ivec2(0), top), 0).xy, f.x), f.y); }
+void main() { vec2 cell = uv * vec2(${GX - 1}.0, ${GZ - 1}.0); vec2 h = look(cell); at = (modelMatrix * vec4(position + vec3(0.0, h.x, 0.0), 1.0)).xyz; foam = vec2(h.y, look(cell + vec2(0.0, 1.0)).x - h.x); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0); }`,
+fragmentShader: `uniform sampler2D grain; in vec3 at; in vec2 foam; out vec4 outColor;
+void main() { vec3 s = vec3(0.0); float a = 1.0, k = 0.05; for (int i = 0; i < 12; i++) { vec3 g = texture(grain, at.xz * k + float(i) * 0.17).xyz - 0.5; s += g * a; a *= 0.78; k *= 1.37; }
+ vec3 n = normalize(vec3(s.x * 0.5, 1.0, s.y * 0.5 - foam.y * 2.0)), v = normalize(cameraPosition - at), l = normalize(vec3(0.4, 0.6, 0.7)); float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0); vec3 m = reflect(-v, n);
+ vec3 sky = mix(vec3(0.75, 0.85, 0.95), vec3(0.2, 0.45, 0.8), pow(max(m.y, 0.0), 0.5)); vec3 deep = vec3(0.0); float path = 0.1; for (int i = 0; i < 16; i++) { deep += exp(-path * vec3(0.9, 0.25, 0.18)) * vec3(0.01, 0.05, 0.05); path *= 1.3; }
+ vec3 c = mix(deep, sky, f) + pow(max(dot(m, l), 0.0), 200.0) * 2.0; float w = smoothstep(0.35, 0.7, foam.x + s.z * 0.5); outColor = vec4(mix(c, vec3(0.9) * (0.6 + 0.4 * dot(n, l)), w), 1.0); }` });
+else {
+  const { Fn, Loop, float, ivec2, vec2, vec3, vec4, uv, positionLocal, positionWorld, cameraPosition, texture, textureLoad, clamp, mix, varying, normalize, dot, pow, max, exp, reflect, smoothstep, floor } = await import('three/tsl');
+  const look = Fn(([p]) => { const i = floor(p).toVar(), f = p.sub(i).toVar(), a = ivec2(i).toVar(), one = (x, z) => textureLoad(height, clamp(a.add(ivec2(x, z)), ivec2(0, 0), ivec2(GX - 1, GZ - 1))).xy; return mix(mix(one(0, 0), one(1, 0), f.x), mix(one(0, 1), one(1, 1), f.x), f.y); });
+  const cell = uv().mul(vec2(GX - 1, GZ - 1)), h = look(cell), foam = varying(vec2(h.y, look(cell.add(vec2(0, 1))).x.sub(h.x)));
+  material = new T.MeshBasicNodeMaterial(); material.positionNode = positionLocal.add(vec3(0, h.x, 0));
+  material.outputNode = Fn(() => { const at = positionWorld, s = vec3(0).toVar(), a = float(1).toVar(), k = float(0.05).toVar();
+    Loop(12, ({ i }) => { s.addAssign(texture(grain, at.xz.mul(k).add(float(i).mul(0.17))).xyz.sub(0.5).mul(a)); a.mulAssign(0.78); k.mulAssign(1.37); });
+    const n = normalize(vec3(s.x.mul(0.5), 1, s.y.mul(0.5).sub(foam.y.mul(2)))).toVar(), v = normalize(cameraPosition.sub(at)).toVar(), l = normalize(vec3(0.4, 0.6, 0.7)), f = float(0.02).add(pow(float(1).sub(max(dot(n, v), 0)), 5).mul(0.98)), m = reflect(v.negate(), n).toVar();
+    const sky = mix(vec3(0.75, 0.85, 0.95), vec3(0.2, 0.45, 0.8), pow(max(m.y, 0), 0.5)), deep = vec3(0).toVar(), path = float(0.1).toVar();
+    Loop(16, () => { deep.addAssign(exp(path.negate().mul(vec3(0.9, 0.25, 0.18))).mul(vec3(0.01, 0.05, 0.05))); path.mulAssign(1.3); });
+    const c = mix(deep, sky, f).add(pow(max(dot(m, l), 0), 200).mul(2)), w = smoothstep(0.35, 0.7, foam.x.add(s.z.mul(0.5))); return vec4(mix(c, vec3(0.9).mul(float(0.6).add(dot(n, l).mul(0.4))), w), 1); })();
+}
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(55, W / H, 0.1, 500); camera.position.set(0, 6, -40); camera.lookAt(0, 0, 40);
+const plane = new T.PlaneGeometry(200, 255, GX - 1, GZ - 1); plane.rotateX(-Math.PI / 2); const sea = new T.Mesh(plane, material); sea.position.z = 60; sea.frustumCulled = false; scene.add(sea);
+scene.add(new T.HemisphereLight(0xffffff, 0x446688, 1)); const sun = new T.DirectionalLight(0xffffff, 2); sun.position.set(20, 40, 30); scene.add(sun);
+const ball = new T.SphereGeometry(0.6, 16, 12); for (let i = 0; i < MESHES; i += 1) { const one = new T.Mesh(ball, new T.MeshStandardMaterial({ color: (i * 7919) & 0xffffff, roughness: 0.5 })); one.position.set((i % 25) * 1.6 - 20, 3 + Math.floor(i / 25) * 1.4, 0); scene.add(one); }
+const from = performance.now(), renderer = way === 'webgl' ? new T.WebGLRenderer({ powerPreference: 'high-performance' }) : new T.WebGPURenderer({ powerPreference: 'high-performance', forceWebGL: way === 'fallback' });
+if (way !== 'webgl') await renderer.init(); renderer.setSize(16, 16, false);
+const target = new (way === 'webgl' ? T.WebGLRenderTarget : T.RenderTarget)(W, H, { samples: SAMPLES, type: T.UnsignedByteType, resolveDepthBuffer: false }); renderer.setRenderTarget(target);
+// ?drop=1 (WebGL 2 only): before the smoothed picture is put together the card is told that nobody needs the depth any more, and after it that nobody needs the single samples.
+const DROP = q.has('drop'); if (DROP) { const gl = renderer.getContext(), own = gl.blitFramebuffer.bind(gl); gl.blitFramebuffer = (...a) => { gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); own(...a); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); }; }
+// ?noblit=1 (WebGL 2 only): the four samples are drawn but never put together, to tell what that costs.
+if (q.has('noblit')) { const gl = renderer.getContext(); gl.blitFramebuffer = () => {}; }
+const dot4 = new Uint8Array(4), finished = async () => { if (way === 'webgl') renderer.readRenderTargetPixels(target, 0, 0, 1, 1, dot4); else await renderer.readRenderTargetPixelsAsync(target, 0, 0, 1, 1); }; // Reading one point waits for the picture.
+const draw = () => { camera.position.x += 0.01; renderer.render(scene, camera); };
+draw(); await finished(); const firstMs = performance.now() - from; for (let i = 0; i < 20; i += 1) draw(); await finished();
+const calls = [], pictures = []; for (let t = 0; t < TURNS; t += 1) { const a = performance.now(); let call = 0; for (let i = 0; i < 10; i += 1) { const b = performance.now(); draw(); call += performance.now() - b; } await finished(); calls.push(call / 10); pictures.push((performance.now() - a) / 10); }
+const pixels = way === 'webgl' ? (() => { const d = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(target, 0, 0, W, H, d); return d; })() : await renderer.readRenderTargetPixelsAsync(target, 0, 0, W, H);
+const mean = [0, 0, 0]; for (let i = 0; i < W * H; i += 1) for (let k = 0; k < 3; k += 1) mean[k] += pixels[i * 4 + k];
+globalThis.result = { way, drop: DROP, noBlit: q.has('noblit'), backend: way === 'webgl' ? 'WebGLRenderer' : renderer.backend.constructor.name, meshes: MESHES, picture: [W, H], samples: SAMPLES, glError: way === 'webgl' ? renderer.getContext().getError() : undefined, firstMs: Math.round(firstMs), callMs: round(middle(calls)), pictureMs: round(middle(pictures)), leastMs: round(Math.min(...pictures)), meanColour: mean.map((v) => round(v / (W * H))) };
+</script>

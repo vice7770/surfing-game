@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T13:51:00+00:00',
+  updated: '2026-12-30T14:04:58+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,13 +26,12 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'Your M1 timed the test version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, today 1.1, in the videos 3.0, and the nose is highest at 83 per cent of the wave’s height, today at 40. The turn at the top is not there: 57 degrees a second, today 73, sensors on real boards 138. That is the work of the card on the top turn.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. Since 13:47 UTC one moment decides instead of three: press the Snap button about a quarter of a second before the steep wall comes under the board, with the shoulders leading as in your videos. 19 of 444 different test throws come all the way round with the feet on the board, with the old order of the shoulders none. The nose points 21 to 36 degrees up, in your videos 30 to 58, and the turn begins too low on the wave. The drawn body is right in the quick turn now: the feet stay on the board, the shoulders turn with it.',
-      next: 'A film of the best turn in the game’s own water, for you. Then the same move on waves nobody searched, which gives the honest rate, and a button that waits for the right instant by itself. And one repair of the new Snap: the balance did not know that the Snap moves the hips back. In a first test 4 of 96 surfers are down a second after the throw with it, 28 without it.',
+      now: 'Your goal: the top turns of your videos. A film of the best turn is with you since 14:04 UTC: the turn starts with the nose 27 degrees up, half a second later it points down the wave, and the surfer falls 0.4 seconds after that. The honest rate, on three waves nobody searched, from a start right at the reef: press the Snap button about a quarter of a second before the steep wall, and seen from above 59 of 1,052 test throws come all the way round, with the order of the shoulders before that none. From the beach only 16 of them look like it, because the nose stays in the air while the tail sinks into the wave.',
+      next: 'The nose down onto the wave as the board comes round: the weight goes forward again after the pivot, as in your second guide. A button that waits for the right instant by itself is built and being ridden. The repair of the Snap named here at 13:51 UTC did not hold: on the 168 throws only 12 boards came round with it, 41 without it. A second form is being ridden. If it costs turns too, the Snap stays as it is.',
       crew: [
-        { does: 'Builds the repair of the Snap and of the balance bar, then counts the same throws again', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Draws the film of the turn at the top', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Rides the second form of the Snap’s repair, repairs the balance bar', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -48,8 +47,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 2, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'Two pieces are being put together. One: a low turn that sees the steep wall coming. On one Medium wave 17 of 43 surfers reach most of the wave’s height standing with it, 4 of 42 without it. On two other waves it does nothing yet, because the surfer leans too deep when the wall arrives. Two: from a start right at the reef the low turn alone brings the nose up the wall as steeply as in your videos (85 of 454 test turns 30 degrees up or more).',
-      next: 'The turn over the top from there, tried at a third, a half and two thirds of the wave’s height. Then the same on more waves. If it holds, you get the start at the reef as a link to try, with a new film beside the old one. No wave is changed.',
+      now: 'Two pieces are being put together. One: from a start right at the reef the low turn alone brings the nose up the wall as steeply as in your videos (85 of 454 test turns 30 degrees up or more). Two: a low turn that sees the steep wall coming. On one Medium wave 18 of 27 surfers who press the Snap early in the climb turn over the top on their feet, but from a nose only 9 to 23 degrees up. On two other waves the surfer leans too deep when the wall arrives.',
+      next: 'Both on more waves, with one and the same button. If it holds, you get the start at the reef as a link to try, with a new film beside the old one. No wave is changed.',
       crew: [
         { does: 'Rides from a start right at the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Teaches the low turn to see the steep wall coming', model: 'Opus 5.6', effort: 'xhigh' },
@@ -61,7 +60,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Finished and in the test version. Somebody who did not write it has read the new turns once more, line by line, until 13:48 UTC: nothing speaks against the turns and the board on the wave. On nine waves 72 surfers did a low turn and a turn back without the button: nobody was down two seconds after the throw, in today’s game 38. In the Wave Pool the tube covers the surfer in 54 of 63 test rides, today 15.',
-      next: 'It waits for your answer. The same reading found one repair for the Snap (see “Top turns and the snap”) and one for the balance bar: in a turn it can look a little better than the balance is. Both are being built. Two weak spots stay: in the pool the board comes 43 degrees round at the most before the fall, today 72. And real boards turn about one and a half times as hard as ours.' },
+      next: 'It waits for your answer. In a turn the balance bar can look a little better than the balance is: that line is being repaired, no ride changes. Two weak spots stay: in the pool the board comes 43 degrees round at the most before the fall, today 72. And real boards turn about one and a half times as hard as ours.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
@@ -104,14 +103,6 @@ window.LINEUP = {
       crew: [
         { does: 'Builds sitting down and laying the board down', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'webgpu', area: 'Waves', state: 'now', agents: 1,
-      title: 'What WebGPU could bring the game',
-      what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
-      now: 'Under review since 12:16 UTC. Our game is halfway: the sea is calculated with WebGPU, the picture is still drawn with the older WebGL 2. The snowboarding game uses WebGL 2 as well, so it had nothing to teach us there. The review looks at what is new, what it would bring our water, foam and speed, and what the change would cost.',
-      next: 'A short list with one step I recommend. Nothing in the game changes from the review.',
-      crew: [
-        { does: 'Reviews WebGPU against our game', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
     { id: 'snowbody', area: 'Waves', state: 'now', agents: 0, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
       now: 'You decided on 30 December: study it and build the graphics that are worth it; the camera stays. All three pieces are finished and in the test version: foam with a sunny and a shaded side, as on snow, still white; warm haze at the horizon at dawn and sunset; and spray that hangs in the air for a moment as a soft, torn cloud after a hard turn, on Medium graphics too.',
@@ -120,6 +111,11 @@ window.LINEUP = {
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
       now: 'All cured: the pale green patches, the beige smear, the green flash where the white begins, and since tonight also the black hollow and the grey film behind a slow board. In one whole ride the green falls from 38,000 dots to 900, and spots that light up for a moment on open water from 961 to 5.',
       next: 'They are in the morning’s test, together under one word (?without=green). Two marks stay: a large hole in the standing foam now and then, and a thin grey line on the crest. The film of the midday wave from above can now be made with the cure.' },
+    { id: 'webgpu', area: 'Waves', state: 'done', agents: 0,
+      title: 'What WebGPU could bring the game',
+      what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
+      now: 'Done at 13:52 UTC, nothing in the game changed. We already use WebGPU, to calculate the sea. The picture is drawn with the older WebGL 2. Drawing with WebGPU could bring about twice as many foam pieces for the same price, but about 9,300 lines of our picture code would have to be written anew and every look you accepted checked again. My recommendation: nothing from it now.',
+      next: 'Look again when three.js, the library that draws our picture, calls its WebGPU part finished, or when you want several times today’s foam. One find to keep for the day High falls under 60 pictures a second: smoothing the edges half as finely saves about a tenth of a picture’s time, and the outline of surfer and board gets a little more restless.' },
     { id: 'foam-flicker', area: 'Waves', state: 'done', agents: 0, title: 'The foam that flickers while you play',
       what: 'You saw it on 29 December: while you play, the foam flickers over the ocean. The films do not show it.',
       now: 'In your game and in main since 22:04 UTC on 29 December, after your yes. The game laid the white behind a broken wave anew for each picture, and its far end jumped by metres. Now the white lies where the wave left it. In the running game no spot of the foam blinks any more; before it was 16 to 30 spots at any moment.',
