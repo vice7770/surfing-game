@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T14:04:58+00:00',
+  updated: '2026-12-30T14:05:27+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -29,7 +29,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. A film of the best turn is with you since 14:04 UTC: the turn starts with the nose 27 degrees up, half a second later it points down the wave, and the surfer falls 0.4 seconds after that. The honest rate, on three waves nobody searched, from a start right at the reef: press the Snap button about a quarter of a second before the steep wall, and seen from above 59 of 1,052 test throws come all the way round, with the order of the shoulders before that none. From the beach only 16 of them look like it, because the nose stays in the air while the tail sinks into the wave.',
-      next: 'The nose down onto the wave as the board comes round: the weight goes forward again after the pivot, as in your second guide. A button that waits for the right instant by itself is built and being ridden. The repair of the Snap named here at 13:51 UTC did not hold: on the 168 throws only 12 boards came round with it, 41 without it. A second form is being ridden. If it costs turns too, the Snap stays as it is.',
+      next: 'The nose down onto the wave as the board comes round: a test now moves the weight forward again after the pivot. A button that waits for the right instant by itself is built and being ridden. The repair of the Snap named here at 13:51 UTC did not hold: on the 168 throws only 12 boards came round with it, 41 without it. A second form is being ridden. If it costs turns too, the Snap stays as it is.',
       crew: [
         { does: 'Rides the second form of the Snap’s repair, repairs the balance bar', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
