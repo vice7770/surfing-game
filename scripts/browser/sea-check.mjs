@@ -128,13 +128,14 @@ const parts = {
     await begin('ride'); let before;
     await check(`${name}: one line over the picture, alone, with "Start again" in focus`, async () => {
       for (let i = 0; i < 5 && (await sea()).view !== 'side'; i += 1) { await page.press('KeyC'); await sleep(200); }
-      // The surfer on their feet for a while, so that there is a ride to keep and a bar to go.
+      await pictures(`${name}-before`); const lying = await sea();
+      // The surfer on their feet for a while, so that there is a ride to keep and a bar to go; they would soon fall by themselves out there.
       await page.eval(`(() => { const { host } = window.breaklinePhysical, [x, , z] = host.snapshot.board; window.breaklinePhysical.place({ x, z, heading: Math.PI / 2, speed: 6, phase: 'standing' }); })()`);
-      await sleep(1200); await pictures(`${name}-before`); await sleep(1000);
+      await page.waitFor(`${still} > ${lying.time + 1.3}`, 20000, 30);
       before = await sea(); expect(before.view === 'side', `the camera is ${before.view}`);
       // A key of the ride held down, as it is in a crouch or a pop-up, and let go after the line has come.
       await page.keyDown('Space'); const holding = setInterval(() => void page.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'Space', key: ' ', windowsVirtualKeyCode: 32, autoRepeat: true, text: ' ' }).catch(() => {}), 60);
-      await breaks(how); await says(); await sleep(600); clearInterval(holding); await sleep(100); await page.keyUp('Space'); await sleep(300); await says();
+      await breaks(how, 3); await says(); await sleep(600); clearInterval(holding); await sleep(100); await page.keyUp('Space'); await sleep(300); await says();
       const { time } = await sea(); await pictures(`${name}-line`); await sleep(1500);
       expect((await sea()).time === time, 'the sea still moves');
       return `at ${time.toFixed(1)} s, ${before.phase}, on the ${before.compute}; the console: ${errors[0]}`;
@@ -149,8 +150,8 @@ const parts = {
       return `the card stood ${waited.toFixed(1)} s; the surfer is ${now.phase}, the sea on the ${now.compute}; the ride kept: ${rides[0].seconds.toFixed(1)} s`;
     });
     await check(`${name}: the keys are the surfer's`, async () => {
-      const was = await sea(); await page.keyDown('Space'); await sleep(4000); await page.keyUp('Space'); const now = await sea(), way = Math.hypot(now.board[0] - was.board[0], now.board[2] - was.board[2]);
-      expect(way > 1, `4 s of paddling: ${way.toFixed(2)} m`); return `4 s of paddling: ${way.toFixed(1)} m`;
+      const was = await sea(); await page.keyDown('Space'); await page.waitFor(`${still} > ${was.time + 4}`, 60000); await page.keyUp('Space'); const now = await sea(), way = Math.hypot(now.board[0] - was.board[0], now.board[2] - was.board[2]);
+      expect(way > 1, `4 s of the sea, paddling: ${way.toFixed(2)} m`); return `4 s of the sea, paddling: ${way.toFixed(1)} m`;
     });
   },
   card: () => parts.ride('card', 'card'),
