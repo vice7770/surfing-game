@@ -2,13 +2,20 @@
 import { Vector3 } from 'three';
 import { DEG } from '../../../../../scripts/timing-moments';
 import { COLUMNS as BASE, MORE } from '../../../../../scripts/timing-stored';
+import { BoardBody } from '../../../../../src/physics/BoardBody';
 import { createWaterSample, type SurfWater } from '../../../../../src/physics/SurfWater';
 import { RIDER_PHASES } from '../../../../../src/wave/SurfZoneRunner';
 import type { Any } from './sea';
 
 /** Behind the time map's columns: the hand's other fingers, the lines of body and board across the board (+ its left, deg), where the feet press (m), what is used of each limit, the turn about the deck's upright (deg/s), what the balance was asked, and how the water slopes under the board. */
 export const EXTRA = ['snap', 'trim', 'back', 'bank', 'roll', 'rail', 'copx', 'copz', 'fx', 'fy', 'fz', 'margin', 'grip', 'knee', 'ext', 'rest', 'legRate', 'spin', 'twist', 'swing', 'slip', 'wetted', 'ask', 'want', 'cap', 'bx', 'by', 'bz', 'wx', 'wy', 'wz', 'flowx', 'flowy', 'flowz', 'tilt', 'past', 'rawTwist', 'sentTwist', 'rawAnkle', 'sentAnkle', 'slopeX', 'slopeZ'] as const;
-export const COLUMNS = [...BASE, ...MORE, ...EXTRA];
+/**
+ * With LEDGER=1: who turns the board about its deck's upright, N·m, + turning the nose to the board's left: the roll account of `BoardBody` read about another axis, which `spinbench.py` sets in the bundled bench (the game's own file stays as it is).
+ * `sRider` is what is left over: all that comes through the feet, the surfer's own inertia with it; `sTwist` the torque of the twist alone; `sTotal` what the board took.
+ */
+const SPIN = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth', 'gyro', 'rider', 'total'] as const, LEDGER = process.env.LEDGER === '1';
+if (LEDGER) BoardBody.rollLedger = true;
+export const COLUMNS = [...BASE, ...MORE, ...EXTRA, ...(LEDGER ? [...SPIN.map((k) => `s${k[0].toUpperCase()}${k.slice(1)}`), 'sTwist'] : [])];
 const sample = createWaterSample(), p0 = new Vector3(), p2 = new Vector3(), up = new Vector3(), across = new Vector3(), ahead = new Vector3();
 /** One step of a ride: the surfer of `session` on `water` at `time`, the wave beside them (`f`), and what the hand holds. */
 export function rowOf(session: Any, water: SurfWater, time: number, f: Any, held: Any): number[] {
@@ -20,7 +27,7 @@ export function rowOf(session: Any, water: SurfWater, time: number, f: Any, held
     f.valid ? f.aheadOfCrest : NaN, f.valid ? f.faceFraction : NaN, a ? rd.balanceReserve ?? 1 : 0, a ? rd.drawnTwist * DEG : NaN, a ? Math.hypot(force.x, force.y, force.z) / (rd.mass * 9.81) : NaN, Math.hypot(rx, v.y - wet * u.flowY, rz), f.valid ? f.faceHeight : NaN, f.valid ? f.crestSpeed : NaN,
     held.snap, held.trim, held.back, rd.bank.angle * DEG, roll * DEG, (roll - tilt) * DEG, cop.x, cop.z, force.x, force.y, force.z, n(rd.human.state.margin), n(rd.frictionUsed), n(rd.kneeUsed), n(rd.leg.extension), n(rd.leg.rest), n(rd.leg.rate), up.dot(w) * DEG, rd.twistBody.angle * DEG, rd.swing.angle * DEG,
     Math.atan2(rx * across.x + rz * across.z, rx * ahead.x + rz * ahead.z) * DEG, board.wettedArea, rd.leanProbe.ask * DEG, rd.leanProbe.want * DEG, rd.leanProbe.cap * DEG, rd.position.x, rd.position.y, rd.position.z, w.x, w.y, w.z, wet * u.flowX, wet * u.flowY, wet * u.flowZ, tilt * DEG, n(rd.human.state.past),
-    n(wb ? wb.raw[1] : NaN), n(wb ? wb.sent[1] : NaN), n(wb ? wb.raw[0] * DEG : NaN), n(wb ? wb.sent[0] * DEG : NaN), wet * u.slopeX, wet * u.slopeZ];
+    n(wb ? wb.raw[1] : NaN), n(wb ? wb.sent[1] : NaN), n(wb ? wb.raw[0] * DEG : NaN), n(wb ? wb.sent[0] * DEG : NaN), wet * u.slopeX, wet * u.slopeZ, ...(LEDGER ? [...SPIN.map((k) => board.roll[k]), n(rd.twistBody.torque)] : [])];
   if (row.length !== COLUMNS.length) throw new Error(`a row of ${row.length}, ${COLUMNS.length} names`);
   return row;
 }
