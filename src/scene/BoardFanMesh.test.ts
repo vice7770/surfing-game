@@ -204,6 +204,38 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     expect(lineOf(false, 8, still, false, falls)).toEqual(lineOf(false, 8, still));
   });
 
+  it('`?boardDrops=on` shows no white line from a board while its surfer lies on it, not after they stand either; from there on it is the same line to the digit', () => {
+    // Lying for the first half second of one; `other`: the same board is another player's.
+    const lineOf = (on: boolean, lies: boolean, pool = false, other = false) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      try {
+        const fan = new BoardFanMesh();
+        fan.setPeelingPool(pool);
+        for (let n = 0; n <= 60; n += 1) {
+          const sheet = sheetAt(n / 60, 30);
+          fan.lying = lies && n < 30;
+          if (other) fan.update(n / 60, [], 0, sheet, flat); else fan.update(n / 60, sheet, 1, undefined, flat);
+        }
+        const geometry = (fan as unknown as { lineMesh: Mesh<BufferGeometry> }).lineMesh.geometry;
+        const points = [...(fan as unknown as { lines: Map<string, { points: { t: number; strength: number }[] }> }).lines.values()].flatMap((line) => line.points);
+        return { points, drawn: geometry.drawRange.count, position: [...geometry.getAttribute('position').array], line: [...geometry.getAttribute('line').array] };
+      } finally {
+        applyBoardDropsConfig(undefined);
+      }
+    };
+    const stood = lineOf(true, false), lay = lineOf(true, true);
+    expect(stood.points.every((p) => p.strength > 0)).toBe(true);
+    expect(stood.points.filter((p) => p.t < 0.5).length).toBeGreaterThan(3);
+    expect(lay.points).toEqual(stood.points.map((p) => (p.t < 0.5 ? { ...p, strength: 0 } : p)));
+    // As drawn: the same strip in the same place, clear where they lay.
+    expect(lay.drawn).toBe(stood.drawn);
+    expect(lay.position).toEqual(stood.position);
+    expect(lay.line).toEqual(stood.line.map((value, k) => (k % 3 === 2 && 1 - stood.line[k - 1] < 0.5 - 1e-6 ? 0 : value)));
+    expect(lineOf(false, true)).toEqual(lineOf(false, false));
+    expect(lineOf(true, true, true)).toEqual(lineOf(true, false, true));
+    expect(lineOf(true, true, false, true)).toEqual(lineOf(true, false, false, true));
+  });
+
   it('`?boardDrops=on` leaves the mist out where the water leaves slowly past the hull; a turn\'s, the row off and the Wave Pool\'s stay', () => {
     const mist = (on: boolean, slow: boolean, pool = false) => {
       applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
