@@ -142,12 +142,17 @@ const FINGERS: readonly (readonly [number, number, number, number, number])[] = 
   [-0.031, 0.046, -0.2, 0.068, 0.0085], [-0.0105, 0.052, -0.05, 0.077, 0.0085], [0.0105, 0.049, 0.09, 0.071, 0.0082], [0.03, 0.038, 0.26, 0.056, 0.0075],
   [-0.036, -0.022, -0.95, 0.06, 0.01],
 ];
-function handStamp(): Stamp {
+function handStamp(loose: boolean): Stamp {
   return stamp(0.1, -0.075, 0.145, (a, l) => {
     const r2 = (a / 0.043) ** 2 + (l / 0.056) ** 2;
     // The heel of the hand carries, the middle of the palm hardly touches.
     let low = r2 < 1.7 ? 0.004 * Math.min(1, Math.max(0, (l + 0.05) / 0.09)) + 0.003 * Math.max(0, 1 - (a / 0.024) ** 2 - ((l - 0.005) / 0.028) ** 2) + egg(Math.max(0, r2 - 0.45) / 0.55, 0.012) : NOTHING;
-    for (const [fx, fl, turn, length, wide] of FINGERS) {
+    if (loose) {
+      // Dry grains run together between and over the fingers: one soft lobe ahead of the palm, and a trace of the thumb.
+      const t = Math.min(1, Math.max(0, (l - 0.03) / 0.085)), lobe = ((a + 0.002) / (0.05 - 0.012 * t)) ** 2 + (Math.max(0, l - 0.085) / 0.036) ** 2;
+      if (l > 0.02 && lobe < 1.6) low = Math.min(low, 0.0045 + 0.0035 * t + egg(lobe, 0.01));
+    }
+    for (const [fx, fl, turn, length, wide] of loose ? FINGERS.slice(4) : FINGERS) {
       const c = Math.cos(turn), n = Math.sin(turn), dx = a - fx, dl = l - fl;
       const along = Math.max(0, Math.min(length, dl * c + dx * n));
       const off = Math.hypot(dx - along * n, dl - along * c) / wide;
@@ -157,11 +162,17 @@ function handStamp(): Stamp {
   });
 }
 
-const MAKE: Record<LaidKind, () => Stamp> = { board: () => boardStamp(false), deck: () => boardStamp(true), fins: finStamp, seat: seatStamp, heel: heelStamp, hand: handStamp };
+const MAKE: Record<LaidKind, () => Stamp> = { board: () => boardStamp(false), deck: () => boardStamp(true), fins: finStamp, seat: seatStamp, heel: heelStamp, hand: () => handStamp(false) };
 const made: Partial<Record<LaidKind, Stamp>> = {};
 /** The kind's underside; worked out when it is first asked for. */
 export function stampOf(kind: LaidKind): Stamp {
   return made[kind] ??= MAKE[kind]();
+}
+
+let looseHand: Stamp | undefined;
+/** The underside as the sand can show it: fingers are seen in damp sand only. */
+export function shownIn(kind: LaidKind, firm: number): Stamp {
+  return kind === 'hand' && firm < 0.4 ? looseHand ??= handStamp(true) : stampOf(kind);
 }
 
 /**

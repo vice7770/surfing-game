@@ -7,7 +7,7 @@ import { SandThrow, THROWN } from './SandThrow';
 import { lightForms, sandSun, type HeightGrid, type SandSun } from './sandLight';
 import { RIPPLES, rippleGrid, troddenGrid } from './sandRipples';
 import type { SandUnderfoot } from './sandFeet';
-import { boardAtRest, boardHeight, givesUnder, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
+import { boardAtRest, boardHeight, givesUnder, shownIn, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
 
 /** The map that travels with the walker: points a side (`CELL` each), a whole number of pieces. */
 const SIDE = 1536;
@@ -232,7 +232,7 @@ export class DeepSand {
     if (old) old.seen = true;
     if (old && still > 12) { old.still = still; return; }
     const damp = Math.min(1, Math.max(0, firm)), t = Math.min(1, Math.max(0, (water - 0.01) / 0.03)), soaked = t * t * (3 - 2 * t);
-    const stamp = stampOf(kind), gone = old ? Math.hypot(now[0] - old.at[0], now[2] - old.at[2]) : 0;
+    const stamp = shownIn(kind, firm), gone = old ? Math.hypot(now[0] - old.at[0], now[2] - old.at[2]) : 0;
     const way = old && gone > 4e-4 ? { x: (now[0] - old.at[0]) / gone, z: (now[2] - old.at[2]) / gone } : undefined;
     const touched = this.bed.lay(stamp, at, ax, up, ahead, size, damp, soaked, way);
     if (!touched) { if (old) old.seen = false; return; }

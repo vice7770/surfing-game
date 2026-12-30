@@ -2,7 +2,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { DeepSand } from './DeepSand';
 import { CELL } from './SandBed';
-import { boardAtRest, givesUnder, pushBack, stampOf, BOARD_WEIGHT, type LaidInSand, type LaidKind } from './sandStamps';
+import { boardAtRest, givesUnder, pushBack, BOARD_WEIGHT, type LaidInSand, type LaidKind } from './sandStamps';
 
 const dry = { firm: 0, water: 0 }, damp = { firm: 1, water: 0 };
 const height = (sand: DeepSand, x: number, z: number) => sand.bed.heightOf(Math.floor(x / CELL), Math.floor(z / CELL));
@@ -79,8 +79,18 @@ describe('bodies in the giving sand', () => {
     expect(-height(firm, 0.068, 0)).toBeGreaterThan(0.012);
   });
 
-  it('the fingers are there', () => {
-    const { nx, nz } = stampOf('hand');
-    expect(nx * nz).toBeGreaterThan(300);
+  it('fingers are seen in damp sand and run together in dry sand', () => {
+    // How far the sand between two fingers stands over the fingers beside it, m, seven centimetres ahead of the palm's middle.
+    const between = (under: { firm: number; water: number }, depth: number) => {
+      const sand = new DeepSand();
+      for (let k = 1; k <= 20; k += 1) { sand.lay({ kind: 'hand', side: 'right', x: 0, z: 0, heading: 0, depth: depth * Math.min(1, k / 10) }, under); sand.advance(1 / 60, () => 0, () => 0, { x: 0.6, y: 0.74, z: -0.3 }); }
+      const row: number[] = [];
+      for (let i = -5; i <= 4; i += 1) row.push(sand.bed.heightOf(i, 9));
+      let most = 0;
+      for (let k = 1; k < row.length - 1; k += 1) most = Math.max(most, row[k] - Math.max(Math.min(...row.slice(0, k)), Math.min(...row.slice(k + 1))));
+      return most;
+    };
+    expect(between({ firm: 1, water: 0 }, 0.01)).toBeGreaterThan(0.002);
+    expect(between({ firm: 0, water: 0 }, 0.013)).toBeLessThan(0.0004);
   });
 });
