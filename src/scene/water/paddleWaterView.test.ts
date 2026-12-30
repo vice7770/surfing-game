@@ -248,12 +248,12 @@ describe('?paddleWater=on: the water round a lying surfer on the fine patch', ()
     expect(Math.min(...shares.slice(8 * 30 + 7))).toBe(1);
   });
 
-  it('takes a sprint for one only while an arm strokes: a surfer who glides after it whitens nothing more', () => {
+  it('takes a sprint for one only while both arms stroke: neither the glide after it nor the quick sweep of a turn on the spot', () => {
     const paddle = new PaddleWaterView(buildBoardShape()), picture = vi.spyOn(paddle.water, 'picture'), sprints: number[] = [];
     paddle.drawn = true;
-    for (let n = 1; n <= 60; n += 1) {
+    for (let n = 1; n <= 90; n += 1) {
       const state = surfer('prone', n / 30);
-      Object.assign(state.stroke, { cycle: 60 / 70, strokes: n <= 30, left: (n / 26) % 1, leftEffort: 1 });
+      Object.assign(state.stroke, { cycle: 60 / 70, strokes: n <= 60, left: (n / 26) % 1, leftEffort: 1, right: (n / 26 + 0.5) % 1, rightEffort: n <= 30 ? 1 : 0 });
       paddle.update(n / 30, state, undefined, sea, empty());
       sprints.push(picture.mock.lastCall![1].sprint);
     }
