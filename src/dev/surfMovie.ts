@@ -27,7 +27,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
   try {
     const ride = await get('ride.json'), movie = await get('movie.json') as Movie, kept = await get('sea.json');
     const [W, H] = movie.size ?? [1920, 1080], scale = movie.scale ?? 1, every = movie.every ?? 1, mode = hooks.mode as Any;
-    await hooks.start(physicalSettingsFor(ride.spot ?? 'canyon', ride.conditions ?? { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config);
+    await hooks.start(physicalSettingsFor(ride.spot ?? 'canyon', ride.conditions ?? { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config, { rider: true });
     await (hooks as Any).setBigWaveLight(movie.bigWaveLight ?? true);
     await (hooks as Any).setTimeOfDay(movie.time ?? 'midday');
     const { host } = hooks.mode;

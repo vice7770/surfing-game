@@ -32,7 +32,8 @@ import { advance, breathe } from './devStepping';
 import { PoolStart, type PoolStartKind } from './poolStart';
 
 export interface RecordingHooks {
-  start(settings: PhysicalSettings, overrides?: Partial<SurfZoneConfig>): Promise<void>;
+  /** `scene.rider`: a ride's own scene, as the game starts it: on the Canyon with the shoreline's water and the sea in tiles. Without it the picture's water isn't the game's. */
+  start(settings: PhysicalSettings, overrides?: Partial<SurfZoneConfig>, scene?: { rider?: boolean }): Promise<void>;
   step(input: { paddle: boolean; popUp: boolean; steer: number }): void;
   retry(): void;
   /** Render a frame, from `camera` when given, else the mode's own view. */
@@ -192,7 +193,7 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
   if (spot === 'canyon' && params.has('pocketFilm')) {
     return (await import('./pocketFilm')).filmPocket(hooks, settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined, RECEIVER);
   }
-  await hooks.start(settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined);
+  await hooks.start(settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined, { rider: true });
   hooks.resize(WIDTH, HEIGHT);
   if (VIEW) hooks.mode.setRideView(VIEW);
   const host = hooks.mode.host!;
