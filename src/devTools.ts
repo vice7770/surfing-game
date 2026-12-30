@@ -26,6 +26,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   veil: { splashVeil: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
+  // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
+  along: { canyonStart: 'along', snapMove: 'wall' },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
