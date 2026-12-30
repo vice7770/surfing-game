@@ -1,0 +1,64 @@
+/*
+ * The instruments over a ride, in three ways to try (`instruments=line|board|edge`, Instruments.ts). This file comes only with that word. In a room, and in
+ * the look from before, today's instruments stand. Plain paper and ink, nothing blinks, and only transforms move. Every size hangs on the letters' size.
+ */
+.instruments { display: none; }
+#app[data-look='magazine'][data-instruments]:not([data-room]) :is(.hud-readout, .hud-sprint) { display: none; }
+#app[data-look='magazine'][data-instruments]:not([data-room]) .instruments { position: absolute; inset: 0; display: block; color: var(--bl-ink); font: 400 .9375em/1.2 var(--bl-serif); font-variant-numeric: lining-nums tabular-nums; }
+
+.instruments p { margin: 0; }
+.in-slip { position: absolute; left: max(16px, 3vw); bottom: max(16px, 4vh); display: flex; align-items: center; background: var(--bl-paper); }
+.has-touch .in-slip { bottom: 84px; }
+.in-speed { display: flex; align-items: baseline; gap: .3em; }
+.in-speed strong { min-width: 1em; font: 700 3.2em/.8 var(--bl-big); text-align: right; }
+.in-speed small { font: 700 1em/1 var(--bl-big); }
+.in-words b { font: 700 1.07em/1 var(--bl-big); }
+.in-line { overflow: hidden; background: var(--bl-soft); }
+.in-line i { display: block; height: 100%; background: var(--bl-ink); transition: transform .12s linear; }
+.instruments[data-left=''] .in-line { background: none; }
+.instruments[data-left=''] .in-line i { visibility: hidden; }
+.instruments[data-left='sprint'][data-low='yes'] .in-line i { background: var(--bl-grey); }
+
+/* ---- line: a caption under the picture ---- */
+[data-way='line'] .in-slip { gap: .8em; width: 21em; max-width: calc(100vw - 2 * max(16px, 3vw)); padding: .75em .8em .6em .6em; }
+[data-way='line'] .in-line { position: absolute; left: 0; right: 0; top: 0; height: 5px; }
+[data-way='line'] .in-words { display: grid; flex: 1; grid-template-rows: 1.2em 1.2em; align-content: center; padding-left: .8em; border-left: 1px solid var(--bl-soft); white-space: nowrap; }
+[data-way='line'] .in-how b { font: inherit; }
+
+/* ---- board: the surfer's weight on their board, seen from above ---- */
+.in-board { position: absolute; left: max(16px, 3vw); bottom: max(16px, 4vh); height: clamp(5.6em, 17vh, 8.4em); aspect-ratio: 62 / 163; }
+.has-touch .in-board { bottom: 84px; }
+.in-board svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.in-board path, .in-board rect, .in-board circle { transition: none; fill: none; stroke: none; }
+.in-board .rim { fill: var(--bl-ink); stroke: var(--bl-paper); stroke-width: 8; }
+.in-board .deck path { fill: var(--bl-paper); }
+.in-board .deck .stringer { stroke: var(--bl-soft); stroke-width: 1.5; }
+.in-board .line { stroke: var(--bl-ink); stroke-width: 2; }
+.in-board .used { fill: var(--bl-ink); transform-origin: 0 -76px; }
+[data-left='sprint'] .in-board .used { fill: var(--bl-soft); }
+.in-board .dot circle { fill: var(--bl-mark); stroke: var(--bl-ink); stroke-width: 2.5; }
+.in-board .turn { stroke: var(--bl-ink); stroke-width: 3.5; }
+.instruments:not([data-turns='yes']) .in-board .turn, .instruments:not([data-stands='yes']) .in-board .dot { visibility: hidden; }
+.in-board :is(.deck, .dot, .used) { transition: transform .12s linear; }
+[data-way='board'] .in-slip { left: calc(max(16px, 3vw) + clamp(5.6em, 17vh, 8.4em) * 62 / 163 + .5em); display: grid; padding: .35em .6em .4em .5em; }
+[data-way='board'] .in-words { position: absolute; left: 100%; bottom: 0; padding: .35em .6em; background: var(--bl-paper); white-space: nowrap; }
+[data-way='board'] .in-words:not(:has(b:not(:empty))) { display: none; }
+[data-way='board'][data-empty='yes'] .in-board { visibility: hidden; }
+
+/* ---- edge: nearly nothing, until it matters ---- */
+.in-side { position: absolute; background: var(--bl-ink); outline: 2px solid var(--bl-paper); transition: transform .12s linear; }
+.in-side:is([data-side='left'], [data-side='right']) { top: 14vh; bottom: 14vh; width: 14px; }
+.in-side:is([data-side='nose'], [data-side='tail']) { left: 25vw; right: 25vw; height: 14px; }
+.in-side[data-side='left'] { left: 0; } .in-side[data-side='right'] { right: 0; } .in-side[data-side='nose'] { top: 0; } .in-side[data-side='tail'] { bottom: 0; }
+[data-way='edge'] .in-slip { gap: .6em; padding: .3em .55em; }
+[data-way='edge'] .in-speed strong { min-width: 1em; font-size: 1.7em; }
+[data-way='edge'] .in-words { white-space: nowrap; }
+[data-way='edge'] .in-words:not(:has(:not(:empty))) { display: none; }
+[data-way='edge'] .in-line { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+[data-way='edge'][data-left='balance'] .in-line { visibility: hidden; }
+
+.is-reduced-motion .instruments * { transition: none; }
+@media (prefers-reduced-motion: reduce) { .instruments * { transition: none; } }
+/* High contrast: white and black, and a line round each ground. */
+.is-high-contrast .instruments { --bl-paper: #fff; --bl-ink: #000; --bl-grey: #333; --bl-soft: #8a8a8a; }
+.is-high-contrast .in-slip { outline: 2px solid #000; }

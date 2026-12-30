@@ -702,6 +702,19 @@ export const EN = {
   'hud.stance.snap': 'Snap',
   'hud.stance.weight': 'Weight',
   'hud.stance.rotation': 'Turn',
+  // The instruments on trial (`instruments=…`, magazine/Instruments.ts).
+  'hud.standing': 'Standing',
+  'hud.weight.forward': 'weight forward',
+  'hud.weight.back': 'weight back',
+  'hud.turned.left': 'turned left',
+  'hud.turned.right': 'turned right',
+  'hud.tipping.left': 'Tipping left',
+  'hud.tipping.right': 'Tipping right',
+  'hud.tipping.nose': 'Tipping forward',
+  'hud.tipping.tail': 'Tipping back',
+  'hud.sprint.short': 'Sprint',
+  'hud.sprint.spent': 'Sprint used up',
+  'hud.breath.short': 'Breath',
 } as const;
 
 export type StringKey = keyof typeof EN;

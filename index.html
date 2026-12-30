@@ -45,7 +45,7 @@
         // The look of the menus, known before anything is seen: `menuLook` in the address, else in the page's own list (src/devTools.ts says when that counts).
         (() => {
           const app = document.getElementById('app'), frame = document.getElementById('frame'), today = app.querySelector('template');
-          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook without'.split(' ');
+          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook instruments without'.split(' ');
           const own = [...asked.keys()].every((name) => beside.includes(name)) && /\smenuLook=magazine\s/.test(document.querySelector('[name=breakline-switches]').content);
           if ((asked.get('menuLook') ?? (own && 'magazine')) !== 'magazine') {
             frame.remove();

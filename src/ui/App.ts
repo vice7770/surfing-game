@@ -363,6 +363,14 @@ export class App {
     this.arrival = new Promise((here, never) => { this.arrived = { here, never }; });
     this.arrival.catch(() => { /* told by the menu's line */ });
     this.rideHud = new RideHud(() => this.pause());
+    // A trial: other instruments over a ride, in the magazine's look (`instruments=line|board|edge`). Today's stand until these are here.
+    const way = this.magazine && devParam('instruments');
+    if (way === 'line' || way === 'board' || way === 'edge') {
+      void import('./magazine/Instruments').then(({ Instruments }) => {
+        this.rideHud.tryInstruments(new Instruments(way));
+        this.root.dataset.instruments = way;
+      });
+    }
     this.setLoadingText('loading.break');
     this.bindTouch();
     this.settings.subscribe((_, change) => {
