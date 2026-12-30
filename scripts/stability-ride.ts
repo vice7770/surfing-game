@@ -308,6 +308,8 @@ const RIDER_KEYS = [
   'railWet', 'wallGlide',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
+  // On a slow board the hips begin where the feet stop reaching (`?slowHips=on`).
+  'slowHips',
   // A quick hand gets a quick turn (`?quickHands=off|on|late`).
   'quickHands',
   // The turn follows the force (`?turnForce=on`).

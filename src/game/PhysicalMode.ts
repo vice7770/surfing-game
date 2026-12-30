@@ -659,6 +659,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
+    // `?slowHips=on`: on a slow board the hips begin where the feet stop reaching, opt-in, to test.
+    ...slowHipsSwitch(),
     ...lyingSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
@@ -2124,6 +2126,14 @@ export function turnHoldSwitch(search?: string): { turnHold?: 'free' } {
  */
 export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
   return devParam('slowBoard', search) === 'square' ? { slowBoard: 'square' } : {};
+}
+
+/**
+ * The `?slowHips=on` dev switch (`SurfZoneConfig.slowHips`; `docs/research/stability/slow-top/README.md`): on a slow board, which rolls away under the feet, the surfer's hips begin as soon as the weight is past what the feet
+ * can still reach. Only the one value, as written; anything else, the balance as it is. Nothing on the default rider.
+ */
+export function slowHipsSwitch(search?: string): { slowHips?: 'on' } {
+  return devParam('slowHips', search) === 'on' ? { slowHips: 'on' } : {};
 }
 
 /**

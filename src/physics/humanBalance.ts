@@ -53,6 +53,12 @@ export const HUMAN_ANKLE_STIFFNESS = 800;
 export const HUMAN_ANKLE_DAMPING = 80;
 /** The hip takes over past this share of the feet's reach (the design's order). */
 export const HIP_SHARE = 0.8;
+/**
+ * `slowHips`: how far off the middle the feet can press on a slow board, m for each m/s through the water. A board that has slowed rolls away under the feet that press on its side: on recorded waves they get 0.07 cm
+ * off the middle for each degree it rolls at 1.5 m/s, 0.11 at 2.5, 0.17 at 3.5, 0.26 at 4.5 and 0.34 at 5.5 (0.06 on the white up to 4 m/s), and the ankles roll it at most ANKLE_REST_RANGE, 14.3 degrees, against the
+ * body: 1.0, 1.6, 2.4, 3.7 and 4.9 cm of the 13 their soles are wide (`docs/research/stability/slow-top/README.md`).
+ */
+export const SLOW_REACH = 0.01;
 /** The knees lower past this share of the hip's range (the design's order). */
 export const KNEE_SHARE = 0.7;
 /** The hip rotor's inertia across, kg·m²: the trunk and head with the arms in (6), and with the arms out (10) [design, I]. */
@@ -360,6 +366,9 @@ export class HumanBalance {
   leftFeetAt = Number.NaN;
   /** Whether `capture` is holding its last state because the feet are light (CAPTURE_LOAD): the validity condition, step 3.2h. */
   frozen = false;
+  /** `slowHips`: how far off the middle the feet can press now, m, where that is less than their half-width, and how much of the hips' own trigger holds, 0 to 1. The surfer sets both on each tick; without it they stay as here. */
+  hipReach = Number.POSITIVE_INFINITY;
+  hipOwn = 1;
   /** How long the feet have been light without a break, s, and the longest such window since the mount (a report). */
   lightFor = 0;
   lightLongest = 0;
@@ -550,8 +559,8 @@ export class HumanBalance {
     // Across, with the side it is past (step 3.2i; `sensedCaptureAcross`).
     s.pastAcross = pastX > 0 ? Math.sign(s.across) * pastX : 0;
     // The hip's trigger: past HIP_SHARE of the half-width, which is inside the feet (step 3.2x; `sensedCaptureHip`).
-    const hipEdge = HIP_SHARE * halfAcross;
-    s.hipPast = Math.abs(s.across) > hipEdge ? Math.sign(s.across) * (Math.abs(s.across) - hipEdge) : 0;
+    const hipEdge = HIP_SHARE * Math.min(halfAcross, this.hipReach);
+    s.hipPast = Math.abs(s.across) > hipEdge ? this.hipOwn * Math.sign(s.across) * (Math.abs(s.across) - hipEdge) : 0;
     // Unrecoverable once past the edge by more than the reach that way.
     s.beyond = pastX > reachAcross || pastZ > reachAlong;
     s.reach = pastX >= pastZ ? reachAcross : reachAlong;

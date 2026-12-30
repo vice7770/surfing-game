@@ -156,8 +156,8 @@ const ON_FROM = 3 / DEG;
 export const SQUARE_MOST = 10 / DEG;
 export const SQUARE_AHEAD = 0.2;
 export const SQUARE_EASE = 0.08;
-const SQUARE_FULL = 5;
-const SQUARE_NONE = 6;
+export const SQUARE_FULL = 5;
+export const SQUARE_NONE = 6;
 const SQUARE_STICK = 0.3;
 const SQUARE_READY = 12 / DEG;
 
