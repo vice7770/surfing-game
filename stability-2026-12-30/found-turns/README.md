@@ -2,6 +2,8 @@
 
 *M1, 30 December 2026. Order of the M4 Pro's coordinator, 06:06 UTC (steps 1 to 3). Bench only: the body goes by stored numbers, nobody rides by hand. Nothing in the game is changed.*
 
+*Added 30 December, 08:06 UTC: "the turn as asked" is counted by the beach's view alone. The rule of 07:56 UTC wants the view from above beside it (nose 10 degrees below the crest's line); these rides did not keep it, and as the search is closed they were not ridden again. So the one turn counted here, N-a3 on today's address, is counted in one view only.*
+
 **The question:** the three turns found in December (`rides/real.jsonl` of `claude/wall-turn`, lines 27 `G2-all`, 29 `N-a2`, 31 `N-a3`) ride on the old hull. Do they still turn on the mended one?
 
 **The answer: not as they are.** By the order's words (nose 30 or more in the upper half of the wall, 45 below within 0.65 s, never slower than 2 m/s through the water, and all of it before the ride is lost) one of the six rides turns with today's address, `N-a3` with the readings (`G2-all` misses it by the height alone, 0.46). With the test version's address none of the six does, with `railWet` on top none either. The short search (step 3) was stopped after about 120 rides from each, by the M4 Pro's word of 06:49 UTC; nothing is claimed from it.
