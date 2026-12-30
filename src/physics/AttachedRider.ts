@@ -1259,9 +1259,10 @@ const ACROSS_TILT = 0.03;
 const ACROSS_DOWN = 0.5;
 const ACROSS_HIGH = 0.6;
 const ACROSS_BENT = 0.06;
-/** `snapMove`, which side of the stick turns the nose up the wave (`feelUpSide`): read where the water rises by this, metres a metre, or steeper, and with the nose within 60 degrees of along the wave: past straight up it would read the wrong way round. */
+/** `snapMove`, which side of the stick turns the nose up the wave (`feelUpSide`): read where the water rises by this, metres a metre, or steeper, and with the nose within 60 degrees of along the wave: past straight up it would read the wrong way round. The other side counts once it has been read for UP_TIME, s, without a break. */
 const UP_TILT = 0.1;
 const UP_SIDE = 0.5;
+const UP_TIME = 0.2 - 1e-9;
 /**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
@@ -4213,14 +4214,24 @@ export class AttachedRider {
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 
-  /** `snapMove`: the side of the stick, −1 or 1, on which a turn takes the nose up the wave; 0 until the board has been on its slope. Kept while the nose points steeply up or down it, and off the slope. */
+  /**
+   * `snapMove`: the side of the stick, −1 or 1, on which a turn takes the nose up the wave; 0 until the board has been on its slope. Kept while the nose points steeply up or down it, off the slope and as long as a turn is thrown, and
+   * changed only by a side read for UP_TIME: the crest or a chop under the board turns the slope over for a moment. `upRead`: the side read now, `upFor`: for how long, s.
+   */
   private upSide = 0;
-  private feelUpSide(board: BoardBody, water: SurfWater): void {
-    const { x, y, z } = board.centerOfMass, { slopeX, slopeZ, outsideDomain } = water.sampleAt(x, y, z, this.sample), tilt = Math.hypot(slopeX, slopeZ);
-    if (outsideDomain || tilt < UP_TILT) return;
-    // The board's left, which a + stick leans to, against the water's way up.
-    const left = this.scratch.set(1, 0, 0).applyQuaternion(board.orientation), across = (left.x * slopeX + left.z * slopeZ) / (tilt * Math.max(1e-6, Math.hypot(left.x, left.z)));
-    if (Math.abs(across) >= UP_SIDE) this.upSide = Math.sign(across);
+  private upRead = 0;
+  private upFor = 0;
+  private feelUpSide(dt: number, board: BoardBody, water: SurfWater): void {
+    let read = 0;
+    if (this.snapMove!.side === 0) {
+      const { x, y, z } = board.centerOfMass, { slopeX, slopeZ, outsideDomain } = water.sampleAt(x, y, z, this.sample), tilt = Math.hypot(slopeX, slopeZ);
+      // The board's left, which a + stick leans to, against the water's way up.
+      const left = this.scratch.set(1, 0, 0).applyQuaternion(board.orientation), across = left.x * slopeX + left.z * slopeZ;
+      if (!outsideDomain && tilt >= UP_TILT && Math.abs(across) >= UP_SIDE * tilt * Math.hypot(left.x, left.z)) read = Math.sign(across);
+    }
+    this.upFor = read !== 0 && read === this.upRead ? this.upFor + dt : 0;
+    this.upRead = read;
+    if (this.upFor >= UP_TIME) this.upSide = read;
   }
 
   /** The Snap as the drawing is told of it, 0–1: with `snapMove` once the turn is thrown, for on the climb the surfer comes up long. */
@@ -4566,7 +4577,7 @@ export class AttachedRider {
     this.quickHands?.clear();
     this.turnForce?.clear();
     this.snapMove?.clear();
-    this.upSide = 0;
+    this.upSide = this.upRead = this.upFor = 0;
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -5189,7 +5200,7 @@ export class AttachedRider {
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
-    if (this.snapMove) this.feelUpSide(board, water);
+    if (this.snapMove) this.feelUpSide(dt, board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
     // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
     if (this.turnForce) {

@@ -61,6 +61,27 @@ describe('`snapMove: rhythm`', () => {
       expect(Math.max(...late.map((r) => r.deep)), `${name}, ${hold}`).toBeLessThan(0.05);
     }
   });
+  it('throws nothing into a low turn that has just begun', () => {
+    for (const [name, game] of Object.entries(GAMES)) for (const out of [0.75, 1]) for (const after of [-0.1, 0, 0.05, 0.15, 0.3]) {
+      const rows = ride({ ...game, snapMove: 'rhythm' }, (t) => ({ crouch: t < 1.2 ? 1 : 0, steer: -out * ramp(t - 0.6, 0.1), snap: t >= 0.6 + after ? 1 : 0 }), 150);
+      expect(rows.some((r) => r.shown > 0), `${name}, ${out}, ${after}`).toBe(false);
+    }
+  });
+  it('knows the wave’s side through a moment of slope turned over, and keeps it while the turn is thrown', () => {
+    const sides = (from: number, to: number, hands: Hands = () => ({})): { t: number; side: number; thrown: number }[] => {
+      const water = new PlaneWater({ slopeX: -Math.tan(6 / DEG), slopeZ: 0 }), read = water.sampleAt.bind(water), session = new RideSession({ ...GAMES.today, snapMove: 'rhythm' }), rider = session.rider as unknown as { upSide: number; snapMove: SnapMove };
+      let t = 0;
+      water.sampleAt = (...at) => { const s = read(...at); return t >= from && t < to ? { ...s, slopeX: -s.slopeX } : s; };
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+      return Array.from({ length: 120 }, (_, i) => { t = i * STEP; session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...hands(t) }); return { t, side: rider.upSide, thrown: rider.snapMove.side }; });
+    };
+    const at = (rows: ReturnType<typeof sides>, t: number): number => rows[Math.round(t / STEP)].side;
+    expect([at(sides(9, 9), 0.1), at(sides(9, 9), 0.4)]).toEqual([0, -1]);
+    expect(sides(1, 1.15).slice(30).every((r) => r.side === -1)).toBe(true);
+    expect(at(sides(1, 1.6), 1.5)).toBe(1);
+    const thrown = sides(1, 1.6, (t) => ({ steer: ramp(t - 0.8, 0.1), snap: t >= 0.7 ? 1 : 0 })).filter((r) => r.t >= 1);
+    expect(thrown.every((r) => r.thrown === 1 && r.side === -1)).toBe(true);
+  });
   it('is thrown however late the button comes after the stick, and again when it is pressed again', () => {
     for (const [name, game] of Object.entries(GAMES)) for (const late of [0.1, 0.2, 0.4, 0.7]) {
       const rows = ride({ ...game, snapMove: 'rhythm' }, turn((t) => ({ snap: t >= 1.2 + late && Math.abs(t - 1.35 - late) > 0.05 ? 1 : 0 })), 135).filter((r) => r.up), shown = (from: number, to: number) => rows.filter((r) => r.t >= from && r.t < to).map((r) => r.shown);
@@ -119,6 +140,11 @@ describe('SnapMove', () => {
       // Through the middle, or straight over: thrown.
       expect(now(move, 1, 0, -6)).toEqual(held);
       expect(now(move, 1, out, -6)).toEqual([1, 1, 50, 'own']);
+    }
+    // Where the wave's way up is known, its side never throws, the turn just begun or not yet; the other side does.
+    for (const lean of [0, -5, -9, 6]) {
+      expect(now(new SnapMove(), 1, -1, lean, true, -1), `${lean}`).toEqual([0, 0, 0, 12]);
+      expect(now(new SnapMove(), 1, 1, lean, true, -1), `${lean}`).toEqual([1, 1, 50, 'own']);
     }
     const middle = new SnapMove();
     expect(now(middle, 1, 0, -3)).toEqual([0, 0, 0, 12]);

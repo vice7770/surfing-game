@@ -7,7 +7,7 @@
  * to the depth of Low, and the lean over the new side is deep whatever the stick says (`lean`). All of it lasts as long as the button and the stick are held; the moment of both is the player's.
  *
  * **A stick that still holds the low turn throws nothing** (`turned`): it has to be in the middle or on the other side first. Until then the surfer stays long and nearly upright, however far the lean has come out under it.
- * The low turn is the one that takes the nose up the wave (`up`), whatever came before it. A stick over to the other side throws at once however late the button comes, the surfer still over the old side, upright or in the turn back already.
+ * The low turn is the one that takes the nose up the wave (`up`), whatever came before it: that side never throws, the turn just begun or long under way. A stick over to the other side throws at once however late the button comes, the surfer still over the old side, upright or in the turn back already.
  */
 const DEG = 180 / Math.PI;
 /** `climb`: the lean asked at most from the button on, the stick not over yet, rad; `lean`: the lean asked over the new side at least, rad. */
@@ -36,7 +36,7 @@ export class SnapMove {
 
   /**
    * One step: the button at `held`, 0–1, the stick, −1 to 1, and the surfer's lean, rad, + to the side a + stick leans to; `able`: they stand on the board and have come up from the pop-up; `up`: the side of the stick, −1 or 1, on which a
-   * turn takes the nose up the wave, 0 as long as that isn't known, and then a turn under way counts as the low one.
+   * turn takes the nose up the wave, 0 as long as that isn't known, and then a turn the surfer leans in already counts as the low one.
    */
   step(held: number, steer: number, lean: number, able: boolean, up = 0): void {
     this.held = able ? Math.max(0, Math.min(1, held)) : 0;
@@ -44,7 +44,7 @@ export class SnapMove {
     if (steer * this.turned <= STICK_HOME) this.turned = 0;
     if (this.held <= 0 || steer * this.side < 0 || (this.side !== 0 && Math.abs(steer) <= STICK_HOME)) this.side = 0;
     if (this.side === 0 && Math.abs(steer) > STICK_HOME && Math.sign(steer) !== -up && Math.sign(steer) * lean >= LOW_TURN) this.turned = Math.sign(steer);
-    if (this.held > 0 && this.side === 0 && out !== 0 && out !== this.turned) this.side = out;
+    if (this.held > 0 && this.side === 0 && out !== 0 && out !== up && out !== this.turned) this.side = out;
     this.fold = this.side === 0 ? 0 : this.held;
     this.lean = this.fold * this.its.lean;
     this.climb = this.held > 0 && this.side === 0 ? this.its.climb : Infinity;
