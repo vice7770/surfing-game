@@ -1,5 +1,14 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 08:53 UTC: a correction, the new Medium fall only ends like your item 73
+
+- **I wrote at 08:51 that `med:s1:w3:none:left` is your item 73. That is half right.** I have now read it step by step (60 rows a second).
+  - *The end is the same:* the feet run to the wave's side, 3 cm off the middle at 4.27 s and 13 cm at 4.53 s, the end of the sole with the ankles at their limit, and that press rolls the deck into the wave, 36 degrees at 4.70 s.
+  - *The beginning is not:* no steep wall comes. The water under the board stays 12 to 14 degrees steep. The board points 72 degrees from the beach and drifts 20 degrees sideways of its nose, 4.4 m ahead of the crest. From 4.30 to 4.33 s it loses 0.4 m/s through the water and nothing over the ground: it crosses water that moves differently.
+  - So don't read it as "the wall throws a surfer at 13 degrees already". I take that sentence back.
+- What stays: the turn was over two seconds before, and the ride comes round further than today's (72 against 50 degrees). One ride read in detail, the second only by its trace.
+- The page is put right: `full-today-against-test/README.md`.
+
 ## 30 December, 08:51 UTC: the full set is whole, 119 of 210 rides last today, 157 in the test version; the report reads the least part now
 
 - **The full set, all six seas on both sides:**
