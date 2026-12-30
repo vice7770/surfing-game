@@ -1,14 +1,14 @@
 /**
  * Dev only: rides whose nose goes past 14 degrees (`LIP.steep`, `TOP_BODY.nose`), with `?topBody=on` and without, one line each: how high the nose stands, Snap held or not, how far the shape and the hips' release come in, the farthest a
- * joint is from today's, and the fastest joint and the fastest place on the board of both: a jump would show as one picture much faster than those beside it. Args: states files; EVERY; SPAN (s round the highest nose, 0.6).
+ * joint is from today's, and the fastest joint and the fastest place on the board of both: a jump would show as one picture much faster than those beside it. Args: states files; EVERY; SPAN (s round the highest nose, 0.6); LOAD (only with so much of the weight on the feet); ONLY (one joint: knee).
  */
 import '../../../../scripts/stability-location';
 import { lay, statesOf, type Picture } from './lay';
 const every = Number(process.env.EVERY ?? 1), span = Number(process.env.SPAN ?? 0.6);
 for (const file of process.argv.slice(2)) {
   const { stand, frames, name } = statesOf(file), t0 = frames[0].t + stand, a = lay(file, { every }), b = lay(file, { every, switches: { topBody: 'on' } });
-  const up = a.filter((p) => p.phase === 'standing' && p.t - t0 > 1), top = up.reduce((x, y) => (y.nose > x.nose ? y : x)), near = (p: Picture) => p.phase === 'standing' && Math.abs(p.t - top.t) <= span;
-  const fast = (rows: Picture[]) => { let best: [string, number, number] = ['', 0, 0]; for (const p of rows.filter(near)) for (const [k, v] of Object.entries(p.fast)) if (v > best[1]) best = [k, v, p.t - t0]; return `${best[0]} ${best[1].toFixed(1)} rad/s at ${best[2].toFixed(2)}`; };
+  const up = a.filter((p) => p.phase === 'standing' && p.t - t0 > 1), top = up.reduce((x, y) => (y.nose > x.nose ? y : x)), near = (p: Picture) => p.phase === 'standing' && Math.abs(p.t - top.t) <= span && p.load >= Number(process.env.LOAD ?? -1);
+  const fast = (rows: Picture[]) => { let best: [string, number, number] = ['', 0, 0]; for (const p of rows.filter(near)) for (const [k, v] of Object.entries(p.fast)) if (v > best[1] && k.startsWith(process.env.ONLY ?? '')) best = [k, v, p.t - t0]; return `${best[0]} ${best[1].toFixed(1)} rad/s at ${best[2].toFixed(2)}`; };
   // From one picture to the next, how much a joint's speed changes: a step in the pose is one picture there.
   const jolt = (rows: Picture[]) => { let best: [string, number, number] = ['', 0, 0]; rows.forEach((p, i) => { if (!i || !near(p)) return; for (const [k, v] of Object.entries(p.fast)) { const d = Math.abs(v - (rows[i - 1].fast[k] ?? v)); if (d > best[1]) best = [k, d, p.t - t0]; } }); return `${best[0]} ${best[1].toFixed(1)} at ${best[2].toFixed(2)}`; };
   let far: [string, number, number] = ['', 0, 0];
