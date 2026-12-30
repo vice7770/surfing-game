@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:32:40+00:00',
+  updated: '2026-12-30T01:54:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your guide on the rhythm of the legs fits your question about second 4 of the Snap film: today’s button keeps the legs folded and 85 percent of the weight on the tail all the way up. The new button lets the surfer come upright with long legs as you press it, bends again as the stick goes over and leans deep to the other side. On two waves 15 of 40 rides swing all the way round, 5 with the form before.',
-      next: 'You asked for a film of the fast rides: three of them are being recorded and drawn now, at full and at half speed. Then today’s button and the new one ride the same moments on eight waves. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.47 in the quickest ride, 0.21 to 0.30 in your videos.',
+      now: 'Today’s Snap button beside the new one, the same 168 tries on four waves: the board turns back at the top in 7 rides today, in 44 with the new button; all the way round 5 and 25. The falls are the same. Best moment: press Snap while the nose still points about 25 degrees down the wave, throw the stick over a third of a second later.',
+      next: 'Your film of the three fast rides is being drawn. A fault was found and is being fixed before your test: with the stick held in the low turn, the new button threw you back into the low turn by itself. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos. The balance holds the board back there; the next trial takes that away.',
       crew: [
         { does: 'Rides and improves the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the film of the fast rides', model: 'Sonnet 5.6', effort: 'default' },
@@ -44,18 +44,18 @@ window.LINEUP = {
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
-      next: 'A real High stance, the release on the climb from your table, is movement work. It starts tonight, as soon as the last weak spot of the new turns is cured, behind its own switch: legs nearly straight on the way up, bent again at the top.' },
+      next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
     { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
-      now: 'The first finding: it is not the Low stance that brakes. On the flat water in front of the wave the board loses about 8 km/h every second, in every stance. Close under the wave it gains 5 to 9, even while leaning. On a Big wave the low turn ends about 13 metres in front of the wave: 42 km/h at its start, 29 when the turn back begins. Tonight’s new turns do not change that yet.',
-      next: 'By the morning you get the whole book of where the speed goes, and what each way to keep it is worth in km/h. If one holds in real physics, it goes into the test branch with its own switch. If the answer is another take-off or another wave, it waits for your word.',
+      now: 'The first half of the answer, from two waves: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again. At 45 km/h the feet already press at the edge of their soles, so the surfer cannot lean much deeper there. In Mid, Crouch and Low the loss on the flat is the same, about 8 km/h every second.',
+      next: 'Starting the turn right after standing up brought 4 to 8 km/h more back to the wall on Big, 1 on Medium. The falls beside it are being counted before it becomes a tip. By the morning you get what each way to keep the speed is worth. If one holds in real physics, it goes into the test branch with its own switch. If the answer is another take-off or another wave, it waits for your word.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'Letting the stance go in the low turn and then throwing the stick over, the rhythm of your guide, now falls about as often as in today’s game: 67 of 160 rides on four waves, 73 today, 114 before tonight’s repair. A second fault is repaired too: letting stick and stance go together and then changing side threw the surfer. What it does not do: the turn back at the top gets no sharper by it, the nose even rises a little less. That is the Snap button’s work.',
-      next: 'The first fast wave with that fault is cured: letting Crouch go threw the surfer in 10 of 10 rides, now in none. Letting stick and stance go together threw them in 34 of 96 tries on flat water, now in 3, today in 1. Left as a weak spot: the slowest Medium wave. Your other computer rides the whole stability report tonight. Then the High stance is tried behind its own switch.',
+      next: 'Correction: the repair for letting Crouch go at high speed does not hold. It cured one fast wave and made another worse, so it stands where it was: 76 of 160 rides fall, 73 with the game of today. Twelve different moments on eight Big waves are being ridden now; the best form stays or the change comes out again. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave. Your other computer rides the whole stability report tonight.',
       crew: [
         { does: 'Builds and repairs the turning rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Reads the new code for mistakes', model: 'Opus 5.6', effort: 'xhigh' },
