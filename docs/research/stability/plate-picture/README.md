@@ -2,6 +2,14 @@
 
 30 December 2026, branch `claude/new-hull-picture`, from `cb033e812` (the turning rule and the wall glide joined). **Not good enough: it stays out. Nothing on this branch is switched on.** The weights stand in `src/physics/waterLawPlates.ts`, and only a bench reads them (`plates` in a plan, `turn-force/tools/settings.ts`). `?wallGlide=on` rides with the picture the game has.
 
+## Read this first
+
+1. **Tried, twice**: the balance's law of the water fitted again on rides of the repaired hull (the best form is `k`), and the board's own forces asked at every tick, as a table would give them.
+2. **The bars**: for the fit, half of the lost turn back on level water, no new fall in the first 1.5 s, not more rides sooner down than later. For the table, the board's roll missed by less than 3 rad/s² where the old law misses 10 to 15, and nowhere worse than the old law.
+3. **Where the fit broke**: of 48 rides on the waves 12 fell sooner and 2 later, and the turn hardly gained (0.94 to 0.95 g).
+4. **Where the table broke**: it says too much. 2.3 to 5.5 rad/s² are left below 9 m/s, and in Crouch above 9 m/s it is off by 9, where the old law was right.
+5. **Open**: why the two hulls differ less in a ride than their steady forces say, in every stance and on level water too. It is not the balance's plant, and in fast Crouch not the board's heave, its roll rate or a landing. Standing, it does go with the heave.
+
 ## The question
 
 The balance works out every tick what the water will do to a leaning board. It does that with a law fitted to rides on the hull as it ships (`waterLaw.ts`: 26 terms for each of the board's roll, the body's lean, the board's turn and its slip). The hull repaired with `?wallGlide=on` carries more at steep angles, so that law is wrong on it. The turning rule (`?turnForce=on`) loses some of its turn there. Can the law be fitted again, so that the turn comes back and no more surfers fall?
@@ -105,12 +113,38 @@ The board's roll missed, rad/s², + into the lean, mean and in brackets the medi
 - **The first second after the stand**: no change (0.6 and 0.7, 4,028 ticks). The board lies under 10 degrees there and the two hulls hardly differ. In the second after it the ticks over 18 degrees get worse, 4.1 to 6.3 in the median (1,805 ticks, nearly all on Medium).
 - The lean's rate gets worse as well, -2.0 to 3.3 on average over 28 degrees, the turn from -0.5 to 3.0.
 
-**The plant is not the reason.** `kick.ts` copies a surfer in a low turn on level water and pushes the copy's board for one tick: 10 N m of roll moment give 5.8 to 6.9 rad/s² of roll in the game, and the plant says 5.3 to 5.7, so it says too little and not too much. A yaw moment rolls the leaned board a little the other way than the plant says. With the game's own answers the turn comes right (-0.5 before, near 1 with it) and Mid under 9 m/s too (-0.4 to 1.0), but fast Crouch stays at 9.3 and 8.4 and the lean's rate gets worse still. What does it in fast Crouch is open. Two things that could, not shown: the hull in a ride isn't in its steady place (it lies 1 to 2 degrees flatter than the one set down), and the wave's face isn't flat water.
+**The plant is not the reason.** `kick.ts` copies a surfer in a low turn on level water and pushes the copy's board for one tick: 10 N m of roll moment give 5.8 to 6.9 rad/s² of roll in the game, and the plant says 5.3 to 5.7, so it says too little and not too much. A yaw moment rolls the leaned board a little the other way than the plant says. With the game's own answers the turn comes right (-0.5 before, near 1 with it) and Mid under 9 m/s too (-0.4 to 1.0), but fast Crouch stays at 9.3 and 8.4 and the lean's rate gets worse still. What does it in fast Crouch is open (next heading).
 
 So it stops here. Nothing was built into the rider, and no number was moved to make the table fit.
+
+### The 9 rad/s² in fast Crouch, split by what the board does
+
+The board's own forces belong to a board that lies still in its place in the water. So the water's place under the board was read back from the recorded seas for every stored tick (`watersample.ts`, nothing ridden), and what is left after the hull's word was split by the board's motion (`moving.py`). Crouch, 9 to 10.45 m/s, 28 to 50 degrees, 752 ticks of 22 rides on 11 waves; the ticks of a ride are not independent of each other:
+
+| split by | left in the four quarters, lowest to highest | goes with it (correlation) |
+| --- | --- | --- |
+| heave, the hull's speed out of the water (-0.18 to 0.22 m/s) | 10.9 / 8.8 / 9.0 / 8.8 | -0.28 |
+| roll rate (-52 to 63 degrees a second) | 10.8 / 9.0 / 9.0 / 8.6 | -0.24 |
+| yaw rate (-5 to 77 degrees a second) | 8.5 / 8.8 / 9.2 / 10.9 | 0.32 |
+| time since a landing | no such tick: no surfer's press fell under 150 N before | - |
+
+**It follows none of them.** With a heave under 0.02 m/s 8.9 is still left. The little that goes with the yaw rate is the old law's own: it misses in the same way on the old hull.
+
+**It is not only fast Crouch.** How far the old law's miss moved from the old hull to the repaired one, beside what the hull says it should have moved (means, 28 to 50 degrees; on the waves the two hulls were not ridden with the same hands, on level water they were):
+
+| | Mid | Crouch | Low |
+| --- | --- | --- | --- |
+| waves, 7 to 9 m/s: moved / the hull says | -11.7 / -16.0 | -11.2 / -17.5 | -10.1 / -14.7 |
+| waves, 9 to 10.45 m/s | -9.0 / -10.6 | -3.2 / -10.3 | -6.3 / -9.6 |
+| level water, 7 to 9 m/s | -8.6 / -13.7 | -6.3 / -14.9 | -7.2 / -15.4 |
+| level water, 9 to 10.45 m/s | -7.8 / -9.1 | -1.6 / -9.0 | -4.1 / -8.0 |
+
+The rides show two thirds of the hull's word or less in most places, and a third or less in fast Crouch. There it stands out because the old law happens to be right on the repaired hull. On level water there is no wave's slope to blame, so the face isn't the reason either.
+
+**Standing it is another matter**: at 9 to 10.45 m/s what is left does go with the heave (-0.79; 12.6 while the hull sinks faster than 0.1 m/s, -2.9 while it rises that fast; 547 ticks, 20 rides). The water's answer to a moving hull is missing there. It would mend the spread in Mid, not the 9 in Crouch.
 
 ## How to repeat it
 
 From the root, bundled as in `turn-force/README.md`, section 12: `ride.ts` on a sea recorded with `turnForce=on&wallGlide=on` (a plan with `"plates": true` reads the new weights), `levelrows.ts` for level water, `onestep.ts` (`TOP=10.5`) for the ticks, `fitplates.py` (form `S`) for the weights, `levelpairs.py` for the turns on level water.
 
-The test of the board's own forces: `hullstep.ts` (`RUNS`, `OUT`) and `onestep.ts` on the same stored rides, then `hullmiss.py <folder> <run> ...`; `kick.ts` (`ADDRESS`, `SPEEDS=8,10`, `HANDS=tall,crouch,compress`, `AMOUNTS=1`) for the pushes.
+The test of the board's own forces: `hullstep.ts` (`RUNS`, `OUT`) and `onestep.ts` on the same stored rides, then `hullmiss.py <folder> <run> ...`; `kick.ts` (`ADDRESS`, `SPEEDS=8,10`, `HANDS=tall,crouch,compress`, `AMOUNTS=1`) for the pushes. For the split by the board's motion `watersample.ts` (`SEA`, `RUNS`, `OUT`) on each sea, then `moving.py <folder> <run> ...`.
