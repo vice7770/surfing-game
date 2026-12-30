@@ -15,7 +15,8 @@ export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'g
  */
 export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
   turns: { turnForce: undefined, comeUp: 'quick' },
-  green: { grooveAir: undefined, foamGlow: undefined },
+  snap: { snapMove: undefined },
+  green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },
 };
