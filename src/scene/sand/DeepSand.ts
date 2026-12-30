@@ -7,7 +7,7 @@ import { SandThrow, THROWN } from './SandThrow';
 import { lightForms, sandSun, type HeightGrid, type SandSun } from './sandLight';
 import { RIPPLES, rippleGrid, troddenGrid } from './sandRipples';
 import type { SandUnderfoot } from './sandFeet';
-import { boardAtRest, boardHeight, givesUnder, shownIn, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
+import { boardAtRest, boardBed, boardHeight, givesUnder, shownIn, stampOf, type BoardRest, type LaidInSand, type LaidKind } from './sandStamps';
 
 /** The map that travels with the walker: points a side (`CELL` each), a whole number of pieces. */
 const SIDE = 1536;
@@ -47,6 +47,8 @@ export interface GivingSand {
   gives(kind: LaidKind, newtons: number, x: number, z: number): number;
   /** How the free board (3 kg) lies at a place: its middle's height over the beach and its nose's rise; `push` is a hand's, N, `along` m ahead of its middle. */
   boardAtRest(deckDown: boolean, x: number, z: number, push?: { force: number; along: number }): BoardRest;
+  /** How the board lies on its bottom once both palms have pressed it and shifted it by `BEDDING.way` toward its nose: from how it lay before, over `BEDDING.seconds`, and it stays so. */
+  boardBed(x: number, z: number): BoardRest;
   /**
    * The height of the board's middle over the beach while its nose is raised by `pitch` and the sand carries `newtons` of it: to roll the board down from
    * its tail onto its belly without leaving the sand (that roll makes the long print; the free board touches only a part of its length).
@@ -89,7 +91,7 @@ export class DeepSand {
   /** Sent parts the smaller pictures of the map don't know yet, counted in pictures. */
   private stale = 0;
   /** The bodies on the sand but the walking feet, by kind and side: where they were last, how long they have lain still, and the part of the beach they touch. */
-  private readonly laid = new Map<string, { at: number[]; still: number; seen: boolean; area?: Points; damp: number; soaked: number; thin: boolean }>();
+  private readonly laid = new Map<string, { at: number[]; still: number; seen: boolean; area?: Points; damp: number; soaked: number }>();
   private readonly frame = { at: new Vector3(), ax: new Vector3(), up: new Vector3(), ahead: new Vector3() };
   private readonly heights = new Float32Array((PIECE + 2 * MARGIN) ** 2);
   private readonly left = new Float32Array((PIECE + 2 * MARGIN) ** 2);
@@ -196,6 +198,7 @@ export class DeepSand {
       layBoard: (board) => this.layBoard(board, under, heightAt),
       gives: (kind, newtons, x, z) => givesUnder(kind, kind === 'seat' ? newtons * WIDE_SEAT : newtons, under(x, z).firm),
       boardAtRest: (deckDown, x, z, push) => boardAtRest(deckDown, under(x, z).firm, push),
+      boardBed: (x, z) => boardBed(under(x, z).firm),
       boardHeight: (deckDown, pitch, x, z, newtons) => boardHeight(deckDown, pitch, under(x, z).firm, newtons),
     };
   }
@@ -234,7 +237,6 @@ export class DeepSand {
     for (const axis of [ax, up, ahead]) axis.y -= gx * axis.x + gz * axis.z;
     if (up.y > 0) {
       this.set('board', 'board', 1, firm, water);
-      this.set('fins', 'fins', 1, firm, water);
     } else {
       ax.negate();
       up.negate();
@@ -257,7 +259,7 @@ export class DeepSand {
     const touched = this.bed.lay(stamp, at, ax, up, ahead, size, damp, soaked, way);
     if (!touched) { if (old) old.seen = false; return; }
     const area = old?.area ? { x0: Math.min(old.area.x0, touched.x0), x1: Math.max(old.area.x1, touched.x1), z0: Math.min(old.area.z0, touched.z0), z1: Math.max(old.area.z1, touched.z1) } : touched;
-    this.laid.set(key, { at: now, still, seen: true, area, damp, soaked, thin: Boolean(stamp.thin) });
+    this.laid.set(key, { at: now, still, seen: true, area, damp, soaked });
   }
 
   /** Bodies nobody laid this picture have let go. */
@@ -265,7 +267,7 @@ export class DeepSand {
     for (const [key, body] of this.laid) {
       if (!body.seen) {
         this.laid.delete(key);
-        if (body.area && !body.thin) this.bed.loosen(body.area, body.damp, body.soaked);
+        if (body.area) this.bed.loosen(body.area, body.damp, body.soaked);
       }
       body.seen = false;
     }

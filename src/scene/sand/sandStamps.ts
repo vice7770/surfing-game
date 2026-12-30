@@ -39,18 +39,20 @@ export interface Stamp {
   z0: number;
   /** The lowest height in it. */
   low: number;
-  /** It leaves so little that nothing slides after it is gone. */
-  thin?: boolean;
   /** How much of the usual rim comes up round it: a broad soft body packs the sand under it more than it pushes it out (a choice). 1 when left out. */
   rim?: number;
   /** The rim comes up behind it: a body that sits down pushes the sand back. */
   back?: boolean;
+  /** The rim stays under this height, m: what would come up beyond goes where the rim is lower. */
+  most?: number;
+  /** How much more comes up on the side the body is dragged to: 2 when left out. */
+  dragged?: number;
 }
 
 export const NOTHING = 1e3;
 
 /** A grid over `half` across and from `back` to `front` ahead, m, filled by `at`. */
-function stamp(half: number, back: number, front: number, at: (a: number, l: number) => number, thin = false): Stamp {
+function stamp(half: number, back: number, front: number, at: (a: number, l: number) => number): Stamp {
   const nx = 2 * Math.ceil(half / CELL), nz = Math.ceil((front - back) / CELL);
   const x0 = (-nx / 2 + 0.5) * CELL, z0 = back + 0.5 * CELL;
   const y = new Float32Array(nx * nz);
@@ -60,7 +62,7 @@ function stamp(half: number, back: number, front: number, at: (a: number, l: num
     y[j * nx + i] = v;
     if (v < low) low = v;
   }
-  return { y, nx, nz, x0, z0, low, thin };
+  return { y, nx, nz, x0, z0, low };
 }
 
 /** The round underside of an egg standing on its long side: `r` from its middle (1 at the edge), `c` its half height; steep on past the edge. */
@@ -81,7 +83,7 @@ function boardStamp(deck: boolean): Stamp {
     const u = wide > 1e-4 ? Math.min(1, Math.abs(x) / wide) : 0;
     const face = deck ? -(curves.rocker(s) + curves.thickness(s) * (1 - taper * u * u) - c.y) : curves.rocker(s) - c.y;
     return face + 2 * out;
-  }, true);
+  });
 }
 
 /** A fin where the mesh has it: its root's middle, its toe, and how far down it reaches at a place along it. */
@@ -100,19 +102,28 @@ const FINS = THRUSTER.map((spec) => {
 /** The drawn fin's thickness with its rounded edge, m. */
 const FIN_THICK = 0.009;
 
+/** How low the fins reach at a place of the board's frame. */
+function finsAt(a: number, l: number): number {
+  let low = NOTHING;
+  for (const f of FINS) {
+    const dx = a - f.x, dz = l - f.z, c = Math.cos(f.toe), n = Math.sin(f.toe);
+    const along = dz * c + dx * n, across = Math.abs(dx * c - dz * n);
+    const reach = f.reach(along);
+    // Sand can't show a cut thinner than two of its points: its walls lean out from the blade.
+    if (reach > 0 && across < 0.03) low = Math.min(low, f.y - reach + 5 * Math.max(0, across - FIN_THICK / 2));
+  }
+  return low;
+}
+
 function finStamp(): Stamp {
   const front = Math.max(...FINS.map((f) => f.z + f.to)) + 0.02, back = Math.min(...FINS.map((f) => f.z + f.from)) - 0.02;
-  return stamp(Math.max(...FINS.map((f) => Math.abs(f.x))) + 0.04, back, front, (a, l) => {
-    let low = NOTHING;
-    for (const f of FINS) {
-      const dx = a - f.x, dz = l - f.z, c = Math.cos(f.toe), n = Math.sin(f.toe);
-      const along = dz * c + dx * n, across = Math.abs(dx * c - dz * n);
-      const reach = f.reach(along);
-      // Sand can't show a cut thinner than two of its points: its walls lean out from the blade.
-      if (reach > 0 && across < 0.03) low = Math.min(low, f.y - reach + 5 * Math.max(0, across - FIN_THICK / 2));
-    }
-    return low;
-  });
+  return stamp(Math.max(...FINS.map((f) => Math.abs(f.x))) + 0.04, back, front, finsAt);
+}
+
+/** The board on its bottom as it goes into the sand: belly, rails and fins in one. The wide belly packs most of what it presses and slides over the rest, a low rim comes up (choices). */
+function wholeBoard(): Stamp {
+  const { y, nx, nz, x0, z0 } = stampOf('board');
+  return { y: y.map((v, k) => Math.min(v, finsAt(x0 + (k % nx) * CELL, z0 + Math.floor(k / nx) * CELL))), nx, nz, x0, z0, low: Math.min(...FINS.map((f) => f.tip)), rim: 0.4, most: 0.014, dragged: 0.5 };
 }
 
 /** The lower of two heights, run together over `soft` m where they meet. */
@@ -176,9 +187,10 @@ export function stampOf(kind: LaidKind): Stamp {
   return made[kind] ??= MAKE[kind]();
 }
 
-let looseHand: Stamp | undefined;
-/** The underside as the sand can show it: fingers are seen in damp sand only. */
+let looseHand: Stamp | undefined, finned: Stamp | undefined;
+/** The underside as the sand can show it: the board with its fins; fingers in damp sand only. */
 export function shownIn(kind: LaidKind, firm: number): Stamp {
+  if (kind === 'board') return finned ??= wholeBoard();
   return kind === 'hand' && firm < 0.4 ? looseHand ??= handStamp(true) : stampOf(kind);
 }
 
@@ -219,32 +231,37 @@ export const BOARD_WEIGHT = 29.4;
 /** How the board lies on level sand: its middle's height over the beach, m, and how far its nose is raised, rad. */
 export interface BoardRest { height: number; pitch: number; /** How deep the fins' tips stand, m (0 on its deck). */ fins: number }
 
-/** The board's underside as spots along it: where, how high in its frame, and how much of the beach each stands for (m, m, m²). */
-const spots: Partial<Record<'board' | 'deck', readonly (readonly [number, number, number])[]>> = {};
-function spotsOf(deckDown: boolean): readonly (readonly [number, number, number])[] {
+/** The board's underside as spots along it: where, how high in its frame, how much of the beach each stands for (m, m, m²), and whether it is a fin's. */
+type Spot = readonly [number, number, number, boolean];
+const spots: Partial<Record<'board' | 'deck', readonly Spot[]>> = {};
+function spotsOf(deckDown: boolean): readonly Spot[] {
   return spots[deckDown ? 'deck' : 'board'] ??= (() => {
-    const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board'), list: [number, number, number][] = [];
+    const { y, nx, nz, z0 } = stampOf(deckDown ? 'deck' : 'board'), list: Spot[] = [];
     // Every fourth point each way is enough; the fins by their blades' true thickness.
-    for (let j = 1; j < nz; j += 4) for (let i = 1; i < nx; i += 4) if (y[j * nx + i] < 0.2) list.push([z0 + j * CELL, y[j * nx + i], CELL * CELL * 16]);
-    if (!deckDown) for (const f of FINS) for (let l = f.from + 0.004; l < f.to; l += 0.008) if (f.reach(l) > 0) list.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.008]);
+    for (let j = 1; j < nz; j += 4) for (let i = 1; i < nx; i += 4) if (y[j * nx + i] < 0.2) list.push([z0 + j * CELL, y[j * nx + i], CELL * CELL * 16, false]);
+    if (!deckDown) for (const f of FINS) for (let l = f.from + 0.004; l < f.to; l += 0.008) if (f.reach(l) > 0) list.push([f.z + l, f.y - f.reach(l), FIN_THICK * 0.008, true]);
     return list;
   })();
 }
 
+/** `PUSH_BACK`'s k under the board's belly and under its fins, as the case has them. */
+interface Stiff { belly: number; fins: number }
+const plain = (firm: number): Stiff => ({ belly: stiffness(firm), fins: stiffness(firm) });
+
 /** What the sand gives back to the board at a height and a slope of its nose: the force, N, its turn about the board's middle, N·m, and how much more a metre deeper would give, N/m. */
-function hold(deckDown: boolean, k: number, height: number, slope: number): [number, number, number] {
+function hold(deckDown: boolean, k: Stiff, height: number, slope: number): [number, number, number] {
   let up = 0, turn = 0, stiff = 0;
-  for (const [l, low, area] of spotsOf(deckDown)) {
+  for (const [l, low, area, fin] of spotsOf(deckDown)) {
     const z = -(height + low + l * slope);
     if (z <= 0) continue;
-    const p = k * z ** PUSH_BACK.power * area;
+    const p = (fin ? k.fins : k.belly) * z ** PUSH_BACK.power * area;
     up += p; turn += p * l; stiff += PUSH_BACK.power * p / z;
   }
   return [up, turn, stiff];
 }
 
 /** The height at which the sand carries `newtons`, by Newton's steps from `start`, and the turn it gives there. */
-function carried(deckDown: boolean, k: number, slope: number, newtons: number, start: number): [number, number] {
+function carried(deckDown: boolean, k: Stiff, slope: number, newtons: number, start: number): [number, number] {
   let height = start, turned = 0;
   for (let n = 0; n < 60; n += 1) {
     const [up, turn, stiff] = hold(deckDown, k, height, slope);
@@ -260,15 +277,15 @@ function carried(deckDown: boolean, k: number, slope: number, newtons: number, s
 
 /** How high the board's middle stands when its nose is raised by `pitch` and the sand carries `newtons` of it (what hands don't hold, and what they press). */
 export function boardHeight(deckDown: boolean, pitch: number, firm: number, newtons: number): number {
-  return carried(deckDown, stiffness(firm), Math.tan(pitch), newtons, 0.04 + 0.85 * Math.abs(Math.tan(pitch)))[0];
+  return carried(deckDown, plain(firm), Math.tan(pitch), newtons, 0.04 + 0.85 * Math.abs(Math.tan(pitch)))[0];
 }
 
 /**
  * The board lying free on the sand, on its bottom or its deck, held where weight and the sand's push meet in force and in turn. `push` is a hand's: `force` N at
  * `along` m ahead of the board's middle.
  */
-export function boardAtRest(deckDown: boolean, firm: number, push?: { force: number; along: number }): BoardRest {
-  const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0), k = stiffness(firm);
+export function boardAtRest(deckDown: boolean, firm: number, push?: { force: number; along: number }, k = plain(firm)): BoardRest {
+  const force = BOARD_WEIGHT + (push?.force ?? 0), moment = (push?.force ?? 0) * (push?.along ?? 0);
   // The nose goes up as long as the sand pushes harder ahead of the middle than the hand does.
   let a = -0.3, b = 0.3, height = 0.04;
   for (let n = 0; n < 15; n += 1) {
@@ -280,4 +297,24 @@ export function boardAtRest(deckDown: boolean, firm: number, push?: { force: num
   let fins = 0;
   if (!deckDown) for (const f of FINS) for (let l = f.from; l < f.to; l += 0.004) fins = Math.max(fins, -(height + f.y - f.reach(l) + (f.z + l) * Math.tan(pitch)));
   return { height, pitch, fins };
+}
+
+/**
+ * How a surfer beds the board, so that the fins hold it and the wind doesn't take it: both palms press it and shift it toward its nose. Its own 3 kg leave
+ * hardly a trace; the bed's depth is the palms' and the shift's, by the same law. All choices, but for the rule behind `wide`.
+ */
+export const BEDDING = {
+  /** Both palms, N, 47 % of a body of 70 kg, and how far ahead of the board's middle they press, m. */
+  palms: 320, along: 0,
+  /** How many times its load the belly is pressed with for being so wide (as `WIDE_SEAT` in `DeepSand.ts`): from a foot's 8 cm to its 48 cm Terzaghi and Peck's rule gives 8.5, the root of the width 2.4. */
+  wide: 7.5,
+  /** And how many times more for the shift: sand that is moved under a pressed body gives way. */
+  shifted: 2.8,
+  /** The shift toward the nose, m, and its time, s. */
+  way: 0.08, seconds: 0.35,
+};
+
+/** How the board lies at the end of the shift, and from then on: sand doesn't spring back. The fins have cut in along their own edges and carry nothing. */
+export function boardBed(firm: number): BoardRest {
+  return boardAtRest(false, firm, { force: BEDDING.palms, along: BEDDING.along }, { belly: stiffness(firm) / BEDDING.wide / BEDDING.shifted, fins: 0 });
 }
