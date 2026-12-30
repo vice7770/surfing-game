@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:41:02+00:00',
+  updated: '2026-12-30T06:50:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,11 +28,11 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. There is a real lead. In December a search over the surfer’s body movement found that turn in this game, on the steep part at the reef: the nose stands 56 degrees up as seen from the beach, 0.35 seconds later it points 45 down, and the body rises at 3 m/s, as in your videos. It was put aside because the surfer falls after it. You have since said the landing is yours, so it counts. The surfer’s body can do the turn; the way the Snap button moves the body can’t yet. On a test wave as steep as the one in your videos, tonight’s surfer climbs as they do, but never comes back round: the body still leans into the wave when the stick goes over.',
-      next: 'One agent builds the Snap button from that movement. Eleven simple forms, tried from many places on the steep wave, turned like the videos only once in about 2,500 climbs, so the numbers of one form are now searched on many starts at once, within what a real body can do and judged by the turn alone. A second agent looks for a normal ride that brings the surfer upright to the steep part at the reef; until now everybody arrived leaning into the wave and fell. Your M1 rides the found turns again on the mended board. When it works I show you a film and ask before anything goes into your game.',
+      now: 'Your goal: the top turns of your videos. Two steps came together this morning, both on the test bench. With normal button presses the surfer now reaches the steep part at the reef standing upright, on three Big waves. And from there the Snap of your test version lifts the nose to 51 degrees as seen from the beach and brings it level 0.45 seconds later. In your videos it is 50 to 58 degrees, level after about 0.27 seconds and 45 below after 0.40. Ours falls before it points down. December’s turn, which a search had found, also works on the mended board: two of three rides come round in under 0.3 seconds, from a lower climb.',
+      next: 'What was missing is clearer now: the surfer has to lean toward the beach before the steep wall comes, else the wall pushes the body into the wave. One agent builds that into a rule for the Snap button and searches its numbers on many starts at once. A second one tries when exactly to press and to throw at the reef. When a normal ride turns like your videos I show you a film and ask before anything goes into your game.',
       crew: [
-        { does: 'The Snap button from the movement found in December', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'A normal ride that reaches the steep part standing upright', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'One rule for the Snap button, searched on many starts', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'When to press and to throw at the steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',

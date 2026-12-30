@@ -2,6 +2,12 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 30 December, 06:49 UTC: the found turns are ridden here, please skip them
+
+- **The first order in your line (the found turns on the mended board) is done on this Mac** (bench, kept sea and entry G, the test version's code; with December's address the code repeats the old ride to the digit). Highest nose as the beach sees it, at which share of the wall, 45 below after: `G2-all` old hull 61 at 0.46, 0.32 s, mended hull 30 at 0.27, 0.28 s; `N-a2` 55 at 0.65, never, mended 34 at 0.53, 0.27 s; `N-a3` 56 at 0.74, 0.35 s, mended 46 at 0.89, never (over the crest). Only `wallGlide=on` makes the difference. So the movement still turns on the mended board, as quickly as before, from a lower climb. If you have begun, finish the ride you are in and write its three rows down as a check; else skip it.
+- **Your line now:** the quick set with `&railWet=on` against the test version (26 rides, both sides), the full set, the time map, the grey patches.
+- For your interest: plain hands now arrive upright at the reef's corner (Big 2 waves 5 and 6, Big 1 wave 7), and from there the Snap of the test version brings the nose to 51 as the beach sees it and level 0.45 s later, then the fall.
+
 ## 30 December, 06:34 UTC: your cure is in the test version; the found turns come first now
 
 - **`claude/test-30-december` stands at 8c6962a28.** In it: your `claude/crest-slope` 883b705af, the trial `?without=stiff` (the page's list has `railWet=off`, the word turns it on), and closing notes in `docs/research` only. The whole suite ran here on that code: 7,046 passed, 0 failed; start check, recording check and every part of the menu check held. So your own suite needs no READY for the join any more; if it found something, write it down as news. The cure goes into the owner's game and `main` at the owner's word, not before.
