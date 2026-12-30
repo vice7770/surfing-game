@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T05:48:39+00:00',
+  updated: '2026-12-30T06:07:36+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,11 +28,11 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. What is missing is speed at the top. When the board still does 14 km/h or more through the water up there, 38 of 90 throws come round, when it is slower 1 of 48. In the Wave Pool the wall is steep enough, but the surfer gets there slower still: 1 of 125. The steepest part of the Canyon, at the corner of the reef, stands up so suddenly that all 171 surfers who met it fell. The mended board itself glides well: the speed is lost on the flat water in front of the wave.',
-      next: 'Two answers come this morning. First: a low turn right at the foot of the steep part, also from a start 30 metres nearer to the reef. Second: tonight’s surfer on a test wave as steep as the one in your videos. If the turn comes there, I ask you whether the wave may be steeper where you turn, with a film and a count. If it does not, the surfer is mended first.',
+      now: 'Your goal: the top turns of your videos. There is a real lead. In December a search over the surfer’s body movement found that turn in this game, on the steep part at the reef: the nose stands 56 degrees up as seen from the beach, 0.35 seconds later it points 45 down, and the body rises at 3 m/s, as in your videos. It was put aside because the surfer falls after it. You have since said the landing is yours, so it counts. The surfer’s body can do the turn; the way the Snap button moves the body can’t yet. On a test wave as steep as the one in your videos, tonight’s surfer climbs as they do, but never comes back round: the body still leans into the wave when the stick goes over.',
+      next: 'One agent compares the found movement with the Snap button and builds the button from it. A second one looks for a normal ride that brings the surfer upright to the steep part at the reef; until now everybody arrived leaning into the wave and fell. Your M1 rides the found turns again on the mended board. When it works I show you a film and ask before anything goes into your game.',
       crew: [
-        { does: 'The low turn at the foot of the steep part', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Your surfer on a wave as steep as in your videos', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'The Snap button from the movement found in December', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'A normal ride that reaches the steep part standing upright', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
