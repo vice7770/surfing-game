@@ -136,15 +136,16 @@ describe('sitting down on the beach (?beachSit=on)', () => {
     }
   }, 60000);
 
-  it('sits only on open, even, dry sand', () => {
-    const at = (terrain: Partial<BeachWalkerTerrain>, water?: (x: number, z: number) => number) => canSitAt({ ...FLAT, ...terrain }, 0, 0, 0, water);
+  it('sits only on open, even sand, dry or damp, out of the water', () => {
+    const at = (terrain: Partial<BeachWalkerTerrain>, depth: (x: number, z: number) => number = () => 0, wet = 0) => canSitAt({ ...FLAT, ...terrain }, 0, 0, 0, { depth, wet: () => wet });
     expect(at({})).toBe(true);
     expect(at({ heightAt: (x, z) => 0.05 * z + 0.03 * x })).toBe(true);
     expect(at({ heightAt: (_, z) => 0.3 * z })).toBe(false);
     expect(at({ heightAt: (_, z) => 0.12 * Math.sin(z * 4) })).toBe(false);
     expect(at({ canWalk: (_, z) => z < 1 })).toBe(false);
     expect(at({ obstacleAt: (x) => x < -1.5 })).toBe(false);
-    expect(at({ firmnessAt: () => 1 })).toBe(false);
+    expect(at({ firmnessAt: () => 1 }, undefined, 0.6)).toBe(true);
+    expect(at({}, undefined, 0.97)).toBe(false);
     expect(at({}, (_, z) => z - 0.9)).toBe(false);
   });
 
@@ -156,7 +157,7 @@ describe('sitting down on the beach (?beachSit=on)', () => {
     walker.reset(new Vector3());
     walker.heading = 0;
     walker.runner!.reset(walker.position, 0);
-    walker.sitting!.press(comes);
+    walker.sitting!.press({ depth: comes, wet: () => 0 });
     const seen: string[] = [];
     for (; time < 17; time += DT) {
       walker.update(DT, new Vector3(), FLAT);

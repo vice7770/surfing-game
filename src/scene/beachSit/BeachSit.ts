@@ -8,7 +8,7 @@ import type { SandFeet } from '../sand/sandFeet';
 import { givesUnder } from '../sand/sandStamps';
 import { reach } from './reach';
 import { createHand, SIDES, SitBody } from './SitBody';
-import { canSitAt, washComes, type WaterAt } from './sitPlace';
+import { canSitAt, washComes, type WashAt } from './sitPlace';
 import { SitRest } from './sitRest';
 import { createMoment, PALM, SIT, SitPlan, type Standing } from './sitPlan';
 
@@ -56,7 +56,7 @@ export class BeachSit {
   private rate = 1;
   private pressed = false;
   private rise = false;
-  private water?: WaterAt;
+  private wash?: WashAt;
   private rest?: SitRest;
   /** How hard they came, 0 (standing) to 1 (a full run): what they still breathe for. */
   private work = 0;
@@ -86,10 +86,10 @@ export class BeachSit {
     this.hips = this.body.bone(BONES.hips);
   }
 
-  /** The button: sit down, or get up. `water` is the depth over the sand at a place, m. */
-  press(water?: WaterAt): void {
+  /** The button: sit down, or get up. `wash` is the sea on the sand. */
+  press(wash?: WashAt): void {
     this.pressed = true;
-    this.water = water;
+    this.wash = wash;
   }
 
   reset(): void {
@@ -112,7 +112,7 @@ export class BeachSit {
     const stick = Math.hypot(input.x, input.z) > 0.15;
     if (this.state === 'walk') {
       const { x, z } = walker.position;
-      if (!pressed || !canSitAt(terrain, x, z, this.facing(terrain, walker), this.water)) { walk(input); return; }
+      if (!pressed || !canSitAt(terrain, x, z, this.facing(terrain, walker), this.wash)) { walk(input); return; }
       this.state = 'settle';
       this.t = 0;
       this.work = Math.min(1, walker.runner!.speed / FULL_RUN);
@@ -121,10 +121,10 @@ export class BeachSit {
       if (stick && !pressed) { this.state = 'walk'; walk(input); return; }
       if (!this.settled(dt, terrain, walker, walk)) return;
       // They have come some way since the press: the place must still do.
-      if (!canSitAt(terrain, walker.position.x, walker.position.z, walker.heading, this.water)) { this.state = 'walk'; return; }
+      if (!canSitAt(terrain, walker.position.x, walker.position.z, walker.heading, this.wash)) { this.state = 'walk'; return; }
       this.begin(terrain, walker);
     }
-    if (pressed || stick || (this.state !== 'up' && washComes(this.from.x, this.from.z, walker.heading, terrain.sea ?? SEA, this.water))) this.rise = true;
+    if (pressed || stick || (this.state !== 'up' && washComes(this.from.x, this.from.z, walker.heading, terrain.sea ?? SEA, this.wash))) this.rise = true;
     this.walked = false;
     if (this.state === 'down') {
       // Until the seat is on its way to the sand the movement turns round where it is; after that they sit first.
