@@ -228,7 +228,7 @@ describe('SnapMove', () => {
     expect(at(5, 0)).toEqual([0, 0, 0, 0]);
     const rhythm = new SnapMove(); rhythm.step(1, 1, 0.1, true, -1); expect(rhythm.carries(0.1)).toBe(0);
   });
-  it('the hips go all the way back until the throw, and from there as far as the legs were long at it, whatever they do then', () => {
+  it('the way back of the hips goes by the legs until the throw, and never shrinks from there until the Snap is let go', () => {
     const go = (long: (t: number) => number, throws: number): number[] => {
       const move = new SnapMove();
       return Array.from({ length: 90 }, (_, i) => { move.step(1, i * STEP >= throws ? 1 : 0, 0, true, -1); move.weigh(STEP, long(i * STEP)); return move.place; });
@@ -241,11 +241,7 @@ describe('SnapMove', () => {
     expect(go(() => 0, 0)[89]).toBeCloseTo(-0.06, 2);
     expect(go(() => 0.5, 0)[89]).toBeCloseTo(-0.12, 2);
     expect(go((t) => (t < 0.4 ? 0 : 1), 0)[89]).toBeCloseTo(-0.06, 2);
-    // Before the throw all of the way, on deep legs too; thrown over legs still as deep as Low they come forward to the third.
-    const early = go(() => 0, 0.6);
-    expect(early[35]).toBeLessThan(-0.17);
-    expect(early[89]).toBeCloseTo(-0.06, 2);
-    // Up by the throw: all of it.
+    // Up before the throw: the way grows with them.
     expect(go((t) => Math.min(1, t / 0.3), 0.6)[89]).toBeCloseTo(-0.18, 2);
   });
   it('throws only a stick that has left the low turn’s side since', () => {
