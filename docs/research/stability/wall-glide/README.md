@@ -399,3 +399,21 @@ Small corrections of about a tenth of the stick do it; a stick only held steady 
 - `tools/second.ts`: the search for a second low turn. `tools/way.ts`: hands from any waiting place (`STARTS`), with `follow` (the pilot that keeps a line: heading, pace, height on the face, `pull`) and branches from any moment of a ride. Both need a sea kept with `turn-force/tools/record.ts` (13 s after the stand).
 - `tools/catches.ts`: caught waves and five plain riders from several waiting places in one pass of the sea. `tools/paddle.ts`: how long a paddler needs along the beach on still water. `tools/paddleout.ts`: the same in the running sea, with the next wave taken.
 - `snapMove=wall` and `turnHold=free` are not in this branch: section 15 was ridden on the code of `claude/top-turn` (25dda36da) and, for the calmer way in, joined with the test version (40f5ed399).
+
+## 17. How often a hand finds the turn: the baseline (30 December, joined code 472dc7bd6)
+
+**Of 1,536 tries on four waves of Medium one goes 20 up and comes round to 20 below on the feet, none comes to 45 below.** Recorded seas, 15 m along, `comeUp=quick&turnForce=on&turnHold=free&snapMove=wall&wallGlide=on`. On each wave the hand of section 15's calmer way in that stays longest beside the wall; from there three beginnings, the stick home 0.4 or 0.8 s, the low turn with full stick in Crouch or Low, let go after 0.52 to 0.80 s (steps of 0.04), the button at the let-go, the throw 0.14, 0.18, 0.22 or 0.30 s later. A turn counts with the nose 20 or more up as the beach sees it, level again with 0.35 body weights or more on the feet, then below in both views, before the fall.
+
+| | Medium 1 wave 3 | Medium 1 wave 4 | Medium 2 wave 6 | Medium 2 wave 8 | today's Snap (`light`), Medium 1 wave 4 |
+| --- | --- | --- | --- | --- | --- |
+| tries | 384 | 384 | 384 | 384 | 384 |
+| that reach the throw | 111 | 152 | 131 | 187 | 152 |
+| nose 20 up or more | 3 | 38 | 9 | 104 | 53 |
+| level again on the feet | 1 | 0 | 0 | 0 | 0 |
+| 20 below | 1 | 0 | 0 | 0 | 0 |
+| 45 below | 0 | 0 | 0 | 0 | 0 |
+
+- **Most tries end before the throw:** 688 in the low turn, 262 between the let-go and the throw. The moment decides more than the hand: on three of the waves a low turn begun 8.8 to 9.2 s after the stand ends before the throw nearly every time (6 of 384 tries reach it), one begun 0.8 s later in 156 of 384, 1.6 s later on two of them in 144 of 256. Why is open.
+- **Of the 154 that go up, 107 fall within 0.05 s of the highest nose:** the crest runs over the board while the nose still rises.
+- **Lower turns come round:** with the nose 10 to 20 up 36 of 271 reach 20 below and 12 reach 45 below. From the beach they look flat.
+- **A hand told in numbers doesn't carry over from one sea to another.** The same keys, tick by tick, on the running sea and on the recorded one put the surfer 0.2 m elsewhere at the let-go; the crest is there 0.05 s sooner, and the turn that comes round lies at a let-go 0.04 s earlier. Only the share of many hands can be compared.
