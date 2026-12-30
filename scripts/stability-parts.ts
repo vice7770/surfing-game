@@ -25,8 +25,41 @@ export interface Read { id: string; group: string; hand: string; fell: number | 
 /** `finished`: the files ridden to their end. `apart`: how far the bar lies from the least part at most, and on how many rows that was looked at. `switches`: the address ridden, as asked. */
 export interface Side { rides: Map<string, Read>; finished: Set<string>; apart: number; rows: number; switches: Record<string, string> }
 
-interface Row { kind: string; tS: number; at: number; wave?: number; script?: string; res?: number; mg?: number; gr?: number; kn?: number; ps?: number; fl?: number; switches?: Record<string, { asked: string }> }
+/** What a standing row says of the balance: the bar and its parts. The last two only `flows=three` has; a run from before them has the bar alone. */
+export interface PartRow { res?: number; mg?: number; gr?: number; kn?: number; ps?: number; fl?: number }
+interface Row extends PartRow { kind: string; tS: number; at: number; wave?: number; script?: string; switches?: Record<string, { asked: string }> }
 const PARTS: readonly [Part, 'mg' | 'gr' | 'kn' | 'ps' | 'fl'][] = [['margin', 'mg'], ['grip', 'gr'], ['knee', 'kn'], ['posture', 'ps'], ['flight', 'fl']];
+/** Further than this from the least part the bar is another number (`turnForce=on`); nearer, the two are rounded differently. */
+const APART = 1e-3;
+
+/** The least of a row's parts and which one it is. */
+function leastPart(row: PartRow): { part: Part; value: number } {
+  let least: { part: Part; value: number } = { part: 'margin', value: Infinity };
+  for (const [part, key] of PARTS) if ((row[key] ?? Infinity) < least.value) least = { part, value: row[key]! };
+  return least;
+}
+
+/** A ride's lowest bar and the least of its parts at its lowest, both to 0.0001. Where the bar is the least part they are one number, to the digit: every ride without `turnForce=on`. */
+export interface Reserve { lowest: number | null; least?: number | null }
+export function lowestOf(rows: readonly PartRow[]): { lowest: number | null; least: number | null } {
+  const round = (x: number): number | null => (Number.isFinite(x) ? Number(x.toFixed(4)) : null);
+  let bar = Infinity, least = Infinity, apart = false;
+  for (const row of rows) {
+    const { value } = leastPart(row);
+    bar = Math.min(bar, row.res ?? Infinity);
+    least = Math.min(least, value);
+    apart ||= row.res !== undefined && value < Infinity && Math.abs(row.res - value) > APART;
+  }
+  return { lowest: round(bar), least: round(apart ? least : bar) };
+}
+
+/** The report's rule of the reserve (README §5), read by the least part (§16): lower or higher than the baseline's by more than 0.10. A baseline from before `least` has `lowest` alone, and there it is the same number. */
+export function reserveChange(now: Reserve, base: Reserve): { lower: boolean; text: string } | undefined {
+  const a = now.least ?? now.lowest, b = base.least ?? base.lowest;
+  if (a === null || b === null || (a >= b - DROP && a <= b + DROP)) return undefined;
+  const name = a === now.lowest && b === base.lowest ? 'lowest reserve' : 'least part';
+  return { lower: a < b, text: `${name} ${a.toFixed(3)}, baseline ${b.toFixed(3)}${a < b ? ` (−${(b - a).toFixed(3)})` : ''}` };
+}
 
 /** A line of a file still being written may be half there. */
 const parse = (line: string): Row | undefined => { try { return JSON.parse(line) as Row; } catch { return undefined; } };
@@ -49,16 +82,11 @@ export function readSide(files: Iterable<RideFile>): Side {
       ride.last = row.tS;
       ride.whole = !row.at || row.tS >= HOLD - NEAR;
       if (!row.at) { ride.fell = row.tS; continue; }
-      let least = Infinity;
-      for (const [part, key] of PARTS) {
-        const value = row[key];
-        if (value === undefined) continue;
-        least = Math.min(least, value);
-        if (value < ride.low) Object.assign(ride, { low: value, at: row.tS, part });
-      }
-      if (row.res === undefined) continue;
+      const { part, value } = leastPart(row);
+      if (value < ride.low) Object.assign(ride, { low: value, at: row.tS, part });
+      if (row.res === undefined || value === Infinity) continue;
       side.rows += 1;
-      side.apart = Math.max(side.apart, Math.abs(row.res - least));
+      side.apart = Math.max(side.apart, Math.abs(row.res - value));
       ride.bar = Math.min(ride.bar, row.res);
     }
   }
@@ -104,7 +132,7 @@ export function partsReport(old: Side, now: Side, every = false): string {
   const keys = [...new Set([...Object.keys(old.switches), ...Object.keys(now.switches)])].filter((key) => old.switches[key] !== now.switches[key]);
   if (keys.length) out.push(table(['switch', 'old', 'new'], keys.map((key) => [key, old.switches[key] ?? 'not set', now.switches[key] ?? 'not set'])));
   out.push(`The bar against the least part, largest difference in a row: old side ${old.apart.toFixed(4)} (${old.rows} rows), new side ${now.apart.toFixed(4)} (${now.rows} rows).`);
-  const own = ([['old', old], ['new', now]] as const).filter(([, side]) => side.apart > 1e-3).map(([name]) => name);
+  const own = ([['old', old], ['new', now]] as const).filter(([, side]) => side.apart > APART).map(([name]) => name);
   if (own.length === 1) out.push(`**On the ${own[0]} side the bar is not the least part** (\`turnForce=on\`): what the report calls "lowest reserve" can't be laid beside the other side's.`);
   const counts = (of: (ride: Read) => string): string[][] => [...new Set(both.map(({ old: x }) => of(x))), 'all'].map((name) => {
     const mine = (ride: Read): boolean => name === 'all' || of(ride) === name, pairs = both.filter(({ old: x }) => mine(x));

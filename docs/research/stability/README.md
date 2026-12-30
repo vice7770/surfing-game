@@ -172,8 +172,8 @@ Against the committed baseline of the same mode (rides matched by id):
   now no stand"). A baseline ride that lasted and now has no stand already fails.
 - Nothing else changes: exit codes, improvements, tables, metrics and baselines.
 
-**Amended 2026-12-30 (the coordinator's note of 07:56 UTC, `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`).** When one of the two runs has
-`turnForce=on`, "lowest reserve" is read as the least of the balance's own parts, with the tool of section 16. The comparison this report prints by itself still reads the bar.
+**Amended 2026-12-30 (the coordinator's notes of 07:56 and 08:44 UTC, `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`).** "Lowest reserve" in the
+two bullets above is read as the least of the balance's own parts. Without `turnForce=on` that is the same number, so nothing changes there; section 16 says why and how.
 
 ## 6. The file layout
 
@@ -603,3 +603,14 @@ the bar is that least part: at most 0.0001 apart in 32,152 rows of today's game.
 and those cut short. It reads a run that isn't over: rides that aren't whole on both sides yet don't count, and nothing is said about a sea until both have ridden it to its end.
 
 **Checked.** On 270 rides of the reef (30 December) the second of each fall is the report's own, and the lowest bar too, but for one ride whose lowest is in that one row after 5 s.
+
+### The stability report itself (30 December 2026)
+
+**The rule "lowest reserve more than 0.10 lower" of section 5 is read by the least part from now on, in `npm run report:stability` too.** Each ride's row carries `least` beside `lowest`. A line of the
+comparison that rests on it says "least part"; where both sides have only the one number it says "lowest reserve", as before. The tables show the bar, and "(parts 0.211)" behind it where the two differ.
+
+- **Baselines stay as they are.** The committed ones hold `lowest` alone. They were ridden without `turnForce=on`, and there it is the same number; a missing `least` is read as `lowest`.
+- **Old pairs keep their verdicts.** The report before this change and the one after it, over the same stored rides without the switch: 26 rides of the short set against `baseline-quick.json`, and the 162
+  of the reef's three Big seas against `baseline-full.json`. Word for word the same.
+- **What it changes.** The same 162 rides with the test version's turns, against today's: 36 called worse before, 7 now. `report:parts` names 5. The other two, `big:s1:w5:crouch:left` and
+  `big:s2:w16:compress:left`, fall 0.25 and 0.85 s later than today and get lower on the way; section 5 counts that, `report:parts` does not.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareSides, partsReport, readSide, type RideFile } from './stability-parts';
+import { compareSides, lowestOf, partsReport, readSide, reserveChange, type RideFile } from './stability-parts';
 
 /** A ride's rows, 60 a second: `mg` is the feet's margin (or what it is at a given second), the other parts stay full. `fell`: the second of the first row off the board. */
 interface Asked { mg?: number | ((t: number) => number); gr?: number; res?: number; fell?: number; until?: number; extra?: Record<string, unknown> }
@@ -92,5 +92,39 @@ describe('two runs side by side', () => {
     expect(text).toMatch(/On the new side the bar is not the least part/);
     // Two runs with the turning rule have the same kind of bar.
     expect(partsReport(readSide(wave({ res: 0.16 })), readSide(wave({ res: 0.16 })))).not.toMatch(/the bar is not the least part/);
+  });
+});
+
+describe("the report's own rule, read by the least part", () => {
+  const row = (res: number, mg: number, kn = 1): Parameters<typeof lowestOf>[0][number] => ({ res, mg, gr: 1, kn, ps: 1, fl: 1 });
+
+  it('without the turning rule the two numbers of a ride are one, to the digit', () => {
+    // The bar is written to 0.00001, its parts to 0.0001.
+    expect(lowestOf([row(0.72, 0.72), row(0.40446, 0.4045), row(0.55, 0.55)])).toEqual({ lowest: 0.4045, least: 0.4045 });
+    expect(lowestOf([row(0.40444, 0.4045)])).toEqual({ lowest: 0.4044, least: 0.4044 });
+    // A run from before the parts were written.
+    expect(lowestOf([{ res: 0.31 }, { res: 0.2 }])).toEqual({ lowest: 0.2, least: 0.2 });
+    expect(lowestOf([])).toEqual({ lowest: null, least: null });
+  });
+
+  it("with it the bar's lowest and the least part's lowest stand side by side, though they come at different moments", () => {
+    expect(lowestOf([row(0.16, 0.5, 0.4), row(0.9, 0.3, 0.6), row(0.95, 0.9, 0.66)])).toEqual({ lowest: 0.16, least: 0.3 });
+  });
+
+  it('a full turn is no regression against a baseline that knows only the bar', () => {
+    expect(reserveChange({ lowest: 0.16, least: 0.38 }, { lowest: 0.4 })).toBeUndefined();
+    expect(reserveChange({ lowest: 0.16, least: 0.287 }, { lowest: 0.404 })).toEqual({ lower: true, text: 'least part 0.287, baseline 0.404 (−0.117)' });
+    expect(reserveChange({ lowest: 0.16, least: 0.56 }, { lowest: 0.4 })).toEqual({ lower: false, text: 'least part 0.560, baseline 0.400' });
+    // Both with the turning rule.
+    expect(reserveChange({ lowest: 0.16, least: 0.2 }, { lowest: 0.16, least: 0.38 })).toEqual({ lower: true, text: 'least part 0.200, baseline 0.380 (−0.180)' });
+  });
+
+  it('a run without the turning rule is judged as ever, in the same words', () => {
+    expect(reserveChange({ lowest: 0.2, least: 0.2 }, { lowest: 0.31 })).toEqual({ lower: true, text: 'lowest reserve 0.200, baseline 0.310 (−0.110)' });
+    expect(reserveChange({ lowest: 0.45, least: 0.45 }, { lowest: 0.31 })).toEqual({ lower: false, text: 'lowest reserve 0.450, baseline 0.310' });
+    expect(reserveChange({ lowest: 0.25, least: 0.25 }, { lowest: 0.31 })).toBeUndefined();
+    expect(reserveChange({ lowest: 0.4, least: 0.4 }, { lowest: 0.31 })).toBeUndefined();
+    expect(reserveChange({ lowest: null, least: null }, { lowest: 0.31 })).toBeUndefined();
+    expect(reserveChange({ lowest: 0.2, least: 0.2 }, { lowest: null })).toBeUndefined();
   });
 });

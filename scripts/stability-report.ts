@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'no
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ADDRESS_BEFORE, ADDRESS_FILE, differences, misbuilt, readAddress, switchesOf, withExtra } from './stability-address';
+import { lowestOf, reserveChange } from './stability-parts';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Fixed definitions (README §3–§5). Changing any of these changes the benchmark.
@@ -35,7 +36,6 @@ const YAW_WINDOW = 2.0;
 const TWIN_AT = 0.7;
 const TWIN_LINE = 3.6;
 const FROTH_LINE = -0.1;
-const RESERVE_DROP = 0.1;
 const LATER = 0.25;
 const STANCES = ['none', 'crouch', 'compress', 'snap'] as const;
 const STEERS = ['straight', 'left', 'right'] as const;
@@ -123,7 +123,8 @@ export interface Ride {
   stood: boolean; standSea: number | null; standVW: number | null; exposure: number | null; cut: boolean;
   fell: boolean; fellAt: number | null; fellWithin3: boolean | null; separation: string | null;
   cause: 'wave' | 'whitewater' | 'balance' | null; twinVW: number | null; frothMin: number | null; escapeAt: number | null;
-  lowest: number | null; red: number | null; warning: number | null;
+  /** `least`: the least of the balance's own parts at its lowest (README §16). It is `lowest` but under `turnForce=on`, and baselines from before 30 December 2026 don't have it. */
+  lowest: number | null; least?: number | null; red: number | null; warning: number | null;
   recovery: number | null; recoveryFell: boolean | null; recoveryCensored: number | null;
   course05: number | null; course10: number | null; course05World: number | null; course10World: number | null; yawPeak: number | null; yawPeakWorld: number | null;
 }
@@ -153,7 +154,7 @@ function measure(base: Omit<Ride, keyof Metrics | 'exposure' | 'cut'>, frames: R
   const standing = frames.filter((f) => typeof f.res === 'number');
   const fell = base.fell;
   const m: Metrics = {
-    cause: null, twinVW, frothMin: null, escapeAt: null, lowest: null, red: null, warning: null, recovery: null, recoveryFell: null, recoveryCensored: null,
+    cause: null, twinVW, frothMin: null, escapeAt: null, lowest: null, least: null, red: null, warning: null, recovery: null, recoveryFell: null, recoveryCensored: null,
     course05: null, course10: null, course05World: null, course10World: null, yawPeak: null, yawPeakWorld: null,
   };
   if (!base.stood) return { ...base, ...m, twinVW: null, exposure: null, cut: false };
@@ -161,7 +162,7 @@ function measure(base: Omit<Ride, keyof Metrics | 'exposure' | 'cut'>, frames: R
   // its hold was cut short (it is not a lasting ride).
   const exposure = fell ? base.fellAt! : standing.length ? standing[standing.length - 1].tS : 0;
   const cut = !fell && exposure < HOLD - 1e-6;
-  m.lowest = round(Math.min(...standing.map((f) => f.res)), 4);
+  Object.assign(m, lowestOf(standing));
   m.red = round(standing.filter((f) => f.res < RED).length * STEP, 3);
   if (fell) {
     const fellAt = base.fellAt!;
@@ -200,7 +201,7 @@ function measure(base: Omit<Ride, keyof Metrics | 'exposure' | 'cut'>, frames: R
   }
   return { ...base, ...m, exposure: round(exposure, 4), cut };
 }
-type Metrics = Pick<Ride, 'cause' | 'twinVW' | 'frothMin' | 'escapeAt' | 'lowest' | 'red' | 'warning' | 'recovery' | 'recoveryFell' | 'recoveryCensored' | 'course05' | 'course10' | 'course05World' | 'course10World' | 'yawPeak' | 'yawPeakWorld'>;
+type Metrics = Pick<Ride, 'cause' | 'twinVW' | 'frothMin' | 'escapeAt' | 'lowest' | 'least' | 'red' | 'warning' | 'recovery' | 'recoveryFell' | 'recoveryCensored' | 'course05' | 'course10' | 'course05World' | 'course10World' | 'yawPeak' | 'yawPeakWorld'>;
 
 const steerOf = (script: string): number => (script.endsWith(':left') ? 1 : script.endsWith(':right') ? -1 : 0);
 const twinAt = (rows: Row[], t: number): number | null => {
@@ -294,7 +295,7 @@ function tables(rides: Ride[]): string {
     for (const r of g) {
       const rec = steerOf(r.script) === 0 ? '' : r.recovery !== null ? f(r.recovery) : r.recoveryFell ? 'fell' : r.recoveryCensored !== null ? `> ${f(r.recoveryCensored)}` : '—';
       const turn = steerOf(r.script) === 0 ? '' : `${f(r.course05, 1)} / ${f(r.course10, 1)}`;
-      out.push(`| ${r.id} | ${f(r.standVW)} | ${r.fell ? f(r.fellAt) : r.cut ? `cut at ${f(r.exposure)}` : '> 5'} | ${r.cause ?? ''} | ${f(r.twinVW)} | ${r.fell ? f(r.frothMin) : ''} | ${f(r.lowest, 3)} | ${f(r.red)} | ${r.fell ? f(r.warning) : ''} | ${rec} | ${turn} | ${steerOf(r.script) === 0 ? '' : f(r.yawPeak, 1)} |`);
+      out.push(`| ${r.id} | ${f(r.standVW)} | ${r.fell ? f(r.fellAt) : r.cut ? `cut at ${f(r.exposure)}` : '> 5'} | ${r.cause ?? ''} | ${f(r.twinVW)} | ${r.fell ? f(r.frothMin) : ''} | ${f(r.lowest, 3)}${r.least !== r.lowest ? ` (parts ${f(r.least, 3)})` : ''} | ${f(r.red)} | ${r.fell ? f(r.warning) : ''} | ${rec} | ${turn} | ${steerOf(r.script) === 0 ? '' : f(r.yawPeak, 1)} |`);
     }
     out.push('');
   }
@@ -314,8 +315,8 @@ function compare(rides: Ride[], base: Baseline): { text: string; regressions: nu
     const lasted = b.stood && !b.fell && !b.cut;
     if (lasted && (!c || !c.stood || c.fell)) fail.push(`${b.id}: lasted 5 s in the baseline, now ${!c || !c.stood ? 'no stand' : `falls at +${f(c.fellAt)} s (${c.cause})`}`);
     if (!c) { if (!lasted) notes.push(`${b.id}: in the baseline only`); continue; }
-    if (b.lowest !== null && c.lowest !== null && c.lowest < b.lowest - RESERVE_DROP) fail.push(`${b.id}: lowest reserve ${f(c.lowest, 3)}, baseline ${f(b.lowest, 3)} (−${f(b.lowest - c.lowest, 3)})`);
-    if (b.lowest !== null && c.lowest !== null && c.lowest > b.lowest + RESERVE_DROP) better.push(`${b.id}: lowest reserve ${f(c.lowest, 3)}, baseline ${f(b.lowest, 3)}`);
+    const reserve = reserveChange(c, b);
+    if (reserve) (reserve.lower ? fail : better).push(`${b.id}: ${reserve.text}`);
     if (b.fell && c.stood && !c.fell && !c.cut) better.push(`${b.id}: fell at +${f(b.fellAt)} s in the baseline, now lasts 5 s`);
     else if (b.fell && c.fell && c.fellAt! > b.fellAt! + LATER) better.push(`${b.id}: falls later, +${f(c.fellAt)} s against +${f(b.fellAt)} s`);
     else if (b.fell && c.fell && c.fellAt! < b.fellAt! - LATER) {
