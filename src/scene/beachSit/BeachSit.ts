@@ -1,13 +1,16 @@
 import { Euler, Quaternion, Vector3, type Bone, type Object3D } from 'three';
 import type { SurferSex } from '../../game/SurferChoice';
 import type { BeachWalkerTerrain } from '../BeachWalker';
-import type { BeachFootContact } from '../BeachWalkRig';
+import type { BeachFootContact, BeachFootPlacement } from '../BeachWalkRig';
 import type { BeachRunStepper } from '../BeachRunStepper';
 import { BONES } from '../rig/humanoidBones';
+import type { SandFeet } from '../sand/sandFeet';
 import { givesUnder } from '../sand/sandStamps';
 import { reach } from './reach';
 import { createHand, SIDES, SitBody } from './SitBody';
-import { createMoment, SIT, SitPlan, type Standing } from './sitPlan';
+import { canSitAt, washComes, type WaterAt } from './sitPlace';
+import { SitRest } from './sitRest';
+import { createMoment, PALM, SIT, SitPlan, type Standing } from './sitPlan';
 
 /** What the walker lends for sitting: its place, its board and its feet. */
 export interface SitWalker {
@@ -16,18 +19,24 @@ export interface SitWalker {
   readonly group: Object3D;
   readonly carriedBoard: Object3D;
   readonly runner: BeachRunStepper | undefined;
+  /** `?beachSand=deep`: how deep each foot stands. */
+  readonly feetInSand: SandFeet | undefined;
 }
 
 type State = 'walk' | 'settle' | 'down' | 'seated' | 'up';
+
+const placed = (): BeachFootPlacement => ({ x: 0, z: 0, heading: 0, pitch: 0, lift: 0 });
 
 /** The sea of a beach that names no way to it (the Canyon's). */
 const SEA = Math.PI;
 /** Facing the sea this nearly is facing it, rad: people don't square up to it. */
 const FACING = 30 * (Math.PI / 180);
 const TURN_PACE = 0.02;
+/** The run's top pace, m/s (`beachRunGait.ts`). */
+const FULL_RUN = 3.6;
 /** What the seat carries, of a body of 70 kg with its feet on the sand, and a hand leaned on, N. */
 const SEAT_LOAD = 550;
-const HAND_LOAD = 100;
+const HAND_LOAD = 150;
 /** The walk's own pose and the sitting's go over into each other this long, s. */
 const OVER = 0.5;
 /** Until this far into the way down a change of mind turns it round where it is, s: until the hips go back to sit. */
@@ -47,8 +56,13 @@ export class BeachSit {
   private rate = 1;
   private pressed = false;
   private rise = false;
+  private water?: WaterAt;
+  private rest?: SitRest;
+  /** How hard they came, 0 (standing) to 1 (a full run): what they still breathe for. */
+  private work = 0;
   private readonly bones: Bone[];
   private readonly was: Quaternion[];
+  private readonly stood: Quaternion[];
   private readonly hips: Bone;
   private readonly hipsWas = new Vector3();
   private readonly boardWas = { position: new Vector3(), quaternion: new Quaternion() };
@@ -57,17 +71,25 @@ export class BeachSit {
   private readonly q = new Quaternion();
   private readonly still = new Vector3();
   private readonly landed: BeachFootContact[] = [];
+  /** The walk has drawn this picture's feet, and pressed them. */
+  private walked = false;
+  private readonly spot = new Vector3();
+  private readonly along = new Vector3();
+  private readonly foot = { left: placed(), right: placed() };
+  private readonly down = { left: true, right: true };
 
   constructor(private readonly avatar: Object3D, sex: SurferSex) {
     this.body = new SitBody(avatar, sex);
     this.bones = this.body.drawn;
     this.was = this.bones.map(() => new Quaternion());
+    this.stood = this.bones.map(() => new Quaternion());
     this.hips = this.body.bone(BONES.hips);
   }
 
-  /** The button: sit down, or get up. */
-  press(): void {
+  /** The button: sit down, or get up. `water` is the depth over the sand at a place, m. */
+  press(water?: WaterAt): void {
     this.pressed = true;
+    this.water = water;
   }
 
   reset(): void {
@@ -88,30 +110,39 @@ export class BeachSit {
     this.pressed = false;
     const stick = Math.hypot(input.x, input.z) > 0.15;
     if (this.state === 'walk') {
-      if (pressed) this.state = 'settle';
-      else { walk(input); return; }
+      const { x, z } = walker.position;
+      if (!pressed || !canSitAt(terrain, x, z, this.facing(terrain, walker), this.water)) { walk(input); return; }
+      this.state = 'settle';
+      this.work = Math.min(1, walker.runner!.speed / FULL_RUN);
     }
     if (this.state === 'settle') {
       if (stick && !pressed) { this.state = 'walk'; walk(input); return; }
       if (!this.settled(dt, terrain, walker, walk)) return;
+      // They have come some way since the press: the place must still do.
+      if (!canSitAt(terrain, walker.position.x, walker.position.z, walker.heading, this.water)) { this.state = 'walk'; return; }
       this.begin(terrain, walker);
     }
-    if (pressed || stick) this.rise = true;
+    if (pressed || stick || (this.state !== 'up' && washComes(this.from.x, this.from.z, walker.heading, terrain.sea ?? SEA, this.water))) this.rise = true;
+    this.walked = false;
     if (this.state === 'down') {
       // Until the seat is on its way to the sand the movement turns round where it is; after that they sit first.
       const back = this.rise && this.t < TURNS_BACK;
       this.rate += ((back ? -1 : 1) - this.rate) * (1 - Math.exp(-dt / 0.12));
       this.t += dt * this.rate;
-      if (this.t <= 0) { this.state = 'walk'; this.rise = false; walk(this.still.set(0, 0, 0)); return; }
+      if (this.t <= 0) { this.leave(input, walk); return; }
       if (this.t < OVER) this.keepWalk(walk, walker);
+      this.sink(walker);
       this.plan!.down(this.t, this.moment);
       this.lay(walker);
       if (this.t < OVER) this.over(reach(this.t / OVER), walker);
+      this.print(dt, terrain, walker);
       if (this.t >= SIT.down) { this.state = 'seated'; this.t = 0; }
     } else if (this.state === 'seated') {
       this.t += dt;
-      this.plan!.down(SIT.down, this.moment);
+      this.sink(walker);
+      this.plan!.seated(this.rest!.step(dt), this.moment);
       this.lay(walker);
+      this.print(dt, terrain, walker);
       if (this.rise) this.getUp(terrain, walker);
     } else if (this.state === 'up') {
       this.t += dt;
@@ -119,12 +150,21 @@ export class BeachSit {
       walker.position.y = terrain.heightAt(walker.position.x, walker.position.z);
       walker.group.updateMatrixWorld(true);
       const left = SIT.up - this.t;
-      if (left <= 0) { this.state = 'walk'; this.rise = false; walk(stick ? input : this.still.set(0, 0, 0)); return; }
+      if (left <= 0) { this.leave(input, walk); return; }
       if (left < OVER) this.keepWalk(walk, walker);
+      this.sink(walker);
       this.plan!.up(this.t, this.moment);
       this.lay(walker);
       if (left < OVER) this.over(reach(left / OVER), walker);
+      this.print(dt, terrain, walker);
     }
+  }
+
+  /** Which way they will face, sitting where they are now. */
+  private facing(terrain: BeachWalkerTerrain, walker: SitWalker): number {
+    const sea = terrain.sea ?? SEA;
+    const off = Math.atan2(Math.sin(sea - walker.heading), Math.cos(sea - walker.heading));
+    return Math.abs(off) > FACING ? sea : walker.heading;
   }
 
   /** Comes to a stand with the walk's own steps, facing the sea. */
@@ -147,8 +187,11 @@ export class BeachSit {
     const cos = Math.cos(walker.heading);
     const sin = Math.sin(walker.heading);
     const sand = (a: number, b: number) => terrain.heightAt(x + a * cos + b * sin, z - a * sin + b * cos) - y;
+    this.bones.forEach((bone, i) => this.stood[i].copy(bone.quaternion));
     const firm = terrain.sand?.under(x, z).firm ?? terrain.firmnessAt?.(x, z) ?? 1;
     this.plan = new SitPlan(body, this.standing(walker, sand), sand, firm, { seat: givesUnder('seat', SEAT_LOAD, firm), hand: givesUnder('hand', HAND_LOAD, firm) });
+    this.rest = new SitRest(x + z * 3.7, this.work);
+    this.from.copy(walker.position);
     this.state = 'down';
     this.t = 0;
     this.rate = 1;
@@ -177,7 +220,8 @@ export class BeachSit {
   private footAt(walker: SitWalker, side: 'left' | 'right', sand: (x: number, z: number) => number) {
     const foot = walker.runner!.feet[side];
     const { x, z } = this.body.flat(foot.x, foot.z);
-    return { x, z, ground: sand(x, z), heading: foot.heading - this.body.heading, pitch: 0, lift: 0, slope: 0 };
+    const sunk = walker.feetInSand ? walker.feetInSand.body - walker.feetInSand.raise[side] : 0;
+    return { x, z, ground: sand(x, z) - sunk, heading: foot.heading - this.body.heading, pitch: 0, lift: 0, slope: 0 };
   }
 
   private getUp(terrain: BeachWalkerTerrain, walker: SitWalker): void {
@@ -191,6 +235,44 @@ export class BeachSit {
     walker.runner!.reset(this.to, walker.heading);
   }
 
+  /** `?beachSand=deep`: how deep the feet stand, for the pose. */
+  private sink({ feetInSand }: SitWalker): void {
+    if (feetInSand) for (const side of SIDES) this.plan!.sunk[side] = feetInSand.body - feetInSand.raise[side];
+  }
+
+  /** `?beachSand=deep`: what of the body and the board is on the sand this picture, as it is drawn. */
+  private print(dt: number, { sand, heightAt }: BeachWalkerTerrain, walker: SitWalker): void {
+    if (!sand) return;
+    const { body, moment, spot, foot: feet, down } = this;
+    sand.layBoard(walker.carriedBoard.matrixWorld);
+    // The feet, unless the walk has pressed them already.
+    if (!this.walked && walker.feetInSand) {
+      for (const side of SIDES) {
+        const { x, z, heading, pitch, lift } = moment.pose.feet[side];
+        spot.set(x, 0, z).applyMatrix4(body.place);
+        Object.assign(feet[side], { x: spot.x, z: spot.z, heading: heading + body.heading, pitch, lift });
+        down[side] = lift < 1e-3;
+      }
+      walker.feetInSand.step(dt, feet, down, 0, sand.under);
+      walker.feetInSand.soles(feet, body, (sole) => sand.press(sole, dt));
+    }
+    // The seat, its lowest skin under the hip joints.
+    spot.copy(moment.pose.hips).applyMatrix4(body.place);
+    const seat = spot.y - body.seat;
+    if (seat < heightAt(spot.x, spot.z)) sand.lay({ kind: 'seat', x: spot.x, z: spot.z, heading: body.heading + moment.pose.turn, depth: heightAt(spot.x, spot.z) - seat });
+    // A hand, by its wrist as drawn: lowest at its heel or, that raised, at its fingertips.
+    for (const side of SIDES) {
+      const along = this.along.set(0, 0, 1).applyQuaternion(moment.hands[side].turn);
+      const wrist = body.at(BONES.hand[side], spot);
+      const low = Math.min(wrist.y - PALM.wrist, wrist.y + along.y * PALM.long - PALM.tips);
+      const flat = Math.atan2(along.x, along.z);
+      wrist.addScaledVector(along, 0.07).applyMatrix4(body.place);
+      const depth = heightAt(wrist.x, wrist.z) - walker.position.y - low;
+      if (depth <= 0) continue;
+      sand.lay({ kind: 'hand', side, x: wrist.x, z: wrist.z, heading: flat + body.heading, depth, pitch: Math.min(0, Math.asin(along.y) + PALM.lies) });
+    }
+  }
+
   /** The board where the moment has it. */
   private lay(walker: SitWalker): void {
     const { position, quaternion } = this.moment.board;
@@ -201,9 +283,23 @@ export class BeachSit {
     board.updateMatrixWorld(true);
   }
 
+  /** The walk leaves some bones as they are (shoulder blades, toes, fingers): puts them back to how it had them. */
+  private giveBack(): void {
+    this.bones.forEach((bone, i) => bone.quaternion.copy(this.stood[i]));
+  }
+
+  private leave(input: Vector3, walk: (input: Vector3) => void): void {
+    this.state = 'walk';
+    this.rise = false;
+    this.giveBack();
+    walk(input);
+  }
+
   /** The walk's own pose this frame, kept to go over from it or to it. */
   private keepWalk(walk: (input: Vector3) => void, walker: SitWalker): void {
+    this.giveBack();
     walk(this.still.set(0, 0, 0));
+    this.walked = true;
     this.bones.forEach((bone, i) => this.was[i].copy(bone.quaternion));
     this.hipsWas.copy(this.hips.position);
     this.boardWas.position.copy(walker.carriedBoard.position);

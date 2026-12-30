@@ -1328,6 +1328,8 @@ export class SurfGame implements GameHost {
       this.beachCamera.getWorldDirection(this.beachCameraForward).setY(0).normalize();
       this.beachCameraRight.crossVectors(this.beachCameraForward, this.beachCamera.up);
       this.beachInput.copy(this.beachCameraRight).multiplyScalar(right).addScaledVector(this.beachCameraForward, forward);
+      // `?beachSit=on`: the press that stands them up on the board lays it on the sand and sits them beside it, or gets them up (undefined without it).
+      if (controls.input.getUp) this.beachWalker.sitting?.press((x, z) => this.water.beachDepthAt(x, z));
       const contacts = this.beachWalker.update(elapsed, this.beachInput, this.beachTerrain);
       this.updateBeachCamera(this.beachWalker.position, elapsed);
       controls.consumeGetUp();

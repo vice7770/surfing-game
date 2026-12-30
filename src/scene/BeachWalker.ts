@@ -149,6 +149,11 @@ export class BeachWalker {
     return this.sit;
   }
 
+  /** `?beachSand=deep`: how deep each foot stands. */
+  get feetInSand(): SandFeet | undefined {
+    return this.sandFeet;
+  }
+
   /** A failed replacement retains the previous avatar. A first load can be retried from Surf. */
   async setSurfer(choice: SurferSettings): Promise<boolean> {
     const request = ++this.assetRequest;

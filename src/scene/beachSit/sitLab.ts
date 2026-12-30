@@ -20,6 +20,8 @@ export interface SitFrame {
   handBoard: number;
   hips: Vector3;
   weight: Vector3;
+  /** How far the weight is outside what carries it (the soles, a hand on the sand, the seat), seen from above, m. */
+  unheld: number;
   board: Matrix4;
 }
 
@@ -57,10 +59,20 @@ function segments(a: Vector3, b: Vector3, c: Vector3, d: Vector3): number {
   return least;
 }
 
+/** How far a point is outside the smallest outline round some others, seen from above, m. */
+function outsideOf(p: Vector3, points: readonly { x: number; z: number }[]): number {
+  let most = -Infinity;
+  for (let i = 0; i < 72; i += 1) {
+    const [x, z] = [Math.cos((i * Math.PI) / 36), Math.sin((i * Math.PI) / 36)];
+    most = Math.max(most, p.x * x + p.z * z - Math.max(...points.map((o) => o.x * x + o.z * z)));
+  }
+  return Math.max(0, most);
+}
+
 /** Radii of what is drawn round the bones, m (choices, from the five surfers' skins). */
 const THICK = { upper: 0.04, fore: 0.033, hand: 0.017, thigh: 0.062, shank: 0.043 };
 
-export function lookAt(walker: BeachWalker, time: number): SitFrame {
+export function lookAt(walker: BeachWalker, time: number, terrain: BeachWalkerTerrain): SitFrame {
   const sit = walker.sitting!;
   const { body } = sit;
   walker.group.updateMatrixWorld(true);
@@ -126,9 +138,23 @@ export function lookAt(walker: BeachWalker, time: number): SitFrame {
     handBoard = Math.min(handBoard, toBoard(arm[2][0], arm[2][1], arm[2][2]));
   }
   for (const { leg } of parts) for (const [a, b, r] of leg) legBoard = Math.min(legBoard, toBoard(a, b, r));
+  const weight = body.weight(new Vector3()).applyMatrix4(body.place);
+  const middle = hips.clone().applyMatrix4(body.place);
+  const held: { x: number; z: number }[] = [];
+  const ground = (v: Vector3) => terrain.heightAt(v.x, v.z);
+  for (const side of SIDES) {
+    const [ankle, ball] = [get(BONES.foot[side]), get(BONES.toe[side])];
+    if (ball.y - ground(ball) < body.toeHeight + 0.01) {
+      held.push(ball, ball.clone().lerp(ankle, -0.35));
+      if (ankle.y - ground(ankle) < body.ankleHeight + 0.01) held.push(ankle.clone().lerp(ball, -0.35));
+    }
+    const palm = get(BONES.fingers[side][MIDDLE_FINGER][0]);
+    if (palm.y - ground(palm) < 0.045) held.push(palm);
+  }
+  if (middle.y - ground(middle) < body.seat + 0.005) held.push(...[-1, 1].flatMap((a) => [-1, 1].map((b) => ({ x: middle.x + a * 0.12, z: middle.z + b * 0.08 }))));
   return {
-    time, state: sit.state, t: sit.t, at, angles, miss, armLeg, armBoard, legBoard, handBoard,
-    hips: hips.applyMatrix4(body.place), weight: body.weight(new Vector3()).applyMatrix4(body.place), board,
+    unheld: outsideOf(weight, held), time, state: sit.state, t: sit.t, at, angles, miss, armLeg, armBoard, legBoard, handBoard,
+    hips: middle, weight, board,
   };
 }
 
@@ -158,7 +184,7 @@ export function sitRun(walker: BeachWalker, terrain: BeachWalkerTerrain, { pace 
     const t = i * dt;
     if (next < press.length && t >= press[next] - 1e-9) { walker.sitting!.press(); next += 1; }
     walker.update(dt, stick.some(([from, to]) => t >= from && t < to) ? ahead.clone().multiplyScalar(0.45) : none, terrain);
-    frames.push(lookAt(walker, t));
+    frames.push(lookAt(walker, t, terrain));
   }
   return frames;
 }

@@ -100,6 +100,9 @@ const TRUNK_AT = 0.5;
 /** The lowest skin of the seat under the hip joints with the knees up, m, on the five surfers as drawn: 0.048 and 0.049, 0.052 to 0.057 (the test measures it again). */
 const SEAT = { female: 0.048, male: 0.055 };
 
+/** From this share of its length an arm slows, and it never gets straighter than this. */
+const STRAIGHT = { from: 0.94, most: 0.992 };
+
 /** How much of a palm's turn the forearm takes, the rest being the hand's own (the radius turns over the ulna along the whole forearm). */
 const FORE_SHARE = 0.6;
 
@@ -328,6 +331,12 @@ export class SitBody {
     }
   }
 
+  /** How far a hip is folded, as last drawn, rad: the thigh against the pelvis. */
+  fold(side: Side): number {
+    const thigh = this.at(BONES.leg[side], this.a).sub(this.at(BONES.upLeg[side], this.b)).normalize();
+    return thigh.angleTo(this.c.set(0, -1, 0).applyQuaternion(this.pelvis));
+  }
+
   /** The ankle of a foot as it stands, in the place's frame. */
   ankle(foot: SitFoot, out: Vector3): Vector3 {
     const { ankleHeight: a, ballForward: b, toeHeight: h, heelBack } = this;
@@ -384,6 +393,10 @@ export class SitBody {
     const { bone: hand, along, back, rest, fingers } = this.hand[side];
     const wrist = this.a.copy(target.at).applyMatrix4(this.place);
     upper.bone.getWorldPosition(this.b);
+    // An arm slows before it is straight: the elbow never snaps, and a hand that asks for more than the arm falls a little short.
+    const far = wrist.distanceTo(this.b);
+    const [soft, most] = [STRAIGHT.from * (upper.length + lower.length), STRAIGHT.most * (upper.length + lower.length)];
+    if (far > soft) wrist.sub(this.b).multiplyScalar((soft + (most - soft) * (1 - Math.exp((soft - far) / (most - soft)))) / far).add(this.b);
     this.pole.copy(target.elbow).applyQuaternion(this.placeTurn).normalize();
     solveTwoBone(this.b, upper.length, lower.length, wrist, this.pole, this.c, this.d);
     // The elbow's own side, for the twist of both bones.
