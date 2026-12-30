@@ -4,7 +4,7 @@
 
 **The question:** the three turns found in December (`rides/real.jsonl` of `claude/wall-turn`, lines 27 `G2-all`, 29 `N-a2`, 31 `N-a3`) ride on the old hull. Do they still turn on the mended one?
 
-**The answer: not as they are.** By the order's words (nose 30 or more in the upper half of the wall, 45 below within 0.65 s, never slower than 2 m/s through the water, and all of it before the ride is lost) one of the six rides turns with today's address, `N-a3` with the readings (`G2-all` misses it by the height alone, 0.46). With the test version's address none of the six does, with `railWet` on top none either. A short search from each (step 3) is under way; its result comes below.
+**The answer: not as they are.** By the order's words (nose 30 or more in the upper half of the wall, 45 below within 0.65 s, never slower than 2 m/s through the water, and all of it before the ride is lost) one of the six rides turns with today's address, `N-a3` with the readings (`G2-all` misses it by the height alone, 0.46). With the test version's address none of the six does, with `railWet` on top none either. The short search (step 3) was stopped after about 120 rides from each, by the M4 Pro's word of 06:49 UTC; nothing is claimed from it.
 
 ## Step 1: the entry, and the told numbers
 
@@ -93,7 +93,9 @@ The three rides with the readings: today / test version / test version with `rai
 
 ## Step 3: a short search from each
 
-Under way (up to 1,000 rides each, judged by the turn alone, no landing in the cost).
+Not done: stopped by the M4 Pro's word of 06:49 UTC (it had ridden steps 1 and 2 itself). A search of 1,000 rides from one of them needs over an hour on this Mac (4.5 s a ride).
+
+**Both Macs agree.** The M4 Pro's numbers on the mended board (`G2-all` 30 at 0.27, 0.28 s; `N-a2` 34 at 0.53, 0.27 s; `N-a3` 46 at 0.89, never) are the rows here with the readings, "switched 0.5 s sooner": 30.5 at 0.27, 0.28 s; 33.7 at 0.53, 0.27 s; 46.4 at 0.89, never. Switched at the take-over instead, `N-a2` loses its balance 0.13 s after the highest nose, before the turn is through.
 
 ## Files
 
