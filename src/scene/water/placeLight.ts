@@ -3,15 +3,14 @@ import {
   type MeshStandardMaterial, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { DEV_TOOLS } from '../../devTools';
-import { BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, onRiderLightChange, riderLight, riderLightUniforms } from '../character/riderLight';
+import { BARS, FOAM_WHITE, PLACE_CELL, PLACE_CELLS, placePars, riderLight, riderLightUniforms, riderLimbUniforms } from '../character/riderLight';
 import type { FoamLive } from '../foamLive/FoamLive';
 import { foamPilePars } from '../foamLive/foamFill';
 import { FoamPass, foamPasses, foamTarget } from '../foamLive/foamState';
 import { withSteepHeights } from '../foamLive/steepHeights';
 import { BONES } from '../rig/humanoidBones';
 import { waterHeightPars, type WaterSurface } from '../WaterSurface';
-import { hourFoamUniforms, hourUnderUniforms } from './hourTints';
-import { moodLight } from './moodHours';
+import { hourFoamUniforms } from './hourTints';
 import { steepLook } from './steepGlsl';
 
 /**
@@ -189,8 +188,8 @@ void main() {
 
 /** The sun's share of the pieces of foam, and the light on them (`PIECES_LOOK.sun`, `.lit`). */
 const FOAM_SUN = 1.146, FOAM_LIT = 1.18;
-/** Dry sand of the beach, a share of the light on it. */
-const SAND = [0.36, 0.3, 0.22] as const;
+/** Dry sand of the beach, a share of the light on it: 0.4 as quartz sand (`SAND_BACK`, `sandLight.ts`), in the drawn sand's colour (`DRY_SAND_COLOR`). */
+const SAND = [0.47, 0.396, 0.233] as const;
 
 /** Each bar: from a bone to a bone, how thick it is, m, and how far in from its ends it stops, in thicknesses: the joints' own skin is no shade. */
 const BAR: readonly (readonly [string, string, number, number, number])[] = [
@@ -240,7 +239,6 @@ export class PlaceLight {
   constructor() {
     riderLightUniforms.rlPlace.value = this.place.texture;
     riderLightUniforms.rlLight.value = this.nine.texture;
-    onRiderLightChange(() => { if (!riderLight.on) hourUnderUniforms.hourUnder.value.x = moodLight().riderSky; });
     if (DEV_TOOLS && typeof window !== 'undefined') Object.assign(window, { riderPlace: this, riderSky: RIDER_SKY });
   }
 
@@ -263,13 +261,13 @@ export class PlaceLight {
     rlSunFoam.value.set(sun.r, sun.g, sun.b, 0).multiplyScalar(FOAM_SUN * FOAM_LIT * up * hour.x).setW(FOAM_LIT * hour.y);
     rlSunSea.value.set(sun.r, sun.g, sun.b);
     rlSea.value.copy(value<Vector3>('waterDeepReflectance'));
-    rlSand.value.fromArray(SAND);
-    // One sun and one sky for the surfer and for the white water beside them, whatever the hour makes of them (`MOOD_HOURS`).
-    const share = RIDER_SKY.value * (RIDER_SKY.hour ? hour.y : 1);
+    rlSand.value.set(...SAND, scene.environmentIntensity / skyLight);
+    // One sun and one sky for the surfer and for what is beside them: the white water's, whatever the hour makes of them (`MOOD_HOURS`), and on the beach the drawn sand's.
+    const ashore = beach !== undefined, share = ashore ? scene.environmentIntensity / skyLight : RIDER_SKY.value * (RIDER_SKY.hour ? hour.y : 1);
     rlOn.value.y = (share * skyLight) / scene.environmentIntensity;
-    rlOn.value.z = RIDER_SKY.hour ? hour.x : 1;
-    // The same sky on what of them is seen through the water.
-    hourUnderUniforms.hourUnder.value.x = share;
+    rlOn.value.z = RIDER_SKY.hour && !ashore ? hour.x : 1;
+    // The same sun and sky on what of them is seen through the water.
+    riderLimbUniforms.riderLimb.value.set(rlOn.value.z, share);
     const { inputs } = this;
     inputs.rlSky.value = { x: skyLight, y: share };
     inputs.envMap.value = sky;

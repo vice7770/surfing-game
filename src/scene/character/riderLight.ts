@@ -1,4 +1,4 @@
-import { Vector3, Vector4, Material, ShaderChunk, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
+import { Vector2, Vector3, Vector4, Material, ShaderChunk, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { DEV_TOOLS, devParam } from '../../devTools';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 
@@ -71,14 +71,28 @@ export const riderLightUniforms = {
   rlSun: { value: new Vector3(0, 1, 0) },
   rlSunFoam: { value: new Vector4() },
   rlSunSea: { value: new Vector3() },
-  /** The deep water's own colour, a share of the light on it; the sand's. */
+  /** The deep water's own colour, a share of the light on it; the sand's, and how much of the photo's sky the sand is drawn with. */
   rlSea: { value: new Vector3() },
-  rlSand: { value: new Vector3() },
+  rlSand: { value: new Vector4() },
   /** The bars: one end and the thickness, the other end. */
   rlBars: { value: bars(2 * BARS) },
   /** The board: its middle and half its length; toward the nose and half its width; out of the deck, and how wet that is; the deck's colour, and how much of it stands in the sun. */
   rlDeck: { value: bars(4) },
 };
+
+/** The sun's and the sky's share on a limb seen through the water, which the water's program lights (`limbLight`). */
+export const riderLimbUniforms = { riderLimb: { value: new Vector2(1, 1) } };
+/** As `steepLimbs.ts` and `poolUnder.ts` write the light on such a limb, and `hourTints.ts` at dawn and sunset: three times the sky at midday, as above the water without the switch. */
+const LIMB_SKY = /iblIrradiance = mix\( iblIrradiance, (?:\d\.\d+|hourUnder\.x) \* getIBLIrradiance\(/g, LIMB_SUN = 'moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );';
+
+/** The water's pixel program with the surfer's own sun and sky on what of them is seen through it, after every other rewrite; off, or without such a limb, the program as it is. */
+export function withRiderLimbs(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }): void {
+  if (!riderLight.on || !shader.fragmentShader.includes(LIMB_SUN)) return;
+  Object.assign(shader.uniforms, riderLimbUniforms);
+  shader.fragmentShader = `uniform vec2 riderLimb;\n${shader.fragmentShader.replace(LIMB_SKY, 'iblIrradiance = mix( iblIrradiance, riderLimb.y * getIBLIrradiance(').replaceAll(LIMB_SUN, LIMB_SUN.replace('vec3( ', 'vec3( riderLimb.x * '))}`;
+}
+/** The water's cache key's part: empty without the switch. */
+export const riderLimbKey = (): string => (riderLight.on ? '-riderLimbs' : '');
 
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
@@ -91,7 +105,7 @@ uniform vec3 rlSun;
 uniform vec4 rlSunFoam;
 uniform vec3 rlSunSea;
 uniform vec3 rlSea;
-uniform vec3 rlSand;
+uniform vec4 rlSand;
 vec4 rlTile( vec2 xz, float coarse ) {
   vec2 cell = clamp( ( xz - mix( rlCorner.xy, rlCorner.zw, coarse ) ) / mix( ${f(PLACE_CELL[0])}, ${f(PLACE_CELL[1])}, coarse ), 0.5, ${f(PLACE_CELLS - 0.5)} );
   return textureLod( rlPlace, vec2( cell.x + ${f(PLACE_CELLS)} * coarse, cell.y ) / ${f(PLACE_CELLS)} * vec2( 0.5, 1.0 ), 0.0 );
@@ -171,8 +185,8 @@ vec3 rlUp( vec3 at, float wide ) {
 vec3 rlSends( float place, vec3 up, vec3 way, vec3 sky, vec3 mirrored ) {
   float faces = min( 1.25, max( 0.0, dot( up, rlSun ) + 0.6 ) / ( max( 0.2, rlSun.y ) + 0.6 ) ), own = clamp( place, 0.0, ${f(FOAM_WHITE)} ), white = own / ${f(FOAM_WHITE)}, sand = clamp( - place, 0.0, 1.0 );
   vec3 foam = own * ( rlSunFoam.rgb * faces + rlSunFoam.a * sky * ( 0.65 + 0.35 * up.y ) );
-  vec3 light = rlSunSea * max( 0.0, dot( up, rlSun ) ) + sky * ( 0.5 + 0.5 * up.y );
-  vec3 sea = mix( rlSea, rlSand, sand ) * light;
+  vec3 light = rlSunSea * max( 0.0, dot( up, rlSun ) ) + sky * mix( 1.0, rlSand.w, sand ) * ( 0.5 + 0.5 * up.y );
+  vec3 sea = mix( rlSea, rlSand.rgb, sand ) * light;
   float back = 0.02 + 0.98 * pow( 1.0 - clamp( - dot( way, up ), 0.0, 1.0 ), 5.0 );
   return ${f(1 / Math.PI)} * ( foam + ( 1.0 - white ) * sea ) + ( 1.0 - white ) * ( 1.0 - sand ) * back * mirrored;
 }
@@ -323,13 +337,26 @@ const WET_DECK = `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
   material.clearcoatF0 = mix( material.clearcoatF0, vec3( 0.02 ), lies );
   material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.12, lies );
 #endif`;
+/**
+ * A highlight smaller than a pixel: what the normal turns within the pixel is added to the lobe, so that it is neither lost nor sparkles (Tokuyoshi & Kaplanyan 2019,
+ * "Improved Geometric Specular Antialiasing": a kernel of 1/(2 pi) of a pixel's variance, no more than 0.18). After the film, whose own roughness is written over three's.
+ */
+const FILTERED = `{
+  vec3 du = dFdx( normal ), dv = dFdy( normal );
+  material.roughness = sqrt( sqrt( pow4( material.roughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
+  #ifdef USE_CLEARCOAT
+    du = dFdx( clearcoatNormal );
+    dv = dFdy( clearcoatNormal );
+    material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
+  #endif
+}`, BEGIN = '#include <lights_fragment_begin>';
 /** The sun as the drawn foam has it at this hour (`hourFoam`): one sun for the surfer and the white water beside them. */
 const SUN = '#define getDirectionalLightInfo( l, d ) getDirectionalLightInfo( l, d ); d.color *= ( rlOn.x < 0.5 ? 1.0 : rlOn.z )';
 
 function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
-  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(fragmentShader.includes(HAIR) ? 2 : 0, board)).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`);
+  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(fragmentShader.includes(HAIR) ? 2 : 0, board)).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? WET_DECK : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   Object.assign(shader.uniforms, riderLightUniforms);

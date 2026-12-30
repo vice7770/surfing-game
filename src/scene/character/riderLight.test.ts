@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hazeObject } from '../water/hazeLand';
-import { FILM, applyRiderLightConfig, riderLight, riderLightConfig, riderLightSwitch, riderLit, setRiderLight } from './riderLight';
+import { FILM, applyRiderLightConfig, riderLight, riderLightConfig, riderLightSwitch, riderLimbKey, riderLimbUniforms, riderLit, setRiderLight, withRiderLimbs } from './riderLight';
+import { withPoolLimbs } from '../water/poolUnder';
+import { withSteepLimbs } from '../water/steepLimbs';
 import { DEFAULT_COLORS, dressMaterial, wetMaterial } from './surferMaterial';
 
 function program(material: MeshStandardMaterial) {
@@ -58,6 +60,32 @@ describe('?riderLight=sea', () => {
     expect(samplers(fragment)).toBe(samplers(today));
     expect(fragment.match(/uniform sampler2D rl\w+/g)).toEqual(['uniform sampler2D rlPlace', 'uniform sampler2D rlLight']);
     expect(uniforms).toHaveProperty('rlPlace');
+  });
+
+  it.each([['the sea', (text: string) => withSteepLimbs(text, true)], ['the pool', withPoolLimbs]] as const)('lights a limb seen through %s as the surfer over it, and off changes nothing', (_, limbs) => {
+    // The lines of the water's program that the light on a limb is put at.
+    const water = limbs(`uniform vec3 waterSunDirection;
+vec3 moodSun = vec3( -1.0 );
+void main() {
+  waterSeeThroughProbe = vec4( seen, cover );
+  moodFoamSun = 1.0;
+  reflectedLight.directDiffuse += moodDirect * directLight.color * x;
+  iblIrradiance *= mix( moodSky, vec3( 1.0 ), waterGlitterCover );
+}`);
+    // At dawn and sunset the hour's own share stands there (`withHourFoam`).
+    for (const text of [water, water.replace(/3\.0+ \* getIBLIrradiance/, 'hourUnder.x * getIBLIrradiance')]) {
+      const shader = { uniforms: {}, fragmentShader: text };
+      setRiderLight(false);
+      withRiderLimbs(shader);
+      expect([shader, riderLimbKey()]).toEqual([{ uniforms: {}, fragmentShader: text }, '']);
+      setRiderLight(true);
+      withRiderLimbs(shader);
+      expect(shader.uniforms).toEqual(riderLimbUniforms);
+      expect(shader.fragmentShader).toContain('iblIrradiance = mix( iblIrradiance, riderLimb.y * getIBLIrradiance(');
+      expect(shader.fragmentShader).toContain('moodDirect = mix( moodDirect, vec3( riderLimb.x * waterSunDirection.y ), steepLimb );');
+      expect(shader.fragmentShader).not.toMatch(/(3\.0+|hourUnder\.x) \* getIBLIrradiance/);
+      expect(riderLimbKey()).not.toBe('');
+    }
   });
 
   it('leaves materials that take no light alone', () => {
