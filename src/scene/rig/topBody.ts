@@ -35,6 +35,10 @@ export const TOP_BODY = {
   behind: [40, 10],
   /** All of that limit from this share of the turn on: the arm swings back as the turn's shape comes in. */
   shoulder: 0.25,
+  /** The push that keeps a hand out of the hip and the thigh is followed with this there, rad/s: spread over some three pictures. Est. */
+  /** And there it begins so much sooner, m: the hand is kept so much further out, over a band so much wider. Est.: the palm stays out of the knee it goes past. */
+  wide: [0.04, 0.08],
+  push: 20,
   /** The deck going over faster than this, degrees a second, the board is kicked round; and for so long after it, s. */
   kick: 300, after: 0.4,
 } as const;

@@ -1,11 +1,11 @@
 /**
  * Dev only: how far under the water, as the page draws it, the drawn surfer's hands, elbows, knees and feet are, by how far the body leans (the line from the feet to the hips from plumb).
  * Of the pictures standing with weight on the feet: the middle, the deepest, and how many of 100 are more than 2 cm under, cm square to the surface; + under. The inside hand is the one nearer the water.
- * Args: states files. PLANS: {name: Plan} as JSON; EACH=1 a line a ride; ROWS="from,to[,every]" (s after the stand) picture by picture.
+ * Args: states files. PLANS: {name: Plan} as JSON; EACH=1 a line a ride; ROWS="from,to[,every]" (s after the stand) picture by picture; BODY (surfer1).
  */
 import '../../../../scripts/stability-location';
 import { lay, statesOf, type Picture, type Plan } from '../../draw-top-2026-12-30/tools/lay';
-const PLANS = Object.entries(JSON.parse(process.env.PLANS ?? '{"today":{}}') as Record<string, Plan>), BINS = [[0, 30], [30, 40], [40, 50], [50, 60], [60, 90]], PARTS = ['palm', 'tip', 'elbow', 'knee', 'ankle'];
+const PLANS = Object.entries(JSON.parse(process.env.PLANS ?? '{"today":{}}') as Record<string, Plan>).map(([name, plan]): [string, Plan] => [name, process.env.BODY ? { body: `public/assets/surfers/new/${process.env.BODY}.glb`, ...plan } : plan]), BINS = [[0, 30], [30, 40], [40, 50], [50, 60], [60, 90]], PARTS = ['palm', 'tip', 'elbow', 'knee', 'ankle'];
 type Row = { lean: number; [part: string]: number };
 const rowsOf = (file: string, plan: Plan): (Row & { p: Picture })[] => {
   const { stance, frames } = statesOf(file), front = (stance ?? 'regular') === 'regular' ? 'left' : 'right', rear = front === 'left' ? 'right' : 'left';

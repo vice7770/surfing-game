@@ -1066,6 +1066,7 @@ export class HumanoidRig {
   private readonly deck = { up: new Vector3(), high: 0, over: 0 };
   private readonly clearPalm = new Vector3();
   private readonly clearFrom = new Vector3();
+  private readonly pushes = { left: { was: new Vector3(), at: Number.NaN }, right: { was: new Vector3(), at: Number.NaN } };
   private readonly shoulderScratch = { root: new Vector3(), across: new Vector3(), back: new Vector3(), upper: new Vector3(), turn: new Quaternion() };
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
@@ -1879,7 +1880,7 @@ export class HumanoidRig {
       if (this.clips && this.bodyMoves.upWave > 0) this.withinShoulder(shoulder, target, pole, smooth(this.bodyMoves.upWave / TOP_BODY.shoulder) * (1 - this.reaching[side]));
       const off = this.handsOff(state);
       if (this.clips && !this.isRearFoot(state, side)) this.roundKnee(side, shoulder, target, off * (1 - this.reaching[side]));
-      if (this.clips) this.clearOfBody(state, shoulder, target, off * (1 - this.reaching[side]));
+      if (this.clips) this.clearOfBody(state, side, shoulder, target, off * (1 - this.reaching[side]));
       // The hands just off the deck: the elbows from behind, where the push had them, to the arm's own.
       if (this.clips && off < 1) turnToward(this.pushElbow(side, true, this.scratch), pole.normalize(), off, pole);
       // Fallen, the arm comes straight smoothly (the reflexes' and the holds' aims reach all of it, and past): solved
@@ -3487,30 +3488,34 @@ export class HumanoidRig {
   }
 
   /** A free hand kept out of the legs, the trunk and the deck (`CLIPS.clear`): pushed the shortest way out, and rather forward, by `share`. */
-  private clearOfBody(state: RiderVisualState, shoulder: Vector3, target: Vector3, share: number): void {
+  private clearOfBody(state: RiderVisualState, side: Side, shoulder: Vector3, target: Vector3, share: number): void {
     if (share <= 0) return;
     const { clear } = CLIPS;
     const { hip, knee, ankle } = this.joints;
+    // Up the wave at the top it gives way sooner and wider (`TOP_BODY.wide`): the push comes in softly there.
+    const wide = smooth(this.bodyMoves.upWave / TOP_BODY.shoulder);
+    const band = clear.band + wide * TOP_BODY.wide[1];
     const along = this.clearAlong.subVectors(target, shoulder).normalize();
     const palm = this.clearPalm.copy(target).addScaledVector(along, clear.palm);
     const from = this.clearFrom.copy(palm);
-    const push = (a: Vector3, b: Vector3, least: number) => {
+    const push = (a: Vector3, b: Vector3, apart: number) => {
+      const least = apart + wide * TOP_BODY.wide[0];
       const line = this.clearLine.subVectors(b, a);
       const at = Math.max(0, Math.min(1, this.scratch.subVectors(palm, a).dot(line) / line.lengthSq()));
       const out = this.scratch.copy(a).addScaledVector(line, at).negate().add(palm);
       const near = out.length();
-      if (near >= least + clear.band) return;
+      if (near >= least + band) return;
       // Near the middle the nearest side turns over in a frame: there, in front.
       out.addScaledVector(this.kneeFacing, 0.15).normalize();
-      const deep = least + clear.band - near;
-      palm.addScaledVector(out, deep < 2 * clear.band ? (deep * deep) / (4 * clear.band) : deep - clear.band);
+      const deep = least + band - near;
+      palm.addScaledVector(out, deep < 2 * band ? (deep * deep) / (4 * band) : deep - band);
     };
     for (const leg of SIDES) {
       push(hip[leg], knee[leg], clear.thigh);
       push(knee[leg], ankle[leg], clear.shin);
     }
     push(this.hipsAt, this.bones.get(BONES.spine[2])!.getWorldPosition(this.clearChest), clear.trunk);
-    target.addScaledVector(palm.sub(from), share);
+    target.addScaledVector(this.softPush(side, palm.sub(from), state.clock), share);
     // The wrist over the deck by the palm's length at the lowest (the hand bends up over it, `SurferHand`), out past the rail as low as it likes.
     const reach = target.distanceTo(shoulder);
     // On a board that stands on its tail the deck is beside the arm, not under it: the arm swings along it as long as it was, and folds only where it points straight at it.
@@ -3526,6 +3531,22 @@ export class HumanoidRig {
       const now = along.length();
       target.addScaledVector(along.divideScalar(now), slides * (reach - now));
     }
+  }
+
+  /**
+   * `?topBody=on`, in the turn steeply up the wave: the push that keeps a hand out of the body, followed softly (`TOP_BODY.push`), by as much as this is such a turn. The rear arm goes past the hip there within a tenth of a second,
+   * and the push came and turned over in one picture: the elbow snapped by 14 degrees. In any other ride the push as it is.
+   */
+  private softPush(side: Side, push: Vector3, clock: number): Vector3 {
+    const { was, at } = this.pushes[side];
+    const dt = clock - at;
+    this.pushes[side].at = clock;
+    const { upWave } = this.bodyMoves;
+    if (upWave > 0 && dt >= 0 && dt < 0.25) {
+      was.lerp(push, 1 - Math.exp(-TOP_BODY.push * dt));
+      push.lerp(was, smooth(upWave / TOP_BODY.shoulder));
+    } else was.copy(push);
+    return push;
   }
 
   /** A forearm kept out of both legs: the elbow gives way, and a free hand (`ArmClearance`). */

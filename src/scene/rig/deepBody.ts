@@ -21,14 +21,20 @@ export const DEEP_BODY = {
   over: 0.05, on: 0.01,
   /** From so far before that the arm begins to give way, m: no kink as it comes to the water. Est. */
   band: 0.05,
-  /** The hand comes no nearer to its shoulder than this share of the arm: the elbow about 75 degrees between its bones, as bent as P6's. */
-  folds: 0.6,
+  /** With the hips so far over the water, m, all of it, and nothing any more at the first: that body is going in, and its hand with it. Est.: in the deepest turns ridden to their end the hips stay 0.3 over. */
+  goesIn: [0.05, 0.2],
+  /** The hand comes no nearer to its shoulder than this share of the arm (the elbow bent by some 65 degrees): from there on the arm goes out to the side over the water, as in P5 to P7, and doesn't fold up under the shoulder. */
+  folds: 0.85,
   /** The elbow's and the knee's middle over the water, m: the joint's own half thickness and a little. */
   elbow: 0.07, knee: 0.07,
+  /** A joint is turned round its limb only as far as that lifts it: nothing on a limb that stands square to the water up to the first (the share of the turn's way that goes up), all of it from the second. Est. */
+  lifts: [0.45, 0.7],
+  /** All of the turn from so many degrees on beside the lowest place under the limb's line, none in it. Est. */
+  beside: 25,
   /** A knee goes no further round than this, degrees: a bent hip turns 35 to 45 either way (AAOS joint ranges, recalled). */
   turns: 35,
-  /** The water under a hand is heard with this, rad/s: ripples a board crosses in a few hundredths of a second don't shake the arm. Est. */
-  hears: 30,
+  /** The water is heard with this on the way up, rad/s (ripples a board crosses in a few hundredths of a second don't shake the arm), and an arm or a leg let down again with this: as the body comes up the water falls away under the hand within a tenth of a second, and an arm that followed it would drop. Est. */
+  hears: [30, 9],
 } as const;
 
 const DEG = Math.PI / 180;
@@ -45,7 +51,8 @@ export class DeepBody {
   /** How far the body is in such a turn, 0 to 1. */
   share = 0;
   private readonly lift = [new Heard(), new Heard()];
-  private readonly raise = [new Heard(), new Heard()];
+  /** How far round each elbow and each knee is, rad, signed. */
+  private readonly rounds = { hands: [new Heard(), new Heard()], knees: [new Heard(), new Heard()] };
   private readonly arms: readonly [Limb, Limb];
   private readonly legs: readonly [Limb, Limb];
   private readonly knuckle: readonly [Bone, Bone];
@@ -66,22 +73,23 @@ export class DeepBody {
 
   reset(): void {
     this.share = 0;
-    this.moved.hands.fill(0);
-    this.moved.knees.fill(0);
-    for (const heard of [...this.lift, ...this.raise]) heard.reset();
+    for (const of of [this.moved.hands, this.moved.knees]) of.fill(0);
+    for (const heard of [...this.lift, ...this.rounds.hands, ...this.rounds.knees]) heard.reset();
   }
 
   apply(state: RiderVisualState): void {
     const { water } = state;
-    if (!water || state.phase !== 'standing') {
+    // Without a drawn water to ask, nothing; in a fall what is left of it runs out.
+    if (!water) {
       if (this.share > 0 || this.moved.hands[0] + this.moved.hands[1] > 0) this.reset();
       return;
     }
-    const { a, b } = this.s, { points } = state, { lean } = DEEP_BODY;
+    const { a, b } = this.s, { points } = state, { lean, goesIn } = DEEP_BODY;
     a.copy(points[POINT.leftFoot]).add(points[POINT.rightFoot]).multiplyScalar(0.5);
     const leans = b.copy(points[POINT.pelvis]).sub(a).normalize().y;
-    this.share = state.standingBlend * smooth((Math.acos(Math.max(-1, Math.min(1, leans))) / DEG - lean[0]) / (lean[1] - lean[0]));
-    if (this.share <= 0) {
+    const { x, y, z } = points[POINT.pelvis];
+    this.share = state.phase !== 'standing' ? 0 : state.standingBlend * smooth((Math.acos(Math.max(-1, Math.min(1, leans))) / DEG - lean[0]) / (lean[1] - lean[0])) * smooth((y - water(x, z) - goesIn[0]) / (goesIn[1] - goesIn[0]));
+    if (this.share <= 0 && ![this.lift, this.rounds.hands, this.rounds.knees].some((of) => of.some((it) => it.on))) {
       if (this.moved.hands[0] + this.moved.hands[1] + this.moved.knees[0] + this.moved.knees[1] > 0) this.reset();
       return;
     }
@@ -113,21 +121,23 @@ export class DeepBody {
     // Out from under the shoulder: away from the chest, on the water.
     out.copy(root).sub(at(this.chest, a));
     out.addScaledVector(normal, -out.dot(normal)).normalize();
+    // An arm bent further than that already is not stretched out by it.
+    const near = Math.min(folds * (long + short), end.distanceTo(root)), far = (long + short) * 0.985;
     let lift = softOver(deep, band);
     // The hand goes with its forearm, so how deep it is depends on how the arm lies: a few looks settle it.
     for (let look = 0; look < 4 && lift > 0; look += 1) {
-      this.place(root, end, normal, out, lift, folds * (long + short), (long + short) * 0.985, to);
+      this.place(root, end, normal, out, lift, near, far, to);
       solveTwoBone(root, long, short, to, pole, elbow, wrist);
       turn.setFromUnitVectors(fore, now.copy(wrist).sub(elbow).normalize());
       now.copy(palm).applyQuaternion(turn).add(wrist);
       lift = Math.max(0, softOver(lift + Math.max(under(water, now, normal), under(water, wrist, normal)) - allowed, band));
     }
     const gone = this.lift[i].follow(this.share * lift, state.clock);
-    if (gone > 1e-5) this.place(root, end, normal, out, gone, folds * (long + short), (long + short) * 0.985, to);
+    if (gone > 1e-5) this.place(root, end, normal, out, gone, near, far, to);
     else to.copy(end);
     solveTwoBone(root, long, short, to, pole, elbow, wrist);
-    const lifts = this.clear(water, root, wrist, elbow, normal, DEEP_BODY.elbow, 180, this.share);
-    if (gone <= 1e-5 && lifts <= 1e-6) return 0;
+    const rounds = this.clear(water, root, wrist, elbow, normal, DEEP_BODY.elbow, 180, 'hands', i, state.clock);
+    if (gone <= 1e-5 && Math.abs(rounds) <= 1e-4) return 0;
     aim(upper, mid.sub(root), now.copy(elbow).sub(root));
     aim(lower, at(hand, a).sub(at(lower, mid)), now.copy(wrist).sub(mid));
     return to.distanceTo(end);
@@ -135,60 +145,62 @@ export class DeepBody {
 
   /** Where the wrist goes, lifted by `lift` along the water's normal: no nearer to the shoulder than `least`, out along the water where it would be, and no further than `most`. */
   private place(root: Vector3, end: Vector3, normal: Vector3, away: Vector3, lift: number, least: number, most: number, to: Vector3): void {
-    const { side, a } = this.s;
+    const { side, a, b } = this.s;
     to.copy(end).addScaledVector(normal, lift).sub(root);
     const high = to.dot(normal);
-    side.copy(to).addScaledVector(normal, -high);
-    const level = side.length();
+    b.copy(to).addScaledVector(normal, -high);
+    const level = b.length();
     // The way out: where the hand is out already, there; straight under the shoulder, away from the chest.
-    side.addScaledVector(away, Math.max(0, 0.15 - level)).normalize();
+    side.copy(b).addScaledVector(away, Math.max(0, 0.15 - level)).normalize();
     const far = Math.sqrt(Math.max(0, least * least - high * high));
     const goes = far + softOver(level - far, 0.03);
-    to.copy(a.copy(normal).multiplyScalar(high)).addScaledVector(side, level + (goes - level) * smooth(lift / 0.05));
+    // Its way along the water changes with the lift, in length and in direction: a hand that passes under its shoulder, hardly lifted, stays on its own.
+    to.copy(b).lerp(side.multiplyScalar(goes), smooth(lift / 0.05)).add(a.copy(normal).multiplyScalar(high));
     if (to.length() > most) to.setLength(most);
     to.add(root);
   }
 
-  /** The middle joint taken round the line from `root` to `end` till it is `clear` over the water, by `most` degrees at most. How far it went, rad. */
-  private clear(water: Water, root: Vector3, end: Vector3, mid: Vector3, normal: Vector3, clear: number, most: number, share: number): number {
-    const { axis, top, side, a } = this.s;
-    const rise = share * softOver(under(water, mid, normal) + clear, DEEP_BODY.band);
-    if (rise <= 0) return 0;
+  /**
+   * The middle joint taken round the line from `root` to `end` till it is `clear` over the water, by `most` degrees at most, the shorter way round. Followed softly. How far round it is, rad.
+   */
+  private clear(water: Water, root: Vector3, end: Vector3, mid: Vector3, normal: Vector3, clear: number, most: number, of: 'hands' | 'knees', i: 0 | 1, clock: number): number {
+    const { axis, turn } = this.s, heard = this.rounds[of][i];
     axis.copy(end).sub(root).normalize();
+    const round = heard.follow(this.asks(water, root, mid, normal, clear, most), clock);
+    if (Math.abs(round) > 1e-4) mid.sub(root).applyQuaternion(turn.setFromAxisAngle(axis, -round)).add(root);
+    return round;
+  }
+
+  /** How far round `clear` asks for, rad, about `axis`: signed as the joint lies to one side of straight up or the other. */
+  private asks(water: Water, root: Vector3, mid: Vector3, normal: Vector3, clear: number, most: number): number {
+    const { axis, top, side, a } = this.s;
+    const rise = this.share * softOver(under(water, mid, normal) + clear, DEEP_BODY.band);
+    if (rise <= 0) return 0;
     a.copy(mid).sub(root);
-    const along = a.dot(axis);
-    a.addScaledVector(axis, -along);
+    a.addScaledVector(axis, -a.dot(axis));
     const off = a.length();
     top.copy(normal).addScaledVector(axis, -normal.dot(axis));
     const steep = top.length();
-    if (off < 0.01 || steep < 0.05) return 0;
+    const lifts = smooth((steep - DEEP_BODY.lifts[0]) / (DEEP_BODY.lifts[1] - DEEP_BODY.lifts[0]));
+    if (off < 0.01 || lifts <= 0) return 0;
     top.divideScalar(steep);
     side.crossVectors(axis, top);
     const [up, across] = [a.dot(top) / off, a.dot(side) / off];
     const angle = Math.atan2(across, up);
     const goal = Math.acos(Math.max(-1, Math.min(1, up + rise / (off * steep))));
-    const goes = Math.min(most * DEG, Math.abs(angle) - goal);
-    if (goes <= 0) return 0;
-    const to = angle - Math.sign(angle) * goes;
-    mid.copy(root).addScaledVector(axis, along).addScaledVector(top, off * Math.cos(to)).addScaledVector(side, off * Math.sin(to));
-    return goes;
+    // Hanging straight under the line it would go round to one side in this picture and to the other in the next, and gain little by either: it comes in with the angle.
+    const beside = smooth((Math.PI - Math.abs(angle)) / (DEEP_BODY.beside * DEG));
+    return Math.sign(angle) * Math.max(0, Math.min(most * DEG, Math.abs(angle) - goal)) * lifts * beside;
   }
 
   /** A knee out of the water as far as its hip turns: hip and foot stay. How far it went, m. */
   private knee(state: RiderVisualState, water: Water, i: 0 | 1): number {
-    const { root, mid, end, normal, now, elbow, axis, turn, kept, a } = this.s;
+    const { root, mid, end, normal, now, elbow, kept, a } = this.s;
     const { upper, lower, end: foot } = this.legs[i];
     at(upper, root); at(lower, mid); at(foot, end);
     square(water, mid, normal);
     elbow.copy(mid);
-    const goes = this.raise[i].follow(this.clear(water, root, end, elbow, normal, DEEP_BODY.knee, DEEP_BODY.turns, this.share), state.clock);
-    if (goes <= 1e-4) return 0;
-    // By the angle as it is heard, about the line from hip to ankle.
-    axis.copy(end).sub(root).normalize();
-    const to = Math.sign(now.copy(mid).sub(root).cross(a.copy(elbow).sub(root)).dot(axis));
-    if (to === 0) return 0;
-    turn.setFromAxisAngle(axis, to * goes);
-    elbow.copy(mid).sub(root).applyQuaternion(turn).add(root);
+    if (Math.abs(this.clear(water, root, end, elbow, normal, DEEP_BODY.knee, DEEP_BODY.turns, 'knees', i, state.clock)) <= 1e-4) return 0;
     foot.getWorldQuaternion(kept);
     aim(upper, a.copy(mid).sub(root), now.copy(elbow).sub(root));
     aim(lower, at(foot, a).sub(at(lower, root)), now.copy(end).sub(root));
@@ -197,15 +209,17 @@ export class DeepBody {
   }
 }
 
-/** A number heard softly in time (one pole of `DEEP_BODY.hears`), starting at what it finds. */
+/** A number heard softly in time (one pole, `DEEP_BODY.hears`: quicker up than down), starting at what it finds. */
 class Heard {
   private value = 0;
   private clock = Number.NaN;
   reset(): void { this.value = 0; this.clock = Number.NaN; }
+  /** Not all the way down again yet. */
+  get on(): boolean { return Math.abs(this.value) > 1e-4; }
   follow(value: number, clock: number): number {
     const dt = clock - this.clock;
     this.clock = clock;
-    if (dt > 0 && dt < 0.25) this.value += (value - this.value) * (1 - Math.exp(-DEEP_BODY.hears * dt));
+    if (dt > 0 && dt < 0.25) this.value += (value - this.value) * (1 - Math.exp(-DEEP_BODY.hears[Math.abs(value) > Math.abs(this.value) ? 0 : 1] * dt));
     else if (dt !== 0) this.value = value;
     return this.value;
   }
