@@ -131,7 +131,7 @@ function seatStamp(): Stamp {
     // The backs of the thighs lie on for a hand's breadth, then go up to the knees.
     const thigh = 0.007 + 0.09 * Math.max(0, l - 0.04) + 0.8 * Math.max(0, l - 0.15) + 0.045 * ((Math.abs(a) - 0.1) / 0.088) ** 4 + 0.012 * ((Math.abs(a) - 0.1) / 0.088) ** 2;
     return Math.min(NOTHING, l > 0.02 ? blend(hollow, thigh, 0.012) : hollow);
-  }), rim: 0.2, back: true };
+  }), rim: 0.13, back: true };
 }
 
 /** A bare heel, 6 cm wide, and the sole that goes up ahead of it. */
