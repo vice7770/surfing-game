@@ -66,8 +66,11 @@ export interface SandPiece {
   used: number;
   /** 5 by 5 corners' share of a wave's work this step, and whether a wave is over it. */
   washed: Float32Array;
+  wet: boolean;
   /** Nothing pressed since a wave went over it. */
   flat: boolean;
+  /** The part of it that was ever changed, in its own points: all a wave has to level. */
+  box: Points;
 }
 
 interface Place { x: number; y: number; z: number }
@@ -90,6 +93,13 @@ const WASH_TIME = 1.65;
 const WASH_DEPTH = 0.012;
 
 const smooth = (t: number) => { const c = t < 0 ? 0 : t > 1 ? 1 : t; return c * c * (3 - 2 * c); };
+
+/** How the rim round a body breaks up: patches of some 5 cm fixed in the world, 0.4 to 1.6. */
+const broken = (x: number, z: number) => {
+  const u = x / 6, v = z / 6, i = Math.floor(u), j = Math.floor(v), a = smooth(u - i), b = smooth(v - j);
+  const at = (p: number, q: number) => { const n = Math.imul(p * 374761393 + q * 668265263, 1274126177); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+  return 0.4 + 1.2 * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b);
+};
 
 export class SandBed {
   readonly pieces = new Map<number, SandPiece>();
@@ -136,11 +146,11 @@ export class SandBed {
         for (const [k, p] of this.pieces) if (p.used < used) { used = p.used; oldest = k; }
         if (oldest !== undefined) this.pieces.delete(oldest);
       }
-      piece = { i, j, height: new Float32Array(PIECE * PIECE), ripples: new Float32Array(PIECE * PIECE).fill(1), used: 0, washed: new Float32Array(25), flat: true };
+      piece = { i, j, height: new Float32Array(PIECE * PIECE), ripples: new Float32Array(PIECE * PIECE).fill(1), used: 0, washed: new Float32Array(25), flat: true, wet: false, box: { x0: PIECE, x1: 0, z0: PIECE, z1: 0 } };
       this.pieces.set(key, piece);
     }
     piece.used = ++this.clock;
-    if (piece.flat) { piece.flat = false; piece.washed.fill(0); }
+    if (piece.flat) { piece.flat = piece.wet = false; piece.washed.fill(0); }
     return piece;
   }
 
@@ -150,24 +160,12 @@ export class SandBed {
     return this.piece(i, j)?.height[(iz - j * PIECE) * PIECE + ix - i * PIECE] ?? 0;
   }
 
-  /** What a foot changed, and of what larger bodies and the waves changed the `most` pieces that wait longest: the rest comes with the next pictures. */
-  takeChanged(most = 4): Points[] {
-    const { waiting } = this;
-    // The same foot's work of two pictures is one place.
-    const changed: Points[] = [];
-    for (const area of this.changed) {
-      const same = changed.find((c) => c.x0 < area.x1 && area.x0 < c.x1 && c.z0 < area.z1 && area.z0 < c.z1);
-      if (!same) { changed.push({ ...area }); continue; }
-      same.x0 = Math.min(same.x0, area.x0); same.x1 = Math.max(same.x1, area.x1);
-      same.z0 = Math.min(same.z0, area.z0); same.z1 = Math.max(same.z1, area.z1);
-    }
+  /** Every rectangle that changed since the last call. */
+  takeChanged(): Points[] {
+    const all = this.waiting.size ? [...this.changed, ...this.waiting.values()] : this.changed;
     this.changed = [];
-    for (const [key, area] of waiting) {
-      if (most-- <= 0) break;
-      waiting.delete(key);
-      changed.push(area);
-    }
-    return changed;
+    this.waiting.clear();
+    return all;
   }
 
   /** A changed rectangle inside piece `i`, `j` (points of the world's count) joins what waits to be lit. */
@@ -176,6 +174,14 @@ export class SandBed {
     if (!old) { this.waiting.set(key, { x0, x1, z0, z1 }); return; }
     old.x0 = Math.min(old.x0, x0); old.x1 = Math.max(old.x1, x1);
     old.z0 = Math.min(old.z0, z0); old.z1 = Math.max(old.z1, z1);
+  }
+
+  /** A piece's changed part grows by a run of points in one of its rows, or by a rectangle of them. */
+  private grow({ box }: SandPiece, x0: number, x1: number, z0: number, z1: number): void {
+    if (x0 < box.x0) box.x0 = x0;
+    if (x1 > box.x1) box.x1 = x1;
+    if (z0 < box.z0) box.z0 = z0;
+    if (z1 > box.z1) box.z1 = z1;
   }
 
   /**
@@ -327,7 +333,7 @@ export class SandBed {
     }
     if (i1 < 0) return undefined;
     i0 -= AROUND - 1; i1 += AROUND; j0 -= AROUND - 1; j1 += AROUND;
-    if (moved > 0) this.rim(moved * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, span, i0, i1, j0, j1, way);
+    if (moved > 0) this.rim(moved * (stamp.rim ?? 1) * (SAND.raised.dry + (SAND.raised.damp - SAND.raised.dry) * damp), h, top, far, x0, z0, span, i0, i1, j0, j1, way);
     const rest = SAND.rest.dry + (SAND.rest.damp - SAND.rest.dry) * smooth(damp);
     this.slide(h, top, (rest + (SAND.rest.soaked - rest) * soaked) * CELL, moved > 0 ? slides : 2, i0, i1, j0, j1, span);
     this.keep(x0, z0, h, was, top, span, i0 - 1, i1 + 1, j0 - 1, j1 + 1);
@@ -335,7 +341,7 @@ export class SandBed {
   }
 
   /** `raise` (m, summed over the points) comes up round what is pressed, up to `AROUND` points from its edge, never into the body. */
-  private rim(raise: number, h: Float32Array, top: Float32Array, far: Float32Array, span: number, i0: number, i1: number, j0: number, j1: number, way?: { x: number; z: number }): void {
+  private rim(raise: number, h: Float32Array, top: Float32Array, far: Float32Array, x0: number, z0: number, span: number, i0: number, i1: number, j0: number, j1: number, way?: { x: number; z: number }): void {
     // How far every point is from the pressed part, in points: there and back over the rows.
     let mx = 0, mz = 0, pressed = 0;
     for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) {
@@ -352,7 +358,7 @@ export class SandBed {
       const e = far[at] * CELL;
       if (e <= 0 || e > AROUND * CELL) return 0;
       const ahead = wx || wz ? Math.max(0.15, 1 + 2 * ((i - mx) * wx + (j - mz) * wz) / Math.max(1, Math.hypot(i - mx, j - mz))) : 1;
-      return ahead * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
+      return ahead * broken(x0 + i, z0 + j) * Math.exp(-((e - 0.5 * RIM) ** 2) / (RIM * RIM));
     };
     let ring = 0;
     for (let j = j0; j < j1; j += 1) for (let i = i0; i < i1; i += 1) ring += weigh(j * span + i, i, j);
@@ -384,7 +390,7 @@ export class SandBed {
         if (z < za) za = z;
         zb = z;
       }
-      if (taken) this.wait(a, b, xa, xb + 1, za, zb + 1);
+      if (taken) { this.wait(a, b, xa, xb + 1, za, zb + 1); this.grow(piece!, xa - a * PIECE, xb + 1 - a * PIECE, za - b * PIECE, zb + 1 - b * PIECE); }
     }
   }
 
@@ -448,6 +454,7 @@ export class SandBed {
     const area = { x0: x0 + i0, x1: x0 + i1 + 1, z0: z0 + j0, z1: z0 + j1 + 1 };
     this.changed.push(area);
     this.each(area.x0, area.z0, area.x1 - area.x0, area.z1 - area.z0, true, (piece, from, run, count) => {
+      this.grow(piece!, from % PIECE, from % PIECE + count, Math.floor(from / PIECE), Math.floor(from / PIECE) + 1);
       // `run` counts in the part that moved: back into the block.
       const wide = area.x1 - area.x0, at = (j0 + Math.floor(run / wide)) * SPAN + i0 + run % wide;
       for (let k = 0; k < count; k += 1) {
@@ -473,41 +480,46 @@ export class SandBed {
   /** A wave over the tracks takes them within `WASH_TIME`, also when it has already run back. */
   wash(dt: number, depthAt: (x: number, z: number) => number): void {
     if (!(dt > 0)) return;
-    // A wave stays over a place for a second or more: a piece is asked for its water each eighth time, and all of them as soon as one has got wet, so that
-    // the corners two pieces share go together.
+    // A wave stays over a place for a second or more: a piece is asked for the water on its side toward the sea each eighth time, and every corner of all
+    // of them as soon as one has got wet, so that the corners two pieces share go together.
     this.asked = (this.asked + 1) % 8;
     const all = this.wetting;
     this.wetting = false;
     let n = 0;
     for (const piece of this.pieces.values()) {
       n += 1;
-      if (piece.flat || (!all && n % 8 !== this.asked && piece.washed.every((w) => w <= 0))) continue;
-      let any = false, done = true;
-      for (let b = 0; b < 5; b += 1) for (let a = 0; a < 5; a += 1) {
+      if (piece.flat || (!all && !piece.wet && n % 8 !== this.asked)) continue;
+      let any = false, done = true, going = false;
+      for (let b = 0; b < (all || piece.wet ? 5 : 1); b += 1) for (let a = 0; a < 5; a += 1) {
         const k = b * 5 + a;
         if (piece.washed[k] <= 0) {
           const x = (piece.i + a / 4) * PIECE * CELL, z = (piece.j + b / 4) * PIECE * CELL;
-          if (depthAt(x, z) > WASH_DEPTH) { piece.washed[k] = 1e-6; this.wetting = true; }
+          if (depthAt(x, z) > WASH_DEPTH) { piece.washed[k] = 1e-6; piece.wet = this.wetting = true; }
         }
         if (piece.washed[k] > 0) { piece.washed[k] = Math.min(1, piece.washed[k] + dt / WASH_TIME); any = true; }
-        if (piece.washed[k] < 1) done = false;
+        if (piece.washed[k] < 1) { done = false; going ||= piece.washed[k] > 0; }
       }
       if (!any) continue;
       if (done) { this.level(piece); continue; }
-      for (let j = 0; j < PIECE; j += 1) {
+      const { box } = piece;
+      let moved = 0;
+      for (let j = box.z0; j < box.z1; j += 1) {
         const v = j * 4 / PIECE, b = Math.floor(v), fv = v - b;
-        for (let i = 0; i < PIECE; i += 1) {
+        for (let i = box.x0; i < box.x1; i += 1) {
           const u = i * 4 / PIECE, a = Math.floor(u), fu = u - a, k = b * 5 + a, w = piece.washed;
           const t = (w[k] * (1 - fu) + w[k + 1] * fu) * (1 - fv) + (w[k + 5] * (1 - fu) + w[k + 6] * fu) * fv;
           if (t <= 0) continue;
           // Falls to nothing at t = 1 as (1 − t)², whatever the step.
           const keep = Math.max(0, 1 - 2 * dt / WASH_TIME / Math.max(dt / WASH_TIME, 1 - t + dt / WASH_TIME));
-          const at = j * PIECE + i;
-          piece.height[at] *= keep;
+          const at = j * PIECE + i, h = piece.height[at];
+          moved = Math.max(moved, Math.abs(h) * (1 - keep), (piece.ripples[at] - 1 + t) * 1e-3);
+          piece.height[at] = h * keep;
           piece.ripples[at] = Math.min(piece.ripples[at], 1 - t);
         }
       }
-      this.touch(piece);
+      if (moved > 1e-5) this.touch(piece);
+      // The wave reached only a part of it and has done its work there: the next print here waits for the next water.
+      if (!going) { piece.washed.fill(0); piece.wet = false; }
     }
   }
 
@@ -516,9 +528,10 @@ export class SandBed {
     piece.ripples.fill(0);
     piece.flat = true;
     this.touch(piece);
+    piece.box = { x0: PIECE, x1: 0, z0: PIECE, z1: 0 };
   }
 
-  private touch(piece: SandPiece): void {
-    this.wait(piece.i, piece.j, piece.i * PIECE, (piece.i + 1) * PIECE, piece.j * PIECE, (piece.j + 1) * PIECE);
+  private touch({ i, j, box }: SandPiece): void {
+    if (box.x1 > box.x0) this.wait(i, j, i * PIECE + box.x0, i * PIECE + box.x1, j * PIECE + box.z0, j * PIECE + box.z1);
   }
 }

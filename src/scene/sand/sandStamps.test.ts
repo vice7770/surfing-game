@@ -30,7 +30,7 @@ describe('bodies in the giving sand', () => {
       expect(-low).toBeGreaterThan(0.022);
       expect(-low).toBeLessThan(0.031);
       expect(high).toBeGreaterThan(0.001);
-      expect(high).toBeLessThan(0.02);
+      expect(high).toBeLessThan(kind === 'seat' ? 0.012 : 0.025);
       if (kind === 'heel' || kind === 'seat') expect(Math.hypot(sx / n - 0.7, sz / n + 0.4)).toBeLessThan(0.06);
     }
   });
@@ -75,8 +75,11 @@ describe('bodies in the giving sand', () => {
     const kept = [...loose.bed.pieces.values()].map((p) => p.height.slice());
     loose.advance(1 / 60, () => 0, () => 0, { x: 0.6, y: 0.74, z: -0.3 });
     expect([...loose.bed.pieces.values()].map((p) => p.height)).toEqual(kept);
-    put(firm, { ...seat, depth: 0.02 }, damp, 6, 100);
-    expect(-height(firm, 0.068, 0)).toBeGreaterThan(0.012);
+    put(firm, { ...seat, depth: 0.02 }, damp);
+    const before = height(firm, 0.06, -0.06);
+    expect(before).toBeLessThan(-0.012);
+    for (let k = 0; k < 100; k += 1) firm.advance(1 / 60, () => 0, () => 0, { x: 0.6, y: 0.74, z: -0.3 });
+    expect(height(firm, 0.06, -0.06)).toBeCloseTo(before, 4);
   });
 
   it('fingers are seen in damp sand and run together in dry sand', () => {

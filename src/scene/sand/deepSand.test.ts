@@ -138,12 +138,14 @@ describe('the map that goes with the walker', () => {
     sand.setSky(new Vector3(0.5, 0.6, -0.6), 0);
     sand.update(renderer, 0, 0);
     step(sand.bed, foot({ x: 0.3, z: 0.2 }));
-    sand.update(renderer, 0, 0);
+    for (let k = 0; k < 12; k += 1) sand.update(renderer, 0, 0);
     const seen: number[][] = [];
     const look = () => { const out: number[] = []; for (let z = 10; z < 70; z += 3) for (let x = 20; x < 90; x += 3) out.push(...at(read(sand), x, z)); return out; };
     seen.push(look());
     expect(new Set(seen[0]).size).toBeGreaterThan(20);
-    for (const x of [1.4, 3.1, 5.2]) { sand.update(renderer, x, 0.4); seen.push(look()); }
+    // What comes in is lit over the next pictures.
+    const walk = (x: number, z: number) => { for (let k = 0; k < 12; k += 1) sand.update(renderer, x, z); };
+    for (const x of [1.4, 3.1, 5.2]) { walk(x, 0.4); seen.push(look()); }
     for (const one of seen) expect(one).toEqual(seen[0]);
     // Far away the same bytes hold other, untouched sand.
     sand.update(renderer, 60, 0);
