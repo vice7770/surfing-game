@@ -14,6 +14,8 @@ import {
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
+import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
+import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
@@ -3567,6 +3569,32 @@ describe('PhysicalMode', () => {
     await expect(start).rejects.toBe(error);
     expect(dispose).toHaveBeenCalledTimes(1);
     expect(mode.ready).toBe(false);
+    water.dispose();
+  });
+
+  it('begins again on a fresh worker when one has broken down, time after time, and leaves no other running', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene()), running = new Set<WorkerPort>(), ports: WorkerPort[] = [];
+    const factory = (config: SurfZoneConfig): SurfZoneHost => {
+      const core = new SurfZoneWorkerCore((data) => queueMicrotask(() => port.onmessage?.({ data } as MessageEvent<SurfZoneReply>)));
+      const port: WorkerPort = { onmessage: null, onerror: null, postMessage: (request) => queueMicrotask(() => core.handle(request)), terminate: () => { running.delete(port); } };
+      running.add(port);
+      ports.push(port);
+      return new WorkerSurfZone(config, port);
+    };
+    const begin = () => mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool' }, 1, water, quick, factory);
+    await begin();
+    for (let n = 1; n <= 3; n += 1) {
+      expect([[...running], mode.host!.broke]).toEqual([[ports[n - 1]], undefined]);
+      ports[n - 1].onerror!({ message: 'boom' } as ErrorEvent);
+      expect([running.size, mode.host!.broke?.message]).toEqual([0, 'boom']);
+      // Nothing happens to it by being drawn or stepped.
+      mode.advance(1);
+      mode.update(0);
+      expect(await begin()).toBe(true);
+    }
+    expect([ports.length, [...running]]).toEqual([4, [ports[3]]]);
+    vi.restoreAllMocks();
     water.dispose();
   });
 

@@ -122,6 +122,7 @@ class SoundHandover {
  */
 export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   readonly ready: Promise<void>;
+  broke?: Error;
   init!: SurfZoneInit;
   snapshot!: SurfZoneSnapshot;
   private spare?: SurfZoneBuffers;
@@ -149,7 +150,7 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   private knockTime = 0;
   private disposed = false;
   private exports = 0;
-  private readonly exporting = new Map<number, (sea: { bytes: Uint8Array; deflated: boolean }) => void>();
+  private readonly exporting = new Map<number, { resolve(sea: { bytes: Uint8Array; deflated: boolean }): void; reject(why: Error): void }>();
 
   constructor(
     readonly config: SurfZoneConfig, private readonly port: WorkerPort = createSurfZoneWorker(), options: SurfZoneRunnerOptions = {},
@@ -159,10 +160,14 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     this.maxQueuedSteps = host.maxQueuedSteps ?? MAX_QUEUED_STEPS;
     this.maxBatchSteps = Math.max(1, host.maxBatchSteps ?? (host.maxQueuedSteps === undefined ? MAX_BATCH_STEPS : this.maxQueuedSteps));
     this.ready = new Promise((resolve, reject) => {
-      port.onerror = (event) => reject(new Error(event.message || 'The surf zone worker failed'));
+      port.onerror = (event) => {
+        const why = new Error(event.message || 'The surf zone worker failed');
+        if (this.init) this.breaks(why, event, host.maxQueuedSteps !== undefined);
+        else reject(why);
+      };
       port.onmessage = ({ data }) => {
         if (data.type === 'state') {
-          this.exporting.get(data.id)?.({ bytes: data.bytes, deflated: data.deflated });
+          this.exporting.get(data.id)?.resolve({ bytes: data.bytes, deflated: data.deflated });
           this.exporting.delete(data.id);
           return;
         }
@@ -230,9 +235,10 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
 
   /** This sea for a player joining late (spec N1), from the worker once its step under way is done. */
   exportState(): Promise<{ bytes: Uint8Array; deflated: boolean }> {
+    if (this.broke) return Promise.reject(this.broke);
     const id = ++this.exports;
-    return new Promise((resolve) => {
-      this.exporting.set(id, resolve);
+    return new Promise((resolve, reject) => {
+      this.exporting.set(id, { resolve, reject });
       this.port.postMessage({ type: 'exportState', id });
     });
   }
@@ -263,6 +269,21 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   dispose(): void {
     this.disposed = true;
     this.port.terminate();
+  }
+
+  /**
+   * The worker broke down after the start. An error comes once, and leaves the step under way half done, so this worker is not asked again: it ends, and
+   * `broke` tells the page. A `room`'s sea is only written down: it falls behind the room's clock and is made anew for that (`OnlinePlay`).
+   */
+  private breaks(why: Error, { filename, lineno, colno }: ErrorEvent, room: boolean): void {
+    if (this.disposed) return;
+    const { config: { spot, seed }, snapshot: { status } } = this;
+    console.error(`The sea stopped: ${why.message}${filename ? ` (${filename}:${lineno}:${colno})` : ''}; ${spot}, seed ${seed}, at ${status.seaTime.toFixed(3)} s${status.ride ? `, ${status.ride.phase}` : ''}`);
+    if (room) return;
+    this.broke = why;
+    this.dispose();
+    for (const { reject } of this.exporting.values()) reject(why);
+    this.exporting.clear();
   }
 
   /** What nobody has heard of the snapshot shown goes on to the `next`: its landings and strokes ahead of the new ones, and the harder knock. */
