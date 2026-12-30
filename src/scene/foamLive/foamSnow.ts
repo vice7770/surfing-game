@@ -19,7 +19,7 @@ export const FOAM_SNOW = {
   /** How far toward the sun the mat's height is looked for, m, for its slope; no nearer than a pixel is long. */
   look: 0.06,
   /** How the mat stands, m: a thread's own height; fresh foam's lumps by the churn's folds (0.75 m and less), its small folds (13 cm and less) and its bubbles' rims; by the net; by its patches, 4 m wide; an old film and the crumbs on it (P). */
-  tall: { mat: 0.02, folds: 0.85, small: 0.03, rims: 0.008, net: 0.03, wide: 0.3, film: 0.004, crumb: 0.016 },
+  tall: { mat: 0.02, folds: 1.1, small: 0.05, rims: 0.008, net: 0.03, wide: 0.3, film: 0.004, crumb: 0.016 },
   /** Of the lumps, what is left on a mat that is not fresh (P). */
   aged: 0.4,
   /** Over so much of the net's height a thread comes up from its rim (P). */
@@ -28,12 +28,14 @@ export const FOAM_SNOW = {
   wrap: 0.2,
   /** How steep the lumps are in the mean, m a metre (P): so much sun as falls on the flat mat falls on them all together, no more. */
   steep: 0.4,
+  /** Foam stands no steeper than this, m a metre (P): a side of the churn's folds climbs two and more, and was one bright smear. */
+  stand: 1.0,
   /** Under a low sun so much of the slopes is left, whole from a sun this high (its sine) (P): with all of it the foam fell into two flat tones, warm and blue. */
   low: [0.5, 0.45] as const,
   /** In full sun it levels off: the cosine at which it is half way to nothing more (P). */
   cap: 0.45,
   /** What the side away gets from sunny foam round it, share of the sun on a flat mat: white that is half white hands on about a quarter (P). */
-  thrown: 0.22,
+  thrown: 0.17,
   /** A side that leans sees less sky and more of the foam round it, not dark water as the sky's picture has it below the horizon: so much of the sky on the flat mat, times how far it leans off the water under it (P). */
   round: 0.6,
   /** Where the surfer or the wave stands before the sun only so much of the relief is left, in the sky's light: the shade lies over it, as clear as on the flat mat (P). */
@@ -90,7 +92,8 @@ const f = (v: number) => v.toFixed(4);
 const S = FOAM_SNOW, L = FOAM_LACE;
 /** The sun on a place of the mat, its cosine there `faces`, against the flat mat's: soft round the lumps, level in full sun, as much in the mean as on the flat mat. */
 const sunOn = /* glsl */ `
-float snowLow() { return mix( ${f(S.low[0])}, 1.0, smoothstep( 0.0, ${f(S.low[1])}, waterSunDirection.y ) ); }
+// How the mat's height climbs, as steep as foam stands, and flatter under a low sun.
+float snowClimb( float rise ) { return rise / sqrt( 1.0 + rise * rise * ${f(1 / S.stand ** 2)} ) * mix( ${f(S.low[0])}, 1.0, smoothstep( 0.0, ${f(S.low[1])}, waterSunDirection.y ) ); }
 float snowFaces( float faces, float flat_ ) {
   vec2 soft = 0.5 * ( vec2( faces, flat_ ) + sqrt( vec2( faces * faces, flat_ * flat_ + ${f(S.steep ** 2)} * ( 1.0 - flat_ * flat_ ) ) + ${f(4 * S.wrap ** 2)} ) );
   float all = soft.x * flat_ / soft.y;
@@ -161,7 +164,7 @@ const shape = () => {
     float snowDet = snowDx.x * snowDy.y - snowDx.y * snowDy.x;
     vec2 snowTo = snowApart / CHURN_TILE * vec2( snowWay.x * snowDy.y - snowWay.y * snowDy.x, snowDx.x * snowWay.y - snowDx.y * snowWay.x ) / ( abs( snowDet ) > 1e-12 ? snowDet : 1e-12 );
     vec2 snowBend = clamp( snowFlowX * snowTo.x + snowFlowY * snowTo.y, -0.5, 0.5 );${there('snowApart', 'snowNext')}
-    snowRise = snowLow() * ( snowNext - snowHere ) / snowApart;
+    snowRise = snowClimb( ( snowNext - snowHere ) / snowApart );
     light -= snowOn * ( 1.0 - laceNear ) * ${f(S.painted[0] * L.lumps)} * fresh * lumps;
   }
 `;
@@ -263,7 +266,7 @@ float snowLump( vec2 p, vec2 flow, float level ) {
 vec2 snowLaid( vec2 at, vec2 flow, float pixel ) {
   vec2 way = normalize( waterSunDirection.xz );
   float level = max( 0.0, log2( ${f(CHURN_SIZE / CHURN_TILE)} * pixel ) ), apart = max( ${f(S.look)}, 2.0 * pixel );
-  float rise = snowLow() * ( snowLump( at + apart * way, flow, level ) - snowLump( at, flow, level ) ) / apart;
+  float rise = snowClimb( ( snowLump( at + apart * way, flow, level ) - snowLump( at, flow, level ) ) / apart );
   float faces = dot( normalize( vec3( - rise * way.x, 1.0, - rise * way.y ) ), waterSunDirection );
   float flat_ = max( 0.05, waterSunDirection.y );
   faces = snowFaces( faces, flat_ ) / flat_;
