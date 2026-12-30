@@ -1,6 +1,6 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 30 December, 12:37 UTC. Switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+**State of 30 December, 12:41 UTC. Switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
 
 **Newest: the first whole top turns in the game's own water** (`?snapMove=wall`, off by default; in the test version since 11:53 UTC; "A rule for the wall from a press and a throw" below).
 
@@ -774,7 +774,7 @@ The found turns lie with the wall, within about 10 degrees, all the way up, and 
 - the shoulders are thrown over when the water stands at 20 to 26 degrees (+0.12 s), 300 deg/s; the nose climbs while they come round and turns back when they reach the other stop (44 to 53 degrees, +0.35 s);
 - the legs stay nearly long (0 to 0.2 m), the weight 0.3 to 0.5 m behind the board's middle.
 
-### A rule for the wall from a press and a throw (30 December, 08:30 to 12:37 UTC)
+### A rule for the wall from a press and a throw (30 December, 08:30 to 12:41 UTC)
 
 `?snapMove=wall` (off by default; in the test version since 11:53 UTC): the first form that comes round in this game from a player's button and stick. It stands beside `light` and takes over only where a wall comes: 35 degrees of water in front of the crest beside the surfer. Everywhere else it is `light`: the 192 usual hands (four waves, 48 a wave) ride the same with both, to the last digit.
 
@@ -932,6 +932,30 @@ Where the load is lower at 0.2 and 0.3 s, the surfer is falling. The one that he
 
 **The throw first turns the board the wrong way** (the coordinator's count over 139 pairs at the reef, the same low turn and button, one thrown and the other not yet): the nose goes 2, 6, 10 and 10 degrees further up the wave after 0.10, 0.15, 0.20 and 0.25 s, while the shoulders swing 51 degrees the other way; only then does it come down. From the wall's foot to the crest a board has 0.23 s on Big and 0.3 to 0.4 s on Medium. So a throw at the foot is spent when the crest is there.
 
+### The shoulders round the highest nose: the clips and ours
+
+A reading of what is already there: no new rides, no new look at videos. Seconds count from the highest nose. "Ahead" is the shoulders against the hips toward the side the board turns to at the top; minus is wound up the wave.
+
+**The traced poses** (`lead.mjs`; heels' rail, face to the wave, as in our film rides):
+
+| Turn | -0.4 s | -0.3 s | -0.2 s | -0.1 s | highest nose | +0.1 s | +0.2 s | +0.3 s | lead gone | How sure |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 39 | 14 | 22 | 31 | 30 | 25 | 16 | 7 | 2 | +0.39 s | chest seen, 7 to 10 degrees |
+| 53 | not traced | 25 | 26 | 30 | 33 | 26 | 6 | -6 | +0.24 s | chest seen from -0.14 s on, 8 degrees; before it a guess |
+| 49 | not traced | not traced | not traced | not traced | 18 | 8 | 1 | -4 | +0.22 s | chest seen, 5 to 10 degrees; nothing before the highest nose |
+| 52, second turn | 6 | 1 | 1 | 5 | 8 | 5 | -1 | -3 | +0.19 s | half seen, 11 to 20 degrees |
+| 52, first turn | 13 | -4 | -6 | -6 | -6 | -9 | -8 | -13 | - | half seen, 11 to 34 degrees |
+| **ours**, film ride 3 (running sea, Medium, mended hull) | -36 | -20 | 1 | 32 | 53 | 50 | 35 | 7 | +0.33 s | from the ride's numbers |
+
+- **No wind-up in these five.** In 39 the shoulders are 3 to 14 degrees ahead through the whole low turn, go to 31 between -0.5 and -0.2 s while the nose still stands at 13, and then stay there while it climbs to 32. In 53 they are 25 to 33 ahead from the first traced picture on.
+- **Ours swing 91 degrees in 0.4 s,** from 38 up the wave to 53 ahead, and pass the hips 0.20 s before the highest nose.
+- **After the nose both do the same:** the shoulders stay where they point and the board comes round under them.
+- **The two turns toward the toes** (51, 54; back to the wave or folded over the rail) are the other way: 20 to 38 behind before the nose, 52 at it. The trunk hangs level there, so its facing is a guess.
+
+**The readers' moment** "the shoulders start to turn back" (`shoulders.mjs`; 46 turns of the top with both moments): for the 37 turns of 24 clips with a clock, **0.13 s after** the highest nose in the middle; one in ten at the nose or before, one in ten 0.40 s after or later. Beyond the reading error: 4 before, 20 after, 22 can't be told. Each was read once, by one reader, and nobody has checked this moment on the pictures; most clocks are "likely real time". It fits the poses only as the moment the chest is seen to come round with the board: for 53 the reader has 0.12 s after, the pose has the shoulders ahead long before.
+
+**What it says about the rule.** The shoulders are over before the nose is highest, but not by a quicker or an earlier throw: they come 20 to 30 degrees ahead at the end of the low turn and stay. Against it stands our own older reading: with the shoulders at 0 instead of wound up, the nose came to 10 and 11 degrees only (old hull, no wall). So this form gives away the lift the wind-up brings, and can only pay where the wall lifts the nose, at the reef. Not ridden.
+
 ### A copied sea has to be the whole sea
 
 Hands in the running game are ridden as copies of one surfer. Until 11:14 those copies were not the same sea:
@@ -965,6 +989,7 @@ It also shows how narrow the turn is: 1/60 s in the throw moves the board 9 cm i
 - **The steep test wave:** `stripride.ts` (the bench; the wave in `strip/SteepStrip.ts` and `strip/SteepFace.ts`), `stripspec.py` (starts and hands), `stripfoot.py` (speed at the foot), `striptop.py` and `striprates.py` (the count), `stripcols.py` (the clips' columns), `stripwhy.py` and `stripsplit.py` (what ends the climbs), `striplift.py` (one limit lifted at a time), `striptrack.py` (one ride step by step).
 - **Plans:** `plansk1.py` to `plansk10.py` (the parts of the Snap one by one), `plansz2.py` (the 42 hands of the count), `plansq1.py` to `plansq18.py` (hips back, the gate, the push, the light feet, the spin, the fins; from `plansq15.py` on the 42 hands with Low held through beside them; `plansq17.py` and `plansq18.py` for the pool), `planscorner.py`, `plansarrive.py` to `plansarrive3.py` (set down at the wall). What the bench changes on one surfer stands at the top of `settings.ts`.
 - **The wall's turn in the running sea:** `live.ts` (many hands as copies of one surfer in the game's own water; `copy.ts` and `look.ts` make the copy whole; a step may also end when the water under the board stands `slope` degrees or more, and `set.come: false` rides without the quick way up), `keyride.ts` (a stored ride's keys ridden again, as written or whole, and how far apart they are). Reading them: `m4read.py` (each throw in one line, both views), `distinct.py` (hands that press at the same steps counted once, a table by low turn, press and throw), `afterwards.py` (over the crest, falls), `foottrace.py` and `room.py` (rides on one clock from the wall's foot), `overtop.py` (what presses the feet after the highest nose: the water or the turn), `toldreached.py` (asked and done), `easeread.py` (the eased stick), `ahead.py`, `cols.py`, `keysof.py`, `ridestep.py` (one ride step by step), `livediff.py` and `firstdiff.py` (two rides side by side, the first number that differs), `stepsas.py` (a film scout's ride in the bench's form).
+- **The shoulders against the clips:** `lead.mjs` and `poseturn.mjs` (the traced poses of `docs/research/new-rider/human-movement/poses/` on `claude/human-moves`: the shoulders' lead over the hips; every picture round the highest nose), `shoulders.mjs` (the readers' moments of `docs/research/timing/clips/` on `claude/clip-lines`; there minus is after the highest nose), `ourtwist.py` (the same of our rides).
 
 ## Where to go on
 

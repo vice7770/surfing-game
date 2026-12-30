@@ -1,0 +1,14 @@
+// shoulders.mjs FOLDER : (minus: AFTER the highest nose) S0 (the shoulders start to turn back) against T1 (the highest nose) in every read clip; seconds only where the clip's clock is known, else as a share of the way down
+import { readdirSync, readFileSync } from 'node:fs';
+const O=process.argv[2], real=(s)=>s.settled?(s.settled.factor??null):/^(real time|likely real)$/.test(s.claim)?1:(s.claim==='unknown'&&/(looks?|probably|likely)( like)? real (time|speed)|every (one|picture)[^.]*\bnew\b|nothing looks slowed|movements look normal/i.test(s.why??'')&&!/looks? slowed;|parts look slowed/i.test(s.why??''))?1:null;
+const rows=[];
+for (const f of readdirSync(O)) { const c=JSON.parse(readFileSync(`${O}/${f}`)); (c.moves??[]).forEach((m,i)=>{ const M=m.moments??{}; if (!M.T1||!M.S0) return; const k=real(c.speed), t=(n)=>M[n]?M[n].t:null, d=t('T1')-t('S0'), down=t('T5')??t('T4')??t('T3'), e=((M.S0.err??1)**2+(M.T1.err??1)**2)**.5/(c.grid||30);
+  // a stretch frozen between the two leaves no seconds
+  const cut=(c.cuts??[]).filter((x)=>x[0]<Math.max(t('T1'),t('S0'))&&x[1]>Math.min(t('T1'),t('S0'))).length;
+  rows.push({f,i,ride:m.ride,side:/back to/.test(m.side??'')?'back':/face/.test(m.side??'')?'face':'?',a:M.T1.angle,k,d,s:k===null||cut?null:d*k,e:k===null?null:e*k,ec:e,cut,up:t('C0')!=null?(t('T1')-t('S0'))/(t('T1')-t('C0')):null,down:down!=null?d/(down-t('T1')):null,words:m.words}); }); }
+rows.sort((a,b)=>(a.s??99)-(b.s??99));
+for (const r of rows) console.log(r.f.padEnd(14),r.side.padEnd(5),String(r.a??'-').padStart(4),'up |',r.s===null?`clip ${r.d.toFixed(2)} (+-${r.ec.toFixed(2)})${r.cut?' CUT':''}`:`${r.s.toFixed(2)} +-${r.e.toFixed(2)} s (minus: after)`,'| of the way up',r.up===null?'-':r.up.toFixed(2),'| of the way down',r.down===null?'-':r.down.toFixed(2),'|',(r.words??'').slice(0,110));
+const q=(v)=>{ v=[...v].sort((a,b)=>a-b); const p=(x)=>v.length?v[Math.min(v.length-1,Math.max(0,Math.round(x*(v.length-1))))]:NaN; return `${p(.1).toFixed(2)} / ${p(.5).toFixed(2)} / ${p(.9).toFixed(2)} (${v.length})`; };
+const by=(R)=>{ const g={}; for (const r of R) (g[r.f]??=[]).push(r.s); return Object.values(g).map((v)=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)]); };
+const S=rows.filter((r)=>r.s!==null); console.log('seconds before the highest nose (minus: after), turns:',q(S.map((r)=>r.s)),'clips:',q(by(S)),'| noses 30 up or more:',q(S.filter((r)=>r.a>=30).map((r)=>r.s)),'| face',q(S.filter((r)=>r.side==='face').map((r)=>r.s)),'back',q(S.filter((r)=>r.side==='back').map((r)=>r.s)));
+console.log('all with an order:',rows.length,'before by more than the error',rows.filter((r)=>r.d>r.ec).length,'within it',rows.filter((r)=>Math.abs(r.d)<=r.ec).length,'after',rows.filter((r)=>r.d<-r.ec).length,'| as a share of the way up',q(rows.filter((r)=>r.up!==null).map((r)=>r.up)));

@@ -1,0 +1,10 @@
+// lead.mjs FOLDER NAME… : in the traced turns at the top, how far the shoulders are ahead of the hips in the turn's direction (+ ahead, - wound the other way), and when the shoulders' and the board's own direction (from above) begin to go the turn's way
+import { readFileSync } from 'node:fs';
+const [, , O, ...names]=process.argv, un=(v)=>{ let s=0; return v.map((x,i)=>{ if(i){ const d=x-v[i-1]; s+=d>180?-360:d<-180?360:0; } return x+s; }); };
+const at=(t,v,x)=>{ if (x<t[0]||x>t.at(-1)) return null; let i=t.findIndex((q)=>q>=x); if (i<1) return v[0]; const a=(x-t[i-1])/(t[i]-t[i-1]); return v[i-1]+a*(v[i]-v[i-1]); };
+// begins: the last time before the end of the climb at which the direction is within 5 deg of its furthest the other way
+const begins=(t,v,to)=>{ let m=Infinity,k=0; for (let i=0;i<t.length&&t[i]<=to;i++) if (v[i]<m) { m=v[i]; k=i; } let j=k; while (j+1<t.length&&v[j+1]<=m+5) j++; return [t[j],m,k===0]; };
+for (const n of names) { const p=JSON.parse(readFileSync(`${O}/${n}.json`)), P=p.pictures; let b=0; P.forEach((q,i)=>{ if (q.measures[1]>P[b].measures[1]) b=i; }); const t=P.map((q)=>q.t-P[b].t), H=un(P.map((q)=>q.measures[2])), C=un(P.map((q)=>q.measures[2]-q.measures[14])), L=P.map((q)=>{ let d=q.measures[14]-q.measures[13]; return ((d+540)%360)-180; });
+ const e=t.findIndex((x)=>x>=.3), way=Math.sign(H[e<0?H.length-1:e]-H[b]), lead=L.map((x)=>-way*x), hw=H.map((x)=>way*(x-H[b])), cw=C.map((x)=>way*(x-C[b]));
+ const bh=begins(t,hw,.15), bc=begins(t,cw,.15), z=(()=>{ for (let i=b;i<t.length-1;i++) if (lead[i]>0&&lead[i+1]<=0) return (t[i]+lead[i]/(lead[i]-lead[i+1])*(t[i+1]-t[i])).toFixed(2); return '-'; })();
+ console.log(n.padEnd(30),`turn to the ${p.pictures[b].measures[0]>0?'toes':'heels'} | lead over the hips at -0.5 -0.4 -0.3 -0.2 -0.1 0 +0.1 +0.2 +0.3 +0.4:`,[-.5,-.4,-.3,-.2,-.1,0,.1,.2,.3,.4].map((x)=>{ const v=at(t,lead,x); return v===null?'  .':String(Math.round(v)).padStart(3); }).join(' '),`| shoulders begin ${bc[0].toFixed(2)}${bc[2]?' (window start)':''}, board ${bh[0].toFixed(2)}${bh[2]?' (window start)':''} | lead gone ${z} | chest sure at the top ${P[b].sure[2]}, +-${Math.round(P[b].off[14])}`); }
