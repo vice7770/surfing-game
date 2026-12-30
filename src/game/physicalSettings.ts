@@ -1,6 +1,6 @@
 import { devParam } from '../devTools';
 import type { SpotName } from '../wave/Bathymetry';
-import { POOL, POOL_EDGE_HEIGHT, regularSignificantHeight, type PoolWaves } from '../wave/pool';
+import { POOL, POOL_EDGE_HEIGHT, regularSignificantHeight, type PoolWaves } from '../wave/poolSizes';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
 
 /*
