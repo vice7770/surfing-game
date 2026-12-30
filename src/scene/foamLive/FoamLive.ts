@@ -16,6 +16,7 @@ import { BoardPieces } from './BoardPieces';
 import { FoamBoard } from './foamBoard';
 import { SnapFoam } from '../../wave/snapFoam';
 import { SnapFoamPieces } from './SnapFoamPieces';
+import { VeilPieces } from './VeilPieces';
 import { FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
 
 /** What the foam reads of the sea's snapshot. */
@@ -107,24 +108,26 @@ export class FoamLive {
   }
 
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
-  board?: { places: FoamBoard; pieces: BoardPieces; wall?: SnapFoamPieces };
+  board?: { places: FoamBoard; pieces: BoardPieces; wall?: SnapFoamPieces; veil?: VeilPieces };
   /** Whether the splash's programs have been drawn once. */
   private boardReady = false;
   /** Whether the board throws pieces now (its row says so): turned off, those there are gone at once. */
   private boardThrows = true;
   set boardOn(on: boolean) {
-    if (this.boardThrows && !on) this.board?.places.clear();
+    if (this.boardThrows && !on) { this.board?.places.clear(); this.board?.veil?.veil.clear(); }
     this.boardThrows = on;
   }
   /** The sea's time the drawn board stands at, s: the splash is drawn there (not a number: at its own last step). */
   drawnAt = Number.NaN;
 
-  /** The board throws its water as pieces from now on; its mesh is the caller's to show. `foam`: a turning board's wall as the wave's own foam (`?snapSplash=foam`), drawn with it, but never over the legs of the drawn surfer `body`. `film`: `FoamBoard.film`. */
-  takeBoard(foam = false, body?: Object3D, film = foam): BoardPieces {
+  /** The board throws its water as pieces from now on; its mesh is the caller's to show. `foam`: a turning board's wall as the wave's own foam (`?snapSplash=foam`), drawn with it, but never over the legs of the drawn surfer `body`. `film`: `FoamBoard.film`. `torn`: after that wall the soft veil (`?splashVeil=torn`). */
+  takeBoard(foam = false, body?: Object3D, film = foam, torn = false): BoardPieces {
     const { pieces: { asset }, water: { materialUniforms, mesh: { material } } } = this, snap = foam ? new SnapFoam() : undefined;
     const places = new FoamBoard(this.motion, this.surface.height, snap, film), pieces = new BoardPieces(asset, materialUniforms, places, material), wall = snap && new SnapFoamPieces(asset, materialUniforms, places, snap, material);
     if (wall) { pieces.mesh.add(wall.mesh); wall.body = body; }
-    this.board = { places, pieces, wall };
+    const veil = snap && torn ? new VeilPieces(asset, materialUniforms, places, snap, this.motion.wind, material) : undefined;
+    if (veil) pieces.mesh.add(veil.mesh);
+    this.board = { places, pieces, wall, veil };
     this.boardReady = false;
     return this.board.pieces;
   }
@@ -208,7 +211,16 @@ export class FoamLive {
       const lag = Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time;
       this.board.pieces.follow(lag, { x, y, z }, true, prepare);
       this.board.wall?.follow(renderer, this.time, lag, prepare);
+      this.followVeil(lag, prepare, splash, sea.splashCount);
     } else this.board?.pieces.follow(0, STILL, false);
+  }
+
+  /** The veil after what the board throws (`?splashVeil=torn`), drawn beside the pieces: also when none of those is left. */
+  private followVeil(lag: number, prepare: boolean, splash?: ArrayLike<number>, count = 0): void {
+    const { board } = this;
+    if (!board?.veil) return;
+    board.veil.follow(this.time, lag, splash, count, prepare);
+    if (board.veil.mesh.visible) board.pieces.mesh.visible = true;
   }
 
   /**
@@ -223,6 +235,7 @@ export class FoamLive {
       this.board.pieces.takeSky();
       // With the program that counts the wall's light, on nobody, or it was made in the middle of the first throw.
       this.board.wall?.follow(renderer, 0, 0, true);
+      this.followVeil(0, true);
       this.boardReady = true;
     }
     this.forget();
@@ -255,6 +268,7 @@ export class FoamLive {
     this.wave?.line.reset();
     this.motion.clear(renderer);
     this.board?.places.clear();
+    this.board?.veil?.veil.clear();
     this.time = now - FOAM_STEP;
     this.fresh = 0;
   }
@@ -328,6 +342,7 @@ export class FoamLive {
     this.board?.places.dispose();
     this.board?.pieces.dispose();
     this.board?.wall?.dispose();
+    this.board?.veil?.dispose();
     this.pieces.dispose();
     this.lanes?.dispose();
     this.front.dispose();

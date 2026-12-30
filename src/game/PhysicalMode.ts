@@ -38,6 +38,7 @@ import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/bo
 import { boardGrooveConfig } from '../wave/boardGroove';
 import { paddleWaterConfig } from '../wave/paddleWater';
 import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { splashVeilConfig } from '../wave/splashVeil';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
@@ -455,6 +456,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
     ...boardSplashConfig(settings.spot),
     ...snapSplashConfig(settings.spot),
+    // `?splashVeil=torn`: after the wall of water of a sharp turn, the soft veil; drawn only.
+    ...splashVeilConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?paddleWater=on`: the water round a surfer who lies on the board; drawn only.
@@ -3337,7 +3340,7 @@ export class PhysicalMode {
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     if (this.foamLive) this.foamLive.boardOn = this.splashOn;
     if (this.foamLive && this.splashOn) {
-      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group, this.host?.config.snapSplash !== undefined).mesh);
+      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group, this.host?.config.snapSplash !== undefined, this.host?.config.splashVeil === 'torn').mesh);
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
