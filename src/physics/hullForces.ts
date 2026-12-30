@@ -49,9 +49,10 @@ export const PRESSURE_COEFFICIENT = (() => {
  *   each patch, `stationLength` long, covers the wetted length its share adds;
  * - the mean scale over a wetted length of 3 beams is 1, matching `PRESSURE_COEFFICIENT`;
  * - `alongShare` is the squared share of the relative flow along the strip. Flow
- *   meeting the hull head-on (0), as in a drop, spreads the pressure evenly.
+ *   meeting the hull head-on (0), as in a drop, spreads the pressure evenly;
+ * - `fall` is the power the pressure falls off with behind the root, p ∝ x^−fall: a half unless `STEEP_PLATE.fall` is asked for.
  */
-export function planingScales(shares: ArrayLike<number>, stationLength: number, beams: ArrayLike<number>, alongShare: number, out: Float64Array): Float64Array {
+export function planingScales(shares: ArrayLike<number>, stationLength: number, beams: ArrayLike<number>, alongShare: number, out: Float64Array, fall = 0.5): Float64Array {
   const count = shares.length;
   out.fill(1, 0, count);
   if (!(alongShare > 0)) return out;
@@ -65,7 +66,8 @@ export function planingScales(shares: ArrayLike<number>, stationLength: number, 
     wetted = high;
     // Mean of √(b/x) over the stretch, normalized by its mean 2/√3 over three beams.
     const mean = (2 * Math.sqrt(beams[i]) * (Math.sqrt(high) - Math.sqrt(low))) / (high - low);
-    out[i] = 1 + alongShare * ((mean * Math.sqrt(3)) / 2 - 1);
+    out[i] = fall === 0.5 ? 1 + alongShare * ((mean * Math.sqrt(3)) / 2 - 1)
+      : 1 + alongShare * (((3 * beams[i]) ** fall * (high ** (1 - fall) - low ** (1 - fall))) / (high - low) - 1);
   }
   return out;
 }
@@ -149,6 +151,28 @@ export const RAIL_SUCTION = {
   /** The window of `v_rel · n`, m/s, the pressure–suction switch is blended over, instead of flipping sign at zero. */
   blend: 0.2,
 } as const;
+
+/**
+ * **A planing bottom at a steep angle to the flow** (`BoardBodyOptions.wallGlide`, the `?wallGlide=on` dev switch; `docs/research/stability/wall-glide/README.md`). `PRESSURE_COEFFICIENT` is fitted at 4 degrees of trim and
+ * read at every angle; beside towed flat plates it is 30 to 46 % too weak at 12 to 30 degrees (NACA TN 3939, Shuford 1957, Table I: trims 12 to 34 degrees, speed coefficients 9 to 18, three beams wet), where the board
+ * meets the rising wall. Two parts are missing, both of them pushes on the bottom, square to it, so each brings its drag with its lift (load times the tangent of the angle, as the plates measure):
+ * - `cross`: the plate's cross-flow, 1/2 rho C sin^2 cos, spread evenly over the wet bottom (Shuford's eq. 23 and 25). C is 4/3 for a plate with sharp edges, 1.20 and 1.15 with edges rounded to 0.004 and 0.016 of the beam (his
+ *   fig. 3); a surfboard's rails are rounder than any he towed, so the roundest counts here. `linear` is what the coefficient of 4 degrees leaves beside it, so at 4 degrees and three beams the lift is what it was;
+ * - `column`: the standing pressure of the water beside a bottom that runs deeper than the board is thick, its deck dry. Savitsky's (1964) buoyant term, 0.0055 lambda^2.5 tau^1.1 / C_V^2, is that of the still water's whole
+ *   column times 0.40 sqrt(lambda) at 10 degrees of trim (0.36 at 4, 0.43 at 15), lambda the wetted length in beams, up to his 4. Under a wet deck the water above takes it away again, and the board's own volume is left, as before.
+ * - `fall`: where the rest of the push stands. Shuford's linear part stands at 7/8 of the wetted length in front of the tail edge, ours at 2/3; p ∝ x^−6/7 behind the spray root puts it there, and with the cross-flow at its
+ *   half the whole stands at 0.81 at 4 degrees, 0.73 at 12 and 0.69 at 18 (towed: 0.69 to 0.80, TN 4187; Savitsky's mean 0.75).
+ * `cosFloor`: past 35 degrees nobody towed a plate; the cosine stays at its value there.
+ */
+export const STEEP_PLATE = (() => {
+  const trim = (4 * Math.PI) / 180, cross = 1.15;
+  return { cross, linear: PRESSURE_COEFFICIENT - cross * Math.sin(trim) * Math.cos(trim), cosFloor: Math.cos((35 * Math.PI) / 180), column: 0.4, longest: 4, fall: 6 / 7 } as const;
+})();
+
+/** How much of the still water's column carries a bottom wet over `length` m and `area` m² (`STEEP_PLATE.column`). */
+export function columnShare(length: number, area: number): number {
+  return area > 0 ? STEEP_PLATE.column * Math.sqrt(Math.min(STEEP_PLATE.longest, (length * length) / area)) : 0;
+}
 
 /** A hull patch placed in the world: bottom centre, outward (downward) normal, planform area and thickness. */
 export interface WorldPatch {
@@ -314,10 +338,11 @@ function zero(v: Vec): void {
  * `hullBuoyancy` (0 by default, 1 with `buoyFrame: 'hull'`) resolves the hydrostatic support along the **hull** normal
  * where the deck is dry and the patch planes, blending back to the surface normal as it floats or submerges —
  * `HULL_BUOYANCY`, step 3.3d, opt-in. At 0 nothing below it runs and the force is bit-for-bit the shipped one.
+ * `steep` (absent by default): the bottom's push as steep plates measure it (`STEEP_PLATE`): whether with the cross-flow, and the share of the still water's column under a dry deck (0: none).
  */
 export function patchForce(
   patch: WorldPatch, water: WaterSample, relative: Vec, wettedLength: number, out: PatchForce, pressureScale = 1, submergedShareHere = 0, deckWet = 1, hullBuoyancy = 0,
-  wetLift = 0, column = -1,
+  wetLift = 0, column = -1, steep?: { readonly cross: boolean; readonly column: number },
 ): PatchForce {
   zero(out.buoyancy);
   zero(out.pressure);
@@ -417,6 +442,16 @@ export function patchForce(
     }
   }
 
+  if (steep !== undefined && steep.column > 0 && bottom > 0 && normal.y < 0) {
+    // What the column adds to the slab's own support, square to the bottom, as far as the deck is dry.
+    const more = (density * WATER.gravity * area * steep.column * (water.surfaceY - position.y) - support) * (1 - deck) * bottom;
+    if (more > 0) {
+      out.buoyancy.x -= more * normal.x;
+      out.buoyancy.y -= more * normal.y;
+      out.buoyancy.z -= more * normal.z;
+    }
+  }
+
   out.wettedArea = area * bottom;
   out.deckWettedArea = area * deck;
   const speed = Math.hypot(relative.x, relative.y, relative.z);
@@ -438,9 +473,15 @@ export function patchForce(
   if (normalSpeed !== 0 && face > 0) {
     // Leeward, the suction **replaces** the deck's own pressure on that facet rather than being added to it: both act
     // along +n and counting both would double the leeward load (the advisor's fourth trap, `face = … : deck`).
-    const k = 0.5 * density * PRESSURE_COEFFICIENT * pressureScale * face * faceArea * (normalSpeed < 0 ? 1 - leeward : 1);
+    const plate = steep !== undefined && steep.cross && normalSpeed > 0 && deep === 0;
+    const k = 0.5 * density * (plate ? STEEP_PLATE.linear : PRESSURE_COEFFICIENT) * pressureScale * face * faceArea * (normalSpeed < 0 ? 1 - leeward : 1);
     let pressure = k * speed * normalSpeed;
     let damping = k * (speed + (normalSpeed * normalSpeed) / speed);
+    if (plate) {
+      const kc = 0.5 * density * STEEP_PLATE.cross * Math.max(STEEP_PLATE.cosFloor, tangential / speed) * face * faceArea;
+      pressure += kc * normalSpeed * normalSpeed;
+      damping += 2 * kc * normalSpeed;
+    }
     if (deep > 0) {
       const kd = 0.5 * density * faceArea * deep * (SUBMERGED.normalDrag - PRESSURE_COEFFICIENT);
       pressure += kd * Math.abs(normalSpeed) * normalSpeed;

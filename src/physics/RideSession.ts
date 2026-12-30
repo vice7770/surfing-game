@@ -368,6 +368,8 @@ export interface RideSessionOptions {
   deckHollow?: 'on' | 'dry';
   /** While a surfer stands on it, the water climbs the tilted bottom of the board (`BoardBodyOptions.railWet`): the `?railWet=on` dev switch. The balance's picture stays as it is. */
   railWet?: 'on';
+  /** While a surfer stands on it, the board's bottom carries at steep angles what towed plates carry (`BoardBodyOptions.wallGlide`): the `?wallGlide=on` dev switch. The balance's picture stays as it is. */
+  wallGlide?: string;
   /** Climbing back on after a fall, a part of the body is dry only where the board really is (`AttachedRiderOptions.climbWater`): the `?climbWater=board` dev switch. */
   climbWater?: 'board';
   /** After a fall the get-up button swims up too while the head is under, not only for the board (`SwimInput.up`): the `?fallUp=on` dev switch. */
@@ -462,7 +464,7 @@ export class RideSession {
   constructor(options: RideSessionOptions = {}) {
     this.board = new BoardBody({
       ...(options.shape ? { shape: options.shape } : {}), ...(options.duckBody === 'old' ? { submerged: 'old' as const } : {}),
-      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}), ...(options.railWet ? { railWet: options.railWet } : {}),
+      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}), ...(options.railWet ? { railWet: options.railWet } : {}), ...(options.wallGlide ? { wallGlide: options.wallGlide } : {}),
       ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}),
       ...(options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}),
     });
