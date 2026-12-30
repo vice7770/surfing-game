@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T11:19:09+00:00',
+  updated: '2026-12-30T11:34:43+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,8 +47,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 1, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'The mended board is finished and in the test version. Six waves, 48 tries on each: down in the first five seconds 87 of 288, 198 with the old board, 231 in your game of today. New: in the Wave Pool’s Peeling tube your surfer lasts about twice as long, 4 seconds in the middle, today 2, and the tube covers them in 45 of 63 test rides, today 15. The best way there: stand up, press the stick softly toward the wave for one second, then ride straight on. Only holding Crouch no longer works best. To carry the same push the board needs 4 to 19 per cent more wet bottom than a real plate towed over water, the old one about twice as much.',
-      next: 'The trial start is in the test version as a link: 15 metres further along the wave, for Medium only. Without the link nothing changes, to the last digit. From there 16 of 64 test surfers rode beside the long steep wall, from today’s place 2. The price: the wall also throws more of them, after nine seconds 21 of 64 are still up, today 40. Next: a start right at the reef, where the wave stands up steep, on Medium and on Big.',
+      now: 'You saw the film this morning and wrote that it shows some improvements and that the work should go on: it does. The board itself is repaired and in the test version, it carries like a real plate towed over water. What throws the surfer on the climb now comes before the wave: at the end of the low turn they pull themselves up on flat water with twice their weight, and that sends them into the wave. Of 400 test surfers who still leaned as the wall came, 10 kept the board under their feet, of 127 who stood upright 83.',
+      next: 'Two things are tried now. A softer way out of the low turn, so that the surfer stands upright when the wall comes. And a start right at the reef, where the wave stands up steep: 95 of the first 96 tries there caught the wave. If it holds, you get it as a link to try, with a new film beside the old one. The start 15 metres further along on Medium is in the test version as a link already.',
       crew: [
         { does: 'measures whether a surfer who sees the wall coming stays up; then rides to the wall on Medium', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
