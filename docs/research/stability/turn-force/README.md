@@ -409,7 +409,7 @@ Medium 1 (4 waves): nearly every ride falls within 2 s of the change in both gam
 ## 9. The same to the last digit, and the reports
 
 - **Switch off**: the stability report from the starting commit and from this branch, 27 rides, 5,627 rows, all the same (only the clock differs).
-- **Switch off, the form of 30 December** (`fd01a7d5c`) against the start of the branch (`ab6036df0`), each from its own tree: Big 1 waves 1 and 5, stances let go in the turn and held, 40 rides, 12,153 rows, every column the same.
+- **Switch off, the form of 30 December** (`fd01a7d5c`) against the start of the branch (`ab6036df0`), each from its own tree: Big 1 waves 1 and 5 and Medium 1 waves 1 and 3, stances let go in the turn and held, 80 rides, 23,700 rows, every column the same.
 - **The price**: the rule's own arithmetic takes 11 microseconds a picture (16 steps of 1/960 s, on the owner's M4 Pro, timed alone); a picture has 16,700. No frame rate was measured.
 - **Switch on, no stick**: 156 rides on 26 waves of all six seas (standing, Crouch, Crouch late, Compress, the pump, Compress let go), 59,425 rows, the same as today's in everything the surfer and the board do (`tools/equal.py nos`).
 
