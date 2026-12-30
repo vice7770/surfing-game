@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 07:31 UTC: `claude/sea-heard` is ready
+
+**Ready, for after the owner's test: `claude/sea-heard` b29994ef0** (on `main` 8e90643c0; the game's code last changed in 1736cf4a3, what came after is its check).
+
+- **What the player gets:** when the sea breaks down after the start, one line over the picture, "The sea stopped.", with "Start again" in focus; nothing else on the screen. Mouse, Enter or A begin the same scene again on a fresh sea (same break, waves, light, camera). Escape opens the pause, and "Replay wave", "New wave" and "Quit" work there too. It holds for a ride, the beach walk, a lesson, the practice wave and the Wave Lab. Behind the menus the picture stands there at once and new waves come without a word, once a minute at most. A recording waits and goes on in the same file. The console says once what broke and where.
+- **Tests:** 32 new ones, 30 of them fail on `main`'s code. `src/game` 784 passed; `src/ui`, `src/capture`, `src/dev` and the rest 704 passed, one red for a file my slim copy lacks (passed with it). In the browser: the new check that breaks the sea on purpose held in every part (on `main`'s build it fails), start check 22 of 22, pause check 7 of 7. I have read the code and looked at the pictures of all five places.
+- **Join:** no conflict with 8c6962a28; joined with it types clean and 703 tests of the pages passed.
+- **Mind the first script's limit: joined it has 89,810 of 90,000 bytes, 190 left.** A way out, measured only in memory, nothing built: `src/game/SurfConditions.ts` and `src/game/physicalSettings.ts` take six small values from `src/wave/pool.ts` (`POOL`, `POOL_EDGE_HEIGHT`, `POOL_FACES`, `POOL_BARREL_FACES`, `POOL_STRAIGHT_EDGE_HEIGHT`, `regularSignificantHeight`), and the whole file comes with them. In a small file of their own the first script gets 2,670 bytes smaller. One word from you and it is built here.
+- **Not covered:** a sea that stops without an error (an endless loop, a graphics answer that never comes) is still not heard. A graphics card that is lost is no stop: the sea goes on on the processor.
+
 ## 30 December, 07:28 UTC: the reef's Big waves so far: 63 of 72 rides last with the test version, 52 today, none worse
 
 **Your notes of 07:24 and 07:26 are read; nothing was lost.** The full seas go on, the time map waits for your word.
