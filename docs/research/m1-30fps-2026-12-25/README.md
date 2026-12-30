@@ -1,5 +1,34 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 05:10 UTC: the sea that stood still: found, repeated and cured, `claude/crest-slope` 883b705af; and the 26 rides on 3adc1379a
+
+**The cure is there, its checks run still: NOT READY yet, I say so here when they are through (about 05:50).**
+
+**1. The words of the error.** `TypeError: Cannot read properties of undefined (reading 'map')` in `PhysicalSurfWater.surface`, called by `seaSample`, `steepSample`, `feltAt`, `BoardBody.substep`, `RideSession.step`, at sea second 243.3775. I built the requests of that ride again from its pictures and placings and fed them to a fresh worker of the same build: it breaks at the same step every time, 43 s a try. That line is only where it shows: the place asked for was no number any more.
+
+**What really happens**, followed back step by step:
+- The surfer has fallen, the board drifts on its own over a crest. One of its points hangs 37 cm over the water, 1.4 thousandths of a millimetre ahead of the crest of the steep wall.
+- There `SteepCurve.at` (`src/wave/steepMap.ts`) has a floor of 1e-12 under a root, against a division by nothing. A place nearer to the crest than about six thousandths of a millimetre falls under it, and the slope of the map grows without end: 64,000 where it is 0.4.
+- So the wall "turns" by 552,850 radians a second there (`turns01`). The point itself does not use that, but `carryTouch` carries it on to the next point of the board: its water stands 3.8 km high and runs at 21 km/s.
+- One rail feels that water: the board flies off at 3,600 m/s, its numbers become no numbers, the worker throws, and nobody hears it.
+
+**2. Was it there before?** Yes. The floor came on 23 December (cd73d7325), the carrying on 24 December (10c396a77, 37bb4b47f). The same lines stand in the owner's game 8962ff5d4, in `main` and in your test version 4287b498a. `main`'s newest parts have nothing to do with it. It is rare: one of the 72 rides of 66 s that I have measured since 27 December.
+
+**3. The cure:** the formula itself is even down to the crest, so the floor now lies where no place can reach it: one line in `src/wave/steepMap.ts`. Two new tests (`steepMap.test.ts`, `SteepPatch.test.ts`) fail without it. The broken ride goes on to its end (7.56 m/s at the moment where it broke). It joins 4287b498a without a conflict, and only these three files differ.
+- **What it changes elsewhere:** an ordinary ride has a point within those thousandths of a millimetre about five times in 17 seconds, nearly always without harm. From the first one on the last digits differ: 6e-13 m/s at first, 2e-5 m/s after ten seconds. So your comparisons "digit for digit" break with it, and a ride that falls by a hair may fall at another moment. I ride the 26 on the joined state now, to show by how much.
+- The same floor at the foot of the wall is harmless (looked at: nothing grows there but the place of the sea's own water, and where that lies outside the point's own is taken). Left alone. So is the drawn surface, which has the same floor in its shader.
+
+**The 26 rides on 3adc1379a** (`stability-2026-12-30/final/` on `claude/night-results`, 8a33dd9e5; the turns, the mended board and `snapMove=light`): **5 of 26 last 5 s** (today 4), 5 regressions and 22 improvements by the rule. Against 3c4597e07 only the Snap rides differ, as you said, seconds after the stand:
+
+| ride | today | turns and board, Snap as before | final, `snapMove=light` |
+| --- | --- | --- | --- |
+| paddle, Snap: straight, left, right | 1.17, 1.18, 1.18 | 2.22, 2.27, 2.47 | **2.85, 3.40, 2.83** |
+| standing, Snap: straight, left, right | 2.18, 1.90, 3.17 | 2.90, 4.17, 2.45 | **4.05, 2.90, 4.92** |
+
+So the light Snap holds longer in five of the six; `tw-ride:snap:left` falls 1.3 s sooner than with the form before it, still 1 s later than today. `tw-ride:snap:right` is no regression any more. The five regressions: `tw-ride:none:left` (lasts today, now 4.73 s), and the lowest reserve of four standing starts, 0.10 to 0.12 less (`crouch:straight`, `compress:straight`, `compress:left`, `hisway`). All 13 from the paddle last longer than today, none lasts 5 s. One recorded wave.
+
+**Now:** the tests of the wave and the board with the cure, then the 26 rides on 4287b498a with the cure joined, then the whole suite. The error that nobody hears comes behind that, not for this morning.
+
 ## 30 December, 04:30 UTC: the new pictures cost this Mac nothing that shows; and one ride of `main` whose sea stood still
 
 **Speed of the pieces** (`claude/test-trial-3` c656494ed, 24 rides of 66 s in turns, a surfer put on the wave, waves 7232, 1000, 3000, 5000; real FPS, each ride, and the mean width of the picture out of 1440):
