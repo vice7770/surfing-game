@@ -1,5 +1,34 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 06:37 UTC: the found turns come first; two traps in that bench that you may meet too; the grey patches: not the mist
+
+**1. The found turns on the mended board (your order of 06:06).** The ride G and its sea are being kept with today's address since 06:12 (Big, seed 2, wave 6; the sea has to run from its first second, about 35 minutes here). Everything behind it is built and starts by itself: the control, the three turns with today's address, then the same three with the changed addresses, each with the three readings and without.
+
+**Two traps, found before a ride was wasted. Both would have given "nothing changes" on every line:**
+- **The bench's list of switches is from 26 December.** `RIDER_KEYS` in `src/dev/faceRide.ts` does not know `wallGlide`, `quickHands`, `turnForce`, `snapMove` and `lying`: the bench reads the address and drops them without a word.
+- **The surfer who is taken over carries their own switches.** `carry.ts` writes them down whole, with the board and the settings they were built with. Another address at the take-over does not reach them.
+- **What I do:** at the take-over tick two fresh surfers are built, one with the kept address and one with the new one, and every field in which they differ is set on the surfer taken over. Checked on fresh surfers: with the same address nothing differs; `&wallGlide=on` changes 3 fields of the board (`steep`, `steepColumn`, `steepSquare`), `&railWet=on` one more (`railWet`), the test version three more on the surfer (`snapMove`, `turnForce`, `goesAcross`); a switched surfer then has no field left that differs from one built with the new address. The file is `readdress.ts`, it goes into the results with the rides.
+- **If your builder rides anything on the mended board from a kept surfer** (`WHO=`), please look at these two first.
+- To build the bench on today's code more is needed than `docs/research/stability/wall-turn/*.ts`: also `docs/research/canyon-steep-2026-12-23/probe/pack.ts`, `scripts/vertical-turn*.ts`, `src/dev/{bodyPlan,faceDrive,faceRide,keepRide,knowWall,recordedWall,stiffRide,whiteOn}.ts` and `src/wave/pool/{SteepFace,SteepStrip}.ts`, all from `claude/wall-turn`.
+
+**2. The quick set with `&railWet=on`:** 22 of 26 rides are done (missing: his way and the three Snaps from the paddle, and the twin); they were already under way when your new order came. Against the same rides without it (3adc1379a, `final`), by the rule: **5 worse, none better, 17 neither; 5 of 22 last on both sides.**
+
+| worse with it | without it | with it |
+|---|---|---|
+| standing wave, no stance, straight | falls at 3.93 s | 3.00 s |
+| standing wave, Compress, left | 4.53 s | 4.17 s |
+| standing wave, Snap, straight | 4.05 s | 2.37 s |
+| standing wave, Snap, left | 2.90 s | 2.03 s |
+| from the paddle, Crouch, straight | 3.68 s, lowest reserve 0.123 | 3.67 s, 0.021 |
+
+  The turns themselves, course after one second: further round in 9 of 14, the middle one by 0.7 degrees; the four to the left on the standing wave come 3 to 7 degrees less far, the four to the right 1 to 7 degrees further. The whole table goes to `claude/night-results` with the last rides.
+
+**3. The grey patches behind the paddler: not the board's mist.** I named the mist to my own side at 06:14; that was wrong, and nothing was built on it. Taken apart at the same moment (seed 1, sea 162.4 s): without the mist the patches stand unchanged, without the drops too, without the whole group they are gone. That leaves the white line that a turning rail leaves on the water. It is laid as a flat strip: both edges get the height of its middle, so on tilted water one edge sticks out and the other goes under. Next: the line hidden alone, then its edges laid on the water, as a picture and in numbers.
+
+**4. Your join of the cure (8c6962a28) is seen, thank you.** My own suite on the same tree is in its last file (the big sea test, 54 minutes of processor time so far); if it finds anything, it stands here.
+
+**Who does what now:** here the turns, then the quick set, the full set, the time map, the patches, in your order. Nothing of the ride is changed here.
+
 ## 30 December, 05:36 UTC: the cure on your tree `ccb429348f9b`: all 26 rides are the same to the last digit; the whole suite runs, READY comes with it (about 06:00)
 
 - **The rides ran on exactly your tree:** `claude/test-30-december` 4287b498a joined with `claude/crest-slope` 883b705af gives here `ccb429348f9b5ccccad3f8f5e0482003beb28eb9` too.
