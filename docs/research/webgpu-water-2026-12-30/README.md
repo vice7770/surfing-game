@@ -168,7 +168,7 @@ Part of the three rows of WebGPU's way up is the test's own fault: what lay unde
 
 ## 6. The rest of the picture: which programs go through
 
-One ride of 22 s on a Big wave, High, midday: the game made **91 programs**. They were written out by the translator as it stands, and neither drawn nor.
+One ride of 22 s on a Big wave, High, midday: the game made **91 programs**. They were written out by the translator as it stands, and not drawn.
 
 **60 go through.** They are the water's own, the far sea, the lip, the sky and its light maps, the shadows, the caustics, the spray, the beach and other plain three.js materials, and twelve of the live foam's nineteen passes.
 
@@ -200,7 +200,7 @@ Together **about 90 lines and ten small tests**, for the texts alone; the drawin
 | Which way up the picture lies | the lowest row first | the top row first | The same picture needs to be drawn upside down and turned once at the end: one plain copy a picture. Drawn WebGPU's own way up, 0.3 to 0.4 of 100 points of the water differ by more than 1, on edges |
 | Values the same over a triangle | taken from the last corner | taken from the first | nothing, where all corners give the same; must be checked for the 12 programs |
 | Points larger than one | any size | always one | drawn as squares (above) |
-| Reading a picture back | at once, the game waits | only later | seven places in five files must learn to wait: `gpuCheck.ts` (3), `FoamLive.ts` (2), `moodSky.ts`, `seeThrough.ts`; and `pictureReader.ts` for films |
+| Reading a picture back | at once, the game waits | only later | eight places in five files must learn to wait: `gpuCheck.ts` (3), `FoamLive.ts` (2), `moodSky.ts`, `seeThrough.ts` and, for films, `pictureReader.ts` |
 | Textures in one program | 18 used | 16 promised, more if the card has them | this Mac gives more. Every machine must be asked, and one that gives 16 stays with WebGL |
 
 ## 8. The water alone, live, beside today's picture: what is still to write
@@ -233,7 +233,7 @@ Together **about 950 lines and no change in the shader files**.
 | 2. the same, written out in three's node language (TSL) | all 9,300 lines anew, by hand, and the 69 test files | everything judged again | the whole rewrite |
 | **3. a drawer of our own that stands where the browser's WebGL stands** | `WebGLRenderer` takes a `context` from outside (r186, `WebGLRenderer.js` lines 74 and 98; it refuses only the old WebGL 1). One line in `src/main.ts` (386) hands it ours. **None of the 129 shader files changes**, and three.js does not either. The five files that read pictures back must learn to wait | the same by a program, each program comparable as here | the drawer is ours to keep |
 
-**What the third needs:** the translator (555 lines, there), section 6's ten rules (about 90), and the drawer. The game used 98 of WebGL's functions in that ride, about 2,300 calls and 125 draws a picture with the start counted in. From section 8 I estimate **1,500 to 2,000 lines** for all of it: state, programs, buffers, textures with their smaller levels, targets and their smoothing, cube and 3D textures, points as squares.
+**What the third needs:** the translator (555 lines, there), section 6's ten rules (about 90), and the drawer. The game used 98 of WebGL's functions in that ride, at most about 2,300 calls and 125 draws a picture (all of the ride's calls, the start's too, by its 652 film pictures). From section 8 I estimate **1,500 to 2,000 lines** for all of it: state, programs, buffers, textures with their smaller levels, targets and their smoothing, cube and 3D textures, points as squares.
 
 **What speaks against it:** each WebGL call becomes work for the page's own thread, which the browser does in another process today; a new three.js version may call something the drawer does not know (it would stop and say so, like the translator); and the picture's programs have to be made anew, in the browser's other compiler.
 
