@@ -370,7 +370,7 @@ A whole turn: nose 24 or more up, level again with 0.35 body weights or more on 
 **Before that grid, on the same wave:**
 - Without the stick home first, 6 of 24 low turns get the nose 10 up. With it home for 0.4 / 0.6 / 0.8 s: 18 of 44, 25 of 44, 30 of 40. The feet begin the turn 79 mm on the wave's side without it, 11 and 30 mm on the other side with it.
 - With the stick held on, the nose never comes 25 up: the surfer falls first (0 of 128). The climb comes from letting go in time.
-- `snapMove=light` lifts the nose higher and more often (150 of 816 to 30 up or more, 0.8 to 0.99 of the wall), but none of those comes round: over the lip or off the board.
+- `snapMove=light` lifts the nose higher and more often (150 of 816 to 30 up or more, 0.8 to 0.99 of the wall), but none of those comes round.
 - **Holding the line in the middle of the wall instead of at its foot:** 192 low turns meant to climb to 0.3, 0.4 and 0.5 of the face and stay there. 40 get the nose 15 up, none comes to level, nobody rides more than 0.12 s there. When they arrive the body lies 44 to 80 degrees into the wave: the stick that steers up the wall keeps the lean, and the wall stands up under it.
 - **Wave 3 brings no such turn:** of 116 low turns 15 get the nose 10 up, 2 of them 25; the surfers ride at a quarter of the wall there and their feet begin 66 to 88 mm out.
 
@@ -414,6 +414,6 @@ Small corrections of about a tenth of the stick do it; a stick only held steady 
 | 45 below | 0 | 0 | 0 | 0 | 0 |
 
 - **Most tries end before the throw:** 688 in the low turn, 262 between the let-go and the throw. The moment decides more than the hand: on three of the waves a low turn begun 8.8 to 9.2 s after the stand ends before the throw nearly every time (6 of 384 tries reach it), one begun 0.8 s later in 156 of 384, 1.6 s later on two of them in 144 of 256. Why is open.
-- **Of the 154 that go up, 107 fall within 0.05 s of the highest nose:** the crest runs over the board while the nose still rises.
+- **Of the 154 that go up, 107 fall within 0.05 s of the highest nose,** so the nose may still be rising. Where the fall comes before the board is level again it is the balance in 123 of 148: the weight carried past the edge of the feet (the bench calls that test `capture`, after the capture point; it does not mean the lip).
 - **Lower turns come round:** with the nose 10 to 20 up 36 of 271 reach 20 below and 12 reach 45 below. From the beach they look flat.
 - **A hand told in numbers doesn't carry over from one sea to another.** The same keys, tick by tick, on the running sea and on the recorded one put the surfer 0.2 m elsewhere at the let-go; the crest is there 0.05 s sooner, and the turn that comes round lies at a let-go 0.04 s earlier. Only the share of many hands can be compared.
