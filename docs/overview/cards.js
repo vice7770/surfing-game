@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:59:30+00:00',
+  updated: '2026-12-30T02:04:42+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Today’s Snap button beside the new one, the same 168 tries on four waves: the board turns back at the top in 7 rides today, in 44 with the new button; all the way round 5 and 25. The falls are the same. Best moment: press Snap while the nose still points about 25 degrees down the wave, throw the stick over a third of a second later.',
-      next: 'Your film of the three fast rides is being drawn. A fault was found and is being fixed before your test: with the stick held in the low turn, the new button threw you back into the low turn by itself. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos. The balance holds the board back there; the next trial takes that away.',
+      next: 'Your film of the three fast rides is being drawn; then the same ride with today’s button beside it. The fault with the held stick is fixed: the new button no longer throws you back into the low turn. The comparison is ridden again with the fixed version. Still too slow: from the highest point to well past the turn 0.95 seconds in the middle, 0.52 in the quickest ride, 0.21 to 0.30 in your videos. The balance holds the board back there; the next trial takes that away.',
       crew: [
         { does: 'Rides and improves the Snap button', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the film of the fast rides', model: 'Sonnet 5.6', effort: 'default' },
@@ -45,13 +45,12 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
       next: 'The High stance, the release on the climb from your table, is built behind its own switch and has its first test rides ahead: legs nearly straight on the way up, bent again at the top. The agent of the new turns does it. If it is not good by the morning, it waits until tomorrow.' },
-    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 2, title: 'Keep the speed through the low turn',
+    { id: 'low-turn-speed', area: 'Surfer', state: 'now', agents: 1, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'What was found: no part of the body drags in the water. The water pressing under the board takes the speed, most of all where the board meets the wall again, because its nose stands 9 to 15 degrees up there. At high speed the game’s own safety margin stops the lean before the feet reach the edge of their soles. On the flat Mid, Crouch and Low lose the same, about 8 km/h every second.',
       next: 'On the test bench now, four waves each: a smaller safety margin, the feet 2 cm nearer to the inside rail, and the weight further forward while the turn is fast. On paper a turn of real strength brings about 10 km/h more back to the wall on Big and 3 on Medium. Starting the turn earlier does not help: more falls. If one way holds, it goes into the test branch with its own switch; moving feet need your word.',
       crew: [
         { does: 'Finds where the speed goes and builds the best way to keep it', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Reads in your videos how flat real boards lie in the bottom turn', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
@@ -91,7 +90,7 @@ window.LINEUP = {
     { id: 'snowbody', area: 'Waves', state: 'now', agents: 3, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
       now: 'You decided on 30 December: study it and build the graphics that are worth it; the camera of your game stays as it is. The study is finished. Its snow looks good because ripples and soft forms are really lit, with a bright and a dark side, and its thrown snow because a soft, torn veil hangs between the single grains. The finishing touches at the end bring almost nothing, so they are dropped.',
-      next: 'Being built tonight for the test branch: flat foam with ripples lit by the sun and a bluer shade; the warm haze at the horizon, far enough away that you still see the waves coming in; and a soft veil that hangs for a moment after the spray of a sharp turn, like in your own clip.',
+      next: 'Done and accepted for the test branch: flat foam with sunny and shaded sides, as on snow, still white; and the warm haze at the horizon, far enough away that you still see the waves coming in. In work: the soft veil that hangs for a moment after the spray of a sharp turn. Its first pictures looked like orange dust at sunset, so it goes back once more.',
       crew: [
         { does: 'Builds foam lit like snow', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the warm haze at the horizon', model: 'Opus 5.6', effort: 'xhigh' },
