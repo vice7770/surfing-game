@@ -18,9 +18,9 @@ const RINGS = [0.025, 0.055] as const;
 /** From the lowest point of a print to the highest beside it, m: how far a shade must be followed (a fin's narrow cut is deeper, and dark anyway). */
 const DEEPEST = 0.07;
 /**
- * A wide body goes deeper into sand than a narrow one at the same pressure, and the law in `sandStamps.ts` is a foot's: how many times the load a seat goes in
- * like. From a foot's 8 cm to a seat's 30 cm that is 5.6 by Terzaghi and Peck 1948 (settlement as (2B / (B + 0.3 m))²) and some 1.8 by a root of the width, as
- * others found for looser sand: 5 is a choice between them.
+ * A wide body goes deeper into sand than a narrow one at the same pressure, and the law in `sandStamps.ts` is a foot's: how many times its load a seat is
+ * pressed with. From a foot's 8 cm to a seat's 30 cm the depth grows 5.6 times by Terzaghi and Peck's rule for footings, (2B / (B + 0.3 m))², and 1.9 times
+ * by the root of the width (Bond 1961, dense sand; less in loose). 5 is a choice near the upper end: with less a seat was hardly seen.
  */
 const WIDE_SEAT = 5;
 /** How many points of the map are lit in one picture at the most: a foot's print has some 2500 with what lies round it. */
