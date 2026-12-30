@@ -23,9 +23,12 @@ export function boardTurn(yaw: number, pitch: number, roll: number, out: Quatern
   return out.setFromAxisAngle(Y, yaw).multiply(turn.setFromAxisAngle(X, -pitch)).multiply(turn.setFromAxisAngle(Z, roll));
 }
 
-/** What the sand carries of the board as it is rolled down onto its bottom: its weight and a light hand, N; the hand lets go of it over the last of the way, rad. */
+/** What the sand carries of the board as it is rolled down onto its bottom: its weight and a light hand, N. */
 const LAID_WITH = 60;
-const LETS_GO = 0.12;
+/** Down, both arms rest on it with their own weight before they let go: each is 4.9 % of a body of 70 kg (de Leva 1996), N, between the two hands, m ahead of its middle. */
+export const ARMS = { force: 2 * 0.049 * 70 * 9.81, along: -0.04 };
+/** Over the last of the way down, rad. */
+const COMES_TO_REST = 0.05;
 
 /** The board on its bottom at one place, its nose toward `yaw`, on the slope the sand has there and by the sand's own law (`sandStamps.ts`). */
 export class BoardPlace {
@@ -39,10 +42,10 @@ export class BoardPlace {
     this.up = Math.atan(sand(x + n * 0.5, z + a * 0.5) - sand(x - n * 0.5, z - a * 0.5));
     this.side = Math.atan((sand(x + a * 0.2, z - n * 0.2) - sand(x - a * 0.2, z + n * 0.2)) / 0.4);
     this.ground = sand(x, z);
-    this.rest = boardAtRest(false, firm);
+    this.rest = boardAtRest(false, firm, ARMS);
   }
 
-  /** Let go: on its fins, which go in 1 to 2 cm, the tail clear and the nose down. */
+  /** As the arms leave it: on its fins, which go in 2 to 3 cm, the tail clear and the nose down. Sand doesn't spring back. */
   get pitch(): number {
     return this.rest.pitch;
   }
@@ -52,6 +55,6 @@ export class BoardPlace {
     boardTurn(this.yaw, this.up + pitch, this.side, quaternion);
     const off = pitch - this.rest.pitch;
     if (off <= 0) return this.ground + this.rest.height;
-    return this.ground + boardHeight(false, pitch, this.firm, BOARD_WEIGHT + (LAID_WITH - BOARD_WEIGHT) * Math.min(1, off / LETS_GO));
+    return this.ground + boardHeight(false, pitch, this.firm, LAID_WITH + (BOARD_WEIGHT + ARMS.force - LAID_WITH) * Math.max(0, 1 - off / COMES_TO_REST));
   }
 }

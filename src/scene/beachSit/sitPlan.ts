@@ -451,18 +451,20 @@ export class SitPlan {
     const way = side === 'left' ? 1 : -1;
     const { body } = this;
     const near = body.at(BONES.leg[side], scratch);
-    const far = body.at(BONES.leg[side === 'left' ? 'right' : 'left'], scratch2);
-    const middle = (near.x + far.x) / 2;
-    const top = Math.max(near.y, far.y);
-    const ahead = Math.max(near.z, far.z);
+    const other = body.at(BONES.leg[side === 'left' ? 'right' : 'left'], scratch2);
+    const middle = (near.x + other.x) / 2;
+    const top = Math.max(near.y, other.y);
+    const ahead = Math.max(near.z, other.z);
+    // The arms long over the knees, however long they are.
+    const far = 0.185 + body.upperArm + body.foreArm - 0.467;
     if (side === 'right') {
-      out.at.set(middle - 0.035, top + 0.05, ahead + 0.1);
+      out.at.set(middle - 0.035, top, ahead + far - 0.01);
       handTurn(along.set(0.55, -0.7, 0.3), back.set(-0.15, 0.3, 0.95), out.turn);
     } else {
-      out.at.set(middle + 0.055, top + 0.085, ahead + 0.11);
+      out.at.set(middle + 0.055, top + 0.035, ahead + far);
       handTurn(along.set(-0.72, -0.6, 0.25), back.set(0.05, 0.35, 0.93), out.turn);
     }
-    out.elbow.set(way, 0.2, 0.1).normalize();
+    out.elbow.set(way, -0.15, 0).normalize();
   }
 
   /** The hands where the board still has them, for a way that starts or ends there. */
@@ -492,8 +494,8 @@ export class SitPlan {
   private overKnee(side: Side, out: HandTarget): void {
     const way = side === 'left' ? 1 : -1;
     const knee = this.body.at(BONES.leg[side], scratch);
-    out.at.set(knee.x + way * 0.03, knee.y + 0.085, knee.z - 0.04);
-    handTurn(along.set(-way * 0.25, -0.45, 0.85), back.set(way * 0.1, 0.85, 0.45), out.turn);
+    out.at.set(knee.x + way * 0.03, knee.y + 0.078, knee.z - 0.06);
+    handTurn(along.set(-way * 0.25, -0.25, 0.85), back.set(way * 0.1, 0.9, 0.3), out.turn);
     out.elbow.set(way * 0.9, 0.05, -0.4).normalize();
   }
 
