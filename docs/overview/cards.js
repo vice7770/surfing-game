@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T06:35:32+00:00',
+  updated: '2026-12-30T06:41:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -57,7 +57,7 @@ window.LINEUP = {
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
       now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. In the strongest 0.85 seconds of a hard turn Big waves bring 49 degrees with it, the test version 44, your game today 38; on Medium 62, 58 and 57. Real boards measured 69 to 92. As many surfers fall early as without it, a few more fall late: 61 of 231 still up after five seconds instead of 72. Beside plates that were towed over water it is the softest a real board could be. So it is in the test version as a trial that is off at first, with a link of its own on your morning page.',
-      next: 'What limits the turn now is how quickly the surfer gets into the lean: 23 degrees after half a second, where a body could have 48. The feet press to the inside at once, to roll the board over, and hold the body up with it. A person does it the other way round: a short push outward first, so that the body falls into the turn. One agent rides that on all 26 waves and counts what it costs: the nose may go further the wrong way first. Your M1 rides its fixed set with the trial board.',
+      next: 'What limits the turn now is how quickly the surfer gets into the lean: 23 degrees after half a second, 38 after one. The number I gave for what a body could do, 48 after half a second, holds only on firm ground. A board gives way under the feet, so there is less to win than I wrote. One agent rides the most that a push of the feet could bring at all. If it is little, that idea is closed.',
       crew: [
         { does: 'A quicker way into the lean', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
