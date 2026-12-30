@@ -110,9 +110,10 @@ describe('`snapMove: rhythm`', () => {
           return { side: rider.snapMove.side, over: rider.snapMove.side * rider.bank.angle * DEG, deep: -rider.leg.rest, feet: rider.contact.force.length() / (rider.mass * 9.81), up: rider.attached };
         }).filter((q) => q.side !== 0 && q.up);
       });
-      const [rhythm, light] = rows, before = light.filter((q) => q.over < 0), most = (L: typeof light): number => Math.max(...L.filter((q) => q.over > 4 && q.over < 30).map((q) => q.feet));
+      const [rhythm, light] = rows, before = light.filter((q) => q.over < 0), most = (L: typeof light): number => Math.max(...L.filter((q) => q.over > 4 && q.over < 30 && q.deep < SNAP_LIGHT.depth - 0.02).map((q) => q.feet));
       expect(before.length, name).toBeGreaterThan(5);
       expect(before, name).toEqual(rhythm.slice(0, before.length));
+      // Light until the body leans far enough, or the legs are as deep as they go: then the weight comes back.
       expect(most(light), name).toBeLessThan(0.55);
       expect(most(rhythm), name).toBeGreaterThan(0.6);
       expect(Math.max(...light.map((q) => q.deep)), name).toBeLessThan(SNAP_LIGHT.depth + 0.03);
