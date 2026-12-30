@@ -465,7 +465,15 @@ uniform vec4 sandTrackAt;
 uniform sampler2D sandRipples;
 uniform vec4 sandForms;
 uniform vec4 sandTrodden;
-`;
+${detail === 'none' ? '' : `// The map rounded over two of its points.
+vec4 sandRounded( vec2 at, vec2 gradX, vec2 gradY ) {
+  const vec2 d = vec2( ${(0.5 * CELL).toFixed(6)}, -${(0.5 * CELL).toFixed(6)} );
+  gradX *= sandTrackAt.w;
+  gradY *= sandTrackAt.w;
+  return 0.25 * ( textureGrad( sandTrack, ( at + d.xx ) * sandTrackAt.w, gradX, gradY ) + textureGrad( sandTrack, ( at + d.xy ) * sandTrackAt.w, gradX, gradY )
+    + textureGrad( sandTrack, ( at + d.yx ) * sandTrackAt.w, gradX, gradY ) + textureGrad( sandTrack, ( at + d.yy ) * sandTrackAt.w, gradX, gradY ) );
+}
+`}`;
 }
 
 /** How many steps the eye's line is followed down into the sand, and their height, m. */
@@ -485,26 +493,38 @@ export function deepSandFragment(detail: SandDetail): string {
   vec2 off = abs( at - sandTrackAt.xy ) / sandTrackAt.z;
   float near = 1.0 - smoothstep( 0.80, 0.96, max( off.x, off.y ) );
   float sunk = 0.0;
-  // Points of 27 cm of the map's small pictures tell where nothing was ever pressed, wider than a rim's shade: there the sand is as it was.
+${march ? '  float hollow = 0.0;\n' : ''}  // Points of 27 cm of the map's small pictures tell where nothing was ever pressed, wider than a rim's shade: there the sand is as it was.
   if ( near > 0.0 && textureLod( sandTrack, at * sandTrackAt.w, 5.0 ).a < 0.9985 ) {
 ${march ? `    // Only where a foot has been: the eye's line is followed down into the sand to where it meets it.
     if ( textureLod( sandTrack, at * sandTrackAt.w, 4.0 ).a < 0.998 ) {
       vec2 slant = sandView.xz / max( 0.16, sandView.y );
       float lod = max( 0.0, log2( min( length( gradX ), length( gradY ) ) * ${(1 / CELL).toFixed(1)} ) );
-      float over = 0.0, high = 0.02, was = 0.02;
+      float over = 0.0, high = 0.02, was = 0.02, lowest = 0.0;
       const float STEP = ${march[1].toFixed(4)};
       for ( int i = 0; i < ${march[0]}; ++i ) {
         float ground = textureLod( sandTrack, ( sandWorld + slant * high ) * sandTrackAt.w, lod ).b * ${HEIGHT_SPAN} - ${-HEIGHT_LOW};
         over = high - ground;
+        lowest = min( lowest, ground );
         if ( over <= 0.0 ) { high += STEP * ( -over ) / max( 1e-5, was - over ); break; }
         was = over;
         high -= STEP;
+      }
+      // Where that line went over a hollow, seen from near, the place is searched once more on rounded ground: a steep wall that runs askew to the map's points
+      // looked like a comb. Not in the shallow prints on damp sand, which showed none and would lose their small toes.
+      hollow = max( smoothstep( 0.019, 0.026, -lowest ), smoothstep( 0.001, 0.004, -lowest ) * ( 1.0 - smoothstep( 0.02, 0.4, sandWet ) ) ) * ( 1.0 - smoothstep( 0.5, 1.5, lod ) );
+      if ( hollow > 0.0 ) {
+        float under = high - 1.5 * STEP, upper = high + 1.5 * STEP;
+        for ( int i = 0; i < 5; ++i ) {
+          float middle = 0.5 * ( under + upper );
+          if ( middle > sandRounded( sandWorld + slant * middle, vec2( 0.0 ), vec2( 0.0 ) ).b * ${HEIGHT_SPAN} - ${-HEIGHT_LOW} ) upper = middle; else under = middle;
+        }
+        high = mix( high, 0.5 * ( under + upper ), hollow );
       }
       at = sandWorld + slant * high;
       sunk = max( 0.0, -high ) * near;
     }
 ` : ''}    vec4 seen = textureGrad( sandTrack, at * sandTrackAt.w, gradX * sandTrackAt.w, gradY * sandTrackAt.w );
-    track = mix( track, seen, near );
+${march ? '    if ( hollow > 0.0 ) seen = mix( seen, sandRounded( at, gradX, gradY ), hollow );\n' : ''}    track = mix( track, seen, near );
   }
 ${march ? `  // A foot in its hollow is seen down to the sand it stands on: there the picture's depth is the hollow's, never nearer than the beach.
   gl_FragDepth = sunk > 0.0004
@@ -537,8 +557,9 @@ ${detail === 'none' ? '' : `    vec4 next = textureGrad( sandRipples, lain * gri
   }
   // A film of water fills the small forms and throws light into their shade.
   float light = 1.0 + sandForms.y * ( 1.0 - 0.4 * sandGloss ) * ( mix( fromSky, fromSun, sandForms.x ) - 1.0 );
-  // Damp sand pressed together shows its water: a print there is a little darker than the strip, as today's drawn one.
-  light *= 1.0 - 0.22 * sandWet * near * smoothstep( 0.0015, 0.007, ${-HEIGHT_LOW} - ${HEIGHT_SPAN} * track.b );
+  // Damp sand pressed together shows its water: a print there is a little darker than the strip, as today's drawn one. It grows evenly from
+  // the first touch to a foot's depth: with a step at some depth between, a board's wide bed had a band with straight edges across it.
+  light *= 1.0 - 0.22 * sandWet * near * clamp( ( ${-HEIGHT_LOW} - ${HEIGHT_SPAN} * track.b ) / 0.0095, 0.0, 1.0 );
   // In the shade the light comes from the sunny sand round it: a little warmer (a choice).
   vec3 warm = light * mix( vec3( 1.0 ), vec3( 1.06, 1.0, 0.92 ), clamp( 1.0 - light, 0.0, 1.0 ) );
   diffuseColor.rgb *= mix( vec3( 1.0 ), warm, clamp( vSeabedSand, 0.0, 1.0 ) );

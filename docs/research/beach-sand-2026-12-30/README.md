@@ -34,7 +34,7 @@ Each picture does only a share of the work: the two feet press in turn, at most 
 
 All light is a share of flat sand's: 1 is today's beach. So the sand keeps its colour, and beyond 46 m it is today's picture. The light is worked out once when the sand changes, not in every picture; the picture only reads it.
 
-High and Ultra follow the eye's line down into the hollows in 16 steps, Medium in 9, Low draws the light alone.
+High and Ultra follow the eye's line down into the hollows in 16 steps, Medium in 9, Low draws the light alone. Seen from near, over the prints in dry sand and over any hollow deeper than 2 cm, the place that line meets is searched once more on ground rounded over two of the map's points, and the light there is read rounded too: a steep wall that runs askew to the 8 mm grid looked like a comb at the toes. That is a loop of 5 rounds with 4 reads of the map each, and 4 reads for the light, only at those points; with the loop made 41 times as long the card took 0.7 to 0.8 ms more on a page with a board's bed and prints in dry sand (one page each, High, beside other work), so the loop costs about 0.02 ms there. Prints in damp sand keep their small toes.
 
 ## To join it
 
@@ -135,5 +135,6 @@ The call: the palms press at the tail as before; then `boardBed(x, z)` is asked 
 - **The seat's depth and its rim** rest on choices (table above), and so do the damp strip's depths.
 - **The heel** has a print of its own, but the sitting movement lays none: its feet stand flat and do not slide.
 - **In dry sand at midday** a seat or a hand shows softly: the sun stands high and the light is a share of today's colour. At sunset the same prints are clear.
-- **The board's bed**: where the sand meets the near rail of the lying board, a dark line of single picture points shows at four times enlargement. On damp sand the deeper middle of the bed is darker, as every damp print is, with a visible edge across the board. The pictures of it were made with a scripted board, not yet with the surfer's hands.
+- **A fine weave in the soft edge of cast shade**, seen from near beside the board: it is there without the giving sand too and belongs to the game's shadow (`ShadowRig.ts`), not to this.
+- **The board's bed**: where the sand meets the near rail of the lying board, a dark line of single picture points shows at four times enlargement. On damp sand the deeper middle of the bed is darker, as every damp print is; the shade grows evenly from the first touch to 9.5 mm, a foot's depth (it began at 1.5 mm and ended at 7, which drew a band with straight edges across the bed). The pictures of it were made with a scripted board, not yet with the surfer's hands.
 - **From memory, not looked up**: the power 1.1 for dry sand, the clear sky's figures, the light sand throws back.
