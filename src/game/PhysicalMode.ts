@@ -28,7 +28,9 @@ import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { airSunConfig } from '../scene/water/airSun';
 import { glintEdgeConfig } from '../scene/water/glintEdge';
+import { applyFoamSnowConfig, foamSnowConfig } from '../scene/foamLive/foamSnow';
 import { applyMoodHoursConfig, moodHoursConfig } from '../scene/water/moodHours';
 import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
@@ -36,6 +38,7 @@ import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/bo
 import { boardGrooveConfig } from '../wave/boardGroove';
 import { paddleWaterConfig } from '../wave/paddleWater';
 import { boardSplashConfig, snapSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { splashVeilConfig } from '../wave/splashVeil';
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
@@ -348,7 +351,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
-    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
+    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it); `along`: further along the wave.
     ...(settings.spot === 'canyon' ? canyonStartSwitch() : {}),
     // `?tubeShape=c`: the swept barrel drawn and felt as the authored bounded-C (2026-10-05 to 2026-10-22), for A/Bs.
     ...tubeShapeSwitch(),
@@ -444,11 +447,17 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...moodHoursConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
     // `?glintEdge=soft`: midday's glitter in that light without its straight upright edge; drawn only.
     ...glintEdgeConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    // `?air=sun`: the haze over the Canyon's sea with the sun in it, at dawn and sunset in the same light; drawn only.
+    ...airSunConfig(moodHoursConfig(waterMoodConfig(settings.spot))),
+    // `?foamLight=snow`: the Canyon's flat foam in that light, its lumps lit and not painted; drawn only.
+    ...foamSnowConfig(waterMoodConfig(settings.spot)),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
     ...boardSplashConfig(settings.spot),
     ...snapSplashConfig(settings.spot),
+    // `?splashVeil=torn`: after the wall of water of a sharp turn, the soft veil; drawn only.
+    ...splashVeilConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?paddleWater=on`: the water round a surfer who lies on the board; drawn only.
@@ -630,10 +639,18 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...leanInSwitch(),
     // `?quickHands=off|on|late`: a quick push of the stick and Compress let go quickly turn the surfer quicker, opt-in, to ride.
     ...quickHandsSwitch(),
+    // `?turnForce=on`: the stick says how tight the turn is and the lean follows its force, opt-in, to ride.
+    ...turnForceSwitch(),
+    // `?turnHold=free`: and with the full stick in the turn back the balance's plan isn't slowed by the capture point's margin, opt-in, to test.
+    ...turnHoldSwitch(),
+    // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
+    ...snapMoveSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
     ...railWetSwitch(),
+    // `?wallGlide=on`: while a surfer stands on it, the board's bottom carries at steep angles what towed plates carry, opt-in, to test.
+    ...wallGlideSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
     // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
@@ -2021,11 +2038,12 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
 
 /**
  * The `?comeUp=quick` dev switch (`SurfZoneConfig.comeUp`; `docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn
- * stands the surfer up in about half a second. Only the one value, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing
- * on the default rider.
+ * stands the surfer up in about half a second. `?comeUp=across` (`docs/research/stability/top-turn/README.md`): that, and a stick thrown straight over to the other side takes
+ * the body over as quickly, on the wave's face or with the legs at Crouch's depth. Only the two values, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
  */
-export function comeUpSwitch(search?: string): { comeUp?: 'quick' } {
-  return devParam('comeUp', search)?.trim() === 'quick' ? { comeUp: 'quick' } : {};
+export function comeUpSwitch(search?: string): { comeUp?: 'quick' | 'across' } {
+  const value = devParam('comeUp', search)?.trim();
+  return value === 'quick' || value === 'across' ? { comeUp: value } : {};
 }
 
 /**
@@ -2047,7 +2065,7 @@ export function backFootSwitch(search?: string): { backFoot?: 'press' } {
 
 /** Whether the press of the back foot does anything in a sea of this config (as `AttachedRider` asks for it): then its buttons are its own while the surfer stands. Online rooms pin it off. */
 export function backFootLive(config: Pick<SurfZoneConfig, 'backFoot' | 'comeUp' | 'waterPicture' | 'rider'> | undefined): boolean {
-  return config?.backFoot === 'press' && config.comeUp === 'quick' && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
+  return config?.backFoot === 'press' && (config.comeUp === 'quick' || config.comeUp === 'across') && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
 }
 
 /**
@@ -2083,6 +2101,22 @@ export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' |
   return v === 'off' || v === 'on' || v === 'late' ? { quickHands: v } : {};
 }
 
+/** The `?snapMove=rhythm` dev switch (`SurfZoneConfig.snapMove`; `docs/research/stability/top-turn/README.md`): the Snap in the rhythm of the turn, long on the climb and bent again at the throw. `light`: the same with light feet while the body goes over the board. Only these values, as written. Nothing without `?waterPicture=plan|face`. */
+export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light' | 'wall' } {
+  const v = devParam('snapMove', search);
+  return v === 'rhythm' || v === 'light' || v === 'wall' ? { snapMove: v } : {};
+}
+
+/** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
+export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
+  return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
+}
+
+/** The `?turnHold=free` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin. Only the one value, as written. Nothing without `?turnForce=on`. */
+export function turnHoldSwitch(search?: string): { turnHold?: 'free' } {
+  return devParam('turnHold', search) === 'free' ? { turnHold: 'free' } : {};
+}
+
 /**
  * The `?slowBoard=square` dev switch (`SurfZoneConfig.slowBoard`; `docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to
  * the water, and a small lean is answered at once instead of being left to grow. Only the one value, as written; anything else, the balance as it ships. Nothing without
@@ -2107,6 +2141,15 @@ export function lyingSwitch(search?: string): { lying?: 'body' } {
  */
 export function railWetSwitch(search?: string): { railWet?: 'on' } {
   return devParam('railWet', search) === 'on' ? { railWet: 'on' } : {};
+}
+
+/**
+ * The `?wallGlide=on` dev switch (`SurfZoneConfig.wallGlide`; `docs/research/stability/wall-glide/README.md`): while a surfer stands on it, the board's bottom carries at steep angles to the flow what towed flat plates carry
+ * (`hullForces`' `STEEP_PLATE`), so it need not stand so steep where the wave's wall rises under it. `cross` and `column` are its two parts alone, for the bench. Only these values, as written; anything else, the hull as it ships.
+ */
+export function wallGlideSwitch(search?: string): { wallGlide?: string } {
+  const value = devParam('wallGlide', search);
+  return value && /^(on|(cross|column|root\d*|square)(-(cross|column|root\d*|square))*)$/.test(value) ? { wallGlide: value } : {};
 }
 
 /**
@@ -2316,11 +2359,12 @@ export function testWaveSwitch(search?: string): { testWave?: TestWaveMode; test
  * zone (rule A to x +31, the reef's gate up the line from there: the branch's head at ca567450), in place of its bed (rule A
  * on its face, the gate behind its edge; the water-physics advisor's second ruling, 2026-11-04). 'zone', else nothing.
  */
-export function canyonStartSwitch(search?: string): { canyonStart?: 'old' } {
-  return devParam('canyonStart', search)?.trim().toLowerCase() === 'old' ? { canyonStart: 'old' } : {};
+export function canyonStartSwitch(search?: string): { canyonStart?: 'old' | 'along' } {
+  const start = devParam('canyonStart', search)?.trim().toLowerCase();
+  return start === 'old' || start === 'along' ? { canyonStart: start } : {};
 }
 
-/** See canyonStartSwitch above for `?canyonStart=old`; below, `?canyonJoin=zone`. */
+/** See canyonStartSwitch above for `?canyonStart=old` and `along`; below, `?canyonJoin=zone`. */
 export function canyonJoinSwitch(search?: string): { canyonJoin?: 'zone' } {
   return devParam('canyonJoin', search)?.trim().toLowerCase() === 'zone' ? { canyonJoin: 'zone' } : {};
 }
@@ -2814,6 +2858,8 @@ export class PhysicalMode {
     applyPoolLight(poolLightOf(config));
     // `?moodHours`, the same way (a room's: absent, so off).
     applyMoodHoursConfig(config);
+    // `?foamLight`, the same way (a room's: absent, so off).
+    applyFoamSnowConfig(config);
     // `?boardGroove`, the same way (a room's: absent, so off).
     applyBoardGrooveConfig(config);
     // `?boardDrops`, the same way (a room's: absent, so off).
@@ -3314,7 +3360,7 @@ export class PhysicalMode {
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     if (this.foamLive) this.foamLive.boardOn = this.splashOn;
     if (this.foamLive && this.splashOn) {
-      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group, this.host?.config.snapSplash !== undefined).mesh);
+      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard(this.host?.config.snapSplash === 'foam', this.surfer.group, this.host?.config.snapSplash !== undefined, this.host?.config.splashVeil === 'torn').mesh);
       if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
@@ -3410,7 +3456,9 @@ export class PhysicalMode {
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
         if (of !== this.host) lies.forget();
         of = this.host;
-        if (lag >= 0 && lag < 0.5) (this.config?.foamWake === 'lies' ? lies : under).write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined, sea?.status.seaTime);
+        const law = this.config?.foamWake === 'lies' ? lies : under;
+        law.glow = this.config?.foamGlow;
+        if (lag >= 0 && lag < 0.5) law.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined, sea?.status.seaTime);
       };
       water.foamTone = this.toneFoam;
       this.foamLive = live;

@@ -546,6 +546,8 @@ export const EN = {
   'notice.slowSea.title': 'The sea runs slowly here',
   'notice.slowSea.browser': "This browser can't run the sea at full speed. Use a current Chrome, Edge or Safari.",
   'notice.slowSea.restart': 'The graphics card did not answer in time, so the sea runs slowly. Start the game again.',
+  'notice.seaStopped': 'The sea stopped.',
+  'notice.seaStopped.again': 'Start again',
   'notice.dismiss': 'Dismiss',
   'ride.reason.balance': 'Lost balance',
   'ride.reason.footSlip': 'Feet slipped',
@@ -702,6 +704,17 @@ export const EN = {
   'hud.stance.snap': 'Snap',
   'hud.stance.weight': 'Weight',
   'hud.stance.rotation': 'Turn',
+  // The instruments on trial (`instruments=…`, magazine/Instruments.ts).
+  'hud.midStance': 'Mid stance',
+  'hud.lowStance': 'Low stance',
+  'hud.weight.forward': 'weight forward',
+  'hud.weight.back': 'weight back',
+  'hud.turned.left': 'turned left',
+  'hud.turned.right': 'turned right',
+  'hud.sprint.short': 'Sprint',
+  'hud.low.balance': 'Little balance',
+  'hud.low.breath': 'Little breath',
+  'hud.low.sprint': 'Sprint used up',
 } as const;
 
 export type StringKey = keyof typeof EN;

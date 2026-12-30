@@ -7,7 +7,28 @@
 export const DEV_TOOLS = true;
 
 /** What an address may hold and still be the game as it comes: these name no part of the game itself. The page's first script knows them too (index.html). */
-export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook']);
+export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without']);
+
+/**
+ * The pieces of the version for the test of 2026-12-30, each by a short word: `?without=turns,haze` plays the page's own list without
+ * them. Beside each of its switches stands what the list says instead; undefined: the switch goes. Of two words for the same switch the one further down counts.
+ */
+export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
+  // The light feet of the new Snap alone: the same Snap, calmer and slower round.
+  quick: { snapMove: 'rhythm' },
+  // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
+  turns: { turnForce: undefined, turnHold: undefined, snapMove: undefined },
+  snap: { snapMove: undefined },
+  glide: { wallGlide: undefined },
+  green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
+  haze: { air: undefined },
+  foam: { foamLight: undefined },
+  veil: { splashVeil: undefined },
+  // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
+  stiff: { railWet: 'on' },
+  // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
+  along: { canyonStart: 'along', snapMove: 'wall' },
+};
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
 let brought: string | undefined;
@@ -26,7 +47,12 @@ export function gameSearch(search = globalThis.location?.search ?? '', switches 
   for (const name of given.keys()) if (!BESIDE.has(name)) return search;
   const beside = given.toString();
   // What the address says itself, it says instead of the page.
-  const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).join('&');
+  const words = (given.get('without') ?? '').toLowerCase().split(/[\s,]+/);
+  const left = Object.assign({}, ...Object.keys(PIECES).filter((word) => words.includes(word)).map((word) => PIECES[word])) as Record<string, string | undefined>;
+  const own = switches.split('&').filter((pair) => !given.has(pair.split('=')[0])).flatMap((pair) => {
+    const name = pair.split('=')[0];
+    return !(name in left) ? [pair] : left[name] === undefined ? [] : [`${name}=${left[name]}`];
+  }).join('&');
   return `?${own}${beside && `&${beside}`}`;
 }
 

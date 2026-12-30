@@ -8,6 +8,7 @@ import { steepLook, steepProgramKey } from '../water/steepGlsl';
 import { SPLASH, SPLASH_DENSE, SPLASH_FILM, SPLASH_LIES } from '../../wave/boardSplash';
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
+import { foamSnowKey, onFoamSnowChange, withSnowSplash } from './foamSnow';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 import { besideSnapFoam } from './SnapFoamPieces';
 import { withSteepHeights } from './steepHeights';
@@ -382,6 +383,8 @@ export class BoardPieces {
         .replace('#include <color_fragment>', color(info))
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
         .replace('#include <opaque_fragment>', pieceLight(ALONE));
+      // `?foamLight=snow`: what of it lies on the water is lit as the flat foam under it.
+      if (water.waterChurnMap) withSnowSplash(shader);
       const haze = hazeLandRoute('front', 'rich');
       if (haze) {
         Object.assign(shader.uniforms, horizonHazeUniforms);
@@ -389,8 +392,9 @@ export class BoardPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-board-splash${board.wall ? '-foam' : board.film ? '-film' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-board-splash${board.wall ? '-foam' : board.film ? '-film' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}${water.waterChurnMap ? foamSnowKey() : ''}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
+    onFoamSnowChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(screen); };
     this.mesh.frustumCulled = false;

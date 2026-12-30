@@ -10,10 +10,12 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
+import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
+import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
@@ -852,6 +854,15 @@ describe('PhysicalMode', () => {
     expect(rideLineupAlong({ spot: 'canyon' })).toBe(-10);
     expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'old' })).toBe(0);
     expect(rideLineupAlong({ spot: 'pool' })).toBe(0);
+    // `along`: 15 m further along the wave (-x) on the straight map on Medium, no nearer to the beach; on Small and Big, and on every other map and spot, today's.
+    expect(canyonStartSwitch('?canyonStart=along')).toEqual({ canyonStart: 'along' });
+    const straight = { spot: 'canyon', canyonBed: 'b', canyonLine: 'reef' } as const, along = { ...straight, canyonStart: 'along' } as const;
+    for (const [height, further] of [[0.6, 0], [0.9, 0], [1.15, 7.5], [1.4, 15], [1.9, 7.5], [2.4, 0], [3, 0]]) {
+      expect(rideLineupAlong({ ...straight, significantHeight: height }) - rideLineupAlong({ ...along, significantHeight: height }), `${height}`).toBeCloseTo(further, 9);
+      expect(rideLineupOffset({ ...along, significantHeight: height }), `${height}`).toBe(rideLineupOffset({ ...straight, significantHeight: height }));
+    }
+    expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'along' })).toBe(-10);
+    expect(rideLineupAlong({ spot: 'pool', canyonStart: 'along' })).toBe(0);
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?canyonStart=old' });
@@ -2066,9 +2077,10 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick`, as written; online rooms pin it off.
+  // The `?comeUp` dev switch (2026-12-17): opt-in; only `quick` or `across`, as written; online rooms pin it off.
   it('reads the surfer who stands up out of a turn with `?comeUp=quick` (an opt-in dev switch), and not otherwise', () => {
     expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=quick')).toEqual({ comeUp: 'quick' });
+    expect(comeUpSwitch('?rider=new&waterPicture=plan&legPace=feet&comeUp=across')).toEqual({ comeUp: 'across' });
     for (const search of ['', '?comeUp', '?comeUp=', '?comeUp=Quick', '?comeUp=on', '?comeUp=4', '?legPace=quick', '?waterPicture=quick']) expect(comeUpSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
@@ -2158,6 +2170,39 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { lying: undefined }).lying).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
       expect(config().lying).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // The `?turnHold` dev switch (30 December 2026): opt-in; only `free`, as written; online rooms pin it off.
+  it('leaves the balance its own pace in the turn back with `?turnHold=free`, and not otherwise', () => {
+    expect(turnHoldSwitch('?turnForce=on&turnHold=free')).toEqual({ turnHold: 'free' });
+    for (const search of ['', '?turnHold', '?turnHold=', '?turnHold=Free', '?turnHold=on', '?turnHold=free%20', '?turnForce=on']) expect(turnHoldSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&turnForce=on&turnHold=free' });
+      expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).turnHold).toBe('free');
+    } finally { vi.unstubAllGlobals(); }
+    const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+    const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+    expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bturnHold: undefined\b/);
+  });
+
+  // The `?wallGlide` dev switch: opt-in; only its own words, as written; online rooms pin it off.
+  it('lets the board carry at steep angles what towed plates carry with `?wallGlide=on` (an opt-in dev switch), and not otherwise', () => {
+    expect(wallGlideSwitch('?rider=new&waterPicture=face&wallGlide=on')).toEqual({ wallGlide: 'on' });
+    for (const search of ['', '?wallGlide', '?wallGlide=', '?wallGlide=On', '?wallGlide=off', '?wallGlide=1', '?wallGlide=true', '?wallglide=on', '?wallGlide=%20on', '?wallGlide=on%20']) expect(wallGlideSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&wallGlide=on' });
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).wallGlide, spot).toBe('on');
+      const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bwallGlide: undefined\b/);
+      vi.stubGlobal('location', { search: '' });
+      expect(config().wallGlide).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }
@@ -3567,6 +3612,32 @@ describe('PhysicalMode', () => {
     await expect(start).rejects.toBe(error);
     expect(dispose).toHaveBeenCalledTimes(1);
     expect(mode.ready).toBe(false);
+    water.dispose();
+  });
+
+  it('begins again on a fresh worker when one has broken down, time after time, and leaves no other running', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene()), running = new Set<WorkerPort>(), ports: WorkerPort[] = [];
+    const factory = (config: SurfZoneConfig): SurfZoneHost => {
+      const core = new SurfZoneWorkerCore((data) => queueMicrotask(() => port.onmessage?.({ data } as MessageEvent<SurfZoneReply>)));
+      const port: WorkerPort = { onmessage: null, onerror: null, postMessage: (request) => queueMicrotask(() => core.handle(request)), terminate: () => { running.delete(port); } };
+      running.add(port);
+      ports.push(port);
+      return new WorkerSurfZone(config, port);
+    };
+    const begin = () => mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool' }, 1, water, quick, factory);
+    await begin();
+    for (let n = 1; n <= 3; n += 1) {
+      expect([[...running], mode.host!.broke]).toEqual([[ports[n - 1]], undefined]);
+      ports[n - 1].onerror!({ message: 'boom' } as ErrorEvent);
+      expect([running.size, mode.host!.broke?.message]).toEqual([0, 'boom']);
+      // Nothing happens to it by being drawn or stepped.
+      mode.advance(1);
+      mode.update(0);
+      expect(await begin()).toBe(true);
+    }
+    expect([ports.length, [...running]]).toEqual([4, [ports[3]]]);
+    vi.restoreAllMocks();
     water.dispose();
   });
 

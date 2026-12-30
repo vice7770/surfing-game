@@ -1,0 +1,21 @@
+/** Bench only: a surfer kept in December's code gets the code of today: what December's surfer has no field for comes from a new surfer, and what the switches change in a new surfer (December's address against today's) is changed in the kept one too. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const thing = (x: Any): boolean => x !== null && typeof x === 'object';
+export function renew(kept: Any, was: Any, now: Any): string[] {
+  const twin = new Map<object, object>(), seen = new Set<object>(), put: [Any, string, Any, string][] = [], said: string[] = [];
+  const walk = (k: Any, a: Any, b: Any, path: string): void => {
+    if (!thing(b) || !thing(k) || seen.has(b) || path.split('.').length > 7) return; seen.add(b); twin.set(b, k);
+    if (Array.isArray(b) || ArrayBuffer.isView(b) || b instanceof Map || b instanceof Set) return;
+    for (const key of Object.keys(b)) {
+      const v = b[key], at = `${path}.${key}`;
+      if (!(key in k) || (thing(v) && !thing(k[key]))) { if (typeof v !== 'function' && (thing(v) || k[key] !== v)) put.push([k, key, v, at]); }
+      else if (thing(v)) walk(k[key], a?.[key], v, at);
+      else if (typeof v !== 'function' && a && key in a && a[key] !== v && !(Number.isNaN(a[key]) && Number.isNaN(v))) put.push([k, key, v, at]);
+    }
+  };
+  walk(kept, was, now, 's');
+  const done = new Set<object>(), over = (x: Any): void => { if (!thing(x) || done.has(x)) return; done.add(x); if (ArrayBuffer.isView(x) || x instanceof Map || x instanceof Set) return; for (const key of Object.keys(x)) { const v = x[key]; if (thing(v)) { const t = twin.get(v); if (t) x[key] = t; else over(v); } } };
+  for (const [k, key, v, at] of put) { if (thing(v)) over(v); k[key] = thing(v) ? twin.get(v) ?? v : v; said.push(`${at}=${thing(v) ? v.constructor?.name : String(v)}`); }
+  return said;
+}

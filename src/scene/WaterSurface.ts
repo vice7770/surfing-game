@@ -67,6 +67,7 @@ import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
 import { withFoamLace, withMatteLace, withMoodLace } from './foamLive/foamLace';
+import { foamSnowKey, onFoamSnowChange, withFoamSnow } from './foamLive/foamSnow';
 import { withSteepLace } from './foamLive/steepLace';
 import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
@@ -707,6 +708,8 @@ export class WaterSurface {
         withSoftGlint(shader);
         // `?lightThrift=map`: that light from a map and not from the corners; the fine water round the board keeps its own.
         withMoodMap(shader, shader.vertexShader.includes('vGrooveKept'));
+        // `?foamLight=snow`: the lace's lumps lit by the hour's sun and sky; off, the program as it is.
+        if (this.laced && this.canyonFoam && !this.poolPatch) shader.fragmentShader = withFoamSnow(shader.fragmentShader);
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -732,7 +735,7 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? '-lace' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${steadyMediumProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? (this.wall.own ? '-steep-wall' : '-steep') : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? `-lace${this.poolPatch ? '' : foamSnowKey()}` : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${steadyMediumProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? (this.wall.own ? '-steep-wall' : '-steep') : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -774,6 +777,9 @@ export class WaterSurface {
     });
     onWaterMoodChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
+    onFoamSnowChange(() => {
+      if (this.laced && this.canyonFoam && this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onBoardGrooveChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;

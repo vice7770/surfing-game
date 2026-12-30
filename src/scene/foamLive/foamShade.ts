@@ -2,6 +2,7 @@ import { HalfFloatType, LinearFilter, type IUniform, type WebGLRenderer } from '
 import { waterHeightPars } from '../WaterSurface';
 import { steepLook } from '../water/steepGlsl';
 import { FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, type FoamPile as PileOfMotion } from './foamFill';
+import { onFoamSnowChange, withSnowSwells } from './foamSnow';
 import { FoamPass, foamPasses, foamTarget } from './foamState';
 import { withSteepHeights } from './steepHeights';
 
@@ -155,6 +156,7 @@ export class FoamShade {
   private readonly target = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly pass: FoamPass;
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
+  private readonly unhear: () => void;
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
     const { waterSurface, waterGrid, waterGridSize, waterSunDirection, steepHead, steepLane, steepShown, steepTop, foamLanes, foamLanesFrom } = water;
@@ -164,6 +166,13 @@ export class FoamShade {
       : steepLook.on && steepHead
         ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT(look)))
         : new FoamPass(inputs, FRAGMENT(look));
+    // `?foamLight=snow`: the pile's swells turned to the sun.
+    const { material } = this.pass, plain = material.fragmentShader;
+    material.fragmentShader = withSnowSwells(plain, look.between.reach);
+    this.unhear = onFoamSnowChange(() => {
+      material.fragmentShader = withSnowSwells(plain, look.between.reach);
+      material.needsUpdate = true;
+    });
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
   }
 
@@ -173,6 +182,7 @@ export class FoamShade {
   }
 
   dispose(): void {
+    this.unhear();
     this.target.dispose();
     this.pass.dispose();
   }

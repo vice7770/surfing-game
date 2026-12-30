@@ -735,3 +735,134 @@ describe('?grooveBank=on: the water pushed aside, drawn beside the groove', () =
     expect(last[2]).toBeCloseTo(0.1, 5);
   });
 });
+
+describe('?grooveAir=top: the groove\'s bubbles light none of the water under them', () => {
+  afterEach(() => { applyBoardGrooveConfig(undefined); setGrooveFoam(false); steepLook.on = false; });
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveAir=top')).toEqual({ boardGroove: 'on', grooveAir: 'top' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveAir=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveAir=top')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveAir=top')).toEqual({});
+  });
+
+  it('changes what the plume and the light through fresh foam read in the fine patch\'s pixels and nothing else, on the wall and off it, with the turn\'s foam and without', () => {
+    for (const steep of [false, true]) for (const foam of [false, true]) {
+      steepLook.on = steep;
+      setGrooveFoam(foam);
+      const water = new WaterSurface(steep ? { ...source, writeSteep: (into: Float32Array) => into.fill(0) } : source);
+      water.setLook('rich');
+      water.update();
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      water.setBoardGroove(view(3, -2, 0.7));
+      const both = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+      const [sea, fine] = both();
+      expect(fine.key).toContain('-fine');
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveAir: 'top' });
+      const [topSea, top] = both();
+      expect([topSea.vertex, topSea.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(top.vertex).toBe(fine.vertex);
+      expect(top.key).not.toBe(fine.key);
+      const rest = (text: string) => text.split('\n').filter((line) => !line.includes('grooveDeepAir')).join('\n'), plume = /.*PLUME_DENSITY \* (vWaterAir|grooveDeepAir) \*.*\n|.*faceDirection, (vWaterAir|grooveDeepAir) \).*\n|.*0\.18 \* waterFreshness\( (vWaterAir|grooveDeepAir) \) \*.*\n/g;
+      expect(rest(top.fragment.replace(plume, ''))).toBe(rest(fine.fragment.replace(plume, '')));
+      const main = top.fragment.slice(top.fragment.indexOf('void main() {'));
+      expect(main.split('grooveDeepAir = ').length).toBe(2);
+      expect(main.indexOf('grooveDeepAir = vWaterAirHere;')).toBeLessThan(main.indexOf('if ( vGrooveKept > 0.0 )'));
+      expect(main).toContain('-PLUME_DENSITY * grooveDeepAir *');
+      expect(main).not.toContain('-PLUME_DENSITY * vWaterAir *');
+      expect(main).toContain('0.18 * waterFreshness( grooveDeepAir ) *');
+      expect(main).not.toContain('0.18 * waterFreshness( vWaterAir ) *');
+      water.dispose();
+    }
+  });
+});
+
+describe('?grooveRim=torn: the white along a turn\'s outer edge runs out along the path', () => {
+  afterEach(() => { applyBoardGrooveConfig(undefined); setGrooveFoam(false); steepLook.on = false; });
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveRim=torn')).toEqual({ boardGroove: 'on', grooveRim: 'torn' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveRim=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveRim=torn')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveRim=torn')).toEqual({});
+  });
+
+  it('goes over from white to none in a metre and more where the shallow side changes from one mark to the next, and at a real end there is little', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on', grooveRim: 'torn' });
+    const groove = new BoardGrooveView(buildBoardShape()), step = 0.3, count = 24;
+    // Marks of a hard turn 0.3 m apart: the newer half is shallow on the right, the older half on the left.
+    const marks = (live: boolean) => Array.from({ length: count }, (_, i) => [0, -step * i, 0, 1, i < 12 ? 0.3 : 0.1, i < 12 ? 0.1 : 0.3, 0.45, 1, 0.05, 0.05, 1, live && i < 3 ? -1 : 0.04 * i]).flat();
+    const rims = (live: boolean, side: number) => { groove.clear(); groove.update(marks(live), count, 10, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]); return Array.from({ length: count }, (_, i) => groove.rims[2 * i + side]); };
+    const left = rims(true, 0), right = rims(true, 1);
+    // One side ends where the other begins.
+    expect(left[5]).toBeLessThan(0.01);
+    expect(left[20]).toBeGreaterThan(0.99);
+    expect(right[5]).toBeGreaterThan(0.99);
+    expect(right[20]).toBeLessThan(0.01);
+    for (let i = 1; i < count; i += 1) {
+      expect(left[i] - left[i - 1]).toBeGreaterThan(-1e-6);
+      expect(left[i] - left[i - 1]).toBeLessThan(0.2);
+    }
+    // On the hull the newest slice is no end; once the board is out, the newest mark is one.
+    expect(right[0]).toBeGreaterThan(0.99);
+    expect(rims(false, 1)[0]).toBeLessThan(0.51);
+  });
+
+  it('changes only how much white lies along the edge in the fine patch\'s pixels', () => {
+    for (const steep of [false, true]) for (const foam of [false, true]) {
+      steepLook.on = steep;
+      setGrooveFoam(foam);
+      const water = new WaterSurface(steep ? { ...source, writeSteep: (into: Float32Array) => into.fill(0) } : source);
+      water.setLook('rich');
+      water.update();
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      water.setBoardGroove(view(3, -2, 0.7));
+      const both = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+      const [sea, fine] = both();
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveRim: 'torn' });
+      const [tornSea, torn] = both();
+      expect([tornSea.vertex, tornSea.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(torn.vertex).toBe(fine.vertex);
+      expect(torn.key).not.toBe(fine.key);
+      const rest = (text: string) => text.split('\n').filter((line) => !/grooveRim|How much white lies along|float band = grooveWhite/.test(line)).join('\n');
+      expect(rest(torn.fragment)).toBe(rest(fine.fragment));
+      expect(torn.fragment.split('grooveRim = mix(').length).toBe(2);
+      water.dispose();
+    }
+  });
+});
+
+describe('?grooveDark=once: the hollow behind the board is darkened once', () => {
+  afterEach(() => { applyBoardGrooveConfig(undefined); setGrooveFoam(false); steepLook.on = false; });
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveDark=once')).toEqual({ boardGroove: 'on', grooveDark: 'once' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveDark=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveDark=once')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveDark=once')).toEqual({});
+  });
+
+  it('lets the shade give way where the ripples are calmed, in the pixels of the fine patch and nowhere else', () => {
+    for (const broken of [false, true]) for (const foam of [false, true]) {
+      setGrooveFoam(foam);
+      const water = new WaterSurface(source);
+      water.setLook('rich');
+      water.update();
+      const wall = broken ? { grooveWall: 'broken' as const } : {};
+      applyBoardGrooveConfig({ boardGroove: 'on', ...wall });
+      water.setBoardGroove(view(3, -2, 0.7));
+      const both = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+      const [sea, fine] = both();
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveDark: 'once', ...wall });
+      const [darkSea, dark] = both();
+      expect([darkSea.vertex, darkSea.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(dark.vertex).toBe(fine.vertex);
+      expect(dark.key).not.toBe(fine.key);
+      const rest = (text: string) => text.split('\n').filter((line) => !/grooveCalmed|waterSlope = mix\( waterSlope, grooveCut/.test(line)).join('\n');
+      expect(rest(dark.fragment)).toBe(rest(fine.fragment));
+      const at = ['float grooveCalmed = 0.0;', 'grooveCalmed = mix( vGrooveKept * grooveWiped', '* grooveCalmed );', 'grooveShade = mix( grooveShade, 1.0, grooveCalmed );', 'float grooveBody ='].map((line) => { expect(dark.fragment.split(line).length).toBe(2); return dark.fragment.indexOf(line); });
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+      water.dispose();
+    }
+  });
+});
