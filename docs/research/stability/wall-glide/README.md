@@ -417,3 +417,125 @@ Small corrections of about a tenth of the stick do it; a stick only held steady 
 - **Of the 154 that go up, 107 fall within 0.05 s of the highest nose,** so the nose may still be rising. Where the fall comes before the board is level again it is the balance in 123 of 148: the weight carried past the edge of the feet (the bench calls that test `capture`, after the capture point; it does not mean the lip).
 - **Lower turns come round:** with the nose 10 to 20 up 36 of 271 reach 20 below and 12 reach 45 below. From the beach they look flat.
 - **A hand told in numbers doesn't carry over from one sea to another.** The same keys, tick by tick, on the running sea and on the recorded one put the surfer 0.2 m elsewhere at the let-go; the crest is there 0.05 s sooner, and the turn that comes round lies at a let-go 0.04 s earlier. Only the share of many hands can be compared.
+
+
+## 18. Which low turns get to the wall on the feet, from 15 m along (30 December, joined code 472dc7bd6)
+
+**Behind the usual reef break the turn does not come round for any hand tried: 4,096 tries, 636 low turns, 564 throws from the 47 best of them, 525 reached, 187 with the nose 20 up, none level again on the feet.** Medium, four waves, recorded seas, `comeUp=quick&turnForce=on&turnHold=free&snapMove=wall&wallGlide=on`.
+
+- **The room behind the board decides whether a low turn lasts 0.8 s.** The crest behind the surfer as the stick goes over: under 2 m 41 of 191 last, 2 to 3 m 142 of 294, 3 to 4 m 47 of 86, 4 m and more 62 of 65.
+- **The body and the pace of the way in count too:** a surfer already past upright toward the beach as the stick goes over lasts in 34 of 167, one still leaning into the wave in 258 of 469. Section 17's "why is open" has this answer: where low turns die and where they live the wave is the same, the surfer's lean and speed are not.
+- **Crouch and Low are alike** (145 and 147 of 318), and so is the stick home before the turn for 0, 0.1 to 0.3 or 0.4 s (23 of 36, 53 of 108, 20 of 32).
+- **The nose from above** in the turns that last a second: 7 below the crest's line 0.35 s after the stick went over, level at 0.6 s, 18 up at 1.0 s, one in ten 49 up or more.
+- **Why the throws fail there:** at the let-go the body lies 42 to 47 degrees into the wave, and the wall takes the board 0.35 to 0.4 s later. 448 of the 525 fall before the nose is level again, 416 by the balance.
+
+## 19. Waiting at the reef: the first low turn comes all the way round (30 December)
+
+**A surfer who waits 40 to 55 m further along and 35 to 55 m further in, at the reef itself, catches the wave and meets the steep wall in the FIRST low turn, 2.5 to 3.4 s after standing up.** This is a trial place on the bench, not a start in the game. Recorded seas with a wide window, stored for it (`tools/reef.ts`).
+
+**Can the wave be caught there?** 42 places, 30 to 60 m along, z -191 to -165; the usual waiting place is z -215 on Medium, -225 on Big.
+
+| wave | caught of 42 | the slope at the stand |
+| --- | --- | --- |
+| Medium 1, waves 3 / 4 | 42 / 41 | 17 to 20 degrees |
+| Medium 2, waves 6 / 7 / 8 / 10 | 42 / 42 / 36 of 41 / 21 | 17 to 20; wave 8 12 to 18, wave 10 14 to 22 |
+| Big 1, waves 1 / 3 / 5 | 42 / 41 / 28 | 20 to 28 degrees |
+
+- **The small first waves of a set are hardly caught there** (Medium 1 wave 1 5 of 42, Medium 2 waves 1 to 5 almost nobody).
+- **Too far in is a cliff on Big:** 45 to 50 m along from z -170 6 of 8 surfers fall at once.
+- **A calm ride along the wave** (the pilot with half its pull, 40 rides a wave, Medium 1 waves 3 and 4, Medium 2 wave 6, Big 1 wave 1): still up after 3 s 40, 40, 40, 38; after 4 s 37, 37, 34, 37; after 5 s 12, 10, 9, 20. A wall of 45 degrees stands beside 23, 25, 15 and 19 of them, for half a second beside 17, 21, 5 and 18, from 3.3 to 3.6 s after the stand on. The drop outruns the wave: after 2 s the crest is 8 to 10 m behind.
+
+**The first low turn** (Medium 1 waves 3 and 4, Medium 2 waves 6 and 10, Big 1 waves 1, 3 and 5; begun 0.1, 0.4, 0.8 and 1.2 s after the stand, Crouch and Low, full stick for 0.8 to 2.3 s, and held on; 2,390 low turns, 469 meet the wall, none of them on Big 1 wave 5): "foot" is the last moment with less than 20 degrees of water under the board before 38 or more.
+
+| nose from above at the foot | meet the wall | highest nose from the beach, middle | 30 up or more |
+| --- | --- | --- | --- |
+| 15 to 30 below the crest's line | 54 | 12 | 0 |
+| 0 to 15 below | 151 | 17 | 2 |
+| 0 to 15 up | 143 | 24 | 17 |
+| 15 to 30 up | 85 | 31 | 61 |
+| 30 up and more | 29 | 45 | 29 |
+
+(Seven more point further down than 30 or have gone right round.)
+
+- **Held for 2.0 s it comes round furthest:** 50 of 102 reach 30 up; 1.7 s 5 of 107, 1.4 s 2 of 95, 2.3 s 25 of 64, held on 29 of 73. Begun 0.1, 0.4 or 0.8 s after the stand is alike (34, 24, 34), 1.2 s fewer (20). Crouch 64, Low 48.
+- **The body at the foot:** within 15 degrees of plumb 91 of 272 reach 30 up, leaning 15 to 25 into the wave 11 of 164.
+- **On the wall the board hardly turns.** From the foot on the nose goes up another 4 to 6 degrees in 0.1 s, 9 to 17 in 0.2 s, 13 to 20 in 0.3 s, the same with the stick held into the wall (77 rides) as with the stick home (369). So the nose at the foot plus about 15 is what a hand can get.
+- **The nose at the foot sets how fast the wall comes.** The crest gains 2.3 to 4.9 m/s on a surfer whose nose points 15 to 30 below its line, 6.2 to 7.4 with 0 to 15 up, 7.8 to 10.6 with 15 to 30 up: a nose up the wave takes away the surfer's own way toward the beach. The videos' 2 to 4 m/s and 30 to 60 up go together only for a board that turns ON the wall, 45 degrees and more in about 0.4 s. Ours turns 50 to 60 deg/s there.
+- **None of the 469 is level again on the feet;** the middle one falls 0.2 s after the foot.
+
+## 20. The throw out of the first low turn at the reef (30 December)
+
+Bench, recorded seas, joined code 472dc7bd6, start as in section 19. "On the feet" is 0.35 body weights and 2 m/s through the water or more on every step until then, the body at most 80 degrees from plumb. "Seen from above" and "seen from the beach" are two counts of the same turns: from above the nose is 45 degrees below the crest's line, from the beach the nose points 45 degrees down as well.
+
+**Today's throw brings very few.** 1,446 different throws out of first low turns that meet the wall, six waves, beginnings and moments chosen for it: 10 are level again on the feet from a nose 20 up, 7 come whole seen from above, 5 in both views (Big 1 wave 1, Medium 1 wave 3, Medium 2 waves 6 and 10). With one fixed hand on every low turn it is none of 676 (below).
+
+**The throw first turns the nose UP.** Seen from above it goes 20 to 22 degrees further up the wave in the first 0.2 s after the throw (middle, 122 throws), and the upper body is part of the reason: it is thrown toward the beach and pushes the board the other way. With the shoulders held still the same throws rise 12 to 15 degrees; the rest is the low turn running on. After the throw the hips' muscles go on pushing the board up the wave, because they are asked for 92 degrees of twist, which nobody reaches; the braced legs and the trunk brake the swing and so turn the board down (0.8 of that push), the stop at 50 degrees 0.18, the muscles 0.02 (one ride).
+
+**The other order turns it down:** the shoulders lead toward the beach with the button and come back with the throw ("L1": 1.6, -0.48, -0.48 rad instead of -1.29, 1.6, -0.48; the clips show the same lead, 20 to 30 degrees, at the end of the low turn). In the first 0.2 s after the throw the nose then goes 3 to 11 degrees DOWN.
+
+| the same 24 low turns, Medium 1 wave 3 and Medium 2 wave 6, 288 hands a form | thrown before the fall | level on the feet from 20 up | whole, seen from above | whole in both views |
+| --- | --- | --- | --- | --- |
+| today | 228 | 0 | 0 | 0 |
+| shoulders still | 228 | 0 | 0 | 0 |
+| L1 | 272 | 9 | 6 | 5 |
+| L2 (1.6, -1.0, -0.48) | 272 | 9 | 6 | 5 |
+| L3 (0.8, -0.48, -0.48) | 273 | 6 | 3 | 2 |
+| L4 (0.44, 0.44, -0.48) | 272 | 1 | 1 | 0 |
+
+**What decides is how long the shoulders have led when the board meets the foot of the wall.** Six waves, three of them not searched on, up to 60 first low turns each, 338 together; the button 0.3, 0.4 and 0.5 s before the foot of the undisturbed ride, the stick over at that foot; the 731 throws whose foot is known:
+
+| the first act before the real foot | throws | level on the feet from 20 up | whole, seen from above |
+| --- | --- | --- | --- |
+| under 0.15 s | 269 | 19 | 2 |
+| 0.15 to 0.25 s | 234 | 141 | 24 |
+| 0.25 to 0.35 s | 187 | 73 | 36 |
+| over 0.35 s | 41 | 7 | 0 |
+
+**The honest rate, by what the hand does** (L1, the same 338 low turns):
+
+| the button before the foot | whole, seen from above |
+| --- | --- |
+| 0.3 s | 26 |
+| 0.4 s | 29 |
+| 0.5 s | 14 |
+| today's order, 0.4 s | 0 of 676 |
+
+- **So: 8 to 9 of 100 low turns with the button 0.3 to 0.4 s before the foot, 4 of 100 if it comes 0.1 s sooner than that.** Every wave has some; 59 of the 338 low turns hold at least one. The throw's own moment, 0.1 s before the foot to 0.15 s after it, makes no difference.
+- **The beach sees far fewer:** 19 of 1,014 turns with the throw are whole in both views, 7 of 1,014 without it. From above it is 69 and 28. The board swings round nearly flat over a tail that goes deeper, and the nose stands 20 to 30 degrees off the water by then.
+- **They turn before the wall takes them up.** The 26 that are whole in both views (with and without the throw) have their highest nose at a quarter of the wall's height, in the middle. The 1,287 that never come level on the feet have it at 0.7; they are carried over the crest within 0.25 s, and with the load goes every way to turn the board.
+- **They don't last:** the middle one falls 0.15 s after 45 below.
+
+**A button that waits for the wall** (bench only: the press is remembered for 0.6 s, the shoulders begin when the crest's gain says 0.30 s are left; not in any branch's `src/`). Sixty low turns on Medium 1 wave 4 and Medium 2 wave 10:
+
+| pressed before the foot | 0.90 s | 0.75 s | 0.60 s | 0.45 s | 0.30 s | 0.15 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| whole, seen from above, of 60 | 5 | 6 | 6 | 7 | 12 | 0 |
+
+- It makes the hand's moment nearly free (0.9 to 0.3 s before the foot). The turns are about as many as with the button at once at the right moment: that gives 8, 8 and 5 of 56 of the same low turns at 0.3, 0.4 and 0.5 s. In both views 13 of 360.
+- **More lead can't be had this way.** Asked for 0.25, 0.30, 0.35 or 0.40 s, the shoulders lead 0.20 to 0.25 s in the middle: the turn begins only once water of 35 degrees stands within 4.8 m in front of the crest (`WALL_TURN.stands`), and that is not there sooner.
+- **How well the wall is seen coming** by the crest's gain, within 0.08 s at 0.30 s before: Medium 1 wave 3 91 %, Medium 2 wave 6 85 %, Big 1 wave 1 66 %.
+
+## 21. Two things that don't help (30 December)
+
+**The water at a real face's pace** (`steepPace=face` instead of `half`; the wall's shape and travel stay). It reaches the recorded water: as the wall sees it, the water under the board runs up it at 0.9 of the height with 2.3 instead of 4.7 m/s on Medium 2 wave 10, 2.7 instead of 4.3 on Medium 1 wave 4, 3.6 as before on Big 1 wave 1; at the crest 1.0, 2.1 and 3.1 instead of 2.2, 4.8 and 4.0. The same 30 low turns a wave, L1, the waiting button pressed 0.30 and 0.45 s before the foot:
+
+| | hands | whole from above, today's water / a real pace | whole in both views | height 0.2 s after the highest nose | load then |
+| --- | --- | --- | --- | --- | --- |
+| Medium 2 wave 10 | 60 | 16 / 11 | 3 / 0 | 0.48 / 0.50 | 0.63 / 0.58 |
+| Medium 1 wave 4 | 60 | 5 / 5 | 1 / 1 | 0.54 / 0.62 | 0.49 / 0.39 |
+| Big 1 wave 1 | 56 | 2 / 1 | 0 / 0 | 0.83 / 0.85 | 0.38 / 0.38 |
+
+The surfer goes over the crest as before. Without a button nobody of 88 is up 1 s after the foot on either water; 13 and 15 after 0.5 s.
+
+**The weight along the board** (`WALL_TURN.along`, Medium 2 wave 10, the 34 low turns that came 45 below there before; the waiting button). Whole in both views, of 34 hands each: today's (0.04, -0.11, -0.11) 5; -0.11 from the button on 5; -0.22 from the button on 4; the hips far back with the throw (-0.33) 5; forward with it (+0.08) 5. Those 34 were chosen, so this is no rate.
+
+- Further back from the button on, the push goes 0.03 to 0.06 of the feet's distance toward the nose for 0.15 s, and then runs back further than today: 0.33 and 0.28 on the front foot after 0.3 s instead of 0.38. The load 0.2 s after the throw is 0.3 body weights higher, the tail 4 cm less deep at most; the turn is the same.
+- What changes only with the throw does nothing within 0.2 s, and by 0.3 s hardly a third of a body weight is on the feet.
+
+## 22. What holds, what is closed, how to ride it again
+
+- **Holds:** a wait at the reef's edge gives the first low turn a steep wall; the shoulders' order decides whether the throw turns the board up or down; the lead that works is 0.15 to 0.35 s before the board has 20 degrees of water under it.
+- **Closed:** the usual break with a second low turn, for any hand tried; more climb before the throw; today's order with a surer hand; the button that waits, as a way to more turns; a real face's pace; the weight along the board.
+- **Open:** why the board lies flat on the wall and lets the beach see only a quarter of the turns; the falls within 0.2 s of the end of the turn; whether the running sea gives the same shares (these are recorded seas, without the falling lip's strike).
+- **None of it is in the code.** The forms are numbers of `WALL_TURN.shoulders`, set in a plan with `set: { turn: { its: { shoulders: [1.6, -0.48, -0.48] } } }`.
+- **Tools:** `tools/reef.ts` steps a sea once and keeps wide tapes with every place at the reef; `tools/way.ts` rides plans from them (`PLACES`, `PLANS`, `WAVES`) and branches them. The code ridden is `claude/next-join` 472dc7bd6 with `comeUp=quick&turnForce=on&turnHold=free&snapMove=wall&wallGlide=on`; `snapMove=wall` is not on this branch.

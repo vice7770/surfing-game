@@ -23,22 +23,26 @@ const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(r
 const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
 const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed, E.KEYS)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
 /** The ride along the wave between the two turns: from `from` s on the hand keeps the nose at `to` degrees from above with a stick no further than `most`, on what it saw 0.15 s ago, in the stance `stance`. */
-interface Follow { from: number; to: number; most: number; stance?: string; /** Instead of one heading: the height on the face to stay at; the nose goes 80 degrees further up for each whole face the surfer is under it, from `to`. */ high?: number; /** The nose goes 8 degrees lower for each m/s the board runs slower than this through the water. */ pace?: number; /** The pull on the stick, a share of the usual (1). */ pull?: number }
+interface Follow { from: number; to: number; most: number; stance?: string; /** Instead of one heading: the height on the face to stay at; the nose goes 80 degrees further up for each whole face the surfer is under it, from `to`. */ high?: number; /** The nose goes 8 degrees lower for each m/s the board runs slower than this through the water. */ pace?: number; /** The pull on the stick, a share of the usual (1). */ pull?: number; /** The pilot lets go at so many s after the stand; the stick then goes over to the plan's own within a tenth of a second. */ until?: number }
 class Along extends Player {
   private readonly saw: number[] = [];
   private stick = 0;
+  private over = false;
   constructor(plan: Plan, private readonly way?: Follow, held?: Held, told?: Any, t = 0) { super(plan, held, told, t); this.stick = held?.stick ?? 0; }
   override hold(t: number, eyes: Eyes): Held {
     const held = super.hold(t, eyes), w = this.way;
     this.saw.push(eyes.round);
     if (!w || t < w.from) { this.stick = held.stick; return held; }
+    if (t >= (w.until ?? Infinity)) { if (this.over) return held; this.stick += Math.max(-1 / 6, Math.min(1 / 6, held.stick - this.stick)); this.over = Math.abs(held.stick - this.stick) < 1e-6; return { ...held, stick: this.stick }; }
     const old = this.saw[Math.max(0, this.saw.length - 10)], now = this.saw[Math.max(0, this.saw.length - 4)], turning = (now - old) / 0.1, goal = Math.max(-70, Math.min(5, w.to + (w.high === undefined ? 0 : 80 * (w.high - (eyes.face ?? w.high))) - (w.pace === undefined ? 0 : 8 * Math.max(0, w.pace - ((eyes as Any).pace ?? 9))))), want = Math.max(-w.most, Math.min(w.most, (goal - old - 0.25 * turning) * (w.pull ?? 1) / 35));
     this.stick += Math.max(-0.1, Math.min(0.1, want - this.stick));
     return { ...held, stick: this.stick, l2: w.stance === 'l2' ? Math.min(1, held.l2 + 1) : 0, r2: w.stance === 'r2' ? Math.min(1, held.r2 + 1) : 0 };
   }
 }
 const W = COLUMNS.length, THROUGH = COLUMNS.indexOf('through');
-const starts = E.STARTS ? JSON.parse(E.STARTS) as Record<string, [number, number]> : undefined;
+/** PLACES (a file: wave to place to [m further along, m further in, s after the tape's begin at which the surfer is put there], `reef.ts` writes it) instead of STARTS. */
+const places = E.PLACES ? JSON.parse(readFileSync(E.PLACES, 'utf8')) as Record<string, Record<string, [number, number, number]>> : undefined;
+const starts = places ? Object.assign({}, ...Object.values(places)) as Record<string, [number, number]> : E.STARTS ? JSON.parse(E.STARTS) as Record<string, [number, number]> : undefined;
 if (starts) { const all = Object.values(arms)[0], its = Object.values(seas)[0]; for (const k of Object.keys(arms)) { delete arms[k]; delete seas[k]; } for (const k of Object.keys(starts)) { arms[k] = all; seas[k] = its; } }
 const startOf = (arm: string): typeof sea => (starts ? { ...sea, startX: sea.startX + WAY * starts[arm][0], startZ: sea.startZ + starts[arm][1] } : sea);
 const handOf = (p: Plan): Player => ((p as Any).follow ? new Along(p, (p as Any).follow) : new Player(p));
@@ -106,12 +110,14 @@ function put(plan: Plan, arm: string): Ride {
 const r3 = (x: unknown): unknown => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const wanted = E.WAVES ? E.WAVES.split(',').map(Number) : recordedWaves(DIR);
 for (const n of wanted) {
-  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).map(([arm, options]) => ({ arm, swimmer: new Swimmer(startOf(arm), options, false), gone: false })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
+  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).filter(([arm]) => !places || (places[n]?.[arm] && plans.some((p) => !p.place && !p.from && (!p.arms || p.arms.includes(arm))))).map(([arm, options]) => ({ arm, swimmer: new Swimmer(startOf(arm), options, false), gone: false, from: places?.[n][arm][2] ?? 0, zero: Number.NaN })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
   if (!paddled.length) for (const s of swimmers) s.gone = true;
   for (let i = 0; i < head.frames.length; i += 1) {
     tape.apply(i);
-    if (i === 0) for (const s of swimmers) if (!s.gone) s.swimmer.place();
+    // Nobody moves the water within a step here, so the heights of its nodes are found once for all surfers (the same to the last digit, many times quicker over the steep wall).
+    const over = sea.physical.withSurfaceNodeCache(() => {
     const t = sim.solver.time - head.placed;
+    for (const s of swimmers) if (!s.gone && Number.isNaN(s.zero) && t >= s.from - 1e-6) { s.swimmer.place(); s.zero = t; }
     for (const r of [...rides]) if (!r.done) {
       const kids = r.hand.gaveUp || !(r.session.rider as Any).attached ? [] : plans.filter((p) => p.from?.of === r.plan.name && (!p.arms || p.arms.includes(r.arm)));
       if (kids.length && r.hand.step >= kids[0].from!.step) {
@@ -127,8 +133,8 @@ for (const n of wanted) {
       p.on = true;
       const r = put(p.plan, p.arm); r.stand = t; rides.push(r); go(r, t, false, tape);
     }
-    for (const s of swimmers) if (!s.gone) {
-      const came = s.swimmer.step(t);
+    for (const s of swimmers) if (!s.gone && !Number.isNaN(s.zero)) {
+      const came = s.swimmer.step(t - s.zero);
       if (came === 'lost') { s.gone = true; const b = s.swimmer.session.board.position; appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'lost', wave: n, arm: s.arm, t: Math.round(t * 100) / 100, kept: tape.inside(b.x, b.z), attached: s.swimmer.session.rider.attached })}\n`); continue; }
       if (came !== 'pop') continue;
       s.gone = true;
@@ -138,7 +144,9 @@ for (const n of wanted) {
         rides.push(r); go(r, t, true, tape);
       }
     }
-    if (swimmers.every((s) => s.gone) && putDown.every((p) => p.on) && rides.every((r) => r.done)) break;
+    return swimmers.every((s) => s.gone) && putDown.every((p) => p.on) && rides.every((r) => r.done);
+    });
+    if (over) break;
   }
   for (const r of rides) {
     const flat = new Float32Array(r.rows.length * W); r.rows.forEach((row, k) => { flat.set(row, k * W); flat[k * W] = row[0] - head.placed - (r.stand ?? 0); });
