@@ -103,7 +103,7 @@ describe('?foamLight=snow: the flat foam\'s lumps are lit, not painted', () => {
     // By the corner in the big foam, whose pieces are small, and by the pixel in the splash.
     expect(lit[0].vertex).toContain('if ( piled < 1.0 ) fpLaid *= snowLaid(');
     expect(lit[0].fragment).toBe(plain[0].fragment);
-    expect(lit[1].fragment).toContain('if ( vSpForm.x > 0.5 ) snowLit *= snowLaid( vSnowAt.xy');
+    expect(lit[1].fragment).toContain('snowLit *= mix( vec2( 1.0 ), snowLaid( vSnowAt.xy');
     // One texture more in one stage, the water's churn; a stage may read sixteen.
     const read = (programs: typeof lit) => programs.flatMap(({ vertex, fragment }) => [vertex, fragment].map((text) => new Set(samplers(text)).size));
     expect(read(lit).map((count, n) => count - read(plain)[n])).toEqual([1, 0, 0, 1]);
