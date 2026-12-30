@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T05:16:48+00:00',
+  updated: '2026-12-30T05:48:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -54,10 +54,13 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 0, title: 'Turns that follow the force: deeper and sharper',
+    { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The turns with your rules are finished for the test. The big count, 231 turns with the full stick on 26 waves: without a button the board comes 9 degrees further round in the first one and a half seconds than in your game of today, with Crouch or Low about as far as today. Far fewer surfers fall: after two and a half seconds 26 of 231 are down, today 93. An older number here (56 and 50 degrees against 46 and 40) came from too few turns and was too good. One weak spot stays: if you let Crouch go on a fast Big wave, more surfers fall in the first second than today.',
-      next: 'On the old board your rule turned much sharper (77 degrees instead of 60 on Medium waves), but the surfers fell. The mended board rights itself harder, so it lies flatter under the same lean, and that took the sharpness back. After your test the first thing is how the feet press the board onto its edge: on Medium waves there is room for more, on Big hardly any. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave.' },
+      now: 'The turns with your rules are finished for the test. What was left: on the mended board the turn is soft, because the board lies flatter than your body leans. A piece built in December cures part of that: water climbs a tilted board, so it rolls more easily. It was never ridden on the mended board. Now it is: 231 hard turns on 26 waves, and the board comes further round on every wave. In the strongest 0.85 seconds of the turn Big waves bring 49 degrees, the test version 44, your game today 38. On Medium 62, 58 and 57. Real boards measured 69 to 92. Down after two and a half seconds: 26 of 231, the same as without it, today 93. Still up after five seconds: 61, without it 72, today 39.The turn at the top it neither helps nor hurts: 34 of 144 throws come round, without it 39 of 138.',
+      next: 'One agent holds it against plates that were towed over water, so that it is not made too strong, and looks for what still keeps the board flat on Big waves. Your M1 rides its fixed set with it. It is not in your test version yet. If the rides hold, it goes in as one more piece you can take away.',
+      crew: [
+        { does: 'The low turn on a board that rolls with your body', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend, where the wave meets the reef: about half of the test surfers put on the face there have fallen three seconds later, on the same sea without the reef almost none. Our steep wall is not the reason: without it as many fall.',
