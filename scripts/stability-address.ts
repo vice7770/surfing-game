@@ -23,6 +23,8 @@ export const PAGE_ONLY: Record<string, string> = {
   beachSand: 'src/scene/beachSandSwitch.ts',
   beachSit: 'src/scene/beachSit/beachSitSwitch.ts',
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
+  topBody: 'src/scene/rig/stanceBlend.ts',
+  deepBody: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
   backShape: 'src/scene/rig/stanceBlend.ts',
   foamSlide: 'src/scene/water/foamSlide.ts',
