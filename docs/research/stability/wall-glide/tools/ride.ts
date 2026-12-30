@@ -1,7 +1,8 @@
 /**
  * Rides for the climb of the wall (after `top-turn/tools/ride.ts`, with the ledger of the board's pitch in `rows.ts`) on a recorded sea (`turn-force/tools/record.ts` keeps the seas): the surfer paddles in once per arm (= a list of switches), and at the pop-up every hand goes on from a copy.
  * Each ride is read by the time map's own rules (`timing-moments.ts`, `bottomTops`), as the clips are.
- * Env: KNOBS (`name=value,...`, the probes' knobs of `wobbleKnobs.ts`), SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`).
+ * Env: KNOBS (`name=value,...`, the probes' knobs of `wobbleKnobs.ts`), SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`),
+ * READS (json: arm to a list of the surfer's own options that no address carries, each set to `'board'`: `rollRead`, `ankleRead`, `bodyRead`, `swingAxis`; every ride's line says in `reads` what its surfer had: roll, ankle, body, swing).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { forkOf } from '../../../../../scripts/rider-copy';
@@ -23,9 +24,11 @@ import { WaveFrameGauge } from '../../../../../src/physics/waveFrame';
 for (const pair of (process.env.KNOBS ?? '').split(',').filter(Boolean)) { const [k, v] = pair.split('='); if (!(k in WOBBLE)) throw new Error(`no knob ${k}`); (WOBBLE as unknown as Record<string, number>)[k] = Number(v); }
 const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${DIR}/sea.json`, 'utf8')) as Any, address = E.ADDRESS ? readFileSync(E.ADDRESS, 'utf8').trim() : info.address as string;
 const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
-const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
+const reads = JSON.parse(E.READS ?? '{}') as Record<string, string[]>, READABLE = ['rollRead', 'ankleRead', 'bodyRead', 'swingAxis'];
+for (const [arm, list] of Object.entries(reads)) if (!(arm in arms) || list.some((k) => !READABLE.includes(k))) throw new Error(`READS: no arm or no reading ${arm} ${list}`);
+const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, { ...optionsOf(withExtra(address, extra), info.swell, info.seed), ...Object.fromEntries((reads[k] ?? []).map((r) => [r, 'board'])) }])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
 const W = COLUMNS.length;
-writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, columns: COLUMNS, way: WAY })}\n`);
+writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, ...(E.READS ? { reads } : {}), columns: COLUMNS, way: WAY })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
 interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void }
 
@@ -101,7 +104,7 @@ for (const n of wanted) {
     const bytes = new Uint8Array(flat.buffer); let left = bytes.length, at = 0; while (left > 0) { const k = writeSync(file, bytes, at, left); at += k; left -= k; }
     const zero = head.placed + (r.stand ?? 0), rows = rowsOf({ way: WAY, columns: COLUMNS, rows: r.rows.map((x) => [x[0] - zero, ...x.slice(1)]) });
     const tops = rows.length > 5 ? bottomTops(rows, WAY).map((m) => r3({ moments: m.moments, why: m.why, measures: { ...wayMeasures(trackOf(rows), m.moments), ...m.measures } })) : [];
-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), at: written, count: r.rows.length, tops })}\n`);
+    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), ...(E.READS ? { reads: ['readsRoll', 'readsAnkle', 'readsBody', 'swingsOnBoard'].map((k) => (r.session.rider[k] ? 1 : 0)) } : {}), at: written, count: r.rows.length, tops })}\n`);
     written += r.rows.length;
   }
   tape.close();
