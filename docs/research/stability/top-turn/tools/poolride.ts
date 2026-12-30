@@ -1,7 +1,7 @@
 /**
  * The hands of the turn at the top in the Wave Pool's Peeling tube: the game's own surf zone (`SurfZoneRunner`) with the pool's settings (`physicalSettingsFor`), the surfer paddles in from the pool's usual start as the page's test hand does,
  * and at the pop-up every hand goes on from a copy, on the same water, struck by the same curtain. Writes what `ride.ts` writes, so every reader reads it.
- * Env: ADDRESS (a file with the game's address), PLANS, OUT, ARM (the arm's name), SWELL (`small` 1.5 m, `big` 1.8 m), POPS (s after the cue, `0,0.2,0.4`: each a take-off, written as waves 1, 2, 3 …), PLACED (s, the moment the surfer is put in the water), ALONG (m along from the usual start).
+ * Env: ADDRESS (a file with the game's address), PLANS, OUT, ARM (the arm's name), SWELL (`small` 1.5 m, `big` 1.8 m), POPS (s after the cue, `0,0.2,0.4`: each a take-off, written as waves 1, 2, 3 …), PLACED (s, the moment the surfer is put in the water; the pool's sea is ready at 20 s, so the 5 used here means 20, and `stand` in the file counts from PLACED), ALONG (m along from the usual start).
  */
 import '../../../../../scripts/stability-location';
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
@@ -28,6 +28,8 @@ const plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = cre
 const settings = physicalSettingsFor('pool', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling' } as Any, { stage: 2, compute: 'auto' } as Any), config: Any = { ...surfZoneConfigFor(settings as Any, 1, true), compute: 'cpu' };
 const runner = new SurfZoneRunner(config, { rider: true, stance: 'regular' } as Any) as Any, sim = runner.simulation, water = runner.water, pool = sim.poolWave;
 if (!pool) throw new Error('no peeling pool wave in this config');
+// A hundred surfers ride the same water side by side: none of them pushes it, as on the recorded seas (in the game the one surfer does, a little).
+water.push = () => {}; pool.receive = () => {};
 const start = { x: runner.focus.x + rideLineupAlong(config) + ALONG, z: runner.focus.z - rideLineupOffset(config) }, IDLE = { paddle: false, popUp: false, steer: 0, retry: false };
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', spot: 'pool', swell: SWELL, seed: 1, address, arms: { [ARM]: '' }, columns: COLUMNS, way: WAY, start, pops: POPS, placed: PLACED })}\n`);
 const file = openSync(`${OUT}.f32`, 'w');
