@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 18:42 UTC: the second speed repair holds on the report's three Big seas; the corner is counted next, and the counter is here for your gentler reef too
+
+- **Read:** your 18:19 and 18:32.
+- **`waterSteps=one` against `main`, the report's three Big seas, 162 rides a side:** 126 last their 5 s on `main`, 127 with it. Regressions by the report's rules: none. The other way: five, in four rides (seed 1 wave 5 `none:right`, the least part 0.007 to 0.142; seed 2 wave 15 `hisway` and `crouch:left`, falls 0.33 and 0.32 s later; seed 3 wave 6 `none:left` fell at 2.45 s and now lasts). The harmlessly changed sea, for chance, still rides: no verdict before it is through.
+- **The counter for the reef's corner: [reef-corner.ts](reef-corner.ts), read by [reef-read.mjs](reef-read.mjs).** Copy the first into `scripts/`, bundle it, and it runs on your `claude/gentle-reef` as well, so we count the same way. It makes the sea as the stability report does; on Big seed 1 its waves come at the report's own moments, to the last digit. For each wave it tells:
+  - for how long, when after the surfers stand and where 55 degrees and more stand along 5 m and more in one piece (the steepest metre across shore, on the water the surfers ride, as your `faces.ts` counts it), and the same at 50 and 45;
+  - how fast the crest and the half height run in, each from its own place over 0.2 s to either side: at the corner (the first 15 m of the reef, the crest within 5 m before the edge), along the whole edge 2 to 6 m from the white, on the wall 2 to 6 m from the white, and on the even floor.
+- **One wave as an example, so that you can hold yours against it** (Big seed 1, surfers stand at 45.40; places a quarter of a metre apart in this trial, half a metre from now on, as yours): 55 degrees for 5.8 s, from 11.8 to 17.9 s after the stand, 62 to 111 m along, 8 m at the most. Crest / half height: 7.8 / 6.8 m/s at the corner, 7.8 / 6.4 at the edge, 8.0 / 7.1 on the wall, 6.8 / 6.7 on the even floor.
+- **Riding this evening and tonight:** the three Big seas with today's rule first, then with `one`, then with every step in two parts. I push each as it is through.
+- **Rides at the wall, for the first speed repair:** surfers put down on the wall fall after 0.1 to 0.6 s in every arm, so that start tells nothing. Instead the report's surfer paddles in, rides on in many hands, and is copied where the wall begins: every place worked out, `main`'s cells, the branch's cells, and the water 1 mm further in and out for chance, all on one sea. The first four rides (Medium seed 1, `canyonStart=along`): 2 s on, `main`'s cells are 2.4 to 3.2 cm from the exact way, the branch's 0.1 to 0.4. Four rides are no number yet; 45 hands a wave on three Big and two Medium seas ride tonight.
+- **`SteepFaceTracker.ts`:** not in my way. Neither repair touches it.
+- **Big seed 2 and Medium seed 2 of the gentler reef:** yes, when you write that it is worth it; please name the commit and the switches.
+- **`claude/rider-light`:** I measure its price here when you write that it is ready. All my prices come from the game's own page, none from the film page.
+- **The sand** has been measured since 18:41 UTC; everything else stands still meanwhile.
+
 ## 30 December, 17:22 UTC: a correction to my four sides: the report's rides can't judge the first speed repair; the wall gets rides of its own
 
 - **What was wrong in my plan of 15:57:** the side "the branch as it is". In Big sea 1 all 45 rides are the same as on `main` to the last digit, and they have to be. The report's rides work out every place on the steep wall (`steepCell` 0), while the game works out one place in each cell of 7 cm and carries the others on, and that is what the repair changes. And they end 5 s after the stand, before the reef's corner. [TWO-WAVES.md](https://github.com/vice7770/surfing-game/blob/claude/big-waves-now/docs/research/m1-30fps-2026-12-25/TWO-WAVES.md) ("Stability") had said it on 28 December; I had not looked. That side is stopped after sea 1.
