@@ -119,6 +119,25 @@ describe('`snapMove: rhythm`', () => {
       expect(Math.max(...light.map((q) => q.deep)), name).toBeLessThan(SNAP_LIGHT.depth + 0.03);
     }
   });
+  it('Low held all through, button and stick together: a third of the way back, and up longer than with the whole of it', () => {
+    for (const snapMove of ['rhythm', 'light'] as const) for (const speed of [7, 8.5, 10]) for (const slope of [0, 0.12]) {
+      const up = [undefined, 1].map((bent) => {
+        const water = new PlaneWater({ slopeX: -slope, slopeZ: 0 }), session = new RideSession({ ...GAMES['the version to try'], snapMove }), rider = session.rider as unknown as { attached: boolean; snapMove: SnapMove };
+        if (bent) rider.snapMove.its = { ...rider.snapMove.its, bent };
+        session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing' }, water);
+        let i = 0, far = 0;
+        for (; i < 240 && rider.attached; i += 1) {
+          const t = i * STEP;
+          session.step(STEP, water, { paddle: false, popUp: false, steer: -0.4 * ramp(t - 0.4, 0.1) + 1.4 * ramp(t - 1.4, 0.1), compress: 1, snap: t >= 1.4 ? 1 : 0 });
+          far = Math.min(far, rider.snapMove.place);
+        }
+        return { after: i * STEP - 1.4, far };
+      });
+      expect(up[0].far, `${snapMove}, ${speed}, ${slope}`).toBeGreaterThan(-0.075);
+      expect(up[0].after, `${snapMove}, ${speed}, ${slope}`).toBeGreaterThan(0.85);
+      if (speed > 7) expect(up[0].after, `${snapMove}, ${speed}, ${slope}`).toBeGreaterThan(up[1].after);
+    }
+  });
   it('the button and the push of the legs together take the hips no further back than the further of the two', () => {
     for (const snapMove of ['rhythm', 'light'] as const) {
       const water = new PlaneWater({ slopeX: -Math.tan(6 / DEG), slopeZ: 0 }), session = new RideSession({ ...GAMES['the version to try'], snapMove });
@@ -208,6 +227,22 @@ describe('SnapMove', () => {
     expect(at(5, 1, 0)).toEqual([0, 0, 0, 0]);
     expect(at(5, 0)).toEqual([0, 0, 0, 0]);
     const rhythm = new SnapMove(); rhythm.step(1, 1, 0.1, true, -1); expect(rhythm.carries(0.1)).toBe(0);
+  });
+  it('the way back of the hips goes by the legs until the throw, and never shrinks from there until the Snap is let go', () => {
+    const go = (long: (t: number) => number, throws: number): number[] => {
+      const move = new SnapMove();
+      return Array.from({ length: 90 }, (_, i) => { move.step(1, i * STEP >= throws ? 1 : 0, 0, true, -1); move.weigh(STEP, long(i * STEP)); return move.place; });
+    };
+    // Long legs, then the fold of the Snap from the step after the throw on: all of the way, and it stays.
+    const tall = go((t) => (t < 0.41 ? 1 : 0), 0.4);
+    expect(tall[89]).toBeCloseTo(-0.18, 2);
+    expect(Math.max(...tall.map((p, i) => p - (tall[i - 1] ?? 0)))).toBeLessThanOrEqual(1e-9);
+    // As deep as Low, the button with the stick: a third. Half as deep: two thirds. Legs that come up after the throw change nothing.
+    expect(go(() => 0, 0)[89]).toBeCloseTo(-0.06, 2);
+    expect(go(() => 0.5, 0)[89]).toBeCloseTo(-0.12, 2);
+    expect(go((t) => (t < 0.4 ? 0 : 1), 0)[89]).toBeCloseTo(-0.06, 2);
+    // Up before the throw: the way grows with them.
+    expect(go((t) => Math.min(1, t / 0.3), 0.6)[89]).toBeCloseTo(-0.18, 2);
   });
   it('throws only a stick that has left the low turn’s side since', () => {
     for (const out of [0.5, 0.75, 1]) {

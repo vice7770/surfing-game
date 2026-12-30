@@ -5208,7 +5208,7 @@ export class AttachedRider {
     if (this.snapMove) this.feelUpSide(dt, board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
     // `snapMove`: the hips go back with the button. `turnForce`: the weight goes back in the push of the legs. `press`: with the back foot. The ways are not added, which would put the surfer over the rear foot: the furthest back counts.
-    this.snapMove?.weigh(dt);
+    this.snapMove?.weigh(dt, 1 + this.leg.rest / CROUCH_DEPTH);
     this.turnForce?.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
     if (this.turnForce || this.snapMove) {
       let furthest: { place: number; pace: number } = (this.turnForce ?? this.snapMove)!;
