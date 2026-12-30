@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T08:37:03+00:00',
+  updated: '2026-12-30T08:43:01+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -48,7 +48,7 @@ window.LINEUP = {
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 1, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
       now: 'The mended board is finished and in the test version. Six waves, 48 tries on each: down in the first five seconds 87 of 288, 198 with the old board, 231 in your game of today. Ordinary riding on four seas (straight, first turns, pump): 10 of 289 tries fall sooner, 183 later. To carry the same push it needs 4 to 19 per cent more wet bottom than a real plate towed over water, the old board about twice as much. Your M1 rode its fixed set of 26 rides on the finished version: 20 got better and 5 worse, one of them a ride that lasted five seconds and now falls at 4.7.',
-      next: 'New since this morning: at the reef’s steep corner on Big a surfer falls even with nothing pressed, 17 of 18 within a second. Seeing the wall earlier does not help by itself: the balance knows about it and still wants to stand upright. What helps is leaning with the push of the wall, which is your own rule: 15 of the starts, still up after one second 2 today, 6 to 7 when the surfer leans toward the beach with the wall. They fall later, because the lean stays too long. One agent now lets the lean go with the push. After that it looks for rides that reach the long wall of the Medium waves. The board itself is finished; its film, before and now, is on your morning page.',
+      next: 'A surfer who leans with the steep wall by themselves: tried in every form this morning, and closed. At the reef’s steep corner they fall even with nothing pressed. Leaning toward the beach in time keeps 7 of 15 up for one second instead of 2, but no form reaches a second and a half, because nothing brings the leaning body up again: the feet can only hold about 8 degrees. On a real board the turn itself does that. So the agent now throws the stick out of that lean and looks whether the turn at the top comes round more easily, and after that it looks for the place to wait for a Medium wave, so that you reach the long wall right in front of the white water. The board itself is finished; its film, before and now, is on your morning page.',
       crew: [
         { does: 'measures whether a surfer who sees the wall coming stays up; then rides to the wall on Medium', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
