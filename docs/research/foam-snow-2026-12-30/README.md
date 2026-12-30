@@ -77,7 +77,7 @@ The swells are a few reads more a cell in the small pass, once a picture; their 
 | The swells at 0.5 (0.3 under a low sun) | the finest depth of all (standing foam 33 to 47 at midday), but the shade wavers: in the standing foam small patches go there and back 27 % more often than today at midday, 15 % at sunset. The limit was a tenth |
 | The swells at 0.22 and 0.15 | in the limit at midday and sunset, over it at dawn (13 % over all the foam). Now 0.15 and 0.08 |
 | A calmer slope for the swells, over 1.2 m and 1.8 m in place of 0.6 | no calmer for the same depth: 30 % more at 1.2 m; at 1.8 m 12 %, with less of the gain left than at half strength. So single cells of the pile are not the cause |
-| The midday blue at sunset too | behind the wave (step 1240) the flat foam fell into cream and blue, like paint. Weaker slopes did not cure it, nor did measuring the blue against a fixed amount of sun; without the blue it is gone |
+| The midday blue at sunset too | behind the wave (step 1240) the flat foam fell into cream and blue, like paint. Weaker slopes did not cure it, nor did measuring the blue against a fixed amount of sun; without the blue it is weaker, but some of it can still be seen there |
 
 **A wrong turn of mine, kept so nobody repeats it.** The swells were first closed as useless, because neighbours over 25 apart rose to 2.6 %. Both pictures came from a page where another run was switching the foam's light: one was taken with it, one without, and the counting window held flat foam too. Repeated with the light on throughout and the window inside the pile, the same strength read 0.7 %.
 
