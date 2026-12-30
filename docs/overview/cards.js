@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T01:00:10+00:00',
+  updated: '2026-12-30T01:03:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -19,7 +19,7 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'test-branch', area: 'Style', state: 'now', agents: 0, title: 'Your test branch for 30 December',
       what: 'You asked on 30 December, just after midnight: work through the night, put all the work into one branch, and you test it in the day.',
-      now: 'The branch is called claude/test-30-december. Into it go, each switched on and each with its own switch to take it out: the turns with your rules, the Snap button with the rhythm of your guide, the cures of the pale green patches and of the green flash, the warm haze at the horizon, foam lit like the snow you liked, the better water round a paddling surfer, and the names Mid and Low.',
+      now: 'The branch is called claude/test-30-december. Into it go, each switched on and each with its own switch to take it out: the turns with your rules, the Snap button with the rhythm of your guide, the cures of the pale green patches and of the green flash, the warm haze at the horizon, foam lit like the snow you liked, a soft veil after the spray of a sharp turn, the better water round a paddling surfer, and the names Mid and Low.',
       next: 'All pieces are finished by half past four in the morning. Then they are joined, every test runs, and you get a short list of what to try and how it looked before. What is not good enough stays out, and the list says so. Your own game changes only after your test and your yes.' },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
@@ -81,12 +81,12 @@ window.LINEUP = {
       now: 'when the Mac has room.' },
     { id: 'snowbody', area: 'Waves', state: 'now', agents: 3, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
-      now: 'You decided on 30 December: only its graphics are used, the camera of your game stays as it is. The camera trial is stopped and goes nowhere. Measured by taking 45 methods of its snow out one at a time: most of the look comes from ripples that are really lit, with a bright and a dark side. Then come soft forms with a darker side, sunny slopes that keep their shapes, and sunny snow that lights the shade near by. Coloured shadow edges and glitter hardly matter.',
-      next: 'Being built tonight for the test branch: flat foam with ripples lit by the sun, and the warm haze at the horizon. The last part of the study looks at the thrown snow and at the finish of the whole picture.',
+      now: 'You decided on 30 December: study it and build the graphics that are worth it; the camera of your game stays as it is. The study is finished. Its snow looks good because ripples and soft forms are really lit, with a bright and a dark side, and its thrown snow because a soft, torn veil hangs between the single grains. The finishing touches at the end bring almost nothing, so they are dropped.',
+      next: 'Being built tonight for the test branch: flat foam with ripples lit by the sun and a bluer shade, the warm haze at the horizon, and a soft veil that hangs for a moment after the spray of a sharp turn, like in your own clip.',
       crew: [
         { does: 'Builds foam lit like snow', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the warm haze at the horizon', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Finishes the study: spray and the look of the whole picture', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the soft veil after the spray of a sharp turn', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
