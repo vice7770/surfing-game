@@ -146,7 +146,7 @@ void main() {
   // A foot in the foam is still lit: from over it.
   from.y = max( from.y, rlPlaceAt( from.xz, 0.0 ).z + 0.15 );
   const float spread = 0.08;
-  float met = rlTrace( from, way, spread, 7, at, place );
+  float met = rlTrace( from, way, spread, at, place );
   vec3 sky = textureCubeUV( envMap, rlTurn * way, 0.3 ).rgb * rlSky.x * rlSky.y;
   if ( met > 0.0 ) {
     float wide = spread * length( at - from );

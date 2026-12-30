@@ -127,16 +127,14 @@ vec4 rlPlaceAt( vec2 xz, float wide ) {
  * (under 0: sand). \`spread\`: half the cone's width over its length. What it meets first covers what is behind by its share, so a crest or a splash before the sky
  * has a soft edge. A ray that goes down and has met nothing meets the open sea.
  */
-float rlTrace( vec3 from, vec3 way, float spread, int steps, out vec3 at, out float white ) {
+float rlTrace( vec3 from, vec3 way, float spread, out vec3 at, out float white ) {
   from.y += max( 0.0, 0.03 - ( from.y - rlPlaceAt( from.xz, 0.0 ).z ) );
   float t = 0.16, was = 0.0, over = 0.03, met = 0.0, open = 1.0, all_ = 0.0, found = 0.0;
-  // As far with fewer steps as with seven.
-  float stride = steps < 7 ? 3.2 : 2.3;
   bool under = false;
   vec3 hit;
   at = vec3( 0.0 );
   white = 0.0;
-  for ( int k = 0; k < steps; k ++ ) {
+  for ( int k = 0; k < 7; k ++ ) {
     vec3 p = from + t * way;
     vec4 here = rlPlaceAt( p.xz, spread * t );
     float gap = p.y - here.z;
@@ -165,7 +163,7 @@ float rlTrace( vec3 from, vec3 way, float spread, int steps, out vec3 at, out fl
     if ( met >= 1.0 ) break;
     was = t;
     over = gap;
-    t *= stride;
+    t *= 2.3;
   }
   float level = clamp( 0.5 - 0.5 * way.y / max( spread, 0.01 ), 0.0, 1.0 );
   if ( level > met ) {
@@ -322,7 +320,7 @@ vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float
   vec3 seen = around;
   if ( broad < 1.0 ) {
     vec3 sky = textureCubeUV( envMap, envMapRotation * way, roughness ).rgb * envMapIntensity * rlOn.y;
-    float met = rlTrace( vec3( p.x, p.y - rlBody.z, p.z ), way, spread, rlFine > 0.0 ? 7 : 5, at, place );
+    float met = rlTrace( vec3( p.x, p.y - rlBody.z, p.z ), way, spread, at, place );
     float wide = spread * length( at - vec3( p.x, p.y - rlBody.z, p.z ) );
     if ( met > 0.0 ) {
       vec3 up = rlUp( at, wide );
