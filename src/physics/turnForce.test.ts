@@ -138,7 +138,7 @@ describe('the turn follows the force', () => {
     const t = new TurnForce(), go = (stick: number, asked: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 6, 0.6, asked); t.feel(0, lean, 0, 6, 1 / 60); } };
     go(1, 0.6, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
     go(0, 0, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
-    go(0, 0, 0.05, 0.3); expect(t.bar(0.2)).toBeGreaterThan(0.8);
+    go(0, 0, 0.05, 0.3); expect(t.bar(1)).toBeGreaterThan(0.8);
     go(0, 0, 0, 2.5); expect(t.bar(0.2)).toBeCloseTo(0.2, 2);
   });
 
@@ -370,7 +370,7 @@ describe('the turn follows the force', () => {
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
-    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 1 / 60); return t.bar(0.5); };
+    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 1 / 60); return t.bar(1); };
     expect(at(38.4, 7)).toBeCloseTo(0.3, 1);
     expect(at(49, 7)).toBeCloseTo(0, 2);
     expect(at(30, 10)).toBeGreaterThan(0.5);
@@ -379,8 +379,15 @@ describe('the turn follows the force', () => {
     expect(new TurnForce().bar(0.5)).toBe(0.5);
   });
 
+  it('the bar in a turn never looks better than the balance’s own number', () => {
+    for (const today of [0, 0.1, 0.25, 0.6, 1]) for (const lean of [0, 0.2, 0.5, 0.8]) {
+      const t = new TurnForce();
+      for (let k = 0; k < 240; k += 1) { t.lean(k < 90 ? 0.6 : 0, 8, 0.6, k < 90 ? lean : 0); t.feel(0, k < 120 ? lean : 0, 0, 8, 1 / 60); expect(t.bar(today), `${today}, ${lean}, ${k}`).toBeLessThanOrEqual(today); }
+    }
+  });
+
   it('the bar falls with the stick, and is red once the full stick has been out for a tenth of a second', () => {
-    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 1 / 60); return t.bar(0.5); };
+    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 1 / 60); return t.bar(1); };
     expect(at(0.5, 0.5)).toBeGreaterThan(0.55);
     expect(at(0.75, 0.5)).toBeGreaterThan(0.35);
     expect(at(1, 0.5)).toBeLessThan(0.3);
