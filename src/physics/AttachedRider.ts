@@ -5090,7 +5090,7 @@ export class AttachedRider {
   /**
    * `comeUp: 'across'`, after `comeUpStep` (which a steered stick has just ended): from the stick thrown over to the other side until the body leans COME_UPRIGHT that way, the lean asked goes
    * COME_PACE times as fast and the plan's quick gains stay on. It ends as well when the stick leaves that side or Snap is pressed.
-   * `snapMove`: the Snap's throw takes the surfer over the same way wherever on the wave they press it.
+   * `snapMove`: the Snap's throw takes the surfer over the same way wherever on the wave they press it and however far they have come up already: on the climb the Snap itself has let the lean out.
    */
   private acrossStep(dt: number, board: BoardBody, water: SurfWater): void {
     const side = Math.abs(this.steer) >= ACROSS_STICK ? Math.sign(this.steer) : 0, thrown = this.snapMove?.side ?? 0;
@@ -5101,7 +5101,7 @@ export class AttachedRider {
       this.stickSide = side;
       this.stickAway = 0;
     } else this.stickAway += dt;
-    if (thrown !== 0 && this.acrossTo === 0 && -thrown * this.bank.angle > COME_FROM) this.acrossTo = thrown;
+    if (thrown !== 0 && this.acrossTo === 0 && thrown * this.bank.angle < COME_UPRIGHT) this.acrossTo = thrown;
     if (this.acrossTo === 0) return;
     if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
     this.askedPace = COME_PACE;
@@ -5206,11 +5206,15 @@ export class AttachedRider {
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.snapMove) this.feelUpSide(dt, board, water);
     if (this.goesAcross || this.snapMove) this.acrossStep(dt, board, water);
-    // `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
+    // `snapMove`: the hips go back with the button. `turnForce`: the weight goes back in the push of the legs. Without one this adds nothing.
+    this.snapMove?.weigh(dt);
     if (this.turnForce) {
       this.turnForce.weigh(dt, this.phase === 'standing' && this.freeBody && this.snap <= 0 && Math.abs(this.steer) > STEER_DEADBAND);
-      this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place;
-      this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace;
+      this.standingBody.goPlace = (this.press?.place ?? 0) + this.turnForce.place + (this.snapMove?.place ?? 0);
+      this.standingBody.goPace = (this.press?.pace ?? 0) + this.turnForce.pace + (this.snapMove?.pace ?? 0);
+    } else if (this.snapMove) {
+      this.standingBody.goPlace = (this.press?.place ?? 0) + this.snapMove.place;
+      this.standingBody.goPace = (this.press?.pace ?? 0) + this.snapMove.pace;
     }
     if (this.quickSaid !== 'off') {
       // The clock of `late` belongs to one stand: lying down in the middle of a lost balance ends it.
@@ -9569,6 +9573,11 @@ export class AttachedRider {
     this.phase = 'standing';
     this.upright = true;
     this.banked = true;
+    // A new ride, and it may go the other way: the Snap knows no side of the wave yet.
+    this.snapMove?.clear();
+    this.upSide = 0;
+    this.upRead = 0;
+    this.upFor = 0;
     this.balance.set(0, 0, 0);
     this.balanceRate.set(0, 0, 0);
     this.lean.set(0, 0, 0);

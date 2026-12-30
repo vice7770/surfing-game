@@ -7,11 +7,17 @@
  * to the depth of Low, and the lean over the new side is deep whatever the stick says (`lean`). All of it lasts as long as the button and the stick are held; the moment of both is the player's.
  *
  * **A stick that still holds the low turn throws nothing** (`turned`): it has to be in the middle or on the other side first. Until then the surfer stays long and nearly upright, however far the lean has come out under it.
- * The low turn is the one that takes the nose up the wave (`up`), whatever came before it: that side never throws, the turn just begun or long under way. A stick over to the other side throws at once however late the button comes, the surfer still over the old side, upright or in the turn back already.
+ * The low turn is the one that takes the nose up the wave (`up`), whatever came before it: that side never throws, the turn just begun or long under way. Until the water has told that side, it is the side of the first turn the surfer
+ * leaned into (`low`), and before that of the turn the stick asks for now. A stick over to the other side throws at once however late the button comes, the surfer still over the old side, upright or in the turn back already.
+ *
+ * **From the button on the hips go back** toward the rear foot (`place`), as the surfers in the clips stand when the wall meets the board: it slows the board, and a surfer in the middle of it has to press the nose down in front of themselves,
+ * which holds the board in the wave. They come home when the Snap is let go.
  */
 const DEG = 180 / Math.PI;
-/** `climb`: the lean asked at most from the button on, the stick not over yet, rad; `lean`: the lean asked over the new side at least, rad. */
-export const SNAP_MOVE = { climb: 12 / DEG, lean: 50 / DEG };
+/** `climb`: the lean asked at most from the button on, the stick not over yet, rad; `lean`: the lean asked over the new side at least, rad; `back`: how far the hips go toward the tail, m (the rear foot stands 0.315 behind the feet's middle). */
+export const SNAP_MOVE = { climb: 12 / DEG, lean: 50 / DEG, back: 0.18 };
+/** The hips follow as a spring without a swing, there and home, 1/s, as with the press of the back foot. */
+const FOLLOWS = 9;
 /** The stick is over from here; and the turn is on until it is nearer the middle than STICK_HOME. */
 const STICK_OVER = 0.5;
 const STICK_HOME = 0.05;
@@ -25,6 +31,11 @@ export class SnapMove {
   side = 0;
   /** The side of the stick that holds the low turn, and throws no Snap until it has left it. 0: none. */
   private turned = 0;
+  /** The side of the first turn the surfer leaned into, −1 or 1; 0 before it. */
+  private low = 0;
+  /** Where the hips are asked, m from where they stand without the Snap (− toward the tail), and how fast they go there, m/s. */
+  place = 0;
+  pace = 0;
   /** How deep the legs are asked to fold, 0–1 of Low's depth, beside the stance the player holds: the deeper of the two counts. */
   fold = 0;
   /** The lean asked over the new side at least, rad. */
@@ -36,19 +47,29 @@ export class SnapMove {
 
   /**
    * One step: the button at `held`, 0–1, the stick, −1 to 1, and the surfer's lean, rad, + to the side a + stick leans to; `able`: they stand on the board and have come up from the pop-up; `up`: the side of the stick, −1 or 1, on which a
-   * turn takes the nose up the wave, 0 as long as that isn't known, and then a turn the surfer leans in already counts as the low one.
+   * turn takes the nose up the wave, 0 as long as that isn't known, and then the first turn counts as the low one.
    */
   step(held: number, steer: number, lean: number, able: boolean, up = 0): void {
     this.held = able ? Math.max(0, Math.min(1, held)) : 0;
-    const out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0;
+    const out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, leans = able && Math.abs(steer) > STICK_HOME && Math.sign(steer) * lean >= LOW_TURN;
+    if (this.low === 0 && leans) this.low = Math.sign(steer);
+    const rises = up || this.low || out;
     if (steer * this.turned <= STICK_HOME) this.turned = 0;
     if (this.held <= 0 || steer * this.side < 0 || (this.side !== 0 && Math.abs(steer) <= STICK_HOME)) this.side = 0;
-    if (this.side === 0 && Math.abs(steer) > STICK_HOME && Math.sign(steer) !== -up && Math.sign(steer) * lean >= LOW_TURN) this.turned = Math.sign(steer);
-    if (this.held > 0 && this.side === 0 && out !== 0 && out !== up && out !== this.turned) this.side = out;
+    if (this.side === 0 && leans && Math.sign(steer) !== -rises) this.turned = Math.sign(steer);
+    if (this.held > 0 && this.side === 0 && out !== 0 && out !== rises && out !== this.turned) this.side = out;
     this.fold = this.side === 0 ? 0 : this.held;
     this.lean = this.fold * this.its.lean;
     this.climb = this.held > 0 && this.side === 0 ? this.its.climb : Infinity;
   }
 
-  clear(): void { this.held = 0; this.side = 0; this.turned = 0; this.fold = 0; this.lean = 0; this.climb = Infinity; }
+  /** The hips' way toward the tail and home, over `dt` s. */
+  weigh(dt: number): void {
+    const goal = -this.held * this.its.back;
+    if (goal === 0 && Math.abs(this.place) < 0.001 && Math.abs(this.pace) < 0.01) { this.place = 0; this.pace = 0; return; }
+    this.pace += (FOLLOWS * FOLLOWS * (goal - this.place) - 2 * FOLLOWS * this.pace) * dt;
+    this.place += this.pace * dt;
+  }
+
+  clear(): void { this.held = 0; this.side = 0; this.turned = 0; this.low = 0; this.fold = 0; this.lean = 0; this.climb = Infinity; this.place = 0; this.pace = 0; }
 }

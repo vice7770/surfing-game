@@ -17,9 +17,11 @@ export interface Plan {
   /**
    * Instead of paddling in: the surfer is put on the wave standing, `t` s after the wave's own stand, `along` m the way the surfer rides from the usual start, `ahead` m in front of the crest there (looked for within 5 m of the z `crest`, `faces.ts`),
    * the nose `round` degrees from along the wave (- toward the beach), with `speed` m/s along it through the water. The clock of the hand then begins there.
+   * `foot`: instead of `ahead` and `speed`: in front of the crest where the face first stands so many deg, over the ground `vx` m/s along the wave and toward the beach `behind` m/s slower than the crest there (told from where it was half a second before);
+   * the nose along the way through the water and then `round` degrees more toward the wave; `lean`: the surfer leans so far into the low turn already, deg, body and board with him.
    * `tilt`: the nose so many degrees up against the water instead of flat on it; `legs`: the legs already folded so far, m (0.3 is Low, 0.2 Crouch; the hand holds the stance from its first step on, `[1, 0, 0.001]`).
    */
-  place?: { t: number; along: number; crest: number; ahead: number; round: number; speed: number; tilt?: number; legs?: number };
+  place?: { t: number; along: number; crest: number; ahead: number; round: number; speed: number; tilt?: number; legs?: number; foot?: number; vx?: number; behind?: number; lean?: number };
   /** The ride is not followed further once the hand has given the move up. */
   only?: boolean;
   /** Goes on from a copy of the ride of the plan `of`, from the moment that ride's hand has begun its step `step` (0 the first), with the fingers where they are then. The clock stays: s after the stand. */
