@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T21:04:43+00:00',
+  updated: '2026-12-30T21:07:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,7 +39,7 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'Begun at 21:04 UTC on 30 December. Counted over 864 stored rides on the board of today: while a surfer rides normally the fault does nothing. In the last half second before a fall it asks the feet for more than half of what they can hold in 64 of 100 falls. That may be the cause of some falls, or only what a falling board looks like.',
+      now: 'Begun at 21:04 UTC on 30 December. Counted over 288 stored rides on the new board (corrected at 21:07 UTC: the first count of 864 had many rides on the old board in it): while a surfer rides normally the fault does nothing. In the last half second before a fall it asks the feet for more than half of what they can hold in 62 of 100 falls. In 46 of 100 falls it is there before the balance bar goes red. That may be the cause of some falls, or only what a falling board looks like.',
       next: 'The same rides again with the right reading, and a count of who stays up longer and who turns further. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
