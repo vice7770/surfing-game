@@ -4,11 +4,12 @@
  * `pace`: the asked lean goes over so many times as fast; `reads`: the bench's readings of a body on a steep board (`AttachedRiderOptions`): any of 'swing', 'body', 'roll', 'ankle'.
  * `snapDepth`: how deep Snap folds the legs, of 0.3 m (1 as it ships, 0 leaves them to the player); `press`: the weight Snap puts on the tail, of half the stance (0.7 as it ships); `roll`: the quick way over
  * (`comeUp: 'across'`) also while Snap is held. The last two only in a bench built with `snapbench.py`.
+ * `its`: `SNAP_MOVE` of `?snapMove=rhythm`, one by one, its angles in deg.
  * `rhythm`: Snap's legs long and half its weight on the tail until the nose is highest (it has come back 2 degrees), from then on folded so deep, of 0.3 m, and the weight as it ships.
  * `kick`: a Snap made of the planned balance's own moves (Snap itself stays off, the button only says when): held before the throw the upper body winds up toward the beach (`wind` N m at the hips, which turn the
  * board the other way, up the wave); from the throw on the hips bring the board round (`throw` N m for `for` s, never more than the hips and the feet's grip give, or `free` times that), the legs fold `fold` of 0.3 m
  * `over`: the hips' throw waits until the body leans no more than so many deg to the wave's side (- the wave's side), `through`: until then the wind goes on.
- * `aim`, `whip`: the same as a place the upper body is asked to turn to, which the balance plans; `lean`: the lean asked on the new side, at least. The legs' fold comes
+ * `aim`, `whip`: the same as a place the upper body is asked to turn to, which the balance plans; `lean`: the lean asked on the new side, at least, `climb`: on the old one with the button held, at most. The legs' fold comes
  * (`at` s after the throw, or 'top': once the nose from above has come back 2 degrees), the weight goes `back` m toward the tail (`backAt` s after it, a spring of 9 1/s), and `roll`: the quick way over acts.
  * From the throw (the stick from one side to the other within 0.3 s) on:
  * `cross`: the asked lean goes over as fast as the stick, for 0.5 s;
@@ -26,6 +27,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.quick) rider.setQuickHands(set.quick);
   if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
   if (set.press !== undefined) rider.snapPress = set.press;
+  if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['from', 'climb', 'lean', 'wait'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;
@@ -50,11 +52,13 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       body.goPlace = (own ? body.goPlace : 0) + back; body.goPace = (own ? body.goPace : 0) + goes;
     };
   }
-  if (kick?.lean !== undefined && rider.turnForce) {
+  if ((kick?.lean !== undefined || kick?.climb !== undefined) && rider.turnForce) {
     // The lean asked over to the new side: at least so deep, deg, from the throw on with the button held.
     const force = rider.turnForce, asked = force.lean.bind(force);
     force.lean = (stick: number, ...a: Any[]) => {
-      const own = asked(stick, ...a), deep = kick.lean / 57.29578;
+      const own = asked(stick, ...a), deep = (kick.lean ?? 0) / 57.29578;
+      // On the climb, the button held and the stick not over yet: no deeper than `climb`, deg, so that the lean comes out as the legs go long.
+      if (own !== undefined && over === undefined && snaps && kick.climb !== undefined) return Math.sign(own) * Math.min(Math.abs(own), kick.climb / 57.29578);
       if (own === undefined || over === undefined || !snaps || Math.abs(stick) < 0.3) return own;
       force.most = Math.max(force.most ?? 0, deep);
       return Math.sign(stick) * Math.max(Math.abs(own), deep);

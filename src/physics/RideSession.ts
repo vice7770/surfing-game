@@ -349,6 +349,8 @@ export interface RideSessionOptions {
   quickHands?: 'off' | 'on' | 'late';
   /** The turn follows the force (`AttachedRiderOptions.turnForce`): the `?turnForce=on` dev switch. Only with a planned balance. */
   turnForce?: 'on';
+  /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm` dev switch. Only with a planned balance. */
+  snapMove?: 'rhythm';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
@@ -543,6 +545,7 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
+      ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
       ...(options.climbWater ? { climbWater: options.climbWater } : {}),
@@ -688,7 +691,7 @@ export class RideSession {
       rider.trim = input.trim ?? 0;
       rider.crouch = input.crouch ?? 0;
       rider.compress = input.compress ?? 0;
-      rider.snap = this.snapOff ? 0 : input.snap ?? 0;
+      rider.pressSnap(dt, this.snapOff ? 0 : input.snap ?? 0);
       rider.rotate = input.rotate ?? Number.NaN;
       rider.hand = input.hand ?? false;
       rider.duckDive = input.duckDive ?? 0;
