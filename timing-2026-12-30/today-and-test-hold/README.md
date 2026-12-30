@@ -40,8 +40,8 @@
 
 - **The gain is there and small:** 0 to 4 degrees more after 0.6 s, one ride 10. Nobody would feel it with these hands.
 - **Two falls come 0.25 s or more sooner,** both on Big sea 1. No ride goes from lasting to falling or back.
-- **Big 8, top-0.6-20 (6.70 → 4.67 s), read step by step, is no good ride lost.** On both sides the surfer shoots to the top of the wave with 0.0 to 0.2 body weights on the feet from 4.47 to 4.67 s. Without the word the nose is 34 up and the board is on the crest's line when the weight comes back; the bar is at zero from 5.0 s on, they go over the back of the wave and fall there at 6.70 s. With it the nose is 28 up, and the board tips 11 degrees to the wave's side while the feet are still light: lost at 4.67 s.
-- **Big 3, top-1.0-20 (6.30 → 6.00 s):** the word turns the board 1 to 3 degrees further. Both surfers then steer back at 5.6 s from 1.7 m in front of the crest and fall in that second turn; not in the turn back.
+- **Big 8, top-0.6-20 (6.70 → 4.67 s), read step by step, is no good ride lost.** On both sides the surfer shoots to the top of the wave with 0.0 to 0.2 body weights on the feet from 4.47 to 4.67 s. Without the word the nose is 34 up and the board is on the crest's line when the weight comes back; the bar is at zero from 5.0 s on, they go over the back of the wave and fall there at 6.70 s. With it the nose is 28 up, and the board tips from 4 to 11 degrees to the beach's side while the feet are still light: lost at 4.67 s.
+- **Big 3, top-1.0-20 (6.30 → 6.00 s):** the word turns the board 1 to 3 degrees further. Both surfers then steer toward the wave again at 5.6 s, 1.7 m in front of the crest, and fall in that next turn; not in the turn back.
 
 ## What it does not say
 
