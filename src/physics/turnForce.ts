@@ -53,11 +53,6 @@ const LEGS = { time: 0.5, rise: 3, fall: 2, back: 0.13, follows: 9, knee: 0.85, 
 const PUSH_FAR = 0.3;
 const LEGS_FULL = 9;
 const LEGS_NONE = 10;
-/**
- * On a board too fast for a push the legs of a stance let go get no quicker than this, m/s². Their own law starts as fast as the feet can spare at that moment; the pace steadies after 0.2 s, the load goes with it from 1.3 to 0.85
- * body weights, and with the feet at the edge of the sole already nothing holds the body any more: Crouch let go at 11 m/s fell to the inside in half a second (README, section 18).
- */
-const FAST_RISE = 0.8;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
 /** And with the body still leaning this far to the side away from the stick, rad, there is no rail to push against: the legs come up by their own law. */
@@ -259,7 +254,7 @@ export class TurnForce {
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
       const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
-      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !this.hand.letGo || this.leans * out < -OTHER_SIDE) return this.slowly(h, rest, asked, out, own);
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !this.hand.letGo || this.leans * out < -OTHER_SIDE) return undefined;
       this.outTo = out;
       this.from = rest;
       this.to = rest;
@@ -277,17 +272,6 @@ export class TurnForce {
     // Over, or a stance pressed again.
     if (x >= 1 || asked < this.to - PUSH_LEAST) { this.since = Number.NaN; return undefined; }
     return this.quick * ((this.to - this.from) / all) * way(x, legs.rise, legs.fall) * this.drives + (1 - this.quick) * own;
-  }
-
-  /** FAST_RISE, for the bench to set; 0: the legs' own law. And the legs' pace on it, m/s. */
-  fastRise = FAST_RISE;
-  private rises = 0;
-  /** The legs' own pace up in a turn on a fast board, `own` but no quicker than FAST_RISE lets it; undefined: their own law. */
-  private slowly(h: number, rest: number, asked: number, out: number, own: number): number | undefined {
-    const share = Math.max(0, Math.min(1, (this.fast - LEGS_FULL) / (LEGS_NONE - LEGS_FULL)));
-    if (!(this.fastRise > 0) || out === 0 || share === 0 || own <= 0 || asked - rest < PUSH_LEAST) { this.rises = Math.max(0, own); return undefined; }
-    this.rises = own + (Math.min(own, this.rises + this.fastRise * h) - own) * share;
-    return this.rises;
   }
 
   /** YIELD, for the bench to set; `undefined`: the lean stays the force's own whatever the legs do. */

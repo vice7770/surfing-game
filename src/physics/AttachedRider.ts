@@ -9350,6 +9350,8 @@ export class AttachedRider {
     this.restRate = 0;
     this.standingBody.idle();
     this.human.reset();
+    // A new ride for the turn's rule: what an earlier one leaned and turned to says nothing here.
+    this.turnForce?.clear();
     this.kneeRelease?.reset();
     this.swingLagged = 0;
     this.resetBalance();
