@@ -717,7 +717,7 @@ export interface SurfZoneConfig {
   /** `RideSessionOptions.turnHold` (`docs/research/stability/turn-force/README.md`, section 20): 'free', the plan of the balance isn't slowed in the turn back. The `?turnHold=free` dev switch, opt-in, to test; online rooms pin it off. */
   turnHold?: 'free';
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
-  snapMove?: 'rhythm' | 'light';
+  snapMove?: 'rhythm' | 'light' | 'wall';
   /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.

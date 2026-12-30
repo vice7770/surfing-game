@@ -24,6 +24,8 @@ const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(r
 const arms = JSON.parse(E.ARMS ?? '{"today":""}') as Record<string, string>, plans = JSON.parse(readFileSync(E.PLANS!, 'utf8')) as Plan[], sample = createWaterSample(), began = Date.now();
 const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, optionsOf(withExtra(address, extra), info.swell, info.seed, E.KEYS)])), sea = seaOf(address, info.swell, info.seed), { sim, water } = sea;
 const W = COLUMNS.length;
+/** STARTS (json: arm to [m along the wave, m out]): that arm's surfer waits so far from where the game puts them. */
+const starts = JSON.parse(E.STARTS ?? '{}') as Record<string, [number, number]>;
 /** The sign of a roll about the board's length into the low turn. */
 const LOW = 1;
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, columns: COLUMNS, way: WAY })}\n`);
@@ -88,7 +90,7 @@ function put(plan: Plan, arm: string): Ride {
 const r3 = (x: unknown): unknown => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const wanted = E.WAVES ? E.WAVES.split(',').map(Number) : recordedWaves(DIR);
 for (const n of wanted) {
-  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).map(([arm, options]) => ({ arm, swimmer: new Swimmer(sea, options, false), gone: false })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
+  const tape = new Tape(sim, DIR, n), { head } = tape, swimmers = Object.entries(seas).map(([arm, options]) => ({ arm, swimmer: new Swimmer(starts[arm] ? { ...sea, startX: sea.startX + WAY * starts[arm][0], startZ: sea.startZ + starts[arm][1] } : sea, options, false), gone: false })), rides: Ride[] = [], paddled = plans.filter((p) => !p.place && !p.from), putDown = plans.filter((p) => p.place).flatMap((plan) => Object.keys(seas).filter((arm) => !plan.arms || plan.arms.includes(arm)).map((arm) => ({ plan, arm, on: false })));
   if (!paddled.length) for (const s of swimmers) s.gone = true;
   for (let i = 0; i < head.frames.length; i += 1) {
     tape.apply(i);
@@ -127,7 +129,7 @@ for (const n of wanted) {
     const bytes = new Uint8Array(flat.buffer); let left = bytes.length, at = 0; while (left > 0) { const k = writeSync(file, bytes, at, left); at += k; left -= k; }
     const zero = head.placed + (r.stand ?? 0), rows = rowsOf({ way: WAY, columns: COLUMNS, rows: r.rows.map((x) => [x[0] - zero, ...x.slice(1)]) });
     const tops = rows.length > 5 ? bottomTops(rows, WAY).map((m) => r3({ moments: m.moments, why: m.why, measures: { ...wayMeasures(trackOf(rows), m.moments), ...m.measures } })) : [];
-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), at: written, count: r.rows.length, tops })}\n`);
+    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.session.rider.wallTurn?.log ? { sight: r.session.rider.wallTurn.log } : {}), ...(r.out ? { out: true } : {}), at: written, count: r.rows.length, tops })}\n`);
     written += r.rows.length;
   }
   tape.close();
