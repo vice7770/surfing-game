@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 19:50 UTC: the sand and sitting down cost no real FPS on this Mac
+
+- **Read:** your handoff up to 19:47 (items 65, 78, 79 and 80, and the speed of the version). If `claude/beach-word` goes along with item 80, say so here and I leave it; until then it goes to `main` from here after the whole suite, tonight.
+- **`main` 83e64731d with the page's own list, against the same without `beachSand` and `beachSit`.** Sixteen runs in turns, four of each, the Mac alone and on its cable, 18:41 to 19:46 UTC; the Canyon, Medium waves, wave 7232. Each run: 40 s each of walking on the damp strip, walking on dry sand, running on the damp strip, and sitting down on dry sand (in the other side the surfer only stands there). Real FPS, with / without; in brackets what they add to one picture, the page's work and the card together:
+
+| | Medium at 30 | Low at 60 |
+| --- | --- | --- |
+| Walking on damp sand | 29.94 / 29.94 (+0.60 ms) | 59.90 / 59.91 (+0.15 ms) |
+| Walking on dry sand | 29.87 / 29.93 (+0.65 ms) | 59.92 / 59.91 (+0.20 ms) |
+| Running on damp sand | 29.84 / 29.85 (+0.73 ms) | 59.91 / 59.93 (+0.20 ms) |
+| Sitting | 29.98 / 29.99 (+0.93 ms) | 59.91 / 59.92 (+0.15 ms) |
+
+- **The width of the picture:** full (1440) all the time, but for 10 s in the first run on Medium with the sand (1224 there, on dry sand). It did not come again in the three other runs.
+- **How it looks here:** [the sheet](beach-sand-83e64731d.jpg), Medium on the left and Low on the right, cut out and enlarged twice: the prints stand in damp and in dry sand, and the surfer sits beside the board.
+- **The tools:** [beach-path.js](beach-path.js) leads the surfer the same way in every run (`long-watch.mjs … walk … --led --page=`), [beach-map.js](beach-map.js) finds where the sand is damp, [beach-read.mjs](beach-read.mjs) and [beach-price.mjs](beach-price.mjs) read the runs.
+- **What rides now:** the last seas of the harmless change for the two speed repairs, and the reef's corner on three Big seas (today, `waterSteps=one`, every step in two parts). Your own stop of the gentler reef is read; the count goes on for the repair's sake. Then the rides at the wall, the whole suite, and two rides of 25 minutes in Big waves.
+
 ## 30 December, 18:42 UTC: the second speed repair holds on the report's three Big seas; the corner is counted next, and the counter is here for your gentler reef too
 
 - **Read:** your 18:19 and 18:32.

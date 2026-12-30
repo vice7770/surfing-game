@@ -3,6 +3,7 @@
 // `--stand` puts a standing surfer on a wave and again a second after each fall (stand.mjs); without it the surfer lies in the line-up and nobody rides.
 // `--waves=Big`: the size of the waves on the spot's card (Medium without it). `WAVE=1000 node …`: another wave than 7232 (the game draws one of 9999 by chance).
 // `--page=<file.js>`: run in the page once the ride has begun (hold-one.js); what it returns is printed.
+// `--led`, with `walk`: nobody presses the arrows, the page's own script leads the walker (beach-path.js); what it writes into `window.__led` is kept.
 // `--as=processor x card` plays it as a weaker computer: 1.4x1.25 is a processor 1.4 times slower and a card 1.25 times weaker, about a common
 // Windows laptop beside an M1. Chrome slows the page (`Emulation.setCPUThrottlingRate`); that does not reach a worker, so the sea's worker waits after
 // each stretch of its own work. The card gets work of its own with every picture and every water step: (card - 1) times what they cost here in the first
@@ -48,7 +49,7 @@ try {
   }
   // The walk goes round a square, 2.5 s a side.
   const KEYS = [['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40], ['ArrowLeft', 37]];
-  let side = 0, walking = PLACE === 'walk';
+  let side = 0, walking = PLACE === 'walk' && !('led' in flags);
   const key = (type, [code, n]) => page.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: n });
   const square = (async () => { while (walking) { await key('keyDown', KEYS[side]); await sleep(2500); await key('keyUp', KEYS[side]); side = (side + 1) % 4; } })();
   await page.eval('(() => { const K = window.__weak; K.tell({ fresh: true }); K.on = true; return true; })()');
@@ -82,12 +83,12 @@ try {
   const speed = [], start = Date.now(); while (Date.now() - start < total * 1000) { speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]); await sleep(9000); } speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]);
   console.log('the same fixed work, ms (card, processor):'); for (const [t, card, cpu, others] of speed) console.log(`  ${String(t).padStart(3)} s  card ${card}  processor ${cpu}  ${others}`);
   await traced; await watched;
-  const r = await page.eval('(() => { const K = window.__weak; K.on = false; K.standing = false; return { pictures: K.pictures, marks: K.marks, placed: window.__stand?.placed, leftOut: window.breaklinePictureHold?.leftOut, broken: window.__broken }; })()');
+  const r = await page.eval('(() => { const K = window.__weak; K.on = false; K.standing = false; return { pictures: K.pictures, marks: K.marks, placed: window.__stand?.placed, led: window.__led, leftOut: window.breaklinePictureHold?.leftOut, broken: window.__broken }; })()');
   // The worker's diary of the same time, on the page's clock.
   const diary = await page.eval('new Promise((done) => { const c = new BroadcastChannel("weaker"); c.onmessage = (e) => { if (!e.data.diary) return; const d = e.data.diary; for (let i = 1; i < d.length; i += 3) d[i] = +(d[i] - performance.timeOrigin).toFixed(1); done(d); }; c.postMessage({ give: true }); setTimeout(() => done([]), 3000); })');
   const rows = r.pictures;
   walking = false; await square; rides.release();
-  writeFileSync(OUT, `${JSON.stringify({ arm: NAME, wave: WAVE, place: PLACE, as: `${processor}x${card}`, address: arm.address, preset: arm.preset, graphics: arm.graphics, stand: 'stand' in flags, placed: r.placed, broken: r.broken, page: flags.page, leftOut: r.leftOut, speed, marks: r.marks, diary, rows })}\n`);
+  writeFileSync(OUT, `${JSON.stringify({ arm: NAME, wave: WAVE, place: PLACE, as: `${processor}x${card}`, address: arm.address, preset: arm.preset, graphics: arm.graphics, stand: 'stand' in flags, placed: r.placed, led: r.led, broken: r.broken, page: flags.page, leftOut: r.leftOut, speed, marks: r.marks, diary, rows })}\n`);
   if (r.broken?.length) console.log('BROKEN', JSON.stringify(r.broken).slice(0, 700));
   // Two seconds a line.
   const by = new Map(); for (const p of rows) { const k = Math.floor((p[0] - rows[0][0]) / 2000); (by.get(k) ?? by.set(k, []).get(k)).push(p); }
