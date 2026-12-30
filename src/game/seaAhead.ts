@@ -43,7 +43,8 @@ export class SeaAhead {
     const tier = stage === 2 && compute === 'auto' && gpuTier !== undefined && await wait(gpuTier()) === true;
     if (this.making !== release) return false;
     const config = surfZoneConfigFor(settings, seed, tier), key = keyOf(config, maker);
-    if (this.made?.key !== key) {
+    // One whose worker has broken down since is no sea.
+    if (this.made?.key !== key || this.made.host.broke) {
       this.drop();
       const barrelCases = sweptBarrelOn(config) ? await wait(barrelCaseBytes(config.spot, config.poolTubeCase)) : undefined;
       if (this.making !== release) return false;
@@ -68,7 +69,7 @@ export class SeaAhead {
   handingOver(maker: unknown, make: SurfZoneHostFactory, keep = false): SurfZoneHostFactory {
     return (config, extra) => {
       const { made } = this;
-      if (made && made.key === keyOf(config, maker)) {
+      if (made && made.key === keyOf(config, maker) && !made.host.broke) {
         made.release();
         this.made = undefined;
         this.making?.();

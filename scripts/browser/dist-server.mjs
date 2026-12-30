@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2' };
 const TEXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt']);
 
-/** `rules`, asked anew for each request: `gone(path)`, a file this host no longer has; `down()`, no answer at all; `hold(path)`, a promise the answer waits for. */
+/** `rules`, asked anew for each request: `gone(path)`, a file this host no longer has; `down()`, no answer at all; `hold(path)`, a promise the answer waits for; `more(path)`, lines to put after a script's own. */
 export async function serveDist(dir, rules = {}) {
   const root = resolve(dir), packed = new Map();
   const server = createServer(async (request, response) => {
@@ -16,6 +16,8 @@ export async function serveDist(dir, rules = {}) {
     const file = join(root, path === '/' ? 'index.html' : path), kind = extname(file);
     await rules.hold?.(path);
     if (rules.gone?.(path) || !file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
+    const more = rules.more?.(path);
+    if (more) { response.writeHead(200, { 'content-type': TYPES[kind], 'cache-control': 'no-store' }); response.end(`${readFileSync(file, 'utf8')}\n${more}`); return; }
     let body = packed.get(file);
     if (!body) {
       body = readFileSync(file);

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { LIP_HIT_STRIDE, LIP_STRIDE, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE, SURF_ZONE_STEP, type SurfZoneRunner } from '../wave/SurfZoneRunner';
 import { SPRAY_STRIDE } from '../wave/SprayCloud';
@@ -566,6 +566,70 @@ describe('WorkerSurfZone', () => {
     const host = new WorkerSurfZone(config, port);
     port.onerror?.({ message: 'boom' } as ErrorEvent);
     await expect(host.ready).rejects.toThrow('boom');
+  });
+
+  describe('an error after the start', () => {
+    const boom = { message: 'Uncaught Error: no number', filename: 'http://x/assets/surfZoneWorker-abc.js', lineno: 1, colno: 2345 } as ErrorEvent;
+    const paddling = { paddle: true, popUp: false, steer: 0, retry: false };
+    afterEach(() => { vi.restoreAllMocks(); });
+    /** A sea under way, one step of it in the worker and three more waiting; and what the console was told. */
+    const underWay = (options = {}, host = {}) => {
+      const told = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const port = new ControlledPort(), sea = new WorkerSurfZone(config, port, { rider: true, ...options }, host);
+      port.deliverReady();
+      sea.advance(4, paddling);
+      port.requests.length = 0;
+      return { port, sea, told };
+    };
+
+    it('is told once, with its words and where it broke, and stays to be seen', async () => {
+      const { port, sea, told } = underWay();
+      expect(sea.broke).toBeUndefined();
+      port.onerror!(boom);
+      port.onerror!(boom);
+      expect(sea.broke?.message).toBe(boom.message);
+      expect(told).toHaveBeenCalledOnce();
+      const words = String(told.mock.calls[0]);
+      for (const part of [boom.message, 'surfZoneWorker-abc.js:1:2345', 'canyon', 'seed 4', `${sea.snapshot.status.seaTime.toFixed(3)} s`]) expect(words).toContain(part);
+      // The start itself went well, and stays so.
+      await expect(sea.ready).resolves.toBeUndefined();
+    });
+
+    it('is the end of that worker: nothing more is asked of it', async () => {
+      const { port, sea } = underWay();
+      port.onerror!(boom);
+      expect(port.terminated).toBe(true);
+      sea.advance(3, paddling);
+      sea.restore(new Uint8Array(4));
+      sea.setSprayLook('rich');
+      sea.setSprayEnabled(false);
+      sea.setParticleLevel('low');
+      await expect(sea.exportState()).rejects.toThrow(boom.message);
+      expect(port.requests).toEqual([]);
+      // What was last seen of it can still be drawn.
+      expect(Number.isFinite(sea.heightAt(0, 0))).toBe(true);
+    });
+
+    it('leaves nobody waiting for a copy of that sea', async () => {
+      const { port, sea } = underWay(), copy = sea.exportState();
+      port.onerror!(boom);
+      await expect(copy).rejects.toThrow(boom.message);
+    });
+
+    it('changes nothing for a room but the words: its sea is made anew when it falls behind the clock (`OnlinePlay`)', () => {
+      const { port, sea, told } = underWay({}, { maxQueuedSteps: 60 });
+      port.onerror!(boom);
+      expect([told.mock.calls.length, sea.broke, port.terminated]).toEqual([1, undefined, false]);
+      sea.setParticleLevel('low');
+      expect(port.requests).toEqual([{ type: 'particles', level: 'low' }]);
+    });
+
+    it('is none once the sea has been let go', () => {
+      const { port, sea, told } = underWay();
+      sea.dispose();
+      port.onerror!(boom);
+      expect([told.mock.calls.length, sea.broke]).toEqual([0, undefined]);
+    });
   });
 });
 

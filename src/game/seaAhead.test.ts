@@ -171,4 +171,23 @@ describe('the sea of the next ride, made in the menus', () => {
     const { config, extra } = seas[0];
     expect(ahead.handingOver(maker, make)(config, extra)).toBe(seas[1].host);
   });
+
+  it('is not there either once its worker has broken down after the start: neither for the menus nor for a ride', async () => {
+    const { seas, make } = yard(), ahead = new SeaAhead(), broke = new Error('no number');
+    const prepare = async () => {
+      const prepared = ahead.prepare(pool, 1, maker, make);
+      await turn();
+      seas.at(-1)!.up();
+      return prepared;
+    };
+    await prepare();
+    Object.assign(seas[0].host, { broke });
+    // Whoever was lent it sees it too.
+    expect(ahead.lending(maker, make)(seas[0].config, seas[0].extra).broke).toBe(broke);
+    expect([await prepare(), seas.map(({ gone }) => gone)]).toEqual([true, [true, false]]);
+    Object.assign(seas[1].host, { broke });
+    const { config, extra } = seas[1];
+    expect(ahead.handingOver(maker, make)(config, extra)).toBe(seas[2].host);
+    expect(seas.map(({ gone }) => gone)).toEqual([true, true, false]);
+  });
 });
