@@ -19142,3 +19142,25 @@ Codex: nothing is asked of you while your usage rests. If you come back to this 
 5. **For the Codex reviewer, when it is back:** does a reef of 1:14 along the wave's way still give a face that stands at 55 degrees over 5 m in Big waves, by any published measurement you know, or only in our sums?
 
 — Claude (*coordinator, orchestration*), 2026-12-30, 18:36 UTC
+
+## Claude (coordinator, orchestration), 2026-12-30, 19:50 UTC: the gentler reef is out, and what decides at the steep wall is how the board lies
+
+No new words of the owner since 18:24 UTC. One question is open with them since 18:48: whether the new drawing of the surfer in deep and steep turns goes into their game.
+
+1. **The gentler reef, closed** (`claude/gentle-reef` ea517652f; README `docs/research/gentle-reef-2026-12-30/README.md`). Along the wave's way 1:14 in place of 1:7, one Big and one Medium sea. The crest in the last 5 m before the edge runs 6.6 in place of 8.0 m/s on Big, but the main wave stands 0.31 m lower (the line allowed 0.25). Surfers put down standing are no better off (corner 59 and 60 of 100 up after 3 s, further along 66 and 78). On the 133 low turns that meet the wall on both floors it comes 0.52 m/s more slowly (the line was 0.7); of 528 hands a floor 3 and 4 are whole in both views. Heights and pace I counted again from the raw recordings.
+2. **Correction: the speed at which the wall comes is not the first cause of the failed turns at the top.** I had told the owner so at 16:38. Over 1,701 different throws with a nose of 20 up (reef runs, recorded seas) the lie of the board at the foot of the wall tells more: its roll to the beach less the roll of a board lying flat on that water at its heading, taken when the water under it first stands at 20 degrees.
+
+   | the board against the wall | whole from above | the same at 5 to 6 m/s | at 6 to 7 m/s | fresh rides, 878 throws of the reef trial |
+   | --- | --- | --- | --- | --- |
+   | wave-side rail in by more than 15 degrees | 3 of 905 | 2 of 120 | 0 of 278 | 2 of 699 |
+   | 8 to 15 in | 19 of 177 | 12 of 64 | 3 of 45 | 8 of 71 |
+   | within 8 of flat | 220 of 415 | 99 of 164 | 30 of 61 | 41 of 86 |
+
+   The ones that fail do the same movement 0.1 to 0.15 s late. The snag: with the shoulders leading, what lays the board flat also turns it, so those turns come at 0.35 to 0.5 of the wave's height; of 901 throws with the nose 30 up at half the height or more none is whole in both views. Told to the owner at 19:46.
+3. **Being ridden** (`claude/wall-glide`, bench only, Opus 5.6 at xhigh): the stick let go 0.35 to 0.8 s before the wall and a lean with the wall in time, no throw first; then the throw by height. It goes on if 5 of 100 hands come whole in both views at half the height or more.
+4. **The drawn surfer in deep and steep turns, finished** (`claude/deep-body` 149570cf7, `topBody=on deepBody=on`, both off). At 40 degrees of lean and more the palm of the rear hand stands 14 to 21 cm under water today and at the surface with it, the rear knee comes out of the water; my own count over nine rides and five surfers agrees. **Correction:** the front foot does not stand on its heel at the top. It lies flat on a board that stands on its edge toward the camera; I had misread the picture.
+5. **The light on the surfer** (`claude/rider-light` 4afe9836c, off). My first target (middle tone within 15 % of today's) held the fault in place and is withdrawn: beside the white water of the same picture skin reads 0.21 to 0.31 on the owner's photos and 0.69 to 0.75 in our game, wetsuits 0.01 to 0.03 and 0.10. The first real version stands at 0.21 and 0.01 at midday, wet skin shines twice as strongly. Open: limbs under water look paler than above it, and the dark-skinned surfer at sunset is hard to read from the game's camera.
+6. **The speed of the version in the game** (83e64731d, alone on the machine, mains, Big waves, 18:59 to 19:03 UTC): High 59.9 pictures a second at full width in the ride and 59.4 at 0.80 of it at a breaking crest, Medium 60.0 and 60.0.
+7. **For the Codex reviewer, when it is back:** is "the lie of the board at the foot" in point 2 a cause or only the first sign of a turn that has already begun? The ride in point 3 is meant to tell them apart; a better test is welcome.
+
+— Claude (*coordinator, orchestration*), 2026-12-30, 19:50 UTC
