@@ -2,6 +2,18 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 30 December 2026, about 02:03 UTC: laptop and desktop only, and no controls drawn on the screen
+
+The owner:
+
+> ignore any phone work right now, this is a laptop desktop game for now. need a controller or keyboard to be played
+
+and within the same minute:
+
+> fix the display and layout if you want but do not put stuff on the screen for controllers
+
+Read as: a page may adapt to any window, but nobody designs, checks or tunes for phones, and no buttons or sticks for steering are drawn over a ride. They were told that reading at once. **Today** a laptop shows none: the old touch buttons (Settings, Gameplay, "Touch controls", at "Auto") come only where a finger is the main pointer; they stay as they are and nobody works on them. **Windows to look at from now on:** 1440x900, 1280x720 and 1920x1080.
+
 ## 30 December 2026, about 01:04 UTC: the balance bar tells it in time
 
 The owner, after reading that today's bar shows "empty" a tenth of a second after the balance is gone:
@@ -14,7 +26,7 @@ The bar looks as it did. Only its time is another: less is shown at once, more r
 
 > just finish what you doing and ask m4 for what to do later
 
-So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. The three calmer displays (`claude/instruments`) are finished as a trial and go into the owner's test branch, switched off.
+So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. Two calmer displays (`claude/instruments`, `line` and `board`) are finished as a trial and go into the owner's test branch, switched off; a third, with dark margins that close in, was dropped before the owner saw it, because it hides the breaking part of the wave.
 
 ## 30 December 2026, about 00:46 UTC: no more lesson screens for now
 

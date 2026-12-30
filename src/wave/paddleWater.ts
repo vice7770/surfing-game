@@ -49,17 +49,22 @@ export const PADDLE = {
  * faster than `from` m/s: it goes forward under water too, and there the drag of a flat hand would push the wrong way.
  * Checked against the ride's own strokes: 30 N s a pull where the ride has 34, 38 against 39 in a sprint; 157 against 148 in a sprint's
  * first second, which it is `most` N for. An arm's hand goes in when its cycle reaches `goesIn`, or as soon after as it is wet: in a sea it comes
- * forward 1 to 12 cm under the water, and no depth tells one stroke from the next. They go in at 5.8 m/s at most: more counts as `fastest`, and twice that is no stroke but a wave over the hand.
+ * forward 1 to 12 cm under the water, and no depth tells one stroke from the next; there it stirs nothing from `comesOut` on, for a real one is in the air. They go in at 5.8 m/s at most: more counts as `fastest`, and twice that is no stroke but a wave over the hand.
  */
-export const PADDLE_HAND = { goesIn: 0.95, fastest: 6, volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
+export const PADDLE_HAND = { goesIn: 0.95, comesOut: 0.45, fastest: 6, volume: 0.0015, wide: 0.1, deep: 0.3, under: 0.1, from: 0.5, blade: 0.066, most: 340, sprint: 3, back: 0.92, down: 0.39, least: 0.12, reach: 1 } as const;
 
 /**
- * Stirred water, 0 to 1: smooth, and full of bubbles where there is much of it. How long it lasts, s, as the froth of a whitecap does on salt
- * water; what a hand's entry adds, a wet hand and the tail each second. A stroke goes in at 2.3 m/s or more; a hand slower than `from` that only
- * dips as the swell lifts the surfer stirs nothing, nor does a board that drifts slower than `drift`, whole from `goes` on. `wash`: a board that fast draws a wave off its tail that breaks a
- * little at both edges, a broken white line each. It is worn out over its own, narrower rim: no wave carries it.
+ * Stirred water, 0 to 1: smooth, and white with bubbles where it is more than `thick`. What a hand's entry adds, and a wet hand and
+ * the tail each second, in an `easy` stroke and in a sprint's `hard` one. Footage of paddlers has the easy one white at the hands only,
+ * for half a second; the hard one leaves white behind the feet too, broken from 2 m on and gone by 3 m. (Their feet kick and ours do
+ * not: the hard tail stands for them.) The bubbles go first: the square of how much there is falls by twice `bursts` a second, so a
+ * denser patch is white for longer, as whitecaps are. The smooth water `lasts` that long, s.
+ * A stroke goes in at 2.3 m/s or more; a hand slower than `from`, that only dips as the swell lifts the surfer, stirs nothing, nor does
+ * a board that drifts slower than `drift`, whole from `goes` on. `wash`: a board that fast draws a wave off its tail that breaks a little
+ * at both edges. All of it is worn out over its own, narrower rim: no wave carries it.
  */
-export const PADDLE_STIR = { lasts: 3.8, lazy: 0.6, entry: 0.9, entryWide: 0.16, hand: 6, handWide: 0.16, from: 0.7, full: 2, tail: 0.8, tailWide: 0.16, tailMost: 2, drift: 0.3, goes: 0.7, wash: 2.4, washWide: 0.1, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
+export const PADDLE_STIR = { lasts: 3.8, thick: 0.2, bursts: 0.17, easy: { entry: 0.58, hand: 0.4, tail: 0.32 }, hard: { entry: 0.95, hand: 22, tail: 1 }, entryWide: 0.16, handWide: 0.18, from: 0.7, full: 2, tailWide: 0.16, tailMost: 2, drift: 0.3, goes: 0.7, wash: 6.5, washWide: 0.14, washFrom: 1.7, washFull: 2.3, rim: 0.6, rate: 30 } as const;
+const strength = (of: 'entry' | 'hand' | 'tail', sprint: number) => PADDLE_STIR.easy[of] + (PADDLE_STIR.hard[of] - PADDLE_STIR.easy[of]) * sprint;
 
 /** What is drawn is no higher than this, m, and no steeper. */
 export const PADDLE_CLAMP = { height: 0.25, slope: 0.6 } as const;
@@ -149,6 +154,7 @@ export class PaddleWater {
     this.originX = this.originZ = this.speed = this.work = this.highest = 0;
     this.idle = Infinity;
     this.arms.fill(Number.NaN);
+    this.due.fill(false);
     this.hit.fill(0);
     for (const hand of this.carried) hand.volume = 0;
     this.fresh = true;
@@ -210,11 +216,11 @@ export class PaddleWater {
     this.close(dt);
     for (let side = 0; side < 2; side += 1) this.hand(side, hands + side * 3, dt, pushes, sprint);
     if (pushes) {
-      const { tail, tailWide, tailMost, drift, goes, wash, washWide, washFrom, washFull } = PADDLE_STIR;
+      const { tailWide, tailMost, drift, goes, wash, washWide, washFrom, washFull } = PADDLE_STIR;
       const fast = Math.min(tailMost, this.speed) * clamp((this.speed - drift) / (goes - drift)) * dt;
       const breaks = wash * clamp((this.speed - washFrom) / (washFull - washFrom)) * fast;
       // The tail's row of patches: two in the middle, one at each edge.
-      for (const o of [3, 6]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], tail * fast, tailWide);
+      for (const o of [3, 6]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], strength('tail', sprint) * fast, tailWide);
       for (const o of [0, 9]) if (at[o + 2] > 0) this.stir(at[o], at[o + 1], breaks, washWide);
     }
     field.step(dt, this.depth, law.viscosity);
@@ -300,13 +306,14 @@ export class PaddleWater {
       this.push(x, z, Math.max(PADDLE_HAND.least, deep), -dirX * PADDLE_HAND.back * force * dt, -PADDLE_HAND.down * force * dt, -dirZ * PADDLE_HAND.back * force * dt);
     }
     if (!(deep > 0)) return;
-    const hard = PADDLE_STIR.lazy + (1 - PADDLE_STIR.lazy) * sprint, fast = clamp((goes - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
+    const fast = clamp((goes - PADDLE_STIR.from) / (PADDLE_STIR.full - PADDLE_STIR.from));
     if (fast > 0 && (this.arms[side] >= 0 ? this.due[side] : !(last[o + 2] > 0))) {
       this.due[side] = false;
       this.hit[side] = Math.min(PADDLE_HAND.fastest, goes);
-      this.stir(x, z, PADDLE_STIR.entry * hard * fast, PADDLE_STIR.entryWide);
+      this.stir(x, z, strength('entry', sprint) * fast, PADDLE_STIR.entryWide);
     }
-    this.stir(x, z, PADDLE_STIR.hand * hard * fast * dt, PADDLE_STIR.handWide);
+    const arm = this.arms[side];
+    if (!(arm > PADDLE_HAND.comesOut && arm < PADDLE_HAND.goesIn)) this.stir(x, z, strength('hand', sprint) * fast * dt, PADDLE_STIR.handWide);
   }
 
   /** `volume` m³ laid on `on` as a bell `wide` m wide, whole to the last bit whatever part of a cell it stands on. */
@@ -367,11 +374,13 @@ export class PaddleWater {
       }
     }
     let highest = 0;
+    const { thick, bursts } = PADDLE_STIR;
     for (let z = 0; z < size; z += 1) for (let x = 0; x < size; x += 1) {
       const share = worn[x] * worn[size + z], o = z * size + x;
       highest = Math.max(highest, Math.abs(height[o] *= share));
       potential[o] *= share;
-      stirred[o] *= faded[x] * faded[size + z];
+      const left = stirred[o] * faded[x] * faded[size + z];
+      stirred[o] = left > thick ? Math.sqrt(Math.max(thick * thick, left * left - 2 * bursts * dt)) : left;
     }
     this.highest = highest;
   }
