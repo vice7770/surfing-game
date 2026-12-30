@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T07:57:05+00:00',
+  updated: '2026-12-30T08:15:53+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,13 +26,12 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. A finding of this morning: it matters most how the surfer meets the wave. With the nose already pointing up, the wave comes at them with 12 to 14 metres a second and is gone before a turn can happen. With the nose still 20 to 30 degrees down the wave it comes with about 4, like in your videos, and then the nose can go up on the wall itself. Four such rides by normal button presses exist now, at about 30 km/h. No ride turns like your videos yet.',
-      next: 'One agent rides the Snap from these four starts. A second one builds the button a new rule for the steep wall: lean toward the beach before the wall comes. When a normal ride turns like your videos I show you a film and ask before anything goes into your game.',
+      now: 'Your goal: the top turns of your videos. This morning the first one came round on the reef’s own Big wave, in a ride that got there by normal button presses, on the mended board: the nose points 43 degrees up near the lip and 45 down again 0.32 seconds later. Your videos take 0.38 to 0.50. I checked it myself, seen from the beach and from above. It is not on your button yet: the movement of the body came out of a search, it worked in 1 of 84 tries, and the surfer falls right after. What made it possible: they meet the wave fast, standing upright, the nose still pointing a little down the wave.',
+      next: 'The Snap button learns this movement, so that your press and your throw of the stick make it. On the test wave that already works from 7 of 12 starts. Now it is tried at the reef, and what counts is how exact your moment has to be. When it works there I show you a film, and I ask before anything goes into your game.',
       crew: [
-        { does: 'One rule for the Snap button, searched from fast starts', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Fast rides that meet the wall the right way', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'teaches the Snap button the movement at the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -46,10 +45,13 @@ window.LINEUP = {
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since 00:57 on 30 December. Crouch and Snap stay. Only words on the screen changed.',
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
-    { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 0, title: 'The board glides up the wave instead of sinking in',
+    { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 1, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
       now: 'The mended board is finished and in the test version. Six waves, 48 tries on each: down in the first five seconds 87 of 288, 198 with the old board, 231 in your game of today. Ordinary riding on four seas (straight, first turns, pump): 10 of 289 tries fall sooner, 183 later. To carry the same push it needs 4 to 19 per cent more wet bottom than a real plate towed over water, the old board about twice as much. Your M1 rode its fixed set of 26 rides on the finished version: 20 got better and 5 worse, one of them a ride that lasted five seconds and now falls at 4.7.',
-      next: 'What it costs: the low turn comes 0.2 to 0.5 seconds later on Medium, so a small wave is sometimes gone before you climb it. The balance has to learn the mended board for that, and that comes after your test. The film, before and now, is on your morning page.' },
+      next: 'New since this morning: at the reef’s steep corner on Big a surfer falls even with nothing pressed, 17 of 18 within a second after the wall stands up under them. The balance hears of the wall only when it is already there; a real surfer sees it coming and leans ahead. One agent measures whether a surfer who sees the wall coming stays up. The board itself is finished; its film, before and now, is on your morning page.',
+      crew: [
+        { does: 'measures whether a surfer who sees the wall coming stays up', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'low-turn-speed', area: 'Surfer', state: 'next', agents: 0, title: 'Keep the speed through the low turn',
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
