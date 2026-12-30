@@ -4,6 +4,7 @@
  * Env: SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
+import { Quaternion, Vector3 } from 'three';
 import { forkOf } from '../../../../../scripts/rider-copy';
 import { withExtra } from '../../../../../scripts/stability-address';
 import { DEG, bottomTops, noseNext, noseRound, wrap, trackOf, wayMeasures, type Row } from '../../../../../scripts/timing-moments';
@@ -56,6 +57,12 @@ function put(plan: Plan, arm: string): Ride {
   const p = plan.place!, x = sea.startX + WAY * p.along, z = crestAt(x, p.crest) + p.ahead, session = new RideSession(seas[arm]) as Any, a = p.round / DEG;
   // From above 0 is along the wave (-x), + toward the wave (-z): the heading is told from +z toward +x.
   session.place({ x, z, heading: Math.atan2(WAY * Math.cos(a), -Math.sin(a)), speed: p.speed, phase: 'standing', followSurface: true }, water);
+  if (p.tilt || p.legs) {
+    const { board, rider } = session, at = board.position.clone(), v = board.velocity.clone();
+    board.place(at, board.orientation.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -(p.tilt ?? 0) / DEG)), v);
+    rider.phase = 'standing'; board.attach(rider);
+    if (p.legs) { rider.position.addScaledVector(rider.up, -p.legs); rider.leg.extension = -p.legs; rider.leg.rest = -p.legs; }
+  }
   return { plan, arm, session, gauge: new WaveFrameGauge({ directionX: Math.sin(sea.direction), directionZ: Math.cos(sea.direction) }), hand: new Player(plan), seen: null, round: Number.NaN, trimmed: true, rows: [], after: 0, done: false, out: false, before: settle(session, plan.set) };
 }
 const r3 = (x: unknown): unknown => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);

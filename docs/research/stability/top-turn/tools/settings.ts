@@ -5,6 +5,7 @@
  * `snapDepth`: how deep Snap folds the legs, of 0.3 m (1 as it ships, 0 leaves them to the player); `press`: the weight Snap puts on the tail, of half the stance (0.7 as it ships); `roll`: the quick way over
  * (`comeUp: 'across'`) also while Snap is held. The last two only in a bench built with `snapbench.py`.
  * `its`: `SNAP_MOVE` of `?snapMove=rhythm`, one by one, its angles in deg.
+ * `foldAfter`: with `snapMove`, the legs stay long for so many s after the throw and fold only then.
  * `rhythm`: Snap's legs long and half its weight on the tail until the nose is highest (it has come back 2 degrees), from then on folded so deep, of 0.3 m, and the weight as it ships.
  * `kick`: a Snap made of the planned balance's own moves (Snap itself stays off, the button only says when): held before the throw the upper body winds up toward the beach (`wind` N m at the hips, which turn the
  * board the other way, up the wave); from the throw on the hips bring the board round (`throw` N m for `for` s, never more than the hips and the feet's grip give, or `free` times that), the legs fold `fold` of 0.3 m
@@ -28,6 +29,10 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
   if (set.press !== undefined) rider.snapPress = set.press;
   if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['climb', 'lean'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
+  if (set.foldAfter !== undefined && rider.snapMove) {
+    const move = rider.snapMove, step = move.step.bind(move); let thrown = 0;
+    move.step = (...a: Any[]) => { step(...a); thrown = move.side === 0 ? 0 : thrown + 1; if (move.side !== 0 && thrown <= set.foldAfter * 60) move.fold = 0; };
+  }
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;

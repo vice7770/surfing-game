@@ -1260,7 +1260,7 @@ const ACROSS_TILT = 0.03;
 const ACROSS_DOWN = 0.5;
 const ACROSS_HIGH = 0.6;
 const ACROSS_BENT = 0.06;
-/** `snapMove`, which side of the stick turns the nose up the wave (`feelUpSide`): read where the water rises by this, metres a metre, or steeper, and with the nose within 60 degrees of along the wave: past straight up it would read the wrong way round. The other side counts once it has been read for UP_TIME, s, without a break. */
+/** `snapMove`, which side of the stick turns the nose up the wave (`feelUpSide`): read where the water slopes by this, metres a metre, or steeper, on the face of the surfer's wave or on the back of the one in front (told by whether it rises or sinks), and with the nose within 60 degrees of along the wave: past straight up it would read the wrong way round. The other side counts once it has been read for UP_TIME, s, without a break. */
 const UP_TILT = 0.1;
 const UP_SIDE = 0.5;
 const UP_TIME = 0.2 - 1e-9;
@@ -4221,7 +4221,7 @@ export class AttachedRider {
   }
 
   /**
-   * `snapMove`: the side of the stick, −1 or 1, on which a turn takes the nose up the wave; 0 until the board has been on its slope. Kept while the nose points steeply up or down it, off the slope and as long as a turn is thrown, and
+   * `snapMove`: the side of the stick, −1 or 1, on which a turn takes the nose up the wave; 0 until the board has been on a slope. Kept while the nose points steeply up or down it, off the slope and as long as a turn is thrown, and
    * changed only by a side read for UP_TIME: the crest or a chop under the board turns the slope over for a moment. `upRead`: the side read now, `upFor`: for how long, s.
    */
   private upSide = 0;
@@ -4230,10 +4230,12 @@ export class AttachedRider {
   private feelUpSide(dt: number, board: BoardBody, water: SurfWater): void {
     let read = 0;
     if (this.snapMove!.side === 0) {
-      const { x, y, z } = board.centerOfMass, { slopeX, slopeZ, outsideDomain } = water.sampleAt(x, y, z, this.sample), tilt = Math.hypot(slopeX, slopeZ);
+      const { x, y, z } = board.centerOfMass, { slopeX, slopeZ, flowX, flowY, flowZ, outsideDomain } = water.sampleAt(x, y, z, this.sample), tilt = Math.hypot(slopeX, slopeZ);
+      // The surface at one place rises as a wave comes and sinks as one goes: water that slopes and sinks is the back of the wave in front, and the surfer's own comes from the other side.
+      const way = flowY - flowX * slopeX - flowZ * slopeZ < 0 ? -1 : 1;
       // The board's left, which a + stick leans to, against the water's way up.
       const left = this.scratch.set(1, 0, 0).applyQuaternion(board.orientation), across = left.x * slopeX + left.z * slopeZ;
-      if (!outsideDomain && tilt >= UP_TILT && Math.abs(across) >= UP_SIDE * tilt * Math.hypot(left.x, left.z)) read = Math.sign(across);
+      if (!outsideDomain && tilt >= UP_TILT && Math.abs(across) >= UP_SIDE * tilt * Math.hypot(left.x, left.z)) read = way * Math.sign(across);
     }
     this.upFor = read !== 0 && read === this.upRead ? this.upFor + dt : 0;
     this.upRead = read;
