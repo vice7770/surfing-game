@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SurfZoneRunner } from '../wave/SurfZoneRunner';
+import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { RideSession } from './RideSession';
 import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
 
@@ -278,6 +281,19 @@ describe('the turn follows the force', () => {
     expect([free.back, free.loose]).toEqual([false, 0]);
     free.clear();
     expect(free.free).toBe(true);
+  });
+
+  it("reaches the game's own surfer through the runner, and the stability report's", () => {
+    const sea: SurfZoneConfig = {
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face', turnForce: 'on',
+    };
+    const free = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.free;
+    expect(free({ ...sea, turnHold: 'free' })).toBe(true);
+    expect(free(sea)).toBe(false);
+    // The report's rides on the Canyon hand their surfers the switches in RIDER_KEYS; one left out of it would ride without a word.
+    const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
+    for (const key of ['turnForce', 'turnHold']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
