@@ -160,9 +160,11 @@ export class PaddleWaterView {
       (bone ? bone.getWorldPosition(point) : point.copy(surfer.points[i ? POINT.rightHand : POINT.leftHand])).toArray(hands, i * 3);
     }
     const { cycle, strokes, left, right, leftEffort, rightEffort } = surfer.stroke;
-    moment.sprint = Number.isFinite(cycle) ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
     this.arms[0] = strokes && leftEffort > 0 ? left : Number.NaN;
     this.arms[1] = strokes && rightEffort > 0 ? right : Number.NaN;
+    // Of both arms: the sweep of a turn on the spot is as quick, with one; and the cycle stays as it was when they come to rest.
+    const both = Number.isFinite(cycle) && this.arms.every((arm) => arm >= 0);
+    moment.sprint = both ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
     moment.pushes = lies;
     if (this.map?.data !== steep) this.map = steep && new SteepMap(steep);
     moment.heightAt = surfaceAt ?? this.drawnAt;

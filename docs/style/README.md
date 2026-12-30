@@ -79,7 +79,7 @@ First second ─ the menu is there, the buttons get ready
      └── small words, always in one corner: Wave Lab (a tool), sound, Settings, fullscreen, Credits
 ```
 
-- From Home to the water: three presses. The last choices are remembered. On a phone held upright the pages scroll, and "Paddle out" stays at the bottom.
+- From Home to the water: three presses. The last choices are remembered. On a phone held upright the pages scroll, and "Paddle out" stays at the bottom. Since 30 December 2026 the game is for laptops and desktops only, played with a keyboard or a controller: no work for phones, and no controls drawn on the screen ([decisions](decisions.md)).
 - Esc, or B on a pad, always goes one step back. Left and right turn to the next wave.
 - After three quiet seconds, or when a pad is first used, small hints show the keys. They fade on the first move.
 - The bar on our beach, Medão, could become what the café is in Gran Turismo: music, and the next thing worth doing.
