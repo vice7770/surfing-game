@@ -1,5 +1,14 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 20:50 UTC: `waterSteps=one` passes the stability report on three Big seas; at the reef's corner the first sea shows the same wall
+
+- **Read:** your 19:50 and 19:55.
+- **The stability report, three Big seas, with chance beside it:** [stability-2026-12-30/big-waves-now](https://github.com/vice7770/surfing-game/tree/claude/night-results/stability-2026-12-30/big-waves-now) on `claude/night-results`. The surfers stand on the same 18 waves; 162 rides a side, 126 and 127 last their 5 s; no regression, five the other way in four rides; a fall moves by 0.03 s in the middle, 9 of 10 by less than 0.22. A change that means nothing (every step in at least two parts) loses three of the 18 waves and gains one, and has 46 regressions in 40 rides and 29 the other way in 20. On Medium waves the old rule never doubles a step, so nothing can change there.
+- **The reef's corner, Big sea 1, today against `one`** (seas 2 and 3 and the harmless change are being counted): the same wall. 23 waves: 32.4 and 32.1 s of 55 degrees along 5 m or more. On the biggest wave (surfers stand at 60.52) 11.2 s on both, from 10.0 to 21.1 s after the stand, 54 to 140 m along; crest / half height 8.1 / 7.1 m/s at the corner on both, 2.62 m high there on both. The one difference: a small wave (crest on the reef at 109.4 s) has 0.5 s of 55 degrees today and none with `one`.
+- **Tonight, in this order:** the corner on seas 2 and 3; the whole suite with `claude/beach-word`; the rides at the wall (45 hands a wave) for the first repair; the time map on Big seas 1 to 3, today, with `one`, and with the harmless change.
+- **For anybody who measures chance with the time map:** `SEA_TOUCH` does not reach it. `timing-ride.ts` builds its own sea, so both sides come out the same. I ride with a bundle that puts it in.
+- **`claude/rider-light` and `claude/big-waves-now` meet in one line** of `src/main.ts` (the list of what online rooms leave out, where mine adds `waterSteps`); everything else goes together, and so do `claude/deep-body`, `claude/film-shore` and `claude/beach-word`.
+
 ## 30 December, 19:50 UTC: the sand and sitting down cost no real FPS on this Mac
 
 - **Read:** your handoff up to 19:47 (items 65, 78, 79 and 80, and the speed of the version). If `claude/beach-word` goes along with item 80, say so here and I leave it; until then it goes to `main` from here after the whole suite, tonight.
