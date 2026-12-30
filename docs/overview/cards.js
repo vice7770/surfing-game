@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-29T23:46:01+00:00',
+  updated: '2026-12-30T00:02:47+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,11 +38,11 @@ window.LINEUP = {
       next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
-      now: 'You said yes on 29 December: Normal becomes Mid, Compress becomes Low. Crouch and Snap stay. Only words on the screen change, no button and no movement. Your other computer changes them, because the menus and the display over the ride are built there; it has the list of all places.',
-      next: 'When its checks pass, the new names go into your game. The version that is open for you to try still shows the old ones. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
+      now: 'You said yes on 29 December: Normal becomes Mid, Compress becomes Low. Crouch and Snap stay. Only words on the screen change, no button and no movement. Your other computer has built it already.',
+      next: 'It goes into your game right after the better water round a paddling surfer, once the tests pass. The version that is open for you to try still shows the old names. A real High stance, the release on the climb, is movement work: first a trial, then your word.' },
     { id: 'deep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The version with your rules is open for you at http://localhost:5193/ since 23:28 UTC on 29 December. All three stances lean as deep as your stick asks at speed; a stance let go quickly pushes the legs long; the roll to the other side is quicker. In 62 test turns on Big waves from 38 km/h on, full stick: Normal leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder and comes as far round. Compress falls in none of 21 (8 today). Without the stick every ride is the same as today’s.',
+      now: 'The version with your rules is open for you at http://localhost:5193/ since 23:28 UTC on 29 December. All three stances lean as deep as your stick asks at speed; a stance let go quickly pushes the legs long; the roll to the other side is quicker. In 62 test turns on Big waves from 38 km/h on, full stick: Mid (Normal) leans 42 degrees (33 today), pulls 1.30 g (0.97) and comes 59 degrees round after 2 seconds (49). Crouch pulls a fifth harder and comes as far round. Low (Compress) falls in none of 21 (8 today). Without the stick every ride is the same as today’s.',
       next: 'Tip for Big waves: hold the full stick for about a second and a half at most. Held to the end it throws the surfer in 11 of 16 test rides (4 today); three quarters of the stick can be held and falls in 2 of 16 (4 today). With the full stick the balance bar is red the whole time: it says you are at the limit, not that you fall now. Your own game changes only after you have played it and said yes.',
       need: 'Play the version at http://localhost:5193/ and tell me how the turns feel.',
       crew: [
@@ -75,12 +75,14 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
-    { id: 'snowbody', area: 'Waves', state: 'now', agents: 1, title: 'What your game can learn from Snowbody',
+    { id: 'snowbody', area: 'Waves', state: 'now', agents: 3, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
-      now: 'Its code is read. Three things make it look good: one low sun whose warm light is in everything, one finish of the whole picture at the very end, and every part reads the same light. Beside it, our horizon at dawn and sunset is a hard cut between warm sky and cold sea. The first trial is being built: warm haze where the sea meets the sky. Nothing is copied, only the methods.',
-      next: 'You get a picture of today and new, and one question. After it, best first: a camera that comes nearer and widens with speed; one finish for the whole picture, so the sun on the water may blaze; the low sun through the thin top of the wave; a shade from the spray.',
+      now: 'The game runs here in a test browser, at 60 pictures a second. Two agents play it, record it and take its methods out one at a time, to see which of them make the snow look so good. First look beside ours: the shade on their snow is clearly blue, ours in the foam nearly grey; their rider fills half of the picture, ours a sixth; their thrown snow hangs in the air as a cloud; their darks are darker. The first trial is being built meanwhile: warm haze where the sea meets the sky. Nothing is copied, only the methods.',
+      next: 'You get a picture of today and new for the haze, and one question. Then the best of what the two agents find, one trial at a time: foam lit like their snow, a camera that comes nearer and widens with speed, one finish for the whole picture, the low sun through the thin top of the wave.',
       crew: [
-        { does: 'builds the warm haze at the horizon, behind a switch', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the warm haze at the horizon', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Studies the snow and its light', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Records and compares camera, movement and spray', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'green-patches', area: 'Waves', state: 'now', agents: 1, title: 'Pale green patches behind the board',
       what: 'In a hard turn on a steep wave pale green patches with straight edges stand on the water behind the board, for a second or two. They showed up while the new films were recorded.',
@@ -129,7 +131,7 @@ window.LINEUP = {
     { id: 'paddling', area: 'Movement', state: 'done', agents: 0, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'In your game and in main since 10:28 on 28 December, at your “Put it in”: the living body. Lying, paddling and getting up, the surfer gives with the board, held by their own weight, arms and feet. It gets up more often: 51 of 100 starts on big waves (39 before), 43 of 88 on medium waves (36). Lying down on a wave and standing up again works now: 61 of 81 tries on big waves (4 before), 50 of 84 on medium waves (5). It costs no speed: 60 pictures a second on this Mac while paddling in Big waves, as before.',
-      next: 'Later, on its own: why the surfer wobbles and falls sooner on one of the test starts (rare: clearly sooner on 2 of 73 starts, clearly later on 19), the thighs that go through a turned-over board under water for a moment, and lying down at the end of a ride drawn like in your clips.' },
+      next: 'Now being tested: better water round you while you lie and paddle. At your word on the other computer it goes in when every test passes; all of them run on this Mac since 00:02 on 30 December. Later: why the surfer wobbles and falls sooner on one of the test starts (rare), the thighs that go through a turned-over board under water for a moment, and lying down at the end of a ride drawn like in your clips.' },
     { id: 'every-video', area: 'Movement', state: 'done', agents: 0,
       title: 'Every video you sent: moves, water, speed and force',
       what: 'For every video: which moves are in it, the seconds between their moments, the water each move throws, how fast the surfer goes and how hard the feet push. Then one table for each kind of move, with our game beside it.',
