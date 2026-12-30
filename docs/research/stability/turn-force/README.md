@@ -30,7 +30,7 @@
 - **The turn back wants an earlier stick** (section 18). As a stance is let go the lean now comes back to 35 degrees while the legs go long, and the board has come round sooner than today's. Thrown over while the nose still points 30 degrees or more below the line of the wave the turn holds; thrown later it falls, as today's does.
 - **A trigger eased off is one smooth rise** at the player's pace, and falls less than today's (from 10 m/s on 6 of 63 rides down within 2 s, today 18; below it 2 of 42, today 10; section 16).
 - **The legs**: a stance let go quickly on a board under 9 m/s is a push of half a second with the weight on the back foot (43 % in front for 54), 5 to 8 degrees further round after half a second, no speed. Faster, or with a trigger eased off, the legs come up smoothly by their own law.
-- **All of the above was ridden on the hull as it ships. On the hull repaired with `?wallGlide=on` the rule turns less and stands longer** (section 19): standing from 38 km/h, full stick, 32 degrees after 1 s and 1.11 g (old hull 34 and 1.26, today 26 and 0.88), no fall within 2 s and 33 of 62 surfers up after 5 s (18, today 18). In Crouch and Compress it pulls no harder than today there.
+- **All of the above was ridden on the hull as it ships. On the hull repaired with `?wallGlide=on` the rule turns less and stands longer** (section 19): standing from 38 km/h, full stick, 32 degrees after 1 s and 1.11 g (old hull 34 and 1.26, today 26 and 0.88), no fall within 2 s and 33 of 62 surfers up after 5 s (18, today 18). In Crouch and Compress it pulls no harder than today there. All rides with the full stick: Medium 1.04 g (old hull 1.33, today 0.95), Big 0.95 (1.11, 0.99); down within 2.5 s 11 for 53 of 105 and 13 for 35 of 126 today. How much of that is the hull's doing alone was not ridden.
 - **Switch off: today's game to the last digit** (the stability report from the starting commit and from this branch: 27 rides, 5,627 rows). **Switch on, no stick: the same** (section 9).
 
 ## 1. Today's turns, before anything was changed
@@ -758,5 +758,24 @@ The sections before this one ride the hull as it ships. `?wallGlide=on` (`claude
 | | three quarters | 0.80 / 0.66 | | 58 / 52 |
 
 Up after 2 s 65 / 65 of 72, after 5 s 8 / 19.
+
+**All rides with the full stick for 1.5 s**, the same seas, moments and hands for all three, today's game on the old hull / the rule on the old hull / the rule on the new hull:
+
+| | rides | pull, the best 0.3 s | round after 2 s | down within 1 s | 2 s | 2.5 s | up after 5 s |
+|---|---|---|---|---|---|---|---|
+| Medium 1 to 3, 12 waves, 29 km/h | 105 | 0.95 / 1.33 / **1.04** g | 82 / 85 / 80 | 3 / 3 / 0 | 35 / 26 / 7 | 53 / 49 / **11** | 9 / 4 / 22 |
+| standing | 35 | 0.91 / 1.25 / 1.04 | 67 / 94 / 85 | 1 / 1 / 0 | 13 / 11 / 3 | 16 / 22 / 6 | 3 / 1 / 7 |
+| Crouch | 35 | 0.95 / 1.33 / 0.97 | 85 / 85 / 81 | 1 / 1 / 0 | 9 / 6 / 2 | 16 / 13 / 2 | 2 / 3 / 9 |
+| Compress | 35 | 1.06 / 1.36 / 1.06 | 83 / 76 / 78 | 1 / 1 / 0 | 13 / 9 / 2 | 21 / 14 / 3 | 4 / 0 / 6 |
+| Big 1 to 3, 14 waves, 38 km/h | 126 | 0.99 / 1.11 / **0.95** | 61 / 68 / 60 | 8 / 5 / 7 | 23 / 17 / 10 | 35 / 22 / **13** | 30 / 29 / 50 |
+| standing | 42 | 0.94 / 1.20 / 1.09 | 51 / 63 / 55 | 2 / 1 / 2 | 5 / 6 / 4 | 9 / 9 / 7 | 12 / 10 / 15 |
+| Crouch | 42 | 1.01 / 1.10 / 0.94 | 65 / 69 / 57 | 2 / 2 / 3 | 4 / 5 / 4 | 8 / 5 / 4 | 9 / 9 / 17 |
+| Compress | 42 | 1.01 / 1.06 / 0.88 | 69 / 72 / 67 | 4 / 2 / 2 | 14 / 6 / 2 | 18 / 8 / 2 | 9 / 10 / 18 |
+
+(Round after 2 s: the rides that are still in the turn in all three, 65 on Medium and 88 on Big.)
+
+- **On the new hull the rule turns harder than today's game when standing, on both sizes. In Crouch and Compress it turns as today's on Medium and a little less on Big.** The real boards' 1.26 g is no longer reached.
+- **Against today's game**, ride by ride, a fall more than a quarter of a second later or none at all / sooner: Medium 86 / 2, Big 68 / 11. Lasted and now falls: 1 and 5; fell and now lasts: 14 and 25.
+- **Not shown: how much of that is the hull's and how much the rule's.** Today's turning on the new hull was not ridden with these hands.
 
 **The full stick held to the end** (section 17's weak spot), the coordinator's count, 54 hands on Big: down within 2.5 s 14 today, 20 with the rule on the old hull, 11 on the new one; the middle ride standing lasts 4.6 / 1.9 / 5.6 s after the stick.
