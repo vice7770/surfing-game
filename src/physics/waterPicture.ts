@@ -769,11 +769,6 @@ export class PlannedWaterBalance extends WaterBalance {
   railNow?: number;
   /** `turnHold=free`, in the turn back: how much of the slowing by the capture point's margin is left out, 0 to 1 (`TurnForce.loose`). */
   loose = 0;
-  /**
-   * `turnWall`: how much of the brakes on the plan's way (the feet's edge, the capture point's margin, the rail) is left out while its place comes up toward upright, 0 to 1. They are there for the way INTO a lean; with a lean asked
-   * past upright, as on a wall, they held the surfer in the lean they were to leave.
-   */
-  rises = 0;
   /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
   private readonly hits: number[][] = [];
   private readonly word = new Float64Array(N);
@@ -983,7 +978,6 @@ export class PlannedWaterBalance extends WaterBalance {
       this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
       if (this.railNow !== undefined) this.go = Math.min(this.go, Math.max(this.loose, clamp01((left - SPARE_NONE) / SPARE_SLOWS)), clamp01((RAIL_STOP - Math.abs(this.railNow)) / RAIL_SLOWS));
       if (this.railNow !== undefined && this.own > 0) this.go = Math.min(this.go, 1 - this.own * (1 - this.caught(side * (next[2] - at[2]), side * (this.predicted[2] - this.predicted[0]))));
-      if (this.rises > 0 && next[2] * at[2] > 0 && Math.abs(next[2]) < Math.abs(at[2])) this.go = Math.max(this.go, this.rises);
       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
       if (this.go < 1 && side * (next[2] - at[2]) > 0) {
         for (let i = 0; i < N; i += 1) next[i] = at[i] + this.go * (next[i] - at[i]);
@@ -1009,9 +1003,6 @@ export class WaterPictureController extends PredictiveController {
   stanceHeld = false;
   /** How far Snap is held now, 0–1; the rider sets it with `stanceHeld`. */
   snapping = 0;
-  /** `turnWall`: `PlannedWaterBalance.rises`, and how much of the dearer lateness of `quickHands` the plan has on the way up with a wall (`hurried`), 0 to 1, for this tick. */
-  rises = 0;
-  eager = 0;
   /** `plan` and `face`: the least share of the plan's quick gains, 0–1 (`PlannedWaterBalance.quickLeast`); the rider sets it with `stanceHeld`. */
   quickLeast = 0;
   /** `quickHands`: how much of the quick turn's limits holds now, 0 to 1 (`QuickHands.leanAt`): the lean it goes for reaches toward QUICK_LEAN, and the plan is `hurried`. The rider sets it before each tick. */
@@ -1195,7 +1186,7 @@ export class WaterPictureController extends PredictiveController {
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush, this.pressLeft);
-    if (planner) { planner.railNow = this.railNow; planner.loose = this.loose; planner.aimTop = this.aimTop; planner.quickLeast = this.quickLeast; planner.rises = this.rises; planner.station = this.station; planner.hurried(Math.max(this.quickLean, this.eager)); }
+    if (planner) { planner.railNow = this.railNow; planner.loose = this.loose; planner.aimTop = this.aimTop; planner.quickLeast = this.quickLeast; planner.station = this.station; planner.hurried(this.quickLean); }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     let cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');

@@ -5228,7 +5228,7 @@ export class AttachedRider {
   /** Called by the board at the start of each step, `dt` s long. */
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.wallTurn) this.wallStep(this.wallTurn, dt, board, water);
-    if (this.turnForce?.wall) { if (this.phase === 'standing' && this.freeBody) this.turnForce.wall.step(dt, this.heading, board, water, this.turnForce.round(this.steer)); else this.turnForce.wall.clear(); }
+    if (this.turnForce?.wall) { if (this.phase === 'standing' && this.freeBody) this.turnForce.wall.step(dt, this.heading, board, water); else this.turnForce.wall.clear(); }
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
     if (this.snapMove) this.feelUpSide(dt, board, water);
@@ -5984,7 +5984,7 @@ export class AttachedRider {
     // Step 3.5r (`faceTrim`): the same tilt, handed to the controller as the face's own sensed input. 0 with it off.
     const faceSense = this.faceTrim ? -(roll - rail) : 0;
     // `turnForce`: in a turn the balance knows the rail it has, and how much of its ankles the rail's bite has left it, in its own signs. Off, or without the stick, their whole range as ever.
-    const railNow = this.turnForce?.rides ? rail : undefined, bitten = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE - (this.turnForce?.wall?.biting(this.steer) ?? 0)) / RAIL_EASE);
+    const railNow = this.turnForce?.rides ? rail : undefined, bitten = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE) / RAIL_EASE);
     const ankles: number | [number, number] = railNow === undefined ? range : rail > 0 ? [-range, bitten] : [-bitten, range];
     if (this.controlDue <= 1e-9) {
       this.controlDue += CONTROL_STEP;
@@ -6048,7 +6048,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.turnForce?.wall ? Math.max(this.quickLeast, this.turnForce.wall.hurry(this.steer)) : this.quickLeast; if (this.turnForce?.wall) { this.waterBalance.rises = this.turnForce.wall.rising(this.steer); this.waterBalance.eager = this.turnForce.wall.eagerly(this.steer); } this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
       // `snapMove: 'wall'`: where the feet press across the board and the hips' twist, as long as the turn asks for them.
       if (this.wallTurn) this.wallTurn.hold(this.predictor.held, sense[5], sense[6], this.human.frozen ? undefined : this.human.state.across, this.feetLoad, this.twistBody, -sense[0]);
       const u =this.turnFirstMode !== undefined

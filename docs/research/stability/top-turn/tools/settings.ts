@@ -53,7 +53,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   const { rider } = session, spans: [number, number, number][] = [...(set.twist ?? [])], pace = rider.leanPace * (set.pace ?? 1);
   if (set.today) rider.turnForce = undefined;
   if (set.quick) rider.setQuickHands(set.quick);
-  if (set.sees && rider.turnForce?.wall) rider.turnForce.wall.its = { ...rider.turnForce.wall.its, ...Object.fromEntries(Object.entries(set.sees).map(([k, v]) => [k, ['from', 'full', 'pace', 'bite', 'out', 'foot'].includes(k) ? (v as number) / 57.29578 : v])) };
+  if (set.sees && rider.turnForce?.wall) rider.turnForce.wall.its = { ...rider.turnForce.wall.its, ...Object.fromEntries(Object.entries(set.sees).map(([k, v]) => [k, ['from', 'full', 'pace'].includes(k) ? (v as number) / 57.29578 : v])) };
   let clock = -1, full = -1;
   if (set.script && rider.turnForce?.wall) {
     const force = rider.turnForce, { wall } = force, own = force.lean.bind(force), points: [number, number][] = set.script; let side = 0;

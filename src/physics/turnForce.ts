@@ -224,12 +224,9 @@ export class TurnForce {
     if (this.back) lean = Math.max(lean, side * today);
     // `turnWall`: with a wall coming up on the inside of the turn, the turn's own lean as on level water, less the tilt of the water to come: the body comes up with the wall, over it if the wall is steeper, and the rail stays in it.
     const { wall } = this, rises = wall ? -side * wall.soon : 0;
-    if (wall && !Number.isNaN(wall.its.out)) { if (-side * wall.steepest > 0) lean += wall.share * wall.near * (wall.its.out - lean); } else if (wall && rises > 0) lean += wall.share * (Math.min(this.most, leanFor(this.asks * holdable(v), v, length), RAIL_HOLDS) - wall.its.gain * rises - lean);
+    if (wall && rises > 0) lean += wall.share * (Math.min(this.most, leanFor(this.asks * holdable(v), v, length), RAIL_HOLDS) - rises - lean);
     return side * lean;
   }
-
-  /** How fast the turn the stick at `stick` asks for goes round on level water, rad/s, + to the side a + stick leans to: at least what can be held. */
-  round(stick: number): number { return Math.abs(stick) > STICK_OUT ? (Math.sign(stick) * G * Math.min(1, ASK_MOST * Math.abs(stick) ** ASK_POWER) * holdable(this.fast)) / Math.max(4, this.fast) : 0; }
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
