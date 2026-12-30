@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T04:43:28+00:00',
+  updated: '2026-12-30T04:59:15+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,13 +17,12 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'test-branch', area: 'Style', state: 'now', agents: 3, title: 'Your test branch for 30 December',
+    { id: 'test-branch', area: 'Style', state: 'now', agents: 2, title: 'Your test branch for 30 December',
       what: 'You asked on 30 December, just after midnight: work through the night, put all the work into one branch, and you test it in the day.',
-      now: 'All pieces are joined and the code is final: the turns with your rules, the new Snap, the board that glides up the wave, the cures of the green patches, warm haze, foam lit like snow, spray that hangs in the air, better water round a paddling surfer, the balance bar on time, the names Mid and Low. With everything on, this Mac holds 60 pictures a second on High and on Medium in Big waves, like your game of today; at a breaking wave High draws 80 per cent of the width for that, 85 today. The High stance stays out: the legs do not get long in time.',
-      next: 'Every test runs once more on the final version now, then the branch gets its name. In the morning you find one page: a before and an after picture of every piece, how to try each one, and what stayed out and why. Your own game changes only after your test and your yes.',
+      now: 'The version for your test is finished and pushed as one branch: claude/test-30-december. In it: the turns with your rules, the new Snap, the board that glides up the wave, the cures of the green patches, warm haze, foam lit like snow, spray that hangs in the air, better water round a paddling surfer, the balance bar on time, the names Mid and Low. All 7,044 tests that count pass. With everything on, this Mac holds 60 pictures a second on High and on Medium in Big waves, like your game of today; at a breaking wave High draws 80 per cent of the width for that, 85 today.',
+      next: 'The last films are being drawn. Then you get one page: a before and an after of every piece, how to try each one, and what stayed out and why. Your own game changes only after your test and your yes.',
       crew: [
-        { does: 'Reads the turning code with fresh eyes, last two checks', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Films of the board, the Snap and the turns', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Films of the Snap and the turns', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Your morning page', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'real-turns', area: 'Movement', state: 'now', agents: 0, title: 'Speed and turning like in your clips',
@@ -32,7 +31,7 @@ window.LINEUP = {
       next: 'The turn back to the white water: 0.55 to 0.86 body weights in our game, 1.56 on real boards. It is next in line, now that the spray is in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The new Snap is counted for the last time on the version you will play: 39 of 138 throws bring the board all the way round, in your game of today 5 of 128. 18 of them are as quick as in your videos. In half of the throws the nose also stands as high as there, but the surfer has almost no speed left at that point and falls about 0.6 seconds later, before the board is round.',
+      now: 'Your goal: the top turns of your videos. The new Snap brings the board all the way round in 39 of 138 throws, your game of today in 5 of 128, and 18 of them are as quick as in your videos. But two thirds of these turns happen in the lower half of the wave. Near the top only 2 of 44 come round: the nose often stands as high as in your videos, but the surfer has almost no speed left there and falls about 0.6 seconds later.',
       next: 'Two things are being looked for now. First: how the surfer rides along the wave to the steep part, 15 to 25 metres further, and turns there with speed. Second: the same hands in the Wave Pool, where the wave is steep all along. That tells whether our wave or our surfer makes the turn look flat. If the steep part can not be reached, I ask you about a start nearer to the reef, with a count and a film.',
       crew: [
         { does: 'Turns from the top in the Wave Pool: our wave or our surfer?', model: 'Opus 5.6', effort: 'xhigh' },
@@ -60,8 +59,8 @@ window.LINEUP = {
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'deep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turns that follow the force: deeper and sharper',
       what: 'Your rule, confirmed on 29 December: the faster and tighter the turn, the deeper the lean. Straightening the legs in the turn makes it sharper. You steer with the stick, and you fall when you turn more than the balance can hold.',
-      now: 'The turns with your rules are finished for the test. With the full stick the board is 56 degrees round after one and a half seconds on Medium waves and 50 on Big, in your game of today 46 and 40. On the mended board you can also hold the full stick: 11 of 54 surfers on Big waves are down after two and a half seconds, 14 today. One weak spot stays: if you let Crouch go on a fast Big wave, more surfers fall in the first second than today.',
-      next: 'The balance goes into the test with its old lesson. Six tries to teach it the mended board made the low turn a little sharper, but more surfers fell. A seventh way, asking the board itself instead of old rides, failed its first test too: right in a deep lean, wrong in a fast Crouch. Nothing more is built tonight. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave.',
+      now: 'The turns with your rules are finished for the test. The big count, 231 turns with the full stick on 26 waves: without a button the board comes 9 degrees further round in the first one and a half seconds than in your game of today, with Crouch or Low about as far as today. Far fewer surfers fall: after two and a half seconds 26 of 231 are down, today 93. An older number here (56 and 50 degrees against 46 and 40) came from too few turns and was too good. One weak spot stays: if you let Crouch go on a fast Big wave, more surfers fall in the first second than today.',
+      next: 'On the old board your rule turned much sharper (77 degrees instead of 60 on Medium waves), but the surfers fell. The mended board took that sharpness back. After your test the rule is measured again on the mended board, because it still thinks the rail holds less than it does. A tip that holds: throw the stick over while the nose still points 30 degrees or more down the wave.',
       crew: [
         { does: 'Closing report on the turns', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
