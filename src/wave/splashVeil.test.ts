@@ -75,6 +75,13 @@ describe('the soft, torn veil after the water of a sharp turn (splashVeil=torn)'
     for (let n = 0; n < 30; n += 1) { const at = 1 + n * DT, there = row(at, 5.9, 45, 2, { fan: 1 }); many += veilBirths(there, 0, column(at, 7, 60 * DT), DT, out); low += veilBirths(there, 0, column(at, 4.4, 60 * DT), DT, out); }
     expect(many).toBeGreaterThan(60);
     expect(low).toBe(0);
+    // The row "Splash" on Less (Medium's own) draws 0.45 of the wall's kilos at the root of that of its speed: as much veil, on the way of what is drawn.
+    const share = 0.45, slower = Math.sqrt(share), full = column(1, 7, 200 * DT), less = column(1, 2 + 5 * slower, 200 * DT * share), other = new Float32Array(out.length);
+    for (const s of less.sheets) s.over = [4 * slower, 5 * slower, 0];
+    const all = veilBirths(pressed, 0, full, DT, out);
+    expect(all).toBeGreaterThan(5);
+    expect(veilBirths(pressed, 0, less, DT, other, share)).toBe(all);
+    for (let k = 0; k < all; k += 1) expect(other[k * VEIL_STRIDE + 5]).toBeLessThan(out[k * VEIL_STRIDE + 5]);
     for (let k = 0; k < veilBirths(pressed, 0, column(1, 7, 60 * DT), DT, out); k += 1) expect(Math.abs(out[k * VEIL_STRIDE + 2])).toBeLessThanOrEqual(0.3001);
   });
 
