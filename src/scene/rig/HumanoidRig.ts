@@ -2758,12 +2758,12 @@ export class HumanoidRig {
     if (this.ownBack) this.shareLook(clock);
   }
 
-  /** The feet kept there after it (`feetHeld.ts`); fallen, the body goes on from there. */
-  holdFeet(state: RiderVisualState): void {
+  /** The feet kept there after it (`feetHeld.ts`), and their soles as the rig has them if `flat`; fallen, the body goes on from there. */
+  holdFeet(state: RiderVisualState, flat = true): void {
     const hips = this.bones.get(BONES.hips)!;
     const dt = state.clock - this.heldAt;
     this.heldAt = state.clock;
-    if (this.stands) holdFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy);
+    if (this.stands) holdFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy, flat);
     else if (this.heldBy.some((way) => way.lengthSq() > 0)) {
       const left = dt >= 0 && dt < 0.25 ? Math.exp(-HELD.rate * dt) : 0;
       for (const way of this.heldBy) if (way.multiplyScalar(left).lengthSq() < 1e-8) way.set(0, 0, 0);

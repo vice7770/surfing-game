@@ -1,5 +1,6 @@
 import { Follower } from './causeFilter';
 import type { ArmPose, BodyPose } from './bodyMoves';
+import { RIG_SWITCHES } from './stanceBlend';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s * s * (3 - 2 * s); };
@@ -74,6 +75,11 @@ export const LIP = {
   chosen: { from: 0.3, whole: 0.75, rate: 14 },
   /** The board going up before it has come round by this, degrees, it is a turn at the top. Est. */
   begins: 25,
+  /**
+   * `?topBody=on`: with the Snap's button held too, a turn that began with the nose up from the one to the other, degrees, is this one and not the Snap's own shape: that one is clip 49's coming round flat, the board 15 to 45 over. The game's
+   * go up 20 to 25 (turn-top7), an ordinary wave's Snaps 8 to 14. And folded from its heel edge `edge` degrees over, whatever the nose: clip 53's lean 24 with the nose highest and 70 level, the game's 34 and 83.
+   */
+  steep: [14, 20], edge: [12, 32],
 } as const;
 
 type Shape = { trunk: { nose: number; toes: number; lean: number }; chest: number; hips: number; head: number; front: ArmPose; rear: ArmPose };
@@ -228,7 +234,7 @@ export class LipTurn {
   private readonly rises = new Lift(LIP.climb.rate);
   private readonly climbs = new Follower(LIP.climb.rate);
   /** Which shape (`LIP`): the most of each in the turn, followed. */
-  private readonly most = { top: 0, stands: 0, laid: 0, raised: 0, over: 0 };
+  private readonly most = { top: 0, steep: 0, stands: 0, laid: 0, raised: 0, over: 0 };
   private readonly chosen = new Follower(LIP.chosen.rate);
   private readonly stands = new Follower(LIP.stands.rate);
   private readonly laid = new Follower(LIP.laid.rate);
@@ -251,7 +257,7 @@ export class LipTurn {
     for (const follower of [this.free, ...PARTS.map((part) => this.left[part])]) follower.seed(1, clock);
     this.up = this.top = this.round = 0;
     this.chosen.seed(0, clock);
-    this.most.top = this.most.stands = this.most.laid = this.most.raised = this.most.over = 0;
+    this.most.top = this.most.steep = this.most.stands = this.most.laid = this.most.raised = this.most.over = 0;
     this.began = this.asked = Number.NaN;
   }
 
@@ -271,7 +277,6 @@ export class LipTurn {
     this.swing.front.follow(swing, now);
     this.swing.rear.follow(swing, now);
     const climbs = this.climbs.follow(Math.max(steep, smooth((board.climb - LIP.climb.from) / (LIP.climb.whole - LIP.climb.from))), now) * this.away(heading);
-    this.free.follow(Math.max(steep, 1 - snap), now);
     this.held.follow(low, now);
     // The way up: out of a turn toward the toes, for a while.
     this.up = climbs * (1 - smooth((sinceToes - LIP.after + 0.6) / 0.6));
@@ -288,23 +293,27 @@ export class LipTurn {
         this.began = heading;
         // From how far the way up has the body, unless the last turn is still going out.
         if (this.stays.body.value < 0.1) this.chosen.seed(this.up, now);
-        this.round = most.top = most.stands = most.laid = most.raised = most.over = 0;
+        this.round = most.top = most.steep = most.stands = most.laid = most.raised = most.over = 0;
       }
       // From where the nose turns back: it may go on up into the wave a little after the stick has gone over.
       if (this.round < 1) this.began = Math.min(this.began, heading);
       // One that begins as the board goes up.
-      if (this.round < LIP.begins) most.top = Math.max(most.top, between(climbs, [LIP.chosen.from, LIP.chosen.whole]));
+      if (this.round < LIP.begins) {
+        most.top = Math.max(most.top, between(climbs, [LIP.chosen.from, LIP.chosen.whole]));
+        if (RIG_SWITCHES.topBody === 'on') most.steep = Math.max(most.steep, between(board.nose, LIP.steep));
+      }
       this.round = Math.max(this.round, heading - this.began);
     } else {
       this.began = Number.NaN;
-      if (this.stays.rear.value < 0.02) most.stands = most.laid = most.raised = 0;
+      if (this.stays.rear.value < 0.02) most.steep = most.stands = most.laid = most.raised = 0;
     }
+    this.free.follow(Math.max(steep, 1 - snap, most.steep), now);
     this.top = this.chosen.follow(most.top, now);
     const ask = Number.isFinite(this.began) ? heels * between(board.nose, LIP.asks.nose) : 0;
     if (!Number.isFinite(this.began)) this.asked = Number.NaN;
     else if (Number.isNaN(this.asked) && ask > 0.5) this.asked = now;
     this.asks.follow(now - this.asked < LIP.asks.waits || swing > LIP.asks.turns ? LIP.asks.share * ask : 0, now);
-    most.stands = Math.max(most.stands, between(board.nose, [LIP.stands.from, LIP.stands.whole]));
+    most.stands = Math.max(most.stands, between(board.nose, [LIP.stands.from, LIP.stands.whole]), most.steep * between(board.lean, LIP.edge));
     most.laid = Math.max(most.laid, between(board.out, LIP.laid.out) * between(board.legs, LIP.laid.legs));
     most.raised = Math.max(most.raised, between(board.lean, [LIP.raised.from, LIP.raised.whole]));
     // Up once in a turn, the trunk doesn't fold again as the board lies down.

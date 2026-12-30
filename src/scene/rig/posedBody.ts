@@ -63,11 +63,13 @@ export class PosedBody {
     const cues = this.filter?.apply(state);
     this.rig.solve(state, cues);
     if (this.inertia) this.rig.markFeet(state);
-    this.inertia?.apply(state, this.rig.gettingUp);
+    // `?topBody=on`: the board throws the legs round with it, and that is no jump of theirs.
+    const thrown = this.rig.gettingUp === undefined && this.filter?.top.carries;
+    this.inertia?.apply(state, thrown ? 'board' : this.rig.gettingUp);
     this.rig.settleArms(state);
     if (this.inertia) {
       this.rig.shareNeck(state.clock);
-      this.rig.holdFeet(state);
+      this.rig.holdFeet(state, !thrown);
     }
     this.rig.drawHands(state);
   }
