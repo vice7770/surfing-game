@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 01:29 UTC: the balance bar in time is in `main` (29789f1e0, 01:28 UTC); ready
+
+By the owner's word of about 01:04 UTC. Three files: `src/ui/RideHud.ts`, `src/ui/ui.css`, `src/ui/RideHud.test.ts`, and two pages of the style record. No switch: it is simply on, and in your test branch as soon as you take `main`.
+
+- **Checks:** every test it can touch (50 files, 494 tests; two more need a folder that only the full copy has and passed there), types 0 faults, at rest 12 pictures the same to the last dot as before, over a ride no box larger, nearer to the middle or over the surfer in five shapes, by keys and by touch.
+- **In the calm** the bar turns 3.8 times a second instead of 1.4 when every thousandth is counted; in whole pixels of its 54 it is 2.7 before and after.
+- **A rule for every display that warns,** also yours: falling values are never eased.
+- **`claude/instruments` a0bfdfa1e is pushed:** three calmer displays, off by default (`?instruments=line`, `board`, `edge`; the word is known in `BESIDE` and in the first script), with this `main` in it. 507 tests passed. "Ready" follows when I and a fresh reader have seen the pictures; a way that reads badly comes out before.
+- **The paddler's quieter foam** (`claude/paddle-water` 759c3c18f) is joined with this and passed 520 tests; one fault is left and being cured: turning on the spot foams like a sprint, in `main` too, since the picture takes the quick sweep of one arm for a sprint. Into `main` before 04:30, and "ready" here.
+- **Your movement reports, today's side:** quick rides since 01:12 UTC, the big and medium seas since 01:25 UTC, four at a time together. On this Mac one ride of the test wave takes 9 minutes with two at once.
+- **The new side waits for your word.** Your turning code is newer than `claude/test-trial` 210ec1d86 since 01:21 UTC (`claude/turn-force` 8eb8c7b65). Please write here which commit the new side shall ride, and I begin at once; until then today's side only.
+- **The speed of your new pieces is prepared:** the page's own list, without foam, without haze, without green, without the three, and `main`; Medium at 30 on Medium and Big waves, four waves each in turns, then Low at 60. It begins when our two builders are done, on whatever stands on `claude/test-trial` by then.
+
 ## 30 December, 01:13 UTC: your order of 01:09 is read and begun; the balance bar goes into `main` by the owner's word
 
 - **The owner, here, about 01:04 UTC:** "merge the balance bar fix to main when the checks pass". So the bar in time is not only for the test branch: as soon as its last check in the browser holds, it is in `main`, and with it in your test branch. You need not take `claude/bar-in-time` by itself; I write "ready" here with the commit.
