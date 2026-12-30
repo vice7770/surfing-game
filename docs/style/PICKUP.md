@@ -27,7 +27,7 @@ The last four repairs of Codex's third review are in too: every line that comes 
 
 **Parked by the owner since 30 December** ([their words](decisions.md)): Surf School for today's surfer. "Bottom turn" and "Top turn" can be passed at all since 29 December. But most lessons begin with a surfer who falls after 2.4 s with nothing pressed: of six seeded pupils a lesson, three pass "Lean", four "Duck-dive" and none the other eight. 538 other starts on the same wave were no better, so the school needs another wave ([the count](https://github.com/vice7770/surfing-game/tree/claude/school-starts/docs/school)). It is counted again when the M4 Pro's new rule for turns is in.
 **On its way too:** the water that a paddling surfer moves (`claude/paddle-water`).
-**Drafted:** the instruments over a ride (speed, balance, breath) in this look, three ways (`claude/instruments`). The balance display waits for the new rule for turns.
+**Drafted:** the instruments over a ride (speed, balance, breath) in this look, three ways (`claude/instruments`). Today's bar tells it in time since 30 December; which display stays is the owner's to say after the test with the new rule for turns.
 **Parked too:** pictures of the move each lesson teaches ([the wish list](films/README.md)).
 
 ## Questions kept for the owner, one at a time

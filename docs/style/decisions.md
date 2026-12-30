@@ -2,6 +2,20 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 30 December 2026, about 01:04 UTC: the balance bar tells it in time
+
+The owner, after reading that today's bar shows "empty" a tenth of a second after the balance is gone:
+
+> merge the balance bar fix to main when the checks pass
+
+The bar looks as it did. Only its time is another: less is shown at once, more rises within a tenth of a second as before. Nine real falls at 60 pictures a second: in eight the bar is empty as soon as the balance is gone, at most one picture later (before: 5 to 7 pictures later, still showing 0.09 to 0.41); in the ninth, gone and fallen are the same picture. **A rule for every display that warns:** falling values are never eased.
+
+**A few minutes earlier, about 00:58 UTC,** on what comes after the pieces in hand:
+
+> just finish what you doing and ask m4 for what to do later
+
+So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. The three calmer displays (`claude/instruments`) are finished as a trial and go into the owner's test branch, switched off.
+
 ## 30 December 2026, about 00:46 UTC: no more lesson screens for now
 
 The owner, while the new stance names were being checked on a lesson's page:
