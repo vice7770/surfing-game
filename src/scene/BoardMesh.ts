@@ -8,6 +8,7 @@ import { BOARD_DESIGNS, designPixels, waxPixels, type BoardDesign } from './boar
 import { PAD, deckTop } from './board/deckTop';
 import { finOutline } from './board/finGeometry';
 import { hazeObject } from './water/hazeLand';
+import { riderLit } from './character/riderLight';
 
 const ROWS = 48;
 const COLUMNS = 8;
@@ -139,6 +140,7 @@ export function createBoardMesh(shape: BoardVisualShape, design: BoardDesign = B
   group.add(hull, pad, fins);
   // In the Rich look the board greys toward the horizon with distance (`hazeLand.ts`), as the water it rides.
   hazeObject(group);
+  riderLit(group);
   return group;
 }
 

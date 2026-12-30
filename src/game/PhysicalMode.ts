@@ -27,6 +27,7 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
+import { applyRiderLightConfig, riderLightConfig } from '../scene/character/riderLight';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
 import { airSunConfig } from '../scene/water/airSun';
 import { glintEdgeConfig } from '../scene/water/glintEdge';
@@ -441,6 +442,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
+    // `?riderLight=sea`: the surfer and the board in the light of the place, opt-in, to look at.
+    ...riderLightConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
@@ -2854,6 +2857,8 @@ export class PhysicalMode {
     applyFaceLightConfig(config);
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
+    // `?riderLight`, the same way (a room's: absent, so off).
+    applyRiderLightConfig(config);
     // `?poolSea=light`: its numbers for the Peeling tube, the Canyon's anywhere else.
     applyPoolLight(poolLightOf(config));
     // `?moodHours`, the same way (a room's: absent, so off).
