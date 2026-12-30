@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T21:42:14+00:00',
+  updated: '2026-12-30T22:20:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'The light is done: skin and board now stand in the light of the wave, the white water and the sand, and mirror them. A film with today beside new came in the chat at 21:42 UTC. Bare skin and the board are plainly better. The wetsuit is not finished: on your clearest photo 11 % of it is bright, in your game today 28 % at midday as a grey sheen, with the new light only 4 %. The reason is its surface. A real wet suit has folds at bent hips, knees and elbows, seams and a grainy wet knit, so it glitters in many places; ours is as smooth as rubber.',
-      next: 'Being built now: folds, seams and the wet knit for the suit. Then one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The price of the light is a tenth of a millisecond a picture on High and on Medium. Not checked yet: Ultra, other browsers and your other Mac.',
+      now: 'The light is done: skin and board now stand in the light of the wave, the white water and the sand, and mirror them. A film with today beside new came in the chat at 21:42 UTC. The wetsuit has its first pictures since 22:08 UTC: folds where the body bends, seams, and a broken wet shine. At midday 6.4 % of the suit is bright from close by, 4.7 % with the light alone; your clearest photo has 11 %, your photos together 1 to 11 %. From the game’s own camera the difference is much smaller.',
+      next: 'Being checked now: the suit in motion, on all five surfers, and its price. Then one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The light costs a tenth of a millisecond a picture on High and on Medium, and on your other Mac the real pictures a second stay the same with it.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -39,15 +39,15 @@ window.LINEUP = {
       need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'Counted on 17 waves, 289 rides with each reading: with the right reading 8 more surfers are still up after five seconds, 205 instead of 197. No wave gets worse and the turns stay the same. I had set 3 more in 100 as the least before anything is built, and this is just under it. So the wrong reading is real, but it is not what throws the surfer.',
-      next: 'Two last counts: nine waves it was not seen on, and the Snap. If the small gain holds on both, it can become a small switch, and nothing changes in your game before your yes. If not, it is closed.',
+      now: 'Counted on 26 waves, 442 rides with each reading: with the right reading 284 surfers are still up after five seconds, today 264. On the nine waves it had not been seen on the gain was larger than before. The turns stay the same, and the Snap does not get better or worse. Most of these falls come later and are not saved: after eight seconds it is 109 instead of 101.',
+      next: 'Being built now as a small switch, off at first, with one more check: the same rides with a tiny harmless change, to see how many rides change by chance. If the gain is real, I ask you once with the numbers. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (20:39 UTC): the first turn that is high on the wave and complete. Nose 44 degrees up at two thirds of the height, 45 below level 0.3 seconds later, with weight on the feet all the way. It is one ride on one Medium wave. Nearly all other tries fall before the turn is finished, and 36 more bottom turns where the wave catches up just as slowly did not give a second one.',
-      next: 'Running now: a computer moves the surfer’s body on the board of today, from ten ways of arriving at the steep wall, on eight waves. On 27 December it found turns like the ones in your videos that way. If it finds them again, the few things that make the turn become a rule for the button, and you get a film. Nothing changes in your game before your yes.',
+      now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, but low on the wave. New on the test bench (22:20 UTC): a computer looked for the movement from ten ways of arriving at the steep wall. From each of the nine that reach a wall it found a turn that comes all the way round and stays on the feet until then, seven of them high on the wave. The nose stands 28 to 44 degrees up, and 0.3 to 0.4 seconds later the board points 45 down. In your videos the nose stands 50 to 58 up. Small changes in the timing still break most of these turns.',
+      next: 'Running now, about two hours: the same search with the whole body free to move, as on 27 December, from the best turns found so far. I am looking for a nose of 45 degrees or more. Then one setting that works for many arrivals becomes a rule for the button. The best turns are being drawn, and a film follows when they are worth showing. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The top turn of the videos on the board of today', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
