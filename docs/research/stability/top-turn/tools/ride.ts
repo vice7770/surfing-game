@@ -68,7 +68,7 @@ for (const n of wanted) {
     if (i === 0) for (const s of swimmers) if (!s.gone) s.swimmer.place();
     const t = sim.solver.time - head.placed;
     for (const r of [...rides]) if (!r.done) {
-      const kids = r.hand.gaveUp ? [] : plans.filter((p) => p.from?.of === r.plan.name && (!p.arms || p.arms.includes(r.arm)));
+      const kids = r.hand.gaveUp || !(r.session.rider as Any).attached ? [] : plans.filter((p) => p.from?.of === r.plan.name && (!p.arms || p.arms.includes(r.arm)));
       if (kids.length && r.hand.step >= kids[0].from!.step) {
         // The trunk's ride ends here; every branch goes on from a copy of it.
         const shared = [water, sea.physical, sim, sim.solver, sea.config, r.session.board.shape] as object[];
