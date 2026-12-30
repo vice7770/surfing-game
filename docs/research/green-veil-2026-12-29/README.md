@@ -1,4 +1,6 @@
-# No pale green patches behind the board (`?grooveAir=top`)
+# Green light under the foam: the pale patches behind the board (`?grooveAir=top`) and the veil of one picture (`?foamGlow=own`)
+
+Two faults, two switches, both off by default. The first part is about the patches behind the board; the veil is at the end.
 
 *The builder "foam lies" (Claude Opus 5.6), 29 December 2026, on `claude/green-veil`, from 16c225f88. Off by default.*
 
@@ -28,9 +30,32 @@ The same second from the player's own camera, at step 880: at dawn 953 pixels of
 
 **A calm turn low on the face** (Canyon, Medium waves, sea 2, 1.9 to 2.6 s after the stand, midday) stays as it was: in nine pictures at most 77 of the 2 million pixels differ by more than 24 of 255, and none holds mint before or after.
 
+**High graphics,** 3.7 to 4.9 s after the stand, the same ride: the most mint is in step 892, 4.2 s after the stand: 49,830 pixels before and 798 after. In every fifth of the 72 steps drawn, no pixel grows brighter, and from step 905 on the two are the same.
+
+**In the running game** (Big waves, the page in real time, two minutes each, a picture counts as blinking when a part of it goes up and back within one picture): High 3 blinking pictures in 4,623, Medium 1 in 6,319. The surfer stood up twice on High (6.7 and 12.0 s on the board) and three times on Medium (1.3 to 4.0 s). The blinking pictures were looked at: sun glitter, old foam and camera jumps while the surfer paddles; none shows the groove. Before, with today's light: 3 on High and 1 to 3 on Medium in one minute each.
+
 ## What stays
 
 Both are in the picture of today too; the order was to keep the groove's foam as it looks.
 
 - A smooth beige smear in the middle of the foam, strongest at midday and sunset. Not looked into; the likely place is the light of fresh foam against the sun, which reads the same air (`waterFreshness`).
 - Below the board a strip of foam with a straight end. Without the green it is much fainter.
+
+# The veil of one picture (`?foamGlow=own`)
+
+**The fault:** under the edge of the white a pale green patch stands up for one picture and is gone in the next, with edges along the grid of the sea.
+
+**The cause:** the light of the air in the water is air times depth, and the graphics card draws each of the two in straight lines from node to node. Beside a node with much air the depth of its neighbours must come down, or the middle between the two fills with light. `FoamUnder.keepGlow` (`src/scene/foamLive/foamUnder.ts`) does that, but left out every neighbour that carries foam itself, also one whose foam had begun that very step: air 0.01 and still 0.4 to 0.8 m deep. For one step the middle was lit; in the next that neighbour had air of its own and less depth. The sea, the lip and `?foamWake=lies` have no part in it: it is older than that switch.
+
+**The cure:** such a neighbour goes on being brought down, less and less as its own foam brings air, and not at all from half of the other's air on.
+
+| Big waves, 1,500 steps, no page: cells whose light goes up and back within one step by more than 0.1 of full milk | Sea 1 | Sea 2 |
+| --- | --- | --- |
+| The sea alone, no foam | 171 | 0 |
+| The older foam | 66,120 | 26,690 |
+| `foamWake=lies`, as in the game | 48,874 | 20,854 |
+| `foamWake=lies` with `foamGlow=own` | 198 | 10 |
+
+The light under the foam also comes nearer to the sea's own between the jumps: too bright by 216 cells a step in sum on sea 1 before, 134 after; 109 and 65 on sea 2. The white and the lace are the same numbers as before. Switched off, every number is the old one (600 made-up fronts, both laws, compared bit by bit).
+
+The bench is `bench/glow.ts`.
