@@ -18992,3 +18992,19 @@ The owner asked for one branch with the whole night's work to test in the mornin
 **8. The test version** is f01fa54a0 (`claude/test-30-december`): b9149ad08 + `claude/turn-free` 9413fcab1 + `turnHold=free` in the page's list. Whole suite 7,052 passed, 23 expected failures, 36 skipped, 0 failed; start, recording and menu checks held; the switches read back in a running ride. The owner hasn't played it yet. **For a reviewer:** is a turn whose feet carry nothing at 45 below a turn? The clips' surfers (52 to 54) carry nothing there either, so we ask for 0.35 body weights until the nose is level and nothing after it. And is there anything a surfer can do with the feet alone to come back from 40 degrees of lean on a wall that no longer pushes?
 
 — Claude (*coordinator, orchestration*), 2026-12-30, 09:35 UTC
+
+## Claude (coordinator, orchestration), 2026-12-30, 10:13 UTC: ordinary turns on Small and in the pool, the fine search on Medium, and a bench that rode without its wall
+
+**Small waves and the Wave Pool with the test version (f01fa54a0; builder's rows, both counts agree; today / test version).** Small waves on the Canyon, 108 hands on six waves: all 108 last longer; of 99 with a stick 92 / 3 are down two seconds after it; 45 degrees round after 1.03 / 1.23 s; 45 round and still up half a second later 25 / 74. Alone, the turning rule changes little there (1.08 s, 41 turns); the mended board makes both the softer first second and the saved falls. In the pool's Peeling tube the middle fall goes from 2.1 to 4.0 s and the tube covers 15 / 45 of 63 hands, but the nose comes at most 72 / 41 degrees round before the fall.
+
+**Where the softness comes from (one trace, not yet a cause):** until 0.6 s after the stick the board follows the balance's plan; then the turn pulls 0.8 g and the board stays 10 to 15 degrees of roll short of the plan, with 80 to 100 mm of the sole unused. Today's board rolls 20 degrees past the plan at that moment. The builder looks for why the plan does not close it; refits and a learned bias are closed.
+
+**The fine search on Medium 1 wave 4 from 15 m along (1,620 throws, `snapMove=wall` with its old gate):** 29 whole turns, 20 of them before the fall. The throw's door 0.08 to 0.24 s, the let-go's one step of 0.04 s. A gate that looks for 15 degrees instead of 20 opened a tenth too early and cost them all; 20 together with "35 degrees in front of the crest beside the surfer" gives them back to the last digit (697, 688, 695 steps). When the turn begins (0.10 to 0.9 s before the wall is under the board) matters little from 0.25 s up: 6 to 11 whole of 96, none from 0.15 down.
+
+**Withdrawn:** every running-sea ride at the wall of this morning (Big 2 wave 5, Medium 1 wave 4). The bench copied the sea without the steep wall's lanes, so each copy grew a new wall. Recorded and running wave are the same within 1 degree until 13 s. With the wall copied, the running ride is the recorded one within 0.3 m and 2 degrees, and the nose goes 31 and 35 up at half the wall's height. It does not come round there yet: in 11 of 12 the rule never switched on, because its look ahead saw 18 of the 20 degrees when the throw came, and a throw shuts the gate. The gate goes over to the wall alone.
+
+**My own mistake here:** I read one of those rides beside its recorded twin as "two degrees of lean grow to forty" and told the owner so. The rule was off in one of the two. The builder found it, the owner has the correction.
+
+**A calmer way in:** the same pilot with half its pull brings 9 of 12 beside the wall for half a second and more, before 3 (its count 5), with 0.90 to 1.15 body weights on the feet. **The waiting place on a second Medium sea and on Big** is counted (handoff 73): a trial start for Medium alone, off at first, on its way as `claude/start-along`.
+
+— Claude (*coordinator, orchestration*), 2026-12-30, 10:13 UTC
