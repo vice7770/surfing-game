@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T11:59:06+00:00',
+  updated: '2026-12-30T12:26:47+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,12 +26,13 @@ window.LINEUP = {
       what: 'Your word of 28 December: the game must give the speed and the turning your videos show, and you land the difficult snaps yourself.',
       now: '“Quick moves” is in your game since 18:47 UTC on 28 December, and in the main version since 18:53, as you said: a setting that is off at first. You find it under Settings, Gameplay: Off, On, and On with a later fall. It needs the controller. With it off, every ride is the same as before. With it on, a quick thumb gets a quicker turn: the sideways pull in the low turn goes from 0.84 to 1.14 body weights on Medium waves and from 0.78 to 0.87 on Big ones; real boards pull about 1.26. The price: 66 of 96 surfers are down within two seconds, 31 without it. A tip, from 25 waves: with it on, let go after about half a second when you want to stand up straight out of the turn. 21 of 25 stay up then (25 with the setting off); after 0.8 seconds only 11 do (22).',
       next: 'Your M1 timed the test version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, today 1.1, in the videos 3.0, and the nose is highest at 83 per cent of the wave’s height, today at 40. The turn at the top is not there: 57 degrees a second, today 73, sensors on real boards 138. That is the work of the card on the top turn.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Your goal: the top turns of your videos. Today one test ride in the game’s own water came cleanly all the way round: nose 25 degrees up, and 45 degrees down 0.45 seconds later. The same ride in a fresh sea did not, because a few centimetres decide. So the turn is possible, but nobody can count on it yet. In your videos the nose points 30 to 58 degrees up, and the surfer goes on turning while they climb the wall. Ours stops turning before the wall comes.',
-      next: 'A turn you can count on needs two things, and both are being worked on: a turn at the bottom that goes on up the wall, and more room and speed before it (see “The board glides up the wave”). The film for you comes when the turn works again and again, not once by luck.',
+      now: 'Your goal: the top turns of your videos. In the game’s own water the turn at the top of a steep wall comes round again and again now, but only in a small window: 6 of 45 different tries, each of the three moments within about 0.05 seconds. The nose points 24 to 27 degrees up, in your videos 30 to 58. The first pictures showed a second fault: the drawn surfer loses the board where the calculation still has the feet pressed on it. A helper repairs the drawing.',
+      next: 'No film before the drawing is right. The way to a higher nose is found (see “The board glides up the wave”): a longer turn at the bottom, from a start at the reef. Then the turn over the top from there.',
       crew: [
-        { does: 'teaches the Snap button the movement at the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Plays, measures and improves the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Keeps the drawn feet on the board in the turn', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -47,8 +48,8 @@ window.LINEUP = {
       next: 'The High stance, the release on the climb from your table, is built, but it is not good enough: in none of 93 climbs were the legs long in time, because they wait until the surfer has come up out of the lean. It is not in the morning’s test.' },
     { id: 'wall-glide', area: 'Surfer', state: 'now', agents: 2, title: 'The board glides up the wave instead of sinking in',
       what: 'You saw it on the pictures of the first film ride: the surfer goes deep into the wave, the board is sucked in and all speed is gone. A real surfer with that speed would glide up.',
-      now: 'You wrote that the film shows some improvements and that the work should go on: it does. The board itself is repaired and in the test version. New today: why the wave still throws the surfer. If you hold the stick into the turn as the steep wall comes, the surfer leans back only when the wall already stands under the board. That is too late: 225 test rides lasted about a tenth of a second from there. In your videos the surfer rises with the wall and goes on turning on it.',
-      next: 'Two pieces at the same time. One: a low turn that sees the wall coming and goes on up it, so that you no longer have to let go at the exact moment. Two: a start right at the reef, where the wave stands up steep 2 to 3.5 seconds after you stand up. 208 of 210 places tried there caught the wave; now the first turns are ridden from there. If it holds, you get it as a link to try, with a new film beside the old one. No wave is changed.',
+      now: 'From a start right at the reef the turn at the bottom alone, without any button, now brings the nose up the wall as steeply as in your videos: of 454 test turns that met the steep wall, 85 pointed 30 degrees up or more. Best is the full stick held for two seconds. They all still fall within half a second, because nobody turns the board back at the top in time.',
+      next: 'Two pieces at the same time. One: throwing the board back earlier, from the reef. Two: a low turn that sees the steep wall coming and goes on up it, so that you no longer have to let go at the exact moment. If it holds, you get the start at the reef as a link to try, with a new film beside the old one. No wave is changed.',
       crew: [
         { does: 'Rides from a start right at the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Teaches the low turn to see the steep wall coming', model: 'Opus 5.6', effort: 'xhigh' },
@@ -91,10 +92,27 @@ window.LINEUP = {
       now: 'when the Mac has room.' },
     { id: 'sand', area: 'Waves', state: 'now', agents: 1, title: 'Sand that gives way under your surfer',
       what: 'You asked on 30 December whether the sand can use the same graphics as the snow of the snowboarding game, so that your surfer moves through it. Yes: the same method, built by us.',
-      now: 'You saw the first pictures at 11:36 UTC: the sand has a real shape now, small ripples with a sunny and a shaded side, and each step is a hollow. Being built: ripples that change from place to place, feet that stand in the sand, the wet strip with sharp footprints that a wave washes away, and sand thrown up when you run.',
-      next: 'Pictures of the wet strip and of running, and the price in pictures a second. It comes behind a switch, and nothing goes into your game without your yes.',
+      now: 'Round one is built: small ripples with a sunny and a shaded side, feet that stand in the sand, walking, running with sand thrown up behind the feet, and the wet strip where a footprint keeps its toes. With the switch off the beach is today’s to the last digit. Being measured: its price in pictures a second.',
+      next: 'Then the sand under a sitting surfer and under the board (your message of about 12:05 UTC). Pictures for you first. It comes behind a switch, and nothing goes into your game without your yes.',
       crew: [
         { does: 'Builds sand that gives way: ripples, footprints, thrown sand', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'beach-sit', area: 'Movement', state: 'now', agents: 2,
+      title: 'Sitting down on the beach',
+      what: 'You asked for the surfer to put the board down and sit in the sand, with sand that reacts.',
+      now: 'Started at 12:16 UTC. On the beach you press the button that stands you up on the board (Enter, or A on the pad): the surfer lays the board on the sand, sits down beside it with the knees up and looks at the sea. Press it again, or push the stick, and they get up, pick up the board and walk on. A helper reads clips of real people doing it, so that the times and the movement are right.',
+      next: 'Pictures of the whole movement, then the print of the board, the seat, the heels and the hands in the sand. A trial behind a switch; your yes decides.',
+      crew: [
+        { does: 'Builds the movement and the board’s way to the sand', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads clips of people sitting down with a board', model: 'Sonnet', effort: 'standard' },
+      ] },
+    { id: 'webgpu', area: 'Waves', state: 'now', agents: 1,
+      title: 'What WebGPU could bring the game',
+      what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
+      now: 'Under review since 12:16 UTC. Our game is halfway: the sea is calculated with WebGPU, the picture is still drawn with the older WebGL 2. The snowboarding game uses WebGL 2 as well, so it had nothing to teach us there. The review looks at what is new, what it would bring our water, foam and speed, and what the change would cost.',
+      next: 'A short list with one step I recommend. Nothing in the game changes from the review.',
+      crew: [
+        { does: 'Reviews WebGPU against our game', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'snowbody', area: 'Waves', state: 'now', agents: 0, title: 'What your game can learn from Snowbody',
       what: 'The snowboarding game you sent on 29 December: its graphics and light are very good. You asked to study how it does that and what your game can take over.',
