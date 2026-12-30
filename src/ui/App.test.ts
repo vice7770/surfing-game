@@ -1614,6 +1614,19 @@ describe('the menu and loading card', () => {
       expect(lesson.line()).toBe(true);
     });
 
+    it('comes too when the sea breaks behind the loading card, before the player has seen it', async () => {
+      const { app, sea, plays, line, words, button } = playing('ride');
+      app['game'].startSurf = async () => {
+        sea.seaBroke = true;
+        await new Promise((done) => setTimeout(done, 500));
+        return true;
+      };
+      void app['paddleOut']();
+      await plays(1);
+      expect([line(), words(), app['menuInput'].active]).toEqual([true, LINE, true]);
+      expect(button()!.focus).toHaveBeenCalled();
+    });
+
     it('leaves a room to itself: its sea is made anew there', async () => {
       const { app, plays, breaks, line, button } = playing('ride');
       Object.assign(app, { online: { status: 'open', feed: [], close() {} }, onlineHud: { update() {} } });
