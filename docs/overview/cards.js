@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T18:17:41+00:00',
+  updated: '2026-12-30T18:32:15+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,6 +25,13 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
+    { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
+      what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
+      now: 'Measured, and you are right. On the photos you sent, the brightest shine on wet skin is 3 to 6 times the middle tone, on a wetsuit 26 times and more. On ours it is 2 to 4 times, and the top of the board is nearly one flat white. The cause: our surfer mirrors only a photo of the sky, without the wave and the white water, and at midday the sky lights them three times too strongly from all sides. Being built since 18:31 UTC: light thrown back by the wave and the foam, a real mirror of the wave on wet skin, wetsuit and board, and arms and legs that shade each other.',
+      next: 'Two sheets of pictures, today beside new, at midday and at sunset. It is switched off at first and goes into your game only with your yes.',
+      crew: [
+        { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'deep-body', area: 'Surfer', state: 'now', agents: 1, title: 'The drawn surfer in deep and steep turns',
       what: 'You asked at about 17:05 UTC on 30 December what else can go on in the meantime. The turns lean deeper since today, and the drawn body does not keep up everywhere.',
       now: 'In deep low turns the hand on the inside goes under the water, and from about 50 degrees of lean the rear knee too. In the sharp turn at the top the rear shoulder looks pointed. Both are measured first, then repaired in the drawing only: the ride, the balance and the falls stay as they are.',
