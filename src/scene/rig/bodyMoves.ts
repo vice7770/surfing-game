@@ -44,7 +44,7 @@ export interface BodyPose {
   /** How far the head is turned into the turn, a share of `RIG_DETAIL.turnBody.head`, + toward the toes' side. */
   head: number;
   /** Where the eyes go instead, degrees from the nose toward the toes, by `share` (`LipTurn`). */
-  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold. */ down?: number };
+  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold; `deep`: this share of it. */ down?: number; deep?: number };
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;

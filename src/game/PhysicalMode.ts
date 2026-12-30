@@ -43,7 +43,7 @@ import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -2648,6 +2648,8 @@ export class PhysicalMode {
     // `?fallStart=slow`: as the feet leave the board the drawn body falls on from how it rode (drawn only; every rider this page draws).
     RIG_SWITCHES.fallStart = fallStartSwitch(gameSearch(), DEV_TOOLS).fallStart;
     RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
+    // `?topBody=on`: in a turn whose board has gone steeply up the wave the drawn body goes with the physics' (drawn only; every rider this page draws).
+    RIG_SWITCHES.topBody = topBodySwitch(gameSearch(), DEV_TOOLS).topBody;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).

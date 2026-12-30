@@ -57,8 +57,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
+ * - `topBody: 'on'` (`?topBody=on`): in a turn whose board has gone steeply up the wave, 14 to 20 degrees and more, the drawn hips go with the physics' own, where the
+ *   motion filter had left them behind, the feet stay on the board (`topBody.ts`), and the body takes clip 53's shape with the Snap's button held too (`lipTurn.ts`). Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
+export interface RigSwitches { topBody?: 'on'; fallStart?: 'slow'; bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -98,6 +100,10 @@ export function turnOverSwitch(search: string, enabled = true): Pick<RigSwitches
   const params = new URLSearchParams(search);
   const asked = params.get('turnOver')?.trim().toLowerCase();
   return asked === 'together' || (asked !== 'old' && params.get('surfers')?.trim().toLowerCase() === 'new') ? { turnOver: 'together' } : {};
+}
+/** `?topBody=on` from a page's address (`RIG_SWITCHES.topBody`); `enabled` false (the dev tools off), none. */
+export function topBodySwitch(search: string, enabled = true): Pick<RigSwitches, 'topBody'> {
+  return enabled && new URLSearchParams(search).get('topBody')?.trim().toLowerCase() === 'on' ? { topBody: 'on' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;
