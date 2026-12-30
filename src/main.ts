@@ -56,7 +56,7 @@ import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { hourSand, moodHourOf, moodHours, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
+import { hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
 import { WATER_MOOD, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
 import { SeaAhead } from './game/seaAhead';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -86,7 +86,7 @@ import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { moodSkyLoads } from './scene/moodSky';
 import { filesHere } from './scene/filesHere';
 import { PhotoSky, sunElevationFromSlider, webLoads } from './scene/PhotoSky';
-import { applyAirSun } from './scene/water/airSun';
+import { airSunConfig, applyAirSun } from './scene/water/airSun';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
 import { lookSwitchState } from './scene/water/lookSwitches';
@@ -229,6 +229,7 @@ export class SurfGame implements GameHost {
   private photoSky: PhotoSky;
   private readonly daySky: PhotoSky;
   private moodSky?: PhotoSky;
+  private airSky?: PhotoSky;
   /** The sky a scene has been lit by, or waits for. */
   private skyAsked?: PhotoSky;
   /** The sky fetched for the first ride (`prepareRide`), before any scene stands under it. */
@@ -722,7 +723,7 @@ export class SurfGame implements GameHost {
   private async fetchSkyAhead(spot: SpotName, { time, waves }: SurfConditions): Promise<void> {
     const { waterMood: asked } = spot === 'pool' && waves === 'peeling' ? poolSeaConfig() : waterMoodConfig(spot);
     const mood = this.graphics?.bigWaveLight !== false && asked !== undefined && this.graphics?.waterLook === 'rich';
-    const sky = mood ? this.moodPhotoSky : this.daySky;
+    const sky = mood ? this.moodPhotoSky(airSunConfig(moodHoursConfig(waterMoodConfig(spot))).air === 'sun') : this.daySky;
     this.skyAhead = sky;
     try {
       await sky.fetchAhead(mood && moodHoursSwitch() ? MOOD_HOURS[time].sunElevation : sunElevationFromSlider(TIMES[time].sunHeight));
@@ -1872,8 +1873,10 @@ export class SurfGame implements GameHost {
     return waterMood.on && this.water.drawnLook === 'rich';
   }
 
-  private get moodPhotoSky(): PhotoSky {
-    return this.moodSky ??= new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/'), undefined, undefined, moodHoursSwitch()));
+  /** `air`: under `?air=sun` the Canyon's photo meets its sea (`AIR_DIP`); the Wave Pool keeps the photo as it was. */
+  private moodPhotoSky(air: boolean): PhotoSky {
+    const made = () => new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/'), undefined, undefined, moodHoursSwitch(), air));
+    return air ? this.airSky ??= made() : this.moodSky ??= made();
   }
 
   /** The mood's sun: one, whatever the time of day chosen; with `?moodHours=on` that of the chosen hour. */
@@ -1884,7 +1887,7 @@ export class SurfGame implements GameHost {
 
   /** The mood's sky while it is drawn, else the game's; a change lights the scene again. */
   private syncMoodSky(): void {
-    const sky = this.moodDrawn ? this.moodPhotoSky : this.daySky;
+    const sky = this.moodDrawn ? this.moodPhotoSky(this.physicalMode.config?.air === 'sun') : this.daySky;
     if (sky === this.photoSky) return;
     this.photoSky = sky;
     // A paused game draws again once the sky is in.

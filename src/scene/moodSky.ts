@@ -7,7 +7,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { hears } from './filesHere';
 import type { LoadedSky, PhotoSkyLoads, SkyEntry, TimeOfDay } from './PhotoSky';
 import { HAZE_RING_SIZE } from './water/horizonHaze';
-import { AIR_DIP, airSunSwitch } from './water/airSun';
+import { AIR_DIP } from './water/airSun';
 import { MOOD_HOURS } from './water/moodHours';
 import { WATER_MOOD } from './water/waterMood';
 
@@ -141,7 +141,7 @@ void main() {
 export const airFragment = hourFragment.replace('uniform float hdr,', 'uniform float dip, hdr,').replace('smoothstep( 0.0, 0.02, -elevation )', 'smoothstep( 0.0, 0.02, -elevation - dip )');
 
 /** The skies of the mood: the midday photo turned into the lower sun's; with `hours`, the photos of dawn and sunset too, each with its sun's light from where that hour has it. Only the sky asked for is loaded. */
-export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false): PhotoSkyLoads {
+export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, settings: MoodSkySettings = MOOD_SKY, baseUrl = 'assets/', hours = false, airs = false): PhotoSkyLoads {
   let photos: readonly SkyEntry[] = [];
   const lowered = (entry: SkyEntry, elevation: number, irradiance: [number, number, number]): SkyEntry => {
     const [x, , z] = entry.sun.direction, flat = Math.hypot(x, z), e = elevation * RAD;
@@ -164,7 +164,7 @@ export function moodSkyLoads(renderer: WebGLRenderer, base: PhotoSkyLoads, setti
       const [px, py, pz] = photos.find((sky) => sky.timeOfDay === entry.timeOfDay)!.sun.direction, photoSun = Math.asin(py) / RAD;
       const v3 = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
       const hour = entry.timeOfDay === 'midday' ? undefined : HOUR_SKIES[entry.timeOfDay], hdrGain = hour?.hdrGain ?? settings.hdrGain;
-      const air = hour !== undefined && airSunSwitch(), dip = { value: 0 };
+      const air = hour !== undefined && airs, dip = { value: 0 };
       const material = hour ? new ShaderMaterial({ vertexShader, fragmentShader: air ? airFragment : hourFragment, depthTest: false, depthWrite: false, toneMapped: false, uniforms: {
         ...(air ? { dip } : {}),
         photo: { value: null as Texture | null }, hdr: { value: 0 }, sun: { value: new Vector3(px, py, pz).normalize() }, light: { value: v3(hour.light) }, disc: { value: v3(hour.disc) }, core: { value: hour.core },

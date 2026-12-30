@@ -57,7 +57,10 @@ describe('?air=sun: the haze at dawn and at sunset with the sun in it', () => {
     vi.stubGlobal('location', { search: '?waterMood=bold&moodHours=on&poolSea=new&air=sun' });
     const pool = physicalSettingsFor('pool', { ...sunset, swell: 'medium' }, { stage: 2, compute: 'cpu' });
     for (const settings of [pool, { ...pool, poolWaves: 'barrel' as const, poolLip: 'peeling' as const }]) expect(surfZoneConfigFor(settings, 5, false).air).toBeUndefined();
-    expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('air: undefined');
+    const main = readFileSync(new URL('../../main.ts', import.meta.url), 'utf8');
+    expect(main).toContain('air: undefined');
+    // And its own photo of the sky: the one that meets the sea two degrees under the horizon goes with the sea's config.
+    expect(main).toContain("this.moodPhotoSky(this.physicalMode.config?.air === 'sun')");
   });
 
   it('takes blue before green before red, and more toward the sun than away from it', () => {
