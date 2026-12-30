@@ -908,7 +908,43 @@ The coordinator's rides and count: full stick, let go with the nose 45 degrees r
 
 ### The turn back after a full first turn
 
-Is being ridden: today's game, the version for the test, with `railWet`.
+The first turn with the full stick until the nose is 30 or 45 degrees round or for 1.5 s, 0.15 s of nothing, then the stick to the other side for 1.2 s or until the nose has come back 60. Three stances, held all the way; first turn 0.7 or 1.7 s after the stand; the stick back full or half.
+
+**`railWet` with a hand after the turn** (24 hands a wave, test version / with `railWet`). The falls it seemed to add late (the 231 hands above, which do nothing after the turn) are gone:
+
+| | Medium 1 (4 waves, 96 hands) | Big 1, 2 and 3 (14 waves, 336 hands) |
+|---|---|---|
+| nose at the throw, degrees | 50 / 53 | 40 / 43 |
+| comes back | 57 / 61 | 51 / 52 |
+| best 0.85 s of the way back | 45 / 45 | 41 / 43 |
+| down within 2.5 s of the throw | 25 / 27 | 80 / 78 |
+| up 5 s after the first stick | 57 / 57 | 184 / 194 |
+| waves with more up / fewer / as many | 2 / 1 / 1 | 5 / 3 / 6 |
+
+**The way back itself is softer in the version for the test than in today's game, and two words do it.** The full-stick throws, 12 hands a wave. Best 0.85 s, degrees: all hands / only those still up 2.5 s after the throw; then how many are down by then:
+
+| of 48 on each | today | + `wallGlide` | + `turnForce` | + `comeUp=across` | `turnForce` and `across` on the hull as it ships |
+|---|---|---|---|---|---|
+| Medium 1 | 77 / 62; 38 | 60 / 60; 10 | 51 / 51; 8 | 50 / 51; 10 | 67 / 57; 30 |
+| Big 1 | 67 / 62; 24 | 54 / 53; 16 | 56 / 54; 12 | 51 / 45; 16 | 50 / 49; 22 |
+
+- Today's extra degrees are partly surfers on their way down: those who fall turn 86 degrees in 0.85 s on Medium with the body 53 over, those who stay up 62 with 36. The calm is the mended hull's.
+- **`across` against `quick`, all six seas (26 waves; best 0.85 s of the pairs up in both; down within 2.5 s):** Medium 52 against 51, 68 down against 60 of 144; Big 45 against 54, 41 down against 40 of 154. In Crouch 37 against 53 on Big and 26 down against 18 of 48 on Medium. In Low nothing.
+- **Why.** The body comes over at about 140 degrees a second. To stop it the feet go to the edge of the sole on the new side (130 mm, 0.3 to 0.4 s after the throw), and that turns the board 60 to 90 degrees a second into the new turn under a body that still stands upright. The board runs out from under it, the ankles swing back to 97 mm on the other side and over once more; the body stands from 0.4 to 0.6 s and again from 0.7 to 1.0 s (Crouch, Medium, 46 pairs, the middle; `quick`: never more than 19 mm, and the lean builds evenly). So the nose is ahead for a second and behind from 1.5 s on, 18 against 26 degrees on Big.
+- **What it is not**, each part taken out alone in the turn back (`set.over`): the hand-over to the ordinary way in at 12 degrees, and the lean asked: nothing on Medium, within 2 degrees on Big. The plan's own slowing: nothing on Medium; with `across` on Big 56 for 50 degrees (2 waves, 22 hands).
+- **What makes it calm in `turnForce`** is that the balance's plan goes on from where the ride is once the ride is ahead of it (`ON_FROM`). Without that 60 for 51 degrees on Medium, and 9 of 24 down for 1. It stays.
+- **Held on for 2.5 s** in place of 1.2: on Big 1 `quick` is as sharp as today (65 and 63 degrees, pairs up in both) with 19 of 58 down for 32 of 48, `across` 55. On Medium 1 nobody of today's game catches the test version standing: 41 of 48 are down.
+
+**On Medium the lean asked is the limit**: 29 degrees at 5 m/s, the circle of 4.5 m of `COMES_UP`, and in Low the body lies there. A wider ask in the turn back alone, with the full stick only (nothing changes at three quarters of it and below), on top of `quick`; 3.5 m is what the mended hull was measured to bring up (above), 3 m is a trial:
+
+| Medium 1, let go after 1.2 s, 16 hands a stance | 4.5 m | 3.5 m | 3 m |
+|---|---|---|---|
+| Low: best 0.85 s / body / board | 56 / 32 / 33 | **62 / 36 / 39** | 73 / 41 / 47 |
+| Low: down within 2.5 / 3.5 s | 2 / 5 | 2 / 6 | 4 / 10 |
+| Crouch | 41 / 24 / 23; 3 / 4 | 44 / 25 / 24; 3 / 4 | 46 / 26 / 26; 3 / 5 |
+| tall | 52 / 25 / 28; 4 / 8 | 53 / 26 / 28; 4 / 8 | 54 / 26 / 29; 4 / 8 |
+
+Big 1 and the held stick are being ridden.
 
 ### The way into the lean
 
@@ -1010,3 +1046,4 @@ Bundle each with `node_modules/.bin/rolldown <file> -o <out.mjs> --format esm --
 - `turn-ceiling/steady.ts` and `up.ts`: `ADDRESS=… EXTRA='&wallGlide=on&railWet=on' OUT=<f> node …`, for `up.ts` with `HANDS=keep SPEEDS=5,6,7,8,9 LEANS=24:68:4`.
 - `TF=<folder> python wayin.py <folder>:<tag>:<label>` (the way into the lean), `TF=<runs> python turnback.py "b1 m1" <tag>:<label>` (the turn back).
 - `TF=<folder> python ankle.py <folder> <tag>` (what the balance orders of the ankles and what reaches the deck), `ADDRESS=… node giveback.mjs` (what outward press a board gives back), `TF=<folder> python outread.py "m1 b1" <folder>:<tag>:p0:without <folder>:<tag>:p1:with` (hands with and without `set.out`).
+- `TF=<folder> STANCE=1 python throws.py "m1 b1" <folder>:<tag>:today <folder>:<tag>:quick …` (the turn back after a full first turn, arm by arm; a fourth part `:<word>` picks a bench word of `set.over`, `turnBack` in `turn-force/tools/settings.ts`).

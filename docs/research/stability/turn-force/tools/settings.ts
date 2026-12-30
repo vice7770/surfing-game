@@ -22,6 +22,8 @@ export function settle(session: Any, set: Any): Told {
   if (set.legs !== undefined && rider.turnForce) rider.turnForce.legs = set.legs ? { ...rider.turnForce.legs, ...set.legs } : undefined;
   // The feet press to the outside first (`outwardFirst`): `{ mm, time, exact }`.
   if (set.out && rider.turnForce) outwardFirst(rider, set.out);
+  // The turn back without one part of what the test version does in it (`turnBack`).
+  if (set.over && rider.turnForce) turnBack(rider, set.over);
   return told;
 }
 
@@ -53,4 +55,37 @@ function outwardFirst(rider: Any, { mm, time, exact }: { mm: number; time: numbe
     }
     return to;
   };
+}
+
+/**
+ * A bench word (`turn-rail`; nothing in the game reads it): the turn back, once the stick has been over to the other side (`TurnForce.back`), with one part of it as in today's game.
+ * `ask`: 'today', the lean asked. `plan`: 'today', the balance's plan goes on wherever the ride is and at its own pace; 'reset', it goes on where the ride is, but isn't slowed; 'go', it is slowed but never set to the ride.
+ * `until`: the quick way over (`comeUp=across`) goes on to this lean on the new side, degrees, in place of 12. `pace`: how many times as fast the lean asked goes on that way, in place of 4; `gains`: how much of the plan's quick gains it holds, 0 to 1, in place of 1.
+ * `up`: the circle of the deepest lean that comes up again, m, in the turn back alone, in place of 4.5: with the full stick, and less of it down to three quarters of the stick, where nothing is changed any more.
+ */
+function turnBack(rider: Any, { ask, plan, until, pace, gains, up }: { ask?: string; plan?: string; until?: number; pace?: number; gains?: number; up?: number }): void {
+  const turn = rider.turnForce, planner = rider.waterBalance?.water;
+  if (ask === 'today') { const lean = turn.lean.bind(turn); turn.lean = (stick: number, speed: number, length: number, asked = 0, today = 0): number | undefined => { const to = lean(stick, speed, length, asked, today) as number | undefined; return turn.back && to !== undefined ? today : to; }; }
+  if (plan && planner) {
+    const reference = planner.reference.bind(planner);
+    let rail = planner.railNow as number | undefined, reads = 0;
+    // The plan reads the rail first to be set to the ride, then to be slowed.
+    Object.defineProperty(planner, 'railNow', { configurable: true, set: (v) => { rail = v; }, get: () => { reads += 1; return turn.back && (plan === 'today' || (plan === 'reset' ? reads > 1 : reads === 1)) ? undefined : rail; } });
+    planner.reference = (speed: number, bank: number, limits: Any): Any => { reads = 0; return reference(speed, bank, limits); };
+  }
+  if (up !== undefined) { const lean = turn.lean.bind(turn), own = turn.holds, most = up - own.up; turn.lean = (...a: number[]): number | undefined => { turn.holds = turn.back ? { ...own, up: own.up + most * Math.max(0, Math.min(1, Math.abs(a[0]) * 4 - 3)) } : own; return lean(...a) as number | undefined; }; }
+  if (pace !== undefined || gains !== undefined) {
+    const step = rider.acrossStep.bind(rider);
+    rider.acrossStep = (dt: number, board: Any, water: Any): void => { step(dt, board, water); if (rider.acrossTo !== 0) { rider.askedPace = pace ?? 4; rider.quickLeast = gains ?? 1; } };
+  }
+  if (until !== undefined) {
+    const step = rider.acrossStep.bind(rider);
+    let side = 0;
+    rider.acrossStep = (dt: number, board: Any, water: Any): void => {
+      step(dt, board, water);
+      if (rider.acrossTo !== 0) side = rider.acrossTo as number;
+      else if (side !== 0 && rider.phase === 'standing' && rider.snap <= 0 && rider.steer * side > STICK && side * rider.bank.angle < until * DEG) { rider.askedPace = 4; rider.quickLeast = 1; rider.acrossTo = side; }
+      else side = 0;
+    };
+  }
 }
