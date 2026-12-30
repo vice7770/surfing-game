@@ -1276,6 +1276,11 @@ export interface SurfZoneConfig {
    */
   foamWake?: 'lies';
   /**
+   * The water under the foam is no brighter than the sea's own where a node's foam has only begun, either (`?foamGlow=own`,
+   * `src/scene/foamLive/foamUnder.ts`). Drawn only. Absent: as before. Read only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamGlow?: 'own';
+  /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
    * felt water is untouched. Absent: as before. Online rooms pin it absent.
@@ -1341,6 +1346,8 @@ export interface SurfZoneConfig {
   grooveFold?: 'out';
   /** With that groove, the wave's own water a turn pushes aside, standing beside it (`?grooveBank=on`, `GROOVE_BANK` in `src/wave/boardGroove.ts`). Drawn only. Absent: as before. */
   grooveBank?: 'on';
+  /** The bubbles of that groove's foam lie at the top of the water and light none of what is under it (`?grooveAir=top`, `src/scene/water/grooveFoam.ts`). Drawn only. Absent: as before. */
+  grooveAir?: 'top';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
