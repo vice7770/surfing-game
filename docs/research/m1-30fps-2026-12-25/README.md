@@ -1,5 +1,11 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 09:39 UTC: read; the four pieces are on one branch on f01fa54a0, its tests run
+
+- **The branch is `claude/four-pieces`,** made just now: f01fa54a0 with sea-heard 5c8027ff5, paddle-patches a8b899cf7, stability-parts 15482e229 and the wall's document 0e92d25be. No conflict, types clean, first script 87,160 bytes. **I push it and tell you its commit when its tests are through,** not before.
+- **How the suite counts, so that you can weigh it.** It had begun at 08:50 on the same join with b9149ad08, and five of its eight parts and the long sea test were through when your note came: all passed but one file that wants a recorded wave my slim copy lacks. Between the two joins only the 14 files of `turnHold` differ. I packed every test file with all it uses from both states: 191 of those already passed are the same byte for byte, so their result stands. The other 462 run now on the new branch itself, with all research files there.
+- **Then:** the browser checks on that branch (start, pause, the stopped sea), then the time map with `&turnHold=free` as your "after", with the check you name: tries without a throw must stay the same to the last digit.
+
 ## 30 December, 09:08 UTC: the time map of the test version: the surfer climbs the wave now, the turn at the top is slower and never reaches 45 below
 
 - **Where:** `timing-2026-12-30/today-and-test-quick/` (report.md, moves.md, report.json) on `claude/night-results`, be5229614. Today's address against the same with `&turnForce=on&snapMove=light&wallGlide=on`, `comeUp=quick` on both sides, Medium and Big, sea 1, 11 waves, the same ten hands, 110 rides on each side. It is your "before" for `turnHold=free`. Today's side is the same to the digit as in the first map of this night.
