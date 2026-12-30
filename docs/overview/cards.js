@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T17:10:57+00:00',
+  updated: '2026-12-30T18:05:50+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       next: 'With the new turns in your game, Quick moves is measured again. Your M1 timed the new version against your videos, ten ways of riding on 11 waves. The way up is nearly there: at its quickest the body rises 2.4 metres a second, before it 1.1, in the videos 3.0. The turn at the top is not there: 57 degrees a second, sensors on real boards 138. That is the work of the card on the top turn.' },
     { id: 'slow-top', area: 'Movement', state: 'now', agents: 1, title: 'A slow turn at the top, then down and on',
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
-      now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. The first test is done and corrected: on the green top our surfer gets away as well as a body that can’t fall (64 of 66 tries). On the white water, where the surfer in your clip sits, ours falls in 28 of 72 tries within four seconds. The white water does carry the board there; our surfer can’t stand on it yet.',
-      next: 'Which of two causes it is: what the balance believes about the water under a slow board, or how little the feet can press on one. Then the smallest repair, switched off at first. You see a film before anything goes into your game.',
+      now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. On the white water, where the surfer in your clip sits, ours falls in 52 of 108 tries that a body that can’t fall gets through. The cause is found: a board this slow gives way under the feet, and the surfer tips over toward the foam. The first repair, hips that react sooner, made it worse and is dropped.',
+      next: 'Your own forward stick: does leaning further onto the front foot get a slow board off the white water more often? If not, this closes with the cause known. Anything built is switched off at first, and you see a film before it goes into your game.',
       crew: [
         { does: 'Finds out why our surfer falls on a slow board at the top of the wave, then repairs it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -86,11 +86,12 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
-    { id: 'webgpu', area: 'Waves', state: 'done', agents: 0,
+    { id: 'webgpu', area: 'Waves', state: 'you', agents: 0,
       title: 'What WebGPU could bring the game',
       what: 'You asked whether WebGPU, the newer way to use the graphics card, has something we do not use yet.',
-      now: 'You chose “Water first” (about 14:40 UTC, 30 December), on its own branch, nothing merged. The first step is done. A program of our own translates the finished text of the water, nothing by hand, and WebGPU draws the same water: at three moments of a Big wave on High, 99.99 of 100 points are the same or one step of 255 apart (counted twice). But it brings no speed. The same water costs your graphics card 12 to 21 per cent more there: 11.1 to 13.1 thousandths of a second a picture, today 9.9 to 10.8. A first visit would wait about 1.6 seconds less for it.',
-      next: 'It rests, at your word of 16:39 UTC on 30 December: “Not now”. The branch stays as it is, nothing is merged, and nobody works on it. Your M1 does not measure it either.' },
+      now: 'You chose “Water first” (about 14:40 UTC, 30 December), on its own branch, nothing merged. A program of our own translates the finished text of the water, nothing by hand, and WebGPU draws the same water: you see no difference. Corrected at 18:05 UTC: the first price, 12 to 21 per cent dearer, came from water your game doesn’t draw that way. On your game’s own water WebGPU is 1 to 8 per cent cheaper on High and saves the browser about a thousandth of a second a picture. On Medium and Low it would be 2 to 7 per cent dearer.',
+      next: 'It rests, at your word of 16:39 UTC on 30 December: “Not now”. That answer was given with the wrong price beside it, so you are asked once more. Until you say otherwise the branch stays as it is, and nobody works on it.',
+      need: 'Shall the rest of the picture still wait, now that the price has turned round? I recommend yes: nothing looks better, and your game already holds 60 on this Mac.' },
     { id: 'beach-sit', area: 'Movement', state: 'done', agents: 0,
       title: 'Sitting down on the beach',
       what: 'You asked for the surfer to put the board down and sit in the sand, with sand that reacts.',
