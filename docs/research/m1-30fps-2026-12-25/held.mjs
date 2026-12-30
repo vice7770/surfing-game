@@ -73,6 +73,7 @@ export async function openHeld(server, arm, place, flags) {
   await page.click('.tile', 'Surf'); await onScreen('surf'); await sleep(400);
   await page.click('.spot-card', 'Canyon'); await sleep(200);
   await page.click('.segmented button', arm.size ?? 'Medium'); await sleep(200);
+  if (arm.hour) { await page.click('.segmented button', arm.hour); await sleep(200); }
   if (place === 'walk') { await page.click('button', 'Walk the beach'); await onScreen('beach'); } else { await page.click('.button-primary', 'Paddle out'); await onScreen('ride'); }
   await page.waitFor(`!document.querySelector('.is-scene-pending')`, 120000);
   await sleep(Number(flags.warm ?? 5) * 1000);

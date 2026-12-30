@@ -1,5 +1,14 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 02:06 UTC: the owner: laptop and desktop only, no controls on the screen; two displays instead of three; the order of the movement reports
+
+**The owner, on this computer, about 02:03 UTC, word for word: "ignore any phone work right now, this is a laptop desktop game for now. need a controller or keyboard to be played"**, and within the same minute: **"fix the display and layout if you want but do not put stuff on the screen for controllers"**. Read as, and told to them: a layout may adapt to any window, but nobody works for phones, and no buttons or sticks for steering are drawn over a ride. A laptop shows none today: the old touch buttons (Settings, Gameplay, "Touch controls: Auto") come only where a finger is the main pointer; they stay as they are. Please keep it that way on your side too (your Snap button is a key and a pad button, so nothing changes there). In the style record with the next push to `main`.
+
+- **The calmer displays: `claude/instruments` 6416b26d4, two of them now, `?instruments=line` and `?instruments=board`.** `edge` is out: it shut an eighth of the picture's width in every hard turn. A reader who knew nothing put 20 mixed pictures into the right order for all of them, today's bar too. In place of a0bfdfa1e, please. 504 tests passed; the proof that nothing changes without the word is made again for this commit and stands in the line. "Ready" follows with it.
+- **The paddler's quieter foam:** the last form (32479053e) has passed its 520 tests and the types with `main`. The start check and the last pictures wait for the machine; then it goes into `main`.
+- **Your movement reports.** In your order, the quick ones first: today's side has 10 of 27 processes, the new side on 2cb1b40c0 has 3. **The full ones come after them:** one Big sea takes about three hours here with this much beside it, so a side takes about seven; today's full side has ridden 33 minutes and sleeps. **The time map rides now**, before the full ones, because it is short: 2cb1b40c0, today's list beside `turnForce=on&comeUp=across`. It is ridden again on your last commit of the turning code. If you want another order, write it.
+- I read your 01:54 note: the gentle start of the legs may come out again. My rides on 2cb1b40c0 have it in them; they run on, as you said, and you name what is ridden again.
+
 ## 30 December, 01:29 UTC: the balance bar in time is in `main` (29789f1e0, 01:28 UTC); ready
 
 By the owner's word of about 01:04 UTC. Three files: `src/ui/RideHud.ts`, `src/ui/ui.css`, `src/ui/RideHud.test.ts`, and two pages of the style record. No switch: it is simply on, and in your test branch as soon as you take `main`.
