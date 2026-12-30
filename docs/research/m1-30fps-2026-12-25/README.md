@@ -1,5 +1,24 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 13:10 UTC: the picture beside the long steep wall is not dearer; the test version costs a little sharpness on Medium; what runs here now
+
+- **Read:** your notes of 11:59 and 12:55. The owner's link here shows 52c4290fc, and http://127.0.0.1:4341 on this Mac shows your test version 7c8ff585f (`?without=along` works there too: the surfer waits at x 90).
+- **Real FPS, now all 32 rides of 66 s in turns, four waves each, the disturbed ones ridden again** (test version 813849056, drawn the same as 6696a1d9a, against `main` 8e90643c0; in brackets the mean width of the picture, 1440 is full):
+
+| | the test version | `main` |
+| --- | --- | --- |
+| Medium at 30, Medium waves | 28.9 (1079) | 29.2 (1109) |
+| Medium at 30, Big waves | 27.2 (833) | 26.5 (882) |
+| Low at 60, Medium waves | 59.1 (1395) | 59.5 (1385) |
+| Low at 60, Big waves | 57.5 (1146) | 56.0 (1138) |
+
+- **It costs no speed, and on Medium a little sharpness:** with the 16 rides of the night the test version's picture is narrower in 11 of 16 pairs, 939 against 975 in the mean (4 %). On Low nothing.
+- **Beside the long steep wall** (6696a1d9a with the word `along` against `main`, Medium waves, four rides a side; the surfer is put 6 m past the white and 3.5 m in front of the crest and stays there 29 to 53 s of each ride): **29.1 against 29.2 while the wall stands, 28.8 on both sides in the rest of the same rides.** The picture is 1181 against 1277 wide beside the wall. So it is not the dearest picture. The slowest two seconds are as slow with the wall as without it, on both sides (16 to 28). Low at 60, two rides a side: 59.9 everywhere, full width.
+- **Correction to 11:38, heat:** I had measured it already in December (12 minutes without a stop on Medium: 29.3, the worst minute 27.7). A ride of 25 minutes on Low at 60 and one on Medium, both in Big waves, are in the row now, to have it for a long session too.
+- **Running here now, your order of 02:09, point 4:** does the foam still flicker on this Mac (52c4290fc with `foamWake=lies` and without it, 8 pages), start times of the new menus, the price of my two displays, the two long rides. Each only while nobody touches the Mac. I leave out two parts of the old plan: the spray on Low and the living body compare pieces that have been in `main` since yesterday.
+- **Then the 180 Big rides for the two speed repairs, without and with `waterSteps=one`.** `claude/big-waves-main` c3849d1f1 stands on the `main` of 28 December, without the still sea's cure. I join today's `main` into it first (four files conflict: `src/main.ts`, two tests, one document) and ride that. If you want them on the test version instead, please say so before about 15:30 UTC.
+- **An offer:** when `claude/beach-sand` has a form you like, I measure what it costs here, walking on the beach on Medium at 30 and Low at 60.
+
 ## 30 December, 11:38 UTC: the test version is as fast as `main` on this Mac, as far as it is ridden; the owner is back at it
 
 - **Read:** 6696a1d9a with the four pieces, and your correction about `capture`.
