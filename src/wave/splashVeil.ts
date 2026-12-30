@@ -23,6 +23,8 @@ export const VEIL = {
   /** So many pieces for a kilo thrown up as fast as the second of `rises`, m/s over the ground, and none under the first. Counted on stored rides: a low turn throws up at 4.1 to 4.8 (5.2 as it begins), a turn at the top at 5.4 to 6.1. */
   kilo: 7,
   rises: [4.6, 6.4] as const,
+  /** And only from so much water on, kg/s: a trickle between two turns, 1 to 9 kg/s on a stored ride, left single puffs hanging. A turn at the top throws 30 to 65, the wall of a sharp one 60 to 140. */
+  enough: [8, 30] as const,
   /** Its water is the upper part of what is thrown: between these shares of its speed. */
   share: [0.4, 1.1] as const,
   aside: 0.2,
@@ -41,10 +43,10 @@ export const VEIL = {
 
 /**
  * A piece: where it left, and when (s, the sea's time); its velocity over the ground there, and for how long it flies with the water; its level drift, m/s, its own number, 0 to 1, and how strong
- * it is; how wide it opens (half, m), how long it lasts, s, in how many s the air slows the water it left with, and nothing; and of its throw where and when the first of it left. All pieces of a throw
+ * it is; how wide it opens (half, m), how long it lasts, s, in how many s the air slows the water it left with, and how near the thrown water's edge it left, 0 in its middle to 1 at its sides and its top; and of its throw where and when the first of it left, and which way, m/s (and nothing). All pieces of a throw
  * drift alike, in one body of air, so that what tears them is one pattern for all (`VeilPieces`).
  */
-export const VEIL_STRIDE = 20;
+export const VEIL_STRIDE = 24;
 
 /** `?splashVeil=torn` beside `?boardSplash=engine&snapSplash=foam`, whose water it leaves with; absent when off and anywhere but the Canyon. */
 export function splashVeilConfig(spot: string, search?: string): { splashVeil?: 'torn' } {
@@ -55,6 +57,8 @@ const smooth = (from: number, to: number, x: number) => { const t = Math.min(1, 
 const between = ([least, most]: readonly [number, number], share: number) => least + (most - least) * share;
 const FIRST = SPLASH_STRIDE - SPLASH_SHEETS * BOARD_SHEET_STRIDE;
 const way = [0, 0, 0];
+/** What of a piece's numbers is its throw's. */
+const OF_THROW = [8, 9, 16, 17, 18, 19, 20, 21, 22];
 
 /** How far water that is thrown up at `up` m/s over the ground is torn into the veil, 0 to 1. */
 export const veilRises = (up: number): number => smooth(...VEIL.rises, up);
@@ -68,27 +72,32 @@ export function veilBirths(rows: ArrayLike<number>, o: number, column: SnapColum
   const spread = (by: number) => ((Math.round(time / dt) * VEIL.most + count) * by) % 1;
   const whole = (many: number) => Math.min(most - count, Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0));
   /** One at (x, y, z) with the velocity `v`, in water that itself goes at (wx, wz). */
-  const put = (x: number, y: number, z: number, v: readonly number[], wx: number, wz: number, strong: number, drag: number) => {
-    out.set([x, y, z, time - random() * dt, v[0], v[1], v[2], between(VEIL.torn, random()), VEIL.drifts * wx, VEIL.drifts * wz, random(), Math.sqrt(strong), between(VEIL.opens, random()), between(VEIL.lasts, random()), drag, 0, x, y, z, time], count * VEIL_STRIDE);
+  const put = (x: number, y: number, z: number, v: readonly number[], wx: number, wz: number, strong: number, drag: number, edge: number) => {
+    out.set([x, y, z, time - random() * dt, v[0], v[1], v[2], between(VEIL.torn, random()), VEIL.drifts * wx, VEIL.drifts * wz, random(), Math.sqrt(strong), between(VEIL.opens, random()), between(VEIL.lasts, random()), drag, edge, x, y, z, time, v[0], v[1], v[2], 0], count * VEIL_STRIDE);
     count += 1;
   };
+  let thrown = column ? column.kilos / dt : 0;
+  for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) if (rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT.fan] < 1) thrown += Math.max(0, rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT.flux]);
+  const enough = smooth(...VEIL.enough, thrown);
+  if (!(enough > 0)) return 0;
   const aside = () => 1 + VEIL.aside * (2 * random() - 1);
   for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) {
-    const of = (name: keyof typeof SHEET_AT) => rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT[name]], strong = veilRises(of('vy'));
+    const of = (name: keyof typeof SHEET_AT) => rows[o + FIRST + n * BOARD_SHEET_STRIDE + SHEET_AT[name]], strong = enough * veilRises(of('vy'));
     // What a pressed bottom throws is the wall's, below.
     if (of('fan') >= 1 || !(strong > 0) || !(of('flux') > 0)) continue;
     const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')], fitted = [...aft, ...fore].some((v) => v !== 0);
     for (let many = whole(VEIL.kilo * strong * of('flux') * dt); many > 0; many -= 1) {
-      const along = spread(0.7548776662), pace = between(VEIL.share, spread(0.5698402909)), place = of('length') * along;
-      put(of('x') + of('alongX') * place, of('y'), of('z') + of('alongZ') * place, mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * aside()), of('waterX'), of('waterZ'), strong, VEIL.drag);
+      const along = spread(0.7548776662), high = spread(0.5698402909), pace = between(VEIL.share, high), place = of('length') * along;
+      put(of('x') + of('alongX') * place, of('y'), of('z') + of('alongZ') * place, mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * aside()), of('waterX'), of('waterZ'), strong, VEIL.drag, Math.max(high, Math.abs(2 * along - 1)) ** 2);
     }
   }
   if (!column || !(column.kilos > 0)) return count;
-  const { sheets, water } = column, top = sheets.length - 1, middle = sheets[top / 2].over, strong = veilRises(water[1] + middle[1]), ahead: [number, number] = [sheets[top].at[0] - sheets[0].at[0], sheets[top].at[2] - sheets[0].at[2]];
+  const { sheets, water } = column, top = sheets.length - 1, middle = sheets[top / 2].over, strong = enough * veilRises(water[1] + middle[1]), ahead: [number, number] = [sheets[top].at[0] - sheets[0].at[0], sheets[top].at[2] - sheets[0].at[2]];
   for (let many = whole(VEIL.kilo * strong * column.kilos); many > 0; many -= 1) {
     const along = 2 * spread(0.8191725134) - 1, place = (top / 2) * (1 + along), a = Math.min(top - 1, Math.floor(place)), at = sheets[a].at.map((from, k) => from + (sheets[a + 1].at[k] - from) * (place - a));
-    snapWay(middle, ahead, along, 2 * spread(0.6710436067) - 1, between(VEIL.share, spread(0.5497004779)), way);
-    put(at[0], at[1], at[2], way.map((v, k) => water[k] + v * aside()), water[0], water[2], strong, SNAP_SHEET.drag);
+    const high = spread(0.5497004779);
+    snapWay(middle, ahead, along, 2 * spread(0.6710436067) - 1, between(VEIL.share, high), way);
+    put(at[0], at[1], at[2], way.map((v, k) => water[k] + v * aside()), water[0], water[2], strong, SNAP_SHEET.drag, Math.max(high, Math.abs(along)) ** 2);
   }
   return count;
 }
@@ -104,8 +113,8 @@ export class SplashVeil {
   private readonly until = new Float64Array(VEIL.places).fill(-Infinity);
   private readonly born = new Float32Array(VEIL.most * VEIL_STRIDE);
   private last = -Infinity;
-  /** The throw that goes on: its drift, and where and when it began; and when its last piece left. */
-  private readonly thrown = new Float64Array(6);
+  /** The throw that goes on: its drift, and where, when and which way it began; and when its last piece left. */
+  private readonly thrown = new Float64Array(9);
   private threw = -Infinity;
 
   /** The ride's steps up to the sea's `time` that are new among `rows`, `count` of them, oldest first; `wall`: what of them a pressed bottom throws (it has seen them); `dt`: how long a step is. */
@@ -125,9 +134,9 @@ export class SplashVeil {
         const slot = this.until.findIndex((until) => until <= time);
         if (slot < 0) break;
         const from = k * VEIL_STRIDE, { born: b, thrown } = this;
-        if (at - this.threw > VEIL.pause) thrown.set([b[from + 8], b[from + 9], b[from + 16], b[from + 17], b[from + 18], b[from + 19]]);
+        if (at - this.threw > VEIL.pause) OF_THROW.forEach((to, i) => { thrown[i] = b[from + to]; });
         this.threw = at;
-        [b[from + 8], b[from + 9], b[from + 16], b[from + 17], b[from + 18], b[from + 19]] = thrown;
+        OF_THROW.forEach((to, i) => { b[from + to] = thrown[i]; });
         this.pieces.set(this.born.subarray(from, from + VEIL_STRIDE), slot * VEIL_STRIDE);
         this.until[slot] = this.born[from + 3] + this.born[from + 13];
         this.version += 1;

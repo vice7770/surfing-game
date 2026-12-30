@@ -31,22 +31,24 @@ export const VEIL_LOOK = {
   /** It is so much longer than wide along its throw, first and last. */
   long: [1.9, 1.25] as const,
   /** It covers so much in its middle: it comes between the first two ages, s, for before that the wall itself is there; and over the last share of its life it goes. */
-  cover: 0.12,
+  cover: 0.32,
   comes: [0.05, 0.32] as const,
   goes: 0.55,
   /** How much of its area is eaten away when it comes and when it goes; and how soft the edge of a hole is. */
-  eaten: [0.1, 0.5] as const,
+  eaten: [-0.6, 0.1] as const,
   soft: 0.6,
-  /** Its rim is eaten so much further than its middle. */
+  /** A piece's rim is eaten so much further than its middle, and so much further one that left at the edge of the thrown water: in the middle it is one haze, and it is torn from its sides and its top inward, where it is also so much thinner. */
   rim: 0.15,
-  /** The tile that tears it (`veilTile`) is so wide and so high, m, and its threads so many times finer. A piece has its holes up to so far beside the next one's, m; the threads are the same for all, or they wipe each other out. */
-  tile: [1.6, 3.2] as const,
-  finer: 2.4,
-  apart: 0.6,
+  edge: 0.5,
+  thins: 0.65,
+  /** The tile that tears it (`veilTile`) is so wide across the throw and so long along it, m, and its threads so many times finer. A piece has its holes up to so far beside the next one's, m; the threads are the same for all, or they wipe each other out. */
+  tile: [1.2, 1.8] as const,
+  finer: 2.2,
+  apart: 0.3,
   /** So much of it stands in its threads and drops, first and last: water in the air falls apart into them. */
-  threads: [0.6, 1] as const,
-  /** It is whole from so high over the water, m, and ends at it: what a low turn throws stays under that, and leaves a trace. */
-  foot: 0.9,
+  threads: [0.25, 0.6] as const,
+  /** Thin over the water: it ends within so many m of it. */
+  foot: 0.35,
   /** Near the lens it is gone, from the first to the second, m. */
   near: [1.2, 3] as const,
   /** Before the surfer it keeps so little, from so far beside their line on, m. */
@@ -70,6 +72,7 @@ attribute vec4 veilGoes;
 attribute vec4 veilOwn;
 attribute vec4 veilWide;
 attribute vec4 veilThrow;
+attribute vec4 veilSweep;
 uniform float veilNow;
 uniform vec2 veilWind;
 uniform vec4 foamBody[ 4 ];
@@ -100,7 +103,7 @@ if ( age >= 0.0 && lived < 1.0 ) {
   vec3 at = veilFlies( age );
   mvPosition = viewMatrix * vec4( at, 1.0 );
   float away = - mvPosition.z;
-  float strong = ${f(L.cover)} * veilOwn.w * smoothstep( ${f(L.comes[0])}, ${f(L.comes[1])}, age ) * ( 1.0 - smoothstep( ${f(1 - L.goes)}, 1.0, lived ) );
+  float strong = ${f(L.cover)} * ( 1.0 - ${f(L.thins)} * veilWide.w ) * veilOwn.w * smoothstep( ${f(L.comes[0])}, ${f(L.comes[1])}, age ) * ( 1.0 - smoothstep( ${f(1 - L.goes)}, 1.0, lived ) );
   if ( strong > 0.004 && away > ${f(L.near[0])} ) {
     float open_ = 1.0 - exp( - age / ${f(L.within)} ), radius = veilWide.x * mix( ${f(L.from)}, 1.0, open_ ), out_ = sqrt( mix( ${f(L.long[0])}, ${f(L.long[1])}, open_ ) );
     // It lies along what threw it, and turns a little as it hangs.
@@ -123,9 +126,12 @@ if ( age >= 0.0 && lived < 1.0 ) {
     // What tears it is one pattern for the whole throw, which stands in the air it is in and sinks and drifts with it: where pieces lie over each other the holes stay open.
     float since = veilNow - veilThrow.w;
     vec3 stands = world - veilThrow.xyz - vec3( veilWind.x + veilOwn.x, ${f(-L.sinks)}, veilWind.y + veilOwn.y ) * since;
-    vVeilAt = vec2( dot( stands.xz, normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) + 1e-5 ) ), stands.y );
+    vec2 seen = ( viewMatrix * vec4( stands, 0.0 ) ).xy, sweep = ( viewMatrix * vec4( veilSweep.xyz - vec3( veilOwn.x, 0.0, veilOwn.y ), 0.0 ) ).xy;
+    // It lies along the throw as that is seen, so its strings and gaps run the way the water went; upright, they stood as single puffs.
+    sweep = normalize( sweep + vec2( 0.0, 0.5 ) );
+    vVeilAt = vec2( dot( seen, vec2( sweep.y, - sweep.x ) ), dot( seen, sweep ) );
     vVeilBeside = ${f(L.apart)} * vec2( fract( own * 57.0 ), fract( own * 29.0 ) );
-    vVeil = vec2( mix( ${f(L.eaten[0])}, ${f(L.eaten[1])}, lived ), mix( ${f(L.threads[0])}, ${f(L.threads[1])}, lived ) );
+    vVeil = vec2( mix( ${f(L.eaten[0])}, ${f(L.eaten[1])}, lived ) + ${f(L.edge)} * veilWide.w, mix( ${f(L.threads[0])}, ${f(L.threads[1])}, lived ) );
     vec3 eye = normalize( at - cameraPosition );
     float ahead = dot( eye, waterSunDirection );
     float glow = max( 0.0, ${f(+(1 - PIECES_LOOK.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + PIECES_LOOK.through.ahead ** 2).toFixed(4))} - ${f(2 * PIECES_LOOK.through.ahead)} * ahead, 1.5 ) - 1.0 );
@@ -223,7 +229,7 @@ export class VeilPieces {
     geometry.setAttribute('position', new Float32BufferAttribute(corners, 3));
     geometry.setIndex(new Uint16BufferAttribute(joins, 1));
     this.rows = new InstancedInterleavedBuffer(this.veil.pieces, VEIL_STRIDE, 1).setUsage(DynamicDrawUsage);
-    (['veilFrom', 'veilGoes', 'veilOwn', 'veilWide', 'veilThrow'] as const).forEach((name, n) => geometry.setAttribute(name, new InterleavedBufferAttribute(this.rows, 4, 4 * n)));
+    (['veilFrom', 'veilGoes', 'veilOwn', 'veilWide', 'veilThrow', 'veilSweep'] as const).forEach((name, n) => geometry.setAttribute(name, new InterleavedBufferAttribute(this.rows, 4, 4 * n)));
     geometry.instanceCount = 0;
     const material = new MeshStandardMaterial({
       color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: DoubleSide,
