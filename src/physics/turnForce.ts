@@ -42,6 +42,13 @@ const AIM_TOP = 10.5;
 const ASK_AHEAD = 0.35;
 /** How the speed and the water's tilt change is read over this, s. */
 const CHANGE_TIME = 0.2;
+/**
+ * The light board can slip under the surfer: it runs ahead from under them or brakes, and comes back to their speed, while the two together hardly change theirs. In the Wave Pool, where the short steep face ends in the flat, it
+ * brakes with 9 m/s2 for a tenth of a second (13 at a moment), surfer and board together with 2 to 3, and then goes on at about the speed of the two. While that goes on the board's own slowing says nothing of what is to come. SLIPS: from so much on that
+ * the board has lost against the two together, m/s (both followed over CHANGE_TIME), wholly at SLIPS_EASE more. With the stick out 99 of 100 steps on the Canyon stay under 0.38 (Medium 0.34 to 0.38, Big 0.36 to 0.38, Small 0.19); README, section 21.
+ */
+const SLIPS = 0.4;
+const SLIPS_EASE = 0.1;
 /** The water's tilt under the board is followed over this, s: chop is no hill. */
 const TILT_TIME = 0.12;
 /**
@@ -156,9 +163,12 @@ export class TurnForce {
   /** The speed and the tilt followed over CHANGE_TIME: how far the ride is before them says how fast they change. NaN: not yet read. */
   private wasFast = Number.NaN;
   private wasTilt = 0;
+  /** The same of surfer and board together, m/s; and how much of a slip of the board under the surfer there is now, 0 to 1. */
+  private wasPair = 0;
+  private slips = 0;
 
-  /** The water and the ride now: the water's tilt across the board, the body's lean and the board's rail to the water, rad, and the speed through the water, m/s, over a step of `h` s. */
-  feel(tilt: number, lean: number, rail: number, speed: number, h: number): void {
+  /** The water and the ride now: the water's tilt across the board, the body's lean and the board's rail to the water, rad, and the speed through the water, m/s, over a step of `h` s; `pair` that of surfer and board together, by their weights. */
+  feel(tilt: number, lean: number, rail: number, speed: number, h: number, pair = speed): void {
     const body = lean - rail;
     this.leans = lean;
     this.fast = speed;
@@ -167,11 +177,15 @@ export class TurnForce {
     if (this.first === 0 && this.on && Math.abs(this.leant) > TURNED_FOR) this.first = Math.sign(this.leant);
     this.turning += ((this.rides ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
-    if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
+    if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasPair = pair; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / CHANGE_TIME);
     this.tilt += (tilt - this.tilt) * by;
     this.body += (body - this.body) * by;
     this.wasFast += (speed - this.wasFast) * slow;
+    this.wasPair += (pair - this.wasPair) * slow;
+    // Seen at once, and forgotten over CHANGE_TIME: so long the speed followed still has the slip in it.
+    const slip = pair - this.wasPair - (speed - this.wasFast), slips = Math.max(this.slips * (1 - slow), Math.min(1, (slip - SLIPS) / SLIPS_EASE));
+    this.slips = slips > 0.01 ? slips : 0;
     this.wasTilt += (this.tilt - this.wasTilt) * slow;
   }
 
@@ -195,8 +209,8 @@ export class TurnForce {
     const on = this.turns(stick, asked);
     this.loose = this.free && this.back && !this.snapped ? Math.max(0, Math.min(1, Math.abs(stick) * 4 - 3)) : 0;
     if (!on) return undefined;
-    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast);
-    // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
+    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (1 - this.slips);
+    // Slower soon (but for a board that only slips under the surfer), and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
     this.pull = this.asks * holdable(v, tilt);
