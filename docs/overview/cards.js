@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T18:32:15+00:00',
+  updated: '2026-12-30T18:46:19+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,13 +32,11 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'deep-body', area: 'Surfer', state: 'now', agents: 1, title: 'The drawn surfer in deep and steep turns',
+    { id: 'deep-body', area: 'Surfer', state: 'you', agents: 0, title: 'The drawn surfer in deep and steep turns',
       what: 'You asked at about 17:05 UTC on 30 December what else can go on in the meantime. The turns lean deeper since today, and the drawn body does not keep up everywhere.',
-      now: 'In deep low turns the hand on the inside goes under the water, and from about 50 degrees of lean the rear knee too. In the sharp turn at the top the rear shoulder looks pointed. Both are measured first, then repaired in the drawing only: the ride, the balance and the falls stay as they are.',
-      next: 'Two sheets of pictures, today beside new, on a woman and a man. It is switched off at first and goes into your game only with your yes.',
-      crew: [
-        { does: 'Repairs the shoulder, the inside hand and the rear knee in the drawing', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'Done and waiting for your answer. In the turn at the top the chest, the head and the arms now go round with the board; today they stay turned toward the wave with both arms spread. In a deep low turn the palm of the back hand stays at the surface, where today it goes 14 to 21 cm under, and the back knee comes out of the water. Only the drawing changes: the ride, the balance and the falls stay as they are, and the price is too small to notice.',
+      next: 'Not cured: in deep Crouch turns the back knee of one of the men still dips into the water, in 24 of 156 test pictures. With your yes it goes into your game and into main.',
+      need: 'Shall the new drawing of deep turns go into your game? I recommend yes. The two pictures came in the chat at 18:46 UTC on 30 December: today above, new below. Answer “Yes, put it in” or “Not yet”.' },
     { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Your goal: the top turns of your videos. The Snap button in three beats is in your game since 15:07 UTC on 30 December: 39 of 138 throws come all the way round, before it 5 of 128. The quick turn on a steep wall is still being built. The honest rate, on three waves nobody searched, from a start right at the reef: seen from above 59 of 1,052 test throws come all the way round, from the beach only 16, because the nose stays in the air while the tail sinks into the wave. A film of the best one is with you since 14:04 UTC.',
