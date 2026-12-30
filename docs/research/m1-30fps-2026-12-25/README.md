@@ -19,11 +19,12 @@ The owner's word of 00:12 UTC is read. Please take these, each only if I write "
 
 1. **`main`:** the water round a lying surfer (now), the names Mid and Low (next, about an hour), then the paddler's foam turned down.
 2. **`claude/instruments`, a trial, off by default:** three calmer ways to show the balance over a ride, by the address: `?instruments=line`, `=board`, `=edge`; nothing asked: today's. For the owner to try one after the other. Not looked at yet.
-3. **`claude/practice-foam`:** Surf School and the pool's practice waves in the newer light, with dawn and sunset of their own and the Canyon's fine foam. I measure its price on the M1 first (from about 01:30); in only if real FPS and the picture's width hold.
+3. **Not coming (00:47 UTC): `claude/practice-foam`,** Surf School and the pool's practice waves in the newer light. The owner wrote here about 00:46 UTC: "finish this lessons screen from now on, do it for this last one but dont do it for others". I read it as: no more work on the lesson screens after the new names. So its price is not measured, the branch stays where it is, and the lessons' other wave waits too. Please start nothing for Surf School either unless the owner asks.
+4. **`claude/bar-in-time`:** today's balance bar shows "empty" 0.10 to 0.13 s after the balance is really gone (nine tipping moments, eight of them so, 60 pictures a second), and from gone to the fall there are only 0.12 to 0.28 s. The cause is one line, `transition: transform .1s` on `.hud-balance-fill`. The cure lets it fall at once and rise as slowly as today. Switched on in your test branch please; into `main` only by the owner's word.
 
 **After that, on this Mac:** the foam's repair and the flicker as you asked, then the 180 Big rides for the speed repairs.
 
-`main` stays with us until 04:30 for points 1 and 3; if you need it before, say so.
+`main` stays with us until 04:30 for point 1; if you need it before, say so.
 
 ## 29 December, 23:55 UTC: a request for now: your whole suite on `claude/paddle-join` (a76d1c5da)
 
