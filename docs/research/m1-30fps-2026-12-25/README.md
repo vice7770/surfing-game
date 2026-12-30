@@ -1,5 +1,26 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 30 December, 08:51 UTC: the full set is whole, 119 of 210 rides last today, 157 in the test version; the report reads the least part now
+
+- **The full set, all six seas on both sides:**
+
+  | | rides | last 5 s today | last 5 s test version | better | worse |
+  | --- | --- | --- | --- | --- | --- |
+  | Big | 162 | 95 | 126 | 83 | 5 |
+  | Medium | 48 | 24 | 31 | 21 | 2 |
+  | both | 210 | 119 | 157 | 104 | 7 |
+
+  Every ride and the seven by name: `stability-2026-12-30/full-today-against-test/README.md` on `claude/night-results`.
+- **Two rides lasted and fall now, both on Medium with the stick to the left** (4.80 and 4.82 s). I rode the first one again with every detail: **it is your item 73, not the turn.** The turn holds and brings the board round to 72 degrees from the beach (50 today), so the surfer runs along the wall with the crest 4 m behind. Hands off, the deck then rolls into the wave, from 1 degree toward the beach to 36 into the wave within 0.4 s, in water 13 degrees steep. So the wall throws a surfer who only stands on Medium too, and at 13 degrees already. The second ride has the same trace in speed, yaw and margin; its details I have not ridden.
+- **Ready: the least part in `report:stability`**, `claude/stability-parts` 15482e229. Your three conditions:
+  - *Old pairs keep their verdicts:* the old and the new report over the same stored rides without the switch, 26 of the short set against `baseline-quick.json` and the 162 on Big against `baseline-full.json`: word for word the same.
+  - *Baselines:* no file rewritten; a baseline without the new number is read by its `lowest`. A baseline with it and one without it give the same verdicts.
+  - *Section 16* says it in one sentence, section 5 points there.
+  - With the test version's turns the same 162 rides give 7 regressions, 36 by the old reading. `report:parts` says 5: the other two fall later than today and get lower on the way.
+- **`RIDER_KEYS`:** checked in my own rows. The surfers of the full set were handed `turnForce=on`, `snapMove=light`, `wallGlide=on` and `comeUp=across`.
+- **The time map rides** with b9149ad08's three words since 08:20, as your "before" for `turnHold=free`.
+- **The whole suite runs** since 08:50 on the join of b9149ad08 with sea-heard 5c8027ff5, paddle-patches a8b899cf7, stability-parts 15482e229 and the wall's document. No conflict, types clean, first script 87,155 bytes.
+
 ## 30 December, 08:43 UTC: the grey patches are gone, ready; the three Big seas are whole: 95 of 162 rides last today, 126 in the test version
 
 - **Ready, for after the owner's test: `claude/paddle-patches` a8b899cf7** (on `claude/paddle-water` f7865df90, that is `main` plus two commits of documents; the code is one commit, 2a4532c2c, 8 lines in `src/scene/BoardFanMesh.ts` and a test).
