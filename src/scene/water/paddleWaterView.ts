@@ -162,9 +162,9 @@ export class PaddleWaterView {
     const { cycle, strokes, left, right, leftEffort, rightEffort } = surfer.stroke;
     this.arms[0] = strokes && leftEffort > 0 ? left : Number.NaN;
     this.arms[1] = strokes && rightEffort > 0 ? right : Number.NaN;
-    // The cycle stays as it was when the arms come to rest.
-    const works = Number.isFinite(cycle) && this.arms.some((arm) => arm >= 0);
-    moment.sprint = works ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
+    // Of both arms: the sweep of a turn on the spot is as quick, with one; and the cycle stays as it was when they come to rest.
+    const both = Number.isFinite(cycle) && this.arms.every((arm) => arm >= 0);
+    moment.sprint = both ? MathUtils.clamp((CYCLE.cruise - cycle) / (CYCLE.cruise - CYCLE.sprint), 0, 1) : 0;
     moment.pushes = lies;
     if (this.map?.data !== steep) this.map = steep && new SteepMap(steep);
     moment.heightAt = surfaceAt ?? this.drawnAt;
