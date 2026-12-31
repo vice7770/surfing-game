@@ -53,17 +53,22 @@ function wall({ grown = 1, grows = 0 } = {}) {
 /** The place in the sea that a touch's water is from: through the wave behind, where there is one. */
 const sourceOf = (touch: SteepTouch): number => (touch.stacked ? sourceOf(touch.rear!) : touch.sourceZ);
 
-/** What a body gets of the water at a place: its depth, the slopes in degrees, the flow. */
-function asked(sea: Sea, patch: SteepPatch) {
-  const touch = emptyTouch(), sample = createWaterSample(), own = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 }, flow = { x: 0, z: 0 };
-  return (x: number, y: number, z: number): number[] => {
-    const moved = patch.touch(x, y, z, 0, touch), zs = moved ? sourceOf(touch) : z;
+/** What a body gets at (x, y, z), `offset` s from the step's moment, of the water that `touch` found there: its depth, the slopes in degrees, the flow. */
+function felt(sea: Sea, patch: SteepPatch) {
+  const sample = createWaterSample(), own = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 }, flow = { x: 0, z: 0 };
+  return (touch: SteepTouch | undefined, x: number, y: number, z: number, offset = 0): number[] => {
+    const zs = touch ? sourceOf(touch) : z;
     sea.surface(x, zs, own); sea.flow(x, zs, flow);
     const size = Math.hypot(own.slopeX, 1, own.slopeZ);
-    Object.assign(sample, { surfaceY: own.height, slopeX: own.slopeX, slopeZ: own.slopeZ, normalX: -own.slopeX / size, normalY: 1 / size, normalZ: -own.slopeZ / size, flowX: flow.x, flowY: own.rate, flowZ: flow.z, waterDepth: 2 });
-    if (moved) patch.apply(touch, sample);
+    Object.assign(sample, { surfaceY: own.height + own.rate * offset, slopeX: own.slopeX, slopeZ: own.slopeZ, normalX: -own.slopeX / size, normalY: 1 / size, normalZ: -own.slopeZ / size, flowX: flow.x, flowY: own.rate, flowZ: flow.z, waterDepth: 2 });
+    if (touch) patch.apply(touch, sample);
     return [sample.surfaceY - y, Math.atan(sample.slopeX) * DEG, Math.atan(sample.slopeZ) * DEG, sample.flowX, sample.flowY, sample.flowZ];
   };
+}
+/** The same, each place worked out for itself. */
+function asked(sea: Sea, patch: SteepPatch) {
+  const touch = emptyTouch(), feel = felt(sea, patch);
+  return (x: number, y: number, z: number): number[] => feel(patch.touch(x, y, z, 0, touch) ? touch : undefined, x, y, z);
 }
 const FELT = ['depth, m', 'slope along, degrees', 'slope across', 'water along, m/s', 'water up', 'water in'],
   // What a step may be: the drawn surface itself has a crease of under a degree along its crest, where the shape begins.
@@ -156,6 +161,24 @@ describe('the steep face as a body feels it', () => {
       expect(none.patch.heightAt(x, z)).toBeNaN();
     }
     for (const [x, z] of [[-30, -100], [30, -100], [-2, -99.2 - STEEP_BACK - 0.01], [-2, -99.2 + 8.5 + STEEP_AHEAD + 0.01]]) expect(some.patch.touch(x, 0.3, z, 0, touch), `${x}, ${z}`).toBe(false);
+  });
+
+  it('leaves nothing of what a touch held before in a sample the wall has no share of', () => {
+    const { patch } = wall(), used = emptyTouch();
+    let none = 0;
+    for (let z = -111; z < -86; z += 0.35) {
+      const fresh = emptyTouch(), y = patch.heightAt(-8, z);
+      // What a place that is no number leaves there: 0 times that is no 0.
+      used.flowX = used.flowY = used.flowZ = Number.NaN;
+      expect(patch.touch(-8, y, z, 0, used, true)).toBe(patch.touch(-8, y, z, 0, fresh, true));
+      if (Number.isNaN(y)) continue;
+      const one = createWaterSample(), other = createWaterSample();
+      patch.apply(used, one);
+      patch.apply(fresh, other);
+      expect(one, `${z}`).toEqual(other);
+      if (used.share === 0) none += 1;
+    }
+    expect(none).toBeGreaterThan(5);
   });
 
   it('stands where the drawn face stands, with its slope', () => {
@@ -439,6 +462,27 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
       expect(two.deep).toBeCloseTo(one.deep, 6);
       expect(two.square).toBeCloseTo(one.square, 6);
     }
+  });
+
+  it('say the same to the last digit whatever was asked before, and whether all of a place is asked for or what a sample takes', () => {
+    const all = emptyTouch(), here = emptyTouch(), fresh = emptyTouch();
+    let stacked = 0;
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch(), feel = felt(sea, patch);
+      for (let n = 0; n < 160; n += 1) {
+        // Now and then two of the places in a row have the same x, the same z or the same moment.
+        const x = -9 + 0.4 * Math.floor(((n * 7) % 60) / 3), z = -100 - apart - 6 + ((n >> 1) * 5.3) % (apart + 22), offset = -0.004 * ((n >> 2) % 5), y = -0.4 + 0.3 * (n % 6);
+        const found = new TwoWaves(apart, shares).patch().touch(x, y, z, offset, fresh);
+        if (n % 3) patch.touch(x, y, z, offset, here, true);
+        expect(patch.touch(x, y, z, offset, all)).toBe(found);
+        expect(patch.touch(x, y, z, offset, here, true)).toBe(found);
+        if (!found) continue;
+        expect(all.stacked).toBe(fresh.stacked);
+        if (all.stacked) { stacked += 1; expect(all).toEqual(fresh); } else expect({ ...all, rear: undefined }).toEqual({ ...fresh, rear: undefined });
+        expect(feel(here, x, y, z, offset)).toEqual(feel(all, x, y, z, offset));
+      }
+    }
+    expect(stacked).toBeGreaterThan(100);
   });
 
   it('hand a body from the one to the other without a jump', () => {

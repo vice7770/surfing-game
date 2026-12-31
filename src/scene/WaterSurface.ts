@@ -92,6 +92,7 @@ import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeSha
 import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { withHourFoam } from './water/hourTints';
+import { withRiderLimbs } from './character/riderLight';
 import { withSoftGlint } from './water/glintEdge';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
@@ -704,6 +705,8 @@ export class WaterSurface {
         if (this.strip) withSteepPart(shader, this.wall.own);
         // `?moodHours=on`: the flat foam under the hour's sun and sky.
         withHourFoam(shader);
+        // `?riderLight=sea`: the surfer's own light on a limb seen through the water.
+        withRiderLimbs(shader);
         // `?glintEdge=soft`: at midday the sun's road ends on no straight crest of the wind chop.
         withSoftGlint(shader);
         // `?lightThrift=map`: that light from a map and not from the corners; the fine water round the board keeps its own.
@@ -1594,6 +1597,9 @@ export class WaterSurface {
 
   /** The Rich sea's own height, before the steep face's map. */
   private readonly ownHeightAt = (x: number, z: number): number => sampleCubicHeight(this.surfaceData, this.source.grid, x, z);
+
+  /** What the water settles before its own first draw, for whoever is drawn before it and reads the same values (`?foamFirst=on`). */
+  placeFor(camera: Camera, renderer: WebGLRenderer): void { this.placePatch(camera, renderer); }
 
   private placePatch(camera: Camera, renderer: WebGLRenderer): void {
     // The coarse water gives way only under a patch this camera draws (the Rich look, shown, in its layers): never a

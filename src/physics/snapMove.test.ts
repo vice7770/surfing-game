@@ -258,7 +258,7 @@ describe('`snapMove: wall`', () => {
 });
 
 describe('SnapMove', () => {
-  const now = (move: SnapMove, held: number, steer: number, lean: number, able = true, up = 0): (number | string)[] => { move.step(held, steer, lean / DEG, able, up); return [move.side, move.fold, Math.round(move.lean * DEG), Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own']; };
+  const now = (move: SnapMove, held: number, steer: number, lean: number, able = true, up = 0): (number | string)[] => { move.step(STEP, held, steer, lean / DEG, able, up); return [move.side, move.fold, Math.round(move.lean * DEG), Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own']; };
   it('lets the lean out until the stick is thrown over, and is over with the button or the stick let go', () => {
     const move = new SnapMove();
     expect(now(move, 0, -1, -40)).toEqual([0, 0, 0, 'own']);
@@ -273,18 +273,18 @@ describe('SnapMove', () => {
     expect(now(move, 0, -1, -30)).toEqual([0, 0, 0, 'own']);
   });
   it('`light`: asks the feet for a share of the weight from upright on until the body leans far enough', () => {
-    const move = new SnapMove(true), at = (lean: number, stick = 1, held = 1): number[] => { move.step(held, stick, lean / DEG, true, -1); return [move.side, move.fold, Math.round(move.lean * DEG), move.carries(lean / DEG)]; };
+    const move = new SnapMove(true), at = (lean: number, stick = 1, held = 1): number[] => { move.step(STEP, held, stick, lean / DEG, true, -1); return [move.side, move.fold, Math.round(move.lean * DEG), move.carries(lean / DEG)]; };
     for (const lean of [-20, -1, 31]) expect(at(lean), `${lean}`).toEqual([1, 1, 50, 0]);
     for (const lean of [1, 15, 29]) expect(at(lean), `${lean}`).toEqual([1, 1, 50, SNAP_LIGHT.share]);
     // Nothing before the throw, nothing with the button or the stick let go.
     expect(at(5, 1, 0)).toEqual([0, 0, 0, 0]);
     expect(at(5, 0)).toEqual([0, 0, 0, 0]);
-    const rhythm = new SnapMove(); rhythm.step(1, 1, 0.1, true, -1); expect(rhythm.carries(0.1)).toBe(0);
+    const rhythm = new SnapMove(); rhythm.step(STEP, 1, 1, 0.1, true, -1); expect(rhythm.carries(0.1)).toBe(0);
   });
   it('the hips go all the way back until the throw, and from there as far as the legs were long at it, whatever they do then', () => {
     const go = (long: (t: number) => number, throws: number): number[] => {
       const move = new SnapMove();
-      return Array.from({ length: 90 }, (_, i) => { move.step(1, i * STEP >= throws ? 1 : 0, 0, true, -1); move.weigh(STEP, long(i * STEP)); return move.place; });
+      return Array.from({ length: 90 }, (_, i) => { move.step(STEP, 1, i * STEP >= throws ? 1 : 0, 0, true, -1); move.weigh(STEP, long(i * STEP)); return move.place; });
     };
     // Long legs, then the fold of the Snap from the step after the throw on: all of the way, and it stays.
     const tall = go((t) => (t < 0.41 ? 1 : 0), 0.4);
@@ -345,7 +345,7 @@ describe('SnapMove', () => {
   });
   it('takes the hips back with the button and brings them home without it, with no jump and no swing', () => {
     const move = new SnapMove(), places: number[] = [];
-    for (let i = 0; i < 150; i += 1) { move.step(i < 60 ? 1 : 0, 0, 0, true, -1); move.weigh(STEP); places.push(move.place); }
+    for (let i = 0; i < 150; i += 1) { move.step(STEP, i < 60 ? 1 : 0, 0, 0, true, -1); move.weigh(STEP); places.push(move.place); }
     expect(places[59]).toBeCloseTo(-0.18, 2);
     expect(Math.min(...places)).toBeGreaterThan(-0.181);
     expect(Math.max(...places.map((p, i) => Math.abs(p - (places[i - 1] ?? 0))))).toBeLessThan(0.02);

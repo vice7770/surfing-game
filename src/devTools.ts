@@ -19,6 +19,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
   turns: { turnForce: undefined, turnHold: undefined, snapMove: undefined },
   snap: { snapMove: undefined },
+  // The Snap pressed on a straight line; without it the button waits for a turn. (Its trial word, `straight`, is gone: a link with it gives the list as it is, so the Snap too.)
+  line: { snapLine: undefined },
   glide: { wallGlide: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
   haze: { air: undefined },
@@ -29,10 +31,14 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   sit: { beachSit: undefined },
   // The drawn surfer in steep turns: chest, arms and head go round with the board at the top, hand and knee come out of the water in the deep low turn.
   body: { topBody: undefined, deepBody: undefined },
+  // The balance reads the board's sideways tilt on the board itself, with the nose up too.
+  balance: { deckRead: undefined },
+  // The surfer and the board in the light of the wave, the white water and the sand beside them, which they mirror too; and the rough cloth of suits and tops.
+  light: { riderLight: undefined, suitSurface: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
-  along: { canyonStart: 'along', snapMove: 'wall' },
+  along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */

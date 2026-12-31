@@ -4,6 +4,7 @@ import { RIDER_PARTS } from '../../physics/riderPosture';
 import type { RiderVisualState } from '../rig/riderVisualState';
 import { Surfer } from '../Surfer';
 import { hazeObject } from '../water/hazeLand';
+import { riderLit } from './riderLight';
 import type { OutfitId } from './outfits';
 import { LOD_DISTANCE, SkinnedSurfer } from './SkinnedSurfer';
 import { surferFile } from './surferFiles';
@@ -36,6 +37,7 @@ export class SurferView {
     this.fallback.setBoardVisible(false);
     // The rider greys toward the horizon with distance in the Rich look, as the water under it (`hazeLand.ts`).
     hazeObject(this.fallback.group);
+    riderLit(this.fallback.group);
     this.group.add(this.fallback.group);
   }
 
@@ -53,6 +55,7 @@ export class SurferView {
         if (request !== this.requests) return;
         surfer.lodDistance = this.detail.lodDistance;
         hazeObject(surfer.group);
+        riderLit(surfer.group);
         if (this.outfit) surfer.setOutfit(this.outfit.id, this.outfit.colors);
         if (this.skinnedSurfer) {
           this.skinnedSurfer.resetOcean();

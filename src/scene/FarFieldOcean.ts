@@ -26,6 +26,7 @@ import { horizonHazeUniforms } from './water/horizonHaze';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { horizonLookOn, withRichHorizon } from './water/richHorizon';
 import { withHourFoam } from './water/hourTints';
+import { withRiderLimbs } from './character/riderLight';
 import { withSoftGlint } from './water/glintEdge';
 import { onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { waterHeightPars } from './WaterSurface';
@@ -302,6 +303,7 @@ export class FarFieldOcean {
       if (rich) {
         withWaterMood(shader, 'far');
         withHourFoam(shader);
+        withRiderLimbs(shader);
         withSoftGlint(shader);
       }
     };

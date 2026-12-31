@@ -415,6 +415,9 @@ const light = (L: PiecesLook) => /* glsl */ `
 /** What the board's splash draws with, too (`BoardPieces`): the sheet's cells and mean light, the pixel program, the light. */
 export { cellsOf as pieceCells, means as pieceMeans, fragmentPars as pieceFragmentPars, color as pieceColor, light as pieceLight };
 
+/** After the solid water (`SOLID_ORDER`, `DeepRows`), and before the surfer; and with `?foamFirst=on` before all that is solid but the sky. */
+export const PIECES_ORDER = -0.35, PIECES_FIRST = -3;
+
 export class FoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };
@@ -467,14 +470,14 @@ export class FoamPieces {
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = -0.35;
+    this.mesh.renderOrder = PIECES_ORDER;
     this.mesh.name = 'foam-pieces';
   }
 
-  /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. `list` off: every place is drawn, and each corner looks for itself. */
-  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky, list = true): FoamPieces {
+  /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. `list` off: every place is drawn, and each corner looks for itself. `near`: the nearest first. */
+  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky, list = true, near = false): FoamPieces {
     return new FoamPieces(asset, water, {
-      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: list ? 'live' : 'live-each', shade: new FoamShade(water, motion.pile.uniforms, look), stand: list ? new FoamStand(water, motion.pile.uniforms, look) : undefined,
+      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: list ? 'live' : 'live-each', shade: new FoamShade(water, motion.pile.uniforms, look), stand: list ? new FoamStand(water, motion.pile.uniforms, look, near) : undefined,
     }, look, sky);
   }
 

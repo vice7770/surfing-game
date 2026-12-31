@@ -719,6 +719,11 @@ export interface SurfZoneConfig {
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /**
+   * The Snap pressed straight to the beach takes no lean from the stick; 'throw': and it throws, unless the balance bar is red (`RideSessionOptions.snapLine`, `docs/research/stability/top-turn/README.md`).
+   * The `?snapLine` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  snapLine?: 'free' | 'throw';
+  /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
@@ -758,6 +763,11 @@ export interface SurfZoneConfig {
    * `?wallGlide=on` dev switch, opt-in, to test (for the bench its parts, words joined by `-`, `BoardBodyOptions.wallGlide`); online rooms pin it off.
    */
   wallGlide?: string;
+  /**
+   * 'board': the balance reads the deck's roll and the ankle's angle on the board itself, not from the level heading, so a nose that stands up doesn't make them larger (`RideSessionOptions.deckRead`,
+   * `docs/research/stability/right-reading/README.md`). Every spot. The `?deckRead=board` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  deckRead?: 'board';
   /**
    * 'board': climbing back on after a fall, a part of the body loses its water only where it lies inside the board (`RideSessionOptions.climbWater`, `docs/research/wipeout-2026-12-24/SINK.md`).
    * Every spot. The `?climbWater=board` dev switch, opt-in, to test; online rooms pin it off.
@@ -1328,6 +1338,13 @@ export interface SurfZoneConfig {
    * (`?limbLight=once`, `src/scene/water/steepLimbs.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
    */
   limbLight?: 'once';
+  /**
+   * The surfer and the board in the light of the place, and its mirror (`?riderLight=sea`, `src/scene/character/riderLight.ts`). Drawn only.
+   * Absent: as before. Online rooms pin it absent.
+   */
+  riderLight?: 'sea';
+  /** `?suitSurface=wet`: the wetsuit's knit, folds and seams, drawing only. */
+  suitSurface?: 'wet';
   /**
    * The solo Peeling tube's water with the Canyon's new light, its single pieces of foam, or both (`?poolSea=light|foam|new`,
    * `src/scene/water/poolSea.ts`), a trial. Drawn only: the wave, its sheet and the ride are untouched. Absent: as before.

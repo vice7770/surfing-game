@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, deckReadSwitch, snapLineSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2187,6 +2187,49 @@ describe('PhysicalMode', () => {
     const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
     const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bturnHold: undefined\b/);
+  });
+
+  // The `?deckRead` dev switch (30 December 2026): only `board`, as written; the page's own list says `board`; online rooms pin it off.
+  it('lets the balance read the deck on the board itself with `?deckRead=board` (on in the list of the page), and not otherwise', () => {
+    expect(deckReadSwitch('?rider=new&waterPicture=face&deckRead=board')).toEqual({ deckRead: 'board' });
+    for (const search of ['', '?deckRead', '?deckRead=', '?deckRead=Board', '?deckRead=on', '?deckRead=off', '?deckRead=1', '?deckread=board', '?deckRead=%20board', '?deckRead=board%20']) expect(deckReadSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&deckRead=board' });
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).deckRead, spot).toBe('board');
+      vi.stubGlobal('location', { search: '' });
+      expect(config().deckRead).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+    const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+    expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bdeckRead: undefined\b/);
+    // In the game: the page's own list has it on, and the piece `balance` leaves it out.
+    expect(read('../../index.html')).toMatch(/\bwaterPicture=face deckRead=board\b/);
+    expect(read('../devTools.ts')).toMatch(/\bbalance: \{ deckRead: undefined \}/);
+  });
+  // The `?snapLine` dev switch (31 December 2026): opt-in; only `free` and `throw`, as written; online rooms pin it off.
+  it('lets the Snap answer from a straight line with `?snapLine=free|throw` (an opt-in dev switch), and not otherwise', () => {
+    expect(snapLineSwitch('?rider=new&waterPicture=face&snapLine=throw')).toEqual({ snapLine: 'throw' });
+    for (const search of ['', '?snapLine', '?snapLine=', '?snapLine=Throw', '?snapLine=on', '?snapLine=off', '?snapLine=1', '?snapline=throw', '?snapLine=%20throw', '?snapLine=throw%20']) expect(snapLineSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&snapLine=throw' });
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).snapLine, spot).toBe('throw');
+      vi.stubGlobal('location', { search: '' });
+      expect(config().snapLine).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+    const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+    expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bsnapLine: undefined\b/);
+    // In the game: the page's own list of switches has it on, and one word leaves it out.
+    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=throw\b/);
+    expect(read('../devTools.ts')).toMatch(/\bline: \{ snapLine: undefined \}/);
   });
 
   // The `?wallGlide` dev switch: opt-in; only its own words, as written; online rooms pin it off.

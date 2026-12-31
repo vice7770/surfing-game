@@ -12,6 +12,19 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 /**
+ * The design as it is painted under `?riderLight=sea`: every near-white resin a neutral white, as light as it was. The list's creams are drawn far yellower than they are written
+ * (`designPixels` writes linear values into a map that is read as sRGB: f2ecdc stands on the deck as 0.76, 0.67, 0.47), and today's light, three times the sky, washes them white again.
+ * In the light of the sea they showed. A colour stays: blue under two thirds of the red, green over the red, or dark.
+ */
+export function whiteResins(design: BoardDesign): BoardDesign {
+  const white = (hex: string) => {
+    const { r, g, b } = new Color(hex), light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return b > 0.65 * r && g <= r && g > 0.4 ? `#${new Color(light, light, light).getHexString()}` : hex;
+  };
+  return { ...design, deck: white(design.deck), bottom: white(design.bottom), rail: white(design.rail) };
+}
+
+/**
  * A design's texture for the deck or the bottom, RGBA bytes: u across (0 at
  * the left rail, 1 at the right), v along (row 0 at the tail). The deck and
  * bottom sheets map it with their own UVs.

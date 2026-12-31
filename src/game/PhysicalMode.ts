@@ -16,7 +16,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineTurnedOff, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineTurnedOff, foamOrderSwitches, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
 import { lipThrowSwitch } from '../scene/lipThrow';
 import { foamPaceSwitch } from './snapshotPace';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
@@ -27,6 +27,8 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
+import { applyRiderLightConfig, riderLightConfig } from '../scene/character/riderLight';
+import { applySuitSurfaceConfig, suitSurfaceConfig } from '../scene/character/suitSurface';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
 import { airSunConfig } from '../scene/water/airSun';
 import { glintEdgeConfig } from '../scene/water/glintEdge';
@@ -441,6 +443,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
+    // `?riderLight=sea`: the surfer and the board in the light of the place, opt-in, to look at.
+    ...riderLightConfig(),
+    // `?suitSurface=wet`: the wetsuit's own surface, opt-in, to look at.
+    ...suitSurfaceConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
@@ -645,12 +651,16 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnHoldSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
+    // `?snapLine=free|throw`: pressed on a straight line the button takes no lean from the stick, or throws as well, opt-in, to test.
+    ...snapLineSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
     ...railWetSwitch(),
     // `?wallGlide=on`: while a surfer stands on it, the board's bottom carries at steep angles what towed plates carry, opt-in, to test.
     ...wallGlideSwitch(),
+    // `?deckRead=board`: the balance reads the deck as the ankles feel it, with the nose up too, opt-in, to test.
+    ...deckReadSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
     // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
@@ -2107,6 +2117,12 @@ export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light'
   return v === 'rhythm' || v === 'light' || v === 'wall' ? { snapMove: v } : {};
 }
 
+/** The `?snapLine=free|throw` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed straight to the beach. Only these values, as written. Nothing without `?snapMove`. */
+export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' } {
+  const v = devParam('snapLine', search);
+  return v === 'free' || v === 'throw' ? { snapLine: v } : {};
+}
+
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
 export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
   return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
@@ -2150,6 +2166,14 @@ export function railWetSwitch(search?: string): { railWet?: 'on' } {
 export function wallGlideSwitch(search?: string): { wallGlide?: string } {
   const value = devParam('wallGlide', search);
   return value && /^(on|(cross|column|root\d*|square)(-(cross|column|root\d*|square))*)$/.test(value) ? { wallGlide: value } : {};
+}
+
+/**
+ * The `?deckRead=board` dev switch (`SurfZoneConfig.deckRead`; `docs/research/stability/right-reading/README.md`): the balance reads the deck's roll and the ankle's angle on the board itself. As it ships both
+ * are read from the level heading, which makes them larger the further the nose stands up. Only the one value, as written; anything else, the readings as they ship.
+ */
+export function deckReadSwitch(search?: string): { deckRead?: 'board' } {
+  return devParam('deckRead', search) === 'board' ? { deckRead: 'board' } : {};
 }
 
 /**
@@ -2858,6 +2882,9 @@ export class PhysicalMode {
     applyFaceLightConfig(config);
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
+    // `?riderLight`, the same way (a room's: absent, so off).
+    applyRiderLightConfig(config);
+    applySuitSurfaceConfig(config);
     // `?poolSea=light`: its numbers for the Peeling tube, the Canyon's anywhere else.
     applyPoolLight(poolLightOf(config));
     // `?moodHours`, the same way (a room's: absent, so off).
@@ -3450,7 +3477,7 @@ export class PhysicalMode {
     this.foamFetched = Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       // One long step a picture counts its pieces at once: there is no second step to share the count with.
-      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch() && !foamPaceSwitch());
+      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch() && !foamPaceSwitch(), undefined, foamOrderSwitches());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder(), lies = new FoamUnder('lies'), wall = new SteepWall();

@@ -9,7 +9,8 @@ import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
 import { bornHalfWay } from './foamLong';
 import { FoamLanes } from './foamLanes';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
-import { FoamPieces } from './FoamPieces';
+import type { FoamOrder } from '../water/foamEngine';
+import { FoamPieces, PIECES_FIRST, PIECES_ORDER } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
 import { SPLASH_AT, SPLASH_STRIDE } from '../../wave/boardSplash';
 import { BoardPieces } from './BoardPieces';
@@ -88,7 +89,7 @@ export class FoamLive {
    * `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for; `pileTwo`: `?foamPile=two`.
    * Or a written `wave`, which needs neither of the first two.
    */
-  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, pileTwo = false, private readonly wave?: FoamWave) {
+  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, pileTwo = false, private readonly wave?: FoamWave, private readonly order: FoamOrder = { first: false, near: false }) {
     if (wave) ({ capacity } = wave.line);
     // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
     if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
@@ -104,8 +105,25 @@ export class FoamLive {
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
     this.motion = new FoamMotion(uniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows }, pileTwo);
-    this.pieces = FoamPieces.of(asset, uniforms, this.motion, undefined, water.mesh.material);
+    this.pieces = FoamPieces.of(asset, uniforms, this.motion, undefined, water.mesh.material, true, order.near);
+    if (order.first) {
+      const { mesh } = this.pieces, { onBeforeRender } = mesh;
+      // What the water's first draw settles for this eye, the foam before it reads too: whether the steep face is there.
+      mesh.onBeforeRender = (...args) => { water.placeFor(args[2], args[0]); onBeforeRender.apply(mesh, args); };
+    }
   }
+
+  /**
+   * `?foamFirst=on`, before each picture: the pieces are drawn before the solid water, which is then worked out only where no foam stands before it. Both are
+   * solid and say how far they are, so the picture is the same. `can`: not under the glow, which reads from the picture's alpha what may shine; a piece leaves
+   * that as it finds it, and before the water it would find the sky's, which never shines.
+   */
+  drawFirst(can: boolean): void {
+    if (this.order.first) this.pieces.mesh.renderOrder = can ? PIECES_FIRST : PIECES_ORDER;
+  }
+
+  /** The Peeling tube's wave as its pieces read it, for whoever else asks for that water's height (`placeLight.ts`); none on the Canyon. */
+  get lanesOfWave(): FoamLanes['uniforms'] | undefined { return this.lanes?.uniforms; }
 
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
   board?: { places: FoamBoard; pieces: BoardPieces; wall?: SnapFoamPieces; veil?: VeilPieces };

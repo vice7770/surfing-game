@@ -306,6 +306,8 @@ const RIDER_KEYS = [
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot',
   // Water that climbs the tilted board (`?railWet=on`).
   'railWet', 'wallGlide',
+  // The deck read as the ankles feel it, with the nose up too (`?deckRead=board`).
+  'deckRead',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
   // A quick hand gets a quick turn (`?quickHands=off|on|late`).
@@ -316,6 +318,8 @@ const RIDER_KEYS = [
   'turnHold',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
+  // And pressed straight to the beach (`?snapLine=free|throw`).
+  'snapLine',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.

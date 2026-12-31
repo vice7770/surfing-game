@@ -1,6 +1,7 @@
 import { Color, Group, Mesh, Quaternion, Vector3, type Material } from 'three';
 import { outfitFor, sexOf, SUIT_COLORS, type SurferSettings } from '../game/SurferChoice';
 import { createBoardMesh } from './BoardMesh';
+import { riderLit } from './character/riderLight';
 import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { BOARD_DESIGNS } from './board/boardDesigns';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
@@ -171,6 +172,7 @@ export class BeachWalker {
           if (object instanceof Mesh) for (const material of ([] as Material[]).concat(object.material)) material.dispose();
         });
         this.surfer?.group.removeFromParent();
+        riderLit(surfer.group);
         this.surfer = surfer;
         this.walkRig = rig;
         this.fullRig = full;

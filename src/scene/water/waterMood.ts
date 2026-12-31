@@ -6,6 +6,7 @@ import { faceLightOn, onFaceLightChange } from './faceLight';
 import { glitterMode, onGlitterChange } from './glitter';
 import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, bakedRipples, thriftKey, thriftRewrite, type ThriftWay } from './moodThrift';
 import { withSteepLimbs } from './steepLimbs';
+import { onRiderLightChange, riderLimbKey } from '../character/riderLight';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
 /**
@@ -136,6 +137,8 @@ function refresh(): void {
   for (const listener of listeners) listener();
 }
 onGlitterChange(refresh);
+// The limb seen through the water has the surfer's light: with `?riderLight=sea` other words.
+onRiderLightChange(() => { if (waterMood.on) for (const listener of listeners) listener(); });
 onFaceLightChange(refresh);
 
 /** The switch as a sea's config says (absent: off). */
@@ -187,7 +190,7 @@ function save(): void {
 
 /** A Rich program's cache-key part: empty with the switch off. */
 export function waterMoodProgramKey(): string {
-  return waterMood.on ? `-mood${waterMood.version}${thriftKey(waterMood.thrift)}${waterMood.limbs ? '-limbs' : ''}${waterMood.hours ? '-hours' : ''}${waterMood.softGlint ? '-softGlint' : ''}${waterMood.air ? '-air' : ''}` : '';
+  return waterMood.on ? `-mood${waterMood.version}${thriftKey(waterMood.thrift)}${waterMood.limbs ? '-limbs' : ''}${waterMood.hours ? '-hours' : ''}${waterMood.softGlint ? '-softGlint' : ''}${waterMood.air ? '-air' : ''}${riderLimbKey()}` : '';
 }
 
 /** The switch on a Rich program, after every other rewrite; off, the program is left as it is. */
