@@ -4235,6 +4235,8 @@ export class AttachedRider {
     if (!move) { this.snap = held; return; }
     this.snap = 0;
     move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth);
+    // Everything that reads the stick after this reads what the surfer hears of it (`LineSnap.hears`).
+    this.steer = move.hears(this.steer);
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 

@@ -31,6 +31,8 @@ export interface Plan {
   ends: number;
   /** What the player sees is so old, s (0: a hand that knows the moment). */
   late?: number;
+  /** The hand presses keys and buttons that are only up or down: the ride hears them as the page sends them, on the ramps of `InputAxes.ts` and with `keyTurn` (the ride's own business, `ride.ts`). Asked for a half or more a key is down. */
+  keys?: boolean;
   /** Rides only in these arms. */
   arms?: string[];
   /** What is changed on this surfer alone (`settings.ts`). */
