@@ -369,6 +369,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
+    // `?seaSets=on`: the Canyon's waves in sets with rests between them (wave-sets), opt-in, to test.
+    ...(settings.spot === 'canyon' ? seaSetsSwitch() : {}),
     // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
     ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
@@ -757,6 +759,11 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/** The `?seaSets=on` dev switch (`SurfZoneConfig.seaSets`, wave-sets, 2026-12-31): the Canyon's waves come in sets. Off by default; anything else, nothing. */
+export function seaSetsSwitch(search?: string): { seaSets?: 'on' } {
+  return devParam('seaSets', search) === 'on' ? { seaSets: 'on' } : {};
 }
 
 /**

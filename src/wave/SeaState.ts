@@ -95,6 +95,22 @@ function inverseCdf(lo: number, hi: number, samples: number, density: (x: number
   };
 }
 
+/** A part's direction, drawn from the cos-2s spread about the mean and kept shoreward. */
+export function drawDirections(params: Pick<SpectrumParams, 'direction' | 'spreading'>): (random: () => number) => number {
+  const halfWidth = Math.PI / 2;
+  const s = Math.max(0, params.spreading);
+  const directionAt = inverseCdf(-halfWidth, halfWidth, 721, (theta) => Math.pow(Math.cos(theta / 2), 2 * s));
+  return (random) => {
+    // Spread about an oblique mean, a draw can point offshore: it is drawn again (a cos-2s sea truncated to
+    // shoreward travel). The warm start's flux ratio is negative for it, and its shoal went non-finite.
+    let direction = params.direction + directionAt(random());
+    for (let redraw = 0; redraw < MAX_REDRAWS && !(Math.abs(direction) < halfWidth); redraw += 1) {
+      direction = params.direction + directionAt(random());
+    }
+    return Math.abs(direction) < halfWidth ? direction : clamp(direction, -SHOREWARD_LIMIT, SHOREWARD_LIMIT);
+  };
+}
+
 /** A linear sea: a fixed set of seeded Airy components over a reference depth. */
 export class SeaState {
   readonly components: readonly ResolvedComponent[];
@@ -120,21 +136,13 @@ export class SeaState {
     const peakOmega = (2 * Math.PI) / params.peakPeriod;
     const frequencyAt = inverseCdf(SPECTRUM_RANGE.low * peakOmega, SPECTRUM_RANGE.high * peakOmega, 2048,
       (omega) => jonswapShape(omega, peakOmega) * bandwidthWindow(omega, peakOmega, params.bandwidth));
-    const halfWidth = Math.PI / 2;
-    const s = Math.max(0, params.spreading);
-    const directionAt = inverseCdf(-halfWidth, halfWidth, 721, (theta) => Math.pow(Math.cos(theta / 2), 2 * s));
+    const directionOf = drawDirections(params);
     const amplitude = params.significantHeight / Math.sqrt(8 * count);
     const random = seededRandom(seed, 0x5eaa57a7);
     const components: WaveComponent[] = [];
     for (let index = 0; index < count; index += 1) {
       const omega = frequencyAt((index + 0.25 + 0.5 * random()) / count);
-      // Spread about an oblique mean, a draw can point offshore: it is drawn again (a cos-2s sea truncated to
-      // shoreward travel). The warm start's flux ratio is negative for it, and its shoal went non-finite.
-      let direction = params.direction + directionAt(random());
-      for (let redraw = 0; redraw < MAX_REDRAWS && !(Math.abs(direction) < halfWidth); redraw += 1) {
-        direction = params.direction + directionAt(random());
-      }
-      if (!(Math.abs(direction) < halfWidth)) direction = clamp(direction, -SHOREWARD_LIMIT, SHOREWARD_LIMIT);
+      const direction = directionOf(random);
       components.push({ amplitude, omega, direction, phase: 2 * Math.PI * random() });
     }
     return new SeaState(components, params.depth, waveNumberAt);
