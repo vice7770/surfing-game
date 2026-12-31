@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T06:28:51+00:00',
+  updated: '2026-12-31T06:49:21+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,11 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
+    { id: 'right-reading', area: 'Movement', state: 'you', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'The new Snap goes back for one more repair before it can go in. A second reader found, and it was checked in the code, that it cures your complaint only until the first turn: after that, a Snap from a straight line goes quiet again to one side. And a stick that rests a little off the middle could make it read an old balance bar. What holds already: with Low held the new Snap turns the board 11 to 27 degrees in the first second, where today’s turns it 4 to 7; with a red bar it does not throw, as you like it; and a Snap out of a low turn stays exactly as it is.',
-      next: 'A helper repairs both points now and also tries the Snap from Mid again, legs first and then the throw: there it still ends in a fall almost every time. When it has passed the same tests, the question comes back to you with the film. The other piece on this card, a balance that reads the tilt of the board correctly, has finished its stability rides: of 27 rides 24 last as long as today or longer, two that fell now ride to the end, and one Snap ride that was lost either way falls 0.9 seconds sooner. Its measurement of the moves runs now; it becomes a small question of its own.',
+      now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 27 rides, 24 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready.',
+      next: 'Your answer. The other piece on this card, the new Snap from a straight line, went back for one more repair: a second reader found that it cures your complaint only until the first turn. A helper repairs that now and also tries the Snap from Mid again, legs first and then the throw. When it has passed the same tests, the question comes back to you with the film.',
+      need: 'The balance that reads the tilt of the board right: shall it go into your game? Answer yes or not yet. I recommend yes: a few more surfers stay up, and the turns stay the same.',
       crew: [
         { does: 'Snap from every straight line', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
