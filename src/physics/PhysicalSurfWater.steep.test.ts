@@ -126,10 +126,10 @@ describe("the steep face in the ride's own water", () => {
 });
 
 /**
- * A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape (which may change with
- * the time, s from now), its pace at x, m/s, and which lies on top.
+ * A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape and its height, m (each may change with the
+ * time, s from now), its pace at x, m/s, and which lies on top.
  */
-interface Wave { zc?: number; slant?: number; share?: number | ((time: number) => number); pace?: (x: number) => number; rank?: number }
+interface Wave { zc?: number; slant?: number; share?: number | ((time: number) => number); high?: (time: number) => number; pace?: (x: number) => number; rank?: number }
 /** Some of them on 3 m of water, or `depth`, the first at z -90; `swell`: the sea under them has their heights too, and runs in with them. */
 function waves(all: Wave[], { cell, halfPace = false, facePace = false, swell = false, depth = 3 }: { cell: number; halfPace?: boolean; facePace?: boolean; swell?: boolean; depth?: number }): PhysicalSurfWater {
   const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-130, -50, 80), xBoundary: 'open' }, () => depth);
@@ -139,11 +139,11 @@ function waves(all: Wave[], { cell, halfPace = false, facePace = false, swell = 
   }
   const lanes = (time: number): Float32Array => {
     const data = new Float32Array(STEEP_FLOATS);
-    all.forEach(({ zc = -90, slant = 0, share = 1, pace = () => 6, rank = 0 }, n) => {
+    all.forEach(({ zc = -90, slant = 0, share = 1, high = () => 2, pace = () => 6, rank = 0 }, n) => {
       const head = n * STEEP_SLOT_FLOATS, wide = 25 * Math.abs(slant);
       data.set([-20, STEEP_LANES, zc - 10 - wide, zc + 20.5 + wide, 0, -1, n + 1, rank], head);
       for (let k = 0; k < STEEP_LANES; k += 1) {
-        const x = 2 * k - 20, lane = { ...emptyLane(), zc: zc + slant * x + pace(x) * time, c: pace(x), L: 8.5, m: 4, top: 2, low: 0, g: k < 3 || k > STEEP_LANES - 4 ? 0 : typeof share === 'number' ? share : share(time) };
+        const x = 2 * k - 20, lane = { ...emptyLane(), zc: zc + slant * x + pace(x) * time, c: pace(x), L: 8.5, m: 4, top: high(time), low: 0, g: k < 3 || k > STEEP_LANES - 4 ? 0 : typeof share === 'number' ? share : share(time) };
         lane.d = steepForward(lane, 1);
         writeLane(data, head + STEEP_HEAD + k * STEEP_LANE_STRIDE, lane);
       }
@@ -219,6 +219,16 @@ describe('no answer of the cells and the strip is far from the place worked out 
       water.feltAt(0.01, 0.405, -94.605, createWaterSample());
       water.setSampleTime(0);
       near(off(water, 0.01, 0.405, -94.505));
+    }
+  });
+
+  it('at the top of a wall that grows over a height where its shape has a crease (0.33 m/s)', () => {
+    for (const rate of [1, 2, -1]) for (const time of [-1 / 60, 0]) {
+      const water = waves([{ high: (t) => 1.8 + rate * (t + 0.006) }], { cell: STEEP_CELL.fallen, halfPace: true });
+      water.setSampleTime(time);
+      const z = -90 + 6 * time + steepForward({ ...emptyLane(), L: 8.5, m: 4, top: 1.8, g: 1 }, 1) + 0.19, y = water.surfaceAt(0.1, z) - 0.02;
+      water.feltAt(0.1, y, z, createWaterSample());
+      near(off(water, 0.1, y, z));
     }
   });
 

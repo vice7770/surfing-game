@@ -815,7 +815,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
       this.steepBegins(cell, patch, x, y, z, time);
     }
-    // Where a wave begins in this step: from there on it is another wall, also where there was none at all.
+    // Where a wave begins in this step, or its wall comes to a crease: from there on it is another wall, also where there was none at all.
     if (!first && cell.begins && patch.standing(x, time) !== cell.standing) {
       if (time === cell.time) return patch.touch(x, y, z, time, out, true) ? out : undefined;
       return this.steepBegins(cell, patch, x, y, z, time) ? touch : undefined;

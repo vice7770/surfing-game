@@ -20,7 +20,7 @@
  *
  * With none of the new shape at a place nothing is touched (`touch` returns false).
  */
-import { LANE_HEIGHT_FROM, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SHOULDER, SteepCurve, SteepMap, emptyLane, smooth, smoothSlope, type SteepLane } from '../wave/steepMap';
+import { LANE_HEIGHT_FROM, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, STEEP_TOP_HEIGHTS, SHOULDER, SteepCurve, SteepMap, emptyLane, smooth, smoothSlope, type SteepLane } from '../wave/steepMap';
 import { settleNumbers } from './settleNumbers';
 import type { WaterSample } from './SurfWater';
 
@@ -428,7 +428,7 @@ class TopSide {
   step = -1;
   slot = 0;
   x = 0;
-  /** Whether the wave stands there, and no other one moves the water of its top; and on which side of a crease of its wall. */
+  /** Whether the wave stands there, and no other one moves the water of its top; and on which side of a crease of its wall, through the whole step. */
   there = false;
   turning = 0;
   /** How far the water goes on for a metre down the wall at the shoulder's end. */
@@ -974,7 +974,8 @@ export class SteepPatch {
   }
 
   /**
-   * Which waves have begun at x, `offset` s from the step's moment, as one number. What was found of the wall where that was one number can't be carried to where it is another. `begins`: whether it can be another one within `FAR` along the shore in this step.
+   * Which waves have begun at x, `offset` s from the step's moment, and on which side of a crease of its wall each of them stands (`SteepCurve.turning`), as one number. What was found of the
+   * wall where that was one number can't be carried to where it is another. `begins`: whether it can be another one within `FAR` along the shore in this step.
    */
   standing(x: number, offset: number): number {
     const { now, map, rates, dt, own, ownRate, ownAlong } = this;
@@ -987,9 +988,12 @@ export class SteepPatch {
       return v + offset * rate > edge ? 1 : 0;
     };
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      all <<= 1;
+      all <<= 3;
       if (!(now[slot * STEEP_SLOT_FLOATS + 1] > 0) || !map.laneAt(slot, x, own, ownAlong, rates, ownRate) || !(own.g > 0)) continue;
-      all += over(own.g, ownRate.g, ownAlong.g, BEGUN);
+      if (over(own.g, ownRate.g, ownAlong.g, BEGUN)) all += 1;
+      else if (!this.begins) continue;
+      const high = own.top - own.low, rises = ownRate.top - ownRate.low, along = ownAlong.top - ownAlong.low;
+      for (const edge of STEEP_TOP_HEIGHTS) all += 2 * over(high, rises, along, edge);
     }
     return all;
   }
@@ -1446,6 +1450,9 @@ export class SteepPatch {
     if (!wall || !side.there) return side;
     side.turning = wall.curve.turning;
     const { own, ownT } = side, { lane, rate } = wall;
+    // A wall that comes to a crease within the step is another one before it and after.
+    const high = lane.top - lane.low, rises = TOP_AT * (rate.top - rate.low);
+    if (STEEP_TOP_HEIGHTS.some((edge) => high - rises > edge !== high + rises > edge)) { side.there = false; return side; }
     own[Own.zc] = lane.zc; own[Own.L] = lane.L; own[Own.g] = lane.g; own[Own.low] = lane.low;
     ownT[Own.zc] = rate.zc; ownT[Own.L] = rate.L; ownT[Own.g] = rate.g; ownT[Own.low] = rate.low;
     own[Own.runs] = Math.max(3, this.halfPace ? rate.c : rate.zc);
