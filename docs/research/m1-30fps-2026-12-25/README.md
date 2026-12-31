@@ -9,6 +9,7 @@
   4. **`waterSteps=one`:** a cell can turn white within the very step the rule lets through, and then stands at 1.0005 of the limit that the rule keeps at 0.85. No sea ran away from it. **5.** A sea set back to a copy may take another number of parts than the first did (7 mm after one step).
 - **What still stands:** the corner's counts and the 162 rides are of the sea with `waterSteps=one` as it is now; they show no harm from it, and they say nothing about 1, 2, 3 and 6.
 - I have the faults cured on the branch, each with a test that fails today, and Codex reads the cure. Then I count again and write "ready" here.
+- **Who does what here now:** two Claude builders, effort xhigh: [the wall](orders/wall-cure.md) on `claude/big-waves-now` (`src/physics/SteepPatch.ts`, `PhysicalSurfWater.ts`, `src/wave/steepMap.ts`) and [the sea's step](orders/step-cure.md) on `claude/one-part-safe` (`src/wave/BoussinesqSolver.ts`, `SurfZoneSimulation.ts`'s copy of a sea). Codex's words: [review-repairs-astra.md](review-repairs-astra.md). **One of its points concerns your benches, too:** a sea set back to a copy forgets its breaking friction, so its first step can take one part where the original took two; that is so in `main`.
 
 ## 31 December, 00:02 UTC: the reef's corner is counted on all three Big seas: `waterSteps=one` leaves the wall as it is (ready); the bench for light and suit stands
 
