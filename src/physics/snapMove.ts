@@ -151,14 +151,14 @@ export class SnapMove {
 }
 
 /** `LineSnap`: how long a throw lasts, s; how long before the stick goes out the bar and the stance are read, s; for how long a press is still heard with the button up again, s (what follows sooner than a hand answers what it sees was meant as one movement, `docs/research/timing/README.md`);
- * by how much of the furthest it was the stick comes back to be let go: a key does that in its first two steps home, a thumb that trembles or eases a turn doesn't; and by how much, 0–1, a stick goes within how long, s, that is on its way: a key by 0.083 in each step of 1/60 s, a thumb that eases into the change of sides by that much in three, and one picture holds up to three steps;
+ * by how much of the furthest it was the stick comes back to be let go: a key does that in its first two steps home, a thumb that trembles or eases a turn doesn't; and by how much, 0–1, a stick comes back within how long, s, that is on its way home: a key by 0.083 in each step of 1/60 s, a thumb that eases into the change of sides by that much in three, and one picture holds up to three steps;
  * how deep a stance is bent enough for the plain throw on a fast board, m: `throw`'s own line, Crouch's depth less ACROSS_BENT (`AttachedRider.fitToThrow`); for a taller surfer there: how far the hips wind the shoulders up at most, rad (from Low and Crouch they
  * go to 29 degrees by themselves, from Mid to 47 of the 50 there are, and then nothing is left to steer with), and up to what speed through the water they are thrown whole and from which not at all, m/s: on the recorded sea right after the stand Medium runs at 8.7 to 10.5,
  * where it holds, Big at 11.7 to 13.2, where it throws the surfer off. A tall body leans at its own pace, and the lean the turn asks for grows with the square of the speed;
  * how much deeper than the stance they hold the surfer's legs fold for the light moment, m: what is left of SNAP_LIGHT.depth from Low, 0.30 deep, for the further the body drops the harder it lands;
  * how far the button goes down and up again, of its way, for a new press: a key let go for 0.04 s does that on its ramp, a finger that lies on a trigger doesn't;
  * and in what time the stick goes all its way out at most where the surfer hears more of it than the player holds, s: a key's (`RAMP_TIME` of `src/game/InputAxes.ts`). */
-export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, back: 0.2, goes: 0.05, within: 0.05, bent: 0.135, wound: 30 / DEG, whole: 10.5, none: 11.7, sinks: 0.08, again: 0.2, out: 0.2 };
+export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, back: 0.2, comes: 0.05, within: 0.05, bent: 0.135, wound: 30 / DEG, whole: 10.5, none: 11.7, sinks: 0.08, again: 0.2, out: 0.2 };
 
 /**
  * **The Snap that always answers on a straight line** (`snapLine: 'always'`; `docs/research/stability/top-turn/README.md`, "The Snap that always answers"). The line is a nose within 30 degrees of the way the wave travels (`beach`), whatever the body leans.
@@ -253,8 +253,8 @@ export class LineSnap extends SnapMove {
     // The throw.
     this.left -= dt;
     if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
-    const lately = [this.was * this.over, ...this.past.filter(([ago]) => ago < line.within + 1e-9).map(([, , , stick]) => stick * this.over)], goes = out > Math.min(...lately) + line.goes, comes = out < Math.max(...lately) - line.goes;
-    if (this.throws === 0 && on && this.own && this.over !== 0 && this.due && lean * this.over > -LOW_TURN && !comes && (goes || this.high === 0 || this.since > line.within - 1e-9)) {
+    const goes = out > this.was * this.over, comes = [this.was, ...this.past.filter(([ago]) => ago < line.within + 1e-9).map(([, , , stick]) => stick)].some((stick) => stick * this.over > out + line.comes);
+    if (this.throws === 0 && on && this.own && this.over !== 0 && this.due && lean * this.over > -LOW_TURN && !comes && (goes || this.since > line.within - 1e-9)) {
       this.throws = this.over;
       this.left = line.lasts;
       this.due = false;

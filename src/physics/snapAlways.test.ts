@@ -96,17 +96,17 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
       expect([...sides].sort(), `${side}, ${first}, ${most}, ${over}, ${steps}`).toEqual([0, side].sort());
     }
-    // A thumb goes from side to side more softly: hardly at all in the first steps, when the button is down already.
-    for (const side of [-1, 1]) for (const most of [0.75, 1]) for (const over of [0.15, 0.25, 0.35]) {
-      const move = new LineSnap(), sides = new Set<number>();
-      for (const t of during(0.3)) { now(move, 0, -side * most * ramp(t), -side * 40 * t); sides.add(move.side); }
-      for (const t of during(0.6)) { const x = ramp(t + STEP / 2, over); now(move, ramp(t + STEP, 0.05), side * most * (2 * x * x * (3 - 2 * x) - 1), side * Math.min(20, 80 * t - 12)); sides.add(move.side); }
-      expect([...sides].sort(), `${side}, ${most}, ${over}`).toEqual([0, side].sort());
+    // A thumb goes from side to side more softly: hardly at all in the first steps, when the button is down already; and it may turn round before it is all the way out.
+    for (const side of [-1, 1]) for (const first of [0.12, 0.3]) for (const most of [0.75, 1]) for (const over of [0.15, 0.25, 0.35, 0.45]) {
+      const move = new LineSnap(), sides = new Set<number>(), was = most * ramp(during(first).length * STEP, 0.15);
+      for (const t of during(first)) { now(move, 0, -side * most * ramp(t + STEP, 0.15), -side * 40 * t); sides.add(move.side); }
+      for (const t of during(0.6)) { const x = ramp(t + STEP / 2, over); now(move, ramp(t + STEP, 0.05), side * (x * x * (3 - 2 * x) * (most + was) - was), side * Math.min(20, 80 * t - 40 * first)); sides.add(move.side); }
+      expect([...sides].sort(), `${side}, ${first}, ${most}, ${over}`).toEqual([0, side].sort());
     }
     // A thumb that trembles, or has just eased the stick, is on no way home.
     const move = new LineSnap();
-    for (let i = 0; i < 30; i += 1) now(move, 0, 0.9 + 0.02 * Math.sin(2 * i), 15);
-    expect(soon(move, 1, 0.88, 15)[0]).toBe(1);
+    for (let i = 0; i < 30; i += 1) now(move, 0, i % 2 ? 0.93 : 0.9, 15);
+    expect([0.9, 0.91].map((stick) => now(move, 1, stick, 15)[0])).toEqual([0, 1]);
   });
   it('a push the red bar refused has no throw at all: not later in it, not with a second press, not as the surfer rolls on and not off the line', () => {
     for (const side of [-1, 1]) for (const lean of [-20, 20]) {
