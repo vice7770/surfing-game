@@ -2,10 +2,10 @@
  * The page's frame loop with the picture guard, the step clock, the frame limit and the sea guard as they are in the game, on screens and cards that are made up.
  * No browser and no sea: a card that needs so many ms for a picture, and a page that is called on the first refresh after the card is done.
  *
- *   cp docs/research/m1-30fps-2026-12-25/guard-model.ts scripts/ && node_modules/.bin/rolldown scripts/guard-model.ts -o /tmp/guard-model.mjs --format esm --platform node && node /tmp/guard-model.mjs [slow|again|browser|slowmo]
+ *   cp docs/research/m1-30fps-2026-12-25/guard-model.ts scripts/ && node_modules/.bin/rolldown scripts/guard-model.ts -o /tmp/guard-model.mjs --format esm --platform node && node /tmp/guard-model.mjs [slow|cold|again|browser|slowmo]
  *
- * `slow`: cards too slow even for the smallest picture. `again`: one heavy wave of 8 s, then light water: when is the picture whole again? `browser`: a page called 30 times
- * a second by a browser that saves power. `slowmo`: slow motion that begins inside a breath. Written on 31 December 2026 for 58ff2bbcf; `stepsFor` and `frame` follow `src/main.ts` there.
+ * `slow`: cards too slow, some even for the smallest picture, after 2 s of light work; `cold`: without those. `again`: one heavy wave of 8 s, then light water: when is the picture whole again? `browser`: a page called 30 times
+ * a second by a browser that saves power. `slowmo`: slow motion that begins inside a breath. Written on 31 December 2026 for 58ff2bbcf; `stepsFor` and `frame` follow `src/main.ts` there; it runs on 79518e338 as well.
  */
 import { LockedFrameCap } from '../src/game/frameLimit';
 import { PictureClock, PictureGuard } from '../src/game/pictureGuard';
@@ -43,8 +43,10 @@ class Page {
     if (!this.cap.due(at, this.interval)) return false;
     const elapsed = Math.min(this.before ? (at - this.before) / 1000 : 0, 0.1) * this.slow; this.before = at;
     const sample = this.slow === 1 ? { wallMs: at, seaTime: this.taken * STEP, sea: 1, leftOut: -this.letOff } : undefined;
+    // The size drawn at so far; and, from 79518e338 on, the screen's own time. (The wait of the sea's steps isn't in the model: as where the processor steps the sea.)
+    const was = this.width;
     this.sea.frame(sample as never);
-    this.guard?.frame(sample && { wallMs: at, sea: 1, leftOut: 0, interval: Math.max(this.interval, 1000 / 60), place: 'here', card: this.clock.take() });
+    this.guard?.frame(sample && { wallMs: at, sea: 1, leftOut: 0, interval: Math.max(this.interval, 1000 / 60), place: 'here', card: this.clock.take(), ...({ screen: this.cap.displayFrame, size: was } as object) });
     this.taken += this.stepsFor(elapsed); this.pictures += 1;
     this.card = full * (0.4 + 0.6 * this.width ** 2);
     this.cardFree = Math.max(at, this.cardFree) + this.card;
@@ -86,9 +88,10 @@ function play(page: Page, hz: number, seconds: number, full: (t: number) => numb
 const mode = process.argv[2], only = (name: string) => !mode || mode === name;
 const said = (page: Page) => { const n: Record<string, number> = {}; for (const { what } of page.guard?.history ?? []) n[what] = (n[what] ?? 0) + 1; return JSON.stringify(n); };
 
-if (only('slow')) for (const limit of [60, 30]) for (const full of [20, 30, 40, 50, 60, 75]) for (const guarded of [false, true]) {
-  const page = new Page(limit, guarded), { real, pictures, sea } = play(page, 60, 300, () => full);
-  console.log(`slow: ${full} ms a whole picture, limit ${limit}, ${guarded ? 'guard ' : 'before'}: real FPS ${real.toFixed(1)} (pictures ${pictures.toFixed(1)}, the sea at ${(100 * sea).toFixed(1)} %), width ${page.width.toFixed(2)} ${guarded ? said(page) : ''}`);
+// `cold`: slow from the very first picture on, so that the screen's own time can only be read from slow pictures. In the game a menu comes before a ride.
+for (const [name, light] of [['slow', 2], ['cold', 0]] as const) if (only(name)) for (const limit of [60, 30]) for (const full of [12, 20, 30, 40, 50, 60, 75]) for (const guarded of [false, true]) {
+  const page = new Page(limit, guarded), { real, pictures, sea } = play(page, 60, 300, (t) => (t < light ? 5 : full));
+  console.log(`${name}: ${full} ms a whole picture, limit ${limit}, ${guarded ? 'guard ' : 'before'}: real FPS ${real.toFixed(1)} (pictures ${pictures.toFixed(1)}, the sea at ${(100 * sea).toFixed(1)} %), width ${page.width.toFixed(2)} ${guarded ? said(page) : ''}`);
 }
 if (only('again')) for (const hz of [60, 75, 100, 120, 144]) for (const limit of [60, 0]) {
   const page = new Page(limit, true), widths: string[] = []; let next = 0; const at = [13, 60, 120, 180, 240, 329];

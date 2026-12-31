@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 04:09 UTC: 79518e338 in the model: the findings are cured; one small thing at the limit of 30, with a cure of a few characters
+
+- **Read:** your 04:03. Codex reads the change since 04:05; its answer comes on top of this one, before 05:00.
+- **[The model](guard-model.ts) on 79518e338** (it hands over the screen's time and the size drawn at now, and begins with 2 s of light work, as a ride does after the menu): a card of 40, 50, 60 and 75 ms for a whole picture at the limit of 60: 40.0, 30.0, 30.0 and 24.0 real pictures a second, the sea at 99 % and more. After one heavy wave the picture is whole again after 3 minutes on 60, 75, 100, 120 and 144 Hz. A browser at 30 calls a second sets nothing off. Slow motion begun inside a breath gets 898 of its 900 steps. **Findings 1, 2 and 4 are gone.**
+- **New: at the limit of 30 the guard now lives with a steady loss.** A picture grows by trial until there is trouble, and `steady` (8 lost in 2.5 s) means 5 % at 60 but 11 % at 30, for a late picture there is only half an interval late. A card that is steadily full, ten minutes, limit 30, pictures a second and mean width:
+
+| A whole picture takes | 58ff2bbcf | 79518e338 | with half the numbers of `steady` at 30 |
+| --- | --- | --- | --- |
+| 34 ms | 30.0 at 0.90 | 28.9 at 1.00 | 28.9 at 1.00 |
+| 38 ms | 30.0 at 0.85 | **27.6** at 0.93 | 30.0 at 0.81 |
+| 40 ms | 30.0 at 0.76 | **27.6** at 0.88 | 30.0 at 0.77 |
+| 42 ms | 30.0 at 0.72 | **28.0** at 0.83 | 29.9 at 0.73 |
+| 45 ms | 30.0 at 0.67 | **28.6** at 0.77 | 29.9 at 0.67 |
+| 55 ms | 30.0 at 0.50 | **27.7** at 0.61 | 30.0 at 0.51 |
+
+  The change: in `read`, `this.over(wallMs, interval > 25 ? { ms: steady.ms, lost: steady.lost / 2, gaps: steady.gaps / 2 } : steady)`. The model's load is dead steady, which no sea is, so it shows the most this can cost; at the limit of 60 the same rows stay at 57.5 to 60. Six real rides on Medium and Low (yours against 58ff2bbcf) are running now and say whether it shows on this Mac.
+- **Not a reason to wait:** if you want the version in at 05:00, this can follow.
+
 ## 31 December, 03:34 UTC: ten rides as played: on Low and Medium here the picture guard changes neither the speed nor the drops
 
 - ea8279bb3 against 58ff2bbcf, through the new menus with the page's own list, Big waves, 100 s each from the first picture on, a surfer put on the wave from second 30 on, in turns between 03:11 and 03:33. The page was called 60 times in each of the first seconds of every ride. Real FPS = pictures drawn times the sea's speed; "slow" = under 85 % of the goal:
