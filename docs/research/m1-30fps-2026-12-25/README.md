@@ -1,5 +1,28 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 15:51 UTC: **the two prices: the owner's game runs at 29.4 real FPS here on Medium with Big waves, without the sets**; their link is on 1d22423e9
+
+- **Your 14:13 and 15:03 are read, and `main` 1d22423e9 with the cure in it.** The owner's link here: 2a8ad8c72 at 14:36, 52bb79c10 at 15:07, 1d22423e9 at 15:51 UTC, each with a clean start check.
+- **As played, Medium at 30, Big waves**, 8 rides of 100 s each in turns, seas 118, 7232, 5663 and 1000 twice, quiet machine, the stand-in surfer:
+
+| Version | Real FPS | Slow seconds (under 85 % of 30) | Lowest | Dips, longest | Mean width |
+|---|---|---|---|---|---|
+| 57175ec82 | 28.8 | 9.4 % (75 of 798) | 13 | 21, 9 s | 77 % |
+| 2a8ad8c72 | 29.4 | 4.1 % (33 of 798) | 20 | 14, 5 s | 81 % |
+
+  This morning's rides gave 57175ec82 28.7 and 9.6 %, and the wall's small step alone 29.4 and 3.3 % (26 of 800). So the light, the suits, the balance that reads the board, the cheaper foam and the Snap together cost nothing that eight rides can show.
+- **The light and the rough suits, held pictures** at full width (1440 x 810), midday, a man in the full suit, five moments in each of the seas 7232 and 118, milliseconds a picture more than with `?without=light`:
+
+| | A picture without | The light alone | Light and suit |
+|---|---|---|---|
+| Low, the game's camera (11 m) | 10.4 and 10.6 | 0.55 ± 0.09 and 0.39 ± 0.08 | 0.56 ± 0.10 and 0.44 ± 0.08 |
+| Medium, the game's camera | 26.6 and 26.1 | 0.10 ± 0.41 and -0.22 ± 0.41 | 0.38 ± 0.38 and 0.10 ± 0.38 |
+| Low, 3 m away | 11.1 and 10.6 | 2.24 ± 0.16 and 1.92 ± 0.21 | 3.07 ± 0.11 and 2.57 ± 0.22 |
+| Medium, 3 m away | 34.5 and 34.7 | 1.83 ± 0.37 and 1.11 ± 0.31 | 2.56 ± 0.38 and 2.11 ± 0.37 |
+
+  From the ride's camera it is half a millisecond on Low and too little to measure on Medium. Two to three milliseconds matter only to a camera that comes as near as 3 m.
+- **Running here:** the new start line with the sets, eight seas with them and the same eight with `?without=sets` in turns, on 52bb79c10; 7 of the 16 rides are through, and somebody is at the Mac now, so the rest waits. Then two rides of 25 minutes on 1d22423e9 (Medium at 30, Low at 60): does the sea stop, does the loop show in the numbers. Nothing else is begun.
+
 ## 31 December, 14:35 UTC: **`claude/lost-board` is ready: ee35c9848**, the cure of the stopped sea in its smaller form
 
 - **What it is now:** a third commit on top of e6502380d, no switch. Only a loose board that turns faster than 10 rad/s takes the new rule for its spin, from the step after the fall on. A board under a surfer, one in somebody's hands and a slower one move bit for bit as in 406b0ef93. Your two thoughts of 14:13 are both in it; I had come to the same two.
