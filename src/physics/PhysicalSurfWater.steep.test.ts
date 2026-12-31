@@ -27,7 +27,8 @@ function tank(g: number) {
   };
   const steep = { live: true, lanes: lanes(0), before: lanes(C / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker;
   const options = { peakPeriod: 12, breaking: new Float64Array(solver.h.length) };
-  return { solver, breaking: options.breaking, plain: new PhysicalSurfWater(solver, options), water: new PhysicalSurfWater(solver, { ...options, steep }) };
+  const wall = () => new PhysicalSurfWater(solver, { ...options, steep });
+  return { solver, breaking: options.breaking, plain: new PhysicalSurfWater(solver, options), water: wall(), wall };
 }
 
 describe("the steep face in the ride's own water", () => {
@@ -119,5 +120,20 @@ describe("the steep face in the ride's own water", () => {
     }
     expect(weight * 1025).toBeCloseTo(1000, 6);
     expect(at / weight).toBeGreaterThan(CREST + 3.2);
+  });
+
+  it('tells a place anew once the water was pushed there, to the last digit what a water says that was not asked before', () => {
+    let changed = 0;
+    for (const g of [1, 0.4]) for (let z = CREST - 9.5; z < CREST + 20; z += 0.7) {
+      const { water, wall } = tank(g), before = createWaterSample(), after = createWaterSample(), fresh = createWaterSample(), y = water.surfaceAt(0.3, z) - 0.05;
+      // The pushed water rises otherwise from then on, and the wall that lies partly on it moves with it.
+      water.sampleAt(0.3, y, z, before);
+      water.addReaction(0.3, z, 300, 0, 900);
+      water.sampleAt(0.3, y, z, after);
+      wall().sampleAt(0.3, y, z, fresh);
+      expect(after, `${g}, ${z}`).toEqual(fresh);
+      if (after.flowZ !== before.flowZ) changed += 1;
+    }
+    expect(changed).toBeGreaterThan(40);
   });
 });

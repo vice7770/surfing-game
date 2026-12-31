@@ -505,6 +505,8 @@ export class SteepPatch {
   }
   /** Which water `at` holds with all of `whole`, `sea` what lies under it and `curve` its place on the lane at hand: `u`; NaN where one of them holds something else. */
   private stood = Number.NaN;
+  /** Something pushed the sea's water: from now on its surface rises otherwise, so what `at` and `sea` hold is no longer so. (Where the lanes and the heights stand, no push changes within a step.) */
+  pushed(): void { this.stood = Number.NaN; this.rear?.pushed(); }
 
   /**
    * How the place `run` last found changes with the lane's numbers (`by`, a change of each) and the sea's own height (`rise`). First at the same
