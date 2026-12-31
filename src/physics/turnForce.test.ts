@@ -77,6 +77,25 @@ describe('the turn follows the force', () => {
     expect(after(5, 5).asked).toBeLessThan(steady(7) - 5);
   });
 
+  it('knows the deepest lean the surfer comes up from at the speed the board is about to have', () => {
+    const steady = (speed: number): number => new TurnForce().comesUp(speed) * DEG;
+    // A circle of 4.5 m: next to nothing on a slow board, 30 degrees at 5 m/s, the 50 of the Snap's throw from about 7.3 m/s on; and it is the limit the full stick has.
+    expect(steady(0)).toBeCloseTo(steady(1), 9);
+    for (const [speed, lean] of [[1, 1.3], [3, 11.5], [5, 29.5], [7, 48], [8, 55.4]]) expect(Math.abs(steady(speed) - lean), `${speed} m/s`).toBeLessThan(0.5);
+    // Braked, it is the lean of the speed 0.5 s on; a board that only slips under the surfer is not slower, and a faster one is not faster yet.
+    const after = (brakes: number, together: number): { lean: number; full: number; speed: number } => {
+      const t = new TurnForce(), h = 1 / 240; let speed = 6, pair = 6;
+      for (let k = 0; k < 48; k += 1) { speed -= brakes * h; pair -= together * h; t.feel(0, 0, 0, speed, h, pair); }
+      t.lean(1, speed, 0.9);
+      return { lean: t.comesUp(speed) * DEG, full: t.most! * DEG, speed };
+    };
+    const braked = after(3, 3), slip = after(9, 1), faster = after(-3, -3);
+    expect(braked.lean).toBeLessThan(steady(braked.speed) - 4);
+    expect(braked.lean).toBeGreaterThan(steady(braked.speed - 3 * 0.5) - 0.5);
+    expect(slip.lean).toBeCloseTo(steady(slip.speed), 1);
+    expect(faster.lean).toBeCloseTo(steady(faster.speed), 6);
+    for (const x of [braked, slip, faster]) expect(x.full).toBeCloseTo(x.lean, 9);
+  });
   it('forgets a slip as the speed it follows does', () => {
     const t = new TurnForce(), h = 1 / 960; let speed = 8;
     const go = (seconds: number, brakes: number, pair?: number): void => { for (let k = 0; k < Math.round(seconds / h); k += 1) { speed -= brakes * h; t.feel(0, 0, 0, speed, h, pair ?? speed); } };

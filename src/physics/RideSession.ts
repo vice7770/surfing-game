@@ -701,7 +701,7 @@ export class RideSession {
       rider.trim = input.trim ?? 0;
       rider.crouch = input.crouch ?? 0;
       rider.compress = input.compress ?? 0;
-      rider.pressSnap(this.snapOff ? 0 : input.snap ?? 0);
+      rider.pressSnap(this.snapOff ? 0 : input.snap ?? 0, dt);
       rider.rotate = input.rotate ?? Number.NaN;
       rider.hand = input.hand ?? false;
       rider.duckDive = input.duckDive ?? 0;

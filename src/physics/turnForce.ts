@@ -209,8 +209,8 @@ export class TurnForce {
     const on = this.turns(stick, asked);
     this.loose = this.free && this.back && !this.snapped ? Math.max(0, Math.min(1, Math.abs(stick) * 4 - 3)) : 0;
     if (!on) return undefined;
-    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (1 - this.slips);
-    // Slower soon (but for a board that only slips under the surfer), and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
+    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = this.slows(speed);
+    // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
     this.pull = this.asks * holdable(v, tilt);
@@ -220,6 +220,12 @@ export class TurnForce {
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
     return this.back ? side * Math.max(lean, side * today) : side * lean;
   }
+
+  /** How much slower the board has become over CHANGE_TIME, m/s, 0 or less: a board that only slips under the surfer is not slower. */
+  private slows(speed: number): number { return Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (1 - this.slips); }
+
+  /** The deepest lean from which the surfer still comes up again at the speed the board will have in COMES_UP_AHEAD s, rad; `speed` through the water now, m/s, or as it was last told. */
+  comesUp(speed = this.fast): number { return comesUpFrom(Math.max(1, speed + this.slows(speed) * (COMES_UP_AHEAD / CHANGE_TIME))); }
 
   /** The seconds in which the lean asked goes what is left of its way, at speed; 0: at its own pace to the end. */
   soft = 0.3;
