@@ -1,0 +1,95 @@
+big seed 2, surfers start at x 105; the waves come at other moments: today-big2 19 waves, one-big2 19 waves, two-big2 18 waves
+55 degrees along 5 m or more (seconds after the stand; * after the crest came onto the reef) | the same at 50 and at 45 degrees, s | crest / half height, m/s: at the corner | at the edge, 2 to 6 m from the white | on the wall, 2 to 6 m from the white | on the even floor | height at the corner, at the edge, m
+nobody stands *; crest on the reef at 28.2, x -16
+  today-big2     never (55 at most)                                   | 2.2, 7.5    | - / -       | - / -       | 4.7 / 4.0   | 5.0 / 4.5   | -, -
+  one-big2       never (55 at most)                                   | 2.2, 7.5    | - / -       | - / -       | 4.7 / 4.0   | 5.0 / 4.5   | -, -
+  two-big2       never (55 at most)                                   | 2.1, 7.4    | - / -       | - / -       | 4.7 / 4.0   | 5.0 / 4.5   | -, -
+nobody stands *; crest on the reef at 67.9, x 51
+  today-big2     never (54 at most)                                   | 6.1, 7.8    | 6.3 / 6.0   | 6.7 / 4.9   | 6.4 / 5.5   | 6.6 / 6.0   | 1.47, 1.59
+  one-big2       never (54 at most)                                   | 6.0, 7.8    | 6.3 / 6.0   | 6.7 / 4.9   | 6.4 / 5.5   | 6.6 / 6.0   | 1.47, 1.59
+  two-big2       never (54 at most)                                   | 6.1, 7.9    | 6.3 / 6.0   | 6.7 / 4.9   | 6.4 / 5.5   | 6.6 / 6.1   | 1.46, 1.58
+surfers stand at 69.90; crest on the reef at 78.0, x 55
+  today-big2     11.1 s, 10.3 to 21.4, 65 to 149 m along, 7 m at most | 12.1, 12.8  | 8.8 / 7.2   | 8.9 / 7.9   | 8.8 / 7.9   | 7.3 / 7.2   | 2.48, 2.26
+  one-big2       11.4 s, 10.0 to 21.3, 64 to 149 m along, 7 m at most | 12.3, 13.1  | 8.8 / 7.3   | 8.9 / 7.9   | 8.9 / 7.9   | 7.4 / 7.3   | 2.50, 2.29
+  two-big2       11.0 s, 10.3 to 21.3, 66 to 149 m along, 7 m at most | 12.0, 12.8  | 8.7 / 7.3   | 9.0 / 7.9   | 8.9 / 8.0   | 7.4 / 7.2   | 2.48, 2.25
+surfers stand at 84.55; crest on the reef at 93.8, x 55
+  today-big2     1.6 s, 10.9 to 12.4, 55 to 70 m along, 6 m at most   | 12.4, 13.5  | 7.2 / 6.2   | 7.8 / 7.0   | 7.9 / 7.2   | 6.6 / 6.6   | 2.43, 1.87
+  one-big2       1.6 s, 10.9 to 12.4, 55 to 70 m along, 6 m at most   | 12.4, 13.5  | 7.2 / 6.2   | 7.9 / 7.0   | 7.9 / 7.2   | 6.6 / 6.6   | 2.43, 1.87
+  two-big2       1.9 s, 11.0 to 12.8, 56 to 73 m along, 6 m at most   | 13.0, 14.3  | 7.1 / 6.1   | 7.8 / 6.9   | 7.8 / 7.0   | 6.6 / 6.6   | 2.44, 1.89
+nobody stands *; crest on the reef at 101.3, x 53
+  today-big2     never (56 at most)                                   | 15.0, 17.9  | 5.4 / 4.1   | 5.5 / 4.5   | 5.2 / 4.6   | 5.4 / 5.4   | 1.92, 1.67
+  one-big2       never (56 at most)                                   | 15.0, 17.9  | 5.5 / 4.1   | 5.5 / 4.5   | 5.2 / 4.6   | 5.4 / 5.4   | 1.91, 1.66
+  two-big2       never (56 at most)                                   | 15.0, 17.8  | 5.4 / 4.1   | 5.5 / 4.5   | 5.2 / 4.6   | 5.4 / 5.4   | 1.90, 1.69
+surfers stand at 100.42; crest on the reef at 108.4, x 55
+  today-big2     13.5 s, 9.7 to 23.1, 55 to 151 m along, 7 m at most  | 14.8, 16.5  | 7.7 / 6.6   | 7.8 / 6.8   | 7.7 / 6.6   | 6.6 / 6.6   | 2.69, 2.40
+  one-big2       13.5 s, 9.7 to 23.1, 55 to 151 m along, 7 m at most  | 14.8, 16.5  | 7.7 / 6.6   | 7.8 / 6.7   | 7.7 / 6.6   | 6.6 / 6.6   | 2.69, 2.39
+  two-big2       13.5 s, 9.7 to 23.1, 55 to 151 m along, 7 m at most  | 14.6, 16.1  | 7.7 / 6.7   | 7.8 / 6.8   | 7.8 / 6.7   | 6.6 / 6.6   | 2.70, 2.38
+nobody stands *; crest on the reef at 116.3, x 47
+  today-big2     never (45 at most)                                   | 0.0, 0.0    | 3.4 / 3.0   | - / -       | 3.8 / 3.6   | 3.9 / 4.0   | 0.80, -
+  one-big2       never (45 at most)                                   | 0.0, 0.0    | 3.4 / 3.1   | - / -       | 3.9 / 3.6   | 3.9 / 4.0   | 0.80, -
+  two-big2       never (42 at most)                                   | 0.0, 0.0    | 3.4 / 3.1   | - / -       | 3.8 / 3.6   | 3.7 / 3.9   | 0.75, -
+nobody stands *; crest on the reef at 119.0, x 49
+  today-big2     never (38 at most)                                   | 0.0, 0.0    | 4.5 / 4.4   | - / -       | 5.1 / 4.8   | 4.7 / 4.6   | 1.07, -
+  one-big2       never (38 at most)                                   | 0.0, 0.0    | 4.5 / 4.4   | - / -       | 5.1 / 4.8   | 4.8 / 4.6   | 1.07, -
+  two-big2       never (43 at most)                                   | 0.0, 0.0    | 4.4 / 4.4   | 4.5 / 3.8   | 4.6 / 3.9   | 4.8 / 4.6   | 1.14, 1.42
+surfers stand at 115.67; crest on the reef at 126.4, x 53
+  today-big2     2.6 s, 12.4 to 14.9, 55 to 73 m along, 7 m at most   | 16.1, 17.6  | 5.9 / 4.5   | - / -       | 5.3 / 4.8   | 5.7 / 5.6   | 2.48, -
+  one-big2       2.6 s, 12.4 to 14.9, 54 to 73 m along, 7 m at most   | 16.1, 17.5  | 5.9 / 4.5   | - / -       | 5.3 / 4.8   | 5.7 / 5.6   | 2.49, -
+  two-big2       2.8 s, 12.3 to 15.0, 54 to 74 m along, 7 m at most   | 16.2, 17.6  | 5.9 / 4.5   | - / -       | 5.3 / 4.8   | 5.6 / 5.6   | 2.48, -
+nobody stands *; crest on the reef at 129.6, x 55
+  today-big2     never (53 at most)                                   | 3.0, 12.2   | 5.6 / 5.0   | 5.7 / 5.0   | 5.3 / 5.0   | 5.1 / 5.0   | 1.21, 1.51
+  one-big2       never (53 at most)                                   | 2.9, 12.0   | 5.6 / 5.0   | 5.7 / 5.0   | 5.3 / 5.0   | 5.1 / 5.0   | 1.21, 1.51
+  two-big2       never (53 at most)                                   | 2.2, 8.5    | 5.6 / 5.1   | 5.7 / 5.0   | 5.4 / 5.0   | 5.1 / 5.0   | 1.19, 1.48
+nobody stands *; crest on the reef at 140.2, x 54
+  today-big2     8.1 s, 6.8 to 14.8, 95 to 152 m along, 7 m at most   | 8.9, 10.8   | 8.2 / 7.6   | 8.0 / 6.3   | 7.1 / 5.7   | 6.7 / 6.6   | 1.75, 2.11
+  one-big2       8.1 s, 6.9 to 14.9, 95 to 152 m along, 7 m at most   | 8.7, 10.8   | 8.3 / 7.6   | 8.0 / 6.2   | 7.1 / 5.7   | 6.7 / 6.6   | 1.76, 2.11
+  two-big2       7.3 s, 7.6 to 14.8, 100 to 152 m along, 7 m at most  | 8.1, 9.8    | 8.3 / 8.0   | 8.0 / 6.5   | 7.2 / 5.7   | 6.7 / 6.6   | 1.83, 1.96
+nobody stands *; crest on the reef at 147.3, x 50
+  today-big2     never (53 at most)                                   | 8.5, 15.9   | 5.2 / 4.8   | - / -       | 5.3 / 4.7   | 5.5 / 5.5   | 1.53, -
+  one-big2       never (53 at most)                                   | 8.6, 15.8   | 5.2 / 4.8   | - / -       | 5.3 / 4.7   | 5.5 / 5.5   | 1.53, -
+  two-big2       never (53 at most)                                   | 8.9, 15.9   | 5.2 / 4.8   | - / -       | 5.4 / 4.7   | 5.5 / 5.5   | 1.49, -
+surfers stand at 146.67; crest on the reef at 155.8, x 55
+  today-big2     10.0 s, 10.9 to 23.9, 55 to 149 m along, 7 m at most | 13.8, 14.9  | 7.5 / 6.3   | 7.6 / 6.3   | 7.6 / 6.5   | 6.6 / 6.6   | 2.69, 2.17
+  one-big2       9.9 s, 11.0 to 23.9, 56 to 149 m along, 7 m at most  | 13.8, 14.9  | 7.4 / 6.3   | 7.6 / 6.3   | 7.6 / 6.6   | 6.6 / 6.6   | 2.68, 2.17
+  two-big2       9.7 s, 11.0 to 23.8, 56 to 149 m along, 7 m at most  | 13.7, 14.8  | 7.5 / 6.5   | 7.6 / 6.4   | 7.7 / 6.6   | 6.6 / 6.6   | 2.69, 2.18
+nobody stands *; crest on the reef at 165.5, x 51
+  today-big2     never (53 at most)                                   | 5.1, 10.9   | 4.8 / 4.2   | 4.8 / 3.9   | 4.6 / 4.0   | 5.0 / 5.0   | 1.47, 1.37
+  one-big2       never (53 at most)                                   | 5.3, 11.2   | 4.7 / 4.2   | 4.9 / 4.1   | 4.6 / 4.0   | 5.0 / 5.0   | 1.47, 1.38
+  two-big2       never (53 at most)                                   | 5.3, 11.2   | 4.8 / 4.3   | 5.0 / 4.2   | 4.7 / 4.1   | 5.0 / 5.1   | 1.47, 1.31
+nobody stands *; crest on the reef at 171.1, x 55
+  today-big2     8.7 s, 1.9 to 12.8, 56 to 137 m along, 7 m at most   | 12.8, 14.4  | 7.6 / 6.8   | 7.5 / 6.5   | 7.5 / 6.7   | 6.5 / 6.2   | 2.53, 2.06
+  one-big2       8.8 s, 1.9 to 12.8, 56 to 137 m along, 7 m at most   | 12.8, 14.4  | 7.6 / 6.8   | 7.5 / 6.5   | 7.6 / 6.7   | 6.5 / 6.2   | 2.53, 2.06
+  two-big2       8.7 s, 1.9 to 12.5, 56 to 136 m along, 7 m at most   | 13.4, 14.5  | 7.6 / 6.9   | 7.5 / 6.4   | 7.6 / 6.7   | 6.5 / 6.2   | 2.50, 2.07
+surfers stand at 176.77; crest on the reef at 185.1, x 49
+  today-big2     never (54 at most)                                   | 0.0, 0.0    | 3.7 / 2.8   | - / -       | 4.0 / 3.7   | 4.7 / 4.4   | 1.25, -
+  one-big2       never (53 at most)                                   | 0.0, 0.0    | 3.7 / 2.8   | - / -       | 4.0 / 3.7   | 4.7 / 4.4   | 1.25, -
+  two-big2       never (55 at most)                                   | 9.7, 11.2   | 3.6 / 2.9   | - / -       | 4.6 / 4.2   | 4.8 / 4.8   | 1.15, -
+nobody stands *; crest on the reef at 187.9, x 43
+  today-big2     2.9 s, 3.3 to 6.2, 81 to 98 m along, 7 m at most     | 9.7, 11.6   | 4.2 / 3.4   | 4.5 / 3.6   | 4.6 / 4.2   | 4.8 / 4.8   | 0.96, 1.96
+  one-big2       2.9 s, 3.5 to 6.3, 82 to 98 m along, 7 m at most     | 9.7, 11.7   | 4.2 / 3.4   | 4.5 / 3.6   | 4.6 / 4.2   | 4.8 / 4.8   | 0.97, 1.97
+  two-big2       never (55 at most)                                   | 9.7, 11.2   | 3.6 / 2.9   | - / -       | 4.6 / 4.2   | 4.8 / 4.8   | 1.15, -
+nobody stands *; crest on the reef at 192.5, x 48
+  today-big2     never (33 at most)                                   | 0.0, 0.0    | 4.2 / 3.9   | - / -       | - / -       | 4.9 / 5.3   | 0.91, -
+  one-big2       never (33 at most)                                   | 0.0, 0.0    | 4.2 / 3.9   | - / -       | - / -       | 4.9 / 5.3   | 0.91, -
+  two-big2       never (41 at most)                                   | 0.0, 0.0    | 4.2 / 3.9   | - / -       | 5.2 / 4.7   | 4.7 / 5.2   | 0.95, -
+surfers stand at 188.28; crest on the reef at 197.0, x 55
+  today-big2     3.6 s, 10.8 to 16.2, 60 to 102 m along, 6 m at most  | 7.3, 8.4    | 6.4 / 5.3   | 7.1 / 5.4   | 7.5 / 6.4   | 6.2 / 6.1   | 2.23, 2.11
+  one-big2       3.7 s, 10.8 to 16.2, 60 to 102 m along, 6 m at most  | 7.3, 8.3    | 6.4 / 5.3   | 7.1 / 5.4   | 7.5 / 6.4   | 6.2 / 6.1   | 2.22, 2.11
+  two-big2       3.4 s, 10.8 to 16.3, 60 to 103 m along, 6 m at most  | 7.8, 8.7    | 6.4 / 5.4   | 7.1 / 5.5   | 7.5 / 6.4   | 6.2 / 6.1   | 2.24, 2.11
+surfers stand at 203.95; crest on the reef at 213.4, x 54
+  today-big2     never (55 at most)                                   | 11.5, 12.6  | 6.2 / 5.4   | 6.3 / 5.6   | 6.5 / 5.7   | 6.2 / 6.3   | 2.04, 1.70
+  one-big2       never (55 at most)                                   | 11.5, 12.6  | 6.2 / 5.4   | 6.3 / 5.6   | 6.5 / 5.7   | 6.2 / 6.3   | 2.04, 1.68
+  two-big2       never (55 at most)                                   | 11.6, 12.8  | 6.2 / 5.4   | 6.3 / 5.5   | 6.5 / 5.8   | 6.2 / 6.3   | 2.06, 1.66
+nobody stands *; crest on the reef at 219.2, x 51
+  today-big2     never (43 at most)                                   | 0.0, 0.0    | 5.3 / 5.1   | 5.8 / 4.8   | 5.4 / 4.5   | 5.8 / 5.6   | 1.29, 1.29
+  one-big2       never (42 at most)                                   | 0.0, 0.0    | 5.3 / 5.1   | 5.8 / 4.8   | 5.3 / 4.5   | 5.8 / 5.6   | 1.28, 1.29
+  two-big2       never (43 at most)                                   | 0.0, 0.0    | 5.3 / 5.0   | 5.9 / 4.8   | - / -       | 5.8 / 5.6   | 1.29, 1.28
+in all, waves the surfers stood on first:
+  today-big2     ridden  8 waves: 42.4 s of 55 degrees on 6; 96.3 s of 45; the middle wave's crest / half height 7.2 / 6.2 at the corner, 7.8 / 6.8 at the edge, 7.6 / 6.5 on the wall, 6.6 / 6.6 on the even floor; fastest tenth of the crest at the edge 9.1
+  today-big2     all    25 waves: 62.1 s of 55 degrees on 9; 205.3 s of 45; the middle wave's crest / half height 5.7 / 5.1 at the corner, 6.7 / 5.4 at the edge, 5.3 / 4.8 on the wall, 5.5 / 5.5 on the even floor; fastest tenth of the crest at the edge 9.0
+  one-big2       ridden  8 waves: 42.7 s of 55 degrees on 6; 96.4 s of 45; the middle wave's crest / half height 7.2 / 6.2 at the corner, 7.8 / 6.7 at the edge, 7.6 / 6.6 on the wall, 6.6 / 6.6 on the even floor; fastest tenth of the crest at the edge 9.1
+  one-big2       all    25 waves: 62.5 s of 55 degrees on 9; 205.5 s of 45; the middle wave's crest / half height 5.7 / 5.1 at the corner, 6.7 / 5.4 at the edge, 5.3 / 4.8 on the wall, 5.5 / 5.5 on the even floor; fastest tenth of the crest at the edge 9.0
+  two-big2       ridden  8 waves: 42.3 s of 55 degrees on 6; 108.3 s of 45; the middle wave's crest / half height 7.1 / 6.1 at the corner, 7.8 / 6.8 at the edge, 7.7 / 6.6 on the wall, 6.6 / 6.6 on the even floor; fastest tenth of the crest at the edge 9.1
+  two-big2       all    25 waves: 58.3 s of 55 degrees on 8; 201.3 s of 45; the middle wave's crest / half height 5.6 / 5.2 at the corner, 6.7 / 5.5 at the edge, 5.4 / 5.0 on the wall, 5.5 / 5.5 on the even floor; fastest tenth of the crest at the edge 9.0
+one-big2 against today-big2, 16 waves, the middle one (and the furthest): seconds of 55 degrees 0.00 (0.30), of 50 0.00 (0.20), of 45 0.00 (0.30); the first moment of 55 0.00 (0.30) s; crest at the corner 0.00 (0.04) m/s, at the edge 0.01 (0.14), on the wall 0.00 (0.05); half height at the corner 0.00 (0.08); height at the corner 0.00 (0.02) m; 55 degrees on one side only: 0
+two-big2 against today-big2, 17 waves, the middle one (and the furthest): seconds of 55 degrees 0.00 (2.90), of 50 0.20 (9.70), of 45 0.20 (11.20); the first moment of 55 0.10 (0.70) s; crest at the corner 0.05 (0.60) m/s, at the edge 0.04 (0.19), on the wall 0.05 (0.60); half height at the corner 0.05 (0.47); height at the corner 0.02 (0.19) m; 55 degrees on one side only: 1 (crest on the reef at 187.9: 2.9 and 0.0 s)
