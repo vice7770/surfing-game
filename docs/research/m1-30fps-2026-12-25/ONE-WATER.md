@@ -76,7 +76,7 @@ In today's game address nothing of the gain is lost in calm water at mid tide. W
 | Big 1, 2, 3, high tide, wind onshore | 0 / 0, 0.70 | **12** / 0, 0.853 | 0 / 0, 0.77 |
 | Big 1, 2, 3, High's, the stability rides' address (200 s each) | 0 / 0, 0.70 | **5** / 0, 0.855 | 0 / 0, 0.75 |
 
-On the processor, all three rules in one go over the same sea (Medium's and Low's): Big 1 for 200 s and Big 2 for 175 s, 22,500 steps, 889 of them in two parts today, none with either rule of the switch. None past 0.85; the largest sum 0.71 by today's rule and 0.76 by both of the switch's, as on the card.
+On the processor, all three rules in one go over the same sea (Medium's and Low's): Big 1 and Big 2 for 200 s and Big 3 for its first 25 s (the machine was full), 25,500 steps, 1121 of them in two parts today, none with either rule of the switch. None past 0.85; the largest sum 0.71 by today's rule and 0.76 by both of the switch's, as on the card.
 
 - No cell passed 1 in any of these 16 seas (270,000 steps), so there was no ripple of a real sea to follow.
 - The friction does jump: from nothing to 12 m²/s within a step. But it can't pass 0.3 x depth x wave speed, and the white water of the calm seas stands where that is seldom too much: in Big 1 to 3 some cell might have passed 0.85 by it in 31 of 54,000 steps, and none did.
