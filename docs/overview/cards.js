@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T15:12:15+00:00',
+  updated: '2026-12-31T15:42:52+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,7 +39,7 @@ window.LINEUP = {
       need: 'Shall the evening sky go into the Wave Pool? The picture, today beside new, is in the chat. I recommend yes. Answer yes or not yet.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The top turn the search found also holds in the sea of the running game: with the button three hundredths of a second sooner than on the test bench, 12 of 13 tries come round whole and good, the nose 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside. The moment of the button still has to be exact.',
+      now: 'The top turn that the search found holds in the sea of the running game, on today’s code and balance: 49 of 52 tries come round whole and good, the nose 38 to 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside, and a button that comes up to five hundredths of a second early. It is one low turn on one wave so far, and the surfer still falls about half a second after the turn.',
       next: 'Every wave needs another movement so far: one movement for all of them turned 9 of 100. So a helper now looks for one way of moving that answers what the surfer feels (how near the crest is, how steep the water stands, the lean, the nose) and works on many waves. The computer searches through the night. If it holds, it goes into the Snap at the steep wall, and you get a film. Nothing changes in your game before your yes.',
       crew: [
         { does: 'One way of moving for many turns at the top', model: 'Opus 5.6', effort: 'xhigh' },
