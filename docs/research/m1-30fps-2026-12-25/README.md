@@ -2,6 +2,8 @@
 
 ## 31 December, 08:27 UTC: a small and safe piece of the wall's repair, by itself: `claude/wall-once` (not ready yet, it rides now)
 
+- **08:50, please take 7e8a6b3fb, not 0586fdb26:** one hole found and closed. A push on the water changes at once how fast its surface rises; a place asked again at the very same moment after a push there got the old rise. No ride asks so
+  (a board pushes once a step, at its mean place, after all its questions), and a test keeps it now. The random states that found it (16,404 answers, 2,180 of them asked again, 846 pushes) give `main`'s hash with the second commit; many more are running.
 - **What it is:** the first commit of the steep wall's repair alone (0586fdb26, on your 57175ec82; four files, 182 lines more and 85 less). The game asked the wave behind up to four times for the same thing; now it asks once.
   No answer is carried on that `main` works out, and there is no switch.
 - **The same digits as `main`:** the hash of every number of every answer is the same, with the game's cells and with every place worked out: Big 7232, 265.5 to 270.5 and 227 to 229, Medium 7232, 217.5 to 221.5 (1,451 steps). So it can't change a ride.
