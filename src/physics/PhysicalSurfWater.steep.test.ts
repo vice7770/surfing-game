@@ -175,6 +175,16 @@ describe('no answer of the cells and the strip is far from the place worked out 
     }
   });
 
+  it('where the wave has run on since the place that the cell was worked out for, and the point is on the other side of its crest (40 cm and 67 degrees)', () => {
+    for (const halfPace of [false, true]) for (const time of [0, -1 / 960, -1 / 480]) {
+      const water = waves([{ rank: 1, share: 0.08 }, { zc: -99 }], { cell: STEEP_CELL.fallen, halfPace });
+      water.setSampleTime(-1 / 60);
+      water.feltAt(0, 1.5, -95.525, createWaterSample());
+      water.setSampleTime(time);
+      near(off(water, 0, 1.5, -95.585));
+    }
+  });
+
   it('after somebody asked 8 m further along the crest, where the wave has another pace (2.4 m/s)', () => {
     const [water, untouched] = [0, 1].map(() => waves([{ pace: (x) => 6 + 0.25 * x }], { cell: STEEP_CELL.fallen, halfPace: true }));
     water.feltAt(0, 1.98, -86.56, createWaterSample());

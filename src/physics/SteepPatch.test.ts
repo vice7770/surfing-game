@@ -216,13 +216,13 @@ describe('the steep face as a body feels it', () => {
       expect(Math.abs(there.turns01), where).toBeLessThan(10);
       expect(Math.abs(there.moveZ), where).toBeLessThan(10);
       for (const [dx, dy, dz] of [[0.01, 0.003, -0.037], [-0.02, -0.03, 0.04]]) {
-        carryTouch(there, dx, dy, dz, 0, carried);
+        expect(carryTouch(there, dx, dy, dz, 0, carried), where).toBe(true);
         patch.touch(x + dx, y + dy, z + dz, 0, own);
         expect(Math.abs(carried.surfaceY - own.surfaceY), where).toBeLessThan(0.02);
         // (The round shoulder turns the water by a few degrees on the way: up to half a metre a second.)
         for (const key of ['flowX', 'flowY', 'flowZ'] as const) expect(Math.abs(carried[key] - own[key]), `${where}: ${key}`).toBeLessThan(1);
         // A 250th of a second on it is the same water still.
-        carryTouch(there, dx, dy, dz, 0.004, own);
+        expect(carryTouch(there, dx, dy, dz, 0.004, own), where).toBe(true);
         expect(Math.abs(own.surfaceY - carried.surfaceY), where).toBeLessThan(0.02);
       }
     }
@@ -379,9 +379,8 @@ describe('what a point found of the steep face, carried on to those near it', ()
       const [dx, dy, dz] = [0.32472, 0.83929, 0.22074].map((step) => STEEP_CELL.riding * ((n * step % 1) - 0.5));
       if (!patch.touch(x, y, z, 0, from) || from.shoulder || !(from.above > 0.001 && from.above < 0.999)) continue;
       over += 1;
-      if (from.turns) { left += 1; continue; }
+      if (!carries(from, 2 * STEEP_CELL.riding) || !carryTouch(from, dx, dy, dz, 0, on)) { left += 1; continue; }
       if (!patch.touch(x + dx, y + dy, z + dz, 0, exact)) continue;
-      carryTouch(from, dx, dy, dz, 0, on);
       const is = feel(exact, x + dx, y + dy, z + dz), got = feel(on, x + dx, y + dy, z + dz), up = exact.normalY;
       deep.push(Math.abs(got[0] - is[0]) * up);
       turned.push(Math.acos(Math.min(1, on.normalX * exact.normalX + on.normalY * exact.normalY + on.normalZ * exact.normalZ)) * DEG);
@@ -412,8 +411,7 @@ describe('what a point found of the steep face, carried on through the step and 
         const x = -12 + (n * 0.618034 % 1) * 9, z = sea.crest(x) + (n * 0.754878 % 1) * 7, t = -1 / 60, y = patch.heightAt(x, z, t) - 0.3 * (n * 0.41421 % 1);
         if (!patch.touch(x, y, z, t, from) || !carries(from, 0) || from.share < 0.5) continue;
         const dx = way * from.alongX, dy = way * from.alongY, dz = way * from.alongZ + from.pace * dt;
-        if (!patch.touch(x + dx, y + dy, z + dz, t + dt, exact)) continue;
-        carryTouch(from, dx, dy, dz, dt, on);
+        if (!patch.touch(x + dx, y + dy, z + dz, t + dt, exact) || !carryTouch(from, dx, dy, dz, dt, on)) continue;
         count += 1;
         fields.forEach((field, k) => { off[k] += on[field] - exact[field]; });
       }
@@ -620,7 +618,7 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
 
   it('are carried on together from one place to those near it: within 1 mm, a third of a degree and 0.06 m/s in 9 of 10', () => {
     const from = emptyTouch(), exact = emptyTouch(), on = emptyTouch(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
-    let carried = 0;
+    let asked = 0, carried = 0;
     for (const [apart, shares] of PAIRS) {
       const sea = new TwoWaves(apart, shares), patch = sea.patch(), feel = felt(sea, patch);
       for (let n = 0; n < 2500; n += 1) {
@@ -628,8 +626,9 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
         const y = patch.heightAt(x, z, t) + 0.1 - 0.7 * (n * 0.41421 % 1), [dx, dy, dz] = [0.32472, 0.83929, 0.22074].map((step) => STEEP_CELL.riding * ((n * step % 1) - 0.5)), dt = Math.min(-t, (n * 0.86676 % 1) / 60);
         if (!patch.touch(x, y, z, t, from) || !from.stacked) continue;
         if (!carries(from, 2 * STEEP_CELL.riding) || !patch.touch(x + dx, y + dy, z + dz, t + dt, exact) || !exact.stacked) continue;
+        asked += 1;
+        if (!carryTouch(from, dx, dy, dz, dt, on)) continue;
         carried += 1;
-        carryTouch(from, dx, dy, dz, dt, on);
         const is = feel(exact, x + dx, y + dy, z + dz, t + dt), got = feel(on, x + dx, y + dy, z + dz, t + dt), up = Math.cos(is[2] / DEG);
         deep.push(Math.abs(got[0] - is[0]) * up);
         turned.push(Math.hypot(got[1] - is[1], got[2] - is[2]));
@@ -638,6 +637,7 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
     }
     const most = (v: number[], q: number): number => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
     expect(carried).toBeGreaterThan(2000);
+    expect(carried / asked).toBeGreaterThan(0.95);
     expect(most(deep, 0.9)).toBeLessThan(0.001);
     expect(most(turned, 0.9)).toBeLessThan(0.33);
     expect(most(faster, 0.9)).toBeLessThan(0.06);

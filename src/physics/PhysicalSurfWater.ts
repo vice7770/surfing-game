@@ -824,8 +824,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       if (!first && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
       return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
     }
-    carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
-    return out;
+    if (carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out)) return out;
+    // Further off than the cell can answer for: worked out for itself, at the top on its strip.
+    if ((touch.shoulder || touch.turns) && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
+    return patch.touch(x, y, z, time, out, true) ? out : undefined;
   }
 
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
