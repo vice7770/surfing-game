@@ -1,12 +1,12 @@
-// The steep wall at the reef, wave by wave, side by side: node reef-read.mjs [--rides <the report's rows of that sea>] [--least 5] [--at 55] [--table] <today.jsonl> [<other.jsonl> …]
+// The steep wall at the reef, wave by wave, side by side: node reef-read.mjs [--json <out.json>] [--rides <the report's rows of that sea>] [--least 5] [--at 55] [--table] <today.jsonl> [<other.jsonl> …]
 // The clock is the moment the wave's surfers stand up (`stand` in the file, or the report's rows). A wave is told by its crest coming onto the reef: the first place along it where the crest passes the reef's edge.
 // "stands": a run of `least` metres and more along the wave where the steepest metre across shore has `at` degrees or more; ten looks a second. "along": metres from the surfers' start, the way they ride.
 // Paces, m/s: a straight line through the crest's (the half height's) place at one x over 0.2 s to either side; the middle of all such places and looks.
 //   corner: the crest within 5 m before the reef's edge, on the first 15 m of the reef   edge: the same along the whole reef, 2 to 6 m from the white   wall: 2 to 6 m from the white where the wall has half its shape or more   floor: the crest 25 to 10 m before the edge
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 const args = process.argv.slice(2), take = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1]; }, flag = (name) => { const at = args.indexOf(`--${name}`); if (at >= 0) args.splice(at, 1); return at >= 0; };
-const table = flag('table'), LEAST = Number(take('least', 5)), AT = Number(take('at', 55)), rides = take('rides'), files = args, f = (x, n = 1) => (Number.isFinite(x) ? x.toFixed(n) : '-');
+const table = flag('table'), jsonOut = take('json'), LEAST = Number(take('least', 5)), AT = Number(take('at', 55)), rides = take('rides'), files = args, f = (x, n = 1) => (Number.isFinite(x) ? x.toFixed(n) : '-');
 const mid = (v, p = 0.5) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; }, sum = (v) => v.reduce((a, b) => a + b, 0), rowsOf = (file) => readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const X = 0, CREST = 1, HALF = 2, SHARE = 4, HEIGHT = 5, EDGE = 6, DEG = 7;
 /** The longest unbroken run of metres with `at` degrees or more, and its two ends. */
@@ -31,9 +31,9 @@ function side(file) {
   }
   waves.sort((a, b) => a.enters.t - b.enters.t);
   // Each stand belongs to one wave: the crest comes onto the reef 7 to 12 s after it, 9.3 in the middle.
-  for (const stand of stands) { const best = waves.filter((w) => !w.stand && w.enters.x >= 40 && w.enters.t - stand >= 7 && w.enters.t - stand <= 12).sort((a, b) => Math.abs(a.enters.t - stand - 9.3) - Math.abs(b.enters.t - stand - 9.3))[0]; if (best) best.stand = stand; }
+  for (const stand of stands) { const best = waves.filter((w) => !w.stand && w.enters.x >= 30 && w.enters.t - stand >= 7 && w.enters.t - stand <= 12).sort((a, b) => Math.abs(a.enters.t - stand - 9.3) - Math.abs(b.enters.t - stand - 9.3))[0]; if (best) best.stand = stand; }
   // Two crests that come onto the reef within a second and a half of each other: the surfers may stand on either.
-  for (const w of waves) if (!w.stand && w.enters.x >= 40) { const twin = waves.find((v) => v.stand && !v.twin && Math.abs(v.enters.t - w.enters.t) < 1.5); if (twin) { w.stand = twin.stand; w.twin = twin.twin = Math.abs(twin.enters.t - w.enters.t); } }
+  for (const w of waves) if (!w.stand && w.enters.x >= 30) { const twin = waves.find((v) => v.stand && !v.twin && Math.abs(v.enters.t - w.enters.t) < 1.5); if (twin) { w.stand = twin.stand; w.twin = twin.twin = Math.abs(twin.enters.t - w.enters.t); } }
   return { name: basename(file, '.jsonl'), control, placed: rows.filter((r) => r.kind === 'placed').map((r) => r.placed), stands, waves };
 }
 const sides = files.map(side), [first] = sides, startX = first.control.startX;
@@ -55,3 +55,6 @@ for (const s of sides) for (const [what, list] of [['ridden', s.waves.filter((w)
 // How far each side is from the first, wave by wave: the waves with a wall of 45 degrees or more on either.
 for (const s of sides.slice(1)) { const pairs = first.waves.map((w) => [w, partner(s, w)]).filter(([w, v]) => v && (steep(w, 45).seconds > 0 || steep(v, 45).seconds > 0)), off = (of) => { const v = pairs.map(([w, u]) => Math.abs(of(w) - of(u))).filter(Number.isFinite); return v.length ? `${f(mid(v), 2)} (${f(Math.max(...v), 2)})` : '-'; }, alone = pairs.filter(([w, v]) => (steep(w, AT).seconds > 0) !== (steep(v, AT).seconds > 0));
   console.log(`${s.name} against ${first.name}, ${pairs.length} waves, the middle one (and the furthest): seconds of ${AT} degrees ${off((w) => steep(w, AT).seconds)}, of 50 ${off((w) => steep(w, 50).seconds)}, of 45 ${off((w) => steep(w, 45).seconds)}; the first moment of ${AT} ${off((w) => steep(w, AT).first?.t ?? NaN)} s; crest at the corner ${off((w) => pace(w.paces, CORNER)[0])} m/s, at the edge ${off((w) => pace(w.paces, EDGES)[0])}, on the wall ${off((w) => pace(w.paces, WALL)[0])}; half height at the corner ${off((w) => pace(w.paces, CORNER)[1])}; height at the corner ${off((w) => pace(w.paces, CORNER)[2])} m; ${AT} degrees on one side only: ${alone.length}${alone.length ? ` (${alone.map(([w, v]) => `crest on the reef at ${f(w.enters.t)}: ${f(steep(w, AT).seconds)} and ${f(steep(v, AT).seconds)} s`).join('; ')})` : ''}`); }
+// The same numbers as rows, one a wave and side, for a table made elsewhere (corner-table.mjs).
+if (jsonOut) { const numbers = (w) => { if (!w) return null; const s = steep(w, AT), at = (inside) => pace(w.paces, inside).slice(0, 3).map((v) => (Number.isFinite(v) ? +v.toFixed(2) : null)); return { seconds: s.seconds, first: s.first?.t ?? null, last: s.last?.t ?? null, from: s.first ? startX - s.first.n[1] : null, to: s.last ? startX - s.last.n[2] : null, most: s.most, top: +topOf(w).toFixed(1), at50: steep(w, 50).seconds, at45: steep(w, 45).seconds, enters: w.enters, corner: at(CORNER), edge: at(EDGES), wall: at(WALL), floor: at(FLOOR) }; };
+  writeFileSync(jsonOut, JSON.stringify({ seed: first.control.seed, swell: first.control.swell, startX, sides: sides.map((s) => s.name), waves: first.waves.map((w) => ({ stand: w.stand ?? null, twin: w.twin ?? null, enters: w.enters, sides: sides.map((s) => numbers(s === first ? w : partner(s, w))) })) }) + '\n'); }

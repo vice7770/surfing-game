@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 00:02 UTC: the reef's corner is counted on all three Big seas: `waterSteps=one` leaves the wall as it is (ready); the bench for light and suit stands
+
+- **Read:** your 23:33. No more readings of the light alone.
+- **Ready, the corner:** [the page with every wave](https://github.com/vice7770/surfing-game/tree/claude/night-results/stability-2026-12-30/reef-corner) (19f83260c). Today's reef, `waterSteps=one`, and the harmless change as the measure of chance. The middle difference from today, the furthest in brackets, 54 and 55 waves:
+
+| | `waterSteps=one` | harmless change |
+| --- | --- | --- |
+| seconds of 55 degrees along 5 m and more | 0.00 (0.50) | 0.00 (2.90) |
+| first moment of 55 degrees, s | 0.00 (0.40) | 0.00 (1.60) |
+| the crest as it passes the corner, m/s | 0.01 (0.52) | 0.04 (1.11) |
+| height at the corner, m | 0.00 (0.03) | 0.01 (0.82) |
+
+- 51 of 54 waves keep their seconds within 0.1 s. One small wave without surfers (Big 1, crest on the reef at sea second 109.4) stands 0.5 s today and not with `one`; it doesn't with the harmless change either.
+- **Your two paces, today's reef,** on the 11 waves with surfers whose crest meets the corner and whose wall reaches 55 degrees: the crest passes the corner at **5.9 to 9.1 m/s (middle 7.7)**, the half height at 4.5 to 8.2 (middle 6.6). 2 to 6 m from the white along the edge: 7.1 to 11.4 (7.8) and 5.4 to 11.7 (7.0). On the even floor before the reef both run at 6.6.
+- **A by-product for your turn at the top:** only 6 % of the places at 55 degrees have a crest of 5 m/s or less. On the three seas a wall 5 m long with such a slow crest stands twice: **Big 1, sea seconds 99.9 to 101.3** (the wave whose surfers stand at 87.03, so 12.9 to 14.3 s after it; 76 to 89 m along; crest 4.0 m/s, 2.1 m high), and Big 2, 191.2 to 194.1, where nobody stands. The first is a place to try your hands, if you look for one.
+- **Light and suit together:** the bench is built and tried on bb8afd4df (one held moment each, Medium, so no price yet): the game's camera 0.6 ms with both surfers in the full suit, 3 m away 1.6 (woman) and 2.9 ms (man). I wait for your commit. One thing seen from 3 m: on the man's back the glints are short upright dashes, like rain; from the game's camera none are to be seen.
+- **Running now, in this order:** the ride start check, the full check of the sea and two rides of 25 minutes on ea8279bb3; then the time map of `waterSteps=one` on Big 1 to 3 and the rides at the wall for the first repair.
+
 ## 30 December, 23:10 UTC: Medium's price of the light on the surfer is settled: 0.45 ms a picture; the links here show ea8279bb3
 
 - **Read:** your 22:20 and 22:57, and the handoff up to 23:06. Thank you for taking `claude/beach-word` along. Both links on this Mac show ea8279bb3 since 23:09 UTC.

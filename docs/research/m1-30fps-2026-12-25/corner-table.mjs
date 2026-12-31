@@ -1,0 +1,9 @@
+// The reef's corner as a table: node corner-table.mjs <sea1.json> [<sea2.json> …] (made by reef-read.mjs --json). One row for each wave the surfers stood on, or whose wall reached 55 degrees; the sides stand in the order today / waterSteps=one / a harmless change.
+import { readFileSync } from 'node:fs';
+const f = (x, n = 1) => (x === null || x === undefined || !Number.isFinite(x) ? '-' : x.toFixed(n)), pair = (p) => (p?.[0] === null || !p ? '-' : `${f(p[0])} / ${f(p[1])}`);
+for (const file of process.argv.slice(2)) {
+  const sea = JSON.parse(readFileSync(file, 'utf8')); const names = sea.sides.map((s) => (s.startsWith('today') ? 'today' : s.startsWith('one') ? '`one`' : 'harmless'));
+  console.log(`\n### Big sea ${sea.seed}\n\n| the surfers stand at (sea second) | crest on the reef at, x | 55 degrees and more, 5 m and longer: ${names.join(' / ')} | after the stand, today | along the wave, today | crest / half height at the corner, today | 2 to 6 m from the white at the edge, today | the crest at the corner, ${names.slice(1).join(' / ')} | height at the corner |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
+  for (const w of sea.waves) { const [t] = w.sides; if (!w.stand && w.sides.every((s) => !s || !s.seconds)) continue; const zero = w.stand ?? w.enters.t;
+    console.log(`| ${w.stand ? f(w.stand, 2) + (w.twin ? ` (this crest or its neighbour, ${f(w.twin)} s apart)` : '') : 'nobody'} | ${f(w.enters.t)}, ${w.enters.x} | ${w.sides.map((s) => (!s ? 'no such wave' : s.seconds ? `**${f(s.seconds)} s**` : `never (${f(s.top, 0)}°)`)).join(' / ')} | ${t.seconds ? `${f(t.first - zero)} to ${f(t.last - zero)} s${w.stand ? '' : ' after the crest came onto the reef'}` : '-'} | ${t.seconds ? `${f(t.from, 0)} to ${f(t.to, 0)} m` : '-'} | ${pair(t.corner)} | ${pair(t.edge)} | ${w.sides.slice(1).map((s) => f(s?.corner?.[0], 1)).join(' / ')} | ${f(t.corner?.[2], 2)} |`); }
+}
