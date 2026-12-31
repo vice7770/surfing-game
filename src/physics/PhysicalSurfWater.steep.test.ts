@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { stray, type Stray } from '../dev/steepStates';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepForward, writeLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, steepForward, writeLane } from '../wave/steepMap';
 import { PhysicalSurfWater, STEEP_CELL } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 
@@ -119,5 +120,56 @@ describe("the steep face in the ride's own water", () => {
     }
     expect(weight * 1025).toBeCloseTo(1000, 6);
     expect(at / weight).toBeGreaterThan(CREST + 3.2);
+  });
+});
+
+/** A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape, its pace at x, m/s, and which lies on top. */
+interface Wave { zc?: number; slant?: number; share?: number; pace?: (x: number) => number; rank?: number }
+/** Some of them on 3 m of water, the first at z -90; `swell`: the sea under them has their heights too, and runs in with them. */
+function waves(all: Wave[], { cell, halfPace = false, swell = false }: { cell: number; halfPace?: boolean; swell?: boolean }): PhysicalSurfWater {
+  const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-130, -50, 80), xBoundary: 'open' }, () => 3);
+  if (swell) for (let i = 0; i < solver.h.length; i += 1) {
+    const x = solver.xCenters[i % 80], z = solver.zCenters[Math.floor(i / 80)], eta = all.reduce((high, { zc = -90, slant = 0 }) => high + 2 / Math.cosh((z - zc - slant * x) / 2.6) ** 2, 0);
+    solver.h[i] += eta; solver.qz[i] = 6 * eta;
+  }
+  const lanes = (time: number): Float32Array => {
+    const data = new Float32Array(STEEP_FLOATS);
+    all.forEach(({ zc = -90, slant = 0, share = 1, pace = () => 6, rank = 0 }, n) => {
+      const head = n * STEEP_SLOT_FLOATS, wide = 25 * Math.abs(slant);
+      data.set([-20, STEEP_LANES, zc - 10 - wide, zc + 20.5 + wide, 0, -1, n + 1, rank], head);
+      for (let k = 0; k < STEEP_LANES; k += 1) {
+        const x = 2 * k - 20, lane = { ...emptyLane(), zc: zc + slant * x + pace(x) * time, c: pace(x), L: 8.5, m: 4, top: 2, low: 0, g: k < 3 || k > STEEP_LANES - 4 ? 0 : share };
+        lane.d = steepForward(lane, 1);
+        writeLane(data, head + STEEP_HEAD + k * STEEP_LANE_STRIDE, lane);
+      }
+    });
+    return data;
+  };
+  const steep = { live: true, halfPace, lanes: lanes(0), before: lanes(-1 / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker, water = new PhysicalSurfWater(solver, { peakPeriod: 12, steep });
+  water.steepCell = cell;
+  return water;
+}
+
+describe('no answer of the cells and the strip is far from the place worked out for itself', () => {
+  /** How far the water's answer there is off, beside the place worked out: right after it, or by a water that was asked nothing before. */
+  const off = (water: PhysicalSurfWater, x: number, y: number, z: number, beside = water): Stray => {
+    const cell = water.steepCell, cheap = water.feltAt(x, y, z, createWaterSample());
+    beside.steepCell = 0;
+    const exact = beside.feltAt(x, y, z, createWaterSample());
+    water.steepCell = cell;
+    return stray(cheap, exact, y);
+  };
+  const near = ({ deep, tilt, water }: Stray): void => {
+    expect(deep, 'm').toBeLessThan(0.005);
+    expect(tilt, 'degrees').toBeLessThan(0.5);
+    expect(water, 'm/s').toBeLessThan(0.1);
+  };
+
+  it('after somebody asked 8 m further along the crest, where the wave has another pace (2.4 m/s)', () => {
+    const [water, untouched] = [0, 1].map(() => waves([{ pace: (x) => 6 + 0.25 * x }], { cell: STEEP_CELL.fallen, halfPace: true }));
+    water.feltAt(0, 1.98, -86.56, createWaterSample());
+    water.feltAt(0, 1, -86.2, createWaterSample());
+    water.feltAt(8, 1.98, -86.56, createWaterSample());
+    near(off(water, 0, 1.11, -86.2, untouched));
   });
 });

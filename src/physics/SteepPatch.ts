@@ -420,7 +420,9 @@ export class SteepPatch {
   readonly lane = emptyLane();
   private readonly along = emptyLane();
   private readonly rate = emptyLane();
+  /** For a lane asked for in between, and its pace: nothing remembers what stands on these two. */
   private readonly own = emptyLane();
+  private readonly ownRate = emptyLane();
   private readonly curve = new SteepCurve();
   private readonly other = new SteepCurve();
   private readonly sea: SteepUnderPoint = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 };
@@ -1253,8 +1255,8 @@ export class SteepPatch {
       strip.ownXX[k] = 0;
       strip.ownT[k] = 0.5 * (a.ownT[k] + b.ownT[k]);
     }
-    // The lane's own numbers bend between the two: as it stands in the middle.
-    const { own: lane, rate } = this;
+    // The lane's own numbers bend between the two: as it stands in the middle. (On sheets of its own: the lane at hand and its pace are remembered, `had`.)
+    const { own: lane, ownRate: rate } = this;
     if (strip.there && this.map.laneAt(slot, strip.x, lane, undefined, this.rates, rate)) {
       const { own: mid } = strip, bends = (k: Own, v: number): void => { strip.ownXX[k] = (8 * (mid[k] - v)) / (TOP * TOP); mid[k] = v; };
       bends(Own.zc, lane.zc + TOP_AT * rate.zc);
