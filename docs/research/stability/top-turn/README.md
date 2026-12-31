@@ -870,6 +870,28 @@ Right after the stand, let go together so long after the press (first form, with
 | held 1.1 s | 26 / 75; 46, 0 | 29 / 63; 38, 12 |
 | stick alone, 0.6 s | 23 / 29; 16, 7 of 16 | 22 / 28; 48, 33 of 48 |
 
+### A short tap: the throw is one whole move
+
+All the rides above hold the button. Tapped, with the stick held on, the same throw put the surfer off the board on Big. The two Big waves, the game's own address of this day (`address-2026-12-31-afternoon.txt`, so with the balance that reads the board's tilt right, which the tables above don't have), the button down and up within one step as a pad or a key beside a stance gives it. 20 rides a line (12 in the owner's rhythm, 4 in Low, 4 in Crouch), who is up one second after the stick goes:
+
+| button down for | stick held for | before | now |
+|---|---|---|---|
+| 0.05 s | 1.1 s | 20 | 20 |
+| 0.10 s | 0.6 s | 18 | 20 |
+| 0.10 s | 1.1 s | 17 | 18 |
+| 0.15 s | 1.1 s | 11 | 18 |
+| **0.25 s** | 1.1 s | **7** | **18** |
+| held, 1.1 s | 1.1 s | 18 | the same rides |
+| not pressed | 1.1 s | 20 | |
+
+**Why.** The throw begins with its light moment: the legs fold and the feet carry about a third of the weight until the body leans 30 degrees. Let go in it, the body came down hard on a board that was still flat (1.5 to 1.7 body weights where the turn needs a board on its rail), the landing pressed the fast board flat, and the balance lost it. On Medium, where the board runs 34 km/h instead of 36 to 40, the same taps throw nobody off.
+
+**The rule now:** a throw from a straight line lasts at least 0.4 s with the stick out, however short the press, at the depth the button was down to (`THROW_LASTS`). That is how long the surfers in the owner's clips take from the highest nose to 45 degrees below, in the middle. The stick let go still ends it at once, a press held for longer is the same ride to the last digit (48 of 48 on four waves), and every Snap along the wave ends with its button as before.
+
+- **Tried beside it:** the throw without its light moment. It cures the tap as well (20 of 20 and 18 of 20) and nobody falls from the held one, but the first half second loses its quickness, which is what the throw adds to the stick.
+- **A tap that is over before the stick is out throws nothing** (the 0.05 s of the table): the turn is the stick's own.
+- **Held for 1.1 s in the owner's rhythm 8 of 12 are up after 1.5 s, with the stick alone 12.** At 40 km/h the lean asked stays 50 degrees for as long as the button is down.
+
 ### Leading with the shoulders does not cure the slow half second (closed)
 
 At the steep wall the shoulders' order L1 took the first swing the wrong way away. The same in the light Snap's throw, on the 108 rides along the wave toward the beach, on the bench only (`shoulders` in `wall-glide/tools/settings.ts`); 0.3 s of lead as in the clips, and the way back alone, beside it:

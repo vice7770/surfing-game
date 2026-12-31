@@ -128,6 +128,39 @@ describe('`snapLine`: the Snap from a straight line', () => {
     now(again, 0, 0, 0, { bar: 0.1 }); now(again, 0, 1, 0, { bar: 0.1 }); again.clear();
     expect(now(again, 1, 1, 0, { bar: 0.9 })).toEqual([1, 'own']);
   });
+  it('a throw once begun is one whole move, however short the press; the stick ends it at once, and so does the fall', () => {
+    // The side thrown to, the legs asked, 0-1, the lean asked, deg, and the button, step by step: the button for `press` s at `down`, the stick out from the start until `out` s, and then at `then`; the surfer on the board until `able` s.
+    const go = (press: number, { down = 1, out = 9, then = 0, able = 9, form = 'throw' as 'free' | 'throw' | undefined, told = {} as Told, dt = STEP } = {}): number[][] => {
+      const move = new SnapMove(true, form), way = { up: 0, beach: true, bar: 1, ...told };
+      move.step(dt, 0, 0, 0, true, way.up, way.beach, way.bar >= FLOW_BRACE_FROM);
+      return Array.from({ length: Math.round(0.67 / dt) }, (_, i) => {
+        const t = i * dt;
+        move.step(dt, t < press - 1e-9 ? down : 0, t < out - 1e-9 ? 1 : then, Math.min(40, 90 * t) / DEG, t < able - 1e-9, way.up, way.beach, way.bar >= FLOW_BRACE_FROM);
+        return [move.side, move.fold, Math.round(move.lean * DEG), move.held];
+      });
+    };
+    const on = (rows: number[][], dt = STEP): number => rows.filter((r) => r[0] !== 0).length * dt, legs = (rows: number[][]): number[] => [...new Set(rows.filter((r) => r[0] !== 0).map((r) => r[1]))];
+    // From one step of the button to 0.4 s of it the throw is the same, at the depth the button was down to; pressed for longer it ends with the button.
+    for (const dt of [STEP, STEP / 2]) for (const press of [dt, 0.05, 0.15, 0.3, 0.4]) expect(on(go(press, { dt }), dt), `${press}, ${dt}`).toBeCloseTo(0.4, 1);
+    for (const press of [STEP, 0.15, 0.3]) expect(go(press), `${press}`).toEqual(go(0.4 - STEP));
+    expect(legs(go(0.1))).toEqual([1]);
+    expect(legs(go(0.1, { down: 0.6 }))).toEqual([0.6]);
+    expect(on(go(0.55))).toBeCloseTo(0.55, 1);
+    // The stick let go, or the surfer off the board: over at once. Flicked to the other side with the button up again it throws nothing there.
+    expect(on(go(0.1, { out: 0.2 }))).toBeCloseTo(0.2, 1);
+    expect(new Set(go(0.1, { out: 0.2, then: -1 }).map((r) => r[0]))).toEqual(new Set([0, 1]));
+    expect(on(go(0.1, { able: 0.2 }))).toBeCloseTo(0.2, 1);
+    // No throw, nothing to make whole: `free`, a red bar, and the button let go before the stick is out.
+    for (const rows of [go(0.1, { form: 'free' }), go(0.1, { told: { bar: 0.1 } })]) expect(rows.filter((r) => r[3] > 0).length * STEP).toBeCloseTo(0.1, 1);
+    // Every other Snap ends with its button, as today: thrown to the beach along the wave.
+    for (const form of [undefined, 'throw'] as const) expect(on(go(0.15, { form, told: { up: -1, beach: false } })), `${form}`).toBeCloseTo(0.15, 1);
+    // And after it the next press is a new one.
+    const move = new SnapMove(true, 'throw');
+    for (let i = 0; i < 30; i += 1) now(move, i < 3 ? 1 : 0, 1, 2);
+    expect(move.held).toBe(0);
+    now(move, 0, 0, 2);
+    expect(now(move, 1, -1, 2)).toEqual([-1, 'own']);
+  });
   it('the surfer feels the way of the wave in the water under the board, keeps it in front of the wave, and tells a chop from a turn', () => {
     // The wave comes from -z, or it is the back of the one in front, which sinks and rises to +z; the nose `heading` degrees from the way to the beach. Level water from `level` s on; the slope turned a quarter round from `from` to `to`.
     const feels = (heading: number, back = false, level = 9, from = 9, to = 9, on = true, swing = [9, 9]): boolean[] => {

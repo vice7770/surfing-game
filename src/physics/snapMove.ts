@@ -26,7 +26,8 @@ import { WaveFrameGauge, type WaveFrame } from './waveFrame';
  * up the wave until the button is let go. It takes no lean away from the stick (`climb`). `throw`: and the stick throws to its own side, whichever that is, if the surfer was `fit` for it when the stick last lay at rest: the
  * bar out of the red, the legs bent as in Crouch or deeper, and fast enough to come up again from the throw's lean (`AttachedRider.fitToThrow`). For any other the button does nothing (`idle`) and the turn is the stick's own: a
  * slow surfer or one on long legs falls into the throw, and a slow one also with the hips back alone. The bar falls as the stick goes over, so a button that comes a moment later finds it red on a healthy surfer too. The stick rests
- * under half, once it has gone no further out for STICK_RESTS.
+ * under half, once it has gone no further out for STICK_RESTS. **A throw once begun is one whole move** (THROW_LASTS), however short the press: let go in its light moment, a surfer on a fast board came down hard on a board that was
+ * still flat, and that threw them off (Big, a tap of 0.25 s and the stick held on: 7 of 20 up a second later, 18 of 20 so). The stick still ends it at once.
  * Along the wave, on the climb and in a low turn the Snap is as without it, to the last digit.
  */
 const DEG = 180 / Math.PI;
@@ -41,6 +42,8 @@ const STICK_OVER = 0.5;
 const STICK_HOME = 0.05;
 /** A stick that has gone no further out for so long, s, lies at rest. On its way out it stands still for up to three steps, for a picture holds as many. */
 const STICK_RESTS = 0.1 - 1e-9;
+/** A throw from a straight line lasts at least so long with the stick out, s: a turn at the top in the owner's clips from its highest nose to 45 degrees below, in the middle (0.27 to 0.65 s; `stability/top-turn/README.md`). */
+const THROW_LASTS = 0.4;
 /** Leaned further than this, rad, to the stick's side and up the wave, the surfer is in the low turn. */
 const LOW_TURN = 10 / DEG;
 
@@ -60,6 +63,9 @@ export class SnapMove {
   private stays = 0;
   private rests = true;
   private ready = true;
+  /** How far down the button has been since it was pressed, 0–1, and for how long the throw is on, s. */
+  private most = 0;
+  private lasts = 0;
   /** Where the hips are asked, m from where they stand without the Snap (− toward the tail), and how fast they go there, m/s. */
   place = 0;
   pace = 0;
@@ -90,6 +96,9 @@ export class SnapMove {
   step(dt: number, held: number, steer: number, lean: number, able: boolean, up = 0, beach = false, fit = true): void {
     const before = this.held, far = Math.abs(steer);
     this.held = able ? Math.max(0, Math.min(1, held)) : 0;
+    this.lasts = this.straight && this.side !== 0 && able && steer * this.side > STICK_HOME ? this.lasts + dt : 0;
+    if (this.lasts > 0 && this.lasts < THROW_LASTS) this.held = Math.max(this.held, this.most);
+    this.most = this.held <= 0 ? 0 : Math.max(this.most, this.held);
     const out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, leans = able && Math.abs(steer) > STICK_HOME && Math.sign(steer) * lean >= LOW_TURN;
     if (this.low === 0 && leans) this.low = Math.sign(steer);
     const rises = up || this.low || out;
@@ -123,7 +132,7 @@ export class SnapMove {
     this.place += this.pace * dt;
   }
 
-  clear(): void { this.held = 0; this.side = 0; this.turned = 0; this.low = 0; this.straight = false; this.was = 0; this.stays = 0; this.rests = true; this.fold = 0; this.lean = 0; this.climb = Infinity; this.place = 0; this.pace = 0; this.share = 1; this.thrown = false; }
+  clear(): void { this.held = 0; this.side = 0; this.turned = 0; this.low = 0; this.straight = false; this.was = 0; this.stays = 0; this.rests = true; this.most = 0; this.lasts = 0; this.fold = 0; this.lean = 0; this.climb = Infinity; this.place = 0; this.pace = 0; this.share = 1; this.thrown = false; }
 }
 
 /**
