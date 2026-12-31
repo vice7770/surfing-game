@@ -400,6 +400,10 @@ const DUCK_BACK_UP = 0.82;
 const DUCK_BACK_RATE = 1.5;
 const DUCK_SURFACE_WAIT = 6;
 
+/** Three numbers that are numbers: a place, a speed, a turning. */
+const isPlace = ({ x, y, z }: { x: number; y: number; z: number }): boolean => Number.isFinite(x + y + z);
+const isLie = ({ x, y, z, w }: { x: number; y: number; z: number; w: number }): boolean => Number.isFinite(x + y + z + w);
+
 /**
  * One board and its rider through a ride and its aftermath (board plan B2, surfer
  * plan S1): the board carries the attached rider; when the rider lets go, the
@@ -593,6 +597,22 @@ export class RideSession {
     return this.rider.attached ? this.rider.phase : 'fallen';
   }
 
+  /**
+   * Whether every number of the ride is still one: the place, the lie and the motion of the board and of the body, on it or in the water, and what is drawn of it. Once one is lost it spreads:
+   * into the balance's memory, from the board to the arms that hold it and on to the lip's drops, and into the picture, whose camera would not come back. The runner then begins a new ride with
+   * a new session.
+   */
+  get sound(): boolean {
+    const { board, rider, surfer } = this;
+    if (!isPlace(board.position) || !isPlace(board.velocity) || !isPlace(board.angularVelocity) || !isLie(board.orientation)) return false;
+    if (surfer.active) return surfer.nodes.every(({ position, velocity }) => isPlace(position) && isPlace(velocity));
+    if (!isPlace(rider.velocity) || !isPlace(rider.angularVelocity) || !Number.isFinite(rider.drawnTwist + rider.trunk.angle + rider.hip.angle)) return false;
+    for (let part = 0; part < RIDER_PARTS.length; part += 1) if (!isPlace(rider.renderPoint(part, board, this.drawnAt))) return false;
+    return true;
+  }
+
+  private readonly drawnAt = new Vector3();
+
   /** The duck-dive's press, 0–1: the two-body dive's arms, or the rigid rider's posture (`?duckBody=old`); 0 off the board. */
   get duckPress(): number {
     if (this.ducking) return this.duckBody.press.value;
@@ -720,6 +740,8 @@ export class RideSession {
     // after a fall, one the swimmer holds and one with the rigid rider on it keep the hull law their falls, holds and
     // climbs were calibrated on.
     board.plateAllowed = this.ducking;
+    // Nor does a held board take the free board's rule for its own twist (`BoardBody.held`).
+    board.held = this.ducking || this.recovery.state !== 'free';
     rider.ridden = 0;
     board.step(dt, water);
     if (this.washOff) {

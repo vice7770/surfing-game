@@ -252,6 +252,38 @@ describe('ride session', () => {
   });
 });
 
+// The sea that stopped (2026-12-31): a lost number spreads from the board to the arms that hold it, from them to the lip's drops, and into the picture.
+describe('the numbers of a ride', () => {
+  const lying = (): RideSession => { const session = new RideSession(); session.reset(new Vector3(0, 0, 0), 0, new PlaneWater()); return session; };
+  const standing = (): RideSession => { const session = new RideSession(); session.place({ x: 0, z: 0, heading: 0.4, speed: 6, phase: 'standing' }, new PlaneWater()); session.step(STEP, new PlaneWater(), idle); return session; };
+  const swimming = (): RideSession => { const session = lying(); session.separate('balance'); session.step(STEP, new PlaneWater(), idle); return session; };
+
+  it('are sound while lying, standing, swimming and under water', () => {
+    expect([lying().sound, standing().sound, swimming().sound]).toEqual([true, true, true]);
+    const session = lying(), water = new PlaneWater();
+    for (let i = 0; i < 40; i += 1) { session.step(STEP, water, { ...idle, duckDive: 1 }); expect(session.sound).toBe(true); }
+    expect(session.surfer.active).toBe(true);
+  });
+
+  it.each([
+    ["the board's place", lying, ({ board }) => { board.position.y = Number.NaN; }],
+    ["the board's lie", lying, ({ board }) => { board.orientation.w = Number.NaN; }],
+    ["the board's speed", standing, ({ board }) => { board.velocity.x = Number.NaN; }],
+    ["the board's turning", swimming, ({ board }) => { board.angularVelocity.z = Infinity; }],
+    ["a swimmer's place", swimming, ({ surfer }) => { surfer.nodes[6].position.x = Number.NaN; }],
+    ["a swimmer's arm in its speed alone", swimming, ({ surfer }) => { surfer.nodes[3].velocity.y = Number.NaN; }],
+    ["the surfer's speed", standing, ({ rider }) => { rider.velocity.z = Number.NaN; }],
+    ["the surfer's turning", standing, ({ rider }) => { rider.angularVelocity.y = Number.NaN; }],
+    ['the drawn head', standing, ({ rider }) => { rider.swing.angle = Number.NaN; }],
+    ['the drawn turn of the upper body', standing, ({ rider }) => { rider.twist.angle = Number.NaN; }],
+  ] as [string, () => RideSession, (session: RideSession) => void][])('are not sound without %s', (_what, ride, lose) => {
+    const session = ride();
+    expect(session.sound).toBe(true);
+    lose(session);
+    expect(session.sound).toBe(false);
+  });
+});
+
 describe('the duck-dive in a ride', () => {
   it('passes the Duck-dive input to the rider lying down', () => {
     const session = new RideSession();
@@ -373,6 +405,28 @@ describe('the leash in a ride', () => {
     expect(session.recovery.state).toBe('free');
     for (let i = 0; i < 60; i += 1) session.step(STEP, water, { ...idle, duckDive: 1 });
     expect(session.surfer.diving).toBe(true);
+  });
+
+  // Its own twist while it is held, `BoardBody.held` (2026-12-31).
+  it('tells the board before each of its steps whether hands hold it: a diver\'s, a swimmer\'s, nobody\'s adrift or under a surfer', () => {
+    const { session, water } = fallen();
+    const { board } = session, step = board.step.bind(board);
+    // What the board knows as its own step begins.
+    let told: boolean | undefined;
+    board.step = (dt, sea) => { told = board.held; step(dt, sea); };
+    for (let i = 0; i < 180; i += 1) session.step(STEP, water, idle);
+    expect([session.phase, told]).toEqual(['fallen', false]);
+    const torso = session.surfer.getPartPosition('torso', new Vector3());
+    board.place(new Vector3(torso.x + 0.5, board.shape.centerOfMass.y - 0.03, torso.z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI));
+    session.step(STEP, water, { ...idle, popUp: true });
+    expect(session.recovery.state).not.toBe('free');
+    session.step(STEP, water, idle);
+    expect(told).toBe(true);
+    session.reset(new Vector3(), 0, water);
+    session.step(STEP, water, idle);
+    expect([session.phase, told]).toEqual(['prone', false]);
+    session.step(STEP, water, { ...idle, duckDive: 1 });
+    expect([session.ducking, told]).toEqual([true, true]);
   });
 
   // Review Focus 5.

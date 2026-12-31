@@ -453,6 +453,31 @@ describe('PhysicalSurfWater', () => {
     expect(water.sampleAt(0, 0, 0, out).outsideDomain).toBe(false);
   });
 
+  it('counts a place that is no number as beyond the window (a loose board that has lost its place)', () => {
+    const { water } = channel();
+    const out = createWaterSample();
+    for (const [x, z] of [[Number.NaN, 0], [0, Number.NaN], [Number.NaN, Number.NaN]]) {
+      expect(water.sampleAt(x, 0, z, out).outsideDomain).toBe(true);
+      expect(out.regime).toBe('outside');
+      expect(out.wet).toBe(water.sampleAt(-10.5, 0, 0, createWaterSample()).wet);
+    }
+  });
+
+  it('is moved by no push that is no number, at a place or with an impulse', () => {
+    const { solver, water } = channel();
+    const before = [Array.from(solver.qx), Array.from(solver.qz)];
+    for (const [x, z, jx, jy, jz] of [[Number.NaN, 0, 40, 0, 40], [0, Number.NaN, 40, 0, 40], [0, 0, Number.NaN, 0, 40], [0, 0, 40, 0, Number.NaN], [0, 0, 0, Number.NaN, 0], [0, 0, Infinity, 0, 0]]) {
+      water.addReaction(x, z, jx, jy, jz);
+      water.applyRemoteReaction(x, z, jx, jz);
+    }
+    // The one with only an upward impulse that is no number is a remote push of nothing: it moves nothing either.
+    expect([Array.from(solver.qx), Array.from(solver.qz)]).toEqual(before);
+    expect(Number.isFinite(water.unappliedVerticalImpulse)).toBe(true);
+    const sent = new Float64Array(4);
+    water.drainReaction(sent);
+    expect(Array.from(sent)).toEqual([0, 0, 0, 0]);
+  });
+
   it('gives the water the opposite of the body’s impulse, conserving momentum', () => {
     const { water, solver } = channel();
     const momentum = (values: Float64Array) => {

@@ -1,7 +1,9 @@
 import { Vector3 } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REFERENCE_BOARD } from '../physics/boardReference';
 import { WATER } from '../physics/hullForces';
+import { AttachedRider } from '../physics/AttachedRider';
+import type { RideSession } from '../physics/RideSession';
 import { createWaterSample } from '../physics/SurfWater';
 import { CUE_LATER_SPEED } from '../physics/takeOffCue';
 import { sampleCubicSurface } from '../scene/water/cubicSurface';
@@ -552,6 +554,94 @@ describe('SurfZoneRunner with a rider', () => {
     const buffers = runner.createBuffers();
     runner.fill(buffers);
     expect(buffers.rider[RIDER_SNAPSHOT.breath]).toBe(1);
+  });
+
+  // The sea that stopped (2026-12-31): the loose board of a fallen surfer had a place that was no number, the water's own question tripped over it,
+  // and the sea ended before the rescue for a lost board had its turn.
+  describe('when a number of the ride is lost', () => {
+    const idle = { paddle: false, popUp: false, steer: 0, retry: false };
+    const every = (...values: ArrayLike<number>[]) => values.every((of) => Array.prototype.every.call(of, Number.isFinite));
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    it.each([
+      ['fallen', "the board's place", ({ board }) => { board.position.z = Number.NaN; }],
+      ['fallen', "the board's height", ({ board }) => { board.position.y = Number.NaN; }],
+      ['fallen', "the board's speed", ({ board }) => { board.velocity.x = Number.NaN; }],
+      ['fallen', "the board's turning", ({ board }) => { board.angularVelocity.y = Number.NaN; }],
+      ['fallen', "the surfer's body", ({ surfer }) => { surfer.nodes[1].position.y = Number.NaN; }],
+      ['standing', "the board's speed", ({ board }) => { board.velocity.z = Number.NaN; }],
+      ['standing', "the surfer's place", ({ rider }) => { rider.position.y = Number.NaN; }],
+      ['standing', "the surfer's upper body", ({ rider }) => { rider.trunk.angle = Number.NaN; }],
+    ] as [string, string, (ride: RideSession) => void][])('begins a new ride at once and the sea goes on: %s, %s', (phase, _what, lose) => {
+      const said = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true, stance: 'goofy' }), { solver } = runner.simulation, buffers = runner.createBuffers();
+      runner.advance(2, phase === 'standing' ? { ...idle, place: { x: runner.focus.x + 3, z: runner.focus.z - 2, heading: 0.3, speed: 3, phase } } : idle);
+      const were = runner.session!;
+      if (phase === 'fallen') were.separate('balance');
+      runner.advance(phase === 'fallen' ? 5 : 1, idle);
+      expect(were.phase).toBe(phase);
+      const rides = runner.status().ride!.resets;
+      lose(were);
+      runner.advance(1, idle);
+      expect(runner.status().ride!.resets).toBe(rides + 1);
+      expect(said).toHaveBeenCalledTimes(1);
+      // A new surfer on a new board, with the foot in front that the player chose, and nothing in the picture that a camera could not follow.
+      const session = runner.session!, { board, rider, surfer } = session;
+      const sound = () => every(board.position.toArray(), board.velocity.toArray(), rider.velocity.toArray(), solver.h, solver.qx, solver.qz);
+      expect(session).not.toBe(were);
+      expect(runner.board).toBe(board);
+      expect(session.phase).toBe('prone');
+      expect(rider.stance).toBe('goofy');
+      runner.fill(buffers);
+      expect(sound() && every(buffers.board, buffers.rider.slice(RIDER_SNAPSHOT.points, RIDER_SNAPSHOT.points + 21))).toBe(true);
+      // The next ride and its fall are as sound as any.
+      runner.advance(20, idle);
+      session.separate('balance');
+      runner.advance(20, idle);
+      expect(session.phase).toBe('fallen');
+      expect(runner.status().ride!.resets).toBe(rides + 1);
+      expect(sound() && surfer.nodes.every(({ position, velocity }) => every(position.toArray(), velocity.toArray()))).toBe(true);
+    });
+
+    it('keeps a body that has lost one from the lip, whose drops would take it over', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true }), were = runner.session!, strikes = vi.spyOn(were, 'strike');
+      were.separate('balance');
+      runner.advance(2, idle);
+      expect(strikes).toHaveBeenCalledTimes(2);
+      were.board.angularVelocity.x = Number.NaN;
+      runner.advance(1, idle);
+      expect(strikes).toHaveBeenCalledTimes(2);
+    });
+
+    it('sets the new surfer as the page has last said, also when it says nothing in that step', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const slow = vi.spyOn(AttachedRider.prototype, 'setSlowBoard'), quick = vi.spyOn(AttachedRider.prototype, 'setQuickHands');
+      const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true, stance: 'regular', slowBoard: true, quickHands: 'off' }), were = runner.session!;
+      runner.advance(1, { ...idle, place: { x: runner.focus.x + 3, z: runner.focus.z - 2, heading: 0.3, speed: 3, phase: 'standing' } });
+      // Said in the middle of a ride: it holds from the next one on.
+      runner.advance(1, { ...idle, stance: 'goofy', slowBoard: false, quickHands: 'late' });
+      expect(were.rider.stance).toBe('regular');
+      were.board.velocity.x = Number.NaN;
+      runner.advance(1, { ...idle, quickHands: 'late' });
+      const { rider } = runner.session!, last = (spy: typeof slow | typeof quick) => spy.mock.calls.filter((_, n) => spy.mock.contexts[n] === rider).at(-1)?.[0];
+      expect(rider).not.toBe(were.rider);
+      expect([rider.stance, last(slow), last(quick)]).toEqual(['goofy', false, 'late']);
+    });
+
+    it('goes on with the same surfer and board as long as their numbers are sound', () => {
+      const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true }), session = runner.session!;
+      runner.advance(2, idle);
+      runner.advance(1, { ...idle, retry: true });
+      session.separate('balance');
+      runner.advance(5, idle);
+      // Off the simulated water: lost, but its place is one.
+      session.board.position.x += 1000;
+      runner.advance(1, idle);
+      expect(runner.status().ride!.resets).toBe(2);
+      expect(runner.session).toBe(session);
+      expect(session.phase).toBe('prone');
+    });
   });
 
   // 11 m out since the owner's playtest of 2026-10-11 (#112, ca4820d1): 6 m sat on top of the breaking at the Canyon.
