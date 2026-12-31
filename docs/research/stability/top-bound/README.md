@@ -73,7 +73,35 @@ Bench, recorded waves, 20 plans a generation, each on the same 13 new close ride
 | 30 | 35 | 2 | 27 at 0.50 |
 | 40 | 31 | 13 | 31 at 0.56 |
 
-**The gate, 13 new close rides: 7 whole, 5 good: it goes on.** Of 40 such rides (the 13 among them) 27 whole and 16 good. The plan is `found/hold-2.json`. Arrival 8 is still on its way to the gate.
+**The gate, 13 new close rides: 7 whole, 5 good: it goes on.** Of 40 such rides (the 13 among them) 27 whole and 16 good. The plan is `found/hold-2.json`. 
+
+| arrival 8, of 40 check rides | whole | good | nose of the whole ones, at height |
+| --- | --- | --- | --- |
+| after 10 generations | 15 | 11 | 36 at 0.59 |
+| 20 | 15 | 11 | 38 at 0.58 |
+| 30 | 16 | 15 | 40 at 0.62 |
+| 40 | 18 | 15 | 39 at 0.60 |
+
+**Arrival 8 at the gate: 6 whole of 13, 5 good: it stops there, as set** (of the 40: 14 whole, 13 good). Its plan is `found/hold-8.json`. The 40 held-out rides, from starts and misses that nothing had seen:
+
+| arrival 8, 40 held-out rides | whole | good | pass |
+| --- | --- | --- | --- |
+| searched | **15** | 13 | 0 |
+| as found, told by the wave | 10 | 8 | 3 |
+| as found, by the clock | 9 | 8 | 1 |
+
+- So the search made half as many again out of it, and no more: between the two lines (10 or fewer, 20 or more). I had expected 5 of 13 at the gate.
+
+### The running sea, arrival 8 (31 December, 10:10 UTC)
+
+The sea that the game runs itself (Medium 2, wave 10), the owner's address of 31 December, 13 starts within 15 cm; button and throw as told and 0.03 s sooner and later. "By the clock" is a kind one: its clock is set by the crest of the very wave.
+
+| whole / good of 13 | 0.03 s sooner | as told | 0.03 s later |
+| --- | --- | --- | --- |
+| searched, told by the wave | 3 / 1 | **7 / 3** | 5 / 5 |
+| as found, by the clock | 1 / 0 | **4 / 4** | 5 / 5 |
+
+- **All 13 misses of the start are not alike.** From the four starts more than 4 cm further out the crest comes 0.03 to 0.05 s sooner after the stand, and the low turn alone goes to nine tenths of the height instead of half: another arrival. There 1 of 24 rides is whole. From the other nine starts the searched plan is whole in 7 of 9 as told, the found one in 4 of 9.
 
 ## Step 0: the bench and the arrivals
 
