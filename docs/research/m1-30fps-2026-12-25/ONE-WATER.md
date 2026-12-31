@@ -18,7 +18,7 @@ may be 0.85. A cell where the old limit (friction number 0.2) allows more keeps 
 - So white water stays in one part down to 7.7 m at rest and 7.1 m in a current of 5 m/s along the shore where the rows are 3.9 m, 7.0 and 6.4 m where they are 1 m. Deeper white water has the whole sea taken in two parts wherever today's rule has.
 - No step gets more parts than today, and a step that needs one today isn't looked at: a sea that never needed two keeps its digits.
 - Online rooms run without it: every player's sea must be the same there.
-- It costs nothing where today takes one part, and 1.4 ms where today takes two (in the browser on the M1, beside other heavy work, 3859 steps). The step it saves costs 4 to 5 ms in your rides.
+- It costs nothing where today takes one part, and 1.1 ms where today takes two (in the browser on a quiet M1, 348 steps; 1.4 ms beside other heavy work, 3859 steps). The step it saves costs 4 to 5 ms in your rides. The processor's solver and the card's ask the same function, which runs on the processor before the step either way; on the processor the whole choice, today's rule included, took 1.1 ms (889 steps), where a part of a step costs some 130 ms.
 - `BoussinesqSolver.stepParts` and `frictionStep`, about 45 lines. The breaking itself (onset, strength, viscosity) isn't touched.
 
 ## Your two questions
@@ -97,6 +97,7 @@ A copy of a sea is made for a player who joins a room, and for the starts and re
 - 72 to 76 bytes more on a sea of 9.0 MB; packed 9 to 129 bytes more on 3.7 MB.
 - Held against their originals, in seconds in which today's rule asks for two parts, 60 steps each: a small pool sea on the processor (a test); Big 1 at the owner's address on the card at 38, 68 and 107 s, with the switch and without, the whole game's step, straight and through the packing. No cell apart.
 - On the processor a *packed* copy is still rounded to single precision, as before: near its original, not the same. On the card the water is single precision already.
+- **An older page and a newer copy:** the page before (c67a515b1) loads a copy written now and passes over what it doesn't know. From there it goes on to the last digit as from its own copy, so its first step may still take one part where the original took two. Tried by hand on the small pool sea, 60 steps, the first of them in two parts; no test holds it. A room never mixes versions: the server takes only players on its own build (`server/RoomRegistry.ts`, with its test).
 - An older copy loads as before. Its first step reckons with the most friction its white water's depth allows, so it never takes fewer parts than its original. The three lesson seas stay at one part and keep their digits.
 
 ## Is it the same wave?
