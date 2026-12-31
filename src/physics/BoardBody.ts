@@ -228,6 +228,11 @@ const RADIATION_DAMPING = 0.5;
 /** Rounds in which a loose board's own twist finds the middle of its substep: at 44 rad/s the last one moves it by less than a millionth. */
 const TWIST_ROUNDS = 6;
 /**
+ * A loose board that turns faster than this, rad/s, takes that rule (`BoardBody.ownTwist`). A slower one keeps the older, which adds less than a third to the spin's energy in a second there
+ * (200 directions, in the air): so the slow falls, and the swims and climbs that follow them, move bit for bit as they were tuned.
+ */
+const FAST_SPIN = 10;
+/**
  * Water entry is impulsive: a face must take several substeps to wet, or a
  * rail-first landing is resolved while the board is still rolled. A substep is
  * halved, up to this many times, while any face approaching the water would
@@ -610,6 +615,13 @@ export class BoardBody implements BoardContactBody {
    * the hull law the hold and the climb were calibrated on, as one with the rigid rider on it does.
    */
   plateAllowed = true;
+  /**
+   * Whether somebody's hands hold it now (a diver, a swimmer): its owner's say. A held board keeps the older rule for its
+   * own twist (`substep`) at any rate, the one the dives and the climb back on were tuned with.
+   */
+  held = false;
+  /** Whether nobody has it in this step, neither standing or lying on it nor by hand: settled as the step begins, for the whole of it. */
+  private loose = true;
   /** The board's share of a submerged plate this substep (`plateDepth`), and what of its wave radiation reaches the surface. */
   private plateShareNow = 0;
   private radiationDepth = 1;
@@ -1010,6 +1022,7 @@ export class BoardBody implements BoardContactBody {
     // A contact solver may have moved the board between steps.
     this.centerOfMass.add(this.scratch.subVectors(this.position, this.lastPosition));
     // The new surfer standing free (step 3.2) asks for its own count (`AttachedRider.standingSubsteps`).
+    this.loose = !this.rider?.attached && !this.held;
     const substeps = this.rider?.attached && this.rider.upright ? Math.max(this.substeps, this.rider.standingSubsteps ?? STANDING_SUBSTEPS) : this.substeps;
     const h = dt / substeps;
     this.reaction.fill(0);
@@ -1836,7 +1849,7 @@ export class BoardBody implements BoardContactBody {
 
     const I = this.worldInertia;
     const Iw = [I[0] * w.x + I[1] * w.y + I[2] * w.z, I[3] * w.x + I[4] * w.y + I[5] * w.z, I[6] * w.x + I[7] * w.y + I[8] * w.z];
-    const gyro = this.rider?.attached ? [w.y * Iw[2] - w.z * Iw[1], w.z * Iw[0] - w.x * Iw[2], w.x * Iw[1] - w.y * Iw[0]] : this.ownTwist(h, Iw);
+    const gyro = this.loose && w.lengthSq() > FAST_SPIN * FAST_SPIN ? this.ownTwist(h, Iw) : [w.y * Iw[2] - w.z * Iw[1], w.z * Iw[0] - w.x * Iw[2], w.x * Iw[1] - w.y * Iw[0]];
     const weight = -this.mass * WATER.gravity;
     rhs[0] = h * (totals.bx + totals.px + totals.sx + totals.fx + ft[0] + ft[6]) + waterX;
     rhs[1] = h * (weight + totals.by + totals.py + totals.sy + totals.fy + ft[1] + ft[7]) + waterY;
@@ -2722,7 +2735,7 @@ export class BoardBody implements BoardContactBody {
   }
 
   /**
-   * The twist ω × Iω that a loose board puts on itself by turning, N·m, over a substep. It only leads the spin round: it is taken at the substep's middle (the implicit midpoint rule, the
+   * The twist ω × Iω that a fast loose board puts on itself by turning, N·m, over a substep. It only leads the spin round: it is taken at the substep's middle (the implicit midpoint rule, the
    * middle found in `TWIST_ROUNDS` rounds, the energy then set right to the last digit), where it neither feeds nor brakes it. Taken at the start, as under a surfer, whose board turns slowly, it adds
    * energy in every substep, and the more the faster: a board thrown up at 22 rad/s had three times the energy after a second and was no number after 2.7 s, and the sea stopped (2026-12-31).
    * What it leaves: the lie goes on with the spin of the substep's end, so the axis of a board that whirls at 44 rad/s wanders by 7° in a second and a half, and at 90 rad/s by up to 17°.

@@ -407,6 +407,28 @@ describe('the leash in a ride', () => {
     expect(session.surfer.diving).toBe(true);
   });
 
+  // Its own twist while it is held, `BoardBody.held` (2026-12-31).
+  it('tells the board before each of its steps whether hands hold it: a diver\'s, a swimmer\'s, nobody\'s adrift or under a surfer', () => {
+    const { session, water } = fallen();
+    const { board } = session, step = board.step.bind(board);
+    // What the board knows as its own step begins.
+    let told: boolean | undefined;
+    board.step = (dt, sea) => { told = board.held; step(dt, sea); };
+    for (let i = 0; i < 180; i += 1) session.step(STEP, water, idle);
+    expect([session.phase, told]).toEqual(['fallen', false]);
+    const torso = session.surfer.getPartPosition('torso', new Vector3());
+    board.place(new Vector3(torso.x + 0.5, board.shape.centerOfMass.y - 0.03, torso.z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI));
+    session.step(STEP, water, { ...idle, popUp: true });
+    expect(session.recovery.state).not.toBe('free');
+    session.step(STEP, water, idle);
+    expect(told).toBe(true);
+    session.reset(new Vector3(), 0, water);
+    session.step(STEP, water, idle);
+    expect([session.phase, told]).toEqual(['prone', false]);
+    session.step(STEP, water, { ...idle, duckDive: 1 });
+    expect([session.ducking, told]).toEqual([true, true]);
+  });
+
   // Review Focus 5.
   it('gives a new leash on a relaunch', () => {
     const { session, water } = fallen();

@@ -111,7 +111,7 @@ describe('rigid board body', () => {
   });
 
   // The sea that stopped (2026-12-31): a loose board fed its own spin in the air, by three times the energy in a second at 22 rad/s, until it was no number.
-  it.each([[6, 2, 6], [10, 5, 10], [20, 5, 20], [30, 10, 30]])('tumbles through the air with the spin it was thrown with, no more and no less: %d, %d, %d rad/s', (x, y, z) => {
+  it.each([[10, 5, 10], [20, 5, 20], [30, 10, 30]])('tumbles through the air with the spin it was thrown with, no more and no less: %d, %d, %d rad/s', (x, y, z) => {
     const board = new BoardBody();
     board.place(new Vector3(0, 60, 0), new Quaternion(), new Vector3(), new Vector3(x, y, z));
     const spinning = () => board.kineticEnergy() - 0.5 * board.mass * board.velocity.lengthSq(), inertia: number[] = [];
@@ -127,6 +127,39 @@ describe('rigid board body', () => {
     expect(momentum().length() / thrown.length()).toBeCloseTo(1, 4);
     // And about the axis it was thrown about.
     expect((momentum().angleTo(thrown) * 180) / Math.PI).toBeLessThan(12);
+  });
+
+  // The dives and the climb back on were tuned with the older rule, which feeds a fast spin: 57 of 104 dives on still water kept the board with it, 41 with the new one.
+  it('keeps the older rule for a board in somebody\'s hands, and takes the new one from the step after they let go', () => {
+    const thrown = (held: boolean, seconds: number) => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, 60, 0), new Quaternion(), new Vector3(), new Vector3(9, 4, 9));
+      board.held = held;
+      run(board, new PlaneWater(), seconds);
+      return board;
+    };
+    const spinning = (board: BoardBody) => board.kineticEnergy() - 0.5 * board.mass * board.velocity.lengthSq();
+    const start = spinning(thrown(false, 0));
+    expect(spinning(thrown(true, 1)) / start).toBeGreaterThan(1.2);
+    expect(spinning(thrown(false, 1)) / start).toBeCloseTo(1, 6);
+    const board = thrown(true, 1), left = spinning(board);
+    board.held = false;
+    run(board, new PlaneWater(), 1);
+    expect(spinning(board) / left).toBeCloseTo(1, 6);
+  });
+
+  it('leaves a loose board that turns slower than 10 rad/s bit for bit as it was', () => {
+    const paths = [false, true].map((held) => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, 60, 0), new Quaternion(), new Vector3(), new Vector3(4, 2, 4));
+      board.held = held;
+      return Array.from({ length: 90 }, () => {
+        board.step(STEP, new PlaneWater());
+        expect(board.angularVelocity.length()).toBeLessThan(10);
+        return [...board.orientation.toArray(), ...board.angularVelocity.toArray()];
+      });
+    });
+    expect(paths[0]).toEqual(paths[1]);
   });
 
   // Plan §1.10: drop speed within tolerance of √(2gΔh). On a 31° face a planing rider loses a little to drag.

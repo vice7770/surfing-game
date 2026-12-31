@@ -740,6 +740,8 @@ export class RideSession {
     // after a fall, one the swimmer holds and one with the rigid rider on it keep the hull law their falls, holds and
     // climbs were calibrated on.
     board.plateAllowed = this.ducking;
+    // Nor does a held board take the free board's rule for its own twist (`BoardBody.held`).
+    board.held = this.ducking || this.recovery.state !== 'free';
     rider.ridden = 0;
     board.step(dt, water);
     if (this.washOff) {
