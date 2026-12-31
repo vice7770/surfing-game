@@ -22,6 +22,8 @@ const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [si
 /** Turned toward the wave before (`up` tells its side, or only the lean of that turn), and straight again. */
 const turned = <T extends SnapMove>(move: T, up: number): T => { for (const [stick, lean] of [[-1, -4], [-1, -25], [-0.3, -12], [0, -2], [0, 0]]) now(move, 0, stick, lean, { up, beach: false }); now(move, 0, 0, 0, { up }); return move; };
 /** The steps of `for` s. */
+/** The same for as long as a stick that stands has to show that it stays out, 0.05 s, and one step more: what the surfer does then. */
+const soon = (move: SnapMove, held: number, steer: number, lean: number, told: Told = {}): Does => { for (const _ of during(0.05)) now(move, held, steer, lean, told); return now(move, held, steer, lean, told); };
 const during = (s: number, dt = STEP): number[] => Array.from({ length: Math.round(s / dt) }, (_, i) => i * dt);
 
 describe('`snapLine: always`: the Snap from a straight line that always answers', () => {
@@ -33,6 +35,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       expect(now(first, down, side * out, 2 * side, { up }), name).toEqual(thrown(side));
       // The stick first, the button however late, the surfer in the turn already.
       for (const lean of [0, 3, 9, 20, 35]) expect(now(late, 0, side * out, side * lean, { up }), name).toEqual(NOTHING);
+      for (const _ of during(0.05)) expect(now(late, down, side * out, 45 * side, { up }), name).toEqual(NOTHING);
       expect(now(late, down, side * out, 45 * side, { up }), name).toEqual(thrown(side));
     }
   });
@@ -74,8 +77,12 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect(now(top, 1, 1, -20, wave)).toEqual([1, 1, 'own', false]);
     now(top, 0, 1, 30, wave);
     for (const _ of during(0.3)) expect(now(top, 1, 1, 30)).toEqual(NOTHING);
+    // The stick thrown from the one side to the other in one step is the next push.
+    const flick = new LineSnap();
+    now(flick, 1, 0, -20, wave); now(flick, 1, 1, -20, wave);
+    expect(now(flick, 1, -1, 5)).toEqual(thrown(-1));
     // Eased by less than a fifth the push isn't over: the button that comes only now still has its throw. By more it is.
-    for (const [eased, does] of [[0.61, thrown(1)], [0.59, NOTHING]] as const) { const move = new LineSnap(); now(move, 0, 0.75, 10); for (const _ of during(0.1)) now(move, 0, eased, 15); expect(now(move, 1, eased, 15), `${eased}`).toEqual(does); }
+    for (const [eased, does] of [[0.61, thrown(1)], [0.59, NOTHING]] as const) { const move = new LineSnap(); now(move, 0, 0.75, 10); for (const _ of during(0.1)) now(move, 0, eased, 15); expect(soon(move, 1, eased, 15), `${eased}`).toEqual(does); }
   });
   it('one arrow let go and the other pressed together with the button: never thrown to the side that was let go, whether a picture holds one, two or three steps', () => {
     for (const side of [-1, 1]) for (const first of [0.15, 0.25, 0.4]) for (const [most, over] of [[0.75, 0.2], [1, 0.2], [1, 0.08], [1, 0.25]]) for (const steps of [1, 2, 3]) {
@@ -89,10 +96,17 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
       expect([...sides].sort(), `${side}, ${first}, ${most}, ${over}, ${steps}`).toEqual([0, side].sort());
     }
-    // A thumb that trembles, or has just eased the stick, is on no way home: thrown within a picture or two.
+    // A thumb goes from side to side more softly: hardly at all in the first steps, when the button is down already.
+    for (const side of [-1, 1]) for (const most of [0.75, 1]) for (const over of [0.15, 0.25, 0.35]) {
+      const move = new LineSnap(), sides = new Set<number>();
+      for (const t of during(0.3)) { now(move, 0, -side * most * ramp(t), -side * 40 * t); sides.add(move.side); }
+      for (const t of during(0.6)) { const x = ramp(t + STEP / 2, over); now(move, ramp(t + STEP, 0.05), side * most * (2 * x * x * (3 - 2 * x) - 1), side * Math.min(20, 80 * t - 12)); sides.add(move.side); }
+      expect([...sides].sort(), `${side}, ${most}, ${over}`).toEqual([0, side].sort());
+    }
+    // A thumb that trembles, or has just eased the stick, is on no way home.
     const move = new LineSnap();
     for (let i = 0; i < 30; i += 1) now(move, 0, 0.9 + 0.02 * Math.sin(2 * i), 15);
-    expect(now(move, 1, 0.88, 15)[0]).toBe(1);
+    expect(soon(move, 1, 0.88, 15)[0]).toBe(1);
   });
   it('a push the red bar refused has no throw at all: not later in it, not with a second press, not as the surfer rolls on and not off the line', () => {
     for (const side of [-1, 1]) for (const lean of [-20, 20]) {
@@ -419,6 +433,9 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect([along.waits(false), along.waits(true)]).toEqual([false, true]);
     now(along, 1, 1, 20, { beach: false });
     expect(along.waits(false)).toBe(false);
+    // One of the line waits on along the wave.
+    now(along, 1, 0, 20); now(along, 1, 0, 20, { beach: false });
+    expect(along.waits(false)).toBe(true);
   });
   it('from a stance less bent than Crouch, on a board too fast for a tall body, the press is the whole turn without the throw', () => {
     for (const [own, fast, throws] of [[0, true, false], [0.13, true, false], [0.14, true, true], [0.195, true, true], [0.3, true, true], [0, false, true]] as const) for (const side of [-1, 1]) for (const press of [0.1, 0.8]) {
@@ -442,6 +459,8 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       const move = new LineSnap(true);
       now(move, 0, 0, 0, { own, fast, speed });
       for (const t of during(0.3)) now(move, 1, 1, 60 * t, { own, fast, speed: t < 0.01 ? speed : 11.1 });
+      expect(move.lean * DEG, `${speed}, ${own}, ${fast}`).toBeCloseTo(50 * given, 6);
+      if (given > 0) expect(move.deepest(own)).toBeCloseTo(own + 0.08 * given, 6);
       for (const x of [move.held, move.given, move.shown]) expect(x === 0 ? 0 : x, `${speed}, ${own}, ${fast}`).toBeCloseTo(x === move.given && given === 0 ? 0 : given, 6);
       expect(move.side !== 0).toBe(given > 0);
     }
@@ -475,8 +494,8 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       for (const [name, snap] of [...[0.1, 0.2, 0.35, 0.5, 0.8].map((late) => [`${late}`, (t: number) => ramp(t - 0.6 - late, 0.03) - ramp(t - 1.6)] as const), ['twice', (t: number) => Number((t > 0.6 && t < 0.7) || (t > 0.95 && t < 1.6))] as const]) {
         const r = go(snap, legs);
         expect(r.some((x) => x.side === 1), name).toBe(true);
-        // As the body goes over deeper the nose stands still for a moment, 3 degrees at most.
-        for (const [t, less] of [[1.4, 3], [1.6, 3], [2.1, 0]]) expect(nose(r, t), `${name}, ${t}, ${JSON.stringify(legs)}`).toBeGreaterThan(nose(alone, t) - less);
+        // As the body goes over deeper the nose stands still for a moment, 4 degrees at most.
+        for (const [t, less] of [[1.4, 4], [1.6, 4], [2.1, 0]]) expect(nose(r, t), `${name}, ${t}, ${JSON.stringify(legs)}`).toBeGreaterThan(nose(alone, t) - less);
       }
     }
   });

@@ -1,6 +1,6 @@
-# plansalways.py <m1|m2|b1|b2> [keys|mid|fade]: the hands of "The Snap that always answers", for Medium 1/4, Medium 2/6, Big 1/5 and Big 2/6 (which first turns come back to the beach differs from wave to wave).
+# plansalways.py <m1|m2|b1|b2> [keys|mid|fade|late]: the hands of "The Snap that always answers", for Medium 1/4, Medium 2/6, Big 1/5 and Big 2/6 (which first turns come back to the beach differs from wave to wave).
 # Straight at the beach, right after the stand and after a first turn, from each stance; there the stick to either side for 0.25, 0.6 or 1.1 s, alone and with the button; also with a hand that rides on (0.3 s after the stick is let go half a stick the other way for 0.5 s), and right after the stand with a sharp tap of the button
-# keys: an arrow key and the Snap key as the page sends them beside the full stick, from Low, Crouch and the owner's rhythm; mid: from Mid, and the ways tried there; fade: from Mid later on, Big inside the fade and Medium about the speed `throw` asks for
+# keys: an arrow key and the Snap key as the page sends them beside the full stick, from Low, Crouch and the owner's rhythm; mid: from Mid, and the ways tried there; fade: from Mid later on, Big inside the fade and Medium about the speed `throw` asks for; late: the button 0.1 to 0.8 s after the stick, and tapped twice
 import json, sys
 FIRST = {'m1': [f'{s} {w} 0.75 to -60 back 0.5 straight {d}' for s in ('Low', 'Crouch', 'Mid') for d in (0.3, 1, 2) for w in ('early', 'up')],
          'm2': [f'{s} {w} to -60 back 0.5 straight {d}' for s in ('Low', 'Crouch', 'Mid') for d in (0.3, 1, 2) for w in ('early 0.75', 'up 0.75' if s == 'Mid' else 'early 1')],
@@ -20,10 +20,19 @@ if KIND != 'count':
     hips = {'hips': {'line': {'hips': 1}}, 'hips stick': {'line': {'hips': 'stick'}}}
     ways = {'legs': {'sits': 1}, 'legs at once': {'sits': 1, 'at': 'throw'}, 'long': {'until': 30}, 'legs+long': {'sits': 1, 'until': 30}, 'wound': {'wound': 30}, 'legs+wound': {'sits': 1, 'wound': 30}, 'all': {'sits': 1, 'until': 30, 'wound': 30}}
     if KIND == 'keys': T, HOLDS, SETS = [trunk(n) for n in turns[SEA]] + [straight('beach 2.0 Low', 1.8, r2=[1, 0.2, 0.1]), straight('owner 1.3', 1.3, r2=[1, 0.2, 0.1]), straight('beach 2.0 Crouch', 1.8, l2=[1, 0.2, 0.1])], (0.25, 0.6, 1.1), hips
+    elif KIND == 'late': T, HOLDS, SETS = [trunk(n) for n in turns[SEA]] + [straight('beach 2.0 Low', 1.8, r2=[1, 0.2, 0.1]), straight('owner 1.3', 1.3, r2=[1, 0.2, 0.1]), straight('beach 2.0 Crouch', 1.8, l2=[1, 0.2, 0.1]), straight('beach 1.3', 1.1)], (1.1,), {}
     elif KIND == 'mid': T, HOLDS, SETS = [trunk(n) for n in mids[SEA]] + [straight(f'beach {t}', round(t - 0.2, 2)) for t in (1.0, 1.3, 1.6)], (0.6, 1.1), {k: {'long': v} for k, v in ways.items()}
     else: T, HOLDS, SETS = [straight(f'beach {t}', round(t - 0.2, 2)) for t in ((1.9, 2.1, 2.3, 2.5, 2.8, 3.1) if SEA[0] == 'b' else (2.0, 2.4, 2.8, 3.2, 3.6))], (0.6,), {} if SEA[0] == 'b' else {'uncapped': {'line': {'bent': -1, 'whole': 99, 'none': 100}}}
     P = list(T)
-    for p in T:
+    for p in T if KIND == 'late' else ():
+        for side in (1, -1):
+            for v, over in (('full', 0.1), ('key', 0.001)):
+                go = lambda name, *steps: P.append(dict(name=f"{p['name']} | stick {side:+d} | {name} | hold 1.1 | v {v}", **{'from': {'of': p['name'], 'step': 4 if len(p['steps']) > 2 else 1}}, **({'keys': True} if v == 'key' else {}), steps=[*steps, {'stick': [0, 0, over], **({} if name == 'alone' else {'snap': [0, 0, over]})}], ends=99))
+                out = {'stick': [side, 0.2, over]}
+                go('alone', {**out, 'until': {'t': 1.3}})
+                for late in (0, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8): go(f'late {late}', {**out, 'snap': [1, round(0.2 + late, 3), over], 'until': {'t': 1.3}})
+                go('twice', {**out, 'snap': [1, 0.2, over], 'until': {'t': 0.35}}, {'snap': [0, 0, over], 'until': {'t': 0.25}}, {'snap': [1, 0, over], 'until': {'t': 0.7}})
+    for p in T if KIND != 'late' else ():
         at = {'of': p['name'], 'step': 4 if len(p['steps']) > 2 else 1}
         for side in (1, -1):
             for v, over in (('full', 0.1), ('key', 0.001)):

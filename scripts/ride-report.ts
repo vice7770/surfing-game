@@ -331,7 +331,7 @@ function runSpot(spot: SpotName, seed: number): SpotRun {
         });
       }
       // The runner applies the reflex to its own rider; the script applies it to the ghosts.
-      b.request = reflex && !b.own ? withPocketReflex(input, wave, session.phase) : input;
+      b.request = reflex && !b.own ? withPocketReflex(input, wave, session.phase, session.rider.snapWaits) : input;
       if (autopilot.state === 'done' && b.analyzer.riding && b.windDown < WIND_DOWN) {
         b.windDown += SURF_ZONE_STEP;
       } else if (autopilot.state === 'done') {

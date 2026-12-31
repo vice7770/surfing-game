@@ -63,7 +63,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       if (move.throws !== 0 && move.throws !== was) { begun = clock; move.left += first; }
       if (move.throws !== 0 && folds) move.fold = 1;
       if (move.throws !== 0 && clock - begun < first - 1e-9) { move.side = 0; move.lean = 0; move.climb = leans ? Infinity : 0; }
-      if (hips && move.throws === 0 && move.own && move.still && move.past[0][1] && (hips !== 'stick' || Math.abs(a[0]) > 0.05)) move.held = button;
+      if (hips && move.throws === 0 && move.own && a[4] && move.past[0][1] && (hips !== 'stick' || Math.abs(a[0]) > 0.05)) move.held = button;
     };
   }
   if (set.long && rider.snapMove?.itsLine) {

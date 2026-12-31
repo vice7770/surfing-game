@@ -5692,15 +5692,15 @@ export class AttachedRider {
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {
-        const { side, lean, straight, given } = this.snapMove, throws = lean > 0 && most > 0;
+        const { side, lean, straight } = this.snapMove, throws = lean > 0 && most > 0;
         // `snapLine`: thrown from a straight line no deeper than the surfer comes up from again at the speed the board is about to have, by the turning rule's own number. A slow one thrown deeper falls into the turn.
         const holds = throws && straight ? this.turnForce?.comesUp(speed) ?? Infinity : Infinity;
         const deep = throws ? Math.min(lean, holds, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
         const told = this.wallTurn?.lean(deep, side);
         if (told !== undefined) own = told;
-        else if (deep > 0) { const over = side * Math.min(holds, Math.max(side * own, deep)); own = given === 1 ? over : own + (over - own) * given; }
+        else if (deep > 0) own = side * Math.min(holds, Math.max(side * own, deep));
         else if (this.snapMove.climb < Infinity) own = Math.max(-this.snapMove.climb, Math.min(this.snapMove.climb, own));
-        this.waterBalance!.snapLean = told === undefined ? deep * given : Math.abs(told);
+        this.waterBalance!.snapLean = told === undefined ? deep : Math.abs(told);
       }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
@@ -7564,8 +7564,7 @@ export class AttachedRider {
     const share = this.snapMove!.carries(this.bank.angle);
     if (share <= 0) return;
     const { leg } = this, deepest = this.snapMove!.deepest(this.playersDepth), wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
-    const { given } = this.snapMove!, light = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
-    leg.rest = given === 1 ? light : leg.rest + (light - leg.rest) * given;
+    leg.rest = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
     this.restRate = (leg.rest - fold) / h;
     leg.force = this.legLoad - this.legStiffness * (leg.extension - leg.rest) - this.legDamping * leg.rate;
   }
