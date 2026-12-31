@@ -202,11 +202,12 @@ const FIRST_SET = {
    */
   after: 15, ahead: 1.6,
   /**
-   * How clearly the set must begin, the best first: its first wave at least so high, and those of the last `rest` peak periods before it at most, shares of Hs.
-   * The solver makes a wave a fifth higher or lower than the linear sea has it, so one near the line may fall on its other side.
+   * How surely the set begins with its first wave. At the surfer the solver's first wave has 0.85 of its height on the linear sea in the middle (41 starts
+   * on the page: 0.7 in the lowest tenth, 0.5 at the least, whatever its neighbours), so that it is good and the ones before it are not is as sure as
+   * `middle` times it is over the line, and they under it; from `sure` times on, one set is as clear as another.
    */
-  clear: [[0.75, 0.35], [0.7, 0.4], [0.65, 0.45], [0.6, 0.5], [SEA_SETS.good, SEA_SETS.good]], rest: 2.4,
-  /** A set is whole from so many good waves on; the start takes the first of those that reach this share of the highest. */
+  middle: 0.85, sure: 1.3,
+  /** A set is whole from so many good waves on; the start takes the first of the clear ones that reaches this share of the highest wave in any of them. */
   whole: 4, strong: 0.85,
 } as const;
 
@@ -257,21 +258,20 @@ export function planFirstSet(
   });
   let energy = 0;
   for (const a of amplitude) energy += 8 * a * a;
-  const height = Math.sqrt(energy), cycle = setsCycle(peakPeriod, SEA_SETS.parts), first = spinUp + FIRST_SET.after;
-  const waves = linearWaves(omega, amplitude, phase, first - FIRST_SET.rest * peakPeriod, first + cycle);
-  const sets: { crest: number; first: number; before: number; highest: number }[] = [];
+  const height = Math.sqrt(energy), cycle = setsCycle(peakPeriod, SEA_SETS.parts), first = spinUp + FIRST_SET.after, good = SEA_SETS.good * height;
+  const seen = FIRST_SET.after + FIRST_SET.ahead, waves = linearWaves(omega, amplitude, phase, first - seen - peakPeriod, first + cycle);
+  const sets: { crest: number; sure: number; highest: number }[] = [];
   for (let i = 1; i < waves.length; i += 1) {
-    if (waves[i].height < SEA_SETS.good * height || waves[i - 1].height >= SEA_SETS.good * height || waves[i].crest < first) continue;
+    if (waves[i].height < good || waves[i - 1].height >= good || waves[i].crest < first) continue;
     let end = i, highest = 0, before = 0;
-    while (end < waves.length && waves[end].height >= SEA_SETS.good * height) { highest = Math.max(highest, waves[end].height); end += 1; }
-    for (let j = i - 1; j >= 0 && waves[j].crest > waves[i].crest - FIRST_SET.rest * peakPeriod; j -= 1) before = Math.max(before, waves[j].height);
-    if (end - i >= FIRST_SET.whole) sets.push({ crest: waves[i].crest, first: waves[i].height, before, highest });
+    while (end < waves.length && waves[end].height >= good) { highest = Math.max(highest, waves[end].height); end += 1; }
+    for (let j = i - 1; j >= 0 && waves[j].crest > waves[i].crest - seen; j -= 1) before = Math.max(before, waves[j].height);
+    const sure = Math.min((FIRST_SET.middle * waves[i].height) / good, good / (FIRST_SET.middle * before), FIRST_SET.sure);
+    if (end - i >= FIRST_SET.whole) sets.push({ crest: waves[i].crest, sure, highest });
   }
-  for (const [least, most] of FIRST_SET.clear) {
-    const clear = sets.filter((set) => set.first >= least * height && set.before <= most * height);
-    if (!clear.length) continue;
-    const strongest = Math.max(...clear.map((set) => set.highest));
-    const handOverSeaTime = clear.find((set) => set.highest >= FIRST_SET.strong * strongest)!.crest - FIRST_SET.ahead - FIRST_SET.after;
+  if (sets.length) {
+    const surest = Math.max(...sets.map((set) => set.sure)), clear = sets.filter((set) => set.sure === surest), strongest = Math.max(...clear.map((set) => set.highest));
+    const handOverSeaTime = clear.find((set) => set.highest >= FIRST_SET.strong * strongest)!.crest - seen;
     return { warmStartSeaTime: handOverSeaTime - spinUp, handOverSeaTime, setPeakSeaTime: sea.nextSetPeak(0, referenceZ, handOverSeaTime, 6 * peakPeriod) };
   }
   // A sea without a whole set (a few parts, or one): as every other sea starts.
