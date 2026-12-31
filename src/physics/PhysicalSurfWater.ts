@@ -749,7 +749,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   private steepPatch?: SteepPatch;
   private steepStep = -1;
   private readonly steepTouch = emptyTouch();
-  private steepNow(): SteepPatch | undefined {
+  /** The pushes that what is kept of the wall has seen (`SteepPatch.pushed`). */
+  private steepPushes = 0;
+  /** `pushing`: for the place of a push alone. That hangs on the water's heights, and a push changes only its flow. */
+  private steepNow(pushing = false): SteepPatch | undefined {
     const { steep } = this.options;
     if (!steep?.live) return undefined;
     this.steepPatch ??= new SteepPatch({
@@ -772,6 +775,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.steepPatch.halfPace = steep.halfPace;
       this.steepPatch.facePace = steep.facePace;
       this.steepPatch.set(steep.lanes, steep.before, steep.since, steep.earlier, steep.past);
+      this.steepPushes = this.pushes;
+    } else if (!pushing && this.steepPushes !== this.pushes) {
+      this.steepPushes = this.pushes;
+      this.steepPatch.pushed();
     }
     return this.steepPatch;
   }
@@ -787,10 +794,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** Before a step: how fast the body goes that will ask, m/s. */
   steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
   private readonly steepCells: SteepCell[] = [];
-  /** The step in which a place of the body was last found at the top of a wall, and whose. */
+  /** When a place of the body was last found at the top of a wall (`SteepPatch.turn`), and whose. */
   private readonly steepTop = { step: -1, slot: 0 };
   private carriedTouch(patch: SteepPatch, x: number, y: number, z: number): SteepTouch | undefined {
-    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step, steepTouch: out, steepTop: top } = this;
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepTouch: out, steepTop: top } = this, { turn: step } = patch;
     // At the wall's top, once a place of the step was found there: on its kept strip.
     if (top.step === step && patch.touchTop(top.slot, x, y, z, time, out, true)) return out;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
@@ -1198,7 +1205,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     if (this.outside(x, z)) return;
     this.pushes += 1;
     // On the steep face the water that is pushed is the sea's own at the place it comes from.
-    this.cellWeights(x, this.options.steep ? this.steepNow()?.sourceAt(x, z) ?? z : z);
+    this.cellWeights(x, this.options.steep ? this.steepNow(true)?.sourceAt(x, z) ?? z : z);
     let wet = 0;
     for (let c = 0; c < 4; c += 1) if (solver.h[this.cells[c]] > WET) wet += this.weights[c];
     if (!(wet > 0)) return;

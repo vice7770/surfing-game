@@ -502,6 +502,15 @@ export class SteepPatch {
     if (this.halfPace) this.halves(past > 0 ? earlier : undefined, past);
   }
 
+  /** By which what is kept of a step is known: it is over with the step, and once a body has pushed the water (`pushed`). */
+  get turn(): number { return this.root.steps; }
+
+  /**
+   * A body has pushed the water in the middle of the step: its flow is another there, and so are how fast it rises and what comes at the wall's foot. Nothing that was kept of it
+   * holds any longer, neither the sections and the strips here nor what others keep by `turn`. The lanes stay as they are.
+   */
+  pushed(): void { this.steps += 1; }
+
   /** How fast each lane's half height comes in, with `facePace` no faster than a real face, put where the change of its pace `c` would stand, which nothing asks for. */
   private halves(earlier: ArrayLike<number> | undefined, past: number): void {
     const { now, rates } = this;

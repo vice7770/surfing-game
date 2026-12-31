@@ -172,4 +172,17 @@ describe('no answer of the cells and the strip is far from the place worked out 
     water.feltAt(8, 1.98, -86.56, createWaterSample());
     near(off(water, 0, 1.11, -86.2, untouched));
   });
+
+  it('after a body has pushed the water at the foot in the middle of the step (0.1 m/s for 100 N s, 0.3 for 300)', () => {
+    // (At the top the kept strip says it, 80 cm lower a cell.)
+    for (const [impulse, y] of [[100, 1.98], [300, 1.98], [500, 1.2]]) {
+      const water = waves([{ pace: () => 6.5 }], { cell: STEEP_CELL.fallen });
+      for (let n = 0; n < 2; n += 1) water.feltAt(0.5, y, -86.56, createWaterSample());
+      const before = water.feltAt(0.5, y, -86.56, createWaterSample()).flowZ;
+      water.addReaction(0.5, -84.2546, 0, 0, impulse);
+      const { deep, tilt, water: flow } = off(water, 0.5, y, -86.56);
+      expect(deep).toBeLessThan(1e-3); expect(tilt).toBeLessThan(0.1); expect(flow).toBeLessThan(0.02);
+      expect(Math.abs(water.feltAt(0.5, y, -86.56, createWaterSample()).flowZ - before), `${impulse}, ${y}`).toBeGreaterThan(0.05);
+    }
+  });
 });
