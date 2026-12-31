@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T08:22:05+00:00',
+  updated: '2026-12-31T08:22:21+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,14 +25,11 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'rider-light', area: 'Surfer', state: 'you', agents: 1, title: 'The light and the wet shine on the surfer',
+    { id: 'rider-light', area: 'Surfer', state: 'you', agents: 0, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
       now: 'Ready. The film in the chat shows your game today beside the new light and the rougher wetsuit: a full suit at midday and at sunset, then the long-sleeved top at midday. The suit reads like wet cloth, no longer like smooth rubber, and the long tops have the same grain. The board is white and the skin has its natural colour in the sun. Looked at on five surfers lying, standing, turning, diving, falling and sitting on the sand: no fault. The price from the game’s own camera is small: 0.2 of 11.7 milliseconds a picture on High at the full size of your screen, 0.1 of 4.5 on Medium, less than 0.1 of 2 on Low. Said plainly: at midday the surfer looks darker than today, and faces in the shade too, because the sun stands behind the wave and today’s suit has a grey shine that your photos don’t show. The long top flickers a little more than today at three of six moments, the full suit less.',
       next: 'Your answer. With a yes both go into your next version: it is built, and its full tests have passed. New films for the main screen come after that, in the new light.',
-      need: 'The new light on the surfer with the rougher wetsuit and tops: shall they go into your game? The film and the pictures are in the chat. Answer yes or not yet. I recommend yes.',
-      crew: [
-        { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      need: 'The new light on the surfer with the rougher wetsuit and tops: shall they go into your game? The film and the pictures are in the chat. Answer yes or not yet. I recommend yes.' },
     { id: 'right-reading', area: 'Movement', state: 'you', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 26 rides, 23 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready. In the Wave Pool it changes nothing (144 pairs of rides, today beside new), and in the running game, with real keys, it plays like today.',
