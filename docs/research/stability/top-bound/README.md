@@ -107,6 +107,44 @@ Seven files in `found/turns/` (`tools/turns.py` writes them): the sea, the start
 
 **Expected:** the crest within 0.05 s of the bench's moment. As told, 2 of the 7 whole in both views; with the button and the throw also 0.03 and 0.07 s sooner or later, 4 of the 7 whole at one of the five moments. In the bench 3 to 8 of 13 close rides hold, and the running sea is a miss of its own.
 
+**What came out (31 December, 04:05 UTC): two of the seven come round there, one of them good.** Three of 25 rides are whole, one is good, none is a pass. The two `climb5` turns on Big 2, wave 5 cannot be ridden there with these keys: after 8.7 s of riding the surfer falls, before the wall.
+
+| turn, moment | highest nose, at height (bench) | ended by | s after the highest nose | nose then, beach / above | body from upright, + to the beach | light feet, s | 45 below in both views |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1, 0.07 s sooner | 45 at 0.57 (47) | posture | 0.25 | 13 / -12 | 151 | 0.25 | neither |
+| 1, 0.03 s sooner | 48 at 0.62 (47) | posture | 0.23 | 18 / -8 | 148 | 0.23 | neither |
+| 1, as told | 51 at 0.70 (47) | posture | 0.27 | 13 / 1 | 143 | 0.27 | neither |
+| 1, 0.03 s later | 43 at 0.65 (47) | capture | 0.17 | 12 / -40 | -25 | 0.00 | neither |
+| 1, 0.07 s later | 54 at 0.86 (47) | capture | 0.17 | 36 / -24 | -38 | 0.00 | neither |
+| 2, 0.07 s sooner | 44 at 0.88 (47) | capture | 0.12 | 32 / -23 | 75 | 0.00 | neither |
+| 2, 0.03 s sooner | 48 at 0.96 (47) | capture | 0.15 | 27 / -25 | 30 | 0.00 | neither |
+| 2, as told | 31 at 0.56 (47) | capture | 0.02 | 34 / 12 | 46 | 0.00 | neither |
+| 2, 0.03 s later | 45 at 0.99 (47) | capture | 0.00 | 45 / 5 | 35 | 0.00 | neither |
+| 2, 0.07 s later | 41 at 0.84 (47) | capture | 0.00 | 41 / 11 | 28 | 0.00 | neither |
+| 5, 0.07 s sooner | 29 at 0.40 (46) | posture | 0.32 | -78 / -79 | -42 | 0.17 | down in both views after 0.25 s, but only 0.29 on the feet on the way |
+| 5, 0.03 s sooner | 42 at 0.60 (46) | posture | 0.30 | -60 / -60 | -29 | 0.13 | down in both views after 0.27 s, but only 0.24 on the feet on the way |
+| 5, as told | 53 at 0.85 (46) | capture | 0.57 | -33 / -65 | 0 | 0.28 | round from above, not down for the beach |
+| 5, 0.03 s later | 62 at 0.99 (46) | capture | 0.33 | -8 / -14 | 24 | 0.08 | neither |
+| 5, 0.07 s later | 58 at 0.99 (46) | posture | 0.63 | -2 / -21 | -15 | 0.45 | neither |
+| 6, 0.07 s sooner | 18 at 0.28 (33) | capture | 0.20 | -17 / -59 | -13 | 0.00 | round from above, not down for the beach |
+| 6, 0.03 s sooner | 20 at 0.33 (33) | capture | 0.23 | -18 / -59 | -25 | 0.00 | round from above, not down for the beach |
+| 6, as told | 24 at 0.47 (33) | posture | 0.38 | -164 / -122 | -44 | 0.15 | **whole**, 0.28 s |
+| 6, 0.03 s later | 30 at 0.59 (33) | posture | 0.38 | -163 / -117 | -47 | 0.15 | **whole**, 0.30 s |
+| 6, 0.07 s later | 35 at 0.78 (33) | posture | 0.47 | 143 / -105 | -75 | 0.25 | round from above, not down for the beach |
+| 8, 0.07 s sooner | 51 at 0.85 (50) | posture | 0.22 | 15 / -9 | 136 | 0.23 | neither |
+| 8, 0.03 s sooner | 41 at 0.73 (50) | posture | 0.60 | 152 / -126 | -160 | 0.32 | **whole and good**, 0.30 s |
+| 8, as told | 42 at 0.84 (50) | capture | 0.38 | 131 / -97 | -66 | 0.17 | round from above, not down for the beach |
+| 8, 0.03 s later | 45 at 0.96 (50) | posture | 0.47 | 111 / -104 | -91 | 0.30 | round from above, not down for the beach |
+| 8, 0.07 s later | 44 at 0.95 (50) | capture | 0.00 | 44 / 16 | 40 | 0.00 | neither |
+
+- **The height is there, the coming round is not.** 8 of the 25 reach 45 or more, 9 go higher than the same turn on the bench.
+- How the 22 that are not whole end:
+  - 8 fall by the balance (`capture`) 0 to 0.17 s after the highest nose, with loaded feet, the nose still 12 to 45 up: all five of turn 2, two of turn 1, one of turn 8.
+  - 4 lose the feet at the highest nose (turn 1 as told and sooner, turn 8 at 0.07 s sooner): the body goes over toward the beach, 136 to 151 degrees from upright within a quarter of a second, the nose still 13 to 18 up.
+  - 8 come round further, 6 of them to 59 or more below the crest's line from above, but not down for the beach.
+  - 2 are 45 below in both views after 0.25 and 0.27 s (turn 5, sooner), but the feet carry only 0.24 and 0.29 of the weight on the way; the count asks for 0.35.
+- **Why it differs from the bench.** The same hand stands up within 0.03 s of the bench's moment. Then the surfer pushes the water, which a recorded sea cannot know. At the button the board lies 16, 26, 12 and 38 cm from its bench place (turns 1, 2, 5, 8; `tools/apart.py`) and the crest comes 0.02 to 0.05 s sooner. On the bench 25 cm breaks nearly every found turn too.
+
 ## Why ordinary low turns do not come to where the found turns began (written down 31 December, 02:56 UTC, before the count)
 
 Every upright low turn with a wall in front (313 on six waves) and the nine arrivals of the list above, all ridden by the hand alone. Read at the first tick at which the water under the board stands at 35 degrees.

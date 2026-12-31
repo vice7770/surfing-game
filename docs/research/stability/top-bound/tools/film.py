@@ -1,0 +1,7 @@
+"""One ride of `running.ts` as one file for the film bench: the sea, the start, the hand's keys, and the body's plan with its two moments. usage: film.py <run without ending> <end of the ride's name> <out .json>"""
+import json,os,sys
+HERE=os.path.dirname(os.path.abspath(__file__)); L=[json.loads(l) for l in open(sys.argv[1]+'.jsonl') if l.strip()]; d=[d for d in L if d['kind']=='ride' and d['name'].endswith(sys.argv[2])][0]; turn=json.load(open(f"{HERE}/../found/turns/{d['name'].split('|')[0]}.json")); r=lambda v:round(v,4)
+out=dict(name=d['name'],swell=L[0]['swell'],seed=L[0]['seed'],before=4,placed=d['placed'],start=d['start'],stand=d['stand'],trims=turn['trims'],keys=d['keys'],keys_are='[s after the stand, stick (+ to the wave), L2, R2, Snap], each held to the next',button=d['button'],thrown=d['thrown'],base=turn['base'],
+  body={k:v for k,v in turn['body'].items()},body_is='from the button on, each part straight between its numbers, one every 0.075 s; the feet are the balance\'s own until the throw',came_out=d['v'],ended=dict(at=d['fell'],cause=d['cause'],test=d['test']),
+  show=dict(first=0,low_turn_begins=next((r(k[0]) for k in d['keys'] if abs(k[1])>.3),None),highest_nose=d['v']['at'],down=r(d['v']['at']+(d['v'].get('both45') or 0)),last=d['fell'],sea_second_of_the_stand=r(d['placed']+d['stand'])))
+json.dump(out,open(sys.argv[3],'w'),separators=(',',':')); print({k:out[k] for k in('name','placed','start','stand','button','thrown','show','ended')})
