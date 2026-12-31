@@ -9,7 +9,7 @@ The owner's words (31 December): "wave cycle and sets are messed up in my gameâ€
 - **What it is.** The same waves in another order: 4 to 7 good ones, then the time of 3 to 5 small ones. The spectrum, the heights and the periods stay today's.
 - **The long rows.** Where the surfer waits on Big, in three seas of ten minutes in the page's own water, the longest row of good waves is 7 instead of 14. On paper, in 17 hours, rows of ten or more come 0.06 times an hour instead of 1.5 times, and the longest is 10 instead of 23. How long a row is hangs on where "good" begins: see "The longest rows hang on the line".
 - **The rests.** They get longer in the middle and shorter at the worst: 32 > 54 s from the last good wave to the next where the surfer waits on Big. On paper the longest is 93 s instead of 175 s.
-- **The start.** The first good wave of a set is with the surfer about 15 s after the start. The line was 10 to 20 s on 9 of 10 seeds a size. High graphics keep it: Big 9, Medium 10 and Small 9 of 10. Medium graphics are still being recorded.
+- **The start.** The first good wave of a set is with the surfer about 15 s after the start. The line was 10 to 20 s on 9 of 10 seeds a size. On High graphics Big has 9, Medium 10 and Small 9 of 10. On Medium graphics Big and Medium have 9, and **Small misses the line with 8**: on two seeds a wave before the set was already good, at 4 and 6 s, and the set itself came at 15 to 16 s.
 - **The rides.** No more falls were found on waves of the same height. There are few waves behind that (19 today and 22 in sets on Big).
 - **The price, longer waits.** In the middle a rest is longer than today (32 > 54 s above), and on paper there are about 6 % fewer good waves an hour (Big 173 > 163).
 - **The price, a loop.** In sets the sea comes round. On High and Ultra graphics that takes 16 to 26 minutes. On Low and Medium graphics it takes 6 to 10, and an attentive player could notice. Today's sea never comes round.
@@ -100,16 +100,20 @@ Heights where the surfer waits, highest third and highest: Big 2.80 and 4.07 m >
 
 ## The start
 
-The page itself, nobody riding, ten fresh seeds a size (the recordings 111 to 120, not used while the rule was made). The time runs from the first moment the sea is on the screen to the crest of the first good wave where the surfer waits. The line for a good wave is that of the reef table.
+The page itself, nobody riding, ten fresh seeds for each size and graphics (the recordings 111 to 120, not used while the rule was made). The time runs from the first moment the sea is on the screen to the crest of the first good wave where the surfer waits. The line for a good wave is that of the reef table.
 
 | | 10 to 20 s | Earliest / middle / latest | The miss |
 | --- | --- | --- | --- |
 | Big, High graphics | 9 of 10 | 7.7 / 14.7 / 16.0 s | The wave before the set had 1.39 m, just over the line of 1.37 m, at 7.7 s; the big ones came from 24 s |
 | Medium, High graphics | 10 of 10 | 12.9 / 13.9 / 14.7 s | |
 | Small, High graphics | 9 of 10 | 13.2 / 15.3 / 21.3 s | The first wave of the set had 0.59 m at 15 s, a hair under 0.60 m; the next one came at 21.3 s |
-| Medium graphics, all sizes | being recorded | | |
+| Big, Medium graphics | 9 of 10 | 6.2 / 14.8 / 15.7 s | A wave of 1.53 m came at 6.2 s, before the 2.3 and 3.5 m at 15 and 29 s |
+| Medium, Medium graphics | 9 of 10 | 13.5 / 14.3 / 21.8 s | The first wave of the set had 0.85 m at 14 s, a hair under 0.87 m; the next one came at 21.8 s |
+| Small, Medium graphics | **8 of 10** | 4.4 / 14.6 / 15.5 s | Waves of 0.61 m (4.4 s) and 0.72 m (5.5 s) were over the line of 0.60 m; the sets came at 16 and 15 s |
 
-Once the good waves had begun, no small one came between them for the rest of the 55 s recorded. One start on Big is the exception (seed 618): after three good waves, up to 3.3 m, came one of 1.0 m at 50 s.
+That is 54 of 60. In every miss the big waves of the set were there by 24 s at the latest. Nothing was changed after these counts.
+
+In 59 of the 60 starts the good waves went on without a small one until the end of the 55 s recorded, or at least four came in a row. The exception is seed 618 on Big, High graphics: after three good waves, up to 3.3 m, came one of 1.0 m at 50 s.
 
 **Today's start, for comparison:** on the seven seas recorded today the first good wave came after 2, 6 and 18 s on Big, 14, 15 and 26 s on Medium, and 20 s on Small. So the sets do not bring the first wave sooner; they bring it at a more even time and with a whole set behind it.
 
