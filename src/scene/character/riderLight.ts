@@ -41,6 +41,16 @@ export function applyRiderLightConfig(config: { riderLight?: 'sea' } | undefined
 
 /** Tell `listener` when the switch turns. */
 export function onRiderLightChange(listener: () => void): void { listeners.add(listener); }
+/** The same for a thing of a surfer or a board, held weakly: one swapped for another is let go without being disposed. */
+export function whileRiderLit<T extends object>(thing: T, change: (live: T) => void): void {
+  const held = new WeakRef(thing);
+  const listener = () => {
+    const live = held.deref();
+    if (live) change(live);
+    else listeners.delete(listener);
+  };
+  listeners.add(listener);
+}
 
 export function setRiderLight(on: boolean, version = riderLight.version): void {
   if (on === riderLight.on && version === riderLight.version) return;
@@ -371,6 +381,9 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
               material.specularColor *= underWater;
               material.specularColorBlended *= underWater;
               material.specularF90 *= underWater;`],
+  // Water darkens cloth, whose pores it fills (Lekner & Dorf 1988). Skin is smooth and as dense as water: its colour has the reflection inside its own surface already, and
+  // a film over it adds none. It was cut to 0.84, which took a sixth of every wet skin's light.
+  ['mix(0.84, 0.57, fabric), wet)', 'mix(1.0, 0.57, fabric), wet)'],
   // Skin that looks down mirrors the sea and the board now: the emergency cut goes.
   ['float looksDown = 0.95 *', 'float looksDown = 0.0 *'],
 ];
@@ -462,14 +475,7 @@ function take(material: Material, board: boolean): void {
   material.customProgramCacheKey = function riderLitKey(this: Material) {
     return `${own ?? ownKey.call(this)}${riderLight.on ? `-riderLight${board ? 'Board' : ''}${riderLight.version}` : ''}`;
   };
-  // Held weakly: a body swapped for another is let go without being disposed.
-  const held = new WeakRef(material);
-  const listener = () => {
-    const live = held.deref();
-    if (live) live.needsUpdate = true;
-    else listeners.delete(listener);
-  };
-  listeners.add(listener);
+  whileRiderLit(material, (live) => { live.needsUpdate = true; });
   if (riderLight.on) material.needsUpdate = true;
 }
 

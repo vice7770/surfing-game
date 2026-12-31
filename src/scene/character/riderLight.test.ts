@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms, ShaderChunk } from 'three';
+import { Color, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms, ShaderChunk } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hazeObject } from '../water/hazeLand';
 import { FILM, applyRiderLightConfig, riderLight, riderLightConfig, riderLightSwitch, riderLimbKey, riderLimbUniforms, riderLit, setRiderLight, withRiderLimbs } from './riderLight';
+import { BOARD_DESIGNS, whiteResins } from '../board/boardDesigns';
+import { createBoardMesh } from '../BoardMesh';
+import { buildBoardShape } from '../../physics/boardShape';
 import { withPoolLimbs } from '../water/poolUnder';
 import { withSteepLimbs } from '../water/steepLimbs';
 import { strandStyles } from './hairStyles';
@@ -135,6 +138,38 @@ void main() {
     // The light that goes to and fro has an end on the whitest deck.
     expect(fragment).toContain('open *= 1.0 - rlBar(');
     expect(fragment).toContain('rlOwn = min( diffuseColor.rgb, 0.95 );');
+  });
+
+  it('on, a board has white resins as light as its creams were, and keeps its colours; off again, the board it was', () => {
+    const light = (hex: string) => { const { r, g, b } = new Color(hex); return [0.2126 * r + 0.7152 * g + 0.0722 * b, Math.max(r, g, b) - Math.min(r, g, b)]; };
+    const white: string[] = [];
+    for (const design of BOARD_DESIGNS) {
+      const now = whiteResins(design);
+      expect(now).toEqual({ ...design, deck: now.deck, bottom: now.bottom, rail: now.rail });
+      for (const part of ['deck', 'bottom', 'rail'] as const) if (now[part] !== design[part]) {
+        white.push(`${design.id} ${part}`);
+        expect(Math.abs(light(now[part])[0] - light(design[part])[0])).toBeLessThan(0.01);
+        expect(light(now[part])[1]).toBe(0);
+      }
+    }
+    expect(white).toEqual(['classic deck', 'classic bottom', 'classic rail', 'sunset-fade deck', 'midnight deck', 'coral-rail deck', 'coral-rail bottom']);
+    const paint = (board: Group) => { const [deck, bottom, rail] = (board.children[0] as Mesh).material as MeshPhysicalMaterial[]; return [...[deck, bottom].map(({ map }) => Array.from((map!.image as { data: Uint8Array }).data.subarray(0, 4 * 256 * 3)).join()), rail.color.getHexString()]; };
+    const shape = buildBoardShape(), board = createBoardMesh(shape), was = paint(board);
+    setRiderLight(true);
+    const is = paint(board);
+    expect(is[2]).toBe(whiteResins(BOARD_DESIGNS[0]).rail.slice(1));
+    expect(is[0]).not.toBe(was[0]);
+    expect(paint(createBoardMesh(shape))).toEqual(is);
+    setRiderLight(false);
+    expect(paint(board)).toEqual(was);
+  });
+
+  it('on, wet skin keeps its own colour and wet neoprene its darker one', () => {
+    const skin = body();
+    riderLit(under(skin));
+    expect(program(skin).fragment).toContain('mix(0.84, 0.57, fabric), wet)');
+    setRiderLight(true);
+    expect(program(skin).fragment).toContain('mix(1.0, 0.57, fabric), wet)');
   });
 
   it('leaves materials that take no light alone', () => {

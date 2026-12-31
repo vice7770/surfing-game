@@ -4,11 +4,11 @@ import {
 } from 'three';
 import { THRUSTER } from '../physics/finForces';
 import type { BoardShape } from '../physics/boardShape';
-import { BOARD_DESIGNS, designPixels, waxPixels, type BoardDesign } from './board/boardDesigns';
+import { BOARD_DESIGNS, designPixels, waxPixels, whiteResins, type BoardDesign } from './board/boardDesigns';
 import { PAD, deckTop } from './board/deckTop';
 import { finOutline } from './board/finGeometry';
 import { hazeObject } from './water/hazeLand';
-import { riderLit } from './character/riderLight';
+import { riderLight, riderLit, whileRiderLit } from './character/riderLight';
 
 const ROWS = 48;
 const COLUMNS = 8;
@@ -121,16 +121,29 @@ export function createBoardMesh(shape: BoardVisualShape, design: BoardDesign = B
   for (let g = 0; g < 3; g += 1) geometry.addGroup(groupStarts[g], groupStarts[g + 1] - groupStarts[g], g);
   geometry.computeVertexNormals();
   const { width: w, height: h } = DESIGN_SIZE;
+  const resins = () => (riderLight.on ? whiteResins(design) : design);
+  let painted = resins();
   const deckMaterial = new MeshPhysicalMaterial({
-    map: texture(designPixels(design, 'deck', w, h), w, h, true),
+    map: texture(designPixels(painted, 'deck', w, h), w, h, true),
     roughnessMap: texture(waxPixels(WAX_SIZE.width, WAX_SIZE.height), WAX_SIZE.width, WAX_SIZE.height, false),
     roughness: 1, clearcoat: 0.3, clearcoatRoughness: 0.45,
   });
-  const bottomMaterial = new MeshPhysicalMaterial({ map: texture(designPixels(design, 'bottom', w, h), w, h, true), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const railMaterial = new MeshPhysicalMaterial({ color: design.rail, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const bottomMaterial = new MeshPhysicalMaterial({ map: texture(designPixels(painted, 'bottom', w, h), w, h, true), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const railMaterial = new MeshPhysicalMaterial({ color: painted.rail, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
   const hull = new Mesh(geometry, [deckMaterial, bottomMaterial, railMaterial]);
   hull.castShadow = true;
   hull.receiveShadow = true;
+  whileRiderLit(hull, ({ material: [deck, bottom, rail] }) => {
+    const now = resins();
+    if (now.deck === painted.deck && now.bottom === painted.bottom && now.rail === painted.rail) return;
+    painted = now;
+    for (const [material, side] of [[deck, 'deck'], [bottom, 'bottom']] as const) {
+      const map = material.map as DataTexture;
+      map.image.data = designPixels(now, side, w, h);
+      map.needsUpdate = true;
+    }
+    rail.color.set(now.rail);
+  });
 
   const pad = createPad(shape, design);
   const fins = createFins(shape);
