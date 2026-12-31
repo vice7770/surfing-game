@@ -520,7 +520,34 @@ Sixteen plans at three moments on 24 low turns, the five closest at twelve more,
 - **The search begins from arrival 2's searched plan,** 0.05 s sooner, measured against the mean way of its 61 whole rides on 29 low turns (`tools/way.py`).
 - **The price is changed in one place:** the cap on a ride's cost is 16 and not 8 (the bonuses doubled with it). Three rides of four cost more than 8 here (middle 12.7), and a search does not see a difference above the cap.
 
-**Before the first generation, 16:37 UTC, I lower my expectation for the gate to 10 whole and 2 good of 40:** the beginning has 12 in 100 whole and nothing good, where I had thought of 20.
+**Before the first generation, 16:31 UTC, I lower my expectation for the gate to 10 whole and 2 good of 40:** the beginning has 12 in 100 whole and nothing good, where I had thought of 20.
+
+### Which way the board points decides, and the body did not feel it (31 December, 16:43 UTC)
+
+The rides of the comparison, two draws of 96 low turns, by the nose's angle against the crest's line from above as the crest is 4.5 m behind (- down the wave). The crest's line is the straight one of the game's gauge, not a local bend.
+
+| the board points | rides | come round by arrival 2's plan | by any of the plans |
+| --- | --- | --- | --- |
+| more than 42 down | 38 | 2 | 2 |
+| 42 to 14 down | 105 | **25** | 41 |
+| less than 14 down, or up the wave | 49 | 1 | 9 |
+
+- **It is not the shadow of the crest's closing speed.** Each of the 87 rides outside set beside the three inside that are closest in closing speed: 3 come round, the like of them inside 23; closest in closing speed, speed over the water and wall together: 21.
+- **Most low turns point the right way already.** Of the 508: 302 point 42 to 14 down, 423 between 50 and 5 down.
+
+| 508 low turns | Big 1, 1 | Big 1, 3 | Medium 1, 3 | Medium 1, 4 | Medium 2, 10 | Medium 2, 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 42 to 14 down, of | 68 of 124 | 25 of 35 | 48 of 78 | 73 of 131 | 51 of 69 | 37 of 71 |
+| 50 to 5 down | 97 | 32 | 66 | 109 | 61 | 58 |
+
+- **So the body gets it:** the nose against the crest's line and how fast that turns (1 = 8 deg and 60 deg/s), 0.1 s old like the rest: nine feels, 160 numbers. The way it is measured against has the two as well, from the same 61 whole rides.
+- **The search with seven feels stopped after 10 generations** (blind draws; its middle on the 40 look rides: 7 whole, 1 good). The search with nine goes on from its middle, the new answers at nothing. On the new worker the old plan rides as before: 96 of 96 the same to the last digit, with 130 numbers and with the 160.
+- **Each generation's 24 low turns are drawn anew: 16 that point 42 to 14 down, 8 of all the others.** The gate's 40 and the end's 100 stay as they were drawn; counts are told apart for "in" (42 to 14 down), "near" (50 to 42 and 14 to 5) and "out". The gate's 40: 26 in, 7 near, 7 out.
+
+- **Most of what comes round is no top turn** (the coordinator's count): of the 28 whole tries of arrival 2's plan 19 have the nose under 20 degrees. From here on a third count stands between the two: **real** = whole in both views, the nose 20 or more, at half the height or more. Fewer than 5 real ones of 40 at the gate stops the search too.
+- **A flat whole turn could win a generation, so its pay is changed.** Over 1,440 rides of the comparison a whole turn from under 20 degrees cost 7.2 in the middle and got the bonus besides; one that rose to 30 at half the height and did not finish cost 8.6. Now a flat whole turn costs 8.6 at least, the more the flatter, and the bonus is paid for real turns (2) and good ones (4 more), no longer for whole ones.
+
+**Written down before its first generation (16:58 UTC):** at the gate 11 whole, 5 real and 3 good of 40; of the whole ones 10 in, 1 near or out.
 
 ## What was not tried, and what was not checked
 

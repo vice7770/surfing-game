@@ -6,11 +6,11 @@ import numpy as np
 O=json.load(open(sys.argv[1])); key=sys.argv[3]; P=dict(O['plans'][key]); own=sys.argv[4]=='own'; eb,et=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>6 else (0,0); STEP=1/60; FROM=-30; LEAST=3
 T=[t for t in O['tracks'] if not own or '|'.join(t['by'][:2])==key]
 def rows(t):
-    """[plan tick, 7 feels] of a ride: before the button the plan's time runs back from its first."""
+    """[plan tick, 9 feels] of a ride: before the button the plan's time runs back from its first."""
     r=t['track']; k=next(i for i,x in enumerate(r) if x[1] is not None); s0=r[k][1]; out={}
     for i,x in enumerate(r):
         s=x[1] if x[1] is not None else s0-(k-i)*STEP if i<k else None
-        if s is not None: out.setdefault(round(s/STEP),[]).append(x[2:9])
+        if s is not None: out.setdefault(round(s/STEP),[]).append(x[2:9]+[x[-2],(x[-2]-r[max(0,i-3)][-2])/(3*STEP)])
     return {s:np.mean(v,axis=0) for s,v in out.items()}
 by={}
 for t in T: by.setdefault(t['low'],[]).append(rows(t))

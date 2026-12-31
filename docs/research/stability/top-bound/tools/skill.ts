@@ -10,12 +10,12 @@ import type { Tick } from './judge';
 import { LOT, corrected } from './steer';
 
 const DEG = 180 / Math.PI, FAR = 90, MOMENT = 0.03;
-/** What the surfer feels: `hold.ts`'s five (the crest behind the body, m; the nose for the beach, deg, and how fast it turns, deg/s; the body from upright, deg; the load, body weights), how steep the water in front stands, deg, and the speed over the water, m/s. How much of each counts as 1. */
-export const FEELS = 7, UNITS = [...UNIT, 6, 0.5];
+/** What the surfer feels: `hold.ts`'s five (the crest behind the body, m; the nose for the beach, deg, and how fast it turns, deg/s; the body from upright, deg; the load, body weights), how steep the water in front stands, deg, and the speed over the water, m/s; and since 31 December, 16:50 UTC the nose against the crest's line from above, deg, + up the wave, and how fast that turns, deg/s. How much of each counts as 1. */
+export const FEELS = 9, UNITS = [...UNIT, 6, 0.5, 8, 60];
 /** The parts: `steer.ts`'s six and the lean told on top of the water's (`first` before the throw, `over` after it), 1 = 5 deg. */
 export const PARTS = 7, LEAN = 5 / DEG;
-/** The numbers of the search, 0 = the plan as it is: the two moments (1 = 0.03 s), what the throw's moment answers (7 feels), the bumps (7 parts, each before, at and after the throw), the gains (2 acts, 7 parts, 7 feels), the share of the water's own lean (1 = 0.1) and `after` (1 = 0.5). */
-export const AT = { waits: 2, bumps: 2 + FEELS, gains: 2 + FEELS + PARTS * 3, share: 2 + FEELS + PARTS * 3 + 2 * PARTS * FEELS }, COUNT = AT.share + 2;
+/** The numbers of the search, 0 = the plan as it is: the two moments (1 = 0.03 s), what the throw's moment answers (the feels), the bumps (7 parts, each before, at and after the throw), the gains (2 acts, 7 parts, the feels), the share of the water's own lean (1 = 0.1) and `after` (1 = 0.5). */
+export const atOf = (feels: number) => ({ waits: 2, bumps: 2 + feels, gains: 2 + feels + PARTS * 3, share: 2 + feels + PARTS * 3 + 2 * PARTS * feels }), countOf = (feels: number): number => atOf(feels).share + 2, COUNT = countOf(FEELS);
 /** `clock`: the plan's time runs from the button ('button', as `hold.ts`) or from the wave's moment ('crest'). `after`: after the throw it goes on from the plan's own throw ('throw'), or an early throw leaves the body in the wave's time ('crest'). `wait`: how long an early throw is held back at most, s. `clip`: how many units a feel counts at most. `raw`: the crest's distance as the gauge has it, in stairs of 0.3 m (`hold.ts`), and not smoothed. */
 export interface Rule { clock: 'button' | 'crest'; after: 'throw' | 'crest'; wait: number; clip: number; raw?: boolean }
 /** `gap`: from the button to the throw in the plan's own time, s; `cb`, `ct`: how many seconds the crest is away at the two; `mean`: what a ride that comes round feels, a tick a row from plan time `s0` on (none: the answers are off). */
@@ -37,16 +37,19 @@ export class Skill {
   tb?: number; tt?: number; waited = 0;
   private at?: number;
   private due = FAR;
-  constructor(readonly plan: Plan, private readonly y: readonly number[], private readonly hand: Hand, private readonly low: readonly Any[], private readonly begins: readonly number[], private readonly branch: number, private readonly latest: number) {}
+  /** A plan of 130 numbers goes by the first 7 feels. */
+  private readonly feels: number;
+  private readonly at0: ReturnType<typeof atOf>;
+  constructor(readonly plan: Plan, private readonly y: readonly number[], private readonly hand: Hand, private readonly low: readonly Any[], private readonly begins: readonly number[], private readonly branch: number, private readonly latest: number) { this.feels = y.length === countOf(7) ? 7 : FEELS; this.at0 = atOf(this.feels); }
   get steps(): Any[] { return handOf(this.low, this.begins, this.branch, this.button, this.thrown); }
   /** What is felt at tick `i`; `more` is `top.ts`'s row beside it: [0] the crest behind the body, [6] how steep the water in front stands. */
   static felt(ticks: readonly Tick[], more: readonly number[][], i: number, raw = false): number[] {
-    const k = Math.max(0, i), T = ticks[k], back = ticks[Math.max(0, k - 3)]; return [raw ? more[k][0] : crest(more, k)[0], T.nose, (T.nose - back.nose) / (3 * STEP), T.body, T.load, more[k][6], T.pace].map((x) => (Number.isFinite(x) ? x : 0));
+    const k = Math.max(0, i), T = ticks[k], back = ticks[Math.max(0, k - 3)]; return [raw ? more[k][0] : crest(more, k)[0], T.nose, (T.nose - back.nose) / (3 * STEP), T.body, T.load, more[k][6], T.pace, T.above, (T.above - back.above) / (3 * STEP)].map((x) => (Number.isFinite(x) ? x : 0));
   }
   /** What is off against the mean ride at plan time `s`, in units. */
   private off(ticks: readonly Tick[], more: readonly number[][], s: number): number[] {
-    const { mean, s0, rule } = this.plan; if (!mean?.length) return new Array<number>(FEELS).fill(0);
-    const was = mean[Math.max(0, Math.min(mean.length - 1, Math.round((s - s0) / STEP) - 1 - SENSES))]; return Skill.felt(ticks, more, ticks.length - 1 - SENSES, rule.raw).map((x, i) => Math.max(-rule.clip, Math.min(rule.clip, (x - was[i]) / UNITS[i])));
+    const { mean, s0, rule } = this.plan; if (!mean?.length) return new Array<number>(this.feels).fill(0);
+    const was = mean[Math.max(0, Math.min(mean.length - 1, Math.round((s - s0) / STEP) - 1 - SENSES))]; return Skill.felt(ticks, more, ticks.length - 1 - SENSES, rule.raw).slice(0, this.feels).map((x, i) => Math.max(-rule.clip, Math.min(rule.clip, (x - was[i]) / UNITS[i])));
   }
   /** The plan's time now. */
   private time(since: number, thrown: boolean, soon: number): number {
@@ -66,7 +69,7 @@ export class Skill {
       if (away(more, i) > cb - (hand.off ?? 0) && since < this.latest) return undefined;
       this.decided = 1; this.button = since + STEP; this.due = this.button + (hand.gap ?? plan.gap); return this.steps;
     }
-    if (this.tt === undefined) { const z = this.off(ticks, more, this.time(since, false, soon)); let late = y[1]; for (let k = 0; k < FEELS; k += 1) late += y[AT.waits + k] * z[k]; if (soon <= plan.ct - Math.max(-6, Math.min(6, late)) * MOMENT) this.tt = since; }
+    if (this.tt === undefined) { const z = this.off(ticks, more, this.time(since, false, soon)); let late = y[1]; for (let k = 0; k < this.feels; k += 1) late += y[this.at0.waits + k] * z[k]; if (soon <= plan.ct - Math.max(-6, Math.min(6, late)) * MOMENT) this.tt = since; }
     if (this.decided === 1 && since >= this.due - 2 * STEP - 1e-6 && (this.tt !== undefined || since >= this.due + plan.rule.wait - 2 * STEP - 1e-6)) { this.decided = 2; this.thrown = Math.max(since + 2 * STEP, this.button + 0.05); this.waited = this.thrown - this.due; return this.steps; }
     return undefined;
   }
@@ -74,8 +77,8 @@ export class Skill {
   body(since: number, ticks: readonly Tick[], more: readonly number[][]): { told: Any; s: number } | undefined {
     if (since - this.button < -1e-6) return undefined;
     const { plan, y } = this, thrown = since >= this.thrown - 1e-6, s = this.time(since, thrown, away(more, ticks.length - 1 - SENSES, SENSES)), w = wants(plan.form.body!, s, thrown); if (w.last === 0) return { told: w, s };
-    const b = bumps(s - plan.gap), z = this.off(ticks, more, s), act = AT.gains + (thrown ? PARTS * FEELS : 0);
-    const d = Array.from({ length: PARTS }, (_, m) => { let x = 0; for (let k = 0; k < 3; k += 1) x += b[k] * y[AT.bumps + m * 3 + k]; let g = 0; for (let k = 0; k < FEELS; k += 1) g += y[act + m * FEELS + k] * z[k]; return Math.max(-8, Math.min(8, x + Math.max(-6, Math.min(6, g)))); });
+    const b = bumps(s - plan.gap), z = this.off(ticks, more, s), AT = this.at0, act = AT.gains + (thrown ? PARTS * this.feels : 0);
+    const d = Array.from({ length: PARTS }, (_, m) => { let x = 0; for (let k = 0; k < 3; k += 1) x += b[k] * y[AT.bumps + m * 3 + k]; let g = 0; for (let k = 0; k < this.feels; k += 1) g += y[act + m * this.feels + k] * z[k]; return Math.max(-8, Math.min(8, x + Math.max(-6, Math.min(6, g)))); });
     const { its } = plan.form; return { told: { ...corrected(w, d.slice(0, LOT.length), plan.form.body!), first: its.first + d[6] * LEAN, over: its.over + d[6] * LEAN, share: its.share + y[AT.share] * 0.1, after: Math.max(0, its.after + y[AT.share + 1] * 0.5) }, s };
   }
 }
