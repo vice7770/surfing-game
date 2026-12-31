@@ -13,7 +13,8 @@ import { TUBE_CAPACITY, carveGrid } from './tubeTable';
 import { focusX } from './Refraction';
 import { breakerForm, crestMotion, submergedCrest, waveHeightAt, type CrestMotion } from './CrestKinematics';
 import { jetFlightTime, orthogonalGradient, reefOverturn, tubeGeometry, type TubeGeometry } from './Overturn';
-import { SeaState } from './SeaState';
+import { seaInSets } from './seaSets';
+import { SeaState, type SpectrumParams } from './SeaState';
 import { STAGE_2_ONLY, solverStage } from './solverStage';
 import { testWaveSea, type TestWaveMode } from './testWave';
 import {
@@ -1021,6 +1022,11 @@ export interface SurfZoneConfig {
    */
   steepPace?: 'half' | 'face';
   /**
+   * The Canyon's waves in sets, 4 to 7 good ones and then a rest of small ones (`seaInSets`, `src/wave/seaSets.ts`): the spectrum, the heights and the periods stay, only the order of
+   * the waves is chosen. The `?seaSets=on` dev switch, off by default (docs/research/wave-sets-2026-12-31/README.md). Not on the test wave nor in the Wave Pool; online rooms pin it off.
+   */
+  seaSets?: 'on';
+  /**
    * The spilling lip drawn only off a face steep enough to throw one, its edge level with the crest (`?lipThrow=steep`, `src/scene/lipThrow.ts`). Drawn only, and
    * only while the foam engine's pieces are. Absent: as before. Online rooms pin it absent.
    */
@@ -1791,7 +1797,7 @@ export function surfZoneSea(config: SurfZoneConfig): SeaState {
   if (config.testWave) {
     return testWaveSea(edgeHeight(config, tank.edgeDepth), config.peakPeriod, (config.directionDegrees * Math.PI) / 180, tank.edgeDepth + config.tide, waveNumberAt);
   }
-  return SeaState.fromSpectrum({
+  const spectrum: SpectrumParams = {
     significantHeight: edgeHeight(config, tank.edgeDepth),
     peakPeriod: config.peakPeriod,
     direction: (config.directionDegrees * Math.PI) / 180,
@@ -1799,7 +1805,10 @@ export function surfZoneSea(config: SurfZoneConfig): SeaState {
     componentCount: config.componentCount ?? SEA_COMPONENTS,
     depth: tank.edgeDepth + config.tide,
     bandwidth: config.bandwidth,
-  }, config.seed, waveNumberAt);
+  };
+  // `?seaSets=on`: the same waves in sets, where the tank's water begins and a ride's first set is looked for (`planSetRun`).
+  if (config.seaSets === 'on') return seaInSets(spectrum, config.seed, { x: 0, z: tank.zoneInner }, waveNumberAt);
+  return SeaState.fromSpectrum(spectrum, config.seed, waveNumberAt);
 }
 
 /**
