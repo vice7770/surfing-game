@@ -604,11 +604,14 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     this.agePlunge(elapsed);
   }
 
-  /** The most the eddy viscosity of the last part can have been, m²/s, for a sea copied before `viscosityPeak` was: what the depth of its white water allows. */
+  /**
+   * No less than the eddy viscosity of the last part, m²/s, for a sea copied before `viscosityPeak` was (the lessons' stored seas): what the depth of its white water allows, at twice that depth, since a
+   * boundary's zone may have drawn a column down after its friction was worked out (`relax`; not by half).
+   */
   mostViscosity(): number {
     const { h, breakingStrength: strength, gravity } = this;
     let deepest = 0;
-    for (let i = 0; i < h.length; i += 1) if (strength[i] > 0 && h[i] > deepest) deepest = h[i];
+    for (let i = 0; i < h.length; i += 1) if (strength[i] > 0 && 2 * h[i] > deepest) deepest = 2 * h[i];
     return MAX_EDDY * deepest * Math.sqrt(gravity * deepest);
   }
 

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
-import type { BoussinesqSolver } from './BoussinesqSolver';
-import { cflSubsteps } from './ShallowWaterSolver';
+import { BoussinesqSolver } from './BoussinesqSolver';
+import { cflSubsteps, uniformEdges } from './ShallowWaterSolver';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
 import { decodeSurfZoneState, encodeSurfZoneState, type SurfZoneState } from './surfZoneState';
 
@@ -231,6 +231,23 @@ describe('a copied sea goes on as its original where a step takes two parts (ste
       expect(encodeSurfZoneState(state).length - encodeSurfZoneState(older).length).toBeLessThanOrEqual(96);
     }, 240_000);
   }
+
+  // Codex, 2026-12-31 (cures-look, finding 4): the friction was worked out at 5.65 m, then the boundary's zone drew that column down to 5.19 m, and the older copy reckoned with 11.1 m²/s instead of 12.6.
+  it('an older copy takes no fewer parts than its original where the boundary has drawn its white water down', () => {
+    const sea = () => {
+      const sim = new SurfZoneSimulation({ ...config, alongShore: 6, spinUpPeriods: 0 });
+      const solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 20, 20), xBoundary: 'periodic' }, () => 5, { breaking: { onset: 0.65 }, sharpCrests: true });
+      for (let i = 0; i < 16; i += 1) { solver.h[i] = 5.65; solver.qz[i] = -7; }
+      solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(10, 0), target: (_x, _z, _t, out) => { out.eta = 0; out.qx = 0; out.qz = -7; } });
+      return Object.assign(sim, { solver });
+    };
+    const donor = sea(), old = sea();
+    donor.solver.step(STEP);
+    const { water: _told, ...older } = donor.exportState();
+    old.importState(older);
+    expect(asked(donor)).toBe(2);
+    expect(asked(old)).toBeGreaterThanOrEqual(2);
+  });
 
   it('takes no friction over from the sea it replaces', () => {
     const calm = new SurfZoneSimulation({ ...config, alongShore: 6, spinUpPeriods: 0 }), rough = new SurfZoneSimulation({ ...config, alongShore: 6, spinUpPeriods: 0 });
