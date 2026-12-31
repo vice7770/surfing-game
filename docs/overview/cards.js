@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T15:49:29+00:00',
+  updated: '2026-12-31T17:28:40+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,17 +25,18 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'The Snap from a straight line, and a balance that reads the board right',
+    { id: 'right-reading', area: 'Movement', state: 'now', agents: 2, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'The Snap from a straight line is in your game and in main since 14:13 UTC on 31 December, at your “just merge all to main”. On its film you said “this snap is the right direction”. In the first second after standing up the nose comes about 30 degrees round on Medium and 21 on Big; with the old Snap it was 7 and 6, with the stick alone 28 and 18. What the new Snap adds is a quick first half second. A short tap of the button threw the surfer off on Big: that is cured, a throw now lasts at least 0.4 seconds. To compare: ?without=line at the end of the address plays the old Snap, ?without=balance the old balance.',
-      next: 'Known weak points: the button needs about 26 kilometres an hour and bent legs, so after a first turn it mostly leaves the turn to the stick. Held for a whole second on Big it throws four of twelve surfers off. Pressed on the straight run and held through the whole low turn, the Snap at the top seldom comes; let go and press again. In the Wave Pool a long press throws too hard. A better rule is in work: the button answers at any speed, and only a red balance bar forbids it. Then you get a film.',
+      next: 'The better rule is built and off for now: on a straight line Snap and the stick together throw the turn at any speed, from any stance, tapped or held, and only a red balance bar forbids it. After a first turn on Medium the nose then comes about 50 degrees round in the first second, with the stick alone 23 to 39. Two things are being cured first: with an arrow key it turned less than today’s Snap, and from Mid, the tall stance, right after standing up the turn stood the surfer up again. A second helper reads the code. The price: held for 0.6 seconds after a first turn, about half of the surfers are down two seconds later; with a short press nobody falls from Low. You get a film, then one question.',
       crew: [
-        { does: 'The Snap that answers at any speed', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'The Snap that answers at any speed: the two cures', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads the new rule as a second pair of eyes', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The top turn that the search found holds in the sea of the running game, on today’s code and balance: 49 of 52 tries come round whole and good, the nose 38 to 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside, and a button that comes up to five hundredths of a second early. It is one low turn on one wave so far, and the surfer still falls about half a second after the turn.',
-      next: 'Every wave needs another movement so far: one movement for all of them turned 9 of 100. So a helper now looks for one way of moving that answers what the surfer feels (how near the crest is, how steep the water stands, the lean, the nose) and works on many waves. The computer searches through the night. If it holds, it goes into the Snap at the steep wall, and you get a film. Nothing changes in your game before your yes.',
+      next: 'One movement for all waves turned only 9 of 100 low turns. So a helper looks for one way of moving that answers what the surfer feels (how near the crest is, how steep the water stands, the lean, the nose) and works on many waves. A first clue: it comes round far more often when the nose points 14 to 42 degrees down from the line of the crest as the crest closes in, and about six in ten low turns arrive that way. Most of these turns are still small and low on the wave: only 6 of 192 tries stood as high as a top turn should. The search now counts the high ones apart and goes on through the night. If it holds, you get a film. Nothing changes in your game before your yes.',
       crew: [
         { does: 'One way of moving for many turns at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
