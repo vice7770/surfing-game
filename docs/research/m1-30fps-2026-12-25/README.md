@@ -23,12 +23,15 @@
 | On paper | Real FPS | Slow seconds | Width | Changes a minute |
 |---|---|---|---|---|
 | As it is | 29.6 | 2.1 % | 54 % | 0.2 |
-| Your 1 and 2: growing by trial, 45 s, 8 % every 10 s | 29.5 | 2.4 % | 60 % | not counted |
-| The same, 20 s, 8 % every 3 s | 29.4 | 3.0 % | 73 % | not counted |
-| **That, and the sea's guard counts the pictures left out again** | 29.5 | 2.3 % | 71 % | 4 |
-| The sea's guard alone | 29.5 | 2.1 % | 72 % | 3 |
-| With an early sign (the time of both steps), quick up and down | 29.6 | 2.0 % | 74 % | 16 |
-| A rule that knows the future, two seconds ahead | 29.6 | 2.1 % | 76 % | not counted |
+| Your 1 and 2: growing by trial, 45 s, 8 % every 10 s | 29.5 | 2.4 % | 60 % | 2 |
+| The same, 20 s, 8 % every 3 s | 29.4 | 3.2 % | 73 % | 5 |
+| **That, and the sea's guard counts the pictures left out again** | 29.5 | 2.1 % | 69 % | 4 |
+| The sea's guard alone | 29.5 | 2.1 % | 70 % | 3 |
+| With an early sign (the time of both steps), quick up and down | 29.5 | 2.2 % | 76 % | 17 |
+| A rule that knows the future, two seconds ahead | 29.6 | 2.1 % | 76 % | 7 |
+
+  (Corrected at 19:19: the first form of this table ran the sea's guard with `guardTry=late`, which the game hasn't. The widths moved by one or two points, the choice not. On paper the width comes out a little too small:
+  70 and 73 % where the rides had 72 and 78.)
 
 - **What I am going to build**, only where a picture takes two steps of the sea: (1) a timed reading no longer limits the growth, and it begins 20 s after the last trouble, longer than from one wave to the next (14 s), then 8 % every 3 s;
   (2) there the sea's guard counts the pictures left out again, as it did before the picture guard came. At 60 nothing changes. Your second point (a reading alone takes no width) I leave out: in 41 minutes of logged rides it never did.

@@ -14,8 +14,8 @@ The guards of the picture's size are pure: times in, a size out. Here they run o
 | | Ridden, 8 minutes on each sea | On paper |
 |---|---|---|
 | No guard | 28.1 / 17.3 % / 100 % | 28.1 / 17.4 % / 100 % |
-| The sea's guard alone | 29.6 / 2.0 % / 78 % | 29.5 / 2.1 % / 74 % |
-| Both | 29.6 / 1.9 % / 73 % | 29.6 / 1.9 % / 62 % |
+| The sea's guard alone | 29.6 / 2.0 % / 78 % | 29.5 / 1.9 % / 73 % |
+| Both | 29.6 / 1.9 % / 73 % | 29.6 / 1.8 % / 62 % |
 
-And 25 minutes of sea 7232 with the sea's guard alone, which is not in it: ridden 29.5 / 2.6 % / 72 %, on paper (both seas) 29.5 / 2.1 % / 72 %. So speed and slow seconds are good to half a point, the width to about ten.
+And 25 minutes of sea 7232 with the sea's guard alone, which is not in it: ridden 29.5 / 2.6 % / 72 %, on paper (both seas) 29.5 / 2.1 % / 70 %. So speed and slow seconds are good to half a point, the width to about ten.
 What it can't know: a width that none of the three rides had at that moment is mixed from its neighbours, and heat is only in it as far as it was in the rides.

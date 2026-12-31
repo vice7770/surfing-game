@@ -49,7 +49,7 @@ class LoadGuard {
 function ride(sea, seed) {
   const plant = plantFor(sea), gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3 };
   const cap = new G.LockedFrameCap(), hold = new G.PictureHold('step', gl), clock = arm === 'seaonly' || arm === 'full' ? undefined : new G.StepClock();
-  const seaGuard = arm === 'full' || arm === 'pictureonly' || arm === 'oracle' ? undefined : new G.SeaGuard(false, true), guard = arm === 'seaonly' || arm === 'full' ? undefined : new G.PictureGuard();
+  const seaGuard = arm === 'full' || arm === 'pictureonly' || arm === 'oracle' ? undefined : new G.SeaGuard(false), guard = arm === 'seaonly' || arm === 'full' ? undefined : new G.PictureGuard();
   const loadGuard = arm === 'load' ? new LoadGuard(globalThis.TRY.load) : undefined;
   let ratio = 1, seaTime = plant.from, total = 9, pending = 0, inFlight = 0, doneAt = Infinity, flying = 0, letOff = 0, previous = 0, accumulator = 0, pageFree = 0, stand = 0;
   let timed = false, times = [], lastDrawn = 0, loadAt = NaN, work = 11.6; const rows = [];
