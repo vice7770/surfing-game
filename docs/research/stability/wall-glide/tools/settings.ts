@@ -26,6 +26,7 @@
  * `uncapped`: the throw from a straight line as deep at any speed, not only as deep as the surfer comes up from.
  * `circle`: that depth is told by a circle of so many m (4.5 as it ships); `fast`: and at speed no deeper than the turning rule asks for with three quarters of the stick (50 degrees at 10.5 m/s through the water down to 35 at 12).
  * `line`: LINE_SNAP of `snapLine: 'always'`, one by one; there also `first`: the legs fold for so many s before the throw, the stick asking no lean meanwhile, or with `leans` its own; `held`: the throw lasts as long as the button is down;
+ * `folds`: the legs are asked as deep as Low as well, as by the Snap everywhere else (with `sinks` 9 the throw as it was ridden first);
  * `hips`: the hips go back from the button on, the bar out of the red, and not only from the throw.
  */
 import type { Any } from '../../top-turn/tools/sea';
@@ -49,7 +50,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
     };
   }
   if (set.line && rider.snapMove?.itsLine) {
-    const move = rider.snapMove, step = move.step.bind(move), { first = 0, leans, held: holds, hips, ...its } = set.line;
+    const move = rider.snapMove, step = move.step.bind(move), { first = 0, leans, held: holds, hips, folds, ...its } = set.line;
     let begun = -1, clock = 0;
     move.itsLine = { ...move.itsLine, ...its };
     move.step = (dt: number, button: number, ...a: Any[]) => {
@@ -58,6 +59,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       step(dt, button, ...a);
       clock += dt;
       if (move.throws !== 0 && move.throws !== was) { begun = clock; move.left += first; }
+      if (move.throws !== 0 && folds) move.fold = 1;
       if (move.throws !== 0 && clock - begun < first - 1e-9) { move.side = 0; move.lean = 0; move.climb = leans ? Infinity : 0; }
       if (hips && move.throws === 0 && move.own && move.still && move.bars[0][1]) move.held = button;
     };

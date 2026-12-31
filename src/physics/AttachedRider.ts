@@ -10,7 +10,7 @@ import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
-import { LineSnap, SNAP_LIGHT, SnapMove, WallTurn } from './snapMove';
+import { LineSnap, SnapMove, WallTurn } from './snapMove';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -7554,13 +7554,13 @@ export class AttachedRider {
 
   /**
    * `snapMove: 'light'`, after the legs' own law has moved the fold on from `fold`: while the body goes over the board the legs fold, or push, just so fast that the feet carry a share of the weight (`SnapMove.carries`), never faster than
-   * MAX_LEG_SPEED nor deeper than SNAP_LIGHT.depth. The spring under the body then gives that force and no more. Feet only push, so nothing is pulled up.
+   * MAX_LEG_SPEED nor deeper than `SnapMove.deepest`. The spring under the body then gives that force and no more. Feet only push, so nothing is pulled up.
    */
   private lightFeet(h: number, fold: number): void {
     const share = this.snapMove!.carries(this.bank.angle);
     if (share <= 0) return;
-    const { leg } = this, wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
-    leg.rest = Math.max(Math.min(fold, -SNAP_LIGHT.depth), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
+    const { leg } = this, deepest = this.snapMove!.deepest(this.playersDepth), wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
+    leg.rest = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
     this.restRate = (leg.rest - fold) / h;
     leg.force = this.legLoad - this.legStiffness * (leg.extension - leg.rest) - this.legDamping * leg.rate;
   }

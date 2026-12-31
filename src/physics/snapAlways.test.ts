@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
-import { LineSnap, SnapMove } from './snapMove';
+import { LineSnap, SNAP_LIGHT, SnapMove } from './snapMove';
 import { FLOW_BRACE_FROM } from './threeFlow';
 
 /** The surfer's own switches of the owner's address, as `snapLine.test.ts` has them. */
@@ -11,14 +11,14 @@ const GAME: RideSessionOptions = {
 };
 const STEP = 1 / 60, DEG = 180 / Math.PI;
 const ramp = (t: number, over = 0.1): number => Math.max(0, Math.min(1, t / over));
-/** One step of the rule alone: the button, the stick, the lean, deg, + to the side of a + stick; straight to the beach on a full bar if not told. What the surfer does: [the side thrown to, how deep the legs, the lean asked at most before it, deg, whether the throw is the straight line's]. */
+/** One step of the rule alone: the button, the stick, the lean, deg, + to the side of a + stick; straight to the beach on a full bar if not told. What the surfer does: [the side thrown to, how deep the legs are asked by the Snap itself, the lean asked at most before it, deg, whether the throw is the straight line's]. */
 interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean }
 type Does = (number | string | boolean)[];
 const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true }: Told = {}): Does => {
   move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM);
   return [move.side, move.fold, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own', move.straight];
 };
-const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [side, 1, 'own', true];
+const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [side, 0, 'own', true];
 /** Turned toward the wave before (`up` tells its side, or only the lean of that turn), and straight again. */
 const turned = <T extends SnapMove>(move: T, up: number): T => { for (const [stick, lean] of [[-1, -4], [-1, -25], [-0.3, -12], [0, -2], [0, 0]]) now(move, 0, stick, lean, { up, beach: false }); now(move, 0, 0, 0, { up }); return move; };
 /** The steps of `for` s. */
@@ -58,7 +58,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     for (const dt of [1 / 240, STEP, 1 / 15]) for (const press of [dt, 0.15, 0.4, 0.6, 1.1]) for (const down of [0.2, 1]) {
       const { on, asks } = go(press, { down, dt });
       expect(on, `${press}, ${down}, ${dt}`).toBeCloseTo(0.4, 2);
-      expect(asks).toEqual(['1 50 1']);
+      expect(asks).toEqual(['0 50 1']);
     }
     for (const press of [0.1, 1]) for (const what of ['out', 'able']) expect(go(press, { [what]: 0.2 }).on, what).toBeCloseTo(0.2, 2);
   });
@@ -223,7 +223,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
 
   /** A ride on level water at `speed`, m/s: the hands, and what is set on the surfer. Rows of the board, the lean, deg, the hips' place and the side thrown to. */
   const ride = (hands: (t: number) => Partial<RideInput>, { speed = 11, seconds = 2, options = {} as RideSessionOptions, bar = undefined as undefined | ((t: number) => number), holds = undefined as number | undefined } = {}) => {
-    const water = new PlaneWater({ slopeX: 0, slopeZ: 0 }), session = new RideSession({ ...GAME, ...options }), rider = session.rider as unknown as { bank: { angle: number }; snapMove: SnapMove; snapWaits: boolean; turnForce: { comesUp: () => number; loose: number } };
+    const water = new PlaneWater({ slopeX: 0, slopeZ: 0 }), session = new RideSession({ ...GAME, ...options }), rider = session.rider as unknown as { bank: { angle: number }; leg: { rest: number }; snapMove: SnapMove; snapWaits: boolean; turnForce: { comesUp: () => number; loose: number } };
     let t = 0;
     if (bar) Object.defineProperty(rider, 'balanceReserve', { get: () => bar(t) });
     if (holds !== undefined) rider.turnForce.comesUp = () => holds / DEG;
@@ -233,10 +233,25 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       const waits = rider.snapWaits;
       session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...hands(t) });
       const { x, y, z } = session.board.position, q = session.board.orientation;
-      return { t, waits, side: rider.snapMove.side, place: rider.snapMove.place, lean: rider.bank.angle * DEG, row: [x, y, z, q.x, q.y, q.z, q.w, rider.bank.angle, rider.turnForce.loose] };
+      return { t, waits, side: rider.snapMove.side, place: rider.snapMove.place, lean: rider.bank.angle * DEG, deep: -rider.leg.rest, row: [x, y, z, q.x, q.y, q.z, q.w, rider.bank.angle, rider.turnForce.loose] };
     });
   };
   const rows = (r: ReturnType<typeof ride>): number[][] => r.map((x) => x.row);
+  it('in the light moment of that throw the body drops as far from every stance, 0.08 m; along the wave to 0.38 m, as ever', () => {
+    const line = new LineSnap(true), along = new LineSnap(true);
+    now(line, 1, 1, 0);
+    now(along, 1, 0, -20, { up: -1, beach: false }); now(along, 1, 1, -20, { up: -1, beach: false });
+    expect([line.side, along.side]).toEqual([1, 1]);
+    for (const own of [0, 0.195, 0.3]) expect([line.deepest(own), along.deepest(own)], `${own}`).toEqual([own + 0.08, SNAP_LIGHT.depth]);
+    expect(line.deepest(0.36)).toBe(SNAP_LIGHT.depth);
+    // Ridden: from each stance the legs fold that much further and no more, and come home to it.
+    for (const [legs, own] of [[{}, 0], [{ crouch: 1 }, 0.195], [{ compress: 1 }, 0.3]] as const) {
+      const r = ride((t) => ({ steer: ramp(t - 1.2) - ramp(t - 1.6), snap: ramp(t - 1.2) - ramp(t - 1.6), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6 }), deep = Math.max(...r.map((x) => x.deep));
+      expect(r.some((x) => x.side === 1)).toBe(true);
+      expect(deep, `${own}`).toBeGreaterThan(own + 0.05);
+      expect(deep, `${own}`).toBeLessThan(own + 0.081);
+    }
+  });
   it('the button waits on a straight line and after it, not while the surfer is thrown and not before a press on a turn', () => {
     const go = (hands: (t: number) => Partial<RideInput>) => ride(hands, { speed: 9, bar: () => 0.6 }), line = go((t) => ({ steer: ramp(t - 1) - ramp(t - 1.8), snap: ramp(t - 0.5) }));
     expect(new Set(line.filter((x) => x.t < 1).map((x) => x.waits)), 'before').toEqual(new Set([true]));

@@ -122,6 +122,9 @@ export class SnapMove {
   /** `light`: the share of the body's weight the feet are to carry now, the surfer leaning by `lean`, rad; 0: nothing asked. */
   carries(lean: number): number { return this.light && this.side !== 0 && this.side * lean >= 0 && this.side * lean <= SNAP_LIGHT.until ? SNAP_LIGHT.share : 0; }
 
+  /** `light`: how deep the legs fold for that at most, m, the stance the player holds being `own` deep. */
+  deepest(_own: number): number { return SNAP_LIGHT.depth; }
+
   /** The hips' way toward the tail and home, over `dt` s; `long`: how long the legs are, 1 as they stand, 0 as deep as Low. */
   weigh(dt: number, long = 1): void {
     if (this.held <= 0) this.thrown = false;
@@ -136,8 +139,9 @@ export class SnapMove {
 }
 
 /** `LineSnap`: how long a throw lasts, s; how long before the stick goes out the bar is read, s; for how long a press is still heard with the button up again, s (what follows sooner than a hand answers what it sees was meant as one movement, `docs/research/timing/README.md`);
+ * how much deeper than the stance they hold the surfer's legs fold for the light moment, m: what is left of SNAP_LIGHT.depth from Low, 0.30 deep, for the further the body drops the harder it lands;
  * and how far the button goes down and up again, of its way, for a new press: a key let go for 0.04 s does that on its ramp, a finger that lies on a trigger doesn't. */
-export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, again: 0.2 };
+export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, sinks: 0.08, again: 0.2 };
 
 /**
  * **The Snap that always answers on a straight line** (`snapLine: 'always'`; `docs/research/stability/top-turn/README.md`, "The Snap that always answers"). Straight is a nose within 30 degrees of the way the wave travels and a body that leans less than LOW_TURN,
@@ -172,6 +176,9 @@ export class LineSnap extends SnapMove {
   override get asksFit(): boolean { return true; }
   override get idle(): boolean { return false; }
 
+  /** From the straight line the body drops as far from every stance. */
+  override deepest(own: number): number { return this.throws === 0 ? super.deepest(own) : Math.min(super.deepest(own), own + this.itsLine.sinks); }
+
   /** Whether the button, held or pressed now, does nothing by itself: the nose to the beach (`beach`) and the lean, rad, as the next step will find them. */
   waits(beach: boolean, lean: number): boolean { return this.side === 0 && (this.own || (this.high <= 0 && beach && Math.abs(lean) < LOW_TURN)); }
 
@@ -205,7 +212,8 @@ export class LineSnap extends SnapMove {
     super.step(dt, this.own && this.still ? 0 : down, steer, lean, able, this.turn || up);
     if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }
     if (this.throws === 0) return;
-    this.held = this.fold = 1;
+    this.held = 1;
+    this.fold = 0;
     this.side = this.throws;
     this.lean = its.lean;
     this.climb = Infinity;
