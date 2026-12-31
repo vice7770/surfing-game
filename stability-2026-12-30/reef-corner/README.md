@@ -31,6 +31,14 @@ On the 11 waves with surfers on them whose crest meets the corner itself (it com
 - **2 to 6 m from the white, along the whole edge:** crest 7.1 to 11.4 (middle 7.8), half height 5.4 to 11.7 (middle 7.0).
 - On the even floor before the reef the two run together: 6.6 and 6.6 in the middle.
 
+## Where the wall stands with a slow crest, today's reef
+
+- 10991 places with 55 degrees: 0 to 4: 0.5 %, 4 to 5: 5.4 %, 5 to 6: 12.3 %, 6 to 7: 28.7 %, 7 to 8: 32.5 %, 8 to 9: 15.2 %, 9 and more: 5.5 %
+- Big 1: 1.5 s of a wall 5 m long with the crest at 5 m/s or less, sea seconds 99.9 to 101.3, 76 to 89 m along, crest 4.0 m/s, height 2.10 m
+- Big 2: 2.9 s of a wall 5 m long with the crest at 5 m/s or less, sea seconds 191.2 to 194.1, 81 to 98 m along, crest 4.5 m/s, height 1.91 m
+
+A place is one metre along the wave in one look; ten looks a second. The first of the two walls is on the surfers' wave of 87.03 (its crest or the neighbour's), 12.9 to 14.3 s after the stand; nobody stands on the second.
+
 ## Wave by wave
 
 ### Big sea 1
@@ -82,4 +90,4 @@ On the 11 waves with surfers on them whose crest meets the corner itself (it com
 
 ## Files
 
-`sea-1.txt`, `sea-2.txt`, `sea-3.txt`: every wave with a wall of 40 degrees and more, all sides, with the seconds of 50 and 45 degrees and the paces on the wall and on the even floor. `sea-*.json`: the same as numbers. The counter and its reader: `reef-corner.ts`, `reef-read.mjs`, `corner-table.mjs` in `docs/research/m1-30fps-2026-12-25/` on `claude/m1-30fps`.
+`sea-1.txt`, `sea-2.txt`, `sea-3.txt`: every wave with a wall of 40 degrees and more, all sides, with the seconds of 50 and 45 degrees and the paces on the wall and on the even floor. `sea-*.json`: the same as numbers. The counter and its reader: `reef-corner.ts`, `reef-read.mjs`, `slow-crest.mjs`, `corner-table.mjs` in `docs/research/m1-30fps-2026-12-25/` on `claude/m1-30fps`.
