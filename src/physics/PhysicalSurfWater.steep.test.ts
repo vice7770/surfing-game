@@ -165,6 +165,16 @@ describe('no answer of the cells and the strip is far from the place worked out 
     expect(water, 'm/s').toBeLessThan(0.1);
   };
 
+  it('up a wall whose crest slants, under another: the way there grew without end where the wall ran along the shore (31 m, 31 December 2026)', () => {
+    for (const z of [-94.2541, -94.2542, -94.2543, -94.23, -94.3]) {
+      const water = waves([{ rank: 1, share: 0.08, slant: 0.75 }, { zc: -98.1, slant: 0.35 }], { cell: STEEP_CELL.riding, halfPace: true, swell: true });
+      water.steepGoesWith({ x: 0, y: 0, z: 6 });
+      water.setSampleTime(-1 / 60);
+      water.feltAt(0.01, 1.5001, z, createWaterSample());
+      near(off(water, 0.01, 1.5001, z - 0.02));
+    }
+  });
+
   it('after somebody asked 8 m further along the crest, where the wave has another pace (2.4 m/s)', () => {
     const [water, untouched] = [0, 1].map(() => waves([{ pace: (x) => 6 + 0.25 * x }], { cell: STEEP_CELL.fallen, halfPace: true }));
     water.feltAt(0, 1.98, -86.56, createWaterSample());

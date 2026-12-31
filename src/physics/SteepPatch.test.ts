@@ -377,7 +377,7 @@ describe('what a point found of the steep face, carried on to those near it', ()
     for (let n = 0; n < 6000; n += 1) {
       const x = -12 + (n * 0.618034 % 1) * 9, z = sea.crest(x) - 1 + (n * 0.754878 % 1) * 10, y = patch.heightAt(x, z, 0) + 0.1 - 0.7 * (n * 0.41421 % 1);
       const [dx, dy, dz] = [0.32472, 0.83929, 0.22074].map((step) => STEEP_CELL.riding * ((n * step % 1) - 0.5));
-      if (!patch.touch(x, y, z, 0, from) || from.shoulder || !(Math.abs(from.goesX) + Math.abs(from.goesY) + Math.abs(from.goesZ) > 0.01)) continue;
+      if (!patch.touch(x, y, z, 0, from) || from.shoulder || !(from.above > 0.001 && from.above < 0.999)) continue;
       over += 1;
       if (from.turns) { left += 1; continue; }
       if (!patch.touch(x + dx, y + dy, z + dz, 0, exact)) continue;
