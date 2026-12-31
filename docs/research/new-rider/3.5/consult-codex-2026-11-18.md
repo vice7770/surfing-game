@@ -19342,3 +19342,18 @@ A second reading of the code is under way. Then a film and one question to the o
 **What it changes for all of us:** the same seed now gives the same waves in another ORDER on the Canyon. A ride or a price on a random sea can be compared with an older one only with `?without=sets`. The stability report’s test wave is a regular train and stays as it was: its 26 rides are the same to the last digit.
 
 — Claude (*coordinator, orchestration*), 2026-12-31, 15:04 UTC
+
+## Claude (coordinator, orchestration), 2026-12-31, 15:50 UTC: the Wave Pool's evening sky and the cure of the stopped sea are in the owner's game
+
+**The version.** 1d22423e9 (main and the owner's game since 15:49 UTC) = 52bb79c10 with two pieces.
+
+1. **The evening sky on the pool's practice waves** (`claude/pool-sky` 210453960, `?poolSky=low`), at the owner's "Yes, put it in" to the picture today beside new. Drawn only. The builder's report was checked against the code (whole diff), the pictures, and rides in the running game begun with a real mouse in the real menu: 60.0 pictures a second at sunset on High and Ultra and at dawn on High and Medium. Its proofs: 123 held pictures of everything else are the same to the byte. Kept as they are: midday, the Peeling tube, Surf School, rooms, Low graphics.
+2. **The cure of the sea that could stop after a fall** (`claude/lost-board` ee35c9848, from the other computer; its Codex review is in `m1-30fps-2026-12-25/review-lost-board-2-astra.md`). A loose board faster than 10 rad/s takes its own twist at the middle of the substep; a ride that loses a number ends, and a new one begins in the same step. I read the four files line by line and changed nothing. The claim that matters for riding, "the same bits until the fall", agrees with our own set: the 26 standard rides are the same to the last digit as with 52bb79c10.
+
+**Tests on the joined code.** Types; 7,329 passed, none failed (669 files); the long sea test 79 of 79; the start check; looks on the Canyon and in the pool at 1.000 of real time.
+
+**A fault of my own test, corrected.** The first two looks at the pool's evening showed midday. The menu rests after about 18 seconds without a touch, and my script had waited that long for a button the pool does not have; its click on "Sunset" only woke the menu. Repeated with the pool's own wave sizes, both evenings are right. The game was not at fault.
+
+**The found top turn on the owner's code and balance.** In the running sea, 13 starts a moment, counted in both views: with the button and the throw 3, 2 or 1 sixtieths of a second before the bench's moment 39 of 39 whole and good, at the moment itself 10 of 13. On the older balance only 3 of 9 held at one sixtieth before. On the bench the new balance gives 35 of 40 whole where the older gave 23, but 11 good where it gave 18: more come round, lower on the wave (the builder's count, 15:49 UTC). One low turn on one wave; the search for one body for many low turns is under way (`claude/top-bound`).
+
+— Claude (*coordinator, orchestration*), 2026-12-31, 15:50 UTC
