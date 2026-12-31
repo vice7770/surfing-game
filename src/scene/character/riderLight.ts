@@ -381,8 +381,8 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
               material.specularColor *= underWater;
               material.specularColorBlended *= underWater;
               material.specularF90 *= underWater;`],
-  // Water darkens cloth, whose pores it fills (Lekner & Dorf 1988). Skin is smooth and as dense as water: its colour has the reflection inside its own surface already, and
-  // a film over it adds none. It was cut to 0.84, which took a sixth of every wet skin's light.
+  // A film of water throws light back into a rough matt thing, so wet cloth is darker (Lekner & Dorf 1988). Skin does that inside its own smooth surface already, dry or wet, so it
+  // keeps its colour; no measurement of wet skin in visible light was found. It was cut to 0.84, a sixth of every wet skin's light.
   ['mix(0.84, 0.57, fabric), wet)', 'mix(1.0, 0.57, fabric), wet)'],
   // Skin that looks down mirrors the sea and the board now: the emergency cut goes.
   ['float looksDown = 0.95 *', 'float looksDown = 0.0 *'],
