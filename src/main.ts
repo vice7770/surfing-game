@@ -24,6 +24,8 @@ import type { Controls } from './game/Controls';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { drawnOnceSwitch, foamPaceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
+import { PictureClock, PictureGuard, pictureGuardSwitch } from './game/pictureGuard';
+import { StepClock } from './game/stepClock';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
 import { CardClock } from './game/cardClock';
@@ -56,7 +58,7 @@ import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { hourSand, moodHourOf, moodHours, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
+import { hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
 import { WATER_MOOD, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
 import { SeaAhead } from './game/seaAhead';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -75,17 +77,20 @@ import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
 import { barLayout, canyonBar } from './scene/CanyonBar';
 import { barAsDrawn } from './scene/beachRunBar';
-import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
+import { BeachWalker, type BeachFootContact, type BeachWalkerTerrain } from './scene/BeachWalker';
 import { BeachReflection } from './scene/BeachReflection';
 import { BeachSpray } from './scene/BeachSpray';
 import { ShoreMist } from './scene/ShoreMist';
 import type { SprayPoints } from './scene/SprayPoints';
 import { WaterDrips } from './scene/WaterDrips';
 import { BeachFootprints } from './scene/BeachFootprints';
+import { beachSandDeep } from './scene/beachSandSwitch';
+import { DeepSand } from './scene/sand/DeepSand';
 import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { moodSkyLoads } from './scene/moodSky';
 import { filesHere } from './scene/filesHere';
 import { PhotoSky, sunElevationFromSlider, webLoads } from './scene/PhotoSky';
+import { airSunConfig, applyAirSun } from './scene/water/airSun';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
 import { lookSwitchState } from './scene/water/lookSwitches';
@@ -131,6 +136,8 @@ const START_SUN = TIMES[DEFAULT_CONDITIONS.time];
 const BACKDROP_SETTLE_SECONDS = 1.5;
 /** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
 const READY_FILES_MS = 10000;
+/** How long after a failed fetch the sky's photo is asked for again, ms: the first time, the second, the third, and every time after. */
+const SKY_AGAIN = [2000, 6000, 20000, 60000] as const;
 /** `?record`: a dev tool films an autopilot ride frame by frame (src/dev/rideRecorder.ts); the page's own clock stays off. */
 const recordRequested = devFlag('record');
 /** `?waterSheet`: a dev tool renders fixed water shots, Classic beside Rich, under each sky (src/dev/waterSheet.ts; G8). */
@@ -151,6 +158,8 @@ const guardTryLate = guardTrySwitch();
 const autoThirtyRequested = autoThirtySwitch();
 /** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
+/** `?pictureGuard=on` (docs/research/picture-guard-2026-12-31): the picture gives way as soon as pictures come late, and stays as sharp as the waves let it (`pictureGuard.ts`). */
+const pictureGuardRequested = pictureGuardSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
@@ -211,6 +220,8 @@ export class SurfGame implements GameHost {
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  /** `?beachSand=deep`: the sand that gives way under the walker; none without the switch. */
+  private deepSand?: DeepSand;
   private beachSpray?: BeachSpray;
   private readonly drips = new WaterDrips();
   private readonly shoreMist = new ShoreMist();
@@ -218,7 +229,7 @@ export class SurfGame implements GameHost {
   private readonly walkSpray: readonly SprayPoints[];
   private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number; obstacleAt?: (x: number, z: number) => boolean };
+  private beachTerrain?: ReturnType<typeof beachGround> & Pick<BeachWalkerTerrain, 'firmnessAt' | 'obstacleAt' | 'sand'>;
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -230,14 +241,18 @@ export class SurfGame implements GameHost {
   private photoSky: PhotoSky;
   private readonly daySky: PhotoSky;
   private moodSky?: PhotoSky;
+  private airSky?: PhotoSky;
   /** The sky a scene has been lit by, or waits for. */
   private skyAsked?: PhotoSky;
   /** The sky fetched for the first ride (`prepareRide`), before any scene stands under it. */
   private skyAhead?: PhotoSky;
   /** The next ride's sea, made while the player is in the menus. */
   private readonly ahead = new SeaAhead();
-  /** A sky, or the list of them, could not be fetched. */
+  /** A sky, or the list of them, could not be fetched; and how often it has been asked for again since the last one that came. */
   private skyLost = false;
+  private skyTries = 0;
+  private skyRequest = 0;
+  private skyAgain?: ReturnType<typeof setTimeout>;
   /** The sun's shadow around the rider (G7); `?shadows=` picks the level until P8's presets do. */
   private readonly shadows: ShadowRig;
   /** What the sun's shadow falls on from the High preset up. */
@@ -368,12 +383,25 @@ export class SurfGame implements GameHost {
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested) : undefined;
+  /** `?pictureGuard=on`: lowers the render scale while pictures come late. Drawing only, and never online. */
+  private readonly pictureGuard = pictureGuardRequested ? new PictureGuard() : undefined;
+  private pictureClock?: PictureClock;
+  /** The sea's time at the last step whose wait for the card the guard has heard of, s. */
+  private waitedAt?: number;
+  /** Pictures drawn since one took more than one step of the sea. */
+  private singleSteps = 0;
+  /** What the page's own callback took for the last picture, ms. */
+  private pageWork = 0;
+  /** And with it: how many steps of the sea each picture takes, whatever the screen's times jitter (`stepClock.ts`). */
+  private readonly stepClock = pictureGuardRequested ? new StepClock() : undefined;
+  /** The time the sea was let off in the guard's breaths, s. */
+  private letOff = 0;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   private readonly ready: ReadyPrograms;
   /** A new number for each scene asked for: `makeReady` ends when another is. */
   private readyTurn = 0;
-  /** `?autoThirty=on`: the menu's test runs, and the guard rests. */
+  /** The menu's test runs, and the picture guard rests; with `?autoThirty=on` the sea guard too. */
   private testing = false;
   /** How long the card takes for a picture, only while that test runs. */
   private cardClock?: CardClock;
@@ -410,6 +438,7 @@ export class SurfGame implements GameHost {
     if (DEV_TOOLS) (globalThis as unknown as { breaklineLab?: WaveLab }).breaklineLab = this.waveLab;
     // Dev tools: the sea guard's level and history, for the frame-rate survey.
     if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
+    if (this.pictureGuard) (globalThis as unknown as { breaklinePictureGuard?: PictureGuard }).breaklinePictureGuard = this.pictureGuard;
 
     this.scene.background = new Color('#b8e3e5');
     this.scene.fog = this.underwaterFog;
@@ -452,7 +481,10 @@ export class SurfGame implements GameHost {
     if (pageStart() === 'stage') this.applySun(START_SUN);
 
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', () => {
+      this.pictureGuard?.reset();
+      this.resize();
+    });
     if (pageStart() !== 'stage') requestAnimationFrame(this.frame);
   }
 
@@ -515,6 +547,8 @@ export class SurfGame implements GameHost {
 
   /** Called once per rendered frame with the time since the last one, ms (the menus poll the gamepad here). */
   onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
+  /** Called right after a picture is drawn, while it still stands in the canvas (a ride's video takes it there). */
+  onPicture?: () => void;
   /** Pictures drawn so far, for the telemetry's frame rate. */
   picturesDrawn = 0;
 
@@ -549,6 +583,7 @@ export class SurfGame implements GameHost {
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0, undefined, resolved.frameInterval > 1000 / 45);
+    this.pictureGuard?.reset();
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -573,6 +608,7 @@ export class SurfGame implements GameHost {
     // The groove, the drops and the white line round the board, the same way ("Water round the board").
     setBoardGrooveWanted(resolved.boardWater);
     setBoardDropsWanted(resolved.boardWater);
+    if (this.physicalMode.paddle) this.physicalMode.paddle.wanted = resolved.boardWater;
     // The Canyon's foam as single pieces ("New foam"), for the next sea; nothing without `?foamEngine=on`.
     setFoamEngineWanted(resolved.newFoam);
     // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.
@@ -633,6 +669,8 @@ export class SurfGame implements GameHost {
     this.beachBar?.dispose();
     this.beachBar = undefined;
     this.beachTerrain = undefined;
+    this.physicalMode.seabed.useDeepSand(undefined);
+    this.deepSand?.thrown.mesh.removeFromParent();
     this.configureBeachReflection();
     this.drips.clear();
     this.beachWalker?.skinned?.resetOcean();
@@ -672,8 +710,9 @@ export class SurfGame implements GameHost {
     this.environment.group.position.set(this.physicalMode.focus.x, 0, this.physicalMode.focus.z);
     const sun = options.sun ?? { sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction };
     // The first scene of the page finds no sky at all.
-    if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky) void this.applySun(sun);
+    if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky || this.skyTries > 0) void this.applySun(sun);
     this.accumulator = 0;
+    this.stepClock?.reset();
     return true;
   }
 
@@ -721,7 +760,7 @@ export class SurfGame implements GameHost {
   private async fetchSkyAhead(spot: SpotName, { time, waves }: SurfConditions): Promise<void> {
     const { waterMood: asked } = spot === 'pool' && waves === 'peeling' ? poolSeaConfig() : waterMoodConfig(spot);
     const mood = this.graphics?.bigWaveLight !== false && asked !== undefined && this.graphics?.waterLook === 'rich';
-    const sky = mood ? this.moodPhotoSky : this.daySky;
+    const sky = mood ? this.moodPhotoSky(airSunConfig(moodHoursConfig(waterMoodConfig(spot))).air === 'sun') : this.daySky;
     this.skyAhead = sky;
     try {
       await sky.fetchAhead(mood && moodHoursSwitch() ? MOOD_HOURS[time].sunElevation : sunElevationFromSlider(TIMES[time].sunHeight));
@@ -842,7 +881,14 @@ export class SurfGame implements GameHost {
         firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)),
         obstacleAt: blocked,
       } : {}),
+      ...(walker.mode === 'run' && beachSandDeep() ? { sand: this.givingSand() } : {}),
     };
+    if (this.beachTerrain.sand && this.deepSand) {
+      const at = barLayout(terrain);
+      this.deepSand.uniforms.sandTrodden.value.setX(at.x).setY(at.z);
+      this.physicalMode.seabed.useDeepSand(this.deepSand);
+      this.scene.add(this.deepSand.thrown.mesh);
+    }
     this.water.setBeachShoreline('walk');
     this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
@@ -852,7 +898,27 @@ export class SurfGame implements GameHost {
     return this.makeReady(true);
   }
 
+  /** `?beachSand=deep`: what the walker's feet ask of the sand and do to it. */
+  private givingSand(): NonNullable<BeachWalkerTerrain['sand']> {
+    const sand = this.deepSand ??= new DeepSand();
+    this.setSandDetail();
+    sand.setSky(this.currentSunDirection(), this.physicalSettings.windSpeed);
+    return sand.giving((x, z) => {
+      const water = this.water.beachDepthAt(x, z);
+      return { firm: beachFirmness(this.water.beachWetnessAt(x, z), water), water };
+    }, (x, z) => this.beachTerrain!.heightAt(x, z));
+  }
+
+  /** The giving sand by the picture's level: the beach's own detail (High and Ultra, Medium, Low). */
+  private setSandDetail(): void {
+    if (!this.deepSand) return;
+    const detail = this.graphics?.beachDetail ?? 'medium';
+    this.deepSand.setDetail(detail === 'low' ? 'none' : detail === 'medium' ? 'some' : 'full');
+    if (this.beachTerrain?.sand) this.physicalMode.seabed.useDeepSand(this.deepSand);
+  }
+
   private configureBeachReflection(): void {
+    this.setSandDetail();
     const detail = this.graphics?.beachDetail;
     if (this.beachTerrain && (detail === 'high' || detail === 'ultra')) {
       const size = detail === 'ultra' ? 384 : 256;
@@ -874,6 +940,7 @@ export class SurfGame implements GameHost {
     walker.skinned?.resetOcean();
     walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
     this.beachFootprints?.clear();
+    this.deepSand?.clear();
     this.drips.clear();
     this.water.beachRipples.clear();
     if (this.beachSpray) this.beachSpray.mesh.visible = false;
@@ -906,6 +973,11 @@ export class SurfGame implements GameHost {
     return this.physicalMode.host?.snapshot.status.ride;
   }
 
+  /** The running sea has broken down (`SurfZoneHost.broke`). */
+  get seaBroke(): boolean {
+    return this.physicalMode.host?.broke !== undefined;
+  }
+
   /** Accessibility (plan P8): the menu's cinematic camera holds still. */
   setReducedMotion(reduced: boolean): void {
     this.physicalMode.camera.setReducedMotion(reduced);
@@ -915,6 +987,7 @@ export class SurfGame implements GameHost {
   /** The physical surf zone's readout rows, for the dev-tools telemetry overlay (and the sea guard's, when on). */
   get readout(): ReadoutRow[] {
     const rows = this.physicalMode.readout();
+    if (this.pictureGuard) rows.push({ label: 'PICTURE GUARD', value: this.pictureGuard.describe() });
     if (!this.seaGuard) return rows;
     const interval = this.graphics?.frameInterval ?? 0;
     return [...rows, { label: 'SEA GUARD', value: this.seaGuard.describe(interval > 0 ? Math.round(1000 / interval) : 'screen') }];
@@ -959,17 +1032,19 @@ export class SurfGame implements GameHost {
     // barrel and its crash: what a rider hits must match on every client), the sea's own wave whatever `?wave` says, its foam layer whatever `?foamLayer` says, and the lip whatever `?thrownLip` and `?thrownSheet` say, and its look whatever `?lipShade` says.
     const overrides: Partial<SurfZoneConfig> = {
       stage: 2, compute: 'auto', componentCount: GPU_TIER_COMPONENTS, startSeaTime: controller.seaTimeNow(), ...(sea ? { spinUpPeriods: 0 } : {}),
-      testWave: undefined, testFoam: undefined, canyonBed: 'reef', canyonPocket: undefined, pocketBand: undefined, canyonJoin: undefined, canyonStart: undefined, canyonAgeJoin: undefined, barBreak: undefined, canyonMiddle: undefined, canyonLine: undefined, canyonFace: undefined, canyonFaceTop: undefined, steepPace: undefined, lipThrow: undefined, canyonHold: undefined, canyonHoldLimit: undefined, foamLayer: undefined, poolAgeJoin: undefined, poolBarrel: undefined, poolFloor: undefined, poolSize: undefined, canyonReefSeq: undefined, canyonBeachLook: undefined, tubeShape: 'basilisk',
-      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, waterMood: undefined, limbLight: undefined, poolSea: undefined, moodHours: undefined, boardGroove: undefined, boardSplash: undefined, grooveWall: undefined, grooveFold: undefined, grooveBank: undefined, snapSplash: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, quickHands: undefined, turnForce: undefined, snapMove: undefined, lying: undefined, railWet: undefined, wallGlide: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined,
+      testWave: undefined, testFoam: undefined, canyonBed: 'reef', canyonPocket: undefined, pocketBand: undefined, canyonJoin: undefined, canyonStart: undefined, canyonAgeJoin: undefined, barBreak: undefined, canyonMiddle: undefined, canyonLine: undefined, canyonFace: undefined, canyonFaceTop: undefined, steepPace: undefined, lipThrow: undefined, paddleWater: undefined, canyonHold: undefined, canyonHoldLimit: undefined, foamLayer: undefined, poolAgeJoin: undefined, poolBarrel: undefined, poolFloor: undefined, poolSize: undefined, canyonReefSeq: undefined, canyonBeachLook: undefined, tubeShape: 'basilisk',
+      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, foamWake: undefined, foamGlow: undefined, waterMood: undefined, limbLight: undefined, poolSea: undefined, moodHours: undefined, boardGroove: undefined, boardSplash: undefined, grooveWall: undefined, grooveFold: undefined, grooveBank: undefined, snapSplash: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, quickHands: undefined, lying: undefined, railWet: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined, glintEdge: undefined, turnForce: undefined, turnHold: undefined, grooveAir: undefined, air: undefined, foamLight: undefined, grooveRim: undefined, snapMove: undefined, grooveDark: undefined, wallGlide: undefined,
       // The game has one tube, the Wave Pool's Peeling tube, and it is solo only: a room has none, whatever `?oldTubes` and `?canyonTube` say.
       ...withoutOldTubes({ spot: room.spot }),
+      // The veil after a sharp turn (`?splashVeil`) is drawn in solo rides only.
+      splashVeil: undefined,
     };
     const started = await this.startPhysical(room.seed, settings, {
       sun: TIMES[room.conditions.time], rider: true, factory: onlineSurfZoneFactory(spawn, sea, this.stance), overrides,
     });
     if (!started) return false;
-    // The guard never runs online: the room's frames are drawn at the player's own settings.
-    if (this.seaGuard?.reset()) this.resize();
+    // The guards never run online: the room's frames are drawn at the player's own settings.
+    if ([this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
     if (this.online?.controller === controller) {
       this.online.play.restart();
       this.online.rebuilding = false;
@@ -1164,13 +1239,13 @@ export class SurfGame implements GameHost {
     return this.fixedStep;
   }
 
-  /** The menu's test (`?autoThirty=on`) measures the player's own values: the guard goes back to them and rests until it is over. */
+  /** The menu's test measures the player's own values: the picture guard goes back to them and rests until it is over. With `?autoThirty=on` the sea guard does too, and the card is timed. */
   setTesting(testing: boolean): void {
     if (testing === this.testing) return;
     this.testing = testing;
     this.cardClock?.stop();
-    this.cardClock = testing ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
-    if (testing && this.seaGuard?.reset()) this.resize();
+    this.cardClock = testing && autoThirtyRequested ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
+    if (testing && [autoThirtyRequested && this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
   }
 
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
@@ -1181,6 +1256,7 @@ export class SurfGame implements GameHost {
   };
 
   private frame = (timestamp: number): void => {
+    const began = performance.now();
     // Under a frame limit, skipped frames leave the clock alone, so the next one steps the time they covered.
     if (this.lockedCap) {
       if (!this.lockedCap.due(timestamp, this.frameInterval())) {
@@ -1202,12 +1278,14 @@ export class SurfGame implements GameHost {
     if (this.covered || this.stopped) {
       this.previousFrame = timestamp;
       this.seaGuard?.frame(undefined);
+      this.pictureGuard?.frame(undefined);
       requestAnimationFrame(this.frame);
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
     if (this.paused && !this.online) {
       this.seaGuard?.frame(undefined);
+      this.pictureGuard?.frame(undefined);
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -1222,10 +1300,11 @@ export class SurfGame implements GameHost {
         this.frozen = true;
       }
     }
-    if (this.seaGuard) this.guardFrame(timestamp);
+    if (this.seaGuard || this.pictureGuard) this.guardFrame(timestamp);
     if (!this.frozen) this.physicalFrame(elapsed, simElapsed);
     else if (this.needsRender) this.physicalRender(0);
     this.needsRender = false;
+    this.pageWork = performance.now() - began;
     requestAnimationFrame(this.frame);
   };
 
@@ -1240,11 +1319,27 @@ export class SurfGame implements GameHost {
    */
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
-    const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const stepping = !(this.testing && autoThirtyRequested) && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
-      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+      // The picture guard looks after pictures left out itself; and what it let the sea off is no sea falling behind.
+      ...(this.pictureGuard ? { leftOut: -this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
       ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
-    if (this.seaGuard?.frame(sample)) this.resize();
+    const changed = this.seaGuard?.frame(sample) ?? false, drawnAt = this.renderer.getPixelRatio(), card = this.pictureClock?.take();
+    const smaller = this.pictureGuard?.frame(sample && !this.testing ? { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
+      interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`,
+      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status), work: this.pageWork } : undefined) ?? false;
+    // Setting even the same size makes the canvas anew.
+    if ((changed || smaller) && this.pixelRatio() !== drawnAt) this.resize();
+  }
+
+  /**
+   * What the sea's newest step waited for the card, ms, once for each; undefined where there is no new one, where the processor steps the water, and where it
+   * may be a picture's second step: that one goes to the card behind the picture and waits for all of it.
+   */
+  private stepWait({ seaTime, compute, pipelineMs }: SurfZoneStatus): number | undefined {
+    if (seaTime === this.waitedAt) return undefined;
+    this.waitedAt = seaTime;
+    return compute === 'gpu' && this.singleSteps >= 3 ? pipelineMs?.deviceMap || undefined : undefined;
   }
 
   /** The worker's own work for its last step, without its wait for the card. */
@@ -1269,12 +1364,8 @@ export class SurfGame implements GameHost {
       this.labFrame(elapsed);
       return;
     }
-    this.accumulator = Math.min(this.accumulator + simElapsed, this.fixedStep * 4);
-    let steps = 0;
-    while (this.accumulator >= this.fixedStep && steps < 3) {
-      this.accumulator -= this.fixedStep;
-      steps += 1;
-    }
+    const steps = this.stepsFor(simElapsed);
+    this.singleSteps = steps > 1 ? 0 : this.singleSteps + 1;
     if (this.beachTerrain && this.beachWalker) {
       this.physicalMode.advance(steps);
       // `?beachWalk=run`: the stick's tilt is the pace (walk, jog, run), and the crouch binding runs on the keys.
@@ -1282,6 +1373,8 @@ export class SurfGame implements GameHost {
       this.beachCamera.getWorldDirection(this.beachCameraForward).setY(0).normalize();
       this.beachCameraRight.crossVectors(this.beachCameraForward, this.beachCamera.up);
       this.beachInput.copy(this.beachCameraRight).multiplyScalar(right).addScaledVector(this.beachCameraForward, forward);
+      // `?beachSit=on`: the press that stands them up on the board lays it on the sand and sits them beside it, or gets them up (undefined without it).
+      if (controls.input.getUp) this.beachWalker.sitting?.press({ depth: (x, z) => this.water.beachDepthAt(x, z), wet: (x, z) => this.water.beachWetnessAt(x, z) });
       const contacts = this.beachWalker.update(elapsed, this.beachInput, this.beachTerrain);
       this.updateBeachCamera(this.beachWalker.position, elapsed);
       controls.consumeGetUp();
@@ -1307,6 +1400,27 @@ export class SurfGame implements GameHost {
     const status = this.physicalMode.host?.snapshot.status;
     if (run && status && run.frame(status)) this.restartTestWave(run);
     this.physicalRender(simElapsed);
+  }
+
+  /** The steps of the sea for a picture that comes `elapsed` s of its time after the last one. */
+  private stepsFor(elapsed: number): number {
+    const { fixedStep, stepClock } = this;
+    if (!stepClock) {
+      this.accumulator = Math.min(this.accumulator + elapsed, fixedStep * 4);
+      let steps = 0;
+      while (this.accumulator >= fixedStep && steps < 3) {
+        this.accumulator -= fixedStep;
+        steps += 1;
+      }
+      return steps;
+    }
+    const steps = stepClock.steps(elapsed, fixedStep, 3);
+    if (!this.pictureGuard?.breath) return steps;
+    // Pictures come late: for a moment the sea takes no more than a picture's own steps, and what it owes is let off.
+    const own = Math.min(steps, stepsPerPicture(this.frameInterval())), owed = Math.min(stepClock.owed, fixedStep);
+    this.letOff += (steps - own) * fixedStep + stepClock.owed - owed;
+    stepClock.owed = owed;
+    return own;
   }
 
   /** The steer and the rotation, asked toward the screen's left or right, as the board's (the rotation looks the way it steers). */
@@ -1570,6 +1684,7 @@ export class SurfGame implements GameHost {
     }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
     this.cardClock?.drawn();
+    if (this.pictureGuard) (this.pictureClock ??= new PictureClock(this.renderer.getContext() as WebGL2RenderingContext)).drawn(this.pictureGuard.timing);
     hold?.drawn(host!.snapshot.status.seaTime);
   }
 
@@ -1652,7 +1767,8 @@ export class SurfGame implements GameHost {
     if (!play) return sea;
     if (!this.beachTerrain) return [...sea, this.drips.mesh];
     const { beachFootprints, beachSpray, beachBar } = this;
-    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
+    const thrown = this.beachTerrain.sand && this.deepSand ? [this.deepSand.thrown.mesh] : [];
+    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : []), ...thrown];
   }
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
@@ -1666,13 +1782,14 @@ export class SurfGame implements GameHost {
       else this.beachSpray.update(this.water, this.beachTerrain.heightAt, this.graphics?.particles ?? 'medium');
     }
     this.paint(view);
+    this.onPicture?.();
   }
 
   /** The water's surface as the sea now stands. */
   private layWater(view: PerspectiveCamera): void {
     const host = this.physicalMode.host;
     this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view, !!host?.config.poolSea);
-    this.water.setBoardGroove(this.physicalMode.groove);
+    this.water.setBoardGroove(this.physicalMode.groove, this.physicalMode.paddle);
     this.water.update();
     if (host && host.config.spot === 'canyon') {
       const detail = this.graphics?.beachDetail;
@@ -1717,10 +1834,11 @@ export class SurfGame implements GameHost {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
         const depth = this.water.beachDepthAt(contact.x, contact.z);
         const pace = this.beachWalker.runner?.speed ?? this.beachWalker.mappedGait.speed;
-        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth, pace);
+        if (!this.beachTerrain.sand) this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth, pace);
         this.water.beachRipples.stamp(contact, depth);
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
+      if (this.beachTerrain.sand) this.deepSand?.advance(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachTerrain.heightAt, this.currentSunDirection());
     }
   }
 
@@ -1766,7 +1884,14 @@ export class SurfGame implements GameHost {
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
       const sun = this.currentSunDirection();
-      this.shadows.follow(position, sun, heightAt(x, z), heading, this.beachShadowNormal);
+      if (this.beachTerrain.sand && this.deepSand) {
+        this.deepSand.setSky(sun, this.physicalSettings.windSpeed);
+        // The map's middle lies ahead of the walker as the camera looks: more of it is in the picture.
+        this.deepSand.update(this.renderer, x - 0.5 * this.beachCameraOffset.x, z - 0.5 * this.beachCameraOffset.z);
+      }
+      // In giving sand the hollows' own shade does most of it: the feet's is small, light and close to the sand.
+      const giving = Boolean(this.beachTerrain.sand);
+      this.shadows.follow(position, sun, heightAt(x, z) - (giving ? 0.017 : 0), heading, this.beachShadowNormal, giving ? 0.5 : 1);
       this.beachReflection?.render(this.renderer, this.scene, view.position, this.beachWalker.group,
         this.beachShadowNormal, this.water, this.physicalSettings.tide, sun.y);
     } else {
@@ -1870,8 +1995,10 @@ export class SurfGame implements GameHost {
     return waterMood.on && this.water.drawnLook === 'rich';
   }
 
-  private get moodPhotoSky(): PhotoSky {
-    return this.moodSky ??= new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/'), undefined, undefined, moodHoursSwitch()));
+  /** `air`: under `?air=sun` the Canyon's photo meets its sea (`AIR_DIP`); the Wave Pool keeps the photo as it was. */
+  private moodPhotoSky(air: boolean): PhotoSky {
+    const made = () => new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/'), undefined, undefined, moodHoursSwitch(), air));
+    return air ? this.airSky ??= made() : this.moodSky ??= made();
   }
 
   /** The mood's sun: one, whatever the time of day chosen; with `?moodHours=on` that of the chosen hour. */
@@ -1882,7 +2009,7 @@ export class SurfGame implements GameHost {
 
   /** The mood's sky while it is drawn, else the game's; a change lights the scene again. */
   private syncMoodSky(): void {
-    const sky = this.moodDrawn ? this.moodPhotoSky : this.daySky;
+    const sky = this.moodDrawn ? this.moodPhotoSky(this.physicalMode.config?.air === 'sun') : this.daySky;
     if (sky === this.photoSky) return;
     this.photoSky = sky;
     // A paused game draws again once the sky is in.
@@ -1969,9 +2096,11 @@ export class SurfGame implements GameHost {
    * chosen direction, and then lights the scene on its own.
    */
   private applySun(settings: { sunHeight: number; sunDirection: number }): Promise<void> {
+    // This asks for the sky itself: one that was still to be asked for again is not wanted any more.
+    clearTimeout(this.skyAgain);
     this.shownSun = { height: settings.sunHeight, direction: settings.sunDirection };
     if (this.moodDrawn) settings = this.moodSun;
-    const sky = this.skyAsked = this.photoSky;
+    const sky = this.skyAsked = this.photoSky, request = ++this.skyRequest;
     this.environment.setSunPosition(settings.sunHeight, settings.sunDirection);
     if (!this.photoSky.ready) {
       this.sunlight.position.copy(this.environment.sunPosition).normalize().multiplyScalar(45);
@@ -1984,11 +2113,36 @@ export class SurfGame implements GameHost {
       this.refreshReflection();
     }
     return sky.select(sunElevationFromSlider(settings.sunHeight), settings.sunDirection)
-      .then(() => { if (sky === this.photoSky) this.usePhotoSky(); })
+      // A later request may have overtaken this one before any photo was there: that one brings it.
+      .then(() => { if (sky === this.photoSky && sky.ready) { this.skyTries = 0; this.usePhotoSky(); } })
       .catch((error) => {
         this.skyLost = true;
-        console.warn('Photographed sky unavailable; keeping the painted sky.', error);
+        if (this.skyTries === 0) console.warn('Photographed sky unavailable; keeping the painted sky.', error);
+        // One that a later request has overtaken is not wanted any more: to ask again would throw away what that one brings.
+        if (sky === this.photoSky && request === this.skyRequest) this.askSkyAgain(sky);
       });
+  }
+
+  /**
+   * A sky that could not be fetched is asked for again, ever later: a line that failed once is no reason for a whole session without a sky. Meanwhile the
+   * sky shown before stands, or else the painted one.
+   */
+  private askSkyAgain(sky: PhotoSky): void {
+    this.showBackground();
+    const wait = SKY_AGAIN[Math.min(this.skyTries, SKY_AGAIN.length - 1)];
+    this.skyTries += 1;
+    clearTimeout(this.skyAgain); // Two requests may fail one after the other.
+    this.skyAgain = setTimeout(() => {
+      if (this.stopped || sky !== this.photoSky) return;
+      void this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction }).then(() => { this.needsRender = true; });
+    }, wait);
+  }
+
+  /** What stands behind everything: the water's colour from below, else the sky's photo, else the painted sky. */
+  private showBackground(): void {
+    const photo = this.photoSky.background;
+    this.environment.showSky(!photo);
+    this.scene.background = this.isBelowSurface ? this.underwaterColor : photo ?? this.skyColor;
   }
 
   private applyPoolBounce(): void {
@@ -2005,7 +2159,6 @@ export class SurfGame implements GameHost {
   }
 
   private usePhotoSky(): void {
-    this.environment.showSky(false);
     if (this.moodDrawn) {
       // The numbers of the hour whose sky came (`moodHours.ts`): the water's with the picture that has its sky.
       setMoodHour(this.photoSky.timeOfDay ?? 'midday');
@@ -2026,7 +2179,7 @@ export class SurfGame implements GameHost {
     // The mood's low sun stands behind the surfer: more of the sky on them and the land (the water's materials have their own).
     if (this.moodDrawn) this.scene.environmentIntensity *= moodLight().riderSky;
     this.tintSand();
-    if (!this.isBelowSurface) this.scene.background = this.photoSky.background ?? this.skyColor;
+    this.showBackground();
     this.refreshHaze();
     this.refreshSun();
   }
@@ -2041,6 +2194,7 @@ export class SurfGame implements GameHost {
     const settings = this.glow?.settings;
     const ring = horizon && settings ? agxPreimageRing(horizon, settings.exposure, settings.lookPower, settings.lookSaturation) : horizon;
     applyHorizonHaze(horizonHazeUniforms, { ring, rotation, gain }, this.photoSky.ready && !this.isBelowSurface, this.moodDrawn ? moodLight().haze : undefined);
+    applyAirSun(moodHours.hour, this.photoSky.sunDirection);
   }
 
   /** Toward the sun: the photographed sky's once loaded, else the painted one's. */
@@ -2104,8 +2258,8 @@ export class SurfGame implements GameHost {
     this.isBelowSurface = below;
     if (this.environment.group.visible === below) {
       this.underwaterFog.density = below ? UNDERWATER_FOG : 0;
-      this.scene.background = below ? this.underwaterColor : (this.photoSky.background ?? this.skyColor);
       this.environment.group.visible = !below;
+      this.showBackground();
       this.refreshHaze();
     }
   }
@@ -2114,9 +2268,18 @@ export class SurfGame implements GameHost {
     this.renderer.domElement.focus({ preventScroll: true });
   }
 
+  private get ownPixelRatio(): number {
+    return this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75);
+  }
+
   private pixelRatio(): number {
-    // Round G7: the sea guard's render scale on the player's own.
-    return guardedPixelRatio(this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75), this.seaGuard);
+    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller.
+    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.scale ?? 1));
+  }
+
+  /** A picture's size as the player set it, whatever the sea guard makes of it for a while (a ride's video keeps this one). */
+  get pictureSize(): [width: number, height: number] {
+    return [window.innerWidth * this.ownPixelRatio, window.innerHeight * this.ownPixelRatio];
   }
 
   private resize(): void {

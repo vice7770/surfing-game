@@ -37,6 +37,7 @@ import { HELD, holdFeet, moveFeet, type HeldLeg } from './feetHeld';
 import { pastKnee } from './pastKnee';
 import { KNEE, kneeLift, kneeRoom, turnKnee, within } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
+import { TOP_BODY } from './topBody';
 import { BACK, HIP, NECK, backBend, neckLook } from './backShape';
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -1042,7 +1043,7 @@ export class HumanoidRig {
   private readonly behind = new Vector3();
   private readonly rideHips = new Vector3();
   /** What the board and the hips on it do, for the turn at the top (`LipTurn`). */
-  private readonly board = { climb: 0, heading: 0, points: 0, nose: 0, lean: 0, out: 0, legs: 0, hang: 0 };
+  private readonly board = { climb: 0, heading: 0, points: 0, nose: 0, lean: 0, out: 0, legs: 0, hang: 0, twist: 0 };
   private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** The same in the picture before. */
@@ -1065,6 +1066,8 @@ export class HumanoidRig {
   private readonly deck = { up: new Vector3(), high: 0, over: 0 };
   private readonly clearPalm = new Vector3();
   private readonly clearFrom = new Vector3();
+  private readonly pushes = { left: { was: new Vector3(), at: Number.NaN }, right: { was: new Vector3(), at: Number.NaN } };
+  private readonly shoulderScratch = { root: new Vector3(), across: new Vector3(), back: new Vector3(), upper: new Vector3(), turn: new Quaternion() };
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
   /** The switch as last solved, and when it was turned in a ride (its row in the settings), s. */
@@ -1248,6 +1251,7 @@ export class HumanoidRig {
     const p = state.points;
     if (cues) this.behind.copy(cues.behind);
     else this.behind.set(0, 0, 0);
+    this.carried = cues?.carried ?? false;
     boardUp.set(0, 1, 0).applyQuaternion(state.boardQuaternion);
     levelHeading(state.boardQuaternion, RIG_SWITCHES.bodyMoves === 'clips', this.boardNose);
     boardForward.set(0, 0, 1).applyQuaternion(state.boardQuaternion);
@@ -1536,7 +1540,7 @@ export class HumanoidRig {
         const holds = this.stepping ? smooth((this.footSwing[side].share - 0.7) / 0.3) : 1;
         if (holds > 0) drop = Math.max(drop, holds * this.dropToReach(hip, target, RIG_DETAIL.legReach * this.legLength, lift));
       }
-      if (drop > 0) this.placeHips(hipsAt.addScaledVector(lift, -drop));
+      if (drop > 0) this.placeHips(this.carried ? this.towardFeet(state, hipsAt) : hipsAt.addScaledVector(lift, -drop));
     }
     const hinged = this.hingeAngle;
     this.hingeAngle = 0;
@@ -1650,6 +1654,8 @@ export class HumanoidRig {
       if (upright) {
         this.ankleTarget(state, side, target);
         if (this.stepping && this.footSwing[side].share < 1) this.trailFoot(hip, target);
+        // The body thrown off its board, the feet leave the deck where the legs end.
+        if (this.carried) target.sub(hip).clampLength(0, RIG_DETAIL.legReach * this.legLength).add(hip);
         this.kneePole(state, side, pole);
         // In a turn the rear knee may not hang down onto the tail.
         if (this.clips && this.isRearFoot(state, side)) this.liftRearKnee(state, hip, target, pole);
@@ -1871,9 +1877,10 @@ export class HumanoidRig {
         const free = RIG_DETAIL.swing.share * state.standingBlend * (1 - this.reaching[side]);
         this.swing.follow(side, shoulder, target, free, state.clock, (RIG_DETAIL.swing.most * Math.PI) / 180);
       } else this.swing.still(side, shoulder, state.clock);
+      if (this.clips && this.bodyMoves.upWave > 0) this.withinShoulder(shoulder, target, pole, smooth(this.bodyMoves.upWave / TOP_BODY.shoulder) * (1 - this.reaching[side]));
       const off = this.handsOff(state);
       if (this.clips && !this.isRearFoot(state, side)) this.roundKnee(side, shoulder, target, off * (1 - this.reaching[side]));
-      if (this.clips) this.clearOfBody(state, shoulder, target, off * (1 - this.reaching[side]));
+      if (this.clips) this.clearOfBody(state, side, shoulder, target, off * (1 - this.reaching[side]));
       // The hands just off the deck: the elbows from behind, where the push had them, to the arm's own.
       if (this.clips && off < 1) turnToward(this.pushElbow(side, true, this.scratch), pole.normalize(), off, pole);
       // Fallen, the arm comes straight smoothly (the reflexes' and the holds' aims reach all of it, and past): solved
@@ -2119,7 +2126,7 @@ export class HumanoidRig {
       const hip = this.bones.get(BONES.upLeg[side])!.getWorldPosition(this.scratch);
       drop = Math.max(drop, this.dropToReach(hip, this.legAim.ankle[side], RIG_DETAIL.legReach * this.legLength, WORLD_UP));
     }
-    if (drop > 0) this.placeHips(this.hipsAt.addScaledVector(WORLD_UP, -drop));
+    if (drop > 0) this.placeHips(this.carried ? this.towardFeet(state, this.hipsAt) : this.hipsAt.addScaledVector(WORLD_UP, -drop));
   }
 
 
@@ -2758,12 +2765,12 @@ export class HumanoidRig {
     if (this.ownBack) this.shareLook(clock);
   }
 
-  /** The feet kept there after it (`feetHeld.ts`); fallen, the body goes on from there. */
-  holdFeet(state: RiderVisualState): void {
+  /** The feet kept there after it (`feetHeld.ts`), and their soles as the rig has them if `flat`; fallen, the body goes on from there. */
+  holdFeet(state: RiderVisualState, flat = true): void {
     const hips = this.bones.get(BONES.hips)!;
     const dt = state.clock - this.heldAt;
     this.heldAt = state.clock;
-    if (this.stands) holdFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy);
+    if (this.stands) holdFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy, flat);
     else if (this.heldBy.some((way) => way.lengthSq() > 0)) {
       const left = dt >= 0 && dt < 0.25 ? Math.exp(-HELD.rate * dt) : 0;
       for (const way of this.heldBy) if (way.multiplyScalar(left).lengthSq() < 1e-8) way.set(0, 0, 0);
@@ -3284,6 +3291,7 @@ export class HumanoidRig {
     board.out = heels * (hips.x * this.boardNose.z - hips.z * this.boardNose.x);
     // Square to the nose itself: on a standing board the level heading is another one.
     board.hang = Math.atan2((heels * (hips.z * this.boardForward.x - hips.x * this.boardForward.z)) / Math.max(1e-3, Math.hypot(this.boardForward.x, this.boardForward.z)), hips.y) / DEG;
+    board.twist = (heels * state.twist) / DEG;
     board.legs = (pelvis.distanceTo(feet[0]) + pelvis.distanceTo(feet[1])) / (2 * this.legLength);
     return board;
   }
@@ -3443,6 +3451,26 @@ export class HumanoidRig {
     if (this.reaching[side] > 0) this.blendAim(shoulder, target, ride, this.reaching[side]);
   }
 
+  /**
+   * `?topBody=on`, in the turn steeply up the wave: the whole arm swung forward about its shoulder, its elbow bent as it was, by what its upper arm points further behind the chest than a shoulder lets it
+   * (`TOP_BODY.behind`), by `share`. The chest as this solve has it: from one collar bone's root to the other, and up to the neck.
+   */
+  private withinShoulder(shoulder: Vector3, target: Vector3, pole: Vector3, share: number): void {
+    const { root, across, back, upper, turn } = this.shoulderScratch;
+    const at = (name: string, out: Vector3) => out.setFromMatrixPosition(this.bones.get(name)!.matrixWorld);
+    at(BONES.shoulder.left, across).sub(at(BONES.shoulder.right, root));
+    at(BONES.neck, back).sub(at(BONES.spine[2], root)).cross(across).normalize();
+    solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, upper, root);
+    upper.sub(shoulder).normalize();
+    const [most, band] = TOP_BODY.behind;
+    const behind = Math.asin(Math.max(-1, Math.min(1, upper.dot(back)))) / DEG;
+    const over = share * (behind - softCap(behind, most, band)) * DEG;
+    if (over <= 1e-6) return;
+    turn.setFromAxisAngle(across.crossVectors(back, upper).normalize(), over);
+    target.sub(shoulder).applyQuaternion(turn).add(shoulder);
+    pole.applyQuaternion(turn);
+  }
+
   /** Round at the top toward the toes the front arm comes down past the outside of its own knee (`pastKnee`): swung about its shoulder, as long as it was. */
   private roundKnee(side: Side, shoulder: Vector3, target: Vector3, free: number): void {
     const share = free * this.bodyMoves.drop.rounding;
@@ -3460,30 +3488,34 @@ export class HumanoidRig {
   }
 
   /** A free hand kept out of the legs, the trunk and the deck (`CLIPS.clear`): pushed the shortest way out, and rather forward, by `share`. */
-  private clearOfBody(state: RiderVisualState, shoulder: Vector3, target: Vector3, share: number): void {
+  private clearOfBody(state: RiderVisualState, side: Side, shoulder: Vector3, target: Vector3, share: number): void {
     if (share <= 0) return;
     const { clear } = CLIPS;
     const { hip, knee, ankle } = this.joints;
+    // Up the wave at the top it gives way sooner and wider (`TOP_BODY.wide`): the push comes in softly there.
+    const wide = smooth(this.bodyMoves.upWave / TOP_BODY.shoulder);
+    const band = clear.band + wide * TOP_BODY.wide[1];
     const along = this.clearAlong.subVectors(target, shoulder).normalize();
     const palm = this.clearPalm.copy(target).addScaledVector(along, clear.palm);
     const from = this.clearFrom.copy(palm);
-    const push = (a: Vector3, b: Vector3, least: number) => {
+    const push = (a: Vector3, b: Vector3, apart: number) => {
+      const least = apart + wide * TOP_BODY.wide[0];
       const line = this.clearLine.subVectors(b, a);
       const at = Math.max(0, Math.min(1, this.scratch.subVectors(palm, a).dot(line) / line.lengthSq()));
       const out = this.scratch.copy(a).addScaledVector(line, at).negate().add(palm);
       const near = out.length();
-      if (near >= least + clear.band) return;
+      if (near >= least + band) return;
       // Near the middle the nearest side turns over in a frame: there, in front.
       out.addScaledVector(this.kneeFacing, 0.15).normalize();
-      const deep = least + clear.band - near;
-      palm.addScaledVector(out, deep < 2 * clear.band ? (deep * deep) / (4 * clear.band) : deep - clear.band);
+      const deep = least + band - near;
+      palm.addScaledVector(out, deep < 2 * band ? (deep * deep) / (4 * band) : deep - band);
     };
     for (const leg of SIDES) {
       push(hip[leg], knee[leg], clear.thigh);
       push(knee[leg], ankle[leg], clear.shin);
     }
     push(this.hipsAt, this.bones.get(BONES.spine[2])!.getWorldPosition(this.clearChest), clear.trunk);
-    target.addScaledVector(palm.sub(from), share);
+    target.addScaledVector(this.softPush(side, palm.sub(from), state.clock), share);
     // The wrist over the deck by the palm's length at the lowest (the hand bends up over it, `SurferHand`), out past the rail as low as it likes.
     const reach = target.distanceTo(shoulder);
     // On a board that stands on its tail the deck is beside the arm, not under it: the arm swings along it as long as it was, and folds only where it points straight at it.
@@ -3499,6 +3531,22 @@ export class HumanoidRig {
       const now = along.length();
       target.addScaledVector(along.divideScalar(now), slides * (reach - now));
     }
+  }
+
+  /**
+   * `?topBody=on`, in the turn steeply up the wave: the push that keeps a hand out of the body, followed softly (`TOP_BODY.push`), by as much as this is such a turn. The rear arm goes past the hip there within a tenth of a second,
+   * and the push came and turned over in one picture: the elbow snapped by 14 degrees. In any other ride the push as it is.
+   */
+  private softPush(side: Side, push: Vector3, clock: number): Vector3 {
+    const { was, at } = this.pushes[side];
+    const dt = clock - at;
+    this.pushes[side].at = clock;
+    const { upWave } = this.bodyMoves;
+    if (upWave > 0 && dt >= 0 && dt < 0.25) {
+      was.lerp(push, 1 - Math.exp(-TOP_BODY.push * dt));
+      push.lerp(was, smooth(upWave / TOP_BODY.shoulder));
+    } else was.copy(push);
+    return push;
   }
 
   /** A forearm kept out of both legs: the elbow gives way, and a free hand (`ArmClearance`). */
@@ -3771,6 +3819,8 @@ export class HumanoidRig {
 
   private readonly hipsWere = new Vector3();
   private readonly legWas = { left: 0, right: 0 };
+  /** `?topBody=on`: the board carries the body round (`TopBody.carries`). */
+  private carried = false;
 
   /** A leg nearly straight stays as long as it was on the straight back: a centimetre more at its hip throws its knee ten. */
   private keepLegs(state: RiderVisualState, chestUp: Vector3, share: number): void {
@@ -3780,7 +3830,9 @@ export class HumanoidRig {
       const way = this.ankleTarget(state, leg, target).sub(this.bones.get(BONES.upLeg[leg])!.getWorldPosition(hip));
       const long = way.length();
       const near = smooth(Math.max(0, Math.min(1, (Math.max(long, this.legWas[leg]) / this.legLength - BACK.legs.from) / (BACK.legs.whole - BACK.legs.from))));
-      if (near > 0) thigh.addScaledVector(way, (near * (long - this.legWas[leg])) / long);
+      // A foot out of its reach leaves the deck (`towardFeet`): it pulls no hip after it.
+      const holds = this.carried ? 1 - smooth(Math.max(0, Math.min(1, (this.legWas[leg] / this.legLength - RIG_DETAIL.legReach) / 0.06))) : 1;
+      if (near > 0) thigh.addScaledVector(way, (near * holds * (long - this.legWas[leg])) / long);
     }
     if (thigh.lengthSq() < 1e-10) return;
     this.placeHips(this.hipsAt.add(thigh));
@@ -4649,7 +4701,7 @@ export class HumanoidRig {
     if (this.clips) pitch -= (CLIPS.headDown.share + (this.clips.trunk.alone ?? 0) * CLIPS.headDown.top) * Math.max(0, this.clipsOver - CLIPS.headDown.from) * DEG;
     // Folded over the drop the head hangs, further than the eyes go down by themselves.
     const down = this.clips?.look?.down;
-    if (down !== undefined) pitch += (-down * DEG - pitch) * this.clips!.look!.share;
+    if (down !== undefined) pitch += (-down * DEG - pitch) * this.clips!.look!.share * (this.clips!.look!.deep ?? 1);
     direction.copy(WORLD_UP).multiplyScalar(Math.cos(pitch)).addScaledVector(led, -Math.sin(pitch));
     look.multiplyScalar(Math.cos(pitch)).addScaledVector(WORLD_UP, Math.sin(pitch));
     led.multiplyScalar(Math.cos(pitch)).addScaledVector(WORLD_UP, Math.sin(pitch));
@@ -6117,6 +6169,20 @@ export class HumanoidRig {
    * within `reach` of its ankle target, the leg's stretch brought under `reach`
    * smoothly (`softCap` over `legEase` of the leg's length).
    */
+  /** `?topBody=on`, the board carrying the body round (`TopBody`): the hips moved the shortest way to the feet the legs don't reach, by `TOP_BODY.most` together. */
+  private towardFeet(state: RiderVisualState, hipsAt: Vector3): Vector3 {
+    const reach = RIG_DETAIL.legReach * this.legLength;
+    const way = this.pivot.set(0, 0, 0);
+    for (const side of SIDES) {
+      this.ankleTarget(state, side, this.target);
+      const leg = this.middle.subVectors(this.target, this.bones.get(BONES.upLeg[side])!.getWorldPosition(this.scratch));
+      const far = leg.length();
+      way.addScaledVector(leg, (far - softCap(far, reach, RIG_DETAIL.legEase * this.legLength)) / far);
+    }
+    const far = way.length();
+    return far > 1e-9 ? hipsAt.addScaledVector(way, softCap(far, TOP_BODY.most, TOP_BODY.most / 2) / far) : hipsAt;
+  }
+
   private dropToReach(hip: Vector3, target: Vector3, reach: number, axis: Vector3 = this.up): number {
     const offset = this.middle.subVectors(hip, target);
     const distance = offset.length();

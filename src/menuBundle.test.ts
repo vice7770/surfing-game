@@ -35,6 +35,10 @@ describe("the page's first script", () => {
     expect(first.filter((id) => /SurfZoneRunner|SurfZoneSimulation|PhysicalMode|src\/main\.ts|src\/physics\/(?!riderPosture)/.test(id))).toEqual([]);
   });
 
+  it("takes the pool's sizes without its floors (`poolSizes.ts`)", () => {
+    expect(first).not.toContain('src/wave/pool.ts');
+  });
+
   it('stays small enough to be there soon on a slow line', () => {
     expect(packed).toBeLessThan(90_000);
   });

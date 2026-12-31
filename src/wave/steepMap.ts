@@ -301,7 +301,8 @@ export class SteepCurve {
     const run = (6 * t * (1 - t) * this.b * L) / (den * den);
     let turn: number;
     if (p <= SHOULDER) {
-      this.root = Math.sqrt(Math.max(1e-12, p * (2 * shape.shoulder - p)));
+      // With no floor that a place can reach: under one of 1e-12, met 6 thousandths of a millimetre from the crest, the slope `zu` grew without end.
+      this.root = Math.sqrt(Math.max(1e-300, p * (2 * shape.shoulder - p)));
       this.target = H * this.root;
       turn = (H * (shape.shoulder - p)) / this.root;
     } else {

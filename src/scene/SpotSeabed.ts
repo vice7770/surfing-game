@@ -11,6 +11,8 @@ import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLan
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { wetSandFragment, wetSandPars, withNaturalWetSand } from './water/shoreline';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
+import { deepSandFragment, deepSandPars, type DeepSand, type SandDetail } from './sand/DeepSand';
+import { earlyDepth } from './foamLive/earlyDepth';
 
 /** Share of the sand's light that is direct sun, which the caustics gather and spread (a rendering choice). */
 const DIRECT_SHARE = 0.6;
@@ -46,6 +48,19 @@ export class SpotSeabed {
     this.reflection = reflection?.uniforms;
     // A new walk creates a new mirror target. Drop the cached binding.
     this.mesh.material.dispose();
+    this.mesh.material.needsUpdate = true;
+  }
+
+  private deepSand?: DeepSand['uniforms'];
+  private sandDetail: SandDetail = 'full';
+
+  /** `?beachSand=deep`: the sand's forms and tracks, only while somebody walks on it; a ride's program knows nothing of them. */
+  useDeepSand(sand?: DeepSand): void {
+    const detail = sand?.detail ?? 'full';
+    if (this.deepSand === sand?.uniforms && this.sandDetail === detail) return;
+    this.deepSand = sand?.uniforms;
+    this.sandDetail = detail;
+    // Its programs stay side by side, each under its own key: after a walk the ride's is there, not linked anew.
     this.mesh.material.needsUpdate = true;
   }
 
@@ -120,11 +135,14 @@ export class SpotSeabed {
     const material = this.mesh.material;
     const { waterSurface, waterGrid, waterGridSize, waterWetSand } = water;
     const wet = waterSurface && waterGrid && waterGridSize && waterWetSand ? { waterSurface, waterGrid, waterGridSize, waterWetSand } : undefined;
-    material.onBeforeCompile = (shader) => {
+    material.onBeforeCompile = (shader, renderer) => {
       const sun = SpotSeabed.causticSun();
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
       const reflection = this.sandTextureEnabled && wet && this.reflection;
       if (reflection) Object.assign(shader.uniforms, reflection);
+      const forms = this.sandTextureEnabled && wet && this.deepSand;
+      if (forms) Object.assign(shader.uniforms, forms);
+      const early = Boolean(forms) && this.sandDetail !== 'none' && earlyDepth(renderer?.getContext());
       if (this.sandTextureEnabled) {
         if (wet) Object.assign(shader.uniforms, this.sandSky.uniforms);
         shader.uniforms.sandTide = this.sandTide;
@@ -142,12 +160,12 @@ ${this.sandTextureEnabled ? 'vSeabedSand = seabedSand;' : ''}`);
 varying vec3 vSeabedWorld;
 ${this.sandTextureEnabled ? sandTexturePars : ''}
 ${this.sandTextureEnabled && wet ? sandSkyPars : ''}
-${reflection ? beachReflectionPars : ''}
+${reflection ? beachReflectionPars : ''}${forms ? deepSandPars(this.sandDetail, early) : ''}
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;
 ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet), reflection ? beachReflectionFragment : '') : ''}
+${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet), reflection ? beachReflectionFragment : '', forms ? deepSandFragment(this.sandDetail) : '') : ''}
 {
   float seabedSun = clamp( waterSunDirection.y, 0.05, 1.0 );
   float seabedCos = sqrt( 1.0 - ( 1.0 - seabedSun * seabedSun ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
@@ -167,7 +185,7 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet), reflection ? beach
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`): the wet-sand
     // reflection's set (main's beach route, High and Ultra) is one of them.
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${this.reflection ? '-walker' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${this.reflection ? '-walker' : ''}${this.deepSand ? `-deep-sand-${this.sandDetail}` : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 

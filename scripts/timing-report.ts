@@ -41,7 +41,7 @@ const PERIODS = (size: string): number => Number(option('periods') ?? (MODE === 
 const OUT = option('out') ?? join('dist', 'timing', MODE), FOLDER = join('docs', 'research', 'timing');
 const RIDE = option('ride-bundle') ?? join(dirname(fileURLToPath(import.meta.url)), 'stability-ride.mjs');
 /** Switches of today's list that only the page draws with, beside the ones the stability report knows. Any other one that a ride is not built with stops the run. */
-const DRAWN: readonly string[] = [...Object.keys(PAGE_ONLY), 'backShape', 'fallView', 'foamSlide', 'duckDrawn', 'surfers', 'mediumLight', 'lightThrift', 'steadyMedium', 'poolSea', 'fallStart'];
+const DRAWN: readonly string[] = [...Object.keys(PAGE_ONLY), 'backShape', 'fallView', 'foamSlide', 'duckDrawn', 'surfers', 'mediumLight', 'lightThrift', 'steadyMedium', 'poolSea', 'fallStart', 'menuLook'];
 
 /** The game's own list of switches, as its page has it. */
 export function todaysList(): string {

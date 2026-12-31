@@ -5,24 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#b8e3e5" />
     <meta name="description" content="A small surfing simulator exploring wave and board physics." />
-    <!-- What the game plays when its address names no switch (src/devTools.ts, gameSearch): the owner's game of 2026-12-29.
+    <!-- What the game plays when its address names no switch (src/devTools.ts, gameSearch): the owner's game of 2026-12-30.
+         `?without=turns` leaves one piece of that day out (its words: PIECES in src/devTools.ts).
          `?plain` is the game without a single one. -->
     <meta
       name="breakline-switches"
       content="
         canyonWaves=true rider=new feltFrame=deck riderBody=two stanceReach=keep cueLater=on plantFloor=6 flows=three
         legTwist=braced deckHollow=dry barBreak=vb seeThrough=smooth bedDetail=on causticSun=on thinFoam=on faceStreaks=on
-        waterGlow=on tubeShade=on seaGuard=on bedFade=flat frontPump=legs reverseDip=sink-pace-compress foamAlbedo=on
+        waterGlow=on tubeShade=on seaGuard=on pictureGuard=on bedFade=flat frontPump=legs reverseDip=sink-pace-compress foamAlbedo=on
         waterLight=half foamBody=band mapEdge=natural canyonMiddle=shifted bandReach=lens climbUnder=on barEdge=soft
         frameCap=lock beachWalk=run faceLight=midday walkGait=human fastRail=on bothHeld=deeper waterPicture=face
         canyonLine=reef legPace=feet standRise=path balanceKnees=off foamLayer=steady comeUp=quick leanIn=quick
-        slowBoard=square bodyMoves=clips waterMood=bold moodHours=on climbWater=board boardGroove=on grooveFold=out grooveBank=on
-        boardDrops=on backShape=human
+        slowBoard=square bodyMoves=clips topBody=on deepBody=on waterMood=bold moodHours=on glintEdge=soft foamWake=lies climbWater=board boardGroove=on grooveFold=out grooveBank=on
+        boardDrops=on paddleWater=on backShape=human
         fallView=steady foamEngine=on rollerToe=stage foamSlide=mixed fallUp=on fallBody=muscles
         fallStart=slow duckDrawn=trail sprayMist=thin limbLight=once boardStep=water canyonFace=steep steepPace=half lipThrow=steep
         boardSplash=engine snapSplash=foam
         surfers=new mediumLight=on lightThrift=all steadyMedium=on poolSea=new snapshotPace=once foamPace=picture
         lying=body quickHands=off menuLook=magazine
+        turnForce=on turnHold=free snapMove=light wallGlide=on railWet=off canyonStart=here grooveAir=top grooveRim=torn foamGlow=own grooveDark=once air=sun foamLight=snow splashVeil=torn
+        beachSand=deep beachSit=on
       "
     />
     <title>Breakline — Surf Simulator</title>
@@ -43,7 +46,7 @@
         // The look of the menus, known before anything is seen: `menuLook` in the address, else in the page's own list (src/devTools.ts says when that counts).
         (() => {
           const app = document.getElementById('app'), frame = document.getElementById('frame'), today = app.querySelector('template');
-          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook'.split(' ');
+          const asked = new URLSearchParams(location.search), beside = 'room sound muted graphics glow shadows diagnostics perfLog behind menuLook instruments without'.split(' ');
           const own = [...asked.keys()].every((name) => beside.includes(name)) && /\smenuLook=magazine\s/.test(document.querySelector('[name=breakline-switches]').content);
           if ((asked.get('menuLook') ?? (own && 'magazine')) !== 'magazine') {
             frame.remove();
@@ -68,7 +71,7 @@
         <button id="touch-paddle" class="touch-button touch-paddle" type="button">Hold to paddle</button>
         <button id="touch-popup" class="touch-button touch-popup" type="button">Pop up</button>
         <button id="touch-crouch" class="touch-button touch-crouch" type="button">Crouch</button>
-        <button id="touch-compress" class="touch-button touch-crouch" type="button">Compress</button>
+        <button id="touch-compress" class="touch-button touch-crouch" type="button">Low</button>
         <button id="touch-snap" class="touch-button touch-crouch" type="button">Snap</button>
         <button id="touch-right" class="touch-button" type="button" aria-label="Steer right">→</button>
       </div>

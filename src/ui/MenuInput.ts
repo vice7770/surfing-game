@@ -5,6 +5,7 @@ const KEY_DIRECTIONS: Record<string, Direction> = { ArrowUp: 'up', ArrowDown: 'd
 const PAD_DIRECTIONS: [number, Direction][] = [[12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];
 const CONFIRM = 0;
 const BACK = 1;
+const START = 9;
 /** Holding a direction repeats the move this often, ms. */
 const REPEAT_MS = 180;
 /** The left stick counts as a D-pad press beyond this deflection. */
@@ -35,6 +36,8 @@ export class MenuInput {
   constructor(private readonly options: {
     root: () => HTMLElement | null;
     onBack(): void;
+    /** Start on a pad. */
+    onStart?(): void;
     pads?: () => PadState[];
     target?: EventTarget;
     /** Where a page has its own way from item to item (the magazine's): the one next in that direction, or the same. `held`: the direction is held down. */
@@ -71,6 +74,7 @@ export class MenuInput {
     } else if (this.active) {
       if (pressed.has(CONFIRM) && !this.previous.has(CONFIRM)) this.focused()?.click();
       if (pressed.has(BACK) && !this.previous.has(BACK)) this.options.onBack();
+      if (pressed.has(START) && !this.previous.has(START)) this.options.onStart?.();
       if (direction && (direction !== this.held || now >= this.repeatAt)) {
         this.move(direction, direction === this.held);
         this.repeatAt = now + (direction === this.held ? REPEAT_MS : REPEAT_MS * 2);

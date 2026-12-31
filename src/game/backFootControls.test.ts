@@ -153,8 +153,8 @@ describe('the button of the back foot in a layout', () => {
       [{ gamepad: { camera: [11, R5] } }, ['KeyQ'], [X]],
       [{ gamepad: { snap: [R5] } }, ['KeyQ'], [X]],
       // Snap moved off Q: Q is free, or Crouch's.
-      [{ keyboard: { snap: ['KeyV'] } }, ['KeyQ'], [X, R5]],
-      [{ keyboard: { snap: ['KeyV'], crouch: ['KeyQ'] } }, [], [X, R5]],
+      [{ keyboard: { snap: ['KeyG'] } }, ['KeyQ'], [X, R5]],
+      [{ keyboard: { snap: ['KeyG'], crouch: ['KeyQ'] } }, [], [X, R5]],
     ];
     for (const [changes, keys, buttons] of cases) {
       const saved = before(changes);
@@ -199,7 +199,7 @@ describe('the button of the back foot in a layout', () => {
   });
 
   it('with the switch on, swaps as any other action: Snap takes R5 or the key back, Hand takes X', () => {
-    const snapR5 = rebind(DEFAULT_BINDINGS, 'gamepad', 'snap', 0, R5, true);
+    const snapR5 = rebind(DEFAULT_BINDINGS, 'gamepad', 'snap', 0, R5, true, 'steam');
     expect([snapR5.gamepad.snap, snapR5.gamepad.backFoot]).toEqual([[R5], [X, RB]]);
     // Q is the press's only key and Snap has none to give for it: refused, as a swap that leaves nothing always was.
     expect(rebind(DEFAULT_BINDINGS, 'keyboard', 'snap', 0, 'KeyQ', true)).toBe(DEFAULT_BINDINGS);
@@ -209,7 +209,7 @@ describe('the button of the back foot in a layout', () => {
     const hand = rebind(DEFAULT_BINDINGS, 'gamepad', 'hand', 0, X, true);
     expect([hand.gamepad.hand, hand.gamepad.callParty, hand.gamepad.backFoot]).toEqual([[X, 17], [4], [4, R5]]);
     // The press on RB: Snap gets R5 for it. On LT with X, which is still the call's: Crouch would have nothing, so refused.
-    const rb = rebind(DEFAULT_BINDINGS, 'gamepad', 'backFoot', 1, RB, true);
+    const rb = rebind(DEFAULT_BINDINGS, 'gamepad', 'backFoot', 1, RB, true, 'steam');
     expect([rb.gamepad.backFoot, rb.gamepad.snap]).toEqual([[X, RB], [R5]]);
     expect(rebind(DEFAULT_BINDINGS, 'gamepad', 'backFoot', 0, 6, true)).toBe(DEFAULT_BINDINGS);
   });

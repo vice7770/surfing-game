@@ -15,6 +15,10 @@ import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
 import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
+import { SandFeet } from './sand/sandFeet';
+import type { GivingSand } from './sand/DeepSand';
+import { beachSitOn } from './beachSit/beachSitSwitch';
+import type { BeachSit } from './beachSit/BeachSit';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -26,6 +30,8 @@ export interface BeachWalkerTerrain {
   obstacleAt?(x: number, z: number): boolean;
   /** `?walkGait=human`: the way to the sea (a heading, rad); the Canyon's without it. */
   sea?: number;
+  /** `?beachSand=deep`: the sand gives way (absent without it): what it is like at a place, and what feet and other bodies do to it. */
+  sand?: GivingSand;
 }
 
 const WALK_SPEED = 1.24;
@@ -64,6 +70,8 @@ export class BeachWalker {
   /** `?beachWalk=run`: beach run round 2's walk-to-run gait (otherwise undefined). */
   private runRig?: BeachRunRig;
   private runStepper?: BeachRunStepper;
+  /** `?beachSit=on`: laying the board down, sitting beside it and getting up again (otherwise undefined). */
+  private sit?: BeachSit;
   private readonly runPose = createRunPose();
   private readonly runHold: CarryHold = { ...CARRY_HOLD };
   /** `?beachWalk=run`: the board's outline (its own frame) and that outline in the walker's frame, for the stepper. */
@@ -90,6 +98,9 @@ export class BeachWalker {
   private nextFoot: BeachFootContact['side'] = 'left';
   private swing?: FootSwing;
   private readonly landed: BeachFootContact[] = [];
+  /** `?beachSand=deep`: the feet in the sand, and the body that stands in it (surfer and board, lower than the walker's place by the feet's depth). */
+  private sandFeet?: SandFeet;
+  private lower = 0;
   private readonly grip = new Vector3();
   private readonly boardOrientation = new Quaternion();
   private readonly carryPose: BeachCarryPose = {
@@ -111,7 +122,7 @@ export class BeachWalker {
    * `gaitMode`: walk round 4's `?walkGait=ref` (the walk rebuilt from the smooth-walk reference), read only with
    * `?beachWalk=run`; 'today' keeps round 3's walk.
    */
-  constructor(readonly mode: BeachWalkMode = beachWalkMode(), readonly gaitMode: WalkGaitMode = walkGaitMode()) {
+  constructor(readonly mode: BeachWalkMode = beachWalkMode(), readonly gaitMode: WalkGaitMode = walkGaitMode(), private readonly canSit = beachSitOn()) {
     this.group.add(this.board);
   }
 
@@ -133,13 +144,25 @@ export class BeachWalker {
     return this.gait;
   }
 
+  /** `?beachSit=on`: the surfer's sitting down, for the button and for measuring; undefined with it off. */
+  get sitting(): BeachSit | undefined {
+    return this.sit;
+  }
+
+  /** `?beachSand=deep`: how deep each foot stands. */
+  get feetInSand(): SandFeet | undefined {
+    return this.sandFeet;
+  }
+
   /** A failed replacement retains the previous avatar. A first load can be retried from Surf. */
   async setSurfer(choice: SurferSettings): Promise<boolean> {
     const request = ++this.assetRequest;
     if (choice.body !== this.bodyId) {
       try {
+        const sits = this.canSit && this.mode === 'run' ? await import('./beachSit/BeachSit') : undefined;
         const surfer = await SkinnedSurfer.load(surferFile(choice.body));
         if (request !== this.assetRequest) return this.surfer !== undefined;
+        const sit = sits && new sits.BeachSit(surfer.group, sexOf(choice.body));
         const full = this.mode === 'full' ? new BeachWalkFullRig(surfer.group) : undefined;
         const run = this.mode === 'run' ? new BeachRunRig(surfer.group) : undefined;
         const rig = full || run ? undefined : new BeachWalkRig(surfer.group);
@@ -152,6 +175,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
+        this.sit = sit;
         this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode !== 'ref', human: this.gaitMode === 'human', sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
@@ -185,7 +209,10 @@ export class BeachWalker {
       this.runRig?.resetPlan();
     }
     this.runStepper?.reset(this.position, this.heading);
+    this.sit?.reset();
     this.carryRun = 0;
+    this.sandFeet?.reset();
+    this.standLower(0);
     this.pose();
     this.surfer?.hair?.reset();
   }
@@ -199,14 +226,9 @@ export class BeachWalker {
     this.landed.length = 0;
     if (!(dt > 0) || !Number.isFinite(dt)) return this.landed;
     if (this.runStepper) {
-      const step = this.runStepper.update(dt, input, this.position, this.heading, terrain, this.runPose);
-      this.heading = step.heading;
-      // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
-      // in the 0.1 s the gait takes to cross from a run to a walk when braking.
-      this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
-      this.pose(terrain.heightAt);
+      const landed = this.sit ? this.sit.update(dt, input, terrain, this, (stick) => this.runOn(dt, stick, terrain)) : this.runOn(dt, input, terrain);
       this.surfer?.hair?.update(dt);
-      return step.landed;
+      return landed;
     }
     const magnitude = Math.min(1, Math.hypot(input.x, input.z));
     if (this.fullRig) walkGait(magnitude, this.fullRig.leg, this.gait);
@@ -248,6 +270,19 @@ export class BeachWalker {
     this.pose(terrain.heightAt);
     this.surfer?.hair?.update(dt);
     return this.landed;
+  }
+
+  /** `?beachWalk=run`: a frame of the walk or the run. */
+  private runOn(dt: number, input: Vector3, terrain: BeachWalkerTerrain): readonly BeachFootContact[] {
+    const stepper = this.runStepper!;
+    const step = stepper.update(dt, input, this.position, this.heading, terrain, this.runPose);
+    this.heading = step.heading;
+    // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
+    // in the 0.1 s the gait takes to cross from a run to a walk when braking.
+    this.carryRun += (stepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
+    if (terrain.sand) this.poseInSand(dt, terrain, terrain.sand);
+    else this.pose(terrain.heightAt);
+    return step.landed;
   }
 
   private blendCarryPose(weight: number, blend: number, swinging?: BeachFootContact['side']): void {
@@ -422,6 +457,24 @@ export class BeachWalker {
     this.group.add(this.board);
   }
 
+  /** `?beachSand=deep`: the same pose, stood as deep as the feet have gone in; then the soles press the sand. */
+  private poseInSand(dt: number, { heightAt }: BeachWalkerTerrain, sand: NonNullable<BeachWalkerTerrain['sand']>): void {
+    const { feet, down, speed } = this.runStepper!;
+    const inSand = this.sandFeet ??= new SandFeet();
+    inSand.step(dt, feet, down, speed, sand.under);
+    const { body } = inSand;
+    this.standLower(body);
+    this.runPose.sand = inSand.raise;
+    this.pose((x, z) => heightAt(x, z) - body);
+    inSand.soles(feet, this.runRig!, (sole) => sand.press(sole, dt));
+  }
+
+  /** The surfer and the board, `by` m under the walker's place. The walker's own place stays on the beach: the camera and the shades follow it. */
+  private standLower(by: number): void {
+    this.lower = by;
+    if (this.surfer) this.surfer.group.position.y = 0 - by;
+  }
+
   private pose(heightAt?: BeachWalkerTerrain['heightAt']): void {
     if (this.runRig) {
       this.group.rotation.y = this.heading;
@@ -490,6 +543,7 @@ export class BeachWalker {
     fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, turn, h);
     this.hold.position.y += steady;
     this.board.position.copy(this.hold.position);
+    this.board.position.y -= this.lower;
     this.board.quaternion.copy(this.hold.quaternion);
     this.board.updateMatrixWorld(true);
     // The board's outline in the walker's frame (+z ahead, +x to the side), for the stepper to keep it out of walls:

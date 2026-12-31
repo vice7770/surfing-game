@@ -3,6 +3,8 @@
  * stance, straightening the legs in the turn makes it sharper, and the balance only judges. This file says how far the surfer has to lean for the turn asked, how the legs push, and how near it all is to what can be
  * held; the balance rides it (`PlannedWaterBalance`).
  */
+import { StanceHand } from './stanceHand';
+
 const DEG = 180 / Math.PI;
 const G = 9.81;
 /**
@@ -40,6 +42,13 @@ const AIM_TOP = 10.5;
 const ASK_AHEAD = 0.35;
 /** How the speed and the water's tilt change is read over this, s. */
 const CHANGE_TIME = 0.2;
+/**
+ * The light board can slip under the surfer: it runs ahead from under them or brakes, and comes back to their speed, while the two together hardly change theirs. In the Wave Pool, where the short steep face ends in the flat, it
+ * brakes with 9 m/s2 for a tenth of a second (13 at a moment), surfer and board together with 2 to 3, and then goes on at about the speed of the two. While that goes on the board's own slowing says nothing of what is to come. SLIPS: from so much on that
+ * the board has lost against the two together, m/s (both followed over CHANGE_TIME), wholly at SLIPS_EASE more. With the stick out 99 of 100 steps on the Canyon stay under 0.38 (Medium 0.34 to 0.38, Big 0.36 to 0.38, Small 0.19); README, section 21.
+ */
+const SLIPS = 0.4;
+const SLIPS_EASE = 0.1;
 /** The water's tilt under the board is followed over this, s: chop is no hill. */
 const TILT_TIME = 0.12;
 /**
@@ -53,11 +62,6 @@ const LEGS_FULL = 9;
 const LEGS_NONE = 10;
 /** Less than this to go is no push, m. */
 const PUSH_LEAST = 0.05;
-/**
- * And it is one only for a stance let go quickly: what is asked of the legs has to be PUSH_LEAST from what it was LET_GO s ago (1 m/s: Compress off in under 0.3 s, Crouch in under 0.2). A trigger eased off is the player's own pace, and
- * the legs follow it by their own law: with pushes it came up in a chain of them, up to seven changes of pace on the way.
- */
-const LET_GO = 0.05;
 /** And with the body still leaning this far to the side away from the stick, rad, there is no rail to push against: the legs come up by their own law. */
 const OTHER_SIDE = 5 / DEG;
 /**
@@ -137,6 +141,16 @@ export class TurnForce {
   private leant = 0;
   /** The stick has been over to the other side, and the surfer hasn't ridden straight since: the turn back and what follows it. `COMES_UP` was found in turns one way, and here it asks for too little: never for less than today's game. */
   back = false;
+  /** `turnHold=free`: in the turn back, with the full stick, the balance's plan goes over at its own pace, whatever margin the capture point has left (`PlannedWaterBalance.loose`). A stick held too long can then throw the surfer over: the bar says so, and it is the player's to let go. */
+  free = false;
+  /** How much of that slowing is left out now, 0 to 1: all of it with the full stick, none at three quarters of it and below, and none in a Snap. */
+  loose = 0;
+  /** The Snap's button is held on this step; the rider says so before it asks for the lean. */
+  snaps = false;
+  /** This turn is a Snap: the button has been held in it, and it stays one to its end, with the stick back in the middle or over to the other side without the button. */
+  private snapped = false;
+  /** The side the stick was out to on the last step, 0 the middle. */
+  private was = 0;
   /** What the stick asks for, by what can be held; the pull that is, g; and the deepest lean the balance is asked on this tick, rad. Undefined: its own limits. */
   asks = 0;
   pull = 0;
@@ -149,9 +163,12 @@ export class TurnForce {
   /** The speed and the tilt followed over CHANGE_TIME: how far the ride is before them says how fast they change. NaN: not yet read. */
   private wasFast = Number.NaN;
   private wasTilt = 0;
+  /** The same of surfer and board together, m/s; and how much of a slip of the board under the surfer there is now, 0 to 1. */
+  private wasPair = 0;
+  private slips = 0;
 
-  /** The water and the ride now: the water's tilt across the board, the body's lean and the board's rail to the water, rad, and the speed through the water, m/s, over a step of `h` s. */
-  feel(tilt: number, lean: number, rail: number, speed: number, h: number): void {
+  /** The water and the ride now: the water's tilt across the board, the body's lean and the board's rail to the water, rad, and the speed through the water, m/s, over a step of `h` s; `pair` that of surfer and board together, by their weights. */
+  feel(tilt: number, lean: number, rail: number, speed: number, h: number, pair = speed): void {
     const body = lean - rail;
     this.leans = lean;
     this.fast = speed;
@@ -160,17 +177,25 @@ export class TurnForce {
     if (this.first === 0 && this.on && Math.abs(this.leant) > TURNED_FOR) this.first = Math.sign(this.leant);
     this.turning += ((this.rides ? 1 : 0) - this.turning) * (1 - Math.exp(-h / BAR_TIME));
     this.asked = Math.min(this.asks, this.asked + h / ASK_TIME);
-    if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
+    if (Number.isNaN(this.wasFast)) { this.wasFast = speed; this.wasPair = pair; this.wasTilt = tilt; this.tilt = tilt; this.body = body; }
     const by = 1 - Math.exp(-h / TILT_TIME), slow = 1 - Math.exp(-h / CHANGE_TIME);
     this.tilt += (tilt - this.tilt) * by;
     this.body += (body - this.body) * by;
     this.wasFast += (speed - this.wasFast) * slow;
+    this.wasPair += (pair - this.wasPair) * slow;
+    // Seen at once, and forgotten over CHANGE_TIME: so long the speed followed still has the slip in it.
+    const slip = pair - this.wasPair - (speed - this.wasFast), slips = Math.max(this.slips * (1 - slow), Math.min(1, (slip - SLIPS) / SLIPS_EASE));
+    this.slips = slips > 0.01 ? slips : 0;
     this.wasTilt += (this.tilt - this.wasTilt) * slow;
   }
 
   /** Whether a turn is on, with the stick at `stick` and the lean asked at `asked`, rad. Without one nothing here has a say. */
   turns(stick: number, asked: number): boolean {
-    if (Math.abs(stick) > STICK_OUT) this.on = true;
+    const way = Math.abs(stick) > STICK_OUT ? Math.sign(stick) : 0;
+    if (this.snaps || way === 0 || way !== this.was) this.snapped = this.snaps;
+    if (this.snaps) this.loose = 0;
+    this.was = way;
+    if (way !== 0) this.on = true;
     else if (Math.abs(asked) < TURN_OVER) this.on = false;
     this.most = undefined;
     if (!this.on) { this.asks = 0; this.pull = 0; }
@@ -181,9 +206,11 @@ export class TurnForce {
   lean(stick: number, speed: number, length: number, asked = 0, today = 0): number | undefined {
     if (!this.rides) this.back = false;
     if (Math.abs(stick) > STICK_OUT && this.first !== 0 && Math.sign(stick) !== this.first) this.back = true;
-    if (!this.turns(stick, asked)) return undefined;
-    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast);
-    // Slower soon, and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
+    const on = this.turns(stick, asked);
+    this.loose = this.free && this.back && !this.snapped ? Math.max(0, Math.min(1, Math.abs(stick) * 4 - 3)) : 0;
+    if (!on) return undefined;
+    const out = Math.abs(stick), side = Math.sign(stick), soon = ASK_AHEAD / CHANGE_TIME, slows = Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (1 - this.slips);
+    // Slower soon (but for a board that only slips under the surfer), and steeper on the inside soon: never the other way, a lean for a speed the board doesn't have yet is a fall to the inside.
     const v = Math.max(0, speed + slows * soon), tilt = -side * this.tilt + Math.max(0, -side * (this.tilt - this.wasTilt)) * soon;
     this.asks = ASK_MOST * out ** ASK_POWER;
     this.pull = this.asks * holdable(v, tilt);
@@ -208,12 +235,12 @@ export class TurnForce {
   /**
    * The bar in a turn, 1 to 0, the further of two shares: the lean by the deepest one a board of that speed brings up again (`comesUpFrom`), red (0.3) from RED_AT of it on and empty at it; and what the stick asks by what
    * can be held, red from ASK_RED on. It comes in as the turn begins and goes once the
-   * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve.
+   * surfer has had the time to come up out of it: with the stick back and still far over they may yet fall. Without a turn the bar is `today`'s reserve, and in one never better than it: what warns of a fall may not look better than the balance is.
    */
   bar(today: number): number {
     const x = Math.abs(this.leans) / comesUpFrom(Math.max(1, this.fast)), lean = x < RED_AT ? 1 - (0.7 * x) / RED_AT : Math.max(0, (0.3 * (1 - x)) / (1 - RED_AT));
     const left = ASK_RED > 0 ? Math.min(lean, Math.max(0, 1 - (0.7 * this.asked) / ASK_RED)) : lean;
-    return today + (left - today) * this.turning;
+    return Math.min(today, today + (left - today) * this.turning);
   }
   /** How much of the bar is the turn's; and what the stick has asked for, by what can be held, for ASK_TIME: a flick doesn't show. */
   private turning = 0;
@@ -233,17 +260,16 @@ export class TurnForce {
   /** Where the surfer takes their weight along the board on purpose, m (- toward the tail), and how fast, m/s: 0 but in a push and as it comes home. */
   place = 0;
   pace = 0;
-  /** The stance the player held a moment ago, m (LET_GO), and holds now; NaN: never told. */
-  private was = Number.NaN;
-  private now = Number.NaN;
+  /** The player's own hand on the stance. */
+  private readonly hand = new StanceHand();
   /**
    * The stance the player's own hand holds, m (0 the riding stance, less the deeper), on every step of `h` s, with a push or without, the stick to the side `out`. Only a stance let go with the stick out is a push: with the stick in the
    * middle nothing is remembered. What the game asks of the legs beside that says nothing here: a stance let go together with the stick is held on for the player while the surfer comes up (`comeUp`), and ends in one step as the stick goes
    * out again, which was taken for a stance let go just then and pushed the legs long into the new turn with the body still over the old side.
    */
   hear(h: number, held: number, out = 1): void {
-    this.was = Number.isNaN(this.was) || out === 0 ? held : this.was + (held - this.was) * (1 - Math.exp(-h / LET_GO));
-    this.now = held;
+    this.hand.hear(h, held);
+    if (out === 0) this.hand.forget();
   }
   /** The side the stick was on as the push began, and whether it has gone over to the other since: then what is left of the way is no push any more, until the legs are there or a stance is pressed. */
   private outTo = 0;
@@ -258,7 +284,7 @@ export class TurnForce {
     if (!Number.isNaN(this.since) && out * this.outTo < 0) { this.since = Number.NaN; this.spent = true; }
     if (Number.isNaN(this.since)) {
       const quick = this.legs ? Math.max(0, Math.min(1, (LEGS_NONE - this.fast) / (LEGS_NONE - LEGS_FULL))) : 0;
-      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !(this.now - this.was >= PUSH_LEAST) || this.leans * out < -OTHER_SIDE) return undefined;
+      if (this.spent || out === 0 || quick === 0 || asked - rest < PUSH_LEAST || !this.hand.letGo || this.leans * out < -OTHER_SIDE) return undefined;
       this.outTo = out;
       this.from = rest;
       this.to = rest;
@@ -315,5 +341,5 @@ export class TurnForce {
     this.place += this.pace * h;
   }
 
-  clear(): void { Object.assign(this, new TurnForce(), { most: undefined }); }
+  clear(): void { Object.assign(this, new TurnForce(), { most: undefined, free: this.free }); }
 }

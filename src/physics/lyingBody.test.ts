@@ -271,6 +271,21 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     }
   });
 
+  it('stands up a second time with a new low turn before them: what the turns before were says nothing any more (`turnForce`)', () => {
+    let before: number | undefined, after: number | undefined, was = 'prone';
+    const { ticks } = ride({ ...BODY, turnForce: 'on' }, face(), { speed: 7 }, 6, (t, s) => {
+      const low = s.rider.turnForce!['first'];
+      if (s.phase === 'standing' && was !== 'standing') after = low;
+      else if (s.phase === 'standing' && after === 0 && low !== 0) before = low;
+      was = s.phase;
+      return { popUp: at(t, 1) || at(t, 3.2) || at(t, 4.6), steer: t > 1.8 && t < 2.6 ? 0.5 : 0 };
+    });
+    expect(ticks.flatMap(({ phase }, n) => (phase === 'standing' && ticks[n - 1].phase !== 'standing' ? [n] : []))).toHaveLength(2);
+    expect(before).not.toBe(0);
+    expect(before).toBeDefined();
+    expect(after).toBe(0);
+  });
+
   it('lies down out of the front pump, and the pump is over', () => {
     for (const later of [20, 22, 24]) {
       let pumped = false;

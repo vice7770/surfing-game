@@ -1,14 +1,15 @@
 // Walks the real menus in the look of the magazine (menuLook=magazine) in a browser without a window, and says what holds. Dev only.
-//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|note|keys|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
+//   node scripts/browser/magazine-check.mjs <dist> [--only=<shapes|song|name|note|keys|views|marks|reach|pad|rest|film>, several with | between] [--sizes=1440x810,390x844] [--scale=1,1.5] [--pages=home,pool] [--pictures=<folder>] [--query=<more words of the address, as sound>] [--port=9486]
 // shapes: every page in windows of twelve shapes, with the normal and the largest type, which is that much larger: nothing covered, cut off, on the film or on other words.
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
 // note: no other hour moves anything. Since dawn and sunset have a big-wave light of their own (moodHours=on, in the page's list) no page says that the hour changes nothing, nor keeps a place for it;
 // without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone, and Training keeps its place free.
 // keys: on Settings, Controls every key and button of the list is in the drawing or named beside it, with every kind of pad, with changed keys too; nothing touches; what is held turns dark; closed, it reads no pad.
+// views: one drawing at a time there, and beside it a film of 120 px at least, or none. What is plugged in opens first; a pad that comes or goes takes the drawing along; the arrows by mouse, key and pad, and their choice stays; nothing cut or touching in five windows and beside a paused ride.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
 // pad: from the menu into the water with a pad alone. rest: left alone, the film has the window; a key, a click, a pad or the mouse only brings the page back.
-// film: one frame, and its film runs on from page to page. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
+// film: one frame, and its film runs on from page to page; behind "Your surfer" stands its empty third. After the style keeper's shapes.mjs and one-mark.mjs (branch claude/style, docs/style/tools).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -26,6 +27,11 @@ page.on('Runtime.consoleAPICalled', ({ type, args }) => { if (type === 'error') 
 // A level is kept already, so the test of the graphics does not come between. window.pad is a pad to press.
 await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'http:' && !sessionStorage.begun) { sessionStorage.begun = 1; localStorage.clear(); localStorage.setItem('breakline.settings.v1', '{"graphics":{"preset":"medium"}}'); }
   window.pad = undefined; const pads = navigator.getGamepads.bind(navigator); navigator.getGamepads = () => (window.pad ? [window.pad] : pads());` });
+
+// A Steam Controller comes by WebHID: a stand-in sends its reports (src/game/steam/tritonProtocol.ts), whatever window.steam says is held; undefined, and it is switched off. `sessionStorage.steam` turns it on: 1, or 'later' for one that is allowed and still off.
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (sessionStorage.steam) { let tell; const device = { vendorId: 0x28de, productId: 0x1302, opened: true, collections: [{ usagePage: 0xff00, usage: 1 }], open: async () => {}, sendFeatureReport: async () => {}, addEventListener: (_, listener) => { tell = listener; } };
+  Object.defineProperty(navigator, 'hid', { configurable: true, value: { getDevices: async () => [device], requestDevice: async () => [device], addEventListener() {} } });
+  window.steam = sessionStorage.steam === '1' ? 0 : undefined; setInterval(() => { if (window.steam === undefined) return; const data = new DataView(new ArrayBuffer(45)); data.setUint32(1, window.steam, true); tell?.({ reportId: 0x42, data }); }, 50); }` });
 
 const size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
 const open = async (query = '') => { await page.eval('sessionStorage.clear()'); await page.send('Page.navigate', { url: `${origin}?menuLook=magazine${query}${flags.query ? `&${flags.query}` : ''}` }); await page.waitFor(`document.readyState === 'complete' && document.getElementById('app').dataset.screen`, 30000); };
@@ -145,7 +151,11 @@ const faultsOf = () => {
   for (const w of words) { if (w.r > innerWidth + 2 || w.l < -2) faults.push(`out at the side: ${name(w.e)}`); if (meet(w, film, 2, 2)) faults.push(`on the film: ${name(w.e)}`); }
   words.forEach((a, i) => { for (const b of words.slice(i + 1)) if (a.e !== b.e && a.foot === b.foot && meet(a, b, 1, 1)) faults.push(`touch: ${name(a.e)} and ${name(b.e)}`); });
   // Beside the game the picture reaches out at the side, and is cut off there.
-  const wide = beside ? view : app; if (wide.scrollWidth > wide.clientWidth + 1) faults.push('the page is wider than its place');
+  const wide = beside ? view : app;
+  if (wide.scrollWidth > wide.clientWidth + 1) {
+    const edge = wide.getBoundingClientRect().left + wide.clientWidth, out = [...wide.querySelectorAll('*')].map((e) => [Math.round(e.getBoundingClientRect().right - edge), e]).filter(([by, e]) => by > 1 && !e.closest('.bl-film')).sort(([a], [b]) => b - a);
+    faults.push(`the page is ${wide.scrollWidth - wide.clientWidth} px wider than its place${out.slice(0, 2).map(([by, e]) => `, ${name(e)} (${e.tagName.toLowerCase()}.${e.classList[0] ?? ''}) by ${by}`).join('')}`);
+  }
   // The mark of these is a ring outside them: at the edge of a part that scrolls, or under the page's foot, it would be cut.
   const probe = view.appendChild(document.createElement('i')); probe.style.cssText = 'position:absolute;width:var(--bl-ringed)'; const ring = probe.getBoundingClientRect().width; probe.remove();
   for (const e of view.querySelectorAll('.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride')) {
@@ -211,6 +221,31 @@ const A = 0, B = 1, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
 /** Where everything on the page stands, but the song's line and its name. */
 const PLACES = `[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song], .bl-now') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`;
+
+const IDS = { standard: 'Xbox Wireless Controller', dualsense: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)' };
+/** Runs in the page: what is cut, touches or is too small in the drawing of the keys, or null where only the list stands. */
+const crowded = () => {
+  const drawn = document.querySelector('.bl-drawn'), head = document.querySelector('.bl-picture-head'); if (!drawn.getClientRects().length) return head.getClientRects().length ? ['arrows that lead nowhere'] : null;
+  const faults = [], room = document.querySelector('.bl-picture').getBoundingClientRect(), svg = drawn.querySelector('svg'), out = (e, r, box, what) => { if (r.left < box.left - .6 || r.right > box.right + .6 || r.top < box.top - .6 || r.bottom > box.bottom + .6) faults.push(what + ': ' + (e.textContent || e.ariaLabel || e.dataset.input)); };
+  const words = (e) => { const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect(); };
+  // The film beside the page: gone, or wide enough to look meant.
+  const film = document.querySelector('.bl-app .bl-film')?.getBoundingClientRect().width ?? 0; if (film > 0 && film < 119.9) faults.push(`a strip of film, ${film.toFixed(0)} px`);
+  const boxes = [...drawn.querySelectorAll('.bl-cap')]; for (const cap of boxes) for (const part of cap.children) out(cap, words(part), cap.getBoundingClientRect(), 'over its key');
+  for (const cap of boxes) { const [b, ...names] = [...cap.children].map(words); for (const name of names) if (name.top < b.bottom - b.height * .25) faults.push('on the letter: ' + cap.textContent); }
+  const said = [...drawn.querySelectorAll('.bl-said')], pad = [...drawn.querySelectorAll('.bl-padded .bl-part :is(rect, circle, path), .bl-body-line')].map((e) => e.getBoundingClientRect());
+  const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+  const apart = (all) => all.forEach((one, n) => { const r = one.getBoundingClientRect(); out(one, r, room, 'beyond the page'); for (const other of all.slice(n + 1)) if (meet(r, other.getBoundingClientRect())) faults.push('touch: ' + (one.textContent || one.ariaLabel) + ' and ' + (other.textContent || other.ariaLabel)); });
+  apart([...said, ...document.querySelectorAll('.bl-connect button')]); apart([...head.querySelectorAll('button, b')]);
+  for (const one of head.querySelectorAll('small')) for (const part of [...said.map((e) => e.getBoundingClientRect()), ...pad]) if (meet(one.getBoundingClientRect(), part)) { faults.push('on the drawing: ' + one.textContent); break; }
+  for (const one of said) if (one.closest('.bl-names')) for (const part of pad) if (meet(one.getBoundingClientRect(), part)) { faults.push('on the pad: ' + one.textContent); break; }
+  // A name on a button stays inside it.
+  for (const text of svg?.querySelectorAll('.bl-part text') ?? []) out(text, text.getBoundingClientRect(), text.previousElementSibling.getBoundingClientRect(), 'over its button');
+  for (const text of svg?.querySelectorAll('text') ?? []) { const px = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().a; if (px < 13.99) faults.push('type of ' + px.toFixed(1) + ' px on the pad'); }
+  const all = document.createTreeWalker(document.querySelector('.bl-picture'), NodeFilter.SHOW_TEXT); while (all.nextNode()) { const e = all.currentNode.parentElement; if (!e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 14) faults.push('type of ' + getComputedStyle(e).fontSize + ': ' + e.textContent); }
+  return [...new Set(faults)];
+};
+const shownView = () => page.eval(`document.querySelector('.bl-views b')?.textContent`);
+const turnTo = async (view) => { for (let n = 0; n < 3 && await shownView() !== view; n += 1) { await page.eval(`document.querySelector('[data-focus-key="view:after"]').click()`); await sleep(60); } if (await shownView() !== view) throw new Error(`the arrows don't lead to ${view}`); };
 
 const checks = {
   shapes: async () => {
@@ -320,40 +355,24 @@ const checks = {
     return `${hours} changes of the hour on 3 pages in 4 shapes, and from Peeling to Training`;
   },
   keys: async () => {
-    // A Steam Controller comes by WebHID: a stand-in sends its reports (src/game/steam/tritonProtocol.ts). `steam` turns it on.
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (sessionStorage.steam) { let tell; const device = { vendorId: 0x28de, productId: 0x1302, opened: true, collections: [{ usagePage: 0xff00, usage: 1 }], open: async () => {}, sendFeatureReport: async () => {}, addEventListener: (_, listener) => { tell = listener; } };
-      Object.defineProperty(navigator, 'hid', { configurable: true, value: { getDevices: async () => [device], requestDevice: async () => [device], addEventListener() {} } });
-      window.steam = 0; setInterval(() => { const data = new DataView(new ArrayBuffer(45)); data.setUint32(1, window.steam, true); tell?.({ reportId: 0x42, data }); }, 50); }` });
-    const IDS = { standard: 'Xbox Wireless Controller', dualsense: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)' };
     // What the player changed, by the page itself; F7 and the number pad are not in the drawing.
     const press = (code) => page.eval(`(() => { for (const type of ['keydown', 'keyup']) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(type, { code: '${code}', key: '${code}', bubbles: true, cancelable: true })); })()`);
     const change = async (id, code) => { await page.eval(`document.querySelector('[data-focus-key="${id}"]').click()`); await press(code); await sleep(40); };
     const CHANGES = [['bind:keyboard:snap:0', 'KeyP'], ['bind:keyboard:hand:0', 'F7'], ['bind:keyboard:compress:0', 'KeyG'], ['bind:keyboard:duckDive:1', 'Numpad5'], ['bind:keyboard:camera:0', 'NumpadEnter'], ['bind:keyboard:paddle:1', 'MediaPlayPause'], ['bind:keyboard:trimForward:0', 'KeyT']];
-    const missing = `(() => {
-      const named = [...document.querySelectorAll('.bl-picture [data-does]')].flatMap((e) => [e.dataset.input, e.dataset.second].filter(Boolean).map((input) => input + ' ' + e.dataset.does)), kind = '%';
+    const NAMED = `[...document.querySelectorAll('.bl-picture [data-does]')].flatMap((e) => [e.dataset.input, e.dataset.second].filter(Boolean).map((input) => input + ' ' + e.dataset.does))`;
+    const missing = (kind, named) => `(() => {
+      const named = ${JSON.stringify(named)}, kind = '${kind}';
       return [...document.querySelectorAll('.bl-key[data-input]')].filter((key) => key.querySelector('.bl-in').dataset.shape !== 'none').map((key) => [key.dataset.focusKey.split(':'), key.dataset.input]).filter(([[, device, action, slot], input]) => {
         // An ordinary pad has no buttons at its back: they are left out where the move has another.
         if (kind === 'standard' && Number(input) > 16 && document.querySelector('[data-focus-key="bind:gamepad:' + action + ':' + (1 - slot) + '"]')?.dataset.input < 17) return false;
         return !named.some((one) => one.split(' ')[0] === input && one.split(' ').slice(1).includes(action));
       }).map(([[, , action], input]) => action + ' on ' + input);
     })()`;
-    const crowded = `(() => {
-      const drawn = document.querySelector('.bl-drawn'); if (!drawn.getClientRects().length) return null;
-      const faults = [], room = document.querySelector('.bl-picture').getBoundingClientRect(), out = (e, r, box, what) => { if (r.left < box.left - .6 || r.right > box.right + .6 || r.top < box.top - .6 || r.bottom > box.bottom + .6) faults.push(what + ': ' + (e.textContent || e.dataset.input)); };
-      const words = (e) => { const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect(); };
-      const boxes = [...drawn.querySelectorAll('.bl-cap')]; for (const cap of boxes) for (const part of cap.children) out(cap, words(part), cap.getBoundingClientRect(), 'over its key');
-      for (const cap of boxes) { const [b, ...names] = [...cap.children].map(words); for (const name of names) if (name.top < b.bottom - b.height * .25) faults.push('on the letter: ' + cap.textContent); }
-      const said = [...drawn.querySelectorAll('.bl-said')], pad = [...drawn.querySelectorAll('.bl-padded .bl-part :is(rect, circle, path), .bl-body-line')].map((e) => e.getBoundingClientRect());
-      const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
-      said.forEach((one, n) => { const r = one.getBoundingClientRect(); out(one, r, room, 'beyond the page'); for (const other of said.slice(n + 1)) if (meet(r, other.getBoundingClientRect())) faults.push('touch: ' + one.textContent + ' and ' + other.textContent); if (one.closest('.bl-names')) for (const part of pad) if (meet(r, part)) { faults.push('on the pad: ' + one.textContent); break; } });
-      for (const text of drawn.querySelectorAll('svg text')) { const scale = drawn.querySelector('svg').getBoundingClientRect().width / drawn.querySelector('svg').viewBox.baseVal.width, px = parseFloat(getComputedStyle(text).fontSize) * scale; if (px < 14) faults.push('type of ' + px.toFixed(1) + ' px on the pad'); }
-      const all = document.createTreeWalker(drawn, NodeFilter.SHOW_TEXT); while (all.nextNode()) { const e = all.currentNode.parentElement; if (!e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 14) faults.push('type of ' + getComputedStyle(e).fontSize + ': ' + e.textContent); }
-      return [...new Set(faults)];
-    })()`;
     const bad = [], seen = [], without = new Set(); let named = 0;
     for (const kind of ['standard', 'dualsense', 'steam']) {
       await open(); await page.eval(kind === 'steam' ? 'sessionStorage.steam = 1' : 'delete sessionStorage.steam'); await page.send('Page.reload'); await sleep(300); await page.waitFor(`document.querySelector('.bl-home') && document.getElementById('app').dataset.screen === 'menu'`, 20000); await ready();
-      const calls = async () => { await page.eval(`window.asked = 0, window.pads ??= navigator.getGamepads, navigator.getGamepads = () => { window.asked += 1; return window.pads(); }, 0`); await sleep(600); return page.eval('window.asked / 600 * 1000'); };
+      // For each picture, not for each second: beside other work there are fewer pictures.
+      const calls = async () => { await page.eval(`window.asked = window.drawn = 0, window.pads ??= navigator.getGamepads, navigator.getGamepads = () => { window.asked += 1; return window.pads(); }, window.counting ??= (function count() { window.drawn += 1; return requestAnimationFrame(count); })(), 0`); await sleep(600); return page.eval('window.asked / window.drawn'); };
       await size(1440, 810); await tab('Audio'); const quiet = await calls(); await page.click('.bl-tabs .bl-choice', 'Controls'); await sleep(200);
       const hold = (button, on) => page.eval(kind === 'steam' ? `window.steam = ${on ? [1, 2, 4, 8, 0x80000, 0x200][button] : 0}, 0` : `window.pad ??= { connected: true, mapping: 'standard', id: ${JSON.stringify(IDS[kind])}, index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }, window.pad.buttons[${button}] = { pressed: ${on}, value: ${on ? 1 : 0} }, 0`);
       // What is held is dark, in the drawing of the pad and at its name.
@@ -364,31 +383,85 @@ const checks = {
       for (const [round, change_] of [['as they come', []], ['changed', CHANGES]]) {
         await size(1440, 810); for (const [id, code] of change_) await change(id, code);
         const lost = []; for (const moment of ['Lying down', 'Standing']) {
-          await page.click('.bl-picture .bl-choice', moment); await sleep(60); lost.push(await page.eval(missing.replace('%', kind)));
-          named += await page.eval(`document.querySelectorAll('.bl-picture [data-does]').length`);
-          for (const scale of SCALES) for (const [width, height] of SIZES) {
-            await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(50); const faults = await page.eval(crowded), at = `${width}x${height}${scale === 1 ? '' : `, type ${scale}`}`;
-            if (!faults) without.add(at); else { seen.push(at); if (faults.length) bad.push(`${kind}, ${round}, ${moment}, ${at}: ${faults.slice(0, 3).join('; ')}`); }
-            if (scale === 1) await picture(`keys-${kind}-${round.split(' ')[0]}-${moment.split(' ')[0].toLowerCase()}-${width}x${height}`);
+          await page.click('.bl-picture .bl-choice', moment); await sleep(60); const names = [];
+          // The keyboard is the same beside every pad: once through all windows is enough.
+          for (const view of ['Keyboard', kind === 'steam' ? 'Steam Controller' : 'Gamepad']) {
+            await turnTo(view); names.push(...await page.eval(NAMED));
+            if (view === 'Keyboard' && kind !== 'standard') continue;
+            for (const scale of SCALES) for (const [width, height] of SIZES) {
+              await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(50); const faults = await page.eval(`(${crowded})()`), at = `${width}x${height}${scale === 1 ? '' : `, type ${scale}`}`;
+              if (!faults) without.add(at); else { seen.push(at); if (faults.length) bad.push(`${view}, ${kind}, ${round}, ${moment}, ${at}: ${faults.slice(0, 3).join('; ')}`); }
+              if (scale === 1) await picture(`keys-${view === 'Keyboard' ? 'keyboard' : kind}-${round.split(' ')[0]}-${moment.split(' ')[0].toLowerCase()}-${width}x${height}`);
+            }
+            await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810);
           }
-          await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', 1), 0`); await size(1440, 810);
+          named += names.length; lost.push(await page.eval(missing(kind, names)));
         }
         // A move that is done only lying down, or only standing, is in one of the two.
         const nowhere = lost[0].filter((one) => lost[1].includes(one)); if (nowhere.length) bad.push(`${kind}, ${round}: not in the drawing and not beside it: ${nowhere.join(', ')}`);
       }
       if (kind === 'standard') {
-        // A key too, and none of it changes what the keys do in the menu.
-        await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
+        // A key too, and none of it changes what the keys do in the menu. The window has just grown back from a size without the drawing, and the drawing listens again one picture later.
+        await turnTo('Keyboard'); await sleep(100); await page.eval(`dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'true') bad.push(`P held is ${await dark('KeyP')}`); await page.eval(`dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP', key: 'p' })), 0`); await sleep(100); if (await dark('KeyP') !== 'false') bad.push('P stays dark');
         await page.eval(`document.querySelector('[data-focus-key="moment:lying"]').focus()`); await page.press('ArrowRight', 20); if (await page.eval('document.activeElement.dataset.focusKey') !== 'moment:standing') bad.push('the arrows no longer walk the page');
         // "Change keys and buttons" leads from the drawing to the first key of the list, with the head of the list in sight.
         await page.click('.bl-picture .bl-small', 'Change keys and buttons'); await sleep(200); const led = await page.eval(`(() => { const now = document.activeElement, r = now.getBoundingClientRect(), head = document.querySelector('.bl-row--sides').getBoundingClientRect(); return now.dataset.focusKey + ' ' + (head.top >= -1 && r.top > head.bottom - 1 && r.bottom < innerHeight); })()`);
         if (led !== 'bind:keyboard:paddle:0 true') bad.push(`"Change keys and buttons" leads to ${led}`);
       }
-      await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet * 1.2 + 4) bad.push(`closed, the pads are read ${after.toFixed(0)} times a second, before ${quiet.toFixed(0)}`);
+      await page.click('.bl-tabs .bl-choice', 'Audio'); const after = await calls(); if (after > quiet + .3) bad.push(`closed, the pads are read ${after.toFixed(1)} times for each picture, before ${quiet.toFixed(1)}`);
       await page.eval('window.pad = undefined, 0');
     }
     await page.eval('delete sessionStorage.steam'); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
     return `${named} names with 3 kinds of pad, as they come and changed; drawn in ${new Set(seen).size} windows, only the list in ${[...without].join(' | ')}`;
+  },
+  views: async () => {
+    const WINDOWS = [[1440, 810], [1280, 720], [1024, 768], [844, 390], [390, 844]], bad = [], seen = new Set(), listed = new Set(); let steps = 0;
+    /** Opens the page of the controls with something plugged in: a kind of pad, a Steam Controller, or one that is still off. */
+    const fresh = async (plugged) => { await page.eval(`sessionStorage.clear(), ${plugged === 'steam' ? 'sessionStorage.steam = 1' : plugged === 'steam-off' ? `sessionStorage.steam = 'later'` : 0}`); await page.send('Page.navigate', { url: `${origin}?menuLook=magazine` }); await page.waitFor(`document.readyState === 'complete' && document.getElementById('app')?.dataset.screen && window.breaklinePads === undefined`, 30000); await ready(); if (IDS[plugged]) await plug(plugged); };
+    const plug = (kind) => page.eval(kind ? `window.pad = { connected: true, mapping: 'standard', id: ${JSON.stringify(IDS[kind])}, index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }, 0` : 'window.pad = undefined, 0');
+    const openPage = async () => { await home(); await small('Settings'); await on('settings'); await page.click('.bl-tabs .bl-choice', 'Controls'); await sleep(200); };
+    /** The drawing, the name of the list's button for Mute, and the word that one is connected, or that connects one. */
+    const should = async (what, view, mute, word) => { steps += 1; const now = await page.eval(`[document.querySelector('.bl-views b')?.textContent, document.querySelector('[data-focus-key="bind:gamepad:mute:0"] .bl-in').textContent, document.querySelector('.bl-views small, .bl-connect button')?.textContent ?? '']`); if (now[0] !== view || (mute && now[1] !== mute) || (word !== undefined && now[2] !== word)) bad.push(`${what}: ${now.join(', ')}, and not ${[view, mute, word].filter(Boolean).join(', ')}`); };
+    // What is plugged in opens first, and the list has its names.
+    for (const [plugged, view, mute] of [[undefined, 'Keyboard'], ['steam', 'Steam Controller', 'View'], ['dualsense', 'Gamepad', 'Create'], ['standard', 'Gamepad', 'Back']]) {
+      await size(1440, 810); await fresh(plugged); await openPage(); await should(`${plugged ?? 'nothing'} plugged in`, view, mute, plugged ? 'Connected' : '');
+      const drawn = await page.eval(`[document.querySelectorAll('.bl-body-line').length, !!document.querySelector('.bl-board'), !!document.querySelector('svg [data-input="17"]'), !!document.querySelector('svg [data-input="20"]')].join()`), due = { Keyboard: '0,true,false,false', 'Steam Controller': '2,false,true,true', Gamepad: `1,false,${plugged === 'dualsense'},false` }[view];
+      if (drawn !== due) bad.push(`${view}: drawn is ${drawn}, and not ${due}`);
+    }
+    // One that comes while the page is open, one that goes, and a choice that stays.
+    await fresh('steam-off'); await openPage(); await should('a Steam Controller that is off', 'Keyboard');
+    await plug('standard'); await sleep(150); await should('a pad comes', 'Gamepad', 'Back'); await page.eval('window.steam = 0'); await sleep(250); await should('a Steam Controller comes beside it', 'Steam Controller', 'View');
+    await page.eval('window.steam = undefined, 0'); await sleep(1500); await should('it goes again', 'Gamepad', 'Back'); await plug(); await sleep(150); await should('the pad goes too', 'Keyboard');
+    await plug('dualsense'); await sleep(150); await should('a DualSense comes', 'Gamepad', 'Create'); await page.click('[data-focus-key="view:after"]'); await should('an arrow', 'Keyboard', 'Create', '');
+    await page.click('[data-focus-key="view:after"]'); await should('the next arrow', 'Steam Controller', 'View', 'Connect Steam Controller'); await page.eval('window.steam = 0'); await sleep(250); await should('a Steam Controller comes to its drawing', 'Steam Controller', 'View', 'Connected'); await page.eval('window.steam = undefined, 0'); await sleep(1500); await page.click('[data-focus-key="view:before"]');
+    await page.eval('window.steam = 0'); await sleep(250); await should('a pad comes after the arrow', 'Keyboard', 'View'); const again = async () => { await page.click('.bl-tabs .bl-choice', 'Audio'); await page.click('.bl-tabs .bl-choice', 'Controls'); await sleep(200); };
+    // Opened again, the arrow is forgotten. Of two, it is the one the game goes by: nobody has touched the Steam Controller yet.
+    await again(); await should('opened again with two', 'Gamepad', 'Create', 'Connected'); await page.click('[data-focus-key="view:after"]'); await plug(); await sleep(150); await should('one goes after the arrow', 'Keyboard', 'View'); await again(); await should('opened again with one', 'Steam Controller', 'View', 'Connected');
+    // The arrows: by mouse, round and round and always at the same place; by the keys; by a pad alone.
+    await fresh(); await openPage(); const place = () => page.eval(`['before', 'after'].map((one) => { const r = document.querySelector('[data-focus-key="view:' + one + '"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }).join(' | ')`), first = await place();
+    const round = async (by, press, order) => { for (const view of order) { await press(); await sleep(150); await should(by, view); if (await place() !== first) bad.push(`${by}, ${view}: the arrows move`); } };
+    await round('the mouse on the right arrow', () => page.click('[data-focus-key="view:after"]'), ['Steam Controller', 'Gamepad', 'Keyboard']); await round('the mouse on the left arrow', () => page.click('[data-focus-key="view:before"]'), ['Gamepad', 'Steam Controller', 'Keyboard']);
+    const walk = async (by, right) => { await page.eval(`document.querySelector('[data-focus-key="tab:controls"]').focus()`); await sleep(150); for (let n = 0; n < 6 && await oneMark(by) !== 'view:after'; n += 1) { await right(); await sleep(150); } if (await oneMark(by) !== 'view:after') bad.push(`${by}: the arrow can't be reached`); };
+    await walk('keys', () => page.press('ArrowRight', 30)); await round('Enter on the arrow', () => page.press('Enter', 30), ['Steam Controller', 'Gamepad', 'Keyboard']); if (await oneMark('Enter on the arrow') !== 'view:after') bad.push('the mark leaves the arrow');
+    await fresh(); await openPage(); await walk('a pad', () => pressPad(RIGHT)); await should('a pad that walks', 'Gamepad'); await round('A on the arrow', () => pressPad(A), ['Keyboard', 'Steam Controller', 'Gamepad']);
+    // In every window: each drawing, lying down and standing, whole and readable, or the list alone and no arrows.
+    const look = async (where, windows) => {
+      for (const view of ['Keyboard', 'Steam Controller', 'Gamepad']) for (const moment of ['Lying down', 'Standing']) {
+        await size(1440, 810); await sleep(150); await turnTo(view); await page.click('.bl-picture .bl-choice', moment);
+        for (const [width, height] of windows) {
+          await size(width, height); await sleep(120); const at = `${where}${width}x${height}`, faults = await page.eval(`(${crowded})()`); (faults ? seen : listed).add(at); if (faults?.length) bad.push(`${view}, ${moment}, ${at}: ${faults.slice(0, 3).join('; ')}`);
+          // Front and back at once, and so every other drawing too.
+          if (faults && width >= 1280) { const under = await page.eval(`(() => { document.querySelector('.bl-body').scrollTop = 0; return document.querySelector('.bl-board, .bl-padded').getBoundingClientRect().bottom - innerHeight; })()`); if (under > 0) bad.push(`${view}, ${at}: ${Math.round(under)} px of it lie below the window`); }
+          await picture(`views-${where.trim().replace(/ /g, '-')}${where ? '-' : ''}${view.split(' ')[0].toLowerCase()}-${moment.split(' ')[0].toLowerCase()}-${width}x${height}`);
+        }
+      }
+      await size(1440, 810);
+    };
+    await fresh('steam'); await openPage(); await look('', WINDOWS);
+    await PAGES['pause-controls'](); await should('beside a paused ride', 'Steam Controller', 'View'); await look('beside a ride ', WINDOWS);
+    for (const at of ['1440x810', '1280x720', '1024x768', 'beside a ride 1440x810', 'beside a ride 1280x720']) if (!seen.has(at)) bad.push(`${at}: no drawing`);
+    if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
+    return `${steps} times the right drawing; whole in ${[...seen].join(' | ')}, only the list in ${[...listed].join(' | ')}`;
   },
   marks: async () => {
     let let_go; const held = new Promise((done) => { let_go = done; });
@@ -515,7 +588,27 @@ const checks = {
     const at = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'); return document.getElementById('frame') === window.frameWas && film === window.filmWas && !film.paused ? film.currentTime : -1; })()`), spot = await page.eval(`document.getElementById('frame').dataset.shows.split('-')[0]`);
     let before = await at(), pages = 0;
     for (const go of [() => wave(spot), async () => { await small('Your surfer'); await on('surfer'); }, () => tab('Audio'), home]) { await go(); await sleep(350); const now = await at(); if (now < 0 || (now <= before && before < 3)) throw new Error(`the film was at ${before}, now ${now}`); before = now; pages += 1; }
-    return `${pages} changes of page, film at ${before.toFixed(1)} s`;
+    // Behind the player's own surfer: only the third of the film where nobody is, the right one of an hour's first film, the left one of its second.
+    const third = () => page.eval(`(() => { const film = document.querySelector('#frame video.is-on'), box = film.getBoundingClientRect(), frame = document.getElementById('frame').getBoundingClientRect(), wide = Math.max(box.width, box.height * 16 / 9), left = box.left + (box.width - wide) * parseFloat(getComputedStyle(film).objectPosition) / 100; return [film.dataset.film, (frame.left - left) / wide, (frame.right - left) / wide]; })()`);
+    const shown = `document.querySelector('#frame video.is-on')`;
+    const films = (await page.eval(`document.getElementById('frame').dataset.films`)).split(' ').filter((name) => name.startsWith('canyon-')).sort(), wrong = [];
+    for (const name of films) {
+      const second = name.endsWith('-2'), hour = name.split('-')[1], surfer = async () => { await small('Your surfer'); await on('surfer'); };
+      if (!second) { await wave('canyon'); await choice(hour[0].toUpperCase() + hour.slice(1)); await surfer(); }
+      // A second film comes when the first has ended. The server here sends whole files only, so the first can't be moved to its end: it runs fast. The one to be measured hardly moves, or it would end meanwhile.
+      else await page.eval(`(() => { if (${shown}.dataset.film !== '${name}') ${shown}.playbackRate = 8; })()`);
+      // At 2.5 s a second film has its surfer in the third that must not be seen.
+      await page.waitFor(`${shown}?.dataset.film === '${name}'${second ? ` && ${shown}.currentTime > 2.5` : ''}`, 60000); await page.eval(`${shown}.playbackRate = .1`); await sleep(1200);
+      for (const [width, height] of SIZES) {
+        await size(width, height); await sleep(60); const [on, from, to] = await third();
+        if (on !== name) throw new Error(`${on} came while ${name} was measured`);
+        if (second ? to > .365 || from < -.005 : from < .635 || to > 1.005) wrong.push(`${name} at ${width}x${height}: from ${Math.round(100 * from)} to ${Math.round(100 * to)} % of its width`);
+      }
+      await size(1440, 810); await sleep(100); await picture(`surfer-${name}`);
+      if (flags.pictures) { await tab('Audio'); await sleep(900); await picture(`audio-${name}`); await wave('canyon'); await surfer(); }
+    }
+    if (wrong.length) throw new Error(`behind your surfer ${wrong.slice(0, 4).join('; ')}${wrong.length > 4 ? ` and ${wrong.length - 4} more` : ''}`);
+    return `${pages} changes of page, film at ${before.toFixed(1)} s; behind your surfer the empty third of ${films.length} films in ${SIZES.length} windows`;
   },
 };
 

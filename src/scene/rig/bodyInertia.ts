@@ -100,8 +100,9 @@ function decay(x: Vector3, v: Vector3, y: number, dt: number): void {
 
 interface Track {
   bone: Bone;
-  /** A leg's bone. */
+  /** A leg's bone; an arm's. */
   leg: boolean;
+  arm: boolean;
   /** A joint of the trunk or a leg (`JOINTS`); and the blended bone above: for a joint the one it hangs on, for a limb's the limb's bone above or the hips. */
   joint: boolean;
   above?: Track;
@@ -127,6 +128,7 @@ interface Track {
   spread: number;
 }
 
+const ARMS = new Set<string>([BONES.shoulder, BONES.arm, BONES.foreArm, BONES.hand].flatMap((of) => [of.left, of.right]));
 const LEGS = new Set<string>([BONES.upLeg, BONES.leg, BONES.foot, BONES.toe].flatMap((of) => [of.left, of.right]));
 
 /** `?turnOver=together`: in the water these blend against the bone above, not in the world (`BodyInertia`'s `jointed`). */
@@ -139,6 +141,8 @@ const parentQ = new Quaternion();
 const scratchV = new Vector3();
 const scratchV2 = new Vector3();
 const placeV = new Vector3();
+/** How much faster the chest turns than in the picture before, rad/s (`apply`'s `'board'`). */
+const kickV = new Vector3();
 /** The frame the body blends in this frame: the board's pose while riding, the world's once fallen. */
 const frameQ = new Quaternion();
 const frameInverse = new Quaternion();
@@ -203,7 +207,7 @@ export class BodyInertia {
   constructor(bones: Map<string, Bone>) {
     this.hips = bones.get(BONES.hips)!;
     this.tracks = BLENDED.map((name) => ({
-      bone: bones.get(name)!, leg: LEGS.has(name), joint: JOINTS.has(name), blended: false, target: new Quaternion(), goal: new Quaternion(), goalRate: new Vector3(),
+      bone: bones.get(name)!, leg: LEGS.has(name), arm: ARMS.has(name), joint: JOINTS.has(name), blended: false, target: new Quaternion(), goal: new Quaternion(), goalRate: new Vector3(),
       drawn: new Quaternion(), drawnRate: new Vector3(), goalMark: new Quaternion(), drawnMark: new Quaternion(), world: new Quaternion(), offset: new Vector3(), offsetRate: new Vector3(), decay: 0, spread: 0,
     }));
     for (const track of this.tracks) this.byBone.set(track.bone, track);
@@ -224,9 +228,10 @@ export class BodyInertia {
   /**
    * After the rig's solve: blends the bones' jumps out, over the time since the last frame (from `state.clock`). `gettingUp`: the rig draws
    * the whole body, or the hips and the legs, on a clock of its own from start to end (`HumanoidRig.gettingUp`): nothing there is a jump,
-   * however fast a leg swings under and however slow the pictures come; what was being blended settles.
+   * however fast a leg swings under and however slow the pictures come; what was being blended settles. `'board'`: the board is thrown round under a
+   * standing surfer (`TopBody.carries`): nor is there one in the hips, the trunk or the legs, and an arm's is what it does off the chest's way.
    */
-  apply(state: RiderVisualState, gettingUp?: 'body' | 'legs'): void {
+  apply(state: RiderVisualState, gettingUp?: 'body' | 'legs' | 'board'): void {
     const dt = state.clock - this.clock;
     const lateBy = this.pictures.by(dt);
     // Climbing back on from the water (swim-back), the board slides under the body: its jumps blend in the world, as the
@@ -310,9 +315,13 @@ export class BodyInertia {
     // What was being blended still settles.
     this.diving = state.swim.ducking || (this.diving && state.swim.climbing);
     const own = this.diving || gettingUp === 'body';
+    const carried = gettingUp === 'board';
+    kickV.set(0, 0, 0);
     for (const track of this.tracks) {
       const { target } = track;
+      if (carried && track.arm) for (const rate of [track.goalRate, track.drawnRate]) rate.add(kickV);
       const goalRate = brief ? scratchV.copy(track.goalRate) : toVector(scratchQ.copy(target).multiply(scratchQ2.copy(track.goalMark).invert()), scratchV).divideScalar(span);
+      if (carried && !brief && track.bone.name === BONES.spine[2]) kickV.copy(goalRate).sub(track.goalRate);
       // Where the rig's pose would be had it kept its motion: a bone far off that path jumped.
       const predicted = fromVector(scratchV2.copy(track.goalRate).multiplyScalar(dt), scratchQ).multiply(track.goal);
       const off = 2 * Math.acos(Math.min(1, Math.abs(predicted.dot(target))));
@@ -328,7 +337,7 @@ export class BodyInertia {
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
       // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
       const unseen = late > 0 && off <= INERTIA_TURN * missed;
-      if (!own && !(gettingUp && track.leg) && !unseen && (switched || leaves || continuing || second || (!after && off > JUMP_TURN * least))) {
+      if (!own && !(gettingUp && !carried && track.leg) && !(carried && !track.arm && off <= SECOND_JUMP * least) && !unseen && (switched || leaves || continuing || second || (!after && off > JUMP_TURN * least))) {
         // The drawn bone carries on from where it was: the offset takes the jump. A jump breaks the pose, not its
         // motion: the rig's pose keeps the rate it had (this frame's rate is the jump itself).
         if (!leaves || goalRate.length() > JUMP_TURN) goalRate.copy(track.goalRate);

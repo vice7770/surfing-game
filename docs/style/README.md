@@ -49,7 +49,7 @@ A test for every screen: *would you leave it on while you make coffee?*
 
 17. Films show real surfing: whole rides, no labels, no test clutter (**decided**). They are loops without a visible cut and load after the menu. **Films and pictures of the game are shown in the game's own light, colour and shape.** They are only cut to size; nothing else without the owner's word ([what was changed before](decisions.md)).
 18. **The film never stops.** One film runs on while the page changes; only its frame moves. The horizon is at 58 % of the height in every film.
-19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back.
+19. A still is always there first. The film comes when it is ready, and never holds up a button. Left alone for 20 seconds, the page slides away and the film fills the screen. Any key brings it back. Behind "Your surfer" only a third of the film is seen, so that nobody else stands there: the right one of an hour's first film, the left one of its second. No film may have its surfer in that third ([a look at every film](tools/film-crops.swift) before it goes in).
 20. The light may follow the time of day: dawn, midday, sunset. *Today the Canyon wears its big-wave light at every hour, so dawn and sunset look like midday there. This rule needs the owner's yes to change that.*
 
 **Music** (six songs are in the menus since 28 December 2026, **decided**: "download them yes"; all about them in [music.md](music.md))
@@ -79,7 +79,7 @@ First second ─ the menu is there, the buttons get ready
      └── small words, always in one corner: Wave Lab (a tool), sound, Settings, fullscreen, Credits
 ```
 
-- From Home to the water: three presses. The last choices are remembered. On a phone held upright the pages scroll, and "Paddle out" stays at the bottom.
+- From Home to the water: three presses. The last choices are remembered. On a phone held upright the pages scroll, and "Paddle out" stays at the bottom. Since 30 December 2026 the game is for laptops and desktops only, played with a keyboard or a controller: no work for phones, and no controls drawn on the screen ([decisions](decisions.md)).
 - Esc, or B on a pad, always goes one step back. Left and right turn to the next wave.
 - After three quiet seconds, or when a pad is first used, small hints show the keys. They fade on the first move.
 - The bar on our beach, Medão, could become what the café is in Gran Turismo: music, and the next thing worth doing.

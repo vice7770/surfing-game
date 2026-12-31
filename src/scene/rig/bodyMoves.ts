@@ -44,7 +44,7 @@ export interface BodyPose {
   /** How far the head is turned into the turn, a share of `RIG_DETAIL.turnBody.head`, + toward the toes' side. */
   head: number;
   /** Where the eyes go instead, degrees from the nose toward the toes, by `share` (`LipTurn`). */
-  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold. */ down?: number };
+  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold; `deep`: this share of it. */ down?: number; deep?: number };
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;
@@ -645,6 +645,8 @@ export class BodyMoves {
   /** Which way a turn at the top goes, whatever the stick says. */
   private readonly top = new TopStick();
   atLip = 0;
+  /** `?topBody=on`: how far this is a turn steeply up the wave (`LipTurn.steep`). */
+  upWave = 0;
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
   private readonly goals = CHANNELS.map(() => 0);
@@ -947,6 +949,7 @@ export class BodyMoves {
     pose.look = undefined;
     pose.trunk.straight = 0;
     this.atLip = 0;
+    this.upWave = 0;
     if (board) {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
@@ -960,6 +963,7 @@ export class BodyMoves {
       pose.rear.toes += CLEAR.toes * flat;
       this.low.apply(pose);
       this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
+      this.upWave = this.lip.steep;
     }
     return pose;
   }

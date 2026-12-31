@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { devFlag, devParam, gameSearch } from './devTools';
+import { PIECES, devFlag, devParam, gameSearch } from './devTools';
 
 describe('devTools', () => {
   it('reads URL flags only while the dev tools are on', () => {
@@ -23,6 +23,30 @@ describe('devTools', () => {
     expect(gameSearch('?rider=old&graphics=high', own)).toBe('?rider=old&graphics=high');
     // Without a page (a worker, a script, these tests) an empty address stays empty.
     expect(gameSearch('')).toBe('');
+  });
+
+  it('leaves single pieces of the test version out by a word, and the rest of the list stays', () => {
+    const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const own = (/<meta\s+name="breakline-switches"\s+content="([^"]*)"/.exec(page)?.[1] ?? '').trim().split(/\s+/), all = own.join('&');
+    const read = (search: string) => new URLSearchParams(gameSearch(search, all));
+    for (const [piece, switches] of Object.entries(PIECES)) {
+      const without = read(`?without=${piece}`);
+      for (const pair of own) {
+        const [name, value] = pair.split('=');
+        expect(without.get(name), `${name} without ${piece}`).toBe(name in switches ? switches[name] ?? null : value);
+      }
+      for (const name of Object.keys(switches)) expect(read('').get(name), `${name} in the page's list`).not.toBe(switches[name] ?? null);
+    }
+    const words = Object.keys(PIECES).join(','), none = read(`?without=${words}&graphics=high`);
+    for (const [name, before] of Object.entries(Object.assign({}, ...Object.values(PIECES)) as Record<string, string | undefined>)) expect(none.get(name)).toBe(before ?? null);
+    // The calmer Snap beside no new Snap at all: none, in whatever order they are said.
+    expect(['quick', 'quick,snap', 'snap,quick', 'turns quick'].map((said) => read(`?without=${said}`).get('snapMove'))).toEqual(['rhythm', null, null, null]);
+    expect(none.get('graphics')).toBe('high');
+    // Capitals and blanks are no other words.
+    expect(new URLSearchParams(gameSearch('?without=Haze+foam', all)).get('air')).toBe(PIECES.haze.air ?? null);
+    expect(new URLSearchParams(gameSearch('?without=HAZE,%20Foam', all)).get('foamLight')).toBe(PIECES.foam.foamLight ?? null);
+    // An unknown word changes nothing.
+    expect(gameSearch('?without=nothing', all)).toBe(`?${all}&without=nothing`);
   });
 
   it('finds every switch in the page once, each with its value', () => {

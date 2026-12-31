@@ -122,7 +122,8 @@ ${reflection}
 }
 
 /** Apply broad dune-scale variation and anti-aliased grain to `diffuseColor`. */
-export function sandTextureFragment(water: boolean, reflection = ''): string {
+/** `forms`: `?beachSand=deep`'s light on the sand (`sand/DeepSand.ts`), over the painted ripples it stands for; empty without the switch. */
+export function sandTextureFragment(water: boolean, reflection = '', forms = ''): string {
   const shoreline = water
     ? `
   // Use the same height and swash history as the rest of the seabed. The tide band
@@ -204,7 +205,7 @@ ${shoreline}
   float phase = drift.y * 24.0 + drift.x * 2.8 + 5.2 * sandMottled + 12.0 * sandBroad;
   float ripples = (sin(phase) + 0.25 * sin(2.0 * phase + 1.3)) * (1.0 - smoothstep(0.4, 2.5, fwidth(phase)));
   float dry = 1.0 - smoothstep(0.02, 0.48, sandWet);
-  sandTone *= 1.0 + dry * (0.043 * ripples * smoothstep(-0.2, 0.50, sandBroad + 0.32 * sandMottled)
+  sandTone *= 1.0 + dry * (${forms ? '0.0' : '0.043'} * ripples * smoothstep(-0.2, 0.50, sandBroad + 0.32 * sandMottled)
     + 0.065 * sandMottled * sandMottleFade);
   // A thin film catches sky light at grazing angles while the swash drains.
   vec3 sandView = normalize( cameraPosition - vSeabedWorld );
@@ -220,7 +221,7 @@ ${shoreline}
   drained += 2.2 * hollows * drained * (1.0 - drained);
   float sandGloss = max(sandWash, clamp(0.13 * sandSwash + 0.87 * drained, 0.0, 1.0));
   if (beachSkyGain <= 0.0) sandTone += vec3(0.16, 0.24, 0.38) * sandExposed * sandGloss * sandGrazing * sandGrazing;` : ''}
-  diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );${forms}
 ${water ? reflectedLight(reflection) : ''}
 }
 `;

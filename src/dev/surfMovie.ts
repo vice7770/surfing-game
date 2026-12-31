@@ -27,7 +27,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
   try {
     const ride = await get('ride.json'), movie = await get('movie.json') as Movie, kept = await get('sea.json');
     const [W, H] = movie.size ?? [1920, 1080], scale = movie.scale ?? 1, every = movie.every ?? 1, mode = hooks.mode as Any;
-    await hooks.start(physicalSettingsFor(ride.spot ?? 'canyon', ride.conditions ?? { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config);
+    await hooks.start(physicalSettingsFor(ride.spot ?? 'canyon', ride.conditions ?? { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config, { rider: true });
     await (hooks as Any).setBigWaveLight(movie.bigWaveLight ?? true);
     await (hooks as Any).setTimeOfDay(movie.time ?? 'midday');
     const { host } = hooks.mode;
@@ -65,7 +65,10 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     }) : [];
     let apart = 0, apartAt = 0, film = 0; const half: number[][] = [];
     for (let n = 0; n <= movie.to; n += 1) {
-      hooks.mode.advance(1, { ...hand.last, popUp: false } as Any);
+      // The hand says only what is held: a stance, Snap, trim or pump it has let go would stand in this input for one more step than in the ride.
+      hooks.mode.advance(1, { ...hand.last, popUp: false, crouch: undefined, compress: undefined, snap: undefined, trim: undefined, frontPump: undefined } as Any);
+      // The drawn body hears the hand's stick and stances of this very step; the input above leaves the stances out, because there they would last one step too long.
+      Object.assign(mode, { steerSent: hand.last.steer ?? 0, crouchSent: hand.last.crouch ?? 0, compressSent: hand.last.compress ?? 0 });
       const mineNow = hand.rows[n], his = ride.rows[n];
       if (his) { const d = Math.hypot(mineNow[2] - his[2], mineNow[3] - his[3], mineNow[4] - his[4]); if (d > apart) { apart = d; apartAt = n; } if (n % 30 === 0) half.push([+(n * STEP).toFixed(1), +(d * 1000).toFixed(2)]); }
       if (n < warmFrom) { if (n % 6 === 0) await breathe(); continue; }

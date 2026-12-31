@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>What this card offers</title><script type="module">
+const list = (set) => [...set].sort();
+const limits = (o) => { const out = {}; for (const k in o) if (typeof o[k] === 'number') out[k] = o[k]; return out; };
+const look = async (options) => { const a = await navigator.gpu.requestAdapter(options); if (!a) return null; const d = await a.requestDevice().catch((e) => String(e));
+  return { info: { vendor: a.info.vendor, architecture: a.info.architecture, device: a.info.device, description: a.info.description, subgroupMinSize: a.info.subgroupMinSize, subgroupMaxSize: a.info.subgroupMaxSize, fallback: a.info.isFallbackAdapter },
+    features: list(a.features), limits: limits(a.limits), defaultDeviceFeatures: d.features ? list(d.features) : d, defaultDeviceLimits: d.limits ? limits(d.limits) : undefined }; };
+const inWorker = () => new Promise((done) => { const w = new Worker(URL.createObjectURL(new Blob([`(async()=>{const a=await navigator.gpu?.requestAdapter();postMessage(a?[...a.features].length:-1)})()`]))); w.onmessage = (e) => done(e.data); w.onerror = (e) => done(String(e.message)); });
+try {
+  const gl = document.createElement('canvas').getContext('webgl2'), p = (n) => gl.getParameter(gl[n]);
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  globalThis.result = { browser: navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0], core: await look({ powerPreference: 'high-performance' }), compatibility: (await look({ featureLevel: 'compatibility' }))?.features,
+    wgsl: list(navigator.gpu.wgslLanguageFeatures), format: navigator.gpu.getPreferredCanvasFormat(), transientAttachment: 'TRANSIENT_ATTACHMENT' in GPUTextureUsage, setImmediates: 'setImmediates' in GPUComputePassEncoder.prototype,
+    workerAdapterFeatures: await inWorker(), webgl2: { renderer: gl.getParameter(ext.UNMASKED_RENDERER_WEBGL), texturesInOneShader: p('MAX_TEXTURE_IMAGE_UNITS'), inVertex: p('MAX_VERTEX_TEXTURE_IMAGE_UNITS'), combined: p('MAX_COMBINED_TEXTURE_IMAGE_UNITS'), varyings: p('MAX_VARYING_VECTORS'), drawBuffers: p('MAX_DRAW_BUFFERS'), extensions: gl.getSupportedExtensions() } };
+} catch (e) { globalThis.result = { error: String(e.stack ?? e) }; }
+</script>

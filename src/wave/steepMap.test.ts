@@ -136,6 +136,25 @@ describe('the steep face as a map', () => {
     }
   });
 
+  it('runs on evenly down to its own crest, however near to it a place lies', () => {
+    // The first is the lane under the board that was thrown off the world on 30 December: the place asked for lay 6e-13 m ahead of the crest.
+    const found: SteepLane = { zc: -109.61, L: 7.6549, m: 3.2504, top: 1.7551, low: -0.3256, d: 2.6191, g: 0.97475, c: 6.499 };
+    const lanes = [found, ...[0.1, 0.6, 1].flatMap((g) => [1, 1.5, 2.4].map((H) => face(g, { H })))], curve = new SteepCurve(), by = { ...emptyLane(), L: -3, m: -0.8, top: -0.12, low: -0.02, d: -0.7, g: 0.15 };
+    for (const lane of lanes) {
+      // A tenth of a millimetre from the crest the shoulder is as good as straight; from there on in nothing changes any more.
+      curve.set(lane).at(1e-4);
+      const { zu } = curve;
+      for (const u of [1e-5, 3e-6, 1e-6, 1e-7, 1e-8, 1e-9, 5.6e-13, 1e-16, 1e-30]) {
+        curve.set(lane).at(u);
+        const where = `share ${lane.g}, ${lane.top - lane.low} m high, ${u} m ahead`;
+        expect(Math.abs(curve.zu / zu - 1), where).toBeLessThan(0.01);
+        expect(Math.abs(curve.z - lane.d - u * zu), where).toBeLessThan(0.01 * u * zu + 1e-14);
+        curve.change(by);
+        expect(Math.abs(curve.dz - by.d), where).toBeLessThan(1e-4);
+      }
+    }
+  });
+
   it('blends its lanes smoothly and holds what they all hold', () => {
     const data = new Float64Array(STEEP_FLOATS);
     const map = new SteepMap(data);

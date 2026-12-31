@@ -16,11 +16,16 @@ export const ADDRESS_BEFORE = '?canyonWaves=true&rider=new&feltFrame=deck&riderB
  */
 export const PAGE_ONLY: Record<string, string> = {
   seaGuard: 'src/game/seaGuard.ts',
+  pictureGuard: 'src/game/pictureGuard.ts',
   foamAlbedo: 'src/scene/water/foamAlbedo.ts',
   frameCap: 'src/game/frameLimit.ts',
   beachWalk: 'src/scene/beachWalkSwitch.ts',
   walkGait: 'src/scene/walkGaitRef.ts',
+  beachSand: 'src/scene/beachSandSwitch.ts',
+  beachSit: 'src/scene/beachSit/beachSitSwitch.ts',
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
+  topBody: 'src/scene/rig/stanceBlend.ts',
+  deepBody: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
   backShape: 'src/scene/rig/stanceBlend.ts',
   foamSlide: 'src/scene/water/foamSlide.ts',
@@ -34,10 +39,15 @@ export const PAGE_ONLY: Record<string, string> = {
   poolSea: 'src/scene/water/poolSea.ts',
   snapshotPace: 'src/game/snapshotPace.ts',
   foamPace: 'src/game/snapshotPace.ts',
+  menuLook: 'index.html',
+  instruments: 'src/ui/App.ts',
 };
 
-/** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
-export const BUILT_AS: Record<string, Record<string, string>> = { canyonHold: { on: '5' } };
+/**
+ * A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. `null`: the page's list names the switch
+ * with a word that means "as if it weren't there" (`index.html`, so that `src/devTools.ts` can turn its piece on by a word), and the config holds nothing.
+ */
+export const BUILT_AS: Record<string, Record<string, string | null>> = { canyonHold: { on: '5' }, railWet: { off: null }, canyonStart: { here: null } };
 
 /**
  * What the game takes out of the config on the Canyon's straight map (`canyonLine=reef`), whatever the address asks: it all belongs to the sandbars of the other map
@@ -50,7 +60,8 @@ export function misbuilt(switches: Record<string, { asked: string; built: string
   const reef = switches.canyonLine?.asked === 'reef';
   return Object.entries(switches).filter(([key, { asked, built }]) => {
     if (key in PAGE_ONLY) return false;
-    return built !== (reef && OFF_ON_REEF.includes(key) ? null : BUILT_AS[key]?.[asked] ?? asked);
+    const as = BUILT_AS[key];
+    return built !== (reef && OFF_ON_REEF.includes(key) ? null : as && asked in as ? as[asked] : asked);
   });
 }
 

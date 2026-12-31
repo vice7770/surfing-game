@@ -1,4 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { type Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { SurfZoneRunner } from '../wave/SurfZoneRunner';
+import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { PlaneWater } from './PlaneWater';
+import { RideSession } from './RideSession';
 import { TurnForce, comesUpFrom, holdable, leanFor } from './turnForce';
 
 const DEG = 180 / Math.PI;
@@ -54,6 +60,48 @@ describe('the turn follows the force', () => {
     expect(slowing.lean(1, 5.5, 0.6)!).toBeLessThan(asked(1, 5.5));
   });
 
+  it('leaves the slowing of a board that only slips under the surfer out of its look ahead', () => {
+    // The Wave Pool: 8 m/s, then the board brakes with 13 m/s2 for a fifth of a second, surfer and board together with 3 all the while.
+    const after = (brakes: number, together: number, knows = true): { asked: number; speed: number } => {
+      const t = new TurnForce(), h = 1 / 960; let speed = 8, pair = 8;
+      for (let k = 0; k < 960; k += 1) t.feel(0, 0, 0, speed, h, knows ? pair : speed);
+      for (let k = 0; k < 192; k += 1) { speed -= brakes * h; pair -= together * h; t.feel(0, 0, 0, speed, h, knows ? pair : speed); }
+      return { asked: t.lean(0.75, speed, 0.6)! * DEG, speed };
+    };
+    const steady = (speed: number): number => new TurnForce().lean(0.75, speed, 0.6)! * DEG, slip = after(13, 3), blind = after(13, 3, false);
+    expect(slip.asked).toBeCloseTo(steady(slip.speed), 6);
+    expect(blind.asked).toBeLessThan(slip.asked - 10);
+    // The two slowed together is a slowing: the lean comes down for it. And a slip as small as those on the Canyon changes nothing, to the last digit.
+    expect(after(13, 12).asked).toBe(after(13, 12, false).asked);
+    expect(after(5, 3).asked).toBe(after(5, 3, false).asked);
+    expect(after(5, 5).asked).toBeLessThan(steady(7) - 5);
+  });
+
+  it('forgets a slip as the speed it follows does', () => {
+    const t = new TurnForce(), h = 1 / 960; let speed = 8;
+    const go = (seconds: number, brakes: number, pair?: number): void => { for (let k = 0; k < Math.round(seconds / h); k += 1) { speed -= brakes * h; t.feel(0, 0, 0, speed, h, pair ?? speed); } };
+    go(1, 0); go(0.2, 13, 8); go(1.2, 0);
+    // A second later the board slows with the surfer on it, and that counts again.
+    const plain = new TurnForce(); let v = speed; for (let k = 0; k < 960; k += 1) plain.feel(0, 0, 0, v, h);
+    go(0.4, 4); for (let k = 0; k < 384; k += 1) { v -= 4 * h; plain.feel(0, 0, 0, v, h); }
+    expect(t.lean(0.75, speed, 0.6)!).toBeCloseTo(plain.lean(0.75, v, 0.6)!, 2);
+  });
+
+  it('is told by the rider how fast surfer and board go together', () => {
+    const water = new PlaneWater(), session = new RideSession({ rider: 'new', waterPicture: 'face', turnForce: 'on' }), { rider, board } = session, force = rider.turnForce!, feel = force.feel.bind(force);
+    let apart = 0, off = 0;
+    force.feel = (tilt, lean, rail, speed, h, pair) => {
+      const body = rider.velocity.dot(new Vector3(0, 0, 1).applyQuaternion((rider as unknown as { heading: Quaternion }).heading));
+      apart = Math.max(apart, Math.abs(body - speed));
+      off = Math.max(off, Math.abs(pair! * (board.mass + rider.mass) - board.mass * speed - rider.mass * body));
+      feel(tilt, lean, rail, speed, h, pair);
+    };
+    session.place({ x: 0, z: 0, heading: 0, speed: 7, phase: 'standing' }, water);
+    for (let k = 0; k < 90; k += 1) session.step(1 / 60, water, { paddle: false, popUp: false, steer: k > 20 ? 1 : 0 });
+    expect(apart).toBeGreaterThan(0.1);
+    expect(off).toBeLessThan(1e-9);
+  });
+
   it('ends its way into the lean softly on a fast board, and leaves a slow one its pace', () => {
     const at = (speed: number): TurnForce => { const t = new TurnForce(); t.lean(1, speed, 0.6); t.feel(0, 0, 0, speed, 1 / 60); return t; };
     expect(at(8).softly(2, 0.1)).toBe(2);
@@ -90,7 +138,7 @@ describe('the turn follows the force', () => {
     const t = new TurnForce(), go = (stick: number, asked: number, lean: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 6, 0.6, asked); t.feel(0, lean, 0, 6, 1 / 60); } };
     go(1, 0.6, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
     go(0, 0, 0.65, 0.8); expect(t.bar(1)).toBeLessThan(0.3);
-    go(0, 0, 0.05, 0.3); expect(t.bar(0.2)).toBeGreaterThan(0.8);
+    go(0, 0, 0.05, 0.3); expect(t.bar(1)).toBeGreaterThan(0.8);
     go(0, 0, 0, 2.5); expect(t.bar(0.2)).toBeCloseTo(0.2, 2);
   });
 
@@ -109,7 +157,7 @@ describe('the turn follows the force', () => {
       const t = new TurnForce();
       t.feel(0, 0, 0, speed, h);
       t.hear(h, -0.3);
-    t.hear(h, 0);
+      t.hear(h, 0);
       let rest = -0.3, time = 0, most = 0, at = 0, rate = t.push(h, rest, 0, 1, 0, own);
       while (rate !== undefined && time < 2) { rest += rate * h; if (rate > most) { most = rate; at = time; } time += h; rate = t.push(h, rest, 0, 1, 0, own); }
       return { time, rest, most, late: at / time };
@@ -257,8 +305,72 @@ describe('the turn follows the force', () => {
     expect(Math.abs(still.place)).toBe(0);
   });
 
+  it('with `turnHold=free` leaves the plan its own pace in the turn back, with the full stick alone', () => {
+    const ride = { rider: 'new', waterPicture: 'face', turnForce: 'on' } as const;
+    expect(new RideSession(ride).rider.turnForce!.free).toBe(false);
+    expect(new RideSession({ ...ride, turnHold: 'free' }).rider.turnForce!.free).toBe(true);
+    expect(new RideSession({ rider: 'new', waterPicture: 'face', turnHold: 'free' }).rider.turnForce).toBeUndefined();
+    const go = (t: TurnForce, stick: number, asked: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.lean(stick, 5, 0.6, asked, stick * 0.1); t.feel(0, asked, 0, 5, 1 / 60); } };
+    const free = new TurnForce(), own = new TurnForce();
+    free.free = true;
+    for (const t of [free, own]) go(t, 1, 0.4, 1);
+    expect(free.loose).toBe(0);
+    for (const t of [free, own]) go(t, -1, -0.4, 0.5);
+    expect([free.back, free.loose, own.loose]).toEqual([true, 1, 0]);
+    // The lean asked is the same.
+    expect(free.lean(-1, 5, 0.6, -0.4, -0.1)).toBe(own.lean(-1, 5, 0.6, -0.4, -0.1));
+    for (const [stick, loose] of [[-0.75, 0], [-0.5, 0], [0, 0], [-0.875, 0.5], [-1, 1]]) { free.lean(stick, 5, 0.6, -0.4, -0.1); expect(free.loose, String(stick)).toBeCloseTo(loose, 9); }
+    // Straight, and a new low turn: slowed as ever. A new ride keeps the word.
+    go(free, 0, 0, 2); go(free, 1, 0.4, 0.5);
+    expect([free.back, free.loose]).toEqual([false, 0]);
+    free.clear();
+    expect(free.free).toBe(true);
+  });
+
+  it('with `turnHold=free` leaves the Snap as it is, to the end of its turn', () => {
+    const go = (t: TurnForce, stick: number, lean: number, seconds: number, snaps = false): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) { t.snaps = snaps; t.lean(stick, 5, 0.6, lean, stick * 0.1); t.feel(0, lean, 0, 5, 1 / 60); } };
+    const t = new TurnForce(); t.free = true;
+    // Pressed in the low turn and thrown over: a Snap, also once the button is let go with the stick still out.
+    go(t, 1, 0.5, 1); go(t, 1, 0.5, 0.2, true); go(t, -1, -0.5, 0.2, true); expect([t.back, t.loose]).toEqual([true, 0]);
+    go(t, -1, -0.5, 0.6); expect([t.back, t.loose]).toEqual([true, 0]);
+    // The stick back in the middle and out again without the button: a plain turn back.
+    go(t, 0, -0.4, 0.05); go(t, -1, -0.5, 0.1); expect([t.back, t.loose]).toEqual([true, 1]);
+    // The button in the middle of it: from there on a Snap. The stick thrown over again without it: none.
+    go(t, -1, -0.5, 1 / 60, true); expect(t.loose).toBe(0);
+    go(t, -1, -0.5, 0.3); expect(t.loose).toBe(0);
+    go(t, 1, 0.5, 0.1); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Let go before the throw it is no Snap.
+    go(t, 1, 0.5, 0.2, true); go(t, 1, 0.5, 0.2); go(t, -1, -0.5, 0.1); expect(t.loose).toBe(1);
+    // Today's own Snap, which the rider rides without asking for a lean here.
+    t.snaps = true; t.turns(-1, -0.5); expect(t.loose).toBe(0);
+  });
+
+  it('is told of the Snap by the rider, of both kinds', () => {
+    for (const snapMove of [undefined, 'light' as const]) {
+      const water = new PlaneWater(), session = new RideSession({ rider: 'new', waterPicture: 'face', turnForce: 'on', turnHold: 'free', ...(snapMove ? { snapMove } : {}) }), force = session.rider.turnForce!;
+      session.place({ x: 0, z: 0, heading: 0, speed: 7, phase: 'standing' }, water);
+      const go = (steer: number, snap: number, seconds: number): void => { for (let k = 0; k < Math.round(seconds * 60); k += 1) session.step(1 / 60, water, { paddle: false, popUp: false, steer, snap }); };
+      go(1, 0, 0.9); go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 1]);
+      go(-1, 1, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, true, 0]);
+      go(-1, 0, 0.1); expect([force.back, force.snaps, force.loose], String(snapMove)).toEqual([true, false, 0]);
+    }
+  });
+
+  it("reaches the game's own surfer through the runner, and the stability report's", () => {
+    const sea: SurfZoneConfig = {
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face', turnForce: 'on',
+    };
+    const free = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.free;
+    expect(free({ ...sea, turnHold: 'free' })).toBe(true);
+    expect(free(sea)).toBe(false);
+    // The report's rides on the Canyon hand their surfers the switches in RIDER_KEYS; one left out of it would ride without a word.
+    const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
+    for (const key of ['turnForce', 'turnHold']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
+  });
+
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
-    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 1 / 60); return t.bar(0.5); };
+    const at = (lean: number, speed: number): number => { const t = new TurnForce(); t.lean(0.2, speed, 0.6); for (let k = 0; k < 120; k += 1) t.feel(0, lean / DEG, 0, speed, 1 / 60); return t.bar(1); };
     expect(at(38.4, 7)).toBeCloseTo(0.3, 1);
     expect(at(49, 7)).toBeCloseTo(0, 2);
     expect(at(30, 10)).toBeGreaterThan(0.5);
@@ -267,8 +379,15 @@ describe('the turn follows the force', () => {
     expect(new TurnForce().bar(0.5)).toBe(0.5);
   });
 
+  it('the bar in a turn never looks better than the balance’s own number', () => {
+    for (const today of [0, 0.1, 0.25, 0.6, 1]) for (const lean of [0, 0.2, 0.5, 0.8]) {
+      const t = new TurnForce();
+      for (let k = 0; k < 240; k += 1) { t.lean(k < 90 ? 0.6 : 0, 8, 0.6, k < 90 ? lean : 0); t.feel(0, k < 120 ? lean : 0, 0, 8, 1 / 60); expect(t.bar(today), `${today}, ${lean}, ${k}`).toBeLessThanOrEqual(today); }
+    }
+  });
+
   it('the bar falls with the stick, and is red once the full stick has been out for a tenth of a second', () => {
-    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 1 / 60); return t.bar(0.5); };
+    const at = (stick: number, seconds: number): number => { const t = new TurnForce(); t.lean(0.1, 8, 0.6); for (let k = 0; k < 60; k += 1) t.feel(0, 0, 0, 8, 1 / 60); t.lean(stick, 8, 0.6); for (let k = 0; k < Math.round(seconds * 60); k += 1) t.feel(0, 0, 0, 8, 1 / 60); return t.bar(1); };
     expect(at(0.5, 0.5)).toBeGreaterThan(0.55);
     expect(at(0.75, 0.5)).toBeGreaterThan(0.35);
     expect(at(1, 0.5)).toBeLessThan(0.3);

@@ -103,10 +103,25 @@ export const grooveFoamSeen = `
 `;
 /** The lines that look down into the water: the plume's, and the view through it (`seeThrough.ts`), where that is on. */
 const DEEP = [['-PLUME_DENSITY * vWaterAir *', '-PLUME_DENSITY * grooveDeepAir *', true], ['faceDirection, vWaterAir )', 'faceDirection, grooveDeepAir )', false]] as const;
-/** The water's pixel program with the groove's foam kept out of its depth. */
-export function withDeepAir(fragment: string): string {
-  return DEEP.reduce((text, [from, to, needed]) => {
+const DEEP_AIR = 'float grooveDeepAir = 0.0;';
+/** The light the sun sends through fresh foam (`withFoamLight`). */
+const GLOW = ['0.18 * waterFreshness( vWaterAir ) *', '0.18 * waterFreshness( grooveDeepAir ) *'] as const;
+/**
+ * `?grooveAir=top`: the plume reads the water's own air and none of the groove's. Until then `grooveDeepAir` was read after the groove's own foam (`GROOVE_LOOK.white`)
+ * had put its share in: a tenth of foam over a metre of water was a third of full milk, green through that metre, with the slices' straight ends for an edge. And
+ * where the groove gives way it was 0, so the water there lost its own bubbles. `pars` and `seen` are the groove's, with its foam or without.
+ * The sun's light through fresh foam reads the water's own air too (`withDeepAir`): it goes by the air alone and lay as a beige smear also where the groove's foam had holes.
+ */
+export function withAirOnTop(pars: string, seen: string): [pars: string, seen: string] {
+  const own = 'vWaterAir = vWaterAirHere;\n', late = '  grooveDeepAir = vWaterAir;\n';
+  if (seen.split(own).length !== 2) throw new Error(`The groove's air needs this line once: ${own}`);
+  return [pars.includes(DEEP_AIR) ? pars : `${DEEP_AIR}\n${pars}`, seen.replace(late, '').replace(own, `${own}grooveDeepAir = vWaterAirHere;\n`)];
+}
+/** The water's pixel program with the groove's foam kept out of its depth; with `top` (`?grooveAir=top`) out of the sun's light through fresh foam too. */
+export function withDeepAir(fragment: string, top = false): string {
+  const deep = DEEP.reduce((text, [from, to, needed]) => {
     if (needed && !text.includes(from)) throw new Error(`The groove's foam needs the plume's line: ${from}`);
     return text.split(from).join(to);
   }, fragment);
+  return top ? deep.split(GLOW[0]).join(GLOW[1]) : deep;
 }

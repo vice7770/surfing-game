@@ -88,6 +88,26 @@ describe('the water\'s white under the live pieces of foam', () => {
     }
   });
 
+  it('`?foamGlow=own`: lights no water where the foam has only begun beside closed foam', () => {
+    // Half the crest carries closed foam, on the other half it grows from nothing: there the nodes are raised by a hair at first, and as deep as before.
+    const between = (values: Float32Array, x: number, z: number, part: number) => [0, 1, 41, 42].reduce((sum, d) => sum + values[2 * (z * 41 + x + d) + part], 0) / 4;
+    const glow = (values: Float32Array, x: number, z: number) => plumeWhiteness(between(values, x, z, 0), plumeReach(between(values, x, z, 1), 9));
+    const most = (law: 'own' | undefined) => {
+      let best = 0;
+      for (let thick = 0.021; thick < 0.2; thick += 0.002) {
+        const front = crest(0.3);
+        for (let n = 11; n < 21; n += 1) { const o = n * FOAM_FRONT_STRIDE; front[o + R.foam] = 4 * thick; front[o + R.thick] = thick; }
+        const surface = new Float32Array(2 * 41 * 41), air = new Float32Array(2 * 41 * 41).map((_, n) => (n % 2 ? 1.5 : 0.004)), own = air.slice(), under = new FoamUnder();
+        under.glow = law;
+        under.write(surface, air, grid, front, 21, new Float32Array(21).fill(10));
+        for (let x = 5; x < 35; x += 1) for (let z = 5; z < 30; z += 1) best = Math.max(best, glow(air, x, z) - glow(own, x, z));
+      }
+      return best;
+    };
+    expect(most(undefined)).toBeGreaterThan(0.3);
+    expect(most('own')).toBeLessThan(0.12);
+  });
+
   it('opens slowly behind the crest, with no line across the water, and is dull long before it is torn', () => {
     const { at, air } = white(crest(0.3));
     const bright = (z: number) => air[2 * (z * 41 + 20)];

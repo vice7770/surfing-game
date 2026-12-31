@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><title>Foam pieces: WebGL 2 as the game does it, and WebGPU</title><script type="module">
+// The same small foam twice. A step: every piece is moved (two reads of the water's height, eddies), counted into a 512 x 512 pile, the pile smoothed.
+// A picture: every piece is a square on the water, whose height is read smoothly (16 reads). WebGL 2 asks it for each of the four corners of every place;
+// WebGPU works it out once a piece, only for pieces that live and lie in view, and draws exactly those (drawIndirect).
+const q = new URLSearchParams(location.search), SIZES = (q.get('pieces') ?? '512x256,1024x512,1024x1024').split(',').map((s) => s.split('x').map(Number));
+const STEPS = +(q.get('steps') ?? 40), TURNS = +(q.get('turns') ?? 7), PW = 2646, PH = 1718, GX = 400, GZ = 510, PILE = 512;
+const HASH = (i) => { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 2 ** 32; };
+const water = new Float32Array(GX * GZ * 2); for (let z = 0; z < GZ; z += 1) for (let x = 0; x < GX; x += 1) { const o = (z * GX + x) * 2; water[o] = Math.sin(x * 0.11) * 0.6 + Math.sin(z * 0.17 + x * 0.02) * 0.9; water[o + 1] = Math.cos(z * 0.17); }
+const born = (n) => { const place = new Float32Array(n * 4), move = new Float32Array(n * 4); for (let i = 0; i < n; i += 1) { const lives = HASH(i * 5 + 4) < 0.6; place.set([HASH(i * 5) * 120 - 60, 0, HASH(i * 5 + 1) * 60 - 15, lives ? HASH(i * 5 + 2) * 3 : -1], i * 4); move.set([HASH(i * 5 + 3) - 0.5, 0, 1 + HASH(i * 5 + 2), 0.04 + 0.05 * HASH(i * 5 + 3)], i * 4); } return { place, move }; };
+const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+// One text for both languages where the sums are the same: F is float or f32, V2 vec2 or vec2f, and so on.
+const eye = [0, 2.2, -6];
+
+function webgl(pw, ph) {
+  const n = pw * ph, canvas = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), gl = canvas.getContext('webgl2', { powerPreference: 'high-performance', antialias: false });
+  for (const e of ['EXT_color_buffer_float', 'EXT_float_blend', 'OES_texture_float_linear']) gl.getExtension(e);
+  const compile = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, `#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n${s}`); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p); ['a', 'b', 'w', 'pile'].forEach((name, k) => { const l = gl.getUniformLocation(p, name); if (l) gl.uniform1i(l, k); }); return p; };
+  const texture = (w, h, internal, format, type, data = null, filter = gl.NEAREST) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; };
+  const target = (...textures) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); textures.forEach((t, k) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + k, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(textures.map((_, k) => gl.COLOR_ATTACHMENT0 + k)); return f; };
+  const { place, move } = born(n), state = [0, 1].map(() => { const a = texture(pw, ph, gl.RGBA32F, gl.RGBA, gl.FLOAT, place), b = texture(pw, ph, gl.RGBA32F, gl.RGBA, gl.FLOAT, move); return { a, b, into: target(a, b) }; });
+  const height = texture(GX, GZ, gl.RG32F, gl.RG, gl.FLOAT, water), pile = [0, 1].map(() => { const t = texture(PILE, PILE, gl.R16F, gl.RED, gl.HALF_FLOAT, null, gl.LINEAR); return { t, into: target(t) }; });
+  const picture = target(texture(PW, PH, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT)), depth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, PW, PH); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+  const whole = 'void main(){ gl_Position = vec4(float(gl_VertexID & 1) * 4.0 - 1.0, float(gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }';
+  const mover = compile(whole, `uniform sampler2D a, b, w; layout(location=0) out vec4 A; layout(location=1) out vec4 B;
+vec2 at(vec2 p){ return texelFetch(w, clamp(ivec2((p + vec2(100.0, 100.0)) * 2.0), ivec2(0), ivec2(${GX - 1}, ${GZ - 1})), 0).xy; }
+void main(){ ivec2 i = ivec2(gl_FragCoord.xy); vec4 p = texelFetch(a, i, 0), m = texelFetch(b, i, 0); if (p.w < 0.0) { A = p; B = m; return; }
+ vec2 h = at(p.xz), g = at(p.xz + m.xz * 0.1); vec2 e = vec2(0.0); float s = 1.0; for (int k = 0; k < 4; k++) { e += sin(p.zx * s + vec2(p.w, 1.7) * s) / s; s *= 1.9; }
+ m.xyz += (vec3(e.x, 0.0, 1.2 + e.y) - m.xyz) * 0.05 + vec3(0.0, (h.x - p.y) * 0.2 + (g.x - h.x) * 0.1, 0.0); p.xyz += m.xyz / 60.0; if (p.z > 45.0) p.z -= 60.0; if (abs(p.x) > 60.0) p.x = -p.x * 0.99; p.w = mod(p.w + 1.0 / 60.0, 3.0); A = p; B = m; }`);
+  const counter = compile(`uniform sampler2D a; void main(){ vec4 p = texelFetch(a, ivec2(gl_VertexID % ${pw}, gl_VertexID / ${pw}), 0); gl_PointSize = 1.0; gl_Position = p.w < 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(p.x / 60.0, (p.z - 15.0) / 30.0, 0.0, 1.0); }`, 'out vec4 o; void main(){ o = vec4(1.0); }');
+  const smoother = compile(whole, `uniform sampler2D pile; out vec4 o; void main(){ ivec2 i = ivec2(gl_FragCoord.xy); float s = 0.0; for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) s += texelFetch(pile, clamp(i + ivec2(x, z), ivec2(0), ivec2(${PILE - 1})), 0).x; o = vec4(s / 9.0); }`);
+  const drawer = compile(`uniform sampler2D a, b, w, pile; out vec2 c; flat out float l;
+float smoothHeight(vec2 p){ vec2 t = (p + vec2(100.0, 100.0)) * 2.0, i = floor(t), f = t - i; float s = 0.0; for (int z = -1; z <= 2; z++) for (int x = -1; x <= 2; x++) { vec2 d = max(vec2(0.0), 2.0 - abs(vec2(x, z) - f)); s += texelFetch(w, clamp(ivec2(i) + ivec2(x, z), ivec2(0), ivec2(${GX - 1}, ${GZ - 1})), 0).x * d.x * d.x * d.y * d.y; } return s / 6.0; }
+void main(){ int i = gl_InstanceID; ivec2 t = ivec2(i % ${pw}, i / ${pw}); vec4 p = texelFetch(a, t, 0), m = texelFetch(b, t, 0); c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; l = 0.0; if (p.w < 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+ vec3 v = vec3(p.x, smoothHeight(p.xz) + 0.05, p.z) - vec3(${eye.map((v) => v.toFixed(1)).join(',')}); l = 1.0 / (1.0 + 0.2 * textureLod(pile, vec2(p.x / 120.0 + 0.5, (p.z + 15.0) / 60.0), 0.0).x); v.xy += c * m.w; gl_Position = vec4(v.x * 1.1, v.y * 1.7, v.z - 0.2, v.z); }`, 'in vec2 c; flat in float l; out vec4 o; void main(){ float r = dot(c, c); if (r > 1.0) discard; o = vec4(vec3(l * (1.0 - 0.3 * r)), 1.0); }');
+  gl.bindVertexArray(gl.createVertexArray()); const bind = (...list) => list.forEach((t, k) => { if (t) { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); } });
+  let now = 0; const pass = (into, w, h, program) => { gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, w, h); gl.useProgram(program); };
+  const step = () => { const from = state[now], to = state[1 - now]; pass(to.into, pw, ph, mover); bind(from.a, from.b, height); gl.drawArrays(gl.TRIANGLES, 0, 3); now = 1 - now;
+    pass(pile[0].into, PILE, PILE, counter); bind(to.a); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, n); gl.disable(gl.BLEND);
+    pass(pile[1].into, PILE, PILE, smoother); bind(null, null, null, pile[0].t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const draw = () => { pass(picture, PW, PH, drawer); bind(state[now].a, state[now].b, height, pile[1].t); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.DEPTH_TEST); };
+  // Reading one point waits for what drew it: the picture after pictures, the smoothed pile (the last of a step's chain) after steps.
+  const one = new Float32Array(4), done = async (what) => { gl.bindFramebuffer(gl.FRAMEBUFFER, what === 'step' ? pile[1].into : picture); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, one); };
+  const white = () => { const d = new Float32Array(PW * PH * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, picture); gl.readPixels(0, 0, PW, PH, gl.RGBA, gl.FLOAT, d); let c = 0; for (let i = 3; i < d.length; i += 4) c += d[i]; return c; };
+  return { step, draw, done, white, end: () => { const e = gl.getError(); gl.getExtension('WEBGL_lose_context').loseContext(); return e; } };
+}
+
+async function webgpu(pw, ph, half) {
+  const n = pw * ph, adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), big = Math.min(adapter.limits.maxStorageBufferBindingSize, 2 ** 28);
+  const device = await adapter.requestDevice({ requiredFeatures: [...(half ? ['shader-f16'] : [])], requiredLimits: { maxStorageBufferBindingSize: big } }), B = GPUBufferUsage, errors = []; device.onuncapturederror = (e) => errors.push(e.error.message);
+  const buffer = (data, usage) => { const b = device.createBuffer({ size: data.byteLength ?? data, usage: usage | B.COPY_DST }); if (data.byteLength) device.queue.writeBuffer(b, 0, data); return b; };
+  const { place, move } = born(n), M = half ? 'vec4h' : 'vec4f', wide = half ? 'vec4f(M[i])' : 'M[i]';
+  const code = `${half ? 'enable f16;\n' : ''}
+@group(0) @binding(0) var<storage, read_write> A: array<vec4f>; @group(0) @binding(1) var<storage, read_write> M: array<${M}>; @group(0) @binding(2) var w: texture_2d<f32>;
+@group(0) @binding(3) var<storage, read_write> pile: array<atomic<u32>>; @group(0) @binding(4) var<storage, read_write> smoothed: array<f32>;
+@group(0) @binding(5) var<storage, read_write> list: array<vec4f>; @group(0) @binding(6) var<storage, read_write> many: array<atomic<u32>, 4>;
+fn at(p: vec2f) -> vec2f { return textureLoad(w, clamp(vec2i((p + 100.0) * 2.0), vec2i(0), vec2i(${GX - 1}, ${GZ - 1})), 0).xy; }
+fn cell(p: vec4f) -> i32 { let c = clamp(vec2i(vec2f(p.x / 120.0 + 0.5, (p.z + 15.0) / 60.0) * ${PILE}.0), vec2i(0), vec2i(${PILE - 1})); return c.y * ${PILE} + c.x; }
+@compute @workgroup_size(64) fn moves(@builtin(global_invocation_id) id: vec3u) { let i = id.x + id.y * 64u * 1024u; if (i >= ${n}u) { return; } var p = A[i]; if (p.w < 0.0) { return; } var m = ${wide};
+ let h = at(p.xz); let g = at(p.xz + m.xz * 0.1); var e = vec2f(0.0); var s = 1.0; for (var k = 0; k < 4; k++) { e += sin(p.zx * s + vec2f(p.w, 1.7) * s) / s; s *= 1.9; }
+ let v = m.xyz + (vec3f(e.x, 0.0, 1.2 + e.y) - m.xyz) * 0.05 + vec3f(0.0, (h.x - p.y) * 0.2 + (g.x - h.x) * 0.1, 0.0); p = vec4f(p.xyz + v / 60.0, (p.w + 1.0 / 60.0) % 3.0); if (p.z > 45.0) { p.z -= 60.0; } if (abs(p.x) > 60.0) { p.x = -p.x * 0.99; }
+ A[i] = p; M[i] = ${M}(vec4f(v, m.w)); atomicAdd(&pile[cell(p)], 1u); }
+@compute @workgroup_size(8, 8) fn smooths(@builtin(global_invocation_id) id: vec3u) { var s = 0u; for (var z = -1; z <= 1; z++) { for (var x = -1; x <= 1; x++) { let c = clamp(vec2i(id.xy) + vec2i(x, z), vec2i(0), vec2i(${PILE - 1})); s += atomicLoad(&pile[c.y * ${PILE} + c.x]); } } smoothed[id.y * ${PILE} + id.x] = f32(s) / 9.0; }
+@compute @workgroup_size(8, 8) fn clears(@builtin(global_invocation_id) id: vec3u) { atomicStore(&pile[id.y * ${PILE} + id.x], 0u); }
+fn smoothHeight(p: vec2f) -> f32 { let t = (p + 100.0) * 2.0; let i = floor(t); let f = t - i; var s = 0.0; for (var z = -1; z <= 2; z++) { for (var x = -1; x <= 2; x++) { let d = max(vec2f(0.0), 2.0 - abs(vec2f(f32(x), f32(z)) - f)); s += textureLoad(w, clamp(vec2i(i) + vec2i(x, z), vec2i(0), vec2i(${GX - 1}, ${GZ - 1})), 0).x * d.x * d.x * d.y * d.y; } } return s / 6.0; }
+@compute @workgroup_size(64) fn seen(@builtin(global_invocation_id) id: vec3u) { let i = id.x + id.y * 64u * 1024u; if (i >= ${n}u) { return; } let p = A[i]; if (p.w < 0.0) { return; } let size = ${wide}.w; let x = p.x - ${eye[0].toFixed(1)}; let z = p.z + ${(-eye[2]).toFixed(1)};
+ if (z < 0.2 || abs(x) * 1.1 > z + 1.1 * size) { return; } let y = smoothHeight(p.xz) + 0.05 - ${eye[1].toFixed(1)}; if (abs(y) * 1.7 > z + 1.7 * size) { return; } let l = 1.0 / (1.0 + 0.2 * smoothed[cell(p)]); list[atomicAdd(&many[1], 1u)] = vec4f(x, y, z, floor(l * 1000.0) + size); }`;
+  const show = `@group(0) @binding(0) var<storage, read> list: array<vec4f>; struct V { @builtin(position) at: vec4f, @location(0) c: vec2f, @location(1) @interpolate(flat, either) l: f32 }
+@vertex fn corner(@builtin(vertex_index) k: u32, @builtin(instance_index) i: u32) -> V { let v = list[i]; let c = vec2f(f32(k & 1u), f32(k >> 1u)) * 2.0 - 1.0; let xy = v.xy + c * fract(v.w); return V(vec4f(xy.x * 1.1, xy.y * 1.7, v.z - 0.2, v.z), c, floor(v.w) / 1000.0); }
+@fragment fn paint(v: V) -> @location(0) vec4f { let r = dot(v.c, v.c); if (r > 1.0) { discard; } return vec4f(vec3f(v.l * (1.0 - 0.3 * r)), 1.0); }`;
+  const S = GPUShaderStage.COMPUTE, layout = device.createBindGroupLayout({ entries: [0, 1, 2, 3, 4, 5, 6].map((binding) => ({ binding, visibility: S, ...(binding === 2 ? { texture: { sampleType: 'unfilterable-float' } } : { buffer: { type: 'storage' } }) })) });
+  const module = device.createShaderModule({ code }), pipes = Object.fromEntries(['moves', 'smooths', 'clears', 'seen'].map((entryPoint) => [entryPoint, device.createComputePipeline({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }), compute: { module, entryPoint } })]));
+  const wt = device.createTexture({ size: [GX, GZ], format: 'rg32float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); device.queue.writeTexture({ texture: wt }, water, { bytesPerRow: GX * 8 }, [GX, GZ]);
+  const halves = half ? (() => { const v = new DataView(new ArrayBuffer(n * 8)); move.forEach((x, i) => v.setFloat16(i * 2, x, true)); return new Uint8Array(v.buffer); })() : move;
+  const list = buffer(n * 16, B.STORAGE), many = buffer(16, B.STORAGE | B.INDIRECT | B.COPY_SRC), buffers = [buffer(place, B.STORAGE), buffer(halves, B.STORAGE), null, buffer(PILE * PILE * 4, B.STORAGE), buffer(PILE * PILE * 4, B.STORAGE), list, many];
+  const group = device.createBindGroup({ layout, entries: buffers.map((b, binding) => ({ binding, resource: b ? { buffer: b } : wt.createView() })) }), start = buffer(new Uint32Array([4, 0, 0, 0]), B.COPY_SRC);
+  const drawModule = device.createShaderModule({ code: show }), pipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: 'corner' }, fragment: { module: drawModule, entryPoint: 'paint', targets: [{ format: 'rgba16float' }] }, primitive: { topology: 'triangle-strip' }, depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' } });
+  const drawGroup = device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: list } }] }), A = GPUTextureUsage.RENDER_ATTACHMENT;
+  const picture = device.createTexture({ size: [PW, PH], format: 'rgba16float', usage: A | GPUTextureUsage.COPY_SRC }), depth = device.createTexture({ size: [PW, PH], format: 'depth24plus', usage: A });
+  const run = (e, name, x, y = 1) => { const c = e.beginComputePass(); c.setPipeline(pipes[name]); c.setBindGroup(0, group); c.dispatchWorkgroups(x, y); c.end(); }, groups = Math.ceil(n / 64), rows = Math.ceil(groups / 1024), each = (e, name) => run(e, name, Math.min(groups, 1024), rows);
+  const once = (work) => { const e = device.createCommandEncoder(); work(e); device.queue.submit([e.finish()]); };
+  const step = () => once((e) => { run(e, 'clears', PILE / 8, PILE / 8); each(e, 'moves'); run(e, 'smooths', PILE / 8, PILE / 8); });
+  const draw = () => once((e) => { e.copyBufferToBuffer(start, 0, many, 0, 16); each(e, 'seen'); const d = e.beginRenderPass({ colorAttachments: [{ view: picture.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }], depthStencilAttachment: { view: depth.createView(), depthLoadOp: 'clear', depthStoreOp: 'discard', depthClearValue: 1 } }); d.setPipeline(pipe); d.setBindGroup(0, drawGroup); d.drawIndirect(many, 0); d.end(); });
+  const read = async (size, copy) => { const s = device.createBuffer({ size, usage: B.MAP_READ | B.COPY_DST }); once((e) => copy(e, s)); await s.mapAsync(GPUMapMode.READ); const d = s.getMappedRange().slice(0); s.destroy(); return d; };
+  const white = async () => { const row = Math.ceil(PW * 8 / 256) * 256, d = new Uint16Array(await read(row * PH, (e, s) => e.copyTextureToBuffer({ texture: picture }, { buffer: s, bytesPerRow: row }, [PW, PH]))); let c = 0; for (let y = 0; y < PH; y += 1) for (let x = 0; x < PW; x += 1) if (d[(y * row) / 2 + x * 4 + 3]) c += 1; return c; };
+  return { step, draw, done: () => device.queue.onSubmittedWorkDone(), white, drawn: async () => new Uint32Array(await read(16, (e, s) => e.copyBufferToBuffer(many, 0, s, 0, 16)))[1], end: () => { device.destroy(); return errors; } };
+}
+
+const time = async (way, what) => { const t = performance.now(); for (let i = 0; i < STEPS; i += 1) way[what](); await way.done(what); return (performance.now() - t) / STEPS; };
+const main = async () => { const rows = [];
+  for (const [pw, ph] of SIZES) { const ways = { 'WebGL 2': webgl(pw, ph), WebGPU: await webgpu(pw, ph, false), 'WebGPU half': await webgpu(pw, ph, true) }, seen = {}, times = {};
+    for (const k in ways) { times[k] = { step: [], draw: [] }; ways[k].step(); ways[k].draw(); await ways[k].done(); seen[k] = { whitePoints: await ways[k].white(), drawn: await ways[k].drawn?.() }; }
+    for (let turn = 0; turn < TURNS; turn += 1) for (const what of ['step', 'draw']) for (const k in ways) { await new Promise((r) => setTimeout(r, 30)); times[k][what].push(await time(ways[k], what)); }
+    for (const k in ways) rows.push({ pieces: pw * ph, way: k, stepMs: +middle(times[k].step).toFixed(3), stepLeast: +Math.min(...times[k].step).toFixed(3), drawMs: +middle(times[k].draw).toFixed(3), drawLeast: +Math.min(...times[k].draw).toFixed(3), ...seen[k], errors: ways[k].end() }); }
+  return { picture: [PW, PH], steps: STEPS, turns: TURNS, rows }; };
+main().then((r) => { globalThis.result = r; }, (e) => { globalThis.result = { error: String(e.stack ?? e) }; });
+</script>

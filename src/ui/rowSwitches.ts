@@ -28,5 +28,7 @@ export function rowSwitches(search = gameSearch()) {
     newFoam: says('foamEngine', search, 'on'),
     /** The board's splash of single pieces. */
     splash: says('boardSplash', search, 'engine'),
+    /** Sitting down on the beach: no row, but the line at the pop-up that tells of it. Only the walk that also runs can do it. */
+    beachSit: says('beachSit', search, 'on') && says('beachWalk', search, 'run'),
   };
 }

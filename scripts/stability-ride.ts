@@ -312,6 +312,8 @@ const RIDER_KEYS = [
   'quickHands',
   // The turn follows the force (`?turnForce=on`).
   'turnForce',
+  // And the turn back at the plan's own pace (`?turnHold=free`).
+  'turnHold',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
   // The surfer's own body while lying and getting up (`?lying=body`).

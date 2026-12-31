@@ -5,6 +5,7 @@ import type { SurfConditions } from '../game/SurfConditions';
 import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
+import type { Instruments } from './magazine/Instruments';
 import { MANEUVER_LABELS } from './RideEndCard';
 import { ridePrompt, type PromptKeys } from './ridePrompt';
 import { t } from './strings';
@@ -139,7 +140,31 @@ export function stanceReadout(input: Pick<RideInput, 'crouch' | 'compress' | 'sn
 }
 
 /** The balance meter turns to the accent colour below this reserve. */
-const LOW_BALANCE = 0.3;
+export const LOW_BALANCE = 0.3;
+/** How long the balance bar takes to rise, in ms. */
+const BAR_RISES = 100;
+
+/**
+ * What the balance bar shows: less at once, more within a tenth of a second. Eased both ways it said a third while the
+ * balance was already gone, and was empty 0.12 s later, when the fall is 0.12 to 0.28 s away.
+ */
+export class BalanceBar {
+  private from = 0;
+  private to = 0;
+  private since = 0;
+
+  /** The length at `now`, in ms; `atOnce` when the bar has just come, or nothing on the screen should ease. */
+  shows(balance: number, now: number, atOnce = false): number {
+    const shown = this.from + (this.to - this.from) * Math.min(1, (now - this.since) / BAR_RISES);
+    if (atOnce || balance <= shown) return (this.from = this.to = balance);
+    if (balance !== this.to) {
+      this.from = shown;
+      this.to = balance;
+      this.since = now;
+    }
+    return shown;
+  }
+}
 
 /**
  * The clean ride HUD (plan P8): one prompt line, the speed, a balance meter while
@@ -153,6 +178,7 @@ export class RideHud {
   private readonly speedUnit = el('small');
   private readonly balance = el('div', { class: 'hud-balance', attrs: { role: 'meter', 'aria-label': t('hud.balance'), 'aria-valuemin': '0', 'aria-valuemax': '100' } });
   private readonly balanceFill = el('div', { class: 'hud-balance-fill' });
+  private readonly bar = new BalanceBar();
   /**
    * Step 3.2v: **which** of the balance's three limits is nearest, under the meter, and on a fall the one that let go
    * with the speed it let go at. The meter has always drawn only the minimum of the three, so it could say how close
@@ -192,6 +218,8 @@ export class RideHud {
   private readonly rotateDot = el('i');
   private readonly rotateRow = el('div', { class: 'hud-stance-row' });
   private stanceText = '';
+  /** The instruments on trial (`instruments=…`), when the address asks for them. */
+  private trial?: Instruments;
 
   constructor(onPause: () => void) {
     this.balance.append(this.balanceFill);
@@ -229,6 +257,13 @@ export class RideHud {
     this.top.replaceChildren(this.prompt, this.notes, ...(button ? [button] : []));
   }
 
+  /** Other instruments in place of the readout and the sprint's bar (`instruments=…`; instruments.css says where they stand): told all that this display is told, and under its words and Pause. */
+  tryInstruments(trial: Instruments): void {
+    this.trial?.root.remove();
+    this.trial = trial;
+    this.vignette.after(trial.root);
+  }
+
   /** The sprint paddle's bar: shown while paddling below full (`showsSprintBar`), its fill the reserve; spent, in the accent colour. */
   private updateSprint(sprint: NonNullable<SurfZoneStatus['ride']>['sprint'] | undefined): void {
     const shown = showsSprintBar(sprint);
@@ -245,6 +280,7 @@ export class RideHud {
   /** The stance readout, while standing and shown: the height asked for, the weight, and the pad's rotation. */
   updateStance(input: RideInput | undefined, standing: boolean, show: boolean): void {
     this.stance.hidden = !show || !standing || !input;
+    this.trial?.stance(this.stance.hidden ? undefined : input);
     if (this.stance.hidden || !input) return;
     const { level, weight, rotate } = stanceReadout(input);
     const text = t(`hud.stance.${level}`);
@@ -261,6 +297,7 @@ export class RideHud {
 
   /** `promptOverride`: the Surf School's own line in place of the ride's prompt (spec L2). */
   update(ride: SurfZoneStatus['ride'] | undefined, units: Units, keys: PromptKeys, showBalance = true, coachHint = '', promptOverride?: string, showBreath = false, newRider = false): void {
+    this.trial?.update(ride, units, showBalance, showBreath);
     if (this.coach.textContent !== coachHint) this.coach.textContent = coachHint;
     this.coach.hidden = coachHint === '';
     const prompt = promptOverride ?? ridePrompt(ride, keys);
@@ -296,10 +333,12 @@ export class RideHud {
     const { value, unit } = speedParts(ride?.speed ?? 0, units);
     if (this.speedValue.textContent !== value) this.speedValue.textContent = value;
     if (this.speedUnit.textContent !== unit) this.speedUnit.textContent = unit;
+    const came = this.balance.hidden;
     this.balance.hidden = !standing || !showBalance;
     if (standing) {
       const reserve = ride.balance;
-      this.balanceFill.style.transform = `scaleY(${reserve.toFixed(3)})`;
+      const shown = this.bar.shows(reserve, performance.now(), came || this.root.closest('.is-reduced-motion') !== null);
+      this.balanceFill.style.transform = `scaleY(${shown.toFixed(3)})`;
       this.balance.classList.toggle('is-low', reserve < LOW_BALANCE);
       this.balance.setAttribute('aria-valuenow', Math.round(reserve * 100).toString());
     }

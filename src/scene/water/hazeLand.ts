@@ -1,9 +1,11 @@
 import { keepCompiledUniforms } from './keptUniforms';
 import { Material, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { DEV_TOOLS, devParam } from '../../devTools';
+import { airLandPars, airSharePars } from './airSun';
 import { horizonHazeUniforms, waterHazeColorPars, waterHazeUniformPars } from './horizonHaze';
 import { horizonHazeOn, horizonLookOn } from './richHorizon';
 import type { WaterLook } from './waterLook';
+import { onWaterMoodChange, waterMood } from './waterMood';
 
 /**
  * The horizon haze on what the Rich look draws besides the water (the web-ocean plan's step-7 follow-up): the dry
@@ -81,7 +83,7 @@ export function hazeLandRoute(site: HazeSiteName, look: WaterLook, either = true
 
 /** The program cache key's part for a route: none without the haze. */
 export function hazeLandKey(route: HazeRoute | undefined): string {
-  return route ? `-haze-land-${route}` : '';
+  return route ? `-haze-land-${route}${waterMood.air ? '-air' : ''}` : '';
 }
 
 /** Called whenever the switch or the scene's look changes: the hazed programs compile again. */
@@ -89,6 +91,14 @@ export function onHazeLandChange(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+// `?air=sun` comes or goes with the big-wave light.
+let air = waterMood.air;
+onWaterMoodChange(() => {
+  if (air === waterMood.air) return;
+  air = waterMood.air;
+  for (const listener of listeners) listener();
+});
 
 /** Tell the hazed programs when the switch, its route or the scene's look changed. */
 function changed(apply: () => void): void {
@@ -176,24 +186,26 @@ function declare(source: string, pars: string, stage: string): string {
  */
 export function withHazeLand(shader: { vertexShader: string; fragmentShader: string }, site: HazeSite): void {
   const output = site.outputAnchor ?? TONE_MAPPING;
+  // `?air=sun`: the same places, with the sun in the air (`airSun.ts`).
+  const on = waterMood.air, inside = on ? 'centroid ' : '', pars = on ? airLandPars : hazeLandPars, share = (depth: string) => (on ? `airShare( ${depth} )` : depth);
   if (site.route === 'vertex') {
     const anchor = site.vertexAnchor ?? PROJECT;
-    let vertex = declare(shader.vertexShader, `${hazeLandPars}varying vec4 vHazeLand;`, 'vertex');
+    let vertex = declare(shader.vertexShader, `${pars}${inside}varying vec4 vHazeLand;`, 'vertex');
     vertex = once(vertex, anchor, `${anchor}\nvHazeLand = hazeLandToward( ${site.vertexToward ?? MV_TOWARD} );`, 'vertex');
-    let fragment = declare(shader.fragmentShader, 'varying vec4 vHazeLand;', 'fragment');
-    fragment = once(fragment, output, `${output}\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vHazeLand.rgb, vHazeLand.a );`, 'fragment');
+    let fragment = declare(shader.fragmentShader, `${inside}varying vec4 vHazeLand;${on ? `\n${airSharePars}` : ''}`, 'fragment');
+    fragment = once(fragment, output, `${output}\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vHazeLand.rgb, ${share('vHazeLand.a')} );`, 'fragment');
     shader.vertexShader = vertex;
     shader.fragmentShader = fragment;
     return;
   }
   if (!site.pixelToward) throw new Error('The land haze per pixel needs the pixel\'s way from the eye');
-  let fragment = declare(shader.fragmentShader, hazeLandPars, 'fragment');
+  let fragment = declare(shader.fragmentShader, on ? `${pars}${airSharePars}` : pars, 'fragment');
   fragment = once(fragment, output, `${output}
 {
   vec3 hazeLandWay = ${site.pixelToward};
   if ( dot( hazeLandWay, hazeLandWay ) > ${(HAZE_NEAR * HAZE_NEAR).toFixed(1)} ) {
     vec4 hazeLand = hazeLandToward( hazeLandWay );
-    gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeLand.rgb, hazeLand.a );
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeLand.rgb, ${share('hazeLand.a')} );
   }
 }`, 'fragment');
   shader.fragmentShader = fragment;

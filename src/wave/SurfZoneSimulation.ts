@@ -714,8 +714,10 @@ export interface SurfZoneConfig {
   quickHands?: 'off' | 'on' | 'late';
   /** `RideSessionOptions.turnForce` (`docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the lean follows its force. The `?turnForce` dev switch; online rooms pin it off. */
   turnForce?: 'on';
+  /** `RideSessionOptions.turnHold` (`docs/research/stability/turn-force/README.md`, section 20): 'free', the plan of the balance isn't slowed in the turn back. The `?turnHold=free` dev switch, opt-in, to test; online rooms pin it off. */
+  turnHold?: 'free';
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
-  snapMove?: 'rhythm';
+  snapMove?: 'rhythm' | 'light' | 'wall';
   /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
@@ -1048,9 +1050,10 @@ export interface SurfZoneConfig {
   /**
    * The Canyon's start along the shore: by default CANYON_START_ALONG m along x from its take-off (screen-left in the start's
    * front view), clear of the waves breaking on the rider; 'old' (the `?canyonStart=old` dev switch) at the take-off, as
-   * before 2026-11-08. Every other spot ignores it; online rooms always run the default.
+   * before 2026-11-08; 'along' (`?canyonStart=along`), on the straight map only, further along the wave
+   * (`CANYON_TERRACE.further`). Every other spot ignores it; online rooms always run the default.
    */
-  canyonStart?: 'old';
+  canyonStart?: 'old' | 'along';
   /**
    * The Wave Pool's Barrel floor's breaking-age join, in place of its own (`POOL_BARREL.ageJoin`): the `?poolAgeJoin=<J>`
    * dev switch, 0 for rule A as the training floor runs, to A/B the gate alone. Every other floor and spot ignores it;
@@ -1278,6 +1281,16 @@ export interface SurfZoneConfig {
    */
   foamStart?: FoamStart;
   /**
+   * The white behind a front stays on the water where its crest left it (`?foamWake=lies`, `src/scene/foamLive/foamLies.ts`). Drawn only.
+   * Absent: it is laid straight back from the crest anew for each picture. Read only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamWake?: 'lies';
+  /**
+   * The water under the foam is no brighter than the sea's own where a node's foam has only begun, either (`?foamGlow=own`,
+   * `src/scene/foamLive/foamUnder.ts`). Drawn only. Absent: as before. Read only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamGlow?: 'own';
+  /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
    * felt water is untouched. Absent: as before. Online rooms pin it absent.
@@ -1327,6 +1340,21 @@ export interface SurfZoneConfig {
    */
   moodHours?: 'on';
   /**
+   * With `waterMood`: midday's glitter ends in no straight upright line, the wind chop's crests swing (`?glintEdge=soft`,
+   * `src/scene/water/glintEdge.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  glintEdge?: 'soft';
+  /**
+   * With `moodHours`: at dawn and sunset the haze over the sea takes blue first and stands thicker toward the sun (`?air=sun`,
+   * `src/scene/water/airSun.ts`), a trial. Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  air?: 'sun';
+  /**
+   * With `waterMood`: the flat foam's lumps lit by the hour's sun and sky, as snow is, and not painted by their height
+   * (`?foamLight=snow`, `src/scene/foamLive/foamSnow.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  foamLight?: 'snow';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.
@@ -1338,6 +1366,12 @@ export interface SurfZoneConfig {
   grooveFold?: 'out';
   /** With that groove, the wave's own water a turn pushes aside, standing beside it (`?grooveBank=on`, `GROOVE_BANK` in `src/wave/boardGroove.ts`). Drawn only. Absent: as before. */
   grooveBank?: 'on';
+  /** The bubbles of that groove's foam lie at the top of the water and light none of what is under it (`?grooveAir=top`, `src/scene/water/grooveFoam.ts`). Drawn only. Absent: as before. */
+  grooveAir?: 'top';
+  /** The white along a hard turn's outer edge runs out along the path and does not stop at one slice (`?grooveRim=torn`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
+  grooveRim?: 'torn';
+  /** The hollow behind the board is shaded or smooth, not both (`?grooveDark=once`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
+  grooveDark?: 'once';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
@@ -1346,8 +1380,12 @@ export interface SurfZoneConfig {
   boardSplash?: 'engine';
   /** `?snapSplash=on|foam`: with it a bottom that is pressed into the water throws by the push on it (`throwPressed`, `src/physics/boardSpray.ts`), drawn as a white wall or as the wave's own foam (`src/wave/snapFoam.ts`). Drawn only; absent = off. */
   snapSplash?: 'on' | 'foam';
+  /** With `snapSplash: 'foam'`: the soft, torn veil that hangs for a moment after that wall of water (`?splashVeil=torn`, `src/wave/splashVeil.ts`). Drawn only. Absent: off. Online rooms pin it absent. */
+  splashVeil?: 'torn';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
+  /** The water round a surfer who lies on the board (`?paddleWater=on`, `src/wave/paddleWater.ts`). Drawn only. Absent: off. Online rooms pin it absent. */
+  paddleWater?: 'on';
   /**
    * The drawn board, rider and camera target at the drawn water's own moment (`?boardStep=water`, `SnapshotTrack`), not a step behind it.
    * Drawn only: the ride and the felt water are untouched. Absent: a step behind, as before; the Wave Pool's is always in step. Online rooms pin it absent.
@@ -1930,7 +1968,7 @@ export const CANYON_START_ALONG = -10;
  * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
 export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
-  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight).x - CANYON_TERRACE.tip;
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, config.canyonStart === 'along').x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 

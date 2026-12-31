@@ -1,12 +1,133 @@
 # The turn at the top: does the surfer turn as the surfers in the clips do?
 
-**State of 29 December, 23:05 UTC: steps 0 and 1 measured, one switch built and counted, off by default (`?comeUp=across`), two film rides written. Numbers are from the bench unless a line says "running sea".**
+**In the owner’s game and in `main` since 30 December 2026: `snapMove=light`, the Snap button. Not in it: `comeUp=across` and `snapMove=wall`.**
 
-1. **Yes, but only from one moment of the stick:** today's game turns back at the top when the stick goes over at the foot of the wave, the nose still 10 to 30 degrees below along the wave; thrown near the top, where one expects to throw it, no ride came round.
-2. The turn itself starts as quickly as in the clips and ends slower: in the running sea the nose is along the wave 0.27 s after its highest point (clips, to level: 0.22 to 0.30 s), but 45 below only after 0.72 s (0.38 to 0.50), and the speed goes from 8.7 to 2.3 m/s.
-3. What stops the later throws is **bringing the body from the wave's side to the beach's side**: 0.5 to 0.9 s in today's game, 0.3 to 0.4 s in the clips, while the crest passes half of the face under the surfer in 0.35 s.
-4. The game's own quick come-up, carried through a thrown stick, halves that (0.35 to 0.48 s): thrown with the nose 10 to 30 below, 19 of 44 rides came from 10 up or more to 20 below the crest's line instead of 8, and 11 instead of 3 to 45 below (corrected, see "How a turn back is counted"); 9 fell within 1.5 s instead of 22; acting everywhere it makes ordinary changes of side fall sooner, so it now acts along the face, high on the wave and with the legs in Crouch: over 364 pairs 90 are down after 2 s instead of 100, 261 instead of 269 after 5 s.
-5. On the steep wall at the reef's corner no ride of either game has come round, and in the running sea none has reached it.
+**State of 30 December, 08:20 UTC. Two switches, off by default: `?comeUp=across` (the quick way over) and `?snapMove=light` (the Snap in three beats, with light feet; `rhythm` is the same without them), made to be played together with `turnForce=on` and `wallGlide=on`. Numbers are from the bench unless a line says "running sea". Angles are from above unless a line says "as the beach sees it".**
+
+1. **Does our surfer turn at the top as they do? No. It comes round now, sometimes at their pace, but much flatter, and it falls.** On four waves 40 of 168 hands bring the nose from up the wave to 45 below; with today's button in today's game 5 of 168.
+2. **Speed of the turn:** from the highest nose to 45 below 0.67 s in the middle (0.97 without the light feet), the best 0.42; the clips' top turns 0.27 / 0.40 / 0.65 s, their snaps 0.21 to 0.30 s. 18 of the 40 take 0.65 s or less.
+3. **As the beach sees it, which is how the clips are read, 8 of 138 throws come round to 45 below** (today 3 of 128), in 0.67 to 1.20 s against 0.38 to 0.50 s; the nose starts from 14 to 23 degrees up where theirs starts from 30 to 58. Two of the eight start as high as theirs (65 and 41 degrees), and those two surfers are down within half a second.
+4. **What stopped it, and is cured by the switches:** the body took 0.5 to 0.9 s from the wave's side to the beach's side, the hips stood in the middle of the board, today's Snap swapped the balance for an older one, and the feet stayed loaded. **What still stops it: the turn waits for the whole body to go over to the beach's side, about 0.6 s, and near the crest there are 0.2 to 0.4 s.** On the Canyon a surfer slower than 4 m/s at the highest nose doesn't come round (1 of 49, from 4 m/s on 39 of 89), and those who do are low on 16 to 20 degrees of water, so it looks flat. On a test wave as steep as the videos' they get up there fast and high and still don't (0 of 1,018 throws on over 20 degrees). No gain from a steeper wall could be seen either: with 29 to 47 degrees of water under the board none of 18 throws comes round, though the lift and the flight are the clips' there.
+5. **Falls: 57 of 138 are down within a second of the throw and 122 within two** (without the light feet 45 and 104 of 143, today 96 and 122 of 128); 10 of the 40 who come round are still up half a second later. Without the button nothing changes.
+
+## What is in the version for the test
+
+`?snapMove=light&comeUp=across`, with `turnForce=on&wallGlide=on` from the two other branches. Without the switches every ride is today's to the last digit. **For the player: the button first.** A low turn; as the board climbs let the stance go and hold the Snap; about half a second later throw the stick over to the beach and keep both held.
+
+| step | what the surfer does | constant | where it comes from |
+|---|---|---|---|
+| the button, on the climb | the lean comes out of the low turn, the legs come up | 12 degrees of lean at the most | the bench: 12 beside 25, 0 and none (plan k7), most turns with the fewest falls |
+| | the hips go back toward the rear foot | 0.18 m, 9 per second | two blind readers of eight climbs in the clips saw the hips over the rear foot (0.315 m); the bench: 0.18 beside 0, 0.12, 0.24 and 0.315 m (q2, q3); the pace is that of the press of the back foot |
+| the stick over | the share of that way is read once from the legs and stays until the button is let go | a third at Low's depth, all of it over long legs | the bench alone (q14, q16): Low held on falls within half a second with the whole way |
+| | the body goes over the board | the quick way of `comeUp=across` | its own part below |
+| | the lean over the new side | 50 degrees, or what a turn of 2.2 m radius holds at that speed | the bench: 50 beside 42 and 60 (k3, k5) |
+| upright to 30 degrees over | the legs fold so fast that the feet carry little | 0.35 of the weight, down to 0.38 m | the clips' feet: 0.76 at the highest nose, 0.46 a tenth of a second later, nothing at two tenths; the depth from the bench (q10, q11) |
+| button or stick let go | the hips come home, the stance is the player's again | | |
+
+Counts, prices and the hands with Low held on stand in "Light feet" below. Of the ways back (press of the back foot, the turn's rule, the Snap) only the furthest counts. **What it costs the machine:** a few sums a step; it was not timed on its own.
+
+**Where on the wave the turns happen** (`whereround.py`, a count by the coordinator over the same raw rides; throws whose nose goes 10 degrees up or more from above; today's button beside it):
+
+| highest nose at this share of the wave's height | as it goes in: throws / come to 45 below / within 0.65 s | today |
+|---|---|---|
+| under 0.15 | 18 / 12 / 8 | 1 / 1 / 0 |
+| 0.15 to 0.3 | 15 / 6 / 4 | 14 / 4 / 0 |
+| 0.3 to 0.5 | 19 / 8 / 4 | 43 / 0 / 0 |
+| 0.5 to 0.75 | 31 / 11 / 2 | 37 / 0 / 0 |
+| over 0.75, right under the crest | **44 / 2 / 0** | 19 / 0 / 0 |
+
+The 39 that come round throw the stick at 0.11 of the height, 7 m in front of the crest, have the highest nose at 0.32 and 45 below at 0.64. **So the quick turns are turns low on the wave. Right under the crest, where the surfers in the videos turn, 2 of 44 come round and none quickly.**
+
+**Is it the wave or the surfer that makes the turn look flat?** On the Canyon (`pooltop.py`): of the 138 throws 80 have the nose 30 degrees up or more as the beach sees it, as high as in the clips. Only 12 of these 80 come to 20 below and 2 to 45; the turns that do come round are the low ones. Up there the speed is gone: the coordinator's count over the same rides (71 throws by a slightly stricter rule) reads 6 to 9 km/h over the ground at the highest nose, against 16 for the low ones, 0 to 0.16 of the balance left, the board 25 to 28 degrees round in the next 0.3 s, and the fall after 0.6 s.
+
+### The same hands in the Wave Pool
+
+**The answer: first the surfer, who comes to the steep water too slow. In the pool the water under the board is 53 degrees steep at the highest nose, steeper than anywhere these hands reach on the Canyon, but the surfer passes there at 2 to 3 m/s through the water and one of 125 throws comes to 45 below.** The slope comes second: on the Canyon 40 throws come round from above and only 8 look so from the beach, because they turn on 19 degrees of water. **Read with the next section:** on a wave as steep as the videos' this surfer arrives fast enough and still does not come round, so speed is not the whole of it.
+
+Bench (`poolride.ts`: the game's own surf zone with the Peeling tube, the joined code of the test version), the usual start, the stand at the game's cue and 0.2 and 0.4 s after it: **three take-offs a size, one wave**. First the 42 hands of the count, then the whole stick and a gentle one, with and without a stance (`plansq18.py`). The pool's deck lies where the beach lies on the Canyon, so a person on the deck sees the turn as "from the beach"; the owner's camera was not looked at.
+
+| | pool 1.8 m, the count's hands | pool 1.8 m, second set | Canyon, four waves | the clips |
+|---|---|---|---|---|
+| hands whose board climbs to the button's angle / thrown | 98 / 48 | 108 / 77 | 168 / 138 | |
+| **from above to 20 / 45 below** | **0 / 0** | **1 / 1** | **58 / 40** | |
+| as the beach sees it to 45 below | 1 | 5 | 8 | all five |
+| highest nose to 45 below, middle | - | 1.15 s | 0.67 s | 0.38 to 0.50 s |
+| water under the board: at the button / highest nose / 45 below | 24 / 53 / - | 29 / 38 / 33 | 6 / 18 / 19 | |
+| highest nose from above / as the beach sees it, middle | 4 / 21 | 5 / 28 | 43 / 34 | - / 30 to 58 |
+| through the water at the stick / at the highest nose | 3.6 / 2.8 m/s | 2.9 / 2.2 | 6.4 / 3.8 | |
+| toward the beach against the crest there | -0.8 m/s | -1.7 | -6.5 | |
+| in front of the crest there, wall | 1.4 m, 1.8 m high | 1.4 m, 1.8 m | 3.2 m, 3.2 m | |
+| down within 1 / 2 s of the throw | 38 / 48 | 66 / 76 | 57 / 122 | |
+
+**High on the wave** (nose over 10 degrees up from above, highest nose over 0.5 / over 0.75 of the height): in the count's hands 0 / 0, in the second set 16 / 9 throws, **none comes round.**
+
+**Where the surfer is when the wall stands.** At the stand 5 m in front of the crest, a fifth of the way up, at 7 m/s. The low turn runs out onto the flat in front. There the wave slows from 7 to 2 to 4 m/s, and the surfer with it. The first 30 degrees of slope reach the board 2.0 / 3.0 / 2.8 s after the stand (three take-offs), 4.9 / 8.4 / 6.8 m along and 12 to 15 m further in, 3.1 / 2.1 / 1.7 m in front of the crest, at 4.8 / 3.6 / 3.9 m/s. From there the middle ride gets 0.2 to 0.4 of the height up, with the second set of hands 0.4 to 0.6.
+
+**The size the pool shows first (1.5 m) gives no turn at all:** the wave passes under the surfer. At the throw they stand on top of it at 1.1 m/s; 53 throws, 0 round, all down within two seconds. Its high noses (63 degrees as seen) are taken on the flat water behind the crest and don't count.
+
+**Is it the speed? On the Canyon the two go together** (`speedsplit.py`, speed through the water and slope at the highest nose from above; throws that come to 45 below, of all throws):
+
+| | under 4 m/s | 4 to 5 | 5 and more |
+|---|---|---|---|
+| Canyon, water under 12 degrees | 0 of 10 | 1 of 4 | 7 of 18 |
+| 12 to 25 | 1 of 19 | 16 of 33 | 15 of 28 |
+| 25 to 40 | 0 of 20 | 0 of 5 | 0 of 1 |
+| **all** | **1 of 49** | **17 of 42** | **22 of 47** |
+| pool 1.8 m, over 40 degrees | 0 of 62 | 0 of 11 | 0 of 5 |
+
+It holds on all four waves (0 of 12, 0 of 12, 0 of 13, 1 of 12 under 4 m/s). In the upper half of the wave 1 of 46 below 4 m/s and 12 of 30 above it, but those 30 are all on Medium: on Big nobody gets up there faster than 4 m/s. **What it does not show:** a fast surfer on a steep wall. Only 16 pool throws had 4 m/s or more on over 40 degrees and none came round, so a steep wall may well be hard for its own reasons. Speed goes with the turns; that more speed makes them is not tested.
+
+**Check against the running game:** two of these hands ridden there stand 0.37 s earlier than on the bench and end the same way, up for 5.50 and 4.28 s (bench 5.83 and 4.27), on the flat in front of the wall and down to 2 to 4 m/s. **No film rides were made:** the pool is not nearer to the clips.
+
+### The same surfer on a wave shaped like the videos'
+
+**The answer: no. On a wave as steep as in the videos the surfer of the test version gets up the wall with the nose as high as theirs, 969 times from 41 of 60 starts, and not once is the turn seen to come round. The wall gives 0.2 to 0.4 s from the throw to the crest; the body needs about 0.6 s to get over to the beach's side.** So a steeper wave alone would not give the owner the videos' turn. Neither would more speed: at 4 m/s and more on over 25 degrees of water 1 of 679 throws comes round. The pool's section above, written an hour earlier, names speed first; that holds on the Canyon's gentle water only.
+
+**The wave** is the test wave of 23 December (`tools/strip/`, from `claude/vertical-turn` 38ff3ddfc, cut after clip 51): 80 degrees at the foam, 70 / 55 / 30 / 22 at 2 / 4 / 8 / 12 m along, 2.4 m high, running 6 m/s along the crest. It has no lip and no foam and takes no push from the board. **Bench only** (`stripride.ts`), joined code of the test version, the switches read back from each surfer. Nothing of the game was changed.
+
+**1. Does the speed at the foot stay now? Hardly better; the surfer stays up longer.** 36 starts high on the gentle part by 12 low turns; through the water, 0.3 s before and after the slope passes 10 degrees (`stripfoot.py`):
+
+| | today | test version | without `wallGlide` |
+|---|---|---|---|
+| speed, the 30 rides that all three have | 7.7 to 5.6 m/s | 7.4 to 5.7 | 7.8 to 5.4 |
+| still up 0.3 s after the foot, of those that reach it | 44 of 143 | **117 of 157** | 68 of 142 |
+| still up 0.5 s after it | 1 | **38** | 11 |
+
+**2. The turn.** 60 random starts (6, 7.5 and 9 m/s through the water; high on the gentle part or at the foot), 114 hands with the button and 96 without (`striptop.py`). In brackets from how many starts.
+
+| with the button | today | test version | Canyon, test version | the clips |
+|---|---|---|---|---|
+| thrown | 1,965 | 2,837 | 138 | |
+| from above to 20 / 45 below | 0 / 0 | 132 (23) / 69 (17) | 58 / 40 | |
+| to 45 below, middle / best | - | 0.53 / 0.35 s | 0.67 / 0.42 | 0.27 to 0.65 |
+| **nose 30 up or more as seen, loaded feet, upper half** | 150 (7) | **969 (41)** | | all five |
+| of these seen to 20 / 45 below | 0 / 0 | **2 / 0** | | all five |
+| down within 1 / 2 s of the throw | 1,633 / 1,891 | 2,133 / 2,564 | 57 / 122 | |
+
+The 69 that come round are the Canyon's turns again: highest nose 19 from above at 0.31 of the height, on 18 degrees of water, at 4.4 m/s; load on the feet 0.3 s before / at / 0.1 / 0.2 / 0.3 s after it 1.48 0.86 0.47 1.43 1.61 (clips 1.75 0.76 0.46 0.01 0.00); the hips rise 1.5 m/s; up for 0.3 s after 45 below. By the water under the board at the throw, all rides: **under 15 degrees 62 of 1,186 come round, 15 to 20 7 of 554, over 20 none of 1,018.** The stick alone: 1 of 2,440.
+
+**3. How steep must it be? No steepness does it with this surfer.** Waves of 60 and 45 degrees at the foam were not ridden for this: the turns that come round here all have their highest nose on under 30 degrees of water but one, and what is missing on the steep part is time.
+
+**4. What stops it** (`stripwhy.py`, `stripsplit.py`; 16 starts that climb best, 279 climbs with the nose 30 up or more in the upper half at 4 m/s or more, beside the 32 turns that come round):
+
+| | the steep climbs | the turns that come round |
+|---|---|---|
+| speed at the throw | 6.1 m/s: **not the fault** | 7.2 |
+| the body at the throw, off square to the water | **48 degrees to the wave's side** | 36 |
+| the lean 0.3 s after the throw (asked: 43 to 48 to the beach) | 29 to the wave, as before | 4 to the wave |
+| the feet at the sole's edge (11 of 13 cm) within 0.2 s | **182 of 249** | 8 of 32 |
+| balance used up within 0.1 s | 171 of 279 | 0 of 32 |
+| from the throw to the crest | **0.22 s** | 0.93 s |
+| the body gets past square to the water | 18 of 237 | 28 of 32 |
+| the legs | 0.12 m folded at the crest, no limit reached | 0.36 m |
+
+**One limit lifted at a time** on the same climbs, throws on over 15 degrees of water that come round (`striplift.py`): as it is 0 of 233; asked upright on the climb 0 of 234; asked 20 over 2 of 236; 75 degrees of lean 0 of 233; no fall rule 0 of 311; the quick way held to 45 over 0 of 233; feet that hold twice as wide 1 of 276, three times 2 of 292, that and 20 over 6 of 280. **No single limit is the cause.**
+
+**Set down upright at the foot with the nose already up** (72 starts, the low turn counted as done): 0 of 364 on over 15 degrees of water, with feet three times as wide 13 of 413. At the throw these surfers have 7 m/s, stand 6 degrees off square to the water and have the nose 32 up as seen: all that was missing above. In the first 0.3 s of the 0.3 to 0.4 s to the crest the lean goes from 2 to 11 degrees where 45 are asked, with two body weights on the feet (the clips: 0.76 at the highest nose). **So the time is missing, not the place.**
+
+**What the surfer still lacks, before anybody touches the wave (my reading of these numbers):** a way to turn the board at the top that does not wait for the whole body to go over. In December the board made this turn under a stiff load with an outside hand, about 110 degrees in half a second. How a real surfer does it in 0.4 s is not answered here. The clips' feet are light at the highest nose; ours carry one to two body weights there on this wave.
+
+**Limits:** no lip, no foam, no push back from the board; one height and one pace; the gentle part past 4 m is a guess; hands that know the moment. My first upright test (`s5`) did not count, because the Snap took its first stick for the low turn; the numbers above are from the second (`s7`).
 
 ## How a turn back is counted (corrected on 29 December, 23:05 UTC)
 
@@ -194,6 +315,357 @@ By stance: Crouch 10 / 3 and 17 / 6, Compress 6 / 1 and 9 / 5.
 
 **Upright before the top** (Big 2 and 3, six waves with a second low turn, let go before the top and thrown 0.25 to 0.75 s later): of 576 hands 186 were thrown (most fell before), 4 came to 20 below and 3 to 45 below, the nose 10 to 17 up and about a second after the highest; of 144 finer hands 136 were thrown, 7 came to 20 and 4 to 45 below. In both the surfer is down 0.2 s later.
 
+## The Snap in the rhythm of the turn: `?snapMove=rhythm`
+
+A switch, off by default, together with `comeUp=across` and `turnForce=on`. All numbers here are from the bench unless a line says "running sea"; angles from above, 0 along the wave.
+
+**What the player does:** a low turn; as the board climbs, the stance let go and R1 held; 0.35 to 0.5 s later the stick straight over to the beach, R1 still held.
+
+**What the surfer does with it** (`src/physics/snapMove.ts`, asked by `AttachedRider`; the rhythm of the owner's guide: bent, long, bent again):
+
+1. R1 on the climb (`SnapMove.step`): the lean comes out of the low turn, down to 12 degrees at most, and the legs come up.
+2. The stick over with R1 held: the body goes over the board the quick way (`acrossStep`), the legs fold to Low's depth, and over the new side a lean of 50 degrees is asked, or what a turn of 2.2 m radius holds at that speed if that is less.
+3. The balance the surfer rides with stays on. Today's button swaps it for the older one (`WaterBalance.snapping`), and there the quick roll does harm. With the switch `snap` stays 0 for the balance, so the quick roll works under R1 too.
+
+**When it throws, and when not** (after a fault the coordinator's reader found in the first form: the low turn's stick, still held, threw the surfer back into the low turn as soon as the lean had come out under 10 degrees; 49 of 60 level rides, 20 of them fell):
+
+- The side of the stick that turns the nose up the wave never throws. Held through the press, the lean stays at 12 degrees or less and the legs stay long.
+- The other side throws at once, however late the button comes: the body still over the old side, upright, or in the turn back already; and again when it is pressed again.
+- Which side that is, the water under the board says (`feelUpSide`): up its slope where the surface rises, down its slope where it sinks (the back of the wave in front); read at 6 degrees or steeper and with the nose within 60 degrees of along the wave, changed only by 0.2 s of the same reading, never while a turn is thrown.
+- The fold is the Snap's own (`SnapMove.fold`): letting R1 go with the stick out is no stance let go by hand, which would push the legs long.
+
+It ends with the button or the stick. Nothing runs by itself, and without R1 every ride is the same to the last digit (`snapMove.test.ts`, with and without the two other switches).
+
+### Today's button beside the new one
+
+The same 42 hands a wave (`plansz2.py`: out of Crouch and Low; R1 at 40, 25 or 15 below; the stick 0.35 to 0.8 s later, or as the nose comes to 0, 15, 30 up), 168 in each game. Today = today's game; joined = `comeUp=across&turnForce=on`; new = with `snapMove=rhythm` as well, in its final form.
+
+| | today's game | joined, today's button | joined, new button |
+|---|---|---|---|
+| thrown | 128 | 134 | 141 |
+| round to 20 / 45 below | 7 / 5 | 22 / 17 | **45 / 25** |
+| Big 1 wave 5 | 4 / 2 | 11 / 8 | 18 / 10 |
+| Big 2 wave 6 | 1 / 1 | 11 / 9 | 15 / 9 |
+| Medium 1 wave 4 | 2 / 2 | 0 / 0 | 3 / 0 |
+| Medium 2 wave 6 | 0 / 0 | 0 / 0 | 9 / 6 |
+| down within 1 s / 2 s of the throw | 96 / 122 | 88 / 127 | 74 / 126 |
+| highest nose to 45 below, middle | 0.87 s | 0.72 s | 0.95 s |
+| up after 20 below, middle | 0.42 s | 0.41 s | 0.43 s |
+| speed over the ground as the wall arrives, and 0.5 s later | 26 > 13 km/h | 25 > 13 | 24 > 13 |
+
+- **About half of the gain is the button's.** Of the 20 more rides that reach 45 below, 12 come with the joined version and 8 with the button: 2 on Big waves, 6 on Medium.
+- **It is no plain improvement for every hand.** To 45 below 7 hands get there with both buttons, 10 only with today's, 18 only with the new one. They fall 0.23 s later in the middle, on Big at the same time (0.02 s).
+- **The best hand:** the button early on the climb (pressed at 40, 25 and 15 below: 17 / 9, 21 / 12 and 7 / 4 of 56 each), the stick 0.5 s later or as the nose comes level (23 / 14 of 48; today's button in the joined version 9 / 8). Out of Low 18 of 84 reach 45 below, out of Crouch 7. Thrown with the nose already 30 up nothing comes round (0 of 24).
+- **The speed lost at the wall is the same with every button.** Climbing alone would leave 16 to 19 km/h.
+
+**A fault that was in this form for an hour** (`3eca570e2`, cured in `cc6a999ef`): there the side that turns the nose up the wave was read from any slope of the water. In the trough the water rises toward the beach as well, on the back of the wave in front, so the throw was refused in 29 of 141 rides, and Big 1 wave 5 brought 5 / 2. The back of a passing wave sinks and a face rises; with that the reading is right at all 310 throws it can judge in the stored rides (189 more have no reading yet, and then nothing is refused by it).
+
+### What each part is worth
+
+One thing changed at a time, on Big 2 wave 6 and Medium 1 wave 4. The first forms (k3 to k6) threw the stick with the nose 28 to 15 below, without the lean let out; k7 to k9 press on the climb and throw late. "20 / 45" are the rides that came round to 20 and 45 below on loaded feet.
+
+| the question | hands an arm | without | with | verdict |
+|---|---|---|---|---|
+| lean over the new side 50 instead of the stick's own (k3) | 28 | 10 / 5, quickest 87 deg/s | **10 / 9, 114 deg/s** | in |
+| 60 instead of 50 (k5) | 28 | 11 / 9 | 5 / 2 | out |
+| 42 instead of 50 (k5) | 28 | 11 / 9 | 13 / 6 | out |
+| legs folded to Low; only to Crouch; left long (k5) | 28 | 11 / 9 | 7 / 5; 0 / 0 | Low |
+| weight on the tail, 0.10 and 0.15 m (k5) | 28 | 11 / 9 | 11 / 5 and 8 / 4 | out |
+| the feet don't roll the board ahead of the body, until 0, 8, 15, 25 degrees over (k6) | 28 | 11 / 9 | 9 / 7, 8 / 6, 6 / 3, 6 / 4 | out |
+| the upper body's own turn planned by the balance (k3) | 28 | 10 / 5 | 8 / 5 | out |
+| **the lean let out while R1 is held on the climb: to 25, 12, 0 degrees (k7)** | 36 | **3 / 1**, 21 down within 1 s | 7 / 4, **9 / 6 with 9 down**, 13 / 6 with 11 | **12 degrees, in** |
+| the same, only from the nose 25 or 10 below on, or bit by bit (k8) | 40 | 9 / 5 (none); 14 / 10 (12 degrees at once) | 11 / 6, 10 / 6; 9 / 5 to 10 / 6 | at once |
+| let out the quick way (k9) | 48 | 12 / 9 | 8 / 6 | out |
+
+- **Speed at the throw** decides how quick it can be: the throws that came to 45 below went in with 7.2 m/s in the middle (6.0 to 8.1), the others with 6.1 (3.1 to 7.9). It is not a thing the button can give.
+- **The hips' throw** (15 to 100 N m at the moment of the stick, k1 and k2) turns the nose quicker for a moment and throws the surfer: 0 to 1 of 14 to 45 below.
+- The arms of k3 to k9 rode on working forms that are no longer in the code.
+
+### Beside the clips
+
+| | clips, snaps | the new button (25 bench rides that come to 45 below; low / middle / high) | best ride, running sea (`snap-fast`) |
+|---|---|---|---|
+| highest nose to 45 below | 0.21 to 0.30 s | 0.70 / 0.95 / 1.47 s | 0.52 s |
+| the board's quickest turning | 430 to 570 deg/s | 107 / 166 / 267 deg/s | 200 to 380 deg/s in the best rides |
+| nose at its highest, seen from the beach | 43 to 80 | 21 / 64 / 133 | 70 |
+
+**So the Snap comes round now, and it is still about two to three times slower than in the clips.**
+
+### What holds the board back
+
+`spin.py` turns the board's own account of moments (`BoardBody.rollLedger`) onto its upright axis; `pass.py` follows the body as it passes upright. Middle values in N m, + helps the turn back:
+
+Big 2 wave 6 and Medium 1 wave 4 (`plansk8.py`'s hands), 33 rides, the 16 whose nose came back by 45 degrees:
+
+| after the highest nose | spin, deg/s | fins | rail | water carried along and waves made | the feet's load beside the middle | the feet's twist | sum | speed through the water, load |
+|---|---|---|---|---|---|---|---|---|
+| 0 to 0.1 s | 50 | +21 | +1 | -1 | -6 | +17 | +9 | 5.5 m/s, 1.01 |
+| 0.1 to 0.2 s | 101 | +9 | 0 | +3 | -9 | **-21** | +1 | 5.0, 1.22 |
+| 0.2 to 0.3 s | 60 | -9 | -1 | -3 | +18 | **-13** | -4 | 4.4, 1.20 |
+| 0.3 to 0.5 s | 47 | -17 | -1 | -3 | +27 | +8 | +1 | 3.5, 1.00 |
+
+(Each part is a middle of its own, so a row does not add up exactly. On the big wave alone the twist is -28 and -32.)
+
+- **It is not the board's inertia.** It is 0.45 kg m2: 26 N m for 0.15 s would give 500 degrees a second.
+- **It is not mainly the water** either, until the speed is gone: single parts reach 50 to 120 N m and cancel out.
+- **The surfer's own feet turn the board against the turn.** The body passes upright at about 86 degrees a second and is then stopped 5 to 10 degrees over, in 36 of 62 rides, although 50 are asked. The board lies on its new side already and turns; the water pushes the feet under the body, as on a bicycle steered into the side it should fall to. The balance then twists the board back (55 to 79 N m asked) until the body is far enough over, which costs about 0.35 s.
+- In the clips the tail slides: the board turns, the path does not, and no lean is needed for that. Our fins let go at 18 degrees of slip and the feet keep the board under it. Taking the fins away does not give that turn, though ("Push, flight and spin").
+
+### Is it the fold that stands the board up at the wall?
+
+No; it adds about a fifth. The hands of k5 with only the legs changed, folded to Low against left long, in the 11 pairs where the wall came 0.3 s before to 0.6 s after the throw (2 on the Big wave, 9 on the Medium one), middle of the differences hand by hand:
+
+- The nose turns up 16 deg/s slower with long legs (all 11), of about 71 at the most.
+- The highest load is no lower (+0.12 body weights; lower in 3 of 11), and 0.5 s after the throw the surfer is 1.3 km/h faster (10 of 11), of about 14 lost.
+- No ride with long legs came round: 0 / 0 of 28 to 20 / 45 below, with the fold 11 / 9.
+- The water pushes legs left long in to -0.19 m by itself.
+
+So the speed lost at the wall is not the Snap's fold, and the fold stays as it is. (`foldpair.py`; an earlier form of the switch.)
+
+### The feet not allowed to hold the board back (k10): out
+
+The balance may not twist the board against the turn back once the body is past upright (a trial, not in the code). Big 1 wave 5 and Big 2 wave 6, 71 thrown pairs, without and with it: round to 20 / 45 below 20 / 11 and 20 / 12; highest nose to 45 below 0.03 s longer in pairs; down within 2 s 67 and 70. The turn gets no quicker, so it stays out.
+
+### In the running sea, for the films
+
+Big 2 wave 6, written as ride files for the film (form of `e115fe12a`), every moment within 0.06 s of the bench ride but the fall. Nose from above / seen from the beach; s after the stand.
+
+| | stick over | highest nose | 20 below | 45 below | fall |
+|---|---|---|---|---|---|
+| `snap-fast` (Crouch, R1 at 15 below, stick 0.2 s later) | 3.67 | 4.33, 56 / 70 | 4.68 | 4.85, 0.52 s after the highest | 4.98 |
+| `snap-steep` (Low, R1 at 15 below, 0.35 s) | 3.97 | 4.22, 41 / 28 | 4.78 | 4.98, 0.77 s | 5.47 |
+| `snap-long` (Low, R1 at 40 below, 0.5 s) | 3.65 | 3.88, 9 / 6 | 4.45 | 4.82, 0.93 s | none to 8 s |
+| today's button, the hand of `snap-steep` | 3.97 | 4.38, 108 / 106, still leaning 70 to the wave | never | never | 4.40 |
+| today's button, the hand of `snap-long` | 3.43 | 4.20, -2 / 21 | 4.60 | 4.83 | 5.33 |
+
+The board's own tilt is less than the beach sees: at its steepest 62 degrees over level in `snap-fast`, 49 in `snap-steep`, 18 in `snap-long`.
+
+### What it was not good at in this first form (the next two parts go on from here)
+
+- **It is still two to three times slower than the clips**, and most rides end within 2 s of the throw (126 of 141).
+- **Medium 1 wave 4 brings nothing to 45 below.** The surfer has too little speed there.
+- **The board still goes deep into the wall and stops.** Half of the speed is gone in 0.5 s; the tail goes 29 cm under in the middle, 78 on Big 2 wave 6. That is not the Snap's work, see the fold above and "The corner" below.
+- With today's button in the joined version 4 rides of 134 show a lean that jumps by 770 to 4,750 deg/s. The cause is not known. With the new button there are none.
+
+### Where it stands in the code
+
+`SnapMove` (one small class, 14 tests), `AttachedRider.pressSnap`, `snapShown`, `acrossStep` and the lean's own lines, `WaterBalance.snapLean`; the address in `PhysicalMode.snapMoveSwitch`; undefined in online rooms. The drawn body is told of the Snap only once the turn is thrown.
+
+## The hips back over the tail
+
+Two blind readers of eight climbs in the clips saw the same thing: as the wall meets the board the front leg is long and the hips stand over the rear foot, then both legs fold. Our surfer stood in the middle of the board: hips 41 cm before the rear foot, and 61 % of the load on the front one in the 0.6 s after the throw. The wall slows the board by about half a g, and a body that stands in the middle has to press in front of itself against that, which holds the nose down.
+
+The hips moved back by hand from 0.35 s before the face stands 10 degrees steep under the board (`plansq2.py`; 42 hands a wave, the hull with `wallGlide`), before anything was built:
+
+| | Big 2 wave 6: round to 20 / 45 | highest to 45 | down within 1 / 2 s | quickest | front foot | Medium 2 wave 6 |
+|---|---|---|---|---|---|---|
+| as it was | 2 / 2 | 1.66 s | 8 / 21 | 104 deg/s | 61 % | 10 / 6, 1.03 s, down 7 / 17 |
+| **0.18 m back** | **11 / 8** | 1.19 s | 5 / 24 | 144 deg/s | 46 % | **14 / 12**, 0.77 s, 10 / 30 |
+| 0.315 m back (over the rear foot) | 5 / 3 | 0.63 s | 16 / 24 | 119 deg/s | 32 % | 7 / 5, 0.77 s, 8 / 19 |
+| the player's right stick all the way back | 1 / 1 | 1.53 s | 7 / 23 | 112 deg/s | 60 % | 12 / 4, 0.83 s, 4 / 17 |
+
+(The Medium row "as it was" rode on an earlier form of the hull.) Without the button nothing comes round on this hull: 0 / 0, with the hips back 2 / 0.
+
+**The way over from a small lean.** The quick way over (`acrossStep`) acted only while the body leaned more than 20 degrees to the old side, a limit taken over from coming up out of a turn. The Snap lets the lean out on the climb, so 44 of 141 throws began under it on the old hull and 64 of 77 on the new one; the lean asked then went over at a quarter of the pace, and most of those surfers fell back to the old side. Of the 33 throws with the hips 0.18 m back the 11 that came round leaned 27 degrees in the middle at the throw, the 22 others 17. Without the limit alone: 4 / 2 instead of 2 / 2, 17 instead of 21 down within 2 s.
+
+**Refuted:** the feet light (a third of the weight) while the body passes upright: 2 / 0, 27 of 33 down within 1 s.
+
+**As it was built** (`plansq3.py`, `0187df80b`): from the button on the hips go 0.18 m back, as a spring without a swing (9 per second), and home when the button is let go; the quick way over from any lean; the first turn after the stand counts as the low one until the water has told the side; a new stand knows no side. The hull is the one with `wallGlide=on`. The four waves of the count, the same 42 hands on each, 168 a row:
+
+| | thrown | round to 20 / 45 | highest to 45, low / middle / high | in 1 s or less | of the 45s up 0.5 / 1 s on | down within 1 / 2 s | quickest, of the 45s |
+|---|---|---|---|---|---|---|---|
+| today's game, today's button | 128 | 7 / 5 | 0.78 / 0.87 / 1.27 s | 4 | 1 / 0 | 96 / 122 | 106 deg/s |
+| the new Snap before this (`cc6a999ef`), old hull | 141 | 45 / 25 | 0.70 / 0.95 / 1.47 s | 16 | 10 / 1 | 74 / 126 | 166 deg/s |
+| hips not back, new hull | 135 | 24 / 8 | 0.97 / 1.89 / 3.05 s | 1 | 6 / 6 | 31 / 90 | 112 deg/s |
+| 0.12 m | 140 | 55 / 34 | 0.85 / 1.17 / 2.40 s | 12 | 23 / 19 | 34 / 96 | 139 deg/s |
+| **0.18 m, in the code** | 143 | **67 / 43** | 0.78 / 0.97 / 2.12 s | 25 | **28 / 22** | **45 / 104** | 144 deg/s |
+| 0.24 m | 134 | 57 / 43 | 0.60 / 0.78 / 1.22 s | 36 | 19 / 15 | 62 / 113 | 167 deg/s |
+
+| to 20 / 45 | Big 1 wave 5 | Big 2 wave 6 | Medium 1 wave 4 | Medium 2 wave 6 |
+|---|---|---|---|---|
+| `cc6a999ef`, old hull | 18 / 10 | 15 / 9 | 3 / 0 | 9 / 6 |
+| 0.18 m, new hull | 21 / 15 | 14 / 7 | 15 / 8 | 17 / 13 |
+
+- **What it brings:** more boards come round on three of the four waves, and more than half of those surfers are still up half a second later (28 of 43, before 10 of 25). Hand by hand to 45 below: 38 only with the new game and none only with today's; beside `cc6a999ef` 27 only new, 9 only old, 16 both.
+- **What it does not bring:** speed of turning. The middle from the highest nose to 45 below is the same 0.97 s, one ride of 43 needs 0.65 s or less, and the clips' top turns take 0.27 / 0.40 / 0.65 s. The turns are flatter too: highest 25 above and 21 seen, before 35 and 44.
+- **0.24 m** turns quicker, but the surfer is lost more often (113 instead of 104 down within 2 s, 9 fewer throws).
+
+### Which limit holds the lean
+
+The Snap asks for 50 degrees over the new side and the body is there only when the board has come round. The 52 rides (0.18 m) that come 20 below, second by second (`limits.py`):
+
+| the body's way over | time there | pressure at the sole's edge | slipping | body goes over at | the way's own turning would balance |
+|---|---|---|---|---|---|
+| old side, more than 10 over | 0.22 s | 39 % of the time | none | 63 deg/s | 48 degrees |
+| the last 10 to upright | 0.12 s | 46 % | none | 93 deg/s | 43 |
+| the first 10 of the new side | 0.12 s | 14 % | none | 85 deg/s | 43 |
+| 10 to 25 over | 0.25 s | 3 % | none | 56 deg/s | 30 |
+| 25 to 40 over | 0.20 s | 3 % | none | 61 deg/s | 44 |
+
+- **Until the body is upright the limit is the feet's width.** The pressure stands at the edge of the sole, 12 cm to one side, which is about 90 N m under one body weight.
+- **Once over, no limit of the body is reached.** The feet have room, nothing slips, the ankles get what is asked. The way over the ground already curves as hard as 43 degrees of lean would balance, while the body leans 0 to 10: the turning itself holds the body up. The board comes round before the body is over.
+
+## Push, flight and spin: what makes the turn quicker
+
+The time map gives the clips' push under the feet round the highest nose (clips 52 to 54), in body weights: 1.75, 1.44, 0.80, 0.76, 0.46, 0.01, 0.00 from 0.3 s before it to 0.3 s after, and the hips rise at 3.0 m/s at their quickest. Their board comes round under a body that flies for a quarter of a second. Ours (the 143 throws of the count): 1.51, 1.13, 0.86, 0.93, 0.98, 0.99, 1.03 and 2.4 m/s. **Up to the highest nose we are near the clips now; after it our feet stay loaded.**
+
+The 24 hands of the count whose stick goes over at a set time after the button, one thing changed at a time in the bench (`plansq6.py`, `plansq8.py` to `plansq10.py`; `timed.py`, `quick.py`). Big 2 wave 6 and Medium 2 wave 6 together, 48 throws a row:
+
+| | to 20 / 45 | of them to 45 in 0.65 s or less | quickest, of the 45s | down within 1 / 2 s |
+|---|---|---|---|---|
+| **as in the code** | 22 / 15 | 0 | 150 deg/s | 14 / 36 |
+| the stance held with the button, let go 0.25 s before the stick | 13 / 6 | 3 | 175 | 20 / 41 |
+| the same, 0.15 s before | 18 / 13 | 4 | 148 | 19 / 36 |
+| legs folded on the climb, pushing for 0.2 s from the stick on | 21 / 12 | 4 | 157 | 13 / 38 |
+| the fold 0.14 s after the stick | 21 / 13 | 0 | 145 | 11 / 33 |
+| the fold only once the body is upright | 21 / 8 | 1 | 125 | 12 / 40 |
+| the same, so fast that the feet carry 0.35 of the weight until 30 over | 17 / 9 | 5 | 191 | 15 / 44 |
+| the same with 0.15 of the weight | 16 / 7 | 2 | 170 | 21 / 42 |
+| **folded with the stick, the feet at 0.15 of the weight from upright on** | 16 / 9 | **7** | 179 | 24 / 45 |
+| the last with the push 0.15 s before the stick | 10 / 5 | 3 | 177 | 33 / 47 |
+
+- **Light feet make the turn quick and lose the surfer more often.** They are the only thing that brings turns into the clips' range (0.65 s and less), and each of these arms has fewer turns and more falls within 2 s than the form in the code.
+- **The two waves disagree.** On Big 2 the late fold brings more turns (13 / 7 and 12 / 7 beside 9 / 5), on Medium 2 far fewer (8 / 1 and 5 / 2 beside 13 / 10): there the feet carry 0.6 to 0.8 of the weight anyway, and with long legs the body does not get over (lean at the highest nose 8 on the old side, 0.3 s later 3 to 6 on the new one; as in the code 1 and 17).
+- **Big 1 wave 5, a third wave, 24 hands:** as in the code 13 / 9, 1 of them within 0.65 s, 7 / 16 down; fold once upright 10 / 5, 2, 8 / 23; the same with the feet at 0.35 of the weight 9 / 7, **6 of the 7 within 0.65 s** (middle 0.57 s, best 0.40, quickest turning 198 deg/s in the middle), 12 / 24 down. So over the three waves, 72 throws: 35 / 24 with 1 quick one and 21 / 52 down against 26 / 16 with 11 quick ones and 27 / 68 down.
+
+**How deep and how light the late fold must be** (`plansq10.py`, the same 48 throws; fold only once the body is upright):
+
+| | to 20 / 45 | of them to 45 in 0.65 s or less | down within 1 / 2 s |
+|---|---|---|---|
+| the feet at 0.35 of the weight, legs at most 0.30 m shorter (Low's depth) | 21 / 12 | 2 | 13 / 37 |
+| the same, 0.38 m | 18 / 10 | 3 | 15 / 43 |
+| half the weight, 0.38 m | 22 / 12 | 3 | 15 / 39 |
+| 0.35 of the weight, 0.38 m, with the spin below | 11 / 2 | 1 | 35 / 48 |
+
+Big 2 alone would say yes (15 / 9 with Low's depth, 5 / 17 down, beside 9 / 5 and 9 / 18), Medium 2 says no (6 / 3 beside 13 / 10). Splitting the hands by the feet's load at the stick gives no rule either (`byload.py`). So the fold stays with the stick.
+
+### Light feet: `?snapMove=light`, the form that goes into the test version
+
+While the body leans between upright and 30 degrees over the new side, the legs fold just so fast that the feet carry 0.35 of the body's weight, down to 0.38 m below the riding stance at the most (`SNAP_LIGHT` in `snapMove.ts`). Everything else is `rhythm`.
+
+- **Why 0.35:** the clips' feet carry 0.76 at the highest nose, 0.46 a tenth of a second later and nothing at two tenths, so 0.35 from upright to 30 degrees over is inside what they show, on the careful side.
+- **Other forms** (`plansq11.py`, 48 throws on Big 2 / 6 and Medium 2 / 6, to 20 / 45 below): as in the code 21 / 17; half the weight and 0.30 m at the most 24 / 16; with the hips 0.24 m back 18 / 16, and 8 surfers of Medium 2 / 6 lost before the throw.
+- **What it costs:** the turns come in two thirds of the time, there are no more of them, and on four waves 12 to 15 more of 168 surfers are down within a second of the throw, 18 to 19 more within two (against the two `rhythm` rows of the table).
+
+168 hands on four waves (Big 1 / 5, Big 2 / 6, Medium 1 / 4, Medium 2 / 6; `quick.py` with `ALL=1`; the feet's load is the middle of all throws, in body weights):
+
+| | thrown | to 20 / 45 | 45 within 0.50 / 0.65 / 0.80 / 1.0 s | highest to 45, middle | down within 1 / 2 s | feet at the highest, +0.1, +0.2, +0.3 s |
+|---|---|---|---|---|---|---|
+| today | 128 | 7 / 5 | 0 / 0 / 2 / 4 | 0.87 s | 96 / 122 | 0.97 1.00 0.95 0.86 |
+| `rhythm`, two o'clock's form (0187df80b) | 143 | 67 / 43 | 0 / 1 / 7 / 25 | 0.97 | 45 / 104 | 0.93 0.97 0.99 1.03 |
+| `rhythm`, one way back at a time | 139 | 60 / 41 | 0 / 0 / 5 / 30 | 0.93 | 42 / 103 | 0.94 0.88 0.83 0.85 |
+| `light`, one way back at a time | 139 | 62 / 43 | 7 / 22 / 28 / 36 | 0.63 | 63 / 128 | 0.68 0.42 0.60 1.21 |
+| `light`, hips by the legs from the button on (a461c3432) | 135 | 53 / 32 | 7 / 14 / 22 / 27 | 0.67 | 66 / 126 | 0.70 0.40 0.48 0.99 |
+| **`light` as it goes in, hips by the legs at the throw (4a55567bc)** | 138 | **58 / 40** | 7 / **18** / 25 / 34 | **0.67** | **57 / 122** | 0.68 0.41 0.63 1.09 |
+| the clips (52 to 54) | | | | 0.40 | | 0.76 0.46 0.01 0.00 |
+
+The last two rows of ours were ridden with the joined code of the test version, whose rule for a stance let go by hand is newer than in the rows above (`stanceHand.ts`). Ridden with both rules on three waves, a461c3432 has the same turns to 20 below and 25 instead of 30 to 45, the five lost ones all out of Low with the legs still bent.
+
+By wave, as it goes in: Big 1 / 5 35 thrown, 17 / 13, down 17 / 32; Big 2 / 6 35, 11 / 5, 19 / 33; Medium 1 / 4 36, 16 / 11, 10 / 31; Medium 2 / 6 32, 14 / 11, 11 / 26.
+
+**As the beach sees it** (`nosepic.py`): the nose counts only while the beach sees at least 0.35 of its length, because an angle has no meaning while the board points at the beach. To 45 below: today 3 of 128 throws, two o'clock's form 5 of 143, `rhythm` with one way back 9 of 139, `light` with it 7 of 139, a461c3432 5 of 135, **as it goes in 8 of 138**. **So the light feet make the turn quicker, not commoner, and on the clips' own measure ours is still a rare thing.** The eight take 0.67 to 1.20 s; two of them start from 65 and 41 degrees up (Medium 1 / 4 `nose C -15/15`, Big 1 / 5 `nose L -15/0`), the other six from 14 to 23. A nose 45 degrees round on 24 degrees of water looks like 22 degrees from the beach.
+
+**The hips go back only as far as the legs are long at the throw:** the whole 0.18 m over long legs, a third of it at Low's depth, read once as the stick goes over and held until the Snap is let go; before the throw always the whole way. The owner holds Low through, and with the hips the whole way back that surfer fell at once. Low held on, the stick at 40 / 25 / 15 below, seconds up after the stick (`held.py`, joined code):
+
+| | Big 1 / 5 | Big 2 / 6 | Medium 1 / 4 | Medium 2 / 6 |
+|---|---|---|---|---|
+| without the button | 3.35, up, up | 2.85, up, up | up, up, 2.82 | up, up, 2.90 |
+| the button with the stick, hips the whole way back | 0.70 0.58 1.18 | 0.40 0.35 0.77 | 0.82 1.35 1.18 | 0.78 1.38 1.27 |
+| the hips by the legs from the button on (a461c3432) | 1.60 2.13 1.35 | 0.87 1.90 2.78 | 2.97 1.80 1.65 | 1.70 1.67 1.77 |
+| **as it goes in** | 1.57 1.63 1.37 | 0.85 1.28 3.03 | 2.82 1.80 1.63 | 2.12 1.67 1.68 |
+| today's game, with the button | 2.67 1.47 0.92 | up 1.42 1.18 | 1.82 2.03 0.47 | 1.45 0.70 0.45 |
+| today's game, without | 2.20 1.90 1.42 | 2.35 up 1.47 | 1.72 2.27 0.70 | 1.67 2.28 0.75 |
+
+- **It is still shorter than without the button** in all twelve. The first row, without the button, is the new game too.
+- **Beside today's button** (`o1.py`, the last two rows; the today rides are the same as in the count to the last digit): the new one stands longer in 8 of 12 and shorter in 4, two of these at 40 below on both Big waves (2.67 to 1.57, up to 0.85). Down within a second: today 4, new 1. Today's button shortens the ride too, in 9 of 12.
+- **Why the legs are read at the throw and not from the button on:** a461c3432 cost turns with the button first, 14 of 168 hands lost to 45 below and 3 won against the hips always the whole way back; over long legs, where nothing should change, 8 lost and 1 won of 91 throws, because the hips wait while the legs come up. Read at the throw: 7 lost and 4 won, over long legs 3 and 1.
+
+**In the running sea, for the films** (`filmsteps.py`; the joined code, the form that goes in, the owner's address with `lipThrow=steep`; nose from above, in brackets as the beach sees it; s after the stand):
+
+| | stick over | upright | highest nose | along the wave | 20 / 45 below | after it |
+|---|---|---|---|---|---|---|
+| `glide-now` (Big 2 / 6, the hand of `snap-fast`) | 3.67 | 4.00 | 3.95: 23 (12) | 4.22 | 5.05 / 5.50, 1.55 s after the highest | falls at 7.22 |
+| `snap-light-big` (Big 2 / 6, Crouch, R1 at 40 below, stick 0.8 s later) | 3.87 | 4.05 | 4.15: 13 (14) | 4.28 | 4.40 / 4.57, **0.42 s** | up at the end, 8 s |
+| `snap-light-medium` (Medium 2 / 6, the same, stick 0.5 s later) | 2.75 | 3.00 | 3.02: 14 (9) | 3.18 | 3.38 / 3.58, **0.57 s** | up at the end, 8 s |
+
+Up to 45 below they are the bench's rides to within two steps; there the last two fall 1.2 and 3.6 s after it. Seen from the beach they are flat: level 0.40 to 0.52 s after the highest nose as seen, 20 below after 0.62 to 0.67 s, and then the board points at the beach.
+
+**One way back at a time.** The press of the back foot, the turn's rule and the Snap each set the hips back; added up they stood 0.3 m and more behind and the surfer sat down. Now the furthest of the three counts.
+
+**With Low held on the light feet do nothing:** the legs already stand 0.37 m deep. They could work a second time when the lean comes back under 30 degrees with the button still held; in 139 throws (`light`, one way back) that was not seen once: the legs are at their deepest by then, or the surfer is down.
+
+**The spin.** At its highest the nose stands still and in the air no water turns it, so the board has to be given its spin while the feet still press: from the moment their load falls through 0.9 body weights with the body within 10 degrees of upright, up to the hips' strength (100 N m) and the feet's grip, for 0.12 or 0.2 s (`whirl`, `plansq9.py`). The same 48 throws:
+
+| | to 20 / 45 | to 45 in 0.65 s or less | quickest, all | down within 1 / 2 s |
+|---|---|---|---|---|
+| without (as in the code) | 22 / 15 | 0 | 137 deg/s | 14 / 36 |
+| 0.12 s | 16 / 4 | 0 | 156 | 25 / 41 |
+| 0.12 s, and the balance not allowed to twist the board back for 0.25 s after | 15 / 4 | 1 | 158 | 30 / 46 |
+| 0.2 s, the same | 17 / 5 | 2 | 174 | 35 / 45 |
+| up to 180 N m where the grip holds it, the same | 13 / 3 | 1 | 164 | 32 / 45 |
+| 0.12 s, the same, the fold only once upright | 19 / 6 | 3 | 159 | 27 / 46 |
+
+- **It acts, and the water takes nearly all of it.** On a free board 100 N m for 0.12 s would give 1,500 degrees a second; ours turns 60 to 110 deg/s quicker for a fifth of a second (230 to 250 instead of 140 to 165), and the rest of the board's moments take the difference. It is not the fins: without them the spin brings no more (below). The hips use 25 to 30 of the 45 degrees they had stored.
+- **The surfer pays with the lean:** of the hands that came round without it most don't with it.
+- So a stronger twist is not the way, on either wave (Medium 2 alone: 13 / 10 without, 6 / 1 with 0.12 s).
+
+**Would a sliding tail do it? No: the fins turn the board, they don't hold it** (`slide`, `plansq12.py`; the bench takes the fins' hold away for a while, Big 2 wave 6, 24 hands):
+
+| | to 20 / 45 | to 45, middle (best) | turning in the first 0.15 s from the highest nose | down within 1 / 2 s |
+|---|---|---|---|---|
+| as in the code | 9 / 5 | 0.97 s (0.82) | 158 deg/s | 9 / 18 |
+| fins at 0.3 of their hold for 0.6 s from the stick on | 9 / 8 | 0.80 (0.58) | 93 | 10 / 19 |
+| none for 0.6 s from the stick on | 3 / 0 | - | 93 | 10 / 23 |
+| none for 0.5 s from upright on | 7 / 3 | 1.15 (1.07) | 86 | 12 / 22 |
+| none, with the spin | 2 / 0 | - | 128 | 13 / 22 |
+| none, with light feet | 4 / 1 | 0.83 | 126 | 11 / 23 |
+
+Behind the turning path the fins swing the tail round like a weathervane; without them the nose stays up longer (highest nose 52 instead of 43) and comes round later. So the turn at the top is quicker only where the path turns quicker: the lean over the new side sooner, and less speed along the board.
+
+## The corner: the steep wall, and the same crest beside it
+
+The clips turn on a steep wall. Ours stands only at the reef's corner (Big 2 wave 6: 45 degrees or more from 8.75 to 11 s after the stand, about 2.2 m high, running along the crest at about 7 m/s), and no ride from the paddle has got there with speed. So surfers are set down there.
+
+**Set down wrongly first:** the nose 45 to 75 up the wave at 6 to 9 m/s. All 144 fell within 0.4 s, on both hulls. Nobody arrives like that.
+
+**A true arrival** (`plansarrive.py`): with the wave toward the beach, 2 / 3.5 / 5 m/s slower than its crest, 5 or 7 m/s along it, at the foot where the face stands 7 degrees, the nose along the way through the water (15 to 55 below), upright or leaning 15 into the low turn, legs at Low's depth. Eight hands: the low turn held; let go at 35, 25, 15 or 0 below and the stick thrown as the nose comes to 10 below, 0, 15 or 30 up, with the button and without. New hull, 9.0 s after the stand, at the wall and on the same crest 37 m further along, 96 rides each (`ar.py`):
+
+| | up 1 / 2 / 3 s after the set-down | thrown | slope under the board at the stick / at the highest nose | to 20 / 45 | load at -0.3, 0, +0.1, +0.2, +0.3 s from the highest nose | quickest rise | quickest turning |
+|---|---|---|---|---|---|---|---|
+| beside the wall, 27 degrees | 83 / 16 / 5 | 71 | 25 / 24 | 1 / 1 | 1.60 0.41 0.05 0.00 0.00 | 3.5 m/s | 61 deg/s |
+| at the wall | 32 / 2 / 2 | 1 | 38 / 47 | 0 / 0 | | | |
+| clips 52 to 54 | | | | | 1.75 0.76 0.46 0.01 0.00 | 3.0 m/s | 430 to 570 deg/s |
+
+- **At the wall this gives no answer.** Its steep part is only 3.3 m deep (8.5 m beside it), so it comes up under the tail of a board that still points to the beach; 64 of the 64 surfers who came 3.5 or 5 m/s slower than the crest fell within half a second, on 5 to 15 degrees of slope.
+- **Beside it the flight is there, and the board still does not come round.** A surfer who comes with the wave's own pace has the clips' load and more rise than they have, on 27 degrees of slope. The board turns at 61 degrees a second and the surfer falls. So rise and flight alone are not what is missing.
+- **Met from the open face, where the wall comes up under the surfer** (`plansarrive2.py`): the same surfers set down 9 to 18 m along from the wall, 16 a place. Thrown 6 / 12 / 12 / 12 at along 63 / 66 / 69 / 72 m, on 31 / 26 / 23 / 21 degrees at the stick and 39 / 29 / 25 / 24 at the highest nose: **0 of 42 come round.** Load -0.3 s 1.65, at the highest 0.3 to 0.7, after it 0.0 to 0.2; rise 3.1 to 3.5 m/s; 30 of the 42 are down within a second of the stick. On the open face the spin, the late fold and light feet change nothing there (1 / 0, 0 / 0, 0 / 0 of 11 each): the feet are empty already.
+- **Thrown earlier, before the wave lifts the surfer off** (`plansarrive3.py`: the low turn let go at 50 to 35 below, the stick at 30 to 15 below, nose still down the wave): beside the wall 0 / 0 of 15, on 20 degrees at the stick, and the nose still goes to 33 above with empty feet (load 0.00 at +0.1 s, rise 2.8 m/s). On the open face, 15 degrees at the stick and 24 at the highest nose, 3 / 1 of 16 (0.85 s), 7 down within two seconds; with the spin 1 / 1 (0.37 s), 15 of 16 down; with the late fold 0 / 0.
+- **So: does the same board with the same hands come round quicker where the wall stands steep? Not that we could see.** By the slope under the board at the highest nose, the Snap as in the code: 29 to 47 degrees 0 of 18 throws to 20 below (0 of 27 with the spin and the late fold); less than 29 degrees 4 of 127, 2 of them to 45. Surfers set down like this hardly come round anywhere (paddled rides: 43 of 168 to 45), so this says there is no big gain, not that the steep wall is worse. What it does show: the steep water gives the lift and the flight of the clips, and a board that flies with its nose still up has nothing left to turn it. The turn has to be under way before the feet go light. 55 degrees under the board was never reached: 47 at the most.
+
+## The joined version: `turnForce=on` with `comeUp=across`
+
+Eight waves, the same hands in both games.
+
+**Set 1, the guide's rhythm out of the first low turn** (288 pairs, before the cure below; today and joined):
+
+| | throws, each game | down within 2 s of the throw | round to 20 / 45 below |
+|---|---|---|---|
+| stance let go, pressed again 0.4 s after the stick | 90 | 71 and 80 | 9 / 4 and 9 / 3 |
+| stance let go, not pressed again | 90 | 73 and 81 | 7 / 2 and 8 / 0 |
+| stance kept | 90 | 67 and **61** | 13 / 9 and 11 / 9 |
+
+**Set 2, 384 ordinary changes of side** (before the cure): fell in the first low turn 20 today, 20 with `across` alone, 42 joined; those and the ones down within 2 s of the throw together 120, 110, 135. The extra falls come from the turning rule, nearly all with the full stick; at three quarters of the stick the joined version is better in Crouch and Low. **Set 3, no stick:** 24 of 24 rides the same to the last digit.
+
+**The stance let go before the throw** was where the joined version lost most: it leaned 45 to 49 degrees at the throw where today leans 34, because the asked lean stayed deep while the legs came up. The turn builder's cure (`ec3cc4f68`) lets the lean out with the legs. The same hands, stance let go at 65 and 55 below, stick 0.45 to 0.75 s later:
+
+| 200 hands | lost before the throw | thrown | down within 2 s | to 20 / 45 |
+|---|---|---|---|---|
+| today | 40 | 160 | 50 | 40 / 9 |
+| joined, before the cure | 25 | 175 | 128 | 6 / 1 |
+| joined, after the cure | 17 | 183 | 80 | 18 / 10 |
+
+So this way of turning is still worse with the joined version than today; **the button first is the way to throw it.**
+
 ## In the running sea
 
 The same hand rides differently there, because the surfer pushes the water: the stand comes a step later (12.37 for 12.35 s after the paddle begins) and 5 cm higher, and four hands of trunk G fall in the first turn at 1.57 s, where the recorded sea lets them ride to the wall. **A hand for a film must be found in the running sea.**
@@ -210,6 +682,93 @@ Seen from the beach the nose stays 20 to 37 degrees up while the board swings ro
 
 `live.ts` does that without paddling anew each time: at the step where the hands part, the sea is written out whole (`exportState`) and read into a new surf zone, and the surfer is copied object by object (`forkOf`, the sea shared). Checked with one ride of 1.4 s: cut at 0.5 s and uncut, both end at the same place to six digits. A new surf zone costs 50 s and the sea and the surfer together 10 ms, so `REUSE=1` keeps one for every depth of branches; a new and a reused one end at the same place to six digits (one ride of 1.4 s).
 
+## The found turns on today's board, and a rule from a press and a throw (30 December, from 06:00 UTC)
+
+Bench only. The question: the search of 26 and 27 December (`wall-turn/`) found surfers of ours who come round at the top; what do they do that the Snap's rule doesn't, and can a rule do it from a player's press and throw?
+
+### The three found rides on the mended board
+
+`G2-all`, `N-a2`, `N-a3` (Big 2 wave 6, entry G, their own kept water), ridden with December's code and address, with today's code and December's address, and with the test version (`wallGlide=on`, form 3b, `turnForce`, `comeUp=across`). The kept surfer of December gets the fields and switches that came since (`tools/wall/renew.ts`); with December's address today's code repeats the old rides to the digit. Highest nose as the beach sees it, at which share of the wall, 45 below after:
+
+| Ride | Old hull | Mended hull (`wallGlide=on`) | Mended, with `railWet=on` |
+| --- | --- | --- | --- |
+| `G2-all` | 61 at 0.46, 0.32 s | 30 at 0.27, 0.28 s | 37 at 0.39, 0.30 s |
+| `N-a2` | 55 at 0.65, never | 34 at 0.53, 0.27 s | 41 at 0.66, 0.27 s |
+| `N-a3` | 56 at 0.74, 0.35 s | 46 at 0.89, never (over the crest) | 59 at 0.90, never |
+
+- Only `wallGlide` changes these rides; the Snap, `turnForce` and `comeUp=across` don't (the body is held by the plan). All of them fall soon after the highest nose (0.15 to 0.77 s on the old hull, 0.37 to 0.62 s on the mended one).
+- On the mended board the turn back is as quick as the clips' (0.38 to 0.50 s there), the climb is lower (30 to 46 instead of 55 to 61). The numbers were tuned tick by tick on the old hull. `railWet=on` gives some of the height back.
+
+### Which parts of the movement the turn needs
+
+One part at a time left to the balance (highest nose at the share of the wall, 45 below after):
+
+| Left to the balance | G2-all, old / mended hull | N-a2, old / mended | N-a3, old / mended |
+| --- | --- | --- | --- |
+| nothing (the whole movement) | 61 at 0.46, 0.32 s / 30 at 0.27, 0.28 s | 55 at 0.65, never / 34 at 0.53, 0.27 s | 56 at 0.74, 0.35 s / 46 at 0.89, never |
+| shoulders | 14 at 1.03, never / 6 at 0.27, never | no top / no top | 2 at 0.9, 0.88 s / 20 at 1.15, never |
+| upper body to the side | 27 at 0.79, never / 29 at 0.79, never | 56 at 0.64, 0.38 s / 34 at 0.57, never | 22 at 0.54, never / 15 at 0.53, never |
+| legs | no top / no top | 44 at 0.64, never / 32 at 0.51, never | 47 at 0.9, never / 20 at 0.68, never |
+| feet across | no top / 81 at 0.84, never | no top / no top | no top / no top |
+| twist | 75 at 0.52, never / 35 at 0.3, 0.28 s | 46 at 0.75, never / 30 at 0.62, never | 79 at 0.79, never / 61 at 0.8, never |
+| weight along | 43 at 0.36, never / 22 at 0.2, 0.3 s | 49 at 0.61, never / 31 at 0.56, never | 52 at 0.76, never / 38 at 0.71, never |
+| hip | 60 at 0.45, 0.33 s / 25 at 0.22, 0.3 s | 42 at 0.55, 0.27 s / 25 at 0.45, 0.27 s | 49 at 0.74, 0.32 s / 36 at 0.76, never |
+| the three readings | 47 at 0.45, 0.6 s / 28 at 0.36, never | 55 at 0.62, never / 32 at 0.51, 0.28 s | 50 at 0.96, never / 33 at 0.88, never |
+| everything from the highest nose on | 61 at 0.46, 0.32 s / 30 at 0.27, 0.38 s | 55 at 0.65, never / 34 at 0.53, 0.45 s | 56 at 0.74, 0.38 s / 45 at 0.82, never |
+
+- **Shoulders, lean and legs** carry the turn on both boards. The wind-up before the throw makes the climb: with the shoulders at 0 from 0.9 to 0.3 s before the top the nose comes to 11 and 10 degrees (old hull).
+- **The twist and the weight along the board** were what brought the nose back on the old hull. On the mended one `G2-all` turns without either; `N-a2` still needs both.
+- **The last 0.3 s, old hull:** the hip at 0, the weight along at 0 and the feet at their mean cost nothing; legs, shoulders or twist at their mean make `G2-all` slower (0.53 to 0.57 s); all seven at their mean, no turn.
+
+**What turns the board** (`budget.ts`, deg/s on the board in 0.05-s steps): the fins, on both boards (up to 295 a step on the old hull, 273 on the mended one). The old hull helped with up to 118, the mended one gives -15 to +24 up to the highest nose. The hips hold the nose up until about the top (90 to 99 N m) and then stop.
+
+### What our rule lacks
+
+- **The readings of a body on a steep board** (`readsBody`, `readsRoll`, `swingsOnBoard`) bring nothing by themselves: from the button on, 45 below as the beach sees it in 0 of 531 and 0 of 516 throws from the climbs (16 starts), 0 of 692 and 0 of 690 from the upright starts (72 starts).
+- **A law of ours pulls the body back up.** The Snap's lean is told from upright and capped by the speed squared over g times 2.2 m: as the board slows on the wall the ask falls (49 to 30 degrees) while the wall gets steeper (35 to 59).
+- **The lean has to be there before the wall is.** In the found rides body and deck lean toward the beach half a second before the top (12 to 30 and 15 to 37 degrees), then roll over with the wall, within about 10 degrees of it. In the rides of our rule that were looked at step by step the wall meets an upright body: the deck stays flat while the water goes to 60 degrees, the body tips into the wave, the balance is gone at 2 to 2.5 body weights. The feet's push points along the water's normal; a body that stands plumb when it comes is pushed over.
+
+### The found turns beside the Snap, over time
+
+Seconds from the moment the water under the board first stands at 10 degrees. Each cell: the wall under the board / the body's lean / the deck's roll / load / the nose as the beach sees it; lean and roll + toward the beach. The found turns on the mended board and their own kept water; the Snap (form 3b, plain keys) from three arrivals on the Canyon's own water (`big2-w5`, hull builder's list, repeated here to 0.0 cm).
+
+| Ride | -0.4 s | -0.2 s | +0 s | +0.1 s | +0.2 s | +0.3 s | +0.4 s | +0.5 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `G2-all` | - | -0 / 22 / 22 / 1.3 / 6 | 11 / 23 / 18 / 2.1 / 13 | 29 / 39 / 39 / 2.3 / 24 | 42 / 42 / 49 / 1.4 / 30 | 48 / 35 / 45 / 1.1 / 15 | 46 / 12 / 24 / 0.3 / -17 | 41 / 44 / 25 / 0.0 / -82 |
+| `N-a2` | - | -0 / 14 / 20 / 1.5 / 7 | 11 / 11 / 13 / 1.6 / 8 | 25 / 24 / 28 / 1.6 / 12 | 44 / 45 / 49 / 1.7 / 24 | 60 / 56 / 65 / 1.6 / 34 | 64 / 55 / 68 / 1.4 / 20 | 64 / 40 / 53 / 0.4 / -18 |
+| `N-a3` | - | - | 11 / 6 / 8 / 1.7 / 7 | 27 / 21 / 26 / 1.5 / 12 | 44 / 44 / 48 / 1.7 / 22 | 64 / 75 / 78 / 1.2 / 38 | 58 / 102 / 103 / 0.0 / 46 | 51 / 117 / 106 / 0.0 / 37 |
+| Snap, `big2-w5-e`, throw +0.05 s | 1 / -30 / -29 / 1.3 / 6 | 1 / -14 / -11 / 1.0 / 7 | 11 / -6 / 2 / 2.1 / 11 | 22 / -8 / -1 / 2.2 / 17 | 34 / -14 / -15 / 2.3 / 27 | 50 / -28 / -34 / nan / 38 | - | - |
+| Snap, `big2-w5-b`, throw +0.3 s | 12 / -5 / -2 / 1.0 / -0 | 16 / -4 / -2 / 1.0 / -3 | 23 / -1 / 3 / 1.4 / -1 | 28 / 1 / 7 / 1.8 / 5 | 33 / 2 / 9 / 1.8 / 12 | 39 / 1 / 9 / 1.7 / 18 | 48 / -2 / 2 / 1.3 / 24 | 33 / -9 / -8 / 0.5 / 27 |
+| Snap, `big2-w5-g`, throw +0.05 s | 1 / -5 / -1 / 0.9 / 7 | 1 / -4 / -3 / 1.3 / 8 | 11 / -4 / -2 / 1.8 / 12 | 21 / -6 / -9 / 1.5 / 16 | 34 / -9 / -14 / 1.4 / 20 | 49 / -15 / -13 / 1.2 / 28 | - | - |
+
+The found turns lie with the wall, within about 10 degrees, all the way up, and have 14 to 23 degrees of that lean 0.2 s before the wall is there. The Snap's body stands at -30 to 0 when the wall comes and stays there while the water goes to 50 degrees.
+
+**A plain hand arrives leaning the wrong way.** It leaves its second low turn 0.7 to 1.5 s before the arrival with the body 45 degrees into the wave; let go, the body swings back at about 110 deg/s, and the balance brakes that swing at upright.
+
+### The entry was the key: the first turns on the Canyon's own water
+
+**How a turn is counted since 07:47 UTC** (`tools/topread.ts`). In both views: the beach sees the nose 30 or more up (at least 0.35 of its length showing), then 45 below within 0.65 s, while from above it is at least 10 below the crest's line, with the crest still behind the board and 15 degrees of wall under it all the way. From the highest nose until it is level again the feet carry at least 0.35 body weights and the board runs at least 2 m/s; after that any load. The clips' own surfers carry nothing there either (clips 52 to 54, s from the highest nose: -0.2 1.44, -0.1 0.80, 0 0.76, +0.1 0.46, +0.2 0.01, +0.3 0.00, +0.4 0.60). A board that leaves over the back is counted as such, not as a turn: two rides of 07:24 looked like "20 below" from the beach alone and were that.
+
+**The starts.** December's movements began at 8.5 m/s, nose 23 below the crest's line, upright. The first fourteen arrivals by plain keys on the Canyon have 5.8 to 8.2 m/s and mostly lean 45 degrees into the wave 0.9 s before the wall: no turn in 534 rides (read in both views by the coordinator). Four starts by plain keys are like December's (`climb5-a`, `-b`, `-c` on Big 2 wave 5, `climb1-d` on Big 1 wave 1; 8.0 to 8.7 m/s, 21 to 25 below, upright).
+
+**December's movements from those starts**, as they are, numbers over time, nothing pressed; set so that their wall comes when the start's does, and 0.2 to 0.6 s shifted. Bench, mended hull, the Canyon's recorded water, 4 starts x 7 timings in steps of 0.1 s and 2 starts x 9 in steps of 0.05 s for each movement (126 different rides; over the back 13):
+
+| Ride | Highest nose seen, share of the wall | Load, speed there | Level, 20, 45 below after | Falls after |
+| --- | --- | --- | --- | --- |
+| `climb1-d`, `N-a2`, 0.30 s later | 43 at 0.82 | 1.84, 5.1 m/s | 0.18, 0.25, 0.32 s | 0.42 s |
+| `climb1-d`, `G2-all`, 0.50 s later | 46 at 0.81 | 0.98, 3.7 m/s | 0.17, 0.22, 0.27 s | 0.47 s |
+
+(clips: 45 below after 0.38 to 0.50 s.) One timing each: the neighbours 0.05 s away don't come round. So the turn is there on the Canyon with today's board and body; as numbers over time it is a find, not a door for a player.
+
+**Both do the same thing at the same moment, counted from the wall** (0 = the water under the board first at 10 degrees):
+
+- from -0.45 s the shoulders wind up the wave and stand at the hips' stop (52 degrees) by -0.2 s, until the water stands at about 20 degrees;
+- meanwhile the body tips 17 to 20 degrees INTO the wave (-0.25 s) and swings from there to the beach side: 0 at the wall's foot, 16 at 30 degrees of wall, 28 at 42, 46 at 59, 56 at 65; the deck rolls with the water, within 5 degrees;
+- the shoulders are thrown over when the water stands at 20 to 26 degrees (+0.12 s), 300 deg/s; the nose climbs while they come round and turns back when they reach the other stop (44 to 53 degrees, +0.35 s);
+- the legs stay nearly long (0 to 0.2 m), the weight 0.3 to 0.5 m behind the board's middle.
+
+**The rule from a press and a throw** is being searched on these four starts (`tools/seek2.py`); its count follows here.
+
 ## Tools (`tools/`), hands (`plans/`)
 
 - `ride.ts` rides a list of plans (`hand.ts`) on a recorded sea in several games at once, `live.ts` in the running sea, `settings.ts` lifts one limit on one surfer, `rows.ts` says what is written down. Built with `rolldown <file> -o <file>.mjs --format esm --platform node`; the env variables stand at the top of each.
@@ -218,12 +777,19 @@ Seen from the beach the nose stays 20 to 37 degrees up while the board swings ro
 - `loaded.py TAG`, `throws.py TAG WORDS`: the older count (the nose begins to come back), against the clips' moments. `over.py TAG`: ordinary changes of side, pair by pair. `wall.py`, `lives.py`, `rowsof.py`: the wall's pairs, the running sea's rides, one ride's rows.
 - `sides.py TAG`: the lines of the switch, pair by pair. `arms.py`: the table above; `arms-up-low.patch`: the two arms as they were ridden, on 4a76818ce.
 - `clips.json`: the clips' moments. `plans/plans*.py <folder>` write the hands (`s0d` is `plans0d.py` and so on), `live1.json` the first turns for the running sea.
+- **The Snap's tools:** `kicks.py arms|pair|hands` (arms of one trial, games side by side), `best.py` (each ride that comes round, in the clips' columns), `quick.py` (the strict count on any waves; `ALL=1` takes all 42 hands), `pooled.py` (games beside each other over the four waves, hand by hand), `timed.py` and `load.py` (count, the feet's load round the highest nose, lean, rise), `byload.py` (the hands by the feet's load at the stick), `held.py` (Low held through, with and without the button), `seen.py` (the turn as the beach sees it), `nosepic.py` (the picture beside the clips' band, and its count), `moments.py` (each turn that comes round, one line, from above and as the beach sees it), `limits.py` (which limit is reached on the way over), `corner.py` and `ar.py` (surfers set down at the wall), `spin.py`, `whirl.py`, `pass.py`, `foldpair.py`, `filmjob.py` (the fingers of a stored ride as a film job), `filmsteps.py` (step numbers of a film ride, beside the ride its hand comes from), `whereround.py` (how high on the wave the turns happen; written by the coordinator), `o1.py` (today's button with Low held on).
+- **The Wave Pool:** `poolride.ts` (the pool bench: the game's own surf zone runner with the Peeling tube, the usual start, a stand at the game's cue, each hand a copy of that surfer), `pooltop.py` (the water under the board, the speeds and the place of each turn, any games beside each other), `poolreach.py` (when and where the wall comes to the surfer, and how high they get on it), `speedsplit.py` (the turns by speed and slope).
+- **The steep test wave:** `stripride.ts` (the bench; the wave in `strip/SteepStrip.ts` and `strip/SteepFace.ts`), `stripspec.py` (starts and hands), `stripfoot.py` (speed at the foot), `striptop.py` and `striprates.py` (the count), `stripcols.py` (the clips' columns), `stripwhy.py` and `stripsplit.py` (what ends the climbs), `striplift.py` (one limit lifted at a time), `striptrack.py` (one ride step by step).
+- **Plans:** `plansk1.py` to `plansk10.py` (the parts of the Snap one by one), `plansz2.py` (the 42 hands of the count), `plansq1.py` to `plansq18.py` (hips back, the gate, the push, the light feet, the spin, the fins; from `plansq15.py` on the 42 hands with Low held through beside them; `plansq17.py` and `plansq18.py` for the pool), `planscorner.py`, `plansarrive.py` to `plansarrive3.py` (set down at the wall). What the bench changes on one surfer stands at the top of `settings.ts`.
 
 ## Where to go on
 
-1. The film rides (the first two rows of the running-sea table) are written: `filmsteps.py` gives the step of every moment. Both fall at the same moment and with the same nose as the rides they come from.
-2. **The map of the throw** (`planst1.py`: four first turns, six moments, stick and Snap), the hands that keep the speed (`planst2.py`) and the push before the throw (`planst3.py`), today beside `?comeUp=across`.
-3. The quick stability report with the switch on. Its rides steer to one side only, so it can hardly show a change; the table above is the real test.
-4. Where the speed goes in the turn, and why the nose stays up: legs that give after the push, the hips at their own moment, each from the throw at 10 to 30 below; then `steepPace=face` beside `half`.
+1. **A turn at the top that doesn't wait for the whole body.** On a wave as steep as the videos' the surfer has 0.2 to 0.4 s from the throw to the crest and needs about 0.6 to get over ("The same surfer on a wave shaped like the videos'"). More speed, an upright climb, more lean, wider feet: each tried alone there, none is enough. First a question to the clips: what turns the board in the first 0.2 s, while the body is still on its way.
+2. **A higher nose and a steeper place to turn.** The turn starts from 10 to 22 degrees up as the beach sees it, the clips' from 30 to 58, and the water under the board at the highest nose is 16 to 20 degrees steep. The way there is a second low turn into the steep part; that search is with the builder of the low turn. A steeper wave by itself is not enough.
+3. **The landing.** 0.3 to 0.5 s after the highest nose the weight comes back (1.3 to 1.9 body weights) on a body 20 to 30 degrees over; that is where the quick turns end.
+4. **The same count with the balance's new picture of the hull**, once that branch is there: the new hull costs falls in the low turn, and the balance does not know it yet.
+5. **The other four waves** (Big 1 wave 1, Big 2 wave 8, Medium 1 wave 3, Medium 2 wave 8): the count stands on four of eight.
 
-**Not checked yet:** the stability and timing reports, and that rides on real seas are the same to the last digit with the switch and the readings off. By the nose from above the first and third of them come to 45 below, the second to 20; by the beach's view none of the three running-sea rides comes below 20 up while its feet are loaded.
+**Closed tonight, with the count each time above:** the spin from the hips (0.12 s: 16 / 4 beside 22 / 15 on two waves, 25 / 41 down beside 14 / 36), the sliding tail (Big 2 / 6: 3 / 0 without fins beside 9 / 5), the reef's corner (29 to 47 degrees: 0 of 18). What the corner teaches: a board that leaves the water with its nose still up is not turned by anything; in the clips the turn is already under way when the feet go light. Closed before: a wider twist, an earlier throw, a trick that runs by itself, an upper limit on the feet's load.
+
+**Not checked:** the stability and the timing report with these switches on; a player's own hands; how it looks beside the clips in the running game (film rides `glide-now`, `snap-light-big` and `snap-light-medium` are ridden for it).

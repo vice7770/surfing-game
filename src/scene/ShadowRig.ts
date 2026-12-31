@@ -193,8 +193,8 @@ export class ShadowRig {
     });
   }
 
-  /** Centres the shadow on `focus`; a ground normal aligns the contact shadow to sloping sand. */
-  follow(focus: Vector3, sunDirection: Vector3, surfaceY: number, heading = 0, groundNormal?: Vector3): void {
+  /** Centres the shadow on `focus`; a ground normal aligns the contact shadow to sloping sand. `contact`: how much of that one is drawn, in size and dark. */
+  follow(focus: Vector3, sunDirection: Vector3, surfaceY: number, heading = 0, groundNormal?: Vector3, contact = 1): void {
     this.lightQuaternion.setFromUnitVectors(this.zAxis, sunDirection);
     snapToTexel(focus, this.lightQuaternion, SHADOW_EXTENT, this.light.shadow.mapSize.x, this.snapped);
     this.light.target.position.copy(this.snapped);
@@ -203,7 +203,8 @@ export class ShadowRig {
     this.blob.position.set(focus.x, surfaceY + 0.02, focus.z);
     this.blob.rotation.set(0, heading, 0);
     this.blob.visible = this.level === 'blob' || groundNormal !== undefined;
-    this.blob.scale.set(1, 1, groundNormal ? 0.6 : 1);
+    this.blob.scale.set(1, 1, groundNormal ? 0.6 : 1).multiplyScalar(contact);
+    this.blob.material.opacity = 0.35 * contact;
     if (groundNormal) this.blob.quaternion.premultiply(this.groundTilt.setFromUnitVectors(this.groundUp, groundNormal));
   }
 }

@@ -128,6 +128,12 @@
 .bl-surfer .bl-row { grid-template-columns: max(14%, 4.2em) 1fr; padding: calc(1.7 * var(--bl-u)) 0; }
 .bl-stand { position: relative; grid-area: 1 / 1; min-width: 0; animation: bl-in .6s .5s backwards; }
 .bl-stand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The film has a surfer of its own. Behind the player's surfer only the third of it is seen where nobody is (docs/style/films/README.md): the right one of an hour's first film, the left one of its second. */
+.bl-app[data-bl-page='surfer']:not(.is-resting, .is-out) .bl-film { --at: 100%; --at-2: 0%; }
+.bl-app[data-bl-page='surfer']:not(.is-resting, .is-out) .bl-film > * { width: 278%; }
+/* The strip beside these pages is a fifth of the film: there its surfer is in it, and whole for most of the time. */
+.bl-app:is([data-bl-page='settings'], [data-bl-page='logbook'], [data-bl-page='multiplayer'], [data-bl-page='school']) .bl-film { --at: 44%; --at-2: 62%; }
+.bl-film > [data-film$='-2'] { --at: var(--at-2); inset: 0 auto 0 0; }
 
 /* Settings: the tabs, and beside them the rows, which scroll by themselves. */
 .bl-app .bl-settings { display: grid; grid-area: 1 / 1; --bl-in: calc(var(--bl-t) + var(--bl-ringed)); grid-template: minmax(0, 1fr) / calc(max(43.6 * var(--bl-u), 9.5em - 1.2 * var(--bl-u)) + var(--bl-in)) minmax(0, 1fr); padding-left: calc(var(--bl-edge) - var(--bl-in)); }
@@ -276,7 +282,7 @@
 
 /* ---- over the ride: the words that stood there, in the kit's letters, and their grounds plain paper. #app has no .bl in the game, so these hang on its look; in a room all stays as it was.
    No box is larger than it was, none stands elsewhere and none covers the surfer (pause-check.mjs, "words"): these letters are narrow, so they can be larger in the same box. ---- */
-.ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab, .ui > .music-player, .panel .music-player {
+.ride-hud, .beach-hud, .ride-telemetry, .touch-controls, .screen-lab, .ride-row, .video-note, .notice-line, .panel .music-player {
   --bl-big: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', sans-serif; --bl-serif: 'Source Serif 4', Charter, Georgia, serif;
   --bl-paper: #fff; --bl-ink: #101820; --bl-grey: #616c74; --bl-soft: #c9d0d4; --bl-mark: #ffd60a;
 }
@@ -308,7 +314,12 @@
 #app[data-look='magazine']:not([data-room]) .telemetry-head { color: var(--bl-ink); font: 700 .97em/1.3 var(--bl-big); }
 #app[data-look='magazine']:not([data-room]) .telemetry-head small { color: var(--bl-grey); font: 400 .95em/1 var(--bl-serif); text-transform: none; }
 
-/* Leave the middle for the surfer and the prompt. On the pause paper the name can wrap. */
+/* The line of a sea that has stopped, dressed like a notice over a page. */
+#app[data-look='magazine'] .notice-line { border-radius: 0; background: var(--bl-paper); box-shadow: none; color: var(--bl-ink); font: 400 1.15em/1.2 var(--bl-serif); }
+#app[data-look='magazine'] .notice-line .strip-button { min-height: 0; padding: .32em .6em; border: 0; border-radius: 0; background: var(--bl-ink); color: var(--bl-paper); font: 700 1.35em/1 var(--bl-big); }
+#app[data-look='magazine'] .notice-line .strip-button:focus { outline: 0; background: var(--bl-mark); color: var(--bl-ink); }
+
+/* The ride's own row, beside Pause: the player, and left of it the button that records. The middle stays free for the surfer and the prompt. On the pause paper the song's name can wrap. */
 .music-player { display: flex; flex: none; align-items: center; color: var(--bl-ink); }
 .music-player .song-key { width: 2em; height: 2em; }
 .music-player > span { min-width: 0; padding: 0 .65em 0 .35em; }
@@ -320,45 +331,68 @@
 .bl-pause .song-key svg { width: max(26px, 1.25em); height: max(26px, 1.25em); }
 .bl-pause .music-player > span { overflow-wrap: anywhere; }
 .panel .music-player { background: var(--bl-paper); }
-.ui:has(> .music-player:not([hidden])) {
+.ui:has(> .ride-row > :not([hidden])) {
   container: playing / inline-size;
   --key-width: clamp(32px, 2.5vw, 48px);
   --player-em: calc(16px * var(--ui-scale, 1));
   --pause-size: calc(2.8 * var(--player-em));
-  --record-space: calc(2.35 * var(--player-em));
-  --credit: calc(13 * var(--player-em));
+  --credit: 0px;
+  --player: 0px;
+  --film: 0px;
   --player-right: calc(max(12px, 2vw) + var(--pause-size) + 6px);
   --below-player: calc(max(12px, 2vh) + var(--pause-size) + 6px);
 }
-.ui > .music-player { position: absolute; z-index: 1; top: max(12px, 2vh); right: var(--player-right); height: var(--pause-size); background: white; user-select: none; }
-.ui > .music-player .song-key { width: var(--key-width); height: 100%; }
-.ui > .music-player .bl-disc { margin: 0 0 0 .45em; animation: none; }
-.ui > .music-player > span { width: var(--credit); }
-.ui > .music-player :is(strong, small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ui > .music-player strong { font-size: clamp(1.19em, 2.5vw - .8em, 1.35em); }
-.ui > .music-player small { font-size: max(14px, .9em, min(20px, 1.05vw)); line-height: 1; }
-.music-player:not([hidden]) ~ .notice { top: var(--below-player); }
-.music-player:not([hidden]) ~ .beach-hud .hud-pause { font-size: 1em; }
+.ui:has(> .ride-row > .music-player:not([hidden])) { --player: calc(2.35 * var(--player-em) + 3 * var(--key-width)); --credit: calc(13 * var(--player-em)); }
+/* As wide as it is while it records, so that nothing moves when it begins. */
+.ui:has(> .ride-row > .ride-record:not([hidden])) { --film: calc(5.2 * var(--player-em) + 6px); }
+.ride-row { position: absolute; z-index: 1; top: max(12px, 2vh); right: var(--player-right); display: flex; gap: 6px; height: var(--pause-size); user-select: none; }
+.ride-row > .music-player { background: white; }
+.ride-row > .music-player .song-key { width: var(--key-width); height: 100%; }
+.ride-row > .music-player .bl-disc { margin: 0 0 0 .45em; animation: none; }
+.ride-row > .music-player > span { width: var(--credit); }
+.ride-row > .music-player :is(strong, small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ride-row > .music-player strong { font-size: clamp(1.19em, 2.5vw - .8em, 1.35em); }
+.ride-row > .music-player small { font-size: max(14px, .9em, min(20px, 1.05vw)); line-height: 1; }
+.ride-row:has(> :not([hidden])) ~ .notice { top: var(--below-player); }
+.ride-row:has(> :not([hidden])) ~ .beach-hud .hud-pause { font-size: 1em; }
 @media (min-width: 861px), (orientation: landscape) {
-  .music-player:not([hidden]) ~ .ride-telemetry { top: max(9vh, 64px, var(--below-player)); }
+  .ride-row:has(> :not([hidden])) ~ .ride-telemetry { top: max(9vh, 64px, var(--below-player)); }
 }
-/* Keep even the longest prompt centred until its right edge reaches the player. */
-.music-player:not([hidden]) ~ .ride-hud .hud-prompt {
-  --buttons: calc(var(--player-right) + var(--record-space) + 3 * var(--key-width) + 8px);
-  --clearance: calc(var(--buttons) + var(--credit));
+/* Keep even the longest prompt centred until its right edge reaches the row. */
+.ride-row:has(> :not([hidden])) ~ .ride-hud .hud-prompt {
+  --clearance: calc(var(--player-right) + var(--film) + var(--player) + var(--credit) + 8px);
   max-width: min(36em, 98vw - var(--clearance));
   translate: min(0px, 50vw - var(--clearance) - 50%) 0;
 }
 @container playing (width < 60em) {
-  .ui > .music-player:not([data-muted='true']) > span { display: none; }
-  .ui > .music-player[data-muted='true'] > span { width: auto; max-width: 6em; }
-  .music-player:not([hidden]) ~ .ride-hud .hud-prompt { --credit: 0px; }
-  .music-player:not([hidden])[data-muted='true'] ~ .ride-hud .hud-prompt { --credit: calc(6 * var(--player-em)); }
+  .ride-row > .music-player:not([data-muted='true']) > span { display: none; }
+  .ride-row > .music-player[data-muted='true'] > span { width: auto; max-width: 6em; }
+  .ride-row ~ .ride-hud .hud-prompt { --credit: 0px; }
+  .ride-row:has(> .music-player:not([hidden])[data-muted='true']) ~ .ride-hud .hud-prompt { --credit: calc(6 * var(--player-em)); }
 }
 @container playing (max-width: 720px) {
   .hud-top, .online-feed { top: var(--below-player); }
   .ui .ride-hud .hud-top .hud-prompt { max-width: 88vw; translate: none; }
+  /* A prompt has this place here, and a riding hint the next. */
+  .ride-hud:has(:is(.hud-prompt, .hud-coach):not([hidden])) ~ .video-note { top: calc(var(--below-player) + 5em); }
 }
+/* Where the screen is too narrow for both beside each other, the line about a video stands under the prompt and the hint, however many lines they take. */
+@container playing (width < 87em) {
+  .hud-notes { anchor-name: --hints; }
+  .ride-hud:has(.hud-prompt:not([hidden])) ~ .video-note { top: max(var(--below-player), anchor(--hints top)); }
+  .ride-hud:has(.hud-coach:not([hidden])) ~ .video-note { top: max(var(--below-player), anchor(--hints bottom) + 6px); }
+}
+
+/* The one red of the game: the ride is being recorded. */
+.ride-record { display: flex; align-items: center; justify-content: center; gap: .45em; min-width: var(--pause-size); height: 100%; padding: 0; border: 0; background: var(--bl-paper); color: var(--bl-ink); font: 700 1em/1 var(--bl-big); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ride-record i { width: 1.25em; height: 1.25em; border: 2px solid var(--bl-ink); border-radius: 50%; background: radial-gradient(circle, var(--bl-ink) 0 42%, transparent 46%); }
+.ride-record span { font-size: 1.35em; }
+.ride-record span:empty { display: none; }
+.ride-record[data-running='true'] { padding: 0 .8em 0 .7em; }
+/* As large as the player's stop sign, in the ring's place: whoever wants to end the video must not take that one for it. */
+.ride-record[data-running='true'] i { border: .26em solid transparent; border-radius: 0; background: #d8201a padding-box; }
+.ride-record:active { background: var(--bl-ink); color: var(--bl-mark); }
+.video-note { position: fixed; z-index: 4; top: var(--below-player, max(12px, 2vh)); right: max(12px, 2vw); max-width: min(30em, 100vw - 24px); margin: 0; padding: .55em .8em .6em; background: var(--bl-ink); color: var(--bl-paper); font: 400 calc(16px * var(--ui-scale, 1))/1.3 var(--bl-serif); pointer-events: none; }
 
 /* ---- Surf School ---- */
 #app.bl-app[data-bl-page='school'] { grid-template: minmax(0, 1fr) / min(100%, max(158 * var(--bl-u), 46em)) minmax(0, 1fr); }

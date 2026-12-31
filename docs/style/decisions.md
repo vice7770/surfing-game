@@ -2,6 +2,97 @@
 
 The owner's words stand here as they were written, newest first. Only they decide taste. *Decided* means the owner said yes to exactly this; *proposed* is anybody else's idea; *dropped* says why.
 
+## 30 December 2026, about 02:03 UTC: laptop and desktop only, and no controls drawn on the screen
+
+The owner:
+
+> ignore any phone work right now, this is a laptop desktop game for now. need a controller or keyboard to be played
+
+and within the same minute:
+
+> fix the display and layout if you want but do not put stuff on the screen for controllers
+
+Read as: a page may adapt to any window, but nobody designs, checks or tunes for phones, and no buttons or sticks for steering are drawn over a ride. They were told that reading at once. **Today** a laptop shows none: the old touch buttons (Settings, Gameplay, "Touch controls", at "Auto") come only where a finger is the main pointer; they stay as they are and nobody works on them. **Windows to look at from now on:** 1440x900, 1280x720 and 1920x1080.
+
+## 30 December 2026, about 01:04 UTC: the balance bar tells it in time
+
+The owner, after reading that today's bar shows "empty" a tenth of a second after the balance is gone:
+
+> merge the balance bar fix to main when the checks pass
+
+The bar looks as it did. Only its time is another: less is shown at once, more rises within a tenth of a second as before. Nine real falls at 60 pictures a second: in eight the bar is empty as soon as the balance is gone, at most one picture later (before: 5 to 7 pictures later, still showing 0.09 to 0.41); in the ninth, gone and fallen are the same picture. **A rule for every display that warns:** falling values are never eased.
+
+**A few minutes earlier, about 00:58 UTC,** on what comes after the pieces in hand:
+
+> just finish what you doing and ask m4 for what to do later
+
+So nothing new begins for the style on this side until the M4 Pro's coordinator or the owner asks for it. Two calmer displays (`claude/instruments`, `line` and `board`) are finished as a trial and go into the owner's test branch, switched off; a third, with dark margins that close in, was dropped before the owner saw it, because it hides the breaking part of the wave.
+
+## 30 December 2026, about 00:46 UTC: no more lesson screens for now
+
+The owner, while the new stance names were being checked on a lesson's page:
+
+> finish this lessons screen from now on, do it for this last one but dont do it for others
+
+Read as: finish the one in hand, then stop with the lesson screens. They were told that reading at once; they have not confirmed or corrected it yet. **Parked with it,** each on its branch: Surf School and the pool's practice waves in the newer light, with the Canyon's fine foam (`claude/school-light`, `claude/practice-foam`); pictures of the move each lesson teaches; another wave for the lessons.
+
+**The stances' names, 29 December, about 23:45 UTC.** To the question "Rename Normal to Mid and Compress to Low?":
+
+> Yes, rename them
+
+Crouch and Snap stay. In `main` since 30 December, 00:56 UTC. In the list of controls it says "Low stance", because Low alone is also a graphics setting; on the drawings, the phone's button and the display it says "Low" and "Mid". The code keeps `normal` and `compress`.
+
+## 29 December 2026, about 21:03 UTC: the Controls page is good
+
+The owner, after seeing the Steam Controller and the keyboard drawn on the new page:
+
+> controllers page looks good, lets merge it
+
+In `main` since 21:31 UTC. With that the ink-line look of the drawings is decided too.
+
+**The same evening, the menu repairs.** "Your surfer" showed a second surfer behind the player's own, since the films behind the menus show people surfing. Now only the third of the film stands there in which nobody surfs. The owner, after the pictures of before and after, about 22:20 UTC:
+
+> merge the menu repairs to main when the checks pass
+
+## 29 December 2026, about 19:50 UTC: the Steam Controller itself, and an arrow from drawing to drawing
+
+The owner, after seeing the keyboard and the pad drawn on one page:
+
+> the controls image you shared is not the steam controller which exited in the previous design, also add a arrow to switch between views. like a arrow to go from keyboard to controller. Also show by default the one that is plugin
+
+"The previous design" is the drawing of 18 December 2026 (`src/ui/steamDiagram.ts` in commit bbf8ee1ab, never in `main`): the front with two square trackpads, and the back.
+
+| What | State |
+|---|---|
+| The Steam Controller is drawn as itself, front and back, in the proportions of that drawing, in ink lines | decided; built |
+| An arrow leads from one drawing to the next | decided |
+| What is plugged in shows first | decided |
+| One drawing at a time, in the order keyboard, Steam Controller, gamepad, round and round; an arrow on each side of the name, with a small sign of what comes there | proposed; built |
+| The front stands above the back: side by side there is no room for the names with type of 14 px. The buttons on the shoulders and at the back are named at the back alone, where all of them can be seen | proposed; built |
+| Once an arrow is pressed, that drawing stays until the page is opened again. Before that, a pad that comes or goes changes it | proposed; built |
+| "Connected" under the name of what is plugged in; "Connect Steam Controller" in a free corner of its drawing while none is | proposed; built |
+| Taken back: one pad of our own shape for every controller, with four boxes at the grips for a Steam Controller ([point 4 there](reviews/2026-12-29-keyboard-and-pad-keeper.md)) | by the owner's words |
+
+Codex on the first picture, and what was taken: [its words](reviews/2026-12-29-one-drawing-codex.md), [the answers](reviews/2026-12-29-one-drawing-keeper.md).
+
+## 29 December 2026, about 15:46 and 16:18 UTC: record a ride
+
+The owner, to the coordinator on the M1:
+
+> also I would like to get a way to record a gameplay, settings to allow to. Then a button to trigger chapture and stop then would just download to the user machine
+
+And half an hour later:
+
+> merge the ride recording to main when the checks pass
+
+| What | State |
+|---|---|
+| A setting that allows it, a button that starts and stops, and the video lands in the player's downloads | decided |
+| It goes to `main` as soon as its checks pass | decided |
+| The setting is off at first; the key is V; the button stands beside Pause and the player; the video shows the game without its words and buttons; it waits while the ride is paused and is saved when the ride is left | proposed; built |
+| The songs are lent to us on the condition that they are named, so the video names each one itself for five seconds | needed |
+| A red square and the time while it records, the only red in the game. It was a red dot at first; Codex's reason against it: the only square on the screen belonged to the music, so somebody who wants to end the video could stop the song | proposed by the style keeper and Codex; the owner's word on how it looks is open |
+
 ## 29 December 2026, about 15:06 UTC: no keys in the words while paddling
 
 In answer to a picture of the ride. The owner:
