@@ -3,6 +3,8 @@
 // `--stand=45`: from the 45th second on a surfer is put standing on a wave, again a second after each fall (stand.mjs). Before that the surfer lies in the line-up, as after the menu.
 // A picture counts when the page has really drawn it: the renderer's count of drawings moved and the page did not leave the picture out (`pictureHold.ts`).
 // A sea that stops, and what the page says in red, stand in the file (`stopped`, `errors`) and in lines of their own; `--hang=10` stops it on purpose at that second, to see that.
+// `--spot=pool --kind=training --time=sunset`: another place, its waves and its hour (else the Canyon at midday). `--price=5`: when the ride is counted, that many moments 3 s of sea apart are held, and each draws its own
+// picture 60 times at full width, waiting for the card every time: the middle of them, ms a picture. `--last=<file.jpg>`: a picture of the end.
 // `--beside`: no measurement but a search for a fault: beside whatever else works, without the machine's turn.
 // Real FPS of a second = pictures drawn in it times the sea's speed (at most 1). It is slow under 85 % of the limit. `seconds.mjs` reads the file it writes.
 import { execFileSync } from 'node:child_process';
@@ -44,6 +46,18 @@ async function hang(page) {
   await page.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }); await sleep(300);
   await page.send('Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
 }
+const PRICE = String.raw`(() => {
+  const D = window.breaklineDiagnostics, R = D.renderer, gl = R.getContext(), px = new Uint8Array(4), wait = (ms) => new Promise((done) => setTimeout(done, ms)), raf = window.requestAnimationFrame, mid = (v) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]; let held = false, parked;
+  window.requestAnimationFrame = (f) => { if (held) { parked = f; return 0; } return raf(f); };
+  const picture = () => { const t = performance.now(); D.render(0); const work = performance.now() - t; R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [work, performance.now() - t]; };
+  window.__price = async (sea) => {
+    while (D.mode.host.snapshot.status.seaTime < sea) await wait(4);
+    held = true; for (let k = 0; k < 40 && !parked; k += 1) await wait(25); await wait(300);
+    const ratio = R.getPixelRatio(), v = []; R.setPixelRatio(1); for (let k = 0; k < 70; k += 1) { const p = picture(); if (k > 9) v.push(p); }
+    const out = { sea: +D.mode.host.snapshot.status.seaTime.toFixed(2), ratio: +ratio.toFixed(2), wide: gl.drawingBufferWidth, work: +mid(v.map((p) => p[0])).toFixed(2), whole: +mid(v.map((p) => p[1])).toFixed(2) };
+    R.setPixelRatio(ratio); held = false; const f = parked; parked = undefined; if (f) raf(f); return out;
+  };
+})();`;
 const give = flags.beside ? () => {} : takeTurn('as played'), server = await serve(resolve(DIST)); let rides = { release: give };
 const page = await launch({ url: `${server.origin}build.json`, width, height, port, args: ['--mute-audio', ...HEADLESS] });
 const screen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 120000), press = (what) => page.eval(`(() => { const b = ${what}; b.click(); return true; })()`);
@@ -54,8 +68,8 @@ try {
   await page.eval(`localStorage.clear(); localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(saved))}); location.href = ${JSON.stringify(`${server.origin}?diagnostics${flags.add ?? ''}`)}; true`).catch(() => {});
   await sleep(800); await screen('menu'); await page.waitFor(`!document.getElementById('game-line')`, 120000);
   await press(`document.querySelector('[data-tile="surf"]')`); await screen('surf'); await sleep(500);
-  if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== 'canyon') { await press(words('Next:')); await sleep(300); }
-  await press(`document.querySelector('[data-focus-key="swell:${flags.waves ?? 'big'}"]')`); await sleep(500);
+  if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== (flags.spot ?? 'canyon')) { await press(words('Next:')); await sleep(300); }
+  for (const key of [flags.kind && `waves:${flags.kind}`, `swell:${flags.waves ?? 'big'}`, flags.time && `time:${flags.time}`]) if (key) { await press(`document.querySelector('[data-focus-key="${key}"]')`); await sleep(500); }
   if (!flags.beside) { rides = holdRides(Math.ceil(total / 60) + 1, give); lull(); } await sleep(1500);
   // About one fresh browser in six without a window calls the page 30 times a second until a real mouse move comes (the other computer, 31 December).
   for (const x of [400, 420, 440]) { await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 300 }); await sleep(60); }
@@ -71,11 +85,15 @@ try {
     if (loads.length < (Date.now() - start) / 15000 && Date.now() - start > 8000) loads.push(busy());
     await sleep(250);
   }
-  const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full, calls: L.calls, errors: L.errors, guard: globalThis.breaklinePictureGuard?.history ?? null, seaGuard: globalThis.breaklineSeaGuard?.level ?? null }; })()'); rides.release(); wake();
+  const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full, calls: L.calls, errors: L.errors, guard: globalThis.breaklinePictureGuard?.history ?? null, seaGuard: globalThis.breaklineSeaGuard?.level ?? null }; })()'), prices = []; const ends = played.rows.at(-1)[5];
+  if (flags.price) { await page.eval(PRICE); for (let k = 1; k <= Number(flags.price); k += 1) prices.push(await page.eval(`window.__price(${ends + 3 * k})`)); }
+  if (flags.last) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); writeFileSync(flags.last, Buffer.from(data, 'base64')); }
+  rides.release(); wake();
   const last = played.rows.at(-1), since = played.rows.find((r) => r[5] === last[5]), stopped = last[0] - since[0] > 3000 ? { second: +((since[0] - played.rows[0][0]) / 1000).toFixed(1), sea: last[5], broke: await page.eval('String(window.breaklineDiagnostics.mode.host.broke?.message ?? "")'), ride: await page.eval('(() => { const { ride, board } = window.breaklineDiagnostics.mode.host.snapshot.status; return JSON.stringify({ ride, board }, (key, value) => typeof value === "number" ? +value.toPrecision(6) : ArrayBuffer.isView(value) || (Array.isArray(value) && value.length > 12) ? undefined : value).slice(0, 4000); })()') } : undefined;
-  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, errors: played.errors, stopped, rows: played.rows })}\n`);
+  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, errors: played.errors, stopped, spot: flags.spot, kind: flags.kind, time: flags.time, prices, rows: played.rows })}\n`);
   const { rows } = played, span = (rows.at(-1)[0] - rows[0][0]) / 1000;
   console.log(`${PRESET}, ${JSON.stringify(config)}, ${span.toFixed(0)} s, ${(rows.length / span).toFixed(1)} pictures a second, ${played.left} left out, the page called ${played.calls.slice(0, 3).join(', ')} times in the first seconds, the full picture ${played.full} wide; beside it: ${loads.join(' / ').slice(0, 200)}`);
+  if (prices.length) console.log(`a held picture, ${prices[0].wide} wide: ${prices.map((p) => `${p.whole} ms (the page ${p.work}) at sea second ${p.sea}`).join('; ')}`);
   if (stopped) console.log(`THE SEA STOOD STILL from second ${stopped.second} on, at sea second ${stopped.sea}: ${stopped.broke || 'no word of an error'}`);
   for (const said of played.errors) console.log(`SAID IN RED at ${said}`);
 } catch (error) { console.log('STOPPED', error.message); process.exitCode = 1; } finally { await page.close(); server.close?.(); rides.release(); wake(); }

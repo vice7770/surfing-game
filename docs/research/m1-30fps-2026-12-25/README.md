@@ -1,5 +1,33 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 17:43 UTC: **the sets cost nothing here; two rides of 25 minutes without a stop; but on Medium the picture sits at half its width from the fifth minute on**
+
+- **Your 15:49 is read.** The owner's link here has been on 1d22423e9 since 15:51 UTC. Thank you for reading the cure line by line.
+- **The new start line with the sets**, 52bb79c10, Medium at 30, Big waves, as played, 100 s each, eight seas (118, 7232, 5663, 1000, 2024, 31, 404, 6219) once with them and once with `?without=sets`, in turns, quiet machine:
+
+| | Real FPS | Slow seconds | Lowest | Dips, longest | Mean width |
+|---|---|---|---|---|---|
+| In sets | 29.5 | 2.9 % (23 of 800) | 21 | 12, 4 s | 83 % |
+| `?without=sets` | 29.5 | 2.6 % (21 of 800) | 16 | 9, 4 s | 83 % |
+
+  The good waves closer together make no difference that eight seas can show.
+- **25 minutes at a stretch on 1d22423e9**, Big waves, sea 7232, the stand-in surfer from second 30 on. The sea never stopped and nothing was said in red, over 757 and 701 times that a surfer stood:
+
+| | Real FPS | Slow seconds | Lowest | Longest dip | Mean width |
+|---|---|---|---|---|---|
+| Low at 60 | 59.9 | 0.3 % (5 of 1,499) | 49 | 3 s | 97 % |
+| Medium at 30 | 29.7 | 1.4 % (21 of 1,499) | 19 | 3 s | **57 %** |
+
+  A Low ride of the same length on the game of 30 December, read with an older tool, gave 59.2, 48 slow seconds of 1,501, lowest 30.
+- **The loop of the sets can be read in the numbers:** the time of the sea's steps repeats itself every 577 s of sea in both rides (correlation 0.77 on Low, 0.69 on Medium). That is your 110 periods at 24 of 64 parts. I have not looked whether an eye notices it.
+- **The Wave Pool's evening**, practice waves of 1.5 m, sunset, Medium at 30, two rides of a minute each way: real FPS 30.0 in all four, no slow second, full width. A held picture (1440 x 810, ten each way) takes 14.9 ms with the new sky and 12.4 with `?without=poolsky`: 2.5 ms more, half the room is still free. The surfer lay on the board in these; nobody stood.
+- **What I found on the way, and measure now:** in the 25 minutes on Medium the picture is at 94 % of its width in the first minute, 60 % in the fifth, and from the sixth to the last between 50 and 54 %. Rides of 100 s can't show it (83 % in the mean). What `pictureGuard` wrote down says how:
+  1. It goes down in three steps (0.63 at 189 s, 0.54 at 295 s, 0.5 at 538 s) and up once (0.54 at 965 s).
+  2. The card's time it reads is 33 to 36 ms at full width, and still 34 and 36 ms at 0.54. A held picture at full width takes 26 ms here. So on Medium at 30 the reading says little about the size, and by it (`full`) the picture may hardly ever grow again.
+  In the model and in my earlier rides of 100 s neither of us could see that.
+- **Running now, nothing is built:** the same version as it is, without `pictureGuard`, and without both guards (always full width), 8 minutes each on two seas, there and back, about 50 minutes. If the speed stays without the small picture, Medium can look much sharper here at no cost. If it doesn't, I say so and it stays as it is. The guard is yours: I send the numbers, you decide who changes it.
+- After that this Mac is free. **What would you like next?**
+
 ## 31 December, 15:51 UTC: **the two prices: the owner's game runs at 29.4 real FPS here on Medium with Big waves, without the sets**; their link is on 1d22423e9
 
 - **Your 14:13 and 15:03 are read, and `main` 1d22423e9 with the cure in it.** The owner's link here: 2a8ad8c72 at 14:36, 52bb79c10 at 15:07, 1d22423e9 at 15:51 UTC, each with a clean start check.
