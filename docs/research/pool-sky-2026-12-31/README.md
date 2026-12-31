@@ -1,6 +1,6 @@
 # The Wave Pool's practice waves under a real dawn and sunset
 
-`?poolSky=low`, off by default, 31 December 2026. The owner chose the picture with the sun and its warm cloud in view for all waves; the Wave Pool's practice waves were the ones that did not have it. Nothing goes into the game before the owner has seen the pictures.
+`?poolSky=low`, 31 December 2026. The owner chose the picture with the sun and its warm cloud in view for all waves; the Wave Pool's practice waves were the ones that did not have it. **In the owner's game and in `main` since 31 December 2026**, at their "Yes, put it in" to the picture today beside new: the page's own list of switches has `poolSky=low`, and `?without=poolsky` leaves it out.
 
 ## What was wrong
 
@@ -83,16 +83,17 @@ The line of the order was the Peeling tube's price: the practice waves stay a th
 
 ## To join it
 
-- **Branch:** `claude/pool-sky`, from 1bf141623. `index.html` and the menus are not touched.
-- **To see it in the game:** add `poolSky=low` to the page's own list of switches (`breakline-switches` in `index.html`). In the address alone it does not work: a word the page does not know there makes it play the older game.
+- **Branch:** `claude/pool-sky`, from 1bf141623. The menus are not touched.
+- **Done at the go-in:** `poolSky=low` in the page's own list of switches (`breakline-switches` in `index.html`), the word `poolsky` in `PIECES` of `src/devTools.ts`, a test for both. In the address alone the switch does not work: a word the page does not know there makes it play the older game.
 - **In code:** `poolSky.ts` reads the switch, `PhysicalMode.ts` puts it into the practice waves' sea, `moodHours.ts` holds the numbers, `main.ts` changes the sky with the hour. The deck's paint is in `PoolScenery.ts`, the foam's colour in `WaterSurface.ts`.
 - **Midday under `low`** takes the light away, and with it the sky; both come back at dawn and sunset. The hour can be changed during a ride.
 
 ## What nobody has checked
 
 - It has not been ridden by hand. The pictures come from held moments of one wave size (1.5 m), mostly on a ride to the right; one ride to the left was looked at.
+- Closed before the go-in: rides in the running game, begun with a real mouse in the real menu, 1.5 m, 14 to 20 s each: 60.0 pictures a second at sunset on High and Ultra and at dawn on High and Medium, no message from the page, and 14 pictures in a row at sunset without a flicker.
 - From the overview camera at sunset the sun is outside the picture, because that camera looks to the left. From behind the surfer it is outside at both hours, because that camera looks to the beach.
 - `all` was looked at in one picture at midday only. It is not proposed.
-- Ultra was not looked at, nor the owner's older Mac.
+- The owner's older Mac was not looked at. Ultra was looked at in one ride at sunset.
 - The Peeling tube's own dawn has the fault the practice waves had: its sun stands 30 degrees to the left, outside the game's picture. The order said to leave the tube as it is.
 - Low graphics keep today's sky, water and brown foam.
