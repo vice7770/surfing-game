@@ -369,7 +369,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
-    // `?seaSets=on`: the Canyon's waves in sets with rests between them (wave-sets), opt-in, to test.
+    // `?seaSets=on`: the Canyon's waves in sets with rests between them (wave-sets). The page's own list of switches has it on.
     ...(settings.spot === 'canyon' ? seaSetsSwitch() : {}),
     // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
     ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),

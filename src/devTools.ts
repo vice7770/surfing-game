@@ -22,6 +22,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The Snap pressed on a straight line; without it the button waits for a turn. (Its trial word, `straight`, is gone: a link with it gives the list as it is, so the Snap too.)
   line: { snapLine: undefined },
   glide: { wallGlide: undefined },
+  // The Canyon's waves in sets with rests between them; without it the same waves come in the order the sea happens to give them.
+  sets: { seaSets: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },

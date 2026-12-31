@@ -46,7 +46,9 @@ ride script and `--extra` held the ride build's switches; that address is kept i
 - **On the straight map** (`canyonLine=reef`) the game takes five switches of the old map's sandbars out of the config itself:
   `canyonMiddle`, `barBreak`, `canyonHold`, `canyonHoldLimit` and `canyonPocket` (`canyonReefConfig`). There, and only there, the
   report expects them to be built as nothing (`OFF_ON_REEF`). `scripts/stability-address.test.ts` holds the list against the game.
-- **The game's own address since the afternoon of 31 December 2026** (99 switches): [`address-2026-12-31-afternoon.txt`](address-2026-12-31-afternoon.txt). It differs from the one before in one word, `snapLine=throw`:
+- **The game's own address since the evening of 31 December 2026** (100 switches): [`address-2026-12-31-evening.txt`](address-2026-12-31-evening.txt). It differs from the one before in one word, `seaSets=on`: the Canyon's waves come in sets
+  ([`wave-sets-2026-12-31/README.md`](../wave-sets-2026-12-31/README.md)). The report's test wave is one regular train, so its rides stay the same; a ride on a random Canyon sea meets the same waves in another order. The one before, of the afternoon (99 switches), is
+  [`address-2026-12-31-afternoon.txt`](address-2026-12-31-afternoon.txt). That one differs from the one before it in one word, `snapLine=throw`:
   the Snap answers from a straight line too ([`right-reading/README.md`](right-reading/README.md)). The one before, of midday, is [`address-2026-12-31-noon.txt`](address-2026-12-31-noon.txt). That one differs from the one before it in one
   word that changes rides, `deckRead=board`: the balance reads the deck's tilt on the board itself ([`right-reading/README.md`](right-reading/README.md)); `snapLine=off` only wrote out that the Snap from a straight line was a trial then. The one of that morning (97 switches), is
   [`address-2026-12-31.txt`](address-2026-12-31.txt). It differs from the one of 30 December, with the new

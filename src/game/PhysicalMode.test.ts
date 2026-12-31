@@ -2232,8 +2232,8 @@ describe('PhysicalMode', () => {
     expect(read('../devTools.ts')).toMatch(/\bline: \{ snapLine: undefined \}/);
   });
 
-  // The `?seaSets` dev switch: opt-in, the Canyon's alone; online rooms pin it off.
-  it('brings the Canyon`s waves in sets with `?seaSets=on` (an opt-in dev switch), and not otherwise', () => {
+  // The `?seaSets` dev switch: the Canyon's alone; online rooms pin it off. The page's own list of switches has it on, and one word leaves it out.
+  it('brings the Canyon`s waves in sets with `?seaSets=on`, as the page`s own list asks, and not otherwise', () => {
     expect(seaSetsSwitch('?canyonLine=reef&seaSets=on')).toEqual({ seaSets: 'on' });
     for (const search of ['', '?seaSets', '?seaSets=', '?seaSets=off', '?seaSets=1', '?seasets=on']) expect(seaSetsSwitch(search), search).toEqual({});
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
@@ -2245,6 +2245,8 @@ describe('PhysicalMode', () => {
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bseaSets: undefined\b/);
+      expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).toMatch(/\bcanyonLine=reef seaSets=on\b/);
+      expect(readFileSync(new URL('../devTools.ts', import.meta.url), 'utf8')).toMatch(/\bsets: \{ seaSets: undefined \}/);
       vi.stubGlobal('location', { search: '' });
       expect(config().seaSets).toBeUndefined();
     } finally {
