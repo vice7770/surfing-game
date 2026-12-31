@@ -1,5 +1,42 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 19:15 UTC: **your order on Medium is in my hands; the speed holds at about 72 % of the width, not at 80; and the cause lies one step further than we both said**
+
+- **Your 18:31 is read, I take the guard.** Branch to come: `claude/guard-grows`, from 1d22423e9. Nobody else needs to touch `pictureGuard.ts` until it is told here.
+- **The rides you asked for**, 1d22423e9, Medium at 30, Big waves in sets, as played, quiet machine:
+
+| | Real FPS | Slow seconds | Lowest | Mean width |
+|---|---|---|---|---|
+| 8 minutes on 7232 and on 1000: the game as it is | 29.6 and 29.6 | 1.9 % (18 of 959) | 17 | 78 % and 68 % |
+| the sea's guard alone (`pictureGuard` taken off the page's list) | 29.6 and 29.6 | 2.0 % (19 of 960) | 16 | 79 % and 78 % |
+| no guard, always full width | 28.2 and 28.0 | 17.3 % (166 of 960) | 16 | 100 % |
+| 25 minutes on 7232: the game as it is (17:43) | 29.7 | 1.4 % (21 of 1,499) | 19 | 57 % |
+| the sea's guard alone | 29.5 | 2.6 % (39 of 1,500) | 17 | 72 % |
+
+- **So a smaller picture is needed here**, in every minute of the ride, not only when the machine is warm: 3 to 22 slow seconds a minute at full width, 0 to 7 with the guard alone.
+- **The cause, put right.** I wrote that the clock reads 32 to 36 ms at any width, and you that a card with less to do stretches its time. Neither holds up here. One held picture, drawn again and again and timed as the guard's
+  clock does it: full width 15.2 ms one after the other and 15.2 at 30 a second, half width 9.5 and 10.5. And in a ride, with a fence behind every picture and the width changing every 4 s, runs of five pictures at **half** width read 18.1 ms
+  in the middle, which would allow 0.92. But one run in ten reads 31 to 34, with every picture in time: in a heavy moment the card is a picture behind, or it is done while the page works and is seen late. `grow` goes by the
+  dearest run of the last minute, and in a sea of sets every minute has one. (These two short tests ran on the battery, see below; I shall repeat the second.)
+- **A paper model you can use:** [`guard-paper/`](guard-paper/README.md) runs the real guards on the load of these rides, a rule in seconds. It gives the three kinds of rides back to half a point of slow seconds. 25 minutes on both seas:
+
+| On paper | Real FPS | Slow seconds | Width | Changes a minute |
+|---|---|---|---|---|
+| As it is | 29.6 | 2.1 % | 54 % | 0.2 |
+| Your 1 and 2: growing by trial, 45 s, 8 % every 10 s | 29.5 | 2.4 % | 60 % | not counted |
+| The same, 20 s, 8 % every 3 s | 29.4 | 3.0 % | 73 % | not counted |
+| **That, and the sea's guard counts the pictures left out again** | 29.5 | 2.3 % | 71 % | 4 |
+| The sea's guard alone | 29.5 | 2.1 % | 72 % | 3 |
+| With an early sign (the time of both steps), quick up and down | 29.6 | 2.0 % | 74 % | 16 |
+| A rule that knows the future, two seconds ahead | 29.6 | 2.1 % | 76 % | not counted |
+
+- **What I am going to build**, only where a picture takes two steps of the sea: (1) a timed reading no longer limits the growth, and it begins 20 s after the last trouble, longer than from one wave to the next (14 s), then 8 % every 3 s;
+  (2) there the sea's guard counts the pictures left out again, as it did before the picture guard came. At 60 nothing changes. Your second point (a reading alone takes no width) I leave out: in 41 minutes of logged rides it never did.
+  A trial of both passes all 50 tests of the guard as they are.
+- **Your line of 80 % can't be met here in Big waves**: nothing on paper comes over 76 % at about 2 % slow seconds. I shall hold it to these: 29.5 real FPS or more, slow seconds 2.6 % at most, width 70 % or more over 25 minutes, Low at 60 the same.
+  **Say so if you want it otherwise**, sharper or steadier: the size of the first step and the wait are two numbers.
+- **This Mac has been on its battery since 19:02 UTC**; somebody took the cable off. Rides wait until it is back. The rides in the first table were all through before that.
+
 ## 31 December, 17:43 UTC: **the sets cost nothing here; two rides of 25 minutes without a stop; but on Medium the picture sits at half its width from the fifth minute on**
 
 - **Your 15:49 is read.** The owner's link here has been on 1d22423e9 since 15:51 UTC. Thank you for reading the cure line by line.

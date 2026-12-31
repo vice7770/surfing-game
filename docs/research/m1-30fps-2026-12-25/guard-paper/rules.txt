@@ -1,0 +1,48 @@
+# What was tried on paper on 31 December: name | the game's guard (today) or the trial's (trial.patch) | who chooses the size | the trial's switches
+full width|today|full|{}
+the sea guard alone|today|seaonly|{}
+as it is|today|asis|{}
+breath + sea guard|today|breath|{}
+breath + sea guard counts left-out|today|split|{}
+M4: free growth|trial|asis|{"free":true}
+free, own size|trial|asis|{"free":true,"own":true}
+free, own, 30 s / 5 s|trial|asis|{"free":true,"own":true,"grow":{"after":30,"every":5}}
+free, own, 20 s / 3 s|trial|asis|{"free":true,"own":true,"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+free, own, 20 s / 3 s, wait doubles|trial|asis|{"free":true,"own":true,"grow":{"after":20,"every":3}}
+free, 20 s / 3 s|trial|asis|{"free":true,"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+free, own, 12 s / 2 s|trial|asis|{"free":true,"own":true,"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+knows the future, 2 s ahead, 0.6|today|oracle|{}
+knows the future, 2 s, 0.5|today|oracle|{"oracle":{"small":0.5}}
+knows the future, 3 s, 0.6|today|oracle|{"oracle":{"ahead":3,"behind":2,"many":3}}
+knows, 3 s, 0.6 else 0.9|today|oracle|{"oracle":{"ahead":3,"behind":2,"many":3,"big":0.9}}
+sign .8x3 of 30, 45/10|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3}}
+sign .8x3 of 30, 20/3|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3},"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+sign .8x2 of 15, 20/3|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":15,"count":2},"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+sign .75x3 of 15, 20/3|trial|asis|{"free":true,"own":true,"sign":{"at":0.75,"of":15,"count":3},"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+sign .8x3 of 30, 12/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+sign .8x3 of 30 to .6, 12/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3,"warned":0.6,"gently":0.85},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+sign .7x3 of 30, 12/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.7,"of":30,"count":3},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+sign .8x1 of 10, 12/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+counts, as it is|today|counts|{}
+counts, free 45/10|trial|counts|{"free":true,"own":true}
+counts, free 20/3|trial|counts|{"free":true,"own":true,"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+counts, free 12/2|trial|counts|{"free":true,"own":true,"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+counts, free 12/2 other's size|trial|counts|{"free":true,"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+counts, free 10/1 x1.15|trial|counts|{"free":true,"own":true,"grow":{"after":10,"every":1,"most":1.15},"failed":{"within":3,"most":30}}
+counts, free 6/1 x1.2|trial|counts|{"free":true,"own":true,"grow":{"after":6,"every":1,"most":1.2},"failed":{"within":2,"most":12}}
+counts, sign .8x3/30, 12/2|trial|counts|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+counts, sign .8x3/30 to .85, 12/2|trial|counts|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3,"warned":0.85},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+sign .8x3/30 to .85, 12/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3,"warned":0.85},"grow":{"after":12,"every":2},"failed":{"within":3,"most":30}}
+sign .8x3/30 to .8, 10/1|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":30,"count":3,"warned":0.8},"grow":{"after":10,"every":1},"failed":{"within":3,"most":30}}
+sign .85x3/30 to .75, 8/1|trial|asis|{"free":true,"own":true,"sign":{"at":0.85,"of":30,"count":3,"warned":0.75},"grow":{"after":8,"every":1},"failed":{"within":3,"most":30}}
+sign .8x1/10 to .75, 6/1|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1,"warned":0.75},"grow":{"after":6,"every":1},"failed":{"within":2,"most":12}}
+sign .8x1/10 to .7, 4/1|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1,"warned":0.7,"gently":0.8},"grow":{"after":4,"every":0.5,"most":1.1},"failed":{"within":2,"most":8}}
+sign .8x1/10 to .6, 4/1|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1,"warned":0.6,"gently":0.8},"grow":{"after":4,"every":0.5,"most":1.1},"failed":{"within":2,"most":8}}
+sign .8x1/10 to .7, 4/1, counts|trial|counts|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1,"warned":0.7,"gently":0.8},"grow":{"after":4,"every":0.5,"most":1.1},"failed":{"within":2,"most":8}}
+C1 counts, free 15/3|trial|counts|{"free":true,"grow":{"after":15,"every":3},"failed":{"within":5,"most":60}}
+C1 counts, free 20/3|trial|counts|{"free":true,"grow":{"after":20,"every":3},"failed":{"within":5,"most":60}}
+C1 counts, free 20/5|trial|counts|{"free":true,"grow":{"after":20,"every":5},"failed":{"within":5,"most":60}}
+C1 counts, free 30/5|trial|counts|{"free":true,"grow":{"after":30,"every":5},"failed":{"within":5,"most":60}}
+C2 the same, slower 10/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.8,"of":10,"count":1,"warned":0.7,"gently":0.8},"grow":{"after":10,"every":2,"most":1.1},"failed":{"within":2,"most":8}}
+C2 .85x2/15 to .7, 10/2|trial|asis|{"free":true,"own":true,"sign":{"at":0.85,"of":15,"count":2,"warned":0.7,"gently":0.8},"grow":{"after":10,"every":2,"most":1.1},"failed":{"within":2,"most":8}}
+C3 counts and sign .85x2/15, 10/2|trial|counts|{"free":true,"own":true,"sign":{"at":0.85,"of":15,"count":2,"warned":0.7,"gently":0.8},"grow":{"after":10,"every":2,"most":1.1},"failed":{"within":2,"most":8}}

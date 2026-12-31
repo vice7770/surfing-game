@@ -1,0 +1,131 @@
+diff --git a/src/game/pictureGuard.ts b/src/game/pictureGuard.ts
+index 8ccedb7d4..38daced28 100644
+--- a/src/game/pictureGuard.ts
++++ b/src/game/pictureGuard.ts
+@@ -1,4 +1,7 @@
+ import { devParam } from '../devTools';
++// A trial copy: what globalThis.TRY says holds only where the steps' waits are not known (two steps a picture).
++let PAIRED = false;
++const TRY = (): any => (PAIRED ? (globalThis as any).TRY ?? JSON.parse((globalThis as any).process?.env?.TRY ?? '{}') : {});
+ import type { FenceContext } from './pictureHold';
+ 
+ /**
+@@ -113,6 +116,8 @@ export interface PictureGuardSample {
+   screen?: number;
+   /** The size the pictures are drawn at, on the player's own: `seaGuard.ts` may hold it under this guard's. */
+   size?: number;
++  /** What the sea's own steps for one picture took as a whole, ms, once for each new snapshot (trial). */
++  load?: number;
+   /** The page's own work for the picture before, ms: its callback, from its beginning to its end. */
+   work?: number;
+   /**
+@@ -210,6 +215,7 @@ export class PictureGuard {
+   private waitsFrom = -Infinity;
+   private calm?: number;
+   private breathWaits: number[] = [];
++  private loads: number[] = [];
+ 
+   /** Whether the sea takes no more than a picture's own steps now. */
+   get breath(): boolean {
+@@ -257,6 +263,7 @@ export class PictureGuard {
+     }
+     const { wallMs, leftOut, sea, place, card = [], size = this.scale, wait, work } = sample;
+     if (!Number.isFinite(wallMs) || !(sample.interval > 0)) return false;
++    PAIRED = sample.interval > 25;
+     // No picture can come sooner than the screen's own.
+     const screen = this.learn(wallMs, sample.screen ?? 0), interval = Math.max(sample.interval, screen), late = lateAfter(sample.interval, screen);
+     const was = this.scale, since = this.asked === undefined ? 0 : wallMs - this.asked, sized = Math.abs(size - this.size) > 1e-3;
+@@ -277,6 +284,7 @@ export class PictureGuard {
+     if (this.breath && work !== undefined) this.breathWork.push(work);
+     this.hear(card);
+     if (wait !== undefined && wallMs >= this.waitsFrom) this.hearWait(wait);
++    if (sample.load !== undefined && wallMs >= this.waitsFrom) { this.loads.push(sample.load); if (this.loads.length > 60) this.loads.shift(); }
+     if (picture !== undefined) this.read(picture, interval, late);
+     if (!this.breath) this.foresee(wallMs, interval);
+     if (!this.breath) this.grow(wallMs, interval);
+@@ -336,6 +344,7 @@ export class PictureGuard {
+     this.askLeft = 0;
+     this.last = [];
+     this.fresh = 0;
++    this.loads = [];
+   }
+ 
+   /** What the card took for the pictures timed. */
+@@ -442,12 +451,12 @@ export class PictureGuard {
+       this.restedAt = wallMs + this.rest;
+       this.restart(this.restedAt);
+       this.note(this.least <= floor ? 'floor' : 'idle', wallMs, picture, card, wait);
+-    } else this.smaller(wallMs, Math.max(floor, Math.min(PICTURE_GUARD.least * this.least, scaleFor(fullTime(Math.max(card ?? picture, interval), this.size), interval))), picture, card, wait);
++    } else this.smaller(wallMs, Math.max(floor, Math.min(PICTURE_GUARD.least * this.least, scaleFor(fullTime(Math.max(card ?? picture, interval), TRY().own && this.calm === undefined ? this.scale : this.size), interval))), picture, card, wait);
+   }
+ 
+   /** The size drawn at, or the one this guard has just asked for: the smaller of the two guards'. */
+   private get least(): number {
+-    return Math.min(this.scale, this.size);
++    return TRY().own && this.calm === undefined ? this.scale : Math.min(this.scale, this.size);
+   }
+ 
+   /** The card has nothing left, and no picture is late yet. */
+@@ -460,8 +469,18 @@ export class PictureGuard {
+       this.waitsFrom = wallMs + waits.again;
+       return;
+     }
++    const sign = TRY().sign;
++    if (sign) {
++      const some = this.heavy(interval);
++      if (some.length >= sign.count && wallMs >= this.sizesFrom && this.least > (sign.warned ?? warned)) {
++        this.smaller(wallMs, Math.max(sign.warned ?? warned, (sign.gently ?? gently) * this.least), undefined, undefined, middle(some));
++        this.waitsFrom = wallMs + (sign.again ?? waits.again);
++        return;
++      }
++    }
+     // (The clock itself gives no time for the first of them.)
+     if (this.last.length < run) return;
++    if (TRY().still) { this.run(this.last.slice(0, run)); this.last = []; return; }
+     const ms = this.run(this.last.slice(0, run));
+     this.last = [];
+     // A screen of 50, or a browser that saves power: more time for each picture, and more of the sea in it.
+@@ -469,8 +488,14 @@ export class PictureGuard {
+     this.smaller(wallMs, Math.max(warned, gently * this.least), undefined, ms);
+   }
+ 
++  /** The last pictures whose steps took nearly all of their time. */
++  private heavy(interval: number): number[] {
++    const sign = TRY().sign;
++    return sign ? this.loads.slice(-sign.of).filter((ms) => ms > sign.at * interval) : [];
++  }
++
+   private smaller(wallMs: number, to: number, picture?: number, card?: number, wait?: number): void {
+-    const { failed, grow } = PICTURE_GUARD;
++    const failed = this.calm === undefined ? { ...PICTURE_GUARD.failed, ...TRY().failed } : PICTURE_GUARD.failed, grow = this.calm === undefined ? { ...PICTURE_GUARD.grow, ...TRY().grow } : PICTURE_GUARD.grow;
+     if (this.played - this.grewAt <= failed.within) this.wait = Math.min(2 * this.wait, failed.most);
+     else if (this.played - this.growAt > this.wait) this.wait = grow.after;
+     this.grewAt = -Infinity;
+@@ -481,11 +506,12 @@ export class PictureGuard {
+ 
+   private grow(wallMs: number, interval: number): void {
+     if (this.scale >= 1 || this.played < this.growAt || this.late.length) return;
+-    const { most, least, every } = PICTURE_GUARD.grow, long = this.long(interval);
++    const long = this.long(interval), { most, least, every } = long === undefined ? { ...PICTURE_GUARD.grow, ...TRY().grow } : PICTURE_GUARD.grow;
+     if (long !== undefined && this.longWaits(long).length > PICTURE_GUARD.grow.long) return;
++    if (long === undefined && this.heavy(interval).length > (TRY().sign?.long ?? 1)) return;
+     this.growAt = this.played + every;
+     // By trial: a warning or trouble soon after makes the wait twice as long. But no further than the dearest pictures of the last minute let it.
+-    const to = Math.min(1, this.scale * most, ...this.full.map(({ ms }) => scaleFor(ms, interval)));
++    const to = Math.min(1, this.scale * most, ...(TRY().free && long === undefined ? [] : this.full.map(({ ms }) => scaleFor(ms, interval))));
+     if (to < Math.min(1, this.scale * least)) return;
+     this.grewAt = this.played;
+     this.restart(wallMs + PICTURE_GUARD.settleMs);
+diff --git a/src/main.ts b/src/main.ts
+index a22ad8aaf..1fc8cf886 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1325,7 +1325,7 @@ export class SurfGame implements GameHost {
+     const stepping = !(this.testing && autoThirtyRequested) && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
+       // The picture guard looks after pictures left out itself; and what it let the sea off is no sea falling behind.
+-      ...(this.pictureGuard ? { leftOut: -this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
++      ...(this.pictureGuard ? { leftOut: ((globalThis as any).TRY?.counts ? (this.pictureHold?.leftOut ?? 0) * this.fixedStep : 0) - this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+       ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
+     const changed = this.seaGuard?.frame(sample) ?? false, drawnAt = this.renderer.getPixelRatio(), card = this.pictureClock?.take();
+     const smaller = this.pictureGuard?.frame(sample && !this.testing ? { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,

@@ -5,6 +5,11 @@
 // A sea that stops, and what the page says in red, stand in the file (`stopped`, `errors`) and in lines of their own; `--hang=10` stops it on purpose at that second, to see that.
 // `--spot=pool --kind=training --time=sunset`: another place, its waves and its hour (else the Canyon at midday). `--price=5`: when the ride is counted, that many moments 3 s of sea apart are held, and each draws its own
 // picture 60 times at full width, waiting for the card every time: the middle of them, ms a picture. `--last=<file.jpg>`: a picture of the end.
+// `--pace=3`: and that many moments in which the held picture is drawn back to back and at 30 (and 60) a second, at full and at half the width, and timed as the picture guard's own clock does it
+// (a fence, looked at between the page's tasks): does the time of a paced picture say what the picture costs?
+// `--widths=1,0.85,0.72,0.61,0.5 --block=3`: the width isn't the guards' but changes every 3 s, in a new order each round: what a width does to the same waves. The picture guard still gives its breaths.
+// `--fence`: a fence behind every picture, looked at between the page's tasks: when the card is through with it, ms after the page's last command (column 1), and when that was (column 10).
+// `--try='{"free":true}'`: `window.TRY` for a trial build that reads it.
 // `--beside`: no measurement but a search for a fault: beside whatever else works, without the machine's turn.
 // Real FPS of a second = pictures drawn in it times the sea's speed (at most 1). It is slow under 85 % of the limit. `seconds.mjs` reads the file it writes.
 import { execFileSync } from 'node:child_process';
@@ -33,12 +38,24 @@ const HOOK = `(() => { const L = window.__played = { rows: [], begun: 0, errors:
   const heard = (...said) => { if (L.begun && L.errors.length < 20) L.errors.push(((performance.now() - L.begun) / 1000).toFixed(1) + ' s: ' + said.map(String).join(' ').slice(0, 700)); };
   console.error = (...said) => { heard(...said); red(...said); }; window.addEventListener('error', (event) => heard(event.message, event.filename, event.lineno, event.colno));
   const stand = () => { const s = window.breaklineDiagnostics?.mode?.host?.snapshot?.status; if (L.standing && s) window.__stand.stand(s); return s; };
+  // Another width every few seconds (\`--widths\`): the guards run on, but what they say of the size is not heard.
+  L.vary = (widths, ms) => {
+    let last = 1, want = 1, round = -1, order = []; const G = window.breaklinePictureGuard, S = window.breaklineSeaGuard, real = G.frame; S.frame = () => false; L.full = window.breaklineDiagnostics.renderer.domElement.width;
+    const now = () => { const k = Math.floor(Math.max(0, performance.now() - L.begun) / ms), r = Math.floor(k / widths.length); if (r !== round) { round = r; order = [...widths].map((w, i) => [Math.sin(1e4 * (r * 7.13 + i * 3.77 + 1)) % 1, w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); } return order[k % widths.length]; };
+    Object.defineProperty(G, 'scale', { get: () => want, set() {} });
+    G.frame = function (sample) { real.call(this, sample); want = L.begun ? now() : 1; if (want === last) return false; last = want; return true; };
+  };
+  // A fence behind every picture (\`--fence\`).
+  let gl, waiting = []; const channel = new MessageChannel(), look = () => { const t = performance.now(); while (waiting.length && gl.getSyncParameter(waiting[0].sync, gl.SYNC_STATUS) === gl.SIGNALED) { const f = waiting.shift(); gl.deleteSync(f.sync); f.row[1] = +(t - f.from).toFixed(1); f.row[10] = +t.toFixed(1); } if (waiting.length) channel.port2.postMessage(0); };
+  channel.port1.onmessage = look;
+  const fence = (row) => { gl ??= window.breaklineDiagnostics.renderer.getContext(); const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); waiting.push({ sync, from: performance.now(), row }); if (waiting.length === 1) channel.port2.postMessage(0); };
   window.requestAnimationFrame = (callback) => raf((time) => {
     const info = window.breaklineDiagnostics?.renderer?.info?.render, frame = info?.frame, left = window.breaklinePictureHold?.leftOut ?? 0, from = performance.now(); callback(time);
     if (!info || !L.begun) return; const second = Math.floor((time - L.begun) / 1000); if (second >= 0) (L.calls ??= [])[second] = (L.calls[second] ?? 0) + 1; const s = stand(), out = window.breaklinePictureHold?.leftOut ?? 0; if (!s) return;
     if (out > left || info.frame === frame) { L.left = (L.left ?? 0) + (out > left ? 1 : 0); return; }
     const R = window.breaklineDiagnostics.renderer;
     L.rows.push([Math.round(time), 0, +(performance.now() - from).toFixed(1), Math.round(info.triangles / 1000), info.calls, +s.seaTime.toFixed(3), +(s.pipelineMs?.total ?? 0).toFixed(1), +(s.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * R.domElement.width / (L.full ??= R.domElement.width)), s.ride?.phase === 'standing' ? 1 : 0]);
+    if (L.fence) fence(L.rows.at(-1));
   }); })();`;
 /** `--hang=10`: the workers put into an endless loop at that second, to see that a sea that stops is told (never a measurement). */
 async function hang(page) {
@@ -58,12 +75,36 @@ const PRICE = String.raw`(() => {
     R.setPixelRatio(ratio); held = false; const f = parked; parked = undefined; if (f) raf(f); return out;
   };
 })();`;
+const PACE = String.raw`(() => {
+  const D = window.breaklineDiagnostics, R = D.renderer, gl = R.getContext(), wait = (ms) => new Promise((done) => setTimeout(done, ms)), raf = window.requestAnimationFrame, mid = (v) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]; let held = false, parked, look;
+  window.requestAnimationFrame = (f) => { if (held) { parked = f; return 0; } return raf(f); };
+  const channel = new MessageChannel(); channel.port1.onmessage = () => look?.(); const frame = () => new Promise((done) => raf(done));
+  const timed = () => new Promise((done) => {
+    D.render(0); const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); const from = performance.now();
+    look = () => { if (gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(sync); look = undefined; done(performance.now() - from); } else channel.port2.postMessage(0); }; channel.port2.postMessage(0);
+  });
+  // every: 0 one after the other, 2 every second picture of a screen of 60 (30 a second), 1 every one
+  const block = async (size, every) => {
+    R.setPixelRatio(size); const v = [], came = []; let last = -Infinity;
+    for (let k = 0; k < 45; k += 1) { if (every) { let t; do t = await frame(); while (t - last < (every - 0.5) * 1000 / 60); last = t; } came.push(performance.now()); v.push(await timed()); }
+    return { ms: mid(v.slice(12)), gap: (came.at(-1) - came[12]) / (came.length - 13) };
+  };
+  window.__pace = async (sea) => {
+    while (D.mode.host.snapshot.status.seaTime < sea) await wait(4);
+    held = true; for (let k = 0; k < 40 && !parked; k += 1) await wait(25); await wait(300);
+    const ratio = R.getPixelRatio(), kinds = [[1, 0], [1, 2], [0.5, 0], [0.5, 2], [0.5, 1]], all = {};
+    for (const [size, every] of [...kinds, ...[...kinds].reverse()]) (all[size + (every ? ' at ' + 60 / every : ' back to back')] ??= []).push(await block(size, every));
+    const out = { sea: +D.mode.host.snapshot.status.seaTime.toFixed(2) }; for (const [name, v] of Object.entries(all)) out[name] = v.map((b) => +b.ms.toFixed(1) + ' (every ' + b.gap.toFixed(1) + ')');
+    R.setPixelRatio(ratio); held = false; const f = parked; parked = undefined; if (f) raf(f); return out;
+  };
+})();`;
 const give = flags.beside ? () => {} : takeTurn('as played'), server = await serve(resolve(DIST)); let rides = { release: give };
 const page = await launch({ url: `${server.origin}build.json`, width, height, port, args: ['--mute-audio', ...HEADLESS] });
 const screen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 120000), press = (what) => page.eval(`(() => { const b = ${what}; b.click(); return true; })()`);
 const words = (text) => `[...document.querySelectorAll('#ui button')].find((b) => b.textContent.includes(${JSON.stringify(text)}))`;
 try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `${CHANCE}\n${HOOK}` });
+  if (flags.try) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.TRY = ${flags.try};` });
   const saved = settingsOf({ preset: PRESET, graphics: { frameLimit: limit } });
   await page.eval(`localStorage.clear(); localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(saved))}); location.href = ${JSON.stringify(`${server.origin}?diagnostics${flags.add ?? ''}`)}; true`).catch(() => {});
   await sleep(800); await screen('menu'); await page.waitFor(`!document.getElementById('game-line')`, 120000);
@@ -75,6 +116,8 @@ try {
   for (const x of [400, 420, 440]) { await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 300 }); await sleep(60); }
   await press(words('Paddle out')); await screen('ride');
   await page.waitFor(`document.getElementById('loading').classList.contains('is-hidden') && window.breaklinePhysical?.host?.snapshot.status.ride`, 120000);
+  if (flags.widths) await page.eval(`window.__played.vary([${flags.widths}], ${1000 * Number(flags.block ?? 3)}); true`);
+  if (flags.fence) await page.eval('window.__played.fence = true');
   await page.eval('window.__played.begun = performance.now(); true'); const start = Date.now(); let standing = false, shot = 0, looked = 0, hung = false; const loads = [];
   const { config } = await page.eval(`(() => { const c = window.breaklinePhysical.host.config; return { config: { spot: c.spot, seed: c.seed, foamEngine: c.foamEngine } }; })()`);
   while (Date.now() - start < total * 1000) {
@@ -87,10 +130,11 @@ try {
   }
   const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full, calls: L.calls, errors: L.errors, guard: globalThis.breaklinePictureGuard?.history ?? null, seaGuard: globalThis.breaklineSeaGuard?.level ?? null }; })()'), prices = []; const ends = played.rows.at(-1)[5];
   if (flags.price) { await page.eval(PRICE); for (let k = 1; k <= Number(flags.price); k += 1) prices.push(await page.eval(`window.__price(${ends + 3 * k})`)); }
+  const paces = []; if (flags.pace) { await page.eval(PACE); const from = await page.eval('window.breaklineDiagnostics.mode.host.snapshot.status.seaTime'); for (let k = 1; k <= Number(flags.pace); k += 1) { paces.push(await page.eval(`window.__pace(${from + 4 * k})`)); console.log(`held at two paces, ms a picture: ${JSON.stringify(paces.at(-1))}`); } }
   if (flags.last) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); writeFileSync(flags.last, Buffer.from(data, 'base64')); }
   rides.release(); wake();
   const last = played.rows.at(-1), since = played.rows.find((r) => r[5] === last[5]), stopped = last[0] - since[0] > 3000 ? { second: +((since[0] - played.rows[0][0]) / 1000).toFixed(1), sea: last[5], broke: await page.eval('String(window.breaklineDiagnostics.mode.host.broke?.message ?? "")'), ride: await page.eval('(() => { const { ride, board } = window.breaklineDiagnostics.mode.host.snapshot.status; return JSON.stringify({ ride, board }, (key, value) => typeof value === "number" ? +value.toPrecision(6) : ArrayBuffer.isView(value) || (Array.isArray(value) && value.length > 12) ? undefined : value).slice(0, 4000); })()') } : undefined;
-  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, errors: played.errors, stopped, spot: flags.spot, kind: flags.kind, time: flags.time, prices, rows: played.rows })}\n`);
+  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', try: flags.try, window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, errors: played.errors, stopped, spot: flags.spot, kind: flags.kind, time: flags.time, prices, paces, rows: played.rows })}\n`);
   const { rows } = played, span = (rows.at(-1)[0] - rows[0][0]) / 1000;
   console.log(`${PRESET}, ${JSON.stringify(config)}, ${span.toFixed(0)} s, ${(rows.length / span).toFixed(1)} pictures a second, ${played.left} left out, the page called ${played.calls.slice(0, 3).join(', ')} times in the first seconds, the full picture ${played.full} wide; beside it: ${loads.join(' / ').slice(0, 200)}`);
   if (prices.length) console.log(`a held picture, ${prices[0].wide} wide: ${prices.map((p) => `${p.whole} ms (the page ${p.work}) at sea second ${p.sea}`).join('; ')}`);
