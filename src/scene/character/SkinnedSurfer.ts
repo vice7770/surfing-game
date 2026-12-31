@@ -14,7 +14,7 @@ import { ClothChange, clothMaterial, clothScale, type ClothPictures } from './cl
 import { lapOf } from './lap';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
 import { jacketFile } from './surferFiles';
-import { suited, SuitFolds } from './suitSurface';
+import { knitted, suited, SuitFolds } from './suitSurface';
 import { DEFAULT_COLORS, dressMaterial, lashMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
 
 /** Beyond this camera distance the low-poly body (LOD1) is drawn, m, unless the graphics preset says otherwise. */
@@ -321,7 +321,10 @@ export class SkinnedSurfer {
         } else {
           const cloth = new Color();
           const material = mesh.material = clothMaterial(source, cloth, clothScale(mesh.geometry));
-          if (source.name === 'People.Shirt') Object.assign(material, (this.shirt ??= new ClothChange(source)).pictures);
+          if (source.name === 'People.Shirt') {
+            Object.assign(material, (this.shirt ??= new ClothChange(source)).pictures);
+            knitted(material, this.shirt.changed, eyeCentre, () => folds);
+          }
           this.pieces.push({ mesh, far, cloth });
         }
       } else {
