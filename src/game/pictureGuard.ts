@@ -33,6 +33,8 @@ export const PICTURE_GUARD = {
   soon: { ms: 500, lost: 4, gaps: 3 },
   /** Or, for a card only a little too slow: so many over this long, of 60 a second; where fewer pictures are due, so many fewer are as much. */
   steady: { ms: 2500, lost: 8, gaps: 6 },
+  /** Or fewer than this share of the pictures that were due over that long. */
+  enough: 0.95,
   /** A breath is so many pictures long; the first ones still carry what was queued and aren't read. */
   breath: { pictures: 10, unread: 3 },
   /** The breath was enough where its pictures took no more than so many intervals, in the mean. */
@@ -46,8 +48,10 @@ export const PICTURE_GUARD = {
    * of what those wait. The calm ones: a fifth of the last `of` waited no longer; from so many (`from`) on it is known. (README, "How a wave announces itself".)
    * A gap of more than `stall` intervals between two pictures, or a pause, is no wave: what waits behind it, for so many ms (`after`), doesn't count.
    * Nor for a moment after a warning, while what lay on the card is worked off (`again`).
+   * `share` stands so high for the slower cards: on an M1 at Low the calm steps wait 6.5 ms, one in ten more than 10 and a heavy wave's 12 to 13, with every
+   * picture in time. At 0.5 its Low was drawn at seven tenths of its width from the third second on, at 1 for the half of a ride, and nothing was gained.
    */
-  waits: { steps: 30, long: 3, over: 0.2, share: 0.5, calm: 0.2, of: 1200, from: 60, stall: 2.5, after: 400, again: 300 },
+  waits: { steps: 30, long: 3, over: 0.2, share: 1.25, calm: 0.2, of: 1200, from: 60, stall: 2.5, after: 400, again: 300 },
   /**
    * Without those times: pictures that take at least this share of the time from one to the next are more than the card can do. Every so often, s of play, so
    * many (`run`) are timed one after the other, and their mean counts. (A single one says little: it is seen done only between the page's own tasks, README.)
@@ -70,8 +74,11 @@ export const PICTURE_GUARD = {
   floor: 0.5,
   /** After a change nothing is read for so long, ms: the canvas is new, and the queue runs dry. */
   settleMs: 150,
-  /** Growing again: so long after the last trouble or the last sea's beginning, then every so often, s of play, by at most this factor, and not for less than this one. */
-  grow: { after: 45, every: 10, most: 1.08, least: 1.02 },
+  /**
+   * Growing again: so long after the last trouble or the last sea's beginning, then every so often, s of play, by at most this factor, and not for less than
+   * this one; with no more than so many (`long`) long waits among the last steps.
+   */
+  grow: { after: 45, every: 10, most: 1.08, least: 1.02, long: 1 },
   /** Trouble within so long of growing, s of play, doubles the wait, to the most. */
   failed: { within: 30, most: 360 },
   /** The dearest pictures timed in the last so long, s of play, say how far it may grow. */
@@ -168,6 +175,9 @@ export class PictureGuard {
   private unfed = false;
   private leftOut = 0;
   private late: { wall: number; lost: number }[] = [];
+  /** When the pictures of the last `steady.ms` came, and how long after the one before, ms: a stall for no more than `gapMost` lost ones. And since when they are counted. */
+  private came: { wall: number; ms: number }[] = [];
+  private cameFrom = 0;
   private ignoreUntil = -Infinity;
   /** No size changes before, ms. */
   private sizesFrom = -Infinity;
@@ -288,6 +298,7 @@ export class PictureGuard {
     this.asked = undefined;
     this.drawn = undefined;
     this.late = [];
+    this.came = [];
     this.breathLeft = 0;
     this.breathFrom = undefined;
     this.askLeft = 0;
@@ -354,7 +365,13 @@ export class PictureGuard {
     if (gap > late) this.late.push({ wall: wallMs, lost: Math.min(gapMost, gap / interval - 1) });
     while (this.late.length && this.late[0].wall < wallMs - steady.ms) this.late.shift();
     const due = Math.min(1, 1000 / 60 / interval);
-    if (!this.over(wallMs, soon) && !this.over(wallMs, { ms: steady.ms, lost: due * steady.lost, gaps: due * steady.gaps })) return;
+    // On a screen whose own pace is no multiple of the limit's, every single gap may be one that the limit makes; all of them together can't be.
+    if (!this.came.length) this.cameFrom = wallMs;
+    this.came.push({ wall: wallMs, ms: Math.min(gap, (1 + gapMost) * interval) });
+    while (this.came[0].wall < wallMs - steady.ms) this.came.shift();
+    const few = wallMs - this.cameFrom >= steady.ms && this.came.length < (PICTURE_GUARD.enough * this.came.reduce((sum, { ms }) => sum + ms, 0)) / interval;
+    if (!few && !this.over(wallMs, soon) && !this.over(wallMs, { ms: steady.ms, lost: due * steady.lost, gaps: due * steady.gaps })) return;
+    this.came = [];
     this.breathLeft = breath.pictures;
     this.breathCard = [];
     this.breathWaits = [];
@@ -408,8 +425,9 @@ export class PictureGuard {
       this.waitsFrom = wallMs + waits.again;
       return;
     }
-    if (this.last.length <= run) return;
-    const ms = this.run(this.last.slice(1, run + 1));
+    // (The clock itself gives no time for the first of them.)
+    if (this.last.length < run) return;
+    const ms = this.run(this.last.slice(0, run));
     this.last = [];
     // A screen of 50, or a browser that saves power: more time for each picture, and more of the sea in it.
     if (ms < brim * Math.max(interval, this.pace) || wallMs < this.sizesFrom || this.least <= warned) return;
@@ -429,7 +447,7 @@ export class PictureGuard {
   private grow(wallMs: number, interval: number): void {
     if (this.scale >= 1 || this.played < this.growAt || this.late.length) return;
     const { most, least, every } = PICTURE_GUARD.grow, long = this.long(interval);
-    if (long !== undefined && this.longWaits(long).length) return;
+    if (long !== undefined && this.longWaits(long).length > PICTURE_GUARD.grow.long) return;
     this.growAt = this.played + every;
     // By trial: a warning or trouble soon after makes the wait twice as long. But no further than the dearest pictures of the last minute let it.
     const to = Math.min(1, this.scale * most, ...this.full.map(({ ms }) => scaleFor(ms, interval)));

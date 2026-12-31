@@ -122,6 +122,19 @@ describe('a card that is always a little too slow', () => {
   });
 });
 
+describe('a screen whose own pace is no multiple of the limit\'s', () => {
+  it('sees a steady loss there too, though each gap by itself could be one that the limit makes', () => {
+    for (const [hz, limit, full] of [[75, 60, 16], [75, 60, 18], [75, 60, 24], [100, 60, 18], [144, 60, 18], [165, 60, 18], [75, 30, 38]]) {
+      const page = new Page(limit);
+      page.play(hz, 3, () => 5);
+      page.play(hz, 20, () => full);
+      const { pictures, sea } = page.play(hz, 120, () => full);
+      expect(pictures, `${hz} Hz, limit ${limit}, ${full} ms`).toBeGreaterThan(0.98 * limit);
+      expect(sea, `${hz} Hz, limit ${limit}, ${full} ms`).toBeGreaterThan(0.99);
+    }
+  });
+});
+
 describe('any screen', () => {
   it('the gaps its own pictures leave under a limit are not late ones', () => {
     for (const hz of [50, 59.94, 60, 75, 90, 100, 120, 144, 165, 240]) for (const limit of [30, 60, 0]) for (const tells of [true, false]) {
