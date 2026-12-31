@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { steepState, stray, strays, told, type Stray } from '../dev/steepStates';
+import { allNumbers, steepState, stray, strays, told, type SteepState, type Stray } from '../dev/steepStates';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
 import { seededRandom } from '../wave/random';
@@ -83,6 +83,7 @@ describe("the steep face in the ride's own water", () => {
       const x = 0.02 + 0.03 * Math.sin(40 * z), y = water.surfaceAt(x, z) - under;
       water.steepCell = 0; water.sampleAt(x, y, z, exact);
       water.steepCell = STEEP_CELL.riding; water.sampleAt(x, y, z, carried);
+      expect(allNumbers(carried) && allNumbers(exact)).toBe(true);
       deep.push(Math.abs((carried.surfaceY - exact.surfaceY) * exact.normalY));
       turned.push(Math.acos(Math.min(1, carried.normalX * exact.normalX + carried.normalY * exact.normalY + carried.normalZ * exact.normalZ)) * (180 / Math.PI));
       faster.push(Math.hypot(carried.flowX - exact.flowX, carried.flowY - exact.flowY, carried.flowZ - exact.flowZ));
@@ -216,24 +217,38 @@ describe('no answer of the cells and the strip is far from the place worked out 
   /** What the search calls off at all: then the exact answers a millimetre to each side are asked too, for they have jumps of their own, and the nearer one counts. */
   const OFF: Stray = { deep: 0.01, tilt: 5, water: 0.5, holds: 0.5 };
 
-  it('in 1,500 states drawn at random, of one, two or three waves: the worst answer, not a share of them', () => {
+  /** Asks all the questions of these states: how many, how many answers are off at all, how many are so but for a jump of the exact one beside them; and the worst of each kind, and where. */
+  const search = (states: Iterable<SteepState>): { asked: number; over: number; beside: number } => {
     let asked = 0, over = 0, beside = 0;
     const worst = { deep: 0, tilt: 0, water: 0, holds: 0 }, names = { deep: '', tilt: '', water: '', holds: '' }, keys = ['deep', 'tilt', 'water', 'holds'] as const;
-    // (After the first 1,500 some that were found bad by a longer search while this was mended: to look one up, `steepState` and `told`.)
-    for (const seed of [...Array.from({ length: 1500 }, (_, n) => n + 1), 1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895]) {
-      const state = steepState(seed);
-      strays(state, (off, { x, y, z, time }, _cheap, _exact, jump) => {
-        asked += 1;
-        if (jump) beside += 1;
-        if (keys.some((key) => off[key] > OFF[key])) over += 1;
-        for (const key of keys) if (off[key] > worst[key]) { worst[key] = off[key]; names[key] = `${key} at ${x}, ${y}, ${z}, ${time} s in ${told(state)}`; }
-      }, OFF);
-    }
+    for (const state of states) strays(state, (off, { x, y, z, time }, _cheap, _exact, jump) => {
+      asked += 1;
+      if (jump) beside += 1;
+      // (One that is not a number is the furthest of all: `stray`.)
+      if (keys.some((key) => !(off[key] <= OFF[key]))) over += 1;
+      for (const key of keys) if (!(off[key] <= worst[key])) { worst[key] = off[key]; names[key] = `${key} at ${x}, ${y}, ${z}, ${time} s in ${told(state)}`; }
+    }, OFF);
     for (const key of keys) expect(worst[key], names[key]).toBeLessThan(MOST[key]);
+    return { asked, over, beside };
+  };
+  function* drawn(of: (seed: number) => SteepState, count: number, more: number[] = []): Generator<SteepState> {
+    for (let seed = 1; seed <= count; seed += 1) yield of(seed);
+    for (const seed of more) yield of(seed);
+  }
+
+  it('in 1,500 states drawn at random, of one, two or three waves: the worst answer, not a share of them', () => {
+    // (After the first 1,500 some that were found bad by a longer search while this was mended: to look one up, `steepState` and `told`.)
+    const { asked, over, beside } = search(drawn(steepState, 1500, [1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895]));
     // (Of `main`'s on its even wave 88 in 10,000 are.)
     expect(over / asked).toBeLessThan(5e-4);
     // The way out beside a jump must stay as rare as the jumps are.
     expect(beside).toBeLessThan(5);
+  });
+
+  it('says so where an answer is not a number', () => {
+    const { water, exact } = steepState(1), a = water.sampleAt(0, 0, -90, createWaterSample()), b = exact.sampleAt(0, 0, -90, createWaterSample());
+    expect(stray(a, b, 0).holds).toBeLessThan(1);
+    for (const key of ['surfaceY', 'normalY', 'flowZ', 'flowAccelY', 'buoyancyNormal'] as const) expect(stray({ ...a, [key]: Number.NaN }, b, 0), key).toEqual({ deep: Infinity, tilt: Infinity, water: Infinity, holds: Infinity });
   });
 
   it('well over the water: no answer draws a place under it, or near it, that is not (up to 3 m, before)', () => {
@@ -248,6 +263,7 @@ describe('no answer of the cells and the strip is far from the place worked out 
           const time = -random() / 60, at = [x + goes.x * time + cell * (random() - 0.5), y + goes.y * time + cell * (random() - 0.5), z + goes.z * time + cell * (random() - 0.5)] as const;
           water.setSampleTime(time); exact.setSampleTime(time);
           const over = at[1] - exact.sampleAt(...at, its).surfaceY, says = at[1] - water.sampleAt(...at, cheap).surfaceY;
+          expect(allNumbers(cheap)).toBe(true);
           if (!(over > 0.15)) continue;
           dry += 1;
           if (says < 0.15) expect(over - says, `state ${seed}: ${at.join(', ')}, ${time} s`).toBeLessThan(0.02);

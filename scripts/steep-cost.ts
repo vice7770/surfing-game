@@ -16,7 +16,7 @@
  * `count`: over a whole sea, every place that the surfers' boards and bodies ask, the cheap answer against the place worked out: how many are off by more than a centimetre, five degrees or
  * half a metre a second, and the worst places with their state (`--list`, ten). By turns a standing surfer and a loose board
  * (`--loose 0` or `1`: only the one or the other). With `--again 5` the times too: of all its versions (`VERSIONS`) step by step, so that they stand beside each other on a busy machine.
- *   node /tmp/steep-cost.mjs count --address address.txt --size big --seed 7232 --to 285
+ *   node /tmp/steep-cost.mjs count --address address.txt --size big --seed 7232 --for 66      the first 66 seconds from when that sea stands ready for a player
  * `--loose 1`, both: the surfers are put close to the crest and let go of their boards at once, as after a fall there. `cost --list 20`: the dearest steps too.
  * The hashes hold every number of every answer: two builds that print the same ones gave the same digits.
  */
@@ -25,6 +25,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { configAt } from './m1-cpu-drive';
+import { allNumbers } from '../src/dev/steepStates';
 import type { SwellSize } from '../src/game/SurfConditions';
 import { PhysicalSurfWater, STEEP_CELL } from '../src/physics/PhysicalSurfWater';
 import { RideSession } from '../src/physics/RideSession';
@@ -223,6 +224,7 @@ async function cost(): Promise<void> {
       if (!stacks[n]) note(hashes.one, a);
       // As the page before measured it: from 10 cm over the water to 60 cm under it, square to the surface.
       if (!b.wet || !a.wet || !(depths[n] >= -0.1) || !(depths[n] <= 0.6)) continue;
+      if (!allNumbers(a) || !allNumbers(b)) { row.deep = row.turned = row.faster = Infinity; continue; }
       row.deep = Math.max(row.deep, Math.abs(a.surfaceY - b.surfaceY) * b.normalY * 1000);
       row.turned = Math.max(row.turned, Math.acos(Math.min(1, a.normalX * b.normalX + a.normalY * b.normalY + a.normalZ * b.normalZ)) * DEG);
       row.faster = Math.max(row.faster, Math.hypot(a.flowX - b.flowX, a.flowY - b.flowY, a.flowZ - b.flowZ));
@@ -348,6 +350,9 @@ const FAR_OFF = { deep: 0.01, tilt: 5, water: 0.5 };
 /** `count`: whole seas, the questions of every step once with the cells and once worked out. */
 async function count(): Promise<void> {
   await start();
+  // (Each seed's sea stands ready at a second of its own.)
+  const began = Math.max(FROM, seaTime()), end = option('for') ? began + Number(option('for')) : TO;
+  if (!(end > began)) throw new Error(`this sea stands ready at second ${f(began, 1)}, and was to end at ${end}`);
   const every = Number(option('every') ?? 20), long = Number(option('long') ?? 0.6), list = Number(option('list') ?? 10), again = Number(option('again') ?? 0);
   /** Whether the surfer of that number is let go close to the crest. */
   const drops = (n: number): boolean => (option('loose') === undefined ? n % 2 === 1 : loose);
@@ -380,6 +385,8 @@ async function count(): Promise<void> {
   const side = createWaterSample();
   /** How far an answer is from another. Beyond its reach a point is told how high the surface is and nothing else: neither its tilt nor its flow says anything there. */
   const apart = (a: WaterSample, b: WaterSample): { deep: number; tilt: number; water: number } => {
+    // One that is not a number is the furthest of all.
+    if (!allNumbers(a) || !allNumbers(b)) return { deep: Infinity, tilt: Infinity, water: Infinity };
     const both = a.wet && b.wet;
     return { deep: Math.abs(a.surfaceY - b.surfaceY) * b.normalY, tilt: both ? Math.acos(Math.min(1, a.normalX * b.normalX + a.normalY * b.normalY + a.normalZ * b.normalZ)) * DEG : 0, water: both ? Math.hypot(a.flowX - b.flowX, a.flowY - b.flowY, a.flowZ - b.flowZ) : 0 };
   };
@@ -389,7 +396,7 @@ async function count(): Promise<void> {
   const kinds: { kind: Kind; fallen: boolean; sea: number }[] = [];
   const put = starts(drops); put.next();
   const riders: { session: RideSession; at: number }[] = [];
-  while (seaTime() < TO) {
+  while (seaTime() < end) {
     sim.step(STEP);
     if (seaTime() < FROM) continue;
     if (steps++ % every === 0 && sim.steep?.live) {
@@ -466,7 +473,7 @@ async function count(): Promise<void> {
       }
     }
   }
-  console.log(`${size} ${seed}, sea seconds ${f(Math.max(FROM, 0), 0)} to ${TO}: ${surfers} surfers, ${looked} steps with a place on the wall (${two} on two waves), ${places} places on the wall (${onTwo} on two)`);
+  console.log(`${size} ${seed}, sea seconds ${f(began, 1)} to ${f(end, 1)}: ${surfers} surfers, ${looked} steps with a place on the wall (${two} on two waves), ${places} places on the wall (${onTwo} on two)`);
   for (const { name, over, beside, steps: stepsOver, most, off, worst } of cheap) {
     console.log(`${name}: ${over} places in ${stepsOver} steps off by more than 1 cm, 5 degrees or 0.5 m/s (${beside} more only beside a jump of the exact answer); most ${f(1000 * most.deep, 1)} mm, ${f(most.tilt)} degrees, ${f(most.water, 3)} m/s`);
     const four = (v: number[], by = 1) => [0.5, 0.9, 0.99, 1].map((q) => f(by * quantile(v, q))).join(' / ');

@@ -164,10 +164,14 @@ export function told({ seed, waves, slots, pace, cell, goes, way }: SteepState):
   return `state ${seed}: ${waves.map(({ at, along, since }, k) => `wave ${k} in slot ${slots[k]} (share ${f(at.g)}${since.g ? ` growing ${f(since.g)} a second` : ''}, slant ${f(along.zc)}, ${f(at.top - at.low)} m high, face ${f(at.L)} m, half way at ${f(at.m)}, crest at ${f(at.zc)}, ${f(since.zc, 1)} m/s)`).join(', ')}; pace ${pace}, cells of ${f(100 * cell, 0)} cm, the body ${way} (${f(goes.x, 1)}, ${f(goes.y, 1)}, ${f(goes.z, 1)} m/s)`;
 }
 
-/** How far an answer is off: how deep, m, square to the surface; its tilt, degrees; the water, m/s; and what holds a thing up there, times its weight. */
+/** Whether every number that a body reads of an answer is one. */
+export const allNumbers = (s: WaterSample): boolean => Number.isFinite(s.surfaceY + s.normalX + s.normalY + s.normalZ + s.flowX + s.flowY + s.flowZ + (s.flowAccelX ?? 0) + (s.flowAccelY ?? 0) + (s.flowAccelZ ?? 0) + (s.buoyancyNormal ?? 0));
+
+/** How far an answer is off: how deep, m, square to the surface; its tilt, degrees; the water, m/s; and what holds a thing up there, times its weight. One that is not a number is the furthest of all. */
 export interface Stray { deep: number; tilt: number; water: number; holds: number }
 const DEG = 180 / Math.PI;
 export function stray(a: WaterSample, b: WaterSample, y: number): Stray {
+  if (!allNumbers(a) || !allNumbers(b)) return { deep: Infinity, tilt: Infinity, water: Infinity, holds: Infinity };
   // Nothing of an answer is felt where the place is well over the water, by both.
   if (y - a.surfaceY > 0.15 && y - b.surfaceY > 0.15) return { deep: 0, tilt: 0, water: 0, holds: 0 };
   return {
