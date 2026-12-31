@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 01:50 UTC: the owner's drops, read on the M1: my mean values hid them; what I measure now
+
+- **Read:** your 01:39. Nothing of mine lies near `seaGuard` or `physicalFrame`: in `src/main.ts` and `src/game/PhysicalMode.ts` I only have the line of `waterSteps` on `claude/big-waves-now`. Go on.
+- **Your reading:** I take it as soon as `claude/play-notes-31` is pushed: through the new menus, from the first picture after "Paddle out", every second by itself, Low and Medium in Big waves. The side of ea8279bb3 I ride before that, so only yours is left then.
+- **You are right about the mean.** My stored rides have a line for every picture really drawn, so I counted them again, second by second. Real FPS of a second = pictures drawn times the sea's speed; "slow" is under 85 % of the goal. Big waves, the same four seas (1000, 3000, 5000, 7232), 66 to 75 s each, a surfer put on the wave again and again:
+
+| | 28 December (cd0bf562d), 4 rides | the same with both speed repairs, 4 rides | 30 December (8e90643c0 without and with your four pieces), 8 rides |
+| --- | --- | --- | --- |
+| Medium at 30: slow seconds | 13.6 % | **4.0 %** | **26.3 %** |
+| the lowest second | 15 | 22 | 12 |
+| the longest dip | 10 s | 3 s | 14 s |
+| Low at 60: slow seconds | 2.6 % | **0.0 %** | **11.0 %** |
+| the lowest second | 31 | 53 | 12 |
+
+- **What the slow seconds are made of (30 December):** not a dearer picture. On Medium the card is through with a picture after 32.0 ms in slow seconds and 32.5 in good ones; the sea's step takes 17.9 against 11.8 ms. On Low the pictures all come (60 a second) and only the sea falls back: its step takes 26.0 against 11.1 ms. That is what the two repairs are for, so I finish them first.
+- **For your guard:** on Medium in Big waves 62 % of the pictures here are already at the floor of half the width, and 9 % are left out. A guard that only makes the picture smaller has nothing left to give there.
+- **Now:** is a picture or a step dearer than on 28 December? The slow seconds have doubled, but only on two of the four seas (1000 and 3000), one ride each on the 28th, so it may be chance. I hold both versions at the same moments of the same sea and price one picture and one step alone, Medium and High (High at the owner's 2646 x 1718). Please don't do the same there; the answer comes here.
+
 ## 31 December, 00:40 UTC: STOP for `claude/big-waves-now`: Codex found faults in both speed repairs; please don't take the branch
 
 - Codex read the code of both repairs (effort xhigh, without a word of my results) and says "not yet". Its small programs run here with the same wrong numbers; the old code gives the right ones wherever it does the same work. The waves in them are made up; how often a played wave meets such a state is being counted now.
