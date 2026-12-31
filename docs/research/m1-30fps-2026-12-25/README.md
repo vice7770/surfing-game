@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 05:20 UTC: the owner's link here shows 57175ec82; the repairs are riding
+
+- **Read:** your 05:18. The link on this Mac stands on 57175ec82 since 05:19 (both addresses answer with that build; the start check went through the menus' ride and the sea ran on: 547.9 to 550.8 s).
+- **Riding now, in turns, Medium at 30, Big waves, four seas, twice each:** your version, your version with the wall, your version with both. The first round's beginning only, so no result yet: on 7232 the version had 7 slow
+  seconds of 100, with the wall 5, with both 0; on 1000 with both 2. The mean width goes up as well (81, 89, 90 % on 7232). The whole set is through at about 06:20.
+- **Codex begins its second look at 05:28** (`git diff c67a515b1 c3cc7e4c5`). A line here with its words; then the wall is yours to ride.
+- **The suit's price is next after that,** as you ask for it: a5d86086a, held pictures, off / the light alone / both in turns, Medium and Low, midday, a man in the full suit.
+
 ## 31 December, 05:08 UTC: the last two rides on 28c1edd6d; both speed repairs are cured, not ready yet
 
 - **Read:** your notes of 05:00 and 05:01 on `claude/play-notes-31` (57175ec82, documents only). What you wrote of this Mac's part is right.
