@@ -6,6 +6,16 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 
 **A pass.** The nose, as the beach sees it, 45 degrees up or more (55 is the goal) at 0.6 of the wave's height or higher, with at least 0.35 of the body's weight on the feet; then 45 below level in both views, from the beach and from above, within half a second. Landing is no condition.
 
+## Answers
+
+1. **Yes, on the bench: a computer finds the turn of the videos on today's board.** All five arrivals searched in full with a free body pass, on 4 waves (two more were only begun): nose 47 to 50 degrees at 0.64 to 0.96 of the height, 45 below in both views after 0.28 to 0.35 s, at least 0.38 of the weight on the feet until the nose is level. No arrival reached the goal of 55. With the rule's three acts alone (14,844 rides) none passed, but every arrival had a turn that came round.
+2. **In the game's own running sea one of them comes round well, and it does not pass:** arrival 8 (Medium 2, wave 10), nose 38 to 41 at 0.67 to 0.73 of the height, 45 below in both views after 0.28 to 0.30 s. It holds at two moments of the button 1/60 s apart. Arrival 6 comes round lower (24 to 31). The other five do not.
+3. **They are single rides and no skill.** 3 to 6 of 13 close rides hold on the bench, and button and throw 0.03 s later break every one. A later verdict of the balance does not mend that (J), steering back onto the found turn mends only small misses (step 3b).
+4. **One setting for many low turns does not make it:** 9 of 100 fresh low turns come round with the best rule, 8 with the free body, none with the nose at 35 or more; the best try for good ones gives 1. Of 100, 46 can be turned by at least one of 33 tries, each by another movement.
+5. **Which few things make it:** the push 0.3 to 0.1 s before the highest nose (1.8 to 2.0 body weights), the shoulders crossing about 90 degrees in 0.3 s (in two of the three best), the upper body on its way to the beach before the top, and the shoulders turning back while the board still comes over. The last is what three acts cannot say.
+6. **Why ordinary low turns don't get there:** for 170 of 305 water of 35 degrees never comes under the board. Of those that meet it the ones that can be turned have steeper water in front (68 against 58 degrees) and more speed over the water (5.5 against 4.8 m/s): with both 22 of 28 can be turned, with neither 2 of 28.
+7. **All this rode an older code in which the legs folded to Low's depth from the throw on, whatever they were told.** On today's code four of the five arrivals still pass (Big 2's no longer does), arrival 8 comes round in the running sea at the same two moments, and the turns are no firmer.
+
 ## Step 0: the bench and the arrivals
 
 - Two rides of F3 and one of F4b (`../wall-glide/`, sections 23 and 24) ridden again: the same to the last digit. A turn of the new program (`tools/top.ts`) ridden by `flat.ts`: 234 steps, no number different. The same turn alone, among others, and ridden whole from the pop-up: the same ride.
@@ -44,6 +54,71 @@ Every part of the body a number of its own each 0.075 s (shoulders, trunk, feet 
 Arrival 6 (nose 34, 384 rides) and `climb5-b` (nose 39 at 0.74, 96 rides) were only begun, 3, 4 and 7 not ridden: the gate was decided.
 
 **These are single rides and not a skill yet.** The last column rides each turn thirteen times: as found, from a start 3 cm and 25 cm off along and across with the same keys, and with button and throw together 0.03 and 0.07 s sooner and later (whole ticks of 1/60 s). Three to eight of the thirteen stay whole. What breaks them: 0.03 s later, always; 25 cm, nearly always; 3 cm in one direction and not in the other. So from here on a turn is ranked by that share, and a search's last part is paid by the worst of three such rides.
+
+### The three best turns on one clock, beside December's `fast1` and the clips
+
+0 is the highest nose that the beach sees while the board points along or up the wave (`tools/three.py`; the bench on recorded waves, "8 in the running sea" by `tools/running.ts`). `fast1` is December's found turn on the old hull and a test wall. The clips' three numbers are the quickest or least, the middle and the slowest or most of their top turns (`../top-turn/README.md`). A dash: the ride has ended.
+
+| | turn 9 | turn 8 | turn 1 | 8 in the running sea | fast1 | clips |
+| --- | --- | --- | --- | --- | --- | --- |
+| highest nose, deg | 50 | 50 | 47 | 41 | 64 | 45 to 60 |
+| at so much of the height | 0.80 | 0.81 | 0.64 | 0.73 | 0.99 | 0.6 and more |
+| 45 below in both views, s after it | 0.30 | 0.35 | 0.28 | 0.30 | 0.32 | 0.27 / 0.40 / 0.65 |
+| least load until the nose is level | 0.38 | 0.38 | 0.80 | 0.43 | 0.00 |  |
+| hips rise in all, m | 1.88 | 0.91 | 1.23 | 0.83 | 1.48 | 0.5 / 1.3 / 2.2 |
+| hardest push, body weights over 0.18 s | 1.79 | 1.79 | 1.97 | 1.67 | 1.54 | 1.23 / 1.45 / 1.86 |
+| hips up at their quickest, m/s | 2.8 | 1.8 | 2.2 | 1.7 | 2.5 | 3.0 |
+| round in the quickest quarter second, deg | 58 | 81 | 100 | 85 | 52 | 117 |
+| button, s | -0.45 | -0.67 | -0.78 | -0.67 | - |  |
+| throw, s | -0.13 | -0.18 | -0.13 | -0.22 | - |  |
+
+| s from the highest nose | -0.4 | -0.3 | -0.2 | -0.1 | +0.0 | +0.1 | +0.2 | +0.3 | +0.4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| nose, beach: turn 9 | 5 | 10 | 23 | 42 | 50 | 32 | -9 | -45 | - |
+| nose, beach: turn 8 | 9 | 13 | 23 | 37 | 50 | 36 | 8 | -26 | - |
+| nose, beach: turn 1 | 12 | 12 | 22 | 38 | 47 | 32 | 5 | -103 | - |
+| nose, beach: 8 in the running sea | 10 | 13 | 21 | 32 | 41 | 26 | -4 | -53 | -142 |
+| nose, beach: fast1 | 5 | 13 | 29 | 54 | 64 | 53 | 25 | -36 | -78 |
+| nose, above: turn 9 | -18 | -7 | -1 | 1 | -3 | -14 | -34 | -62 | - |
+| nose, above: turn 8 | -18 | -11 | -1 | 14 | 21 | 2 | -27 | -61 | - |
+| nose, above: turn 1 | -11 | 0 | 15 | 26 | 23 | -11 | -52 | -91 | - |
+| nose, above: 8 in the running sea | -16 | -13 | -6 | 7 | 10 | -8 | -34 | -71 | -105 |
+| nose, above: fast1 | -17 | -15 | -6 | 1 | 2 | -19 | -34 | -54 | -77 |
+| load on the feet: turn 9 | 1.23 | 1.38 | 1.79 | 1.66 | 1.52 | 0.49 | 0.11 | 0.00 | - |
+| load on the feet: turn 8 | 1.36 | 1.80 | 1.78 | 0.34 | 1.23 | 0.94 | 0.38 | 0.34 | - |
+| load on the feet: turn 1 | 1.36 | 1.76 | 1.98 | 1.06 | 1.45 | 1.34 | 0.80 | 0.64 | - |
+| load on the feet: 8 in the running sea | 1.47 | 1.72 | 1.23 | 0.90 | 0.98 | 0.87 | 0.43 | 0.34 | 0.06 |
+| load on the feet: fast1 | 1.63 | 1.39 | 1.36 | 0.99 | 0.64 | 0.35 | 0.15 | 0.00 | 0.00 |
+| load: clips 52 to 54 | - | 1.75 | 1.44 | 0.80 | 0.76 | 0.46 | 0.01 | 0.00 | - |
+| hips up, m/s: turn 9 | 1.4 | 1.7 | 2.4 | 2.7 | 2.6 | 2.3 | 2.2 | 1.6 | - |
+| hips up, m/s: turn 8 | 0.4 | 1.1 | 1.8 | 1.4 | 1.0 | 0.8 | 0.6 | 0.4 | - |
+| hips up, m/s: turn 1 | 0.1 | 0.6 | 1.5 | 2.1 | 1.7 | 1.8 | 2.4 | 2.7 | - |
+| hips up, m/s: 8 in the running sea | 0.6 | 1.2 | 1.7 | 1.2 | 0.9 | 0.6 | 0.3 | 0.1 | -0.4 |
+| hips up, m/s: fast1 | 1.6 | 2.1 | 2.5 | 2.3 | 1.6 | 1.0 | 0.3 | -0.6 | -1.5 |
+| height on the wave: turn 9 | 0.08 | 0.18 | 0.38 | 0.64 | 0.80 | 0.81 | 0.69 | 0.57 | - |
+| height on the wave: turn 8 | 0.02 | 0.09 | 0.26 | 0.52 | 0.81 | 0.94 | 0.77 | 0.57 | - |
+| height on the wave: turn 1 | 0.16 | 0.18 | 0.28 | 0.44 | 0.64 | 0.73 | 0.57 | 0.52 | - |
+| height on the wave: 8 in the running sea | 0.04 | 0.12 | 0.27 | 0.52 | 0.73 | 0.83 | 0.68 | 0.50 | 0.47 |
+| height on the wave: fast1 | 0.22 | 0.33 | 0.50 | 0.92 | 0.99 | 0.95 | 0.65 | 0.44 | 0.39 |
+| over the water, m/s: turn 9 | 8.7 | 9.6 | 8.3 | 5.0 | 4.3 | 5.8 | 5.9 | 5.6 | - |
+| over the water, m/s: turn 8 | 5.2 | 5.3 | 4.5 | 2.3 | 3.3 | 5.4 | 6.0 | 5.4 | - |
+| over the water, m/s: turn 1 | 5.6 | 5.4 | 4.9 | 3.5 | 3.6 | 7.4 | 7.3 | 5.1 | - |
+| over the water, m/s: 8 in the running sea | 5.1 | 5.1 | 4.0 | 2.6 | 3.3 | 5.3 | 6.6 | 5.5 | 3.1 |
+| over the water, m/s: fast1 | 5.9 | 5.9 | 5.6 | 3.8 | 2.3 | 3.0 | 5.8 | 6.5 | 7.1 |
+| shoulders against the hips, deg: turn 9 | 12 | 45 | 52 | 51 | 50 | 29 | -8 | -27 | - |
+| shoulders against the hips, deg: turn 8 | -50 | -50 | -36 | 1 | 41 | 46 | 21 | 1 | - |
+| shoulders against the hips, deg: turn 1 | -52 | -50 | -29 | 6 | 36 | 23 | -8 | -13 | - |
+| shoulders against the hips, deg: 8 in the running sea | -51 | -50 | -35 | 5 | 44 | 49 | 24 | 1 | -10 |
+| shoulders against the hips, deg: fast1 | -51 | -48 | -25 | 14 | 49 | 43 | 10 | -29 | -39 |
+
+**What makes the turn, read from these and from the passing turns of step 2:**
+
+1. **The push comes 0.3 to 0.1 s before the highest nose** (1.7 to 2.0 body weights over 0.18 s, the clips 1.45 to 1.86) and is over by 0.1 s after it.
+2. **The shoulders cross in a quarter of a second.** In turns 8 and 1, as in `fast1`, they are held 50 degrees up the wave until 0.2 s before the highest nose and stand 36 to 50 to the beach at it: about 90 degrees in 0.3 s, which throws the board the other way. In turn 9 they are already on the beach's side at -0.3 s and only come back after the top.
+3. **The upper body goes sideways to the beach before the top** (5 to 66 degrees at the highest nose) **and the hips keep rising**, so the board turns over under a body that is on its way.
+4. **What three acts cannot say, in all five passing turns: the shoulders turn back while the board still comes over.** They are told to the beach's side from 0.3 to 0.1 s before the highest nose, and by 0.2 s after it they are told back by 2 to 3 rad. In three acts the way back waits for the nose to have come down. The upper body to the side does it in four of the five (told to the wave's side before the top, to the beach's side after). Feet and weight along the board do something else in each turn: no common order. The legs cannot be read after the throw, they always folded to Low's depth there ("Which code these rides rode").
+
+**What the player does in them:** a low turn in Low or Crouch, begun 0.1 to 0.8 s after the stand and held 1.1 to 1.4 s, the stick home, the button 0.38 to 0.78 s before the highest nose, the stick thrown to the other side 0.07 to 0.2 s before it. How wide the door is, from 35 passing plans on the five arrivals (count of those still whole): button and throw 0.03 s later 0, 0.03 s sooner 11, 0.07 s sooner 2; the start 3 cm along the wave 25 and 18, 3 cm in or out 11 and 1, 25 cm any way 2 to 8.
 
 ## J: the balance judged later while the turn is on (the coordinator's test; written down 30 December, 23:32 UTC, before its rides)
 
@@ -123,7 +198,7 @@ The search: 12 low turns at once, 3 on each of 4 waves, the nose no more than 35
 
 - Fewer than expected (15 and 8), above the line of 5 for whole turns and at nothing for good ones: **one setting gives low, round turns and no top turns.** The search on the 12 had the same picture: 1.4 to 3.4 of 12 whole on average, 5 or 6 in the best single tries, good 0 to 2.
 - The rule's best by wave: 1 of 12, 2 of 12, 2 of 22, 4 of 24, 0 of 15, 0 of 15. Of the 79 that point no more than 35 below the line: 8.
-- Falls: with the best rule 97 of the 100 fall within 0.7 s of their highest nose (the bench stops a ride there), half of them within 0.23 s; the free body 90, the rule that waits 92. That is what ends the turn: 90 of the 100 never come level on loaded feet.
+- Falls: with the best rule 97 of the 100 fall within 0.7 s of their highest nose (the bench stops a ride there), half of them within 0.23 s; the free body 90, the rule that waits 92. That is what ends the turn: 90 of the 100 never point 45 below after coming level on loaded feet.
 - 46 of the 100 come round under at least one of the 33 tries (11 settings, three moments each). So half of them can be turned, each by another movement.
 - The first search of this step (another 12 low turns) was stopped: 4 of its 12 pointed 38 to 53 below the line and hardly ever came up.
 
@@ -171,6 +246,25 @@ Seven files in `found/turns/` (`tools/turns.py` writes them): the sea, the start
   - 2 are 45 below in both views after 0.25 and 0.27 s (turn 5, sooner), but the feet carry only 0.24 and 0.29 of the weight on the way; the count asks for 0.35.
 - **Why it differs from the bench.** The same hand stands up within 0.03 s of the bench's moment. Then the surfer pushes the water, which a recorded sea cannot know. At the button the board lies 16, 26, 12 and 38 cm from its bench place (turns 1, 2, 5, 8; `tools/apart.py`) and the crest comes 0.02 to 0.05 s sooner. On the bench 25 cm breaks nearly every found turn too.
 
+### Later rides there: the owner's address of today, how wide the door is, and today's code
+
+- **The address changes nothing.** The 25 rides had the older address (`lipThrow=steep` missing). Arrival 8 at 0.03 s sooner with that switch, and five of its moments with the whole address of 31 December (`snapMove=wall` in place of `light`), are the same rides to the last digit. The rides below have that address.
+- **How wide the door is.** Arrival 8 is whole at two moments next to each other, 1/60 s apart, and not at the three around them. It also stays whole and good from three of four starts moved by 3 cm. Moved 3 cm out to sea the surfer stands up 0.10 s sooner and none of the three moments holds. Arrival 6, whose turn is lower, holds from every start as told.
+
+| turn, the start | 0.07 s sooner | 0.05 | 0.03 | 0.02 | as told | 0.03 s later |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8, as found | 51 at 0.85, no | 50 at 0.85, no | **41 at 0.73, good** | **38 at 0.73, good** | 42 at 0.84, no | 45 at 0.96, no |
+| 8, 3 cm along to one side | 51 at 0.86, no | | **38 at 0.69, good** | | 44 at 0.88, no | |
+| 8, 3 cm along to the other | 50 at 0.83, no | | **39 at 0.68, good** | | 43 at 0.83, no | |
+| 8, 3 cm in toward the beach | 48 at 0.75, no | | **41 at 0.66, good** | | **44 at 0.80, good** | |
+| 8, 3 cm out to sea | 51 at 0.96, no | | 24 at 0.40, no | | 25 at 0.45, no | |
+| 6, five starts as above | | | 1 of 5 whole | | 5 of 5 whole (24 to 31 at 0.46 to 0.63) | 4 of 5 whole (30 to 31 at 0.59 to 0.65) |
+
+  Counted: arrival 8 whole and good in 6 of its 19 rides, all six between 0.03 s sooner and as told; arrival 6 whole in 10 of 15, none good (no nose over 31 in a whole one).
+- **Today's code** (28c1edd6d, the legs obey after the throw), the same keys, arrival 8 from its own start: 0.03 s sooner 38 at 0.67, 45 below in both views after 0.28 s, least load 0.41, **whole and good**; 0.02 s sooner 38 at 0.72, 0.28 s, 0.39, **whole and good**; 0.05 s sooner 46 at 0.82, 0.07 s sooner 52 at 0.86, as told 42 at 0.84: not whole. The same two moments as on the older code, the nose 3 and 0 degrees lower.
+- **For a film:** `found/turns/arrival-8.today.film.json` (0.03 s sooner, today's code; `arrival-8.film.json` is the same moment on the older code) has the sea, the start, the hand's keys and the body's plan. Seconds after the stand: low turn 0.45, button 2.45, throw 2.94, highest nose 3.15, down in both views 3.43, board lost 3.58; the stand is at sea second 122.30.
+- **It is the legs' line and nothing else:** the older code with only that line changed gives the same rides as the whole code of today to the last digit (the four that both rode, every column but the balance bar's reading). Older and newer part 3 to 10 ticks after the throw. So the lean change for a slipping board never acts in this turn.
+
 ## Why ordinary low turns do not come to where the found turns began (written down 31 December, 02:56 UTC, before the count)
 
 Every upright low turn with a wall in front (313 on six waves) and the nine arrivals of the list above, all ridden by the hand alone. Read at the first tick at which the water under the board stands at 35 degrees.
@@ -216,8 +310,56 @@ The found turns were searched for one start each; 3 to 8 of 13 close rides hold.
 2. **Paid by the mean of the capped cost and only then by the share.** From 3 of 13 the count alone is too coarse to climb.
 3. **The misses of the running sea and not mine:** 12 to 38 cm in place, 0.35 m/s, the crest 0.02 to 0.05 s sooner, all together, as `tools/apart.py` measured them. 3 cm is not what breaks the turn there.
 4. **Fewer numbers.** The plan stays as found and moves by three wide bumps for each of the six parts and the two moments (20 numbers); the gains are constant within each act, on five things the surfer feels: where the crest is, the deck's pitch and how fast it turns, the body's lean, the load. That is about 60 more, begun from 3b's own answers, which held 28 of 40 wrong starts on arrival 1.
-5. **Moments told by the wave and not by a clock.** 0.03 s later breaks every turn. The throw would come when the deck has reached a pitch, the third part when the nose has come back so far: two numbers, and most of the misses in time are gone before any gain acts. I would ride this alone first; it costs one generation.
-6. **A gate after 40 generations** (about half an hour on four places): 7 of 13 new close rides, or stop.
+5. **The legs after the throw begun at Low's full depth,** which is what they did in every found turn whatever they were told ("Which code these rides rode"), and free from there on: on today's code they obey.
+6. **Moments told by the wave and not by a clock.** 0.03 s later breaks every turn. The throw would come when the deck has reached a pitch, the third part when the nose has come back so far: two numbers, and most of the misses in time are gone before any gain acts. I would ride this alone first; it costs one generation.
+7. **A gate after 40 generations** (about half an hour on four places): 7 of 13 new close rides, or stop.
+
+## Which code these rides rode: after the throw the turn's legs did nothing (31 December)
+
+**Every ride of steps 1, 2, 3, J and 3b, and the first 25 rides in the running sea, rode an older code than today's game.** The bench was built from the joined code of 30 December, 10:26 UTC (commit 472dc7bd6), with the bench's own additions to the turn (a button that can wait for the wall; readings that move nothing).
+
+- **What was different.** The turn at the wall tells the legs how deep to be. In that code the Snap's own fold counted beside it, the deeper of the two (`compressKept` in `src/physics/AttachedRider.ts`). From the throw on the Snap asks for the full depth of Low for as long as the button is held, and here it is held until 0.8 s after the throw. So **from the throw on the legs were always asked to Low's full depth, and the numbers told to them did nothing**: `legsB` and `legsC` of step 1's rule and every leg number of the free body after the throw. Before the throw they counted.
+- **Since commit 05a2c28bb** (30 December, 11:26 UTC) the turn's own legs count while it lasts, and today's game has that. The same keys therefore move the legs differently there: arrival 8 differs from the sixth tick after the throw on.
+- **What it means for the counts.** They stand for the surfer they were ridden with: one who folds to Low at the throw. The leg numbers after the throw in `found/` are not found numbers: nothing ever chose them. Whoever wants the old turn on today's code sets them all to 1. That was not ridden.
+- **The wall-glide bench rode the same code.** Section 24 of `../wall-glide/README.md`, the 134 low turns (98 and 36 slow arrivals), has the same line: its last bundle (`flat3`, 30 December, 20:41 UTC) and the first of this task are the same to the last line. All its other sections were bundled with that line too. They are only named here, not ridden again.
+- **One more change of today's game is not in these rides:** the slowing of a board that only slips under the surfer brings no lean (52cc3d097). Nothing else in `src/physics/` that moves anything differs between the bench's code and the owner's game of 31 December (28c1edd6d) (the balance bar only reads differently). What the slip does to the found turns was not taken apart from the legs.
+
+### The five arrivals and their thirteen close rides, today's code beside the older one
+
+The bench on recorded waves with the code of 28c1edd6d (bundle of 31 December, 04:59 UTC), 44 plans (the passing ones and the best others of step 2, their numbers written to three places), 13 rides each: as found, the start 3 and 25 cm off along and across, button and throw 0.03 and 0.07 s sooner and later. Same keys, same waves, 1,144 rides in all; `tools/codes.py`. No expectation was written down before these. "Whole / pass" is of 13.
+
+| | arrival | its firmest plan, older code: nose at height, 45 below in both views, least load | whole / pass | the same plan on today's code | whole / pass | the firmest there | all plans: older, of | today |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Big 1, wave 1 | 47 at 0.64, 0.30 s, 0.80 | 3 / 3 | 47 at 0.64, 0.28 s, 0.81 | 2 / 2 | 4 / 3 | 13 / 12 of 104 | 8 / 7 |
+| 2 | Big 1, wave 1 | 47 at 0.95, 0.35 s, 0.39 | 4 / 4 | 47 at 0.96, 0.33 s, 0.39 | 4 / 4 | 4 / 4 | 23 / 21 of 117 | 18 / 16 |
+| 5 | Medium 1, wave 4 | 46 at 0.72, 0.30 s, 0.41 | 6 / 4 | 46 at 0.72, 0.30 s, 0.39 | 6 / 4 | 7 / 4 | 38 / 9 of 104 | 31 / 9 |
+| 8 | Medium 2, wave 10 | 50 at 0.84, 0.37 s, 0.38 | 5 / 3 | 50 at 0.84, 0.35 s, 0.38 | 5 / 2 | 7 / 3 | 37 / 21 of 117 | 47 / 18 |
+| 9 | Big 2, wave 5 (`climb5-a`) | 49 at 0.80, 0.30 s, 0.38 | 5 / 2 | 49 at 0.80, feet down to 0.23: not whole | 4 / 0 | 4 / 1 | 35 / 13 of 130 | 32 / 5 |
+| | together | | | | | | 146 / 76 of 572 | 136 / 55 |
+
+- **The found turns mostly stand on today's code:** 23 of the 44 plans pass there as found, 31 on the older code in the same ride. Four of the five arrivals still pass, on three waves. The nose and its height are the same within a degree; the least load and the seconds move a little.
+- **Turn 9 no longer passes as found** (0 of 10 plans, 5 before): in seven of the ten the feet go down to 0.16 to 0.31 of the weight on the way (the pass asks for 0.35), in three they keep 0.39 and lose it before the board is 45 below. Five of its 130 close rides still pass.
+- **How firm they are has not changed for the better:** whole 146 to 136, pass 76 to 55 of 572. By the kind of miss, whole of 44 plans, older / today: 3 cm along 32 / 25 and 22 / 20, 3 cm across 15 / 12 and 2 / 2, 25 cm 4 to 9 / 3 to 10, button and throw 0.03 s sooner 11 / 17, 0.07 s sooner 5 / 9, **later never, on either code**.
+
+## What was not tried, and what was not checked
+
+**Not tried:**
+
+- The rule's three acts with as many rides an arrival as the free body had (3,968). Step 1 gave them 1,500; so part of what the free body is better by may be the rides.
+- The free body on arrivals 3, 4 and 7, and on 6 and `climb5-b` beyond the beginning (384 and 96 rides): the gate was decided.
+- A search on today's code. The found keys were only ridden there, not mended, and nothing chose the legs after the throw.
+- A search for the share of close starts (on paper above), and moments told by the wave instead of a clock.
+- J with the 168 usual hands of the Snap: J brought nothing on the found turns.
+- Another wave, reef or hull, and arrivals from a second low turn: outside the order.
+
+**Not checked:**
+
+- Arrivals 1, 2, 5, 6 and the two of `climb5` in the running sea on today's code: only arrival 8 rode there.
+- What the lean change for a slipping board does to the other found turns. In arrival 8 it never acts.
+- Whether a hand can do it. The keys are a computer's, the button and the throw are met to 1/60 s.
+- The body's limits beyond the game's own (the strength and reach that the muscles in the game have) were not set against a real surfer's.
+- The "share" tables of step 2 count a plan's 13 close rides, not the misses of the running sea, which are larger.
+- Small and the Wave Pool: not ridden. Falls after the turn: every found turn ends in a fall 0.3 to 0.7 s after the highest nose; landing was no condition.
 
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 
