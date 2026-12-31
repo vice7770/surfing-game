@@ -17,6 +17,8 @@
  * `legs`: a list of [after, for, share]: the legs push or give, no faster than the game's own (MAX_LEG_SPEED, 0.45 m deep at most), so that the feet carry that share of the body's weight;
  * `hips`: [after, for, N m]: the hips turn the board under the shoulders by so much (+ back toward the beach) in place of the balance's own twist, never more than the game lets the hips and the
  * feet's grip give at that moment (`humanBank`: min(TWIST_BODY_TORQUE, grip)), or `free` times that. `twist`: the same with [from, to, N m] in s after the stand.
+ * `shoulders`: the upper body's turn against the hips while the game's own Snap (`snapMove`) is held, rad, + toward the beach, by the law of `WallTurn.hold`: { lead, for, back }. `lead` from the button until the throw, or with `for`
+ * until so many s after the button, thrown or not; then `back` until 0.4 s after the nose has come down 3 degrees from its highest (0.44 s after the throw at the latest), as the turn at the wall ends. Without `lead` the balance's own until the throw.
  */
 import type { Any } from '../../top-turn/tools/sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
@@ -86,6 +88,26 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       if (!s) return u;
       const most = (set.free ?? 1) * a[5].twist, v = Array.from(u as ArrayLike<number>); v[1] = -Math.max(-most, Math.min(most, s[2]));
       return v;
+    };
+  }
+  if (set.shoulders && rider.snapMove) {
+    const { lead, for: long, back: home } = set.shoulders, { predictor, snapMove: move } = rider, tick = predictor.tick.bind(predictor);
+    let pressed = -1, thrown = -1, highest = -Infinity, done = -1;
+    predictor.tick = (...a: Any[]) => {
+      const beach = move.side || -(rider.upSide || move.low);
+      let to: number | undefined;
+      if (move.held <= 0) { pressed = -1; thrown = -1; done = -1; highest = -Infinity; } else {
+        if (pressed < 0) pressed = now;
+        if (move.side !== 0 && thrown < 0) thrown = now;
+        const q = session.board.orientation, nose = Math.atan2(2 * (q.y * q.z - q.x * q.w), -2 * (q.x * q.z + q.w * q.y));
+        if (thrown >= 0 && done < 0) { highest = Math.max(highest, nose); if (now - thrown > 0.44 || (now - thrown > 0.08 && nose < highest - 3 / 57.29578)) done = now; }
+        if (long === undefined ? thrown < 0 : now < pressed + long - 1e-9) to = lead;
+        else if (thrown >= 0 && (done < 0 || now < done + 0.4)) to = home;
+      }
+      if (to !== undefined && beach) { const { angle, rate } = rider.twistBody; predictor.held[1] = beach * Math.max(-100, Math.min(100, 150 * (to - beach * angle) - 20 * beach * rate)); }
+      const u = tick(...a);
+      predictor.held[1] = Number.NaN;
+      return u;
     };
   }
   const pushes: number[][] = set.legs ?? (set.light ? [set.light] : []);

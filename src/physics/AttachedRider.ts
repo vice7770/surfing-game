@@ -2478,10 +2478,10 @@ export interface AttachedRiderOptions {
   /**
    * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held on the climb the lean comes out and the legs come up; with the stick thrown over to the
    * other side the body goes over the quick way, the legs fold and the lean is deep (`SnapMove`), and the balance the surfer rides with goes on through it. Without it, today's Snap.
-   * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light.
-   * Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light. Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   snapMove?: 'rhythm' | 'light' | 'wall';
+  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws, but not with the bar in the red. Opt-in, off in online rooms.
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -3914,7 +3914,7 @@ export class AttachedRider {
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(); this.turnForce.free = options.turnFree === true; }
-    if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove !== 'rhythm');
+    if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove !== 'rhythm', options.snapLine);
     if (this.snapMove && options.snapMove === 'wall') this.wallTurn = new WallTurn();
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
@@ -4218,7 +4218,7 @@ export class AttachedRider {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide);
+    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, move.asksBar && this.attached ? this.balanceReserve : 1);
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 
@@ -4644,7 +4644,7 @@ export class AttachedRider {
       // `turnForce`: in a turn the bar says how near the lean is to the deepest one a board of that speed brings up again.
       if (this.turnForce && this.phase === 'standing') today = this.turnForce.bar(today);
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
-      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
+      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it but `snapLine: 'throw'`.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
     }
     if (this.upright) return this.balanceMargin;
@@ -9672,12 +9672,12 @@ export class AttachedRider {
     // The vertical is felt anew, not on from the last ride on the feet.
     this.pairFresh = true;
     own.low = undefined;
-    // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg.
+    // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg. With `ankleRead: 'board'` from the angle `predictiveBank` reads (`frame` has just written it).
     const held = -length * own.force.dot(this.across);
     const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
     const side = this.localScratch.set(1, 0, 0).applyQuaternion(this.heading);
-    const roll = Math.atan2(boardUp.dot(side), boardUp.y);
-    this.human.startRest(this.bank.angle - roll + ((HUMAN_ANKLE_STIFFNESS * this.substep + HUMAN_ANKLE_DAMPING) * sideways - held) / HUMAN_ANKLE_STIFFNESS);
+    const angle = this.readsAnkle ? this.ownAnkle : this.bank.angle - Math.atan2(boardUp.dot(side), boardUp.y);
+    this.human.startRest(angle + ((HUMAN_ANKLE_STIFFNESS * this.substep + HUMAN_ANKLE_DAMPING) * sideways - held) / HUMAN_ANKLE_STIFFNESS);
     this.standingBody.startTorque(-length * own.force.dot(this.forward));
   }
 
