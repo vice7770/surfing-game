@@ -57,8 +57,6 @@ export const MOOD_HOURS: Record<TimeOfDay, HourLight> = {
   },
 };
 
-/** Foam as white as a thick mat of it (P): the eye reads it as white under a coloured light only if it is no colour itself. */
-const POOL_WHITE = [0.66, 0.66, 0.66] as const;
 /**
  * The same hours on the Wave Pool's practice waves (`?poolSky`, `poolSky.ts`), where the Canyon's numbers do not fit, by eye on 31 December:
  * - The camera looks some 20 degrees to the right of the open water and 37 to each side: dawn's sun, 30 to the left, stood outside. It has the photo turned.
@@ -66,16 +64,17 @@ const POOL_WHITE = [0.66, 0.66, 0.66] as const;
  *   the far water mirrors more of the warm horizon, or it was violet beside it.
  * - The foam is the older flat one, with no lumps that catch the sun: with the Canyon's shares it was olive mud. The surfer's light goes with it
  *   (`placeLight.ts`). And it is painted a pale green (`#d8f2e9`), which only a high white sun hides: under the evening's yellow one it was green sand.
+ *   At dawn it is plain white. At sunset it leans to blue against that sun, so that foam lying level comes out grey-white: plain white was beige there.
  * - Deck, hall and ground take `riderSky` too, which is meant for the surfer: they were the brightest thing under the sky.
  */
 export const POOL_HOURS: Record<TimeOfDay, HourLight> = {
   dawn: {
-    ...MOOD_HOURS.dawn, sunAzimuth: 0, bodyGain: 0.55, foam: [1.6, 1.1], white: POOL_WHITE, land: [0.47, 0.42, 0.42],
+    ...MOOD_HOURS.dawn, sunAzimuth: 0, bodyGain: 0.55, foam: [1.6, 1.1], white: [0.66, 0.66, 0.66], land: [0.47, 0.42, 0.42],
     water: { ...MOOD_HOURS.dawn.water, waterMoodSea: [0.37, 0.35, 0.39] },
   },
   midday: MOOD_HOURS.midday,
   sunset: {
-    ...MOOD_HOURS.sunset, bodyGain: 0.55, foam: [1.6, 1.1], white: POOL_WHITE, land: [0.62, 0.54, 0.48],
+    ...MOOD_HOURS.sunset, bodyGain: 0.55, foam: [1.3, 1.15], white: [0.58, 0.66, 0.78], land: [0.62, 0.54, 0.48],
     water: { ...MOOD_HOURS.sunset.water, waterMoodSea: [0.37, 0.35, 0.39] },
   },
 };

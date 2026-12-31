@@ -117,7 +117,8 @@ describe('?poolSky=low|all: the evening sky and its light on the pool\'s practic
     const water = new WaterSurface({ grid: { xMin: -4, zMin: -4, spacing: 1, nx: 9, nz: 9 }, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {} } as SurfaceSource), albedo = foamAlbedoMode.value, colour = () => (water.materialUniforms.waterFoamColor.value as { toArray(): number[] }).toArray(), own = colour();
     for (const hour of ['dawn', 'sunset'] as const) {
       const white = POOL_HOURS[hour].white!;
-      expect(Math.max(...white) - Math.min(...white), hour).toBe(0);
+      // No green in it, which a yellow sun turned to olive.
+      expect(white[1], hour).toBeLessThanOrEqual(Math.max(white[0], white[2]));
       water.tintFoam(white);
       expect(colour()).toEqual([...white]);
     }
