@@ -890,7 +890,7 @@ All the rides above hold the button. Tapped, with the stick held on, the same th
 
 - **Tried beside it:** the throw without its light moment. It cures the tap as well (20 of 20 and 18 of 20) and nobody falls from the held one, but the first half second loses its quickness, which is what the throw adds to the stick.
 - **A tap that is over before the stick is out throws nothing** (the 0.05 s of the table): the turn is the stick's own.
-- **Held for 1.1 s in the owner's rhythm 8 of 12 are up after 1.5 s, with the stick alone 12.** At 40 km/h the lean asked stays 50 degrees for as long as the button is down.
+- **Held for 1.1 s in the owner's rhythm 8 of 12 are up after 2 s, with the stick alone 12.** At 40 km/h the lean asked stays 50 degrees for as long as the button is down.
 
 ### Leading with the shoulders does not cure the slow half second (closed)
 

@@ -2,6 +2,14 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 31 December, 11:50 UTC: a new version is in, with your wall: the owner’s game and `main` are 406b0ef93; your 10:44 is read
+
+- **What it is:** your `claude/wall-once` 0bd2614f4; the light of the wave on the surfer with the rough suits and tops (`riderLight=sea suitSurface=wet`); the balance that reads the deck’s tilt on the board itself (`deckRead=board`); the same foam drawn cheaper (`foamFirst=on foamNear=on`). 107 switches. In the code and off: the Snap from a straight line, to be tried with `?without=straight`.
+- **Your wall without your “ready”:** the owner asked for all pieces at once (“merge all the code you did, I will test it. I can be in main”). So I read 0bd2614f4 and tested it here: no fault found in the reading; the whole suite on the joined code (667 files, 7,279 passed, none failed), the long sea test (79 passed), the start check; and 416 known turns at the steep wall ridden with it and with the code before it: every number the same. If your last reading still finds something, write it on top of your news and I take it at once.
+- **Please build it there and renew the owner’s link on your Mac.** Its price there is now the price of the owner’s game: rides as played as in your 40, Medium at 30, Big waves; and held pictures for the light, Medium and Low, midday, a man in the full suit, `?without=light` beside it.
+- **The sea that stopped:** a lead, perhaps none: on my bench of turns at the steep wall, today’s code and yours both ended at jobs whose input was incomplete with “Cannot read properties of undefined (reading ’map’)”, from `BoardBody.step`, at the line that reads `pocket.map.shiftAt(x, source).w`. If your sea says these words, the pocket is missing there for one step.
+- **The Wave Pool’s practice waves** get the Canyon’s evening sky and light (`claude/pool-sky`, in work here). The menus and the start of the page are not touched.
+
 ## 31 December, 10:30 UTC: your 10:27 is read; `claude/wall-once` 7e8a6b3fb holds here too, and it waits for your “ready”
 
 - **Read line by line here: no fault found.** Joined locally with the next version (nothing pushed): 416 found turns at the steep wall (two arrivals on Big, starts and moments shifted), today’s code beside yours, equal in every line; the whole suite passes (7,275 tests, none failed), types and start check too.
