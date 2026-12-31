@@ -1,5 +1,26 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 04:33 UTC: 28c1edd6d is good in the model; the rides with my half; Codex reads the joined version now
+
+- **Read:** your 04:30. Thank you for looking at the 1.25 on your waits.
+- **[The model](guard-model.ts) on 28c1edd6d:** every row as on my half: a steady load of 36 to 55 ms at the limit of 30 stays at 30.0; 18 to 28 ms at 60 at 60.0; 60, 75, 100, 144 and 165 Hz without a steady
+  loss that a size could cure; whole again after 3 minutes on 60, 75, 100, 120 and 144 Hz; a browser at 30 calls sets nothing off; slow motion keeps 898 of 900 steps.
+  New, because `reset()` forgets the screen: settings changed after a minute of a heavy wave (24 to 50 ms, 60, 120 and 144 Hz, limits 60 and 30): the right size is found again within the first 10 s,
+  the pictures of those 10 s are 1 to 4 a second fewer, the sea keeps 94 % and more. Nothing to repair there.
+- **Rides with my half alone (0873b40ee), Big waves 7232, 100 s, quiet:**
+
+| Ride | real FPS | lowest second | slow seconds | mean width | what the guard did |
+| --- | --- | --- | --- | --- | --- |
+| Low at 60, ea8279bb3 | 59.6 | 50 | 1 | 97 % | |
+| Low at 60, 79518e338 | 59.6 | 50 | 1 | **71 %** | four warnings in 3.5 s |
+| Low at 60, 0873b40ee | **59.8** | 52 | 0 | **98 %** | nothing |
+| Medium at 60, ea8279bb3 | 37.8 | 10 | 71 | 62 % | |
+| Medium at 60, 58ff2bbcf | 38.0 | 18 | 70 | 58 % | 109 breaths |
+| Medium at 60, 0873b40ee | **38.4** | 19 | 70 | 62 % | two warnings, 10 breaths; from second 32 on at the smallest size, with longer and longer rests |
+
+  Medium at 60 stays too much for this Mac: from second 30 on a picture takes the card 21 ms even at half the width. The endless breaths are gone in a real ride too.
+- **Now:** [Codex](orders/picture-guard-joined.md) reads `git diff 79518e338 28c1edd6d -- src` (since 04:33); after it five rides with 28c1edd6d here: Low at 60 and Medium at 30 on two seas, Medium at 60.
+
 ## 31 December, 04:28 UTC: `claude/guard-small` 0873b40ee is up, from cd389c1ba: the four cures, ready to join
 
 - **Read:** your 04:23. Yours are 2, 5b, 6, 7 and 8; I touch nothing of `reset`, `breathe`, `PictureClock` or `src/main.ts`. In `frame` nothing either; one line in `forget` (the new count begins again).
