@@ -7,6 +7,7 @@ import { readGlbSkeleton } from '../rig/glbSkeleton';
 import { createTestHumanoid } from '../rig/testHumanoid';
 import { clothScale } from './clothMaterial';
 import { SkinnedSurfer } from './SkinnedSurfer';
+import { setSuitSurface } from './suitSurface';
 import { jacketFile, surferFile } from './surferFiles';
 
 /** A rebuilt surfer as its GLB loads: the two bodies with the shape `Covered`, and its own clothes and hair, near and far. */
@@ -67,6 +68,17 @@ describe('a rebuilt surfer', () => {
     expect(part(man, 'Hair').visible).toBe(true);
     expect(depth(part(man, 'LOD0'))).toBeCloseTo(0.1);
     expect(part(man, 'LOD1').geometry.index!.count).toBe(6);
+  });
+
+  it('has the cloth of the suits on her top and thin on the tight shorts under it, near and far, only with `?suitSurface=wet`; board shorts have none', () => {
+    const [woman, man] = [true, false].map((shirt) => SkinnedSurfer.fromScene(rebuilt(shirt)));
+    const keys = () => [part(woman, 'Shirt'), part(woman, 'Shorts'), part(woman, 'ShortsFar'), part(man, 'Shorts')].map((mesh) => (mesh.material as MeshPhysicalMaterial).customProgramCacheKey());
+    const off = Array(4).fill('surfer-cloth');
+    expect(keys()).toEqual(off);
+    setSuitSurface(true);
+    expect(keys()).toEqual([...Array(3).fill('surfer-cloth-suitSurface'), 'surfer-cloth']);
+    setSuitSurface(false);
+    expect(keys()).toEqual(off);
   });
 
   it('wears the zip jacket as cloth over her shorts, near and far, and fetches its pictures only then', async () => {

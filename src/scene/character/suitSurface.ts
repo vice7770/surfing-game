@@ -168,8 +168,8 @@ export const SUIT = {
   stream: 56, long: 2,
   /** How many pixels wide a stream is at least: at a third of it the trunk blinks twice as much. */
   pixels: 10,
-  /** How much rougher the film is from afar, and from which size of a pixel on the suit to which, mm: what is finer than a pixel belongs to the lobe, and a sharp one blinks. */
-  far: 0.11, farFrom: 2.5, farTo: 5,
+  /** From which size of a pixel on the body to which, mm, the streams on skin and the film on a top that is worn over it go: from afar they are a few pixels at the outline, and blink. */
+  farFrom: 2.5, farTo: 5,
   /** The cloth itself, wet and dry. Its grain: the side of its picture on the suit, mm; its slope in the mean; how much of it shows on the smoother cloth of lower arms and shins, and of a top's shoulders and arms, on the cuffs and on the knee pads. */
   pebble: 28, rough: 0.21, fine: 0.7, cuffed: 0.8, padded: 0.6,
   /** The film on it is thinner than the grain is high: a knit drinks its water. So it follows the grain, has no relief of its own, and the shine is a wide band of single points: its roughness on one of them; what the cloth under it keeps of its own mirror; and the slope of the streams on a top's smooth shoulders, the only place on a garment where water runs. */
@@ -184,8 +184,6 @@ export const SUIT = {
   knit: 0.33, thinFilm: 0.25, thinSheen: 0.4, dropThin: 0.2,
   /** From which size on the film on such a top follows the relief of the top's own picture: 1.2 mm times two to the power of this; and how steep a finer thing in it is, at least and in full, to be a seam or a hem. */
   even: 3, sewnFrom: 0.12, sewnTo: 0.3,
-  /** What a wet top keeps of its cloth's own mirror, for the water on it has nearly the cloth's own index; and how much duller its film is from afar. */
-  topKeeps: 0.3, topFar: 0.1,
 };
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
@@ -203,7 +201,7 @@ const pars = () => /* glsl */ `
 uniform vec4 suitJoint[ ${FOLDS} ], suitLimb[ ${FOLDS} ], suitBend[ ${FOLDS} ], suitDrain;
 uniform vec3 suitRound[ ${FOLDS} ];
 uniform highp sampler3D suitKnit, suitPebble;
-float suitShade = 1.0, suitWet = 0.0, suitFar = 0.0;
+float suitShade = 1.0, suitWet = 0.0, suitNear = 0.0;
 /** What the grain adds to the square of a highlight's width, for it is finer than a pixel; how much of a drop stands here. */
 float suitBlur = 0.0, suitDrop = 0.0;
 /** 1 on a top's smooth shoulders and arms. */
@@ -372,7 +370,7 @@ if ( garmentB > 0.5 ) {
 #ifdef OCEAN_CONTACT
 if ( wet > 0.0 ) {
   suitWet = garmentA * wet;
-  suitFar = ${f(SUIT.far)} * smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( suitX.xy ) );
+  suitNear = 1.0 - smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( suitX.xy ) );
   // How far down the water has run: over the trunk by its height, over an arm by the way along it; the legs are the lowest.
   float low = max( smoothstep( 0.0, 0.9, ( suitDrain.x - vFace.y ) / ( suitDrain.x - suitDrain.y ) ), smoothstep( mix( suitDrain.z, suitDrain.w, 0.25 ), suitDrain.w, abs( vFace.x ) ) );
   if ( garmentA > 0.0 ) diffuseColor.rgb += suitWet * suitShade * ${f(SUIT.fibre)} * mix( 0.6, 1.0, low );
@@ -389,7 +387,7 @@ if ( wet > 0.0 ) {
   // The water's own surface is not flat: it runs along a limb in streams. What of their slopes is wider than a pixel leans the film, and glints one by one as the sea does; the rest is in the lobe.
   // Drawn no finer than the pixels can show: from afar the same slopes stand in wider streams, so that some places shine whole and most not at all, instead of all a little
   // (as grids of glints follow the pixel, Deliot & Belcour 2023, "Real-Time Rendering of Glinty Appearances"). Their places stay on the suit; between two sizes one fades into the other.
-  float leans = wet * ( ${f(SUIT.skin)} * ( 1.0 - fabric ) + ${f(SUIT.runs)} * suitSleek * garmentA ), onArm = smoothstep( 0.9, 1.15, abs( vFace.x ) / suitDrain.z );
+  float leans = wet * ( ${f(SUIT.skin)} * suitNear * ( 1.0 - fabric ) + ${f(SUIT.runs)} * suitSleek * garmentA ), onArm = smoothstep( 0.9, 1.15, abs( vFace.x ) / suitDrain.z );
   float size = max( 0.0, log2( ${f(SUIT.pixels)} * 1000.0 * length( suitX.xy ) / ${f(+(SUIT.stream / LUMP_CELLS * 5).toFixed(2))} ) ), next = fract( size ), one = exp2( - floor( size ) );
   vec3 slopes = vec3( 0.0 );
   if ( leans > 0.0 ) for ( int k = 0; k < 2; k ++ ) {
@@ -426,7 +424,7 @@ const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
               material.specularF90 = mix( material.specularF90, keeps, suitWet );${riderLight.on ? '\n              rlFilm = 1.0;' : ''}
             }
             if ( wet > 0.0 ) {
-              material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} + suitFar ), wet * ( 1.0 - fabric ) );
+              material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} ), wet * suitNear * ( 1.0 - fabric ) );
               clearcoatNormal = normalize( clearcoatNormal - suitLumps * ( 1.0 - suitDrop ) - suitBead );
             }
             if ( garmentB > 0.5 ) {
@@ -527,15 +525,12 @@ const clothRelief = () => /* glsl */ `// In place of the weave's own relief, whi
           }
           #endif`;
 const clothFilm = () => /* glsl */ `${CLOTH_FILM}
-          // The film of the suits, on the cloth's folds and on its grain; a rash guard has less of it.
-          material.clearcoat = mix( mix( material.clearcoat, mix( ${f(SUIT.thinFilm)}, 1.0, suitThick ), film ), 1.0, suitDrop );
+          // The film of the suits, on the cloth's folds and on its grain; a rash guard has less of it. From afar it is a few pixels at the outline, which blink: there the top keeps the film it has without all this.
+          float lies = film * ( 1.0 - smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( dFdx( vViewPosition ).xy ) ) );
+          material.clearcoat = mix( mix( material.clearcoat, mix( ${f(SUIT.thinFilm)}, 1.0, suitThick ), lies ), 1.0, suitDrop );
           material.clearcoatF0 = vec3( mix( 0.04, 0.02, max( film, suitDrop ) ) );
-          material.clearcoatRoughness = mix( mix( material.clearcoatRoughness, mix( ${f(SUIT.thinSheen)}, ${f(SUIT.sheen)}, suitThick ) + ${f(SUIT.topFar)} * suitThick * smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( dFdx( vViewPosition ).xy ) ), film ), 0.1, suitDrop );
-          float keeps = mix( 1.0, ${f(SUIT.topKeeps)}, film );
-          material.specularColor *= keeps;
-          material.specularColorBlended *= keeps;
-          material.specularF90 *= keeps;
-          material.roughness = mix( material.roughness, ${f(SUIT.cloth)}, film * suitThick );
+          material.clearcoatRoughness = mix( mix( material.clearcoatRoughness, mix( ${f(SUIT.thinSheen)}, ${f(SUIT.sheen)}, suitThick ), lies ), 0.1, suitDrop );
+          material.roughness = mix( material.roughness, ${f(SUIT.cloth)}, lies * suitThick );
           float grained = 1.0 - suitDrop;
           clearcoatNormal = normalize( suitPlain - grained * suitGrit - suitBead );
           material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + 2.0 * grained * ( grained * suitBlur + uneven ) ) );
