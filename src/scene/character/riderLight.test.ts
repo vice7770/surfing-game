@@ -108,6 +108,35 @@ void main() {
     expect(program(hair).fragment).not.toContain('#define RL_BOARD');
   });
 
+  it('a limb takes no more than all the light from what lies close to it or inside it, and nothing at its own axis', () => {
+    const deck = new MeshPhysicalMaterial({ clearcoat: 1 });
+    riderLit(under(deck), true);
+    setRiderLight(true);
+    const { fragment } = program(deck), [, given, does] = /float rlBar\(([^)]*)\) \{([^}]*)\}/.exec(fragment)!;
+    const takes = new Function(...given!.replaceAll('float', '').split(',').map((name) => name.trim()), `const { max, min, sqrt } = Math, inversesqrt = (x) => 1 / sqrt(x), clamp = (x, low, high) => min(high, max(low, x)); ${does!.replaceAll('float ', 'const ')}`) as (toward: number, away2: number, thick: number, half2: number) => number;
+    // From a ball to a rod, from the axis to far away, the surface turned to it, across and away from it. The foot's bar is as thick as half its length: it took 1.41 of the light.
+    for (const half of [0, 0.02, 0.05, 0.1, 0.25, 0.6]) for (const thick of [0.03, 0.05, 0.12, 0.2]) {
+      let before = 0;
+      for (let away = 0; away < 1.5; away += 0.005) {
+        for (const turned of [-1, 0, 0.4, 1]) {
+          const share = takes(turned * away, away * away, thick, half * half);
+          expect(share).toBeGreaterThanOrEqual(0);
+          expect(share).toBeLessThanOrEqual(1);
+        }
+        const facing = takes(away, away * away, thick, half * half);
+        // Inside it more towards its skin, outside less with every step.
+        if (away > 0 && away < thick) expect(facing).toBeGreaterThan(before);
+        if (away > thick + 0.006) expect(facing).toBeLessThanOrEqual(before + 1e-9);
+        before = facing;
+      }
+      expect(takes(0, 0, thick, half * half)).toBe(0);
+      expect(takes(thick, thick * thick, thick, half * half)).toBeCloseTo(1, 6);
+    }
+    // The light that goes to and fro has an end on the whitest deck.
+    expect(fragment).toContain('open *= 1.0 - rlBar(');
+    expect(fragment).toContain('rlOwn = min( diffuseColor.rgb, 0.95 );');
+  });
+
   it('leaves materials that take no light alone', () => {
     const plain = new MeshBasicMaterial(), key = plain.customProgramCacheKey();
     riderLit(under(plain as never));

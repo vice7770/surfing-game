@@ -244,14 +244,20 @@ vec3 rlLevelSky() { return textureLod( rlLight, vec2( 0.95, 0.5 ), 0.0 ).rgb; }
 vec3 rlNear( vec3 p, vec3 a, vec3 along ) { return a + along * clamp( dot( p - a, along ) / max( 1e-5, dot( along, along ) ), 0.0, 1.0 ); }
 /** The deck's light, as far as the sun reaches it past the surfer (\`sunOn\`). */
 vec3 rlDeckSends() { return rlDeck[ 3 ].rgb * ( rlShine( rlDeck[ 2 ].xyz, rlDeck[ 0 ].y ) + rlOn.z * rlDeck[ 3 ].w * rlSunSea * max( 0.0, dot( rlDeck[ 2 ].xyz, rlSun ) ) ); }
-/** The share of its light a surface still gets past the bars (x) and past the board (y): a bar takes the form factor between a ball's and an endless rod's, the board a plate's. */
+/** The share of its light a bar takes from a surface: the form factor between a ball's and an endless rod's. \`toward\`: the way to the nearest point of the bar along the normal, \`away2\` its square, \`half2\`
+ * the square of half the bar's length. Never more than all of it, or what is left turns negative and the light that goes to and fro has no end. Inside a bar it takes less the nearer the axis is: that is
+ * the limb the surface itself lies on, or toes that are thinner than their bar. */
+float rlBar( float toward, float away2, float thick, float half2 ) {
+  float far2 = max( away2, thick * thick );
+  return clamp( toward * inversesqrt( far2 ), 0.0, 1.0 ) * min( 1.0, thick * ( thick + sqrt( half2 ) ) * inversesqrt( far2 * ( far2 + half2 ) ) );
+}
+/** The share of its light a surface still gets past the bars (x) and past the board (y), which hides as a plate does. */
 vec2 rlOpen( vec3 p, vec3 n ) {
   float open = 1.0;
   for ( int k = 0; k < rlMany; k ++ ) {
     vec4 a = rlBars[ 2 * k ];
     vec3 along = rlBars[ 2 * k + 1 ].xyz - a.xyz, d = rlNear( p, a.xyz, along ) - p;
-    float far2 = max( dot( d, d ), a.w * a.w ), half2 = 0.25 * dot( along, along );
-    open *= 1.0 - clamp( dot( n, d ) * inversesqrt( max( 1e-6, dot( d, d ) ) ), 0.0, 1.0 ) * a.w * ( a.w + sqrt( half2 ) ) * inversesqrt( far2 * ( far2 + half2 ) );
+    open *= 1.0 - rlBar( dot( n, d ), dot( d, d ), a.w, 0.25 * dot( along, along ) );
   }
   #ifdef RL_BOARD
     return vec2( open, 1.0 );
@@ -424,7 +430,7 @@ const SUN = '#define getDirectionalLightInfo( l, d ) getDirectionalLightInfo( l,
 function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
-  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? wetDeck() : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1])
+  fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = min( diffuseColor.rgb, 0.95 );\n${LIGHTS}\n${board ? wetDeck() : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1])
     .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1]).replace(HIDES, '$1rlOwnAlpha,')).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
