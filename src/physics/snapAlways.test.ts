@@ -12,10 +12,10 @@ const GAME: RideSessionOptions = {
 const STEP = 1 / 60, DEG = 180 / Math.PI;
 const ramp = (t: number, over = 0.1): number => Math.max(0, Math.min(1, t / over));
 /** One step of the rule alone: the button, the stick, the lean, deg, + to the side of a + stick; straight to the beach on a full bar if not told. What the surfer does: [the side thrown to, how deep the legs are asked by the Snap itself, the lean asked at most before it, deg, whether the throw is the straight line's]. */
-interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean }
+interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean; own?: number }
 type Does = (number | string | boolean)[];
-const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true }: Told = {}): Does => {
-  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM);
+const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true, own = 0.3 }: Told = {}): Does => {
+  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM, own);
   return [move.side, move.fold, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own', move.straight];
 };
 const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [side, 0, 'own', true];
@@ -252,19 +252,41 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     });
   };
   const rows = (r: ReturnType<typeof ride>): number[][] => r.map((x) => x.row);
+  it('the stance the surfer comes from is the one 0.15 s before the stick went out: a stance asked for with the stick is none, and one let go counts at once', () => {
+    // `low` s before the stick goes out the player asks for Low, from Mid: how deep the legs may fold in the throw.
+    const deepest = (low: number, dt: number): number => {
+      const move = new LineSnap(true);
+      for (const t of during(1, dt)) now(move, 0, 0, 0, { dt, own: t >= 1 - low - 1e-9 ? 0.3 : 0 });
+      now(move, 1, 1, 0, { dt, own: 0.3 });
+      expect(move.side).toBe(1);
+      return move.deepest(0.3);
+    };
+    for (const dt of [1 / 240, STEP, 1 / 30]) for (const [low, deep] of [[0, 0.08], [0.1, 0.08], [0.2, 0.38], [0.5, 0.38]]) expect(deepest(low, dt), `${low}, ${dt}`).toBeCloseTo(deep, 6);
+    const move = new LineSnap(true);
+    now(move, 1, 0, 0); now(move, 1, 1, 0);
+    expect([move.deepest(0.3), move.deepest(0)]).toEqual([0.38, 0.08]);
+  });
   it('in the light moment of that throw the body drops as far from every stance, 0.08 m; along the wave to 0.38 m, as ever', () => {
-    const line = new LineSnap(true), along = new LineSnap(true);
-    now(line, 1, 1, 0);
+    const along = new LineSnap(true);
     now(along, 1, 0, -20, { up: -1, beach: false }); now(along, 1, 1, -20, { up: -1, beach: false });
-    expect([line.side, along.side]).toEqual([1, 1]);
-    for (const own of [0, 0.195, 0.3]) expect([line.deepest(own), along.deepest(own)], `${own}`).toEqual([own + 0.08, SNAP_LIGHT.depth]);
-    expect(line.deepest(0.36)).toBe(SNAP_LIGHT.depth);
+    for (const [own, deep] of [[0, 0.08], [0.195, 0.275], [0.3, SNAP_LIGHT.depth], [0.36, SNAP_LIGHT.depth]]) {
+      const line = new LineSnap(true);
+      now(line, 1, 1, 0, { own });
+      expect([line.side, along.side]).toEqual([1, 1]);
+      expect([line.deepest(own), along.deepest(own)], `${own}`).toEqual([deep, SNAP_LIGHT.depth]);
+    }
     // Ridden: from each stance the legs fold that much further and no more, and come home to it.
     for (const [legs, own] of [[{}, 0], [{ crouch: 1 }, 0.195], [{ compress: 1 }, 0.3]] as const) {
       const r = ride((t) => ({ steer: ramp(t - 1.2) - ramp(t - 1.6), snap: ramp(t - 1.2) - ramp(t - 1.6), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6 }), deep = Math.max(...r.map((x) => x.deep));
       expect(r.some((x) => x.side === 1)).toBe(true);
       expect(deep, `${own}`).toBeGreaterThan(own + 0.05);
       expect(deep, `${own}`).toBeLessThan(own + 0.081);
+    }
+    // Low asked for with the stick, from Mid, and Low let go with it: as long as the feet are light the body drops no further than from Mid.
+    for (const low of [(t: number) => ramp(t - 1.2), (t: number) => 1 - ramp(t - 1.2)]) {
+      const r = ride((t) => ({ steer: ramp(t - 1.2), snap: ramp(t - 1.2), compress: low(t) }), { speed: 9, seconds: 1.8, bar: () => 0.6 }), light = r.filter((x) => x.side === 1 && x.lean < SNAP_LIGHT.until * DEG), start = r.find((x) => x.side === 1)!;
+      expect(light.length).toBeGreaterThan(3);
+      expect(Math.max(...light.map((x) => x.deep))).toBeLessThan(Math.max(0.081, start.deep + 0.005));
     }
   });
   it('the button waits on a straight line and after it, not while the surfer is thrown and not before a press on a turn', () => {
