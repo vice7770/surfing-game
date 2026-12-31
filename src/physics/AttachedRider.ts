@@ -4215,11 +4215,12 @@ export class AttachedRider {
 
   /**
    * `snapLine: 'throw'`: whether the surfer can take a throw from a straight line: the bar out of the red (the drawn one's own line), the legs bent as in Crouch or deeper, and the board fast enough for them to come up again from the
-   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water). `always` asks for the bar alone.
+   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water). `always` asks for the bar alone, and gives a surfer who stands taller than that on a board so fast the turn without the throw.
    */
   private get fitToThrow(): boolean {
-    return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && (this.snapMove!.line === 'always' || (-this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && (this.turnForce?.comesUp() ?? Infinity) >= this.snapMove!.its.lean)));
+    return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && (this.snapMove!.line === 'always' || (-this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && this.fastToThrow)));
   }
+  private get fastToThrow(): boolean { return (this.turnForce?.comesUp() ?? Infinity) >= this.snapMove!.its.lean; }
 
   /** `snapLine: 'always'`: whether Snap held on the next step does nothing by itself (`LineSnap.waits`): then the ride is the one without the button in what is decided before that step, too. */
   get snapWaits(): boolean {
@@ -4234,7 +4235,7 @@ export class AttachedRider {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth);
+    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth, move.asksFit && this.fastToThrow);
     // Everything that reads the stick after this reads what the surfer hears of it (`LineSnap.hears`).
     this.steer = move.hears(this.steer);
     if (move.side !== 0) this.trim *= 1 - move.held;

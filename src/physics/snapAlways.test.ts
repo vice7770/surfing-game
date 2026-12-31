@@ -12,10 +12,10 @@ const GAME: RideSessionOptions = {
 const STEP = 1 / 60, DEG = 180 / Math.PI;
 const ramp = (t: number, over = 0.1): number => Math.max(0, Math.min(1, t / over));
 /** One step of the rule alone: the button, the stick, the lean, deg, + to the side of a + stick; straight to the beach on a full bar if not told. What the surfer does: [the side thrown to, how deep the legs are asked by the Snap itself, the lean asked at most before it, deg, whether the throw is the straight line's]. */
-interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean; own?: number }
+interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean; own?: number; fast?: boolean }
 type Does = (number | string | boolean)[];
-const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true, own = 0.3 }: Told = {}): Does => {
-  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM, own);
+const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true, own = 0.3, fast = false }: Told = {}): Does => {
+  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM, own, fast);
   return [move.side, move.fold, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own', move.straight];
 };
 const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [side, 0, 'own', true];
@@ -319,14 +319,14 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     }
     // Ridden: from each stance the legs fold that much further and no more, and come home to it.
     for (const [legs, own] of [[{}, 0], [{ crouch: 1 }, 0.195], [{ compress: 1 }, 0.3]] as const) {
-      const r = ride((t) => ({ steer: ramp(t - 1.2) - ramp(t - 1.6), snap: ramp(t - 1.2) - ramp(t - 1.6), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6 }), deep = Math.max(...r.map((x) => x.deep));
+      const r = ride((t) => ({ steer: ramp(t - 1.2) - ramp(t - 1.6), snap: ramp(t - 1.2) - ramp(t - 1.6), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6, holds: 45 }), deep = Math.max(...r.map((x) => x.deep));
       expect(r.some((x) => x.side === 1)).toBe(true);
       expect(deep, `${own}`).toBeGreaterThan(own + 0.05);
       expect(deep, `${own}`).toBeLessThan(own + 0.081);
     }
     // Low asked for with the stick, from Mid, and Low let go with it: as long as the feet are light the body drops no further than from Mid.
     for (const low of [(t: number) => ramp(t - 1.2), (t: number) => 1 - ramp(t - 1.2)]) {
-      const r = ride((t) => ({ steer: ramp(t - 1.2), snap: ramp(t - 1.2), compress: low(t) }), { speed: 9, seconds: 1.8, bar: () => 0.6 }), light = r.filter((x) => x.side === 1 && x.lean < SNAP_LIGHT.until * DEG), start = r.find((x) => x.side === 1)!;
+      const r = ride((t) => ({ steer: ramp(t - 1.2), snap: ramp(t - 1.2), compress: low(t) }), { speed: 9, seconds: 1.8, bar: () => 0.6, holds: 45 }), light = r.filter((x) => x.side === 1 && x.lean < SNAP_LIGHT.until * DEG), start = r.find((x) => x.side === 1)!;
       expect(light.length).toBeGreaterThan(3);
       expect(Math.max(...light.map((x) => x.deep))).toBeLessThan(Math.max(0.081, start.deep + 0.005));
     }
@@ -339,9 +339,34 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect(line.filter((x) => x.t > 1.6 && x.t < 1.8).every((x) => x.waits), 'spent').toBe(true);
     expect(go((t) => ({ steer: ramp(t - 0.5) })).filter((x) => Math.abs(x.lean) > 12).some((x) => x.waits), 'on a turn').toBe(false);
   });
-  it('from every stance and at any speed the surfer is thrown, no deeper than they come up from at that speed', () => {
+  it('from a stance less bent than Crouch, on a board as fast as today’s throw asks for, the press is the whole turn without the throw', () => {
+    for (const [own, fast, throws] of [[0, true, false], [0.13, true, false], [0.14, true, true], [0.195, true, true], [0.3, true, true], [0, false, true]] as const) for (const side of [-1, 1]) for (const press of [0.1, 0.8]) {
+      const move = new LineSnap(true), name = `${own}, ${fast}, ${side}, ${press}`, list: { t: number; does: Does; shown: number; light: number; heard: number }[] = [];
+      now(move, 0, 0, 0, { own, fast });
+      // The speed counts as the stick goes out; the board is slower or faster after it.
+      for (const t of during(1)) { const does = now(move, t < press - 1e-9 ? 1 : 0, 0.75 * side, side * Math.min(40, 60 * t), { own, fast: t < 0.01 ? fast : !fast }); list.push({ t, does, shown: move.shown, light: move.carries(side * 0.1), heard: side * move.hears(0.75 * side) }); }
+      const long = Math.max(0.4, press), on = list.filter((x) => x.t < 0.39);
+      expect(on.every((x) => JSON.stringify(x.does) === JSON.stringify(throws ? thrown(side) : NOTHING) && x.shown === (throws ? 1 : 0) && x.light > 0 === throws), name).toBe(true);
+      expect(list.filter((x) => x.t > 0.1 && x.t < long - 0.01).every((x) => x.heard === 1) && list.filter((x) => x.t > long + 0.02).every((x) => x.heard === 0.75), name).toBe(true);
+    }
+    // Low asked for with the stick is no stance they come from; asked for 0.2 s before it is.
+    for (const [low, side] of [[0, 0], [0.2, 1]]) {
+      const move = new LineSnap();
+      for (const t of during(1)) now(move, 0, 0, 0, { own: t >= 1 - low - 1e-9 ? 0.3 : 0, fast: true });
+      now(move, 1, 1, 0, { own: 0.3, fast: true });
+      expect([move.side, move.shown], `${low}`).toEqual([side, side]);
+    }
+    // Ridden from Mid at speed: with the full stick the ride of the stick alone, to the last digit; with a key further round than the key alone; and the slow board throws.
+    const go = (most: number, snap: number, holds: number) => ride((t) => ({ steer: most * (ramp(t - 0.9, 0.15) - ramp(t - 1.7, 0.15)), snap: snap * (ramp(t - 0.9, 0.2) - ramp(t - 1.7, 0.2)) }), { speed: 9, seconds: 2.4, bar: () => 0.6, holds });
+    const nose = (r: ReturnType<typeof ride>): number => { const [, , , x, y, z, w] = r.at(-1)!.row; return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)) * DEG; };
+    expect(rows(go(1, 1, 55))).toEqual(rows(go(1, 0, 55)));
+    expect(go(1, 1, 55).some((x) => x.side !== 0)).toBe(false);
+    expect(nose(go(0.75, 1, 55))).toBeGreaterThan(nose(go(0.75, 0, 55)) + 2);
+    expect(go(1, 1, 45).some((x) => x.side === 1)).toBe(true);
+  });
+  it('from every stance and at any speed the surfer is thrown but from a tall one on a fast board, and no deeper than they come up from at that speed', () => {
     const go = (speed: number, legs: Partial<RideInput>, holds?: number) => ride((t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9), ...legs }), { speed, bar: () => 0.6, holds });
-    for (const speed of [4, 6, 11]) for (const legs of [{}, { crouch: 1 }, { compress: 1 }]) expect(go(speed, legs).some((x) => x.side === 1), `${speed}, ${JSON.stringify(legs)}`).toBe(true);
+    for (const speed of [4, 6, 11]) for (const legs of [{}, { crouch: 1 }, { compress: 1 }]) expect(go(speed, legs).some((x) => x.side === 1), `${speed}, ${JSON.stringify(legs)}`).toBe(speed < 11 || Object.keys(legs).length > 0);
     for (const holds of [15, 25]) expect(Math.abs(Math.max(...go(9, { compress: 1 }, holds).filter((x) => x.side === 1).map((x) => x.lean)) - holds), `${holds}`).toBeLessThan(3);
   });
   it('a key, three quarters of the stick, turns the surfer as far as a full stick does with the button, and as before without it', () => {
@@ -381,7 +406,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       expect(held[Math.round(1.55 / STEP)].waits, name).toBe(true);
     }
     // Today's Snap and a throw are no such button.
-    expect(ride((t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9) }), { bar: () => 0.6 }).some((x) => x.t > 0.95 && x.t < 1.3 && !x.waits)).toBe(true);
+    expect(ride((t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9), compress: 1 }), { bar: () => 0.6 }).some((x) => x.t > 0.95 && x.t < 1.3 && !x.waits)).toBe(true);
     expect(ride((t) => ({ steer: ramp(t - 0.3), snap: ramp(t - 1) }), { bar: () => 0.6 }).at(-1)!.waits).toBe(false);
   });
   it('the turn at the steep wall hears the button only when it does something', () => {

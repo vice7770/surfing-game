@@ -27,7 +27,7 @@
  * `circle`: that depth is told by a circle of so many m (4.5 as it ships); `fast`: and at speed no deeper than the turning rule asks for with three quarters of the stick (50 degrees at 10.5 m/s through the water down to 35 at 12).
  * `line`: LINE_SNAP of `snapLine: 'always'`, one by one; there also `first`: the legs fold for so many s before the throw, the stick asking no lean meanwhile, or with `leans` its own; `held`: the throw lasts as long as the button is down;
  * `folds`: the legs are asked as deep as Low as well, as by the Snap everywhere else (with `sinks` 9 the throw as it was ridden first);
- * `hips`: the hips go back from the button on, the bar out of the red, and not only from the throw.
+ * `hips`: the hips go back from the button on, the bar out of the red, and not only from the throw; `'stick'`: from the button and the stick's first way out on.
  * `long`: that throw from a stance less deep than Crouch, one by one: `sits`: once the light moment is over (`at: 'throw'`: from the throw on) the legs go on to Crouch's depth by the crouch's own law, and stay there as long as button and stick are held;
  * `until`, `most`: the throw lasts until the body leans so far, deg, `most` s at most; `wound`: the hips wind the shoulders up no further than so many deg.
  */
@@ -63,7 +63,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       if (move.throws !== 0 && move.throws !== was) { begun = clock; move.left += first; }
       if (move.throws !== 0 && folds) move.fold = 1;
       if (move.throws !== 0 && clock - begun < first - 1e-9) { move.side = 0; move.lean = 0; move.climb = leans ? Infinity : 0; }
-      if (hips && move.throws === 0 && move.own && move.still && move.bars[0][1]) move.held = button;
+      if (hips && move.throws === 0 && move.own && move.still && move.past[0][1] && (hips !== 'stick' || Math.abs(a[0]) > 0.05)) move.held = button;
     };
   }
   if (set.long && rider.snapMove?.itsLine) {

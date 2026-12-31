@@ -42,9 +42,12 @@ interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player
 class Keyboard {
   private readonly ramps = { stick: new AxisRamp(), l2: new AxisRamp(), r2: new AxisRamp(), snap: new AxisRamp() }; private way = 0; private heldFor = 0;
   constructor(held: Any) { for (const k of ['l2', 'r2', 'snap'] as const) this.ramps[k].raise(held?.[k] ?? 0); }
+  /** Snap pressed on a held stance starts at its ramp and hands back to it at once, as there. */
   send(held: Any, force: boolean): Any {
     const way = Math.abs(held.stick) >= 0.5 ? Math.sign(held.stick) : 0, down = (x: number): number => (x >= 0.5 ? 1 : 0);
     this.heldFor = way !== 0 && way === this.way ? this.heldFor + STEP : 0; this.way = way;
+    const { l2, r2, snap } = this.ramps;
+    if (down(held.snap)) snap.raise(Math.max(l2.value, r2.value)); else if (down(held.l2) || down(held.r2)) { if (down(held.r2)) r2.raise(snap.value); if (down(held.l2)) l2.raise(snap.value); snap.reset(); }
     return { ...held, stick: this.ramps.stick.update(force ? way * keyTurn(this.heldFor) : way, STEP), l2: this.ramps.l2.update(down(held.l2), STEP), r2: this.ramps.r2.update(down(held.r2), STEP), snap: this.ramps.snap.update(down(held.snap), STEP) };
   }
 }
