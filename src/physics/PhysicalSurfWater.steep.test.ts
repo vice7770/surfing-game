@@ -232,6 +232,16 @@ describe('no answer of the cells and the strip is far from the place worked out 
     }
   });
 
+  it('over a ridge of the sea under two waves whose crests slant: the slant is no part of its bends (10 degrees)', () => {
+    const { water, exact } = steepState(22552);
+    water.setSampleTime(-0.01458);
+    water.sampleAt(-2.995, 1.295, -90.04, createWaterSample());
+    water.setSampleTime(0);
+    const its = off(water, -2.9106, 1.2769, -89.9427, exact);
+    expect(its.deep).toBeLessThan(0.005);
+    expect(its.tilt).toBeLessThan(1.5);
+  });
+
   it('a metre under the face, where how far the wall holds the body changes within a hand (20 cm)', () => {
     for (const slant of [0, 0.2]) for (const cell of [STEEP_CELL.riding, STEEP_CELL.fallen]) {
       const water = waves([{ zc: -89.94, slant }], { cell });
@@ -306,7 +316,7 @@ describe('no answer of the cells and the strip is far from the place worked out 
 
   it('in 1,500 states drawn at random, of one, two or three waves: the worst answer, not a share of them', () => {
     // (After the first 1,500 some that were found bad by a longer search while this was mended: to look one up, `steepState` and `told`.)
-    const { asked, over, beside } = search(drawn(steepState, 1500, [1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895, 4857, 18279, 26795, 22090, 23194]));
+    const { asked, over, beside } = search(drawn(steepState, 1500, [1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895, 4857, 18279, 22090, 22552, 23194, 26795]));
     // (Of `main`'s on its even wave 88 in 10,000 are.)
     expect(over / asked).toBeLessThan(5e-4);
     // The way out beside a jump must stay as rare as the jumps are.

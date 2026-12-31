@@ -1232,23 +1232,25 @@ export class SteepPatch {
   private sideways(x: number, u: number, known: boolean, out: SteepTouch): void {
     const { at, curve: { turning } } = this, { normalX: nx, normalY: ny, normalZ: nz, upX: tx, upY: ty, upZ: tz, alongX: ex, alongY: ey, alongZ: ez, pace, stacked } = out;
     out.veersOn = out.veersIn = out.bendsOn = 0;
-    if (stacked && known) return;
+    if (stacked && known) { this.askew(out, out.round); return; }
     const other = (this.nextTo ??= new SteepPatch(this.under, this)), { low } = other;
     let side = HAND;
-    if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) return;
-    if (other.curve.turning !== turning) { side = -HAND; if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) return; }
-    other.whole(x + side, u + side * at.levelU, low);
-    if (stacked && other.curve.w < 1) return;
+    if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) { this.askew(out, out.round); return; }
+    if (other.curve.turning !== turning) { side = -HAND; if (!other.laneAt(this.slot, x + side, this.offset, HERE) || !other.onLane()) { this.askew(out, out.round); return; } }
+    // (`levelU` is told in the sea's own field, and `u` from the crest, that slants too.)
+    const beside = u + side * (at.levelU - this.along.zc);
+    other.whole(x + side, beside, low);
+    if (stacked && other.curve.w < 1) { this.askew(out, out.round); return; }
     let mx = low.yu * low.zx - low.zu * low.yx, my = low.zu, mz = -low.yu;
     const one = 1 / Math.sqrt(mx * mx + my * my + mz * mz);
     mx *= one; my *= one; mz *= one;
     const wayY = low.y - at.y, wayZ = low.z - at.z, on = side * ex + wayY * ey + wayZ * ez, up = side * tx + wayY * ty + wayZ * tz;
-    out.round = -((mx - nx) * ex + (my - ny) * ey + (mz - nz) * ez + out.twist * up) / on;
+    this.askew(out, -((mx - nx) * ex + (my - ny) * ey + (mz - nz) * ez + out.twist * up) / (on * Math.max(0.3, 1 - (this.leans * up) / on)));
     const square = out.square - pace * nz;
     out.squares = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * up) / on;
     out.veersOn = (veer(low.levelY, low.levelZ, out) - out.veers * up) / on;
     // The sections' own bend at both places, and how much of it is the wall's: they lie across the shore, not square to the crest.
-    const long = at.yu * at.yu + at.zu * at.zu, leans = at.yu * ty + at.zu * tz, h = HAND / Math.sqrt(long), sharper = other.sharp(x + side, u + side * at.levelU, h) - this.sharp(x, u, h);
+    const long = at.yu * at.yu + at.zu * at.zu, leans = at.yu * ty + at.zu * tz, h = HAND / Math.sqrt(long), sharper = other.sharp(x + side, beside, h) - this.sharp(x, u, h);
     out.bendsOn = (sharper * (at.zu * ny - at.yu * nz) * Math.sqrt(long)) / (leans * leans * on) - ((out.bendUp - out.bendDown) * up) / (HAND * on);
     // And in time.
     let dt = 1 / 120;
@@ -1259,12 +1261,31 @@ export class SteepPatch {
     mx = low.yu * low.zx - low.zu * low.yx; my = low.zu; mz = -low.yu;
     const two = 1 / Math.sqrt(mx * mx + my * my + mz * mz);
     mx *= two; my *= two; mz *= two;
-    const inY = low.y - at.y, inZ = low.z - at.z - pace * dt, far = inY * ty + inZ * tz, beside = inY * ey + inZ * ez;
-    out.turns01 = ((mx - nx) * tx + (my - ny) * ty + (mz - nz) * tz + out.bend * far + out.twist * beside) / dt;
-    out.speeds = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * far - out.squares * beside) / dt;
-    out.veersIn = (veer(low.levelY, low.levelZ, out) - out.veers * far - out.veersOn * beside) / dt;
+    const inY = low.y - at.y, inZ = low.z - at.z - pace * dt, far = inY * ty + inZ * tz, aside = inY * ey + inZ * ez;
+    out.turns01 = ((mx - nx) * tx + (my - ny) * ty + (mz - nz) * tz + this.bent * far + out.twist * aside) / dt;
+    out.speeds = (low.yt * my + (low.zt - pace) * mz - square + out.turns01 * far - out.squares * aside) / dt;
+    out.veersIn = (veer(low.levelY, low.levelZ, out) - out.veers * far - out.veersOn * aside) / dt;
   }
   private nextTo?: SteepPatch;
+
+  /**
+   * The section lies across the shore, and where the crest slants not square to it: whoever goes up the section goes along the crest too (`leans`, m for each metre up the wall). So what `bend`
+   * told of how the wall turns up there holds a part of how it turns along the crest, `round`, which is known only now. That part comes out again. For the carry alone: `bend` itself stays, and
+   * with it what holds a body up.
+   */
+  private askew(out: SteepTouch, round: number): void {
+    const { at, leans } = this, less = -leans * round, more = -leans * less, wayY = at.yt, wayZ = at.zt - out.pace;
+    const up = wayY * out.upY + wayZ * out.upZ, on = wayY * out.alongY + wayZ * out.alongZ;
+    out.round = round;
+    out.twist += less;
+    out.bendUp += more; out.bendDown += more;
+    this.bent = out.bend + more;
+    out.squares -= less * up;
+    out.turns01 += more * up + less * on + leans * (out.squares + round * on + out.twist * up);
+  }
+  private leans = 0;
+  /** How much the wall bends up there without that part, 1/m. */
+  private bent = 0;
 
   /**
    * What `round`, `squares` and `speeds` leave out where the wall's height is partly the wave's behind it: how much of it is (`SteepCurve.w`) goes with the share, by the metre along the crest and
@@ -1844,6 +1865,7 @@ export class SteepPatch {
     const dx = mx * one - x1, dy = low.zu * one - up1, dz = -low.yu * one - on1, wayY = low.y - y1, wayZ = low.z - z1, way = wayY * ty + wayZ * tz;
     let bend = 0;
     out.bendUp = out.bendDown = out.turns01 = out.twist = out.bends = out.veers = 0;
+    this.leans = way > 1e-6 ? (wayY * ey + wayZ * ez) / way : 0;
     if (way > 1e-6) {
       const twist = out.twist = -(dx * ex + dy * ey + dz * ez) / way, first = (at.y - y1) * ty + (at.z - z1) * tz;
       bend = -(dx * tx + dy * ty + dz * tz + twist * (wayY * ey + wayZ * ez)) / way;
