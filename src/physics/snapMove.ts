@@ -253,7 +253,7 @@ export class LineSnap extends SnapMove {
     // The throw.
     this.left -= dt;
     if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
-    const goes = out > this.was * this.over, comes = [this.was, ...this.past.filter(([ago]) => ago < line.within + 1e-9).map(([, , , stick]) => stick)].some((stick) => stick * this.over > out + line.comes);
+    const goes = out > this.was * this.over, comes = this.past.some(([ago, , , stick]) => ago < line.within + 1e-9 && stick * this.over > out + line.comes);
     if (this.throws === 0 && on && this.own && this.over !== 0 && this.due && lean * this.over > -LOW_TURN && !comes && (goes || this.since > line.within - 1e-9)) {
       this.throws = this.over;
       this.left = line.lasts;
