@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T06:49:21+00:00',
+  updated: '2026-12-31T07:17:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -34,7 +34,7 @@ window.LINEUP = {
       ] },
     { id: 'right-reading', area: 'Movement', state: 'you', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 27 rides, 24 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready.',
+      now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 26 rides, 23 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready.',
       next: 'Your answer. The other piece on this card, the new Snap from a straight line, went back for one more repair: a second reader found that it cures your complaint only until the first turn. A helper repairs that now and also tries the Snap from Mid again, legs first and then the throw. When it has passed the same tests, the question comes back to you with the film.',
       need: 'The balance that reads the tilt of the board right: shall it go into your game? Answer yes or not yet. I recommend yes: a few more surfers stay up, and the turns stay the same.',
       crew: [
@@ -42,11 +42,11 @@ window.LINEUP = {
       ] },
     { id: 'play-notes', area: 'Waves', state: 'you', agents: 1, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
-      now: 'In your game and in main since 05:17 UTC: the pictures come evenly at the big waves again, the old balance meter and speed are back, and a sky that failed to load once is asked for again. What was wrong with the pictures: in calm water your game ran at 60 a second, but at each big wave it fell to 43 to 55 for two to four seconds. A safeguard now sees the wave coming and makes the picture a little less sharp in time. On four seas in Big waves not one second under 55 pictures is left (before, 16 in 174), and 1 to 8 pictures a ride get lost instead of 41 to 87. The price: from the first big wave on the picture has about 70 to 80 per cent of its full width. The other computer read the safeguard three times before it went in; every fault it found is repaired.',
-      next: 'Your answer about the sky (the picture with four skies is in the chat). The same foam, drawn cheaper: your game draws all the water under the foam first and then covers it. Drawing the foam first, the near pieces before the far ones, is built behind a switch; on still pictures it saves 1 to 2.7 of about 16 milliseconds at the big waves, and now it is measured in the running game. That gives back a part of the sharpness, not all of it. After that the order of the waves: a first trial on paper gives sets of 4 to 7 waves with a rest of about 35 seconds between them.',
+      now: 'In your game and in main since 05:17 UTC: the pictures come evenly at the big waves again, the old balance meter and speed are back, and a sky that failed to load once is asked for again. The price was a softer picture at the big waves. A part of that comes back now: the same foam is drawn cheaper, with the same look down to the pixel on the Canyon and in the Wave Pool. On four seas in Big waves, played your way, the picture keeps 84 per cent of its full width in the mean instead of 80, about a tenth more picture points, at the same 60 pictures a second. It goes in with your next version, after the full tests.',
+      next: 'Your answer about the sky (the picture with four skies is in the chat). And the order of the waves: a helper builds the sets now, behind a switch: a few good waves in a row, then a rest, instead of fifteen big ones and then none. The waves themselves keep their size and speed. First it looks up how many waves a real set has and how long the rests are, then you get a simple drawing of ten minutes of waves, today beside sets, and the question.',
       need: 'You wrote that your game had no sky. In the chat is a picture with four skies, A to D. Which one did you see? If none of them, say what it looked like.',
       crew: [
-        { does: 'Draws the same foam cheaper', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Waves in sets', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
