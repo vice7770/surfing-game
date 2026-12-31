@@ -6,7 +6,7 @@ import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid, WaterSurface } from '../WaterSurface';
 import type { LipSheetMesh } from '../LipSheetMesh';
 import { foamPaceSwitch } from '../../game/snapshotPace';
-import { foamPileSwitch } from '../water/foamEngine';
+import { foamOrderSwitches, foamPileSwitch } from '../water/foamEngine';
 import { clearPoolWhite, softenClosing, whitenRidge } from '../water/poolFoam';
 import { FoamLive } from './FoamLive';
 import { FoamUnder } from './foamUnder';
@@ -32,7 +32,7 @@ export class PoolTubeFoam {
       height: (x, z, time) => { const y = wave.surfaceAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
       landed: TUBE_LINE.landed,
       rises: TUBE_LINE.rises,
-    });
+    }, foamOrderSwitches());
     scene.add(this.live.pieces.mesh);
     water.setPoolFoam(true);
     lip.setLiveFoam(true);

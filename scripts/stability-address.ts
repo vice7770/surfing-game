@@ -39,6 +39,8 @@ export const PAGE_ONLY: Record<string, string> = {
   poolSea: 'src/scene/water/poolSea.ts',
   snapshotPace: 'src/game/snapshotPace.ts',
   foamPace: 'src/game/snapshotPace.ts',
+  foamFirst: 'src/scene/water/foamEngine.ts',
+  foamNear: 'src/scene/water/foamEngine.ts',
   menuLook: 'index.html',
   instruments: 'src/ui/App.ts',
 };
