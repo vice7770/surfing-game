@@ -3,8 +3,9 @@
 *30 December 2026, Claude Opus 5.6, branch `claude/rider-light` from 83e64731d. Off by default, drawing only. The owner (18:24 UTC): "the surfer look
 less reflective than the environment around them".*
 
-*Two later changes of this light sit on `claude/suit-surface` and act with this switch alone too: a relief on the wet deck, and 6 % more of the sun's glint light on the surfer. They are
-in `docs/research/suit-surface-2026-12-30/README.md`.*
+*Later changes of this light sit on `claude/suit-surface` and act with this switch alone too. Three are in "Repairs of 31 December" below: the glowing patch at the toes, white
+boards, and lighter wet skin. Two are in `docs/research/suit-surface-2026-12-30/README.md`: a relief on the wet deck, and 6 % more of the sun's glint light on the surfer. The tables
+from here to "What is built" were read before them; wet skin is about a fifth brighter now.*
 
 ## The answer
 
@@ -12,7 +13,7 @@ The surfer and the board were lit by a photo of the sky alone, three times over 
 of the place they are in and mirror it: the wave beside them, the white water, the board, the sand.
 
 - **What is better:** the grey veil over the wetsuit is gone, it is black with narrow bright streaks as on the owner's photos; skin is brown and warm instead of pale; the
-  board shows its cream colour and the surfer's shade; the shine stands far more clearly over what is under it (from 3 m at midday: suit 140 times instead of 14, light skin 10
+  board is white and shows the surfer's shade; the shine stands far more clearly over what is under it (from 3 m at midday: suit 140 times instead of 14, light skin 10
   instead of 2.7).
 - **Where it is best:** at sunset, and from 3 to 6 m.
 - **What it does not give:** at midday, from the game's own camera, the suit still reads mostly as black, with a streak or two. The sun stands in front of that camera
@@ -116,6 +117,50 @@ Choices that have no source: how soon the light follows (0.2 s), the bars' thick
 cloth (0.34 at least), read off the owner's photos: soft streaks a finger wide. A smoother film on the suit (0.26, 0.20, or only in runs) was tried and changes next to nothing.
 
 In online rooms the switch is absent.
+
+## Repairs of 31 December
+
+1. **The glowing patch.** Beside the toes the deck glowed inside a black ring, and the palm had a black dot, on every surfer. A bar that touches a surface took more than all of its
+   light, up to 1.41 of 1, and the light went below zero. Now a bar takes at most the share it covers (`rlBar`). A test holds the formula: the old one gives 1.16 there and
+   fails.
+   Light below zero was then searched for by numbers, on ten pairs of surfer and piece, each from 13 sides at midday, 3 m and 1 m away. None was found: in the duck dive (two steps), coming up out of a long dive (three), in the
+   Wave Pool (one), and on the build before the last also lying, standing and in the low turn, there at sunset too. The same for five pairs walking and sitting on the sand (six pictures each). A fall
+   (0.1, 0.5, 1.1 and 1.7 s after it began): none either. What is nearly black there is the inside of hems, trouser legs and creases. A dark oval on the board beside a hand, seen in the pose
+   after the long dive, is not in the fall; in that pose it lies under water and cannot be seen. It is probably the contact shade of a forearm on the board; that was not proved.
+2. **White boards.** The new light showed the resins as yellow. They are: `designPixels` writes linear values into a map that is read as sRGB, so every board colour is darkened
+   twice. The classic deck's blue is 0.62 of its red, where the list means 0.81. Today's light, three times the sky, washes that out. With the switch on the near-white resins of four designs
+   are painted as neutral whites, about as light as they were (`whiteResins`); spray, coral, mint, dark rails and stringers stay. Switched off, the board has its old colours back, held by a
+   test. The double darkening itself is left alone, because off must stay as it is.
+
+   | blue minus red, as shown, step 780 | today | new light before | new light now |
+   | --- | --- | --- | --- |
+   | deck at midday | -8 | -20 | -5 |
+   | its lower edge | -17 | -41 | -7 |
+   | deck at sunset | -23 | -27 | -2 |
+   | its lower edge | -39 | -46 | -2 |
+
+   White water in the midday picture has +3 to +18. In the shade of the body at sunset the deck is still warm: -18, before -54.
+3. **Wet skin.** `surferMaterial.ts` multiplies wet skin by 0.84, as it darkens wet cloth. A film of water makes rough matt things darker, because it throws light back into them (Lekner & Dorf
+   1988, "Why some things are darker when wet"; read in its abstract only). Skin does that inside its own smooth surface already. With the switch on it keeps its colour, the same for all
+   five surfers. No measurement of wet skin in visible light was found, and sources on soaked skin disagree, so this rests on the reasoning and on the photos below.
+
+**Skin beside the photos.** Brightness over the lit white water of the same light, the mean of the brighter half; two surfers with light skin. The photos were read from boxes set by hand; other people, other days.
+
+| light skin | photos | today | new light now |
+| --- | --- | --- | --- |
+| face, side in the sun, midday | 0.42 to 0.59 | 0.52 to 0.78 | 0.23 to 0.43 |
+| back in the sun, midday | 0.25 (one), trunk 0.40 (one) | 1.13 to 1.18 | 0.81 to 0.88 |
+| foot in the sun, sunset | 0.62 to 0.73 | 1.45 to 1.58 | 0.82 to 0.97 |
+| face away from the sun, midday | none alone | 0.37 to 0.44 | 0.10 to 0.14 |
+| foot away from the sun, midday | none alone | 0.55 to 0.74 | 0.16 to 0.25 |
+| face away from the sun, sunset | none alone | 0.39 to 0.43 | 0.18 to 0.21 |
+
+- **Back and feet in the sun: nearer to the photos.** Today's are brighter than the white water beside them, which skin cannot be. The new ones are still brighter than the photos'.
+- **The face in the sun: no clear winner.** One of today's two is in the photos' range and one above it; of the new ones one is in it and one is well below.
+- **In the shade: the new skin is dark.** On whole bodies in the photos the darkest quarter has 0.03 to 0.11 and the middle 0.14 to 0.46. With the sun behind the surfer the new face lies at that
+  dark end, today's in the middle.
+- **The darkest skin** has 0.01 of the lit white water in the middle of the shaded face, today 0.05. That is about what a skin that gives back a twentieth of its light has in that shade, and brow, cheek
+  and shoulders still carry the shape. There is no photo of skin that dark to compare with.
 
 ## Price
 
