@@ -787,29 +787,29 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** Before a step: how fast the body goes that will ask, m/s. */
   steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
   private readonly steepCells: SteepCell[] = [];
-  private carriedTouch(patch: SteepPatch, x: number, y: number, z: number, out: SteepTouch): boolean {
-    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step } = this;
+  private carriedTouch(patch: SteepPatch, x: number, y: number, z: number): SteepTouch | undefined {
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step, steepTouch: out } = this;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
     let n = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) & (STEEP_CELLS - 1), cell = steepCells[n];
     for (let tries = 0; cell && cell.step === step && (cell.i !== i || cell.j !== j || cell.k !== k); tries += 1) {
-      if (tries > 30) return patch.touch(x, y, z, time, out);
+      if (tries > 30) return patch.touch(x, y, z, time, out, true) ? out : undefined;
       n = (n + 1) & (STEEP_CELLS - 1);
       cell = steepCells[n];
     }
     if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, touch: emptyTouch() };
     const { touch } = cell;
-    if (cell.step !== step) {
+    const first = cell.step !== step;
+    if (first) {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
       cell.x = x; cell.y = y; cell.z = z; cell.time = time;
       cell.found = patch.touch(x, y, z, time, touch);
     }
-    if (!cell.found) return false;
-    // Where a second wave moves the water too, every place itself.
-    if (touch.stacked) return patch.touch(x, y, z, time, out);
-    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water.
-    if ((touch.turns || touch.shoulder) && touch.deep > -2 * size) return patch.touch(x, y, z, time, out);
+    if (!cell.found) return undefined;
+    // Where a second wave moves the water too, every place itself. (The cell's own is the first one's.)
+    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, too: but for those well over the water.
+    if (touch.stacked || ((touch.turns || touch.shoulder) && touch.deep > -2 * size)) return first ? touch : patch.touch(x, y, z, time, out, true) ? out : undefined;
     carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
-    return true;
+    return out;
   }
 
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
@@ -826,8 +826,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   private steepSample(x: number, y: number, z: number, out: WaterSample): WaterSample {
     // A reused sample leaves its last point's marks behind.
     out.flowAccelX = out.flowAccelY = out.flowAccelZ = out.buoyancyNormal = undefined;
-    const patch = this.steepNow(), touch = this.steepTouch;
-    if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
+    const patch = this.steepNow(), own = this.steepTouch;
+    const touch = !patch || this.outside(x, z) ? undefined : this.steepCell > 0 ? this.carriedTouch(patch, x, y, z) : patch.touch(x, y, z, this.sampleTime, own, true) ? own : undefined;
+    if (!patch || !touch) return this.seaSample(x, y, z, out);
     // As deep under the surface as here: under the wall's own, under that of a wave behind it which moves the water too, and so in the sea.
     if (this.reach < Infinity) {
       if (!touch.stacked && y - touch.surfaceY > this.reach && !this.outside(x, touch.sourceZ)) {
