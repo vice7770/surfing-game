@@ -62,22 +62,26 @@ has room that is always the same short time. Where the picture before isn't done
 | The two seconds before the first lost pictures | 3.5 to 4.0 | 8.1 to 8.8 |
 | While pictures are lost | 9 to 16 | 13 to 30 |
 
-Three steps of the last thirty that waited 3.3 ms longer than the calm ones came 1.5 and 1.1 s before the first lost picture of the two waves of one ride and 2.4 and 2.7 s before
-those of the other; over 80 s they came once for nothing. Only a step that is its picture's only one counts: a second one is handed over when the first is back, behind the
+The sign: three steps of the last thirty that waited longer than the calm ones by a fifth of an interval and by 1.25 of what those wait, here 3.7 ms. It came 1.5 and 0.9 s before
+the first lost picture of the two waves of one ride and 2.4 and 2.7 s before those of the other; over 80 s it came once for nothing. The second part is for slower cards: on an M1
+at Low a calm step waits 6.5 ms, one in ten more than 10, and with half of a calm wait in place of 1.25 its picture was drawn at 71 % of the width for a whole ride, for nothing. Only a step that is its picture's only one counts: a second one is handed over when the first is back, behind the
 picture, and waits for all of it. So at the player's 30 pictures, and where the processor steps the sea, there is no such sign; then a run of six pictures is timed every
 1.5 s and the mean of the last five counts. Each time runs from where the one before it ended, so a late look lengthens one and shortens the next, and the mean stays.
 
 ## The guard
 
 1. **It looks ahead** (above). A warning takes the width to 0.9 of what it is and looks again 0.3 s later; warnings alone never go under 0.7.
-2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half (four at the player's 30, where half as many pictures are due). Late is half of one of the screen's own pictures more than the longest gap the
+2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half (four at the player's 30, where half as many pictures are due), or fewer than 95 % of the
+   pictures that were due in two and a half. Late is half of one of the screen's own pictures more than the longest gap the
    limit leaves on that screen: at a limit of 60 the pictures come 13 and 27 ms apart on a screen of 75 Hz, and 14 and 21 on one of 144.
 3. **A breath:** ten pictures in which the sea takes no more than a picture's own steps. It loses a tenth of a second and frees the jam. If the pictures then come in
    time, nothing else changes.
 4. **Else the size**, in one go, as the card's own time for those pictures asks. Pictures that are late though the card was done with them early are not the card's fault: the
    size stays, and the guard rests, one second at first, twice as long each time it comes again at once. The same at the smallest size, where nothing is left to give: a breath
    takes some of the sea's time, and without a rest a card far too slow would run in slow motion for good.
-5. **It stays there.** After 45 s without trouble the size grows by at most 8 % every ten seconds, by trial: a warning or trouble soon after doubles the wait. While a breath
+   A rest ends early once the pictures have come evenly for 2.5 s: what held them is gone. And a page whose own work takes the whole interval keeps its picture too, for no size
+   helps it (its times of the card are long only because it can't look sooner).
+5. **It stays there.** After 45 s without trouble the size grows by at most 8 % every ten seconds, by trial, if no more than one of the last thirty steps waited long: a warning or trouble soon after doubles the wait. While a breath
    of the last minute says how much was needed, it grows no further than that.
 6. Each place (spot and size of the waves) keeps what it needed, so the second ride begins right. New settings or another window begin at the full size, and a new sea finds the
    guard awake.
@@ -130,6 +134,19 @@ speeds.
 
 The other computer ran its model on the cured guard (79518e338) and found the findings gone, and one thing new: at the limit of 30 a card always a little too slow was left at 27.6 to
 28.9 pictures a second, for `steady` counted as if 60 were due. Now it counts by the pictures due, and those come at 29.4 and more.
+
+**Codex's reading of 79518e338** (`review-picture-guard-again-astra.md` there, 04:05 to 04:14 UTC) named eight points more. The first, fourth, fifth and the growing are the other computer's cures, the rest this one's:
+
+| Finding | What changed |
+| --- | --- |
+| On screens of 75, 100, 144 and 165 Hz a steady loss passed as healthy, for each gap by itself can be one that the limit makes: 37.5 a second for minutes | Fewer than 95 % of the pictures due over 2.5 s is trouble too: 59.7 and more |
+| The screen's own time, once read, was kept for good: another screen, a browser that begins to save power | The shortest read in this half minute and the one before counts |
+| The menu's "Auto" test runs with the SEA's guard on | Left as it has always been |
+| On a slower card the calm spread of the waits is taken for a wave, and one long wait in thirty keeps the picture small | 1.25 calm waits in place of a half; one long wait in thirty no longer stops the growing |
+| The warning by timed pictures never came: six fences give five times, and it waited for six | Five are enough. New settings forget the waits, so that at 30 pictures are timed at once |
+| A rest hid the next wave | It ends when the pictures come evenly (4) |
+| A page that looks only every second picture read 19 ms for 5 | Pictures seen done together have no times of their own, and a page that needs the whole interval itself is told apart (4) |
+| A sky that failed late was asked for again although a newer one was already on its way | Only the last request is repeated |
 
 On the M1 it rode 58ff2bbcf as played (Big waves, 100 s each): Low at 60 and Medium at 30 as fast as before (59.3 to 59.9 and 29.1 real pictures a second), Medium with
 76 and 78 % of the width instead of 74 and 73. The drops there come from the sea's step on the processor, which no size of the picture helps.
