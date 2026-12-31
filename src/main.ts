@@ -134,6 +134,8 @@ const START_SUN = TIMES[DEFAULT_CONDITIONS.time];
 const BACKDROP_SETTLE_SECONDS = 1.5;
 /** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
 const READY_FILES_MS = 10000;
+/** How long after a failed fetch the sky's photo is asked for again, ms: the first time, the second, the third, and every time after. */
+const SKY_AGAIN = [2000, 6000, 20000, 60000] as const;
 /** `?record`: a dev tool films an autopilot ride frame by frame (src/dev/rideRecorder.ts); the page's own clock stays off. */
 const recordRequested = devFlag('record');
 /** `?waterSheet`: a dev tool renders fixed water shots, Classic beside Rich, under each sky (src/dev/waterSheet.ts; G8). */
@@ -242,8 +244,10 @@ export class SurfGame implements GameHost {
   private skyAhead?: PhotoSky;
   /** The next ride's sea, made while the player is in the menus. */
   private readonly ahead = new SeaAhead();
-  /** A sky, or the list of them, could not be fetched. */
+  /** A sky, or the list of them, could not be fetched; and how often it has been asked for again since the last one that came. */
   private skyLost = false;
+  private skyTries = 0;
+  private skyAgain?: ReturnType<typeof setTimeout>;
   /** The sun's shadow around the rider (G7); `?shadows=` picks the level until P8's presets do. */
   private readonly shadows: ShadowRig;
   /** What the sun's shadow falls on from the High preset up. */
@@ -683,7 +687,7 @@ export class SurfGame implements GameHost {
     this.environment.group.position.set(this.physicalMode.focus.x, 0, this.physicalMode.focus.z);
     const sun = options.sun ?? { sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction };
     // The first scene of the page finds no sky at all.
-    if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky) void this.applySun(sun);
+    if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky || this.skyTries > 0) void this.applySun(sun);
     this.accumulator = 0;
     return true;
   }
@@ -2044,11 +2048,35 @@ export class SurfGame implements GameHost {
       this.refreshReflection();
     }
     return sky.select(sunElevationFromSlider(settings.sunHeight), settings.sunDirection)
-      .then(() => { if (sky === this.photoSky) this.usePhotoSky(); })
+      // A later request may have overtaken this one before any photo was there: that one brings it.
+      .then(() => { if (sky === this.photoSky && sky.ready) { this.skyTries = 0; this.usePhotoSky(); } })
       .catch((error) => {
         this.skyLost = true;
-        console.warn('Photographed sky unavailable; keeping the painted sky.', error);
+        if (this.skyTries === 0) console.warn('Photographed sky unavailable; keeping the painted sky.', error);
+        if (sky === this.photoSky) this.askSkyAgain(sky);
       });
+  }
+
+  /**
+   * A sky that could not be fetched is asked for again, ever later: a line that failed once is no reason for a whole session without a sky. Meanwhile the
+   * sky shown before stands, or else the painted one.
+   */
+  private askSkyAgain(sky: PhotoSky): void {
+    this.showBackground();
+    const wait = SKY_AGAIN[Math.min(this.skyTries, SKY_AGAIN.length - 1)];
+    this.skyTries += 1;
+    clearTimeout(this.skyAgain);
+    this.skyAgain = setTimeout(() => {
+      if (this.stopped || sky !== this.photoSky) return;
+      void this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction }).then(() => { this.needsRender = true; });
+    }, wait);
+  }
+
+  /** What stands behind everything: the water's colour from below, else the sky's photo, else the painted sky. */
+  private showBackground(): void {
+    const photo = this.photoSky.background;
+    this.environment.showSky(!photo);
+    this.scene.background = this.isBelowSurface ? this.underwaterColor : photo ?? this.skyColor;
   }
 
   private applyPoolBounce(): void {
@@ -2086,7 +2114,7 @@ export class SurfGame implements GameHost {
     // The mood's low sun stands behind the surfer: more of the sky on them and the land (the water's materials have their own).
     if (this.moodDrawn) this.scene.environmentIntensity *= moodLight().riderSky;
     this.tintSand();
-    if (!this.isBelowSurface) this.scene.background = this.photoSky.background ?? this.skyColor;
+    this.showBackground();
     this.refreshHaze();
     this.refreshSun();
   }
@@ -2165,8 +2193,8 @@ export class SurfGame implements GameHost {
     this.isBelowSurface = below;
     if (this.environment.group.visible === below) {
       this.underwaterFog.density = below ? UNDERWATER_FOG : 0;
-      this.scene.background = below ? this.underwaterColor : (this.photoSky.background ?? this.skyColor);
       this.environment.group.visible = !below;
+      this.showBackground();
       this.refreshHaze();
     }
   }
