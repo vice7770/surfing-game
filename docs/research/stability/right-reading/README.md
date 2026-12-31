@@ -1,8 +1,8 @@
 # Does the balance ride better when it reads the board right with its nose up?
 
-*Surfer track, Claude Opus 5.6 at xhigh, 2026-12-30. Branch `claude/right-reading`, from `83e64731d`. No line of the game was changed and no switch was built.*
+*Surfer track, Claude Opus 5.6 at xhigh, 2026-12-30. Branch `claude/right-reading`, from `83e64731d`. Since 31 December a switch stands behind it, off: `?deckRead=board` (`3de3e233f`).*
 
-**In ordinary riding the wrong reading costs 4 to 5 rides in 100:** with the deck read as the ankles feel it (`rollRead` and `ankleRead`), 284 of 442 rides still stand 5 s after the stand, today 264. By 8 s it is 2 in 100 (109, today 101), so most of these falls are put off, not saved.
+**In ordinary riding the wrong reading costs 4 to 5 rides in 100, and it isn't chance:** the switch wins 21 rides of 442 at 5 s and loses 1; four harmless nudges of the start win 0 to 5 and lose 1 to 6 (section 7). With the deck read as the ankles feel it (`rollRead` and `ankleRead`), 284 of 442 rides still stand 5 s after the stand, today 264. By 8 s it is 2 in 100 (109, today 101), so most of these falls are put off, not saved.
 
 - **It turns no further:** 45.1 degrees after 2 s (today 45.4), pull 0.82 g (0.83) on the first 17 waves; 54.6 (55.0) and 0.76 g (0.79) on the nine others.
 - **The Snap comes round no more often:** 43 of 145 different hands to 45 below seen from above, today 41 of 149. In both views, from a nose 20 up or more, 2 against 0, both low on the wave; high on the wave 0 of 44 against 0 of 38.
@@ -83,28 +83,50 @@ Often, but that alone says little. 204 falls on today's hull (P runs, arm `on`),
 - The P runs' arm `today`, two hands on Big 2 wave 6: the same to the last digit in every column. Arm `on`: the same but for the bar, which was repaired after those runs (4d0dab86c); rebuilt from the stored columns it is today's to the last digit.
 - The readings go in by `READS` of `../wall-glide/tools/ride.ts` as the session's own options. Each ride asked its surfer what it reads: right in all 1,445 rides of step 2. An arm without readings is the same as a run without `READS`, to the last digit.
 
-## 6. What a switch would be (not built)
+## 6. The switch: `?deckRead=board`, off
 
-1. `?deckRead=board`, off by default. It sets two options that are in the code already: `rollRead` and `ankleRead`. **Not** `bodyRead` and `swingAxis`: they bring early falls and no more rides.
-2. About ten lines to pass it on: the field in `SurfZoneConfig`, its parser and call in `PhysicalMode.ts`, the spread in `SurfZoneRunner.ts`, the map to the two options in `RideSession.ts`, `undefined` for rooms in `main.ts`, the name in `RIDER_KEYS`.
-3. One more place to put right, about three lines: `AttachedRider.ts` 9679, where the ankles take over from the lying body at the stand, still reads the roll from the level heading. It was **not** cured in these rides.
-4. `rollRead` also reaches the roll against the water (`rail`): how much ankle the rail's bite leaves (`predictiveBank`), and the pace of the roll the balance senses.
-5. It reaches the turning rule: `turnForce.feel` takes the water's tilt and the rail from it, so the lean the stick asks changes a little.
-6. It reaches the balance's picture of the water: `waterTiltAcross`, for `waterPicture=face` and `slowBoard=square`.
-7. `ankleRead` reaches one place only: the bank the balance senses and the ankle's spring in `predictiveBank`.
-8. `snapMove=wall` (a trial) sets `rollRead`, `swingAxis` and `bodyRead` for its own turn and puts back what was there; `ankleRead` would then stay on inside that turn, which nobody has ridden.
-9. The bar, the fall's tests and the drawn body do not read these angles themselves. They change only because the ride does.
-10. Before it could be asked for: tests with the nose at 0, 45 and 80 degrees through the switch, off = today to the last digit, the stability and timing reports, the price of a step, and `rollRead` alone on the nine fresh waves, for it may be enough by itself.
+- It sets two options of the surfer: `rollRead` and `ankleRead`. **Not** `bodyRead` and `swingAxis`: they bring early falls and no more rides.
+- It cures one more place, in no ride before it: at the stand, where the ankles take over from the lying body (`AttachedRider.ts` 9675 to 9680), the roll came from the level heading as well.
+- Undefined in online rooms, named in `RIDER_KEYS`, not in the page's list, no row in the settings.
+- **Off it is the old code to the last digit:** 34 of 34 rides against `83e64731d` (Big 2 wave 6, Medium 1 wave 4, 17 hands).
+- **On, on all 26 waves:** as many up as with the bench arm: 284 at 5 s, 109 at 8 s (13 falls come 0.25 s sooner, there 11).
+- Tests (`src/physics/deckRead.test.ts`): a deck rolled r with the nose up n is read as r (n = 0, 20, 40 degrees, both signs, whichever way the board points), the level nose unchanged, the ride turned by 90 degrees the same, the stand's ankles. Without the stand's cure one of them fails, with the roll alone three.
+- `rollRead` also reaches the roll against the water (`rail`), the turning rule (`turnForce.feel`) and the balance's picture of the water (`waterTiltAcross`); `ankleRead` the bank the balance senses and the ankle's spring. The bar, the fall's tests and the drawn body do not read these angles themselves.
+- `snapMove=wall` (a trial) sets `rollRead`, `swingAxis` and `bodyRead` for its own turn and puts back what was there; `ankleRead` stays on inside that turn, which nobody has ridden.
 
-## 7. Not checked
+## 7. The control: the same rides with a harmless nudge
+
+A sensitive ride changes sides by itself. So the same 442 rides again with nothing changed but the start: 1 cm and 30 cm further along the wave, and as much less far. The line was written before the count: the switch is real if its net at 5 s is at least three times the largest net of a nudge.
+
+| of 442 rides | won / lost at 5 s | net | Big (238) | Medium (204) | won / lost at 8 s | net | falls 0.25 s later / sooner |
+|---|---|---|---|---|---|---|---|
+| **`deckRead=board`** | **21 / 1** | **+20** | 15 / 1 | 6 / 0 | 10 / 2 | +8 | 63 / 13 |
+| 1 cm further | 0 / 3 | -3 | 0 / 3 | 0 / 0 | 1 / 2 | -1 | 5 / 5 |
+| 1 cm less far | 0 / 1 | -1 | 0 / 1 | 0 / 0 | 0 / 0 | 0 | 3 / 3 |
+| 30 cm further | 5 / 4 | +1 | 4 / 4 | 1 / 0 | 1 / 3 | -2 | 16 / 16 |
+| 30 cm less far | 4 / 6 | -2 | 3 / 5 | 1 / 1 | 3 / 5 | -2 | 12 / 17 |
+
+- **The line is met:** 20 against 3. The switch does better on 14 waves of 26, the same on 12, worse on none. Of its 21 rides a 30 cm nudge wins 2 each way, a 1 cm nudge none.
+- **At 8 s it is less sure:** 8 against 2, and chance alone moves about 3 to 4.
+- **The nudge is a smaller kick than the switch.** Two seconds after the stand the switch has moved the deck's roll by 0.19 degrees in the middle, 30 cm by 0.07 to 0.08, 1 cm by nothing; by the test written before (as large a kick) the 30 cm nudge is not a full match. A bigger nudge does not kick harder: on Big 2 wave 6 and Medium 1 wave 4 the switch moves the roll by 0.10 degrees, 30 cm by 0.07 and 0.11, 60 cm by 0.09 and 0.06. On those two waves the kicks are alike, and there the switch wins 2 rides and loses none, the four nudges win 2 and lose 1 together.
+
+**The one ride it loses at 5 s** (Big 3 wave 6, Low, six tenths of the stick 1 s after the stand; 7.82 > 2.55 s):
+
+1. Until 2.1 s the two rides are nearly one (lean 0.5 degrees apart at most). In both the feet press at the inner edge of the soles from 1.7 s on.
+2. At 2.2 to 2.3 s the surfer is light (0.77 of the weight) and the deck comes from 11 degrees over to 1.5, under a body that leans 17 degrees (today) and 18 (the switch).
+3. Today the weight comes back (0.92 at 2.40 s), the deck rolls in again (7.9 degrees at 2.50 s) and lifts the body to 15.5. With the switch the weight stays at 0.82 and then 0.66, the deck at 3.7, and the lean runs from 18 to 25 degrees in 0.2 s: a fall.
+
+It stands on a knife's edge today: the same stick from Crouch falls at 2.63 s, the full stick from Low at 2.12 s.
+
+## 8. Not checked
 
 - **The running sea and the page.** Everything here is on recorded water that the board does not move.
-- The stability and timing reports (no code of the game changed; the coordinator closed step 3 on the low turn), the price of a step, the Wave Pool, turns to the other side.
+- The price of a step, the Wave Pool, turns to the other side.
 - `rollRead` alone, and the arms with the body's reading, on the nine fresh waves.
 - Why so small an error decides so many rides. The rides show where the two part, not the mechanism.
 - Nobody has felt it. 17 hands are not the owner's hands.
 
-## 8. How to ride it again
+## 9. How to ride it again
 
-`READS` (`tools/arms.json`), `ARMS` (every arm `""`), `ADDRESS`, `SEA`, `PLANS=tools/hands.json`, `OUT` for `../wall-glide/tools/ride.ts`; the seas come from `../turn-force/tools/record.ts` (Big and Medium, seeds 1 to 3). Then with `RUNS` = the folder of the runs: `arms.py` (a table per arm, `-v` names the rides), `last.py` (by size and wave), `snap.py`, `clock.py` and `base.py` (step 1), `part2.py` (where won and lost rides part). About 5 minutes for a wave with 5 arms.
-No line of `docs/research/new-rider/how-the-surfer-moves.html` becomes untrue: nothing in the game changed.
+`READS` (`tools/arms.json`), `ARMS` (every arm `""`), `ADDRESS`, `SEA`, `PLANS=tools/hands.json`, `OUT` for `../wall-glide/tools/ride.ts`; the seas come from `../turn-force/tools/record.ts` (Big and Medium, seeds 1 to 3). Then with `RUNS` = the folder of the runs: `arms.py` (a table per arm, `-v` names the rides), `last.py` (by size and wave), `snap.py`, `clock.py` and `base.py` (step 1), `part2.py` (where won and lost rides part), `control.py` (the switch beside the nudges: `NUDGE` of `ride.ts` shifts an arm's start by so many m) and `stray.py` (how large a kick each arm is). About 5 minutes for a wave with 5 arms.
+**`docs/research/new-rider/how-the-surfer-moves.html`** changes only when a switch goes into the game. Then: line 721 (the roll is read from the level) and 722 (the test of 23 December on eight waves: a first turn 1 degree less far round, as many surfers up, the held Snap of that day 14 degrees less; `claude/vertical-turn` `7832df50f`). It rode another Snap and eight waves; the 26 waves above say more surfers stay up. Code lines that move with this branch: 486 (`PhysicalMode.ts` 3014 to 3032, `RideSession.ts` 687 to 692), 988 (`PhysicalMode.ts` 3218 to 3236), 2742 (`PhysicalMode.ts` 2670 to 2688). `snapMove.ts` 38 to 44 (line 705) and 86 to 109 (line 553). For `snapLine` see `../top-turn/README.md`: 705 (what the button does before the throw) and 2464 (the bar shows only how near a fall is: `throw` asks it too).

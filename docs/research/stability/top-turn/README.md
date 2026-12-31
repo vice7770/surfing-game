@@ -769,6 +769,100 @@ The found turns lie with the wall, within about 10 degrees, all the way up, and 
 
 **The rule from a press and a throw** is being searched on these four starts (`tools/seek2.py`); its count follows here.
 
+## The Snap from a straight line: `?snapLine=free|throw` (31 December)
+
+The owner, after playing: the Snap doesn't answer when the surfer rides in a straight line. Measured on four waves (Big 1 / 5, Big 2 / 6, Medium 1 / 4, Medium 2 / 6): the button beside the same hand without it, the stick at half and full, to both sides, the button 0.2 s before, with and 0.2 s after the stick.
+
+**What today's button does, by where the surfer goes:**
+
+| straight run | pairs | what the button does | nose after 1.0 s, button / stick alone | up after 2 s, button / stick alone |
+|---|---|---|---|---|
+| straight to the beach | 96 | **never throws**; the lean stops at 10 to 13 degrees, the stick alone leans 21 to 48 | 7 / 16 | 96 / 96 |
+| along the wave, stick toward the beach | 108 | throws every time, but the nose first goes 14 to 26 degrees the wrong way | (table of the shoulders below) | 29 / 57 |
+| along the wave, stick toward the wave | 108 | never throws; about as far as the stick alone | 33 / 33 | 30 / 33 |
+
+The first row is the fault. The rule asks which side is up the wave, and straight to the beach there is none. So the button only did its other half there: it held the lean at 12 degrees (`SNAP_MOVE.climb`), which is meant for the climb out of a low turn.
+
+**In the clips** a surfer on a straight run turns back by 90 degrees in 0.30 to 0.65 s (clips 9, 18, 30, 40, 51; over ten turns of nine clips 0.50 s in the middle). None of them shows a Snap from straight to the beach.
+
+**The switch, off by itself.** It counts only for a press straight to the beach, no side known, the body leaning less than 10 degrees:
+
+- `free`: the button takes no lean from the stick. Nothing is thrown.
+- `throw`: the same, and the stick throws to its own side, **but not with a red balance bar** (under 0.3, the drawn bar's own line). The bar is read at the end of the last step with the stick at rest. Red then, the surfer only turns, as with `free`. It can't be read at the press: in the owner's rhythm it falls from 0.5 to 0.2 within a fifth of a second as the stick goes over, so a button that comes a moment after the stick would be refused to a healthy surfer.
+
+Everywhere else the Snap is today's to the last digit: 168 of 168 presses in a low turn (and the same as `83e64731d`), 270 of 270 rides along the wave, with either form. A first, wider form freed the lean along the wave too: toward the wave it turned 48 degrees instead of 33, but 18 of 108 were up after 2 s instead of 30. Hence the narrow one.
+
+**What the two forms do** (degrees toward the stick in the middle; the button and the stick held 1.1 s):
+
+| | stick alone | today's button | `free` | `throw` |
+|---|---|---|---|---|
+| straight to the beach, 96: nose after 0.5 / 1.0 s | -1 / 16 | 1 / 7 | 0 / 20 | 4 / 41 |
+| up after 2 s | 96 | 96 | 90 | 54 |
+| from the paddle in Low, stick and button in one movement, 48: nose | 0 / 21 | 0 / 6 | 2 / 27 | 4 / 28 |
+| up after 2 s | 48 | 48 | 46 | 42 |
+
+- The six that `free` loses are all in Low with the full stick on Big waves. It goes a little further than the stick alone, for the hips go back with the button.
+- From the paddle the bar is red in 4 of the 48, 0.9 s after the stand on Big 1 / 5, just landed: those are `free`'s rides.
+- **A light stick** (0.35) straight to the beach: 8 to 14 degrees after 1.0 s with either form, 6 to 12 with the stick alone, 3 to 8 with today's button.
+- **The first half second is as slow as today**, with either form.
+
+**From Low the throw can be landed, from Mid it mostly falls.** How: let go early. Stick and button let go together so long after the press (nose after 1.0 s / furthest within 2 s; up after 2 s and 5 s):
+
+| let go after | from Low, 48 | from Mid, 48 | from the paddle in Low, 44 (the 4 with a red bar left out) |
+|---|---|---|---|
+| 0.4 s | 19 / 21; 48, 22 | 19 / 37; 21, 8 | 21 / 21; 44, 34 |
+| **0.6 s** | **28 / 40; 48, 20** | 46 / 69; 11, 1 | **29 / 35; 42, 31 of 42** |
+| 0.9 s | 28 / 59; 46, 6 | 54 / 75; 9, 0 | 31 / 52; 41, 20 of 40 |
+| held 1.1 s | 26 / 75; 46, 0 | 54 / 81; 9, 0 | 29 / 63; 38, 12 |
+| stick alone, let go after 0.6 s | 23 / 29; 16 and 7 of 16 | 13 / 16; 16 and 12 of 16 | 22 / 28; 48, 33 |
+
+- **It is the stance, not the moment:** pressed 0.9 s after the stand in Low 13 of 16 stay up for 2 s, pressed after 1.0 s in Mid 11 of 48 (let go after 0.6 s). The light Snap folds long legs by 0.47 m during the throw and Low's by 0.1 m; that this is the cause is a reading, **not tested**.
+- **What ends them** is nearly always the balance (`capture`): let go after 0.6 s 1.17 s after the press, the lean 51 degrees to the side of the turn, the nose 77 round; held, 1.22 s, 69 and 83. Let go after 0.4 s, 7 of 27 lose the board under nearly upright legs. The few from the paddle fall after 0.75 s, all on Big, with 43 degrees of lean and the nose only 5 to 8 round: the body is over before the board has turned.
+
+### Leading with the shoulders does not cure the slow half second (closed)
+
+At the steep wall the shoulders' order L1 took the first swing the wrong way away. The same in the light Snap's throw, on the 108 rides along the wave toward the beach, on the bench only (`shoulders` in `wall-glide/tools/settings.ts`); 0.3 s of lead as in the clips, and the way back alone, beside it:
+
+| shoulders, rad | wrong way, middle (most) | 45 degrees reached, at | 90 degrees reached, at | up after 2 s / 5 s |
+|---|---|---|---|---|
+| today's: as the balance wants | 16 (50) | 75, 0.87 s | 45, 1.25 s | 28 / 8 |
+| L1: 1.6 until the throw, then -0.48 | 4 (38) | 19, 1.15 s | 2, 1.77 s | 20 / 11 |
+| 1.6 for 0.3 s from the button, then -0.48 | 15 (41) | 31, 0.63 s | 4, 1.40 s | 9 / 6 |
+| only -0.48 from the throw on | 7 (50) | 13, 1.60 s | 2, 1.77 s | 31 / 18 |
+
+L1 takes the wrong way out by taking the turn out: three of four rides that came round by 45 degrees no longer do. (Counted from the later of stick and button; the 29 of the first table counts from the stick.)
+
+### Pressed low on balance
+
+The owner likes that the Snap doesn't come when the surfer is low on balance. 48 surfers on a straight run, the reserve 0.18 in the middle at the press (45 of them under 0.3; 14 waves), the stick to either side, 96 pairs:
+
+| low on reserve | pairs | thrown: today / `free` / `throw` without the bar's say / `throw` | up after 2 s: stick alone / today / `free` / `throw` without the bar's say / `throw` |
+|---|---|---|---|
+| straight to the beach | 48 | 2 / 2 / **41** / 5 | 14 / 13 / 13 / 9 / 13 |
+| along the wave, stick toward the beach | 24 | 24 / 24 / 24 / 24 | 1 / 0 / 0 / 0 / 0 |
+| along the wave, stick toward the wave | 24 | none | none |
+
+- **Without the bar's say `throw` threw low surfers too**, 39 of them where today nothing comes. Today nothing comes there because no side is known, not because the balance is low: no line of the rule asked the reserve. Hence the bar.
+- **With it** 44 of the 48 have a red bar as the stick leaves its rest and ride `free`'s ride. Three of the four others are thrown; they had 0.3 or more.
+- **Along the wave today's Snap is told even to surfers this low** (24 of 24), but the body gets over by 20 degrees or more in 2 of them: it is on the way down to the other side already. That this is what looks as if the Snap had not come is a reading.
+
+**The proof that only this changed** (`e06aca42e`): low bars, 48 rides: the 44 red ones are `free`'s rides to the last digit, the other 4 `throw`'s; 24 healthy ones as the bar says (20 `throw`, 4 `free`); the button 0.15 s before or after the stick, from Low and Mid on two waves: 16 of 16 thrown; 24 Snaps in a low turn: today's to the last digit.
+
+### The stability report
+
+Quick set, address of 30 December (evening). **Nothing switched on: all 27 rides equal `83e64731d` in every row.** With `throw` the six rides that press Snap (Mid, the button from 0.2 s after the stand, the stick full from 1.0 to 2.0 s); the other rides never reach the rule, for it asks the button first (and `snapLine.test.ts` holds them equal to the last digit):
+
+| ride | fell at, today / `throw` (s) | what the rows show |
+|---|---|---|
+| tw-ride:snap straight, left; tw-catch:snap straight | 4.05, 2.88, 2.85 / the same | the same in every row |
+| **tw-ride:snap right** | 4.92 / **4.62** | 0.9 s after the stick the course has gone 7 degrees the wrong way, today 14; the fall comes 2.6 s after the stick is let go, on a board that has slowed to 2.7 m/s |
+| **tw-catch:snap left** | 3.18 / **2.13** | 0.9 s after the stick the course has gone 67 degrees round, today 24; the bar is empty for the first time after 0.2 s |
+| **tw-catch:snap right** | 3.23 / **1.92** | 81 degrees round, today 29; the bar is empty for the first time after 0.5 s |
+
+The three in bold are regressions by the project's rule (a balance fall 0.25 s or more sooner). The two of the catch are the throw from Mid, held for a second, as in the table above: it turns about three times as far and falls. Nothing on this wave shows the throw from Low.
+
+**To ride it again:** `wall-glide/tools/ride.ts` with `MOVE=1` (each ride's line then holds what the Snap knew at each change) and `ARMS='{"today":"","free":"&snapLine=free","throw":"&snapLine=throw"}'`. Rule: `SnapMove.step` in `src/physics/snapMove.ts`; tests: `src/physics/snapLine.test.ts`.
+
 ## Tools (`tools/`), hands (`plans/`)
 
 - `ride.ts` rides a list of plans (`hand.ts`) on a recorded sea in several games at once, `live.ts` in the running sea, `settings.ts` lifts one limit on one surfer, `rows.ts` says what is written down. Built with `rolldown <file> -o <file>.mjs --format esm --platform node`; the env variables stand at the top of each.
