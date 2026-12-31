@@ -251,6 +251,7 @@ export class SurfGame implements GameHost {
   /** A sky, or the list of them, could not be fetched; and how often it has been asked for again since the last one that came. */
   private skyLost = false;
   private skyTries = 0;
+  private skyRequest = 0;
   private skyAgain?: ReturnType<typeof setTimeout>;
   /** The sun's shadow around the rider (G7); `?shadows=` picks the level until P8's presets do. */
   private readonly shadows: ShadowRig;
@@ -389,6 +390,8 @@ export class SurfGame implements GameHost {
   private waitedAt?: number;
   /** Pictures drawn since one took more than one step of the sea. */
   private singleSteps = 0;
+  /** What the page's own callback took for the last picture, ms. */
+  private pageWork = 0;
   /** And with it: how many steps of the sea each picture takes, whatever the screen's times jitter (`stepClock.ts`). */
   private readonly stepClock = pictureGuardRequested ? new StepClock() : undefined;
   /** The time the sea was let off in the guard's breaths, s. */
@@ -1253,6 +1256,7 @@ export class SurfGame implements GameHost {
   };
 
   private frame = (timestamp: number): void => {
+    const began = performance.now();
     // Under a frame limit, skipped frames leave the clock alone, so the next one steps the time they covered.
     if (this.lockedCap) {
       if (!this.lockedCap.due(timestamp, this.frameInterval())) {
@@ -1300,6 +1304,7 @@ export class SurfGame implements GameHost {
     if (!this.frozen) this.physicalFrame(elapsed, simElapsed);
     else if (this.needsRender) this.physicalRender(0);
     this.needsRender = false;
+    this.pageWork = performance.now() - began;
     requestAnimationFrame(this.frame);
   };
 
@@ -1322,7 +1327,7 @@ export class SurfGame implements GameHost {
     const changed = this.seaGuard?.frame(sample) ?? false, drawnAt = this.renderer.getPixelRatio(), card = this.pictureClock?.take();
     const smaller = this.pictureGuard?.frame(sample && !this.testing ? { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
       interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`,
-      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status) } : undefined) ?? false;
+      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status), work: this.pageWork } : undefined) ?? false;
     // Setting even the same size makes the canvas anew.
     if ((changed || smaller) && this.pixelRatio() !== drawnAt) this.resize();
   }
@@ -2095,7 +2100,7 @@ export class SurfGame implements GameHost {
     clearTimeout(this.skyAgain);
     this.shownSun = { height: settings.sunHeight, direction: settings.sunDirection };
     if (this.moodDrawn) settings = this.moodSun;
-    const sky = this.skyAsked = this.photoSky;
+    const sky = this.skyAsked = this.photoSky, request = ++this.skyRequest;
     this.environment.setSunPosition(settings.sunHeight, settings.sunDirection);
     if (!this.photoSky.ready) {
       this.sunlight.position.copy(this.environment.sunPosition).normalize().multiplyScalar(45);
@@ -2113,7 +2118,8 @@ export class SurfGame implements GameHost {
       .catch((error) => {
         this.skyLost = true;
         if (this.skyTries === 0) console.warn('Photographed sky unavailable; keeping the painted sky.', error);
-        if (sky === this.photoSky) this.askSkyAgain(sky);
+        // One that a later request has overtaken is not wanted any more: to ask again would throw away what that one brings.
+        if (sky === this.photoSky && request === this.skyRequest) this.askSkyAgain(sky);
       });
   }
 

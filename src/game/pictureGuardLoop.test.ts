@@ -202,6 +202,17 @@ describe('a guard that is not fed', () => {
 });
 
 describe('settings and seas', () => {
+  it('at the player\'s 30 pictures are timed again, for no step tells of the card there', () => {
+    const page = new Page(60);
+    page.play(60, 10, () => 5);
+    const at30 = Object.assign(page, { limit: 30 });
+    at30.sea.setPlayer(false, 0, true);
+    at30.guard.reset();
+    let timed = 0;
+    at30.play(60, 10, () => 5, () => { timed += Number(at30.guard.timing); });
+    expect(timed).toBeGreaterThan(30);
+  });
+
   it('a rest does not outlive the settings it began under, nor the sea', () => {
     for (const change of [(guard: PictureGuard) => { guard.reset(); }, undefined]) {
       const guard = new PictureGuard();
@@ -221,6 +232,80 @@ describe('settings and seas', () => {
       const down = guard.history.find(({ what, wallMs }) => what === 'down' && wallMs > from);
       expect(down && down.wallMs - from).toBeLessThan(2500);
     }
+  });
+});
+
+describe('what holds the pictures, if not the card', () => {
+  /** A guard told of pictures that come so far apart, ms, with what the card and the page itself took for them. */
+  const fed = () => {
+    const guard = new PictureGuard();
+    let wall = 1000;
+    const feed = (seconds: number, gap: number, card: number, work = 5) => {
+      const end = wall + seconds * 1000;
+      while (wall < end) { wall += gap; guard.frame({ wallMs: wall, leftOut: 0, interval: 1000 / 60, sea: 1, place: 'here', card: guard.timing ? [card] : [], work }); }
+      return wall;
+    };
+    feed(3, 1000 / 60, 6);
+    return { guard, feed };
+  };
+
+  it('a rest ends once the pictures have come evenly for a while: the next wave is seen', () => {
+    const { guard, feed } = fed();
+    feed(140, 2000 / 60, 6);
+    expect(guard.history.at(-1)!.what).toBe('idle');
+    const from = feed(3, 1000 / 60, 6);
+    feed(6, 2000 / 60, 26);
+    const down = guard.history.find(({ what, wallMs }) => what === 'down' && wallMs > from);
+    expect(down && down.wallMs - from).toBeLessThan(2500);
+  });
+
+  it('a page that needs all of the time itself keeps its picture: its end of the card\'s work is only seen between its own', () => {
+    const { guard, feed } = fed();
+    feed(30, 2000 / 60, 33, 25);
+    expect(guard.scale).toBe(1);
+    expect(guard.history.some(({ what }) => what === 'idle')).toBe(true);
+  });
+
+  it('but not where the card is far behind such a page', () => {
+    const { guard, feed } = fed();
+    feed(4, 4000 / 60, 62, 20);
+    expect(guard.scale).toBeLessThan(0.7);
+  });
+
+  it('pictures seen done together have no times of their own', () => {
+    const ends: number[] = [], sync = (at: number) => ({ at });
+    let now = 0;
+    const clock = new PictureClock({ SYNC_GPU_COMMANDS_COMPLETE: 0, SYNC_STATUS: 1, SIGNALED: 2, flush: () => undefined, deleteSync: () => undefined,
+      fenceSync: () => sync(ends.shift()!), getSyncParameter: (one: { at: number }) => (now >= one.at ? 2 : 0) } as never, () => now);
+    ends.push(5, 25, 40, 56);
+    for (const [at, look] of [[0, 6], [16, undefined], [33, 46], [50, 57]] as const) {
+      now = at;
+      clock.drawn(true);
+      if (look !== undefined) { now = look; clock.look(); }
+    }
+    // The first has none before it; the second and the third were both done by 46; the fourth took 7 ms from its own commands on.
+    expect(clock.take()).toEqual([7]);
+  });
+});
+
+describe('another screen', () => {
+  it('is known after a minute: its longer gaps are no late pictures', () => {
+    const page = new Page(60);
+    page.play(144, 10, () => 5);
+    page.play(75, 70, () => 5);
+    const events = page.guard.history.length;
+    page.play(75, 240, () => 5);
+    expect(page.guard.history.slice(events).filter(({ what }) => what !== 'up')).toEqual([]);
+    expect(page.width).toBe(1);
+  });
+
+  it('a browser that goes on calling only 30 times a second is taken as one: no breath more after a minute', () => {
+    const page = new Page(60);
+    page.play(60, 10, () => 8);
+    page.play(30, 70, () => 8);
+    const events = page.guard.history.length;
+    page.play(30, 300, () => 8);
+    expect(page.guard.history.slice(events)).toEqual([]);
   });
 });
 
