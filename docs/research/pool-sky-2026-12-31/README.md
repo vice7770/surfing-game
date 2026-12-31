@@ -45,7 +45,7 @@ Measured in one held picture each on High: 51 points of thick foam on a practice
 | Pool now | 171, 179, 181 | 169, 180, 180 | as today |
 | Canyon | 116, 133, 138 | 121, 133, 128 | 162, 174, 176 |
 
-The first try was not too dark, it was too green: the foam's own colour is a pale green, and the evening's yellow sun turned that olive. A plain white cured it at dawn. At sunset plain white was right on the wave, but the foam lying level round a fallen surfer came out beige, like sand; there the white leans to blue against the yellow sun. It is now grey-white, cool in the shade and warm toward the sun. It is lighter than the Canyon's foam because the pool's water round it is lighter too.
+The first try was not too dark, it was too green: the foam's own colour is a pale green, and the evening's yellow sun turned that olive. A plain white cured it at dawn. At sunset plain white was right on the wave, but the foam lying level round a fallen surfer came out beige, like sand; there the white leans to blue against the yellow sun. In the same held picture that level foam went from 174, 171, 158 to 167, 171, 166. It is now grey-white, cool in the shade and warm toward the sun. It is lighter than the Canyon's foam because the pool's water round it is lighter too.
 
 Only the foam's colour and its light change. Its shape, its pattern and its movement are the older foam's. Seen from close by after a fall it still has that foam's round cells.
 
@@ -80,3 +80,19 @@ One held picture 0.6 s after the stand, with the wave behind the surfer. It is d
 | | | dawn | 1.8, 1.6 | 1.8, 1.6 | |
 
 The line of the order was the Peeling tube's price: the practice waves stay a third below it on High and half below it on Medium. On Low nothing is drawn differently.
+
+## To join it
+
+- **Branch:** `claude/pool-sky`, from 1bf141623. `index.html` and the menus are not touched.
+- **To see it in the game:** add `poolSky=low` to the page's own list of switches (`breakline-switches` in `index.html`). In the address alone it does not work: a word the page does not know there makes it play the older game.
+- **In code:** `poolSky.ts` reads the switch, `PhysicalMode.ts` puts it into the practice waves' sea, `moodHours.ts` holds the numbers, `main.ts` changes the sky with the hour. The deck's paint is in `PoolScenery.ts`, the foam's colour in `WaterSurface.ts`.
+- **Midday under `low`** takes the light away, and with it the sky; both come back at dawn and sunset. The hour can be changed during a ride.
+
+## What nobody has checked
+
+- It has not been ridden by hand. The pictures come from held moments of one wave size (1.5 m), mostly on a ride to the right; one ride to the left was looked at.
+- From the overview camera at sunset the sun is outside the picture, because that camera looks to the left. From behind the surfer it is outside at both hours, because that camera looks to the beach.
+- `all` was looked at in one picture at midday only. It is not proposed.
+- Ultra was not looked at, nor the owner's older Mac.
+- The Peeling tube's own dawn has the fault the practice waves had: its sun stands 30 degrees to the left, outside the game's picture. The order said to leave the tube as it is.
+- Low graphics keep today's sky, water and brown foam.
