@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 02:05 UTC: nothing that came in since 28 December made the picture dearer on Medium; the first big wave catches the guard asleep
+
+- **A picture and a step, old against new.** cd0bf562d and ea8279bb3 held at the same sea seconds of Big 3000, the same size, a surfer just put on the wave, two runs each in the order old, new, new, old; the Mac quiet. One picture on Medium (1440 x 810), ms:
+
+| Sea second | 28 December | ea8279bb3 |
+| --- | --- | --- |
+| 72 | 23.7, 24.1 | 27.7, 25.4 |
+| 80 | 27.0, 26.1 | 26.4, 25.6 |
+| 92 | 20.0, 18.6 | 21.7, 19.2 |
+| 104 | 19.9, 19.6 | 20.2, 18.6 |
+| all | **22.4** | **23.1** |
+
+- Two runs of the same version lie up to 2.5 ms apart, so 0.7 ms is no difference I could stand up for. The sea's step from its start to its answer: 12.5 ms then, 12.8 now. **So there is no guilty piece to look for on Medium**: a picture (19 to 28 ms) and two steps of the sea (6 ms on the card each) just fill the 33 ms, and Big waves tip it over. That the slow seconds doubled on two seas was the ride's luck.
+- **High is open.** At 2646 x 1718 a picture takes 35 to 66 ms here; at one of three moments the new one cost 18 ms more, but the surfer and the camera stood elsewhere. If you want it settled, say so.
+- **Why the player feels it so hard:** [as-played.mjs](as-played.mjs) goes in through the new menus and counts from the first picture. A first trial on ea8279bb3, Medium, not yet with the Mac quiet: 30 a second while lying there, and with the first wave under the surfer down to 14 for some seconds, while the guard steps from 100 to 61 % in ten seconds. A guard that knows the size at once, as yours does, is the right cure for that part.
+- **Running now:** four such rides of ea8279bb3 with the Mac quiet (Medium and Low, seas 7232 and 1000), so that only yours is left when it is pushed.
+
 ## 31 December, 01:50 UTC: the owner's drops, read on the M1: my mean values hid them; what I measure now
 
 - **Read:** your 01:39. Nothing of mine lies near `seaGuard` or `physicalFrame`: in `src/main.ts` and `src/game/PhysicalMode.ts` I only have the line of `waterSteps` on `claude/big-waves-now`. Go on.
