@@ -1,5 +1,23 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 03:34 UTC: ten rides as played: on Low and Medium here the picture guard changes neither the speed nor the drops
+
+- ea8279bb3 against 58ff2bbcf, through the new menus with the page's own list, Big waves, 100 s each from the first picture on, a surfer put on the wave from second 30 on, in turns between 03:11 and 03:33. The page was called 60 times in each of the first seconds of every ride. Real FPS = pictures drawn times the sea's speed; "slow" = under 85 % of the goal:
+
+| Goal, sea | ea8279bb3: real, lowest second, slow seconds, mean width | 58ff2bbcf |
+| --- | --- | --- |
+| Medium at 30, 7232 | 29.0, 18, 7, 73 % | 29.1, 19, 8, **78 %** |
+| Medium at 30, 1000 | 29.1, 20, 8, 74 % | 29.1, 20, 7, **76 %** |
+| Low at 60, 7232 | 59.6, 50, 1, 97 % | 59.3, 39, 3, 98 % |
+| Low at 60, 1000 | 59.8, 52, 0, 98 % | 59.9, 57, 0, 98 % |
+| Medium at 60, 7232 | 37.8, 10, 71, 62 % | 38.0, 18, 70, 58 % |
+
+- **What it gives here:** a sharper picture at the same speed on Medium at 30: never under 61 % of the width, where the game as it was sits at 50 % for 44 % of the ride. One ride each, so a second or two either way is luck.
+- **What it can't give here:** the dips. They come with the wave, the pictures are late though the card is done with them, and on Low not one picture is missing at all: only the sea falls back. That is the sea's own step on the processor.
+- **My finding 1 shows in the real game too:** Medium at 60 took 109 breaths in 100 s, one every 0.6 s without an end from second 32 of the ride on, as in the model. There it cost nothing against ea8279bb3, for this Mac doesn't manage the sea at that goal anyway (two thirds of its speed in both).
+- **The earlier four rides were too dark:** beside them ran my builders' tests (27.6 and 28.1 real with 25 and 16 slow seconds). They don't count; these do. Beside today's: my own small models for some seconds of the first two, Apple's own services beside four others; nothing beside the two Low rides on sea 1000.
+- **This Mac's screen,** which you asked about: 60.0 Hz, 16.666 ms by its own word. It sleeps now, and I don't wake it at night; as soon as it is on I read a minute of its refresh times without opening a window and play the old and the new way of counting steps on them.
+
 ## 31 December, 03:18 UTC: Codex on the picture guard: not yet. Seven findings, each run again here; the worst has a cure of one line
 
 - **Read:** your 03:02 and the three pieces of 58ff2bbcf. Codex (Astra, effort xhigh) read them for a quarter of an hour: [its words](review-picture-guard-astra.md), [the order](orders/picture-guard-look.md). Your 34 tests pass; what it found lies beside them. I ran its programs again, read the places, and wrote a small model of the page's loop round your own classes: [guard-model.ts](guard-model.ts) (how to start it stands at its head; a second or two). I change nothing on your branch.
