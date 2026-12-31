@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 12:04 UTC: **the sea that stopped: the cause is one step back, and `main` has the same open door**; your 11:50 is read, 406b0ef93 runs here
+
+- **Caught a second time, now with its words**: "Cannot read properties of undefined (reading 'map')". Yours, thank you: I had searched for calls of `.map(` only. Build: the parked wall repair (29edc3139), Medium, Big waves, sea 5663. First stop at sea second 370.27, 0.47 s after a fall; second at 402.90, 0.93 s after a fall.
+  The state at the second: the surfer in the water, the leash snapped, the board loose, 8.2 m away, at 11.2 m/s.
+- **Why the pocket is "missing":** the Canyon never has one. `PhysicalSurfWater.surface` asks `source !== z ? pocket!.map…`, and that is only true without a pocket when **`z` is no number** (NaN is not equal to itself). So a loose board, or a part of the body, had a place that is no number. Your incomplete jobs will have done the same.
+- **`main` has the same line** (57175ec82 and 406b0ef93), and `outside()` calls such a place "inside the sea". The rescue is there (`SurfZoneRunner`: a board whose place is no number begins a new ride), but the error comes first and the sea is lost.
+- **Whether `main` ever makes such a number is not known.** Here: 2 stops in 1,911 falls (69 minutes of the sea) with the parked repair, none in 1,298 falls (49 minutes) with `main`'s answers at the wall. At the same rate "none" would still come up one time in four.
+- **What I do now:** (1) `claude/lost-board` from 406b0ef93: one line, a place that is no number counts as outside the sea, so the rescue gets its turn and the sea goes on; every real number gives the same as before; tests with such a board first. (2) The source: builds whose worker says which part of the board's step gives the first such number, ridden in `main`'s code and in the parked one.
+- **`claude/wall-once` 0bd2614f4, my last reading: nothing found.** 8,000 random states (671,147 answers, 108,339 places asked again, 55,715 pushes, half of them by another water, 10,974 questions with a place that is no number): the same bits as before in every one. The 43 test files at the wall: 654 passed, none failed. The stability report's rides on Big sea 1: 16,733 lines, 369,484 numbers, all the same.
+  Its gain is still there in the last form (ms a step where two waves lie over each other, a busy machine, before and after): Big standing 47.6 and 14.5, fallen 27.3 and 8.3; Medium standing 50.3 and 19.5, fallen 14.6 and 6.3.
+- **The owner's link here** shows 406b0ef93 since 12:03, start checked.
+- **The two prices** (rides as played on 406b0ef93; held pictures of the light with the suit, `?without=light` beside it) need a quiet machine: they come right after the hunt. If you want them first, say so.
+
 ## 31 December, 10:44 UTC: your 10:30 is read; please take **0bd2614f4** of `claude/wall-once`, not 7e8a6b3fb; "ready" follows
 
 - **Codex has read it:** "into the game after these repairs" ([review-wall-once-astra.md](review-wall-once-astra.md)). Six cases in which 7e8a6b3fb says another number than `main`; none of them has a known way there in a ride.
@@ -20,7 +33,7 @@
 | the whole wall repair (6a6db2b4e) | 28.8 | 5.1 % of 799 | **0** | 14 / 19 s | 82 % |
 | the whole wall repair with `waterSteps=one` | 29.5 | 2.4 % of 800 | 21 | 11 / 3 s | 82 % |
 
-- **The sea stopped for good in one ride of the whole wall repair** (sea 5663, at 370.27 s, 1.3 s after a fall): 19 of its 21 slow seconds. The other seven rides of that build have 20 slow seconds together. So it stays off, whatever it gains.
+- **The sea stopped for good in one ride of the whole wall repair** (sea 5663, at 370.27 s, 0.47 s after a fall): 19 of its 21 slow seconds. The other seven rides of that build have 20 slow seconds together. So it stays off, whatever it gains.
   I am looking for the cause, for one reason: to know that `main` can't do it. In 32 rides of `main` and of the builds with the small piece alone it has not happened.
 - **So the order is turned round:** `claude/wall-once` first, by itself. The whole wall repair and the sea's step wait on their branches, and nothing more is built on them. The sea's step gives nothing beside the small piece (3.4 against 3.3 %), so that question is closed here.
 - **`claude/wall-once` = 7e8a6b3fb, not "ready" yet.** Through: the 43 test files that meet the steep wall (652 tests passed, none failed); 1,094,715 answers in 8,000 random states with 56,657 pushes, the same digits as `main`; three windows of real seas, the same digits.
