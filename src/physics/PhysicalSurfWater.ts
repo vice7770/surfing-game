@@ -770,7 +770,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       },
       bed: (x, z) => this.solver.sampleCentered(this.solver.bed, x, z),
     });
-    if (this.steepStep !== steep.steps) {
+    // (With the pace by the face a push changes also how fast the wall's water is reckoned to come: then the lanes are taken anew.)
+    if (this.steepStep !== steep.steps || (steep.facePace && !pushing && this.steepPushes !== this.pushes)) {
       this.steepStep = steep.steps;
       this.steepPatch.halfPace = steep.halfPace;
       this.steepPatch.facePace = steep.facePace;

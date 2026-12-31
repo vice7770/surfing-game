@@ -4,7 +4,7 @@ import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
 import { seededRandom } from '../wave/random';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, steepForward, writeLane } from '../wave/steepMap';
-import { PhysicalSurfWater, STEEP_CELL } from './PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL, type PhysicalSurfWaterOptions } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 
 const H = 2, DEPTH = 2.5, C = 6, CREST = -6;
@@ -125,11 +125,13 @@ describe("the steep face in the ride's own water", () => {
   });
 });
 
-/** A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape, its pace at x, m/s, and which lies on top. */
+/**
+ * A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape, its pace at x, m/s, and which lies on top.
+ */
 interface Wave { zc?: number; slant?: number; share?: number; pace?: (x: number) => number; rank?: number }
-/** Some of them on 3 m of water, the first at z -90; `swell`: the sea under them has their heights too, and runs in with them. */
-function waves(all: Wave[], { cell, halfPace = false, swell = false }: { cell: number; halfPace?: boolean; swell?: boolean }): PhysicalSurfWater {
-  const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-130, -50, 80), xBoundary: 'open' }, () => 3);
+/** Some of them on 3 m of water, or `depth`, the first at z -90; `swell`: the sea under them has their heights too, and runs in with them. */
+function waves(all: Wave[], { cell, halfPace = false, facePace = false, swell = false, depth = 3 }: { cell: number; halfPace?: boolean; facePace?: boolean; swell?: boolean; depth?: number }): PhysicalSurfWater {
+  const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-130, -50, 80), xBoundary: 'open' }, () => depth);
   if (swell) for (let i = 0; i < solver.h.length; i += 1) {
     const x = solver.xCenters[i % 80], z = solver.zCenters[Math.floor(i / 80)], eta = all.reduce((high, { zc = -90, slant = 0 }) => high + 2 / Math.cosh((z - zc - slant * x) / 2.6) ** 2, 0);
     solver.h[i] += eta; solver.qz[i] = 6 * eta;
@@ -147,7 +149,7 @@ function waves(all: Wave[], { cell, halfPace = false, swell = false }: { cell: n
     });
     return data;
   };
-  const steep = { live: true, halfPace, lanes: lanes(0), before: lanes(-1 / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker, water = new PhysicalSurfWater(solver, { peakPeriod: 12, steep });
+  const steep = { live: true, halfPace, facePace, lanes: lanes(0), before: lanes(-1 / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker, water = new PhysicalSurfWater(solver, { peakPeriod: 12, steep });
   water.steepCell = cell;
   return water;
 }
@@ -205,6 +207,18 @@ describe('no answer of the cells and the strip is far from the place worked out 
       const { deep, tilt, water: flow } = off(water, 0.5, y, -86.56);
       expect(deep).toBeLessThan(1e-3); expect(tilt).toBeLessThan(0.1); expect(flow).toBeLessThan(0.02);
       expect(Math.abs(water.feltAt(0.5, y, -86.56, createWaterSample()).flowZ - before), `${impulse}, ${y}`).toBeGreaterThan(0.05);
+    }
+  });
+
+  it('with the pace by the face, after a push at the foot: also the place worked out is another then (0.16 m/s)', () => {
+    for (const impulse of [100, 300, 500]) {
+      const water = waves([{ pace: () => 8 }], { cell: 0, halfPace: true, facePace: true, depth: 2.1 }), before = water.feltAt(0, 1.98, -86.56, createWaterSample());
+      water.addReaction(0, -84.2546, 0, 0, impulse);
+      // Beside one on the same sea that comes to it after the push.
+      const { solver, options } = water as unknown as { solver: ShallowWaterSolver; options: PhysicalSurfWaterOptions }, fresh = new PhysicalSurfWater(solver, options);
+      const after = water.feltAt(0, 1.98, -86.56, createWaterSample());
+      expect(after).toEqual(fresh.feltAt(0, 1.98, -86.56, createWaterSample()));
+      expect(before.flowZ - after.flowZ).toBeGreaterThan(0.03);
     }
   });
 
