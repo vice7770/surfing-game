@@ -37,6 +37,7 @@ export const PAGE_ONLY: Record<string, string> = {
   lightThrift: 'src/scene/water/moodThrift.ts',
   steadyMedium: 'src/scene/water/steadyMedium.ts',
   poolSea: 'src/scene/water/poolSea.ts',
+  poolSky: 'src/scene/water/poolSky.ts',
   snapshotPace: 'src/game/snapshotPace.ts',
   foamPace: 'src/game/snapshotPace.ts',
   foamFirst: 'src/scene/water/foamEngine.ts',

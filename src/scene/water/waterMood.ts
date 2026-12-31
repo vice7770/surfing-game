@@ -100,14 +100,16 @@ export function onWaterMoodChange(listener: () => void): () => void {
 }
 
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
-let asked = false, limbsAsked = false, hoursAsked = false, softAsked = false, airAsked = false, lowSun = false, wanted = true;
+let asked = false, limbsAsked = false, hoursAsked = false, softAsked = false, airAsked = false, lowSun = false, lowOnly = false, wanted = true;
+/** `?poolSky=low`: this sea has the light at dawn and sunset alone, and its own day at noon. */
+const atThisHour = () => !lowOnly || lowSun;
 
 const askedListeners = new Set<() => void>();
 let wasAsked = false;
 
 /** Whether the sea, the player and the address ask for it, whatever the graphics can draw (`mediumLight.ts`). */
 export function waterMoodAsked(): boolean {
-  return asked && wanted && faceLightOn();
+  return asked && atThisHour() && wanted && faceLightOn();
 }
 
 /** Called whenever that changes, before the programs are told. */
@@ -142,13 +144,14 @@ onRiderLightChange(() => { if (waterMood.on) for (const listener of listeners) l
 onFaceLightChange(refresh);
 
 /** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once'; moodHours?: 'on'; glintEdge?: 'soft'; air?: 'sun'; poolSea?: string } | undefined): void {
+export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once'; moodHours?: 'on'; glintEdge?: 'soft'; air?: 'sun'; poolSea?: string; poolSky?: 'low' | 'all' } | undefined): void {
   asked = config?.waterMood === 'bold';
   limbsAsked = config?.limbLight === 'once';
   hoursAsked = config?.moodHours === 'on';
   softAsked = config?.glintEdge === 'soft';
   airAsked = config?.air === 'sun';
   inTube = config?.poolSea !== undefined;
+  lowOnly = config?.poolSky === 'low';
   save();
   ready();
   refresh();
@@ -157,8 +160,12 @@ export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: '
 /** Whether the hour that stands is dawn or sunset (`setMoodHour`): then, with `?moodHours=on`, the programs have the hour's words in them. */
 export function setLowSun(low: boolean): void {
   lowSun = low;
+  ready();
   refresh();
 }
+
+/** Whether the light comes and goes with the hour on this sea: then a new hour is told before its sky is asked for. */
+export const moodByHour = (): boolean => asked && lowOnly;
 
 /** The player's row, from the next picture; nothing without the switch. */
 export function setWaterMoodWanted(on: boolean): void {
@@ -168,7 +175,7 @@ export function setWaterMoodWanted(on: boolean): void {
 
 /** The ripples in one map take some 170 ms to add up: made with the sea or the level, while a loading picture stands, though the player's row is off. Turned on in play, it finds them there. */
 function ready(): void {
-  if (asked && waterMood.thrift.includes('baked')) bakedMap();
+  if (asked && atThisHour() && waterMood.thrift.includes('baked')) bakedMap();
 }
 
 /** The cheaper ways this level draws the light in; from the next picture (`mediumLight.ts`). */

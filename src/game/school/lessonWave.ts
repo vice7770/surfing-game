@@ -64,9 +64,12 @@ export interface LessonWave {
   checks: Record<RecordedStart, string>;
 }
 
+/** A lesson at the Wave Pool keeps the look it has (the owner, 2026-12): nothing that `?poolSky` brings to the pool's practice waves. */
+const OWN_LOOK = { poolSky: undefined, waterMood: undefined, limbLight: undefined, moodHours: undefined, glintEdge: undefined } as const satisfies Partial<SurfZoneConfig>;
+
 /** The surf zone to build for a lesson wave: its recorded sea, no spin-up (the recorded state replaces it). */
 export function lessonConfig(wave: LessonWave): SurfZoneConfig {
-  return { ...wave.config, stage: wave.stage, compute: 'auto', spinUpPeriods: 0 };
+  return { ...wave.config, stage: wave.stage, compute: 'auto', spinUpPeriods: 0, ...(wave.config.spot === 'pool' ? OWN_LOOK : {}) };
 }
 
 /**
