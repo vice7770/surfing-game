@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-30T23:33:13+00:00',
+  updated: '2026-12-31T01:38:57+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,22 +27,26 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
-      now: 'The light is done, and the wetsuit has folds, seams and a wet knit. Since 23:00 UTC on 30 December the water on suit, skin and hair has a small relief of its own, so white glints stand on the arms, the thighs and the hair also from the game’s own camera at midday. They stay fewer than the sea’s: at midday sun and camera stand almost opposite each other, and a smooth body shows only little of the sun then. The surfer is darker there than today. At sunset the picture is good from both distances.',
-      next: 'The last checks run now: whether anything flickers, all five surfers, paddling, a fall, the Wave Pool, and the price. Then you get one question with a film: shall light and suit go into your game? Everything is switched off until your yes. The light alone costs a tenth of a millisecond a picture on High and on Medium, and on your other Mac the real pictures a second stay the same with it.',
+      now: 'The light on the surfer is done. The wetsuit has folds, seams and a wet knit, and since your photos of 31 December it is getting a real rough texture: from close by it already reads as cloth and no longer as dolphin skin. Still to do: a finer, softer shine as in your photos, and the same cloth on the long-sleeved top. At midday the surfer reads darker than today, because the sun stands behind the wave.',
+      next: 'A second look with suit and tops beside your photos, from close by and from where you play. Then the film and one question: shall light and suit go into your game? Everything is switched off until your yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'Counted on 26 waves, 442 rides with each reading: with the right reading 284 surfers are still up after five seconds, today 264. On the nine waves it had not been seen on the gain was larger than before. The turns stay the same, and the Snap does not get better or worse. Most of these falls come later and are not saved: after eight seconds it is 109 instead of 101.',
-      next: 'Being built now as a small switch, off at first, with one more check: the same rides with a tiny harmless change, to see how many rides change by chance. If the gain is real, I ask you once with the numbers. Nothing changes in your game before your yes.',
+      next: 'The Snap from a straight line is counted: straight down the wave the button never throws and mostly makes the turn weaker; along the wave it throws only toward the beach, and about half a second late. Two forms of a cure are being built, off at first, and you get a film and one question. The small switch for the right reading is being checked against harmless changes; if its gain is real, I ask you once with the numbers.',
       crew: [
         { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
+    { id: 'play-notes', area: 'Waves', state: 'now', agents: 0, title: 'Your notes after playing on 31 December',
+      what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
+      now: 'The drops are found: in calm water your game runs at 60 pictures a second, but each time a wave with its foam comes close it falls to 43 to 55 for two to four seconds (High, Big waves). The safeguard in the game looks only at the speed of the sea and acts seconds too late. A new one is built. It watches the pictures themselves and makes them a little less sharp within about half a second. In its first two test rides one short dip is left at the first big wave, then it stays at 60 at 75 to 82 per cent of the full width. In a few test runs the game also stood at exactly 30 all the time; why is not known yet. The sky was there in every ride I tried, so I am still looking. The old balance meter and speed are back in the next version.',
+      next: 'More tests of the new safeguard on the other levels and in the pool, then it goes into your game together with the old meter and speed. The missing sky is still being looked for. After that the order of the waves, with real numbers beside it.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'With the whole body free to move, the computer has found turns at the top close to those of your videos, on the test bench: from all five arrivals it has finished, the nose 45 to 50 degrees up (in four of your five clips 50 to 58) and 45 degrees down 0.28 to 0.35 seconds later. They are still fragile. Of 13 rides that start a little differently, 3 to 8 stay whole. And at the top the balance may end some of them too early: in a first ride in the game’s own water the same turn came all the way round once that verdict waited for 0.3 seconds.',
-      next: 'Being tested now: how many turns come round when the balance waits a little with its verdict at the top, and whether the rides that go wrong anyway then look worse. After that the search for one movement that works on many waves. The first good one is filmed for you. Nothing changes in your game before your yes.',
+      now: 'With the whole body free to move, the computer has found turns at the top close to those of your videos, on the test bench: from all five arrivals it has finished, the nose 45 to 50 degrees up (in four of your five clips 50 to 58) and 45 degrees down 0.28 to 0.35 seconds later. They are still fragile: of rides that start a little differently about one in three stays whole. A balance that waits a little with its verdict does not help: 40 of 117 instead of 39.',
+      next: 'Running now: the search for one movement that works on many waves, and a body that steers itself back onto the found turn when it starts a few centimetres off. The first good one is filmed for you. Nothing changes in your game before your yes.',
       crew: [
         { does: 'The top turn of the videos on the board of today', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

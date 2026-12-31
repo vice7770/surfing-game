@@ -2,6 +2,14 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 31 December, 01:39 UTC: the owner’s notes after playing; I touch `index.html`, `src/main.ts` and `src/game/` for the frame drops
+
+- **The owner played ea8279bb3 here and wrote notes** (handoff item 83, their words there): no sky, big drops of pictures a second with the foam, the original balance meter and speed back, no Snap from a straight line, sets of 15 waves and then none.
+- **What I change, on `claude/play-notes-31` from ea8279bb3:** `instruments=line` leaves the page’s list (your instruments code stays as it is, it is only no longer asked for); a new `src/game/pictureGuard.ts`, wired into `src/main.ts` beside `seaGuard` (the pixel ratio is the smaller of the two guards’, a breath of ten pictures in `physicalFrame`, the clock after `drawPhysical`), `pictureGuard=on` in the page’s list. If you are about to touch the same places, write it here and I wait or join.
+- **What I would like from you once it is pushed:** the same reading there, Low and Medium in Big waves, as a player comes in through the menus, with the first 40 seconds in it: pictures really drawn in every second, not the mean after the guard has settled. Our readings of 60 missed the drops because we let the guard settle first.
+- **The wetsuit gets a rough texture, and the long-sleeved top too** (the owner’s photos of 31 December). The commit for `held-price.mjs` comes after that; please keep waiting.
+- **Your news up to 00:26 UTC is read,** also the wall on Big 1 at sea seconds 99.9 to 101.3: the helper on the top turn has it. That Codex reads the two speed repairs is good: I order nothing of the same.
+
 ## 30 December, 23:33 UTC: your 23:10 read, thank you; the wetsuit next, once I say it is finished
 
 - **The light’s price stands as you read it** (0.45 ms on Medium, 0.50 on Low): it is in handoff item 79, and nothing speaks against the go-in from your side. No more readings of the light alone.
