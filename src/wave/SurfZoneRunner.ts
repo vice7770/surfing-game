@@ -503,9 +503,12 @@ export class SurfZoneRunner {
   /** Where the break line crosses x = 0: the camera's focus. */
   readonly focus: { x: number; z: number };
   /** The board, riderless or ridden, sampling the water through the `SurfWater` seam. */
-  readonly board?: BoardBody;
-  /** The board, its rider and the rider's fall body, when the player rides. */
-  readonly session?: RideSession;
+  board?: BoardBody;
+  /** The board, its rider and the rider's fall body, when the player rides. New ones only when their numbers are lost (`stepBodies`). */
+  session?: RideSession;
+  private readonly newSession?: () => RideSession;
+  /** What the page has said of the surfer last: a new one is set by it. */
+  private readonly said: Pick<RideRequest, 'stance' | 'slowBoard' | 'quickHands'> = {};
   /** The swept barrel's contact at a swept spot, given the barrel files (the Padang Padang spec, Part B, PR 4). */
   readonly contact?: SweptContact;
   private readonly contactQueries?: SweptSurfaceQueries;
@@ -648,18 +651,24 @@ export class SurfZoneRunner {
     if (options.rider) {
       const direction = (config.directionDegrees * Math.PI) / 180;
       this.gauge = new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) });
-      this.session = new RideSession({
+      const ride = (): RideSession => new RideSession({
         washOff: !!this.simulation.poolWave,
-        stance: options.stance, ...(config.stroke ? { stroke: config.stroke } : {}), ...(config.swim ? { swim: config.swim } : {}),
+        stance: this.said.stance, ...(config.stroke ? { stroke: config.stroke } : {}), ...(config.swim ? { swim: config.swim } : {}),
         ...(config.extension ? { extension: config.extension } : {}), ...(config.duckBody ? { duckBody: config.duckBody } : {}),
         ...(config.snap ? { snap: config.snap } : {}), ...(config.snapQuick ? { snapQuick: config.snapQuick } : {}),
         ...(config.snapPivot ? { snapPivot: config.snapPivot } : {}), ...(config.snapRecentre ? { snapRecentre: config.snapRecentre } : {}),
         ...(config.snapDepth ? { snapDepth: config.snapDepth } : {}), ...(config.snapStamp ? { snapStamp: config.snapStamp } : {}), ...(config.agile ? { agile: config.agile } : {}), ...(config.legDrive ? { legDrive: config.legDrive } : {}), ...(config.hull ? { hull: config.hull } : {}), ...(config.railSuction ? { railSuction: config.railSuction } : {}), ...(config.compressPull ? { compressPull: config.compressPull } : {}), ...(config.carveFlex ? { carveFlex: config.carveFlex } : {}), ...(config.snapLegs ? { snapLegs: config.snapLegs } : {}), ...(config.snapCross ? { snapCross: config.snapCross } : {}), ...(config.legPower ? { legPower: config.legPower } : {}), ...(config.rider ? { rider: config.rider } : {}), ...(config.feltFrame ? { feltFrame: config.feltFrame } : {}), ...(config.kneeRoom ? { kneeRoom: config.kneeRoom } : {}), ...(config.stanceReach ? { stanceReach: config.stanceReach } : {}), ...(config.ankleLimit ? { ankleLimit: config.ankleLimit } : {}), ...(config.ankleRange ? { ankleRange: config.ankleRange } : {}), ...(config.bankClamp ? { bankClamp: config.bankClamp } : {}), ...(config.bodyBank ? { bodyBank: config.bodyBank } : {}), ...(config.askCap ? { askCap: config.askCap } : {}), ...(config.stanceDeep ? { stanceDeep: config.stanceDeep } : {}), ...(config.deepen ? { deepen: config.deepen } : {}), ...(config.armCarry ? { armCarry: config.armCarry } : {}), ...(config.flows ? { flows: config.flows } : {}), ...(config.legTwist ? { legTwist: config.legTwist } : {}), ...(config.twistPicture ? { twistPicture: config.twistPicture } : {}), ...(config.legTwistDamp ? { legTwistDamp: config.legTwistDamp } : {}), ...(config.ankleLever ? { ankleLever: config.ankleLever } : {}), ...(config.leanMetres ? { leanMetres: config.leanMetres } : {}), ...(config.turnDip ? { turnDip: config.turnDip } : {}), ...(config.rollEdge ? { rollEdge: config.rollEdge } : {}), ...(config.boardFirst ? { boardFirst: config.boardFirst } : {}), ...(config.reverseDip ? { reverseDip: config.reverseDip } : {}), ...(config.entryPace ? { entryPace: config.entryPace } : {}), ...(config.stanceFwd ? { stanceFwd: config.stanceFwd } : {}), ...(config.carveRelease ? { carveRelease: config.carveRelease } : {}), ...(config.exitEarly ? { exitEarly: config.exitEarly } : {}), ...(config.hipLead ? { hipLead: config.hipLead } : {}), ...(config.climbUnder ? { climbUnder: config.climbUnder } : {}), ...(config.frontPump ? { frontPump: config.frontPump } : {}), ...(config.trunk ? { trunk: config.trunk } : {}), ...(config.buoyFrame ? { buoyFrame: config.buoyFrame } : {}), ...(config.waterHeel ? { waterHeel: config.waterHeel } : {}), ...(config.mountAgree ? { mountAgree: config.mountAgree } : {}), ...(config.riderBody ? { riderBody: config.riderBody } : {}), ...(config.riderCost ? { riderCost: config.riderCost } : {}), ...(config.plantFloor ? { plantFloor: config.plantFloor } : {}), ...(config.plantSpeed ? { plantSpeed: config.plantSpeed } : {}), ...(config.faceTrim ? { faceTrim: config.faceTrim } : {}), ...(config.holdLine ? { holdLine: config.holdLine } : {}), ...(config.leanPace ? { leanPace: config.leanPace } : {}), ...(config.turnGains ? { turnGains: config.turnGains } : {}), ...(config.pushAnkle ? { pushAnkle: config.pushAnkle } : {}), ...(config.pushTwist ? { pushTwist: config.pushTwist } : {}), ...(config.wobbleNotch ? { wobbleNotch: config.wobbleNotch } : {}), ...(config.turnAim ? { turnAim: config.turnAim } : {}), ...(config.turnPlan ? { turnPlan: config.turnPlan } : {}), ...(config.notchScope ? { notchScope: config.notchScope } : {}), ...(config.turnFirst ? { turnFirst: config.turnFirst } : {}), ...(config.deepPicture ? { deepPicture: config.deepPicture } : {}), ...(config.slipAim ? { slipAim: config.slipAim } : {}), ...(config.deepScope ? { deepScope: config.deepScope } : {}), ...(config.slipShare ? { slipShare: config.slipShare } : {}), ...(config.slipEnd ? { slipEnd: config.slipEnd } : {}), ...(config.fastRail ? { fastRail: config.fastRail } : {}), ...(config.bothHeld ? { bothHeld: config.bothHeld } : {}), ...(config.waterPicture ? { waterPicture: config.waterPicture } : {}), ...(config.standRise ? { standRise: config.standRise } : {}), ...(config.kneeEnd ? { kneeEnd: config.kneeEnd } : {}), ...(config.balanceKnees ? { balanceKnees: config.balanceKnees } : {}), ...(config.legPace ? { legPace: config.legPace } : {}), ...(config.comeUp ? { comeUp: config.comeUp } : {}), ...(config.leanIn ? { leanIn: config.leanIn } : {}), ...(config.quickHands ? { quickHands: config.quickHands } : {}), ...(config.turnForce ? { turnForce: config.turnForce } : {}), ...(config.turnHold ? { turnHold: config.turnHold } : {}), ...(config.snapMove ? { snapMove: config.snapMove } : {}), ...(config.slowBoard ? { slowBoard: config.slowBoard } : {}), ...(config.lying ? { lying: config.lying } : {}), ...(config.backFoot ? { backFoot: config.backFoot } : {}), ...(config.deckHollow ? { deckHollow: config.deckHollow } : {}), ...(config.railWet ? { railWet: config.railWet } : {}), ...(config.wallGlide ? { wallGlide: config.wallGlide } : {}), ...(config.deckRead ? { deckRead: config.deckRead } : {}), ...(config.snapLine ? { snapLine: config.snapLine } : {}), ...(config.climbWater ? { climbWater: config.climbWater } : {}), ...(config.fallUp ? { fallUp: config.fallUp } : {}), ...(config.fallBody ? { fallBody: config.fallBody } : {}),
         ...(config.snapUpturn ? { snapUpturn: config.snapUpturn } : {}),
       });
-      if (this.simulation.poolWave) this.session.rider.resumeSprintLine = true;
-      if (options.slowBoard !== undefined) this.session.rider.setSlowBoard(options.slowBoard);
-      if (options.quickHands !== undefined) this.session.rider.setQuickHands(options.quickHands);
+      this.newSession = () => {
+        const session = ride(), { slowBoard, quickHands } = this.said;
+        if (this.simulation.poolWave) session.rider.resumeSprintLine = true;
+        if (slowBoard !== undefined) session.rider.setSlowBoard(slowBoard);
+        if (quickHands !== undefined) session.rider.setQuickHands(quickHands);
+        return session;
+      };
+      Object.assign(this.said, { stance: options.stance, slowBoard: options.slowBoard, quickHands: options.quickHands });
+      this.session = this.newSession();
       this.board = this.session.board;
     } else if (options.board) {
       this.board = new BoardBody(config.duckBody === 'old' ? { submerged: 'old' } : {});
@@ -908,7 +917,8 @@ export class SurfZoneRunner {
       }
       // "Quick moves" acts on a standing surfer only, so its row is taken up while one lies on the board or gets up, too: turned on before the wave, it counts on it.
       // Nothing said (never chosen, or the settings reset), and the address counts.
-      const quick = request.quickHands ?? this.config.quickHands;
+      const quick = request.quickHands ?? this.config.quickHands, { said } = this;
+      said.stance = request.stance ?? said.stance; said.slowBoard = request.slowBoard ?? said.slowBoard; said.quickHands = quick;
       if (quick !== undefined && (request.retry || request.place || !session.rider.attached || session.rider.phase !== 'standing')) session.rider.setQuickHands(quick);
       if (request.retry) {
         if (request.spawnAt) this.rideLineup.set(request.spawnAt.x, 0, request.spawnAt.z);
@@ -933,26 +943,33 @@ export class SurfZoneRunner {
       this.water.steepCell = session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding;
       this.water.steepGoesWith(session.board.velocity);
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
+      // A ride that has lost a number ends here: the lip's drops would take it over from the body they strike, and the camera follows the body.
+      const { sound } = session;
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
       // The test wave's foam is drawn only (`foamFelt`): its lip's parcels do not strike the rider either, nor the thrown lip's sheet.
-      if (foamFelt(this.config)) {
+      if (sound && foamFelt(this.config)) {
         if (this.simulation.poolWave) session.strike(this.simulation.poolWave.curtain);
         else if (!this.contactQueries) session.strike(this.simulation.lip);
         // The thrown lip owns the falling lip there (the swept contact keeps the root and the face): its sheet strikes.
         else if (this.simulation.crash?.thrown) session.strike(this.simulation.crash.thrown);
       }
-      if (session.surfer.active) this.knock = Math.max(this.knock, session.surfer.lastContacts.board.length());
+      if (session.surfer.active) { const knock = session.surfer.lastContacts.board.length(); if (knock > this.knock) this.knock = knock; }
       // The rider stays in the simulated window (the owner, 2026-10-09): past the bounds it is slowed and drawn back.
       this.noteEdge(session.holdInside(this.bounds, SURF_ZONE_STEP));
       this.boardMs = performance.now() - start;
-      const lost = session.board.outsideDomain || (session.surfer.active && session.surfer.outsideDomain)
-        || !Number.isFinite(session.board.position.x + session.board.position.y + session.board.position.z);
+      const lost = !sound || session.board.outsideDomain || (session.surfer.active && session.surfer.outsideDomain);
       // Held down too long (Part B): rescued to the lineup, where R would put the rider.
       const heldDown = !lost && session.breath.empty;
       if (lost || heldDown) {
         this.rideResets += 1;
         if (heldDown) this.rescues += 1;
+        if (!sound) {
+          // Nothing in them can be trusted any more: a new surfer on a new board, as the page has set them. It should never come to this, so it says so.
+          console.warn(`The ride lost a number at ${this.simulation.seaTime.toFixed(2)} s of the sea (${session.phase}); a new one begins.`);
+          this.session = this.newSession!();
+          this.board = this.session.board;
+        }
         this.launchRide();
       }
     } else if (board) {

@@ -525,7 +525,8 @@ class PlainHeightSurface {
     const xMin = solver.xCenters[0] - solver.dx / 2;
     const zMin = solver.zCenters[0] - solver.dz[0] / 2;
     const zMax = solver.zCenters[solver.nz - 1] + solver.dz[solver.nz - 1] / 2;
-    return x < xMin || x > xMin + solver.nx * solver.dx || z < zMin || z > zMax;
+    // Asked this way round, a place that is no number is outside too: a loose board that has lost its place must not end the sea (2026-12-31).
+    return !(x >= xMin && x <= xMin + solver.nx * solver.dx && z >= zMin && z <= zMax);
   }
 
 }
@@ -1152,6 +1153,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   }
 
   addReaction(x: number, z: number, impulseX: number, impulseY: number, impulseZ: number): void {
+    // A push that is no number moves nothing, and is not told to the other players: one such cell would spread through the whole sea.
+    if (!Number.isFinite(x + z + impulseX + impulseY + impulseZ)) return;
     this.unappliedVerticalImpulse += impulseY;
     const weight = Math.hypot(impulseX, impulseZ);
     const { tally } = this;
@@ -1186,7 +1189,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** −J over the four nearest wet cells: Δq = −J/(ρA). */
   private push(x: number, z: number, impulseX: number, impulseZ: number): void {
     const { solver } = this;
-    if (this.outside(x, z)) return;
+    if (this.outside(x, z) || !Number.isFinite(impulseX + impulseZ)) return;
     this.pushes += 1;
     // On the steep face the water that is pushed is the sea's own at the place it comes from.
     this.cellWeights(x, this.options.steep ? this.steepNow()?.sourceAt(x, z) ?? z : z);

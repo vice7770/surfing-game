@@ -252,6 +252,38 @@ describe('ride session', () => {
   });
 });
 
+// The sea that stopped (2026-12-31): a lost number spreads from the board to the arms that hold it, from them to the lip's drops, and into the picture.
+describe('the numbers of a ride', () => {
+  const lying = (): RideSession => { const session = new RideSession(); session.reset(new Vector3(0, 0, 0), 0, new PlaneWater()); return session; };
+  const standing = (): RideSession => { const session = new RideSession(); session.place({ x: 0, z: 0, heading: 0.4, speed: 6, phase: 'standing' }, new PlaneWater()); session.step(STEP, new PlaneWater(), idle); return session; };
+  const swimming = (): RideSession => { const session = lying(); session.separate('balance'); session.step(STEP, new PlaneWater(), idle); return session; };
+
+  it('are sound while lying, standing, swimming and under water', () => {
+    expect([lying().sound, standing().sound, swimming().sound]).toEqual([true, true, true]);
+    const session = lying(), water = new PlaneWater();
+    for (let i = 0; i < 40; i += 1) { session.step(STEP, water, { ...idle, duckDive: 1 }); expect(session.sound).toBe(true); }
+    expect(session.surfer.active).toBe(true);
+  });
+
+  it.each([
+    ["the board's place", lying, ({ board }) => { board.position.y = Number.NaN; }],
+    ["the board's lie", lying, ({ board }) => { board.orientation.w = Number.NaN; }],
+    ["the board's speed", standing, ({ board }) => { board.velocity.x = Number.NaN; }],
+    ["the board's turning", swimming, ({ board }) => { board.angularVelocity.z = Infinity; }],
+    ["a swimmer's place", swimming, ({ surfer }) => { surfer.nodes[6].position.x = Number.NaN; }],
+    ["a swimmer's arm in its speed alone", swimming, ({ surfer }) => { surfer.nodes[3].velocity.y = Number.NaN; }],
+    ["the surfer's speed", standing, ({ rider }) => { rider.velocity.z = Number.NaN; }],
+    ["the surfer's turning", standing, ({ rider }) => { rider.angularVelocity.y = Number.NaN; }],
+    ['the drawn head', standing, ({ rider }) => { rider.swing.angle = Number.NaN; }],
+    ['the drawn turn of the upper body', standing, ({ rider }) => { rider.twist.angle = Number.NaN; }],
+  ] as [string, () => RideSession, (session: RideSession) => void][])('are not sound without %s', (_what, ride, lose) => {
+    const session = ride();
+    expect(session.sound).toBe(true);
+    lose(session);
+    expect(session.sound).toBe(false);
+  });
+});
+
 describe('the duck-dive in a ride', () => {
   it('passes the Duck-dive input to the rider lying down', () => {
     const session = new RideSession();
