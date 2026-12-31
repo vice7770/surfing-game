@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { steepState, stray, strays, told, type Stray } from '../dev/steepStates';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
+import { seededRandom } from '../wave/random';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, steepForward, writeLane } from '../wave/steepMap';
 import { PhysicalSurfWater, STEEP_CELL } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
@@ -233,5 +234,27 @@ describe('no answer of the cells and the strip is far from the place worked out 
     expect(over / asked).toBeLessThan(5e-4);
     // The way out beside a jump must stay as rare as the jumps are.
     expect(beside).toBeLessThan(5);
+  });
+
+  it('well over the water: no answer draws a place under it, or near it, that is not (up to 3 m, before)', () => {
+    const cheap = createWaterSample(), its = createWaterSample();
+    let dry = 0;
+    for (const seed of [...Array.from({ length: 300 }, (_, n) => n + 1), 954, 2872]) {
+      const { water, exact, cell, questions, goes } = steepState(seed), random = seededRandom(seed + 7e6), centre = questions[Math.floor(random() * questions.length)];
+      for (let n = 0; n < 12; n += 1) {
+        // Up to 2.5 m over it, eight in one cell.
+        const x = centre.x + 4 * (random() - 0.5), z = centre.z + 7 * (random() - 0.5), y = exact.surfaceAt(x, z) + 0.15 + 2.35 * random() ** 2;
+        for (let k = 0; k < 8; k += 1) {
+          const time = -random() / 60, at = [x + goes.x * time + cell * (random() - 0.5), y + goes.y * time + cell * (random() - 0.5), z + goes.z * time + cell * (random() - 0.5)] as const;
+          water.setSampleTime(time); exact.setSampleTime(time);
+          const over = at[1] - exact.sampleAt(...at, its).surfaceY, says = at[1] - water.sampleAt(...at, cheap).surfaceY;
+          if (!(over > 0.15)) continue;
+          dry += 1;
+          if (says < 0.15) expect(over - says, `state ${seed}: ${at.join(', ')}, ${time} s`).toBeLessThan(0.02);
+        }
+        water.setSampleTime(0); exact.setSampleTime(0);
+      }
+    }
+    expect(dry).toBeGreaterThan(20000);
   });
 });
