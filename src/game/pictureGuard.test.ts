@@ -181,6 +181,44 @@ describe('a wave whose foam is too much', () => {
     expect(rig.guard!.scale).toBe(1);
   });
 
+  it('takes the times as the clock gives them: none for the first picture of a run', () => {
+    const guard = new PictureGuard(), timed: boolean[] = [];
+    for (let wall = 1000; wall < 11000; wall += 1000 / 30) {
+      const card = timed.at(-1) && timed.at(-2) ? [39] : [];
+      guard.frame({ wallMs: wall, leftOut: 0, interval: 1000 / 30, sea: 1, place: 'here', card });
+      timed.push(guard.timing);
+    }
+    // Every picture in time so far, and more in each than the card can do in it.
+    expect(guard.history.map(({ what }) => what)).toContain('down');
+    expect(guard.history.map(({ what }) => what)).not.toContain('breath');
+  });
+
+  it('grows again though one step in thirty still waits long', () => {
+    const guard = new PictureGuard();
+    let wall = 1000, step = 0;
+    const feed = (seconds: number, every: number) => {
+      const end = wall + seconds * 1000;
+      while (wall < end) { wall += SIXTY; step += 1; guard.frame({ wallMs: wall, leftOut: 0, interval: SIXTY, sea: 1, place: 'here', wait: step % every ? 3 : 8 }); }
+    };
+    feed(3, 1000);
+    feed(4, 10);
+    expect(guard.scale).toBeLessThan(0.8);
+    feed(200, 30);
+    expect(guard.scale).toBe(1);
+  });
+
+  it('does not take the spread of a slower card\'s calm steps for a wave', () => {
+    // What the steps waited in a ride on an M1 at Low, ms, in twentieths of them: every picture came in time.
+    const spread = [5, 5.7, 6, 6.3, 6.6, 6.8, 7.1, 7.3, 7.5, 7.7, 7.9, 8.2, 8.4, 8.6, 8.9, 9.1, 9.5, 9.9, 10.5, 11.9];
+    const guard = new PictureGuard();
+    let draw = 1;
+    for (let wall = 1000; wall < 121000; wall += SIXTY) {
+      draw = (draw * 48271) % 2147483647;
+      guard.frame({ wallMs: wall, leftOut: 0, interval: SIXTY, sea: 1, place: 'here', wait: spread[Math.floor((draw / 2147483647) * spread.length)] });
+    }
+    expect(guard.scale).toBe(1);
+  });
+
   it('on a warning gives way by a little, and by warnings alone keeps seven tenths of the width; lost pictures take it further', () => {
     const rig = new Rig(new PictureGuard(), HIGH).run(40, (t) => 12 * Math.max(0, Math.min(1, (t - 5) / 10))), downs = rig.events('down');
     const warnings = downs.filter(({ picture }) => picture === undefined), lost = downs.filter(({ picture }) => picture !== undefined);
