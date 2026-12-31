@@ -24,7 +24,7 @@ import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_F
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
-import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
+import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary, FLOW_BRACE_FROM } from './threeFlow';
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, FEET_STATION, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
 import type { RailRows } from './railRows';
@@ -1263,6 +1263,9 @@ const ACROSS_BENT = 0.06;
 const UP_TILT = 0.1;
 const UP_SIDE = 0.5;
 const UP_TIME = 0.2 - 1e-9;
+/** `snapLine`: straight to the beach is a nose within 30 degrees of the way the wave travels (the cosine), and that way is smoothed over so long, s (`toBeach`). */
+const BEACH_WITHIN = Math.cos(Math.PI / 6);
+const BEACH_TIME = 0.5;
 /**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
  * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
@@ -2481,7 +2484,7 @@ export interface AttachedRiderOptions {
    * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light. Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   snapMove?: 'rhythm' | 'light' | 'wall';
-  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws, but not with the bar in the red. Opt-in, off in online rooms.
+  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws a surfer fit for it (`fitToThrow`), and does nothing for any other. Opt-in, off in online rooms.
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -4211,14 +4214,22 @@ export class AttachedRider {
   }
 
   /**
+   * `snapLine: 'throw'`: whether the surfer can take a throw from a straight line: the bar out of the red (the drawn one's own line), the legs bent as in Crouch or deeper, and the board fast enough for them to come up again from the
+   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water).
+   */
+  private get fitToThrow(): boolean {
+    return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && -this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && (this.turnForce?.comesUp() ?? Infinity) >= this.snapMove!.its.lean);
+  }
+
+  /**
    * The Snap's button on this step, 0–1, after the other inputs. Without `snapMove` it is `snap`, which today's Snap rides. With it `snap` stays 0: once the turn is thrown the legs are asked down (`compressKept`),
    * and the stick's way up and down, which a stick thrown over picks up, moves no weight.
    */
-  pressSnap(held: number): void {
+  pressSnap(held: number, dt: number): void {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, move.asksBar && this.attached ? this.balanceReserve : 1);
+    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow);
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 
@@ -4229,6 +4240,14 @@ export class AttachedRider {
   private upSide = 0;
   private upRead = 0;
   private upFor = 0;
+  /**
+   * `snapLine`: whether the board points to the beach, within BEACH_WITHIN of the way the surfer's wave travels; changed only by a nose on the other side of that line for UP_TIME. The wave's way is felt from the same slopes as `upSide`, smoothed
+   * over BEACH_TIME (`waveX`, `waveZ`, level), and kept on the level water in front of the wave; until a slope has told it the board counts as pointing there. `beachFor`: so long the nose has said the other thing, s.
+   */
+  private toBeach = true;
+  private beachFor = 0;
+  private waveX = 0;
+  private waveZ = 0;
   private feelUpSide(dt: number, board: BoardBody, water: SurfWater): void {
     let read = 0;
     if (this.snapMove!.side === 0) {
@@ -4238,6 +4257,16 @@ export class AttachedRider {
       // The board's left, which a + stick leans to, against the water's way up.
       const left = this.scratch.set(1, 0, 0).applyQuaternion(board.orientation), across = left.x * slopeX + left.z * slopeZ;
       if (!outsideDomain && tilt >= UP_TILT && Math.abs(across) >= UP_SIDE * tilt * Math.hypot(left.x, left.z)) read = way * Math.sign(across);
+      if (this.snapMove!.line && !outsideDomain && tilt >= UP_TILT) {
+        const far = this.waveX === 0 && this.waveZ === 0 ? 1 : 1 - Math.exp(-dt / BEACH_TIME);
+        this.waveX += (-way * slopeX / tilt - this.waveX) * far;
+        this.waveZ += (-way * slopeZ / tilt - this.waveZ) * far;
+      }
+    }
+    if (this.snapMove!.line) {
+      const nose = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation), { waveX, waveZ } = this, there = nose.x * waveX + nose.z * waveZ >= BEACH_WITHIN * Math.hypot(nose.x, nose.z) * Math.hypot(waveX, waveZ);
+      this.beachFor = there === this.toBeach ? 0 : this.beachFor + dt;
+      if (this.beachFor >= UP_TIME) { this.toBeach = there; this.beachFor = 0; }
     }
     this.upFor = read !== 0 && read === this.upRead ? this.upFor + dt : 0;
     this.upRead = read;
@@ -4590,6 +4619,8 @@ export class AttachedRider {
     this.snapMove?.clear();
     this.wallTurn?.clear();
     this.upSide = this.upRead = this.upFor = 0;
+    this.toBeach = true;
+    this.beachFor = this.waveX = this.waveZ = 0;
     this.quickLean = 0;
     this.quickSpeed = 0;
     this.beyond = 0;
@@ -5646,16 +5677,19 @@ export class AttachedRider {
         // And the speed of the two together, by their weights: the light board alone can slip under the surfer.
         const body = this.velocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
         this.turnForce.feel(roll - rail, this.bank.angle, rail, speed, h, (board.mass * speed + this.mass * body) / (board.mass + this.mass));
-        this.turnForce.snaps = this.snapping > 0 || (this.snapMove?.held ?? 0) > 0;
+        this.turnForce.snaps = this.snapping > 0 || (this.snapMove !== undefined && this.snapMove.held > 0 && !this.snapMove.idle);
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {
-        const { side, lean } = this.snapMove, deep = lean > 0 && most > 0 ? Math.min(lean, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
+        const { side, lean, straight } = this.snapMove, throws = lean > 0 && most > 0;
+        // `snapLine`: thrown from a straight line no deeper than the surfer comes up from again at the speed the board is about to have, by the turning rule's own number. A slow one thrown deeper falls into the turn.
+        const holds = throws && straight ? this.turnForce?.comesUp(speed) ?? Infinity : Infinity;
+        const deep = throws ? Math.min(lean, holds, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
         const told = this.wallTurn?.lean(deep, side);
         if (told !== undefined) own = told;
-        else if (deep > 0) own = side * Math.max(side * own, deep);
+        else if (deep > 0) own = side * Math.min(holds, Math.max(side * own, deep));
         else if (this.snapMove.climb < Infinity) own = Math.max(-this.snapMove.climb, Math.min(this.snapMove.climb, own));
         this.waterBalance!.snapLean = told === undefined ? deep : Math.abs(told);
       }
