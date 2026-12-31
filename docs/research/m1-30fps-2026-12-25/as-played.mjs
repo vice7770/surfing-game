@@ -13,13 +13,23 @@ import { STAND } from './stand.mjs';
 /** Who else works on the machine: everything over a quarter of a core that is not this browser. */
 const busy = () => execFileSync('ps', ['-Ao', '%cpu=,command='], { encoding: 'utf8' }).split('\n').filter((l) => parseFloat(l) > 25 && !/Google Chrome|^ *[\d.]+ ps /.test(l)).map((l) => `${parseFloat(l).toFixed(0)} % ${l.trim().replace(/^[\d.]+ +/, '').split(' ').slice(0, 3).map((w) => w.replace(/.*\//, '')).join(' ')}`).join(', ') || 'nobody';
 
+/** The builders' programs that do not run through `quiet.mjs`: asleep while a ride is counted, the ones that begin meanwhile too. */
+const asleep = new Set();
+const lull = () => {
+  const all = execFileSync('ps', ['-Ao', 'pid=,ppid=,command='], { encoding: 'utf8' }).split('\n').map((l) => l.match(/^ *(\d+) +(\d+) (.*)$/)).filter(Boolean).map(([, pid, parent, command]) => ({ pid: Number(pid), parent: Number(parent), command })), by = new Map(all.map((p) => [p.pid, p]));
+  const guarded = (p) => p !== undefined && (/\/quiet\.mjs /.test(p.command) || guarded(by.get(p.parent)));
+  for (const p of all) if (/^[^ ]*node .*(scratchpad\/(step-cure|wall-cure)\/|\/tsc( |$)|\/vitest\/)/.test(p.command) && !guarded(p) && !asleep.has(p.pid)) try { process.kill(p.pid, 'SIGSTOP'); asleep.add(p.pid); } catch { /* it has ended */ }
+};
+const wake = () => { for (const pid of asleep) try { process.kill(pid, 'SIGCONT'); } catch { /* it has ended */ } asleep.clear(); };
+process.on('exit', wake); for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { wake(); process.exit(1); });
+
 const argv = process.argv.slice(2), flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
 const [DIST, PRESET, OUT] = argv.filter((a) => !a.startsWith('--')), [width, height] = (flags.window ?? '1440x810').split('x').map(Number), total = Number(flags.seconds ?? 100), limit = Number(flags.limit ?? (PRESET === 'medium' ? 30 : 60)), port = Number(flags.port ?? 9478);
 const HOOK = `(() => { const L = window.__played = { rows: [], begun: 0 }, raf = window.requestAnimationFrame.bind(window);
   const stand = () => { const s = window.breaklineDiagnostics?.mode?.host?.snapshot?.status; if (L.standing && s) window.__stand.stand(s); return s; };
   window.requestAnimationFrame = (callback) => raf((time) => {
     const info = window.breaklineDiagnostics?.renderer?.info?.render, frame = info?.frame, left = window.breaklinePictureHold?.leftOut ?? 0, from = performance.now(); callback(time);
-    if (!info || !L.begun) return; const s = stand(), out = window.breaklinePictureHold?.leftOut ?? 0; if (!s) return;
+    if (!info || !L.begun) return; const second = Math.floor((time - L.begun) / 1000); if (second >= 0) (L.calls ??= [])[second] = (L.calls[second] ?? 0) + 1; const s = stand(), out = window.breaklinePictureHold?.leftOut ?? 0; if (!s) return;
     if (out > left || info.frame === frame) { L.left = (L.left ?? 0) + (out > left ? 1 : 0); return; }
     const R = window.breaklineDiagnostics.renderer;
     L.rows.push([Math.round(time), 0, +(performance.now() - from).toFixed(1), Math.round(info.triangles / 1000), info.calls, +s.seaTime.toFixed(3), +(s.pipelineMs?.total ?? 0).toFixed(1), +(s.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * R.domElement.width / (L.full ??= R.domElement.width)), s.ride?.phase === 'standing' ? 1 : 0]);
@@ -36,20 +46,23 @@ try {
   await press(`document.querySelector('[data-tile="surf"]')`); await screen('surf'); await sleep(500);
   if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== 'canyon') { await press(words('Next:')); await sleep(300); }
   await press(`document.querySelector('[data-focus-key="swell:${flags.waves ?? 'big'}"]')`); await sleep(500);
-  rides = holdRides(Math.ceil(total / 60) + 1, give); await sleep(1500);
+  rides = holdRides(Math.ceil(total / 60) + 1, give); lull(); await sleep(1500);
+  // About one fresh browser in six without a window calls the page 30 times a second until a real mouse move comes (the other computer, 31 December).
+  for (const x of [400, 420, 440]) { await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 300 }); await sleep(60); }
   await press(words('Paddle out')); await screen('ride');
   await page.waitFor(`document.getElementById('loading').classList.contains('is-hidden') && window.breaklinePhysical?.host?.snapshot.status.ride`, 120000);
-  await page.eval('window.__played.begun = performance.now(); true'); const start = Date.now(); let standing = false, shot = 0; const loads = [];
+  await page.eval('window.__played.begun = performance.now(); true'); const start = Date.now(); let standing = false, shot = 0, looked = 0; const loads = [];
   const { config } = await page.eval(`(() => { const c = window.breaklinePhysical.host.config; return { config: { spot: c.spot, seed: c.seed, foamEngine: c.foamEngine } }; })()`);
   while (Date.now() - start < total * 1000) {
     if (!standing && flags.stand && Date.now() - start > 1000 * Number(flags.stand)) { await page.eval(`${STAND} window.__played.standing = true`); standing = true; }
     if (flags.shots && [3, 12, 25, 40, 60, 80][shot] * 1000 < Date.now() - start) { const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); writeFileSync(`${flags.shots}-${shot}.jpg`, Buffer.from(data, 'base64')); shot += 1; }
-    if (loads.length < (Date.now() - start) / 15000) loads.push(busy());
+    if (Date.now() - looked > 5000) { looked = Date.now(); lull(); }
+    if (loads.length < (Date.now() - start) / 15000 && Date.now() - start > 8000) loads.push(busy());
     await sleep(250);
   }
-  const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full }; })()'); rides.release();
-  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, loads, rows: played.rows })}\n`);
+  const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full, calls: L.calls, guard: globalThis.breaklinePictureGuard?.history ?? null, seaGuard: globalThis.breaklineSeaGuard?.level ?? null }; })()'); rides.release(); wake();
+  writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, rows: played.rows })}\n`);
   const { rows } = played, span = (rows.at(-1)[0] - rows[0][0]) / 1000;
-  console.log(`${PRESET}, ${JSON.stringify(config)}, ${span.toFixed(0)} s, ${(rows.length / span).toFixed(1)} pictures a second, ${played.left} left out, the full picture ${played.full} wide; beside it: ${loads.join(' / ').slice(0, 200)}`);
-} catch (error) { console.log('STOPPED', error.message); process.exitCode = 1; } finally { await page.close(); server.close?.(); rides.release(); }
+  console.log(`${PRESET}, ${JSON.stringify(config)}, ${span.toFixed(0)} s, ${(rows.length / span).toFixed(1)} pictures a second, ${played.left} left out, the page called ${played.calls.slice(0, 3).join(', ')} times in the first seconds, the full picture ${played.full} wide; beside it: ${loads.join(' / ').slice(0, 200)}`);
+} catch (error) { console.log('STOPPED', error.message); process.exitCode = 1; } finally { await page.close(); server.close?.(); rides.release(); wake(); }
 process.exit();

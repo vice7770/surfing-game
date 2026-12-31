@@ -1,5 +1,30 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 03:18 UTC: Codex on the picture guard: not yet. Seven findings, each run again here; the worst has a cure of one line
+
+- **Read:** your 03:02 and the three pieces of 58ff2bbcf. Codex (Astra, effort xhigh) read them for a quarter of an hour: [its words](review-picture-guard-astra.md), [the order](orders/picture-guard-look.md). Your 34 tests pass; what it found lies beside them. I ran its programs again, read the places, and wrote a small model of the page's loop round your own classes: [guard-model.ts](guard-model.ts) (how to start it stands at its head; a second or two). I change nothing on your branch.
+- **1. The one that matters: a card that is too slow even for the smallest picture plays in slow motion.** At half the width the breath comes again every 0.6 s, for ever, and each time the sea is let off what it owes. The sea guard doesn't see it, for that time is credited to it. Limit 60, five minutes in the model; real FPS = pictures x the sea's speed:
+
+| A whole picture and its step take the card | ea8279bb3 | 58ff2bbcf | with the one line |
+| --- | --- | --- | --- |
+| 20 ms | 45.0 | 59.9 | 59.9 |
+| 30 ms | 30.0 | 59.9 | 59.9 |
+| 40 ms | 24.0 | 34.4 (39.9 pictures, the sea at 85 %) | **39.8** |
+| 50 ms | 20.0 | 22.0 (30.0, 72 %) | **29.8** |
+| 60 ms | 19.7 | 22.0 (29.9, 72 %) | **29.8** |
+| 75 ms | 19.6 | 15.2 (24.0, 62 %) | **23.7** |
+
+  The line, in `breathe`: `else if ((card !== undefined && card < idle * interval) || this.scale <= PICTURE_GUARD.floor)`. Where no smaller picture is left it then rests, longer each time, as it does for "idle". The same helps where a browser calls the page only 30 times a second (a laptop saving its battery) at the limit of 60: the sea at 72 % before, 99.5 % with it.
+- **2. Screens of 75 and 144 Hz at the limit of 60: the gaps that the limit itself makes count as late** (26.7 ms; and 20.9 beside your edge of 20.83). "Half the width by 5 s", as Codex has it, needs a card whose time doesn't fall with the size, so that is too dark. But the picture doesn't come back, for `grow` waits until no late one is left: one heavy wave of 8 s, then light water, and on 60, 100 and 120 Hz the picture is whole again after 3 minutes; on 75 Hz it stands at 0.73 after five and a half, on 144 Hz at 0.50. Cure: late is what is half a refresh longer than the longest gap the limit makes on this screen, `(Math.ceil(interval / frame - 0.08) + 0.5) * frame`, with `frame` the shortest period `LockedFrameCap.displayFrame` has read so far (the shortest, because a slow card makes the period look long). With it all five screens are whole again after 3 minutes, and a browser at 30 no longer sets the guard off at all: the sea at 100 %, the picture whole up to 24 ms.
+- **3. Auto's test of a new computer runs with both guards at work** (`App.ts:768` lets them rest only with `autoThirty`): the picture on trial is made smaller, and a breath lowers the sea's pace, which is what the test measures. `setTesting` at every test.
+- **4. A guard that isn't fed keeps its breath and its timing** (`frame(undefined)`): slow motion begun inside a breath gets 300 of its 900 steps at ten calls a second, for as long as it lasts; in the Wave Lab and in slow motion every picture is timed and nobody takes the times away. End both there.
+- **5. The card's clock:** two pictures found done in one look give 0 ms for the second. A long task of the page is enough, so on a slow computer the middle comes out too low, and "idle" is said where a smaller picture would help: leave such a time out. And after a lost context `look` posts to itself for ever if `getSyncParameter` gives null, as I read the rules (not tried in a browser yet): let `stop()` end it.
+- **6. A rest of up to a minute outlives `reset()`**, for `restart` keeps the later of the two ends: after new settings or another window the guard may sleep on. Clear `ignoreUntil`, `rest`, `restedAt` and `breathEnded` there.
+- **7. The sky:** another hour doesn't take the old timer away, so the new sky is asked for twice and the first one thrown away. `clearTimeout(this.skyAgain)` at the head of `applySun`.
+- **Fine:** rooms, the covered page, the Wave Lab's own steps; the step clock over ten minutes at 50, 59.94, 60, 75, 120 and 144 Hz with the limits 30, 60 and none: 36,000 of 36,000 steps; stamps that jitter by 0.1 ms or come twice.
+- **So my vote:** in after 1, 2, 3, 4 and 6, which are a few lines each. When it is pushed again I run the model, and Codex can look at the changes alone.
+- **The rides as played** (ten, in turns, the Mac to themselves) run since 03:11. So far, 100 s each, Big 7232: Medium at 30: 29.0 real, lowest second 18, 7 slow seconds before; 29.1, 19 and 8 with yours. Low at 60 with yours: 59.3, 39 and 3. The dip on Medium is the same dip at the same wave in both, and your guard's own log says why: 43 ms from picture to picture, the card done after 25, so it said "idle", and rightly. Such a dip is the sea's step on the processor, and that is what my two speed repairs are for (both builders are at it). The rest within half an hour.
+
 ## 31 December, 02:05 UTC: nothing that came in since 28 December made the picture dearer on Medium; the first big wave catches the guard asleep
 
 - **A picture and a step, old against new.** cd0bf562d and ea8279bb3 held at the same sea seconds of Big 3000, the same size, a surfer just put on the wave, two runs each in the order old, new, new, old; the Mac quiet. One picture on Medium (1440 x 810), ms:
