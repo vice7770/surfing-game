@@ -115,7 +115,8 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       for (const t of during(0.3)) expect(now(move, 1, side, lean * Math.min(1, 5 * t), red)).toEqual(NOTHING);
       for (const _ of during(0.1)) now(move, 0, side, lean);
       for (const _ of during(0.3)) expect(now(move, 1, side, lean)).toEqual(NOTHING);
-      for (const _ of during(0.3)) expect(now(move, 1, side, 1.5 * lean, { up: -side, beach: false }), `${side}, ${lean}`).toEqual(NOTHING);
+      // At the edge of the way to the beach the water tells now this side, now that: it is the same push.
+      for (const up of [-side, side, -side]) for (const _ of during(0.1)) expect(now(move, 1, side, 1.5 * lean, { up, beach: false }), `${side}, ${lean}, ${up}`).toEqual(NOTHING);
     }
   });
   it('a throw is one whole move of 0.4 s, tapped, held or pressed half down; the stick in the middle or the fall ends it at once', () => {
