@@ -797,8 +797,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   private readonly steepCells: SteepCell[] = [];
   /** When a place of the body was last found at the top of a wall (`SteepPatch.turn`), and whose. */
   private readonly steepTop = { step: -1, slot: 0 };
+  /** The moment asked for last, and how long that was after the one before it, s: a body goes through its step in even parts, and asks all its places at each of them. */
+  private steepAsked = 0;
+  private steepGap = 0;
   private carriedTouch(patch: SteepPatch, x: number, y: number, z: number): SteepTouch | undefined {
     const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepTouch: out, steepTop: top } = this, { turn: step } = patch;
+    if (time !== this.steepAsked) { this.steepGap = time - this.steepAsked; this.steepAsked = time; }
     // At the wall's top, once a place of the step was found there: on its kept strip.
     if (top.step === step && patch.touchTop(top.slot, x, y, z, time, out, true)) return out;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
@@ -831,9 +835,11 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     if (carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out)) return out;
     // Further off than the cell can answer for: worked out for itself, at the top on its strip.
     if ((touch.shoulder || touch.turns) && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
+    // Else the cell begins anew here for the moments that follow, if they are enough of them: a place to go on from costs about as much as two or three that are only told.
+    if (touch.within > 0 && this.steepGap > 0 && -time > 2.5 * this.steepGap) return this.steepBegins(cell, patch, x, y, z, time) ? touch : undefined;
     return patch.touch(x, y, z, time, out, true) ? out : undefined;
   }
-  /** Works a cell out, at a place and moment: the first one asked of it, and a later one where it is another wall. */
+  /** Works a cell out, at a place and moment: the first one asked of it, and a later one that is further off than can be told from there. */
   private steepBegins(cell: SteepCell, patch: SteepPatch, x: number, y: number, z: number, time: number): boolean {
     cell.x = x; cell.y = y; cell.z = z; cell.time = time;
     cell.found = patch.touch(x, y, z, time, cell.touch);

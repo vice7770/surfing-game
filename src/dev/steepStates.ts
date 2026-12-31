@@ -3,7 +3,8 @@
  * (`docs/research/m1-30fps-2026-12-25/TWO-WAVES.md`, "No answer far off"). A state is a sea of a solver's own cells with one, two or three waves on it whose walls
  * lie over each other, and a step of a body in it: some forty places, asked at moments from a sixtieth of a second back to now.
  *
- * One number makes a state (`steepState`), so whoever finds a bad one can name it. Every answer is held against the exact one (`strays`).
+ * One number makes a state (`steepState`), so whoever finds a bad one can name it. Every answer is held against the exact one (`strays`). In the same seas `longWays` asks of each cell what lies
+ * furthest from its first place.
  */
 import { PhysicalSurfWater, STEEP_CELL } from '../physics/PhysicalSurfWater';
 import { createWaterSample, type WaterSample } from '../physics/SurfWater';
@@ -156,6 +157,34 @@ export function steepState(seed: number, plain?: { slant: number }): SteepState 
     questions.splice(Math.floor(between(1, questions.length)), 0, { ...pick({ x: x0, y: 0, z: z0 }, { x: x0, y: 0, z: lane.zc + lane.L + lane.d }), time: 0, felt: false, push: [between(-200, 200), between(-400, 400)] });
   }
   return { seed, waves, slots, pace, cell, goes, way, water, exact, questions };
+}
+
+/**
+ * The sea of the state of that number, and in it a fast body whose cells are each asked for the furthest that can be asked of them: first at the step's beginning in the one corner and last at its
+ * end in the other, on the way that the body goes as the wave sees it; now and then with other places in between. It goes 8 to 12 m/s: out against the wave, up over it, along it, or any way.
+ */
+export function longWays(seed: number): SteepState {
+  const state = steepState(seed), { waves, exact, water, cell } = state, random = seededRandom(seed, 0x10a6), between = (a: number, b: number): number => a + (b - a) * random(), either = (share: number): boolean => random() < share;
+  const pick = <T>(...of: T[]): T => of[Math.min(of.length - 1, Math.floor(random() * of.length))], lane = emptyLane();
+  const way = pick('out against the wave', 'out against the wave', 'up over it', 'along it', 'any way'), fast = between(8, 12), turned = between(-0.6, 0.6);
+  const heads = way === 'out against the wave' ? [Math.sin(turned), between(-0.2, 0.2), -Math.cos(turned)] : way === 'up over it' ? [turned, between(0.3, 1), -between(0.3, 1)]
+    : way === 'along it' ? [pick(-1, 1), between(-0.2, 0.2), between(-0.5, 0.5)] : [between(-1, 1), between(-1, 1), between(-1, 1)];
+  const by = fast / Math.hypot(...heads), goes = { x: by * heads[0], y: by * heads[1], z: by * heads[2] }, felt = either(0.5), questions: Question[] = [];
+  water.steepGoesWith(goes);
+  for (let n = 0; n < 24; n += 1) {
+    const on = pick(...waves), x = between(-7, 7), last = either(0.7) ? 0 : -0.5 * STEP * random(), first = either(0.7) ? -STEP : between(-STEP, last);
+    laneOf(on, x, last, lane);
+    lane.d = steepForward(lane, 1);
+    const z = lane.zc + lane.d + pick(between(-0.8, 1.2), between(0, 0.7 * lane.L), between(-3, lane.L + 4)), y = exact.surfaceAt(x, z) - pick(between(-0.15, 0.3), between(-0.2, 0.7), between(0, 1.5));
+    // The cell that the last place is in, and its two corners: the way goes from the one to the other.
+    const corner = [x - goes.x * last, y - goes.y * last, z - goes.z * last].map((v) => Math.floor(v / cell)), ahead = [goes.x > 0, goes.y > 0, goes.z > on.since.zc];
+    const at = (time: number, share: (axis: number) => number): Question => ({ x: goes.x * time + (corner[0] + share(0)) * cell, y: goes.y * time + (corner[1] + share(1)) * cell, z: goes.z * time + (corner[2] + share(2)) * cell, time, felt });
+    const far = [0, 1, 2].map(() => (either(0.7) ? 0.98 : between(0.5, 0.98)));
+    questions.push(at(first, (axis) => (ahead[axis] ? 1 - far[axis] : far[axis])));
+    for (let k = pick(0, 0, 2); k > 0; k -= 1) questions.push(at(between(first, last), () => random()));
+    questions.push(at(last, (axis) => (ahead[axis] ? far[axis] : 1 - far[axis])));
+  }
+  return { ...state, goes, way, questions };
 }
 
 /** What a state is, in a line: for whoever has to find it again. */

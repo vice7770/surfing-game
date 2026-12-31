@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allNumbers, steepState, stray, strays, told, type SteepState, type Stray } from '../dev/steepStates';
+import { allNumbers, longWays, steepState, stray, strays, told, type SteepState, type Stray } from '../dev/steepStates';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
 import { seededRandom } from '../wave/random';
@@ -211,6 +211,38 @@ describe('no answer of the cells and the strip is far from the place worked out 
     }
   });
 
+  it('on a long way as the wave sees it: bodies that go against it or along it, on two waves and on one that fades (up to 18 degrees and 2.3 m/s)', () => {
+    // Found by the reviewer in seas of the search below, along other ways than it asked then. Each is asked at the step's beginning, and at its end in the same cell.
+    const asks: [number, [number, number, number], [number, number, number], [number, number, number]][] = [
+      [1633, [8, 0, -3], [-0.13233, 0.141, -91.861], [0.06467, 0.18662, -91.96175]],
+      [2289, [8, 0, -3], [-0.13233, 1.401, -92.281], [0.06525, 1.43367, -92.34954]],
+      [263, [8, 0, -3], [-0.13233, 0.141, -92.701], [0.05408, 0.19739, -92.81527]],
+      [1176, [0, 0, -8], [0.001, 1.051, -98.84767], [0.06135, 1.11014, -99.04753]],
+    ];
+    for (const [seed, [x, y, z], first, last] of asks) {
+      const { water, exact } = steepState(seed);
+      water.steepGoesWith({ x, y, z });
+      water.setSampleTime(-1 / 60);
+      water.sampleAt(...first, createWaterSample());
+      water.setSampleTime(0);
+      const its = off(water, ...last, exact);
+      expect(its.deep, `state ${seed}, m`).toBeLessThan(0.005);
+      expect(its.tilt, `state ${seed}, degrees`).toBeLessThan(1);
+      expect(its.water, `state ${seed}, m/s`).toBeLessThan(0.1);
+    }
+  });
+
+  it('a metre under the face, where how far the wall holds the body changes within a hand (20 cm)', () => {
+    for (const slant of [0, 0.2]) for (const cell of [STEEP_CELL.riding, STEEP_CELL.fallen]) {
+      const water = waves([{ zc: -89.94, slant }], { cell });
+      water.steepGoesWith({ x: 0, y: 0, z: -6 });
+      water.setSampleTime(-1 / 60);
+      water.feltAt(0.01, 0.22, -86.71, createWaterSample());
+      water.setSampleTime(0);
+      near(off(water, 0.01, 0.22, -86.86));
+    }
+  });
+
   it('where a wave begins within the step, over another or where there was none (29 mm, from over the water to under it)', () => {
     for (const cell of [STEEP_CELL.riding, STEEP_CELL.fallen]) for (const behind of [[{ zc: -99 }], []]) {
       const water = waves([{ share: (time) => 0.015 * (1 + 60 * time), rank: 1 }, ...behind], { cell });
@@ -274,10 +306,18 @@ describe('no answer of the cells and the strip is far from the place worked out 
 
   it('in 1,500 states drawn at random, of one, two or three waves: the worst answer, not a share of them', () => {
     // (After the first 1,500 some that were found bad by a longer search while this was mended: to look one up, `steepState` and `told`.)
-    const { asked, over, beside } = search(drawn(steepState, 1500, [1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895]));
+    const { asked, over, beside } = search(drawn(steepState, 1500, [1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895, 4857, 18279, 26795, 22090, 23194]));
     // (Of `main`'s on its even wave 88 in 10,000 are.)
     expect(over / asked).toBeLessThan(5e-4);
     // The way out beside a jump must stay as rare as the jumps are.
+    expect(beside).toBeLessThan(5);
+  });
+
+  it('in 1,500 such seas, along the longest ways that a cell can be asked: bodies of 8 to 12 m/s, out against the wave, up over it, along it or any way', () => {
+    // (With a carry of up to 35 cm, whatever hung on it, 28 in 10,000 were off, by up to 84 mm, 27 degrees and 1.7 m/s: 31 December 2026.)
+    // (The six after the first 1,500: the worst of the first 10,000 as they are now.)
+    const { asked, over, beside } = search(drawn(longWays, 1500, [2150, 4246, 5661, 7765, 7855, 8026]));
+    expect(over / asked).toBeLessThan(3e-4);
     expect(beside).toBeLessThan(5);
   });
 
