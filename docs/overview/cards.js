@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T05:19:30+00:00',
+  updated: '2026-12-31T05:23:04+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'Counted on 26 waves, 442 rides with each reading: with the right reading 284 surfers are still up after five seconds, today 264. On the nine waves it had not been seen on the gain was larger than before. The turns stay the same, and the Snap does not get better or worse. Most of these falls come later and are not saved: after eight seconds it is 109 instead of 101.',
-      next: 'The Snap from a straight line: you were right. When you hold Low from standing up, as you do, today’s Snap leaves only 8 to 10 degrees of turn in the first second; the stick alone gives 34 to 44. Two forms of a cure give it back (38 to 47 degrees), and a Snap out of a low turn stays exactly as it is. From Mid only the sharper form really snaps, and mostly you fall. The film, today beside new, is being drawn; then one question. The small switch for the right reading of the board is in its last checks.',
+      next: 'The Snap from a straight line: you were right. When you hold Low from standing up, as you do, today’s Snap leaves only 5 to 7 degrees of turn in the first second; the stick alone gives 21 to 26. The cure throws the surfer to the side of the stick (24 to 31 degrees), and a Snap out of a low turn stays exactly as it is. The computer also tried it with surfers whose balance was already low: there it threw them too, and you like that the Snap does not trigger then. So a rule is being added: no throw while the balance bar is red. The film, today beside new, is being drawn; then one question. The small switch for the right reading of the board is in its last checks.',
       crew: [
         { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
