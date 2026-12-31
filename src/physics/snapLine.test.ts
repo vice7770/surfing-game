@@ -42,24 +42,29 @@ describe('`snapLine`: the Snap from a straight line', () => {
     now(late, 0, 1, 14);
     expect(now(late, 1, 1, 15)).toEqual([0, 12]);
   });
-  it('along the wave, toward it: the stick’s own turn, never a throw; toward the beach: thrown as today', () => {
-    for (const form of FORMS) {
-      const move = new SnapMove(true, form);
-      expect(now(move, 1, 0, -3, -1), form).toEqual([0, 12]);
-      for (const lean of [-3, -9, -14, -30]) expect(now(move, 1, -1, lean, -1), `${form}, ${lean}`).toEqual([0, 'own']);
-      expect(now(move, 1, 1, -30, -1), form).toEqual([1, 'own']);
+  it('along the wave, where the side is known at the press, it is today’s Snap: held toward the wave, thrown toward the beach', () => {
+    for (const form of FORMS) for (const stick of [-1, -0.35, 0.35, 1]) {
+      const today = new SnapMove(true), move = new SnapMove(true, form);
+      for (const lean of [0, 3, 9, 14, 30]) expect(now(move, 1, stick, Math.sign(stick) * lean, -1), `${form}, ${stick}, ${lean}`).toEqual(now(today, 1, stick, Math.sign(stick) * lean, -1));
+      expect(move.side, `${form}, ${stick}`).toBe(stick === 1 ? 1 : 0);
+      // The side known from an earlier low turn counts the same.
+      const later = new SnapMove(true, form);
+      now(later, 0, -1, -20); now(later, 0, 0, 0);
+      expect(now(later, 1, -1, -2), `${form}, ${stick}`).toEqual([0, 12]);
     }
   });
   it('a stick at rest under half is not held back either; one on its way over is, as today, until it is thrown', () => {
+    // Pressed straight to the beach; the side stays unknown, or the board has come round so far that it is known.
     for (const form of FORMS) for (const up of [0, -1]) {
       const rests = new SnapMove(true, form);
-      now(rests, 1, 0, 0, up); now(rests, 1, 0.2, 0, up); now(rests, 1, 0.35, 0, up);
+      now(rests, 1, 0, 0); now(rests, 1, 0.2, 0); now(rests, 1, 0.35, 0, up);
       for (const lean of [0, 8, 16]) expect(now(rests, 1, 0.35, lean, up), `${form}, ${up}, ${lean}`).toEqual([0, 'own']);
       // A little further or less: still its own.
       expect(now(rests, 1, 0.38, 16, up), `${form}, ${up}`).toEqual([0, 'own']);
     }
     for (const form of FORMS) {
       const goes = new SnapMove(true, form), today = new SnapMove(true);
+      now(goes, 1, 0, -4); now(today, 1, 0, -4);
       for (const steer of [0, 0.02, 0.1, 0.3, 0.45, 0.6, 1]) expect(now(goes, 1, steer, -4, -1), `${form}, ${steer}`).toEqual(now(today, 1, steer, -4, -1));
     }
   });
@@ -71,9 +76,16 @@ describe('`snapLine`: the Snap from a straight line', () => {
         expect(now(move, 1, stick, lean, up), `${form}, ${first}, ${up}: ${stick}, ${lean}`).toEqual(now(today, 1, stick, lean, up));
         expect([move.fold, move.lean]).toEqual([today.fold, today.lean]);
       }
-      // Let go and pressed again, now upright: a straight line.
+      // Let go and pressed again, now upright: the side is known from the first turn.
       now(move, 0, 0, 1, up);
-      expect(now(move, 1, -1, 1, up), `${form}, ${first}, ${up}`).toEqual([0, 'own']);
+      expect(now(move, 1, -1, 1, up), `${form}, ${first}, ${up}`).toEqual([0, 12]);
+    }
+  });
+  it('pressed by a surfer who leans 10 degrees or more without a turn that told the side, as after a push of the water, it is today’s Snap too', () => {
+    for (const form of FORMS) for (const lean of [-14, 14]) for (const stick of [-1, 1]) {
+      const today = new SnapMove(true), move = new SnapMove(true, form);
+      for (const m of [today, move]) now(m, 0, 0, lean);
+      for (const over of [lean, lean / 2, 0]) expect(now(move, 1, stick, over), `${form}, ${lean}, ${stick}`).toEqual(now(today, 1, stick, over));
     }
   });
   it('reaches the surfer through the page, the runner’s list and the session, and does nothing without the button', () => {

@@ -22,9 +22,9 @@ import { WaveFrameGauge, type WaveFrame } from './waveFrame';
  * **`light`** (`'light'`): while the body goes over the new side the legs fold just so fast that the feet carry only a share of the weight (`carries`), as the surfers in the clips do, whose feet are nearly empty while the board comes
  * round. A loaded board that turns pushes the feet back under the body and holds it up. The turn is quicker with it, and more of the surfers are down within the second after.
  *
- * **From a straight line** (`line`; `?snapLine=free|throw`, `docs/research/stability/top-turn/README.md`): only a surfer in a low turn is held back. Pressed while the body leans less than LOW_TURN to either side, the button takes no lean
- * away from the stick (`climb`) until it is let go: not up the wave, not straight to the beach, where no side is told yet, and not on a stick that rests under half. A stick on its way over to the throw is no resting one, so that throw stays as it is.
- * `throw`: and straight to the beach the stick throws to its own side, whichever that is. Up the wave nothing is thrown, with either.
+ * **From a straight line** (`line`; `?snapLine=free|throw`, `docs/research/stability/top-turn/README.md`): pressed straight to the beach, where no side is up the wave yet, by a surfer who leans less than LOW_TURN, the button takes no lean
+ * away from the stick (`climb`) until it is let go, also not from a stick that rests under half once the side is known; one on its way over to the throw is no resting one. `throw`: and the stick throws to its own side, whichever that is.
+ * Along the wave, where the side is known, and in a low turn the Snap is as without it, to the last digit.
  */
 const DEG = 180 / Math.PI;
 /** `climb`: the lean asked at most from the button on, the stick not over yet, rad; `lean`: the lean asked over the new side at least, rad; `back`: how far the hips go toward the tail on long legs, m (the rear foot stands 0.315 behind the feet's middle), and `bent`: the share of it with the legs as deep as Low. */
@@ -77,10 +77,10 @@ export class SnapMove {
     const before = this.held, far = Math.abs(steer);
     this.held = able ? Math.max(0, Math.min(1, held)) : 0;
     const out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, leans = able && Math.abs(steer) > STICK_HOME && Math.sign(steer) * lean >= LOW_TURN;
-    if (this.held <= 0) this.straight = false;
-    else if (before <= 0) this.straight = this.line !== undefined && Math.abs(lean) < LOW_TURN;
     if (this.low === 0 && leans) this.low = Math.sign(steer);
     const told = up || this.low, rises = up || this.low || out;
+    if (this.held <= 0) this.straight = false;
+    else if (before <= 0) this.straight = this.line !== undefined && told === 0 && Math.abs(lean) < LOW_TURN;
     if (steer * this.turned <= STICK_HOME) this.turned = 0;
     if (this.held <= 0 || steer * this.side < 0 || (this.side !== 0 && Math.abs(steer) <= STICK_HOME)) this.side = 0;
     if (this.side === 0 && leans && Math.sign(steer) !== -rises) this.turned = Math.sign(steer);

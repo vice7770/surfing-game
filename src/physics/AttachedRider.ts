@@ -2481,7 +2481,7 @@ export interface AttachedRiderOptions {
    * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light. Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   snapMove?: 'rhythm' | 'light' | 'wall';
-  snapLine?: 'free' | 'throw'; // `snapMove` pressed on a straight line (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and straight to the beach it throws. Opt-in, off in online rooms.
+  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws. Opt-in, off in online rooms.
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).

@@ -318,7 +318,7 @@ const RIDER_KEYS = [
   'turnHold',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
-  // And pressed on a straight line (`?snapLine=free|throw`).
+  // And pressed straight to the beach (`?snapLine=free|throw`).
   'snapLine',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',

@@ -2111,7 +2111,7 @@ export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light'
   return v === 'rhythm' || v === 'light' || v === 'wall' ? { snapMove: v } : {};
 }
 
-/** The `?snapLine=free|throw` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed on a straight line. Only these values, as written. Nothing without `?snapMove`. */
+/** The `?snapLine=free|throw` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed straight to the beach. Only these values, as written. Nothing without `?snapMove`. */
 export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' } {
   const v = devParam('snapLine', search);
   return v === 'free' || v === 'throw' ? { snapLine: v } : {};

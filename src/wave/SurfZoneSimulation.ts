@@ -719,7 +719,7 @@ export interface SurfZoneConfig {
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /**
-   * The Snap pressed on a straight line takes no lean from the stick; 'throw': and straight to the beach it throws (`RideSessionOptions.snapLine`, `docs/research/stability/top-turn/README.md`).
+   * The Snap pressed straight to the beach takes no lean from the stick; 'throw': and it throws (`RideSessionOptions.snapLine`, `docs/research/stability/top-turn/README.md`).
    * The `?snapLine` dev switch, opt-in, to test; online rooms pin it off.
    */
   snapLine?: 'free' | 'throw';
