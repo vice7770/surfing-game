@@ -24,6 +24,8 @@ import type { Controls } from './game/Controls';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { drawnOnceSwitch, foamPaceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
+import { PictureClock, PictureGuard, pictureGuardSwitch } from './game/pictureGuard';
+import { StepClock } from './game/stepClock';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
 import { CardClock } from './game/cardClock';
@@ -156,6 +158,8 @@ const guardTryLate = guardTrySwitch();
 const autoThirtyRequested = autoThirtySwitch();
 /** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
+/** `?pictureGuard=on` (docs/research/picture-guard-2026-12-31): the picture gives way as soon as pictures come late, and stays as sharp as the waves let it (`pictureGuard.ts`). */
+const pictureGuardRequested = pictureGuardSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
@@ -378,6 +382,13 @@ export class SurfGame implements GameHost {
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested) : undefined;
+  /** `?pictureGuard=on`: lowers the render scale while pictures come late. Drawing only, and never online. */
+  private readonly pictureGuard = pictureGuardRequested ? new PictureGuard() : undefined;
+  private pictureClock?: PictureClock;
+  /** And with it: how many steps of the sea each picture takes, whatever the screen's times jitter (`stepClock.ts`). */
+  private readonly stepClock = pictureGuardRequested ? new StepClock() : undefined;
+  /** The time the sea was let off in the guard's breaths, s. */
+  private letOff = 0;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   private readonly ready: ReadyPrograms;
@@ -420,6 +431,7 @@ export class SurfGame implements GameHost {
     if (DEV_TOOLS) (globalThis as unknown as { breaklineLab?: WaveLab }).breaklineLab = this.waveLab;
     // Dev tools: the sea guard's level and history, for the frame-rate survey.
     if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
+    if (this.pictureGuard) (globalThis as unknown as { breaklinePictureGuard?: PictureGuard }).breaklinePictureGuard = this.pictureGuard;
 
     this.scene.background = new Color('#b8e3e5');
     this.scene.fog = this.underwaterFog;
@@ -462,7 +474,10 @@ export class SurfGame implements GameHost {
     if (pageStart() === 'stage') this.applySun(START_SUN);
 
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', () => {
+      this.pictureGuard?.reset();
+      this.resize();
+    });
     if (pageStart() !== 'stage') requestAnimationFrame(this.frame);
   }
 
@@ -561,6 +576,7 @@ export class SurfGame implements GameHost {
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0, undefined, resolved.frameInterval > 1000 / 45);
+    this.pictureGuard?.reset();
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -689,6 +705,7 @@ export class SurfGame implements GameHost {
     // The first scene of the page finds no sky at all.
     if (sun.sunHeight !== this.shownSun.height || sun.sunDirection !== this.shownSun.direction || this.skyAsked !== this.photoSky || this.skyTries > 0) void this.applySun(sun);
     this.accumulator = 0;
+    this.stepClock?.reset();
     return true;
   }
 
@@ -963,6 +980,7 @@ export class SurfGame implements GameHost {
   /** The physical surf zone's readout rows, for the dev-tools telemetry overlay (and the sea guard's, when on). */
   get readout(): ReadoutRow[] {
     const rows = this.physicalMode.readout();
+    if (this.pictureGuard) rows.push({ label: 'PICTURE GUARD', value: this.pictureGuard.describe() });
     if (!this.seaGuard) return rows;
     const interval = this.graphics?.frameInterval ?? 0;
     return [...rows, { label: 'SEA GUARD', value: this.seaGuard.describe(interval > 0 ? Math.round(1000 / interval) : 'screen') }];
@@ -1018,8 +1036,8 @@ export class SurfGame implements GameHost {
       sun: TIMES[room.conditions.time], rider: true, factory: onlineSurfZoneFactory(spawn, sea, this.stance), overrides,
     });
     if (!started) return false;
-    // The guard never runs online: the room's frames are drawn at the player's own settings.
-    if (this.seaGuard?.reset()) this.resize();
+    // The guards never run online: the room's frames are drawn at the player's own settings.
+    if ([this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
     if (this.online?.controller === controller) {
       this.online.play.restart();
       this.online.rebuilding = false;
@@ -1220,7 +1238,7 @@ export class SurfGame implements GameHost {
     this.testing = testing;
     this.cardClock?.stop();
     this.cardClock = testing ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
-    if (testing && this.seaGuard?.reset()) this.resize();
+    if (testing && [this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
   }
 
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
@@ -1252,12 +1270,14 @@ export class SurfGame implements GameHost {
     if (this.covered || this.stopped) {
       this.previousFrame = timestamp;
       this.seaGuard?.frame(undefined);
+      this.pictureGuard?.frame(undefined);
       requestAnimationFrame(this.frame);
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
     if (this.paused && !this.online) {
       this.seaGuard?.frame(undefined);
+      this.pictureGuard?.frame(undefined);
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -1272,7 +1292,7 @@ export class SurfGame implements GameHost {
         this.frozen = true;
       }
     }
-    if (this.seaGuard) this.guardFrame(timestamp);
+    if (this.seaGuard || this.pictureGuard) this.guardFrame(timestamp);
     if (!this.frozen) this.physicalFrame(elapsed, simElapsed);
     else if (this.needsRender) this.physicalRender(0);
     this.needsRender = false;
@@ -1292,9 +1312,13 @@ export class SurfGame implements GameHost {
     const host = this.physicalMode.host;
     const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
-      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+      // The picture guard looks after pictures left out itself; and what it let the sea off is no sea falling behind.
+      ...(this.pictureGuard ? { leftOut: -this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
       ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
-    if (this.seaGuard?.frame(sample)) this.resize();
+    const changed = this.seaGuard?.frame(sample) ?? false;
+    const smaller = this.pictureGuard?.frame(sample && { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
+      interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`, card: this.pictureClock?.take() }) ?? false;
+    if (changed || smaller) this.resize();
   }
 
   /** The worker's own work for its last step, without its wait for the card. */
@@ -1319,12 +1343,7 @@ export class SurfGame implements GameHost {
       this.labFrame(elapsed);
       return;
     }
-    this.accumulator = Math.min(this.accumulator + simElapsed, this.fixedStep * 4);
-    let steps = 0;
-    while (this.accumulator >= this.fixedStep && steps < 3) {
-      this.accumulator -= this.fixedStep;
-      steps += 1;
-    }
+    const steps = this.stepsFor(simElapsed);
     if (this.beachTerrain && this.beachWalker) {
       this.physicalMode.advance(steps);
       // `?beachWalk=run`: the stick's tilt is the pace (walk, jog, run), and the crouch binding runs on the keys.
@@ -1359,6 +1378,27 @@ export class SurfGame implements GameHost {
     const status = this.physicalMode.host?.snapshot.status;
     if (run && status && run.frame(status)) this.restartTestWave(run);
     this.physicalRender(simElapsed);
+  }
+
+  /** The steps of the sea for a picture that comes `elapsed` s of its time after the last one. */
+  private stepsFor(elapsed: number): number {
+    const { fixedStep, stepClock } = this;
+    if (!stepClock) {
+      this.accumulator = Math.min(this.accumulator + elapsed, fixedStep * 4);
+      let steps = 0;
+      while (this.accumulator >= fixedStep && steps < 3) {
+        this.accumulator -= fixedStep;
+        steps += 1;
+      }
+      return steps;
+    }
+    const steps = stepClock.steps(elapsed, fixedStep, 3);
+    if (!this.pictureGuard?.breath) return steps;
+    // Pictures come late: for a moment the sea takes no more than a picture's own steps, and what it owes is let off.
+    const own = Math.min(steps, stepsPerPicture(this.frameInterval())), owed = Math.min(stepClock.owed, fixedStep);
+    this.letOff += (steps - own) * fixedStep + stepClock.owed - owed;
+    stepClock.owed = owed;
+    return own;
   }
 
   /** The steer and the rotation, asked toward the screen's left or right, as the board's (the rotation looks the way it steers). */
@@ -1622,6 +1662,7 @@ export class SurfGame implements GameHost {
     }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
     this.cardClock?.drawn();
+    if (this.pictureGuard) (this.pictureClock ??= new PictureClock(this.renderer.getContext() as WebGL2RenderingContext)).drawn(this.pictureGuard.timing);
     hold?.drawn(host!.snapshot.status.seaTime);
   }
 
@@ -2093,7 +2134,6 @@ export class SurfGame implements GameHost {
   }
 
   private usePhotoSky(): void {
-    this.environment.showSky(false);
     if (this.moodDrawn) {
       // The numbers of the hour whose sky came (`moodHours.ts`): the water's with the picture that has its sky.
       setMoodHour(this.photoSky.timeOfDay ?? 'midday');
@@ -2208,8 +2248,8 @@ export class SurfGame implements GameHost {
   }
 
   private pixelRatio(): number {
-    // Round G7: the sea guard's render scale on the player's own.
-    return guardedPixelRatio(this.ownPixelRatio, this.seaGuard);
+    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller.
+    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.scale ?? 1));
   }
 
   /** A picture's size as the player set it, whatever the sea guard makes of it for a while (a ride's video keeps this one). */

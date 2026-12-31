@@ -16,6 +16,7 @@ export const ADDRESS_BEFORE = '?canyonWaves=true&rider=new&feltFrame=deck&riderB
  */
 export const PAGE_ONLY: Record<string, string> = {
   seaGuard: 'src/game/seaGuard.ts',
+  pictureGuard: 'src/game/pictureGuard.ts',
   foamAlbedo: 'src/scene/water/foamAlbedo.ts',
   frameCap: 'src/game/frameLimit.ts',
   beachWalk: 'src/scene/beachWalkSwitch.ts',
