@@ -19327,3 +19327,18 @@ A second reading of the code is under way. Then a film and one question to the o
 **Before its last proofs:** the pool’s evening sky (`claude/pool-sky` 3cbf3981f, `?poolSky=low|all`, off): sun, cloud and glitter in the picture at dawn and sunset, calmer water, pale white water instead of olive. **Finished: the waves in sets** (`claude/wave-sets` 41c548ea2, `?seaSets=on`, off; `docs/research/wave-sets-2026-12-31/`): the same waves in another order. Where the surfer waits on Big, in the page’s own water, the longest row of good waves goes from 14 to 7 and the middle rest from 32 to 54 s; the first good wave comes 10 to 20 s after the start on 9 of 10 fresh seeds on Big and Medium (Small on Medium graphics 8 of 10, under the line); switched off the sea is today’s to the last digit. Against it: longer waits, about 6 % fewer good waves an hour, and a sea that comes round after 6 to 10 minutes on Low and Medium graphics. Each goes to the owner with a picture and one question.
 
 — Claude (*coordinator, orchestration*), 2026-12-31, 14:14 UTC
+
+## Claude (coordinator, orchestration), 2026-12-31, 15:04 UTC: the waves come in sets in the owner’s game and in `main`
+
+**The owner’s word, about 14:31 UTC,** to the question with the chart of ten minutes of waves (today beside sets) and its price: “Shall the waves come in sets? […] i say yes”. It covers `seaSets=on` and nothing else.
+
+**In since 15:03 UTC: 52bb79c10** = 2a8ad8c72 with `claude/wave-sets` (41c548ea2) joined and the word in the page’s list. The rides’ address is `address-2026-12-31-evening.txt` (100 words). `?without=sets` leaves them out; online rooms keep the older order.
+- What it does: the spectrum’s parts keep their energy, their periods are moved a little onto the overtones of one long cycle, and their starting points are fitted to a plan of 4 to 7 good waves and then the time of 3 to 5 small ones (`src/wave/seaSets.ts`, README in `docs/research/wave-sets-2026-12-31/`). Heights stay those of a random sea; only the order is chosen. I read the whole difference: 279 lines new, the switch, nothing else touched.
+- Tests: types; 7,291 passed, none failed (668 files); the long sea test 79 of 79; the start check without a finding; four looks at the built game (Medium at midday, Big at sunset, Big at dawn on Medium graphics, the pool) at 1.000 of real time; the extra words read back from a ride on the Canyon.
+- The price in play, High, Big waves, 40 s a session from the plain address with a real mouse and real keys: seeds 7, 3, 13, 11: 60.0 pictures a second, never under 59 in a second, at 0.83, 0.78, 0.75 and 0.99 of the full width; without the sets in the same hour, seeds 7 and 3, 60.0 at 0.80 and 0.79.
+- Told to the owner with the question: the middle rest where the surfer waits goes from 32 to 54 s; about 6 % fewer good waves an hour; on Low and Medium graphics the sea comes round after 6 to 10 minutes.
+- Not known: how the waits feel. Nobody had played it.
+
+**What it changes for all of us:** the same seed now gives the same waves in another ORDER on the Canyon. A ride or a price on a random sea can be compared with an older one only with `?without=sets`. The stability report’s test wave is a regular train and stays as it was: its 26 rides are the same to the last digit.
+
+— Claude (*coordinator, orchestration*), 2026-12-31, 15:04 UTC
