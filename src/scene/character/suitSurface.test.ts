@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { Data3DTexture, MeshStandardMaterial, Quaternion, ShaderLib, SkinnedMesh, Vector3, type Bone, type Object3D, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, Data3DTexture, MeshStandardMaterial, Quaternion, ShaderLib, SkinnedMesh, Texture, Vector3, type Bone, type Object3D, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BONES } from '../rig/humanoidBones';
-import { FILM, setRiderLight } from './riderLight';
+import { ClothChange, clothMaterial } from './clothMaterial';
+import { FILM, riderLit, setRiderLight } from './riderLight';
 import { SkinnedSurfer } from './SkinnedSurfer';
 import { DEFAULT_COLORS, dressMaterial, wetMaterial } from './surferMaterial';
-import { FOLD_MOST, FOLDS, SuitFolds, applySuitSurfaceConfig, folded, setSuitSurface, suitSurface, suitSurfaceConfig, suitSurfaceSwitch, suited } from './suitSurface';
+import { FOLD_MOST, FOLDS, SuitFolds, applySuitSurfaceConfig, folded, knitted, setSuitSurface, suitSurface, suitSurfaceConfig, suitSurfaceSwitch, suited } from './suitSurface';
 import { GRAIN_CELLS, GRAIN_RANGE, GRAIN_SQUARE, suitGrain } from './suitGrain';
 import { fakeGltfScene } from './testSurferScene';
 
@@ -55,6 +56,36 @@ describe('?suitSurface=wet', () => {
     expect(fragment).not.toContain('rlFilm');
     setSuitSurface(false);
     const { uniforms: _c, ...again } = program(body);
+    expect(again).toEqual(was);
+  });
+
+  it('is on a top worn over the body too, thicker as the zip jacket; off, it and the shorts have the program and the key they had, to the letter', () => {
+    const cloth = () => clothMaterial(new MeshStandardMaterial({ map: new Texture(), normalMap: new Texture() }), new Color());
+    const { uniforms: _a, ...was } = program(cloth()), worn = new ClothChange(new MeshStandardMaterial({ map: new Texture(), normalMap: new Texture() })), top = cloth();
+    knitted(top, worn.changed, new Vector3(), () => posed().folds);
+    const { uniforms: none, ...is } = program(top);
+    expect(is).toEqual(was);
+    expect(none).not.toHaveProperty('suitPebble');
+    setSuitSurface(true);
+    const { key, fragment, uniforms } = program(top);
+    expect(key).toBe(`${was.key}-suitSurface`);
+    expect(fragment).toContain('uniform float suitThick;');
+    expect(fragment).toContain('clearcoatNormal = normalize( suitPlain');
+    expect(fragment).not.toContain('rlGrit');
+    expect(uniforms).toMatchObject({ suitThick: { value: 0 }, suitPebble: { value: suitGrain() } });
+    worn.wear({ map: new Texture(), normalMap: new Texture() });
+    expect(uniforms).toMatchObject({ suitThick: { value: 1 } });
+    worn.wear();
+    expect(uniforms).toMatchObject({ suitThick: { value: 0 } });
+    // The light finds its line, and has the grain's word.
+    setRiderLight(true);
+    riderLit(new SkinnedMesh(undefined, top));
+    const { fragment: both } = program(top);
+    expect(both).toContain('rlWet = film;');
+    expect(both).toContain('rlGrit = suitGrit;');
+    setRiderLight(false);
+    setSuitSurface(false);
+    const { uniforms: _c, ...again } = program(top);
     expect(again).toEqual(was);
   });
 

@@ -260,6 +260,8 @@ export class SkinnedSurfer {
     if (rebuilt || portrait === 'surfer1' || portrait === 'surfer2') this.colors.bottoms.set('#23282e');
     // Where the wetsuit folds (`?suitSurface=wet`): one for both levels of detail, which share their bones.
     let folds: SuitFolds | undefined;
+    // Who wears a top wears tight shorts under it, of its thin cloth (`suitSurface.ts`); the board shorts are loose.
+    const tight = !!scene.getObjectByName('Shirt');
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -324,7 +326,7 @@ export class SkinnedSurfer {
           if (source.name === 'People.Shirt') {
             Object.assign(material, (this.shirt ??= new ClothChange(source)).pictures);
             knitted(material, this.shirt.changed, eyeCentre, () => folds);
-          }
+          } else if (tight) knitted(material, { value: 0 }, eyeCentre, () => folds);
           this.pieces.push({ mesh, far, cloth });
         }
       } else {
