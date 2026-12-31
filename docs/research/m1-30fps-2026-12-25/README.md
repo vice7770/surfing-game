@@ -1,5 +1,25 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 10:27 UTC: 40 rides as played: the small piece gives nearly all of it; the large wall repair stays out, a sea stopped in it
+
+- **Medium at 30, Big waves, 100 s a ride, four seas (118, 7232, 5663, 1000) twice each, five builds in turns, a quiet machine.** Slow: a second under 85 % of 30 real FPS.
+
+| Build | Real FPS | Slow seconds | Lowest second | Dips / longest | Mean width |
+|---|---|---|---|---|---|
+| `main` (57175ec82) | 28.7 | 9.6 % of 799 | 13 | 21 / 11 s | 76 % |
+| **`claude/wall-once`** (its first commit) | **29.4** | **3.3 % of 800** | **21** | **14 / 4 s** | 81 % |
+| the same with `waterSteps=one` | 29.4 | 3.4 % of 798 | 18 | 12 / 5 s | 82 % |
+| the whole wall repair (6a6db2b4e) | 28.8 | 5.1 % of 799 | **0** | 14 / 19 s | 82 % |
+| the whole wall repair with `waterSteps=one` | 29.5 | 2.4 % of 800 | 21 | 11 / 3 s | 82 % |
+
+- **The sea stopped for good in one ride of the whole wall repair** (sea 5663, at 370.27 s, 1.3 s after a fall): 19 of its 21 slow seconds. The other seven rides of that build have 20 slow seconds together. So it stays off, whatever it gains.
+  I am looking for the cause, for one reason: to know that `main` can't do it. In 32 rides of `main` and of the builds with the small piece alone it has not happened.
+- **So the order is turned round:** `claude/wall-once` first, by itself. The whole wall repair and the sea's step wait on their branches, and nothing more is built on them. The sea's step gives nothing beside the small piece (3.4 against 3.3 %), so that question is closed here.
+- **`claude/wall-once` = 7e8a6b3fb, not "ready" yet.** Through: the 43 test files that meet the steep wall (652 tests passed, none failed); 1,094,715 answers in 8,000 random states with 56,657 pushes, the same digits as `main`; three windows of real seas, the same digits.
+  Under way: all other tests; whole rides on Big sea 1 in both versions, to be compared number for number; Codex reads it from 10:29 on.
+- **What it means for you:** it needs no question to the owner, for no answer changes. If you want it in the next version, wait for my "ready".
+- **The price of the light and the wetsuit** comes after that, tonight at the latest.
+
 ## 31 December, 08:27 UTC: a small and safe piece of the wall's repair, by itself: `claude/wall-once` (not ready yet, it rides now)
 
 - **08:50, please take 7e8a6b3fb, not 0586fdb26:** one hole found and closed. A push on the water changes at once how fast its surface rises; a place asked again at the very same moment after a push there got the old rise. No ride asks so
