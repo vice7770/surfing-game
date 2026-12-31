@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { shallowWaterWaveNumber } from './dispersion';
-import { SEA_SETS, planSets, seaInSets, setsCycle } from './seaSets';
+import { SEA_SETS, planFirstSet, planSets, seaInSets, setsCycle } from './seaSets';
 import { SeaState, type SpectrumParams } from './SeaState';
+import type { ShallowWaterSolver } from './ShallowWaterSolver';
+import { transformedSea } from './warmStart';
 import { surfZoneSea, type SurfZoneConfig } from './SurfZoneSimulation';
 
 const SIZES = [[2.4, 14], [1.4, 11], [0.9, 9]] as const;
@@ -108,6 +110,44 @@ describe('seaInSets', () => {
       expect(sea.significantHeight).toBeCloseTo(1.4, 9);
       expect(sea.components.every((c) => Number.isFinite(c.phase) && Number.isFinite(c.kz))).toBe(true);
     }
+  });
+});
+
+describe('planFirstSet', () => {
+  // A plain slope, 7.9 m deep where the waves come in and 2.7 m where the surfer waits.
+  const nz = 130, zCenters = Float64Array.from({ length: nz }, (_, i) => -400 + 1.5 * i);
+  const slope = { nx: 1, nz, dx: 1, restLevel: 0, xCenters: new Float64Array([0]), zCenters, bed: Float64Array.from(zCenters, (z) => -Math.min(7.9, Math.max(2.7, 7.9 - 0.03 * (z + 390)))) } as unknown as ShallowWaterSolver;
+  const place = { x: 0, z: -215 };
+
+  it('starts so that a whole set follows a rest and its first good wave is with the surfer 15 s later', () => {
+    for (const [height, period] of SIZES) for (let seed = 1; seed <= 10; seed += 1) {
+      const sea = seaInSets(spectrum(height, period), seed, AT, shallowWaterWaveNumber), spinUp = 2 * period, plan = planFirstSet(slope, sea, place, AT.z, period, spinUp);
+      expect(plan.warmStartSeaTime).toBeGreaterThanOrEqual(0);
+      expect(plan.handOverSeaTime - plan.warmStartSeaTime).toBeCloseTo(spinUp, 9);
+      expect(plan.setPeakSeaTime).toBeGreaterThanOrEqual(plan.handOverSeaTime);
+      // The linear sea where the surfer waits: its waves by the time of their crests, s after the start.
+      let at: { amplitude: number; omega: number; phase: number }[] = [];
+      transformedSea(slope, sea, AT.z, 0, 0.78, (iz, row) => {
+        if (zCenters[iz] <= place.z) at = sea.components.map((c, k) => ({ amplitude: row.amplitude[k], omega: c.omega, phase: row.phase[k] }));
+      });
+      const least = 0.55 * Math.sqrt(at.reduce((sum, c) => sum + 8 * c.amplitude ** 2, 0)), waves: { crest: number; height: number }[] = [];
+      let before = 0, high = 0, low = 0, crest = 0;
+      for (let t = -2 * period; t < 7 * period; t += 0.25) {
+        const now = at.reduce((sum, c) => sum + c.amplitude * Math.cos(c.phase - c.omega * (plan.handOverSeaTime + t)), 0);
+        if (before < 0 && now >= 0) { waves.push({ crest, height: high - low }); high = 0; low = 0; }
+        if (now > high) { high = now; crest = t; }
+        low = Math.min(low, now); before = now;
+      }
+      const good = waves.slice(1).filter((w) => w.crest > 0 && w.height >= least), one = `${period} s, seed ${seed}`;
+      expect(good[0].crest, one).toBeGreaterThan(14);
+      expect(good[0].crest, one).toBeLessThan(19);
+      expect(good[3].crest, one).toBeLessThan(good[0].crest + 4 * period);
+    }
+  });
+
+  it('starts a sea without sets as before', () => {
+    const plan = planFirstSet(slope, seaInSets(spectrum(1.4, 11, { componentCount: 1 }), 1, AT, shallowWaterWaveNumber), { x: 0, z: -215 }, AT.z, 11, 22);
+    expect(Number.isFinite(plan.handOverSeaTime)).toBe(true);
   });
 });
 

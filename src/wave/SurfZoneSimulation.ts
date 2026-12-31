@@ -13,7 +13,7 @@ import { TUBE_CAPACITY, carveGrid } from './tubeTable';
 import { focusX } from './Refraction';
 import { breakerForm, crestMotion, submergedCrest, waveHeightAt, type CrestMotion } from './CrestKinematics';
 import { jetFlightTime, orthogonalGradient, reefOverturn, tubeGeometry, type TubeGeometry } from './Overturn';
-import { seaInSets } from './seaSets';
+import { planFirstSet, seaInSets } from './seaSets';
 import { SeaState, type SpectrumParams } from './SeaState';
 import { STAGE_2_ONLY, solverStage } from './solverStage';
 import { testWaveSea, type TestWaveMode } from './testWave';
@@ -2352,7 +2352,10 @@ export class SurfZoneSimulation {
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
-    this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
+    if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
+      const takeOff = this.breakPoint();
+      this.plan = planFirstSet(this.solver, this.sea, { x: takeOff.x + rideLineupAlong(config), z: takeOff.z - rideLineupOffset(config) }, tank.zoneInner, config.peakPeriod, spinUp);
+    } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
     warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(

@@ -1,6 +1,8 @@
 import { SeaState, bandwidthWindow, drawDirections, jonswapShape, SPECTRUM_RANGE, type SpectrumParams, type WaveComponent } from './SeaState';
 import { exactWaveNumber, type WaveNumberFunction } from './dispersion';
 import { seededRandom } from './random';
+import type { ShallowWaterSolver } from './ShallowWaterSolver';
+import { planSetRun, transformedSea, type SetRunPlan } from './warmStart';
 
 /**
  * The Canyon's waves in sets (`?seaSets=on`, docs/research/wave-sets-2026-12-31/README.md). Lengths of time are counted in the sea's own
@@ -19,6 +21,8 @@ export const SEA_SETS = {
   parts: 64,
   /** Rounds of the fitting, and how many of them hold the drawn hump before the waves inside a set may stand in any order. */
   rounds: 200, hump: 100,
+  /** A wave is good from this share of the sea's height (Hs) where it is met. */
+  good: 0.55,
 } as const;
 
 /** One part of the sea before its starting point is known: which whole part of the cycle its period is, and how high it is. */
@@ -188,4 +192,88 @@ export function seaInSets(params: SpectrumParams, seed: number, at: { x: number;
     return { amplitude: part.amplitude, omega, direction, phase: phases[c] - k * (Math.sin(direction) * at.x + Math.cos(direction) * at.z) };
   });
   return new SeaState(components, params.depth, waveNumberAt);
+}
+
+/** Where a ride of `planFirstSet` begins. */
+const FIRST_SET = {
+  /**
+   * The first good wave's crest is at the surfer so long after the start, s. The solver's waves are there 1 to 2 s before the linear sea's
+   * (six seas on the page, 200 waves: 0.8 to 2.2 s in the middle of a sea, higher waves more), which `ahead` takes off.
+   */
+  after: 15, ahead: 1.6,
+  /**
+   * How clearly the set must begin, the best first: its first wave at least so high, and those of the last `rest` peak periods before it at most, shares of Hs.
+   * The solver makes a wave a fifth higher or lower than the linear sea has it, so one near the line may fall on its other side.
+   */
+  clear: [[0.75, 0.35], [0.7, 0.4], [0.65, 0.45], [0.6, 0.5], [SEA_SETS.good, SEA_SETS.good]], rest: 2.4,
+  /** A set is whole from so many good waves on; the start takes the first of those that reach this share of the highest. */
+  whole: 4, strong: 0.85,
+} as const;
+
+/** The waves of the linear sea at one place between two times, s: when their crests are there, and how high they are, m. */
+function linearWaves(omega: Float64Array, amplitude: Float64Array, phase: Float64Array, from: number, to: number): { crest: number; height: number }[] {
+  const dt = 0.25, count = omega.length, out: { crest: number; height: number }[] = [];
+  const re = new Float64Array(count), im = new Float64Array(count), turnRe = new Float64Array(count), turnIm = new Float64Array(count);
+  for (let c = 0; c < count; c += 1) {
+    re[c] = amplitude[c] * Math.cos(phase[c] - omega[c] * from);
+    im[c] = amplitude[c] * Math.sin(phase[c] - omega[c] * from);
+    turnRe[c] = Math.cos(omega[c] * dt);
+    turnIm[c] = -Math.sin(omega[c] * dt);
+  }
+  let before = 0, begun = false, crest = 0, high = 0, low = 0;
+  for (let i = 0, t = from; t <= to; i += 1, t = from + i * dt) {
+    let now = 0;
+    for (let c = 0; c < count; c += 1) {
+      now += re[c];
+      const x = re[c] * turnRe[c] - im[c] * turnIm[c];
+      im[c] = re[c] * turnIm[c] + im[c] * turnRe[c];
+      re[c] = x;
+    }
+    if (i > 0 && before < 0 && now >= 0) {
+      if (begun) out.push({ crest, height: high - low });
+      begun = true; high = 0; low = 0;
+    }
+    if (now > high) { high = now; crest = t; }
+    low = Math.min(low, now);
+    before = now;
+  }
+  return out;
+}
+
+/**
+ * The start of a ride on a sea in sets: the surfer has 15 s, and then the first good wave of a whole set is with them, after a rest. `planSetRun` starts so
+ * that a high wave enters the tank after `lead` seconds, wherever in its set. The sea is told where the surfer waits (`place`), shoaled along
+ * their column as the warm start has it; a set that begins clearly goes before one that doesn't, and among those the first that is nearly as strong as the strongest.
+ */
+export function planFirstSet(
+  solver: ShallowWaterSolver, sea: SeaState, place: { x: number; z: number }, referenceZ: number, peakPeriod: number, spinUp: number,
+): SetRunPlan {
+  const count = sea.components.length, column = Math.min(solver.nx - 1, Math.max(0, Math.round((place.x - solver.xCenters[0]) / solver.dx)));
+  const omega = Float64Array.from(sea.components, (c) => c.omega), amplitude = new Float64Array(count), phase = new Float64Array(count);
+  transformedSea(solver, sea, referenceZ, column, 0.78, (iz, row) => {
+    if (solver.zCenters[iz] > place.z) return;
+    amplitude.set(row.amplitude);
+    phase.set(row.phase);
+  });
+  let energy = 0;
+  for (const a of amplitude) energy += 8 * a * a;
+  const height = Math.sqrt(energy), cycle = setsCycle(peakPeriod, SEA_SETS.parts), first = spinUp + FIRST_SET.after;
+  const waves = linearWaves(omega, amplitude, phase, first - FIRST_SET.rest * peakPeriod, first + cycle);
+  const sets: { crest: number; first: number; before: number; highest: number }[] = [];
+  for (let i = 1; i < waves.length; i += 1) {
+    if (waves[i].height < SEA_SETS.good * height || waves[i - 1].height >= SEA_SETS.good * height || waves[i].crest < first) continue;
+    let end = i, highest = 0, before = 0;
+    while (end < waves.length && waves[end].height >= SEA_SETS.good * height) { highest = Math.max(highest, waves[end].height); end += 1; }
+    for (let j = i - 1; j >= 0 && waves[j].crest > waves[i].crest - FIRST_SET.rest * peakPeriod; j -= 1) before = Math.max(before, waves[j].height);
+    if (end - i >= FIRST_SET.whole) sets.push({ crest: waves[i].crest, first: waves[i].height, before, highest });
+  }
+  for (const [least, most] of FIRST_SET.clear) {
+    const clear = sets.filter((set) => set.first >= least * height && set.before <= most * height);
+    if (!clear.length) continue;
+    const strongest = Math.max(...clear.map((set) => set.highest));
+    const handOverSeaTime = clear.find((set) => set.highest >= FIRST_SET.strong * strongest)!.crest - FIRST_SET.ahead - FIRST_SET.after;
+    return { warmStartSeaTime: handOverSeaTime - spinUp, handOverSeaTime, setPeakSeaTime: sea.nextSetPeak(0, referenceZ, handOverSeaTime, 6 * peakPeriod) };
+  }
+  // A sea without a whole set (a few parts, or one): as every other sea starts.
+  return planSetRun(sea, 0, referenceZ, 0, 25, spinUp);
 }
