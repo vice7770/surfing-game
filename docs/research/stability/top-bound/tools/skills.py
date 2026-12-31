@@ -1,7 +1,7 @@
 """One body for many low turns (README, "One body for many low turns"): `holds.py`'s search over the numbers of `skill.ts`, each generation paid on low turns drawn anew from the pool, ridden by any number of `top.ts` workers (do: 'skill'), one sea each, over a folder a sea.
 usage: skills.py <config.json>   { desks: { sea: folder }, lows: file { name: { wave, closing, wall, through, heap } }, out (without ending), plan: file, begin (numbers or absent), heap, looks, gate (names of the heaps), generations, stop_at, random, lambda, rides, sigma }
 Writes `<out>.jsonl` (a line a generation) and `<out>.json` (where it stands, to go on from); at `stop_at` the gate's count, and it ends there if the gate says no."""
-import json,math,os,sys,time
+import json,math,os,sys,threading,time
 import numpy as np
 C=json.load(open(sys.argv[1])); CAP=C.get('cap',16.); LOWS=json.load(open(C['lows'])); FE,PA=C.get('feels',9),7; BU=2+FE; GA=BU+3*PA; N=GA+2*PA*FE+2
 SPREAD=np.array([.6,.6]+[.3]*FE+[.35]*(3*PA)+[.12]*(2*PA*FE)+[.5,.5])*C.get('spread',1.)
@@ -30,11 +30,12 @@ def drawn(rng,names,n):
     k=round(n*2/3); return draw(rng,[x for x in names if where(x)=='in'],k)+draw(rng,[x for x in names if where(x)!='in'],n-k)
 def apart(rides,v): return {w:[sum(1 for q in rides if where(q['low'])==w)]+[sum(1 for q,d in zip(rides,v) if where(q['low'])==w and (real(d) if k=='real' else d.get(k))) for k in('whole','real','good')] for w in('in','near','out')}
 def next_ask(d): k=[int(f.split('-')[1].split('.')[0]) for f in os.listdir(d) if f.startswith(('ask-','tell-','work-'))]; return max(k,default=-1)+1
-def ride(jobs,plan,track=False,chunk=None):
-    """jobs: [(numbers or None, ride)]; the verdicts in the same order. One ask holds rides of one wave."""
+LOCK=threading.Lock(); NEXT={}
+def ride(jobs,plan,track=False,chunk=None,moves=None):
+    """jobs: [(numbers or None, ride)]; the verdicts in the same order. One ask holds rides of one wave. `moves`: a set of movements, of which a ride with `choose` takes the one that feels nearest."""
     chunk=chunk or C.get('chunk',44); out=[None]*len(jobs); asked=[]; ways={}
     for i,(y,q) in enumerate(jobs): ways.setdefault((sea(q['low']),wave(q['low'])),[]).append(i)
-    n={s:next_ask(d) for s,d in C['desks'].items()}
+    LOCK.acquire(); n={s:max(next_ask(d),NEXT.get(s,0)) for s,d in C['desks'].items()}
     for (s,w),idx in sorted(ways.items(),key=lambda kv:-len(kv[1])):
         parts=max(1,math.ceil(len(idx)/chunk))
         for p in range(parts):
@@ -45,7 +46,8 @@ def ride(jobs,plan,track=False,chunk=None):
                     if id(y) not in keys: keys[id(y)]=len(ys); ys.append([round(float(v),5) for v in y])
                     o['y']=keys[id(y)]
                 rides.append(o)
-            d=C['desks'][s]; json.dump(dict(wave=w,plan=plan,ys=ys,rides=rides,track=track),open(d+'/tmp-m','w')); os.rename(d+'/tmp-m',f'{d}/ask-{n[s]}.json'); asked.append((d,n[s],part)); n[s]+=1
+            d=C['desks'][s]; json.dump(dict(wave=w,plan=plan,ys=ys,rides=rides,track=track,**(dict(set=moves) if moves else {})),open(d+'/tmp-m','w')); os.rename(d+'/tmp-m',f'{d}/ask-{n[s]}.json'); asked.append((d,n[s],part)); n[s]+=1
+    NEXT.update(n); LOCK.release()
     for d,g,part in asked:
         p=f'{d}/tell-{g}.json'; t=time.time()
         while not os.path.exists(p):

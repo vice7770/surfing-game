@@ -579,6 +579,33 @@ I had expected 11 whole, 5 real and 3 good. The middle cost of a look fell from 
 4. **The search went the wrong way.** From its beginning to its end on the 247: whole 31 to 16, real 5 to 2, mean cost 11.4 to 10.8. Rides that rose to 30 degrees at half the height: 26 to 80, but they do not come round. With so few that come round the mean cost of the lost ones decides, and it is cheaper to be lost high than low.
 5. **Direction and speed together** (the beginning on the 247, whole / real): pointing 14 to 42 down with 5.6 m/s or more 10 / 3 of 54; 4.9 to 5.6 7 / 1 of 46; slower 4 / 0 of 36; pointing elsewhere 10 / 1 of 111. Both help; the best field is still 3 real of 54.
 
+### A movement of its own for each of twelve low turns, then for six (31 December, 18:10 to 19:10 UTC)
+
+The body can answer what it feels on its own low turn (arrival 2's holds in 28 of 40 under other hands and misses), so the plan became a small set of movements in place of one body. `each.py` searches one low turn for itself: 12 generations of 64 rides. Twelve were drawn from the search's own 247. "Real" is whole in both views from a nose of 20 degrees or more at half the height or higher; a turn from a flatter nose is no top turn. A movement holds when at least 8 of 16 rides under the hand's own misses are real.
+
+| The low turn arrives | Real of 20 near rides (the hand's and the sea's misses) |
+| --- | --- |
+| fast (5.3 m/s or more over the water) and 14 to 42 degrees below the crest's line | 15, 8, 2, 1, 0, 0 |
+| pointed so, but slower | 0, 0, 0 |
+| pointed elsewhere | 0, 0, 0 |
+
+The six fast ones went on for 14 generations, paid by the order "a lost ride is never cheaper than one that comes round; first on the feet until half a second after the highest nose, then real, then higher". With the hand's misses alone, 16 rides each: **16 (7 good), 14 (13 good; the first search's movement, the second one's was worse), 4, 1, 0, 0. Two of six hold.** The first is Medium 2, wave 6 (Low, stick 0.1 s after the stand, 1.1 s long): the nose at 33 degrees at 0.63 of the height. The second is Big 1, wave 1 (Low, stick after 0.3 s, 1.26 s long).
+
+So a movement can be found for a low turn that brings the surfer there fast and well pointed, and not even then for each.
+
+### Which hands bring the surfer there (31 December, 19:00 UTC)
+
+The 995 low turns were ridden once each by the hand alone; 313 of them came from a list that had been chosen before, so shares are counted only on the 682 drawn at random over six waves. There 96 (14 of 100) arrive on their feet, fast and pointed 14 to 42 degrees below the crest's line, with the crest 4.5 m behind the body; 75 of these also have a wall of 55 degrees or more.
+
+| Hand | Arrive so |
+| --- | --- |
+| stick within 0.4 s of the stand, held 1.2 to 1.5 s | 21 of 51 (Crouch 11 of 24, Low 10 of 27) |
+| stick after 0.1 to 0.5 s, held 1.1 to 1.5 s | 31 of 95 (Crouch 18 of 43, Low 13 of 52) |
+| stick 0.7 s or later | 22 of 301 |
+| held 1.7 s or longer | 5 of 183 |
+
+The early stick gives the speed (median 5.9 m/s with the stick within 0.3 s, 4.5 from 0.9 s on), the length gives the direction (34 degrees below the crest's line at 0.7 to 1.1 s, 1 at 1.7 s and more). Crouch or Low makes no difference (49 of 342, 47 of 340). The wave does: Medium 2 wave 6 gives 6 of the 6 low turns with the first hand, Medium 2 wave 10 none of 11, Big 1 wave 3 none of 5.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**

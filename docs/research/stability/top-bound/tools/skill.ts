@@ -16,10 +16,14 @@ export const FEELS = 9, UNITS = [...UNIT, 6, 0.5, 8, 60];
 export const PARTS = 7, LEAN = 5 / DEG;
 /** The numbers of the search, 0 = the plan as it is: the two moments (1 = 0.03 s), what the throw's moment answers (the feels), the bumps (7 parts, each before, at and after the throw), the gains (2 acts, 7 parts, the feels), the share of the water's own lean (1 = 0.1) and `after` (1 = 0.5). */
 export const atOf = (feels: number) => ({ waits: 2, bumps: 2 + feels, gains: 2 + feels + PARTS * 3, share: 2 + feels + PARTS * 3 + 2 * PARTS * feels }), countOf = (feels: number): number => atOf(feels).share + 2, COUNT = countOf(FEELS);
-/** `clock`: the plan's time runs from the button ('button', as `hold.ts`) or from the wave's moment ('crest'). `after`: after the throw it goes on from the plan's own throw ('throw'), or an early throw leaves the body in the wave's time ('crest'). `wait`: how long an early throw is held back at most, s. `clip`: how many units a feel counts at most. `raw`: the crest's distance as the gauge has it, in stairs of 0.3 m (`hold.ts`), and not smoothed. */
-export interface Rule { clock: 'button' | 'crest'; after: 'throw' | 'crest'; wait: number; clip: number; raw?: boolean }
-/** `gap`: from the button to the throw in the plan's own time, s; `cb`, `ct`: how many seconds the crest is away at the two; `mean`: what a ride that comes round feels, a tick a row from plan time `s0` on (none: the answers are off). */
-export interface Plan { form: Form; rule: Rule; gap: number; cb: number; ct: number; s0: number; mean?: number[][] }
+/** `clock`: the plan's time runs from the button ('button', as `hold.ts`) or from the wave's moment ('crest'). `after`: after the throw it goes on from the plan's own throw ('throw'), or an early throw leaves the body in the wave's time ('crest'). `wait`: how long an early throw is held back at most, s. `clip`: how many units a feel counts at most. `soft`: before the throw the body does the less of its first act the further the feeling is from the movement's own wall: all of it up to `soft[0]` away, none from `soft[1]` on (`apart`); the legs stay as told. `raw`: the crest's distance as the gauge has it, in stairs of 0.3 m (`hold.ts`), and not smoothed. */
+export interface Rule { clock: 'button' | 'crest'; after: 'throw' | 'crest'; wait: number; clip: number; raw?: boolean; soft?: [number, number] }
+/** `gap`: from the button to the throw in the plan's own time, s; `cb`, `ct`: how many seconds the crest is away at the two; `mean`: what a ride that comes round feels, a tick a row from plan time `s0` on (none: the answers are off); `own`: the same of the rides that come round on the movement's own wall, all nine feels, to tell how far another wall is from it. */
+export interface Plan { form: Form; rule: Rule; gap: number; cb: number; ct: number; s0: number; mean?: number[][]; own?: { s0: number; mean: number[][] } }
+/** What tells one wall from another: the direction, the speed over the water, the crest's distance (at a set time, so its closing speed), the wall, the lean, the load. */
+export const WALL = [7, 6, 0, 5, 3, 4];
+/** How far a feeling is from another over those six, in units (the root of their mean square). */
+export function apart(a: readonly number[], b: readonly number[]): number { let q = 0; for (const k of WALL) q += ((a[k] - b[k]) / UNITS[k]) ** 2; return Math.sqrt(q / WALL.length); }
 /** The player's hand: the button `off` s after the wave's moment, the throw `gap` s after the button; or both told, s after the stand (`told`: the check against `hold.ts`). */
 export interface Hand { off?: number; gap?: number; told?: [number, number] }
 /** The crest behind the body at tick `i`, m, and how fast it comes, m/s: a straight line through the last WINDOW ticks, for the gauge finds the crest in stairs of about 0.3 m. */
@@ -42,6 +46,8 @@ export class Skill {
   button = FAR; thrown = FAR + 1; decided = 0;
   /** When the wave's two moments came, as the surfer feels them, s after the stand; the plan's time at the throw; how long the throw was held back. */
   tb?: number; tt?: number; waited = 0;
+  /** How far the feeling was from the movement's own wall when the button went down (`apart`), and how much of the first act is done for it. */
+  far = 0; does = 1;
   private at?: number;
   private due = FAR;
   /** A plan of 130 numbers goes by the first 7 feels. */
@@ -74,6 +80,8 @@ export class Skill {
     if (this.tb === undefined && soon <= cb) this.tb = since;
     if (this.decided === 0) {
       if (away(more, i) > cb - (hand.off ?? 0) && since < this.latest) return undefined;
+      const { rule } = plan, o = plan.own, own = o?.mean[Math.max(0, Math.min(o.mean.length - 1, Math.round((Math.min(0, cb - soon) - o.s0) / STEP) - 1 - SENSES))];
+      if (own) { this.far = apart(Skill.felt(ticks, more, i - SENSES), own); if (rule.soft) this.does = Math.max(0, Math.min(1, (rule.soft[1] - this.far) / (rule.soft[1] - rule.soft[0]))); }
       this.decided = 1; this.button = since + STEP; this.due = this.button + (hand.gap ?? plan.gap); return this.steps;
     }
     if (this.tt === undefined) { const z = this.off(ticks, more, this.time(since, false, soon)); let late = y[1]; for (let k = 0; k < this.feels; k += 1) late += y[this.at0.waits + k] * z[k]; if (soon <= plan.ct - Math.max(-6, Math.min(6, late)) * MOMENT) this.tt = since; }
@@ -86,6 +94,30 @@ export class Skill {
     const { plan, y } = this, thrown = since >= this.thrown - 1e-6, s = this.time(since, thrown, away(more, ticks.length - 1 - SENSES, SENSES)), w = wants(plan.form.body!, s, thrown); if (w.last === 0) return { told: w, s };
     const b = bumps(s - plan.gap), z = this.off(ticks, more, s), AT = this.at0, act = AT.gains + (thrown ? PARTS * this.feels : 0);
     const d = Array.from({ length: PARTS }, (_, m) => { let x = 0; for (let k = 0; k < 3; k += 1) x += b[k] * y[AT.bumps + m * 3 + k]; let g = 0; for (let k = 0; k < this.feels; k += 1) g += y[act + m * this.feels + k] * z[k]; return Math.max(-8, Math.min(8, x + Math.max(-6, Math.min(6, g)))); });
-    const { its } = plan.form; return { told: { ...corrected(w, d.slice(0, LOT.length), plan.form.body!), first: its.first + d[6] * LEAN, over: its.over + d[6] * LEAN, share: its.share + y[AT.share] * 0.1, after: Math.max(0, its.after + y[AT.share + 1] * 0.5) }, s };
+    const { its } = plan.form, told: Any = corrected(w, d.slice(0, LOT.length), plan.form.body!), f = thrown ? 1 : this.does;
+    if (f < 1) { for (const k of ['shoulders', 'trunk', 'along'] as const) told[k] = told[k].map((x: number) => f * x); told.feet = told.feet.map((x: number | undefined) => (x === undefined ? x : f * x)); told.hip = f * (told.hip ?? 0); }
+    return { told: { ...told, first: f * (its.first + d[6] * LEAN), over: its.over + d[6] * LEAN, share: its.share + y[AT.share] * 0.1, after: Math.max(0, its.after + y[AT.share + 1] * 0.5) }, s };
+  }
+}
+
+/** A set of movements and the feeling that picks one: a movement each with its plan, its numbers and its `own` wall. */
+export interface Movement { name: string; plan: Plan; y: readonly number[] }
+/** One ride with a set: as soon as the crest is as near as the earliest button could want it, the movement whose own wall feels most like this one is taken, and it alone goes on. */
+export class Choice {
+  chosen = -1; /** How far each movement's own wall was then. */ fars: number[] = [];
+  private readonly all: Skill[];
+  private readonly cbs: number[];
+  private readonly from: number;
+  constructor(readonly set: readonly Movement[], hand: Hand, low: readonly Any[], begins: readonly number[], private readonly branch: number, private readonly latest: number) {
+    this.all = set.map((m) => new Skill(m.plan, m.y, hand, low, begins, branch, latest)); this.cbs = set.map((m) => m.plan.cb - m.y[0] * MOMENT); this.from = Math.max(...this.cbs) + 0.17;
+  }
+  get now(): Skill { return this.all[Math.max(0, this.chosen)]; }
+  look(since: number, ticks: readonly Tick[], more: readonly number[][]): Any[] | undefined {
+    if (this.chosen < 0) {
+      if (since < this.branch - 1e-6) return undefined; const i = ticks.length - 1, soon = away(more, i - SENSES, SENSES); if (soon > this.from && since < this.latest) return undefined;
+      const felt = Skill.felt(ticks, more, i - SENSES);
+      this.fars = this.set.map(({ plan }, k) => { const o = plan.own!; return apart(felt, o.mean[Math.max(0, Math.min(o.mean.length - 1, Math.round((this.cbs[k] - soon - o.s0) / STEP) - 1 - SENSES))]); }); this.chosen = this.fars.indexOf(Math.min(...this.fars));
+    }
+    return this.now.look(since, ticks, more);
   }
 }

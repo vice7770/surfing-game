@@ -20,7 +20,7 @@ import { Cma, clamp, rng } from './cma';
 import { FORMS, handOf, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
 import { COUNT, Holds, foundOf, type Found, type Miss, type Rule } from './hold';
 import { LINES, judge, type Tick, type Verdict } from './judge';
-import { COUNT as NUMBERS7, Skill, away, standing, type Hand, type Plan as Body7 } from './skill';
+import { COUNT as NUMBERS7, Choice, Skill, away, standing, type Hand, type Movement, type Plan as Body7 } from './skill';
 import { M, RAW, Steer, corrected, feel, type Given } from './steer';
 import { LATE, verdicts, type Verdicts } from './late';
 
@@ -31,10 +31,19 @@ let { water } = sea;
 let tape = new Tape(sim, J.sea, J.wave), { head } = tape; const SHARED = [sea.water, sea.physical, sim, sim.solver, sea.config], say = (o: Any): void => appendFileSync(`${OUT}.jsonl`, `${JSON.stringify(o)}\n`), r3 = (x: Any): Any => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : Array.isArray(x) ? x.map(r3) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const STARTS: [number, number][] = J.starts ?? [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]];
 
-interface Ride { /** Its own water. */ water?: typeof sea.water; /** Before the hand's step. */ look?: (since: number) => void; /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
+interface Ride { /** Its own water. */ water?: typeof sea.water; /** Before the hand's step. */ look?: (since: number) => void; /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][]; /** Who took and gave the speed over the water, a tick a row (`ledger`). */ spent?: number[][]; was?: { v: number[]; u: number[] } }
 const p = new Vector3(), q0 = new Vector3(), p1 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
+/** Half the square of the speed over the water, J a kg of surfer and board, by who gave or took it in this tick: [water rubbing along the hull, water pressing on it, fins and rails (the slip sideways), the body in the water, height climbed, height the water itself rises under the board, the water ahead moving otherwise, what is left over (the body moving on the board, turning), all; how far the board slips sideways, degrees]. With `w` the common middle's velocity over the water at the board: d(w^2/2) = w . F / M - g V_y dt + g u_y dt - w . du. */
+function ledger(r: Ride, u: Any, wet: number): void {
+  const { board, rider } = r.session, M = board.mass + rider.mass, xyz = (a: Any): number[] => [a.x, a.y, a.z], b = xyz(board.velocity), o = xyz(rider.velocity), v = b.map((x, k) => (x * board.mass + o[k] * rider.mass) / M), f = [wet * u.flowX, wet * u.flowY, wet * u.flowZ], was = r.was; r.was = { v, u: f };
+  if (!was || !rider.attached) return void r.spent!.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const w0 = was.v.map((x, k) => x - was.u[k]), w1 = v.map((x, k) => x - f[k]), mid = w0.map((x, k) => (x + w1[k]) / 2), dot = (a: number[], c: number[]): number => a[0] * c[0] + a[1] * c[1] + a[2] * c[2], by = (...names: string[]): number => names.reduce((n, k) => n + dot(xyz(board.forces[k]), mid), 0) * STEP / M;
+  const g = 9.81 * STEP, body = dot(xyz(rider.external).map((x, k) => x - xyz(rider.gravity)[k]), mid) * STEP / M, out = [by('friction'), by('pressure', 'buoyancy', 'addedMass', 'radiation', 'suction', 'froth', 'bed'), by('fins', 'rails'), body, -g * (was.v[1] + v[1]) / 2, g * (was.u[1] + f[1]) / 2, -dot(mid, f.map((x, k) => x - was.u[k]))], all = (dot(w1, w1) - dot(w0, w0)) / 2;
+  const over = p1.set(b[0] - f[0], b[1] - f[1], b[2] - f[2]).applyQuaternion(board.orientation.clone().invert());
+  r.spent!.push([...out, all - out.reduce((a, x) => a + x, 0), all, Math.atan2(over.x, over.z) * DEG]);
+}
 /** One step, as `flat.ts`'s `go`. */
 function step(r: Ride, t: number, pop: boolean): void { water = r.water ?? sea.water; try { go(r, t, pop); } finally { water = sea.water; } }
 function go(r: Ride, t: number, pop: boolean): void {
@@ -62,15 +71,16 @@ function go(r: Ride, t: number, pop: boolean): void {
     const stands = r.steep ? standing(water, f, c, spot) : NaN;
     r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands, comes, roll, f.valid ? f.faceHeight : NaN, Math.atan2(wx, wz) * DEG, c.x, c.y, c.z, v.x, v.y, v.z]);
     if (r.tests) { const h = (rider as Any).human?.state ?? {}, d = (rider as Any); r.tests.push([h.across, h.along, h.pointAcross, h.past, h.reach, h.height, d.postureError, d.overPose ?? NaN, Math.hypot(d.sway.x, d.sway.z), d.flightTime, d.leg.extension, d.leg.rest, d.human?.frozen ? 1 : 0, r.late?.over ? 1 : 0, d.wallTurn?.phase ?? 0]); }
+    if (r.spent) ledger(r, u, wet);
     if (r.rows) r.rows.push(rowOf(session, water, sim.solver.time, f, held));
   }
   if (!rider.attached && r.fell === undefined) { r.fell = r.ticks.length - 1; r.fellAt = t; r.cause = `${session.separation ?? '?'} ${rider.fallTest ?? ''}`; }
   if (r.fell !== undefined && (r.after += 1) > 3) r.done = true;
   if (r.stand !== undefined && t - r.stand >= r.ends - 1e-9) r.done = true;
 }
-const fresh = (session: Any, gauge: Any, hand: Player, l: Low): Ride => ({ session, gauge, hand, seen: null, round: NaN, trims: l.trims === false, held: { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 } as Held, ticks: [], more: [], after: 0, done: false, out: false, ends: l.ends ?? 6 });
+const fresh = (session: Any, gauge: Any, hand: Player, l: Low): Ride => ({ session, gauge, hand, seen: null, round: NaN, trims: l.trims === false, held: { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 } as Held, ticks: [], more: [], after: 0, done: false, out: false, ends: l.ends ?? 6, ...(J.path ? { spent: [] } : {}) });
 /** A copy of a surfer in the middle of a ride. */
-function copy(r: Ride): Ride { const shared = [...SHARED, r.session.board.shape] as object[]; return { ...r, session: forkOf(r.session, shared), gauge: forkOf(r.gauge, shared), hand: forkOf(r.hand), ticks: r.ticks.slice(), more: r.more.slice(), rows: r.rows?.slice() }; }
+function copy(r: Ride): Ride { const shared = [...SHARED, r.session.board.shape] as object[]; return { ...r, session: forkOf(r.session, shared), gauge: forkOf(r.gauge, shared), hand: forkOf(r.hand), ticks: r.ticks.slice(), more: r.more.slice(), rows: r.rows?.slice(), spent: r.spent?.slice() }; }
 
 interface Low { /** `set` of a stored plan. */ set?: Any; name: string; place: [number, number, number]; low: Any[]; trims?: boolean; watch?: number; ends?: number }
 const LOWS: Low[] = J.lows ?? [{ name: J.name, place: J.place ?? [0, 0, 0], low: J.low, trims: J.trims, watch: J.watch, ends: J.ends }];
@@ -106,12 +116,14 @@ function seedsOf(LOWS_: Low[] = LOWS): Seed[] {
     const T = s.alone.ticks, m = s.alone.more, e = s.alone.fell ?? T.length, i0 = T.findIndex((x) => x.t >= s.t45 - 1.2); let low = false, i = i0; for (; i < e; i += 1) { if (m[i][2] < 30) low = true; if (low && m[i][2] >= (J.foot ?? 35)) break; }
     s.arrival.foot = i < e ? { t: T[i].t, above: T[i].above, nose: T[i].nose, through: T[i].pace, comes: m[i][7], roll: m[i][8], face: T[i].face, ahead: T[i].ahead, height: m[i][9], faces: m[i][10], load: T[i].load, body: T[i].body, deck: m[i][1] } : { steepest: Math.max(...m.slice(Math.max(0, i0), e).map((x) => x[2])) };
   }
-  const good = seeds.filter((s) => !Number.isNaN(s.t45)); for (const s of seeds) if (Number.isNaN(s.t45)) say({ kind: 'never', name: s.of.name, start: s.start, ...r3(s.arrival) }); if (!good.length) return good;
+  const good = seeds.filter((s) => !Number.isNaN(s.t45)); for (const s of seeds) if (Number.isNaN(s.t45)) say({ kind: 'never', name: s.of.name, start: s.start, ...r3(s.arrival), ...pathOf(s) }); if (!good.length) return good;
   // Again to the branch, 0.35 s before that.
   const again = good.map((s) => ({ s, r: copy(s.at) })), t0 = (i: number): number => { tape.apply(i); return sim.solver.time - head.placed; };
   for (let i = Math.min(...good.map((s) => s.pop)); again.some((a) => a.s.ready === undefined); i += 1) { const t = t0(i); sea.physical.withSurfaceNodeCache(() => { for (const a of again) if (i >= a.s.pop && a.s.ready === undefined) { if (a.r.stand !== undefined && t - a.r.stand >= a.s.t45 - BEFORE - 1e-6) { a.s.branch = i; a.s.ready = a.r; } else step(a.r, t, i === a.s.pop); } }); }
   return good;
 }
+/** J.path: the low turn alone from the stand on, every 0.1 s: [s after the stand, speed over the water, speed over the ground, nose against the crest's line from above, nose for the beach, height on the wave, m in front of the crest, the body's lean, load, how steep the water under the board stands, then `ledger`'s sums since the stand and the slip]. */
+const pathOf = (s: Seed): Any => { if (!J.path) return {}; const sum = new Array(9).fill(0); return { path: s.alone.ticks.map((x, i) => { const m = s.alone.more[i], e = s.alone.spent![i]; for (let k = 0; k < 9; k += 1) sum[k] += e[k]; return i % 6 ? undefined : r3([x.t, x.pace, Math.hypot(m[14], m[16]), x.above, x.nose, x.face, x.ahead, x.body, x.load, m[2], ...sum, e[9]]); }).filter(Boolean) }; };
 /** The whole plan of a turn: the low turn's steps as they are until the button, then the button, the throw and the hand off, each at its moment (s after the stand); the stick is over its -0.3 exactly at the throw. */
 function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0], clock = seed.t45): { plan: Any; button: number; thrown: number } {
   const button = Math.max(seed.t45 - BEFORE + 2 * STEP, clock + form.button + moved[0]), thrown = Math.max(button + 0.05, clock + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
@@ -182,30 +194,30 @@ function holds(jobs: Hold[]): (Done & { hold: Holds })[] {
   return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { hold: m.h, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.h.button, thrown: m.h.thrown, plan: undefined }; });
 }
 /** A ride of `skill.ts`: a low turn, the one body, its numbers, the hand's draw and what is off. */
-interface One { seed: Seed; plan: Body7; y: number[]; hand: Hand; miss: { dx?: number; dz?: number; vx?: number; vz?: number } }
-function skills(jobs: One[]): (Done & { skill: Skill; /** The plan's time, a number a tick from tick `from` on. */ when: number[]; from: number })[] {
-  const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, k: new Skill(j.plan, j.y, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8), when: [] as number[], high: -1e9, highAt: 0 }));
+interface One { /** A set of movements in place of the one: the feeling picks. */ set?: Movement[]; seed: Seed; plan: Body7; y: number[]; hand: Hand; miss: { dx?: number; dz?: number; vx?: number; vz?: number } }
+function skills(jobs: One[]): (Done & { skill: Skill; picked?: { chosen: number; fars: number[] }; /** The plan's time, a number a tick from tick `from` on. */ when: number[]; from: number })[] {
+  const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, k: new Skill(j.plan, j.y, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8), c: j.set ? new Choice(j.set, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8) : undefined, when: [] as number[], high: -1e9, highAt: 0 }));
   for (let i = Math.min(...mine.map((m) => m.j.seed.branch)); i < head.frames.length; i += 1) {
     tape.apply(i); const t = sim.solver.time - head.placed;
     const over = sea.physical.withSurfaceNodeCache(() => {
       for (const m of mine) if (i >= m.j.seed.branch && !m.r?.done) {
-        const { k, j } = m;
+        const { j, c } = m; let { k } = m;
         if (!m.r) {
           m.r = copy(j.seed.ready); const { r } = m, { rider } = r.session, plan = { name: j.seed.of.name, steps: k.steps, trims: j.seed.of.trims !== false, ends: 9 }; r.steep = true; (r.hand as Any).plan = plan; r.ends = j.seed.t45 + 1.6;
           settle(r.session, { turn: { its: j.plan.form.its } }); if (j.miss.dx || j.miss.dz) r.water = shifted(j.miss.dx ?? 0, j.miss.dz ?? 0, t);
           for (const v of [r.session.board.velocity, rider.velocity]) { v.x += j.miss.vx ?? 0; v.z += j.miss.vz ?? 0; }
-          r.look = (since) => { const steps = k.look(since, r.ticks, r.more); if (steps) { plan.steps = steps; if (k.decided === 2) r.ends = k.thrown + 1.8; } };
-          r.ask = (since) => { const w = k.body(since, r.ticks, r.more); m.when.push(w ? w.s : NaN); if (!w) return; const { hip, ...its } = w.told; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
+          r.look = (since) => { const steps = c ? c.look(since, r.ticks, r.more) : k.look(since, r.ticks, r.more); if (c && c.chosen >= 0 && m.k !== c.now) { m.k = c.now; settle(r.session, { turn: { its: m.k.plan.form.its } }); } if (steps) { plan.steps = steps; if (m.k.decided === 2) r.ends = m.k.thrown + 1.8; } };
+          r.ask = (since) => { const w = m.k.body(since, r.ticks, r.more); m.when.push(w ? w.s : NaN); if (!w) return; const { hip, ...its } = w.told; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
           r.late = verdicts(rider, 0, () => r.ticks.length);
         }
-        const { r } = m; step(r, t, false);
+        const { r } = m; step(r, t, false); k = m.k;
         if (!r.done) { const x = r.ticks[r.ticks.length - 1]; if (x.t > k.button && x.seen >= 0.35 && x.above > -30 && x.nose > m.high) { m.high = x.nose; m.highAt = x.t; } if (k.decided === 2 && x.t > k.thrown + 0.1 && x.t > m.highAt + 0.72) r.done = true; }
       }
       return mine.every((m) => m.r?.done);
     });
     if (over) break;
   }
-  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { skill: m.k, when: m.when, from: m.j.seed.ready.ticks.length, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.k.button, thrown: m.k.thrown, plan: undefined }; });
+  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { skill: m.k, picked: m.c ? { chosen: m.c.chosen, fars: m.c.fars } : undefined, when: m.when, from: m.j.seed.ready.ticks.length, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.k.button, thrown: m.k.thrown, plan: undefined }; });
 }
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
@@ -217,17 +229,17 @@ if (J.do === 'skill') {
   /** Another wave's water into the same sea: the replay sets all it does not hold to still water when it is made. */
   const turnTo = (wave: number): void => { if (wave === open) return; tape.close(); tape = new Tape(sim, J.sea, wave); ({ head } = tape); open = wave; }, all = new Map<string, Seed>();
   for (const w of J.waves as { wave: number; lows: Low[] }[]) { turnTo(w.wave); for (const s of seedsOf(w.lows)) all.set(s.of.name, s); }
-  writeFileSync(`${J.desk}/here-${id}.json`, JSON.stringify([...all.values()].map((s) => { const m = s.alone.more, i0 = s.alone.ticks.findIndex((x) => x.t >= s.t45 - 1e-6); return { name: s.of.name, ...r3(s.arrival), /** From 0.35 s before the crest is 4.5 m behind on, a tick a row: how many seconds the crest is away, and as the surfer feels it 0.1 s late. */ crest: r3(Array.from({ length: Math.min(90, m.length - i0 + 21) }, (_, k) => i0 - 21 + k).map((i) => [away(m, i), away(m, i - 6, 6)])) }; }))); say({ kind: 'time', what: 'ready', seconds: r3((Date.now() - began) / 1000), lows: all.size, memory: Math.round(process.memoryUsage().rss / 1e6) });
+  writeFileSync(`${J.desk}/here-${id}.json`, JSON.stringify([...all.values()].map((s) => { const m = s.alone.more, i0 = s.alone.ticks.findIndex((x) => x.t >= s.t45 - 1e-6); return { name: s.of.name, ...r3(s.arrival), /** From 0.35 s before the crest is 4.5 m behind on, a tick a row: how many seconds the crest is away, and as the surfer feels it 0.1 s late. */ crest: r3(Array.from({ length: Math.min(90, m.length - i0 + 21) }, (_, k) => i0 - 21 + k).map((i) => [away(m, i), away(m, i - 6, 6)])), /** The same ticks, all nine feels, 0.1 s old. */ feels: r3(Array.from({ length: Math.min(90, m.length - i0 + 21) }, (_, k) => i0 - 21 + k - 6).map((i) => Skill.felt(s.alone.ticks, m, i))) }; }))); say({ kind: 'time', what: 'ready', seconds: r3((Date.now() - began) / 1000), lows: all.size, memory: Math.round(process.memoryUsage().rss / 1e6) });
   let quiet = Date.now(), served = 0;
   for (;;) {
     if (existsSync(`${J.desk}/stop`) || existsSync(`${J.desk}/stop-${id}`)) break;
     const next = readdirSync(J.desk).filter((f) => /^ask-\d+\.json$/.test(f)).map((f) => Number(f.slice(4, -5))).sort((a, b) => a - b)[0];
     if (next === undefined) { if (J.once || Date.now() - quiet > 1.8e6) break; Atomics.wait(idle, 0, 0, 60); continue; }
     const mineNow = `${J.desk}/work-${next}-${id}.json`; try { renameSync(`${J.desk}/ask-${next}.json`, mineNow); } catch { continue; }
-    const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, plan = { ...ask.plan, form: bodyOf(ask.plan.x, ask.plan.free) } as Body7, zero = new Array<number>(NUMBERS7).fill(0), out: Any[] = [], began1 = Date.now(); turnTo(ask.wave);
-    for (let i = 0; i < ask.rides.length; i += 40) for (const d of skills(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, plan, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) {
+    const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, plan = { ...ask.plan, form: bodyOf(ask.plan.x, ask.plan.free) } as Body7, zero = new Array<number>(NUMBERS7).fill(0), out: Any[] = [], began1 = Date.now(), set = (ask.set as Any[] | undefined)?.map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[] | undefined; turnTo(ask.wave);
+    for (let i = 0; i < ask.rides.length; i += 40) for (const d of skills(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, plan, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) {
       const { ride: g, skill: k } = d, T = g.ticks, first = T.findIndex((x) => x.t >= k.button - 1e-6), from = Math.max(0, first - 24), n = Math.min(g.fell ?? Infinity, g.would ?? Infinity, T.length), b0 = d.from;
-      out.push({ ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), ...(ask.exact ? { cost6: d.verdict.cost } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) });
+      out.push({ ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), far: r3(k.far), does: r3(k.does), ...(d.picked ? { chosen: d.picked.chosen, fars: r3(d.picked.fars) } : {}), ...(ask.exact ? { cost6: d.verdict.cost } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) });
     }
     served += out.length; writeFileSync(`${J.desk}/tmp-${id}`, JSON.stringify({ v: out, seconds: (Date.now() - began1) / 1000 })); renameSync(`${J.desk}/tmp-${id}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
   }
@@ -244,7 +256,7 @@ function four(r: Ride, begin: number): Any[] {
 }
 const stepsOf = (r: Ride, at: number): number[][] => { const n = r.ticks.length - r.tests!.length; return r.tests!.map((x, k) => { const y = r.ticks[n + k]; return r3([y.t - at, y.nose, y.above, y.load, y.body, r.more[n + k][1], y.hips, y.chest, ...x]); }).filter((x) => x[0] > -0.45); };
 if (J.do === 'plans') { for (const s of seeds) { const a = s.alone, b = a.more.findIndex((x) => x[4] > 0.5), v = four(a, b); say({ kind: 'plan', name: s.of.name, stand: r3(a.stand), fell: a.fell === undefined ? null : a.ticks[a.fell].t, cause: a.cause, said: a.late!.at.map((k) => (k === undefined ? null : r3(a.ticks[Math.min(k, a.ticks.length - 1)].t))), v, ...((J.steps ?? []).includes(s.of.name) ? { steps: stepsOf(a, v[0].at) } : {}) }); } say({ kind: 'done', seconds: (Date.now() - began) / 1000 }); process.exit(0); }
-for (const s of seeds) say({ kind: 'arrival', name: s.of.name, start: s.start, ...r3(s.arrival), stand: r3(s.alone.stand), frames: [s.pop, s.branch] });
+for (const s of seeds) say({ kind: 'arrival', name: s.of.name, start: s.start, ...r3(s.arrival), stand: r3(s.alone.stand), frames: [s.pop, s.branch], ...pathOf(s) });
 let written = 0; const file = J.do === 'arrive' ? undefined : openSync(`${OUT}.f32`, 'w');
 /** Writes whole rides down as `flat.ts` does. */
 function keep(name: string, list: Done[], more: Any[] = []): void {
