@@ -68,6 +68,33 @@ The capture test ends a ride as soon as the capture point is past what the feet 
 - **Step by step.** Arrival 2, 3 cm to the side (comes round only under J1 to J3): 0.20 s after the highest nose the capture point is 22 cm past the edge with 18 cm to catch it. Two ticks later the test lets go, not because the point came back (it runs on to 1.3 m) but because the body's weight is over the feet again: the body has swung from 66 degrees back to 14. Arrival 1, 3 cm in (does not): at the same moment the point is 92 cm past with 26 to catch it, the body has swung from 71 degrees to one side to 36 on the other in 0.2 s, the hips are down to 20 cm over the water, and 0.15 s later the posture test ends it.
 - So what ends the good turns is one movement: **the body whips over to the other side faster than the board comes round under it.** In the turns that hold, the body comes back to upright and stops there.
 
+## Step 3b: steering back onto the found turn (the coordinator's idea; written down 31 December, 01:25 UTC, before its rides)
+
+A found turn is a plan in time: an arrival 3 cm or 0.03 s off runs away from it. Here the body steers back onto it, on arrivals 1 and 8. `tools/steer.ts` rides, `tools/steer.py` learns:
+
+1. 260 rides with a small random miss: the start up to 5 cm off along and in, button and throw up to 0.05 s, every part of the plan up to 3 degrees off for the whole turn, and a random correction every 0.05 s on top, so that the rides tell what a correction does.
+2. For every 0.05 s of the turn a rule is fitted: what is off now (32 things: the board's lie, place, speed and spin, where the hips are over it and how they move, trunk, twist, legs, ankles, fold, the felt force) and the last three corrections give what is off 0.05 s later. A fifth of the rides at a time is held back to see how good the rule foretells.
+3. From the moment the board is 45 below backwards a linear quadratic regulator makes the answers, with what was felt 0.1 s ago carried on to now by the same rules. The corrections go into the same six told numbers as before, so the body's paces and limits are the game's. Then 160 rides more under those answers, and again, three times; the best table is chosen on 60 rides like the training ones, not on the counted ones.
+4. Counted strictly, both views: the 13 close rides of before, and 40 fresh ones up to 10 cm, 0.1 s and 5 degrees off.
+
+**The coordinator's lines:** worth going on from 9 of 13 on both turns and 16 of 40; not worth it under 6 of 13 or 6 of 40.
+
+**Expected:** 7 of 13 on arrival 1 and 8 on arrival 8, 8 of 40 fresh ones on each: between the lines. After the board has gone up on its edge a miss doubles in 0.1 s and a third of it cannot be foretold.
+
+**What came out (31 December, 02:40 UTC): it helps near the found turn and not further off.** Whole in both views, as it stands and steered:
+
+| | arrival 1 | arrival 8 |
+| --- | --- | --- |
+| the 13 close rides | 3, steered 6 (all 6 pass) | 5, steered 6 (all 6 pass) |
+| 40 fresh ones, up to 10 cm, 0.1 s, 5 degrees | 4, steered 4 | 6, steered 8 |
+| 60 like the training ones (the table was chosen on these) | 4, steered 18 | 17, steered 31 |
+| not foretold of what is off 0.1 s later | 13 to 30 % | 12 to 28 % |
+| a miss grows by itself in 0.1 s, on average over all directions | 1.0 to 2.1 times | 1.1 to 1.5 times |
+
+So the upper lines are missed on both, and arrival 1 is under the lower one. The rules foretell well enough, so this does not say that no body can do it.
+
+**December's tries of this kind** (`../wall-turn/answers.ts`, `foresight.ts`, on the old hull and a test wall): a table made by moving everything a little to both sides held 21 of 30 arrivals that nobody held without it, but knew all without delay. New here: today's board and the real wall, the senses 0.1 s late, rules fitted from whole rides with ordinary misses instead of tiny pushes (no blow to be hidden from the body's memory), the misses in the player's moments, and the corrections given only through what the turn's rule can already tell the body.
+
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 
 ### What I expect

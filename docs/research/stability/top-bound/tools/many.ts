@@ -11,12 +11,12 @@ writeFileSync(`${OUT}.jsonl`, ''); let g = 0;
 const till = (f: string): void => { const t = Date.now(); while (!existsSync(f)) { if (Date.now() - t > 7.2e6) { writeFileSync(`${J.desk}/stop`, ''); throw new Error(`nobody answers: ${f}`); } nap(60); } };
 for (const id of J.ids) till(`${J.desk}/here-${id}.json`);
 interface Try { x: number[]; free: boolean; form: string }
-/** A low turn counts no more than `cap`, so that one that cannot be turned does not lead the search. */
+/** Past `cap` a low turn's cost counts a third, and nothing past 30: one that cannot be turned does not lead the search, but a try that comes nearer is still seen. */
 const cap = J.cap ?? 12;
 function rate(all: Try[], stage: string): number[] {
   writeFileSync(`${J.desk}/tmp-ask`, JSON.stringify({ starts: J.starts, moves: J.moves, all })); renameSync(`${J.desk}/tmp-ask`, `${J.desk}/ask-${g}.json`);
   const told = (J.ids as string[]).map((id) => { const f = `${J.desk}/tell-${g}-${id}.json`; till(f); return JSON.parse(readFileSync(f, 'utf8')) as Any; }); g += 1;
-  return all.map((a, k) => { const v = told.flatMap((t) => t.v[k]) as Any[], cost = v.reduce((s, o) => s + Math.min(cap, o.cost), 0) / v.length; say({ kind: 'try', stage, form: a.form, free: a.free ? 1 : 0, cost: Math.round(cost * 1000) / 1000, x: a.x.map((q) => Math.round(q * 1e4) / 1e4), v }); return cost; });
+  return all.map((a, k) => { const v = told.flatMap((t) => t.v[k]) as Any[], cost = v.reduce((s, o) => s + (o.cost <= cap ? o.cost : cap + (Math.min(30, o.cost) - cap) * 0.33), 0) / v.length; say({ kind: 'try', stage, form: a.form, free: a.free ? 1 : 0, cost: Math.round(cost * 1000) / 1000, x: a.x.map((q) => Math.round(q * 1e4) / 1e4), v }); return cost; });
 }
 const random = rng(J.random ?? 1), first = (J.from as Try[]).map((f) => ({ ...f, cost: 0 })), costs: number[] = []; for (let i = 0; i < first.length; i += 16) costs.push(...rate(first.slice(i, i + 16), 'from'));
 first.forEach((f, i) => { f.cost = costs[i]; }); first.sort((a, b) => a.cost - b.cost); const best = { ...first[0] };

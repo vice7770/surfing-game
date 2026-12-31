@@ -19,6 +19,7 @@ import { Swimmer } from '../../top-turn/tools/swim';
 import { Cma, clamp, rng } from './cma';
 import { FORMS, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
 import { judge, type Tick, type Verdict } from './judge';
+import { M, RAW, Steer, corrected, feel, type Given } from './steer';
 import { LATE, verdicts, type Verdicts } from './late';
 
 const E = process.env, J = JSON.parse(readFileSync(E.JOB!, 'utf8')) as Any, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${J.sea}/sea.json`, 'utf8')) as Any, address = readFileSync(E.ADDRESS!, 'utf8').trim(), began = Date.now();
@@ -26,7 +27,7 @@ const sea = seaOf(address, info.swell, info.seed), options = optionsOf(withExtra
 const tape = new Tape(sim, J.sea, J.wave), { head } = tape, SHARED = [water, sea.physical, sim, sim.solver, sea.config], say = (o: Any): void => appendFileSync(`${OUT}.jsonl`, `${JSON.stringify(o)}\n`), r3 = (x: Any): Any => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : Array.isArray(x) ? x.map(r3) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const STARTS: [number, number][] = J.starts ?? [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]];
 
-interface Ride { late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
+interface Ride { /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
 const p = new Vector3(), q0 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
@@ -39,7 +40,7 @@ function standing(f: Any, c: { x: number; z: number }): number {
 /** One step, as `flat.ts`'s `go`. */
 function step(r: Ride, t: number, pop: boolean): void {
   const { session } = r, on = session.phase === 'standing', since = r.stand === undefined ? -1 : t - r.stand, { board, rider } = session, f = r.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
-  let held = { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 } as Held;
+  let held = { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 } as Held; r.ahead = f.valid ? f.aheadOfCrest : r.ahead;
   if (on) {
     const q = board.orientation, lie = [q.x, q.y, q.z, q.w] as const, above = noseRound([{ lie }] as unknown as Row[], WAY)[0];
     r.seen = noseNext(r.seen, lie, WAY); r.round = Number.isFinite(r.round) ? r.round + wrap(above - r.round) : above;
@@ -102,26 +103,28 @@ function seedsOf(): Seed[] {
   const good = seeds.filter((s) => !Number.isNaN(s.t45)); for (const s of seeds) if (Number.isNaN(s.t45)) say({ kind: 'never', name: s.of.name, start: s.start, ...r3(s.arrival) }); if (!good.length) return good;
   // Again to the branch, 0.35 s before that.
   const again = good.map((s) => ({ s, r: copy(s.at) })), t0 = (i: number): number => { tape.apply(i); return sim.solver.time - head.placed; };
-  for (let i = Math.min(...good.map((s) => s.pop)); again.some((a) => a.s.ready === undefined); i += 1) { const t = t0(i); sea.physical.withSurfaceNodeCache(() => { for (const a of again) if (i >= a.s.pop && a.s.ready === undefined) { if (a.r.stand !== undefined && t - a.r.stand >= a.s.t45 - 0.35 - 1e-6) { a.s.branch = i; a.s.ready = a.r; } else step(a.r, t, i === a.s.pop); } }); }
+  for (let i = Math.min(...good.map((s) => s.pop)); again.some((a) => a.s.ready === undefined); i += 1) { const t = t0(i); sea.physical.withSurfaceNodeCache(() => { for (const a of again) if (i >= a.s.pop && a.s.ready === undefined) { if (a.r.stand !== undefined && t - a.r.stand >= a.s.t45 - BEFORE - 1e-6) { a.s.branch = i; a.s.ready = a.r; } else step(a.r, t, i === a.s.pop); } }); }
   return good;
 }
 /** The whole plan of a turn: the low turn's steps as they are until the button, then the button, the throw and the hand off, each at its moment (s after the stand); the stick is over its -0.3 exactly at the throw. */
 function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0], clock = seed.t45): { plan: Any; button: number; thrown: number } {
-  const button = Math.max(seed.t45 - 0.35 + 2 * STEP, clock + form.button + moved[0]), thrown = Math.max(button + 0.05, clock + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
+  const button = Math.max(seed.t45 - BEFORE + 2 * STEP, clock + form.button + moved[0]), thrown = Math.max(button + 0.05, clock + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
   // The fingers need a tick (button) and two (stick) to be there.
-  const tb = button - STEP, tt = thrown - 2 * STEP, low = seed.of.low, ends = seed.begins, k0 = Math.max(0, ends.filter((b) => b <= seed.t45 - 0.35 + 1e-3).length - 1), steps: Any[] = low.slice(0, k0).map((s: Any) => ({ ...s }));
+  const tb = button - STEP, tt = thrown - 2 * STEP, low = seed.of.low, ends = seed.begins, k0 = Math.max(0, ends.filter((b) => b <= seed.t45 - BEFORE + 1e-3).length - 1), steps: Any[] = low.slice(0, k0).map((s: Any) => ({ ...s }));
   const rest: [number, Any][] = [[-1, { ...low[k0] }]]; for (let k = k0 + 1; k < ends.length; k += 1) if (ends[k] < tt - 1e-3) rest.push([ends[k], { ...low[k] }]);
   const all: [number, Any][] = [...rest, [tb, { snap: 1 }], [tt, { stick: [-1, 0, 0.1], l2: 0, r2: 0, snap: 1 }], [tt + 0.8, { stick: 0, snap: 0 }]]; all.sort((a, b) => a[0] - b[0]);
   all.forEach(([, s], i) => { const { until: _, ...x } = s; steps.push(i + 1 < all.length ? { ...x, until: { since: r(all[i + 1][0]) } } : x); });
   return { plan: { name: seed.of.name, steps, trims: seed.of.trims !== false, ends: r(thrown + 1.8) }, button, thrown };
 }
-export interface Job { seed: Seed; form: Form; moved?: [number, number]; /** The keys of another start's arrival: the same moments after the stand. */ clock?: Seed; /** The game's own fall test from the copy on. */ hard?: boolean; tests?: boolean; /** Which of LATE ends the ride (J.late, or the game's). */ late?: number; /** From the pop-up on, with the game's own fall test, every row kept. */ whole?: boolean; ends?: number }
+export interface Job { seed: Seed; form: Form; moved?: [number, number]; /** The keys of another start's arrival: the same moments after the stand. */ clock?: Seed; /** The game's own fall test from the copy on. */ hard?: boolean; tests?: boolean; /** Steered back onto the found turn. */ given?: Given; /** Which of LATE ends the ride (J.late, or the game's). */ late?: number; /** From the pop-up on, with the game's own fall test, every row kept. */ whole?: boolean; ends?: number }
 const ARM = (J.late ?? 0) as number;
+/** How long before the crest is 4.5 m behind a surfer is copied, s. */
+const BEFORE = (J.before ?? 0.35) as number;
 type On = Pick<Job, 'seed' | 'moved' | 'clock'>;
-export interface Done { /** The test that ended it. */ by: string; ride: Ride; verdict: Verdict; button: number; thrown: number; plan: Any }
+export interface Done { steer?: Steer;  /** The test that ended it. */ by: string; ride: Ride; verdict: Verdict; button: number; thrown: number; plan: Any }
 /** Rides them all together over the same frames. */
 function run(jobs: Job[]): Done[] {
-  const mine = jobs.map((j) => { const { plan, button, thrown } = planOf(j.seed, j.form, j.moved, j.clock?.t45); return { j, plan, button, thrown, r: undefined as Ride | undefined, from: j.whole ? j.seed.pop : j.seed.branch, high: -1e9, highAt: 0 }; });
+  const mine = jobs.map((j) => { const { plan, button, thrown } = planOf(j.seed, j.form, j.moved, j.clock?.t45); return { j, plan, button, thrown, r: undefined as Ride | undefined, steer: undefined as Steer | undefined, from: j.whole ? j.seed.pop : j.seed.branch, high: -1e9, highAt: 0 }; });
   for (let i = Math.min(...mine.map((m) => m.from)); i < head.frames.length; i += 1) {
     tape.apply(i); const t = sim.solver.time - head.placed;
     const over = sea.physical.withSurfaceNodeCache(() => {
@@ -129,7 +132,9 @@ function run(jobs: Job[]): Done[] {
         if (!m.r) {
           m.r = copy(m.j.whole ? m.j.seed.at : m.j.seed.ready); const { r } = m, { rider } = r.session; r.steep = false; (r.hand as Any).plan = m.plan; r.ends = m.j.ends ?? m.plan.ends; if (m.j.whole) r.rows = []; if (m.j.tests) { r.tests = []; }
           m.plan.set = { turn: { its: m.j.form.its } }; settle(r.session, m.plan.set);
-          const { body } = m.j.form; if (body) r.ask = (since) => { const s = since - m.button; if (s < -1e-6) return; const w = wants(body, s, since >= m.thrown - 1e-6), { hip, ...its } = w; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
+          const { body } = m.j.form; if (body) r.ask = (since) => { const s = since - m.button; if (s < -1e-6) return; let w = wants(body, s, since >= m.thrown - 1e-6);
+            if (m.j.given) { m.steer ??= new Steer(m.j.given); const c = r.session.board.position, u = water.sampleAt(c.x, water.surfaceAt(c.x, c.z), c.z, sample); w = corrected(w, m.steer.next(m.steer.felt.length, feel(r.session, r.ahead ?? 0, s, Math.atan(Math.hypot(u.slopeX, u.slopeZ)) * DEG)), body); }
+            const { hip, ...its } = w; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
           r.late = verdicts(rider, m.j.whole || m.j.hard ? m.j.late ?? ARM : undefined, () => r.ticks.length);
         }
         const { r } = m; step(r, t, m.j.whole ? i === m.from : false);
@@ -139,7 +144,7 @@ function run(jobs: Job[]): Done[] {
     });
     if (over) break;
   }
-  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[m.j.late ?? ARM]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.button, thrown: m.thrown, plan: m.plan }; });
+  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[m.j.late ?? ARM]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { steer: m.steer, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.button, thrown: m.thrown, plan: m.plan }; });
 }
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
@@ -183,6 +188,19 @@ if (J.do === 'serve') {
     const ask = JSON.parse(readFileSync(f, 'utf8')) as Any, on = seeds.filter((s) => ask.starts === undefined || ask.starts.some((k: number[]) => k[0] === s.start[0] && k[1] === s.start[1])), shift = (i: number): [number, number] => { const k = ask.moves ? ask.moves[i % ask.moves.length] : 0; return [k * STEP, k * STEP]; }, jobs = (ask.all as Any[]).flatMap((x) => on.map((seed, i) => ({ seed, form: kind(x), moved: x.moved ?? shift(i) }))), out: Verdict[] = [];
     for (let i = 0; i < jobs.length; i += 36) out.push(...run(jobs.slice(i, i + 36)).map((d) => d.verdict));
     writeFileSync(`${J.desk}/tmp-${J.id}`, JSON.stringify({ seeds: on.map((s) => [s.of.name, s.start]), v: ask.all.map((_: Any, k: number) => out.slice(k * on.length, (k + 1) * on.length).map(short)) })); renameSync(`${J.desk}/tmp-${J.id}`, `${J.desk}/tell-${g}-${J.id}.json`); g += 1; quiet = Date.now();
+  }
+}
+if (J.do === 'steer') {
+  // A server for `steer.py`: ask-<n>.json holds { log, table, rides: [{ s: index of the start, ticks, miss, noise }] }, all of the one turn `J.x`; the answer the verdicts and, with `log`, what was felt and given, ride after ride (`tell-<n>.f32`).
+  const idle = new Int32Array(new SharedArrayBuffer(4)), form = kind(J as Any); writeFileSync(`${J.desk}/here.json`, JSON.stringify(seeds.map((s) => s.start))); let quiet = Date.now();
+  for (let g = 0; ;) {
+    const f = `${J.desk}/ask-${g}.json`; if (!existsSync(f)) { if (existsSync(`${J.desk}/stop`) || Date.now() - quiet > 3.6e6) break; Atomics.wait(idle, 0, 0, 60); continue; }
+    const ask = JSON.parse(readFileSync(f, 'utf8')) as Any, rides = ask.rides as Any[], out: Any[] = [], bytes: number[] = [];
+    for (let i = 0; i < rides.length; i += 30) for (const d of run(rides.slice(i, i + 30).map((o: Any) => ({ seed: seeds.find((k) => k.start[0] === o.s[0] && k.start[1] === o.s[1])!, form, clock: main, moved: [(o.ticks ?? 0) * STEP, (o.ticks ?? 0) * STEP] as [number, number], hard: ask.hard, given: { miss: o.miss, noise: o.noise, table: ask.table } })))) {
+      const st = d.steer!, n = st.felt.length; out.push({ ...short(d.verdict), by: d.by, n, end: Math.min(d.ride.fell ?? 1e9, d.ride.would ?? 1e9, d.ride.ticks.length) - d.ride.ticks.length + n, at: d.verdict.at - d.button });
+      if (ask.log) { for (let k = 0; k < n; k += 1) bytes.push(...st.felt[k]); for (let k = 0; k < n; k += 1) bytes.push(...(st.gave[Math.floor(k / 3)] ?? new Array(M).fill(0))); }
+    }
+    if (ask.log) writeFileSync(`${J.desk}/tell-${g}.f32`, new Uint8Array(new Float32Array(bytes).buffer)); writeFileSync(`${J.desk}/tmp`, JSON.stringify({ raw: RAW, v: out })); renameSync(`${J.desk}/tmp`, `${J.desk}/tell-${g}.json`); g += 1; quiet = Date.now();
   }
 }
 /** An arrival and twelve small changes of it: the start 3 and 25 cm off along and in with the same keys, button and throw together 0.03 and 0.06 s sooner and later. */
