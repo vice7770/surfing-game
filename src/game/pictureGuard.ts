@@ -12,17 +12,20 @@ import type { FenceContext } from './pictureHold';
  *   it. So for ten pictures the sea takes no more steps than a picture's own: it loses a tenth of a second or so, and often that is all it needed.
  * - **Then the size, at once** and as far as the card's own time for those pictures asks (`PictureClock`), not a step every two seconds.
  *   Pictures that come late though the card is done with them early are held by something else (a browser that saves power, a slow processor):
- *   then no size helps, and the size stays.
- * - **Before that, where it can be seen coming.** A wave grows for seconds, and the card is full before the first picture is late. So a picture is timed
- *   once a second; where that one leaves nothing of the interval the next few are timed too, and if their middle doesn't either, the size gives way by a
- *   little. Warnings alone don't make the picture small, though: only lost pictures do.
- * - **It stays there.** Waves come one after another: a size given back after each of them is a drop at each next one. The card's time for a picture is
- *   looked at once a second, and the picture grows again, slowly, only as far as the dearest wave of the last minute would have let it.
+ *   then no size helps, and the size stays. Nor does one where the picture is as small as it gets. Then the guard rests, longer each time: a breath
+ *   that helps nothing only takes time from the sea.
+ * - **Before that, where it can be seen coming.** A wave grows for seconds, and the sea's steps go to the same card: each of them tells how long it waited
+ *   there. While the card has room that is always the same short time; where it lies behind a picture that isn't done yet it is two to five times that. A few
+ *   such steps in half a second come one or two seconds before the first picture is lost, and the size gives way by a little. Warnings alone don't make the
+ *   picture small, though: only lost pictures do. Where the processor steps the sea, or a picture takes two steps, there are no such times; then a few
+ *   pictures in a row are timed every other second.
+ * - **It stays there.** Waves come one after another: a size given back after each of them is a drop at each next one. After a while without a warning the
+ *   picture grows again, a little at a time, and waits twice as long where that was too much.
  *
  * Pure but for the clock, as `seaGuard.ts`: times in, a render scale and `breath` out. Drawing only, never online. Of the two guards' scales the smaller counts.
  */
 export const PICTURE_GUARD = {
-  /** A picture is late from so many of its intervals on: jitter under it doesn't count. */
+  /** A picture is late from so many of its intervals on: jitter under it doesn't count. That is where the screen's own time isn't known; else `lateAfter` says it. */
   lateFrom: 1.25,
   /** The most one gap counts for, pictures: a single stall (a program compiled, a tab come back) is no load. */
   gapMost: 2,
@@ -39,17 +42,25 @@ export const PICTURE_GUARD = {
   /** The card may take this share of the interval for a picture and its step of the sea; what is left is for a wave that still grows. */
   aim: 0.9,
   /**
-   * A picture that took at least this share of the time from one picture to the next fills the card. One says little (two that follow one another differ by a
-   * third and more): so many more are timed at once, and their middle counts. A warning alone takes the width down to no less than this share of what it is,
-   * and never under `warned` (README).
+   * The warning. Of the last `steps` steps of the sea, `long` waited longer for the card than the calm ones by so much of an interval and by such a `share`
+   * of what those wait. The calm ones: a fifth of the last `of` waited no longer; from so many (`from`) on it is known. (README, "How a wave announces itself".)
+   * A gap of more than `stall` intervals between two pictures, or a pause, is no wave: what waits behind it, for so many ms (`after`), doesn't count.
+   * Nor for a moment after a warning, while what lay on the card is worked off (`again`).
    */
-  brim: 1,
-  closer: 5,
-  gently: 0.85,
+  waits: { steps: 30, long: 3, over: 0.2, share: 0.5, calm: 0.2, of: 1200, from: 60, stall: 2.5, after: 400, again: 300 },
+  /**
+   * Without those times: pictures that take at least this share of the time from one to the next are more than the card can do. Every so often, s of play, so
+   * many (`run`) are timed one after the other, and their mean counts. (A single one says little: it is seen done only between the page's own tasks, README.)
+   */
+  brim: 1.1,
+  askEvery: 1.5,
+  run: 5,
+  /** A warning takes the width down to this share of what it is, and never under `warned`. */
+  gently: 0.9,
   warned: 0.7,
   /** The share of a full-size picture's time, its step of the sea with it, that goes with its area (measured, README). */
   areaShare: 0.6,
-  /** Late pictures the card needed less than this share of the interval for: something else is late, and no size helps. */
+  /** Late pictures the card needed less than this share of the interval for: something else is late, and no size helps. (Nor at the smallest.) */
   idle: 0.95,
   /** Then the guard rests, ms: shortly at first, for the first seconds of a sea are late like that and a wave may follow; twice as long each time it is `again` so soon after, to the most. */
   rest: { first: 1000, again: 5000, most: 60000 },
@@ -63,14 +74,12 @@ export const PICTURE_GUARD = {
   grow: { after: 45, every: 10, most: 1.08, least: 1.02 },
   /** Trouble within so long of growing, s of play, doubles the wait, to the most. */
   failed: { within: 30, most: 360 },
-  /** The dearest picture of so long, s of play, says how far it may grow. */
+  /** The dearest pictures timed in the last so long, s of play, say how far it may grow. */
   lookBack: 60,
   /** A gap over this, ms, is a pause or a hidden tab: the counting starts again. */
   gapMs: 250,
   /** The size stays for so long after a sea begins, s, whatever the pictures do: its first ones are still being made ready. A breath may come. */
   newSeaS: 1,
-  /** The card is asked for the time of a picture so often, s, with the one before it. */
-  askEvery: 1,
 } as const;
 
 /** `?pictureGuard=on`; anything else: off. */
@@ -91,9 +100,18 @@ export interface PictureGuardSample {
   place: string;
   /** What the pictures timed since the last callback took the card, ms each (`PictureClock.take`). */
   card?: readonly number[];
+  /** The time from one of the screen's own pictures to the next as last read, ms (`LockedFrameCap.displayFrame`); 0 or nothing: not known. */
+  screen?: number;
+  /** The size the pictures are drawn at, on the player's own: `seaGuard.ts` may hold it under this guard's. */
+  size?: number;
+  /**
+   * What a step of the sea that has come in since the last callback waited for the card, ms (`pipelineMs.deviceMap`); nothing where the processor steps it. Only
+   * a step that was its picture's only one: a second one goes to the card behind the picture and waits for all of it.
+   */
+  wait?: number;
 }
 
-export type PictureGuardEvent = { wallMs: number; what: 'breath' | 'freed' | 'down' | 'up' | 'idle' | 'sea' | 'reset'; scale: number; picture?: number; card?: number };
+export type PictureGuardEvent = { wallMs: number; what: 'breath' | 'freed' | 'down' | 'up' | 'idle' | 'floor' | 'sea' | 'reset'; scale: number; picture?: number; card?: number; wait?: number };
 
 const HISTORY = 200;
 
@@ -110,14 +128,30 @@ export function fullTime(ms: number, scale: number): number {
   return ms / (1 - areaShare + areaShare * scale * scale);
 }
 
+/** How close the interval must be to a whole number of the screen's pictures to count as that many (`frameLimit.ts` has the same), in pictures. */
+const WHOLE = 0.08;
+
+/**
+ * From so long a gap on a picture is late, ms: half of one of the screen's pictures more than the longest gap the limit itself leaves on it. At a limit of 60
+ * the pictures come 13 and 27 ms apart on a screen of 75, and 14 and 21 on one of 144: none of these is late.
+ */
+export function lateAfter(interval: number, screen: number): number {
+  return screen > 0 ? (Math.ceil(interval / screen - WHOLE) + 0.5) * screen : PICTURE_GUARD.lateFrom * interval;
+}
+
 /** No picture takes the card so long, ms: it is asked no more. */
 const GIVE_UP_MS = 1000;
 
 const middle = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1];
+const mean = (values: readonly number[]): number => values.reduce((sum, one) => sum + one, 0) / values.length;
 
 export class PictureGuard {
   /** The render scale on the player's own. */
   scale = 1;
+  /** The shortest time between two of the screen's pictures read so far, ms: a card that is behind only makes it look longer. 0: none yet. */
+  private screen = 0;
+  /** The size drawn at. */
+  private size = 1;
   readonly history: PictureGuardEvent[] = [];
   /** Pictures left in the breath under way; when the ones it reads began, ms; and what they took the card. */
   private breathLeft = 0;
@@ -130,6 +164,8 @@ export class PictureGuard {
   /** The last callback's time, whose picture may still turn out to be left out; and the last picture's that was drawn. */
   private asked?: number;
   private drawn?: number;
+  /** No sample since the last one: a pause, slow motion, a covered page. */
+  private unfed = false;
   private leftOut = 0;
   private late: { wall: number; lost: number }[] = [];
   private ignoreUntil = -Infinity;
@@ -144,14 +180,19 @@ export class PictureGuard {
   private wait: number = PICTURE_GUARD.grow.after;
   private growAt = 0;
   private grewAt = -Infinity;
-  /** The times of the last minute's pictures as they would be at full size, ms. */
+  /** What the pictures timed in the last minute would have taken at full size, ms: the mean of each run of them. */
   private full: { at: number; ms: number }[] = [];
   private askAt = 0;
   private askLeft = 0;
-  /** What the pictures timed since the last look took, ms, and how many make the next one; and the time from picture to picture, ms, in the mean of the last twenty or so. */
+  /** What the pictures of the run under way took, ms; and the time from picture to picture, ms, in the mean of the last twenty or so. */
   private last: number[] = [];
-  private look = 1;
   private pace = 0;
+  /** What the last steps of the sea waited for the card, ms; how many of them since the last change of anything; and what the calm ones wait. */
+  private waits: number[] = [];
+  private fresh = 0;
+  private waitsFrom = -Infinity;
+  private calm?: number;
+  private breathWaits: number[] = [];
 
   /** Whether the sea takes no more than a picture's own steps now. */
   get breath(): boolean {
@@ -171,31 +212,52 @@ export class PictureGuard {
     this.wait = PICTURE_GUARD.grow.after;
     this.growAt = this.played;
     this.grewAt = -Infinity;
+    this.screen = 0;
+    this.awake();
     this.restart(wallMs + PICTURE_GUARD.settleMs);
     this.set(1, 'reset', wallMs);
     return was !== 1;
   }
 
+  /** No rest any more, and none remembered. */
+  private awake(): void {
+    this.ignoreUntil = -Infinity;
+    this.rest = 0;
+    this.restedAt = -Infinity;
+    this.breathEnded = -Infinity;
+    this.waitsFrom = -Infinity;
+  }
+
   /** A callback that is to draw a picture, before it is drawn; undefined where the sea does not run at its own pace. Returns whether the scale changed. */
   frame(sample: PictureGuardSample | undefined): boolean {
     if (!sample) {
-      this.asked = undefined;
-      this.drawn = undefined;
+      // A breath under way, and what is being timed, end here: nobody reads them.
+      this.forget();
+      this.unfed = true;
       return false;
     }
-    const { wallMs, leftOut, sea, place, interval, card = [] } = sample;
-    if (!Number.isFinite(wallMs) || !(interval > 0)) return false;
-    const was = this.scale, since = this.asked === undefined ? 0 : wallMs - this.asked;
+    const { wallMs, leftOut, sea, place, card = [], screen = 0, size = this.scale, wait } = sample;
+    if (!Number.isFinite(wallMs) || !(sample.interval > 0)) return false;
+    if (screen > 0) this.screen = this.screen > 0 ? Math.min(this.screen, screen) : screen;
+    // No picture can come sooner than the screen's own.
+    const interval = Math.max(sample.interval, this.screen), late = lateAfter(sample.interval, this.screen);
+    const was = this.scale, since = this.asked === undefined ? 0 : wallMs - this.asked, sized = Math.abs(size - this.size) > 1e-3;
+    this.size = size;
     if (sea !== this.sea) this.newSea(wallMs, sea, place);
-    else if (since > PICTURE_GUARD.gapMs || since < 0) this.restart(wallMs + PICTURE_GUARD.settleMs);
+    else if (this.unfed || since > PICTURE_GUARD.gapMs || since < 0) {
+      this.restart(wallMs + PICTURE_GUARD.settleMs);
+      this.waitsFrom = wallMs + PICTURE_GUARD.waits.after;
+    } else if (sized) this.restart(wallMs + PICTURE_GUARD.settleMs);
     else this.played += since / 1000;
+    this.unfed = false;
     // The picture of the callback before this one was drawn unless it has been counted as left out since.
     const picture = this.asked !== undefined && leftOut === this.leftOut ? this.asked : undefined;
     this.leftOut = leftOut;
     this.asked = wallMs;
     if (wallMs < this.ignoreUntil) return this.scale !== was;
     this.hear(card);
-    if (picture !== undefined) this.read(picture, interval);
+    if (wait !== undefined && wallMs >= this.waitsFrom) this.hearWait(wait);
+    if (picture !== undefined) this.read(picture, interval, late);
     if (!this.breath) this.foresee(wallMs, interval);
     if (!this.breath) this.grow(wallMs, interval);
     return this.scale !== was;
@@ -203,8 +265,11 @@ export class PictureGuard {
 
   private newSea(wallMs: number, sea: number, place: string): void {
     this.sea = sea;
+    this.awake();
     this.restart(wallMs + PICTURE_GUARD.settleMs);
     this.sizesFrom = wallMs + PICTURE_GUARD.newSeaS * 1000;
+    this.waits = [];
+    this.calm = undefined;
     if (place === this.place) return;
     this.place = place;
     this.full = [];
@@ -216,6 +281,10 @@ export class PictureGuard {
   /** Nothing before now counts, and nothing until `from`, ms. */
   private restart(from: number): void {
     this.ignoreUntil = Math.max(this.ignoreUntil, from);
+    this.forget();
+  }
+
+  private forget(): void {
     this.asked = undefined;
     this.drawn = undefined;
     this.late = [];
@@ -223,39 +292,71 @@ export class PictureGuard {
     this.breathFrom = undefined;
     this.askLeft = 0;
     this.last = [];
-    this.look = 1;
+    this.fresh = 0;
   }
 
   /** What the card took for the pictures timed. */
   private hear(card: readonly number[]): void {
-    for (const ms of card) {
-      if (this.breath) this.breathCard.push(ms);
-      else this.last.push(ms);
-      this.full.push({ at: this.played, ms: fullTime(ms, this.scale) });
-    }
+    (this.breath ? this.breathCard : this.last).push(...card);
     while (this.full.length && this.full[0].at < this.played - PICTURE_GUARD.lookBack) this.full.shift();
     if (this.askLeft > 0) this.askLeft -= 1;
-    if (this.askLeft > 0 || this.played < this.askAt) return;
-    // Two in a row: a picture begins on the card when the one before it is done.
+    if (this.askLeft > 0 || this.played < this.askAt || this.calm !== undefined) return;
+    // One more: the first has none before it that is timed.
     this.askAt = this.played + PICTURE_GUARD.askEvery;
-    this.askLeft = 2;
+    this.askLeft = PICTURE_GUARD.run + 1;
+    this.last = [];
+  }
+
+  /** A run of pictures one after the other, ms each. Each time runs from where the one before it ended: seeing one of them late makes the next one shorter, and the mean stays. */
+  private run(times: readonly number[]): number {
+    const ms = mean(times);
+    this.full.push({ at: this.played, ms: fullTime(ms, this.size) });
+    return ms;
+  }
+
+  /** What a step of the sea waited for the card. */
+  private hearWait(ms: number): void {
+    const { steps, calm, of, from } = PICTURE_GUARD.waits, { waits } = this;
+    waits.push(ms);
+    if (waits.length > of) waits.shift();
+    this.fresh += 1;
+    if (this.breath) this.breathWaits.push(ms);
+    if (waits.length < from || (this.calm !== undefined && this.fresh % steps !== 0)) return;
+    this.calm = [...waits].sort((a, b) => a - b)[Math.floor(calm * waits.length)];
+  }
+
+  /** From here on a step's wait is a long one, ms; undefined: not known. */
+  private long(interval: number): number | undefined {
+    const { over, share } = PICTURE_GUARD.waits;
+    return this.calm === undefined ? undefined : this.calm + Math.max(over * interval, share * this.calm);
+  }
+
+  /** The long waits among the last steps, since the last change. */
+  private longWaits(long: number): number[] {
+    const count = Math.min(PICTURE_GUARD.waits.steps, this.fresh, this.waits.length);
+    return count ? this.waits.slice(-count).filter((ms) => ms > long) : [];
   }
 
   /** A picture that was drawn. */
-  private read(wallMs: number, interval: number): void {
-    const { soon, steady, lateFrom, gapMost, breath } = PICTURE_GUARD;
+  private read(wallMs: number, interval: number, late: number): void {
+    const { soon, steady, gapMost, breath } = PICTURE_GUARD;
     const gap = this.drawn === undefined ? 0 : wallMs - this.drawn;
     this.drawn = wallMs;
     if (gap > 0) this.pace += (gap - this.pace) / 20;
+    if (gap > PICTURE_GUARD.waits.stall * interval) {
+      this.fresh = 0;
+      this.waitsFrom = wallMs + PICTURE_GUARD.waits.after;
+    }
     if (this.breath) {
       this.breathe(wallMs, interval);
       return;
     }
-    if (gap > lateFrom * interval) this.late.push({ wall: wallMs, lost: Math.min(gapMost, gap / interval - 1) });
+    if (gap > late) this.late.push({ wall: wallMs, lost: Math.min(gapMost, gap / interval - 1) });
     while (this.late.length && this.late[0].wall < wallMs - steady.ms) this.late.shift();
     if (!this.over(wallMs, soon) && !this.over(wallMs, steady)) return;
     this.breathLeft = breath.pictures;
     this.breathCard = [];
+    this.breathWaits = [];
     this.late = [];
     this.note('breath', wallMs);
   }
@@ -266,92 +367,93 @@ export class PictureGuard {
   }
 
   private breathe(wallMs: number, interval: number): void {
-    const { breath, freed, breathAgainMs, idle, rest } = PICTURE_GUARD;
+    const { breath, freed, breathAgainMs, idle, rest, floor } = PICTURE_GUARD;
     this.breathLeft -= 1;
     if (this.breathLeft === breath.pictures - breath.unread) {
       this.breathFrom = wallMs;
       this.breathCard = [];
+      this.breathWaits = [];
     }
     if (this.breathLeft > 0 || this.breathFrom === undefined) return;
     const picture = (wallMs - this.breathFrom) / (breath.pictures - breath.unread);
-    const card = this.breathCard.length > 1 ? middle(this.breathCard) : undefined;
+    const card = this.breathCard.length > 1 ? this.run(this.breathCard) : undefined;
+    // Whether the card was free: the pictures timed say it, or where there are none the sea's steps.
+    const long = this.long(interval), wait = this.breathWaits.length > 1 ? middle(this.breathWaits) : undefined;
+    const free = card !== undefined ? card < idle * interval : long !== undefined && wait !== undefined && wait < long;
     const again = wallMs - this.breathEnded < breathAgainMs;
     this.breathFrom = undefined;
     this.breathEnded = wallMs;
     if ((picture <= freed * interval && !again) || wallMs < this.sizesFrom) this.note('freed', wallMs, picture, card);
-    else if (card !== undefined && card < idle * interval) {
+    else if (free || this.least <= floor) {
       this.rest = wallMs - this.restedAt < rest.again ? Math.min(2 * this.rest, rest.most) : rest.first;
       this.restedAt = wallMs + this.rest;
       this.restart(this.restedAt);
-      this.note('idle', wallMs, picture, card);
-    } else this.smaller(wallMs, interval, Math.max(card ?? picture, interval), PICTURE_GUARD.floor, picture, card);
+      this.note(this.least <= floor ? 'floor' : 'idle', wallMs, picture, card, wait);
+    } else this.smaller(wallMs, Math.max(floor, Math.min(PICTURE_GUARD.least * this.least, scaleFor(fullTime(Math.max(card ?? picture, interval), this.size), interval))), picture, card, wait);
+  }
+
+  /** The size drawn at, or the one this guard has just asked for: the smaller of the two guards'. */
+  private get least(): number {
+    return Math.min(this.scale, this.size);
   }
 
   /** The card has nothing left, and no picture is late yet. */
   private foresee(wallMs: number, interval: number): void {
-    const { brim, closer, gently, warned } = PICTURE_GUARD;
-    if (this.last.length < this.look) return;
-    const ms = middle(this.last), sure = this.look > 1;
-    this.last = [];
-    this.look = 1;
-    // A screen of 50, or a browser that saves power: more time for each picture, and more of the sea in it.
-    if (ms < brim * Math.max(interval, this.pace) || wallMs < this.sizesFrom || this.scale <= warned) return;
-    if (sure) this.smaller(wallMs, interval, ms, Math.max(warned, gently * this.scale), undefined, ms);
-    else {
-      // The first of them has no picture before it that is timed.
-      this.look = closer;
-      this.askLeft = closer + 1;
+    const { waits, brim, run, gently, warned } = PICTURE_GUARD, long = this.long(interval);
+    if (long !== undefined) {
+      const some = this.longWaits(long);
+      if (some.length < waits.long || wallMs < this.sizesFrom || this.least <= warned) return;
+      this.smaller(wallMs, Math.max(warned, gently * this.least), undefined, undefined, middle(some));
+      this.waitsFrom = wallMs + waits.again;
+      return;
     }
+    if (this.last.length <= run) return;
+    const ms = this.run(this.last.slice(1, run + 1));
+    this.last = [];
+    // A screen of 50, or a browser that saves power: more time for each picture, and more of the sea in it.
+    if (ms < brim * Math.max(interval, this.pace) || wallMs < this.sizesFrom || this.least <= warned) return;
+    this.smaller(wallMs, Math.max(warned, gently * this.least), undefined, ms);
   }
 
-  /** The size that lets a picture and its step of the sea, `ms` now, fit the interval; none under `floor`. */
-  private smaller(wallMs: number, interval: number, ms: number, floor: number, picture?: number, card?: number): void {
-    const { least, failed, grow } = PICTURE_GUARD;
+  private smaller(wallMs: number, to: number, picture?: number, card?: number, wait?: number): void {
+    const { failed, grow } = PICTURE_GUARD;
     if (this.played - this.grewAt <= failed.within) this.wait = Math.min(2 * this.wait, failed.most);
     else if (this.played - this.growAt > this.wait) this.wait = grow.after;
     this.grewAt = -Infinity;
     this.growAt = this.played + this.wait;
     this.restart(wallMs + PICTURE_GUARD.settleMs);
-    if (this.scale <= floor) return;
-    this.set(Math.max(floor, Math.min(least * this.scale, scaleFor(fullTime(ms, this.scale), interval))), 'down', wallMs, picture, card);
-  }
-
-  /** The dearest pictures of the last minute at full size, ms: the middle of `closer` that were timed one after the other, for single ones say little. */
-  private get dearest(): number | undefined {
-    const { closer } = PICTURE_GUARD, { full } = this;
-    let most: number | undefined;
-    for (let i = closer; i <= full.length; i += 1) most = Math.max(most ?? 0, middle(full.slice(i - closer, i).map(({ ms }) => ms)));
-    return most;
+    this.set(to, 'down', wallMs, picture, card, wait);
   }
 
   private grow(wallMs: number, interval: number): void {
     if (this.scale >= 1 || this.played < this.growAt || this.late.length) return;
-    const { most, least, every } = PICTURE_GUARD.grow, { dearest } = this;
-    if (dearest === undefined) return;
+    const { most, least, every } = PICTURE_GUARD.grow, long = this.long(interval);
+    if (long !== undefined && this.longWaits(long).length) return;
     this.growAt = this.played + every;
-    const to = Math.min(1, this.scale * most, scaleFor(dearest, interval));
+    // By trial: a warning or trouble soon after makes the wait twice as long. But no further than the dearest pictures of the last minute let it.
+    const to = Math.min(1, this.scale * most, ...this.full.map(({ ms }) => scaleFor(ms, interval)));
     if (to < Math.min(1, this.scale * least)) return;
     this.grewAt = this.played;
     this.restart(wallMs + PICTURE_GUARD.settleMs);
     this.set(to, 'up', wallMs);
   }
 
-  private set(scale: number, what: PictureGuardEvent['what'], wallMs: number, picture?: number, card?: number): void {
+  private set(scale: number, what: PictureGuardEvent['what'], wallMs: number, picture?: number, card?: number, wait?: number): void {
     this.scale = scale > 0.995 ? 1 : scale;
     if (what !== 'reset' && this.place) this.known.set(this.place, this.scale);
-    this.note(what, wallMs, picture, card);
+    this.note(what, wallMs, picture, card, wait);
   }
 
-  private note(what: PictureGuardEvent['what'], wallMs: number, picture?: number, card?: number): void {
+  private note(what: PictureGuardEvent['what'], wallMs: number, picture?: number, card?: number, wait?: number): void {
     const round = (ms: number) => Number(ms.toFixed(1));
-    this.history.push({ wallMs, what, scale: this.scale, ...(picture === undefined ? {} : { picture: round(picture) }), ...(card === undefined ? {} : { card: round(card) }) });
+    this.history.push({ wallMs, what, scale: this.scale, ...(picture === undefined ? {} : { picture: round(picture) }), ...(card === undefined ? {} : { card: round(card) }), ...(wait === undefined ? {} : { wait: round(wait) }) });
     if (this.history.length > HISTORY) this.history.shift();
   }
 
   /** The telemetry's line. */
   describe(): string {
-    const { dearest } = this;
-    return `scale ${this.scale.toFixed(2)}${dearest === undefined ? '' : ` · ${dearest.toFixed(1)} ms at most`}${this.breath ? ' · breath' : ''}`;
+    const { calm, waits } = this;
+    return `scale ${this.scale.toFixed(2)}${calm === undefined ? '' : ` · steps wait ${waits.at(-1)!.toFixed(1)} ms (calm ${calm.toFixed(1)})`}${this.breath ? ' · breath' : ''}`;
   }
 }
 

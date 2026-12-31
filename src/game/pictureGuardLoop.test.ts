@@ -1,0 +1,227 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { LockedFrameCap } from './frameLimit';
+import { PictureClock, PictureGuard, lateAfter } from './pictureGuard';
+import { SeaGuard, guardedFrameInterval, guardedPixelRatio } from './seaGuard';
+import { stepsPerPicture } from './snapshotPace';
+import { StepClock } from './stepClock';
+
+/**
+ * The page's own loop round the picture guard: the frame limit, the step clock and the sea guard as they are, `stepsFor` and `guardFrame` as in `src/main.ts`,
+ * on screens and cards that are made up. After the model the other computer wrote for its review of the guard (docs/research/m1-30fps-2026-12-25, 31 December).
+ */
+const STEP = 1 / 60;
+
+class Page {
+  readonly cap = new LockedFrameCap();
+  readonly sea = new SeaGuard();
+  readonly guard = new PictureGuard();
+  readonly steps = new StepClock();
+  letOff = 0; taken = 0; before = 0; slow = 1; now = 0; cardFree = 0;
+  private readonly clock: PictureClock;
+  private asked: { done: number; ms: number }[] = [];
+  private single = 0;
+
+  /** `tells`: the sea's steps go to the card too and tell how long they waited there; without it the processor makes them. */
+  constructor(readonly limit: number, readonly tells = true) {
+    this.sea.setPlayer(limit <= 0, 0, limit === 30);
+    const gl = { SYNC_GPU_COMMANDS_COMPLETE: 0, SYNC_STATUS: 1, SIGNALED: 2, flush: () => undefined, deleteSync: () => undefined,
+      fenceSync: () => ({ at: this.cardFree }), getSyncParameter: (sync: { at: number }) => (this.now >= sync.at ? 2 : 0) };
+    this.clock = new PictureClock(gl as never, () => this.now);
+  }
+
+  get width(): number { return Math.min(guardedPixelRatio(1, this.sea), this.guard.scale); }
+  private get interval(): number { return guardedFrameInterval(this.limit ? 1000 / this.limit : 0, this.sea); }
+
+  /** One call of the page at `at`, ms; `full`: what a whole picture and its step of the sea take the card then. Whether it drew. */
+  call(at: number, full: number): boolean {
+    const { fences } = this.clock as unknown as { fences: { sync: { at: number } }[] };
+    while (fences.length && fences[0].sync.at <= at) { this.now = fences[0].sync.at; this.clock.look(); }
+    this.now = at;
+    if (!this.cap.due(at, this.interval)) return false;
+    const elapsed = Math.min(this.before ? (at - this.before) / 1000 : 0, 0.1) * this.slow;
+    this.before = at;
+    const sample = this.slow === 1 ? { wallMs: at, seaTime: this.taken * STEP, sea: 1, leftOut: -this.letOff } : undefined, size = this.width, card = this.clock.take();
+    const back = this.asked.filter(({ done }) => done <= at).at(-1)?.ms, wait = this.tells && this.single >= 3 ? back : undefined;
+    this.asked = this.asked.filter(({ done }) => done > at);
+    this.sea.frame(sample);
+    this.guard.frame(sample && { wallMs: at, sea: 1, leftOut: 0, interval: Math.max(this.interval, 1000 / 60), place: 'here', card, screen: this.cap.displayFrame, size, wait });
+    const n = this.stepsFor(elapsed), first = Math.max(at, this.cardFree) + 3;
+    this.taken += n;
+    this.single = n > 1 ? 0 : this.single + 1;
+    this.cardFree = Math.max(at, this.cardFree) + full * (0.4 + 0.6 * this.width ** 2);
+    // A second step is handed over when the first is back, behind the picture.
+    if (n > 0) this.asked.push({ done: first, ms: first - at });
+    if (n > 1) this.asked.push({ done: this.cardFree, ms: this.cardFree - first });
+    this.clock.drawn(this.guard.timing);
+    return true;
+  }
+
+  private stepsFor(elapsed: number): number {
+    const n = this.steps.steps(elapsed, STEP, 3);
+    if (!this.guard.breath) return n;
+    const own = Math.min(n, stepsPerPicture(this.interval)), owed = Math.min(this.steps.owed, STEP);
+    this.letOff += (n - own) * STEP + this.steps.owed - owed;
+    this.steps.owed = owed;
+    return own;
+  }
+
+  /** `seconds` on a screen of `hz`; the page is called again on the first refresh by which the card is nearly done with the picture before. */
+  play(hz: number, seconds: number, full: (t: number) => number, look?: (t: number) => void): { pictures: number; sea: number } {
+    const refresh = 1000 / hz, from = this.now || 1000, took = this.taken;
+    let pictures = 0;
+    for (let n = 1; n * refresh <= seconds * 1000; n += 1) {
+      const at = from + n * refresh, t = (at - from) / 1000;
+      look?.(t);
+      if (this.cardFree > at + 0.5 * refresh) continue;
+      if (this.call(Math.round(at * 10) / 10, full(t))) pictures += 1;
+    }
+    return { pictures: pictures / seconds, sea: (this.taken - took) / 60 / seconds };
+  }
+}
+
+// The clock looks only when it is told to: no messages of its own in here.
+beforeAll(() => { vi.stubGlobal('MessageChannel', class { port1 = {}; port2 = { postMessage: () => undefined }; }); });
+afterAll(() => { vi.unstubAllGlobals(); });
+
+describe('a card too slow even for the smallest picture', () => {
+  it('has the sea at its pace all the same: the guard rests, and does not let it off again and again', () => {
+    for (const full of [40, 50, 60]) for (const tells of [true, false]) {
+      const page = new Page(60, tells);
+      // The menu first, whose pictures come as the screen has them.
+      page.play(60, 2, () => 5);
+      page.play(60, 30, () => full);
+      expect(page.width, `${full} ms`).toBe(0.5);
+      const { pictures, sea } = page.play(60, 270, () => full);
+      expect(sea, `${full} ms`).toBeGreaterThan(0.99);
+      expect(pictures, `${full} ms`).toBeGreaterThan(1000 / (0.55 * full) - 8);
+    }
+  });
+
+  it('is given the size back when the wave has gone', () => {
+    for (const tells of [true, false]) {
+      const page = new Page(60, tells);
+      page.play(60, 2, () => 5);
+      page.play(60, 60, () => 45);
+      expect(page.width).toBe(0.5);
+      page.play(60, 300, () => 8);
+      expect(page.width).toBe(1);
+    }
+  });
+});
+
+describe('any screen', () => {
+  it('the gaps its own pictures leave under a limit are not late ones', () => {
+    for (const hz of [50, 59.94, 60, 75, 90, 100, 120, 144, 165, 240]) for (const limit of [30, 60, 0]) for (const tells of [true, false]) {
+      const page = new Page(limit, tells), { sea } = page.play(hz, 60, () => 5);
+      expect(page.guard.history.filter(({ what }) => what !== 'sea'), `${hz} Hz, limit ${limit}`).toEqual([]);
+      expect(sea, `${hz} Hz, limit ${limit}`).toBeGreaterThan(0.995);
+    }
+  });
+
+  it('one heavy wave, then light water: the picture is whole again three minutes later', () => {
+    for (const hz of [60, 75, 100, 120, 144]) for (const limit of [60, 0]) for (const tells of [true, false]) {
+      const page = new Page(limit, tells);
+      let least = 1;
+      page.play(hz, 13, (t) => (t > 5 ? 30 : 8), () => { least = Math.min(least, page.width); });
+      expect(least, `${hz} Hz, limit ${limit}`).toBeLessThan(0.8);
+      page.play(hz, 180, () => 8);
+      expect(page.width, `${hz} Hz, limit ${limit}`).toBe(1);
+    }
+  });
+
+  it('half of one of its pictures more than the longest gap is late', () => {
+    expect(lateAfter(1000 / 60, 0)).toBeCloseTo(20.8, 1);
+    expect(lateAfter(1000 / 60, 1000 / 120)).toBeCloseTo(20.8, 1);
+    expect(lateAfter(1000 / 60, 1000 / 60)).toBeCloseTo(25, 1);
+    expect(lateAfter(1000 / 60, 1000 / 59.94)).toBeCloseTo(25, 1);
+    expect(lateAfter(1000 / 60, 1000 / 75)).toBeCloseTo(33.3, 1);
+    expect(lateAfter(1000 / 60, 1000 / 144)).toBeCloseTo(24.3, 1);
+    expect(lateAfter(1000 / 30, 1000 / 60)).toBeCloseTo(41.7, 1);
+  });
+});
+
+describe('a browser that calls the page 30 times a second', () => {
+  it('keeps the sea at its pace and the picture whole, for ten minutes', () => {
+    for (const full of [5, 16, 24]) {
+      const page = new Page(60), { sea } = page.play(30, 600, () => full);
+      expect(sea, `${full} ms`).toBeGreaterThan(0.995);
+      expect(page.width, `${full} ms`).toBe(1);
+    }
+  });
+
+  it('that begins to in the middle of a ride costs the sea no more than a few breaths', () => {
+    const page = new Page(60);
+    page.play(60, 20, () => 8);
+    const { sea } = page.play(30, 300, () => 8);
+    expect(sea).toBeGreaterThan(0.98);
+    expect(page.width).toBe(1);
+  });
+});
+
+describe('a guard that is not fed', () => {
+  /** On to the middle of a breath. */
+  const breathing = () => {
+    const page = new Page(60);
+    page.play(60, 6, () => 5);
+    for (let t = page.now; !page.guard.breath; t += 100 / 3) page.call(t, 30);
+    return page;
+  };
+
+  it('slow motion that begins inside a breath gets all of its steps', () => {
+    const page = breathing(), was = page.taken, from = page.now;
+    page.slow = 0.5;
+    for (let t = from + 100; t <= from + 30000; t += 100) page.call(t, 5);
+    expect(page.guard.breath).toBe(false);
+    expect(page.guard.timing).toBe(false);
+    expect(page.taken - was).toBeGreaterThan(890);
+  });
+
+  it('a pause inside a breath is no picture of a minute', () => {
+    const page = breathing(), events = page.guard.history.length;
+    page.guard.frame(undefined);
+    page.now += 60000;
+    page.before = page.now;
+    page.cardFree = 0;
+    page.play(60, 20, () => 5);
+    expect(page.guard.history.slice(events)).toEqual([]);
+    expect(page.width).toBe(1);
+  });
+});
+
+describe('settings and seas', () => {
+  it('a rest does not outlive the settings it began under, nor the sea', () => {
+    for (const change of [(guard: PictureGuard) => { guard.reset(); }, undefined]) {
+      const guard = new PictureGuard();
+      let wall = 1000, sea = 1;
+      const feed = (seconds: number, gap: number, card: number) => {
+        const end = wall + seconds * 1000;
+        while (wall < end) { wall += gap; guard.frame({ wallMs: wall, leftOut: 0, interval: 1000 / 60, sea, place: 'here', card: guard.timing ? [card] : [] }); }
+      };
+      feed(3, 1000 / 60, 6);
+      // Late, though the card is done early: it rests, at last for a minute.
+      feed(140, 2000 / 60, 6);
+      expect(guard.history.at(-1)!.what).toBe('idle');
+      if (change) change(guard); else sea += 1;
+      const from = wall;
+      // And now the card is too slow.
+      feed(6, 2000 / 60, 26);
+      const down = guard.history.find(({ what, wallMs }) => what === 'down' && wallMs > from);
+      expect(down && down.wallMs - from).toBeLessThan(2500);
+    }
+  });
+});
+
+describe('the two guards together', () => {
+  it('what a picture took is reckoned from the size it was drawn at, whichever guard asked for it', () => {
+    const guard = new PictureGuard();
+    let wall = 1000;
+    const feed = (seconds: number, gap: number, card: number) => {
+      const end = wall + seconds * 1000;
+      while (wall < end) { wall += gap; guard.frame({ wallMs: wall, leftOut: 0, interval: 1000 / 60, sea: 1, place: 'here', card: guard.timing ? [card] : [], size: Math.min(0.7225, guard.scale) }); }
+    };
+    feed(3, 1000 / 60, 14);
+    feed(1, 2000 / 60, 18);
+    // 18 ms at 0.7225 of the width are 25 at full size: about 0.55 of it fits. From its own size alone, 1, it would have asked for 0.92, which is no change.
+    expect(guard.history.find(({ what }) => what === 'down')!.scale).toBeLessThan(0.69);
+  });
+});

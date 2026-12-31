@@ -385,6 +385,10 @@ export class SurfGame implements GameHost {
   /** `?pictureGuard=on`: lowers the render scale while pictures come late. Drawing only, and never online. */
   private readonly pictureGuard = pictureGuardRequested ? new PictureGuard() : undefined;
   private pictureClock?: PictureClock;
+  /** The sea's time at the last step whose wait for the card the guard has heard of, s. */
+  private waitedAt?: number;
+  /** Pictures drawn since one took more than one step of the sea. */
+  private singleSteps = 0;
   /** And with it: how many steps of the sea each picture takes, whatever the screen's times jitter (`stepClock.ts`). */
   private readonly stepClock = pictureGuardRequested ? new StepClock() : undefined;
   /** The time the sea was let off in the guard's breaths, s. */
@@ -394,7 +398,7 @@ export class SurfGame implements GameHost {
   private readonly ready: ReadyPrograms;
   /** A new number for each scene asked for: `makeReady` ends when another is. */
   private readyTurn = 0;
-  /** `?autoThirty=on`: the menu's test runs, and the guard rests. */
+  /** The menu's test runs, and the picture guard rests; with `?autoThirty=on` the sea guard too. */
   private testing = false;
   /** How long the card takes for a picture, only while that test runs. */
   private cardClock?: CardClock;
@@ -1232,13 +1236,13 @@ export class SurfGame implements GameHost {
     return this.fixedStep;
   }
 
-  /** The menu's test (`?autoThirty=on`) measures the player's own values: the guard goes back to them and rests until it is over. */
+  /** The menu's test measures the player's own values: the picture guard goes back to them and rests until it is over. With `?autoThirty=on` the sea guard does too, and the card is timed. */
   setTesting(testing: boolean): void {
     if (testing === this.testing) return;
     this.testing = testing;
     this.cardClock?.stop();
-    this.cardClock = testing ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
-    if (testing && [this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
+    this.cardClock = testing && autoThirtyRequested ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
+    if (testing && [autoThirtyRequested && this.seaGuard?.reset(), this.pictureGuard?.reset()].some(Boolean)) this.resize();
   }
 
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
@@ -1310,15 +1314,27 @@ export class SurfGame implements GameHost {
    */
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
-    const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const stepping = !(this.testing && autoThirtyRequested) && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
       // The picture guard looks after pictures left out itself; and what it let the sea off is no sea falling behind.
       ...(this.pictureGuard ? { leftOut: -this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
       ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
-    const changed = this.seaGuard?.frame(sample) ?? false;
-    const smaller = this.pictureGuard?.frame(sample && { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
-      interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`, card: this.pictureClock?.take() }) ?? false;
-    if (changed || smaller) this.resize();
+    const changed = this.seaGuard?.frame(sample) ?? false, drawnAt = this.renderer.getPixelRatio(), card = this.pictureClock?.take();
+    const smaller = this.pictureGuard?.frame(sample && !this.testing ? { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
+      interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`,
+      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status) } : undefined) ?? false;
+    // Setting even the same size makes the canvas anew.
+    if ((changed || smaller) && this.pixelRatio() !== drawnAt) this.resize();
+  }
+
+  /**
+   * What the sea's newest step waited for the card, ms, once for each; undefined where there is no new one, where the processor steps the water, and where it
+   * may be a picture's second step: that one goes to the card behind the picture and waits for all of it.
+   */
+  private stepWait({ seaTime, compute, pipelineMs }: SurfZoneStatus): number | undefined {
+    if (seaTime === this.waitedAt) return undefined;
+    this.waitedAt = seaTime;
+    return compute === 'gpu' && this.singleSteps >= 3 ? pipelineMs?.deviceMap || undefined : undefined;
   }
 
   /** The worker's own work for its last step, without its wait for the card. */
@@ -1344,6 +1360,7 @@ export class SurfGame implements GameHost {
       return;
     }
     const steps = this.stepsFor(simElapsed);
+    this.singleSteps = steps > 1 ? 0 : this.singleSteps + 1;
     if (this.beachTerrain && this.beachWalker) {
       this.physicalMode.advance(steps);
       // `?beachWalk=run`: the stick's tilt is the pace (walk, jog, run), and the crouch binding runs on the keys.
@@ -2074,6 +2091,8 @@ export class SurfGame implements GameHost {
    * chosen direction, and then lights the scene on its own.
    */
   private applySun(settings: { sunHeight: number; sunDirection: number }): Promise<void> {
+    // This asks for the sky itself: one that was still to be asked for again is not wanted any more.
+    clearTimeout(this.skyAgain);
     this.shownSun = { height: settings.sunHeight, direction: settings.sunDirection };
     if (this.moodDrawn) settings = this.moodSun;
     const sky = this.skyAsked = this.photoSky;
@@ -2106,7 +2125,7 @@ export class SurfGame implements GameHost {
     this.showBackground();
     const wait = SKY_AGAIN[Math.min(this.skyTries, SKY_AGAIN.length - 1)];
     this.skyTries += 1;
-    clearTimeout(this.skyAgain);
+    clearTimeout(this.skyAgain); // Two requests may fail one after the other.
     this.skyAgain = setTimeout(() => {
       if (this.stopped || sky !== this.photoSky) return;
       void this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction }).then(() => { this.needsRender = true; });

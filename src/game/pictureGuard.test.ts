@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LockedFrameCap } from './frameLimit';
+import { StepClock } from './stepClock';
 import { PICTURE_GUARD, PictureClock, PictureGuard, fullTime, pictureGuardSwitch, scaleFor, type PictureGuardEvent } from './pictureGuard';
 
 const SIXTY = 1000 / 60;
@@ -15,7 +17,8 @@ class Rig {
   wall = 1000;
   readonly pictures: { at: number; gap: number; steps: number; scale: number }[] = [];
   private done: number[] = [];
-  private owed = 0;
+  private readonly steps = new StepClock();
+  private readonly cap = new LockedFrameCap();
   private last?: number;
   sea = 1;
   place = 'canyon big';
@@ -23,6 +26,11 @@ class Rig {
   stall = 0;
   /** The pictures the guard wants timed: when the card is done with each, and what it took. */
   private timed: { done: number; ms: number }[] = [];
+  /** The sea's steps: when each has come back, and how long it was with the card: behind the pictures that weren't done, and its own time. Without `told`: the processor steps the sea. */
+  private asked: { done: number; ms: number }[] = [];
+  told = true;
+  /** Pictures since one took more than one step. */
+  private single = 0;
 
   constructor(readonly guard: PictureGuard | undefined, readonly card: Card, readonly screen = SIXTY, readonly queue = 2, readonly interval = SIXTY) {}
 
@@ -31,25 +39,28 @@ class Rig {
     const end = this.wall + seconds * 1000;
     while (this.wall < end) {
       let next = this.wall + this.screen;
-      const every = Math.max(this.interval, pace);
-      while (this.last !== undefined && next - this.last < every - this.screen / 2) next += this.screen;
       const free = this.done.length >= this.queue ? this.done.at(-this.queue)! : 0;
-      while (next < free) next += this.screen;
+      while (next < free || (this.last !== undefined && next - this.last < pace - this.screen / 2) || !this.cap.due(next, this.interval)) next += this.screen;
       this.wall = next;
       const card = this.timed.filter(({ done }) => done <= next).map(({ ms }) => ms);
       this.timed = this.timed.filter(({ done }) => done > next);
-      this.guard?.frame({ wallMs: next, leftOut: 0, interval: this.interval, sea: this.sea, place: this.place, card });
-      this.owed = Math.min(4, this.owed + (this.last === undefined ? 1 : Math.min(100, next - this.last) / SIXTY));
-      let steps = Math.min(3, Math.floor(this.owed + 1e-6));
-      this.owed -= steps;
+      const back = this.asked.filter(({ done }) => done <= next);
+      this.asked = this.asked.filter(({ done }) => done > next);
+      this.guard?.frame({ wallMs: next, leftOut: 0, interval: this.interval, sea: this.sea, place: this.place, card, wait: this.told && this.single >= 3 ? back.at(-1)?.ms : undefined, screen: this.cap.displayFrame });
+      let steps = this.steps.steps(this.last === undefined ? 0 : Math.min(100, next - this.last) / 1000, 1 / 60, 3);
       if (this.guard?.breath) {
         steps = Math.min(steps, Math.round(this.interval / SIXTY));
-        this.owed = Math.min(this.owed, 1);
+        this.steps.owed = Math.min(this.steps.owed, 1 / 60);
       }
       const { fixed, area, step } = this.card, scale = this.guard?.scale ?? 1, wave = foam(next / 1000);
       const cost = fixed + wave / 3 + (area + (2 * wave) / 3) * scale ** 2 + steps * step + this.stall;
       this.stall = 0;
+      const wait = Math.max(0, (this.done.at(-1) ?? 0) - next) + step;
+      if (steps) this.asked.push({ done: next + wait, ms: wait });
       this.done.push(Math.max(next, this.done.at(-1) ?? 0) + cost);
+      // A second one is handed over when the first is back, behind the picture.
+      if (steps > 1) this.asked.push({ done: this.done.at(-1)!, ms: this.done.at(-1)! - next - wait });
+      this.single = steps > 1 ? 0 : this.single + 1;
       if (this.guard?.timing) this.timed.push({ done: this.done.at(-1)!, ms: cost });
       if (this.done.length > 4) this.done.shift();
       this.pictures.push({ at: next / 1000, gap: this.last === undefined ? 0 : next - this.last, steps, scale });
@@ -98,13 +109,17 @@ describe('no trouble', () => {
   });
 
   it('lets a single stall pass, and two', () => {
-    const rig = new Rig(new PictureGuard(), HIGH).run(10);
-    rig.stall = 150;
-    rig.run(0.3);
-    rig.stall = 40;
-    rig.run(20);
-    expect(rig.lost()).toBeGreaterThan(5);
-    expect(rig.events('down')).toEqual([]);
+    for (const told of [true, false]) {
+      const rig = new Rig(new PictureGuard(), HIGH);
+      rig.told = told;
+      rig.run(10);
+      rig.stall = 150;
+      rig.run(0.3);
+      rig.stall = 40;
+      rig.run(20);
+      expect(rig.lost()).toBeGreaterThan(5);
+      expect(rig.events('down'), `${told}`).toEqual([]);
+    }
   });
 });
 
@@ -114,14 +129,15 @@ describe('a wave whose foam is too much', () => {
     expect(rig.lost()).toBeGreaterThan(300);
   });
 
-  for (const [name, screen, queue] of [['60', SIXTY, 2], ['120', SIXTY / 2, 2], ['60, one picture at a time', SIXTY, 1]] as const) {
+  // (Where the browser calls the page only once the card is done, no step of the sea ever waits, and it takes the first late pictures to see a wave.)
+  for (const [name, screen, queue, more] of [['60', SIXTY, 2, 3], ['120', SIXTY / 2, 2, 3], ['60, one picture at a time', SIXTY, 1, 30]] as const) {
     it(`gives way within half a second of the first late pictures and stays there (a screen of ${name})`, () => {
       const rig = new Rig(new PictureGuard(), HIGH, screen, queue).run(140, waves(8));
-      const [first] = rig.events('down'), late = rig.pictures.find(({ at, gap }) => at > 3 && gap > 1.4 * SIXTY)!;
-      expect(first.wallMs / 1000 - late.at).toBeLessThan(0.6);
-      expect(rig.events('down').length).toBeLessThanOrEqual(3);
+      const [first] = rig.events('down'), late = rig.pictures.find(({ at, gap }) => at > 3 && gap > 1.4 * SIXTY)?.at ?? Infinity;
+      expect(first.wallMs / 1000 - late).toBeLessThan(0.6);
+      expect(rig.events('down').length).toBeLessThanOrEqual(8);
       // From the second wave on none of it is seen any more.
-      expect(rig.lost(first.wallMs / 1000 + 6), 'lost later').toBeLessThanOrEqual(3);
+      expect(rig.lost(first.wallMs / 1000 + 6), 'lost later').toBeLessThanOrEqual(more);
       expect(rig.guard!.scale).toBeGreaterThan(0.6);
       expect(rig.guard!.scale).toBeLessThan(0.9);
     });
@@ -141,12 +157,27 @@ describe('a wave whose foam is too much', () => {
     expect(rig.events('down', 'breath')).toEqual([]);
   });
 
-  it('looks closer before it acts: one picture in five that fills the card alone is no wave', () => {
-    // 10 ms a picture, and 18 for every fifth: the pictures stay in time, and a look once a second meets such a one again and again.
-    let n = 0;
-    const rig = new Rig(new PictureGuard(), { fixed: 2, area: 5, step: 3 }).run(60, () => ((n += 1) % 5 === 0 ? 8 : 0));
-    expect(rig.lost()).toBe(0);
-    expect(rig.events('down')).toEqual([]);
+  it('one picture in five that fills the card alone is no wave, whether the sea\'s steps tell or the pictures are timed', () => {
+    for (const told of [true, false]) {
+      // 10 ms a picture, and 18 for every fifth: the pictures stay in time, and a look once a second meets such a one again and again.
+      let n = 0;
+      const rig = new Rig(new PictureGuard(), { fixed: 2, area: 5, step: 3 });
+      rig.told = told;
+      rig.run(60, () => ((n += 1) % 5 === 0 ? 8 : 0));
+      expect(rig.lost()).toBe(0);
+      expect(rig.events('down')).toEqual([]);
+      expect(rig.guard!.scale).toBe(1);
+    }
+  });
+
+  it('where the processor steps the sea it still gives way within half a second, and comes back', () => {
+    const rig = new Rig(new PictureGuard(), HIGH);
+    rig.told = false;
+    rig.run(140, waves(8));
+    const [first] = rig.events('down'), late = rig.pictures.find(({ at, gap }) => at > 3 && gap > 1.4 * SIXTY)!;
+    expect(first.wallMs / 1000 - late.at).toBeLessThan(0.6);
+    expect(rig.lost(first.wallMs / 1000 + 6), 'lost later').toBeLessThanOrEqual(3);
+    rig.run(200);
     expect(rig.guard!.scale).toBe(1);
   });
 
@@ -230,10 +261,10 @@ describe('a pace that is not the card\'s', () => {
   });
 
   it('in the first seconds of a sea does not put it to sleep: the first wave finds it awake', () => {
-    const rig = new Rig(new PictureGuard(), HIGH).run(1.6, () => 0, 2 * SIXTY).run(30, waves(8));
+    const rig = new Rig(new PictureGuard(), HIGH).run(0.5).run(1.6, () => 0, 2 * SIXTY).run(30, waves(8));
     expect(rig.events('idle').length).toBeGreaterThan(0);
-    const [first] = rig.events('down'), late = rig.pictures.find(({ at, gap }) => at > 3 && gap > 1.4 * SIXTY)!;
-    expect(first.wallMs / 1000 - late.at).toBeLessThan(0.6);
+    const [first] = rig.events('down'), late = rig.pictures.find(({ at, gap }) => at > 3.3 && gap > 1.4 * SIXTY)?.at ?? Infinity;
+    expect(first.wallMs / 1000 - late).toBeLessThan(0.6);
   });
 });
 
@@ -273,7 +304,9 @@ describe('another sea', () => {
   });
 
   it('a pause doesn\'t count, neither as late pictures nor as time played', () => {
-    const rig = new Rig(new PictureGuard(), HIGH).run(60, waves(8));
+    // Forty seconds: the size may grow again from the fiftieth or so on.
+    const rig = new Rig(new PictureGuard(), HIGH).run(40, waves(8));
+    expect(rig.guard!.scale).toBeLessThan(0.95);
     const { scale } = rig.guard!, ups = rig.events('up').length;
     for (let i = 0; i < 600; i += 1) {
       rig.wall += 1000;

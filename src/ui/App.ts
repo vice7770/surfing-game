@@ -146,7 +146,7 @@ export interface GameHost {
   readonly backdropRunning: boolean;
   /** Sea seconds of one step of the worker. */
   readonly seaStep?: number;
-  /** `?autoThirty=on`: the menu's test runs, so the sea guard rests (it would shrink the picture that is on trial). */
+  /** The menu's test runs, so the guards that would shrink the picture on trial rest: the picture guard, with `?autoThirty=on` the sea guard too. */
   setTesting?(testing: boolean): void;
   /** In that test: the card's time for the last picture it finished, ms, once. */
   takePictureMs?(): number | undefined;
@@ -765,7 +765,7 @@ export class App {
     if (this.benchmark?.trying && this.stack.base !== 'menu') this.detect(this.benchmark.abandon()!);
     else if (this.benchmark && this.earlier && this.stack.base !== 'menu') this.take(this.earlier);
     if (this.autoThirty) this.tellSlowSea(status);
-    if (this.autoThirty) this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
+    this.host?.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || !this.menuStands || !this.backdropReady || !this.game.backdropRunning) return;
     if (!this.autoThirty && this.behind === 'still' && !this.benchmark.film && this.film.running) this.benchmark.film = 'played';
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {

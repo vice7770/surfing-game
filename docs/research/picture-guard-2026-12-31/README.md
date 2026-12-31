@@ -45,27 +45,48 @@ Three more things came up, and none of them is the card's load:
   is in a window on a screen that is awake, it is worked out anew each time. So a trap of the readings here, not a fault of the game: a run that begins at 30 counts for
   nothing, and the test's player clicks through the menus with a real mouse (none of its nine runs so far began at 30).
 
+## How a wave announces itself
+
+The first two forms of the guard asked the card once a second how long a picture took (a fence behind it), and a picture that filled the interval was the warning. On a
+ride with every picture timed at full width that reading turned out wrong in one direction. **The page can only look between its own tasks.** While it works on the next
+picture, 5 to 7 ms, a picture that is done isn't seen to be done. Of 2,300 pictures many read 8 to 10 ms, hardly any 11 to 13 and most 14 to 18; of those that read 13 to 16 ms
+two thirds had more than 3 ms without a look before the end, and they can have been done after 10. Whole calm stretches without one lost picture read 16.0 to 16.7 ms, "full".
+So the picture was made smaller than it had to be.
+
+**The sea's own steps tell it truly.** Each step goes to the same card, and the worker writes down how long it waited for its answer (`pipelineMs.deviceMap`). While the card
+has room that is always the same short time. Where the picture before isn't done yet the step lies behind it:
+
+| Wait of a step, ms | Middle | One in ten over |
+| --- | --- | --- |
+| Calm water beside the waves | 2.6 to 3.5 | 2.9 to 4.5 |
+| The two seconds before the first lost pictures | 3.5 to 4.0 | 8.1 to 8.8 |
+| While pictures are lost | 9 to 16 | 13 to 30 |
+
+Three steps of the last thirty that waited 3.3 ms longer than the calm ones came 1.5 and 1.1 s before the first lost picture of the two waves of one ride and 2.4 and 2.7 s before
+those of the other; over 80 s they came once for nothing. Only a step that is its picture's only one counts: a second one is handed over when the first is back, behind the
+picture, and waits for all of it. So at the player's 30 pictures, and where the processor steps the sea, there is no such sign; then a run of six pictures is timed every
+1.5 s and the mean of the last five counts. Each time runs from where the one before it ended, so a late look lengthens one and shortens the next, and the mean stays.
+
 ## The guard
 
-1. **It looks ahead.** A wave grows for seconds, and the card is full before the first picture is late. Once a second a picture is timed on the card
-   (`PictureClock`: from the end of the picture before to the end of this one). Where it fills the interval, the next five are timed too, and if their middle does as well,
-   the size gives way. One reading alone says little: on a sea that lost nothing, two readings a second apart warned eleven times in 40 s, and the picture shrank to half
-   its width for nothing (the first form did that). A warning takes at most 15 % of the width at a time and never goes under 0.7; only lost pictures do.
-2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half.
+1. **It looks ahead** (above). A warning takes the width to 0.9 of what it is and looks again 0.3 s later; warnings alone never go under 0.7.
+2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half. Late is half of one of the screen's own pictures more than the longest gap the
+   limit leaves on that screen: at a limit of 60 the pictures come 13 and 27 ms apart on a screen of 75 Hz, and 14 and 21 on one of 144.
 3. **A breath:** ten pictures in which the sea takes no more than a picture's own steps. It loses a tenth of a second and frees the jam. If the pictures then come in
    time, nothing else changes.
-4. **Else the size**, in one go, as the card's own time for those pictures asks. Pictures that are
-   late though the card was done with them early are not the card's fault: the size stays, and the guard rests, one second at first, twice as long each time it comes
-   again at once. (A first form rested ten seconds: it slept through the first big wave of a sea whose first second had been late like that.)
-5. **It stays there.** After 45 s without trouble the size grows by at most 8 % every ten seconds, and only as far as the dearest picture of the last minute lets it.
-   Trouble right after that doubles the wait.
-6. Each place (spot and size of the waves) keeps what it needed, so the second ride begins right. New settings or another window begin at the full size.
+4. **Else the size**, in one go, as the card's own time for those pictures asks. Pictures that are late though the card was done with them early are not the card's fault: the
+   size stays, and the guard rests, one second at first, twice as long each time it comes again at once. The same at the smallest size, where nothing is left to give: a breath
+   takes some of the sea's time, and without a rest a card far too slow would run in slow motion for good.
+5. **It stays there.** After 45 s without trouble the size grows by at most 8 % every ten seconds, by trial: a warning or trouble soon after doubles the wait. While a breath
+   of the last minute says how much was needed, it grows no further than that.
+6. Each place (spot and size of the waves) keeps what it needed, so the second ride begins right. New settings or another window begin at the full size, and a new sea finds the
+   guard awake.
 
 **The steps** (`stepClock.ts`): a picture takes as many steps of the sea as the one before it until the time owed is three quarters of a step off. The sea is never
 further from the clock than 12 ms and doesn't drift from it.
 
-The smaller of the two guards' sizes is drawn. The sea's guard is told what the breaths let off, and no longer counts the pictures left out: this one does. Never online,
-never while the menu's test runs, never in the Wave Lab, slow motion or a pause. Drawing only: no ride, no wave changes.
+The smaller of the two guards' sizes is drawn, and this one reckons from the size really drawn. The sea's guard is told what the breaths let off, and no longer counts the
+pictures left out: this one does. Never online, never while the menu's test runs, never in the Wave Lab, slow motion or a pause. Drawing only: no ride, no wave changes.
 
 ## Results
 
@@ -73,20 +94,42 @@ The same page, menus and seas; every picture from the first on; "lost" are the p
 
 | Level, seed | The game as it was: a second / least from the 3rd second on / lost / width | With the guard: a second / least / lost / width |
 | --- | --- | --- |
-| High, 118 | 57.2 / 43 / 87 / 0.84 | 59.9 / 56 / 5 / 0.81 |
-| High, 7202 | 59.0 / 50 / 41 / 0.83 | 59.6 / 54 / 15 / 0.78 |
-| High, 5663 | 58.7 / 50 / 52 / 0.82 | 59.9 / 53 / 7 / 0.77 |
-| High, 5116 | 59.1 / 53 / 58 / 0.91 | 60.0 / 59 / 2 / 0.84 |
-| Ultra, 118 | 57.9 / 45 / 71 / 1.03 | 59.6 / 52 / 16 / 0.83 |
-| Medium, 118 | 59.1 / 59 / 31 / 1.00 | 59.6 / 59 / 14 / 1.00 (the form before; Medium has no drops at the waves here) |
+| High, 118 | 57.2 / 43 / 87 / 0.84 | 59.9 / 57 / 4 / 0.82 |
+| High, 7202 | 59.0 / 50 / 41 / 0.83 | 60.0 / 59 / 1 / 0.79 |
+| High, 5663 | 58.7 / 50 / 52 / 0.82 | 60.0 / 58 / 2 / 0.75 |
+| High, 5116 | 59.1 / 53 / 58 / 0.91 | 59.9 / 55 / 6 / 0.86 |
+| Ultra, 118 | 57.9 / 45 / 71 / 1.03 | 59.7 / 53 / 12 / 0.83 (0.5 once) |
+| Medium, 118 | 59.1 / 59 / 31 / 1.00 | 60.0 / 59 / 1 / 1.00 |
 
-- Seconds under 55 pictures, High, all four seas together: 16 of 174 before, 3 of 148 now. The first two seconds of a ride (43 to 48 before) are at 60.
-- What it costs is sharpness: 0.77 to 0.84 of the width in the mean instead of 0.82 to 0.91, never under 0.7 by a warning alone. Lost pictures took it to 0.5 once, on Ultra.
-- **With another game page open on the same computer** the first run of seed 7202 had 54.7 a second, least 40, at 0.54 of the width: a card that somebody else fills too can't be
+- Seconds under 55 pictures, High, all four seas together: 16 of 174 before, none of 160 now. The first two seconds of a ride (43 to 48 before) are at 60.
+- What it costs is sharpness: 0.75 to 0.86 of the width in the mean instead of 0.82 to 0.91, never under 0.7 by a warning alone. The picture is whole until the first big wave comes.
+- **With another game page open on the same computer** a ride of seed 7202 had 54.7 a second, least 40, at 0.54 of the width (an earlier form): a card that somebody else fills too can't be
   helped by a smaller picture alone.
 - Steps on the way: the first form saw late pictures only (59 a second, one lost second at every first wave); the second warned from two single readings and halved the
-  width for nothing; the third took all it wanted at the first warning (1.00 to 0.72 at once). This one gives way by at most 15 % at a time.
-- Not measured: Safari and Firefox, a window that is really shown (all runs are without one), the Wave Pool beyond one ride (60 throughout), other computers.
+  width for nothing; the third took all it wanted at the first warning (1.00 to 0.72 at once); the fourth, read by Codex, warned by six fences in a row (59.6 to 60.0 a second, 2 to 15 lost,
+  3 of 148 seconds under 55, at 0.77 to 0.84).
+- Not measured: Safari and Firefox, a window that is really shown (all runs are without one), the Wave Pool beyond one ride (60 throughout), other computers but the M1 (below).
+
+## The second reading
+
+Codex read the guard as of 58ff2bbcf for the other computer's coordinator, which ran each finding again on its own model of the page (`docs/research/m1-30fps-2026-12-25/`,
+31 December, 03:18 UTC). What came of each:
+
+| Finding | What changed |
+| --- | --- |
+| A card too slow even for the smallest picture is asked for a breath again and again: slow motion for good | It rests at the smallest size (4). In a model at a limit of 60, real pictures a second before, with the guard as read, and now: 24, 34 and 40 for a picture of 40 ms; 20, 15 and 24 for one of 75 ms |
+| On screens of 75 and 144 Hz the gaps the limit itself leaves counted as late pictures | Late is measured by the screen's own time (2) |
+| The menu's "Auto" test ran with the guard on, and tried a picture the guard had made smaller | The guard rests while the test runs |
+| Without samples (a room, slow motion) a breath under way never ended | It ends with the first missing sample |
+| The clock's times can be ambiguous, and a lost graphics context could keep it looking for ever | Times count in runs (above); a picture nobody hears of is given up after a second |
+| A rest outlived new settings and a new sea | Both end it |
+| The sky's timer could ask for a sky that was no longer wanted | Every new sky ends it |
+
+The model came along as `src/game/pictureGuardLoop.test.ts`: the page's own loop with the real frame limit, step clock and sea guard, on screens from 50 to 240 Hz and cards of all
+speeds.
+
+On the M1 the other computer rode 58ff2bbcf as played (Big waves, 100 s each): Low at 60 and Medium at 30 as fast as before (59.3 to 59.9 and 29.1 real pictures a second), Medium with
+76 and 78 % of the width instead of 74 and 73. The drops there come from the sea's step on the processor, which no size of the picture helps.
 
 ## The sky that did not come back
 
