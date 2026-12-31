@@ -2189,8 +2189,8 @@ describe('PhysicalMode', () => {
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bturnHold: undefined\b/);
   });
 
-  // The `?deckRead` dev switch (30 December 2026): opt-in; only `board`, as written; online rooms pin it off.
-  it('lets the balance read the deck on the board itself with `?deckRead=board` (an opt-in dev switch), and not otherwise', () => {
+  // The `?deckRead` dev switch (30 December 2026): only `board`, as written; the page's own list says `board`; online rooms pin it off.
+  it('lets the balance read the deck on the board itself with `?deckRead=board` (on in the list of the page), and not otherwise', () => {
     expect(deckReadSwitch('?rider=new&waterPicture=face&deckRead=board')).toEqual({ deckRead: 'board' });
     for (const search of ['', '?deckRead', '?deckRead=', '?deckRead=Board', '?deckRead=on', '?deckRead=off', '?deckRead=1', '?deckread=board', '?deckRead=%20board', '?deckRead=board%20']) expect(deckReadSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
@@ -2206,8 +2206,9 @@ describe('PhysicalMode', () => {
     const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
     const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bdeckRead: undefined\b/);
-    // Not in the game: the page's own list of switches, and the pieces the menu names, know nothing of it.
-    for (const path of ['../../index.html', '../devTools.ts']) expect(read(path), path).not.toContain('deckRead');
+    // In the game: the page's own list has it on, and the piece `balance` leaves it out.
+    expect(read('../../index.html')).toMatch(/\bwaterPicture=face deckRead=board\b/);
+    expect(read('../devTools.ts')).toMatch(/\bbalance: \{ deckRead: undefined \}/);
   });
   // The `?snapLine` dev switch (31 December 2026): opt-in; only `free` and `throw`, as written; online rooms pin it off.
   it('lets the Snap answer from a straight line with `?snapLine=free|throw` (an opt-in dev switch), and not otherwise', () => {

@@ -29,6 +29,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   sit: { beachSit: undefined },
   // The drawn surfer in steep turns: chest, arms and head go round with the board at the top, hand and knee come out of the water in the deep low turn.
   body: { topBody: undefined, deepBody: undefined },
+  // The balance reads the board's sideways tilt on the board itself, with the nose up too.
+  balance: { deckRead: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
