@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T15:03:41+00:00',
+  updated: '2026-12-31T15:12:15+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,13 +32,11 @@ window.LINEUP = {
       crew: [
         { does: 'The Snap that answers at any speed', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'play-notes', area: 'Waves', state: 'now', agents: 1, title: 'Your notes after playing on 31 December',
+    { id: 'play-notes', area: 'Waves', state: 'you', agents: 0, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
-      now: 'In your game and in main: the waves in sets since 15:03 UTC, and since 14:13 the Snap from a straight line; the cheaper foam with the same look since 11:50 (the picture stays a little sharper at the big waves, at the same 60 pictures a second); and since this morning even pictures at the big waves, the old balance meter and speed, and a sky that is asked for again when it failed to load.',
-      next: 'The last one: the sky you chose (picture A) for the Wave Pool at dawn and at sunset. It is in its last checks; then you get a picture of it, today beside new, and one question.',
-      crew: [
-        { does: 'The evening sky for the Wave Pool', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'In your game and in main: the waves in sets since 15:03 UTC, and since 14:13 the Snap from a straight line; the cheaper foam with the same look since 11:50; and since this morning even pictures at the big waves, the old balance meter and speed, and a sky that is asked for again when it failed to load. The last of your notes is ready to look at: the sky you chose (picture A) for the Wave Pool at dawn and at sunset. The sun stands in the picture, the water takes its light, and the white water is white, no longer brown. Ridden in the running game on Medium, High and Ultra: 60 pictures a second.',
+      next: 'When you say yes it goes into your game and main; its full tests run already. Midday stays as it is. On Low graphics the pool keeps today’s sky.',
+      need: 'Shall the evening sky go into the Wave Pool? The picture, today beside new, is in the chat. I recommend yes. Answer yes or not yet.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The top turn the search found also holds in the sea of the running game: with the button three hundredths of a second sooner than on the test bench, 12 of 13 tries come round whole and good, the nose 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside. The moment of the button still has to be exact.',
@@ -96,7 +94,7 @@ window.LINEUP = {
     { id: 'weak-computers', area: 'Waves', state: 'done', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
       now: 'In your game and in main since 11:50 UTC on 31 December. The game asked the steep wave the same thing up to four times, now it asks once, and the water stays the same to the last digit. Measured on your M1 with the form before this one (Medium with a limit of 30, Big waves, 40 rides): 29.4 real pictures a second instead of 28.7, the seconds that are too slow go from 10 in 100 to 3 in 100, and the longest slow stretch from 11 seconds to 4.',
-      next: 'Nothing is open for you here. The other computer has found why a sea can stop for good after a fall: a loose board that turns in the air spins itself faster and faster until its numbers break. It happened once in 484 loose boards at the steep wave. A first cure is built there, but some of its tests still fail, so it is not in your game yet.' },
+      next: 'The other computer found why a sea can stop for good after a fall: a loose board that turns in the air spins itself faster and faster until its numbers break. It happened once in 484 loose boards at the steep wave. Its repair is ready: every ride stays the same until the fall, and in five hours of random play no sea stopped. I have read the code, and it goes into your game with the next version. Nothing is open for you here.' },
     { id: 'rider-light', area: 'Surfer', state: 'done', agents: 0, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
       now: 'In your game and in main since 11:50 UTC on 31 December, at your “Yes, put it in”. The surfer and the board take the light of the wave, the white water and the sand beside them, and suits and tops are rough and wet like real ones instead of smooth like rubber. On High a picture costs about 0.2 thousandths of a second more.',
