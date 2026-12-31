@@ -1352,6 +1352,12 @@ export interface SurfZoneConfig {
    */
   poolSea?: 'light' | 'foam' | 'new';
   /**
+   * The Wave Pool's practice waves in the big-wave light with its hours, the sun in the picture (`?poolSky=low|all`,
+   * `src/scene/water/poolSky.ts`): `low` at dawn and sunset alone, `all` at midday too. Drawn only. Absent: as before.
+   * Surf School and online rooms pin it absent.
+   */
+  poolSky?: 'low' | 'all';
+  /**
    * With `waterMood`: dawn and sunset drawn in that light, each with its own sky and sun, instead of midday whatever hour is
    * chosen (`?moodHours=on`, `src/scene/water/moodHours.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
    */

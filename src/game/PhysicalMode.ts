@@ -30,6 +30,7 @@ import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood'
 import { applyRiderLightConfig, riderLightConfig } from '../scene/character/riderLight';
 import { applySuitSurfaceConfig, suitSurfaceConfig } from '../scene/character/suitSurface';
 import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { poolSkyConfig } from '../scene/water/poolSky';
 import { airSunConfig } from '../scene/water/airSun';
 import { glintEdgeConfig } from '../scene/water/glintEdge';
 import { applyFoamSnowConfig, foamSnowConfig } from '../scene/foamLive/foamSnow';
@@ -311,6 +312,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
   const diagnosticDz = Number(devParam('physicsDz'));
   const thrownPool = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown';
   const peeling = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'peeling';
+  // The sea's big-wave light, whichever switch brings it: the Peeling tube's own, the pool's practice waves', the Canyon's.
+  const bigLight = peeling ? poolSeaConfig() : settings.spot === 'pool' && settings.poolWaves !== 'barrel' ? poolSkyConfig() : waterMoodConfig(settings.spot);
   return {
     spot: settings.spot,
     seed,
@@ -449,10 +452,12 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...suitSurfaceConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
+    // `?poolSky=low|all`: the pool's practice waves in the big-wave light with its hours, and the evening sky with the sun in view; drawn only.
+    ...(settings.spot === 'pool' && !peeling ? bigLight : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
-    ...moodHoursConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    ...moodHoursConfig(bigLight),
     // `?glintEdge=soft`: midday's glitter in that light without its straight upright edge; drawn only.
-    ...glintEdgeConfig(peeling ? poolSeaConfig() : waterMoodConfig(settings.spot)),
+    ...glintEdgeConfig(bigLight),
     // `?air=sun`: the haze over the Canyon's sea with the sun in it, at dawn and sunset in the same light; drawn only.
     ...airSunConfig(moodHoursConfig(waterMoodConfig(settings.spot))),
     // `?foamLight=snow`: the Canyon's flat foam in that light, its lumps lit and not painted; drawn only.
