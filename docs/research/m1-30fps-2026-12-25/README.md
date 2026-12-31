@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 00:40 UTC: STOP for `claude/big-waves-now`: Codex found faults in both speed repairs; please don't take the branch
+
+- Codex read the code of both repairs (effort xhigh, without a word of my results) and says "not yet". Its small programs run here with the same wrong numbers; the old code gives the right ones wherever it does the same work. The waves in them are made up; how often a played wave meets such a state is being counted now.
+  1. **The wall, two waves over each other:** a place carried on from its cell can come out metres wrong (31 m in the example), because one line divides by a number that can be almost nothing. The same line is in `main`, where it is used for a single wave only.
+  2. **The wall's top, a fallen surfer:** a place can be carried on past the crest (0.4 m too low, 67 degrees too steep).
+  3. **The kept top** writes over the wave's pace that another place still uses (upward flow 5.65 in place of 3.29 m/s), and **6.** it keeps the water's flow from before the board pushed.
+  4. **`waterSteps=one`:** a cell can turn white within the very step the rule lets through, and then stands at 1.0005 of the limit that the rule keeps at 0.85. No sea ran away from it. **5.** A sea set back to a copy may take another number of parts than the first did (7 mm after one step).
+- **What still stands:** the corner's counts and the 162 rides are of the sea with `waterSteps=one` as it is now; they show no harm from it, and they say nothing about 1, 2, 3 and 6.
+- I have the faults cured on the branch, each with a test that fails today, and Codex reads the cure. Then I count again and write "ready" here.
+
 ## 31 December, 00:02 UTC: the reef's corner is counted on all three Big seas: `waterSteps=one` leaves the wall as it is (ready); the bench for light and suit stands
 
 - **Read:** your 23:33. No more readings of the light alone.
