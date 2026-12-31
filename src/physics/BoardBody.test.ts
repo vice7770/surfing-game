@@ -110,6 +110,25 @@ describe('rigid board body', () => {
     expect(board.work.pressure).toBeLessThan(0);
   });
 
+  // The sea that stopped (2026-12-31): a loose board fed its own spin in the air, by three times the energy in a second at 22 rad/s, until it was no number.
+  it.each([[6, 2, 6], [10, 5, 10], [20, 5, 20], [30, 10, 30]])('tumbles through the air with the spin it was thrown with, no more and no less: %d, %d, %d rad/s', (x, y, z) => {
+    const board = new BoardBody();
+    board.place(new Vector3(0, 60, 0), new Quaternion(), new Vector3(), new Vector3(x, y, z));
+    const spinning = () => board.kineticEnergy() - 0.5 * board.mass * board.velocity.lengthSq(), inertia: number[] = [];
+    const momentum = () => {
+      board.rotateTensor(board.shape.inertia, inertia);
+      const { x: a, y: b, z: c } = board.angularVelocity;
+      return new Vector3(inertia[0] * a + inertia[1] * b + inertia[2] * c, inertia[3] * a + inertia[4] * b + inertia[5] * c, inertia[6] * a + inertia[7] * b + inertia[8] * c);
+    };
+    const energy = spinning(), thrown = momentum();
+    run(board, new PlaneWater(), 2);
+    expect(board.position.y).toBeGreaterThan(30);
+    expect(spinning() / energy).toBeCloseTo(1, 6);
+    expect(momentum().length() / thrown.length()).toBeCloseTo(1, 4);
+    // And about the axis it was thrown about.
+    expect((momentum().angleTo(thrown) * 180) / Math.PI).toBeLessThan(12);
+  });
+
   // Plan §1.10: drop speed within tolerance of √(2gΔh). On a 31° face a planing rider loses a little to drag.
   it('drops down a steep face at close to the frictionless speed, with its energy ledger closed', () => {
     const slope = 0.6;

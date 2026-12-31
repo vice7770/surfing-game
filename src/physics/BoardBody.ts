@@ -225,6 +225,8 @@ const PLATE_SURFACE_NORMAL = Math.SQRT1_2;
  */
 const RADIATION_DAMPING = 0.5;
 
+/** Rounds in which a loose board's own twist finds the middle of its substep: at 44 rad/s the last one moves it by less than a millionth. */
+const TWIST_ROUNDS = 6;
 /**
  * Water entry is impulsive: a face must take several substeps to wet, or a
  * rail-first landing is resolved while the board is still rolled. A substep is
@@ -1834,7 +1836,7 @@ export class BoardBody implements BoardContactBody {
 
     const I = this.worldInertia;
     const Iw = [I[0] * w.x + I[1] * w.y + I[2] * w.z, I[3] * w.x + I[4] * w.y + I[5] * w.z, I[6] * w.x + I[7] * w.y + I[8] * w.z];
-    const gyro = [w.y * Iw[2] - w.z * Iw[1], w.z * Iw[0] - w.x * Iw[2], w.x * Iw[1] - w.y * Iw[0]];
+    const gyro = this.rider?.attached ? [w.y * Iw[2] - w.z * Iw[1], w.z * Iw[0] - w.x * Iw[2], w.x * Iw[1] - w.y * Iw[0]] : this.ownTwist(h, Iw);
     const weight = -this.mass * WATER.gravity;
     rhs[0] = h * (totals.bx + totals.px + totals.sx + totals.fx + ft[0] + ft[6]) + waterX;
     rhs[1] = h * (weight + totals.by + totals.py + totals.sy + totals.fy + ft[1] + ft[7]) + waterY;
@@ -2717,6 +2719,28 @@ export class BoardBody implements BoardContactBody {
         this.reaction[k * 3 + 2] += (inertia * nz) / list.length;
       }
     }
+  }
+
+  /**
+   * The twist ω × Iω that a loose board puts on itself by turning, N·m, over a substep. It only leads the spin round: it is taken at the substep's middle (the implicit midpoint rule, the
+   * middle found in `TWIST_ROUNDS` rounds, the energy then set right to the last digit), where it neither feeds nor brakes it. Taken at the start, as under a surfer, whose board turns slowly, it adds
+   * energy in every substep, and the more the faster: a board thrown up at 22 rad/s had three times the energy after a second and was no number after 2.7 s, and the sea stopped (2026-12-31).
+   * What it leaves: the lie goes on with the spin of the substep's end, so the axis of a board that whirls at 44 rad/s wanders by 7° in a second and a half, and at 90 rad/s by up to 17°.
+   */
+  private ownTwist(h: number, Iw: readonly number[]): [number, number, number] {
+    const { worldInertia: I, worldInverseInertia: J, angularVelocity: w } = this;
+    let ex = w.x, ey = w.y, ez = w.z;
+    for (let round = 0; round < TWIST_ROUNDS; round += 1) {
+      const mx = (w.x + ex) / 2, my = (w.y + ey) / 2, mz = (w.z + ez) / 2;
+      const lx = I[0] * mx + I[1] * my + I[2] * mz, ly = I[3] * mx + I[4] * my + I[5] * mz, lz = I[6] * mx + I[7] * my + I[8] * mz;
+      const tx = my * lz - mz * ly, ty = mz * lx - mx * lz, tz = mx * ly - my * lx;
+      ex = w.x - h * (J[0] * tx + J[1] * ty + J[2] * tz);
+      ey = w.y - h * (J[3] * tx + J[4] * ty + J[5] * tz);
+      ez = w.z - h * (J[6] * tx + J[7] * ty + J[8] * tz);
+    }
+    const lx = I[0] * ex + I[1] * ey + I[2] * ez, ly = I[3] * ex + I[4] * ey + I[5] * ez, lz = I[6] * ex + I[7] * ey + I[8] * ez;
+    const after = ex * lx + ey * ly + ez * lz, right = after > 0 ? Math.sqrt((w.x * Iw[0] + w.y * Iw[1] + w.z * Iw[2]) / after) : 1;
+    return [(Iw[0] - right * lx) / h, (Iw[1] - right * ly) / h, (Iw[2] - right * lz) / h];
   }
 
   private updateRotation(): void {
