@@ -164,6 +164,10 @@ export const emptyTouch = (): SteepTouch => ({
 const ALL = 0, HERE = 1, HEIGHT = 2;
 type Asked = typeof ALL | typeof HERE | typeof HEIGHT;
 
+/** What `whole` tells beside the place: how it changes along the shore and with time, along the shore alone, or with time alone. */
+const BOTH = 0, ALONG = 1, RISES = 2;
+type Changes = typeof BOTH | typeof ALONG | typeof RISES;
+
 /** Half a hand's width, m: the bend is taken this far up the wall and down. */
 const HAND = 0.05;
 
@@ -383,12 +387,37 @@ export class SteepPatch {
 
   get live(): boolean { return this.map.live; }
 
-  /** The wave's lane at x, how it changes along the shore and with time, moved on by `offset` s; false where it moves nothing, with `within` also at the place `within` across the shore. */
+  /**
+   * The lane at hand: whose it is, where, when and how much of it was asked for; from where to where it moves the water, as it stands at the step's moment; and
+   * whether it is moved on by its offset. One place asks the wave behind for the same lane at many places across the shore. `lanes` counts them.
+   */
+  private readonly had: { step: number; slot: number; x: number; offset: number; asked: Asked; from: number; to: number; moved: boolean } = { step: -1, slot: 0, x: 0, offset: 0, asked: ALL, from: 0, to: 0, moved: false };
+  private lanes = 0;
+  /** The wave's lane at x, how it changes along the shore and with time, as it stands at the step's moment; false where it moves nothing, with `within` also at the place `within` across the shore. */
   private laneAt(slot: number, x: number, offset: number, asked: Asked, within = Number.NaN): boolean {
-    const { lane, rate } = this, only = asked === HEIGHT;
-    if (!this.map.laneAt(slot, x, lane, only ? undefined : this.along, only && offset === 0 ? undefined : this.rates, rate,
-      asked === ALL ? this.turning : undefined, asked === ALL || (asked === HERE && offset !== 0) ? this.rateAlong : undefined) || !(lane.g > 0)) return false;
-    if (within <= lane.zc - STEEP_BACK || within >= lane.zc + lane.L + STEEP_AHEAD) return false;
+    const { lane, had } = this, { steps } = this.root;
+    if (had.step !== steps || had.slot !== slot || had.x !== x || had.offset !== offset || had.asked > asked) {
+      const only = asked === HEIGHT;
+      // More of the same lane has the same numbers: what was found on it still holds.
+      if (had.step !== steps || had.slot !== slot || had.x !== x || had.offset !== offset) this.lanes += 1;
+      had.step = -1;
+      this.stood = Number.NaN;
+      if (!this.map.laneAt(slot, x, lane, only ? undefined : this.along, only && offset === 0 ? undefined : this.rates, this.rate,
+        asked === ALL ? this.turning : undefined, asked === ALL || (asked === HERE && offset !== 0) ? this.rateAlong : undefined) || !(lane.g > 0)) return false;
+      had.step = steps; had.slot = slot; had.x = x; had.offset = offset; had.asked = asked;
+      had.from = lane.zc - STEEP_BACK;
+      had.to = lane.zc + lane.L + STEEP_AHEAD;
+      had.moved = false;
+    }
+    return !(within <= had.from || within >= had.to);
+  }
+
+  /** The lane `laneAt` found, moved on by its offset: from here on the wave it belongs to is the one at hand. False where it moves nothing by then. */
+  private onLane(): boolean {
+    const { lane, rate, had } = this, { offset } = had, only = had.asked === HEIGHT;
+    this.offset = offset;
+    this.slot = had.slot;
+    if (had.moved) return true;
     if (offset !== 0) {
       lane.zc += rate.zc * offset;
       lane.L += rate.L * offset;
@@ -408,24 +437,23 @@ export class SteepPatch {
         along.g += rateAlong.g * offset;
       }
     }
-    this.offset = offset;
-    this.slot = slot;
-    if (!(lane.g > 0)) return false;
+    if (!(lane.g > 0)) { had.step = -1; return false; }
     this.curve.set(lane);
-    return true;
+    return had.moved = true;
   }
 
   /**
    * What lies under the wave at hand at z, `offset` s from the step's moment: the surface of the one behind it that moves the water there, or the sea's own.
-   * Its height is told so that `rate` over the offset brings it to that moment's.
+   * Its height is told so that `rate` over the offset brings it to that moment's. `level`: how it runs along the shore is not asked for (`slopeX` stays as it was).
    */
-  private below(x: number, z: number, offset: number, out: SteepUnderPoint): void {
+  private below(x: number, z: number, offset: number, out: SteepUnderPoint, level = false): void {
     if (this.root.meets) {
       const rear = (this.rear ??= new SteepPatch(this.under, this)), { at } = rear;
       if (rear.top(x, z, offset, HERE, this.slot)) {
-        rear.whole(x, rear.above(z), at);
+        const u = rear.above(z);
+        if (rear.stood !== u) rear.whole(x, u, at, level ? RISES : BOTH);
         out.slopeZ = at.yu / at.zu;
-        out.slopeX = at.yx - out.slopeZ * at.zx;
+        if (!level) out.slopeX = at.yx - out.slopeZ * at.zx;
         out.rate = at.yt - out.slopeZ * at.zt;
         out.height = at.y - out.rate * offset;
         return;
@@ -439,34 +467,44 @@ export class SteepPatch {
     this.under.flow(x, this.root.meets ? (this.rear ??= new SteepPatch(this.under, this)).sourceAt(x, z, this.slot) : z, out);
   }
 
-  /** The water `u` m ahead of the own crest: where it stands, and how the section runs there. The sea is asked only where the height is partly its own. */
-  private run(x: number, u: number, out: Place, curve = this.curve, lane = this.lane): void {
-    const { sea } = this, { H } = curve;
+  /**
+   * The water `u` m ahead of the own crest: where it stands, and how the section runs there. The sea is asked only where the height is partly its own; `level`: without
+   * how it runs along the shore; `known`: it was asked for this place just now, and is at hand.
+   */
+  private run(x: number, u: number, out: Place, level = true, known = false): void {
+    const { sea, curve, lane } = this, { H } = curve;
+    this.stood = Number.NaN;
     curve.at(u);
     const { w } = curve, own = lane.low + H * curve.q;
     out.u = u;
     out.z = lane.zc + curve.z;
     out.zu = curve.zu;
     if (w >= 1) { out.y = own; out.yu = H * curve.qu; return; }
-    this.below(x, lane.zc + u, this.offset, sea);
-    const height = sea.height + sea.rate * this.offset, { held } = this;
+    const { held } = this;
+    if (!known) this.below(x, lane.zc + u, this.offset, sea, level || held !== undefined);
+    const height = sea.height + sea.rate * this.offset;
     // Under a body that a wave behind holds, the surface lies as that one's does where it holds it.
     if (held) { sea.slopeX = -held.normalX / held.normalY; sea.slopeZ = -held.normalZ / held.normalY; }
     out.y = height + w * (own - height);
     out.yu = (1 - w) * sea.slopeZ + w * H * curve.qu + curve.wu * (own - height);
   }
 
-  /** `run`, with how the same water's place changes along the shore and with time; `still`: along the shore alone. */
-  private whole(x: number, u: number, out: Place, still = false): void {
-    this.run(x, u, out);
+  /** `run`, with how the same water's place changes along the shore and with time; or with one of the two alone (`Changes`). */
+  private whole(x: number, u: number, out: Place, changes: Changes = BOTH, known = false): void {
+    this.run(x, u, out, changes === RISES, known);
     const { sea, curve } = this, w = curve.w;
-    this.shift(this.along, w < 1 ? sea.slopeX : 0, out);
-    out.yx = this.changeY; out.zx = this.changeZ;
-    out.levelY = this.levelY; out.levelZ = this.levelZ;
-    if (still) return;
+    if (changes !== RISES) {
+      this.shift(this.along, w < 1 ? sea.slopeX : 0, out);
+      out.yx = this.changeY; out.zx = this.changeZ;
+      out.levelY = this.levelY; out.levelZ = this.levelZ;
+    }
+    if (changes === ALONG) return;
     this.shift(this.rate, w < 1 ? (this.held ? this.held.square / this.held.normalY : sea.rate) : 0, out);
     out.yt = this.changeY; out.zt = this.changeZ;
+    if (changes === BOTH && out === this.at && !this.held) this.stood = u;
   }
+  /** Which water `at` holds with all of `whole`, `sea` what lies under it and `curve` its place on the lane at hand: `u`; NaN where one of them holds something else. */
+  private stood = Number.NaN;
 
   /**
    * How the place `run` last found changes with the lane's numbers (`by`, a change of each) and the sea's own height (`rise`). First at the same
@@ -552,14 +590,25 @@ export class SteepPatch {
   private settle(at: Starts, i: number): void {
     const { sea } = this, w = at.w[i], own = at.y[i];
     at.waits[i] = 0;
-    this.below(at.x, at.zc + at.u[i], 0, sea);
+    this.stood = Number.NaN;
+    this.below(at.x, at.zc + at.u[i], 0, sea, true);
     const height = sea.height + sea.rate * 0;
     at.y[i] = height + w * (own - height);
     at.yu[i] = (1 - w) * sea.slopeZ + at.yu[i] + at.wu[i] * (own - height);
   }
 
-  /** The water that stands straight above or below z: `u`. */
+  /** The water that stands straight above or below z: `u`; and the one found last, on which lane and where. */
   private above(z: number): number {
+    const { over } = this;
+    if (over.lane === this.lanes && over.z === z) return over.u;
+    over.lane = this.lanes;
+    over.z = z;
+    return over.u = this.findAbove(z);
+  }
+  private readonly over = { lane: -1, z: 0, u: 0 };
+
+  private findAbove(z: number): number {
+    this.stood = Number.NaN;
     this.starts();
     const { lane, curve, between01: s } = this, { u: u0, z: z0 } = this.near, { u: u1, z: z1 } = this.next, from = z - lane.zc;
     // The first starting place whose next is not short of it: they stand in the order of the water.
@@ -676,7 +725,7 @@ export class SteepPatch {
   /** The wave that lies on top at (x, z), of those behind the one in the slot `front` if that is given: its lane into `lane`. False where none moves the water. */
   private top(x: number, z: number, offset: number, asked: Asked, front = -1): boolean {
     if (!this.root.meets) {
-      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.reaches(slot, z) && this.laneAt(slot, x, offset, asked) && this.section(x, z)) return true;
+      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.reaches(slot, z) && this.laneAt(slot, x, offset, asked) && this.onLane() && this.section(x, z)) return true;
       return false;
     }
     // Who lies under a wave is asked for its height, held, and asked for its height again: the lane found for that place is still at hand.
@@ -691,24 +740,19 @@ export class SteepPatch {
 
   /** `top` where the reach of two waves meets. */
   private topOf(x: number, z: number, offset: number, asked: Asked, front: number): boolean {
-    // As `SteepStack` has them: by their rank, one for a wave's whole length.
-    const { own, map } = this, before = front < 0 ? Infinity : map.rank(front);
-    // Mostly one wave alone can be there: then its lane need not be looked up to choose it and again to use it.
-    let count = 0, single = -1;
-    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (!(map.rank(slot) >= before) && this.reaches(slot, z)) { count += 1; single = slot; }
-    if (count === 0) return false;
-    if (count === 1) return this.laneAt(single, x, offset, asked, z) && this.section(x, z);
-    let on = -1, most = -Infinity;
-    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      const rank = map.rank(slot);
-      if (rank < most || rank >= before || !this.reaches(slot, z) || !map.laneAt(slot, x, own) || !(own.g > 0)) continue;
-      if (z <= own.zc - STEEP_BACK || z >= own.zc + own.L + STEEP_AHEAD) continue;
-      on = slot;
-      most = rank;
+    // As `SteepStack` has them: by their rank, one for a wave's whole length. The first of them, from the one furthest in, that moves the water there is the one.
+    const { map } = this;
+    for (let before = front < 0 ? Infinity : map.rank(front); ;) {
+      let on = -1, most = -Infinity;
+      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+        const rank = map.rank(slot);
+        if (!(rank < most) && !(rank >= before) && this.reaches(slot, z)) { on = slot; most = rank; }
+      }
+      if (on < 0) return false;
+      // One that is only just born, or as good as gone, may have no share yet at a part-step's moment: then the ones behind it are asked, as anywhere else it isn't.
+      if (this.laneAt(on, x, offset, asked, z) && this.onLane() && this.section(x, z)) return true;
+      before = most;
     }
-    if (on < 0) return false;
-    // One that is only just born has no share yet at a part-step's moment: then the place is the next one's behind it, as anywhere else where the first has none.
-    return (this.laneAt(on, x, offset, asked) && this.section(x, z)) || this.topOf(x, z, offset, asked, on);
   }
 
   /** Where the water at (x, z) stands in the sea's own field, z; the same place where the sea is its own. `front`: only of the waves behind that slot's. */
@@ -757,15 +801,24 @@ export class SteepPatch {
     return from.sourceZ;
   }
 
-  /** The place of the section that the point (x, y, z) finds: `u`; and how it was found. */
-  private place(x: number, y: number, z: number, out: Found): number {
+  /** The place of the section that the point (x, y, z) finds: `u`; and how it was found. `here`: whether the contact `turns` is not asked for. */
+  private place(x: number, y: number, z: number, out: Found, here = true): number {
     const { lane, at } = this, C = STEEP_CONTACT;
-    const over = this.above(z);
-    this.run(x, over, at);
+    const over = this.above(z), behind = over < -C.behind - 0.01, past = behind || over > lane.L + C.ahead + 0.01;
+    if (this.stood !== over) this.run(x, over, at, !past);
     const straight = out.straight = at.y;
     let share = smooth(lane.g / C.share), u = over;
     out.turns = false;
     out.above = 1;
+    // Far behind the crest and far ahead of the foot nothing of the contact is the wall's own (the line below that takes it from `share`). The nearest water is found no further
+    // off across the shore than the water straight above is high: where that way does not lead back to the wall either, it need not be looked for.
+    if (here && past && share > 0) {
+      const back = this.curve.off(behind ? -C.behind : lane.L + C.ahead) - (z - lane.zc), high = Math.abs(straight - y) + 0.01;
+      if (behind ? back > high : back < -high) {
+        share = 0;
+        if (this.stood !== over) this.whole(x, over, at, BOTH, true);
+      }
+    }
     if (share > 0) {
       this.nearest(x, y, z);
       const { by, away } = this;
@@ -780,15 +833,15 @@ export class SteepPatch {
   }
 
   private fill(x: number, y: number, z: number, out: SteepTouch, here: boolean): void {
-    const { lane, at, foot, found, sea } = this, C = STEEP_CONTACT;
-    const u = this.place(x, y, z, found), { straight, share } = found;
+    const { lane, at, foot, found } = this, C = STEEP_CONTACT;
+    const u = this.place(x, y, z, found, here), { straight, share } = found;
     out.turns = found.turns;
     out.above = found.above;
-    this.whole(x, u, at);
+    if (this.stood !== u) this.whole(x, u, at);
     // What lies under the wave there, for whoever reads the sea at the source: asked just now if the height is partly its own.
     const known = this.curve.w < 1;
-    if (known) { out.sourceY = sea.height + sea.rate * this.offset; out.sourceSlopeX = sea.slopeX; out.sourceSlopeZ = sea.slopeZ; out.sourceRate = sea.rate; }
-    out.stacked = this.root.meets && this.hold(x, y, z, u, found, out, here);
+    if (known) this.source(out);
+    out.stacked = this.root.meets && this.hold(x, y, z, u, found, out, here, known);
     out.shoulder = lane.g > 0.02 && u > -0.25 && u < 0.5 * lane.L && at.y > lane.top - 0.1 * (lane.top - lane.low) - 0.15;
     // Square to the surface: across its two tangents, (1, yx, zx) along the shore and (0, yu, zu) toward the beach.
     let nx = at.yu * at.zx - at.zu * at.yx, ny = at.zu, nz = -at.yu;
@@ -810,6 +863,7 @@ export class SteepPatch {
     out.moveY = at.yt;
     out.moveZ = at.zt;
     out.square = moves;
+    if (here && share === 0) { this.close(out, known); return; }
     // The wall's own travel at this place along the shore. (The lane's `c` follows the middle of the face and lags where the wave speeds up: by 2 m/s on Big.)
     out.pace = Math.max(3, this.rate.zc);
     // What the water is reckoned from: that, or the travel of the wall's half height, over whose water the crest then runs at its own speed.
@@ -846,11 +900,21 @@ export class SteepPatch {
       this.shift(this.turning, 0, at);
       out.round = (this.levelY * ny + this.levelZ * nz) / (along * along);
     }
-    // Where the wall has no share of a sample its bend is not asked for.
-    if (!here || share > 0) this.bend(x, u, tx, ty, tz, q, out, here);
+    this.bend(x, u, tx, ty, tz, q, out, here);
+    this.close(out, known);
+  }
+
+  /** The end of `fill`: the sea at the source, where it is not known yet. */
+  private close(out: SteepTouch, known: boolean): void {
     this.held = undefined;
-    if (known) return;
-    this.below(x, out.sourceZ, this.offset, sea);
+    if (known || out.stacked) return;
+    this.below(out.sourceX, out.sourceZ, this.offset, this.sea);
+    this.source(out);
+  }
+
+  /** What `below` just told, as the sea at the source. */
+  private source(out: SteepTouch): void {
+    const { sea } = this;
     out.sourceY = sea.height + sea.rate * this.offset;
     out.sourceSlopeX = sea.slopeX; out.sourceSlopeZ = sea.slopeZ; out.sourceRate = sea.rate;
   }
@@ -860,10 +924,10 @@ export class SteepPatch {
     // Over a hand's width up and down the section: how fast "square to it" turns on the way up the wall, on both and on each. The section lies
     // across the shore and the crest not along it: the two ends stand a little apart along the crest too, and that part of the turn is not the bend's.
     const { at, low } = this, { normalX: nx, normalY: ny, normalZ: nz, alongX: ex, alongY: ey, alongZ: ez } = out, h = HAND / Math.sqrt(at.yu * at.yu + at.zu * at.zu);
-    this.whole(x, u + h, low, here);
+    this.whole(x, u + h, low, here ? ALONG : BOTH);
     let mx = low.yu * low.zx - low.zu * low.yx, one = 1 / Math.sqrt(mx * mx + low.zu * low.zu + low.yu * low.yu);
     const x1 = mx * one, up1 = low.zu * one, on1 = -low.yu * one, y1 = low.y, z1 = low.z, yt1 = low.yt, zt1 = low.zt;
-    this.whole(x, u - h, low, here);
+    this.whole(x, u - h, low, here ? ALONG : BOTH);
     mx = low.yu * low.zx - low.zu * low.yx; one = 1 / Math.sqrt(mx * mx + low.zu * low.zu + low.yu * low.yu);
     const dx = mx * one - x1, dy = low.zu * one - up1, dz = -low.yu * one - on1, wayY = low.y - y1, wayZ = low.z - z1, way = wayY * ty + wayZ * tz;
     let bend = 0;
@@ -891,18 +955,18 @@ export class SteepPatch {
   /**
    * What the wave behind says to the body whose water is `u` m ahead of the crest at hand, as deep under its surface there as here: into `out.rear`. Where there
    * is one, the place `at` is worked out again as that one's surface lies under the body: what is held square to a wall must not be held level a step further on.
+   * `known`: what lies under the place is at hand (`fill`), for its height is partly that one's; else it is asked here, and nothing of the place hangs on it.
    */
-  private hold(x: number, y: number, z: number, u: number, { straight, share }: Found, out: SteepTouch, here: boolean): boolean {
+  private hold(x: number, y: number, z: number, u: number, { straight, share }: Found, out: SteepTouch, here: boolean, known: boolean): boolean {
     const { at, sea, offset } = this, from = this.lane.zc + u, rear = (this.rear ??= new SteepPatch(this.under, this));
     if (!rear.top(x, from, offset, here ? HERE : ALL, this.slot)) return false;
     const nx = at.yu * at.zx - at.zu * at.yx, size = Math.sqrt(nx * nx + at.zu * at.zu + at.yu * at.yu), ny = at.zu / size;
     const deep = (at.y - y) * ny - ((at.z - z) * at.yu) / size;
-    this.below(x, from, offset, sea);
-    // (Asking for the height has moved the wave behind to that place itself.)
-    if (!rear.top(x, from, offset, here ? HERE : ALL, this.slot)) return false;
-    rear.fill(x, sea.height + sea.rate * offset - (1 - share) * (straight - y) - share * deep * ny, from, (out.rear ??= emptyTouch()), here);
+    if (!known) { this.below(x, from, offset, sea); this.source(out); }
+    // (The wave behind is at that place itself: asking for the height has left it there.)
+    rear.fill(x, out.sourceY - (1 - share) * (straight - y) - share * deep * ny, from, (out.rear ??= emptyTouch()), here);
     this.held = out.rear;
-    this.whole(x, u, at);
+    if (known) this.whole(x, u, at, BOTH, true);
     return true;
   }
 

@@ -319,6 +319,12 @@ export class SteepCurve {
     this.wu = 0;
   }
 
+  /** Where the water `u` m ahead of the own crest stands, behind the crest or ahead of the foot: `at`'s own `z`, and what `at` found last is left as it is. */
+  off(u: number): number {
+    if (this.still) return u;
+    return u <= 0 ? u + this.d * smooth(1 + u / STEEP_BACK) : u + (this.d + this.foot - this.L) * (1 - smooth((u - this.L) / STEEP_AHEAD));
+  }
+
   /**
    * How the place `at` last found changes with the lane's numbers, at the same share of the way from the crest to the foot (the same metres behind
    * the one or ahead of the other): `dz`, `dq`, `dw` for the change `by`. Answers how far that place's own `u` moves.
