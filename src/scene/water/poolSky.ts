@@ -3,7 +3,7 @@ import type { TimeOfDay } from '../PhotoSky';
 import { waterMoodConfig } from './waterMood';
 
 /**
- * `?poolSky=low|all` (off by default; beside `?moodHours=on`, the Wave Pool's practice waves on Rich water only): the big-wave light
+ * `?poolSky=low|all` (the page's own list of switches has `low`; beside `?moodHours=on`, the Wave Pool's practice waves on Rich water only): the big-wave light
  * (`waterMood.ts`) with its hours (`moodHours.ts`) on the pool's practice waves, as the Canyon and the Peeling tube have it.
  *
  * Without it their dawn and sunset are the older ones: the hour's photo turned so that its sun stands 110 degrees to the side

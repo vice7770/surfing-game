@@ -24,6 +24,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   glide: { wallGlide: undefined },
   // The Canyon's waves in sets with rests between them; without it the same waves come in the order the sea happens to give them.
   sets: { seaSets: undefined },
+  // Dawn and sunset on the Wave Pool's practice waves, with the sun in view, the water in its light and white foam; without it the older plain evening.
+  poolsky: { poolSky: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },

@@ -454,7 +454,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...suitSurfaceConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
-    // `?poolSky=low|all`: the pool's practice waves in the big-wave light with its hours, and the evening sky with the sun in view; drawn only.
+    // `?poolSky=low|all`: the pool's practice waves in the big-wave light with its hours, and the evening sky with the sun in view; drawn only. The page's own list has `low`.
     ...(settings.spot === 'pool' && !peeling ? bigLight : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
     ...moodHoursConfig(bigLight),

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { MeshStandardMaterial, ShaderLib, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { gameSearch } from '../../devTools';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor, type PoolWavesChoice } from '../../game/SurfConditions';
 import { lessonConfig, schoolWave } from '../../game/school/lessonWave';
@@ -42,6 +43,14 @@ describe('?poolSky=low|all: the evening sky and its light on the pool\'s practic
     for (const search of ['?poolSky=low', '?poolSky=low&waterMood=bold', '?waterMood=bold&moodHours=on']) expect(poolSkyConfig(search), search).toEqual({});
     expect(poolSkyFor('midday', `${LIST}&poolSky=low`)).toEqual({});
     for (const [hour, mode] of [['dawn', 'low'], ['sunset', 'low'], ['midday', 'all']] as const) expect(poolSkyFor(hour, `${LIST}&poolSky=${mode}`), `${hour} ${mode}`).toMatchObject({ waterMood: 'bold' });
+  });
+
+  it('is on in the page`s own list at dawn and sunset, beside the hours it needs, and one word leaves it out', () => {
+    expect(readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')).toMatch(/\bmoodHours=on poolSky=low\b/);
+    const list = 'waterMood=bold&moodHours=on&poolSky=low';
+    expect(poolSkySwitch(gameSearch('', list))).toBe('low');
+    expect(poolSkySwitch(gameSearch('?without=poolsky', list))).toBeUndefined();
+    expect(gameSearch('?without=poolsky', list)).toContain('moodHours=on');
   });
 
   it('reaches the practice waves alone: not the Peeling tube, the other tubes, the Canyon, a lesson or a room', () => {
