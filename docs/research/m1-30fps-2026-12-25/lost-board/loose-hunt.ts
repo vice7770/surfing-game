@@ -37,7 +37,7 @@ if (!rideOptions) throw new Error('no options of the surfer');
 if (option('sea')) sim.importState(decodeSurfZoneState(new Uint8Array(readFileSync(option('sea')!))));
 await sim.spinUp();
 
-interface One { pull?: number; jump?: { by: number; pull: number; high: number; loose: number }; turned?: Record<string, number>; number?: number; hash?: Any; steps?: number; fell?: number; after?: string[]; spin?: { most: number; first: number; loose: number }; session: RideSession; water: Any; at: number; let: number; kind: string; live: boolean; asked: number[]; mark: number }
+interface One { last?: string; pull?: number; jump?: { by: number; pull: number; high: number; loose: number }; turned?: Record<string, number>; number?: number; hash?: Any; steps?: number; fell?: number; after?: string[]; spin?: { most: number; first: number; loose: number }; session: RideSession; water: Any; at: number; let: number; kind: string; live: boolean; asked: number[]; mark: number }
 /** How fast each loose board turned at most, rad/s, how high its spin's energy came over the one it was let go with, and for how long it was loose. */
 const spins: Record<string, { most: number; first: number; loose: number }[]> = { 'a ride': [], 'a thrown board': [] };
 let now: One | undefined;
@@ -88,8 +88,8 @@ const bits = (one: One): Buffer => {
 };
 const endRide = (one: One): void => {
   if (!RIDES || one.number === undefined) return;
-  rideLines.push(JSON.stringify({ ride: one.number, kind: one.kind, at: one.at, steps: one.steps, fell: one.fell, until: one.hash.copy().digest('hex').slice(0, 20), spin: one.spin && [one.spin.first, one.spin.most], snapped: (one.session as Any).leash.snapped, jump: one.jump, after: one.after, ...(one.turned ? { turned: Object.fromEntries(Object.entries(one.turned).filter(([, v]) => v > 1).map(([k, v]) => [k, Math.round(v)])) } : {}) }));
-  one.turned = undefined; one.pull = undefined; one.jump = undefined;
+  rideLines.push(JSON.stringify({ ride: one.number, kind: one.kind, at: one.at, steps: one.steps, fell: one.fell, until: one.hash.copy().digest('hex').slice(0, 20), last: one.last, spin: one.spin && [one.spin.first, one.spin.most], snapped: (one.session as Any).leash.snapped, jump: one.jump, after: one.after, ...(one.turned ? { turned: Object.fromEntries(Object.entries(one.turned).filter(([, v]) => v > 1).map(([k, v]) => [k, Math.round(v)])) } : {}) }));
+  one.turned = undefined; one.pull = undefined; one.jump = undefined; one.last = undefined;
   one.number = undefined;
 };
 const stopped = (one: One, what: string, before: number[], after: number[]): never => {
@@ -173,6 +173,7 @@ while (sim.seaTime < TO) {
     try {
       const was = session.phase;
       if (session.rider.attached && sim.seaTime > one.let && one.kind === 'a ride') session.separate('balance');
+      const held = session.rider.attached;
       water.steepCell = session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding;
       water.steepGoesWith(session.board.velocity);
       water.withSurfaceNodeCache(() => session.step(STEP, water, idle));
@@ -181,6 +182,8 @@ while (sim.seaTime < TO) {
       counts.steps += 1;
       if (RIDES) {
         one.steps! += 1;
+        // The step of the fall too, when the rider fell in it by themselves: whether it is the same to the last bit.
+        if (was !== 'fallen' && session.phase === 'fallen' && held) one.last = createHash('sha256').update(bits(one)).digest('hex').slice(0, 20);
         if (session.phase !== 'fallen') one.hash.update(bits(one)); else { one.fell ??= sim.seaTime - one.at; const loose = sim.seaTime - one.at - one.fell; if (Math.round(loose * 60) % 30 === 0) one.after!.push([...session.board.position.toArray(), session.board.angularVelocity.length(), ...session.surfer.nodes[0].position.toArray()].map((v) => f(v, 3)).join(' ')); }
       }
       if (LEDGER && session.phase === 'fallen') { one.turned ??= {}; for (const axis of ['roll', 'pitch', 'yaw'] as const) for (const [k, v] of Object.entries((session.board as Any)[axis] as Record<string, number>)) one.turned[`${axis}.${k}`] = Math.max(one.turned[`${axis}.${k}`] ?? 0, Math.abs(v)); }

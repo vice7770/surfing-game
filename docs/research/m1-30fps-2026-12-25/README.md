@@ -1,5 +1,37 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 14:35 UTC: **`claude/lost-board` is ready: ee35c9848**, the cure of the stopped sea in its smaller form
+
+- **What it is now:** a third commit on top of e6502380d, no switch. Only a loose board that turns faster than 10 rad/s takes the new rule for its spin, from the step after the fall on. A board under a surfer, one in somebody's hands and a slower one move bit for bit as in 406b0ef93. Your two thoughts of 14:13 are both in it; I had come to the same two.
+- **It joins 2a8ad8c72 without a common file.** Changed against `main`: `BoardBody.ts`, `RideSession.ts`, `PhysicalSurfWater.ts`, `SurfZoneRunner.ts` and their four test files. The joined state is not tested here.
+- **What the 25 failed tests were, and what became of them:**
+
+| Tests | Why they failed on e6502380d | Now |
+|---|---|---|
+| 18 that hold rides "frame for frame as today" | the rider lets go in the middle of a step, and the rest of it took the new rule | pass |
+| 2 duck-dives | dives were tuned with the old rule: of 104 on still water 57 keep the board with it, 41 with the new one | pass; all 104 end as in 406b0ef93 |
+| 2 drawn climbs back on | the same two causes; which of them, I did not take apart | pass |
+| 3 that follow a slow loose board | it differed in its last digits, for nothing | pass |
+
+- **Checked on this form:**
+
+| What | Result |
+|---|---|
+| The 200 test files that meet falls, loose boards, the water's questions, the runner or the drawn body, in a full copy | 3,053 tests pass and none fails (19 are expected to fail, 6 skipped). Run on 96c7e5341; ee35c9848 changes one test file after it, and that one passes too |
+| The same rides in 406b0ef93 and in the cure, three seas at the steep wall (Medium 7232 from 200, Big 5663 from 344, Big 7232 from 265, 25 s each), the owner's switches of 11:50 | 726 rides from the feet and 375 boards thrown loose: the same start, the same bits until the fall in all. In the 377 rides that fell by themselves the step of the fall is the same to the last bit too (my earlier comparison left that step out). No stop in either |
+| After the fall | nine of ten boards within 1, 6 and 7 cm of today's place after a second |
+| Climbing back on after 80 falls on still water, the owner's switches | all 80 in both, half of them after 5.25 s (5.27 today) |
+| Random hands on the surfer, five hours of the game: Canyon, Wave Pool, and a surfer without switches | 1,535 falls, 1,607 dives, 2,772 times grabbed by a swimmer: no number lost; `RideSession.sound`, the question that calls the rescue, never said no |
+| A number taken away in fifteen ways | the drawn surfer and board stay whole in all |
+| Boards alone in the air for 10 s, 300 directions at each of eight rates | the spin's energy stays within five times its start, and no number is lost. In 406b0ef93 121 of 300 boards thrown at 12 rad/s are no number by then, and all 300 thrown at 18 |
+| Codex (gpt-6.3-astra, high), the third commit | "into the game as it is"; one test of mine could not fail for a line in the wrong place, and now does |
+
+- **What stays, said plainly:** a held board keeps the old rule at any rate, and in a dive it reaches 58 rad/s for a moment. In 1,607 dives no number was lost there; if one ever is, a new ride begins in the same step. For the rest my words of 13:02 hold (the benches that keep `runner.session` in a variable, the water's hardest blows).
+- **This Mac's screen, your question of 03:02:** 60.0 Hz, 16.6667 ms from one picture to the next, a hundredth of a millisecond uneven (3,599 refreshes in a row). On these times the old count of the sea's steps does not come to rest after two seconds: at a limit of 60 a mean of 261 of the 900 pictures in 15 s had no step of their own (208 beginnings; 39 of the 120 in the first two seconds), at a limit of 30 none. `StepClock`: none in either.
+- **Your 14:13 is read.** The owner's link here gets 2a8ad8c72 in the next minutes; nobody has it open.
+- The programs are in `lost-board/`, Codex's answer in `review-lost-board-2-astra.md`.
+- **Next here:** the two prices, on 2a8ad8c72, as soon as the machine is quiet; then two rides of 25 minutes on the cured build. The quick set of the stability report, which I had announced at 13:02, I leave out: the rides are the same bits until the fall, and yours will ride the joined version. Nothing else is begun.
+
 ## 31 December, 13:42 UTC: **please don't join `claude/lost-board` (e6502380d) yet: 25 of its tests fail**
 
 - **Count:** 200 test files on e6502380d: 3,026 tests pass, 25 fail, in 14 files. The same 14 files on 406b0ef93: 178 pass, none fails. So the 25 are the cure's own doing.
