@@ -2227,9 +2227,9 @@ describe('PhysicalMode', () => {
     const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
     const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bsnapLine: undefined\b/);
-    // Not in the game: the page's own list of switches has it off, and one word tries it.
-    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=off\b/);
-    expect(read('../devTools.ts')).toMatch(/\bstraight: \{ snapLine: 'throw' \}/);
+    // In the game: the page's own list of switches has it on, and one word leaves it out.
+    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=throw\b/);
+    expect(read('../devTools.ts')).toMatch(/\bline: \{ snapLine: undefined \}/);
   });
 
   // The `?wallGlide` dev switch: opt-in; only its own words, as written; online rooms pin it off.
