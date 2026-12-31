@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { MeshStandardMaterial, Quaternion, ShaderLib, SkinnedMesh, Vector3, type Bone, type Object3D, type WebGLProgramParametersWithUniforms } from 'three';
+import { Data3DTexture, MeshStandardMaterial, Quaternion, ShaderLib, SkinnedMesh, Vector3, type Bone, type Object3D, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BONES } from '../rig/humanoidBones';
 import { FILM, setRiderLight } from './riderLight';
 import { SkinnedSurfer } from './SkinnedSurfer';
 import { DEFAULT_COLORS, dressMaterial, wetMaterial } from './surferMaterial';
 import { FOLD_MOST, FOLDS, SuitFolds, applySuitSurfaceConfig, folded, setSuitSurface, suitSurface, suitSurfaceConfig, suitSurfaceSwitch, suited } from './suitSurface';
+import { GRAIN_CELLS, GRAIN_RANGE, GRAIN_SQUARE, suitGrain } from './suitGrain';
 import { fakeGltfScene } from './testSurferScene';
 
 function program(material: MeshStandardMaterial) {
@@ -36,15 +37,18 @@ describe('?suitSurface=wet', () => {
     expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('riderLight: undefined, suitSurface: undefined');
   });
 
-  it('off, a body has the program and the key it had, to the letter; on, one picture more', () => {
+  it('off, a body has the program and the key it had, to the letter, and no picture is made for it; on, two pictures more', () => {
     const { uniforms: _a, ...was } = program(dressed()), { folds } = posed(), body = dressed();
     suited(new SkinnedMesh(undefined, body), folds);
     const { uniforms: _b, ...is } = program(body);
     expect(is).toEqual(was);
+    expect([folds.uniforms.suitKnit.value, folds.uniforms.suitPebble.value]).toEqual([null, null]);
     setSuitSurface(true);
     const { key, fragment, uniforms } = program(body);
     expect(key).toBe(`${was.key}-suitSurface`);
     expect(fragment.match(/uniform highp sampler3D \w+/g)).toEqual(['uniform highp sampler3D suitKnit']);
+    expect(fragment).toContain('uniform highp sampler3D suitKnit, suitPebble;');
+    for (const name of ['suitKnit', 'suitPebble'] as const) expect(folds.uniforms[name].value).toBeInstanceOf(Data3DTexture);
     expect(uniforms).toHaveProperty('suitBend');
     // The lines the light rewrites are still there for it, and its own word comes only with it.
     for (const [line] of FILM) expect(fragment.split(line)).toHaveLength(2);
@@ -101,5 +105,13 @@ describe('?suitSurface=wet', () => {
     scene.updateMatrixWorld(true);
     folds.update();
     expect(bend(folds).map((b) => b.toArray())).toEqual(here);
+  });
+
+  it('has a grain that is level in the mean, and whose square of the slope stays with the distance', () => {
+    const cells = suitGrain().image.data as Uint8Array, count = GRAIN_CELLS ** 3, mean = [0, 0, 0, 0];
+    expect(cells).toHaveLength(4 * count);
+    for (let c = 0; c < count; c += 1) for (let k = 0; k < 4; k += 1) mean[k] += cells[4 * c + k] / 255 / count;
+    for (const way of mean.slice(0, 3)) expect(Math.abs(GRAIN_RANGE * (way - 0.5))).toBeLessThan(0.02);
+    expect(GRAIN_SQUARE * mean[3]).toBeCloseTo(1, 1);
   });
 });

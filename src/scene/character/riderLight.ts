@@ -218,6 +218,8 @@ bool rlUnder = true;
 float rlWet = 0.0;
 /** The film's own alpha, before a highlight smaller than a pixel is widened. */
 float rlOwnAlpha = 1.0;
+/** What of the normals' lean is a cloth's grain, whose fineness is already in its roughness: no reason to widen a highlight again. */
+vec3 rlGrit = vec3( 0.0 ), rlGritFilm = vec3( 0.0 );
 uniform vec3 rlOn;
 uniform float rlGlint;
 #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
@@ -402,12 +404,12 @@ const wetDeck = () => `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
  * "Improved Geometric Specular Antialiasing": a kernel of 1/(2 pi) of a pixel's variance, no more than 0.18). Its facets hide each other no more than before (`HIDES`). After the film, whose own roughness is written over three's.
  */
 const FILTERED = `{
-  vec3 du = dFdx( normal ), dv = dFdy( normal );
+  vec3 du = dFdx( normal + rlGrit ), dv = dFdy( normal + rlGrit );
   material.roughness = sqrt( sqrt( pow4( material.roughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
   #ifdef USE_CLEARCOAT
     rlOwnAlpha = pow2( material.clearcoatRoughness );
-    du = dFdx( clearcoatNormal );
-    dv = dFdy( clearcoatNormal );
+    du = dFdx( clearcoatNormal + rlGritFilm );
+    dv = dFdy( clearcoatNormal + rlGritFilm );
     material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + min( 0.18, 0.3183 * ( dot( du, du ) + dot( dv, dv ) ) ) ) );
   #endif
 }`, BEGIN = '#include <lights_fragment_begin>';

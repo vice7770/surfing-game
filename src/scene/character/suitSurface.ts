@@ -5,6 +5,7 @@ import {
 import { devParam, DEV_TOOLS } from '../../devTools';
 import { BONES } from '../rig/humanoidBones';
 import { riderLight } from './riderLight';
+import { GRAIN_RANGE, GRAIN_SQUARE, suitGrain } from './suitGrain';
 import { LUMP_CELLS, SLOPE_RANGE, waterLumps } from './waterLumps';
 
 /**
@@ -17,6 +18,8 @@ import { LUMP_CELLS, SLOPE_RANGE, waterLumps } from './waterLumps';
  *   "Geometry and Physics of Wrinkling"): 3 mm of neoprene over skin and fat give 2.8 to 3.6 cm. They take up the squeeze e with a height of at most spacing/pi sqrt(e).
  *   Their places are fixed on the suit in the rest pose; only their height follows the bend, so nothing swims.
  * - **Seams**: the panels' glued lines, 7 mm wide and a millimetre high.
+ *
+ * - **The cloth** itself, wet and dry: a grain all over, ribs on the yoke, pads with pressed rows on the knees, cuffs, and drops that stand on it while it is wet.
  *
  * Only the shading changes: the normal, the film's roughness and how much of the suit it covers. No geometry, no light.
  */
@@ -83,6 +86,8 @@ export class SuitFolds {
     suitDrain: { value: new Vector4(-250, -700, 180, 430) },
     /** Where water stands (`waterLumps`). */
     suitKnit: { value: null as unknown },
+    /** The cloth's grain (`suitGrain`). */
+    suitPebble: { value: null as unknown },
   };
   private readonly joints: Turned[];
   private pose = NaN;
@@ -98,7 +103,7 @@ export class SuitFolds {
       at.decompose(place, faces, side);
       return { bone: bones[i] as Object3D, place, faces };
     };
-    const { suitJoint, suitLimb, suitBend, suitRound, suitDrain, suitKnit } = this.uniforms;
+    const { suitJoint, suitLimb, suitBend, suitRound, suitDrain } = this.uniforms;
     this.joints = JOINTS.map((joint, i) => {
       const from = rest(joint.from), to = rest(joint.to), axis = rest(joint.end).place.sub(to.place).normalize(), chain: Object3D[] = [];
       for (let bone: Object3D | null = to.bone; bone && bone !== from.bone; bone = bone.parent) chain.unshift(bone);
@@ -115,7 +120,6 @@ export class SuitFolds {
     suitBend.value[FOLDS - 1].set(0, 0, -1, 0);
     const far = (name: string) => rest(name).place.sub(eyes).multiplyScalar(1000), arm = far(BONES.arm.left);
     suitDrain.value.set(arm.y, far(BONES.hips).y, Math.abs(arm.x), Math.abs(far(BONES.foreArm.left).x));
-    suitKnit.value = waterLumps();
   }
 
   /** As the body is drawn, whoever posed it: how much each joint is bent, and to which side. Nothing to do for a pose it has seen. */
@@ -166,22 +170,46 @@ export const SUIT = {
   /** How deep the folds' shade is; how much the folds are shown; how high a seam stands, mm. */
   shade: 0.55, folds: 1, seam: 0.7,
   /** The water's own relief: its slope in the mean where it stands on the suit, on the bare ribs, and on skin; the roughness of the water itself there. */
-  lumps: 0.16, thin: 0.11, skin: 0.14, water: 0.15,
+  lumps: 0.16, thin: 0.11, skin: 0.1, water: 0.15,
   /** The streams' picture across them, mm, and how many times longer than wide they are. */
-  stream: 56, long: 4,
+  stream: 56, long: 2,
   /** How many pixels wide a stream is at least: at a third of it the trunk blinks twice as much. */
   pixels: 10,
   /** How much rougher the film is from afar, and from which size of a pixel on the suit to which, mm: what is finer than a pixel belongs to the lobe, and a sharp one blinks. */
   far: 0.11, farFrom: 2.5, farTo: 5,
+  /** The cloth itself, wet and dry (0: none of it). Its grain: the side of its picture on the suit, mm; its slope in the mean; how much of it shows on the smoother cloth of lower arms and shins, and of a top's shoulders and arms, and on the cuffs. */
+  cloths: 1, pebble: 45, rough: 0.24, fine: 0.6, cuffed: 0.6,
+  /** How much of the relief is on the film of water: where only the ribs are wet, and where the water stands. */
+  onRibs: 0.75, onWater: 0.3,
+  /** The dots pressed into the body's cloth, the yoke's ribs and the rows of the knee pads: from one to the next and how deep, mm. The pads' half width and height, and how round their corners are. */
+  dot: 2.8, dotHigh: 0.07, rib: 3.4, ribHigh: 0.12, row: 3.5, rowHigh: 0.17, padWide: 52, padTall: 80, padRound: 30,
+  /** How wide the cuffs at wrists and ankles are, and the hems and the collar. */
+  cuff: 48, hem: 18,
+  /** Drops that stand on the wet suit: how far one is from the next, mm, how steep they are at the rim, and how many of the places have one, where the cloth has soaked and where the water runs off it. */
+  drop: 5.5, dropSteep: 0.8, dropFew: 0.25, dropMany: 0.8,
 };
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
 const pars = () => /* glsl */ `
 uniform vec4 suitJoint[ ${FOLDS} ], suitLimb[ ${FOLDS} ], suitBend[ ${FOLDS} ], suitDrain;
 uniform vec3 suitRound[ ${FOLDS} ];
-uniform highp sampler3D suitKnit;
+uniform highp sampler3D suitKnit, suitPebble;
 float suitShade = 1.0, suitClosed = 0.0, suitWet = 0.0, suitFar = 0.0;
+/** What the grain adds to the square of a highlight's width, for it is finer than a pixel; how much of a drop stands here. */
+float suitBlur = 0.0, suitDrop = 0.0;
+vec3 suitGrit = vec3( 0.0 ), suitBead = vec3( 0.0 );
+/** A place on the cloth, mm: round the limb (or the trunk) and along it; and its change to the next pixel. */
+vec2 suitAt = vec2( 0.0 ), suitAtX = vec2( 0.0 ), suitAtY = vec2( 0.0 );
 vec3 suitLumps = vec3( 0.0 );
+/** One drop to a cell of \`wide\` mm, in some of the cells: the slope of its dome where it stands (xy), and how much of it is here (z). Gone when a pixel is as wide as it is. */
+vec3 suitDrops( float wide, float many, float seed ) {
+  vec2 to = suitAt / wide + seed, cell = floor( to );
+  vec4 dice = fract( sin( vec4( dot( cell, vec2( 127.1, 311.7 ) ), dot( cell, vec2( 269.5, 183.3 ) ), dot( cell, vec2( 419.2, 371.9 ) ), dot( cell, vec2( 74.7, 246.1 ) ) ) ) * 43758.5453 );
+  float round = mix( 0.11, 0.3, dice.z * dice.z ), pixel = max( length( suitAtX ), length( suitAtY ) ) / ( wide * round );
+  vec2 off = ( to - cell - mix( vec2( round ), vec2( 1.0 - round ), dice.xy ) ) / round;
+  float here = step( dice.w, many ) * ( 1.0 - smoothstep( 1.0 - 0.7 * min( 1.0, pixel ), 1.0 + 0.7 * min( 1.0, pixel ), length( off ) ) ) * ( 1.0 - smoothstep( 1.0, 2.2, pixel ) );
+  return vec3( - off, here );
+}
 float suitHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 4375.85453 ); }
 /** How tall a ridge stands at \`x\` round the limb, of the tallest: each has its own height and its own middle, and ends softly. */
 float suitRidge( float ridge, float seed, float x ) { return mix( 0.2, 1.0, suitHash( ridge, seed ) ) * ( 1.0 - smoothstep( 0.45, 1.35, abs( x - 0.9 * ( suitHash( ridge + 31.0, seed ) - 0.5 ) ) ) ); }
@@ -218,6 +246,68 @@ vec3 suitFolds( vec3 p, out float valley ) {
 `;
 
 const NORMAL = '#include <normal_fragment_begin>';
+/** The place on the cloth, counted round and along the limb it is on, and how far outside the knee pad's edge that is. Taken before any branch, for the changes from pixel to pixel. */
+const places = () => /* glsl */ `int suitPart = abs( vFace.x ) > 1.02 * suitDrain.z ? ( vFace.x > 0.0 ? 6 : 7 ) : vFace.y < suitDrain.y - 40.0 ? ( vFace.x > 0.0 ? 2 : 3 ) : ${JOINTS.length - 1};
+vec3 partFrom = vFace - suitJoint[ suitPart ].xyz, partDown = suitLimb[ suitPart ].xyz, partSide = suitRound[ suitPart ], partFront = cross( partSide, partDown );
+vec2 partRound = vec2( dot( partFrom, partSide ), dot( partFrom, partFront ) );
+float partThick = suitLimb[ suitPart ].w, partTurn = partThick / max( 1.0, dot( partRound, partRound ) );
+suitAt = vec2( partThick * atan( partRound.x, partRound.y ), dot( partFrom, partDown ) );
+suitAtX = vec2( partTurn * ( partRound.y * dot( placeX, partSide ) - partRound.x * dot( placeX, partFront ) ), dot( placeX, partDown ) );
+suitAtY = vec2( partTurn * ( partRound.y * dot( placeY, partSide ) - partRound.x * dot( placeY, partFront ) ), dot( placeY, partDown ) );
+float onLeg = suitPart == 2 || suitPart == 3 ? 1.0 : 0.0, onSleeve = suitPart == 6 || suitPart == 7 ? 1.0 : 0.0;
+vec2 padFrom = max( abs( suitAt - vec2( 0.0, 6.0 ) ) - ${`vec2( ${f(SUIT.padWide - SUIT.padRound)}, ${f(SUIT.padTall - SUIT.padRound)} )`}, 0.0 );
+float padAt = onLeg > 0.0 ? length( padFrom ) - ${f(SUIT.padRound)} : 500.0;
+vec2 padStep = padAt > 100.0 ? vec2( 0.0 ) : vec2( dot( padFrom, suitAtX * sign( suitAt - vec2( 0.0, 6.0 ) ) ), dot( padFrom, suitAtY * sign( suitAt - vec2( 0.0, 6.0 ) ) ) ) / max( 1.0, padAt + ${f(SUIT.padRound)} );
+vec2 hemStep = 1000.0 * vec2( dFdx( vCoverage.x ), dFdy( vCoverage.x ) );
+`;
+/** As many waves round a limb as go into it whole, so that they meet behind it. */
+const whole = (wide: number) => `( floor( 6.2832 * partThick / ${f(wide)} + 0.5 ) / ( 6.2832 * partThick ) )`;
+/**
+ * The cloth the suit is made of, panel by panel: a grain and rows of pressed dots on the body; ribs along the body on a suit's yoke, and a smoother cloth on a top's shoulders and arms behind a slanting
+ * seam; pads with pressed rows on the knees; cuffs with a double edge at wrists and ankles, hems and a collar elsewhere. What of a relief is wider than a pixel leans the normal, the rest widens the highlight.
+ */
+const cloth = () => /* glsl */ `  {
+    float hemAt = 1000.0 * vCoverage.x, ends = max( onSleeve * smoothstep( suitDrain.w - 10.0, suitDrain.w + 10.0, abs( vFace.x ) ), onLeg * step( 0.0, suitAt.y ) );
+    float cuffWide = mix( ${f(SUIT.hem)}, ${f(SUIT.cuff)}, ends ), cuffed = 1.0 - smoothstep( -0.7, 0.7, ( hemAt - cuffWide ) / max( 1.0, 0.5 * length( hemStep ) ) );
+    float padded = ( 1.0 - smoothstep( -0.7, 0.7, padAt / max( 1.0, 0.5 * length( padStep ) ) ) ) * ( 1.0 - cuffed ), ribbed = accent * ( 1.0 - cuffed );
+    // A top has no yoke: its shoulders are cut from the side of the neck to the armpit.
+    vec2 cut = normalize( vec2( 145.0, 0.58 * suitDrain.z ) );
+    float plain = vCoverage.z < -0.195 ? 1.0 - onLeg : 0.0, slant = dot( vec2( abs( vFace.x ) - 0.36 * suitDrain.z, vFace.y - suitDrain.x - 62.0 ), cut );
+    float sleeved = max( onSleeve, smoothstep( -1.0, 1.0, slant ) ) * plain * step( 0.0, vFace.y - suitDrain.x + 95.0 + 400.0 * onSleeve ), smoother = max( ends, sleeved ) * ( 1.0 - padded );
+    // Bump beside bump, all over.
+    vec4 pebble = textureGrad( suitPebble, vFace.zxy / ${f(SUIT.pebble)}, 0.7 * placeX.zxy / ${f(SUIT.pebble)}, 0.7 * placeY.zxy / ${f(SUIT.pebble)} );
+    vec3 bumps = ${f(GRAIN_RANGE)} * ( pebble.gbr - 0.498 );
+    float high = ${f(SUIT.rough)} * mix( mix( 1.0, ${f(SUIT.fine)}, smoother ), ${f(SUIT.cuffed)}, cuffed );
+    suitBlur = high * high * max( 0.0, ${f(GRAIN_SQUARE)} * pebble.a - dot( bumps, bumps ) / 3.0 );
+    vec2 grit = high * vec2( dot( bumps, placeX ), dot( bumps, placeY ) );
+    // Rows round and along: ribs, the pads' rows with their fainter columns, and dots where two rows cross. A wave is whole up to an eighth of it a pixel, and gone at a third: closer to a half it would draw rows that are not there.
+    vec2 per = vec2( mix( mix( ${whole(SUIT.dot)}, ${whole(SUIT.rib)}, ribbed ), ${whole(SUIT.row)}, padded ), mix( ${f(+(1 / SUIT.dot).toFixed(5))}, ${f(+(1 / SUIT.row).toFixed(5))}, padded ) );
+    // The ribs run over the shoulders from the chest to the back, all one way, however round the trunk is.
+    bool straight = ribbed > 0.0 && onSleeve + onLeg < 0.5;
+    if ( straight ) per.x = ${f(+(1 / SUIT.rib).toFixed(5))};
+    vec2 place = vec2( straight ? vFace.x : suitAt.x, suitAt.y );
+    vec2 rows = 6.2832 * per * place, rowsX = per * vec2( straight ? placeX.x : suitAtX.x, suitAtX.y ), rowsY = per * vec2( straight ? placeY.x : suitAtY.x, suitAtY.y ), seen = 1.0 - smoothstep( vec2( 0.12 ), vec2( 0.34 ), sqrt( rowsX * rowsX + rowsY * rowsY ) );
+    float dotted = ( 1.0 - ribbed ) * ( 1.0 - padded ) * ( 1.0 - cuffed ) * ( 1.0 - smoother );
+    vec2 tall = 6.2832 * ( vec2( ${f(SUIT.ribHigh)} * ribbed + ${f(+(0.45 * SUIT.rowHigh).toFixed(4))} * padded, ${f(SUIT.rowHigh)} * padded ) + ${f(SUIT.dotHigh)} * dotted );
+    vec2 waves = tall * seen * cos( rows );
+    grit += vec2( dot( waves, rowsX ), dot( waves, rowsY ) );
+    tall *= per;
+    suitBlur += 0.25 * dot( tall * tall, 1.0 - seen * seen );
+    // It is a little darker where it is pressed in.
+    vec2 low2 = seen * ( 0.5 - 0.5 * sin( rows ) );
+    suitShade *= 1.0 - 0.3 * ( ribbed * low2.x + padded * ( 0.6 * low2.y + 0.4 * low2.x ) ) - 0.4 * dotted * low2.x * low2.y;
+    suitGrit = garmentA * turned * 0.001 * ( grit.x * acrossX + grit.y * acrossY );
+    suitGrit *= min( 1.0, 1.1 / max( length( suitGrit ), 1e-4 ) );
+    // Edges: narrow ridges round pads and cuffs, two beside each other at a cuff; the slanting seam of a top, and one along the inside of every sleeve.
+    vec4 lip = vec4( padAt, hemAt - cuffWide, hemAt - cuffWide + 8.0, onSleeve > 0.0 ? ( abs( suitAt.x ) < 60.0 ? suitAt.x : 500.0 ) : slant );
+    vec4 lipX = vec4( padStep.x, hemStep.xx, onSleeve > 0.0 ? suitAtX.x : dot( vec2( vFace.x > 0.0 ? placeX.x : - placeX.x, placeX.y ), cut ) );
+    vec4 lipY = vec4( padStep.y, hemStep.yy, onSleeve > 0.0 ? suitAtY.x : dot( vec2( vFace.x > 0.0 ? placeY.x : - placeY.x, placeY.y ), cut ) );
+    vec4 soft = max( vec4( 0.9 ), 1.5 * ( abs( lipX ) + abs( lipY ) ) );
+    vec4 ridge = ( 1.0 - smoothstep( 0.0, 1.0, abs( abs( lip ) - 2.0 ) / soft ) ) * ${f(SUIT.seam)} / soft * - sign( lip ) * ( 1.0 - smoothstep( 2.0, 5.0, pixel ) );
+    ridge *= vec4( 1.0 - cuffed, 1.0, ends, ( 1.0 - cuffed ) * ( onSleeve > 0.0 ? 1.0 : plain * step( -95.0, vFace.y - suitDrain.x ) ) );
+    rise += 0.001 * vec2( dot( ridge, lipX ), dot( ridge, lipY ) );
+  }
+`;
 /** The relief of the folds and of the seams, before anything else leans the normal. Its slope along the screen is the height's change to the next pixel, by the chain rule: no steps of two pixels. */
 const relief = () => /* glsl */ `${NORMAL}
 // Taken before any branch: a derivative has none of its own inside one.
@@ -226,7 +316,7 @@ vec4 seamX = dFdx( vCoverage ), seamY = dFdy( vCoverage );
 vec3 acrossX = cross( suitY, normal ), acrossY = cross( normal, suitX );
 float turned = dot( suitX, acrossX );
 turned = sign( turned ) / max( abs( turned ), 1e-10 );
-if ( garmentA > 0.0 ) {
+${SUIT.cloths ? places() : ''}if ( garmentA > 0.0 ) {
   float valley, near = 1.0 - smoothstep( 7.0, 13.0, max( length( placeX ), length( placeY ) ) );
   vec3 slope = ${f(SUIT.folds)} * near * suitFolds( vFace, valley );
   vec2 rise = 0.001 * vec2( dot( slope, placeX ), dot( slope, placeY ) );
@@ -252,11 +342,11 @@ if ( garmentA > 0.0 ) {
   from = abs( line ) - 0.0035;
   vec3 edge = ( 1.0 - smoothstep( 0.0, 1.0, abs( from ) / wide ) ) * ${f(+(0.001 * SUIT.seam).toFixed(5))} / wide * - sign( line ) * sewn;
   rise += vec2( dot( edge, lineX ), dot( edge, lineY ) );
-  vec3 lean = garmentA * turned * ( rise.x * acrossX + rise.y * acrossY );
+${SUIT.cloths ? cloth() : ''}  vec3 lean = garmentA * turned * ( rise.x * acrossX + rise.y * acrossY );
   // Where the skin's triangles are pushed together no fold is steeper than a sheet can stand.
   lean *= min( 1.0, 0.9 / max( length( lean ), 1e-4 ) );
   nonPerturbedNormal = normalize( nonPerturbedNormal - lean );
-  normal = normalize( normal - lean );
+  normal = normalize( normal - lean${SUIT.cloths ? ' - suitGrit' : ''} );
   diffuseColor.rgb *= mix( 1.0, suitShade, garmentA );
 }
 #ifdef OCEAN_CONTACT
@@ -273,7 +363,17 @@ if ( wet > 0.0 ) {
     suitClosed = clamp( mix( ${f(SUIT.high)}, ${f(SUIT.low)}, low ) + ( stands - 0.5 ) * mix( 0.6, 1.0, low ) / ${f(SUIT.soft)}, 0.0, 1.0 ) * smoothstep( 0.35, 0.9, wet );
     diffuseColor.rgb += suitWet * suitShade * ${f(SUIT.fibre)} * mix( 0.6, 1.0, low ) * ( 1.0 - 0.3 * suitClosed );
   }
-  // The water's own surface is not flat: it runs along a limb in streams. What of their slopes is wider than a pixel leans the film, and glints one by one as the sea does; the rest is in the lobe.
+${SUIT.cloths ? `  if ( garmentA > 0.0 ) {
+    // Drops stand on it, few where it has soaked, many where the water runs off. A drop is a dome: somewhere on it the sun is mirrored, whichever way the suit looks.
+    float many = mix( ${f(SUIT.dropMany)}, ${f(SUIT.dropFew)}, suitClosed ) * smoothstep( 0.08, 0.35, wet );
+    vec3 one = suitDrops( ${f(SUIT.drop)}, many, 0.0 ), two = suitDrops( ${f(+(0.56 * SUIT.drop).toFixed(3))}, many, 17.3 );
+    if ( one.z < two.z ) one = two;
+    vec2 dome = ${f(SUIT.dropSteep)} * one.xy / sqrt( max( 0.3, 1.25 - dot( one.xy, one.xy ) ) );
+    suitDrop = one.z * garmentA;
+    suitBead = suitDrop * turned * 0.001 * ( dot( dome, vec2( suitAtX.x, suitAtX.y ) ) * acrossX + dot( dome, vec2( suitAtY.x, suitAtY.y ) ) * acrossY );
+    suitBead *= min( 1.0, 1.4 / max( length( suitBead ), 1e-4 ) );
+  }
+` : ''}  // The water's own surface is not flat: it runs along a limb in streams. What of their slopes is wider than a pixel leans the film, and glints one by one as the sea does; the rest is in the lobe.
   // Drawn no finer than the pixels can show: from afar the same slopes stand in wider streams, so that some places shine whole and most not at all, instead of all a little
   // (as grids of glints follow the pixel, Deliot & Belcour 2023, "Real-Time Rendering of Glinty Appearances"). Their places stay on the suit; between two sizes one fades into the other.
   float leans = wet * mix( ${f(SUIT.skin)}, mix( ${f(SUIT.thin)}, ${f(SUIT.lumps)}, suitClosed ), garmentA ), onArm = smoothstep( 0.9, 1.15, abs( vFace.x ) / suitDrain.z );
@@ -304,7 +404,9 @@ const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
             if ( suitWet > 0.0 ) {
               material.clearcoatRoughness = mix( material.clearcoatRoughness, mix( ${f(SUIT.ribs)}, ${f(SUIT.film)}, suitClosed ) + suitFar, suitWet );
               material.clearcoat *= mix( 1.0, suitShade, garmentA );
-              material.roughness = mix( material.roughness, ${f(SUIT.cloth)}, suitWet );
+              material.roughness = mix( material.roughness, ${f(SUIT.cloth)}, suitWet );${SUIT.cloths ? `
+              material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.1, suitDrop );
+              material.clearcoat = mix( material.clearcoat, 1.0, suitDrop );` : ''}
               float keeps = mix( ${f(SUIT.bare)}, ${f(SUIT.under)}, suitClosed ) * suitShade;
               material.specularColor = mix( material.specularColor, suitMirror[ 0 ] * keeps, suitWet );
               material.specularColorBlended = mix( material.specularColorBlended, suitMirror[ 1 ] * keeps, suitWet );
@@ -312,9 +414,16 @@ const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
             }
             if ( wet > 0.0 ) {
               material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} + suitFar ), wet * ( 1.0 - fabric ) );
-              clearcoatNormal = normalize( clearcoatNormal - suitLumps );
+              clearcoatNormal = normalize( clearcoatNormal - suitLumps${SUIT.cloths ? ' * ( 1.0 - suitDrop ) - suitBead' : ''} );
             }
-          #endif
+          #endif${SUIT.cloths ? `
+          if ( garmentA > 0.0 ) {
+            // The film lies on the grain: over bare ribs it follows it, standing water fills it. What is finer than a pixel is in the width of the shine (three's roughness is the root of GGX's alpha).
+            float grained = mix( ${f(SUIT.onRibs)}, ${f(SUIT.onWater)}, suitClosed ) * ( 1.0 - suitDrop );
+            clearcoatNormal = normalize( clearcoatNormal - grained * suitGrit );
+            material.clearcoatRoughness = sqrt( sqrt( pow4( material.clearcoatRoughness ) + 2.0 * grained * grained * garmentA * suitBlur ) );
+            material.roughness = sqrt( sqrt( pow4( material.roughness ) + 2.0 * garmentA * suitBlur ) );${riderLight.on ? '\n            rlGrit = suitGrit;\n            rlGritFilm = grained * suitGrit;' : ''}
+          }` : ''}
           ${AFTER}`;
 
 function dressed(shader: WebGLProgramParametersWithUniforms, folds: SuitFolds): void {
@@ -323,6 +432,9 @@ function dressed(shader: WebGLProgramParametersWithUniforms, folds: SuitFolds): 
   fragmentShader = fragmentShader.replace('#include <map_pars_fragment>', () => `#include <map_pars_fragment>\n${pars()}`).replace(NORMAL, relief).replace(AFTER, wetKnit)
     .replace(LIGHTS, () => `${LIGHTS}\nvec3 suitMirror[ 2 ];\nsuitMirror[ 0 ] = material.specularColor;\nsuitMirror[ 1 ] = material.specularColorBlended;`);
   shader.fragmentShader = fragmentShader;
+  // Made when they are first asked for: a game without the switch has none of it.
+  folds.uniforms.suitKnit.value ??= waterLumps();
+  if (SUIT.cloths) folds.uniforms.suitPebble.value ??= suitGrain();
   Object.assign(shader.uniforms, folds.uniforms);
 }
 
