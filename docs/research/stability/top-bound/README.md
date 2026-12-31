@@ -92,6 +92,20 @@ Bench, recorded waves, 20 plans a generation, each on the same 13 new close ride
 
 - So the search made half as many again out of it, and no more: between the two lines (10 or fewer, 20 or more). I had expected 5 of 13 at the gate.
 
+### The end of the search, arrival 2 (31 December, 11:05 UTC)
+
+A hundred generations, 26,000 rides and the checks; the best of the ten looks is the one after 90 (30 of 40 check rides whole, 20 good, nose 38 at 0.70). The looks swing between many low turns and fewer high ones (after 100: 37 whole, 3 good), so the plan is taken by its price and not by its age.
+
+| arrival 2, 40 held-out rides | whole | good | pass | nose of the whole ones, at height |
+| --- | --- | --- | --- | --- |
+| searched | **23** | **18** | 2 | 38 at 0.69 |
+| as found, told by the wave | 10 | 8 | 1 | 41 at 0.80 |
+| as found, by the clock | 5 | 5 | 0 | 42 at 0.81 |
+
+- **The line was 20 whole and 10 good: the door is there on this wave.** I had expected 22 and 8.
+- What the 17 others end by: 12 by the balance's capture test, 3 stay up but do not come round within 0.73 s, 2 with light feet (posture). Six of the 12 are lost during the push itself, at 2.2 body weights, before the nose has come up; the other six after the highest nose, on their way round.
+- On arrival 8 it is the other way about: of 25 lost, 14 by posture, 12 of them with no weight at all on the feet, and 11 by the capture test. Speed along the wave decides there: of the 11 starts that came 0.15 m/s or more slower than the found ride one is whole, of the other 29 fourteen; 9 of the 12 weightless ones are among the slower.
+
 ### The running sea, arrival 8 (31 December, 10:10 UTC)
 
 The sea that the game runs itself (Medium 2, wave 10), the owner's address of 31 December, 13 starts within 15 cm; button and throw as told and 0.03 s sooner and later. "By the clock" is a kind one: its clock is set by the crest of the very wave.
@@ -101,7 +115,7 @@ The sea that the game runs itself (Medium 2, wave 10), the owner's address of 31
 | searched, told by the wave | 3 / 1 | **7 / 3** | 5 / 5 |
 | as found, by the clock | 1 / 0 | **4 / 4** | 5 / 5 |
 
-- **All 13 misses of the start are not alike.** From the four starts more than 4 cm further out the crest comes 0.03 to 0.05 s sooner after the stand, and the low turn alone goes to nine tenths of the height instead of half: another arrival. There 1 of 24 rides is whole. From the other nine starts the searched plan is whole in 7 of 9 as told, the found one in 4 of 9.
+- **All 13 misses of the start are not alike.** From the four starts 4 cm and more further out the crest comes 0.03 to 0.05 s sooner after the stand, and the low turn alone goes to nine tenths of the height instead of half: another arrival. There 1 of 24 rides is whole. From the other nine starts the searched plan is whole in 7 of 9 as told, the found one in 4 of 9.
 
 ## Step 0: the bench and the arrivals
 

@@ -1,11 +1,11 @@
 """How many tries until a start that breaks comes round (README, "How many tries a start needs"): each start is searched by itself from the found plan in small steps. The button is the hand's and stays as pressed; the throw and the body are free.
 usage: again.py <config.json> <out.json>   { as holds.py's, begin (80 numbers or absent), starts (how many, 6), tries (400), step (1) }"""
-import json,sys
+import json,os,sys
+from importlib.machinery import SourceFileLoader
 import numpy as np
-import holds as H
-C=H.C; OUT=sys.argv[2]; FREE=np.arange(1,20); n=len(FREE); LAM=10; mu=5; w=np.log(LAM/2+.5)-np.log(np.arange(1,mu+1)); w/=w.sum(); me=1/(w**2).sum(); base=np.array(C.get('begin') or [0.]*80,float)
+H=SourceFileLoader('holds',os.path.join(os.path.dirname(os.path.abspath(__file__)),'holds.py')).load_module(); C=H.C; OUT=sys.argv[2]; FREE=np.arange(1,20); n=len(FREE); LAM=10; mu=5; w=np.log(LAM/2+.5)-np.log(np.arange(1,mu+1)); w/=w.sum(); me=1/(w**2).sum(); base=np.array(C.get('begin') or [0.]*80,float)
 cc=(4+me/n)/(n+4+2*me/n); cs=(me+2)/(n+me+5); c1=2/((n+1.3)**2+me); cmu=min(1-c1,2*(me-2+1/me)/((n+2)**2+me)); c1=min(.5,c1*(n+2)/3); cmu=min(1-c1,cmu*(n+2)/3); damps=1+2*max(0,np.sqrt((me-1)/(n+1))-1)+cs; chi=np.sqrt(n)*(1-1/(4*n)+1/(21*n*n))
-keep=H.draw(np.random.default_rng(C.get('fresh',9090)),C['keep'],40); v=H.ride([(base,q) for q in keep]); broken=[(q,d) for q,d in zip(keep,v) if not d.get('good')][:C.get('starts',6)]; print('as it is',H.tell(v))
+keep=H.draw(np.random.default_rng(C.get('fresh',9090)),C['keep'],40); v=H.ride([(base,q) for q in keep]); broken=[(q,d) for q,d in zip(keep,v) if not d.get('whole')][:C.get('starts',6)]; print('as it is',H.tell(v))
 class One:
     def __init__(s,q,d,k): s.q,s.d,s.rng=q,d,np.random.default_rng(500+k); s.m,s.pc,s.ps,s.D,s.sig=np.zeros(n),np.zeros(n),np.zeros(n),np.ones(n),.4*C.get('step',1.); s.tries,s.whole,s.good,s.best=0,None,None,None
     def ask(s): s.z=s.rng.normal(0,1,(LAM,n))*np.sqrt(s.D); xs=s.m+s.sig*H.SPREAD[FREE]*s.z; out=[]; s.xs=xs
