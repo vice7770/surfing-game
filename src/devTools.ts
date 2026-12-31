@@ -37,6 +37,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   stiff: { railWet: 'on' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall' },
+  // A third trial: the Snap answers a surfer who rides straight at the beach too, and the stick throws the turn to its own side.
+  straight: { snapLine: 'throw' },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
