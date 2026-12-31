@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T18:31:54+00:00',
+  updated: '2026-12-31T18:39:18+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -43,10 +43,13 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'more-films', area: 'Style', state: 'next', agents: 0, title: 'More films on the main screen',
+    { id: 'more-films', area: 'Style', state: 'now', agents: 1, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
-      now: 'In your game and in main since 22:48 UTC on 29 December, as you asked. All six films behind the menus are recorded again with the newest light and water, and two new ones came in: the whole ride at dawn and at sunset with your own camera. Films of the same hour take turns.',
-      next: 'The third new film, the wave from above at midday, waits: for a second and a half pale green patches stand on the water behind the board. The groove of the board draws them in a hard turn on a steep wave; the film comes when that is cured. When the new turns are in your game, films of them follow.' },
+      now: 'The films behind the menus show the game of 29 December: smooth suits, the pool’s old evening, turns before the new turning rule. Since 18:39 UTC on 31 December a helper makes all of them again with today’s game, the pool at sunset and dawn first.',
+      next: 'You get a sheet with the old stills beside the new ones. The new films go in only after your yes.',
+      crew: [
+        { does: 'Films behind the menus with today’s game', model: 'Sonnet 5.6', effort: 'standard' },
+      ] },
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since the night and in your own game since 12:55 UTC on 30 December. Crouch and Snap stay. Only words on the screen changed.',
