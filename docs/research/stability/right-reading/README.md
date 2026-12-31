@@ -118,7 +118,17 @@ A sensitive ride changes sides by itself. So the same 442 rides again with nothi
 
 It stands on a knife's edge today: the same stick from Crouch falls at 2.63 s, the full stick from Low at 2.12 s.
 
-## 8. Not checked
+## 8. The stability report and the time map
+
+**Stability, quick** (31 December, the switch on beside off, the same 26 rides on the test wave): 23 last as long or longer, up to 0.87 s, 3 fall sooner. Mostly it puts the fall off here too: `tw-ride:crouch:right` (fell at 4.90 s) and `tw-ride:snap:right` (4.92) now last their 5 s, no other ride changes sides.
+
+- **One regression:** `tw-ride:snap:left`, 2.88 > 2.02 s. Snap and full stick from 1 to 2 s after the stand. In both forms the bar is red from 1.2 s on and empty at 1.5 s (0.01 and 0.00), the board some 60 degrees round at 8 m/s. Off, the surfer comes through and loses the board 0.9 s later; on, they go down at once.
+- `tw-catch:snap:left` falls 0.05 s sooner, `tw-catch:snap:right` 0.08 s: under the rule's 0.25 s.
+- **Three rides are regressions by the letter of the reserve rule only** (least part more than 0.10 lower): `tw-catch:none:left` 0.18 > 0, `tw-catch:crouch:left` 0.11 > 0, `tw-catch:crouch:right` 0.11 > 0. All three stand longer (0.35, 0.15 and 0.87 s), and the grip runs out only as the ride without the switch falls (0.01 s before to 0.03 s after). Up to 0.25 s before that fall the least part is the same to three digits (0.195, 0.229, 0.229), and the bar is empty in both from the same moment (0.03 to 0.04 s apart). They measure the longer end of a lost ride, no weaker one.
+
+**Time map, quick** (110 rides, 11 waves): the moves keep their times. Leaving the bottom to the highest nose 1.00 > 1.03 s, the quickest rise 2.38 > 2.62 m/s, the highest nose 35 > 32 degrees, turned down again before a fall 17 > 18 of 66, whole turns 0 of 66 in both. At the highest nose the feet push up with 0.57 of the weight instead of 0.73 (17 and 18 turns, and wide apart: 0.12 to 1.02).
+
+## 9. Not checked
 
 - **The running sea and the page.** Everything here is on recorded water that the board does not move.
 - The price of a step, the Wave Pool, turns to the other side.
@@ -126,7 +136,7 @@ It stands on a knife's edge today: the same stick from Crouch falls at 2.63 s, t
 - Why so small an error decides so many rides. The rides show where the two part, not the mechanism.
 - Nobody has felt it. 17 hands are not the owner's hands.
 
-## 9. How to ride it again
+## 10. How to ride it again
 
 `READS` (`tools/arms.json`), `ARMS` (every arm `""`), `ADDRESS`, `SEA`, `PLANS=tools/hands.json`, `OUT` for `../wall-glide/tools/ride.ts`; the seas come from `../turn-force/tools/record.ts` (Big and Medium, seeds 1 to 3). Then with `RUNS` = the folder of the runs: `arms.py` (a table per arm, `-v` names the rides), `last.py` (by size and wave), `snap.py`, `clock.py` and `base.py` (step 1), `part2.py` (where won and lost rides part), `control.py` (the switch beside the nudges: `NUDGE` of `ride.ts` shifts an arm's start by so many m) and `stray.py` (how large a kick each arm is). About 5 minutes for a wave with 5 arms.
 **`docs/research/new-rider/how-the-surfer-moves.html`** changes only when a switch goes into the game. Then: line 721 (the roll is read from the level) and 722 (the test of 23 December on eight waves: a first turn 1 degree less far round, as many surfers up, the held Snap of that day 14 degrees less; `claude/vertical-turn` `7832df50f`). It rode another Snap and eight waves; the 26 waves above say more surfers stay up. Code lines that move with this branch: 486 (`PhysicalMode.ts` 3014 to 3032, `RideSession.ts` 687 to 692), 988 (`PhysicalMode.ts` 3218 to 3236), 2742 (`PhysicalMode.ts` 2670 to 2688). `snapMove.ts` 38 to 44 (line 705) and 86 to 109 (line 553). For `snapLine` see `../top-turn/README.md`: 705 (what the button does before the throw) and 2464 (the bar shows only how near a fall is: `throw` asks it too).
