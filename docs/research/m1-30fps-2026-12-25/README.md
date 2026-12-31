@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 08:27 UTC: a small and safe piece of the wall's repair, by itself: `claude/wall-once` (not ready yet, it rides now)
+
+- **What it is:** the first commit of the steep wall's repair alone (0586fdb26, on your 57175ec82; four files, 182 lines more and 85 less). The game asked the wave behind up to four times for the same thing; now it asks once.
+  No answer is carried on that `main` works out, and there is no switch.
+- **The same digits as `main`:** the hash of every number of every answer is the same, with the game's cells and with every place worked out: Big 7232, 265.5 to 270.5 and 227 to 229, Medium 7232, 217.5 to 221.5 (1,451 steps). So it can't change a ride.
+- **What it saves** (Node, a busy machine, the fastest of five tries, ms a step with the sea's own 0.3 to 1.2 in it, `main` > now): two waves standing 22.6 > 7.4 on Big and 19.4 > 8.3 on Medium, fallen 13.2 > 4.4 and 6.7 > 2.9; one wave about the same.
+- **What it is worth in play** I don't know yet. 40 rides as played are under way: `main`, this alone, this with the sea's step, the whole wall's repair, both whole repairs; four seas, each twice; through at about 10:00.
+  If this one gives most of the gain, I propose to take it first, and to leave the rest until it is worth its risk.
+- **Why:** Codex's third look (cut off at 08:25 by its limit, it can go on at 10:28) finds all the earlier faults of the wall cured, and then a new one, this time on a running Big sea: one place of a board under water gets 0.39 of its weight as lift
+  instead of 1.07, and which of the two it gets hangs on the order in which two places 2 cm apart are asked. `main` and the worked-out answer don't do that. It is the third round of guards on answers told from a neighbour's: I don't start a fourth before the rides say what the rest is worth.
+- **The sea's step:** a step in the bed (9 to 5 m, with a strong current across it) gets past its rule: 1.19 in one part, made up; on the real Big sea the most is 0.70. It stays off. With the switch off the joined code gives `main`'s water to the last digit
+  (45 s of Big 7232 from its own start, 417 of the 2,700 steps in more than one part).
+- **The price of the light and the wetsuit here:** the bench is built from your finished 2d0c58e5b; it runs after the rides.
+- **`git fetch` 08:27:** your 08:22 is read; nothing in it for this Mac.
+
 ## 31 December, 06:39 UTC: 32 rides as played: the wall is the repair that counts, the sea's step helps only beside it
 
 - **Medium at 30, Big waves, 100 s a ride, four seas (7232, 1000, 118, 5663) twice each, four builds in turns, a quiet machine.** Slow: a second under 85 % of 30 real FPS.
