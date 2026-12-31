@@ -17,6 +17,11 @@ export interface SurfZoneState {
   arrays: Record<string, Float64Array | Float32Array>;
   /** `onsetsArmed`: whether the donor watches for new breakers (absent from states before Part B of the Teahupo'o Reef). */
   counters: { lipLaunches: number; lipVolume: number; lipJets: number; lipRollers: number; onsetsArmed?: boolean };
+  /**
+   * What the next step's water hangs on besides the arrays (step-cure, 2026-12-31), exact: the largest eddy viscosity of the last part, m²/s, which says in how many parts the step is taken
+   * (`BoussinesqSolver.viscosityPeak`), and when the white's end behind the start was last set, solver time, s (`CanyonRun.frayedAt`). Absent from older states, and where the sea has none.
+   */
+  water?: { viscosityPeak?: number; frayedAt?: number };
   lip: LipState;
   /** The swept barrel's breaking front, on the spots that run it (the Padang Padang spec, Part B). */
   front?: FrontState;
@@ -41,7 +46,7 @@ const MAGIC = 0x53455431; // "SET1"
 export function encodeSurfZoneState(state: SurfZoneState): Uint8Array {
   const names = Object.keys(state.arrays);
   const header = new TextEncoder().encode(JSON.stringify({
-    nx: state.nx, nz: state.nz, solverTime: state.solverTime, seaTimeOffset: state.seaTimeOffset, counters: state.counters, lip: state.lip, front: state.front,
+    nx: state.nx, nz: state.nz, solverTime: state.solverTime, seaTimeOffset: state.seaTimeOffset, counters: state.counters, water: state.water, lip: state.lip, front: state.front,
     spilling: state.spilling, ...(state.library ? { library: state.library } : {}),
     arrays: names.map((name) => [name, state.arrays[name].length]),
   }));

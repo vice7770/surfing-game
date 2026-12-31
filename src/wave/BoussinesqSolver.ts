@@ -210,7 +210,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   private readonly nextAge: Float64Array;
   private readonly viscousX: Float64Array;
   private readonly viscousZ: Float64Array;
-  private viscosityPeak = 0;
+  /** The largest eddy viscosity of the last part, m²/s: with the water and its breaking, all that the coming step's parts hang on (`stepParts`), so a copied sea takes it over. */
+  viscosityPeak = 0;
   /** The still depth and its slopes follow the bed; recomputed when the window shifts. */
   private depthDirty = true;
   /** Each cell's onset over `kennedy.onset` where it varies over the bed (`KennedyOptions.onsetAt`). */
@@ -588,6 +589,14 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     }
     this.viscosityPeak = peak;
     this.agePlunge(elapsed);
+  }
+
+  /** The most the eddy viscosity of the last part can have been, m²/s, for a sea copied before `viscosityPeak` was: what the depth of its white water allows. */
+  mostViscosity(): number {
+    const { h, breakingStrength: strength, gravity } = this;
+    let deepest = 0;
+    for (let i = 0; i < h.length; i += 1) if (strength[i] > 0 && h[i] > deepest) deepest = h[i];
+    return MAX_EDDY * deepest * Math.sqrt(gravity * deepest);
   }
 
   /** The CFL step, and for breaking water the explicit eddy viscosity's limit. */

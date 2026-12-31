@@ -320,6 +320,8 @@ export class CanyonRun {
   /** With `fray`: the columns the white's end behind the start may lie in. */
   private readonly fringe: number[] = [];
   private frayed = Number.NaN;
+  /** When the white's end behind the start was last set, solver time, s: a copied sea sets it as it was then, not anew (`reset`). */
+  frayedAt?: number;
   /** The start patch's columns; the run's, outward from it; and how many columns back each of those looks. */
   private readonly starts: number[] = [];
   private readonly columns: number[] = [];
@@ -383,14 +385,18 @@ export class CanyonRun {
   /**
    * The sea was taken over or restored: read at once, the white it finds taken as running. (Left to the next reading, a sea
    * just built and given a whole swell stepped once with nothing held, and its next crest broke along the whole beach.)
+   * `frayedAt`: a copied sea's own, so its white's end behind the start stays where it stood until it is due anew.
    */
-  reset(time: number): void {
+  reset(time: number, frayedAt = time): void {
     this.keptAt.fill(Number.NEGATIVE_INFINITY);
     this.logAt.fill(Number.NEGATIVE_INFINITY);
     this.started = false;
     this.tick = Number.NaN;
     this.frayed = Number.NaN;
     this.update(time);
+    if (!this.fray || frayedAt === time) return;
+    this.frayed = Number.NaN;
+    this.setFringe(frayedAt, this.fray);
   }
 
   /** After a step of the sea at `time`, s: a reading when one is due. */
@@ -471,6 +477,7 @@ export class CanyonRun {
     const due = Math.floor(time * CANYON_RUN.frays + 1e-9);
     if (due === this.frayed) return;
     this.frayed = due;
+    this.frayedAt = time;
     const { nx, nz, xCenters, zCenters } = this.solver, { fringe } = this;
     const far = Math.sign(xCenters[fringe[fringe.length - 1]] - xCenters[fringe[0]]) || 1;
     for (let row = this.rows.start; row < nz; row += 1) {
