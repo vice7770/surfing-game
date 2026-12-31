@@ -1,6 +1,8 @@
 # The Canyon's waves in sets
 
-`?seaSets=on`, off by default, Canyon only, never in a room. Branch `claude/wave-sets`, started at 57175ec82. The owner decides whether it goes into the game.
+`?seaSets=on`, Canyon only, never in a room. **In the owner's game and in `main` since 31 December 2026**, at their "i say yes" to the chart below (about 14:31 UTC): the page's own list of switches has it on, and `?without=sets` leaves it out. Branch `claude/wave-sets`, started at 57175ec82.
+
+On the Canyon a seed now gives the same waves in another order. A ride or a price on a random sea can be compared with an older one only with `?without=sets`.
 
 The owner's words (31 December): "wave cycle and sets are messed up in my game… makes no sense has a set of 15 straigh after another big waves then no waves."
 
@@ -186,7 +188,7 @@ The quick report rides the test wave, one regular train that this switch never t
 - One of the pages lost the browser's graphics connection 31 s after loading ("The browser lost the graphics connection"), on a Mac busy with other work. Its seed was run again. The cause was not looked into.
 
 **For whoever puts it into the game**
-- The word for the piece in `PIECES` of `src/devTools.ts` is not there yet: `sets: { seaSets: undefined }`.
+- Done at the go-in: the word `sets` in `PIECES` of `src/devTools.ts`, `seaSets=on` in the page's list, the rides' address `../stability/address-2026-12-31-evening.txt`. The game's session test (High, Big waves, 40 s, four seeds): 60.0 pictures a second, never under 59 in a second, at 0.84 of the full width in the mean, as without the sets.
 - Rooms keep today's sea (`seaSets` is pinned to `undefined` there).
 - `how-the-surfer-moves.html` says nothing about the order of the waves, so none of its words change. Two of its code lines move by seven: `PhysicalMode.ts:2674` becomes 2681 and `:3222` becomes 3229.
 
