@@ -40,6 +40,7 @@ export class PoolScenery {
   private readonly louvre = new MeshStandardMaterial({ color: new Color('#7d8586'), roughness: 0.6 });
 
   private blocks?: Block[];
+  private readonly paints = [this.concrete, this.wall, this.ground, this.hall, this.louvre].map((material) => ({ material, own: material.color.clone() }));
 
   constructor() {
     this.group.visible = false;
@@ -51,6 +52,8 @@ export class PoolScenery {
   /** Build the walls, deck, ground and hall around `bounds`, and show them. */
   show(bounds: PoolBounds, realistic = false): void {
     this.clear();
+    // The detailed deck takes these colours into its own as it is built.
+    if (realistic) this.tint([1, 1, 1]);
     // In the peeling pool batch the shell with the detailed deck and machine hall.
     this.blocks = realistic ? [] : undefined;
     const { xMin, xMax, zBack, zFront, deck, floor } = bounds;
@@ -88,6 +91,11 @@ export class PoolScenery {
       this.blocks = undefined;
     }
     this.group.visible = true;
+  }
+
+  /** The plain deck, hall and ground in the light of an hour (`HourLight.land`), red, green and blue over their own colours. */
+  tint(light: readonly [number, number, number]): void {
+    for (const { material, own } of this.paints) material.color.setRGB(own.r * light[0], own.g * light[1], own.b * light[2]);
   }
 
   hide(): void {

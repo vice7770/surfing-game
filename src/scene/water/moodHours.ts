@@ -17,6 +17,8 @@ export interface HourLight {
   sunElevation: number; sunAzimuth: number;
   /** The display's exposure, the haze (1/m) and the sky's light on the surfer and the land over the photo's (`WATER_MOOD`). */
   exposure: number; haze: number; riderSky: number;
+  /** The gain on the light that the water itself sends back (`WATER_MOOD`). */
+  bodyGain: number;
   /** How dark the sun's shadows are, of 1: a low sun's lie long over water that the sky lights nearly as much. */
   shadow: number;
   /** The sky's light on the lip, the crest's spray and the drops, against midday's (red, green, blue), and how much of the sun they throw on (`hourTints.ts`). */
@@ -31,6 +33,8 @@ export interface HourLight {
   wall: number;
   /** The light on the Canyon's sand, of midday's: it is painted, no light reaches it (`SpotSeabed`), and stood at dawn as bright as at noon. */
   sand: readonly [number, number, number];
+  /** The same on the practice pool's deck, hall and ground (`PoolScenery`), which stand in the scene's own light. */
+  land: readonly [number, number, number];
   /** The hour's own values for the light's uniforms, by their names; the rest are midday's. `tube`: on the Peeling tube, over these. */
   water: MoodValues; tube: MoodValues;
 }
@@ -39,20 +43,42 @@ export type MoodValues = Partial<Record<Exclude<keyof Values, 'moodRippleTile' |
 
 export const MOOD_HOURS: Record<TimeOfDay, HourLight> = {
   dawn: {
-    sunElevation: 9, sunAzimuth: -30, exposure: 0.95, haze: 3.912 / 6000, riderSky: 1.8, shadow: 0.55,
+    sunElevation: 9, sunAzimuth: -30, exposure: 0.95, haze: 3.912 / 6000, riderSky: 1.8, bodyGain: 1, shadow: 0.55, land: [1, 1, 1],
     shade: [0.62, 0.68, 0.8], thrown: 0.75, lip: [1, 1, 1], foam: [0.6, 0.8], glow: 0.4, wall: 0.25, sand: [0.46, 0.46, 0.54],
     water: { waterMoodSea: [0.23, 0.32, 0.53], waterMoodLight: [3.5, 0.5, 5, 45], waterMoodGlint: [1.5, 50, 0.04, 8] }, tube: { waterMoodLight: [3.5, 0.5, 5, 10] },
   },
-  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], glow: 1, wall: GROOVE_LOOK.wall, sand: [1, 1, 1], water: {}, tube: {} },
+  midday: { ...WATER_MOOD, shadow: 1, shade: [1, 1, 1], thrown: 1, lip: [1, 1, 1], foam: [1, 1], glow: 1, wall: GROOVE_LOOK.wall, sand: [1, 1, 1], land: [1, 1, 1], water: {}, tube: {} },
   sunset: {
-    sunElevation: 12, sunAzimuth: 50, exposure: 0.95, haze: 3.912 / 8000, riderSky: 1.4, shadow: 0.55,
+    sunElevation: 12, sunAzimuth: 50, exposure: 0.95, haze: 3.912 / 8000, riderSky: 1.4, bodyGain: 1, shadow: 0.55, land: [1, 1, 1],
     shade: [0.62, 0.62, 0.62], thrown: 0.55, lip: [0.22, 0.3, 0.42], foam: [0.5, 0.75], glow: 0.15, wall: 0.25, sand: [0.6, 0.53, 0.48],
     water: { waterMoodSea: [0.2, 0.29, 0.5], waterMoodLight: [3.5, 0.4, 5, 26], waterMoodGlint: [1.3, 60, 0.04, 10] }, tube: { waterMoodLight: [3.5, 0.4, 5, 10] },
   },
 };
 
+/**
+ * The same hours on the Wave Pool's practice waves (`?poolSky`, `poolSky.ts`), where the Canyon's numbers do not fit, by eye on 31 December:
+ * - The camera looks some 20 degrees to the right of the open water and 37 to each side: dawn's sun, 30 to the left, stood outside. It has the photo turned.
+ * - The water is clear over a pale floor and sends back far more light than the Canyon's: it shone turquoise under a dim sky. The gain takes that back, and
+ *   the far water mirrors more of the warm horizon, or it was violet beside it.
+ * - The foam is the older flat one, thin over that water: with the Canyon's shares it was olive mud. The surfer's light goes with it (`placeLight.ts`).
+ * - Deck, hall and ground take `riderSky` too, which is meant for the surfer: they were the brightest thing under the sky.
+ */
+export const POOL_HOURS: Record<TimeOfDay, HourLight> = {
+  dawn: {
+    ...MOOD_HOURS.dawn, sunAzimuth: 0, bodyGain: 0.55, foam: [0.9, 1.1], land: [0.47, 0.42, 0.42],
+    water: { ...MOOD_HOURS.dawn.water, waterMoodSea: [0.37, 0.35, 0.39] },
+  },
+  midday: MOOD_HOURS.midday,
+  sunset: {
+    ...MOOD_HOURS.sunset, bodyGain: 0.55, foam: [0.85, 1.05], land: [0.62, 0.54, 0.48],
+    water: { ...MOOD_HOURS.sunset.water, waterMoodSea: [0.37, 0.35, 0.39] },
+  },
+};
+
 /** Whether the sea on show asks for the hours (its config, not the address: a room pins them absent), and the hour whose numbers stand. */
 export const moodHours: { on: boolean; hour: TimeOfDay } = { on: false, hour: 'midday' };
+/** Whether that sea is the pool's practice waves. */
+let onPractice = false;
 
 export function moodHoursSwitch(search?: string): boolean {
   return devParam('moodHours', search)?.trim().toLowerCase() === 'on';
@@ -68,12 +94,14 @@ export function moodHourOf(sun: { height: number; direction: number }): TimeOfDa
   return sun.height > 0.3 ? 'midday' : sun.direction < 0 ? 'dawn' : 'sunset';
 }
 
-/** The numbers of the hour that stands. */
-export const moodLight = (): HourLight => MOOD_HOURS[moodHours.hour];
+/** The numbers of an hour on the sea on show, and of the hour that stands. */
+export const hourLight = (hour: TimeOfDay): HourLight => (onPractice ? POOL_HOURS : MOOD_HOURS)[hour];
+export const moodLight = (): HourLight => hourLight(moodHours.hour);
 
 /** The switch as a sea's config says; after the pool's own numbers (`applyPoolLight`), which it writes again under the hour's. */
-export function applyMoodHoursConfig(config: { moodHours?: 'on' } | undefined): void {
+export function applyMoodHoursConfig(config: { moodHours?: 'on'; poolSky?: string } | undefined): void {
   moodHours.on = config?.moodHours === 'on';
+  onPractice = moodHours.on && config?.poolSky !== undefined;
   write();
 }
 
@@ -85,7 +113,7 @@ export function setMoodHour(hour: TimeOfDay): void {
   write();
 }
 
-/** What the sand is multiplied with: the hour's under the light, else 1, and on the pool, whose floor is no sand. */
+/** What the sand is multiplied with, or the practice pool's floor, painted as it is: the hour's under the light, else 1, and 1 at the Peeling tube, which has a floor of its own. */
 export const hourSand = (drawn: boolean): readonly [number, number, number] => (drawn && !poolLight.on ? moodLight() : MOOD_HOURS.midday).sand;
 
 /** The light's numbers at midday, the Canyon's (`waterMoodUniforms` as they are written). */

@@ -59,8 +59,8 @@ import { poolSkyFor } from './scene/water/poolSky';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
-import { WATER_MOOD, moodByHour, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
+import { hourLight, hourSand, moodHourOf, moodHours, moodHoursConfig, moodHoursSwitch, moodLight, setMoodHour, MOOD_HOURS } from './scene/water/moodHours';
+import { moodByHour, setWaterMoodWanted, waterMood, waterMoodConfig } from './scene/water/waterMood';
 import { SeaAhead } from './game/seaAhead';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
 import { SmoothedPicture } from './scene/SmoothedPicture';
@@ -1981,7 +1981,7 @@ export class SurfGame implements GameHost {
   private applyWaterLight(): void {
     const state = waterLightState(this.waterLightWanted, this.water.drawnLook);
     const mood = this.moodDrawn;
-    setWaterLight(state.on || mood, mood ? WATER_MOOD.bodyGain : state.gain);
+    setWaterLight(state.on || mood, mood ? moodLight().bodyGain : state.gain);
     this.syncMoodSky();
     this.tintSand();
     if (this.photoSky.ready) this.applyPoolBounce();
@@ -2001,9 +2001,10 @@ export class SurfGame implements GameHost {
     this.syncGlow();
   }
 
-  /** The Canyon's sand in the light of the hour shown (`hourSand`). */
+  /** The Canyon's sand, and the practice pool's deck, in the light of the hour shown (`hourSand`, `HourLight.land`). */
   private tintSand(): void {
     this.physicalMode.seabed.mesh.material.color.setRGB(...hourSand(this.moodDrawn));
+    this.physicalMode.poolScenery.tint((this.moodDrawn ? moodLight() : MOOD_HOURS.midday).land);
   }
 
   /** Whether the frame draws `?waterMood=bold` (the Canyon's Rich water under a low sun). */
@@ -2019,7 +2020,7 @@ export class SurfGame implements GameHost {
 
   /** The mood's sun: one, whatever the time of day chosen; with `?moodHours=on` that of the chosen hour. */
   private get moodSun(): { sunHeight: number; sunDirection: number } {
-    const { sunElevation, sunAzimuth } = MOOD_HOURS[moodHours.on ? moodHourOf(this.shownSun) : 'midday'];
+    const { sunElevation, sunAzimuth } = hourLight(moodHours.on ? moodHourOf(this.shownSun) : 'midday');
     return { sunHeight: sunElevation / 60, sunDirection: sunAzimuth };
   }
 
@@ -2192,6 +2193,9 @@ export class SurfGame implements GameHost {
       // On a sea whose light goes at midday (`?poolSky=low`) those of the hour chosen: the sky of the noon before may still stand.
       setMoodHour(moodByHour() ? moodHourOf(this.shownSun) : this.photoSky.timeOfDay ?? 'midday');
       this.renderer.toneMappingExposure = moodLight().exposure;
+      setWaterLight(true, moodLight().bodyGain);
+      this.water.refreshBodyGain();
+      this.physicalMode.farField.refreshBodyGain();
     }
     this.sunlight.shadow.intensity = this.moodDrawn ? moodLight().shadow : 1;
     this.sunlight.color.copy(this.photoSky.sunColor);

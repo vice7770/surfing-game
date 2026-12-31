@@ -1,17 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshStandardMaterial, ShaderLib, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor, type PoolWavesChoice } from '../../game/SurfConditions';
 import { lessonConfig, schoolWave } from '../../game/school/lessonWave';
 import type { SurfZoneConfig } from '../../wave/SurfZoneSimulation';
+import { PoolScenery } from '../PoolScenery';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
-import { applyMoodHoursConfig, setMoodHour } from './moodHours';
+import { MOOD_HOURS, POOL_HOURS, applyMoodHoursConfig, hourLight, moodLight, setMoodHour } from './moodHours';
 import { poolSkyConfig, poolSkyFor, poolSkySwitch } from './poolSky';
-import { applyWaterMoodConfig, moodByHour, setWaterMoodWanted, waterMood, waterMoodProgramKey } from './waterMood';
+import { applyWaterMoodConfig, moodByHour, setWaterMoodWanted, waterMood, waterMoodProgramKey, waterMoodUniforms } from './waterMood';
 
 const LIST = '?waterMood=bold&moodHours=on&limbLight=once&glintEdge=soft&air=sun&foamLight=snow&poolSea=new';
 const pool = (waves?: PoolWavesChoice) => physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'sunset', ...(waves ? { waves } : {}) }, { stage: 2, compute: 'cpu' });
@@ -70,6 +71,44 @@ describe('?poolSky=low|all: the evening sky and its light on the pool\'s practic
     expect([waterMood.on, moodByHour()]).toEqual([true, false]);
     sea({}, 'sunset');
     expect([waterMood.on, moodByHour()]).toEqual([false, false]);
+  });
+
+  it('has numbers of its own at dawn and sunset, and leaves the others theirs', () => {
+    for (const hour of ['dawn', 'midday', 'sunset'] as const) {
+      // The photo is brought down for the Canyon's sun (`moodSky.ts`): only its way round may differ.
+      expect(POOL_HOURS[hour].sunElevation, hour).toBe(MOOD_HOURS[hour].sunElevation);
+      expect([MOOD_HOURS[hour].bodyGain, ...MOOD_HOURS[hour].land], hour).toEqual([1, 1, 1, 1]);
+    }
+    expect(POOL_HOURS.midday).toBe(MOOD_HOURS.midday);
+    // In the picture of the game's own camera, which looks some 20 degrees to the right and 37 to each side.
+    for (const hour of ['dawn', 'sunset'] as const) expect(Math.abs(POOL_HOURS[hour].sunAzimuth - 20), hour).toBeLessThan(34);
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    const canyonsea = { waterMood: 'bold', moodHours: 'on' } as const, mirror = () => waterMoodUniforms.waterMoodSea.value.toArray();
+    sea(canyonsea, 'dawn');
+    const before = mirror();
+    sea({ ...canyonsea, poolSky: 'low' }, 'dawn');
+    expect([moodLight(), hourLight('sunset')]).toEqual([POOL_HOURS.dawn, POOL_HOURS.sunset]);
+    expect(mirror()).toEqual(POOL_HOURS.dawn.water.waterMoodSea);
+    sea(canyonsea, 'dawn');
+    expect([moodLight(), mirror()]).toEqual([MOOD_HOURS.dawn, before]);
+    sea({ ...canyonsea, poolSky: 'low' }, 'sunset');
+    sea(undefined, 'midday');
+    expect(mirror()).toEqual([0.23, 0.33, 0.41]);
+  });
+
+  it('paints the plain deck with the hour, and gives the Peeling tube its colours as they are', () => {
+    const bounds = { xMin: -10, xMax: 10, zBack: -20, zFront: 20, deck: 0.6, floor: 2 }, scenery = new PoolScenery();
+    const colours = () => scenery.group.children.map((child) => ((child as Mesh).material as MeshStandardMaterial).color.toArray());
+    scenery.show(bounds);
+    const own = colours();
+    scenery.tint(POOL_HOURS.dawn.land);
+    expect(colours()[0][0]).toBeCloseTo(own[0][0] * 0.47, 10);
+    scenery.tint(MOOD_HOURS.dawn.land);
+    expect(colours()).toEqual(own);
+    const deck = (pool: PoolScenery) => { pool.show(bounds, true); return [...(pool.group.children[0] as unknown as { instanceColor: { array: Float32Array } }).instanceColor.array]; };
+    scenery.tint(POOL_HOURS.sunset.land);
+    expect(deck(scenery)).toEqual(deck(new PoolScenery()));
   });
 
   it('fits the pool\'s water, whose foam and floor are not the Canyon\'s; without the light its program is the one it was', () => {
