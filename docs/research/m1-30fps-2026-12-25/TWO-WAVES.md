@@ -9,7 +9,8 @@ Everything here is from the bench `scripts/steep-cost.ts`: Node, no picture, the
 **Where this stands (31 December): the whole is not ready for the game.**
 
 - **One fault is known and not mended.** A cell can tell what holds a place up far wrong: 0.39 of its weight instead of 1.07 in a running sea ([the third look](#the-third-look-31-december-what-holds-a-place-up-and-not-mended)). How often that happens on real waves has not been counted.
-- **The cells for two waves may not be needed.** The first change alone (aafe0ea1e, the same digits as `main`) did as well in the coordinator's first round of rides as played (four seas, 100 s each): 3.3 % slow seconds, beside 10.8 % on `main` and 3.8 % with all of this. A second round was still running when this was written.
+- **The cells for two waves are not needed.** In forty rides as played (Medium at 30, Big waves, four seas twice, 100 s each) the first change alone, which says the same digits as `main`, had 3.3 % slow seconds, beside 9.6 % on `main` and 5.1 % with all of this (one of its rides stopped, see below; without that ride 2.9 %). It is in the game since 406b0ef93; the rest is **parked** here.
+- **The sea stopped twice in rides of this build. That was not its doing:** a loose board's spin feeds itself in the air until it is no number, in `main` as well (`claude/lost-board`, the README's entries of 31 December).
 - **Mended today:** cheap answers that were far off, up to 31 m ([No answer far off](#no-answer-far-off-31-december)), and five findings of a second look with one more found on the way ([the second look](#the-second-look-31-december-later-the-same-morning)).
 
 ## What it was
