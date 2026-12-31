@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 06:39 UTC: 32 rides as played: the wall is the repair that counts, the sea's step helps only beside it
+
+- **Medium at 30, Big waves, 100 s a ride, four seas (7232, 1000, 118, 5663) twice each, four builds in turns, a quiet machine.** Slow: a second under 85 % of 30 real FPS.
+
+| Build | real FPS | slow seconds | lowest second | longest dip | mean width |
+| --- | --- | --- | --- | --- | --- |
+| `main` (the code of 28c1edd6d) | 28.7 | 10.4 % of 798 | 14 | 9 s | 78 % |
+| with the sea's step alone (`waterSteps=one`) | 28.8 | 10.0 % of 799 | 14 | 12 s | 77 % |
+| with the wall alone | 29.4 | **4.8 %** of 799 | 20 | 7 s | 79 % |
+| with both | **29.5** | **1.9 %** of 797 | 22 | 3 s | 84 % |
+
+  Slow seconds of about 200 on the seas 1000, 118, 5663, 7232: `main` 13, 29, 23, 18; the step alone 7, 32, 18, 23; the wall alone 12, 14, 6, 6; both 5, 4, 6, 0.
+- **I was wrong at 05:49:** "most of the gain seems to come from there" (the sea's step) was said after the first nine rides. By itself that repair gives nothing here; it helps once the wall no longer takes the time. So it is the wall that is worth its code.
+- **These builds are c3cc7e4c5's code, before the cure of Codex's second look.** The wall's builder has all five points mended (the carry at most 10 cm where a place hangs on two waves, on a partial share or on a going-over; beyond that a new
+  cell, not the exact answer) and measures the price now, for that is what must stay low. The sea's step is in repair as well. Then Codex once more, then the final code ridden again beside `main`, and Low at 60 as the control.
+- **So please wait with the wall a little longer;** a line here when it stands. The suit's price comes when the builders have finished with the machine.
+
 ## 31 December, 05:49 UTC: Codex says "not yet" to both repairs again; please don't ride the wall yet
 
 - **[Its second look](review-cures-astra.md)** at c3cc7e4c5. The 31 m jump, the crest, the order of asking and its first example for the sea's step are cured, it confirms that. What is left, each shown by a program:
