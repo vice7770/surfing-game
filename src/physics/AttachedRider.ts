@@ -4278,9 +4278,9 @@ export class AttachedRider {
     if (this.upFor >= UP_TIME) this.upSide = read;
   }
 
-  /** The Snap as the drawing is told of it, 0–1: with `snapMove` once the turn is thrown, for on the climb the surfer comes up long. */
+  /** The Snap as the drawing is told of it, 0–1 (`SnapMove.shown`). */
   get snapShown(): number {
-    return this.snapMove && this.upright && this.phase === 'standing' ? (this.snapMove.side === 0 ? 0 : this.snapMove.held) : this.snapping;
+    return this.snapMove && this.upright && this.phase === 'standing' ? this.snapMove.shown : this.snapping;
   }
 
   /**

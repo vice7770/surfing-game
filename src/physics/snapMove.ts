@@ -119,6 +119,9 @@ export class SnapMove {
     this.was = steer;
   }
 
+  /** The Snap as the drawing is told of it, 0–1: once the turn is thrown, for on the climb the surfer comes up long. */
+  get shown(): number { return this.side === 0 ? 0 : this.held; }
+
   /** `light`: the share of the body's weight the feet are to carry now, the surfer leaning by `lean`, rad; 0: nothing asked. */
   carries(lean: number): number { return this.light && this.side !== 0 && this.side * lean >= 0 && this.side * lean <= SNAP_LIGHT.until ? SNAP_LIGHT.share : 0; }
 
@@ -156,6 +159,8 @@ export class LineSnap extends SnapMove {
   /** The side thrown to from the straight line, −1 or 1, and for how long yet, s; 0: no such throw. */
   private throws = 0;
   private left = 0;
+  /** The side last thrown to, as long as the button and that stick are held: the drawn surfer stays in the Snap for the turn it began. */
+  private shows = 0;
   /** The press is one of a straight line; the surfer has been straight ever since; and the side they leaned to as they left it (or that of the stick, the nose gone first), until the water has told the same side: up the wave, for from straight to the beach every turn goes up it. */
   private own = false;
   private still = false;
@@ -175,6 +180,7 @@ export class LineSnap extends SnapMove {
 
   override get asksFit(): boolean { return true; }
   override get idle(): boolean { return false; }
+  override get shown(): number { return this.shows === 0 ? super.shown : 1; }
 
   /** From the straight line the body drops as far from every stance. */
   override deepest(own: number): number { return this.throws === 0 ? super.deepest(own) : Math.min(super.deepest(own), own + this.itsLine.sinks); }
@@ -207,6 +213,8 @@ export class LineSnap extends SnapMove {
     if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
     if (this.throws !== 0) this.due = false;
     else if (this.still && this.due && this.well) { this.throws = out; this.left = line.lasts; }
+    if (this.throws !== 0) this.shows = this.throws;
+    else if (down <= 0 || steer * this.shows <= STICK_HOME) this.shows = 0;
     // The Snap for everywhere else: it hears a press of the line once the line is left, and throws it with the stick out to the other side than that turn; until then such a press is no button at all.
     if (this.straight) { this.straight = false; this.side = 0; }
     super.step(dt, this.own && this.still ? 0 : down, steer, lean, able, this.turn || up);
@@ -220,7 +228,7 @@ export class LineSnap extends SnapMove {
     this.straight = true;
   }
 
-  override clear(): void { super.clear(); this.throws = this.left = this.turn = this.high = this.least = this.over = 0; this.own = this.still = this.due = false; this.well = true; this.since = Infinity; this.bars = []; }
+  override clear(): void { super.clear(); this.throws = this.left = this.shows = this.turn = this.high = this.least = this.over = 0; this.own = this.still = this.due = false; this.well = true; this.since = Infinity; this.bars = []; }
 }
 
 /**

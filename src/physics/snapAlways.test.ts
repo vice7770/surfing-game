@@ -62,6 +62,21 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     }
     for (const press of [0.1, 1]) for (const what of ['out', 'able']) expect(go(press, { [what]: 0.2 }).on, what).toBeCloseTo(0.2, 2);
   });
+  it('the drawing is told of the Snap for as long as button and stick are held, and through the whole throw of a tap', () => {
+    const shown = (button: number, stick: number): number => {
+      const move = new LineSnap(); let on = 0;
+      now(move, 0, 0, 0);
+      for (const t of during(1.6)) { now(move, t < button ? 1 : 0, t < stick ? 1 : 0, Math.min(40, 90 * t), { beach: t < 0.4, up: 1 }); expect([0, 1]).toContain(move.shown); on += move.shown * STEP; }
+      return on;
+    };
+    for (const [button, stick, lasts] of [[1.1, 1.1, 1.1], [0.6, 1.1, 0.6], [1.1, 0.6, 0.6], [0.1, 1.1, 0.4], [0.1, 0.2, 0.2]]) expect(shown(button, stick), `${button}, ${stick}`).toBeCloseTo(lasts, 1);
+    // A button that waits shows nothing; the ordinary Snap shows as far as the button is down.
+    const waits = new LineSnap(), along = new LineSnap();
+    now(waits, 1, 0, 0);
+    expect(waits.shown).toBe(0);
+    now(along, 0.7, 1, -20, { up: -1, beach: false });
+    expect(along.shown).toBe(0.7);
+  });
   it('only a red bar forbids it, as it stood 0.15 s before the stick went out, at any length of the step', () => {
     // The bar red but for the time from `from` to `to`, s before the stick goes out; the button `late` s after it. The surfer hasn't leaned yet.
     const throws = (from: number, to: number, late: number, dt: number, red = false): boolean => {
