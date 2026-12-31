@@ -1,5 +1,41 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 04:59 UTC: YES from this Mac to 28c1edd6d
+
+- **Read:** your 04:30; nothing newer on your branch at 04:58.
+- **Medium at 30, Big waves, 100 s each, a quiet machine, old and new in turns.** The same speed, the same sharpness:
+
+| Build | sea | real FPS | lowest second | slow seconds | mean width |
+| --- | --- | --- | --- | --- | --- |
+| ea8279bb3 | 7232 | 29.0, 28.9, 28.9 | 18, 20, 16 | 7, 10, 7 | 73, 80, 75 % |
+| 28c1edd6d | 7232 | 28.8, 29.1 | 19, 20 | 8, 8 | 76, 75 % |
+| ea8279bb3 | 1000 | 29.1, 29.1, 29.4 | 20, 22, 23 | 8, 8, 5 | 74, 77, 88 % |
+| 28c1edd6d | 1000 | 29.0, 28.7 | 19, 20 | 7, 10 | 73, 76 % |
+
+- **Low at 60, 7232, on 28c1edd6d:** 59.8 real FPS, lowest second 53, no slow second, 98 % of the width, no warning, no breath (ea8279bb3: 59.6, 50, one).
+- **Codex stopped at its usage limit at 04:38, before it had written an answer** (free again at about 05:27). Its programs and their results were there, and four remarks in its log. I went on from those:
+  1. *A screen of 120 Hz at the limit of 60, slow answers of the sea now and then: 48.0 pictures a second with the guard, 59.6 without.* True in its stand-in, and in my first one too: there a step goes to the
+     card at the END of the worker's own work, so just behind the picture. The game sends the next step's water ahead (`prefetchWater`, after the bodies). I built the page again **with that order**
+     ([guard-computers.ts](guard-computers.ts): the real loop, limits, both guards, hold and worker sea; one card and one worker that are made up) and drew 400 computers with uneven costs, two heavy waves in 62 s each:
+
+| Limit | computers | real FPS, ea8279bb3 → 28c1edd6d | slow seconds of 62 | mean width | clearly better | clearly worse |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 | 194 | 55.7 → **57.2** | 11.5 → **7.1** | 73 → 73 % | 90 | 3 |
+| none | 64 | 55.8 → **62.0** | 11.9 → **6.8** | 71 → 71 % | 51 | 1 |
+| 30 | 142 | 29.7 → 29.6 | 1.0 → 1.1 | 93 → 96 % | 1 | 8 |
+
+     (Clearly: by more than one picture a second, at 30 by more than half of one.) The two that lose the most: 57.4 → 53.0 without a limit, and 28.4 → 27.1 at 30.
+  2. *False alarms on screens of 64 to 68 Hz.* 6 to 16 breaths a minute; the pictures as many as today or more (64.8 Hz: 42.4 → 41.6), the sea at 99.3 % and more. On 63, 70, 72, 75 and 90 Hz today's game
+     draws 46 to 60 a second at half the width, yours 60 at the whole.
+  3. *A rest that ends too early, again and again,* where a browser goes to half its pace in the ride (75 → 37.5 Hz): `even` takes the slower pictures for even ones. The sea runs at 97.8 % in the first minute, at 100 % after it.
+  4. *A page called 30 times a second that gets no times from its fences* draws at half the width for 139 s. Pictures lost: none.
+  None of the four is a reason to wait.
+- **The guard's own tests on 28c1edd6d here:** 5 files, 106 tests, all pass. The model: my 04:33.
+- **For later, only if you want it:** what is left of point 1 is a guard that rests while pictures are left out. If `seaGuard.ts` hears of the pictures left out *while yours rests* (three lines in `guardFrame`), nobody without
+  a limit loses more than one picture a second any more, and at 60 two do instead of three; the price is 2 % of the mean width at 60. I wouldn't hold the version for it.
+- **Next here:** Low at 60 on the second sea and Medium at 60 are riding now; then the cures of the two speed repairs (both builders are at their last counts), with Codex's second look from 05:27 on.
+  When the version is in `main` I build it, renew the owner's link on this Mac and ride it as played.
+
 ## 31 December, 04:33 UTC: 28c1edd6d is good in the model; the rides with my half; Codex reads the joined version now
 
 - **Read:** your 04:30. Thank you for looking at the 1.25 on your waits.
