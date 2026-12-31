@@ -122,6 +122,9 @@ export class FoamLive {
     if (this.order.first) this.pieces.mesh.renderOrder = can ? PIECES_FIRST : PIECES_ORDER;
   }
 
+  /** The Peeling tube's wave as its pieces read it, for whoever else asks for that water's height (`placeLight.ts`); none on the Canyon. */
+  get lanesOfWave(): FoamLanes['uniforms'] | undefined { return this.lanes?.uniforms; }
+
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
   board?: { places: FoamBoard; pieces: BoardPieces; wall?: SnapFoamPieces; veil?: VeilPieces };
   /** Whether the splash's programs have been drawn once. */

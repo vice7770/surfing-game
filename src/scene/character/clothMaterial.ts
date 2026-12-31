@@ -31,6 +31,8 @@ export interface ClothPictures { map: Texture | null; normalMap: Texture | null 
  */
 export class ClothChange {
   readonly pictures: ClothPictures;
+  /** 1 while it is worn as another garment than its own (the zip jacket: neoprene). */
+  readonly changed = { value: 0 };
   private readonly own: ClothPictures;
 
   constructor({ map, normalMap }: ClothPictures) {
@@ -40,6 +42,7 @@ export class ClothChange {
 
   /** Wears these pictures, or its own again. */
   wear(pictures: ClothPictures = this.own): void {
+    this.changed.value = pictures === this.own ? 0 : 1;
     for (const key of ['map', 'normalMap'] as const) {
       const worn = this.pictures[key], next = pictures[key];
       if (!worn || !next || worn.source === next.source) continue;

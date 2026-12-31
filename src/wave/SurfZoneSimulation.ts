@@ -1339,6 +1339,13 @@ export interface SurfZoneConfig {
    */
   limbLight?: 'once';
   /**
+   * The surfer and the board in the light of the place, and its mirror (`?riderLight=sea`, `src/scene/character/riderLight.ts`). Drawn only.
+   * Absent: as before. Online rooms pin it absent.
+   */
+  riderLight?: 'sea';
+  /** `?suitSurface=wet`: the wetsuit's knit, folds and seams, drawing only. */
+  suitSurface?: 'wet';
+  /**
    * The solo Peeling tube's water with the Canyon's new light, its single pieces of foam, or both (`?poolSea=light|foam|new`,
    * `src/scene/water/poolSea.ts`), a trial. Drawn only: the wave, its sheet and the ride are untouched. Absent: as before.
    * Online rooms pin it absent.
