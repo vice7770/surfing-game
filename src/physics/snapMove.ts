@@ -173,7 +173,7 @@ export class LineSnap extends SnapMove {
   override get idle(): boolean { return false; }
 
   /** Whether the button, held or pressed now, does nothing by itself: the nose to the beach (`beach`) and the lean, rad, as the next step will find them. */
-  waits(beach: boolean, lean: number): boolean { return this.throws === 0 && (this.own ? this.side === 0 : this.high <= 0 && beach && Math.abs(lean) < LOW_TURN); }
+  waits(beach: boolean, lean: number): boolean { return this.side === 0 && (this.own || (this.high <= 0 && beach && Math.abs(lean) < LOW_TURN)); }
 
   override step(dt: number, button: number, steer: number, lean: number, able: boolean, up = 0, beach = false, fit = true): void {
     const { its, itsLine: line } = this, down = able ? Math.max(0, Math.min(1, button)) : 0, out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, straight = able && beach && Math.abs(lean) < LOW_TURN;
@@ -199,11 +199,10 @@ export class LineSnap extends SnapMove {
     this.left -= dt;
     if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
     if (this.throws !== 0) this.due = false;
-    else if (this.still && this.due && this.well) { this.throws = out; this.left = line.lasts; this.due = false; }
-    // The Snap for everywhere else: it hears a press of the line only once the stick is out to the other side than that turn, and until it comes home.
+    else if (this.still && this.due && this.well) { this.throws = out; this.left = line.lasts; }
+    // The Snap for everywhere else: it hears a press of the line once the line is left, and throws it with the stick out to the other side than that turn; until then such a press is no button at all.
     if (this.straight) { this.straight = false; this.side = 0; }
-    const rises = this.turn || up, away = this.side !== 0 || (out !== 0 && (rises || this.low) === -out);
-    super.step(dt, this.throws !== 0 || (this.own && (this.still || !away)) ? 0 : down, steer, lean, able, rises);
+    super.step(dt, this.own && this.still ? 0 : down, steer, lean, able, this.turn || up);
     if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }
     if (this.throws === 0) return;
     this.held = this.fold = 1;
