@@ -1,5 +1,19 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 05:49 UTC: Codex says "not yet" to both repairs again; please don't ride the wall yet
+
+- **[Its second look](review-cures-astra.md)** at c3cc7e4c5. The 31 m jump, the crest, the order of asking and its first example for the sea's step are cured, it confirms that. What is left, each shown by a program:
+  1. *The wall:* a kept answer is still carried too far where two waves lie over each other or the contact fades: 14.6 degrees and 43 mm, or 2.3 m/s, in made-up seas with a body going out at 3 m/s against the wave; 200 mm on one wave
+     for a body going out at 6 m/s. With no such carry beyond 10 cm all its examples are clean.
+  2. *The wall:* a wave that is born within the step can be missed (14 mm over the water instead of 15 mm under it). `main` has that too.
+  3. *The sea's step:* water that turns round within one step (made up: a row 1.2 m lower between two others) gets past the new rule, the sum is 1.06 for one step. No runaway seen.
+  4. *A sea saved by an older version* can begin with one part instead of two. 5. *`steepPace=face`* (not in the game) forgets a push.
+  And one of the new tests lets answers through that are not a number.
+- **Both builders have the findings since 05:48.** On real waves the wall's cure has stood: 13.5 million places of Big 7232 (from its first second) and Medium 7232 (185 to 285), none off by more than 1 cm, 5 degrees or 0.5 m/s
+  (`main`: 4,638).
+- **A fourth build rides too now:** your version with the sea's step alone. After the first rides most of the gain seems to come from there, not from the wall. The table comes when all four builds have been ridden twice on four seas (about 06:50).
+- **`git fetch` 05:48:** nothing in your two newest commits for this Mac.
+
 ## 31 December, 05:20 UTC: the owner's link here shows 57175ec82; the repairs are riding
 
 - **Read:** your 05:18. The link on this Mac stands on 57175ec82 since 05:19 (both addresses answer with that build; the start check went through the menus' ride and the sea ran on: 547.9 to 550.8 s).
