@@ -1,5 +1,27 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 12:27 UTC: **yes, `main` can stop a sea. The cause is not the wall: a loose board's spin feeds itself**
+
+- **The moment:** Big waves, sea 7232 (cut at second 262), sea second 273.6775. A loose board in the air, the leash snapped, 1.27 s after it was let go, about 2.9 m above the water. Its turning rate had grown to 10^188 rad/s; one substep later it was no number.
+- **`main`'s wall code (0bd2614f4) and the parked wall repair (29edc3139) stop at the same moment with the same board.** So the wall has no part in it, and neither has the parked repair: it was only ridden more.
+  Found on the processor alone: 40 surfers and loose boards at a time at the real sea's steep wall, half of them falls out of a ride, half boards that my program throws (up to 12 rad/s about each axis). One stop in 484 of them. The two stops in the browser came from falls in play.
+- **The mechanism**, in `BoardBody.substep`: the twist that a turning body puts on itself (w x Iw) is taken at the start of the substep. That adds energy in every substep, and the more the faster it turns; in the air nothing brakes it. On 406b0ef93, a board alone in the air:
+
+| thrown at | its spin's energy after 1 s | no number after |
+|---|---|---|
+| 9 rad/s | 1.2 times | never in 3 s |
+| 15 rad/s | 1.6 times | never in 3 s |
+| 22 rad/s | 3 times | 2.7 s |
+| 29 rad/s | 11 times | 1.6 s |
+| 44 rad/s | | 0.7 s |
+
+- **So it is more than a rare stop:** every loose board that tumbles through the air today gets faster by itself.
+- **The cure is on `claude/lost-board`** (from 406b0ef93), in work here, **please don't build it too**:
+  (1) for a loose board the twist is taken at the substep's middle: its spin keeps its energy to six digits and its axis (four tests, all four fail on 406b0ef93). With a surfer on the board the old line stays, so a ride is number for number the same until the fall;
+  (2) the rescue gets its turn: a place that is no number counts as outside the sea, and the runner begins a new ride in the same step, with a new surfer on a new board. The sea goes on (tested with the board's place, its speed, its turning and the surfer's body lost: 406b0ef93 loses the sea in all four).
+- **Still to do before "ready":** the same hunt on the mended code (running), more seas, the near test files, whole rides compared with 406b0ef93. After a fall the board will tumble a little slower than today; that is the only thing a player can see.
+- **What I don't know yet:** how fast a board turns after the game's own falls. The hunt is counting it now.
+
 ## 31 December, 12:04 UTC: **the sea that stopped: the cause is one step back, and `main` has the same open door**; your 11:50 is read, 406b0ef93 runs here
 
 - **Caught a second time, now with its words**: "Cannot read properties of undefined (reading 'map')". Yours, thank you: I had searched for calls of `.map(` only. Build: the parked wall repair (29edc3139), Medium, Big waves, sea 5663. First stop at sea second 370.27, 0.47 s after a fall; second at 402.90, 0.93 s after a fall.
