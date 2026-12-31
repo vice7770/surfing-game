@@ -55,7 +55,7 @@ export class SnapMove {
   /** The side of the stick that holds the low turn, and throws no Snap until it has left it. 0: none. */
   private turned = 0;
   /** The side of the first turn the surfer leaned into, −1 or 1; 0 before it. */
-  private low = 0;
+  protected low = 0;
   /** `line`: pressed on a straight line, until the button is let go. A throw from it leans no deeper than the surfer comes up from (`TurnForce.comesUp`). */
   straight = false;
   /** The stick on the step before, for how long it has gone no further out, s, and whether it lay at rest; and the surfer was fit for a throw when it last did, or went over the middle. */
@@ -81,7 +81,7 @@ export class SnapMove {
   /** SNAP_MOVE, for the bench to set. */
   its = SNAP_MOVE;
 
-  constructor(private readonly light = false, readonly line?: 'free' | 'throw') {}
+  constructor(private readonly light = false, readonly line?: 'free' | 'throw' | 'always') {}
 
   /** `line: 'throw'`: pressed on a straight line by a surfer who isn't fit for the throw: the button does nothing, and the turn is the stick's own. A press that has thrown is none, to its end. */
   get idle(): boolean { return this.straight && !this.ready && this.side === 0 && !this.thrown; }
@@ -133,6 +133,87 @@ export class SnapMove {
   }
 
   clear(): void { this.held = 0; this.side = 0; this.turned = 0; this.low = 0; this.straight = false; this.was = 0; this.stays = 0; this.rests = true; this.most = 0; this.lasts = 0; this.fold = 0; this.lean = 0; this.climb = Infinity; this.place = 0; this.pace = 0; this.share = 1; this.thrown = false; }
+}
+
+/** `LineSnap`: how long a throw lasts, s; how long before the stick goes out the bar is read, s; for how long a press is still heard with the button up again, s (what follows sooner than a hand answers what it sees was meant as one movement, `docs/research/timing/README.md`);
+ * and how far the button goes down and up again, of its way, for a new press: a key let go for 0.04 s does that on its ramp, a finger that lies on a trigger doesn't. */
+export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, again: 0.2 };
+
+/**
+ * **The Snap that always answers on a straight line** (`snapLine: 'always'`; `docs/research/stability/top-turn/README.md`, "The Snap that always answers"). Straight is a nose within 30 degrees of the way the wave travels and a body that leans less than LOW_TURN,
+ * on this very step. There the button does nothing by itself; with the stick past a half, whichever of the two comes first, the turn is thrown to the stick's side, at any speed and from any stance. Only a balance bar in the red forbids it, as it stood
+ * `before` s before the stick went out, for the stick itself takes the bar down. The throw is one whole move, tapped, held or pressed half down; the stick back in the middle ends it.
+ * Off the straight line the press is spent but for one thing: the stick out to the other side than the turn that left the line. From then on the Snap above hears the button, and it hears every press that isn't made on a straight line, to the last digit.
+ * `held`, `side`, `fold`, `lean` and `climb` are what the surfer does: with a button that does nothing they are those of no button.
+ */
+export class LineSnap extends SnapMove {
+  /** LINE_SNAP, for the bench to set. */
+  itsLine = LINE_SNAP;
+  /** The side thrown to from the straight line, −1 or 1, and for how long yet, s; 0: no such throw. */
+  private throws = 0;
+  private left = 0;
+  /** The press is one of a straight line; the surfer has been straight ever since; and the side they leaned to as they left it (or that of the stick, the nose gone first), until the water has told the same side: up the wave, for from straight to the beach every turn goes up it. */
+  private own = false;
+  private still = false;
+  private turn = 0;
+  /** The furthest the button has been down in this press, and the least since then; and for how long it has been up, s. */
+  private high = 0;
+  private least = 0;
+  private since = Infinity;
+  /** The side the stick is out to; whether that push still has a throw to give; and whether the bar was good before it. */
+  private over = 0;
+  private due = false;
+  private well = true;
+  /** The bar out of the red, or not, so many s ago: the newest that is old enough first. */
+  private bars: [ago: number, good: boolean][] = [];
+
+  constructor(light = false) { super(light, 'always'); }
+
+  override get asksFit(): boolean { return true; }
+  override get idle(): boolean { return false; }
+
+  /** Whether the button, held or pressed now, does nothing by itself: the nose to the beach (`beach`) and the lean, rad, as the next step will find them. */
+  waits(beach: boolean, lean: number): boolean { return this.throws === 0 && (this.own ? this.side === 0 : this.high <= 0 && beach && Math.abs(lean) < LOW_TURN); }
+
+  override step(dt: number, button: number, steer: number, lean: number, able: boolean, up = 0, beach = false, fit = true): void {
+    const { its, itsLine: line } = this, down = able ? Math.max(0, Math.min(1, button)) : 0, out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, straight = able && beach && Math.abs(lean) < LOW_TURN;
+    for (const bar of this.bars) bar[0] += dt;
+    this.bars.push([0, fit]);
+    while (this.bars.length > 1 && this.bars[1][0] >= line.before - 1e-9) this.bars.shift();
+    if (out !== this.over) { this.over = out; this.due = out !== 0; this.well = this.bars[0][1]; }
+    // A new press: from nothing, or up again after it had begun to fall.
+    if (down <= 0) {
+      this.since += dt;
+      this.high = this.least = this.turn = 0;
+      this.own = false;
+      if (this.since > line.heard + 1e-9) this.still = false;
+    } else {
+      this.since = 0;
+      if (this.high <= 0 || Math.min(this.high, down) - this.least >= line.again) { this.high = this.least = down; this.own = this.still = straight; this.turn = 0; this.due = out !== 0; }
+      else if (straight && out === 0 && steer * this.side <= STICK_HOME) { this.own = this.still = true; this.turn = 0; }
+      if (down > this.high) this.high = this.least = down;
+      this.least = Math.min(this.least, down);
+    }
+    if (this.still && !straight) { this.still = false; this.turn = Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : Math.abs(steer) > STICK_HOME ? Math.sign(steer) : 0; }
+    if (up === this.turn) this.turn = 0;
+    this.left -= dt;
+    if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
+    if (this.throws !== 0) this.due = false;
+    else if (this.still && this.due && this.well) { this.throws = out; this.left = line.lasts; this.due = false; }
+    // The Snap for everywhere else: it hears a press of the line only once the stick is out to the other side than that turn, and until it comes home.
+    if (this.straight) { this.straight = false; this.side = 0; }
+    const rises = this.turn || up, away = this.side !== 0 || (out !== 0 && (rises || this.low) === -out);
+    super.step(dt, this.throws !== 0 || (this.own && (this.still || !away)) ? 0 : down, steer, lean, able, rises);
+    if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }
+    if (this.throws === 0) return;
+    this.held = this.fold = 1;
+    this.side = this.throws;
+    this.lean = its.lean;
+    this.climb = Infinity;
+    this.straight = true;
+  }
+
+  override clear(): void { super.clear(); this.throws = this.left = this.turn = this.high = this.least = this.over = 0; this.own = this.still = this.due = false; this.well = true; this.since = Infinity; this.bars = []; }
 }
 
 /**

@@ -949,6 +949,21 @@ Quick set, address of 30 December (evening): the six rides that press Snap (Mid,
 
 **To ride it again:** `plans/plansstraight.py FOLDER` writes the hands after a turn (102 pairs, and the 94 chosen for speed); `wall-glide/tools/ride.ts` with `MOVE=1` (each ride's line then holds what the Snap knew at each change) and `ARMS='{"today":"","throw":"&snapLine=throw"}'`. In `wall-glide/tools/settings.ts` `anyone` lets every surfer throw whose bar is out of the red, `uncapped` lifts the limit on the lean. Rule: `SnapMove.step` in `src/physics/snapMove.ts`, `fitToThrow` and `feelUpSide` in `src/physics/AttachedRider.ts`, `TurnForce.comesUp`; tests: `src/physics/snapLine.test.ts`.
 
+### The Snap that always answers: `?snapLine=always` (31 December, third round)
+
+The plan of the rule, written before its code. Five words: **straight** = the nose within 30 degrees of the way the wave travels and the body leaning less than 10, now; **out** = the stick past a half; **the bar** = red under 0.3.
+
+1. **By itself the button does nothing on a straight line:** no lean taken, no weight moved, no legs. Such a ride is the one without the button, to the last digit.
+2. **The button and the stick together throw**, the stick going out with the button down, or the button coming with the stick out already, as long as the surfer is straight on that very step. To the stick's side, at any speed and from any stance.
+3. **Only a red bar forbids it**, the bar as it stood 0.15 s before the stick went out. That is kept from the moment the stick went out, for a button that comes later.
+4. **The throw is one whole move of 0.4 s**, whatever the button does: tapped, held or pressed half down it is the same throw. The stick back in the middle ends it, and so does the fall. After it the turn is the stick's own.
+5. **Off the straight line the press is spent, but for one thing:** the stick out to the other side than the turn that left the line. From then on today's Snap hears the button, and only then.
+6. **A press is heard for 0.2 s after the button is up** while the surfer is still straight: what follows sooner than a hand can answer what it sees (0.2 s, `../../timing/README.md`) was meant as one movement.
+7. **A press is new** when the button comes up again by a fifth of its way after it had gone down by as much. New and not straight: today's Snap, nothing changed.
+8. **Straight again with the button still down and the stick not out, the press is a straight one again.** So a body that a chop pushed past 10 degrees for a moment is no reason for a button that does nothing.
+
+The cases that could contradict each other: **held from before the low turn**: 2 throws into it, 5 gives the Snap at the top. **A stick eased and pushed again** in the low turn: not straight, nothing (5). **A tap over before the stick is out**: 6. **A trembling thumb**: no rest is asked for any more; only the way past a half counts, once (3). **The bar red in the middle of the throw**: 4, it goes on. **The first turn's side**: 5 asks for the side of the turn that left the line, not for the first turn of the ride. **A second press in the throw**: the throw goes on, the press is an ordinary one. **A stick let go in the throw**: ends it at once, as today.
+
 ## Tools (`tools/`), hands (`plans/`)
 
 - `ride.ts` rides a list of plans (`hand.ts`) on a recorded sea in several games at once, `live.ts` in the running sea, `settings.ts` lifts one limit on one surfer, `rows.ts` says what is written down. Built with `rolldown <file> -o <file>.mjs --format esm --platform node`; the env variables stand at the top of each.

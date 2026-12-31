@@ -355,8 +355,8 @@ export interface RideSessionOptions {
   turnHold?: 'free';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light|wall` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light' | 'wall';
-  /** The Snap pressed straight to the beach (`AttachedRiderOptions.snapLine`): the `?snapLine=free|throw` dev switch. Nothing without `snapMove`. */
-  snapLine?: 'free' | 'throw';
+  /** The Snap pressed straight to the beach (`AttachedRiderOptions.snapLine`): the `?snapLine=free|throw|always` dev switch. Nothing without `snapMove`. */
+  snapLine?: 'free' | 'throw' | 'always';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */

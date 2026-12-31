@@ -4,7 +4,7 @@
  * Env: KNOBS (`name=value,...`, the probes' knobs of `wobbleKnobs.ts`), SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`),
  * READS (json: arm to a list of the surfer's own options that no address carries, each set to `'board'`: `rollRead`, `ankleRead`, `bodyRead`, `swingAxis`; every ride's line says in `reads` what its surfer had: roll, ankle, body, swing).
  * NUDGE (json: arm to metres; its paddler starts that much further along the wave, and nothing else is different; every ride's line then says `nudge`): the control for a switch, how many rides change sides by themselves.
- * MOVE=1: every ride's line has `move`, what the Snap knows (`SnapMove`), each time it changes: s after the stand, the side thrown to, the stick's side that holds the low turn, the side of the first turn, the side that goes up the wave, the lean asked at most (deg, null: the stick's own), whether it was pressed straight to the beach (`snapLine`).
+ * MOVE=1: every ride's line has `move`, what the Snap knows (`SnapMove`), each time it changes: s after the stand, the side thrown to, the stick's side that holds the low turn, the side of the first turn, the side that goes up the wave, the lean asked at most (deg, null: the stick's own), whether it was pressed straight to the beach (`snapLine`; `always`: whether a throw from the straight line is on).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { forkOf } from '../../../../../scripts/rider-copy';

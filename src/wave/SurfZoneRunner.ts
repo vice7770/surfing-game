@@ -924,7 +924,7 @@ export class SurfZoneRunner {
         this.analyzer = new RideAnalyzer(1, request.place.phase === 'standing');
       }
       const start = performance.now();
-      const ridden = request.pocketReflex ? withPocketReflex(request, this.wave, session.phase) : request;
+      const ridden = request.pocketReflex ? withPocketReflex(request, this.wave, session.phase, session.rider.snapWaits) : request;
       // The steer of the last step on the board, for `broke` below: read before the step, so a step that ends in a
       // fall is the one recorded.
       if (session.rider.attached) this.lastSteer = ridden.steer;

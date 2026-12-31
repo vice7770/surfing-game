@@ -24,6 +24,9 @@
  * `heavy`: the light Snap's feet keep their weight: the legs fold at their own pace only.
  * `anyone`: the throw from a straight line asks only for a bar out of the red, on legs of any length and at any speed, as it did when `legsFirst` and `heavy` were ridden.
  * `uncapped`: the throw from a straight line as deep at any speed, not only as deep as the surfer comes up from.
+ * `circle`: that depth is told by a circle of so many m (4.5 as it ships); `fast`: and at speed no deeper than the turning rule asks for with three quarters of the stick (50 degrees at 10.5 m/s through the water down to 35 at 12).
+ * `line`: LINE_SNAP of `snapLine: 'always'`, one by one; there also `first`: the legs fold for so many s before the throw, the stick asking no lean meanwhile, or with `leans` its own; `held`: the throw lasts as long as the button is down;
+ * `hips`: the hips go back from the button on, the bar out of the red, and not only from the throw.
  */
 import type { Any } from '../../top-turn/tools/sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
@@ -38,6 +41,27 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.heavy && rider.snapMove) rider.snapMove.carries = () => 0;
   if (set.anyone) Object.defineProperty(rider, 'fitToThrow', { get: () => rider.balanceReserve >= 0.3 });
   if (set.uncapped && rider.turnForce) rider.turnForce.comesUp = () => Infinity;
+  if ((set.circle || set.fast) && rider.turnForce) {
+    const force = rider.turnForce, own = force.comesUp.bind(force);
+    force.comesUp = (...a: Any[]) => {
+      const v = a[0] ?? force.fast, x = Math.max(0, Math.min(1, (v - 10.5) / 1.5)), deep = Math.atan(Math.tan(own(...a)) * 4.5 / (set.circle ?? 4.5));
+      return set.fast ? Math.min(deep, (50 - 15 * x * x * (3 - 2 * x)) / 57.29578) : deep;
+    };
+  }
+  if (set.line && rider.snapMove?.itsLine) {
+    const move = rider.snapMove, step = move.step.bind(move), { first = 0, leans, held: holds, hips, ...its } = set.line;
+    let begun = -1, clock = 0;
+    move.itsLine = { ...move.itsLine, ...its };
+    move.step = (dt: number, button: number, ...a: Any[]) => {
+      const was = move.throws;
+      if (holds && was !== 0 && button > 0) move.left = Math.max(move.left, 2 * dt);
+      step(dt, button, ...a);
+      clock += dt;
+      if (move.throws !== 0 && move.throws !== was) { begun = clock; move.left += first; }
+      if (move.throws !== 0 && clock - begun < first - 1e-9) { move.side = 0; move.lean = 0; move.climb = leans ? Infinity : 0; }
+      if (hips && move.throws === 0 && move.own && move.still && move.bars[0][1]) move.held = button;
+    };
+  }
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;

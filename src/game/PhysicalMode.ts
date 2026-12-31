@@ -651,7 +651,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnHoldSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
-    // `?snapLine=free|throw`: pressed on a straight line the button takes no lean from the stick, or throws as well, opt-in, to test.
+    // `?snapLine=free|throw|always`: pressed on a straight line the button takes no lean from the stick, or throws as well, or throws at any speed and from any stance, opt-in, to test.
     ...snapLineSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
@@ -2117,10 +2117,10 @@ export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light'
   return v === 'rhythm' || v === 'light' || v === 'wall' ? { snapMove: v } : {};
 }
 
-/** The `?snapLine=free|throw` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed straight to the beach. Only these values, as written. Nothing without `?snapMove`. */
-export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' } {
+/** The `?snapLine=free|throw|always` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed straight to the beach. Only these values, as written. Nothing without `?snapMove`. */
+export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' | 'always' } {
   const v = devParam('snapLine', search);
-  return v === 'free' || v === 'throw' ? { snapLine: v } : {};
+  return v === 'free' || v === 'throw' || v === 'always' ? { snapLine: v } : {};
 }
 
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
