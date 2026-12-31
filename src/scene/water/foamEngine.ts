@@ -28,6 +28,20 @@ export function foamPileSwitch(search?: string): boolean {
   return devParam('foamPile', search)?.trim().toLowerCase() === 'two';
 }
 
+/** The order in which a picture's pieces are drawn; the picture itself is the same in any. */
+export interface FoamOrder {
+  /** `?foamFirst=on`: before the solid water, so that no water is worked out under the foam (`FoamLive.drawFirst`). */
+  readonly first: boolean;
+  /** `?foamNear=on`: the nearest piece first, so that hardly any foam is worked out under foam (`foamNear.ts`). */
+  readonly near: boolean;
+}
+
+/** Both off by default. Only the live foam reads them, so an online room, whose engine is pinned absent (`src/main.ts`), never has them. */
+export function foamOrderSwitches(search?: string): FoamOrder {
+  const on = (key: string) => devParam(key, search)?.trim().toLowerCase() === 'on';
+  return { first: on('foamFirst'), near: on('foamNear') };
+}
+
 /** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
 export function foamStartSwitch(search?: string): FoamStart | undefined {
   const said = devParam('foamStart', search)?.trim().toLowerCase();

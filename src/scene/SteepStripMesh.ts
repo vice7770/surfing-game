@@ -63,7 +63,7 @@ function part(material: MeshPhysicalMaterial, geometry: BufferGeometry): Part {
 }
 
 /** Before the deep rows (-1): what the wall hides of them is not worked out. */
-const SOLID_ORDER = -2;
+export const SOLID_ORDER = -2;
 
 /**
  * The Canyon's steep face as drawn (`?canyonFace=steep`): a mesh of its own over the water that `SteepMap` moves, in the

@@ -1595,6 +1595,9 @@ export class WaterSurface {
   /** The Rich sea's own height, before the steep face's map. */
   private readonly ownHeightAt = (x: number, z: number): number => sampleCubicHeight(this.surfaceData, this.source.grid, x, z);
 
+  /** What the water settles before its own first draw, for whoever is drawn before it and reads the same values (`?foamFirst=on`). */
+  placeFor(camera: Camera, renderer: WebGLRenderer): void { this.placePatch(camera, renderer); }
+
   private placePatch(camera: Camera, renderer: WebGLRenderer): void {
     // The coarse water gives way only under a patch this camera draws (the Rich look, shown, in its layers): never a
     // hole to the seabed where no patch draws.

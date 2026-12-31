@@ -4,6 +4,7 @@ import { FoamPile } from './foamFill';
 import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamState } from './foamState';
 import { FoamStand } from './foamStand';
 import { PIECES_LOOK } from './FoamPieces';
+import { SHELLS } from './foamNear';
 import { foamCard } from './glslTestSupport';
 
 const picture = (data: Float32Array, width: number, height: number) => { const made = new DataTexture(data, width, height, RGBAFormat, FloatType); made.needsUpdate = true; return made; };
@@ -73,5 +74,50 @@ describe('the list of the pieces a picture draws', () => {
     place.fill(-1);
     placed.needsUpdate = true;
     expect(listed().slots).toEqual([]);
+  });
+});
+
+describe('the same list, the nearest first (`?foamNear=on`)', () => {
+  const { place, move } = ring(), card = foamCard(), water = sea(), front = { foamFront: { value: null }, foamFrontRows: { value: 0 } }, pile = new FoamPile(new FoamState(), water, front).uniforms;
+  const [today, near] = [new FoamStand(water, pile, PIECES_LOOK), new FoamStand(water, pile, PIECES_LOOK, true)];
+  const [placed, moves] = [place, move].map((data) => picture(data, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT));
+  const eye = new PerspectiveCamera(60, 16 / 9, 0.1, 4000);
+  eye.position.set(3, 2, 14);
+  eye.lookAt(new Vector3(-4, 0.5, -6));
+  /** Each piece of the list: its place in the ring, and all that the list says of it. */
+  const listed = (stand: FoamStand) => {
+    stand.draw(card.renderer, placed, moves, FOAM_LIVE_PLACES, eye);
+    const [foam, runs] = stand.targets.stand.textures.map((texture) => card.read(texture)), rows: { slot: number; told: number[] }[] = [];
+    while (runs[4 * rows.length + 3] > 0) { const o = 4 * rows.length; rows.push({ slot: runs[o + 3] - 1, told: [...foam.slice(o, o + 4), ...runs.slice(o, o + 3)] }); }
+    for (let n = rows.length; n < FOAM_LIVE_PLACES; n += 1) if (runs[4 * n + 3] !== 0) throw new Error(`something at ${n}`);
+    return rows;
+  };
+
+  it('has the same pieces, each once and with the same told of it', () => {
+    const was = listed(today), now = listed(near);
+    expect(was.length).toBeGreaterThan(1000);
+    expect([...now].sort((a, b) => a.slot - b.slot)).toEqual(was);
+  });
+
+  it('goes from the nearest shell to the farthest, in the ring\'s order in each', () => {
+    const slots = listed(near).map(({ slot }) => slot), away = slots.map((slot) => Math.log(-new Vector3().fromArray(place, 4 * slot).applyMatrix4(eye.matrixWorldInverse).z));
+    // Where the ring's order goes back, the next shell has begun.
+    const shells: number[][] = [];
+    slots.forEach((slot, n) => { if (n === 0 || slot < slots[n - 1]) shells.push([]); shells[shells.length - 1].push(away[n]); });
+    expect(shells.length).toBeGreaterThan(40);
+    expect(shells.length).toBeLessThanOrEqual(SHELLS);
+    const [nearest, farthest] = [Math.min, Math.max].map((of) => shells.map((logs) => of(...logs)));
+    for (let k = 1; k < shells.length; k += 1) expect(nearest[k], `shell ${k}`).toBeGreaterThan(farthest[k - 1] - 1e-5);
+    // The first and the last hold what lies outside; between them no piece comes after one that is farther by more than a thin shell.
+    let far = -Infinity, back = 0;
+    for (const log of shells.slice(1, -1).flat()) { far = Math.max(far, log); back = Math.max(back, far - log); }
+    expect(back).toBeGreaterThan(0);
+    expect(back).toBeLessThan(0.08);
+  });
+
+  it('is empty without any piece', () => {
+    place.fill(-1);
+    placed.needsUpdate = true;
+    expect(listed(near)).toEqual([]);
   });
 });

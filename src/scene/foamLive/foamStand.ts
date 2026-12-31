@@ -2,6 +2,7 @@ import { Matrix4, type IUniform, type PerspectiveCamera, type Texture, type WebG
 import { waterHeightPars } from '../WaterSurface';
 import { steepLook } from '../water/steepGlsl';
 import { foamPilePars, type FoamPile } from './foamFill';
+import { COUNT_WORDS, foamNearWords, nearPasses } from './foamNear';
 import { PILE_SOFT } from './foamShade';
 import { FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FoamPass, foamPasses, foamPiecePars, foamTarget } from './foamState';
 import { withSteepHeights } from './steepHeights';
@@ -92,15 +93,6 @@ void main() {
 }
 `;
 
-const COUNT_WORDS = /* glsl */ `
-int foamOnes( int v ) {
-  v = v - ( ( v >> 1 ) & 0x5555 );
-  v = ( v & 0x3333 ) + ( ( v >> 2 ) & 0x3333 );
-  v = ( v + ( v >> 4 ) ) & 0x0f0f;
-  return ( v + ( v >> 8 ) ) & 31;
-}
-`;
-
 /** x: a block's bits. y: how many are drawn in its row before it. z: how many in the whole row. */
 const ROW_FRAGMENT = /* glsl */ `
 uniform sampler2D foamBits;
@@ -137,18 +129,12 @@ void main() {
 }
 `;
 
-const FRAGMENT = /* glsl */ `
-uniform sampler2D foamPlace;
+/** `foamNth( n )`: the place in the ring of the drawn piece number `n`, from 0, there are more than `n`; `foamAll()`: how many there are. `foamNear.ts` has the same for the nearest first. */
+const NTH_WORDS = /* glsl */ `
 uniform sampler2D foamBlocks;
 uniform sampler2D foamRing;
-${waterHeightPars}
-${foamPilePars}
-${PILE_SOFT}
-${foamStandWords}
 ${COUNT_WORDS}
-layout( location = 0 ) out vec4 foam;
-layout( location = 1 ) out vec4 runs;
-/** The place in the ring of the drawn piece number \`n\`, from 0; there are more than \`n\`. */
+int foamAll() { return int( texelFetch( foamRing, ivec2( ${FOAM_LIVE_HEIGHT}, 0 ), 0 ).x ); }
 int foamNth( int n ) {
   int row = 0, block = 0, at = 0;
   for ( int step_ = ${FOAM_LIVE_HEIGHT / 2}; step_ > 0; step_ >>= 1 ) if ( int( texelFetch( foamRing, ivec2( row + step_, 0 ), 0 ).x ) <= n ) row += step_;
@@ -163,15 +149,36 @@ int foamNth( int n ) {
   }
   return ${FOAM_LIVE_WIDTH} * row + ${BLOCK} * block + at;
 }
+`;
+
+const FRAGMENT = (nth: string) => /* glsl */ `
+uniform sampler2D foamPlace;
+${waterHeightPars}
+${foamPilePars}
+${PILE_SOFT}
+${foamStandWords}
+${nth}
+layout( location = 0 ) out vec4 foam;
+layout( location = 1 ) out vec4 runs;
 void main() {
   int n = ${FOAM_LIVE_WIDTH} * int( gl_FragCoord.y ) + int( gl_FragCoord.x );
   foam = runs = vec4( 0.0 );
-  if ( n >= int( texelFetch( foamRing, ivec2( ${FOAM_LIVE_HEIGHT}, 0 ), 0 ).x ) ) return;
+  if ( n >= foamAll() ) return;
   int slot = foamNth( n );
   fpStand( texelFetch( foamPlace, ivec2( slot % ${FOAM_LIVE_WIDTH}, slot / ${FOAM_LIVE_WIDTH} ), 0 ).xyz, foam, runs );
   runs.w = float( slot + 1 );
 }
 `;
+
+type Counted = { passes: [FoamPass, WebGLRenderTarget, number?][]; uniforms: Record<string, IUniform> };
+/** The passes that count the pieces in the ring's order, and what `NTH_WORDS` reads. */
+function ringPasses(eye: Record<string, IUniform>, look: SeenLook): Counted {
+  const [bits, blocks, ring] = [foamTarget(BLOCKS, FOAM_LIVE_HEIGHT, 1), foamTarget(BLOCKS, FOAM_LIVE_HEIGHT, 1), foamTarget(FOAM_LIVE_HEIGHT + 1, 1, 1)], foamBlocks = { value: blocks.texture };
+  return {
+    passes: [[new FoamPass(eye, BITS_FRAGMENT(look)), bits], [new FoamPass({ foamBits: { value: bits.texture } }, ROW_FRAGMENT), blocks], [new FoamPass({ foamBlocks }, RING_FRAGMENT), ring]],
+    uniforms: { foamBlocks, foamRing: { value: ring.texture } },
+  };
+}
 
 /**
  * The pieces that a picture draws, one behind the other in the ring's order, each with what it finds round itself. Two things made their drawing dear:
@@ -180,11 +187,9 @@ void main() {
  * corners 32 at a time, eight pieces next to each other, and one that is drawn among them costs as much as eight.
  *
  * Which places are drawn is written down a bit each, and counted along the rows and over the rows; so the piece number `n` is found in some fifteen reads.
+ * With `near` (`?foamNear=on`) the nearest are drawn first instead (`foamNear.ts`).
  */
 export class FoamStand {
-  private readonly bits = foamTarget(BLOCKS, FOAM_LIVE_HEIGHT, 1);
-  private readonly blocks = foamTarget(BLOCKS, FOAM_LIVE_HEIGHT, 1);
-  private readonly ring = foamTarget(FOAM_LIVE_HEIGHT + 1, 1, 1);
   private readonly target = foamTarget(FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, 2);
   private readonly passes: [FoamPass, WebGLRenderTarget, number?][];
   private readonly inputs: { foamPlace: IUniform<Texture | null>; foamMove: IUniform<Texture | null>; rows: IUniform<number> } = { foamPlace: { value: null }, foamMove: { value: null }, rows: { value: 0 } };
@@ -192,17 +197,16 @@ export class FoamStand {
   private readonly projection = new Matrix4();
   readonly uniforms: Record<'foamStandFoam' | 'foamStandRuns', IUniform>;
 
-  constructor(water: Record<string, { value: unknown }>, pile: FoamPile['uniforms'], look: SeenLook) {
+  constructor(water: Record<string, { value: unknown }>, pile: FoamPile['uniforms'], look: SeenLook, near = false) {
     const { waterSurface, waterGrid, waterGridSize, steepHead, steepLane, steepShown, steepTop, foamLanes, foamLanesFrom } = water, steep = steepLook.on && steepHead !== undefined && !foamLanes;
-    const { foamPlace, foamMove, rows } = this.inputs, foamBlocks = { value: this.blocks.texture };
-    const inputs = { waterSurface, waterGrid, waterGridSize, ...pile, foamPlace, foamBlocks, foamRing: { value: this.ring.texture }, rows, ...(foamLanes ? { foamLanes, foamLanesFrom } : {}) };
+    const { foamPlace, foamMove, rows } = this.inputs, eye = { foamPlace, foamMove, eyeView: { value: this.view }, eyeProjection: { value: this.projection } };
+    const counted = near ? nearPasses(eye, foamSeenWords(look)) : ringPasses(eye, look), fragment = FRAGMENT(near ? foamNearWords : NTH_WORDS);
+    const inputs = { waterSurface, waterGrid, waterGridSize, ...pile, foamPlace, ...counted.uniforms, rows, ...(foamLanes ? { foamLanes, foamLanesFrom } : {}) };
     this.passes = [
-      [new FoamPass({ foamPlace, foamMove, eyeView: { value: this.view }, eyeProjection: { value: this.projection } }, BITS_FRAGMENT(look)), this.bits],
-      [new FoamPass({ foamBits: { value: this.bits.texture } }, ROW_FRAGMENT), this.blocks],
-      [new FoamPass({ foamBlocks }, RING_FRAGMENT), this.ring],
+      ...counted.passes,
       [steep
-        ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT), { vertex: VERTEX, triangles: true })
-        : new FoamPass(inputs, FRAGMENT, { vertex: VERTEX, triangles: true }), this.target, 6],
+        ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(fragment), { vertex: VERTEX, triangles: true })
+        : new FoamPass(inputs, fragment, { vertex: VERTEX, triangles: true }), this.target, 6],
     ];
     this.uniforms = { foamStandFoam: { value: this.target.textures[0] }, foamStandRuns: { value: this.target.textures[1] } };
   }
@@ -221,10 +225,10 @@ export class FoamStand {
     foamPasses(renderer, () => { for (const [pass, target, points] of this.passes) pass.draw(renderer, target, { points, clear: true }); });
   }
 
-  /** The targets, for whoever reads them back. */
-  get targets(): Record<'bits' | 'blocks' | 'ring' | 'stand', WebGLRenderTarget> { return { bits: this.bits, blocks: this.blocks, ring: this.ring, stand: this.target }; }
+  /** The target with the list, for whoever reads it back. */
+  get targets(): { stand: WebGLRenderTarget } { return { stand: this.target }; }
 
   dispose(): void {
-    for (const thing of [this.bits, this.blocks, this.ring, this.target, ...this.passes.map(([pass]) => pass)]) thing.dispose();
+    for (const [pass, target] of this.passes) { pass.dispose(); target.dispose(); }
   }
 }

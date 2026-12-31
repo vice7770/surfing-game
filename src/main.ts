@@ -1912,6 +1912,7 @@ export class SurfGame implements GameHost {
     if (lookSwitchState.seeThrough) this.drawSeeThrough(view);
     // `?lightThrift=map`: the light in the waves for this eye, before the picture that reads it.
     drawMoodMap(this.renderer, view);
+    this.physicalMode.liveFoam?.drawFirst(!this.glow);
     if (this.glow) {
       if (this.sunDisc) {
         this.sunDisc.sprite.visible = this.photoSky.ready && !this.isBelowSurface;
